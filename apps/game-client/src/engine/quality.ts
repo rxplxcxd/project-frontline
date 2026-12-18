@@ -12,6 +12,10 @@ export interface QualityProfile {
   id: QualityId;
   label: string;
   blurb: string;
+  /** Which device family the profile is tuned for (menu grouping, auto pick). */
+  family: 'mobile' | 'pc' | 'competitive';
+  /** Profile the frame-rate governor steps down to when this one cannot hold 30 fps at its floor. */
+  fallback: QualityId | null;
   /** Internal render-pixel budget in megapixels the adaptive resolver aims for. */
   pixelBudget: number;
   /** Never render below this many device pixels per CSS pixel on high-DPR (>= 2) screens. */
@@ -44,40 +48,64 @@ export interface QualityProfile {
   viewDistance: number;
 }
 
+/**
+ * Six profiles (directive v1.1 A1). Mobile profiles save on shadows, lights, particles and view
+ * distance, never on sharpness: both keep at least 1.5 device px per CSS px on Retina phones.
+ */
 export const QUALITY: Record<QualityId, QualityProfile> = {
-  performance: {
-    id: 'performance', label: 'Performance', blurb: 'Phones and older laptops. Sharp image, no shadows, shorter view distance.',
+  'mobile-balanced': {
+    id: 'mobile-balanced', label: 'Mobile Balanced', family: 'mobile', fallback: null,
+    blurb: 'Phones and tablets on battery: sharp image, baked lighting, no shadows, shorter view distance.',
+    pixelBudget: 1.4, minDensity: 1.5, maxDensity: 2, aa: 'fxaa', sharpen: 0.25, aniso: 4,
+    shadows: 0, texSize: 512, detailMaps: true, bloom: false, ssao: false, maxLights: 3, rain: 1200, splashes: false, particles: 6, casings: false,
+    lodBias: 0.75, physicsProps: true, ragdolls: true, decals: 48, waterDetail: 1, viewDistance: 240,
+  },
+  'mobile-high': {
+    id: 'mobile-high', label: 'Mobile High', family: 'mobile', fallback: 'mobile-balanced',
+    blurb: 'Recent phones and tablets: Retina-sharp, MSAA, soft shadows, bloom.',
+    pixelBudget: 2.2, minDensity: 2, maxDensity: 3, aa: 'msaa4', sharpen: 0.12, aniso: 8,
+    shadows: 1024, texSize: 1024, detailMaps: true, bloom: true, ssao: false, maxLights: 4, rain: 2200, splashes: false, particles: 8, casings: true,
+    lodBias: 1, physicsProps: true, ragdolls: true, decals: 96, waterDetail: 1, viewDistance: 320,
+  },
+  'pc-performance': {
+    id: 'pc-performance', label: 'PC Performance', family: 'pc', fallback: null,
+    blurb: 'Integrated GPUs and older laptops: native resolution, no shadows, shorter view distance.',
     pixelBudget: 1.0, minDensity: 1.25, maxDensity: 2, aa: 'fxaa', sharpen: 0.3, aniso: 4,
     shadows: 0, texSize: 512, detailMaps: true, bloom: false, ssao: false, maxLights: 3, rain: 1200, splashes: false, particles: 6, casings: false,
     lodBias: 0.7, physicsProps: true, ragdolls: true, decals: 48, waterDetail: 1, viewDistance: 220,
   },
   competitive: {
-    id: 'competitive', label: 'Competitive', blurb: 'Maximum clarity and frame rate: crisp edges, no bloom, light weather clutter.',
+    id: 'competitive', label: 'Competitive', family: 'competitive', fallback: 'pc-performance',
+    blurb: 'Maximum clarity and frame rate: crisp edges, no bloom, light weather clutter.',
     pixelBudget: 1.8, minDensity: 1.5, maxDensity: 2.5, aa: 'msaa4', sharpen: 0.22, aniso: 8,
     shadows: 1024, texSize: 512, detailMaps: true, bloom: false, ssao: false, maxLights: 4, rain: 1500, splashes: false, particles: 10, casings: true,
     lodBias: 1, physicsProps: true, ragdolls: true, decals: 96, waterDetail: 1, viewDistance: 320,
   },
-  high: {
-    id: 'high', label: 'High', blurb: 'Near-native resolution, sharp shadows, bloom and full weather.',
+  'pc-high': {
+    id: 'pc-high', label: 'PC High', family: 'pc', fallback: 'pc-performance',
+    blurb: 'Near-native resolution, sharp shadows, bloom and full weather.',
     pixelBudget: 2.8, minDensity: 1.75, maxDensity: 3, aa: 'msaa4', sharpen: 0.15, aniso: 8,
     shadows: 2048, texSize: 1024, detailMaps: true, bloom: true, ssao: false, maxLights: 6, rain: 4200, splashes: true, particles: 10, casings: true,
     lodBias: 1.3, physicsProps: true, ragdolls: true, decals: 160, waterDetail: 2, viewDistance: 420,
   },
-  ultra: {
-    id: 'ultra', label: 'Ultra', blurb: 'Native resolution, 4K shadow maps, ambient occlusion. For strong GPUs.',
+  'pc-ultra': {
+    id: 'pc-ultra', label: 'PC Ultra', family: 'pc', fallback: 'pc-high',
+    blurb: 'Native resolution, 4K shadow maps, ambient occlusion. For strong GPUs.',
     pixelBudget: 8.3, minDensity: 2, maxDensity: 4, aa: 'msaa4', sharpen: 0.1, aniso: 16,
     shadows: 4096, texSize: 1024, detailMaps: true, bloom: true, ssao: true, maxLights: 8, rain: 6500, splashes: true, particles: 12, casings: true,
     lodBias: 1.6, physicsProps: true, ragdolls: true, decals: 256, waterDetail: 2, viewDistance: 600,
   },
 };
 
-export const QUALITY_IDS: QualityId[] = ['performance', 'competitive', 'high', 'ultra'];
+export const QUALITY_IDS: QualityId[] = ['mobile-balanced', 'mobile-high', 'pc-performance', 'competitive', 'pc-high', 'pc-ultra'];
 
 /** Old stored profile ids -> new ones (settings written by earlier builds). */
-export function migrateQualityId(id: string): QualityId | 'auto' {
+export function migrateQualityId(id: string, mobile = false): QualityId | 'auto' {
   if (id === 'auto' || (QUALITY_IDS as string[]).includes(id)) return id as QualityId | 'auto';
-  if (id === 'medium') return 'competitive';
-  return 'performance'; // potato, low, anything unknown
+  if (id === 'medium' || id === 'competitive') return 'competitive';
+  if (id === 'high') return mobile ? 'mobile-high' : 'pc-high';
+  if (id === 'ultra') return mobile ? 'mobile-high' : 'pc-ultra';
+  return mobile ? 'mobile-balanced' : 'pc-performance'; // performance, potato, low, anything unknown
 }
 
 export interface DeviceInfo {
@@ -115,14 +143,14 @@ export function detectDevice(gl?: WebGL2RenderingContext | null): DeviceInfo {
 
 /** Picks a starting profile; the dynamic-resolution governor then adapts within its sharpness floor. */
 export function autoQuality(d: DeviceInfo): QualityId {
-  if (d.software) return 'performance';
+  if (d.software) return d.mobile ? 'mobile-balanced' : 'pc-performance';
   if (d.mobile) {
-    // Apple GPUs (iOS reports no deviceMemory) handle the competitive profile at a 1.8 MP budget.
-    if (/Apple/i.test(d.renderer) || (d.memory >= 6 && d.cores >= 8)) return 'competitive';
-    return 'performance';
+    // Apple GPUs (iOS reports no deviceMemory) and 8-core / 6 GB Android phones hold Mobile High.
+    if (/Apple/i.test(d.renderer) || (d.memory >= 6 && d.cores >= 8)) return 'mobile-high';
+    return 'mobile-balanced';
   }
   if (/Intel|UHD|Iris|Mali|Adreno/i.test(d.renderer)) return 'competitive';
-  return d.cores >= 8 ? 'high' : 'competitive';
+  return d.cores >= 8 ? 'pc-high' : 'competitive';
 }
 
 export interface DensityInput {

@@ -149,6 +149,11 @@ select option { background: #111923; }
 .seg button { all: unset; cursor: pointer; padding: 7px 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); border-right: 1px solid var(--line); }
 .seg button:last-child { border-right: 0; }
 .seg button.on { background: var(--accent); color: #1b0d03; }
+.seg.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); width: 100%; }
+.seg.grid button { text-align: center; border-bottom: 1px solid var(--line); }
+.set-row.stack { grid-template-columns: 1fr; gap: 10px; }
+.set-row.stack .ctl { justify-content: stretch; }
+@media (pointer: coarse) { .seg button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; } }
 .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .col { display: flex; flex-direction: column; gap: 12px; }
 .col > *, .screen > * { flex-shrink: 0; }
@@ -422,6 +427,9 @@ select option { background: #111923; }
   .menu-body { padding: 10px; }
   .screen { inset: 10px; overflow-y: auto; }
   .play-grid, .loadout-grid, .settings-wrap, .endscreen .grid2 { grid-template-columns: 1fr; }
+  .settings-wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+  .settings-tabs { flex-direction: row; overflow-x: auto; gap: 2px; scrollbar-width: none; }
+  .settings-tabs button { flex: none; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; font-size: 12px; }
   .player-chip .bar, .player-chip .tt { display: none; }
   .logo b { font-size: 16px; }
   .hud .minimap { width: 120px; height: 120px; }
@@ -430,6 +438,13 @@ select option { background: #111923; }
 @media (max-height: 520px) {
   .hud .minimap { width: 110px; height: 110px; }
   .hud .ammo .mag { font-size: 32px; }
+}
+/* Portrait phones: the top bar keeps callsign and credits, the event chip goes. */
+@media (max-width: 520px) {
+  .menu-top .chip { display: none; }
+  .logo span { display: none; }
+  .menu-top { min-width: 0; }
+  .set-row { grid-template-columns: minmax(0, 1fr) minmax(120px, 46%); gap: 10px; }
 }
 /* Landscape phones (e.g. 844×390): the whole Play screen fits, Deploy never scrolls away. */
 @media (max-height: 520px) and (min-width: 560px) {
@@ -448,6 +463,11 @@ select option { background: #111923; }
   .screen h2 { font-size: 15px; }
   .screen .sub { display: none; }
   .play-screen > h2 { display: none; }
+  /* settings: tabs as a narrow left rail so the options are visible without scrolling past them */
+  .settings-wrap { grid-template-columns: 148px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 10px; }
+  .settings-tabs { flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+  .settings-tabs button { min-height: 44px; padding: 0 10px; font-size: 11px; letter-spacing: .08em; }
+  .set-row { padding: 8px 4px; gap: 10px; }
   .play-screen .play-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; }
   .play-screen .col { gap: 8px; }
   .op-card { padding: 7px 12px; }

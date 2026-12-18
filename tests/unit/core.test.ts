@@ -460,8 +460,10 @@ describe('adaptive render resolution', () => {
       expect(d.floor).toBeGreaterThanOrEqual(QUALITY[id].minDensity - 1e-9);
     }
     // the old 'low' profile rendered this phone at 0.8 px per CSS px (27 % linear); every profile is now >= 1.25
-    expect(resolveDensity(QUALITY.performance, iphone).target).toBeGreaterThan(1.6);
-    expect(resolveDensity(QUALITY.ultra, iphone).target).toBe(3);
+    expect(resolveDensity(QUALITY['mobile-balanced'], iphone).target).toBeGreaterThanOrEqual(1.5);
+    expect(resolveDensity(QUALITY['pc-performance'], iphone).target).toBeGreaterThan(1.6);
+    expect(resolveDensity(QUALITY['mobile-high'], iphone).target).toBeGreaterThanOrEqual(2);
+    expect(resolveDensity(QUALITY['pc-ultra'], iphone).target).toBe(3);
   });
 
   it('keeps standard-DPR desktops at native resolution and respects the pixel budget on big screens', async () => {
@@ -469,17 +471,34 @@ describe('adaptive render resolution', () => {
     const desk = { cssWidth: 1920, cssHeight: 1080, dpr: 1, software: false, userScale: 1 };
     for (const q of Object.values(QUALITY)) expect(resolveDensity(q, desk).target).toBe(1);
     const retina = { cssWidth: 1512, cssHeight: 945, dpr: 2, software: false, userScale: 1 };
-    const perf = resolveDensity(QUALITY.performance, retina);
+    const perf = resolveDensity(QUALITY['pc-performance'], retina);
     expect(perf.target).toBeGreaterThanOrEqual(1.25);
     expect(perf.target).toBeLessThanOrEqual(2);
   });
 
   it('only the software rasteriser may go below native, and old profile ids migrate', async () => {
     const { QUALITY, resolveDensity, migrateQualityId } = await load();
-    const sw = resolveDensity(QUALITY.high, { cssWidth: 1280, cssHeight: 720, dpr: 1, software: true, userScale: 1 });
+    const sw = resolveDensity(QUALITY['pc-high'], { cssWidth: 1280, cssHeight: 720, dpr: 1, software: true, userScale: 1 });
     expect(sw.target).toBeLessThan(1);
-    expect(migrateQualityId('potato')).toBe('performance');
+    expect(migrateQualityId('potato')).toBe('pc-performance');
+    expect(migrateQualityId('performance', true)).toBe('mobile-balanced');
     expect(migrateQualityId('medium')).toBe('competitive');
-    expect(migrateQualityId('ultra')).toBe('ultra');
+    expect(migrateQualityId('high', true)).toBe('mobile-high');
+    expect(migrateQualityId('ultra')).toBe('pc-ultra');
+    expect(migrateQualityId('mobile-high')).toBe('mobile-high');
+  });
+
+  it('six profiles, each fallback chain ends without cycles, mobile profiles stay sharp', async () => {
+    const { QUALITY, QUALITY_IDS } = await load();
+    expect(QUALITY_IDS.length).toBe(6);
+    for (const id of QUALITY_IDS) {
+      expect(QUALITY[id].id).toBe(id);
+      const seen = new Set<string>();
+      for (let q: string | null = id; q; q = QUALITY[q as typeof id].fallback) {
+        expect(seen.has(q)).toBe(false);
+        seen.add(q);
+      }
+      if (QUALITY[id].family === 'mobile') expect(QUALITY[id].minDensity).toBeGreaterThanOrEqual(1.5);
+    }
   });
 });

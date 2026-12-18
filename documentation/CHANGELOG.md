@@ -3,6 +3,15 @@
 All dates 2026-12-18 (first development run). Newest first.
 
 ## 0.4.0 — asset manager, scanned materials, inside-out fix
+
+### Graphics profiles and mobile settings (v1.1 A1)
+- Six graphics profiles: Mobile Balanced, Mobile High, PC Performance, Competitive, PC High, PC Ultra.
+  Each has a `fallback` the frame-rate governor steps down to; old saved ids migrate by device type.
+  Auto picks Mobile High on Apple GPUs (86 % of native on an iPhone 15, floor 67 %).
+- Settings on phones: tabs become a left rail in landscape and a scrolling row in portrait; every
+  segmented button is at least 44 px tall on touch screens; the portrait header no longer overflows.
+- `MOBILE_RENDERING_AUDIT.md` with computed render sizes per device and profile.
+- Multiplayer test: walks four directions so a wall at the spawn cannot fail it (CI flake on 5b0d972).
 ### Added
 - Asset manager (`tools/asset-manager/am.mjs`): search, fetch, unpack (path-traversal guarded),
   inventory with SHA-256, glTF analysis (triangles, bounds, textures, skins, warnings), Blender

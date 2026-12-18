@@ -32,6 +32,7 @@ import {
 import { CREDITS, LICENSE_URL } from '../content/credits';
 import { audio } from '../audio/audio';
 import { resetProfile, saveProfile, saveSettings, type QualityId, type Settings } from '../core/store';
+import { QUALITY, QUALITY_IDS } from '../engine/quality';
 import { renderMinimap } from '../engine/mapRenderer';
 import type { Stage } from '../engine/stage';
 import type { MenuScene } from '../game/menuScene';
@@ -781,9 +782,12 @@ export function buildSettingsRows(
       ));
       break;
     case 'graphics': {
-      const q = seg([['auto', 'Auto'], ['performance', 'Performance'], ['competitive', 'Competitive'], ['high', 'High'], ['ultra', 'Ultra']], st.quality, (v) => set('quality', v as QualityId | 'auto'));
+      const q = seg([['auto', 'Auto'], ...QUALITY_IDS.map((id) => [id, QUALITY[id].label] as [string, string])], st.quality, (v) => set('quality', v as QualityId | 'auto'));
+      q.classList.add('grid');
       const cur = extra.stage?.renderer.quality;
-      rows.appendChild(setRow('Quality preset', `Auto picks a preset for your device${cur ? ` (now: ${cur.label} — ${cur.blurb})` : ''}. Resolution adapts to hold the frame rate but never drops below each preset's sharpness floor.`, q));
+      const row = setRow('Quality preset', `Auto picks a preset for your device${cur ? ` (now: ${cur.label} — ${cur.blurb})` : ''}. Resolution adapts to hold the frame rate but never drops below each preset's sharpness floor.`, q);
+      row.classList.add('stack');
+      rows.appendChild(row);
       slider('renderScale', 'Resolution scale', 'Multiplies the preset\'s pixel budget. 100% is recommended; the sharpness floor always applies.', 0.75, 1.5, 0.05, pct);
       tog('showFps', 'Render & performance overlay', 'Render resolution, DPR, scaling, FPS, frame time, draw calls, triangles, texture memory. Also F3.');
       const dev = extra.stage?.renderer.device;

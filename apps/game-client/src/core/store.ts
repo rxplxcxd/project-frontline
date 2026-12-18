@@ -1,10 +1,11 @@
 import { migrateProfile, newProfile, refreshChallenges, type Profile } from '@frontline/game-core';
+import { migrateQualityId } from '../engine/quality';
 
 /** Local (offline) persistence. Never trusted by an online server. */
 const PROFILE_KEY = 'frontline.profile.v2';
 const SETTINGS_KEY = 'frontline.settings.v1';
 
-export type QualityId = 'performance' | 'competitive' | 'high' | 'ultra';
+export type QualityId = 'mobile-balanced' | 'mobile-high' | 'pc-performance' | 'competitive' | 'pc-high' | 'pc-ultra';
 
 export interface Settings {
   quality: QualityId | 'auto';
@@ -92,10 +93,10 @@ export function loadSettings(): Settings {
   if (!raw) return { ...DEFAULT_SETTINGS };
   try {
     const s = { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) };
-    // Profiles were renamed (potato/low/medium -> performance/competitive); old render scales
-    // below 0.75 only made the 3D view blurry and are reset.
-    const q = String(s.quality);
-    if (q !== 'auto' && q !== 'performance' && q !== 'competitive' && q !== 'high' && q !== 'ultra') s.quality = q === 'medium' ? 'competitive' : 'performance';
+    // Profiles were renamed twice (potato/low/medium -> performance/competitive -> the six
+    // mobile/pc profiles); old render scales below 0.75 only made the 3D view blurry and are reset.
+    const mobile = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    s.quality = migrateQualityId(String(s.quality), mobile);
     if (!(s.renderScale >= 0.75 && s.renderScale <= 1.5)) s.renderScale = 1;
     return s;
   } catch {

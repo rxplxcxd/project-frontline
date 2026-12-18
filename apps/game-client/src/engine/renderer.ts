@@ -11,7 +11,7 @@ import {
   Vector3,
 } from './babylon';
 import type { Settings } from '../core/store';
-import { autoQuality, detectDevice, QUALITY, QUALITY_IDS, resolveDensity, type Density, type DeviceInfo, type QualityProfile } from './quality';
+import { autoQuality, detectDevice, QUALITY, resolveDensity, type Density, type DeviceInfo, type QualityProfile } from './quality';
 
 export interface RenderStats {
   api: string;
@@ -66,7 +66,7 @@ export class Renderer {
     this.device = detectDevice(gl);
     this.autoProfile = settings.quality === 'auto';
     const qid = settings.quality === 'auto' ? autoQuality(this.device) : settings.quality;
-    this.quality = QUALITY[qid] ?? QUALITY.performance;
+    this.quality = QUALITY[qid] ?? QUALITY['pc-performance'];
     this.userScale = settings.renderScale;
     this.applyScaling(true);
     this.engine.enableOfflineSupport = false;
@@ -203,8 +203,8 @@ export class Renderer {
         this.engine.setHardwareScalingLevel(1 / this.current);
         this.slowAtFloor = 0;
       } else if (this.autoProfile && !this.device.software && ++this.slowAtFloor >= 3) {
-        const i = QUALITY_IDS.indexOf(this.quality.id);
-        if (i > 0) this.setQuality(QUALITY[QUALITY_IDS[i - 1]!], true);
+        const down = this.quality.fallback;
+        if (down) this.setQuality(QUALITY[down], true);
         this.slowAtFloor = 0;
         this.governorCooldown = 4;
       }
