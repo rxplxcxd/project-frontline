@@ -1,0 +1,101 @@
+{
+ "bytes": 727440,
+ "assets": [
+  {
+   "asset": "p_c20",
+   "tris": 1428
+  },
+  {
+   "asset": "p_c40",
+   "tris": 1968
+  },
+  {
+   "asset": "p_c40_open",
+   "tris": 1696
+  },
+  {
+   "asset": "p_c20_open",
+   "tris": 1156
+  },
+  {
+   "asset": "p_barrel",
+   "tris": 424
+  },
+  {
+   "asset": "p_bottle",
+   "tris": 92
+  },
+  {
+   "asset": "p_cup",
+   "tris": 144
+  },
+  {
+   "asset": "p_chair",
+   "tris": 168
+  },
+  {
+   "asset": "p_monitor",
+   "tris": 80
+  },
+  {
+   "asset": "p_lifebuoy",
+   "tris": 368
+  },
+  {
+   "asset": "p_smallcrate",
+   "tris": 116
+  },
+  {
+   "asset": "p_extinguisher",
+   "tris": 140
+  },
+  {
+   "asset": "p_toolbox",
+   "tris": 100
+  },
+  {
+   "asset": "p_rope",
+   "tris": 1320
+  },
+  {
+   "asset": "p_gascyl",
+   "tris": 188
+  },
+  {
+   "asset": "p_lifeboat",
+   "tris": 620
+  },
+  {
+   "asset": "p_crane_jib",
+   "tris": 304
+  },
+  {
+   "asset": "p_bollard",
+   "tris": 188
+  },
+  {
+   "asset": "p_dogtag",
+   "tris": 236
+  },
+  {
+   "asset": "p_beacon",
+   "tris": 192
+  },
+  {
+   "asset": "p_fx_flood",
+   "tris": 68
+  },
+  {
+   "asset": "p_fx_bulkhead",
+   "tris": 368
+  },
+  {
+   "asset": "p_fx_hanging",
+   "tris": 356
+  },
+  {
+   "asset": "p_fx_nav",
+   "tris": 72
+  }
+ ]
+}

@@ -1,0 +1,364 @@
+"""
+Props, containers and light fixtures for Port Meridian maps.
+
+Everything goes into ONE file (props.glb) with a root node per asset named p_<type>,
+so the client loads a single request and instantiates by name. Origins sit at the
+asset's base unless noted (fixtures: at the light source).
+Containers: long axis along X, origin = bottom centre. Doors at Blender +X end.
+"""
+import json
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib"))
+import fl  # noqa: E402
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "apps", "game-client", "public", "assets", "props")
+CH, CW = 2.59, 2.44
+
+
+def M():
+    return {
+        "cont": fl.mat("container", "#ffffff", rough=0.62, metal=0.25),
+        "cframe": fl.mat("container_frame", "#d0d0d0", rough=0.55, metal=0.35),
+        "steel": fl.mat("steel", "#3a3f44", rough=0.45, metal=0.7),
+        "dark": fl.mat("dark", "#1b1d20", rough=0.5, metal=0.5),
+        "yellow": fl.mat("yellow", "#d6a419", rough=0.55, metal=0.3),
+        "orange": fl.mat("orange", "#e2581b", rough=0.5),
+        "red": fl.mat("red", "#a3241c", rough=0.5, metal=0.2),
+        "white": fl.mat("white", "#e7e7e2", rough=0.5),
+        "blue": fl.mat("blue", "#1f4f8a", rough=0.5, metal=0.2),
+        "wood": fl.mat("wood", "#8a6a45", rough=0.85),
+        "rubber": fl.mat("rubber", "#151515", rough=0.9),
+        "glass": fl.mat("glass", "#b9d6e8", rough=0.05, metal=0.0, alpha=0.35),
+        "bottle": fl.mat("bottle", "#2f6b3c", rough=0.1, alpha=0.7),
+        "lamp": fl.mat("lamp", "#fff2d0", rough=0.3, emission="#ffe2a8", emission_strength=6.0),
+        "lampcool": fl.mat("lampcool", "#e8f4ff", rough=0.3, emission="#d8ecff", emission_strength=8.0),
+        "screen": fl.mat("screen", "#0f2a2c", rough=0.2, emission="#2fd5c4", emission_strength=1.6),
+        "rope": fl.mat("rope", "#b59a62", rough=0.95),
+        "plastic": fl.mat("plastic", "#d9d4c4", rough=0.5),
+        "green": fl.mat("green", "#2f5b3a", rough=0.6, metal=0.2),
+        "tag": fl.mat("tag", "#c9cdd2", rough=0.3, metal=0.9),
+        "beacon": fl.mat("beacon", "#ffffff", rough=0.3, emission="#ffffff", emission_strength=3.0),
+    }
+
+
+def root(name):
+    return fl.empty("p_" + name)
+
+
+# --------------------------------------------------------------------------- containers
+
+def corrugated_side(name, length, y, m, parent, period=0.28, depth=0.035):
+    """Long side wall made of trapezoid ribs (outer face toward sign(y))."""
+    s = 1 if y > 0 else -1
+    n = int(length / period)
+    step = length / n
+    parts = []
+    for i in range(n):
+        x = -length / 2 + step * (i + 0.5)
+        # inner panel + raised rib alternately
+        if i % 2 == 0:
+            parts.append(fl.box(f"{name}_{i}", (step * 1.02, 0.02, CH - 0.24), (x, y, CH / 2), m, parent=parent))
+        else:
+            parts.append(fl.box(f"{name}_{i}", (step * 1.02, 0.02 + depth, CH - 0.24), (x, y + s * depth / 2, CH / 2), m, parent=parent, taper=(0.7, 1.0) if s > 0 else None))
+    return fl.join(parts, name)
+
+
+def container(name, length, m, open_=False):
+    r = root(name)
+    hl = length / 2
+    corr = []
+    corr.append(corrugated_side("side_a", length - 0.3, CW / 2 - 0.02, m["cont"], r))
+    corr.append(corrugated_side("side_b", length - 0.3, -CW / 2 + 0.02, m["cont"], r))
+    # roof with shallow dents
+    corr.append(fl.box("roof", (length - 0.3, CW - 0.2, 0.04), (0, 0, CH - 0.06), m["cont"], parent=r))
+    for i in range(int(length / 1.2)):
+        x = -hl + 0.6 + i * 1.2
+        corr.append(fl.box(f"roofrib_{i}", (0.18, CW - 0.24, 0.02), (x, 0, CH - 0.03), m["cont"], parent=r))
+    # front (blind) end – corrugated vertically
+    for i in range(0 if open_ else 8):
+        z = -CW / 2 + 0.15 + i * (CW - 0.3) / 7
+        corr.append(fl.box(f"front_{i}", (0.04 if i % 2 else 0.02, (CW - 0.3) / 7 * 1.02, CH - 0.24), (-hl + 0.04, z, CH / 2), m["cont"], parent=r))
+    fl.join(corr, "shell")
+    # frame: corner posts, rails, castings
+    fr = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            fr.append(fl.box(f"post_{sx}{sy}", (0.16, 0.16, CH), (sx * (hl - 0.08), sy * (CW / 2 - 0.08), CH / 2), m["cframe"], parent=r))
+            for z in (0.06, CH - 0.06):
+                fr.append(fl.box(f"cast_{sx}{sy}{z}", (0.18, 0.17, 0.12), (sx * (hl - 0.09), sy * (CW / 2 - 0.085), z), m["dark"], bevel=0.01, parent=r))
+        for z in (0.08, CH - 0.08):
+            fr.append(fl.box(f"rail_end_{sx}{z}", (0.12, CW - 0.2, 0.14), (sx * (hl - 0.06), 0, z), m["cframe"], parent=r))
+    for sy in (-1, 1):
+        for z in (0.08, CH - 0.06):
+            fr.append(fl.box(f"rail_{sy}{z}", (length - 0.3, 0.12, 0.13), (0, sy * (CW / 2 - 0.06), z), m["cframe"], parent=r))
+    # forklift pockets (20ft)
+    if length < 7:
+        for sy in (-1, 1):
+            for x in (-1.0, 1.0):
+                fr.append(fl.box(f"fork_{sy}{x}", (0.36, 0.02, 0.1), (x, sy * (CW / 2 + 0.005), 0.08), m["dark"], parent=r))
+    fl.join(fr, "frame")
+    # doors at +X
+    dx = hl - 0.03
+    dr = []
+    if open_:
+        # tunnel container: doors swung open against the sides at both ends
+        for ex in (-1, 1):
+            for sy in (-1, 1):
+                d = fl.box(f"door_{ex}{sy}", (CW / 2 - 0.1, 0.04, CH - 0.3), (ex * (hl + 0.02), sy * (CW / 2 + 0.06), CH / 2), m["cont"], parent=r)
+                d.location.x += ex * (CW / 4 - 0.05)
+    else:
+        for sy in (-1, 1):
+            dr.append(fl.box(f"door_{sy}", (0.04, CW / 2 - 0.09, CH - 0.3), (dx, sy * (CW / 4 - 0.01), CH / 2), m["cont"], parent=r))
+            for k in (0.35, 0.8):
+                z0 = sy * (CW / 4 - 0.01) + (k - 0.575) * (CW / 2 - 0.1)
+                dr.append(fl.cyl(f"rod_{sy}{k}", 0.018, CH - 0.25, (dx + 0.04, z0, CH / 2), m["dark"], axis="Z", verts=6, parent=r))
+                dr.append(fl.box(f"handle_{sy}{k}", (0.05, 0.03, 0.22), (dx + 0.06, z0 + 0.06, 1.1), m["dark"], parent=r))
+            for z in (0.4, 1.3, 2.2):
+                dr.append(fl.box(f"hinge_{sy}{z}", (0.05, 0.08, 0.1), (dx + 0.03, sy * (CW / 2 - 0.1), z), m["dark"], parent=r))
+    # floor (visible from open end)
+    fl.box("floor", (length - 0.2, CW - 0.2, 0.05), (0, 0, 0.14), m["wood"], parent=r)
+    return r
+
+
+# --------------------------------------------------------------------------- props
+
+def barrel(m):
+    r = root("barrel")
+    rings = [(0.0, 0.29, 0.29), (0.02, 0.3, 0.3), (0.3, 0.3, 0.3), (0.31, 0.31, 0.31), (0.33, 0.3, 0.3), (0.58, 0.3, 0.3), (0.59, 0.31, 0.31), (0.61, 0.3, 0.3), (0.86, 0.3, 0.3), (0.88, 0.29, 0.29)]
+    fl.loft("drum", rings, m["blue"], verts=20, parent=r)
+    fl.cyl("bung", 0.03, 0.02, (0.15, 0, 0.885), m["dark"], axis="Z", verts=8, parent=r)
+    return r
+
+
+def bottle(m):
+    r = root("bottle")
+    fl.loft("glass", [(0, 0.035, 0.035), (0.18, 0.036, 0.036), (0.22, 0.016, 0.016), (0.28, 0.013, 0.013)], m["bottle"], verts=12, parent=r)
+    return r
+
+
+def cup(m):
+    r = root("cup")
+    fl.loft("mug", [(0, 0.035, 0.035), (0.09, 0.04, 0.04)], m["white"], verts=12, parent=r)
+    fl.torus("handle", 0.025, 0.006, (0.045, 0, 0.045), m["white"], parent=r, rot=(math.pi / 2, 0, 0), seg=10, mseg=5)
+    return r
+
+
+def chair(m):
+    r = root("chair")
+    fl.box("seat", (0.44, 0.42, 0.05), (0, 0, 0.45), m["dark"], bevel=0.01, parent=r)
+    fl.box("back", (0.42, 0.04, 0.38), (0, 0.2, 0.72), m["dark"], bevel=0.01, parent=r)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            fl.cyl(f"leg{sx}{sy}", 0.012, 0.45, (sx * 0.19, sy * 0.18, 0.225), m["steel"], axis="Z", verts=6, parent=r)
+    return r
+
+
+def monitor(m):
+    r = root("monitor")
+    fl.box("base", (0.22, 0.16, 0.02), (0, 0, 0.01), m["dark"], parent=r)
+    fl.box("neck", (0.04, 0.03, 0.18), (0, 0.03, 0.1), m["dark"], parent=r)
+    fl.box("frame", (0.52, 0.04, 0.32), (0, 0.0, 0.32), m["dark"], bevel=0.005, parent=r)
+    fl.box("screen", (0.48, 0.005, 0.28), (0, -0.021, 0.32), m["screen"], parent=r)
+    return r
+
+
+def lifebuoy(m):
+    r = root("lifebuoy")
+    fl.torus("ring", 0.3, 0.07, (0, 0, 0), m["orange"], parent=r, rot=(math.pi / 2, 0, 0), seg=20, mseg=8)
+    for i in range(4):
+        a = i * math.pi / 2 + math.pi / 4
+        fl.box(f"band{i}", (0.09, 0.16, 0.16), (math.cos(a) * 0.3, 0, math.sin(a) * 0.3), m["white"], parent=r, rot=(0, -a, 0))
+    return r
+
+
+def smallcrate(m):
+    r = root("smallcrate")
+    fl.box("box", (0.6, 0.6, 0.6), (0, 0, 0.3), m["wood"], bevel=0.01, parent=r)
+    for z in (0.06, 0.54):
+        fl.box(f"slat{z}", (0.64, 0.64, 0.08), (0, 0, z), m["wood"], parent=r)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            fl.box(f"edge{sx}{sy}", (0.08, 0.08, 0.6), (sx * 0.29, sy * 0.29, 0.3), m["wood"], parent=r)
+    return r
+
+
+def extinguisher(m):
+    r = root("extinguisher")
+    fl.loft("tank", [(0, 0.075, 0.075), (0.5, 0.075, 0.075), (0.56, 0.05, 0.05), (0.6, 0.02, 0.02)], m["red"], verts=14, parent=r)
+    fl.box("valve", (0.08, 0.03, 0.05), (0, 0, 0.62), m["dark"], parent=r)
+    fl.cyl("hose", 0.012, 0.32, (0.08, 0, 0.45), m["rubber"], axis="Z", verts=6, parent=r)
+    return r
+
+
+def toolbox(m):
+    r = root("toolbox")
+    fl.box("body", (0.5, 0.22, 0.2), (0, 0, 0.1), m["red"], bevel=0.01, parent=r)
+    fl.box("lid", (0.5, 0.22, 0.05), (0, 0, 0.225), m["red"], bevel=0.01, parent=r)
+    fl.box("handle", (0.3, 0.03, 0.05), (0, 0, 0.27), m["dark"], parent=r)
+    return r
+
+
+def rope(m):
+    r = root("rope")
+    parts = []
+    for i in range(5):
+        parts.append(fl.torus(f"coil{i}", 0.42 - i * 0.025, 0.035, (0, 0, 0.035 + i * 0.06), m["rope"], parent=r, seg=22, mseg=6))
+    fl.join(parts, "coil")
+    return r
+
+
+def gascyl(m):
+    r = root("gascyl")
+    fl.loft("cyl", [(0, 0.11, 0.11), (1.25, 0.11, 0.11), (1.35, 0.06, 0.06), (1.4, 0.03, 0.03)], m["green"], verts=14, parent=r)
+    fl.cyl("cap", 0.035, 0.08, (0, 0, 1.44), m["steel"], axis="Z", verts=8, parent=r)
+    fl.loft("band", [(1.0, 0.113, 0.113), (1.08, 0.113, 0.113)], m["white"], verts=14, parent=r)
+    return r
+
+
+def lifeboat(m):
+    r = root("lifeboat")
+    L = 7.2
+
+    def hull_shape(t):
+        return t
+
+    rings = []
+    for i in range(9):
+        t = i / 8
+        x = -L / 2 + L * t
+        w = math.sin(math.pi * (0.08 + 0.84 * t)) * 1.25
+        rings.append((x, w))
+    # build hull as loft along X: use loft along Z then rotate
+    hull = fl.loft("hull", [(x, w, w * 0.9) for x, w in rings], m["orange"], verts=16, parent=r)
+    hull.rotation_euler = (0, math.pi / 2, 0)
+    hull.scale = (1.0, 1.0, 1.0)
+    hull.location = (0, 0, 1.2)
+    # flatten bottom by scaling: loft cross-section circle; scale z (Blender) after rotation → use object scale
+    hull.scale = (1.05, 1.0, 1.0)
+    fl.box("canopy", (L * 0.7, 2.0, 0.9), (0, 0, 2.15), m["orange"], bevel=0.35, segments=3, parent=r)
+    fl.box("rub", (L * 0.86, 2.55, 0.08), (0, 0, 1.25), m["white"], bevel=0.03, parent=r)
+    for i in range(5):
+        fl.box(f"win{i}", (0.35, 2.02, 0.22), (-1.6 + i * 0.8, 0, 2.3), m["glass"], parent=r)
+    fl.box("hatch", (0.9, 0.9, 0.12), (1.4, 0, 2.65), m["white"], bevel=0.04, parent=r)
+    return r
+
+
+def crane_jib(m):
+    """Boom pivot at origin, extending along Blender -Y (Babylon +Z), raised 24°."""
+    r = root("crane_jib")
+    L = 21.0
+    a = math.radians(24)
+    boom = fl.empty("boom", (0, 0, 0), r, rot=(-a, 0, 0))  # rotate about X so -Y end goes up
+    # lattice-ish box boom tapering
+    fl.box("chord", (0.9, L, 0.9), (0, -L / 2, 0), m["yellow"], parent=boom, taper=None)
+    for i in range(12):
+        y = -0.8 - i * (L - 1.6) / 11
+        fl.box(f"brace{i}", (1.0, 0.1, 1.0), (0, y, 0), m["dark"], parent=boom)
+    fl.box("head", (0.6, 0.8, 0.8), (0, -L - 0.2, 0), m["yellow"], bevel=0.05, parent=boom)
+    fl.cyl("sheave", 0.35, 0.3, (0, -L - 0.4, -0.1), m["dark"], axis="X", verts=12, parent=boom)
+    # hook cable hanging (in world vertical, approximate)
+    tip_y = -math.cos(a) * (L + 0.4)
+    tip_z = math.sin(a) * (L + 0.4) - 0.1
+    fl.cyl("cable", 0.02, 8.0, (0, tip_y, tip_z - 4.0), m["dark"], axis="Z", verts=5, parent=r)
+    fl.box("hook", (0.4, 0.4, 0.6), (0, tip_y, tip_z - 8.3), m["yellow"], bevel=0.05, parent=r)
+    return r
+
+
+def bollard(m):
+    r = root("bollard")
+    for sy in (-0.35, 0.35):
+        fl.cyl(f"post{sy}", 0.14, 0.55, (0, sy, 0.3), m["dark"], axis="Z", verts=12, parent=r, r2=0.12)
+        fl.cyl(f"cap{sy}", 0.18, 0.06, (0, sy, 0.6), m["dark"], axis="Z", verts=12, parent=r)
+    fl.box("plate", (0.5, 1.2, 0.06), (0, 0, 0.03), m["dark"], parent=r)
+    return r
+
+
+def dogtag(m):
+    r = root("dogtag")
+    fl.box("tag", (0.06, 0.004, 0.1), (0, 0, 0.0), m["tag"], bevel=0.01, segments=2, parent=r)
+    fl.torus("chain", 0.06, 0.004, (0, 0, 0.08), m["tag"], parent=r, rot=(math.pi / 2, 0, 0), seg=16, mseg=4)
+    return r
+
+
+def beacon(m):
+    """Capture-point beacon: tripod with emissive light ring (recoloured per owner)."""
+    r = root("beacon")
+    for i in range(3):
+        a = i * 2 * math.pi / 3
+        leg = fl.cyl(f"leg{i}", 0.025, 1.2, (math.cos(a) * 0.25, math.sin(a) * 0.25, 0.55), m["dark"], axis="Z", verts=6, parent=r)
+        leg.rotation_euler = (math.sin(a) * -0.35, math.cos(a) * 0.35, 0)
+    fl.cyl("mast", 0.05, 0.5, (0, 0, 1.3), m["steel"], axis="Z", verts=8, parent=r)
+    fl.cyl("light", 0.12, 0.25, (0, 0, 1.65), m["beacon"], axis="Z", verts=14, parent=r)
+    fl.cyl("cap", 0.14, 0.04, (0, 0, 1.8), m["dark"], axis="Z", verts=14, parent=r)
+    return r
+
+
+def fixture_flood(m):
+    r = root("fx_flood")
+    fl.box("housing", (0.5, 0.25, 0.4), (0, 0.12, 0), m["dark"], bevel=0.02, parent=r)
+    fl.box("lens", (0.44, 0.01, 0.34), (0, -0.005, 0), m["lampcool"], parent=r)
+    fl.box("yoke", (0.6, 0.05, 0.05), (0, 0.2, -0.25), m["dark"], parent=r)
+    return r
+
+
+def fixture_bulkhead(m):
+    r = root("fx_bulkhead")
+    fl.box("base", (0.3, 0.06, 0.2), (0, 0.05, 0), m["dark"], bevel=0.02, parent=r)
+    fl.sphere("globe", 0.1, (0, -0.02, 0), m["lamp"], scale=(1.3, 0.6, 0.85), parent=r)
+    for i in range(3):
+        fl.box(f"cage{i}", (0.02, 0.16, 0.2), (-0.1 + i * 0.1, -0.03, 0), m["dark"], parent=r)
+    return r
+
+
+def fixture_hanging(m):
+    r = root("fx_hanging")
+    fl.loft("shade", [(0.0, 0.2, 0.2), (0.12, 0.08, 0.08), (0.16, 0.03, 0.03)], m["dark"], verts=14, parent=r, cap=False)
+    fl.sphere("bulb", 0.05, (0, 0, 0.02), m["lamp"], parent=r)
+    fl.cyl("wire", 0.006, 1.6, (0, 0, 0.95), m["dark"], axis="Z", verts=4, parent=r)
+    return r
+
+
+def fixture_nav(m):
+    r = root("fx_nav")
+    fl.cyl("lens", 0.07, 0.14, (0, 0, 0), m["lamp"], axis="Z", verts=10, parent=r)
+    fl.cyl("cap", 0.08, 0.03, (0, 0, 0.085), m["dark"], axis="Z", verts=10, parent=r)
+    return r
+
+
+def build():
+    fl.reset()
+    m = M()
+    builders = [
+        lambda: container("c20", 6.06, m), lambda: container("c40", 12.19, m), lambda: container("c40_open", 12.19, m, True),
+        lambda: container("c20_open", 6.06, m, True),
+        lambda: barrel(m), lambda: bottle(m), lambda: cup(m), lambda: chair(m), lambda: monitor(m), lambda: lifebuoy(m),
+        lambda: smallcrate(m), lambda: extinguisher(m), lambda: toolbox(m), lambda: rope(m), lambda: gascyl(m),
+        lambda: lifeboat(m), lambda: crane_jib(m), lambda: bollard(m), lambda: dogtag(m), lambda: beacon(m),
+        lambda: fixture_flood(m), lambda: fixture_bulkhead(m), lambda: fixture_hanging(m), lambda: fixture_nav(m),
+    ]
+    report = []
+    for b in builders:
+        r = b()
+        before = fl.tri_count([o for o in fl.descendants(r) if o.type == "MESH"])
+        fl.consolidate(r, keep=())
+        report.append({"asset": r.name, "tris": before})
+    fl.finalize()
+    for o in fl.bpy.context.scene.objects:
+        if o.type == "MESH" and o.data.materials and o.data.materials[0].name in ("mat_container", "mat_container_frame", "mat_wood"):
+            fl.box_uv(o, 0.5)
+    size = fl.export_glb(os.path.join(OUT, "props.glb"), {"set": "port-meridian-props-v1"})
+    tris = fl.tri_count()
+    for r in report:
+        print(f"  {r['asset']}: {r['tris']} tris")
+    print(f"  props.glb total {tris} tris, {size // 1024} KB")
+    return report, size
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    rep, size = build()
+    with open(os.path.join(OUT, "_report.json"), "w") as fh:
+        json.dump({"bytes": size, "assets": rep}, fh, indent=1)

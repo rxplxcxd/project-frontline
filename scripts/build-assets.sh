@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Regenerates every procedural 3D asset with headless Blender (pip "bpy").
+# Setup once:  python3.13 -m venv ~/.venv-blender && ~/.venv-blender/bin/pip install bpy==5.3.1
+# Usage:       npm run assets            (or BLENDER_PY=/path/to/python bash scripts/build-assets.sh)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+PY="${BLENDER_PY:-$HOME/.venv-blender/bin/python}"
+if ! "$PY" -c "import bpy" 2>/dev/null; then
+  echo "bpy not importable with $PY – see header of this script" >&2
+  exit 1
+fi
+for gen in weapons character props; do
+  echo "== $gen"
+  "$PY" "blender/generators/$gen.py" 2>&1 | grep -v -E "Draco|meshopt|INFO|^\s*$" || true
+done
+echo "done – outputs in apps/game-client/public/assets/"
