@@ -76,20 +76,39 @@ async function main(): Promise<void> {
     for (let i = 0; i < 40 && !(me(a)?.al && me(b)?.al); i++) await sleep(100);
     check('both players spawned (server authority)', !!me(a)?.al && !!me(b)?.al);
 
-    // A walks forward for 2 s, B holds fire
+    // A walks for 2 s, half a second each forward, right, back and left, so a wall next
+    // to the spawn cannot pin it (spawns on the ship sit 1–3 m from bulkheads, which
+    // made a straight walk stop after ~1 m on slow CI runners); B holds fire. Movement is measured as the path the server
+    // reported while A was alive; a step over 2 m between snapshots is a respawn
+    // teleport, not movement, and is left out.
     const start = me(a)!;
     const yaw = start.yaw;
     const t0 = Date.now();
-    let firstAck = me(a)!.ack;
+    const firstAck = start.ack;
+    const snap0 = a.snaps.length;
     while (Date.now() - t0 < 2000) {
-      a.room.send('in', [encodeInput(++a.seq, 1, 0, yaw, 0, 0, 0)]);
+      const phase = Math.min(3, Math.floor((Date.now() - t0) / 500));
+      const [f, r] = ([[1, 0], [0, 1], [-1, 0], [0, -1]] as const)[phase]!;
+      a.room.send('in', [encodeInput(++a.seq, f, r, yaw, 0, 0, 0)]);
       b.room.send('in', [encodeInput(++b.seq, 0, 0, me(b)?.yaw ?? 0, 0, Btn.FIRE, 0)]);
       await sleep(1000 / 60);
     }
     await sleep(300);
     const end = me(a)!;
-    const moved = Math.hypot(end.x - start.x, end.z - start.z);
-    check('server moves player from inputs', moved > 2 && moved < 16, `moved ${moved.toFixed(2)} m in 2 s`);
+    let moved = 0;
+    let deaths = 0;
+    let prev: { x: number; z: number; al: boolean } | undefined;
+    for (const s of a.snaps.slice(snap0)) {
+      const p = s.players.find((x) => x.id === a.welcome.you);
+      if (!p) continue;
+      if (prev && prev.al && !p.al) deaths++;
+      if (prev && prev.al && p.al) {
+        const step = Math.hypot(p.x - prev.x, p.z - prev.z);
+        if (step < 2) moved += step;
+      }
+      prev = p;
+    }
+    check('server moves player from inputs', moved > 2 && moved < 16, `path ${moved.toFixed(2)} m in 2 s, straight-line ${Math.hypot(end.x - start.x, end.z - start.z).toFixed(2)} m, deaths ${deaths}`);
     check('input sequence acknowledged', end.ack > firstAck && end.ack <= a.seq, `ack ${firstAck} → ${end.ack} (sent ${a.seq})`);
     const bShotsSeenByA = a.snaps.flatMap((s) => s.ev).filter((e) => e.t === 'shot' && e.id === b.welcome.you).length;
     check("other client's shots replicate as events", bShotsSeenByA > 0, `${bShotsSeenByA} shot events from Bravo seen by Alpha`);
