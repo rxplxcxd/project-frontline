@@ -10,11 +10,12 @@ Policy: `documentation/ASSET_PIPELINE.md`. Last audit: 2026-12-18.
 | 3D models (GLB) | 1 of 20 (`operator_ubc`) | body and 14 animation clips from Quaternius UBC + UAL, clothing and gear fitted by `blender/importers/operator_ubc.py` | CC0 1.0 (body, clips) + project-original (gear) |
 | 3D models (GLB) | 4 of 20 (`w_kv7`, `a_ranger`, `a_vgrip`, `a_suppressor`) | cut from “AR-15 3D Model – Game-Ready Rifle Asset” by Ace 3D via `blender/importers/ar15.py` | CC BY 4.0 (attribution in-game: Settings → Credits) |
 | Icons | 3 (SVG + 2 PNG) | hand-written SVG, rasterised locally | project-original |
-| Textures | all | generated at runtime (`engine/textures.ts`) | project-original |
+| Textures (scans) | 6 sets × 2 sizes + 2 detail maps (`public/assets/textures/`) | Poly Haven photo scans, resized and packed by `tools/asset-manager/prep_textures.py` | CC0 1.0 |
+| Textures (procedural) | every other material, plus fallback if a scan fails to load | generated at runtime (`engine/textures.ts`) | project-original |
 | Audio & music | all | synthesized at runtime (`audio/synth.ts`) | project-original |
 | Level geometry | Blackwater, Dead Freight | TypeScript map builders | project-original |
 | Fonts | none bundled | system font stack (Segoe UI/Inter/system-ui…, falls back per OS) | n/a |
-| External downloaded assets | **3 shipped** (AR-15; Quaternius UBC and UAL), 2 rejected/deferred | see register below | see register |
+| External downloaded assets | **10 shipped** (AR-15; Quaternius UBC and UAL; 7 Poly Haven scans), 1 accepted for later, 5 rejected/deferred | see registers below and `content/asset-library.json` | see register |
 
 ## Third-party software shipped or used to build
 | Package | License | Role |
@@ -48,3 +49,23 @@ bypass, no extracted game assets.
 | FREE FPS Arms | BAMEN, Sketchfab | CC BY 4.0 | yes (inspected only, not in the repo) | **Deferred.** No animations, and the glb has a 100× scale mismatch between bones and mesh. FP arms will come from the UBC body instead so first- and third-person match. |
 | Mixamo animations | Adobe | Mixamo terms (account required) | no | **Not used.** Needs an Adobe login; only with the owner's own account and explicit go-ahead. No credentials are stored anywhere. |
 | Ultimate Guns Pack | Quaternius (Google Drive folder) | CC0 | not yet | Pending. Low-poly style; would need a review against the grounded look before use. |
+
+## Texture register (v1.1 Milestone B, 2026-12-18)
+Fetched with `tools/asset-manager/am.mjs fetch polyhaven:<slug>` through the public Poly Haven API
+(no account). Poly Haven publishes everything as CC0 1.0 (polyhaven.com/license); attribution is
+optional and given anyway in Settings → Credits. Per-file hashes are in `asset-manifest.json`
+(`tex-*`), the downloaded originals and their hashes in `asset-library.json`.
+
+| Scan | Author | Used as | Runtime files | Status |
+|---|---|---|---|---|
+| Concrete Floor 02 | Rob Tuytel | `concrete` (3 m repeat) + source of `detail_mineral.png` | `textures/concrete/`, `detail_mineral.png` | **Shipped** |
+| Red Brick 03 | Rob Tuytel | `brick` (1.25 m repeat, ~7.5 cm courses) | `textures/brick/` | **Shipped** |
+| Corrugated Iron 02 | Jenelle van Heerden, Sergej Majboroda | `corrugated` (2.7 m repeat) | `textures/corrugated/` | **Shipped** |
+| Asphalt 02 | Rob Tuytel | `asphalt` (4 m repeat) | `textures/asphalt/` | **Shipped** |
+| Rocks Ground 02 | Rob Tuytel | `gravel` ground (2.5 m repeat) | `textures/gravel/` | **Shipped** |
+| Weathered Brown Planks | Dimitrios Savva, Rico Cilliers | `crate` wood (1.8 m repeat) | `textures/crate/` | **Shipped** |
+| Rusty Metal 02 | Rob Tuytel | detail map on painted-steel materials (hull, deck, wagons, interiors) | `detail_metal.png` | **Shipped** |
+| Concrete Wall 003 | Dimitrios Savva, Rico Cilliers | – | – | Deferred (overlaps Concrete Floor 02; for Meridian Island walls) |
+| Painted Metal Shutter | Dario Barresi, Rico Cilliers, Charlotte Baglioni | – | – | Deferred (needs a shutter mesh) |
+| Metal Plate | Rob Tuytel | – | – | Deferred (needs a tread-plate material slot) |
+| Survival Game Prop/Asset Pack (Sketchfab 419ed247…) | cha (Sketchfab) | – | not shipped yet | Accepted (CC BY 4.0, 25 objects, 19k tris), to become loot props in Milestone D |

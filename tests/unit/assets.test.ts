@@ -4,8 +4,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// The asset license database must cover every shipped model, byte for byte (ASSET_PIPELINE.md:
-// "Add to asset-manifest.json in the same commit as the file").
+// The asset license database must cover every shipped model and texture, byte for byte
+// (ASSET_PIPELINE.md: "Add to asset-manifest.json in the same commit as the file").
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const ASSETS = join(ROOT, 'apps/game-client/public/assets');
 
@@ -32,10 +32,11 @@ function walk(dir: string): string[] {
 describe('asset manifest', () => {
   const byPath = new Map(manifest.assets.map((a) => [a.path, a]));
 
-  it('lists every shipped model with its current hash and size', () => {
-    const models = walk(ASSETS).filter((p) => p.endsWith('.glb'));
-    expect(models.length).toBeGreaterThan(0);
-    for (const abs of models) {
+  it('lists every shipped model and texture with its current hash and size', () => {
+    const files = walk(ASSETS).filter((p) => /\.(glb|gltf|bin|jpe?g|png|webp|ktx2)$/i.test(p));
+    expect(files.filter((p) => p.endsWith('.glb')).length).toBeGreaterThan(0);
+    expect(files.filter((p) => /\.(jpe?g|png)$/i.test(p)).length).toBeGreaterThan(0);
+    for (const abs of files) {
       const rel = relative(ROOT, abs).split('\\').join('/');
       const e = byPath.get(rel);
       expect(e, `${rel} missing from content/asset-manifest.json`).toBeDefined();

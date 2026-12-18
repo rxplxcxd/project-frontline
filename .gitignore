@@ -11,3 +11,4 @@ blender/.cache/
 .DS_Store
 tests/browser/out/
 __pycache__/
+.asset-cache/

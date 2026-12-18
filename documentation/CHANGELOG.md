@@ -2,6 +2,26 @@
 
 All dates 2026-12-18 (first development run). Newest first.
 
+## 0.4.0 — asset manager, scanned materials, inside-out fix
+### Added
+- Asset manager (`tools/asset-manager/am.mjs`): search, fetch, unpack (path-traversal guarded),
+  inventory with SHA-256, glTF analysis (triangles, bounds, textures, skins, warnings), Blender
+  preview renders, duplicate detection, license gate (nothing is accepted without a recorded
+  license; NC/ND/SA Sketchfab licenses are refused), and a generated report table. Database:
+  `content/asset-library.json`. Adapters: Poly Haven, ambientCG, Sketchfab (token as network
+  secret, never in the repo), direct URL with manual license fields; 3dassets.dev pending network
+  access.
+- Six CC0 Poly Haven scans replace the procedural concrete, brick, corrugated iron, asphalt, gravel
+  and crate wood (1024 px; 512 px on the Performance and Competitive profiles). The procedural
+  painter stays as fallback if a file fails to load.
+- Scan-derived detail maps (Babylon detail-map layout) on painted-steel and mineral procedural
+  materials, so hulls, decks, wagons and interiors stay crisp up close.
+- Unit test now holds every shipped texture to its manifest hash and size, not only models.
+### Fixed
+- Every map box rendered inside-out: the quad winding in `mapRenderer` made back-face culling
+  drop the outward faces. The Dead Freight yard floor showed as a flat colour, crates looked like
+  open boxes, decks and walls were lit from the wrong side (QUALITY_AUDIT #18).
+
 ## 0.3.0 — skeletal characters
 ### Changed
 - Third-person operators are now a skinned 65-bone body (Quaternius Universal Base Characters,

@@ -18,7 +18,7 @@ import {
 } from './babylon';
 import { CONTAINER_H, CONTAINER_W, type CollisionWorld, type ContainerPlacement, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
 import { HIDDEN_Y, linColor, type BakedPart, type Templates } from './assets';
-import { TEX_METRES, type MaterialLibrary } from './materials';
+import type { MaterialLibrary } from './materials';
 import type { QualityProfile } from './quality';
 
 const CHUNK = 16;
@@ -139,7 +139,7 @@ export class MapRenderer {
     const x0 = b.min.x, y0 = b.min.y, z0 = b.min.z, x1 = b.max.x, y1 = b.max.y, z1 = b.max.z;
     c.min.minimizeInPlaceFromFloats(x0, y0, z0);
     c.max.maximizeInPlaceFromFloats(x1, y1, z1);
-    const s = (b.uv ?? 1) / (TEX_METRES[b.vis] ?? 4);
+    const s = (b.uv ?? 1) / this.mats.metres(b.vis);
     const h = y1 - y0;
     // fake AO: darker at the base of tall surfaces and in the hold
     const holdK = y1 < -1 ? 0.82 : 1;
@@ -154,7 +154,9 @@ export class MapRenderer {
         const k = cols[i]!;
         c.col.push(k, k, k, 1);
       }
-      c.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      // Winding that makes the outward side the front face under Babylon's left-handed default.
+      // The previous order culled every outward face, so all map boxes rendered inside-out.
+      c.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
     };
     // +Y top
     face([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], [0, 1, 0], [[x0 * s, z0 * s], [x0 * s, z1 * s], [x1 * s, z1 * s], [x1 * s, z0 * s]], [aoTop, aoTop, aoTop, aoTop]);

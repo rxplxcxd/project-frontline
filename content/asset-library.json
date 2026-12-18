@@ -1,0 +1,1065 @@
+{
+ "version": 1,
+ "policy": "content/ASSET_LICENSES.md",
+ "entries": [
+  {
+   "id": "polyhaven:asphalt_02",
+   "source": "polyhaven",
+   "title": "Asphalt 02",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/asphalt_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 4888356,
+   "downloads": [
+    {
+     "name": "asphalt_02_1k.gltf",
+     "bytes": 2683,
+     "sha256": "533d51d5de1c7f7f7b9ec2cb93aa840b731acd29de09ff6b924afc46bb87acfd"
+    },
+    {
+     "name": "textures/asphalt_02_nor_gl_1k.jpg",
+     "bytes": 1240122,
+     "sha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3"
+    },
+    {
+     "name": "textures/asphalt_02_diff_1k.jpg",
+     "bytes": 731707,
+     "sha256": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed"
+    },
+    {
+     "name": "asphalt_02.bin",
+     "bytes": 2369812,
+     "sha256": "7447a3094b6ab987e720ccd0555a87fc6f336c28f1ab3213ea7e1e94d510135e"
+    },
+    {
+     "name": "textures/asphalt_02_rough_1k.jpg",
+     "bytes": 544032,
+     "sha256": "70ba3edc65525eb4dc366cf010ca7ae0bd34e0251ff0225c2dad627a873d0712"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4888356,
+   "files": [
+    {
+     "path": "asphalt_02_1k.gltf",
+     "bytes": 2683,
+     "sha256": "533d51d5de1c7f7f7b9ec2cb93aa840b731acd29de09ff6b924afc46bb87acfd"
+    },
+    {
+     "path": "textures/asphalt_02_diff_1k.jpg",
+     "bytes": 731707,
+     "sha256": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed"
+    },
+    {
+     "path": "textures/asphalt_02_nor_gl_1k.jpg",
+     "bytes": 1240122,
+     "sha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3"
+    },
+    {
+     "path": "textures/asphalt_02_rough_1k.jpg",
+     "bytes": 544032,
+     "sha256": "70ba3edc65525eb4dc366cf010ca7ae0bd34e0251ff0225c2dad627a873d0712"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    3000.000238418579,
+    3000
+   ],
+   "category": "terrain, road, man made, outdoor, floor",
+   "status": "integrated",
+   "preview": "documentation/assets/previews/polyhaven__asphalt_02.jpg",
+   "previewInfo": [
+    {
+     "file": "asphalt_02_1k.gltf",
+     "bounds_m": [
+      3.014,
+      3.022,
+      3.037
+     ],
+     "triangles": 107389,
+     "objects": 1
+    }
+   ],
+   "reason": "Scan for the 'asphalt' map material (4 m repeat)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/asphalt/"
+   ]
+  },
+  {
+   "id": "polyhaven:concrete_floor_02",
+   "source": "polyhaven",
+   "title": "Concrete Floor 02",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/concrete_floor_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 3660545,
+   "downloads": [
+    {
+     "name": "concrete_floor_02_1k.gltf",
+     "bytes": 3585,
+     "sha256": "6e2ed1282e159c54f6fef1dfc937d7399937dbef8735acf57361f7cd9fa22b1d"
+    },
+    {
+     "name": "textures/concrete_floor_02_rough_1k.jpg",
+     "bytes": 318550,
+     "sha256": "c7f026a611b7859903c61ec7fd4574944157223e9e7796413dd6e2a66eaeac7a"
+    },
+    {
+     "name": "textures/concrete_floor_02_diff_1k.jpg",
+     "bytes": 776097,
+     "sha256": "6db84a6d87dc50508b9d134d6fbd2b7e876b8081a5f43a118a249ca18de73af5"
+    },
+    {
+     "name": "concrete_floor_02.bin",
+     "bytes": 2369556,
+     "sha256": "f9a7878eca8745f000989b17d110b782b1308b5cdacc733d5c473da312a333d5"
+    },
+    {
+     "name": "textures/concrete_floor_02_nor_gl_1k.jpg",
+     "bytes": 192757,
+     "sha256": "fcda391b57a816d646ae15544688be53790478da5cd48dbe514b3c6901415e61"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 3660545,
+   "files": [
+    {
+     "path": "concrete_floor_02_1k.gltf",
+     "bytes": 3585,
+     "sha256": "6e2ed1282e159c54f6fef1dfc937d7399937dbef8735acf57361f7cd9fa22b1d"
+    },
+    {
+     "path": "textures/concrete_floor_02_diff_1k.jpg",
+     "bytes": 776097,
+     "sha256": "6db84a6d87dc50508b9d134d6fbd2b7e876b8081a5f43a118a249ca18de73af5"
+    },
+    {
+     "path": "textures/concrete_floor_02_nor_gl_1k.jpg",
+     "bytes": 192757,
+     "sha256": "fcda391b57a816d646ae15544688be53790478da5cd48dbe514b3c6901415e61"
+    },
+    {
+     "path": "textures/concrete_floor_02_rough_1k.jpg",
+     "bytes": 318550,
+     "sha256": "c7f026a611b7859903c61ec7fd4574944157223e9e7796413dd6e2a66eaeac7a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "concrete, plaster-concrete, dirty, man made, outdoor, indoor, wall, floor",
+   "status": "integrated",
+   "preview": "documentation/assets/previews/polyhaven__concrete_floor_02.jpg",
+   "previewInfo": [
+    {
+     "file": "concrete_floor_02_1k.gltf",
+     "bounds_m": [
+      1.992,
+      2.009,
+      2.006
+     ],
+     "triangles": 107390,
+     "objects": 1
+    }
+   ],
+   "reason": "Scan for the 'concrete' map material (3 m repeat) and source of detail_mineral.png",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/concrete/",
+    "apps/game-client/public/assets/textures/detail_mineral.png"
+   ]
+  },
+  {
+   "id": "polyhaven:concrete_wall_003",
+   "source": "polyhaven",
+   "title": "Concrete Wall 003",
+   "author": "Dimitrios Savva, Rico Cilliers",
+   "url": "https://polyhaven.com/a/concrete_wall_003",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 3124302,
+   "downloads": [
+    {
+     "name": "concrete_wall_003_1k.gltf",
+     "bytes": 3370,
+     "sha256": "89ebdc13eb2feae6355484d402ac3228c3ca1e496d2eef7cdafa434e9909b2ce"
+    },
+    {
+     "name": "textures/concrete_wall_003_nor_gl_1k.jpg",
+     "bytes": 228062,
+     "sha256": "9ab358a9d51aa2a361103cf6587ee0b598fa57ad8f38b40cccc8015b867938ac"
+    },
+    {
+     "name": "textures/concrete_wall_003_rough_1k.jpg",
+     "bytes": 258206,
+     "sha256": "dca206a636ecca1ced60fb66bc0ec15d71b3c611179fec6ee5dad96786efcc25"
+    },
+    {
+     "name": "textures/concrete_wall_003_diff_1k.jpg",
+     "bytes": 264756,
+     "sha256": "7d1d4b9f5ed1aa3e6385ef3232e26e123a3dac5f364e44f9f34784e39bf8d6bb"
+    },
+    {
+     "name": "concrete_wall_003.bin",
+     "bytes": 2369908,
+     "sha256": "7d904ce2ea4083694056d2104d77171c43e8da61885c0d0d61c82296ae5b5fb4"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 3124302,
+   "files": [
+    {
+     "path": "concrete_wall_003_1k.gltf",
+     "bytes": 3370,
+     "sha256": "89ebdc13eb2feae6355484d402ac3228c3ca1e496d2eef7cdafa434e9909b2ce"
+    },
+    {
+     "path": "textures/concrete_wall_003_diff_1k.jpg",
+     "bytes": 264756,
+     "sha256": "7d1d4b9f5ed1aa3e6385ef3232e26e123a3dac5f364e44f9f34784e39bf8d6bb"
+    },
+    {
+     "path": "textures/concrete_wall_003_nor_gl_1k.jpg",
+     "bytes": 228062,
+     "sha256": "9ab358a9d51aa2a361103cf6587ee0b598fa57ad8f38b40cccc8015b867938ac"
+    },
+    {
+     "path": "textures/concrete_wall_003_rough_1k.jpg",
+     "bytes": 258206,
+     "sha256": "dca206a636ecca1ced60fb66bc0ec15d71b3c611179fec6ee5dad96786efcc25"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    3000,
+    3000.000238418579
+   ],
+   "category": "man made, wall, concrete, plaster, outdoor, dirty, plaster-concrete",
+   "status": "deferred",
+   "preview": "documentation/assets/previews/polyhaven__concrete_wall_003.jpg",
+   "previewInfo": [
+    {
+     "file": "concrete_wall_003_1k.gltf",
+     "bounds_m": [
+      3.021,
+      3.02,
+      3.067
+     ],
+     "triangles": 107390,
+     "objects": 1
+    }
+   ],
+   "reason": "Overlaps concrete_floor_02; kept as an alternative for wall-only concrete on Meridian Island"
+  },
+  {
+   "id": "polyhaven:corrugated_iron_02",
+   "source": "polyhaven",
+   "title": "Corrugated Iron 02",
+   "author": "Jenelle van Heerden, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/corrugated_iron_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 4331857,
+   "downloads": [
+    {
+     "name": "corrugated_iron_02_1k.gltf",
+     "bytes": 2825,
+     "sha256": "72fb7201ea1fa6fa01ce8cb8afcbc14171c54be2b457a44f5b96cb21f7e8d13f"
+    },
+    {
+     "name": "textures/corrugated_iron_02_nor_gl_1k.jpg",
+     "bytes": 489773,
+     "sha256": "9743c93668689c36a67e9c4dc8d6a0870fe91202f82dcdaf70ddc330c12f9ecb"
+    },
+    {
+     "name": "textures/corrugated_iron_02_diff_1k.jpg",
+     "bytes": 568492,
+     "sha256": "7a7b43099d015c1b08ebb175da5965caeae44b86de65a727b3fffa20a7c69a93"
+    },
+    {
+     "name": "textures/corrugated_iron_02_arm_1k.jpg",
+     "bytes": 904443,
+     "sha256": "da4197f5b3e199ef693082836ca803f9d5cad2b4998a1c1c3dc4ac384f93a890"
+    },
+    {
+     "name": "corrugated_iron_02.bin",
+     "bytes": 2366324,
+     "sha256": "7dc83bd53423aac60622e4ae0f254dd66e678655cbc6c14db0ad1c94572a6ab6"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4331857,
+   "files": [
+    {
+     "path": "corrugated_iron_02_1k.gltf",
+     "bytes": 2825,
+     "sha256": "72fb7201ea1fa6fa01ce8cb8afcbc14171c54be2b457a44f5b96cb21f7e8d13f"
+    },
+    {
+     "path": "textures/corrugated_iron_02_arm_1k.jpg",
+     "bytes": 904443,
+     "sha256": "da4197f5b3e199ef693082836ca803f9d5cad2b4998a1c1c3dc4ac384f93a890"
+    },
+    {
+     "path": "textures/corrugated_iron_02_diff_1k.jpg",
+     "bytes": 568492,
+     "sha256": "7a7b43099d015c1b08ebb175da5965caeae44b86de65a727b3fffa20a7c69a93"
+    },
+    {
+     "path": "textures/corrugated_iron_02_nor_gl_1k.jpg",
+     "bytes": 489773,
+     "sha256": "9743c93668689c36a67e9c4dc8d6a0870fe91202f82dcdaf70ddc330c12f9ecb"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2700.000047683716,
+    2700.000047683716
+   ],
+   "category": "man made, wall, metal",
+   "status": "integrated",
+   "preview": "documentation/assets/previews/polyhaven__corrugated_iron_02.jpg",
+   "previewInfo": [
+    {
+     "file": "corrugated_iron_02_1k.gltf",
+     "bounds_m": [
+      2.709,
+      2.711,
+      2.71
+     ],
+     "triangles": 107390,
+     "objects": 1
+    }
+   ],
+   "reason": "Scan for the 'corrugated' map material (2.7 m repeat)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/corrugated/"
+   ]
+  },
+  {
+   "id": "polyhaven:metal_plate",
+   "source": "polyhaven",
+   "title": "Metal Plate",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/metal_plate",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 4609650,
+   "downloads": [
+    {
+     "name": "metal_plate_1k.gltf",
+     "bytes": 2699,
+     "sha256": "82e0630226b45f6f886aba03746831e369484e169771719a5a55043423ad72f1"
+    },
+    {
+     "name": "textures/metal_plate_nor_gl_1k.jpg",
+     "bytes": 770307,
+     "sha256": "994f851a84d52b51e97906021a1b7070ee6eac9a789fef041132268de47d8e6b"
+    },
+    {
+     "name": "textures/metal_plate_diff_1k.jpg",
+     "bytes": 692234,
+     "sha256": "c6b6739eac2c75ccc898e753d7833df24eafbdb9aa92fb6eabfb92abd1a680a5"
+    },
+    {
+     "name": "textures/metal_plate_rough_1k.jpg",
+     "bytes": 775206,
+     "sha256": "756308485ce742a52831453c296452f48cf0adead7d85adfffd34c08dce23ec1"
+    },
+    {
+     "name": "metal_plate.bin",
+     "bytes": 2369204,
+     "sha256": "4af3928b2c196b5a34d41436547aa7b2e39358d6c5101918943d464e2be5a6a0"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4609650,
+   "files": [
+    {
+     "path": "metal_plate_1k.gltf",
+     "bytes": 2699,
+     "sha256": "82e0630226b45f6f886aba03746831e369484e169771719a5a55043423ad72f1"
+    },
+    {
+     "path": "textures/metal_plate_diff_1k.jpg",
+     "bytes": 692234,
+     "sha256": "c6b6739eac2c75ccc898e753d7833df24eafbdb9aa92fb6eabfb92abd1a680a5"
+    },
+    {
+     "path": "textures/metal_plate_nor_gl_1k.jpg",
+     "bytes": 770307,
+     "sha256": "994f851a84d52b51e97906021a1b7070ee6eac9a789fef041132268de47d8e6b"
+    },
+    {
+     "path": "textures/metal_plate_rough_1k.jpg",
+     "bytes": 775206,
+     "sha256": "756308485ce742a52831453c296452f48cf0adead7d85adfffd34c08dce23ec1"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    500,
+    500
+   ],
+   "category": "metal, floor, man made, indoor, outdoor, dirty",
+   "status": "deferred",
+   "preview": "documentation/assets/previews/polyhaven__metal_plate.jpg",
+   "previewInfo": [
+    {
+     "file": "metal_plate_1k.gltf",
+     "bounds_m": [
+      0.505,
+      0.507,
+      0.51
+     ],
+     "triangles": 107390,
+     "objects": 1
+    }
+   ],
+   "reason": "Diamond plate reads well but needs a dedicated 'tread plate' material slot (stairs, flatcar decks)"
+  },
+  {
+   "id": "polyhaven:painted_metal_shutter",
+   "source": "polyhaven",
+   "title": "Painted Metal Shutter",
+   "author": "Dario Barresi, Rico Cilliers, Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/painted_metal_shutter",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 4282332,
+   "downloads": [
+    {
+     "name": "painted_metal_shutter_1k.gltf",
+     "bytes": 2773,
+     "sha256": "418a44df42dbfe15de324a5911ff73330367bc9d2a92b3612212f663b46e2853"
+    },
+    {
+     "name": "textures/painted_metal_shutter_diff_1k.jpg",
+     "bytes": 627333,
+     "sha256": "278394aabcb5a5bd560d9904358682acc5af23666b22bd1f12558789da4aa4d2"
+    },
+    {
+     "name": "textures/painted_metal_shutter_rough_1k.jpg",
+     "bytes": 547880,
+     "sha256": "bb32b8783a96b33e5807ecfdc242b69a08f0aeec4e0609f5dc9be62890ed88f2"
+    },
+    {
+     "name": "painted_metal_shutter.bin",
+     "bytes": 2373620,
+     "sha256": "b2b13ff94e1ae531695b20c4f7859e0bf0f96be8056ee63c1de293e1eaad1850"
+    },
+    {
+     "name": "textures/painted_metal_shutter_nor_gl_1k.jpg",
+     "bytes": 730726,
+     "sha256": "7545d778669c55e3e9bdc89355ce7190077c3ffdfb324e988ff9803a5bae5a46"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4282332,
+   "files": [
+    {
+     "path": "painted_metal_shutter_1k.gltf",
+     "bytes": 2773,
+     "sha256": "418a44df42dbfe15de324a5911ff73330367bc9d2a92b3612212f663b46e2853"
+    },
+    {
+     "path": "textures/painted_metal_shutter_diff_1k.jpg",
+     "bytes": 627333,
+     "sha256": "278394aabcb5a5bd560d9904358682acc5af23666b22bd1f12558789da4aa4d2"
+    },
+    {
+     "path": "textures/painted_metal_shutter_nor_gl_1k.jpg",
+     "bytes": 730726,
+     "sha256": "7545d778669c55e3e9bdc89355ce7190077c3ffdfb324e988ff9803a5bae5a46"
+    },
+    {
+     "path": "textures/painted_metal_shutter_rough_1k.jpg",
+     "bytes": 547880,
+     "sha256": "bb32b8783a96b33e5807ecfdc242b69a08f0aeec4e0609f5dc9be62890ed88f2"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "man made, metal",
+   "status": "deferred",
+   "preview": "documentation/assets/previews/polyhaven__painted_metal_shutter.jpg",
+   "previewInfo": [
+    {
+     "file": "painted_metal_shutter_1k.gltf",
+     "bounds_m": [
+      2.006,
+      2.006,
+      2.005
+     ],
+     "triangles": 107390,
+     "objects": 1
+    }
+   ],
+   "reason": "Shutter pattern needs its own door/shutter mesh; planned for Meridian Island storefronts"
+  },
+  {
+   "id": "polyhaven:red_brick_03",
+   "source": "polyhaven",
+   "title": "Red Brick 03",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/red_brick_03",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 4309322,
+   "downloads": [
+    {
+     "name": "red_brick_03_1k.gltf",
+     "bytes": 2701,
+     "sha256": "0ce091ef43340a14d8e6bdd7050b2b38d64fef42191ac2fa0a03da6001793ff8"
+    },
+    {
+     "name": "textures/red_brick_03_diff_1k.jpg",
+     "bytes": 694500,
+     "sha256": "9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f"
+    },
+    {
+     "name": "red_brick_03.bin",
+     "bytes": 2370068,
+     "sha256": "a109f34832e5a9e02b399a4937a278685eb34e67a5ef70fc80d25ac42424e7bd"
+    },
+    {
+     "name": "textures/red_brick_03_nor_gl_1k.jpg",
+     "bytes": 955430,
+     "sha256": "9bfd45e24720d851017c1e1678b70219c72239b2ac6b25e11d57d458bdab8503"
+    },
+    {
+     "name": "textures/red_brick_03_rough_1k.jpg",
+     "bytes": 286623,
+     "sha256": "cd865623c1422926848024e877103e9dfe857b2ca8221fce49264b74c9ff48b1"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4309322,
+   "files": [
+    {
+     "path": "red_brick_03_1k.gltf",
+     "bytes": 2701,
+     "sha256": "0ce091ef43340a14d8e6bdd7050b2b38d64fef42191ac2fa0a03da6001793ff8"
+    },
+    {
+     "path": "textures/red_brick_03_diff_1k.jpg",
+     "bytes": 694500,
+     "sha256": "9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f"
+    },
+    {
+     "path": "textures/red_brick_03_nor_gl_1k.jpg",
+     "bytes": 955430,
+     "sha256": "9bfd45e24720d851017c1e1678b70219c72239b2ac6b25e11d57d458bdab8503"
+    },
+    {
+     "path": "textures/red_brick_03_rough_1k.jpg",
+     "bytes": 286623,
+     "sha256": "cd865623c1422926848024e877103e9dfe857b2ca8221fce49264b74c9ff48b1"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1000,
+    1000
+   ],
+   "category": "outdoor, wall, clean, man made, brick",
+   "status": "integrated",
+   "preview": "documentation/assets/previews/polyhaven__red_brick_03.jpg",
+   "previewInfo": [
+    {
+     "file": "red_brick_03_1k.gltf",
+     "bounds_m": [
+      1.028,
+      1.017,
+      1.017
+     ],
+     "triangles": 107390,
+     "objects": 1
+    }
+   ],
+   "reason": "Scan for the 'brick' map material (1.25 m repeat)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/brick/"
+   ]
+  },
+  {
+   "id": "polyhaven:rocks_ground_02",
+   "source": "polyhaven",
+   "title": "Rocks Ground 02",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/rocks_ground_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 5210280,
+   "downloads": [
+    {
+     "name": "rocks_ground_02_1k.gltf",
+     "bytes": 2721,
+     "sha256": "38d422494095515e27ac3a87c904e41746c898ed4f798d19dca759124f87b2b7"
+    },
+    {
+     "name": "rocks_ground_02.bin",
+     "bytes": 2369780,
+     "sha256": "f8c0fff5d0f147ddc58d7518c8af6decaa8c791d3c66ee9bdcdd0921f2d129f0"
+    },
+    {
+     "name": "textures/rocks_ground_02_col_1k.jpg",
+     "bytes": 881510,
+     "sha256": "729e26281b28b9c05a53e755658da184ccd673ac291e6ec0532229743c06bf66"
+    },
+    {
+     "name": "textures/rocks_ground_02_nor_gl_1k.jpg",
+     "bytes": 1466816,
+     "sha256": "28f6f35894cb60da7ecd639506c385e3c9e868f7e3ce24a6ceae1d08198b9e69"
+    },
+    {
+     "name": "textures/rocks_ground_02_rough_1k.jpg",
+     "bytes": 489453,
+     "sha256": "8ecc647ca1a5407512b2d3feffd140b99a918cc608c70f3b968c8a680b1fa093"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5210280,
+   "files": [
+    {
+     "path": "rocks_ground_02_1k.gltf",
+     "bytes": 2721,
+     "sha256": "38d422494095515e27ac3a87c904e41746c898ed4f798d19dca759124f87b2b7"
+    },
+    {
+     "path": "textures/rocks_ground_02_col_1k.jpg",
+     "bytes": 881510,
+     "sha256": "729e26281b28b9c05a53e755658da184ccd673ac291e6ec0532229743c06bf66"
+    },
+    {
+     "path": "textures/rocks_ground_02_nor_gl_1k.jpg",
+     "bytes": 1466816,
+     "sha256": "28f6f35894cb60da7ecd639506c385e3c9e868f7e3ce24a6ceae1d08198b9e69"
+    },
+    {
+     "path": "textures/rocks_ground_02_rough_1k.jpg",
+     "bytes": 489453,
+     "sha256": "8ecc647ca1a5407512b2d3feffd140b99a918cc608c70f3b968c8a680b1fa093"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "terrain, natural, outdoor, rock",
+   "status": "integrated",
+   "preview": "documentation/assets/previews/polyhaven__rocks_ground_02.jpg",
+   "previewInfo": [
+    {
+     "file": "rocks_ground_02_1k.gltf",
+     "bounds_m": [
+      1.98,
+      2.047,
+      2.165
+     ],
+     "triangles": 107390,
+     "objects": 1
+    }
+   ],
+   "reason": "Scan for the 'gravel' ground material (2.5 m repeat)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/gravel/"
+   ]
+  },
+  {
+   "id": "polyhaven:rusty_metal_02",
+   "source": "polyhaven",
+   "title": "Rusty Metal 02",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/rusty_metal_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 3475864,
+   "downloads": [
+    {
+     "name": "rusty_metal_02_1k.gltf",
+     "bytes": 2717,
+     "sha256": "60d6ef3f278cc954f0f5c7e1190aef0562d97a43dd1e139f5e936f03c02c2844"
+    },
+    {
+     "name": "textures/rusty_metal_02_diff_1k.jpg",
+     "bytes": 564932,
+     "sha256": "adaf094391518b6afe787a123942110aa88ef521c844f970b124420f5ed5d3d9"
+    },
+    {
+     "name": "textures/rusty_metal_02_rough_1k.jpg",
+     "bytes": 135023,
+     "sha256": "178deb5896232f0498555676e55a3be1d6d197e2211d8d17cb8386a868bfd54a"
+    },
+    {
+     "name": "textures/rusty_metal_02_nor_gl_1k.jpg",
+     "bytes": 403156,
+     "sha256": "995197a62cac6fbb000e6e6591a3330a3b77ef069c4ac58f505b586b9bdbd97b"
+    },
+    {
+     "name": "rusty_metal_02.bin",
+     "bytes": 2370036,
+     "sha256": "7cf3830413b705799fe9ef8c7d309ea4c418f648cb33e42f0705a84ab2f4b274"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 3475864,
+   "files": [
+    {
+     "path": "rusty_metal_02_1k.gltf",
+     "bytes": 2717,
+     "sha256": "60d6ef3f278cc954f0f5c7e1190aef0562d97a43dd1e139f5e936f03c02c2844"
+    },
+    {
+     "path": "textures/rusty_metal_02_diff_1k.jpg",
+     "bytes": 564932,
+     "sha256": "adaf094391518b6afe787a123942110aa88ef521c844f970b124420f5ed5d3d9"
+    },
+    {
+     "path": "textures/rusty_metal_02_nor_gl_1k.jpg",
+     "bytes": 403156,
+     "sha256": "995197a62cac6fbb000e6e6591a3330a3b77ef069c4ac58f505b586b9bdbd97b"
+    },
+    {
+     "path": "textures/rusty_metal_02_rough_1k.jpg",
+     "bytes": 135023,
+     "sha256": "178deb5896232f0498555676e55a3be1d6d197e2211d8d17cb8386a868bfd54a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1000,
+    1000
+   ],
+   "category": "metal, man made, dirty, wall, indoor, outdoor",
+   "status": "integrated",
+   "preview": "documentation/assets/previews/polyhaven__rusty_metal_02.jpg",
+   "previewInfo": [
+    {
+     "file": "rusty_metal_02_1k.gltf",
+     "bounds_m": [
+      1.001,
+      1.005,
+      1.004
+     ],
+     "triangles": 107390,
+     "objects": 1
+    }
+   ],
+   "reason": "High-pass detail map for painted-steel procedural materials (ship hull, deck, wagons)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/detail_metal.png"
+   ]
+  },
+  {
+   "id": "polyhaven:weathered_brown_planks",
+   "source": "polyhaven",
+   "title": "Weathered Brown Planks",
+   "author": "Dimitrios Savva, Rico Cilliers",
+   "url": "https://polyhaven.com/a/weathered_brown_planks",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 3057975,
+   "downloads": [
+    {
+     "name": "weathered_brown_planks_1k.gltf",
+     "bytes": 2784,
+     "sha256": "ae4f65c7025199ef49502f90219ad4b2cd8baa1f100b0af3b0af000a60961e21"
+    },
+    {
+     "name": "textures/weathered_brown_planks_rough_1k.jpg",
+     "bytes": 234672,
+     "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9"
+    },
+    {
+     "name": "textures/weathered_brown_planks_nor_gl_1k.jpg",
+     "bytes": 223250,
+     "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393"
+    },
+    {
+     "name": "weathered_brown_planks.bin",
+     "bytes": 2371220,
+     "sha256": "0c812b5f5b78d4a1f61c632b0e59bc58f37564e266d43c8658a2fb3049c87749"
+    },
+    {
+     "name": "textures/weathered_brown_planks_diff_1k.jpg",
+     "bytes": 226049,
+     "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29"
+    }
+   ],
+   "counts": {
+    ".jpg": 3,
+    ".bin": 1,
+    ".gltf": 1
+   },
+   "unpackedBytes": 3057975,
+   "files": [
+    {
+     "path": "textures/weathered_brown_planks_diff_1k.jpg",
+     "bytes": 226049,
+     "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29"
+    },
+    {
+     "path": "textures/weathered_brown_planks_nor_gl_1k.jpg",
+     "bytes": 223250,
+     "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393"
+    },
+    {
+     "path": "textures/weathered_brown_planks_rough_1k.jpg",
+     "bytes": 234672,
+     "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9"
+    },
+    {
+     "path": "weathered_brown_planks_1k.gltf",
+     "bytes": 2784,
+     "sha256": "ae4f65c7025199ef49502f90219ad4b2cd8baa1f100b0af3b0af000a60961e21"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1799.9999523162842,
+    1799.9999523162842
+   ],
+   "category": "man made, wood, dirty, wall, outdoor, floor",
+   "status": "integrated",
+   "preview": "documentation/assets/previews/polyhaven__weathered_brown_planks.jpg",
+   "previewInfo": [
+    {
+     "file": "weathered_brown_planks_1k.gltf",
+     "bounds_m": [
+      1.82,
+      1.822,
+      1.816
+     ],
+     "triangles": 107390,
+     "objects": 1
+    }
+   ],
+   "reason": "Scan for the 'crate' wood material (1.8 m repeat)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/crate/"
+   ]
+  },
+  {
+   "id": "sketchfab:419ed247481e447095305cd99e8f4a63",
+   "source": "sketchfab",
+   "title": "Survival Game Prop/Asset Pack",
+   "author": "cha",
+   "url": "https://sketchfab.com/3d-models/survival-game-propasset-pack-419ed247481e447095305cd99e8f4a63",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Survival Game Prop/Asset Pack\" by cha (https://sketchfab.com/3d-models/survival-game-propasset-pack-419ed247481e447095305cd99e8f4a63), CC Attribution",
+   "kind": "pack",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 1216228,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 1216228,
+     "sha256": "9770fcc990115ed3715a8134734be62f6abf792d54b8122de7d63a684bfa35a8"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1216228,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 1216228,
+     "sha256": "9770fcc990115ed3715a8134734be62f6abf792d54b8122de7d63a684bfa35a8"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19383,
+    "trianglesMedian": 19383,
+    "trianglesMax": 19383,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted",
+   "preview": "documentation/assets/previews/sketchfab__419ed247481e447095305cd99e8f4a63.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      1.881,
+      0.84,
+      0.463
+     ],
+     "triangles": 19383,
+     "objects": 25
+    }
+   ],
+   "reason": "CC BY 4.0 survival prop pack; 25 objects, 19k tris; to be split into loot props for Meridian Island (Milestone D)"
+  }
+ ],
+ "updated": "2026-12-18"
+}

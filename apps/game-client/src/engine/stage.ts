@@ -43,7 +43,7 @@ export class Stage {
     const physP = q.physicsProps || q.ragdolls ? initPhysics(scene) : Promise.resolve(null);
     progress(0.08, 'Painting materials');
     const first = getMap(mapId);
-    this.mats = new MaterialLibrary(scene, q);
+    this.mats = new MaterialLibrary(scene, q, base);
     const matsP = this.mats.init(visualsOf(first), (f) => progress(0.08 + f * 0.3, 'Painting materials'));
     const tplP = loadTemplates(scene, base, (f, l) => progress(0.4 + f * 0.3, `Loading ${l}`));
     const [phys, , tpl] = await Promise.all([physP, matsP, tplP]);
