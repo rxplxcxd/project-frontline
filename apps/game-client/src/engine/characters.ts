@@ -18,7 +18,7 @@ import {
   VertexBuffer,
   type InstancedMesh,
   type Scene,
-} from '@babylonjs/core';
+} from './babylon';
 import { FACTIONS, hashString, rng, type FactionDef } from '@frontline/game-core';
 import { HIDDEN_Y, type Templates, type WeaponTemplate } from './assets';
 

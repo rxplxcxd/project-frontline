@@ -242,12 +242,9 @@ export class Menu {
     const ctx = tc.getContext('2d')!;
     ctx.fillStyle = '#07111b';
     ctx.fillRect(0, 0, 520, 120);
-    ctx.save();
-    ctx.translate(260, 60);
-    ctx.rotate(-Math.PI / 2);
-    const sc2 = Math.min(110 / mm.canvas.width, 500 / mm.canvas.height);
-    ctx.drawImage(mm.canvas, (-mm.canvas.width * sc2) / 2, (-mm.canvas.height * sc2) / 2, mm.canvas.width * sc2, mm.canvas.height * sc2);
-    ctx.restore();
+    // the minimap is already long along x (bow to the right): draw it as-is, centred
+    const sc2 = Math.min(496 / mm.canvas.width, 100 / mm.canvas.height);
+    ctx.drawImage(mm.canvas, (520 - mm.canvas.width * sc2) / 2, (120 - mm.canvas.height * sc2) / 2, mm.canvas.width * sc2, mm.canvas.height * sc2);
     thumb.appendChild(tc);
     const variant = this.stage.map.variants[op.variant];
     const mapCard = h('div', { class: 'map-card' }, thumb, h('div', { class: 'info' },

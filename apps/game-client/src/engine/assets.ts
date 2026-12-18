@@ -1,4 +1,3 @@
-import '@babylonjs/loaders/glTF';
 import {
   Color3,
   LoadAssetContainerAsync,
@@ -11,7 +10,7 @@ import {
   type Material,
   type Node,
   type Scene,
-} from '@babylonjs/core';
+} from './babylon';
 
 export const HIDDEN_Y = -5000;
 

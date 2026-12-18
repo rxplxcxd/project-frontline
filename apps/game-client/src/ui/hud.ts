@@ -99,6 +99,8 @@ export class Hud {
   private medalQueue: { id: string; xp: number }[] = [];
   private medalT = 0;
   private radioEl: HTMLElement;
+  /** Last radio line (for tests and the accessibility log). */
+  lastRadio = '';
   showPerf = false;
 
   constructor(root: HTMLElement) {
@@ -219,6 +221,7 @@ export class Hud {
 
   /** Radio chatter subtitle (faction voice lines), bottom-left above the health bar. */
   radio(speaker: string, text: string, color: string): void {
+    this.lastRadio = `${speaker}: ${text}`;
     clear(this.radioEl);
     const line = h('div', { class: 'rl' }, h('span', { class: 'who', style: { color } }, '◉ ' + speaker), h('span', { class: 'txt' }, `“${text}”`));
     this.radioEl.appendChild(line);

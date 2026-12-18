@@ -1,4 +1,4 @@
-import { Color3, Constants, PBRMaterial, RawTexture, Texture, type Scene } from '@babylonjs/core';
+import { Color3, Constants, PBRMaterial, RawTexture, Texture, type Scene } from './babylon';
 import type { QualityProfile } from './quality';
 import { TexPool } from './texPool';
 import type { TexSet } from './textures';

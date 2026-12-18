@@ -3,7 +3,14 @@
 All dates 2026-12-18 (first development run). Newest first.
 
 ## 0.1.0 — vertical slice
+### Changed
+- Babylon imported via deep paths through `engine/babylon.ts`: main chunk 8.06 MB → 3.34 MB
+  (gzip 1.83 → 0.85 MB), shaders on demand.
+- Play screen: map card keeps its width on small screens; Blackwater plan drawn bow-right
+  instead of as a rotated sliver.
+
 ### Added
+- `QUALITY=ultra npm run test:browser` exercises shadows, SSAO, bloom, physics and ragdolls.
 - Faction radio chatter: voice lines as subtitles with a synthesized radio chirp (spawn, kill,
   empty-mag reload, win/lose; occasional teammate chatter).
 - Online browser test (two Chromium clients + real server) and offline smoke test.
@@ -19,6 +26,9 @@ All dates 2026-12-18 (first development run). Newest first.
   modes, factions, operations, progression, net protocol), Blackwater map as code.
 
 ### Fixed
+- Missing physics scene component in the deep-import build blocked boot at quality ≥ Low
+  (found by the Ultra run); physics init now degrades instead of breaking boot.
+- Pointer lock refused after an online join produced an unhandled rejection; now a click hint.
 - Viewmodel/camera springs diverged at low frame rates (now sub-stepped).
 - End screen header scrolled out of view on focus.
 - Only four distinct bot names appeared (stride shared a factor with the name list).

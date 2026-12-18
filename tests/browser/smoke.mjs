@@ -53,8 +53,11 @@ const shot = (name) => page.screenshot({ path: join(out, `${name}.jpg`), type: '
 
 try {
   const t0 = Date.now();
+  // QUALITY=ultra (etc.) forces a profile so shadows, SSAO, bloom, physics props and
+  // ragdolls are exercised too; the default (auto) resolves to Potato under SwiftShader.
+  if (process.env.QUALITY) await page.addInitScript((q) => localStorage.setItem('frontline.settings.v1', JSON.stringify({ quality: q })), process.env.QUALITY);
   await page.goto(url, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.menu', { timeout: 180000 });
+  await page.waitForSelector('.menu', { timeout: 300000 });
   check('boots to main menu', true, `${((Date.now() - t0) / 1000).toFixed(1)} s`);
   const welcome = await page.$('.modal');
   check('first-run welcome shown', !!welcome);
@@ -91,7 +94,8 @@ try {
   await page.click('.seg button:has-text("Recruit")');
   await page.click('.play-cta .btn.primary');
   await page.waitForFunction(() => !!window.__frontline.game, null, { timeout: 60000 });
-  const radio = await page.waitForSelector('.hud .radio .rl', { timeout: 10000 }).then((e) => e.textContent()).catch(() => '');
+  // frame-rate independent: the subtitle itself is only on screen for ~3.5 s
+  const radio = await page.waitForFunction(() => window.__frontline.game?.hud.lastRadio, null, { timeout: 30000 }).then((h) => h.jsonValue()).catch(() => '');
   check('faction radio line on first spawn', !!radio, radio);
   await shot('09-match-radio');
   await sleep(2500);

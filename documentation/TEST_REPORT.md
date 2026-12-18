@@ -12,7 +12,8 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Multiplayer integration (real server, 2 protocol clients) | `npm run test:mp` | ✅ 15 / 15 |
 | Browser smoke (production build, offline) | `npm run test:browser` | ✅ 21 / 21 |
 | Browser online (2 browsers + real server) | `npm run test:online` | ✅ 12 / 12 |
-| Production build | `npm run build` | ✅ (warning: 8.06 MB main chunk, 1.83 MB gzip) |
+| Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
+| Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
 ## Unit tests (22)
@@ -63,6 +64,9 @@ player replaced by a bot; no page errors.
 | Suppressed human shots still pinged minimap | doc review | removed |
 | World name tags built via unescaped `innerHTML` | security review | `escapeHtml` |
 | Stale `SERVER_TICK = 30` constant | doc review | single source (60) |
+| Deep-import build: physics component missing → boot blocked at quality ≥ Low | Ultra smoke run | register joined physics component; physics init degrades safely |
+| Unhandled pointer-lock rejection after online join | online test | handled; "click the game" hint |
+| Map card clipped / ship plan drawn as a sliver at 960 px | screenshot review | grid min width, horizontal plan |
 
 ## Not tested (honest gaps)
 - Real GPUs and real phones/tablets: no hardware available here. Frame-rate targets in

@@ -11,7 +11,8 @@ Blackwater, TDM/FFA/Training (+ KC, DOM), 6 weapons + attachments, bots ×5, pro
 offline play, server-authoritative online prototype, PWA, automated tests.
 
 ## Phase 2 — Make it shippable (next)
-1. **Bundle**: Babylon deep imports + code splitting → main chunk < 3 MB.
+1. **Bundle**: Babylon deep imports ✅ (main chunk 3.34 MB, 0.85 MB gzip); next: split menu vs
+   match code → < 2 MB.
 2. **Real-device performance pass** (desktop iGPU, mid-range Android, iPad) and quality-profile
    tuning; frame-time HUD graph.
 3. **Server hosting** decision with the owner (free tier vs self-host), `wss://` endpoint,

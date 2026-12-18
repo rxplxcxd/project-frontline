@@ -15,7 +15,7 @@ import {
   type InstancedMesh,
   type Light,
   type Scene,
-} from '@babylonjs/core';
+} from './babylon';
 import { CONTAINER_H, CONTAINER_W, type CollisionWorld, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
 import { HIDDEN_Y, linColor, type BakedPart, type Templates } from './assets';
 import { TEX_METRES, type MaterialLibrary } from './materials';

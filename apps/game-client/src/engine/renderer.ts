@@ -9,7 +9,7 @@ import {
   Scene,
   SSAO2RenderingPipeline,
   Vector3,
-} from '@babylonjs/core';
+} from './babylon';
 import type { Settings } from '../core/store';
 import { autoQuality, detectDevice, QUALITY, type DeviceInfo, type QualityProfile } from './quality';
 

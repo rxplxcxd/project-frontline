@@ -13,7 +13,7 @@ import {
   type Camera,
   type Material,
   type Scene,
-} from '@babylonjs/core';
+} from './babylon';
 import { ATTACHMENTS, WEAPONS, type Loadout, type WeaponDef } from '@frontline/game-core';
 import type { BakedPart, Templates, WeaponTemplate } from './assets';
 import type { TexSet } from './textures';

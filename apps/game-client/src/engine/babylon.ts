@@ -1,0 +1,71 @@
+/**
+ * The only place the client imports Babylon.js from.
+ *
+ * Deep imports keep the bundle to what the game uses: the `@babylonjs/core` barrel pulls in
+ * the entire engine and every shader (~8 MB minified). Babylon 9 splits modules into
+ * side-effect-free `*.pure.js` files and registering wrappers; the paths below are the
+ * registering wrappers, and the side-effect imports at the bottom register the scene
+ * components and engine extensions the game relies on. Shaders are loaded on demand by
+ * Babylon as separate chunks.
+ *
+ * If a feature fails at runtime with "X is not a function" / "component not registered",
+ * add the matching side-effect import here (and run `npm run test:browser`).
+ */
+export { Engine } from '@babylonjs/core/Engines/engine';
+export { Constants } from '@babylonjs/core/Engines/constants';
+export { Scene } from '@babylonjs/core/scene';
+export { Camera } from '@babylonjs/core/Cameras/camera';
+export { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
+export { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
+export { Matrix, Quaternion, Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector';
+export { Viewport } from '@babylonjs/core/Maths/math.viewport';
+export { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+export { Mesh } from '@babylonjs/core/Meshes/mesh';
+export { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
+export { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
+export { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
+export { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
+export { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
+export { PointLight } from '@babylonjs/core/Lights/pointLight';
+export { SpotLight } from '@babylonjs/core/Lights/spotLight';
+export { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
+export { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture';
+export { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
+export { Texture } from '@babylonjs/core/Materials/Textures/texture';
+export { Effect } from '@babylonjs/core/Materials/effect';
+export { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
+export { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+export { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
+export { ImageProcessingConfiguration } from '@babylonjs/core/Materials/imageProcessingConfiguration';
+export { ParticleSystem } from '@babylonjs/core/Particles/particleSystem';
+export { ReflectionProbe } from '@babylonjs/core/Probes/reflectionProbe';
+export { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline';
+export { SSAO2RenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/ssao2RenderingPipeline';
+export { SceneInstrumentation } from '@babylonjs/core/Instrumentation/sceneInstrumentation';
+export { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
+export { HavokPlugin } from '@babylonjs/core/Physics/v2/Plugins/havokPlugin';
+export { PhysicsBody } from '@babylonjs/core/Physics/v2/physicsBody';
+export { PhysicsMotionType } from '@babylonjs/core/Physics/v2/IPhysicsEnginePlugin';
+export { PhysicsShapeBox, PhysicsShapeContainer, PhysicsShapeSphere } from '@babylonjs/core/Physics/v2/physicsShape';
+export { BallAndSocketConstraint } from '@babylonjs/core/Physics/v2/physicsConstraint';
+export type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
+export type { InstancedMesh } from '@babylonjs/core/Meshes/instancedMesh';
+export type { Light } from '@babylonjs/core/Lights/light';
+export type { Material } from '@babylonjs/core/Materials/material';
+export type { Node } from '@babylonjs/core/node';
+
+// ---- side effects: scene components and engine extensions
+import '@babylonjs/core/Meshes/instancedMesh'; // Mesh.createInstance
+import '@babylonjs/core/Culling/ray'; // scene picking used by the pointer input manager
+import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent';
+import '@babylonjs/core/Rendering/depthRendererSceneComponent';
+import '@babylonjs/core/Rendering/geometryBufferRendererSceneComponent';
+import '@babylonjs/core/Rendering/prePassRendererSceneComponent';
+import '@babylonjs/core/Particles/particleSystemComponent';
+import '@babylonjs/core/Physics/joinedPhysicsEngineComponent'; // scene.enablePhysics / getPhysicsEngine
+import '@babylonjs/core/Physics/v2/physicsEngineComponent';
+import '@babylonjs/core/Engines/Extensions/engine.dynamicTexture';
+import '@babylonjs/core/Engines/Extensions/engine.multiRender';
+import '@babylonjs/core/Engines/Extensions/engine.query';
+// glTF 2.0 loader (registers the .glb plugin with the scene loader)
+import '@babylonjs/loaders/glTF/2.0';

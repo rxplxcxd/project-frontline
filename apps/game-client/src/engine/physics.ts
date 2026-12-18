@@ -8,7 +8,7 @@ import {
   TransformNode,
   Vector3,
   type Scene,
-} from '@babylonjs/core';
+} from './babylon';
 import HavokPhysics from '@babylonjs/havok';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import type { MapDef } from '@frontline/game-core';
@@ -23,6 +23,8 @@ export async function initPhysics(scene: Scene): Promise<HavokPlugin | null> {
     const hk = await HavokPhysics({ locateFile: () => havokWasmUrl });
     const plugin = new HavokPlugin(true, hk);
     scene.enablePhysics(new Vector3(0, -9.81, 0), plugin);
+    // a missing scene component must degrade to "no cosmetic physics", never break boot
+    if (!scene.getPhysicsEngine()) throw new Error('physics engine component not registered');
     return plugin;
   } catch (e) {
     console.warn('[physics] Havok unavailable, cosmetic physics disabled', e);

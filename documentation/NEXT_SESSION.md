@@ -10,9 +10,8 @@
      Pages domain for live smoke tests (rxplxcxd.github.io).
 
 ## Highest-value tasks (in order)
-1. **Bundle size**: replace `@babylonjs/core` barrel imports with deep imports across
-   `apps/game-client/src/engine/*`, `game/*`; add `build.rolldownOptions.output` chunking;
-   re-run `npm run test:browser` and compare boot time.
+1. **Bundle, step 2** (step 1 done: deep imports, 8.06 → 3.34 MB): lazy-load match-only code
+   (effects, post-processing, physics) and the menu scene separately; measure first load.
 2. **Relevance culling** in `apps/game-server/src/room.ts#sendSnapshot`: per-client player
    lists filtered by distance + coarse visibility; keep teammates always.
 3. **Network impairment test**: extend `tests/multiplayer/two-clients.ts` with a delaying

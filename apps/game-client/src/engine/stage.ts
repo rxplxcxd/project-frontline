@@ -1,4 +1,4 @@
-import { Color3, PhysicsBody, PhysicsMotionType, PhysicsShapeBox, Quaternion, Vector3, type HavokPlugin } from '@babylonjs/core';
+import { Color3, PhysicsBody, PhysicsMotionType, PhysicsShapeBox, Quaternion, Vector3, type HavokPlugin } from './babylon';
 import { buildCollision, getMap, type CollisionWorld, type MapDef, type MapVariantId } from '@frontline/game-core';
 import type { Settings } from '../core/store';
 import { loadTemplates, type Templates } from './assets';

@@ -72,6 +72,9 @@ async function boot(): Promise<void> {
   input.onPointerLockChange = (locked) => {
     if (!locked && game && !game.isPaused && !game.session.ended && !input.touchActive) game.setPaused(true);
   };
+  input.onLockDenied = () => {
+    if (game && !game.isPaused) toast('Click the game to take control of the mouse');
+  };
   menuScene = new MenuScene(stage);
   menuScene.enter(profile, settings.mode);
   openMenu();

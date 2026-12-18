@@ -13,7 +13,7 @@ import {
   Vector3,
   type InstancedMesh,
   type Scene,
-} from '@babylonjs/core';
+} from './babylon';
 import type { CollisionWorld, Impact } from '@frontline/game-core';
 import { HIDDEN_Y, type BakedPart } from './assets';
 import type { QualityProfile } from './quality';

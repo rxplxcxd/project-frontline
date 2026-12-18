@@ -47,6 +47,8 @@ See `documentation/TECHNICAL_ARCHITECTURE.md`.
 - Gameplay numbers live in data tables in game-core (`weapons.ts`, `bots.ts` DIFFICULTIES,
   `modes.ts`, `progression.ts`), not in the client.
 - Client-only polish (camera, viewmodel, audio, effects) must never affect simulation results.
+- Import Babylon only via `apps/game-client/src/engine/babylon.ts` (deep imports). A new Babylon
+  feature may need a side-effect import there; verify with `QUALITY=ultra npm run test:browser`.
 - Springs/integrators in the client must be stable at low frame rates (sub-step them).
 - Update `documentation/CURRENT_STATE.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md` and
   `NEXT_SESSION.md` at the end of every session.

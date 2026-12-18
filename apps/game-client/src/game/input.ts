@@ -44,6 +44,8 @@ export class Input {
   usingGamepad = false;
   enabled = false;
   onPointerLockChange: ((locked: boolean) => void) | null = null;
+  /** The browser refused pointer lock (no recent user gesture). */
+  onLockDenied: (() => void) | null = null;
   touchUi: HTMLElement | null = null;
   private stickKnob: HTMLElement | null = null;
   private stickBase: HTMLElement | null = null;
@@ -96,14 +98,31 @@ export class Input {
     window.addEventListener('gamepadconnected', () => (this.usingGamepad = true));
   }
 
+  /**
+   * Pointer lock needs a fresh user gesture. After an async step (e.g. joining a server)
+   * the browser may refuse; then `onLockDenied` lets the UI ask for a click, and the next
+   * click on the canvas retries (see mousedown).
+   */
   requestLock(): void {
-    if (this.touchActive) return;
+    if (this.touchActive || this.locked) return;
     const c = this.canvas as HTMLCanvasElement & { requestPointerLock: (o?: unknown) => Promise<void> | void };
+    const denied = (): void => this.onLockDenied?.();
+    const plain = (): void => {
+      try {
+        const r = c.requestPointerLock();
+        if (r && typeof (r as Promise<void>).catch === 'function') (r as Promise<void>).catch(denied);
+      } catch {
+        denied();
+      }
+    };
     try {
+      // unadjustedMovement (raw input) is not supported everywhere: fall back to plain lock
       const r = c.requestPointerLock({ unadjustedMovement: true });
-      if (r && typeof (r as Promise<void>).catch === 'function') (r as Promise<void>).catch(() => c.requestPointerLock());
+      if (r && typeof (r as Promise<void>).catch === 'function') {
+        (r as Promise<void>).catch((e: unknown) => (e instanceof DOMException && e.name === 'NotAllowedError' ? denied() : plain()));
+      }
     } catch {
-      c.requestPointerLock();
+      plain();
     }
   }
 

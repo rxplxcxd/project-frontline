@@ -1,4 +1,4 @@
-import { Color3, PointLight, Vector3 } from '@babylonjs/core';
+import { Color3, PointLight, Vector3 } from '../engine/babylon';
 import { selectScenario, type Profile } from '@frontline/game-core';
 import { CharacterRig, type RigState } from '../engine/characters';
 import type { Stage } from '../engine/stage';

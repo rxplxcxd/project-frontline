@@ -5,12 +5,16 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 ## Performance & platform
 - 🟠 **Unmeasured on real hardware.** The build environment has no GPU; all FPS numbers come
   from SwiftShader (7–12 FPS at Potato, 1280×720). Real desktop/mobile numbers are needed.
-- 🟠 **8.06 MB main JS chunk (1.83 MB gzip)**, caused by importing `@babylonjs/core` through its
-  barrel. Fix: deep imports (`@babylonjs/core/Meshes/mesh` etc.) + manual chunks; expected
-  < 3 MB. Havok WASM adds 2 MB (loaded only when physics props/ragdolls are enabled).
+- 🟡 Main JS chunk is 3.34 MB (0.85 MB gzip) after moving to Babylon deep imports (was 8.06 MB /
+  1.83 MB). Shaders load on demand. Further splitting (menu vs. match code, lazy post-processing)
+  could cut the first load again. Havok WASM (2 MB) is fetched only when physics props/ragdolls
+  are enabled (quality ≥ Low).
 - 🟡 WebGPU is not shipped. A hidden `graphicsApi` setting exists; the renderer is WebGL2 only.
 - 🟡 Below 10 FPS the client simulates at most 6 steps per frame, so a very slow device runs
   its own player in slow motion (consistent with the server, never faster).
+- 🟡 Pointer lock can be refused right after joining a server (the click's user activation
+  expired during the connect); the game then shows "Click the game to take control of the
+  mouse" and the next click locks.
 - 🟡 Displayed ping includes main-thread frame time (measured in the page). Accurate at
   normal frame rates; inflated under software rendering.
 

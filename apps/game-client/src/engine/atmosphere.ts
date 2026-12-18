@@ -16,7 +16,7 @@ import {
   Vector4,
   type Scene,
   type Texture,
-} from '@babylonjs/core';
+} from './babylon';
 import type { MapDef, MapVariant } from '@frontline/game-core';
 import type { QualityProfile } from './quality';
 import { hexRgb } from './textures';

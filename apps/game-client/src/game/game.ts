@@ -1,4 +1,4 @@
-import { Color3, Matrix, SceneInstrumentation, Vector3, Viewport } from '@babylonjs/core';
+import { Color3, Matrix, SceneInstrumentation, Vector3, Viewport } from '../engine/babylon';
 import {
   currentSpread,
   emptyPlayerInput,

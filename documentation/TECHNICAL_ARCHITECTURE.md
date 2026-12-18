@@ -64,6 +64,11 @@ ui/              menu, hud, pause, death and end screens, dom helpers
 audio/           WebAudio engine (buses, HRTF on high quality, reverb impulses per zone
                  type) and a procedural synthesizer for every sound
 ```
+Babylon is imported **only** through `engine/babylon.ts` (deep imports of the registering
+modules plus explicit side-effect imports for scene components: shadows, depth/geometry/prepass
+renderers, particles, physics, picking, glTF 2.0 loader). This cut the main chunk from 8.06 MB
+to 3.34 MB; shaders are split into on-demand chunks by Babylon.
+
 Rendering notes:
 - Map geometry is merged per chunk and material (few draw calls); props and characters are
   thin instances. Babylon's instanced `color` buffer replaces vertex colours, so characters use
