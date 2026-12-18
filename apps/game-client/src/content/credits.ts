@@ -92,6 +92,14 @@ export const CREDITS: Credit[] = [
     use: 'Close-up detail on painted steel (hulls, decks, wagons)',
     changes: 'Resized to 1024/512 px, roughness/AO/metal packed into one map, tinted in the material.',
   },
+  {
+    title: 'Vehicle Collection HD; FPS Guns and Shooting Range (selected models)',
+    author: '3dassets.dev (AI-generated)',
+    license: 'CC0 1.0',
+    url: 'https://3dassets.dev/packs/transport-collection-hd',
+    use: 'Parked sedan, SUV and van on Dead Freight; gun case, ammo boxes, helmet, plate carrier and backpack as set dressing',
+    changes: 'Reoriented, vertices welded, body paint recoloured, animations removed.',
+  },
 ];
 
 export const LICENSE_URL: Record<Credit['license'], string> = {

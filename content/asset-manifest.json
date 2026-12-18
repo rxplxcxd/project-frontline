@@ -816,6 +816,23 @@
    "attribution": "\"Concrete Floor 02\" by Rob Tuytel, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
    "sha256": "d66675cd002fef00009a5ae324622bf7f8871b47aedb25e3df799f5a2a4c24aa",
    "bytes": 378323
+  },
+  {
+   "id": "props_ext",
+   "path": "apps/game-client/public/assets/props/props_ext.glb",
+   "type": "model/gltf-binary",
+   "origin": "third-party+derived",
+   "generator": "blender/importers/ext_props.py",
+   "license": "CC0-1.0",
+   "author": "3dassets.dev contributors (AI-generated models)",
+   "source": [
+    "https://3dassets.dev/packs/transport-collection-hd",
+    "https://3dassets.dev/packs/fps-weapon-set-and-firing-range"
+   ],
+   "sourceFile": "blender/vendor/3dassets/ (hashes in SOURCE.md)",
+   "attribution": "Vehicles and gear from 3dassets.dev, CC0 1.0 (no attribution required; credited in Settings -> Credits). Modified: reoriented, welded, recoloured, animations removed.",
+   "sha256": "79c655993684ca3d71dad513f2f0adade6268d6e9ab94a43791c52d796ba5f2a",
+   "bytes": 1186560
   }
  ],
  "runtimeGenerated": [

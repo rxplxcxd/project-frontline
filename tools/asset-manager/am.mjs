@@ -4,6 +4,9 @@
 //
 //   node tools/asset-manager/am.mjs search polyhaven "rusty metal" [--type models] [--limit 10] [--add]
 //   node tools/asset-manager/am.mjs fetch polyhaven:rusty_metal_02 [--res 1k]
+//   node tools/asset-manager/am.mjs fetch 3dassets:pack/<slug> [--only "pistol,rifle"]   (or 3dassets:<asset-slug>)
+//   node tools/asset-manager/am.mjs fetch mint:<slug>
+//   node tools/asset-manager/am.mjs fetch itch:<user>/<game> --license CC0-1.0 --license-url <url> [--upload name,name]
 //   node tools/asset-manager/am.mjs fetch url:kenney-ui-pack --url <file> --title .. --author .. --license CC0-1.0 --page <url>
 //   node tools/asset-manager/am.mjs preview <id> [--max 12]
 //   node tools/asset-manager/am.mjs set <id> --status accepted|integrated|deferred|rejected --reason ".." [--use path]
@@ -143,7 +146,7 @@ async function cmdFetch(id, opt) {
     license: meta.license ?? opt.license ?? null,
     licenseUrl: meta.licenseUrl ?? opt['license-url'] ?? null,
     attribution: meta.attribution ?? opt.attribution ?? null,
-    aiGenerated: opt.ai ? true : undefined,
+    aiGenerated: meta.aiGenerated ?? (opt.ai ? true : undefined),
     kind: opt.kind ?? db.entries.find((x) => x.id === id)?.kind ?? (Object.keys(analysis).length ? 'model' : 'texture'),
     downloaded: new Date().toISOString().slice(0, 10),
     downloadBytes: meta.files.reduce((a, f) => a + f.bytes, 0),
@@ -213,12 +216,12 @@ sheet.save(out, quality=78)`;
 function cmdSet(id, opt) {
   const db = loadDb();
   const e = db.entries.find((x) => x.id === id) ?? upsert(db, { id, source: id.split(':')[0] });
+  for (const k of ['reason', 'title', 'author', 'license', 'attribution', 'kind', 'url', 'notes', 'category']) if (opt[k]) e[k] = opt[k];
   if (opt.status) {
     if (!STATUSES.includes(opt.status)) throw new Error(`status must be one of ${STATUSES.join(', ')}`);
     if (['accepted', 'integrated'].includes(opt.status) && !e.license) throw new Error('refusing to accept an asset without a recorded license');
     e.status = opt.status;
   }
-  for (const k of ['reason', 'title', 'author', 'license', 'attribution', 'kind', 'url', 'notes', 'category']) if (opt[k]) e[k] = opt[k];
   if (opt.use) e.usedIn = [...new Set([...(e.usedIn ?? []), ...String(opt.use).split(',')])];
   saveDb(db);
   console.log(`${id}: ${e.status}${e.reason ? ' – ' + e.reason : ''}`);
@@ -263,6 +266,10 @@ try {
   else if (cmd === 'fetch') await cmdFetch(a, opt);
   else if (cmd === 'analyze') {
     const an = analyzeModels(cacheDir(a));
+    writeFileSync(join(cacheDir(a), 'analysis.json'), JSON.stringify(an, null, 1));
+    const db = loadDb();
+    const e = db.entries.find((x) => x.id === a);
+    if (e) (e.models = summarise(an)), saveDb(db);
     console.log(JSON.stringify(summarise(an), null, 1));
   } else if (cmd === 'preview') cmdPreview(a, opt);
   else if (cmd === 'set') cmdSet(a, opt);

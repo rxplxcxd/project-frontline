@@ -17,6 +17,13 @@ All dates 2026-12-18 (first development run). Newest first.
 - Scan-derived detail maps (Babylon detail-map layout) on painted-steel and mineral procedural
   materials, so hulls, decks, wagons and interiors stay crisp up close.
 - Unit test now holds every shipped texture to its manifest hash and size, not only models.
+- `props_ext.glb` (1.2 MB): parked sedan, SUV and van (with collision, low cover) in the Dead
+  Freight truck lot, gun case, ammo boxes, helmet, plate carrier and backpack as set dressing.
+  CC0 models from 3dassets.dev (AI-generated), converted by `blender/importers/ext_props.py`.
+- Asset manager adapters for 3dassets.dev (asset and pack manifests), mint.gg (license read from
+  the page metadata) and itch.io; glTF analysis understands quantized meshes.
+- Downloaded and reviewed for the Battle Royale work: 3dassets.dev vehicle, FPS and survival
+  packs, six mint.gg models (cargo planes, parachutes, helicopters), Nieobie icon pack.
 ### Fixed
 - Every map box rendered inside-out: the quad winding in `mapRenderer` made back-face culling
   drop the outward faces. The Dead Freight yard floor showed as a flat colour, crates looked like

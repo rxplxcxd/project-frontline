@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const COMP = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
+/** Divisor of normalized integer accessors (KHR_mesh_quantization stores positions as int8/16). */
+const NORM = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
 
 /** Parses a .glb or .gltf file into { json, bin(buffer index -> Buffer) }. */
 export function readGltf(path) {
@@ -100,7 +102,8 @@ export function analyzeGltf(path) {
       if (pos.min && pos.max) {
         for (const w of worlds) {
           for (const corner of [0, 1, 2, 3, 4, 5, 6, 7]) {
-            const c = [corner & 1 ? pos.max[0] : pos.min[0], corner & 2 ? pos.max[1] : pos.min[1], corner & 4 ? pos.max[2] : pos.min[2]];
+            const d = pos.normalized ? NORM[pos.componentType] ?? 1 : 1;
+            const c = [(corner & 1 ? pos.max[0] : pos.min[0]) / d, (corner & 2 ? pos.max[1] : pos.min[1]) / d, (corner & 4 ? pos.max[2] : pos.min[2]) / d];
             const q = mat4.apply(w, c);
             for (let k = 0; k < 3; k++) (min[k] = Math.min(min[k], q[k])), (max[k] = Math.max(max[k], q[k]));
           }
@@ -126,7 +129,7 @@ export function analyzeGltf(path) {
   }
   const extUsed = json.extensionsUsed ?? [];
   const extReq = json.extensionsRequired ?? [];
-  for (const e of extReq) if (!['KHR_materials_emissive_strength', 'KHR_texture_transform', 'KHR_draco_mesh_compression', 'EXT_meshopt_compression', 'KHR_mesh_quantization', 'KHR_texture_basisu'].includes(e)) warnings.push(`requires extension ${e}`);
+  for (const e of extReq) if (!['KHR_materials_emissive_strength', 'KHR_texture_transform', 'KHR_draco_mesh_compression', 'EXT_meshopt_compression', 'KHR_mesh_quantization', 'KHR_texture_basisu', 'EXT_texture_webp'].includes(e)) warnings.push(`requires extension ${e}`);
   const animations = (json.animations ?? []).map((a) => a.name ?? '');
   return {
     format: path.endsWith('.glb') ? 'glb' : 'gltf',

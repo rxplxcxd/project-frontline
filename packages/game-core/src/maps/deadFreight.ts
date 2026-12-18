@@ -170,6 +170,13 @@ export function buildDeadFreight(): MapDef {
   flatcar(9, 19, T4, { crates: [11.5, 16.5] });
   for (const [x, z, s] of [[-19, 16.4, 1.2], [-19, 17.6, 1.0], [-20.4, 16.5, 1.2], [19.6, 23, 1.2], [-11, 22.6, 1.0], [14, 28, 1.2], [-17.5, 28.3, 1.0]] as const) m.cbox(x, BAL + s / 2, z, s, s, s, 'crate', 'wood', PEN);
   m.cbox(-6, BAL + 0.45, 16.1, 3.0, 0.9, 0.9, 'steel_dark', 'metal', PEN); // workbench
+  // armourer's clutter on the workbench (3dassets.dev CC0)
+  m.prop('gun_case', -6.6, BAL + 0.9, 16.15, 0.12);
+  m.prop('ammo_can', -5.2, BAL + 0.9, 16.0, 0.4);
+  m.prop('ammo_box', -4.85, BAL + 0.9, 16.25, -0.3);
+  m.prop('helmet', -7.2, BAL + 0.9, 15.95, 1.1);
+  m.prop('plate_carrier', -16.2, BAL, 28.9, 0.5);
+  m.prop('backpack', -12.4, BAL, 22.5, -0.8);
   m.cbox(8, BAL + 0.45, 16.1, 2.4, 0.9, 0.9, 'steel_dark', 'metal', PEN);
   m.cbox(-20.6, BAL + 1.1, 22.5, 0.9, 2.2, 1.6, 'steel_yellow', 'metal'); // compressor
 
@@ -240,6 +247,14 @@ export function buildDeadFreight(): MapDef {
   m.box(2, 0.0, -27.25, 15, 4.0, -24.75, 'wagon_alt', 'metal', PEN);
   m.box(15.2, 0.0, -27.1, 18.6, 3.2, -24.9, 'steel_yellow', 'metal');
   m.box(18.6, 1.6, -26.9, 18.66, 2.7, -25.1, 'glass', 'glass', 0, VIS);
+  // parked vehicles (3dassets.dev CC0 models via blender/importers/ext_props.py): low cover in the lot
+  m.prop('van', -2.6, 0.03, -26.3, Math.PI / 2);
+  m.box(-3.78, 0.03, -28.95, -1.42, 2.36, -23.65, 'invisible', 'metal', PEN);
+  m.prop('car_sedan', 0.45, 0.03, -26.1, Math.PI / 2);
+  m.box(-0.52, 0.03, -28.6, 1.42, 0.98, -23.6, 'invisible', 'metal', PEN);
+  m.box(-0.42, 0.98, -27.3, 1.32, 1.52, -24.6, 'invisible', 'metal', PEN);
+  m.prop('car_suv', 34.0, 0.03, -26.3, -Math.PI / 2);
+  m.box(32.95, 0.03, -28.75, 35.05, 1.85, -23.85, 'invisible', 'metal', PEN);
   m.container(26, 0, -26.4, 12.19, 'teal', 0.03, { brand: 4 });
   m.container(23, 1, -26.4, 6.06, 'grey', 0.03, { brand: 3 });
   m.zone('Truck Lot', -4, -0.2, -30, 36, 6, -22.5, 'outdoor', false);

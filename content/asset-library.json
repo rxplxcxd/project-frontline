@@ -3,6 +3,5334 @@
  "policy": "content/ASSET_LICENSES.md",
  "entries": [
   {
+   "id": "3dassets:pack/fps-weapon-set-and-firing-range",
+   "source": "3dassets",
+   "title": "FPS Guns and Shooting Range",
+   "author": "3dassets.dev contributors",
+   "url": "https://3dassets.dev/packs/fps-weapon-set-and-firing-range",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 10144440,
+   "downloads": [
+    {
+     "name": "fps-weapon-set-and-firing-range-compact-pistol-1ac660a7.glb",
+     "bytes": 487132,
+     "sha256": "7c4327b069f555705285ed6e7c6f42e11f5a87eb18c2e21317c53d168cb69c12"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-service-pistol-e6a0f894.glb",
+     "bytes": 487132,
+     "sha256": "fd36a48747b99c15382e0f7615f54e51c7c5bfe388446054a1c4154c7f3d6b36"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-revolver-ac72e5a4.glb",
+     "bytes": 414660,
+     "sha256": "8577b1c45d0eabf484345e17a633003e2062d17a4f0f1b99857f09b3ba51fefa"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-smg-e216f9a5.glb",
+     "bytes": 550152,
+     "sha256": "648f6bef7553bc0d4c56c3d65fd39a1f466754ae7161530e923e700b1c579990"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-pdw-554b106e.glb",
+     "bytes": 550184,
+     "sha256": "d2b86876682d77cab473f0f46519fbfb01bf90bb67ee82520733f9ccd03f46d5"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-assault-carbine-5a5b3ffe.glb",
+     "bytes": 550288,
+     "sha256": "f300c114d52b970733d8df575d3a68ab6a00d5b65d6e35a14962523bef053549"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-battle-rifle-5ba2a611.glb",
+     "bytes": 550236,
+     "sha256": "d653589d1d772766dfa42a5062149dc56f5d5c388f4ce0668dbda336ce2f8726"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-dmr-1075e574.glb",
+     "bytes": 571224,
+     "sha256": "304942614911a2a34b68005e9fb4ab430ae4ae671eae28be6b6723cbc64eb243"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-bolt-sniper-b3944481.glb",
+     "bytes": 521608,
+     "sha256": "88aace478a634dc6b35c97a0a9ad6b35fde82c8496458258861459fec55ef841"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-pump-shotgun-2eb64e5c.glb",
+     "bytes": 490600,
+     "sha256": "2623235958ecbc37c925e89037aef4fa8ce528e4fa74dd6ece703559a24f91b0"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-lmg-d458abb4.glb",
+     "bytes": 576400,
+     "sha256": "d5047c2c556ed8978846e69e915637a012946fc3f6122dbf90595055129b11ae"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-launcher-bc2996a2.glb",
+     "bytes": 413124,
+     "sha256": "39dc0db511bb24b3a05fe4908767877194186c5a833b7893de2d45e2f4d257cf"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-service-pistol-slide-o-2fbb31f1.glb",
+     "bytes": 487264,
+     "sha256": "a149fb73909e9874e6233849597b9bf3b9eae38e2ca3aaf36d37ca3c0d4c001a"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-carbine-stock-removed-f18797db.glb",
+     "bytes": 540444,
+     "sha256": "4842542b532c168b08bf9d28fc869901321736fa5fede70c737f890a545f143a"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-red-dot-sight-4fa59203.glb",
+     "bytes": 60968,
+     "sha256": "6820d697a6023a9e110e3e742efbcc56783e87c4b8b5caa3622bdf0b0abe852d"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-holographic-sight-fb57b146.glb",
+     "bytes": 68896,
+     "sha256": "5448dda67d5fc10cf124dbd776ad2f4426fe79008ded17b1da2aadd2071da4ba"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-four-power-scope-4250b364.glb",
+     "bytes": 112328,
+     "sha256": "888ed70eab636f249d595b9d6536dfdc07995acf9fd1a8a6bcee8909d77db792"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-precision-scope-46e1918e.glb",
+     "bytes": 112292,
+     "sha256": "9cc8f4e56586d74824603341c2438b108c4e5b2c8ff34c6dc7663044d4d209b6"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-suppressor-8c7615c0.glb",
+     "bytes": 49012,
+     "sha256": "f9a4727fe150129abece3ac898e205f317084a808dbefeb68cb942eb4267b777"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-compensator-38f6b5e4.glb",
+     "bytes": 39816,
+     "sha256": "dab10705325c5c9a879246f3550ad0cc31ed04b8266d8bb9bc5040dfd06b3a7d"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-flash-hider-0f396ad0.glb",
+     "bytes": 16044,
+     "sha256": "d555195fe6c754289d047deff81b76638b801337e15cc4f339e7c5ad9e6f9bae"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-vertical-foregrip-3d061064.glb",
+     "bytes": 245296,
+     "sha256": "4038b0d8e2ace76337c2149476c2491627c1e711b6b6420be2f4f661ad646509"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-angled-foregrip-8c65065e.glb",
+     "bytes": 9704,
+     "sha256": "10561194d64ae76659ee9e3405465d2a9a9c03708ed6e1561589f10781e1b565"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-laser-module-2b1f1a47.glb",
+     "bytes": 42152,
+     "sha256": "7371e7f83d53272193cad6731eebb14e6ccc76ad0d38d636dca2da18220f2602"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-weapon-flashlight-1fb1f57d.glb",
+     "bytes": 55832,
+     "sha256": "ba439306ffa412aea3015833faf6fce55c0b07d573530840f0e0dbb003d24369"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-folding-bipod-acb5ce48.glb",
+     "bytes": 57056,
+     "sha256": "76f01bd42f53240c48a465c9254f5932f12883146aac1c84f23b4ade5c274756"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-extended-magazine-dcc61f57.glb",
+     "bytes": 97808,
+     "sha256": "032bd83f52d05e24ae133dfb159de86f6a125f56afa5dba21b9ef84fca42d054"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-drum-magazine-1be04f58.glb",
+     "bytes": 14548,
+     "sha256": "a8f67a868f34e13966a1d5b0a21199303824a6da99c87fba3c0cdbaf36a1f1e6"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-telescopic-stock-da88bb89.glb",
+     "bytes": 12744,
+     "sha256": "71eff5fd135c0603df97c857ff68ee93e2671faaef6c20a747452fdcc4199122"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-skeleton-stock-cbcbaa73.glb",
+     "bytes": 30624,
+     "sha256": "55603f6222509445ef74e5d0778163a9f60f5fa98d81f8ef10fccd721f6fc012"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-pistol-magazine-38e358a2.glb",
+     "bytes": 70916,
+     "sha256": "1908484fb63fbc4afdd3213489c1c2616b06d0bef57318f54b0f4eddda81a6e1"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-revolver-speedloader-373e96db.glb",
+     "bytes": 34056,
+     "sha256": "90c02296246823c7e6e4fc1313d9b635cc2d1ced47a5e8f4c29f69e412fea38c"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-smg-magazine-bba3d184.glb",
+     "bytes": 97800,
+     "sha256": "62572fcd8e973a48bc38ce5c9cebdd34b381425546a87977828557071a58e83b"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-pdw-magazine-88668017.glb",
+     "bytes": 84340,
+     "sha256": "45f6d4b5275f5e9fd0e0220881da08a7d0dc3913fedbed105f3e08d1e4f33808"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-carbine-magazine-40651fe8.glb",
+     "bytes": 87072,
+     "sha256": "ed31c1fe24e181332e4d572aff9d02542b6a19e16c614b29d019b68dc5df2769"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-battle-rifle-magazine-dc361243.glb",
+     "bytes": 79016,
+     "sha256": "6aba4d723386225067cc6a7a585724c92ca3d155ef428e997c3a15e87c2af195"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-dmr-magazine-e7d9624b.glb",
+     "bytes": 76300,
+     "sha256": "eaa872845767940c21a91525ed3fd3fabb225e126ffd875774affb10b25e8a61"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-sniper-magazine-9b706edf.glb",
+     "bytes": 65548,
+     "sha256": "9b350f8e111bc77e65b9967b64b254e5056757c73a3db78663cf8d13f98b5537"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-shotgun-shell-carrier-858daaa0.glb",
+     "bytes": 41168,
+     "sha256": "c2fe3498aaa7bc01ff965c5a5fd5feeaf17ca7a31ccb1322cf1a1ce3da3f704d"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-launcher-round-case-b2aca6bb.glb",
+     "bytes": 102024,
+     "sha256": "f5f428e10b7f34636fad2596a4bb629c612ffc821a1561115111ff8949a52c47"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-pistol-ammo-box-e3b9201d.glb",
+     "bytes": 101952,
+     "sha256": "df4e3ef6e553fbd7120b3dd290654edffd7928f48634b0dec2736c91cd62af00"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-intermediate-ammo-box-14840d01.glb",
+     "bytes": 102028,
+     "sha256": "143e1c7a7ae7793361281466889d871062765dc70fed6e5a39622acdd3a55254"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-full-power-ammo-box-a1dcf7e3.glb",
+     "bytes": 102000,
+     "sha256": "c00f2f4f05db79128cdc5909796e99fd25d515827ae95f1d593e0ddb30263028"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-precision-ammo-box-15eb02e4.glb",
+     "bytes": 101988,
+     "sha256": "9de726d3f173414225856e8ed1c2e465fb245d11244a026f5a0fb2e1194a16a6"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-shotgun-shell-box-d98dc4b0.glb",
+     "bytes": 87940,
+     "sha256": "e6a9ac74c79e5a6a811c68ebcd2ab79301111bcf1867b8da9d5a9b7a91a69b8b"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-fragmentation-grenade-ca6b2562.glb",
+     "bytes": 96896,
+     "sha256": "9b190d9f9da9849ae0e5b04dd9ee01118f17a8f9dc88114c8b4c8c21059d1def"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-smoke-grenade-fea9f379.glb",
+     "bytes": 45896,
+     "sha256": "b461f7b500e47c79a91090102a06bea1daa3c9131d93868c06cdc432fd4cc923"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-flash-grenade-6663588b.glb",
+     "bytes": 40028,
+     "sha256": "1fd56ebe944b8b4013c6fdc2bf0935bf562bc3b1b7f19194614d4251f533cbe1"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-ammo-can-88f7c12d.glb",
+     "bytes": 72020,
+     "sha256": "af2e1dc76b11a3b9e907123a23569bebd8804fc137d7bf5a13fba456b9022014"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-spotting-scope-6417a1f1.glb",
+     "bytes": 45992,
+     "sha256": "36526d7d757f5388341c70d6482d6e8ffac47da8057fc93a2fafa86d6820bb0f"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-gun-case-58a57a5a.glb",
+     "bytes": 61984,
+     "sha256": "1b03add402ec92f0b6eb0fd0f7dfd3dadedaecb3c7985c1ec61fd5102aea17d7"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-chest-rig-daf8ecb1.glb",
+     "bytes": 76676,
+     "sha256": "eed94cbc1e61eb0b3cef89e74ab212aa9ad70757254102e1c8b4595e90145cfe"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-plate-carrier-beeb0c3c.glb",
+     "bytes": 82604,
+     "sha256": "975ac17096367d83796dabeb94406f922161caf2763496980b025a13941df254"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-ballistic-helmet-ecff617d.glb",
+     "bytes": 73956,
+     "sha256": "b987354580577a1fab927cb9491cfcc73b8b075e6203fc3bc2e5dcfbdc3e0295"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-magazine-pouch-set-7b039d7a.glb",
+     "bytes": 48500,
+     "sha256": "6edb362f31b4326bc84063bbb21b3919db70524d69a62d3865c5742bcc87dfe7"
+    },
+    {
+     "name": "fps-weapon-set-and-firing-range-backpack-cfdca16b.glb",
+     "bytes": 50172,
+     "sha256": "6ead9dd1d40e0dfc4577211dd9d925bcb5aeef8054f0b0f71ae2485a451203e3"
+    }
+   ],
+   "counts": {
+    ".glb": 56
+   },
+   "unpackedBytes": 10144440,
+   "files": [
+    {
+     "path": "fps-weapon-set-and-firing-range-ammo-can-88f7c12d.glb",
+     "bytes": 72020,
+     "sha256": "af2e1dc76b11a3b9e907123a23569bebd8804fc137d7bf5a13fba456b9022014"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-angled-foregrip-8c65065e.glb",
+     "bytes": 9704,
+     "sha256": "10561194d64ae76659ee9e3405465d2a9a9c03708ed6e1561589f10781e1b565"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-assault-carbine-5a5b3ffe.glb",
+     "bytes": 550288,
+     "sha256": "f300c114d52b970733d8df575d3a68ab6a00d5b65d6e35a14962523bef053549"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-backpack-cfdca16b.glb",
+     "bytes": 50172,
+     "sha256": "6ead9dd1d40e0dfc4577211dd9d925bcb5aeef8054f0b0f71ae2485a451203e3"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-ballistic-helmet-ecff617d.glb",
+     "bytes": 73956,
+     "sha256": "b987354580577a1fab927cb9491cfcc73b8b075e6203fc3bc2e5dcfbdc3e0295"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-battle-rifle-5ba2a611.glb",
+     "bytes": 550236,
+     "sha256": "d653589d1d772766dfa42a5062149dc56f5d5c388f4ce0668dbda336ce2f8726"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-battle-rifle-magazine-dc361243.glb",
+     "bytes": 79016,
+     "sha256": "6aba4d723386225067cc6a7a585724c92ca3d155ef428e997c3a15e87c2af195"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-bolt-sniper-b3944481.glb",
+     "bytes": 521608,
+     "sha256": "88aace478a634dc6b35c97a0a9ad6b35fde82c8496458258861459fec55ef841"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-carbine-magazine-40651fe8.glb",
+     "bytes": 87072,
+     "sha256": "ed31c1fe24e181332e4d572aff9d02542b6a19e16c614b29d019b68dc5df2769"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-carbine-stock-removed-f18797db.glb",
+     "bytes": 540444,
+     "sha256": "4842542b532c168b08bf9d28fc869901321736fa5fede70c737f890a545f143a"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-chest-rig-daf8ecb1.glb",
+     "bytes": 76676,
+     "sha256": "eed94cbc1e61eb0b3cef89e74ab212aa9ad70757254102e1c8b4595e90145cfe"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-compact-pistol-1ac660a7.glb",
+     "bytes": 487132,
+     "sha256": "7c4327b069f555705285ed6e7c6f42e11f5a87eb18c2e21317c53d168cb69c12"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-compensator-38f6b5e4.glb",
+     "bytes": 39816,
+     "sha256": "dab10705325c5c9a879246f3550ad0cc31ed04b8266d8bb9bc5040dfd06b3a7d"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-dmr-1075e574.glb",
+     "bytes": 571224,
+     "sha256": "304942614911a2a34b68005e9fb4ab430ae4ae671eae28be6b6723cbc64eb243"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-dmr-magazine-e7d9624b.glb",
+     "bytes": 76300,
+     "sha256": "eaa872845767940c21a91525ed3fd3fabb225e126ffd875774affb10b25e8a61"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-drum-magazine-1be04f58.glb",
+     "bytes": 14548,
+     "sha256": "a8f67a868f34e13966a1d5b0a21199303824a6da99c87fba3c0cdbaf36a1f1e6"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-extended-magazine-dcc61f57.glb",
+     "bytes": 97808,
+     "sha256": "032bd83f52d05e24ae133dfb159de86f6a125f56afa5dba21b9ef84fca42d054"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-flash-grenade-6663588b.glb",
+     "bytes": 40028,
+     "sha256": "1fd56ebe944b8b4013c6fdc2bf0935bf562bc3b1b7f19194614d4251f533cbe1"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-flash-hider-0f396ad0.glb",
+     "bytes": 16044,
+     "sha256": "d555195fe6c754289d047deff81b76638b801337e15cc4f339e7c5ad9e6f9bae"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-folding-bipod-acb5ce48.glb",
+     "bytes": 57056,
+     "sha256": "76f01bd42f53240c48a465c9254f5932f12883146aac1c84f23b4ade5c274756"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-four-power-scope-4250b364.glb",
+     "bytes": 112328,
+     "sha256": "888ed70eab636f249d595b9d6536dfdc07995acf9fd1a8a6bcee8909d77db792"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-fragmentation-grenade-ca6b2562.glb",
+     "bytes": 96896,
+     "sha256": "9b190d9f9da9849ae0e5b04dd9ee01118f17a8f9dc88114c8b4c8c21059d1def"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-full-power-ammo-box-a1dcf7e3.glb",
+     "bytes": 102000,
+     "sha256": "c00f2f4f05db79128cdc5909796e99fd25d515827ae95f1d593e0ddb30263028"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-gun-case-58a57a5a.glb",
+     "bytes": 61984,
+     "sha256": "1b03add402ec92f0b6eb0fd0f7dfd3dadedaecb3c7985c1ec61fd5102aea17d7"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-holographic-sight-fb57b146.glb",
+     "bytes": 68896,
+     "sha256": "5448dda67d5fc10cf124dbd776ad2f4426fe79008ded17b1da2aadd2071da4ba"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-intermediate-ammo-box-14840d01.glb",
+     "bytes": 102028,
+     "sha256": "143e1c7a7ae7793361281466889d871062765dc70fed6e5a39622acdd3a55254"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-laser-module-2b1f1a47.glb",
+     "bytes": 42152,
+     "sha256": "7371e7f83d53272193cad6731eebb14e6ccc76ad0d38d636dca2da18220f2602"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-launcher-bc2996a2.glb",
+     "bytes": 413124,
+     "sha256": "39dc0db511bb24b3a05fe4908767877194186c5a833b7893de2d45e2f4d257cf"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-launcher-round-case-b2aca6bb.glb",
+     "bytes": 102024,
+     "sha256": "f5f428e10b7f34636fad2596a4bb629c612ffc821a1561115111ff8949a52c47"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-lmg-d458abb4.glb",
+     "bytes": 576400,
+     "sha256": "d5047c2c556ed8978846e69e915637a012946fc3f6122dbf90595055129b11ae"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-magazine-pouch-set-7b039d7a.glb",
+     "bytes": 48500,
+     "sha256": "6edb362f31b4326bc84063bbb21b3919db70524d69a62d3865c5742bcc87dfe7"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-pdw-554b106e.glb",
+     "bytes": 550184,
+     "sha256": "d2b86876682d77cab473f0f46519fbfb01bf90bb67ee82520733f9ccd03f46d5"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-pdw-magazine-88668017.glb",
+     "bytes": 84340,
+     "sha256": "45f6d4b5275f5e9fd0e0220881da08a7d0dc3913fedbed105f3e08d1e4f33808"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-pistol-ammo-box-e3b9201d.glb",
+     "bytes": 101952,
+     "sha256": "df4e3ef6e553fbd7120b3dd290654edffd7928f48634b0dec2736c91cd62af00"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-pistol-magazine-38e358a2.glb",
+     "bytes": 70916,
+     "sha256": "1908484fb63fbc4afdd3213489c1c2616b06d0bef57318f54b0f4eddda81a6e1"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-plate-carrier-beeb0c3c.glb",
+     "bytes": 82604,
+     "sha256": "975ac17096367d83796dabeb94406f922161caf2763496980b025a13941df254"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-precision-ammo-box-15eb02e4.glb",
+     "bytes": 101988,
+     "sha256": "9de726d3f173414225856e8ed1c2e465fb245d11244a026f5a0fb2e1194a16a6"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-precision-scope-46e1918e.glb",
+     "bytes": 112292,
+     "sha256": "9cc8f4e56586d74824603341c2438b108c4e5b2c8ff34c6dc7663044d4d209b6"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-pump-shotgun-2eb64e5c.glb",
+     "bytes": 490600,
+     "sha256": "2623235958ecbc37c925e89037aef4fa8ce528e4fa74dd6ece703559a24f91b0"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-red-dot-sight-4fa59203.glb",
+     "bytes": 60968,
+     "sha256": "6820d697a6023a9e110e3e742efbcc56783e87c4b8b5caa3622bdf0b0abe852d"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-revolver-ac72e5a4.glb",
+     "bytes": 414660,
+     "sha256": "8577b1c45d0eabf484345e17a633003e2062d17a4f0f1b99857f09b3ba51fefa"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-revolver-speedloader-373e96db.glb",
+     "bytes": 34056,
+     "sha256": "90c02296246823c7e6e4fc1313d9b635cc2d1ced47a5e8f4c29f69e412fea38c"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-service-pistol-e6a0f894.glb",
+     "bytes": 487132,
+     "sha256": "fd36a48747b99c15382e0f7615f54e51c7c5bfe388446054a1c4154c7f3d6b36"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-service-pistol-slide-o-2fbb31f1.glb",
+     "bytes": 487264,
+     "sha256": "a149fb73909e9874e6233849597b9bf3b9eae38e2ca3aaf36d37ca3c0d4c001a"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-shotgun-shell-box-d98dc4b0.glb",
+     "bytes": 87940,
+     "sha256": "e6a9ac74c79e5a6a811c68ebcd2ab79301111bcf1867b8da9d5a9b7a91a69b8b"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-shotgun-shell-carrier-858daaa0.glb",
+     "bytes": 41168,
+     "sha256": "c2fe3498aaa7bc01ff965c5a5fd5feeaf17ca7a31ccb1322cf1a1ce3da3f704d"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-skeleton-stock-cbcbaa73.glb",
+     "bytes": 30624,
+     "sha256": "55603f6222509445ef74e5d0778163a9f60f5fa98d81f8ef10fccd721f6fc012"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-smg-e216f9a5.glb",
+     "bytes": 550152,
+     "sha256": "648f6bef7553bc0d4c56c3d65fd39a1f466754ae7161530e923e700b1c579990"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-smg-magazine-bba3d184.glb",
+     "bytes": 97800,
+     "sha256": "62572fcd8e973a48bc38ce5c9cebdd34b381425546a87977828557071a58e83b"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-smoke-grenade-fea9f379.glb",
+     "bytes": 45896,
+     "sha256": "b461f7b500e47c79a91090102a06bea1daa3c9131d93868c06cdc432fd4cc923"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-sniper-magazine-9b706edf.glb",
+     "bytes": 65548,
+     "sha256": "9b350f8e111bc77e65b9967b64b254e5056757c73a3db78663cf8d13f98b5537"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-spotting-scope-6417a1f1.glb",
+     "bytes": 45992,
+     "sha256": "36526d7d757f5388341c70d6482d6e8ffac47da8057fc93a2fafa86d6820bb0f"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-suppressor-8c7615c0.glb",
+     "bytes": 49012,
+     "sha256": "f9a4727fe150129abece3ac898e205f317084a808dbefeb68cb942eb4267b777"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-telescopic-stock-da88bb89.glb",
+     "bytes": 12744,
+     "sha256": "71eff5fd135c0603df97c857ff68ee93e2671faaef6c20a747452fdcc4199122"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-vertical-foregrip-3d061064.glb",
+     "bytes": 245296,
+     "sha256": "4038b0d8e2ace76337c2149476c2491627c1e711b6b6420be2f4f661ad646509"
+    },
+    {
+     "path": "fps-weapon-set-and-firing-range-weapon-flashlight-1fb1f57d.glb",
+     "bytes": 55832,
+     "sha256": "ba439306ffa412aea3015833faf6fce55c0b07d573530840f0e0dbb003d24369"
+    }
+   ],
+   "models": {
+    "models": 56,
+    "broken": 0,
+    "trianglesMin": 164,
+    "trianglesMedian": 1668,
+    "trianglesMax": 11816,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 21
+   },
+   "items": [
+    {
+     "slug": "fps-weapon-set-and-firing-range-compact-pistol-1ac660a7",
+     "title": "Compact pistol (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-compact-pistol-1ac660a7.glb",
+     "triangles": 10024,
+     "sizeMeters": [
+      0.041,
+      0.219,
+      0.185
+     ],
+     "animations": [
+      "magazine-open",
+      "magazine-close",
+      "slide-open",
+      "slide-close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-compact-pistol-1ac660a7"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-service-pistol-e6a0f894",
+     "title": "Service pistol (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-service-pistol-e6a0f894.glb",
+     "triangles": 10024,
+     "sizeMeters": [
+      0.041,
+      0.219,
+      0.223
+     ],
+     "animations": [
+      "magazine-open",
+      "magazine-close",
+      "slide-open",
+      "slide-close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-service-pistol-e6a0f894"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-revolver-ac72e5a4",
+     "title": "Six-chamber revolver (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-revolver-ac72e5a4.glb",
+     "triangles": 8548,
+     "sizeMeters": [
+      0.062,
+      0.218,
+      0.261
+     ],
+     "animations": [
+      "spin"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-revolver-ac72e5a4"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-smg-e216f9a5",
+     "title": "Compact submachine gun (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-smg-e216f9a5.glb",
+     "triangles": 11324,
+     "sizeMeters": [
+      0.071,
+      0.26,
+      0.561
+     ],
+     "animations": [
+      "stock-open",
+      "stock-close",
+      "magazine-open",
+      "magazine-close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-smg-e216f9a5"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-pdw-554b106e",
+     "title": "Bullpup personal defence weapon (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-pdw-554b106e.glb",
+     "triangles": 11324,
+     "sizeMeters": [
+      0.071,
+      0.261,
+      0.491
+     ],
+     "animations": [
+      "stock-open",
+      "stock-close",
+      "magazine-open",
+      "magazine-close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-pdw-554b106e"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-assault-carbine-5a5b3ffe",
+     "title": "Assault carbine (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-assault-carbine-5a5b3ffe.glb",
+     "triangles": 11324,
+     "sizeMeters": [
+      0.071,
+      0.26,
+      0.891
+     ],
+     "animations": [
+      "stock-open",
+      "stock-close",
+      "magazine-open",
+      "magazine-close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-assault-carbine-5a5b3ffe"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-battle-rifle-5ba2a611",
+     "title": "Battle rifle (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-battle-rifle-5ba2a611.glb",
+     "triangles": 11324,
+     "sizeMeters": [
+      0.071,
+      0.26,
+      1.051
+     ],
+     "animations": [
+      "stock-open",
+      "stock-close",
+      "magazine-open",
+      "magazine-close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-battle-rifle-5ba2a611"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-dmr-1075e574",
+     "title": "Designated marksman rifle (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-dmr-1075e574.glb",
+     "triangles": 11708,
+     "sizeMeters": [
+      0.211,
+      0.333,
+      1.111
+     ],
+     "animations": [
+      "stock-open",
+      "stock-close",
+      "magazine-open",
+      "magazine-close",
+      "bipod-open",
+      "bipod-close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-dmr-1075e574"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-bolt-sniper-b3944481",
+     "title": "Bolt-action precision rifle (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-bolt-sniper-b3944481.glb",
+     "triangles": 10560,
+     "sizeMeters": [
+      0.211,
+      0.333,
+      1.261
+     ],
+     "animations": [
+      "stock-open",
+      "stock-close",
+      "bipod-open",
+      "bipod-close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-bolt-sniper-b3944481"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-pump-shotgun-2eb64e5c",
+     "title": "Pump shotgun (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-pump-shotgun-2eb64e5c.glb",
+     "triangles": 9984,
+     "sizeMeters": [
+      0.066,
+      0.208,
+      1.061
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-pump-shotgun-2eb64e5c"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-lmg-d458abb4",
+     "title": "Light machine gun (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-lmg-d458abb4.glb",
+     "triangles": 11816,
+     "sizeMeters": [
+      0.211,
+      0.397,
+      1.131
+     ],
+     "animations": [
+      "stock-open",
+      "stock-close",
+      "magazine-open",
+      "magazine-close",
+      "bipod-open",
+      "bipod-close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-lmg-d458abb4"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-launcher-bc2996a2",
+     "title": "Shoulder launcher (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-launcher-bc2996a2.glb",
+     "triangles": 8540,
+     "sizeMeters": [
+      0.16,
+      0.208,
+      0.94
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-launcher-bc2996a2"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-service-pistol-slide-o-2fbb31f1",
+     "title": "Service pistol with slide open (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-service-pistol-slide-o-2fbb31f1.glb",
+     "triangles": 10024,
+     "sizeMeters": [
+      0.041,
+      0.218,
+      0.254
+     ],
+     "animations": [
+      "magazine-open",
+      "magazine-close",
+      "slide-open",
+      "slide-close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-service-pistol-slide-o-2fbb31f1"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-carbine-stock-removed-f18797db",
+     "title": "Carbine with stock removed (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-carbine-stock-removed-f18797db.glb",
+     "triangles": 11160,
+     "sizeMeters": [
+      0.071,
+      0.26,
+      0.707
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-carbine-stock-removed-f18797db"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-red-dot-sight-4fa59203",
+     "title": "Red dot sight (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-red-dot-sight-4fa59203.glb",
+     "triangles": 1256,
+     "sizeMeters": [
+      0.048,
+      0.076,
+      0.054
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-red-dot-sight-4fa59203"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-holographic-sight-fb57b146",
+     "title": "Holographic sight (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-holographic-sight-fb57b146.glb",
+     "triangles": 1364,
+     "sizeMeters": [
+      0.048,
+      0.076,
+      0.071
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-holographic-sight-fb57b146"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-four-power-scope-4250b364",
+     "title": "Four power scope (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-four-power-scope-4250b364.glb",
+     "triangles": 2284,
+     "sizeMeters": [
+      0.065,
+      0.091,
+      0.15
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-four-power-scope-4250b364"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-precision-scope-46e1918e",
+     "title": "Precision scope (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-precision-scope-46e1918e.glb",
+     "triangles": 2284,
+     "sizeMeters": [
+      0.074,
+      0.091,
+      0.31
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-precision-scope-46e1918e"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-suppressor-8c7615c0",
+     "title": "Suppressor (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-suppressor-8c7615c0.glb",
+     "triangles": 984,
+     "sizeMeters": [
+      0.046,
+      0.046,
+      0.19
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-suppressor-8c7615c0"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-compensator-38f6b5e4",
+     "title": "Compensator (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-compensator-38f6b5e4.glb",
+     "triangles": 792,
+     "sizeMeters": [
+      0.032,
+      0.032,
+      0.055
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-compensator-38f6b5e4"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-flash-hider-0f396ad0",
+     "title": "Flash hider (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-flash-hider-0f396ad0.glb",
+     "triangles": 312,
+     "sizeMeters": [
+      0.03,
+      0.03,
+      0.058
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-flash-hider-0f396ad0"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-vertical-foregrip-3d061064",
+     "title": "Vertical foregrip (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-vertical-foregrip-3d061064.glb",
+     "triangles": 5072,
+     "sizeMeters": [
+      0.033,
+      0.123,
+      0.06
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-vertical-foregrip-3d061064"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-angled-foregrip-8c65065e",
+     "title": "Angled foregrip (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-angled-foregrip-8c65065e.glb",
+     "triangles": 164,
+     "sizeMeters": [
+      0.034,
+      0.1,
+      0.12
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-angled-foregrip-8c65065e"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-laser-module-2b1f1a47",
+     "title": "Laser module (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-laser-module-2b1f1a47.glb",
+     "triangles": 824,
+     "sizeMeters": [
+      0.044,
+      0.042,
+      0.07
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-laser-module-2b1f1a47"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-weapon-flashlight-1fb1f57d",
+     "title": "Weapon flashlight (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-weapon-flashlight-1fb1f57d.glb",
+     "triangles": 1108,
+     "sizeMeters": [
+      0.04,
+      0.06,
+      0.1
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-weapon-flashlight-1fb1f57d"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-folding-bipod-acb5ce48",
+     "title": "Folding bipod (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-folding-bipod-acb5ce48.glb",
+     "triangles": 1092,
+     "sizeMeters": [
+      0.255,
+      0.165,
+      0.075
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-folding-bipod-acb5ce48"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-extended-magazine-dcc61f57",
+     "title": "Extended magazine (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-extended-magazine-dcc61f57.glb",
+     "triangles": 2000,
+     "sizeMeters": [
+      0.031,
+      0.223,
+      0.059
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-extended-magazine-dcc61f57"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-drum-magazine-1be04f58",
+     "title": "Drum magazine (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-drum-magazine-1be04f58.glb",
+     "triangles": 300,
+     "sizeMeters": [
+      0.13,
+      0.18,
+      0.051
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-drum-magazine-1be04f58"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-telescopic-stock-da88bb89",
+     "title": "Telescopic stock (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-telescopic-stock-da88bb89.glb",
+     "triangles": 324,
+     "sizeMeters": [
+      0.048,
+      0.14,
+      0.2
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-telescopic-stock-da88bb89"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-skeleton-stock-cbcbaa73",
+     "title": "Skeleton stock (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-skeleton-stock-cbcbaa73.glb",
+     "triangles": 600,
+     "sizeMeters": [
+      0.048,
+      0.14,
+      0.2
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-skeleton-stock-cbcbaa73"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-pistol-magazine-38e358a2",
+     "title": "Pistol magazine (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-pistol-magazine-38e358a2.glb",
+     "triangles": 1440,
+     "sizeMeters": [
+      0.031,
+      0.103,
+      0.059
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-pistol-magazine-38e358a2"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-revolver-speedloader-373e96db",
+     "title": "Revolver speedloader (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-revolver-speedloader-373e96db.glb",
+     "triangles": 672,
+     "sizeMeters": [
+      0.056,
+      0.039,
+      0.056
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-revolver-speedloader-373e96db"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-smg-magazine-bba3d184",
+     "title": "SMG magazine (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-smg-magazine-bba3d184.glb",
+     "triangles": 2000,
+     "sizeMeters": [
+      0.031,
+      0.223,
+      0.069
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-smg-magazine-bba3d184"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-pdw-magazine-88668017",
+     "title": "PDW magazine (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-pdw-magazine-88668017.glb",
+     "triangles": 1720,
+     "sizeMeters": [
+      0.031,
+      0.164,
+      0.074
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-pdw-magazine-88668017"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-carbine-magazine-40651fe8",
+     "title": "Carbine magazine (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-carbine-magazine-40651fe8.glb",
+     "triangles": 1776,
+     "sizeMeters": [
+      0.031,
+      0.174,
+      0.082
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-carbine-magazine-40651fe8"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-battle-rifle-magazine-dc361243",
+     "title": "Battle rifle magazine (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-battle-rifle-magazine-dc361243.glb",
+     "triangles": 1608,
+     "sizeMeters": [
+      0.038,
+      0.144,
+      0.059
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-battle-rifle-magazine-dc361243"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-dmr-magazine-e7d9624b",
+     "title": "DMR magazine (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-dmr-magazine-e7d9624b.glb",
+     "triangles": 1552,
+     "sizeMeters": [
+      0.034,
+      0.123,
+      0.059
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-dmr-magazine-e7d9624b"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-sniper-magazine-9b706edf",
+     "title": "Sniper magazine (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-sniper-magazine-9b706edf.glb",
+     "triangles": 1328,
+     "sizeMeters": [
+      0.031,
+      0.083,
+      0.079
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-sniper-magazine-9b706edf"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-shotgun-shell-carrier-858daaa0",
+     "title": "Shotgun shell carrier (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-shotgun-shell-carrier-858daaa0.glb",
+     "triangles": 876,
+     "sizeMeters": [
+      0.16,
+      0.062,
+      0.036
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-shotgun-shell-carrier-858daaa0"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-launcher-round-case-b2aca6bb",
+     "title": "Launcher round case (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-launcher-round-case-b2aca6bb.glb",
+     "triangles": 2012,
+     "sizeMeters": [
+      0.48,
+      0.203,
+      0.175
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-launcher-round-case-b2aca6bb"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-pistol-ammo-box-e3b9201d",
+     "title": "Pistol ammo box (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-pistol-ammo-box-e3b9201d.glb",
+     "triangles": 2012,
+     "sizeMeters": [
+      0.15,
+      0.173,
+      0.175
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-pistol-ammo-box-e3b9201d"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-intermediate-ammo-box-14840d01",
+     "title": "Intermediate ammo box (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-intermediate-ammo-box-14840d01.glb",
+     "triangles": 2012,
+     "sizeMeters": [
+      0.15,
+      0.193,
+      0.175
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-intermediate-ammo-box-14840d01"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-full-power-ammo-box-a1dcf7e3",
+     "title": "Full-power ammo box (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-full-power-ammo-box-a1dcf7e3.glb",
+     "triangles": 2012,
+     "sizeMeters": [
+      0.15,
+      0.213,
+      0.175
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-full-power-ammo-box-a1dcf7e3"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-precision-ammo-box-15eb02e4",
+     "title": "Precision ammo box (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-precision-ammo-box-15eb02e4.glb",
+     "triangles": 2012,
+     "sizeMeters": [
+      0.15,
+      0.233,
+      0.175
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-precision-ammo-box-15eb02e4"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-shotgun-shell-box-d98dc4b0",
+     "title": "Shotgun shell box (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-shotgun-shell-box-d98dc4b0.glb",
+     "triangles": 1612,
+     "sizeMeters": [
+      0.15,
+      0.16,
+      0.175
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-shotgun-shell-box-d98dc4b0"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-fragmentation-grenade-ca6b2562",
+     "title": "Fragmentation grenade (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-fragmentation-grenade-ca6b2562.glb",
+     "triangles": 1964,
+     "sizeMeters": [
+      0.076,
+      0.11,
+      0.088
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-fragmentation-grenade-ca6b2562"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-smoke-grenade-fea9f379",
+     "title": "Smoke grenade (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-smoke-grenade-fea9f379.glb",
+     "triangles": 812,
+     "sizeMeters": [
+      0.059,
+      0.15,
+      0.078
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-smoke-grenade-fea9f379"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-flash-grenade-6663588b",
+     "title": "Flash grenade (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-flash-grenade-6663588b.glb",
+     "triangles": 812,
+     "sizeMeters": [
+      0.059,
+      0.15,
+      0.078
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-flash-grenade-6663588b"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-ammo-can-88f7c12d",
+     "title": "Ammo can (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-ammo-can-88f7c12d.glb",
+     "triangles": 1228,
+     "sizeMeters": [
+      0.3,
+      0.235,
+      0.225
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-ammo-can-88f7c12d"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-spotting-scope-6417a1f1",
+     "title": "Spotting scope (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-spotting-scope-6417a1f1.glb",
+     "triangles": 888,
+     "sizeMeters": [
+      0.472,
+      0.78,
+      0.542
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-spotting-scope-6417a1f1"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-gun-case-58a57a5a",
+     "title": "Gun case (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-gun-case-58a57a5a.glb",
+     "triangles": 1228,
+     "sizeMeters": [
+      1.1,
+      0.415,
+      0.396
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-gun-case-58a57a5a"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-chest-rig-daf8ecb1",
+     "title": "Chest rig (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-chest-rig-daf8ecb1.glb",
+     "triangles": 1560,
+     "sizeMeters": [
+      0.395,
+      0.452,
+      0.298
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-chest-rig-daf8ecb1"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-plate-carrier-beeb0c3c",
+     "title": "Plate carrier (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-plate-carrier-beeb0c3c.glb",
+     "triangles": 1668,
+     "sizeMeters": [
+      0.395,
+      0.452,
+      0.298
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-plate-carrier-beeb0c3c"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-ballistic-helmet-ecff617d",
+     "title": "Ballistic helmet (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-ballistic-helmet-ecff617d.glb",
+     "triangles": 1488,
+     "sizeMeters": [
+      0.274,
+      0.271,
+      0.308
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-ballistic-helmet-ecff617d"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-magazine-pouch-set-7b039d7a",
+     "title": "Magazine pouch set (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-magazine-pouch-set-7b039d7a.glb",
+     "triangles": 972,
+     "sizeMeters": [
+      0.285,
+      0.17,
+      0.055
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-magazine-pouch-set-7b039d7a"
+    },
+    {
+     "slug": "fps-weapon-set-and-firing-range-backpack-cfdca16b",
+     "title": "Backpack (FPS Guns and Shooting Range)",
+     "file": "fps-weapon-set-and-firing-range-backpack-cfdca16b.glb",
+     "triangles": 1008,
+     "sizeMeters": [
+      0.32,
+      0.48,
+      0.379
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/fps-weapon-set-and-firing-range-backpack-cfdca16b"
+    }
+   ],
+   "status": "integrated",
+   "preview": "documentation/assets/previews/3dassets__pack__fps-weapon-set-and-firing-range.jpg",
+   "previewInfo": [
+    {
+     "file": "fps-weapon-set-and-firing-range-ammo-can-88f7c12d.glb",
+     "bounds_m": [
+      0.3,
+      0.227,
+      0.241
+     ],
+     "triangles": 1228,
+     "objects": 4
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-angled-foregrip-8c65065e.glb",
+     "bounds_m": [
+      0.034,
+      0.12,
+      0.1
+     ],
+     "triangles": 164,
+     "objects": 2
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-assault-carbine-5a5b3ffe.glb",
+     "bounds_m": [
+      0.071,
+      0.891,
+      0.26
+     ],
+     "triangles": 11324,
+     "objects": 7
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-backpack-cfdca16b.glb",
+     "bounds_m": [
+      0.32,
+      0.379,
+      0.48
+     ],
+     "triangles": 1008,
+     "objects": 2
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-ballistic-helmet-ecff617d.glb",
+     "bounds_m": [
+      0.274,
+      0.308,
+      0.271
+     ],
+     "triangles": 1488,
+     "objects": 3
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-battle-rifle-5ba2a611.glb",
+     "bounds_m": [
+      0.071,
+      1.051,
+      0.26
+     ],
+     "triangles": 11324,
+     "objects": 7
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-battle-rifle-magazine-dc361243.glb",
+     "bounds_m": [
+      0.038,
+      0.059,
+      0.144
+     ],
+     "triangles": 1608,
+     "objects": 2
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-bolt-sniper-b3944481.glb",
+     "bounds_m": [
+      0.211,
+      1.261,
+      0.333
+     ],
+     "triangles": 10560,
+     "objects": 8
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-carbine-magazine-40651fe8.glb",
+     "bounds_m": [
+      0.031,
+      0.082,
+      0.174
+     ],
+     "triangles": 1776,
+     "objects": 2
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-carbine-stock-removed-f18797db.glb",
+     "bounds_m": [
+      0.071,
+      0.707,
+      0.263
+     ],
+     "triangles": 11160,
+     "objects": 5
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-chest-rig-daf8ecb1.glb",
+     "bounds_m": [
+      0.395,
+      0.298,
+      0.452
+     ],
+     "triangles": 1560,
+     "objects": 2
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-compact-pistol-1ac660a7.glb",
+     "bounds_m": [
+      0.041,
+      0.185,
+      0.219
+     ],
+     "triangles": 10024,
+     "objects": 6
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-compensator-38f6b5e4.glb",
+     "bounds_m": [
+      0.032,
+      0.055,
+      0.032
+     ],
+     "triangles": 792,
+     "objects": 2
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-dmr-1075e574.glb",
+     "bounds_m": [
+      0.211,
+      1.111,
+      0.333
+     ],
+     "triangles": 11708,
+     "objects": 9
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-dmr-magazine-e7d9624b.glb",
+     "bounds_m": [
+      0.034,
+      0.059,
+      0.123
+     ],
+     "triangles": 1552,
+     "objects": 2
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-drum-magazine-1be04f58.glb",
+     "bounds_m": [
+      0.13,
+      0.051,
+      0.18
+     ],
+     "triangles": 300,
+     "objects": 3
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-extended-magazine-dcc61f57.glb",
+     "bounds_m": [
+      0.031,
+      0.059,
+      0.223
+     ],
+     "triangles": 2000,
+     "objects": 2
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-flash-grenade-6663588b.glb",
+     "bounds_m": [
+      0.059,
+      0.078,
+      0.15
+     ],
+     "triangles": 812,
+     "objects": 1
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-flash-hider-0f396ad0.glb",
+     "bounds_m": [
+      0.03,
+      0.058,
+      0.03
+     ],
+     "triangles": 312,
+     "objects": 1
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-folding-bipod-acb5ce48.glb",
+     "bounds_m": [
+      0.255,
+      0.075,
+      0.165
+     ],
+     "triangles": 1092,
+     "objects": 4
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-four-power-scope-4250b364.glb",
+     "bounds_m": [
+      0.065,
+      0.15,
+      0.091
+     ],
+     "triangles": 2284,
+     "objects": 3
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-fragmentation-grenade-ca6b2562.glb",
+     "bounds_m": [
+      0.076,
+      0.088,
+      0.11
+     ],
+     "triangles": 1964,
+     "objects": 3
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-full-power-ammo-box-a1dcf7e3.glb",
+     "bounds_m": [
+      0.15,
+      0.177,
+      0.213
+     ],
+     "triangles": 2012,
+     "objects": 6
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-gun-case-58a57a5a.glb",
+     "bounds_m": [
+      1.1,
+      0.396,
+      0.415
+     ],
+     "triangles": 1228,
+     "objects": 4
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-holographic-sight-fb57b146.glb",
+     "bounds_m": [
+      0.048,
+      0.071,
+      0.076
+     ],
+     "triangles": 1364,
+     "objects": 4
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-intermediate-ammo-box-14840d01.glb",
+     "bounds_m": [
+      0.15,
+      0.177,
+      0.193
+     ],
+     "triangles": 2012,
+     "objects": 6
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-laser-module-2b1f1a47.glb",
+     "bounds_m": [
+      0.044,
+      0.07,
+      0.042
+     ],
+     "triangles": 824,
+     "objects": 3
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-launcher-bc2996a2.glb",
+     "bounds_m": [
+      0.16,
+      0.94,
+      0.208
+     ],
+     "triangles": 8540,
+     "objects": 4
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-launcher-round-case-b2aca6bb.glb",
+     "bounds_m": [
+      0.48,
+      0.177,
+      0.203
+     ],
+     "triangles": 2012,
+     "objects": 6
+    },
+    {
+     "file": "fps-weapon-set-and-firing-range-lmg-d458abb4.glb",
+     "bounds_m": [
+      0.211,
+      1.131,
+      0.397
+     ],
+     "triangles": 11816,
+     "objects": 9
+    }
+   ],
+   "reason": "Gear and ammo props shipped in props_ext.glb; weapons deferred (blocky, untextured; small gain over procedural P9/M12/LR50; need per-weapon anchor import)",
+   "usedIn": [
+    "apps/game-client/public/assets/props/props_ext.glb"
+   ]
+  },
+  {
+   "id": "3dassets:pack/transport-collection-hd",
+   "source": "3dassets",
+   "title": "Vehicle Collection HD: Cars, Planes and Boats",
+   "author": "3dassets.dev contributors",
+   "url": "https://3dassets.dev/packs/transport-collection-hd",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 19079804,
+   "downloads": [
+    {
+     "name": "transport-collection-hd-grand-touring-coupe-b6a2a438.glb",
+     "bytes": 356660,
+     "sha256": "12263d23607d1617754e34f97021c46f0d04b9af7c6067f31e77209cd0a05477"
+    },
+    {
+     "name": "transport-collection-hd-executive-sedan-cfa7dfcf.glb",
+     "bytes": 383416,
+     "sha256": "4e110f8fc8bb4ef270d08b33524349020b727b129ca94858d5030e7a75bdebaa"
+    },
+    {
+     "name": "transport-collection-hd-touring-suv-f8566c14.glb",
+     "bytes": 366076,
+     "sha256": "790f4b97e3721c5b016b8a42bd48dff13362e98a76933f5067f807a0fdc0456a"
+    },
+    {
+     "name": "transport-collection-hd-open-roadster-be880f61.glb",
+     "bytes": 421352,
+     "sha256": "a9d1c840d624a3f8237e51632af0cde987b864f1ff0366169e7406b18a51dbce"
+    },
+    {
+     "name": "transport-collection-hd-panel-van-76d0553e.glb",
+     "bytes": 294000,
+     "sha256": "62340291a2af7624b09c4168a82f1ae56c0a0e2ae2a42cb65b9abe795a428e0f"
+    },
+    {
+     "name": "transport-collection-hd-flatbed-truck-5ac03ec8.glb",
+     "bytes": 255888,
+     "sha256": "ef93787b610253631029d69f064c9d3e09352f70f70fe4900d3f1bbe9f941f71"
+    },
+    {
+     "name": "transport-collection-hd-road-motorcycle-f23b671a.glb",
+     "bytes": 180836,
+     "sha256": "638aced9c461bf552fbeb278c5b240ae64541e313841b9c21f9b46394843a5e6"
+    },
+    {
+     "name": "transport-collection-hd-open-wheel-racer-aa0e5cef.glb",
+     "bytes": 357144,
+     "sha256": "a4bad78982ab13d752e0988282cc5066a710993cfa0cc869e3bb56c03a89838c"
+    },
+    {
+     "name": "transport-collection-hd-track-coupe-80aa8ec7.glb",
+     "bytes": 378992,
+     "sha256": "0c89b0fa3d311cc7bb85160f5196ec23e11e66905e838bb59a8acc0fd1b69e85"
+    },
+    {
+     "name": "transport-collection-hd-expedition-camper-van-791dd7d5.glb",
+     "bytes": 358720,
+     "sha256": "94b31d9897274fc244cd3c60ea964580793a10187437dfa99d80a026cdd55b0e"
+    },
+    {
+     "name": "transport-collection-hd-high-wing-trainer-4478accc.glb",
+     "bytes": 357612,
+     "sha256": "026b78f1e63a052e0e8b5867d20851c042704a754c29d8e594504edd000f7a6f"
+    },
+    {
+     "name": "transport-collection-hd-radial-biplane-f79c7d58.glb",
+     "bytes": 498940,
+     "sha256": "0adde50932c6585104f75429966972456b7d586b450c16d044d5397873b2bd3e"
+    },
+    {
+     "name": "transport-collection-hd-twin-prop-commuter-1962f66e.glb",
+     "bytes": 421136,
+     "sha256": "be8ae85a46454a5f66f0f2d1780ad23a6604cb896efa1bd0cc55b6004b16d800"
+    },
+    {
+     "name": "transport-collection-hd-business-jet-5290e76e.glb",
+     "bytes": 488372,
+     "sha256": "4d8a66058c90958bf96f87013f5f8ed5129c03e730dcef9b83f073b89e460c9b"
+    },
+    {
+     "name": "transport-collection-hd-regional-airliner-835b9681.glb",
+     "bytes": 555596,
+     "sha256": "ab646afee822f10cb09fc9275afcea3c8ae133bc2be694f053dddc465baf32b8"
+    },
+    {
+     "name": "transport-collection-hd-utility-helicopter-18e3c5fe.glb",
+     "bytes": 318796,
+     "sha256": "343b1c0fcbbcfc020cb206638662dedc938f91ccb5b8d8fd8493f8a8c7c2ace7"
+    },
+    {
+     "name": "transport-collection-hd-tandem-cargo-helicopter-0a70c72e.glb",
+     "bytes": 351152,
+     "sha256": "627c536c6e2de896b7116ea5a32f725839739817ad1fe0d34025d47008856e0c"
+    },
+    {
+     "name": "transport-collection-hd-tiltrotor-transport-f9f3ff37.glb",
+     "bytes": 370484,
+     "sha256": "f2f9e7c3e99128a87893cac92dd0405f10e8dfe519cf534dd68dab51264aed7c"
+    },
+    {
+     "name": "transport-collection-hd-floatplane-9c7c2a36.glb",
+     "bytes": 243372,
+     "sha256": "d190100758f1f7f28054866ebde4b55257934721f539e1cdc95fbdc9be0cb84f"
+    },
+    {
+     "name": "transport-collection-hd-rescue-helicopter-526061c3.glb",
+     "bytes": 352216,
+     "sha256": "5a62a0dd268d2234a2f558ea67ab7fcc574192d12f9c7425f808fb8e097f370b"
+    },
+    {
+     "name": "transport-collection-hd-sport-runabout-5b288a58.glb",
+     "bytes": 286556,
+     "sha256": "db5c038ca1791db92748935443b39d7427511e6cfa636ee936fbeb48b656c32d"
+    },
+    {
+     "name": "transport-collection-hd-rigid-inflatable-a8316db9.glb",
+     "bytes": 317680,
+     "sha256": "ef901e086e9db06c3d9a5d703fba61eb0b5f3374ccc59caba9ad09c7fba99853"
+    },
+    {
+     "name": "transport-collection-hd-flybridge-yacht-0ead6003.glb",
+     "bytes": 326692,
+     "sha256": "2b0437433ea7ff366f2995342bb8b91e3991cdad007642a316410237d23679d7"
+    },
+    {
+     "name": "transport-collection-hd-fishing-trawler-9644a09d.glb",
+     "bytes": 276596,
+     "sha256": "f92985ad638b1dba12aa73b5df00ad40f41c125b688d96bd0526ee6d4629b21c"
+    },
+    {
+     "name": "transport-collection-hd-harbour-tug-0a979a99.glb",
+     "bytes": 346988,
+     "sha256": "7d65664a54cd1c350fad4353a59bb77b6770efc988c4517e60df56b5cd4c9c41"
+    },
+    {
+     "name": "transport-collection-hd-sailing-cruiser-103fab8a.glb",
+     "bytes": 358368,
+     "sha256": "921f60dcf966b3353363a0a4dfd46c5867f611d7f647c30c78c0a78f3e4f0cdc"
+    },
+    {
+     "name": "transport-collection-hd-power-catamaran-3824ea6d.glb",
+     "bytes": 370328,
+     "sha256": "3a0b702884950e0542af4f5d1e6db65b9b228ee9ddc59a1c859dc182da616970"
+    },
+    {
+     "name": "transport-collection-hd-coastal-hovercraft-370fd629.glb",
+     "bytes": 454072,
+     "sha256": "6aee4a4c41cd39024c48cbd79c731bd61304cea39d9e5365e11b02f7ecf1b6d1"
+    },
+    {
+     "name": "transport-collection-hd-hardtop-runabout-af9c404b.glb",
+     "bytes": 301944,
+     "sha256": "2ad43e65873ab1088874aa1aed4eddf52d74099c75593009a83a4b40e1c51a53"
+    },
+    {
+     "name": "transport-collection-hd-crane-work-tug-73f3c036.glb",
+     "bytes": 360572,
+     "sha256": "a97d4a4192888e22f659de8f7742e3f1e7e9666dd566f7d71f42c3e7337494b1"
+    },
+    {
+     "name": "transport-collection-hd-land-collection--227fa436-starter-scene.glb",
+     "bytes": 1433628,
+     "sha256": "c0f1c7e30e7235268f4a49ef1894d7b6267404db6172df81d39fde28d3c5698b"
+    },
+    {
+     "name": "transport-collection-hd-land-collection-2-0186ddd9.glb",
+     "bytes": 1246992,
+     "sha256": "7c1be0031f8fc292a816f3713918798008c02af0dba1207a8def374c4ba1087a"
+    },
+    {
+     "name": "transport-collection-hd-air-collection-1-e5dc210b.glb",
+     "bytes": 1759556,
+     "sha256": "cc27529e6539565a62c38d386f2d6a24ba88afa79d5680d1960ed3916ed94b1b"
+    },
+    {
+     "name": "transport-collection-hd-air-collection-2-a67b5272.glb",
+     "bytes": 1101972,
+     "sha256": "631f3d61e1459a8b792df688ba589f53c8ee28005d086e8515e87b6182a23334"
+    },
+    {
+     "name": "transport-collection-hd-sea-collection-1-49960cb8.glb",
+     "bytes": 1299528,
+     "sha256": "8ae6e0e0c7e3e8b5531c3c52f5b3e3b32ea81a1cc639d2f902106fba1050888e"
+    },
+    {
+     "name": "transport-collection-hd-sea-collection-2-3b256df0.glb",
+     "bytes": 1527572,
+     "sha256": "e85eb04d344add225c6fe3d7e4fe30ec0bb665e00b2f676798c53049dfd12193"
+    }
+   ],
+   "counts": {
+    ".glb": 36
+   },
+   "unpackedBytes": 19079804,
+   "files": [
+    {
+     "path": "transport-collection-hd-air-collection-1-e5dc210b.glb",
+     "bytes": 1759556,
+     "sha256": "cc27529e6539565a62c38d386f2d6a24ba88afa79d5680d1960ed3916ed94b1b"
+    },
+    {
+     "path": "transport-collection-hd-air-collection-2-a67b5272.glb",
+     "bytes": 1101972,
+     "sha256": "631f3d61e1459a8b792df688ba589f53c8ee28005d086e8515e87b6182a23334"
+    },
+    {
+     "path": "transport-collection-hd-business-jet-5290e76e.glb",
+     "bytes": 488372,
+     "sha256": "4d8a66058c90958bf96f87013f5f8ed5129c03e730dcef9b83f073b89e460c9b"
+    },
+    {
+     "path": "transport-collection-hd-coastal-hovercraft-370fd629.glb",
+     "bytes": 454072,
+     "sha256": "6aee4a4c41cd39024c48cbd79c731bd61304cea39d9e5365e11b02f7ecf1b6d1"
+    },
+    {
+     "path": "transport-collection-hd-crane-work-tug-73f3c036.glb",
+     "bytes": 360572,
+     "sha256": "a97d4a4192888e22f659de8f7742e3f1e7e9666dd566f7d71f42c3e7337494b1"
+    },
+    {
+     "path": "transport-collection-hd-executive-sedan-cfa7dfcf.glb",
+     "bytes": 383416,
+     "sha256": "4e110f8fc8bb4ef270d08b33524349020b727b129ca94858d5030e7a75bdebaa"
+    },
+    {
+     "path": "transport-collection-hd-expedition-camper-van-791dd7d5.glb",
+     "bytes": 358720,
+     "sha256": "94b31d9897274fc244cd3c60ea964580793a10187437dfa99d80a026cdd55b0e"
+    },
+    {
+     "path": "transport-collection-hd-fishing-trawler-9644a09d.glb",
+     "bytes": 276596,
+     "sha256": "f92985ad638b1dba12aa73b5df00ad40f41c125b688d96bd0526ee6d4629b21c"
+    },
+    {
+     "path": "transport-collection-hd-flatbed-truck-5ac03ec8.glb",
+     "bytes": 255888,
+     "sha256": "ef93787b610253631029d69f064c9d3e09352f70f70fe4900d3f1bbe9f941f71"
+    },
+    {
+     "path": "transport-collection-hd-floatplane-9c7c2a36.glb",
+     "bytes": 243372,
+     "sha256": "d190100758f1f7f28054866ebde4b55257934721f539e1cdc95fbdc9be0cb84f"
+    },
+    {
+     "path": "transport-collection-hd-flybridge-yacht-0ead6003.glb",
+     "bytes": 326692,
+     "sha256": "2b0437433ea7ff366f2995342bb8b91e3991cdad007642a316410237d23679d7"
+    },
+    {
+     "path": "transport-collection-hd-grand-touring-coupe-b6a2a438.glb",
+     "bytes": 356660,
+     "sha256": "12263d23607d1617754e34f97021c46f0d04b9af7c6067f31e77209cd0a05477"
+    },
+    {
+     "path": "transport-collection-hd-harbour-tug-0a979a99.glb",
+     "bytes": 346988,
+     "sha256": "7d65664a54cd1c350fad4353a59bb77b6770efc988c4517e60df56b5cd4c9c41"
+    },
+    {
+     "path": "transport-collection-hd-hardtop-runabout-af9c404b.glb",
+     "bytes": 301944,
+     "sha256": "2ad43e65873ab1088874aa1aed4eddf52d74099c75593009a83a4b40e1c51a53"
+    },
+    {
+     "path": "transport-collection-hd-high-wing-trainer-4478accc.glb",
+     "bytes": 357612,
+     "sha256": "026b78f1e63a052e0e8b5867d20851c042704a754c29d8e594504edd000f7a6f"
+    },
+    {
+     "path": "transport-collection-hd-land-collection--227fa436-starter-scene.glb",
+     "bytes": 1433628,
+     "sha256": "c0f1c7e30e7235268f4a49ef1894d7b6267404db6172df81d39fde28d3c5698b"
+    },
+    {
+     "path": "transport-collection-hd-land-collection-2-0186ddd9.glb",
+     "bytes": 1246992,
+     "sha256": "7c1be0031f8fc292a816f3713918798008c02af0dba1207a8def374c4ba1087a"
+    },
+    {
+     "path": "transport-collection-hd-open-roadster-be880f61.glb",
+     "bytes": 421352,
+     "sha256": "a9d1c840d624a3f8237e51632af0cde987b864f1ff0366169e7406b18a51dbce"
+    },
+    {
+     "path": "transport-collection-hd-open-wheel-racer-aa0e5cef.glb",
+     "bytes": 357144,
+     "sha256": "a4bad78982ab13d752e0988282cc5066a710993cfa0cc869e3bb56c03a89838c"
+    },
+    {
+     "path": "transport-collection-hd-panel-van-76d0553e.glb",
+     "bytes": 294000,
+     "sha256": "62340291a2af7624b09c4168a82f1ae56c0a0e2ae2a42cb65b9abe795a428e0f"
+    },
+    {
+     "path": "transport-collection-hd-power-catamaran-3824ea6d.glb",
+     "bytes": 370328,
+     "sha256": "3a0b702884950e0542af4f5d1e6db65b9b228ee9ddc59a1c859dc182da616970"
+    },
+    {
+     "path": "transport-collection-hd-radial-biplane-f79c7d58.glb",
+     "bytes": 498940,
+     "sha256": "0adde50932c6585104f75429966972456b7d586b450c16d044d5397873b2bd3e"
+    },
+    {
+     "path": "transport-collection-hd-regional-airliner-835b9681.glb",
+     "bytes": 555596,
+     "sha256": "ab646afee822f10cb09fc9275afcea3c8ae133bc2be694f053dddc465baf32b8"
+    },
+    {
+     "path": "transport-collection-hd-rescue-helicopter-526061c3.glb",
+     "bytes": 352216,
+     "sha256": "5a62a0dd268d2234a2f558ea67ab7fcc574192d12f9c7425f808fb8e097f370b"
+    },
+    {
+     "path": "transport-collection-hd-rigid-inflatable-a8316db9.glb",
+     "bytes": 317680,
+     "sha256": "ef901e086e9db06c3d9a5d703fba61eb0b5f3374ccc59caba9ad09c7fba99853"
+    },
+    {
+     "path": "transport-collection-hd-road-motorcycle-f23b671a.glb",
+     "bytes": 180836,
+     "sha256": "638aced9c461bf552fbeb278c5b240ae64541e313841b9c21f9b46394843a5e6"
+    },
+    {
+     "path": "transport-collection-hd-sailing-cruiser-103fab8a.glb",
+     "bytes": 358368,
+     "sha256": "921f60dcf966b3353363a0a4dfd46c5867f611d7f647c30c78c0a78f3e4f0cdc"
+    },
+    {
+     "path": "transport-collection-hd-sea-collection-1-49960cb8.glb",
+     "bytes": 1299528,
+     "sha256": "8ae6e0e0c7e3e8b5531c3c52f5b3e3b32ea81a1cc639d2f902106fba1050888e"
+    },
+    {
+     "path": "transport-collection-hd-sea-collection-2-3b256df0.glb",
+     "bytes": 1527572,
+     "sha256": "e85eb04d344add225c6fe3d7e4fe30ec0bb665e00b2f676798c53049dfd12193"
+    },
+    {
+     "path": "transport-collection-hd-sport-runabout-5b288a58.glb",
+     "bytes": 286556,
+     "sha256": "db5c038ca1791db92748935443b39d7427511e6cfa636ee936fbeb48b656c32d"
+    },
+    {
+     "path": "transport-collection-hd-tandem-cargo-helicopter-0a70c72e.glb",
+     "bytes": 351152,
+     "sha256": "627c536c6e2de896b7116ea5a32f725839739817ad1fe0d34025d47008856e0c"
+    },
+    {
+     "path": "transport-collection-hd-tiltrotor-transport-f9f3ff37.glb",
+     "bytes": 370484,
+     "sha256": "f2f9e7c3e99128a87893cac92dd0405f10e8dfe519cf534dd68dab51264aed7c"
+    },
+    {
+     "path": "transport-collection-hd-touring-suv-f8566c14.glb",
+     "bytes": 366076,
+     "sha256": "790f4b97e3721c5b016b8a42bd48dff13362e98a76933f5067f807a0fdc0456a"
+    },
+    {
+     "path": "transport-collection-hd-track-coupe-80aa8ec7.glb",
+     "bytes": 378992,
+     "sha256": "0c89b0fa3d311cc7bb85160f5196ec23e11e66905e838bb59a8acc0fd1b69e85"
+    },
+    {
+     "path": "transport-collection-hd-twin-prop-commuter-1962f66e.glb",
+     "bytes": 421136,
+     "sha256": "be8ae85a46454a5f66f0f2d1780ad23a6604cb896efa1bd0cc55b6004b16d800"
+    },
+    {
+     "path": "transport-collection-hd-utility-helicopter-18e3c5fe.glb",
+     "bytes": 318796,
+     "sha256": "343b1c0fcbbcfc020cb206638662dedc938f91ccb5b8d8fd8493f8a8c7c2ace7"
+    }
+   ],
+   "models": {
+    "models": 36,
+    "broken": 0,
+    "trianglesMin": 4764,
+    "trianglesMedian": 9424,
+    "trianglesMax": 49932,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 21
+   },
+   "items": [
+    {
+     "slug": "transport-collection-hd-grand-touring-coupe-b6a2a438",
+     "title": "Grand touring coupe (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-grand-touring-coupe-b6a2a438.glb",
+     "triangles": 9586,
+     "sizeMeters": [
+      2.2,
+      1.42,
+      4.8
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-grand-touring-coupe-b6a2a438"
+    },
+    {
+     "slug": "transport-collection-hd-executive-sedan-cfa7dfcf",
+     "title": "Executive sedan (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-executive-sedan-cfa7dfcf.glb",
+     "triangles": 10578,
+     "sizeMeters": [
+      2.27,
+      1.57,
+      5.2
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-executive-sedan-cfa7dfcf"
+    },
+    {
+     "slug": "transport-collection-hd-touring-suv-f8566c14",
+     "title": "Touring SUV (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-touring-suv-f8566c14.glb",
+     "triangles": 9834,
+     "sizeMeters": [
+      2.37,
+      1.938,
+      5.05
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-touring-suv-f8566c14"
+    },
+    {
+     "slug": "transport-collection-hd-open-roadster-be880f61",
+     "title": "Open roadster (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-open-roadster-be880f61.glb",
+     "triangles": 10886,
+     "sizeMeters": [
+      2.12,
+      1.337,
+      4.3
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-open-roadster-be880f61"
+    },
+    {
+     "slug": "transport-collection-hd-panel-van-76d0553e",
+     "title": "Panel delivery van (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-panel-van-76d0553e.glb",
+     "triangles": 9048,
+     "sizeMeters": [
+      2.463,
+      2.4,
+      5.53
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-panel-van-76d0553e"
+    },
+    {
+     "slug": "transport-collection-hd-flatbed-truck-5ac03ec8",
+     "title": "Three-axle flatbed truck (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-flatbed-truck-5ac03ec8.glb",
+     "triangles": 9808,
+     "sizeMeters": [
+      2.73,
+      2.91,
+      7.53
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-flatbed-truck-5ac03ec8"
+    },
+    {
+     "slug": "transport-collection-hd-road-motorcycle-f23b671a",
+     "title": "Road motorcycle (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-road-motorcycle-f23b671a.glb",
+     "triangles": 4764,
+     "sizeMeters": [
+      0.83,
+      1.33,
+      2.247
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-road-motorcycle-f23b671a"
+    },
+    {
+     "slug": "transport-collection-hd-open-wheel-racer-aa0e5cef",
+     "title": "Open-wheel racer (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-open-wheel-racer-aa0e5cef.glb",
+     "triangles": 8028,
+     "sizeMeters": [
+      2.041,
+      1.17,
+      4.98
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-open-wheel-racer-aa0e5cef"
+    },
+    {
+     "slug": "transport-collection-hd-track-coupe-80aa8ec7",
+     "title": "Track-prepared coupe (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-track-coupe-80aa8ec7.glb",
+     "triangles": 10042,
+     "sizeMeters": [
+      2.2,
+      1.48,
+      4.805
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-track-coupe-80aa8ec7"
+    },
+    {
+     "slug": "transport-collection-hd-expedition-camper-van-791dd7d5",
+     "title": "Expedition camper van (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-expedition-camper-van-791dd7d5.glb",
+     "triangles": 10392,
+     "sizeMeters": [
+      2.463,
+      2.535,
+      5.542
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-expedition-camper-van-791dd7d5"
+    },
+    {
+     "slug": "transport-collection-hd-high-wing-trainer-4478accc",
+     "title": "High-wing trainer (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-high-wing-trainer-4478accc.glb",
+     "triangles": 7208,
+     "sizeMeters": [
+      9.4,
+      2.95,
+      6.57
+     ],
+     "animations": [
+      "wheel-roll",
+      "rotor-spin"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-high-wing-trainer-4478accc"
+    },
+    {
+     "slug": "transport-collection-hd-radial-biplane-f79c7d58",
+     "title": "Radial-engine biplane (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-radial-biplane-f79c7d58.glb",
+     "triangles": 10164,
+     "sizeMeters": [
+      8.1,
+      2.661,
+      5.84
+     ],
+     "animations": [
+      "rotor-spin"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-radial-biplane-f79c7d58"
+    },
+    {
+     "slug": "transport-collection-hd-twin-prop-commuter-1962f66e",
+     "title": "Twin-prop commuter (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-twin-prop-commuter-1962f66e.glb",
+     "triangles": 9184,
+     "sizeMeters": [
+      12.2,
+      3.6,
+      9.3
+     ],
+     "animations": [
+      "wheel-roll",
+      "rotor-spin"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-twin-prop-commuter-1962f66e"
+    },
+    {
+     "slug": "transport-collection-hd-business-jet-5290e76e",
+     "title": "Twin-engine business jet (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-business-jet-5290e76e.glb",
+     "triangles": 10128,
+     "sizeMeters": [
+      14.67,
+      4.65,
+      15.848
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-business-jet-5290e76e"
+    },
+    {
+     "slug": "transport-collection-hd-regional-airliner-835b9681",
+     "title": "Regional jet airliner (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-regional-airliner-835b9681.glb",
+     "triangles": 11528,
+     "sizeMeters": [
+      22.87,
+      6.599,
+      26.73
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-regional-airliner-835b9681"
+    },
+    {
+     "slug": "transport-collection-hd-utility-helicopter-18e3c5fe",
+     "title": "Utility helicopter (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-utility-helicopter-18e3c5fe.glb",
+     "triangles": 6456,
+     "sizeMeters": [
+      8.5,
+      3.115,
+      9.56
+     ],
+     "animations": [
+      "rotor-spin"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-utility-helicopter-18e3c5fe"
+    },
+    {
+     "slug": "transport-collection-hd-tandem-cargo-helicopter-0a70c72e",
+     "title": "Tandem cargo helicopter (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-tandem-cargo-helicopter-0a70c72e.glb",
+     "triangles": 7504,
+     "sizeMeters": [
+      6.713,
+      4,
+      13.989
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-tandem-cargo-helicopter-0a70c72e"
+    },
+    {
+     "slug": "transport-collection-hd-tiltrotor-transport-f9f3ff37",
+     "title": "Tiltrotor transport (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-tiltrotor-transport-f9f3ff37.glb",
+     "triangles": 8368,
+     "sizeMeters": [
+      13.139,
+      3.34,
+      8.8
+     ],
+     "animations": [
+      "wheel-roll"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-tiltrotor-transport-f9f3ff37"
+    },
+    {
+     "slug": "transport-collection-hd-floatplane-9c7c2a36",
+     "title": "Twin-float utility plane (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-floatplane-9c7c2a36.glb",
+     "triangles": 4920,
+     "sizeMeters": [
+      9.4,
+      3.04,
+      6.57
+     ],
+     "animations": [
+      "rotor-spin"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-floatplane-9c7c2a36"
+    },
+    {
+     "slug": "transport-collection-hd-rescue-helicopter-526061c3",
+     "title": "Rescue helicopter (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-rescue-helicopter-526061c3.glb",
+     "triangles": 7140,
+     "sizeMeters": [
+      8.5,
+      3.115,
+      9.56
+     ],
+     "animations": [
+      "rotor-spin"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-rescue-helicopter-526061c3"
+    },
+    {
+     "slug": "transport-collection-hd-sport-runabout-5b288a58",
+     "title": "Open sport runabout (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-sport-runabout-5b288a58.glb",
+     "triangles": 5872,
+     "sizeMeters": [
+      2.49,
+      1.715,
+      7.19
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-sport-runabout-5b288a58"
+    },
+    {
+     "slug": "transport-collection-hd-rigid-inflatable-a8316db9",
+     "title": "Rigid inflatable boat (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-rigid-inflatable-a8316db9.glb",
+     "triangles": 6492,
+     "sizeMeters": [
+      2.68,
+      2.028,
+      7.343
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-rigid-inflatable-a8316db9"
+    },
+    {
+     "slug": "transport-collection-hd-flybridge-yacht-0ead6003",
+     "title": "Flybridge motor yacht (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-flybridge-yacht-0ead6003.glb",
+     "triangles": 6696,
+     "sizeMeters": [
+      3.989,
+      5.005,
+      13.289
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-flybridge-yacht-0ead6003"
+    },
+    {
+     "slug": "transport-collection-hd-fishing-trawler-9644a09d",
+     "title": "Coastal fishing trawler (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-fishing-trawler-9644a09d.glb",
+     "triangles": 5652,
+     "sizeMeters": [
+      3.649,
+      5.355,
+      10.767
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-fishing-trawler-9644a09d"
+    },
+    {
+     "slug": "transport-collection-hd-harbour-tug-0a979a99",
+     "title": "Harbour work tug (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-harbour-tug-0a979a99.glb",
+     "triangles": 7132,
+     "sizeMeters": [
+      4.398,
+      5.015,
+      11.293
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-harbour-tug-0a979a99"
+    },
+    {
+     "slug": "transport-collection-hd-sailing-cruiser-103fab8a",
+     "title": "Sailing cruiser (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-sailing-cruiser-103fab8a.glb",
+     "triangles": 7344,
+     "sizeMeters": [
+      3.363,
+      12.295,
+      10.628
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-sailing-cruiser-103fab8a"
+    },
+    {
+     "slug": "transport-collection-hd-power-catamaran-3824ea6d",
+     "title": "Cruising power catamaran (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-power-catamaran-3824ea6d.glb",
+     "triangles": 7924,
+     "sizeMeters": [
+      4.62,
+      3.232,
+      11.105
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-power-catamaran-3824ea6d"
+    },
+    {
+     "slug": "transport-collection-hd-coastal-hovercraft-370fd629",
+     "title": "Coastal hovercraft (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-coastal-hovercraft-370fd629.glb",
+     "triangles": 10348,
+     "sizeMeters": [
+      3.88,
+      2.39,
+      7.3
+     ],
+     "animations": [
+      "rotor-spin"
+     ],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-coastal-hovercraft-370fd629"
+    },
+    {
+     "slug": "transport-collection-hd-hardtop-runabout-af9c404b",
+     "title": "Hardtop sport runabout (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-hardtop-runabout-af9c404b.glb",
+     "triangles": 6192,
+     "sizeMeters": [
+      2.49,
+      2.61,
+      7.19
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-hardtop-runabout-af9c404b"
+    },
+    {
+     "slug": "transport-collection-hd-crane-work-tug-73f3c036",
+     "title": "Crane-equipped work tug (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-crane-work-tug-73f3c036.glb",
+     "triangles": 7376,
+     "sizeMeters": [
+      4.398,
+      5.015,
+      11.293
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-crane-work-tug-73f3c036"
+    },
+    {
+     "slug": "transport-collection-hd-land-collection--227fa436-starter-scene",
+     "title": "Land collection 1 (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-land-collection--227fa436-starter-scene.glb",
+     "triangles": 49932,
+     "sizeMeters": [
+      22.285,
+      2.4,
+      15.365
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-land-collection--227fa436-starter-scene"
+    },
+    {
+     "slug": "transport-collection-hd-land-collection-2-0186ddd9",
+     "title": "Land collection 2 (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-land-collection-2-0186ddd9.glb",
+     "triangles": 43034,
+     "sizeMeters": [
+      22.386,
+      2.91,
+      16.536
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-land-collection-2-0186ddd9"
+    },
+    {
+     "slug": "transport-collection-hd-air-collection-1-e5dc210b",
+     "title": "Air collection 1 (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-air-collection-1-e5dc210b.glb",
+     "triangles": 48212,
+     "sizeMeters": [
+      81.435,
+      6.599,
+      52.015
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-air-collection-1-e5dc210b"
+    },
+    {
+     "slug": "transport-collection-hd-air-collection-2-a67b5272",
+     "title": "Air collection 2 (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-air-collection-2-a67b5272.glb",
+     "triangles": 29188,
+     "sizeMeters": [
+      79.269,
+      4,
+      45.775
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-air-collection-2-a67b5272"
+    },
+    {
+     "slug": "transport-collection-hd-sea-collection-1-49960cb8",
+     "title": "Sea collection 1 (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-sea-collection-1-49960cb8.glb",
+     "triangles": 31844,
+     "sizeMeters": [
+      39.819,
+      5.355,
+      30.291
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-sea-collection-1-49960cb8"
+    },
+    {
+     "slug": "transport-collection-hd-sea-collection-2-3b256df0",
+     "title": "Sea collection 2 (Vehicle Collection HD: Cars, Planes and Boats)",
+     "file": "transport-collection-hd-sea-collection-2-3b256df0.glb",
+     "triangles": 39184,
+     "sizeMeters": [
+      39.622,
+      12.295,
+      29.199
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/transport-collection-hd-sea-collection-2-3b256df0"
+    }
+   ],
+   "status": "integrated",
+   "preview": "documentation/assets/previews/3dassets__pack__transport-collection-hd.jpg",
+   "previewInfo": [
+    {
+     "file": "transport-collection-hd-air-collection-1-e5dc210b.glb",
+     "bounds_m": [
+      81.435,
+      52.015,
+      6.599
+     ],
+     "triangles": 48212,
+     "objects": 73
+    },
+    {
+     "file": "transport-collection-hd-air-collection-2-a67b5272.glb",
+     "bounds_m": [
+      79.269,
+      45.775,
+      4
+     ],
+     "triangles": 36308,
+     "objects": 70
+    },
+    {
+     "file": "transport-collection-hd-business-jet-5290e76e.glb",
+     "bounds_m": [
+      14.67,
+      15.848,
+      4.716
+     ],
+     "triangles": 10128,
+     "objects": 13
+    },
+    {
+     "file": "transport-collection-hd-coastal-hovercraft-370fd629.glb",
+     "bounds_m": [
+      3.88,
+      7.3,
+      2.39
+     ],
+     "triangles": 10348,
+     "objects": 11
+    },
+    {
+     "file": "transport-collection-hd-crane-work-tug-73f3c036.glb",
+     "bounds_m": [
+      4.398,
+      11.293,
+      5.015
+     ],
+     "triangles": 7376,
+     "objects": 9
+    },
+    {
+     "file": "transport-collection-hd-executive-sedan-cfa7dfcf.glb",
+     "bounds_m": [
+      2.27,
+      5.2,
+      1.647
+     ],
+     "triangles": 10578,
+     "objects": 18
+    },
+    {
+     "file": "transport-collection-hd-expedition-camper-van-791dd7d5.glb",
+     "bounds_m": [
+      2.463,
+      5.542,
+      2.618
+     ],
+     "triangles": 10392,
+     "objects": 19
+    },
+    {
+     "file": "transport-collection-hd-fishing-trawler-9644a09d.glb",
+     "bounds_m": [
+      3.649,
+      10.767,
+      5.355
+     ],
+     "triangles": 5652,
+     "objects": 7
+    },
+    {
+     "file": "transport-collection-hd-flatbed-truck-5ac03ec8.glb",
+     "bounds_m": [
+      2.73,
+      7.53,
+      3.015
+     ],
+     "triangles": 9808,
+     "objects": 27
+    },
+    {
+     "file": "transport-collection-hd-floatplane-9c7c2a36.glb",
+     "bounds_m": [
+      9.4,
+      6.57,
+      3.04
+     ],
+     "triangles": 4920,
+     "objects": 9
+    },
+    {
+     "file": "transport-collection-hd-flybridge-yacht-0ead6003.glb",
+     "bounds_m": [
+      3.989,
+      13.289,
+      5.005
+     ],
+     "triangles": 6696,
+     "objects": 7
+    },
+    {
+     "file": "transport-collection-hd-grand-touring-coupe-b6a2a438.glb",
+     "bounds_m": [
+      2.2,
+      4.8,
+      1.495
+     ],
+     "triangles": 9586,
+     "objects": 18
+    },
+    {
+     "file": "transport-collection-hd-harbour-tug-0a979a99.glb",
+     "bounds_m": [
+      4.398,
+      11.293,
+      5.015
+     ],
+     "triangles": 7132,
+     "objects": 6
+    },
+    {
+     "file": "transport-collection-hd-hardtop-runabout-af9c404b.glb",
+     "bounds_m": [
+      2.49,
+      7.19,
+      2.61
+     ],
+     "triangles": 6192,
+     "objects": 6
+    },
+    {
+     "file": "transport-collection-hd-high-wing-trainer-4478accc.glb",
+     "bounds_m": [
+      9.4,
+      6.57,
+      3.014
+     ],
+     "triangles": 7208,
+     "objects": 15
+    },
+    {
+     "file": "transport-collection-hd-land-collection--227fa436-starter-scene.glb",
+     "bounds_m": [
+      22.285,
+      15.365,
+      2.4
+     ],
+     "triangles": 49844,
+     "objects": 93
+    }
+   ],
+   "reason": "Sedan, SUV and van shipped in props_ext.glb (Dead Freight truck lot); boats/planes/helis kept for Meridian Island",
+   "usedIn": [
+    "apps/game-client/public/assets/props/props_ext.glb"
+   ]
+  },
+  {
+   "id": "3dassets:pack/wipe-day-survival-island",
+   "source": "3dassets",
+   "title": "Wipe Day Survival Island",
+   "author": "3dassets.dev contributors",
+   "url": "https://3dassets.dev/packs/wipe-day-survival-island",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 3485724,
+   "downloads": [
+    {
+     "name": "wipe-day-survival-island-stone-ore-node-3f02480a.glb",
+     "bytes": 20944,
+     "sha256": "5865c8e6de1a68cd64f668d0b0a82aa29110c5cb7ec7a9f705455005e958a698"
+    },
+    {
+     "name": "wipe-day-survival-island-stone-ore-node-small-245d1f52.glb",
+     "bytes": 16672,
+     "sha256": "5a693319acdf0a957b9c3335833790dc41e3b6df74a61c134a9db6970efd6b6c"
+    },
+    {
+     "name": "wipe-day-survival-island-metal-ore-node-6a20ffe2.glb",
+     "bytes": 20940,
+     "sha256": "9ba2d0dd982ef1c90cc261ab18bb825fd8bf498dfae4ecf2146732db0b023bc7"
+    },
+    {
+     "name": "wipe-day-survival-island-metal-ore-node-small-e50b07af.glb",
+     "bytes": 16664,
+     "sha256": "a818f5f21c3adcbc3b0574d7186bf95affe813b463492b37faecf7f22486c216"
+    },
+    {
+     "name": "wipe-day-survival-island-sulfur-ore-node-2d51b0d2.glb",
+     "bytes": 20948,
+     "sha256": "6e28022479e838bd960d15240cb539c35c843c5f9920bdb41cd4ab61f019f37a"
+    },
+    {
+     "name": "wipe-day-survival-island-sulfur-ore-node-small-5f9c5cb5.glb",
+     "bytes": 16672,
+     "sha256": "6af8986e8ae4038c16e326e90bb2b725d2c2ca68be8cc20915fb8ea4020ea75b"
+    },
+    {
+     "name": "wipe-day-survival-island-pine-tree-dfc88d2b.glb",
+     "bytes": 8040,
+     "sha256": "7313151269d87bf6a3c7abb85a82dd710b57a61eb10db553d568a9e0bca8fd7f"
+    },
+    {
+     "name": "wipe-day-survival-island-birch-tree-e0a47b23.glb",
+     "bytes": 23580,
+     "sha256": "5665dbb91e5abd12aa57f602396acb377c14b91303dd5953c23089221247a045"
+    },
+    {
+     "name": "wipe-day-survival-island-dead-tree-c66812b4.glb",
+     "bytes": 15476,
+     "sha256": "26c0b53ba23f740e1e6d2a40582783767ea9e1fb638f3801f8d9d935cee54e8b"
+    },
+    {
+     "name": "wipe-day-survival-island-tree-stump-8a1f9d3f.glb",
+     "bytes": 9456,
+     "sha256": "9bb10c7e7b824548ed869fa14a6a7c1a392123422c2890807e4e2d8e1d0f8f1d"
+    },
+    {
+     "name": "wipe-day-survival-island-fallen-log-94c04ea8.glb",
+     "bytes": 9600,
+     "sha256": "97c2c3775ef95886b8c49d28d2cdf5328341b7f76e9775da999e70715afd56f3"
+    },
+    {
+     "name": "wipe-day-survival-island-driftwood-666c2e5e.glb",
+     "bytes": 8568,
+     "sha256": "0daf004e5f83f4925caa45a0c8be185f520263a2bc46fa6ba56eae2db2949f2c"
+    },
+    {
+     "name": "wipe-day-survival-island-fibre-plant-f6f0c05c.glb",
+     "bytes": 10460,
+     "sha256": "f92718c81117763a661aec958feff8a75da2fd12d2d28d4c67989df926213521"
+    },
+    {
+     "name": "wipe-day-survival-island-berry-bush-0694adfc.glb",
+     "bytes": 25532,
+     "sha256": "adf6bff8905443da3202e3f3b804971e50bbc8f57fd67a15038578fe839981c3"
+    },
+    {
+     "name": "wipe-day-survival-island-mushroom-cluster-b7bf99fd.glb",
+     "bytes": 15684,
+     "sha256": "d04c2119bfbac9848332aa6cc976abc403fe8e95db0a5f21666b428aec1fef20"
+    },
+    {
+     "name": "wipe-day-survival-island-boulder-15612e36.glb",
+     "bytes": 8944,
+     "sha256": "1fb857655c46900f28c6b1c2b55631aed616b48dbc39013457189abd64efec4c"
+    },
+    {
+     "name": "wipe-day-survival-island-boulder-small-b17bb08b.glb",
+     "bytes": 8968,
+     "sha256": "4631e3f68aa922b43181a67603aa00ce20835a05464fdeae9776e89c93f4e4e8"
+    },
+    {
+     "name": "wipe-day-survival-island-sand-dune-bank-1a2dc03a.glb",
+     "bytes": 39040,
+     "sha256": "c2e845960e8b3c4f07275d29f65f175064dd7235f394369f5d3e35dd862a2573"
+    },
+    {
+     "name": "wipe-day-survival-island-shoreline-rock-15780204.glb",
+     "bytes": 13484,
+     "sha256": "8cc57f2f0a4f01751384238a996cbf788f2d599f3eba0be6598a5f669f9d76a7"
+    },
+    {
+     "name": "wipe-day-survival-island-tall-grass-clump-99fa2311.glb",
+     "bytes": 11472,
+     "sha256": "0f26f763efc6be0086cc01543c5d1998cd2a556d67d783e3175429de4f470af6"
+    },
+    {
+     "name": "wipe-day-survival-island-dirt-road-piece-de6b76eb.glb",
+     "bytes": 30508,
+     "sha256": "f505723021f55539c0687531fa892cf98d195f08e563708feee06ac68f674686"
+    },
+    {
+     "name": "wipe-day-survival-island-dirt-road-junction-ba70e753.glb",
+     "bytes": 38604,
+     "sha256": "bf1ea5da7ac44def99d96420a3607b86ab966036f70a97b04247e7586bb659fb"
+    },
+    {
+     "name": "wipe-day-survival-island-wooden-road-sign-post-1a9ab6a0.glb",
+     "bytes": 9076,
+     "sha256": "b67cd9f0189da99ef78ed7ace155792c82e03cf7ff136aa7a1b2d80dbdaa8fd9"
+    },
+    {
+     "name": "wipe-day-survival-island-road-barrel-blue-07f71d5c.glb",
+     "bytes": 13908,
+     "sha256": "24533dc2ad787f2f46484b5143f5893b204f45ac14330d976b4ee8810ff2b0f6"
+    },
+    {
+     "name": "wipe-day-survival-island-road-barrel-red-5e96c2e1.glb",
+     "bytes": 13896,
+     "sha256": "81f525fb95b8bdf456728b858613342fbe6fd475b34a6edc7b1105bd1ec75191"
+    },
+    {
+     "name": "wipe-day-survival-island-rusted-oil-barrel-918c7b9f.glb",
+     "bytes": 18108,
+     "sha256": "838fb098ae08d03d2e121fe0138e8eb9f35eb08b2c80742e0064c9258dc8360d"
+    },
+    {
+     "name": "wipe-day-survival-island-military-crate-64ac4aa5.glb",
+     "bytes": 17292,
+     "sha256": "3222bd5f594e37dd852725016eb8f746d6b34aac693c4f82dc0c0ee66b1a4d25"
+    },
+    {
+     "name": "wipe-day-survival-island-wooden-supply-crate-26adcfeb.glb",
+     "bytes": 11852,
+     "sha256": "e40d90f48dc885868ffa0ef9af5baf196af685863699938f9c1961b1886f8147"
+    },
+    {
+     "name": "wipe-day-survival-island-food-crate-4f42c672.glb",
+     "bytes": 11220,
+     "sha256": "f58f87b0640255c41cd762250523591991b0c5daf9c74845d39597a057af9472"
+    },
+    {
+     "name": "wipe-day-survival-island-medical-crate-89fed094.glb",
+     "bytes": 10060,
+     "sha256": "9fc143cb0c8bd3c5a94e740e19699131b1191cd271032eb594eb9d4102d69ca7"
+    },
+    {
+     "name": "wipe-day-survival-island-tool-crate-f4cd1c97.glb",
+     "bytes": 9344,
+     "sha256": "7b82b28e6fef743652e6fb3977055cab94fa57deed4c20640195d48951f8156f"
+    },
+    {
+     "name": "wipe-day-survival-island-elite-locked-crate-bede223e.glb",
+     "bytes": 14004,
+     "sha256": "0fe01bb6cf2d31da2ccb9d070205bab197a2140dde53f75fe566bb92a860aa79"
+    },
+    {
+     "name": "wipe-day-survival-island-scrap-pile-110d7f1b.glb",
+     "bytes": 12760,
+     "sha256": "c7205231f03ac29d89b06e42b235a3a13d274d95f19b4198c6245d35beb99328"
+    },
+    {
+     "name": "wipe-day-survival-island-salvage-pile-902fe466.glb",
+     "bytes": 11108,
+     "sha256": "c1d68b937d6cb7400fc168d48f227ed46e6f724cd2a5c85b9246a05df60331dd"
+    },
+    {
+     "name": "wipe-day-survival-island-airdrop-crate-ef2e0e2f.glb",
+     "bytes": 20636,
+     "sha256": "ff64c74ee8ced9a812445fd8121133ec07e80a46f98f4cc9c2c026b1125512c9"
+    },
+    {
+     "name": "wipe-day-survival-island-campfire-5e444d10.glb",
+     "bytes": 28304,
+     "sha256": "a72c798fa6ec8c3b811e134f9e5eb70c8e344e82bc51df0777f451c2eb42cf88"
+    },
+    {
+     "name": "wipe-day-survival-island-stone-furnace-8ae5cbfa.glb",
+     "bytes": 28204,
+     "sha256": "425ac410b1119611cc3690c7b3b964ca606917f4256271f4f68d7a5560adcb06"
+    },
+    {
+     "name": "wipe-day-survival-island-large-furnace-1bab3f79.glb",
+     "bytes": 29928,
+     "sha256": "0743263a0a2f96bd5d3ad023c3c9653d933eabc3691b19c7d0ff283d1c9a4d2c"
+    },
+    {
+     "name": "wipe-day-survival-island-sleeping-bag-504ec097.glb",
+     "bytes": 9376,
+     "sha256": "87ac0248befd05cd7af08e281263974fe17443313496f4073d33b966faad33b5"
+    },
+    {
+     "name": "wipe-day-survival-island-bedroll-43c8d3f8.glb",
+     "bytes": 20564,
+     "sha256": "17bd939e0a0a77365943ef47d5c90246a9f597564c8fe19167020734cbe6af82"
+    },
+    {
+     "name": "wipe-day-survival-island-tool-cupboard-066740f5.glb",
+     "bytes": 12680,
+     "sha256": "1862ebae78b785083ef93f4b89b2495043744c6a2b6d692760db34b3f62baa9b"
+    },
+    {
+     "name": "wipe-day-survival-island-small-wooden-storage-box-9a331127.glb",
+     "bytes": 8820,
+     "sha256": "ea952ee8897b96f756777de8a1991400509bcfe25ee4148a9d13fd41ff6587a4"
+    },
+    {
+     "name": "wipe-day-survival-island-large-wooden-storage-box-321734f9.glb",
+     "bytes": 8844,
+     "sha256": "39a2f557b4833ca38d03b8194911ef81c024e1cbef9961a31d5d829ca224cd4a"
+    },
+    {
+     "name": "wipe-day-survival-island-workbench-tier-one-540da0fa.glb",
+     "bytes": 10404,
+     "sha256": "27b926607631097fc05c0742e20e8447e2cedffd3451a463a4147a324663e5f6"
+    },
+    {
+     "name": "wipe-day-survival-island-workbench-tier-two-8a5235e7.glb",
+     "bytes": 17892,
+     "sha256": "95fe2152925c6d558855a23c04de219d802fb49479031588f3cb65d5e88ec0a1"
+    },
+    {
+     "name": "wipe-day-survival-island-workbench-tier-three-375e80c8.glb",
+     "bytes": 31960,
+     "sha256": "18c6a66de31f0c9f006c7351cff218debc366a35aa763cbd74c4227c3a9f76e9"
+    },
+    {
+     "name": "wipe-day-survival-island-recycler-5251c6d5.glb",
+     "bytes": 20192,
+     "sha256": "3a3fc4643656f11a55c0a7421f77c963369ba26ac4cdd1bc4409464d3f18473a"
+    },
+    {
+     "name": "wipe-day-survival-island-repair-bench-6d198c17.glb",
+     "bytes": 19568,
+     "sha256": "7df6a9f14e6219cac7ef110be9f2c49ed3fd62426e1f1f3daa610eb2b56567b2"
+    },
+    {
+     "name": "wipe-day-survival-island-research-table-5b1115cc.glb",
+     "bytes": 24240,
+     "sha256": "e2d75a7d58a0b7698807f23463688d80d45a5f5df1359e21ad57702bb61fa883"
+    },
+    {
+     "name": "wipe-day-survival-island-water-catcher-28848752.glb",
+     "bytes": 20172,
+     "sha256": "232067dd0b2a2065395dddd4c1d5e6cd76beca84f01582a6387e6292e2d26cee"
+    },
+    {
+     "name": "wipe-day-survival-island-wooden-barricade-2c9360f8.glb",
+     "bytes": 12124,
+     "sha256": "0555bb96d5128e3a23cedd9a718c172923d280eea57ba5d3fda55a80adf7f258"
+    },
+    {
+     "name": "wipe-day-survival-island-wooden-spike-wall-251e82fb.glb",
+     "bytes": 16648,
+     "sha256": "656b03cd300b62b53c0532baac84efbef37939b83c61d80e0d79355f2b60a47b"
+    },
+    {
+     "name": "wipe-day-survival-island-lantern-post-4cd72414.glb",
+     "bytes": 11872,
+     "sha256": "60ed9c99ce92e35f36f4623a622748d36a53b3b8bbe9d69cd7b7035ab776d873"
+    },
+    {
+     "name": "wipe-day-survival-island-wooden-sign-board-2a50386b.glb",
+     "bytes": 8896,
+     "sha256": "7426be19c913ed7db467211a52cc0466365b80eb039e4d3d8c039ff63bd31c25"
+    },
+    {
+     "name": "wipe-day-survival-island-wooden-door-with-frame-7a23876f.glb",
+     "bytes": 14012,
+     "sha256": "b4d08a76672a2dff1a44fb281c4064930db30744848bfc48df46f597e84098c6"
+    },
+    {
+     "name": "wipe-day-survival-island-sheet-metal-door-with-frame-fa3d7172.glb",
+     "bytes": 21780,
+     "sha256": "bd523e4035b782c3a18880ffde7f26b892b1528bb604a610c967b1319460fad4"
+    },
+    {
+     "name": "wipe-day-survival-island-code-lock-on-plate-11a027a1.glb",
+     "bytes": 14444,
+     "sha256": "4ca17a6055cabc31d6dd6c11854dd8e62b482af646f87c4502b0ff7d57011efa"
+    },
+    {
+     "name": "wipe-day-survival-island-wooden-ladder-c7c97569.glb",
+     "bytes": 14384,
+     "sha256": "1ee9891d051ea6bac45bfdbd276987ecacea128ac2ea578f57ac75cd5c53099d"
+    },
+    {
+     "name": "wipe-day-survival-island-planter-box-cec76bcf.glb",
+     "bytes": 16276,
+     "sha256": "30d2332fc0eb4bffd5ede4f07a7e075f4417c843cc38506f68a168c99cf35e14"
+    },
+    {
+     "name": "wipe-day-survival-island-rock-8ac00412.glb",
+     "bytes": 4232,
+     "sha256": "3857c51efda32f2bc05a29305ed7a02fd2a49e3c72550df664bb0a974f902744"
+    },
+    {
+     "name": "wipe-day-survival-island-stone-hatchet-66b988b9.glb",
+     "bytes": 9392,
+     "sha256": "a309ac9329f036010c97d1e216170d4992c7322414071e4c2968449e2b23ab06"
+    },
+    {
+     "name": "wipe-day-survival-island-stone-pickaxe-8629c516.glb",
+     "bytes": 11316,
+     "sha256": "dad98a856eda838737215191c355463cff742082ad8c87b19d9766c5d537119a"
+    },
+    {
+     "name": "wipe-day-survival-island-salvaged-hatchet-95ffb0d4.glb",
+     "bytes": 5960,
+     "sha256": "78e867b8cbbd5a3ab5227cf58ce5ac75183ed1711d087e1eac4636a7d99bc63b"
+    },
+    {
+     "name": "wipe-day-survival-island-salvaged-pickaxe-6306f5e3.glb",
+     "bytes": 7320,
+     "sha256": "a56917542f0b1f4f52cea9913505f5ef485ce4b3e9dc3ebd93073782c3025e03"
+    },
+    {
+     "name": "wipe-day-survival-island-hunting-bow-013f7908.glb",
+     "bytes": 15316,
+     "sha256": "59d9c08bb88a372f9f1804dc66b7f3a31e41b2c3acf3fc48034c699b3cc49171"
+    },
+    {
+     "name": "wipe-day-survival-island-wooden-spear-fd133019.glb",
+     "bytes": 9576,
+     "sha256": "70279ab3cbbb8e0d3eee7da21ef8a8c923f39d2498ebf23deae8ace365f0ab1f"
+    },
+    {
+     "name": "wipe-day-survival-island-stone-spear-de21a50a.glb",
+     "bytes": 10244,
+     "sha256": "07d16cd64e6a324c83ebf35c9d3323e94942df888ab13e5b1dcbfe3784d5ce7a"
+    },
+    {
+     "name": "wipe-day-survival-island-crossbow-f063a84a.glb",
+     "bytes": 14488,
+     "sha256": "a0c90a8b26127bd875d2c3575a5d8e096fe81365905b27d30987862e1f7938da"
+    },
+    {
+     "name": "wipe-day-survival-island-makeshift-pistol-ab879b46.glb",
+     "bytes": 7548,
+     "sha256": "94773ea6628bddceb190070049708b3cc3c4f0c395b07c8d962bca4c0a5e205c"
+    },
+    {
+     "name": "wipe-day-survival-island-machete-07664857.glb",
+     "bytes": 7836,
+     "sha256": "7f91170dd623c3e718b1515f41a340f2486c2e289ba741e9ce37a0873f1df774"
+    },
+    {
+     "name": "wipe-day-survival-island-torch-605a18e1.glb",
+     "bytes": 13312,
+     "sha256": "746f876f017e21c7844c968f446257c52678567d867043d337cc9ccb59194d3f"
+    },
+    {
+     "name": "wipe-day-survival-island-hammer-bd648943.glb",
+     "bytes": 6660,
+     "sha256": "a67b9d4293d616630c800f0f59dd01d39ccac4330d2975d67b111b32f4ef8b16"
+    },
+    {
+     "name": "wipe-day-survival-island-jackhammer-88d9edf7.glb",
+     "bytes": 9368,
+     "sha256": "b274add0d30b1df64db48e8894e4f5747b573c5a56fb2733c55fe846cac39ff5"
+    },
+    {
+     "name": "wipe-day-survival-island-twig-foundation-7df690db.glb",
+     "bytes": 12660,
+     "sha256": "4dbcfc2843c2223cbe0f21172f64b8f0133e7c5cec76f5be61a1c708c382c3e2"
+    },
+    {
+     "name": "wipe-day-survival-island-twig-wall-6398160d.glb",
+     "bytes": 29904,
+     "sha256": "37a64503021943a46b2066012bd09f2ca0aad4e86c057d72b2d86e407d614ec1"
+    },
+    {
+     "name": "wipe-day-survival-island-twig-doorway-wall-3abe2639.glb",
+     "bytes": 33984,
+     "sha256": "9ea5bf8b094b6c234dfe3096a15f08a387553a78f5b0d79f4e4552a025cb6799"
+    },
+    {
+     "name": "wipe-day-survival-island-twig-window-wall-6a5939d2.glb",
+     "bytes": 44344,
+     "sha256": "9fbe03394d3038df51b0635a60fbe3ec26d986ce75191eef2ef647ed55a81cf7"
+    },
+    {
+     "name": "wipe-day-survival-island-twig-roof-3be2d80b.glb",
+     "bytes": 16704,
+     "sha256": "450821310d7ba1bdaadc7c288e0d425c74d4c2fd68157394ad4540689c24c35f"
+    },
+    {
+     "name": "wipe-day-survival-island-stone-block-wall-083a1ffb.glb",
+     "bytes": 38512,
+     "sha256": "2d60da9f64b6acf3b68ef099acd6588fa2ff09e5922ce007574294b978de0271"
+    },
+    {
+     "name": "wipe-day-survival-island-stone-doorway-wall-8fdbdb9a.glb",
+     "bytes": 28852,
+     "sha256": "e5eea780dff95d9d48b45877fedf9457507c18af86cc0cd6c72aa74e0c8b8313"
+    },
+    {
+     "name": "wipe-day-survival-island-stone-roof-4d86327d.glb",
+     "bytes": 14984,
+     "sha256": "8dfd1e84788cf1248ef44d0ed107dba62b56ef19b8f5267f313e116cb801928e"
+    },
+    {
+     "name": "wipe-day-survival-island-lighthouse-base-stage-120d0c52.glb",
+     "bytes": 80452,
+     "sha256": "9e13ea5d387040a2af2e24708ccf97f8d41f95f16283d8f4b7365faa4a6d0866"
+    },
+    {
+     "name": "wipe-day-survival-island-lighthouse-mid-stage-244f21e5.glb",
+     "bytes": 66184,
+     "sha256": "1346fab02e5315e4d74791529df8bc736d712256d0f851a402012645043f9cb2"
+    },
+    {
+     "name": "wipe-day-survival-island-lighthouse-gallery-rail-14cd257c.glb",
+     "bytes": 32296,
+     "sha256": "a7d87d325606b497f2910b40d798818c1e54fcbf0280065a0d995368405d2e31"
+    },
+    {
+     "name": "wipe-day-survival-island-lighthouse-lantern-room-bc3fcae1.glb",
+     "bytes": 25992,
+     "sha256": "7fe08b17b99477e10cdbc9558e858756741f3ceacfc11df10147e31671ab966a"
+    },
+    {
+     "name": "wipe-day-survival-island-lighthouse-spiral-stair-segme-18e8d21d.glb",
+     "bytes": 16528,
+     "sha256": "76a038876a35a4c0875a83700fc785c0c811a386e8bb65e4f2ffd5f40552be0c"
+    },
+    {
+     "name": "wipe-day-survival-island-lighthouse-loot-room-0c78c998.glb",
+     "bytes": 15412,
+     "sha256": "7aca61575145b44e119ff8933014acc924793199f6cdd3b63df57e460f7b79fb"
+    },
+    {
+     "name": "wipe-day-survival-island-scaffold-tower-section-2b2c629e.glb",
+     "bytes": 27856,
+     "sha256": "9531b024f3c206dd065696168ce19e6acd75d2481c4a92e82e951f31e268747a"
+    },
+    {
+     "name": "wipe-day-survival-island-scaffold-ladder-49b8ed17.glb",
+     "bytes": 15572,
+     "sha256": "aa64d6feb4fdf7a7fe36890bc763754c36593651333a07d0b1a3dff5a06740ed"
+    },
+    {
+     "name": "wipe-day-survival-island-island-shore-wi-9b4099db-starter-scene.glb",
+     "bytes": 1425372,
+     "sha256": "373dc3533ecd4b34e268a596214f452410c279aa7d26b1e1107fd42910959980"
+    },
+    {
+     "name": "wipe-day-survival-island-shoreline-gathering-run-4236da17.glb",
+     "bytes": 442444,
+     "sha256": "f88a760f8eb0774b4258b62d2f3055029fd500395a878d5bb085c117f5926cdf"
+    }
+   ],
+   "counts": {
+    ".glb": 91
+   },
+   "unpackedBytes": 3485724,
+   "files": [
+    {
+     "path": "wipe-day-survival-island-airdrop-crate-ef2e0e2f.glb",
+     "bytes": 20636,
+     "sha256": "ff64c74ee8ced9a812445fd8121133ec07e80a46f98f4cc9c2c026b1125512c9"
+    },
+    {
+     "path": "wipe-day-survival-island-bedroll-43c8d3f8.glb",
+     "bytes": 20564,
+     "sha256": "17bd939e0a0a77365943ef47d5c90246a9f597564c8fe19167020734cbe6af82"
+    },
+    {
+     "path": "wipe-day-survival-island-berry-bush-0694adfc.glb",
+     "bytes": 25532,
+     "sha256": "adf6bff8905443da3202e3f3b804971e50bbc8f57fd67a15038578fe839981c3"
+    },
+    {
+     "path": "wipe-day-survival-island-birch-tree-e0a47b23.glb",
+     "bytes": 23580,
+     "sha256": "5665dbb91e5abd12aa57f602396acb377c14b91303dd5953c23089221247a045"
+    },
+    {
+     "path": "wipe-day-survival-island-boulder-15612e36.glb",
+     "bytes": 8944,
+     "sha256": "1fb857655c46900f28c6b1c2b55631aed616b48dbc39013457189abd64efec4c"
+    },
+    {
+     "path": "wipe-day-survival-island-boulder-small-b17bb08b.glb",
+     "bytes": 8968,
+     "sha256": "4631e3f68aa922b43181a67603aa00ce20835a05464fdeae9776e89c93f4e4e8"
+    },
+    {
+     "path": "wipe-day-survival-island-campfire-5e444d10.glb",
+     "bytes": 28304,
+     "sha256": "a72c798fa6ec8c3b811e134f9e5eb70c8e344e82bc51df0777f451c2eb42cf88"
+    },
+    {
+     "path": "wipe-day-survival-island-code-lock-on-plate-11a027a1.glb",
+     "bytes": 14444,
+     "sha256": "4ca17a6055cabc31d6dd6c11854dd8e62b482af646f87c4502b0ff7d57011efa"
+    },
+    {
+     "path": "wipe-day-survival-island-crossbow-f063a84a.glb",
+     "bytes": 14488,
+     "sha256": "a0c90a8b26127bd875d2c3575a5d8e096fe81365905b27d30987862e1f7938da"
+    },
+    {
+     "path": "wipe-day-survival-island-dead-tree-c66812b4.glb",
+     "bytes": 15476,
+     "sha256": "26c0b53ba23f740e1e6d2a40582783767ea9e1fb638f3801f8d9d935cee54e8b"
+    },
+    {
+     "path": "wipe-day-survival-island-dirt-road-junction-ba70e753.glb",
+     "bytes": 38604,
+     "sha256": "bf1ea5da7ac44def99d96420a3607b86ab966036f70a97b04247e7586bb659fb"
+    },
+    {
+     "path": "wipe-day-survival-island-dirt-road-piece-de6b76eb.glb",
+     "bytes": 30508,
+     "sha256": "f505723021f55539c0687531fa892cf98d195f08e563708feee06ac68f674686"
+    },
+    {
+     "path": "wipe-day-survival-island-driftwood-666c2e5e.glb",
+     "bytes": 8568,
+     "sha256": "0daf004e5f83f4925caa45a0c8be185f520263a2bc46fa6ba56eae2db2949f2c"
+    },
+    {
+     "path": "wipe-day-survival-island-elite-locked-crate-bede223e.glb",
+     "bytes": 14004,
+     "sha256": "0fe01bb6cf2d31da2ccb9d070205bab197a2140dde53f75fe566bb92a860aa79"
+    },
+    {
+     "path": "wipe-day-survival-island-fallen-log-94c04ea8.glb",
+     "bytes": 9600,
+     "sha256": "97c2c3775ef95886b8c49d28d2cdf5328341b7f76e9775da999e70715afd56f3"
+    },
+    {
+     "path": "wipe-day-survival-island-fibre-plant-f6f0c05c.glb",
+     "bytes": 10460,
+     "sha256": "f92718c81117763a661aec958feff8a75da2fd12d2d28d4c67989df926213521"
+    },
+    {
+     "path": "wipe-day-survival-island-food-crate-4f42c672.glb",
+     "bytes": 11220,
+     "sha256": "f58f87b0640255c41cd762250523591991b0c5daf9c74845d39597a057af9472"
+    },
+    {
+     "path": "wipe-day-survival-island-hammer-bd648943.glb",
+     "bytes": 6660,
+     "sha256": "a67b9d4293d616630c800f0f59dd01d39ccac4330d2975d67b111b32f4ef8b16"
+    },
+    {
+     "path": "wipe-day-survival-island-hunting-bow-013f7908.glb",
+     "bytes": 15316,
+     "sha256": "59d9c08bb88a372f9f1804dc66b7f3a31e41b2c3acf3fc48034c699b3cc49171"
+    },
+    {
+     "path": "wipe-day-survival-island-island-shore-wi-9b4099db-starter-scene.glb",
+     "bytes": 1425372,
+     "sha256": "373dc3533ecd4b34e268a596214f452410c279aa7d26b1e1107fd42910959980"
+    },
+    {
+     "path": "wipe-day-survival-island-jackhammer-88d9edf7.glb",
+     "bytes": 9368,
+     "sha256": "b274add0d30b1df64db48e8894e4f5747b573c5a56fb2733c55fe846cac39ff5"
+    },
+    {
+     "path": "wipe-day-survival-island-lantern-post-4cd72414.glb",
+     "bytes": 11872,
+     "sha256": "60ed9c99ce92e35f36f4623a622748d36a53b3b8bbe9d69cd7b7035ab776d873"
+    },
+    {
+     "path": "wipe-day-survival-island-large-furnace-1bab3f79.glb",
+     "bytes": 29928,
+     "sha256": "0743263a0a2f96bd5d3ad023c3c9653d933eabc3691b19c7d0ff283d1c9a4d2c"
+    },
+    {
+     "path": "wipe-day-survival-island-large-wooden-storage-box-321734f9.glb",
+     "bytes": 8844,
+     "sha256": "39a2f557b4833ca38d03b8194911ef81c024e1cbef9961a31d5d829ca224cd4a"
+    },
+    {
+     "path": "wipe-day-survival-island-lighthouse-base-stage-120d0c52.glb",
+     "bytes": 80452,
+     "sha256": "9e13ea5d387040a2af2e24708ccf97f8d41f95f16283d8f4b7365faa4a6d0866"
+    },
+    {
+     "path": "wipe-day-survival-island-lighthouse-gallery-rail-14cd257c.glb",
+     "bytes": 32296,
+     "sha256": "a7d87d325606b497f2910b40d798818c1e54fcbf0280065a0d995368405d2e31"
+    },
+    {
+     "path": "wipe-day-survival-island-lighthouse-lantern-room-bc3fcae1.glb",
+     "bytes": 25992,
+     "sha256": "7fe08b17b99477e10cdbc9558e858756741f3ceacfc11df10147e31671ab966a"
+    },
+    {
+     "path": "wipe-day-survival-island-lighthouse-loot-room-0c78c998.glb",
+     "bytes": 15412,
+     "sha256": "7aca61575145b44e119ff8933014acc924793199f6cdd3b63df57e460f7b79fb"
+    },
+    {
+     "path": "wipe-day-survival-island-lighthouse-mid-stage-244f21e5.glb",
+     "bytes": 66184,
+     "sha256": "1346fab02e5315e4d74791529df8bc736d712256d0f851a402012645043f9cb2"
+    },
+    {
+     "path": "wipe-day-survival-island-lighthouse-spiral-stair-segme-18e8d21d.glb",
+     "bytes": 16528,
+     "sha256": "76a038876a35a4c0875a83700fc785c0c811a386e8bb65e4f2ffd5f40552be0c"
+    },
+    {
+     "path": "wipe-day-survival-island-machete-07664857.glb",
+     "bytes": 7836,
+     "sha256": "7f91170dd623c3e718b1515f41a340f2486c2e289ba741e9ce37a0873f1df774"
+    },
+    {
+     "path": "wipe-day-survival-island-makeshift-pistol-ab879b46.glb",
+     "bytes": 7548,
+     "sha256": "94773ea6628bddceb190070049708b3cc3c4f0c395b07c8d962bca4c0a5e205c"
+    },
+    {
+     "path": "wipe-day-survival-island-medical-crate-89fed094.glb",
+     "bytes": 10060,
+     "sha256": "9fc143cb0c8bd3c5a94e740e19699131b1191cd271032eb594eb9d4102d69ca7"
+    },
+    {
+     "path": "wipe-day-survival-island-metal-ore-node-6a20ffe2.glb",
+     "bytes": 20940,
+     "sha256": "9ba2d0dd982ef1c90cc261ab18bb825fd8bf498dfae4ecf2146732db0b023bc7"
+    },
+    {
+     "path": "wipe-day-survival-island-metal-ore-node-small-e50b07af.glb",
+     "bytes": 16664,
+     "sha256": "a818f5f21c3adcbc3b0574d7186bf95affe813b463492b37faecf7f22486c216"
+    },
+    {
+     "path": "wipe-day-survival-island-military-crate-64ac4aa5.glb",
+     "bytes": 17292,
+     "sha256": "3222bd5f594e37dd852725016eb8f746d6b34aac693c4f82dc0c0ee66b1a4d25"
+    },
+    {
+     "path": "wipe-day-survival-island-mushroom-cluster-b7bf99fd.glb",
+     "bytes": 15684,
+     "sha256": "d04c2119bfbac9848332aa6cc976abc403fe8e95db0a5f21666b428aec1fef20"
+    },
+    {
+     "path": "wipe-day-survival-island-pine-tree-dfc88d2b.glb",
+     "bytes": 8040,
+     "sha256": "7313151269d87bf6a3c7abb85a82dd710b57a61eb10db553d568a9e0bca8fd7f"
+    },
+    {
+     "path": "wipe-day-survival-island-planter-box-cec76bcf.glb",
+     "bytes": 16276,
+     "sha256": "30d2332fc0eb4bffd5ede4f07a7e075f4417c843cc38506f68a168c99cf35e14"
+    },
+    {
+     "path": "wipe-day-survival-island-recycler-5251c6d5.glb",
+     "bytes": 20192,
+     "sha256": "3a3fc4643656f11a55c0a7421f77c963369ba26ac4cdd1bc4409464d3f18473a"
+    },
+    {
+     "path": "wipe-day-survival-island-repair-bench-6d198c17.glb",
+     "bytes": 19568,
+     "sha256": "7df6a9f14e6219cac7ef110be9f2c49ed3fd62426e1f1f3daa610eb2b56567b2"
+    },
+    {
+     "path": "wipe-day-survival-island-research-table-5b1115cc.glb",
+     "bytes": 24240,
+     "sha256": "e2d75a7d58a0b7698807f23463688d80d45a5f5df1359e21ad57702bb61fa883"
+    },
+    {
+     "path": "wipe-day-survival-island-road-barrel-blue-07f71d5c.glb",
+     "bytes": 13908,
+     "sha256": "24533dc2ad787f2f46484b5143f5893b204f45ac14330d976b4ee8810ff2b0f6"
+    },
+    {
+     "path": "wipe-day-survival-island-road-barrel-red-5e96c2e1.glb",
+     "bytes": 13896,
+     "sha256": "81f525fb95b8bdf456728b858613342fbe6fd475b34a6edc7b1105bd1ec75191"
+    },
+    {
+     "path": "wipe-day-survival-island-rock-8ac00412.glb",
+     "bytes": 4232,
+     "sha256": "3857c51efda32f2bc05a29305ed7a02fd2a49e3c72550df664bb0a974f902744"
+    },
+    {
+     "path": "wipe-day-survival-island-rusted-oil-barrel-918c7b9f.glb",
+     "bytes": 18108,
+     "sha256": "838fb098ae08d03d2e121fe0138e8eb9f35eb08b2c80742e0064c9258dc8360d"
+    },
+    {
+     "path": "wipe-day-survival-island-salvage-pile-902fe466.glb",
+     "bytes": 11108,
+     "sha256": "c1d68b937d6cb7400fc168d48f227ed46e6f724cd2a5c85b9246a05df60331dd"
+    },
+    {
+     "path": "wipe-day-survival-island-salvaged-hatchet-95ffb0d4.glb",
+     "bytes": 5960,
+     "sha256": "78e867b8cbbd5a3ab5227cf58ce5ac75183ed1711d087e1eac4636a7d99bc63b"
+    },
+    {
+     "path": "wipe-day-survival-island-salvaged-pickaxe-6306f5e3.glb",
+     "bytes": 7320,
+     "sha256": "a56917542f0b1f4f52cea9913505f5ef485ce4b3e9dc3ebd93073782c3025e03"
+    },
+    {
+     "path": "wipe-day-survival-island-sand-dune-bank-1a2dc03a.glb",
+     "bytes": 39040,
+     "sha256": "c2e845960e8b3c4f07275d29f65f175064dd7235f394369f5d3e35dd862a2573"
+    },
+    {
+     "path": "wipe-day-survival-island-scaffold-ladder-49b8ed17.glb",
+     "bytes": 15572,
+     "sha256": "aa64d6feb4fdf7a7fe36890bc763754c36593651333a07d0b1a3dff5a06740ed"
+    },
+    {
+     "path": "wipe-day-survival-island-scaffold-tower-section-2b2c629e.glb",
+     "bytes": 27856,
+     "sha256": "9531b024f3c206dd065696168ce19e6acd75d2481c4a92e82e951f31e268747a"
+    },
+    {
+     "path": "wipe-day-survival-island-scrap-pile-110d7f1b.glb",
+     "bytes": 12760,
+     "sha256": "c7205231f03ac29d89b06e42b235a3a13d274d95f19b4198c6245d35beb99328"
+    },
+    {
+     "path": "wipe-day-survival-island-sheet-metal-door-with-frame-fa3d7172.glb",
+     "bytes": 21780,
+     "sha256": "bd523e4035b782c3a18880ffde7f26b892b1528bb604a610c967b1319460fad4"
+    },
+    {
+     "path": "wipe-day-survival-island-shoreline-gathering-run-4236da17.glb",
+     "bytes": 442444,
+     "sha256": "f88a760f8eb0774b4258b62d2f3055029fd500395a878d5bb085c117f5926cdf"
+    },
+    {
+     "path": "wipe-day-survival-island-shoreline-rock-15780204.glb",
+     "bytes": 13484,
+     "sha256": "8cc57f2f0a4f01751384238a996cbf788f2d599f3eba0be6598a5f669f9d76a7"
+    },
+    {
+     "path": "wipe-day-survival-island-sleeping-bag-504ec097.glb",
+     "bytes": 9376,
+     "sha256": "87ac0248befd05cd7af08e281263974fe17443313496f4073d33b966faad33b5"
+    },
+    {
+     "path": "wipe-day-survival-island-small-wooden-storage-box-9a331127.glb",
+     "bytes": 8820,
+     "sha256": "ea952ee8897b96f756777de8a1991400509bcfe25ee4148a9d13fd41ff6587a4"
+    },
+    {
+     "path": "wipe-day-survival-island-stone-block-wall-083a1ffb.glb",
+     "bytes": 38512,
+     "sha256": "2d60da9f64b6acf3b68ef099acd6588fa2ff09e5922ce007574294b978de0271"
+    },
+    {
+     "path": "wipe-day-survival-island-stone-doorway-wall-8fdbdb9a.glb",
+     "bytes": 28852,
+     "sha256": "e5eea780dff95d9d48b45877fedf9457507c18af86cc0cd6c72aa74e0c8b8313"
+    },
+    {
+     "path": "wipe-day-survival-island-stone-furnace-8ae5cbfa.glb",
+     "bytes": 28204,
+     "sha256": "425ac410b1119611cc3690c7b3b964ca606917f4256271f4f68d7a5560adcb06"
+    },
+    {
+     "path": "wipe-day-survival-island-stone-hatchet-66b988b9.glb",
+     "bytes": 9392,
+     "sha256": "a309ac9329f036010c97d1e216170d4992c7322414071e4c2968449e2b23ab06"
+    },
+    {
+     "path": "wipe-day-survival-island-stone-ore-node-3f02480a.glb",
+     "bytes": 20944,
+     "sha256": "5865c8e6de1a68cd64f668d0b0a82aa29110c5cb7ec7a9f705455005e958a698"
+    },
+    {
+     "path": "wipe-day-survival-island-stone-ore-node-small-245d1f52.glb",
+     "bytes": 16672,
+     "sha256": "5a693319acdf0a957b9c3335833790dc41e3b6df74a61c134a9db6970efd6b6c"
+    },
+    {
+     "path": "wipe-day-survival-island-stone-pickaxe-8629c516.glb",
+     "bytes": 11316,
+     "sha256": "dad98a856eda838737215191c355463cff742082ad8c87b19d9766c5d537119a"
+    },
+    {
+     "path": "wipe-day-survival-island-stone-roof-4d86327d.glb",
+     "bytes": 14984,
+     "sha256": "8dfd1e84788cf1248ef44d0ed107dba62b56ef19b8f5267f313e116cb801928e"
+    },
+    {
+     "path": "wipe-day-survival-island-stone-spear-de21a50a.glb",
+     "bytes": 10244,
+     "sha256": "07d16cd64e6a324c83ebf35c9d3323e94942df888ab13e5b1dcbfe3784d5ce7a"
+    },
+    {
+     "path": "wipe-day-survival-island-sulfur-ore-node-2d51b0d2.glb",
+     "bytes": 20948,
+     "sha256": "6e28022479e838bd960d15240cb539c35c843c5f9920bdb41cd4ab61f019f37a"
+    },
+    {
+     "path": "wipe-day-survival-island-sulfur-ore-node-small-5f9c5cb5.glb",
+     "bytes": 16672,
+     "sha256": "6af8986e8ae4038c16e326e90bb2b725d2c2ca68be8cc20915fb8ea4020ea75b"
+    },
+    {
+     "path": "wipe-day-survival-island-tall-grass-clump-99fa2311.glb",
+     "bytes": 11472,
+     "sha256": "0f26f763efc6be0086cc01543c5d1998cd2a556d67d783e3175429de4f470af6"
+    },
+    {
+     "path": "wipe-day-survival-island-tool-crate-f4cd1c97.glb",
+     "bytes": 9344,
+     "sha256": "7b82b28e6fef743652e6fb3977055cab94fa57deed4c20640195d48951f8156f"
+    },
+    {
+     "path": "wipe-day-survival-island-tool-cupboard-066740f5.glb",
+     "bytes": 12680,
+     "sha256": "1862ebae78b785083ef93f4b89b2495043744c6a2b6d692760db34b3f62baa9b"
+    },
+    {
+     "path": "wipe-day-survival-island-torch-605a18e1.glb",
+     "bytes": 13312,
+     "sha256": "746f876f017e21c7844c968f446257c52678567d867043d337cc9ccb59194d3f"
+    },
+    {
+     "path": "wipe-day-survival-island-tree-stump-8a1f9d3f.glb",
+     "bytes": 9456,
+     "sha256": "9bb10c7e7b824548ed869fa14a6a7c1a392123422c2890807e4e2d8e1d0f8f1d"
+    },
+    {
+     "path": "wipe-day-survival-island-twig-doorway-wall-3abe2639.glb",
+     "bytes": 33984,
+     "sha256": "9ea5bf8b094b6c234dfe3096a15f08a387553a78f5b0d79f4e4552a025cb6799"
+    },
+    {
+     "path": "wipe-day-survival-island-twig-foundation-7df690db.glb",
+     "bytes": 12660,
+     "sha256": "4dbcfc2843c2223cbe0f21172f64b8f0133e7c5cec76f5be61a1c708c382c3e2"
+    },
+    {
+     "path": "wipe-day-survival-island-twig-roof-3be2d80b.glb",
+     "bytes": 16704,
+     "sha256": "450821310d7ba1bdaadc7c288e0d425c74d4c2fd68157394ad4540689c24c35f"
+    },
+    {
+     "path": "wipe-day-survival-island-twig-wall-6398160d.glb",
+     "bytes": 29904,
+     "sha256": "37a64503021943a46b2066012bd09f2ca0aad4e86c057d72b2d86e407d614ec1"
+    },
+    {
+     "path": "wipe-day-survival-island-twig-window-wall-6a5939d2.glb",
+     "bytes": 44344,
+     "sha256": "9fbe03394d3038df51b0635a60fbe3ec26d986ce75191eef2ef647ed55a81cf7"
+    },
+    {
+     "path": "wipe-day-survival-island-water-catcher-28848752.glb",
+     "bytes": 20172,
+     "sha256": "232067dd0b2a2065395dddd4c1d5e6cd76beca84f01582a6387e6292e2d26cee"
+    },
+    {
+     "path": "wipe-day-survival-island-wooden-barricade-2c9360f8.glb",
+     "bytes": 12124,
+     "sha256": "0555bb96d5128e3a23cedd9a718c172923d280eea57ba5d3fda55a80adf7f258"
+    },
+    {
+     "path": "wipe-day-survival-island-wooden-door-with-frame-7a23876f.glb",
+     "bytes": 14012,
+     "sha256": "b4d08a76672a2dff1a44fb281c4064930db30744848bfc48df46f597e84098c6"
+    },
+    {
+     "path": "wipe-day-survival-island-wooden-ladder-c7c97569.glb",
+     "bytes": 14384,
+     "sha256": "1ee9891d051ea6bac45bfdbd276987ecacea128ac2ea578f57ac75cd5c53099d"
+    },
+    {
+     "path": "wipe-day-survival-island-wooden-road-sign-post-1a9ab6a0.glb",
+     "bytes": 9076,
+     "sha256": "b67cd9f0189da99ef78ed7ace155792c82e03cf7ff136aa7a1b2d80dbdaa8fd9"
+    },
+    {
+     "path": "wipe-day-survival-island-wooden-sign-board-2a50386b.glb",
+     "bytes": 8896,
+     "sha256": "7426be19c913ed7db467211a52cc0466365b80eb039e4d3d8c039ff63bd31c25"
+    },
+    {
+     "path": "wipe-day-survival-island-wooden-spear-fd133019.glb",
+     "bytes": 9576,
+     "sha256": "70279ab3cbbb8e0d3eee7da21ef8a8c923f39d2498ebf23deae8ace365f0ab1f"
+    },
+    {
+     "path": "wipe-day-survival-island-wooden-spike-wall-251e82fb.glb",
+     "bytes": 16648,
+     "sha256": "656b03cd300b62b53c0532baac84efbef37939b83c61d80e0d79355f2b60a47b"
+    },
+    {
+     "path": "wipe-day-survival-island-wooden-supply-crate-26adcfeb.glb",
+     "bytes": 11852,
+     "sha256": "e40d90f48dc885868ffa0ef9af5baf196af685863699938f9c1961b1886f8147"
+    },
+    {
+     "path": "wipe-day-survival-island-workbench-tier-one-540da0fa.glb",
+     "bytes": 10404,
+     "sha256": "27b926607631097fc05c0742e20e8447e2cedffd3451a463a4147a324663e5f6"
+    },
+    {
+     "path": "wipe-day-survival-island-workbench-tier-three-375e80c8.glb",
+     "bytes": 31960,
+     "sha256": "18c6a66de31f0c9f006c7351cff218debc366a35aa763cbd74c4227c3a9f76e9"
+    },
+    {
+     "path": "wipe-day-survival-island-workbench-tier-two-8a5235e7.glb",
+     "bytes": 17892,
+     "sha256": "95fe2152925c6d558855a23c04de219d802fb49479031588f3cb65d5e88ec0a1"
+    }
+   ],
+   "models": {
+    "models": 91,
+    "broken": 0,
+    "trianglesMin": 66,
+    "trianglesMedian": 276,
+    "trianglesMax": 51542,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 13
+   },
+   "items": [
+    {
+     "slug": "wipe-day-survival-island-stone-ore-node-3f02480a",
+     "title": "Stone Ore Node (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-stone-ore-node-3f02480a.glb",
+     "triangles": 398,
+     "sizeMeters": [
+      1.549,
+      1.124,
+      1.369
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-stone-ore-node-3f02480a"
+    },
+    {
+     "slug": "wipe-day-survival-island-stone-ore-node-small-245d1f52",
+     "title": "Stone Ore Node Small (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-stone-ore-node-small-245d1f52.glb",
+     "triangles": 308,
+     "sizeMeters": [
+      0.951,
+      0.722,
+      0.87
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-stone-ore-node-small-245d1f52"
+    },
+    {
+     "slug": "wipe-day-survival-island-metal-ore-node-6a20ffe2",
+     "title": "Metal Ore Node (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-metal-ore-node-6a20ffe2.glb",
+     "triangles": 398,
+     "sizeMeters": [
+      1.609,
+      1.189,
+      1.454
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-metal-ore-node-6a20ffe2"
+    },
+    {
+     "slug": "wipe-day-survival-island-metal-ore-node-small-e50b07af",
+     "title": "Metal Ore Node Small (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-metal-ore-node-small-e50b07af.glb",
+     "triangles": 308,
+     "sizeMeters": [
+      0.997,
+      0.731,
+      0.88
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-metal-ore-node-small-e50b07af"
+    },
+    {
+     "slug": "wipe-day-survival-island-sulfur-ore-node-2d51b0d2",
+     "title": "Sulfur Ore Node (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-sulfur-ore-node-2d51b0d2.glb",
+     "triangles": 398,
+     "sizeMeters": [
+      1.544,
+      1.138,
+      1.417
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-sulfur-ore-node-2d51b0d2"
+    },
+    {
+     "slug": "wipe-day-survival-island-sulfur-ore-node-small-5f9c5cb5",
+     "title": "Sulfur Ore Node Small (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-sulfur-ore-node-small-5f9c5cb5.glb",
+     "triangles": 308,
+     "sizeMeters": [
+      0.951,
+      0.708,
+      0.833
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-sulfur-ore-node-small-5f9c5cb5"
+    },
+    {
+     "slug": "wipe-day-survival-island-pine-tree-dfc88d2b",
+     "title": "Pine Tree (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-pine-tree-dfc88d2b.glb",
+     "triangles": 132,
+     "sizeMeters": [
+      2.7,
+      6,
+      2.7
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-pine-tree-dfc88d2b"
+    },
+    {
+     "slug": "wipe-day-survival-island-birch-tree-e0a47b23",
+     "title": "Birch Tree (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-birch-tree-e0a47b23.glb",
+     "triangles": 440,
+     "sizeMeters": [
+      4.692,
+      5.297,
+      3.702
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-birch-tree-e0a47b23"
+    },
+    {
+     "slug": "wipe-day-survival-island-dead-tree-c66812b4",
+     "title": "Dead Tree (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-dead-tree-c66812b4.glb",
+     "triangles": 300,
+     "sizeMeters": [
+      3.116,
+      4.48,
+      2.393
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-dead-tree-c66812b4"
+    },
+    {
+     "slug": "wipe-day-survival-island-tree-stump-8a1f9d3f",
+     "title": "Tree Stump (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-tree-stump-8a1f9d3f.glb",
+     "triangles": 160,
+     "sizeMeters": [
+      0.815,
+      0.55,
+      0.827
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-tree-stump-8a1f9d3f"
+    },
+    {
+     "slug": "wipe-day-survival-island-fallen-log-94c04ea8",
+     "title": "Fallen Log (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-fallen-log-94c04ea8.glb",
+     "triangles": 148,
+     "sizeMeters": [
+      3.23,
+      0.589,
+      0.824
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-fallen-log-94c04ea8"
+    },
+    {
+     "slug": "wipe-day-survival-island-driftwood-666c2e5e",
+     "title": "Driftwood (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-driftwood-666c2e5e.glb",
+     "triangles": 156,
+     "sizeMeters": [
+      1.906,
+      0.652,
+      0.612
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-driftwood-666c2e5e"
+    },
+    {
+     "slug": "wipe-day-survival-island-fibre-plant-f6f0c05c",
+     "title": "Fibre Plant (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-fibre-plant-f6f0c05c.glb",
+     "triangles": 180,
+     "sizeMeters": [
+      1.19,
+      0.916,
+      1.325
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-fibre-plant-f6f0c05c"
+    },
+    {
+     "slug": "wipe-day-survival-island-berry-bush-0694adfc",
+     "title": "Berry Bush (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-berry-bush-0694adfc.glb",
+     "triangles": 494,
+     "sizeMeters": [
+      1.122,
+      0.801,
+      0.891
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-berry-bush-0694adfc"
+    },
+    {
+     "slug": "wipe-day-survival-island-mushroom-cluster-b7bf99fd",
+     "title": "Mushroom Cluster (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-mushroom-cluster-b7bf99fd.glb",
+     "triangles": 288,
+     "sizeMeters": [
+      0.595,
+      0.31,
+      0.504
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-mushroom-cluster-b7bf99fd"
+    },
+    {
+     "slug": "wipe-day-survival-island-boulder-15612e36",
+     "title": "Boulder (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-boulder-15612e36.glb",
+     "triangles": 164,
+     "sizeMeters": [
+      2.276,
+      1.68,
+      2.131
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-boulder-15612e36"
+    },
+    {
+     "slug": "wipe-day-survival-island-boulder-small-b17bb08b",
+     "title": "Boulder Small (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-boulder-small-b17bb08b.glb",
+     "triangles": 164,
+     "sizeMeters": [
+      1.147,
+      0.897,
+      1.054
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-boulder-small-b17bb08b"
+    },
+    {
+     "slug": "wipe-day-survival-island-sand-dune-bank-1a2dc03a",
+     "title": "Sand Dune Bank (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-sand-dune-bank-1a2dc03a.glb",
+     "triangles": 760,
+     "sizeMeters": [
+      6.219,
+      1.599,
+      3.374
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-sand-dune-bank-1a2dc03a"
+    },
+    {
+     "slug": "wipe-day-survival-island-shoreline-rock-15780204",
+     "title": "Shoreline Rock (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-shoreline-rock-15780204.glb",
+     "triangles": 258,
+     "sizeMeters": [
+      2.216,
+      0.889,
+      1.539
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-shoreline-rock-15780204"
+    },
+    {
+     "slug": "wipe-day-survival-island-tall-grass-clump-99fa2311",
+     "title": "Tall Grass Clump (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-tall-grass-clump-99fa2311.glb",
+     "triangles": 216,
+     "sizeMeters": [
+      1.257,
+      1.128,
+      1.019
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-tall-grass-clump-99fa2311"
+    },
+    {
+     "slug": "wipe-day-survival-island-dirt-road-piece-de6b76eb",
+     "title": "Dirt Road Piece (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-dirt-road-piece-de6b76eb.glb",
+     "triangles": 600,
+     "sizeMeters": [
+      3.001,
+      0.118,
+      3.001
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-dirt-road-piece-de6b76eb"
+    },
+    {
+     "slug": "wipe-day-survival-island-dirt-road-junction-ba70e753",
+     "title": "Dirt Road Junction Piece (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-dirt-road-junction-ba70e753.glb",
+     "triangles": 768,
+     "sizeMeters": [
+      3.099,
+      0.1,
+      3.099
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-dirt-road-junction-ba70e753"
+    },
+    {
+     "slug": "wipe-day-survival-island-wooden-road-sign-post-1a9ab6a0",
+     "title": "Wooden Road Sign Post (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-wooden-road-sign-post-1a9ab6a0.glb",
+     "triangles": 136,
+     "sizeMeters": [
+      1.51,
+      2.5,
+      0.4
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-wooden-road-sign-post-1a9ab6a0"
+    },
+    {
+     "slug": "wipe-day-survival-island-road-barrel-blue-07f71d5c",
+     "title": "Road Barrel Blue (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-road-barrel-blue-07f71d5c.glb",
+     "triangles": 280,
+     "sizeMeters": [
+      0.62,
+      1.027,
+      0.59
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-road-barrel-blue-07f71d5c"
+    },
+    {
+     "slug": "wipe-day-survival-island-road-barrel-red-5e96c2e1",
+     "title": "Road Barrel Red (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-road-barrel-red-5e96c2e1.glb",
+     "triangles": 280,
+     "sizeMeters": [
+      0.62,
+      1.027,
+      0.59
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-road-barrel-red-5e96c2e1"
+    },
+    {
+     "slug": "wipe-day-survival-island-rusted-oil-barrel-918c7b9f",
+     "title": "Rusted Oil Barrel (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-rusted-oil-barrel-918c7b9f.glb",
+     "triangles": 340,
+     "sizeMeters": [
+      0.624,
+      0.923,
+      0.624
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-rusted-oil-barrel-918c7b9f"
+    },
+    {
+     "slug": "wipe-day-survival-island-military-crate-64ac4aa5",
+     "title": "Military Crate (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-military-crate-64ac4aa5.glb",
+     "triangles": 292,
+     "sizeMeters": [
+      1.054,
+      0.62,
+      0.695
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-military-crate-64ac4aa5"
+    },
+    {
+     "slug": "wipe-day-survival-island-wooden-supply-crate-26adcfeb",
+     "title": "Wooden Supply Crate (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-wooden-supply-crate-26adcfeb.glb",
+     "triangles": 180,
+     "sizeMeters": [
+      0.826,
+      0.72,
+      0.71
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-wooden-supply-crate-26adcfeb"
+    },
+    {
+     "slug": "wipe-day-survival-island-food-crate-4f42c672",
+     "title": "Food Crate (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-food-crate-4f42c672.glb",
+     "triangles": 168,
+     "sizeMeters": [
+      0.906,
+      0.56,
+      0.606
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-food-crate-4f42c672"
+    },
+    {
+     "slug": "wipe-day-survival-island-medical-crate-89fed094",
+     "title": "Medical Crate (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-medical-crate-89fed094.glb",
+     "triangles": 132,
+     "sizeMeters": [
+      0.646,
+      0.54,
+      0.487
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-medical-crate-89fed094"
+    },
+    {
+     "slug": "wipe-day-survival-island-tool-crate-f4cd1c97",
+     "title": "Tool Crate (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-tool-crate-f4cd1c97.glb",
+     "triangles": 132,
+     "sizeMeters": [
+      0.766,
+      0.5,
+      0.473
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-tool-crate-f4cd1c97"
+    },
+    {
+     "slug": "wipe-day-survival-island-elite-locked-crate-bede223e",
+     "title": "Elite Locked Crate (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-elite-locked-crate-bede223e.glb",
+     "triangles": 208,
+     "sizeMeters": [
+      0.947,
+      0.72,
+      0.728
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-elite-locked-crate-bede223e"
+    },
+    {
+     "slug": "wipe-day-survival-island-scrap-pile-110d7f1b",
+     "title": "Scrap Metal Pile (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-scrap-pile-110d7f1b.glb",
+     "triangles": 228,
+     "sizeMeters": [
+      1.323,
+      0.385,
+      1.118
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-scrap-pile-110d7f1b"
+    },
+    {
+     "slug": "wipe-day-survival-island-salvage-pile-902fe466",
+     "title": "Salvage Pile (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-salvage-pile-902fe466.glb",
+     "triangles": 164,
+     "sizeMeters": [
+      0.942,
+      0.424,
+      0.766
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-salvage-pile-902fe466"
+    },
+    {
+     "slug": "wipe-day-survival-island-airdrop-crate-ef2e0e2f",
+     "title": "Airdrop Crate With Parachute (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-airdrop-crate-ef2e0e2f.glb",
+     "triangles": 364,
+     "sizeMeters": [
+      3.04,
+      4.13,
+      3.04
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-airdrop-crate-ef2e0e2f"
+    },
+    {
+     "slug": "wipe-day-survival-island-campfire-5e444d10",
+     "title": "Campfire (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-campfire-5e444d10.glb",
+     "triangles": 522,
+     "sizeMeters": [
+      1.454,
+      0.902,
+      1.467
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-campfire-5e444d10"
+    },
+    {
+     "slug": "wipe-day-survival-island-stone-furnace-8ae5cbfa",
+     "title": "Stone Furnace (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-stone-furnace-8ae5cbfa.glb",
+     "triangles": 520,
+     "sizeMeters": [
+      1.09,
+      1.801,
+      0.946
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-stone-furnace-8ae5cbfa"
+    },
+    {
+     "slug": "wipe-day-survival-island-large-furnace-1bab3f79",
+     "title": "Large Furnace (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-large-furnace-1bab3f79.glb",
+     "triangles": 556,
+     "sizeMeters": [
+      1.71,
+      2.791,
+      1.457
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-large-furnace-1bab3f79"
+    },
+    {
+     "slug": "wipe-day-survival-island-sleeping-bag-504ec097",
+     "title": "Sleeping Bag (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-sleeping-bag-504ec097.glb",
+     "triangles": 144,
+     "sizeMeters": [
+      0.92,
+      0.49,
+      2.041
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-sleeping-bag-504ec097"
+    },
+    {
+     "slug": "wipe-day-survival-island-bedroll-43c8d3f8",
+     "title": "Bedroll (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-bedroll-43c8d3f8.glb",
+     "triangles": 364,
+     "sizeMeters": [
+      0.89,
+      0.517,
+      0.46
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-bedroll-43c8d3f8"
+    },
+    {
+     "slug": "wipe-day-survival-island-tool-cupboard-066740f5",
+     "title": "Tool Cupboard (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-tool-cupboard-066740f5.glb",
+     "triangles": 176,
+     "sizeMeters": [
+      1.13,
+      1.595,
+      0.6
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-tool-cupboard-066740f5"
+    },
+    {
+     "slug": "wipe-day-survival-island-small-wooden-storage-box-9a331127",
+     "title": "Small Wooden Storage Box (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-small-wooden-storage-box-9a331127.glb",
+     "triangles": 120,
+     "sizeMeters": [
+      0.912,
+      0.62,
+      0.568
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-small-wooden-storage-box-9a331127"
+    },
+    {
+     "slug": "wipe-day-survival-island-large-wooden-storage-box-321734f9",
+     "title": "Large Wooden Storage Box (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-large-wooden-storage-box-321734f9.glb",
+     "triangles": 120,
+     "sizeMeters": [
+      1.452,
+      0.94,
+      0.748
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-large-wooden-storage-box-321734f9"
+    },
+    {
+     "slug": "wipe-day-survival-island-workbench-tier-one-540da0fa",
+     "title": "Workbench Tier One (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-workbench-tier-one-540da0fa.glb",
+     "triangles": 180,
+     "sizeMeters": [
+      1.7,
+      1.09,
+      0.78
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-workbench-tier-one-540da0fa"
+    },
+    {
+     "slug": "wipe-day-survival-island-workbench-tier-two-8a5235e7",
+     "title": "Workbench Tier Two (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-workbench-tier-two-8a5235e7.glb",
+     "triangles": 320,
+     "sizeMeters": [
+      1.7,
+      1.46,
+      0.82
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-workbench-tier-two-8a5235e7"
+    },
+    {
+     "slug": "wipe-day-survival-island-workbench-tier-three-375e80c8",
+     "title": "Workbench Tier Three (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-workbench-tier-three-375e80c8.glb",
+     "triangles": 580,
+     "sizeMeters": [
+      1.96,
+      1.945,
+      0.85
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-workbench-tier-three-375e80c8"
+    },
+    {
+     "slug": "wipe-day-survival-island-recycler-5251c6d5",
+     "title": "Recycler Machine (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-recycler-5251c6d5.glb",
+     "triangles": 320,
+     "sizeMeters": [
+      1.38,
+      2.01,
+      1.23
+     ],
+     "animations": [
+      "spin"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-recycler-5251c6d5"
+    },
+    {
+     "slug": "wipe-day-survival-island-repair-bench-6d198c17",
+     "title": "Repair Bench (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-repair-bench-6d198c17.glb",
+     "triangles": 356,
+     "sizeMeters": [
+      1.53,
+      1.55,
+      0.875
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-repair-bench-6d198c17"
+    },
+    {
+     "slug": "wipe-day-survival-island-research-table-5b1115cc",
+     "title": "Research Table (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-research-table-5b1115cc.glb",
+     "triangles": 408,
+     "sizeMeters": [
+      1.276,
+      1.408,
+      0.83
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-research-table-5b1115cc"
+    },
+    {
+     "slug": "wipe-day-survival-island-water-catcher-28848752",
+     "title": "Water Catcher (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-water-catcher-28848752.glb",
+     "triangles": 356,
+     "sizeMeters": [
+      2.029,
+      1.531,
+      2.029
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-water-catcher-28848752"
+    },
+    {
+     "slug": "wipe-day-survival-island-wooden-barricade-2c9360f8",
+     "title": "Wooden Barricade (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-wooden-barricade-2c9360f8.glb",
+     "triangles": 200,
+     "sizeMeters": [
+      2.792,
+      1.15,
+      1.09
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-wooden-barricade-2c9360f8"
+    },
+    {
+     "slug": "wipe-day-survival-island-wooden-spike-wall-251e82fb",
+     "title": "Wooden Spike Wall (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-wooden-spike-wall-251e82fb.glb",
+     "triangles": 312,
+     "sizeMeters": [
+      2,
+      1.491,
+      0.444
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-wooden-spike-wall-251e82fb"
+    },
+    {
+     "slug": "wipe-day-survival-island-lantern-post-4cd72414",
+     "title": "Lantern Post (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-lantern-post-4cd72414.glb",
+     "triangles": 180,
+     "sizeMeters": [
+      0.827,
+      2.64,
+      0.591
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-lantern-post-4cd72414"
+    },
+    {
+     "slug": "wipe-day-survival-island-wooden-sign-board-2a50386b",
+     "title": "Wooden Sign Board (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-wooden-sign-board-2a50386b.glb",
+     "triangles": 148,
+     "sizeMeters": [
+      1.76,
+      2.17,
+      0.13
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-wooden-sign-board-2a50386b"
+    },
+    {
+     "slug": "wipe-day-survival-island-wooden-door-with-frame-7a23876f",
+     "title": "Wooden Door With Frame (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-wooden-door-with-frame-7a23876f.glb",
+     "triangles": 196,
+     "sizeMeters": [
+      1.3,
+      2.34,
+      0.3
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-wooden-door-with-frame-7a23876f"
+    },
+    {
+     "slug": "wipe-day-survival-island-sheet-metal-door-with-frame-fa3d7172",
+     "title": "Sheet Metal Door With Frame (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-sheet-metal-door-with-frame-fa3d7172.glb",
+     "triangles": 364,
+     "sizeMeters": [
+      1.3,
+      2.34,
+      0.3
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-sheet-metal-door-with-frame-fa3d7172"
+    },
+    {
+     "slug": "wipe-day-survival-island-code-lock-on-plate-11a027a1",
+     "title": "Code Lock On Plate (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-code-lock-on-plate-11a027a1.glb",
+     "triangles": 240,
+     "sizeMeters": [
+      0.2,
+      0.3,
+      0.099
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-code-lock-on-plate-11a027a1"
+    },
+    {
+     "slug": "wipe-day-survival-island-wooden-ladder-c7c97569",
+     "title": "Wooden Ladder (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-wooden-ladder-c7c97569.glb",
+     "triangles": 264,
+     "sizeMeters": [
+      0.57,
+      3.02,
+      0.13
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-wooden-ladder-c7c97569"
+    },
+    {
+     "slug": "wipe-day-survival-island-planter-box-cec76bcf",
+     "title": "Planter Box (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-planter-box-cec76bcf.glb",
+     "triangles": 288,
+     "sizeMeters": [
+      1.56,
+      0.8,
+      0.81
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-planter-box-cec76bcf"
+    },
+    {
+     "slug": "wipe-day-survival-island-rock-8ac00412",
+     "title": "Rock (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-rock-8ac00412.glb",
+     "triangles": 66,
+     "sizeMeters": [
+      0.464,
+      0.285,
+      0.299
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-rock-8ac00412"
+    },
+    {
+     "slug": "wipe-day-survival-island-stone-hatchet-66b988b9",
+     "title": "Stone Hatchet (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-stone-hatchet-66b988b9.glb",
+     "triangles": 144,
+     "sizeMeters": [
+      0.738,
+      0.164,
+      0.062
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-stone-hatchet-66b988b9"
+    },
+    {
+     "slug": "wipe-day-survival-island-stone-pickaxe-8629c516",
+     "title": "Stone Pickaxe (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-stone-pickaxe-8629c516.glb",
+     "triangles": 184,
+     "sizeMeters": [
+      0.914,
+      0.122,
+      0.38
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-stone-pickaxe-8629c516"
+    },
+    {
+     "slug": "wipe-day-survival-island-salvaged-hatchet-95ffb0d4",
+     "title": "Salvaged Hatchet (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-salvaged-hatchet-95ffb0d4.glb",
+     "triangles": 72,
+     "sizeMeters": [
+      0.785,
+      0.17,
+      0.055
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-salvaged-hatchet-95ffb0d4"
+    },
+    {
+     "slug": "wipe-day-survival-island-salvaged-pickaxe-6306f5e3",
+     "title": "Salvaged Pickaxe (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-salvaged-pickaxe-6306f5e3.glb",
+     "triangles": 100,
+     "sizeMeters": [
+      1.015,
+      0.15,
+      0.491
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-salvaged-pickaxe-6306f5e3"
+    },
+    {
+     "slug": "wipe-day-survival-island-hunting-bow-013f7908",
+     "title": "Hunting Bow (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-hunting-bow-013f7908.glb",
+     "triangles": 268,
+     "sizeMeters": [
+      1.315,
+      0.055,
+      0.245
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-hunting-bow-013f7908"
+    },
+    {
+     "slug": "wipe-day-survival-island-wooden-spear-fd133019",
+     "title": "Wooden Spear (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-wooden-spear-fd133019.glb",
+     "triangles": 164,
+     "sizeMeters": [
+      2.251,
+      0.06,
+      0.052
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-wooden-spear-fd133019"
+    },
+    {
+     "slug": "wipe-day-survival-island-stone-spear-de21a50a",
+     "title": "Stone Spear (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-stone-spear-de21a50a.glb",
+     "triangles": 164,
+     "sizeMeters": [
+      2.251,
+      0.062,
+      0.062
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-stone-spear-de21a50a"
+    },
+    {
+     "slug": "wipe-day-survival-island-crossbow-f063a84a",
+     "title": "Crossbow (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-crossbow-f063a84a.glb",
+     "triangles": 236,
+     "sizeMeters": [
+      0.878,
+      0.202,
+      0.789
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-crossbow-f063a84a"
+    },
+    {
+     "slug": "wipe-day-survival-island-makeshift-pistol-ab879b46",
+     "title": "Makeshift Pistol (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-makeshift-pistol-ab879b46.glb",
+     "triangles": 104,
+     "sizeMeters": [
+      0.436,
+      0.167,
+      0.077
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-makeshift-pistol-ab879b46"
+    },
+    {
+     "slug": "wipe-day-survival-island-machete-07664857",
+     "title": "Machete (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-machete-07664857.glb",
+     "triangles": 120,
+     "sizeMeters": [
+      0.87,
+      0.09,
+      0.044
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-machete-07664857"
+    },
+    {
+     "slug": "wipe-day-survival-island-torch-605a18e1",
+     "title": "Torch (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-torch-605a18e1.glb",
+     "triangles": 212,
+     "sizeMeters": [
+      1.08,
+      0.15,
+      0.15
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-torch-605a18e1"
+    },
+    {
+     "slug": "wipe-day-survival-island-hammer-bd648943",
+     "title": "Hammer (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-hammer-bd648943.glb",
+     "triangles": 88,
+     "sizeMeters": [
+      0.441,
+      0.084,
+      0.104
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-hammer-bd648943"
+    },
+    {
+     "slug": "wipe-day-survival-island-jackhammer-88d9edf7",
+     "title": "Jackhammer (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-jackhammer-88d9edf7.glb",
+     "triangles": 144,
+     "sizeMeters": [
+      0.509,
+      1.043,
+      0.66
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-jackhammer-88d9edf7"
+    },
+    {
+     "slug": "wipe-day-survival-island-twig-foundation-7df690db",
+     "title": "Twig Foundation (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-twig-foundation-7df690db.glb",
+     "triangles": 228,
+     "sizeMeters": [
+      3.06,
+      0.32,
+      3.01
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-twig-foundation-7df690db"
+    },
+    {
+     "slug": "wipe-day-survival-island-twig-wall-6398160d",
+     "title": "Twig Wall (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-twig-wall-6398160d.glb",
+     "triangles": 588,
+     "sizeMeters": [
+      3,
+      2.8,
+      0.27
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-twig-wall-6398160d"
+    },
+    {
+     "slug": "wipe-day-survival-island-twig-doorway-wall-3abe2639",
+     "title": "Twig Doorway Wall (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-twig-doorway-wall-3abe2639.glb",
+     "triangles": 672,
+     "sizeMeters": [
+      3,
+      2.8,
+      0.275
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-twig-doorway-wall-3abe2639"
+    },
+    {
+     "slug": "wipe-day-survival-island-twig-window-wall-6a5939d2",
+     "title": "Twig Window Wall (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-twig-window-wall-6a5939d2.glb",
+     "triangles": 888,
+     "sizeMeters": [
+      3,
+      2.8,
+      0.275
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-twig-window-wall-6a5939d2"
+    },
+    {
+     "slug": "wipe-day-survival-island-twig-roof-3be2d80b",
+     "title": "Twig Roof (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-twig-roof-3be2d80b.glb",
+     "triangles": 312,
+     "sizeMeters": [
+      3.14,
+      0.39,
+      3.22
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-twig-roof-3be2d80b"
+    },
+    {
+     "slug": "wipe-day-survival-island-stone-block-wall-083a1ffb",
+     "title": "Stone Block Wall (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-stone-block-wall-083a1ffb.glb",
+     "triangles": 780,
+     "sizeMeters": [
+      3.08,
+      2.783,
+      0.36
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-stone-block-wall-083a1ffb"
+    },
+    {
+     "slug": "wipe-day-survival-island-stone-doorway-wall-8fdbdb9a",
+     "title": "Stone Doorway Wall (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-stone-doorway-wall-8fdbdb9a.glb",
+     "triangles": 564,
+     "sizeMeters": [
+      3.08,
+      2.8,
+      0.36
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-stone-doorway-wall-8fdbdb9a"
+    },
+    {
+     "slug": "wipe-day-survival-island-stone-roof-4d86327d",
+     "title": "Stone Roof (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-stone-roof-4d86327d.glb",
+     "triangles": 276,
+     "sizeMeters": [
+      3.24,
+      0.275,
+      3.16
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-stone-roof-4d86327d"
+    },
+    {
+     "slug": "wipe-day-survival-island-lighthouse-base-stage-120d0c52",
+     "title": "Lighthouse Base Stage (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-lighthouse-base-stage-120d0c52.glb",
+     "triangles": 1624,
+     "sizeMeters": [
+      4.223,
+      5,
+      4.223
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-lighthouse-base-stage-120d0c52"
+    },
+    {
+     "slug": "wipe-day-survival-island-lighthouse-mid-stage-244f21e5",
+     "title": "Lighthouse Mid Stage (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-lighthouse-mid-stage-244f21e5.glb",
+     "triangles": 1352,
+     "sizeMeters": [
+      3.633,
+      3.6,
+      3.633
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-lighthouse-mid-stage-244f21e5"
+    },
+    {
+     "slug": "wipe-day-survival-island-lighthouse-gallery-rail-14cd257c",
+     "title": "Lighthouse Gallery Rail (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-lighthouse-gallery-rail-14cd257c.glb",
+     "triangles": 636,
+     "sizeMeters": [
+      4.253,
+      1.4,
+      4.18
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-lighthouse-gallery-rail-14cd257c"
+    },
+    {
+     "slug": "wipe-day-survival-island-lighthouse-lantern-room-bc3fcae1",
+     "title": "Lighthouse Lantern Room (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-lighthouse-lantern-room-bc3fcae1.glb",
+     "triangles": 488,
+     "sizeMeters": [
+      2.96,
+      3.15,
+      2.96
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-lighthouse-lantern-room-bc3fcae1"
+    },
+    {
+     "slug": "wipe-day-survival-island-lighthouse-spiral-stair-segme-18e8d21d",
+     "title": "Lighthouse Spiral Stair Segment (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-lighthouse-spiral-stair-segme-18e8d21d.glb",
+     "triangles": 304,
+     "sizeMeters": [
+      1.472,
+      2.073,
+      1.471
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-lighthouse-spiral-stair-segme-18e8d21d"
+    },
+    {
+     "slug": "wipe-day-survival-island-lighthouse-loot-room-0c78c998",
+     "title": "Lighthouse Loot Room (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-lighthouse-loot-room-0c78c998.glb",
+     "triangles": 232,
+     "sizeMeters": [
+      3.64,
+      2.67,
+      2.87
+     ],
+     "animations": [
+      "open",
+      "close"
+     ],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-lighthouse-loot-room-0c78c998"
+    },
+    {
+     "slug": "wipe-day-survival-island-scaffold-tower-section-2b2c629e",
+     "title": "Scaffold Tower Section (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-scaffold-tower-section-2b2c629e.glb",
+     "triangles": 512,
+     "sizeMeters": [
+      1.73,
+      2.1,
+      1.65
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-scaffold-tower-section-2b2c629e"
+    },
+    {
+     "slug": "wipe-day-survival-island-scaffold-ladder-49b8ed17",
+     "title": "Scaffold Ladder (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-scaffold-ladder-49b8ed17.glb",
+     "triangles": 272,
+     "sizeMeters": [
+      0.454,
+      2.4,
+      0.238
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-scaffold-ladder-49b8ed17"
+    },
+    {
+     "slug": "wipe-day-survival-island-island-shore-wi-9b4099db-starter-scene",
+     "title": "Island shore on wipe day (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-island-shore-wi-9b4099db-starter-scene.glb",
+     "triangles": 29502,
+     "sizeMeters": [
+      33.451,
+      15.57,
+      37.014
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-island-shore-wi-9b4099db-starter-scene"
+    },
+    {
+     "slug": "wipe-day-survival-island-shoreline-gathering-run-4236da17",
+     "title": "Shoreline gathering run (Wipe Day Survival Island)",
+     "file": "wipe-day-survival-island-shoreline-gathering-run-4236da17.glb",
+     "triangles": 8414,
+     "sizeMeters": [
+      23.751,
+      6,
+      16.475
+     ],
+     "animations": [],
+     "url": "https://3dassets.dev/assets/wipe-day-survival-island-shoreline-gathering-run-4236da17"
+    }
+   ],
+   "status": "accepted",
+   "reason": "Loot and base props for Battle Royale (Milestone D)"
+  },
+  {
+   "id": "github:nieobie/game-icon-pack",
+   "source": "github",
+   "reason": "1630 SVG icons (CC0, LICENSE file checked, commit b1a5fec); for loot, hazard and vehicle HUD icons",
+   "title": "Game Icon Pack",
+   "author": "Nieobie",
+   "license": "CC0-1.0",
+   "kind": "icons",
+   "url": "https://github.com/Nieobie/game-icon-pack",
+   "status": "accepted"
+  },
+  {
+   "id": "itch:nieobie/free-icons",
+   "source": "itch",
+   "status": "rejected",
+   "reason": "itch.io free-download flow returned 'invalid key'; same pack taken from the author's GitHub (github:nieobie/game-icon-pack)"
+  },
+  {
+   "id": "mint:attack-helicopter",
+   "source": "mint",
+   "title": "Attack Helicopter",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/attack-helicopter",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 2044588,
+   "downloads": [
+    {
+     "name": "attack-helicopter.glb",
+     "bytes": 2044588,
+     "sha256": "a5873530d2aef0fc725c82d85e9bcbcf6a93df6cfe38b6e71a68dfddc143e6dd"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2044588,
+   "files": [
+    {
+     "path": "attack-helicopter.glb",
+     "bytes": 2044588,
+     "sha256": "a5873530d2aef0fc725c82d85e9bcbcf6a93df6cfe38b6e71a68dfddc143e6dd"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19600,
+    "trianglesMedian": 19600,
+    "trianglesMax": 19600,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Green military attack helicopter with a stepped tandem cockpit, angular armored nose and subtle camouflage shading. Stub wings carry a rocket pod and gray weapon stores, and the model has a multi-blade main rotor, engine intakes and wheeled landing gear. It suits combat games, military scenes, cinematic animation and vehicle recognition teaching.",
+   "genre": "Aircraft and spacecraft",
+   "status": "accepted",
+   "preview": "documentation/assets/previews/mint__attack-helicopter.jpg",
+   "previewInfo": [
+    {
+     "file": "attack-helicopter.glb",
+     "bounds_m": [
+      1.874,
+      1.898,
+      1.131
+     ],
+     "triangles": 19600,
+     "objects": 1
+    }
+   ],
+   "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
+  },
+  {
+   "id": "mint:cargo-transport-plane",
+   "source": "mint",
+   "title": "Cargo Transport Plane",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/cargo-transport-plane",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 1769184,
+   "downloads": [
+    {
+     "name": "cargo-transport-plane.glb",
+     "bytes": 1769184,
+     "sha256": "d8289cce30e03ead9115986cd43ab7f584c95dfaf209ad81a4619fe4f7f17eaf"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1769184,
+   "files": [
+    {
+     "path": "cargo-transport-plane.glb",
+     "bytes": 1769184,
+     "sha256": "d8289cce30e03ead9115986cd43ab7f584c95dfaf209ad81a4619fe4f7f17eaf"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19104,
+    "trianglesMedian": 19104,
+    "trianglesMax": 19104,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A four-engine turboprop transport aircraft in plain light grey, with a high straight wing, a tall tail fin and an upswept rear fuselage. Each engine has a multi-blade propeller with yellow tips, and dark cockpit windows wrap the nose. Suitable for airfield scenes, military or logistics games and aviation animation.",
+   "genre": "Aircraft and spacecraft",
+   "status": "accepted",
+   "preview": "documentation/assets/previews/mint__cargo-transport-plane.jpg",
+   "previewInfo": [
+    {
+     "file": "cargo-transport-plane.glb",
+     "bounds_m": [
+      1.899,
+      1.757,
+      0.702
+     ],
+     "triangles": 19104,
+     "objects": 1
+    }
+   ],
+   "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
+  },
+  {
+   "id": "mint:military-cargo-plane",
+   "source": "mint",
+   "title": "Military Cargo Plane",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/military-cargo-plane",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 1712688,
+   "downloads": [
+    {
+     "name": "military-cargo-plane.glb",
+     "bytes": 1712688,
+     "sha256": "6c156897d8deebe45b75ac1475ec43eaa5c2cfa0bd6bce3c045705a562464e9f"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1712688,
+   "files": [
+    {
+     "path": "military-cargo-plane.glb",
+     "bytes": 1712688,
+     "sha256": "6c156897d8deebe45b75ac1475ec43eaa5c2cfa0bd6bce3c045705a562464e9f"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19168,
+    "trianglesMedian": 19168,
+    "trianglesMax": 19168,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Four-engine turboprop transport in plain light gray, with a high straight wing, a rounded nose and a tall swept tail fin. Each engine carries a black propeller with white-banded blades, and the landing gear is lowered beneath the bulky fuselage. Use it for airfield scenes, military games, logistics animations and aviation teaching.",
+   "genre": "Aircraft and spacecraft",
+   "status": "accepted",
+   "preview": "documentation/assets/previews/mint__military-cargo-plane.jpg",
+   "previewInfo": [
+    {
+     "file": "military-cargo-plane.glb",
+     "bounds_m": [
+      1.894,
+      1.797,
+      0.756
+     ],
+     "triangles": 19168,
+     "objects": 1
+    }
+   ],
+   "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
+  },
+  {
+   "id": "mint:military-transport-helicopter",
+   "source": "mint",
+   "title": "Military Transport Helicopter",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/military-transport-helicopter",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 2002632,
+   "downloads": [
+    {
+     "name": "military-transport-helicopter.glb",
+     "bytes": 2002632,
+     "sha256": "b62d8fc6a49e229ef9330aa0dc1ba82d2078b830fb84d4b4f6d2183610d3c111"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2002632,
+   "files": [
+    {
+     "path": "military-transport-helicopter.glb",
+     "bytes": 2002632,
+     "sha256": "b62d8fc6a49e229ef9330aa0dc1ba82d2078b830fb84d4b4f6d2183610d3c111"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19942,
+    "trianglesMedian": 19942,
+    "trianglesMax": 19942,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A military transport helicopter painted in matte olive green with faint camouflage patches. It has a five-blade main rotor with yellow tips, a tail rotor, a glazed cockpit nose, side cabin windows and a wheeled undercarriage on tubular struts. The semi-realistic look suits game vehicles, airfield scene dressing, war-themed animation and military dioramas.",
+   "genre": "Aircraft and spacecraft",
+   "status": "accepted",
+   "preview": "documentation/assets/previews/mint__military-transport-helicopter.jpg",
+   "previewInfo": [
+    {
+     "file": "military-transport-helicopter.glb",
+     "bounds_m": [
+      1.893,
+      1.894,
+      0.896
+     ],
+     "triangles": 19942,
+     "objects": 1
+    }
+   ],
+   "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
+  },
+  {
+   "id": "mint:ram-air-skydiving-parachute",
+   "source": "mint",
+   "title": "Ram-Air Skydiving Parachute",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/ram-air-skydiving-parachute",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 1781220,
+   "downloads": [
+    {
+     "name": "ram-air-skydiving-parachute.glb",
+     "bytes": 1781220,
+     "sha256": "a4a85f2f79c71e9c5eaf99488396d7e24c3d51e4a79144c1b226a8d46210c2cc"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1781220,
+   "files": [
+    {
+     "path": "ram-air-skydiving-parachute.glb",
+     "bytes": 1781220,
+     "sha256": "a4a85f2f79c71e9c5eaf99488396d7e24c3d51e4a79144c1b226a8d46210c2cc"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19038,
+    "trianglesMedian": 19038,
+    "trianglesMax": 19038,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A coral-red ram-air canopy arches above a compact black parachute rig. Rounded cells run across the span of the inflated canopy, and fine suspension lines converge into dark straps above the pack. Use it in a skydiving animation or a sports equipment display showing the canopy in its deployed shape.",
+   "genre": "Aircraft and spacecraft",
+   "status": "accepted",
+   "preview": "documentation/assets/previews/mint__ram-air-skydiving-parachute.jpg",
+   "previewInfo": [
+    {
+     "file": "ram-air-skydiving-parachute.glb",
+     "bounds_m": [
+      1.757,
+      1.386,
+      1.898
+     ],
+     "triangles": 19038,
+     "objects": 1
+    }
+   ],
+   "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
+  },
+  {
+   "id": "mint:round-parachute",
+   "source": "mint",
+   "title": "Round Parachute",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/round-parachute",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-18",
+   "downloadBytes": 1805876,
+   "downloads": [
+    {
+     "name": "round-parachute.glb",
+     "bytes": 1805876,
+     "sha256": "053e027622b58982849c45c097386b7e57ff6c49e96fd0b427bcab2378115003"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1805876,
+   "files": [
+    {
+     "path": "round-parachute.glb",
+     "bytes": 1805876,
+     "sha256": "053e027622b58982849c45c097386b7e57ff6c49e96fd0b427bcab2378115003"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19790,
+    "trianglesMedian": 19790,
+    "trianglesMax": 19790,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A round parachute with a domed canopy in alternating orange and white panels and a scalloped lower edge. Thin white suspension lines converge below it onto a small wooden crate with dark metal corner brackets. The simple, lightly stylized look fits supply-drop game props, airdrop animations, mobile game icons and explainer scenes.",
+   "genre": "Aircraft and spacecraft",
+   "status": "accepted",
+   "preview": "documentation/assets/previews/mint__round-parachute.jpg",
+   "previewInfo": [
+    {
+     "file": "round-parachute.glb",
+     "bounds_m": [
+      1.176,
+      1.174,
+      1.901
+     ],
+     "triangles": 19790,
+     "objects": 1
+    }
+   ],
+   "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
+  },
+  {
    "id": "polyhaven:asphalt_02",
    "source": "polyhaven",
    "title": "Asphalt 02",

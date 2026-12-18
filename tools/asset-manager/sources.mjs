@@ -89,14 +89,127 @@ const sketchfab = {
   },
 };
 
-/** 3DAssets.dev: CC0 GLB library with a public API (no key). Docs: https://3dassets.dev/skill.md */
+/** 3dassets.dev: CC0 GLB library with a public, key-less API (https://3dassets.dev/skill.md).
+ *  Rate limits are generous; politeFetch spaces requests anyway and never mirrors the catalogue:
+ *  `pack/<slug>` fetches one pack (optionally `--only "word,word"` to take part of it).
+ *  Every asset there is marked AI-generated; that flag is stored with the entry. */
 const threedassets = {
-  license: { license: 'CC0-1.0', licenseUrl: 'https://3dassets.dev/license' },
   base: 'https://3dassets.dev/api/v1',
-  async search(q, { limit = 20 } = {}) {
-    const d = await json(`${this.base}/assets?search=${encodeURIComponent(q)}&limit=${limit}`);
-    const items = d.data ?? d.assets ?? d.items ?? d;
-    return items.map((a) => ({ id: `3dassets:${a.slug ?? a.id}`, title: a.name ?? a.title, author: a.author ?? '3DAssets.dev', kind: 'model', url: a.url ?? `https://3dassets.dev/assets/${a.slug ?? a.id}`, tags: a.tags ?? [], aiGenerated: a.ai_generated ?? a.aiGenerated ?? null }));
+  async search(q, { limit = 20, pack } = {}) {
+    if (pack) {
+      const d = await json(`${this.base}/packs?q=${encodeURIComponent(q)}`);
+      return d.data.slice(0, limit).map((p) => ({ id: `3dassets:pack/${p.slug}`, title: p.title, author: '3dassets.dev', kind: 'pack', url: p.url, license: p.licenseLabel, faces: p.totalTriangles, aiGenerated: p.aiGenerated }));
+    }
+    const d = await json(`${this.base}/assets?q=${encodeURIComponent(q)}&limit=${Math.min(50, limit)}`);
+    return d.data.map((a) => ({ id: `3dassets:${a.slug}`, title: a.title, author: '3dassets.dev', kind: 'model', url: a.url, license: a.license?.name, faces: a.stats?.triangles, aiGenerated: a.aiGenerated }));
+  },
+  async fetch(id, dir, opt = {}) {
+    const isPack = id.startsWith('pack/');
+    const slug = isPack ? id.slice(5) : id;
+    const d = (await json(`${this.base}/${isPack ? 'packs' : 'assets'}/${slug}`)).data;
+    let assets = isPack ? d.assets : [d];
+    if (opt.only) {
+      const words = String(opt.only).toLowerCase().split(',').map((w) => w.trim()).filter(Boolean);
+      assets = assets.filter((a) => words.some((w) => a.title.toLowerCase().includes(w) || a.slug.includes(w)));
+    }
+    const bad = assets.filter((a) => a.license?.slug !== 'cc0-1.0');
+    if (bad.length) throw new Error(`not CC0: ${bad.map((a) => a.slug).join(', ')}`);
+    const files = [];
+    const items = [];
+    for (const a of assets) {
+      const name = `${a.slug}.glb`;
+      files.push({ name, ...(await download(a.cdnUrl, join(dir, name))) });
+      items.push({ slug: a.slug, title: a.title, file: name, triangles: a.stats?.triangles, sizeMeters: a.stats?.sizeMeters, animations: a.stats?.animations ?? [], aiGenerated: !!a.aiGenerated, url: a.url });
+    }
+    return {
+      title: d.title,
+      author: '3dassets.dev contributors',
+      url: d.url,
+      files,
+      license: 'CC0-1.0',
+      licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      attribution: null,
+      aiGenerated: assets.some((a) => a.aiGenerated),
+      extra: { items },
+    };
+  },
+};
+
+/** mint.gg free models: CC0 per the page's JSON-LD; generated with Mint Modeler (AI). The license is
+ *  read from the page itself and the download refused if it is not CC0. */
+const mint = {
+  async fetch(slug, dir) {
+    const page = `https://mint.gg/free-3d-models/${slug}`;
+    const r = await politeFetch(page);
+    if (!r.ok) throw new Error(`${r.status} for ${page}`);
+    const html = await r.text();
+    const ld = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => {
+      try {
+        const j = JSON.parse(m[1]);
+        return j['@graph'] ?? [j];
+      } catch {
+        return [];
+      }
+    });
+    const model = ld.find((x) => x['@type'] === '3DModel');
+    if (!model) throw new Error('no 3DModel metadata on the page');
+    if (!/publicdomain\/zero/.test(String(model.license))) throw new Error(`license ${model.license} is not CC0`);
+    const name = `${slug}.glb`;
+    const f = await download(model.contentUrl, join(dir, name));
+    return {
+      title: model.name,
+      author: 'Mint (mint.gg)',
+      url: page,
+      files: [{ name, ...f }],
+      license: 'CC0-1.0',
+      licenseUrl: model.license,
+      attribution: null,
+      aiGenerated: /generated with Mint Modeler/i.test(html),
+      extra: { description: model.description, genre: model.genre ?? null },
+    };
+  },
+};
+
+/** itch.io free / name-your-own-price uploads through the public "No thanks, just take me to the
+ *  downloads" flow (no account, no payment). The license must be passed by the person who read the
+ *  page (--license, --license-url), and only the uploads matching --upload are taken. */
+const itch = {
+  async fetch(id, dir, opt = {}) {
+    const [user, game] = id.split('/');
+    const page = `https://${user}.itch.io/${game}`;
+    const jar = new Map();
+    const keep = (r) => {
+      for (const c of r.headers.getSetCookie?.() ?? []) {
+        const [kv] = c.split(';');
+        const i = kv.indexOf('=');
+        jar.set(kv.slice(0, i), kv.slice(i + 1));
+      }
+      return r;
+    };
+    const cookie = () => [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
+    const html = await keep(await politeFetch(page, {}, 1500)).text();
+    const csrf = html.match(/name="csrf_token" value="([^"]+)"/)?.[1];
+    if (!csrf) throw new Error('no csrf token on the itch page');
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1] ?? game;
+    const form = (o) => new URLSearchParams(o).toString();
+    const post = async (url, body) => keep(await politeFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookie(), 'X-Requested-With': 'XMLHttpRequest' }, body: form(body) }, 1500));
+    const du = await (await post(`${page}/download_url`, { csrf_token: csrf })).json();
+    if (!du.url) throw new Error(`no download page: ${JSON.stringify(du).slice(0, 200)}`);
+    const dpage = await (await keep(await politeFetch(du.url, { headers: { Cookie: cookie() } }, 1500))).text();
+    // the key carries '/', '+' and '='; the download page also issues its own csrf token
+    const key = encodeURIComponent(decodeURIComponent(du.url.split('/download/')[1]?.split(/[?#]/)[0] ?? ''));
+    const csrf2 = dpage.match(/name="csrf_token" value="([^"]+)"/)?.[1] ?? csrf;
+    const uploads = [...dpage.matchAll(/data-upload_id="(\d+)"[\s\S]*?<strong[^>]*\btitle="([^"]+)"/g)].map((m) => ({ id: m[1], name: m[2] }));
+    const want = opt.upload ? String(opt.upload).toLowerCase().split(',') : null;
+    const take = uploads.filter((u) => !want || want.some((w) => u.name.toLowerCase().includes(w.trim())));
+    if (!take.length) throw new Error(`no matching upload; offered: ${uploads.map((u) => u.name).join(', ')}`);
+    const files = [];
+    for (const u of take) {
+      const j = await (await post(`${page}/file/${u.id}?source=game_download&key=${key}`, { csrf_token: csrf2 })).json();
+      if (!j.url) throw new Error(`no file url for ${u.name}: ${JSON.stringify(j).slice(0, 300)}`);
+      files.push({ name: u.name, ...(await download(j.url, join(dir, u.name))) });
+    }
+    return { title: title.replace(/&amp;/g, '&'), author: opt.author ?? user, url: page, files, extra: { uploadsOffered: uploads.map((u) => u.name) } };
   },
 };
 
@@ -111,4 +224,4 @@ const url = {
   },
 };
 
-export const SOURCES = { polyhaven, ambientcg, sketchfab, '3dassets': threedassets, url };
+export const SOURCES = { polyhaven, ambientcg, sketchfab, '3dassets': threedassets, mint, itch, url };
