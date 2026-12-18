@@ -295,7 +295,6 @@ export class Game {
         }
         if (!ev.sup) this.stage.effects.muzzleLight(muzzle, local ? 1 : 0.8);
         audio.shot(ev.w, ev.o, local, ev.sup);
-        if (shooter && !shooter.isBot) this.loudUntil.set(ev.id, s.time + 0.5);
         if (shooter && !ev.sup) this.loudUntil.set(ev.id, s.time + 2);
         ev.e.forEach((end, i) => {
           if (i > 2 && def?.class === 'SHOTGUN') return;

@@ -10,3 +10,4 @@ playwright-report/
 blender/.cache/
 .DS_Store
 tests/browser/out/
+__pycache__/

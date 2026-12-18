@@ -1,0 +1,60 @@
+# Security
+
+## 1. Secrets
+- No secrets exist in the repository, and none are needed today: the client is static, the
+  server needs only `PORT` and an optional `SERVER_NAME`.
+- Rule: never commit tokens/keys/passwords; never ask anyone to publish an API key. Future
+  secrets go to GitHub Actions secrets or the host's secret store, referenced by name only.
+- `.gitignore` excludes `.env*`, test output and build artefacts.
+
+## 2. Threat model (competitive browser FPS)
+| Threat | Mitigation today | Status |
+|---|---|---|
+| Speed/teleport hacks | server simulates movement from inputs only; client positions are never trusted | ✅ tested (`test:mp`: 1 m max from a burst) |
+| Input flooding / time manipulation | per-client queue cap (12), ≤ 8 inputs per message, input credit budget refilled once per tick, sequence must increase | ✅ |
+| Message flooding | Colyseus `maxMessagesPerSecond = 240` | ✅ |
+| Malformed messages | `sanitizeInput` clamps and type-checks every field; unknown/garbage dropped | ✅ tested |
+| Fire-rate / ammo hacks | fire timing, magazines, reloads simulated on the server | ✅ |
+| Hit fabrication | hits traced on the server; client never reports hits | ✅ |
+| Lag-switch abuse of lag compensation | rewind capped at 250 ms; RTT from server-observed pings (median) | ✅ |
+| Wallhacks (ESP) | snapshots currently contain all players | ⚠ open — needs server-side relevance/PVS culling |
+| Aimbots | none (server-side statistical detection planned) | ⚠ open |
+| Name injection (XSS) | `sanitizeName` strips to letters/digits/` ._-`, 16 chars; UI builds DOM via text nodes | ✅ tested |
+| Loadout spoofing | loadouts validated against weapon/attachment tables | ✅ |
+| Old/modified clients | protocol version check on join | ✅ tested |
+| Idle slots | kicked after 60 s without input | ✅ |
+
+## 3. Client
+- No `eval`, no remote code; UI is built with DOM APIs and text nodes. The few `innerHTML`
+  uses are fixed markup (medal SVGs from data) or escape player-provided text first
+  (world name tags, `escapeHtml` in `ui/hud.ts`).
+- Service worker only caches same-origin GET requests; versioned per build.
+- Local profile in `localStorage` (`frontline.profile.v2`) with versioned migration; export as
+  JSON in Settings → Data (import is not implemented yet).
+
+## 4. Progression integrity (honest limitation)
+Progression (XP, unlocks, credits) is stored **client-side** for offline and online play. A
+player can edit their own local profile. This is acceptable only because there is no real
+money and nothing tradeable; it is **not** acceptable for ranked play. Before any ranked mode
+or public leaderboards: server-side accounts with server-awarded progression (see §5).
+
+## 5. Accounts & auth (research, no decision implemented)
+Requirements: free tier, no credit card, works on static hosting, GDPR-friendly, optional
+(guest play must remain).
+| Option | Pros | Cons |
+|---|---|---|
+| Self-hosted on the game server (passkeys/WebAuthn + signed session tokens, SQLite) | no third party, free, privacy | we own password-less recovery, backups, abuse handling |
+| Supabase Auth (free tier) | OAuth providers, Postgres for profiles | external account needed; free-tier limits/pausing |
+| Firebase Auth (Spark plan) | mature, anonymous → linked accounts | Google account/project needed; vendor lock-in |
+| Colyseus `@colyseus/auth` | integrates with rooms | still needs a database/host |
+Recommendation: start with **guest IDs + optional passkeys on our own server** once a host
+exists. Creating any external account needs the owner's approval (directive: no accounts or
+paid services without consent).
+
+## 6. Hosting the game server (not done)
+The client is on GitHub Pages; the dedicated server is not hosted (any always-on host is a
+service that may require an account or payment → owner decision). Players can run
+`npm run server` locally and connect via the Online dialog.
+
+## 7. Reporting
+Security issues: open a private GitHub security advisory on the repository.

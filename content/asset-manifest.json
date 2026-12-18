@@ -1,0 +1,327 @@
+{
+ "version": 1,
+ "updated": "2026-12-18",
+ "policy": "documentation/ASSET_PIPELINE.md",
+ "assets": [
+  {
+   "id": "operator",
+   "path": "apps/game-client/public/assets/characters/operator.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/character.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "c8f11edb8e8ed61a797059eb2ec8375005331e052f800adf0b276403f92acd31",
+   "bytes": 563932
+  },
+  {
+   "id": "props",
+   "path": "apps/game-client/public/assets/props/props.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/props.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "a257ed5aa0c5d34ae8734d17dded0a3a0a73a59668538838b6e3c592ebb89f78",
+   "bytes": 727440
+  },
+  {
+   "id": "a_agrip",
+   "path": "apps/game-client/public/assets/weapons/a_agrip.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "1f5c20489d856d9d99a882aeb31cf1f4556e242dac89adbd4317bbfb18c3d177",
+   "bytes": 9092
+  },
+  {
+   "id": "a_comp",
+   "path": "apps/game-client/public/assets/weapons/a_comp.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "77b9c82e2a616bdfee7d1e97062d0036223a5e7298f5c3ec8a329353410a652f",
+   "bytes": 6812
+  },
+  {
+   "id": "a_extmag",
+   "path": "apps/game-client/public/assets/weapons/a_extmag.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "2cd8e45940bc31652766695264e262974a5cf36d56ed16f1bdf4fcf0dec411ff",
+   "bytes": 25716
+  },
+  {
+   "id": "a_fastmag",
+   "path": "apps/game-client/public/assets/weapons/a_fastmag.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "52a12e7d29b2c1be16147e8e69a73122f035e4163537e1dda3bb2afda0f5037c",
+   "bytes": 27628
+  },
+  {
+   "id": "a_flash",
+   "path": "apps/game-client/public/assets/weapons/a_flash.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "e1a07beac927132d0d87619d5a3ee82e3311d33cf4287b2ba41d46e2bd14709c",
+   "bytes": 7700
+  },
+  {
+   "id": "a_holo",
+   "path": "apps/game-client/public/assets/weapons/a_holo.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "94070ae0e4f8c98f178488030939cf074dcb814a7fa8bb05dbf73844850eaa1b",
+   "bytes": 20364
+  },
+  {
+   "id": "a_laser",
+   "path": "apps/game-client/public/assets/weapons/a_laser.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "950b065043a734f6a6c51fee3aa7bee8b437214c8b26fd0f61e13b9b0d40a244",
+   "bytes": 8532
+  },
+  {
+   "id": "a_ranger",
+   "path": "apps/game-client/public/assets/weapons/a_ranger.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "3733cc4799ae685c27116abdc6f22e4fffa4d411b60971345eb6fcbe316ce7ca",
+   "bytes": 17536
+  },
+  {
+   "id": "a_reddot",
+   "path": "apps/game-client/public/assets/weapons/a_reddot.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "2273e0e51d8b94cb7db76f16fc7fc56747a33b38f5c09bb4cb89636e52e7ef46",
+   "bytes": 21108
+  },
+  {
+   "id": "a_suppressor",
+   "path": "apps/game-client/public/assets/weapons/a_suppressor.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "98a69d0ca177dbd249548da257c6a7550ab412eac8c75e0a505d4cf8d766a67a",
+   "bytes": 26424
+  },
+  {
+   "id": "a_vgrip",
+   "path": "apps/game-client/public/assets/weapons/a_vgrip.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "d1e75893582ba43f8715cf88095839a58852e3e1a757cfd75df8bc8f2f5efbed",
+   "bytes": 8288
+  },
+  {
+   "id": "arms",
+   "path": "apps/game-client/public/assets/weapons/arms.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "32350bcc76024eff7bc2fea552d4b2b0cedb621f0667b02b10d55783062864b7",
+   "bytes": 85008
+  },
+  {
+   "id": "w_kv7",
+   "path": "apps/game-client/public/assets/weapons/w_kv7.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "e8a1057a6dad287baa5c4437a66e4b1391ddc29b1893b998f2a13c25dad1e5ff",
+   "bytes": 152056
+  },
+  {
+   "id": "w_lr50",
+   "path": "apps/game-client/public/assets/weapons/w_lr50.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "84d14ef8606a10300d8754a3e64fc1028ab64f7682b52f4a1d5c57c353cefb23",
+   "bytes": 82960
+  },
+  {
+   "id": "w_m12",
+   "path": "apps/game-client/public/assets/weapons/w_m12.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "cafdffbecf738e27a1f484e2adef7954ce391fcc4cb30de627abc91e126af2c6",
+   "bytes": 49184
+  },
+  {
+   "id": "w_p9",
+   "path": "apps/game-client/public/assets/weapons/w_p9.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "1c104fe412e5c232ad83bf4700ea42bed44e24eb39b3fca25683cf7455888049",
+   "bytes": 44960
+  },
+  {
+   "id": "w_sr3",
+   "path": "apps/game-client/public/assets/weapons/w_sr3.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "d03ef26b5eade934b02cf0279ca39fb893c518cd16871f28be8cc984cc4331e6",
+   "bytes": 141476
+  },
+  {
+   "id": "w_vx9",
+   "path": "apps/game-client/public/assets/weapons/w_vx9.glb",
+   "type": "model/gltf-binary",
+   "origin": "procedural",
+   "generator": "blender/generators/weapons.py",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "247672db05978b5171db94970668dceebeeb3035a06596617c8a54ad0fb8e305",
+   "bytes": 103256
+  },
+  {
+   "id": "icon.svg",
+   "path": "apps/game-client/public/icons/icon.svg",
+   "type": "image",
+   "origin": "original",
+   "generator": "hand-written SVG; PNGs rasterised with headless Chromium",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "e1d53351f9c36b5060a5d926d957d687144af44fd799e9c6483e243675c52e9b",
+   "bytes": 1187
+  },
+  {
+   "id": "icon-192.png",
+   "path": "apps/game-client/public/icons/icon-192.png",
+   "type": "image",
+   "origin": "original",
+   "generator": "hand-written SVG; PNGs rasterised with headless Chromium",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "d4789362d14cb58e8a28fc1fbed5b641325c8d542353ce7a2cf9918647235be3",
+   "bytes": 18053
+  },
+  {
+   "id": "icon-512.png",
+   "path": "apps/game-client/public/icons/icon-512.png",
+   "type": "image",
+   "origin": "original",
+   "generator": "hand-written SVG; PNGs rasterised with headless Chromium",
+   "license": "project-original",
+   "author": "PROJECT: FRONTLINE contributors",
+   "sha256": "8c51d223d445dd722c529febab6e407e8dc07e2346e834b13876cd079e0b9825",
+   "bytes": 79429
+  }
+ ],
+ "runtimeGenerated": [
+  {
+   "id": "textures-procedural",
+   "path": "apps/game-client/src/engine/textures.ts",
+   "type": "texture (runtime)",
+   "origin": "procedural",
+   "license": "project-original"
+  },
+  {
+   "id": "audio-synth",
+   "path": "apps/game-client/src/audio/synth.ts",
+   "type": "audio (runtime)",
+   "origin": "procedural",
+   "license": "project-original"
+  },
+  {
+   "id": "map-geometry",
+   "path": "packages/game-core/src/maps/",
+   "type": "level geometry (runtime)",
+   "origin": "procedural",
+   "license": "project-original"
+  }
+ ],
+ "thirdPartySoftware": [
+  {
+   "id": "babylonjs",
+   "what": "@babylonjs/core, @babylonjs/loaders",
+   "license": "Apache-2.0",
+   "use": "renderer (npm dependency)"
+  },
+  {
+   "id": "havok",
+   "what": "@babylonjs/havok",
+   "license": "MIT",
+   "use": "physics WASM (npm dependency)"
+  },
+  {
+   "id": "colyseus",
+   "what": "@colyseus/core, ws-transport, schema, sdk",
+   "license": "MIT",
+   "use": "multiplayer framework (npm dependency)"
+  },
+  {
+   "id": "express",
+   "what": "express",
+   "license": "MIT",
+   "use": "HTTP app inside the Colyseus transport"
+  },
+  {
+   "id": "zod",
+   "what": "zod",
+   "license": "MIT",
+   "use": "validation"
+  },
+  {
+   "id": "bpy",
+   "what": "Blender as a Python module (bpy 5.3.1, build-time tool only)",
+   "license": "GPL-2.0-or-later",
+   "use": "generates assets; outputs are our data, not GPL-covered code"
+  },
+  {
+   "id": "fonts",
+   "what": "system font stack only",
+   "license": "n/a",
+   "use": "no web fonts are bundled"
+  }
+ ]
+}

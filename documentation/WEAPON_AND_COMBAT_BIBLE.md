@@ -1,0 +1,81 @@
+# Weapon & Combat Bible
+
+All numbers live in `packages/game-core/src/weapons.ts`; this document is generated from them
+(TTK = time to kill a 100 HP target with body shots, all hits, no attachments).
+
+## 1. Principles
+- **Readable lethality.** Body-shot TTK 190–400 ms in each weapon's band; headshots shorten it.
+- **Every class has a home.** SMG < 15 m, AR 15–50 m, DMR 35–80 m, sniper 40 m+,
+  shotgun < 8 m, pistol as a fast swap.
+- **Attachments are trade-offs, never strict upgrades**, and they unlock through weapon
+  mastery — not money.
+- **Fictional hardware.** Invented designations and nicknames; no real manufacturers.
+
+## 2. Arsenal
+| ID | Name | Class | Unlock | RPM | Dmg (max→min) | Range (m) | Head× | Mag/Res | Reload (tac/empty) | ADS | TTK 10 m | TTK 35 m |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| kv7 | KV-7 "Kestrel" | AR, auto | L1 | 720 | 27→20 | 24–52 | 1.45 | 30/120 | 1.95/2.45 s | 0.22 s | 250 ms | 333 ms |
+| vx9 | VX-9 "Vesper" | SMG, auto | L1 | 900 | 24→15 | 12–30 | 1.35 | 32/160 | 1.65/2.05 s | 0.16 s | 267 ms | 400 ms |
+| m12 | M-12 "Breaker" | Shotgun, pump | L3 | 72 | 17→6 ×9 pellets | 7–18 | 1.2 | 7/28 | 0.5 s per shell | 0.24 s | 1 shot | 833 ms |
+| lr50 | LR-50 "Longreach" | Sniper, bolt | L5 | 48 | 115→95 | 40–120 | 1.6 | 5/25 | 2.6/3.1 s | 0.38 s | 1 shot | 1 shot |
+| sr3 | SR-3 "Sentinel" | DMR, semi | L8 | 320 | 52→44 | 35–80 | 1.7 | 15/60 | 2.2/2.7 s | 0.30 s | 188 ms | 188 ms |
+| p9 | P9 "Warden" | Pistol, semi | L1 | 450 | 30→18 | 10–30 | 1.5 | 14/70 | 1.35/1.6 s | 0.14 s | 400 ms | 667 ms |
+
+Movement multipliers: VX-9 1.04, P9 1.07, KV-7 0.96, M-12 0.97, SR-3 0.93, LR-50 0.90.
+Penetration factor (0–1, scaled by surface material): LR-50 0.9, SR-3 0.75, KV-7 0.55,
+VX-9 0.35, P9 0.3, M-12 0.2.
+
+## 3. Damage model
+- Linear falloff from `max` at `rangeStart` to `min` at `rangeEnd`, constant beyond.
+- Hit zones: head sphere (× headMult), torso box (×1), leg box (× legMult 0.8–0.9), scaled to stance height.
+- Wall penetration: each surface costs penetration by material (thin metal < wood < concrete);
+  a kill through a surface awards *Through and Through*, two kills with one round *Collateral*.
+- Fall damage: none (arcade movement pillar). Going overboard kills ("overboard" in the feed).
+
+## 4. Accuracy & recoil
+- Spread (radians) = base (hip or ADS, blended by ADS progress) + movement + airborne
+  + per-shot bloom (capped), recovering over time. First shot uses `firstShot` multiplier.
+- Recoil: vertical kick + random horizontal with weapon bias; partial automatic recovery while
+  not firing. Visual kick (camera and viewmodel springs) is client-only and never moves the
+  real aim beyond the simulated recoil.
+- Crouching reduces recoil; ADS reduces it slightly (×0.85 vertical).
+
+## 5. Attachments (unlock by weapon mastery)
+| ID | Name | Slot | Mastery | Effect |
+|---|---|---|---|---|
+| reddot | Pinpoint Reflex | optic | 2 | ADS time ×0.95 |
+| comp | Tidewater Compensator | muzzle | 3 | vertical recoil ×0.85, horizontal ×1.05 |
+| vgrip | Vertical Grip | underbarrel | 4 | vertical recoil ×0.88, ADS ×1.03 |
+| flashhider | Gale Flash Hider | muzzle | 5 | horizontal recoil ×0.8 |
+| holo | Halo Holographic | optic | 6 | ADS ×0.97, zoom ×0.98 |
+| longbarrel | Extended Barrel | barrel | 7 | damage range ×1.25, ADS ×1.08, move ×0.98 |
+| agrip | Angled Grip | underbarrel | 8 | ADS ×0.9, vertical recoil ×0.97 |
+| suppressor | Hush-9 Suppressor | muzzle | 9 | no minimap ping or muzzle light, bots hear it at 30 % range; range ×0.92, ADS ×1.04 |
+| shortbarrel | CQB Barrel | barrel | 10 | range ×0.85, ADS ×0.9, move ×1.02, sprint-to-fire ×0.85 |
+| extmag | Extended Mag | magazine | 11 | mag ×1.34, reload ×1.12, ADS ×1.03 |
+| ranger3x | Ranger 3x | optic | 12 | 3× zoom, ADS ×1.15, move ×0.98 |
+| laser | Tac Laser | laser | 13 | hip spread ×0.72, visible beam |
+| fastmag | Quickdraw Mag | magazine | 14 | reload ×0.82 |
+Slots per weapon: KV-7/VX-9 all six; SR-3 no laser; M-12 optic/muzzle/barrel/laser;
+LR-50 muzzle/barrel/magazine (fixed scope); P9 optic/muzzle/magazine/laser.
+Every attachment is a separate Blender-generated mesh mounted at named sockets on the weapon.
+
+## 6. Hit registration & fairness
+- The server is authoritative. Shots are traced from the shooter's **eye**, never from the
+  third-person camera.
+- Lag compensation rewinds targets by min(250 ms, RTT/2 + interpolation delay + half a
+  snapshot) per shooter; RTT is the median of the last five pings.
+- Spawn protection (1.6 s) blocks damage *to* a fresh spawn and ends the moment they fire.
+- The client predicts its own shots (muzzle flash, tracer, ammo, sound) for zero-latency feel,
+  but damage, hit markers on others, kills and XP come only from server events.
+
+## 7. Feedback
+Hit marker (body/head variants), kill marker + "ding", directional damage indicator, red
+vignette + chromatic flash on damage, low-health heartbeat, kill feed with headshot glyph,
+medal toasts with sound tiers, XP lines, streak and bounty callouts, faction radio chatter,
+death screen with killer weapon/distance/remaining HP.
+
+## 8. Balance backlog
+- Measure real time-on-target with bots per difficulty and tune Specialist headshot bias.
+- Add a burst rifle and an LMG once a second map exists.
+- Validate shotgun pellet consistency under lag compensation in a 150 ms RTT test.

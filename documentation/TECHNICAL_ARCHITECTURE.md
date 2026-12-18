@@ -1,0 +1,122 @@
+# Technical Architecture
+
+## 1. Stack (versions as installed)
+| Layer | Choice | Version |
+|---|---|---|
+| Language | TypeScript (strict) | 5.9 |
+| Renderer | Babylon.js, WebGL2 engine | @babylonjs/core 9.40 |
+| Physics (cosmetic) | Havok WASM via Babylon plugin | @babylonjs/havok 1.3.14 |
+| Multiplayer | Colyseus core + ws transport, custom snapshot protocol | @colyseus/core 0.18.30, @colyseus/sdk 0.18.10 |
+| Build | Vite (Rolldown) | 8.4 |
+| Tests | Vitest (unit), Playwright + Chromium (browser), tsx (multiplayer) | vitest 4.1, playwright 1.63 |
+| Assets | Headless Blender via pip `bpy` | bpy 5.3.1 |
+| Hosting | GitHub Pages (static PWA) via Actions | — |
+
+## 2. Repository
+```
+packages/game-core     deterministic simulation, data tables, maps-as-code, net protocol
+apps/game-client       Babylon client, UI, audio, input, sessions (offline / online), PWA
+apps/game-server       Colyseus room running the same Match authoritatively
+blender/               generators (weapons, character, props) + shared lib (fl.py)
+tests/unit             vitest: movement, combat, bots, progression, net encoding
+tests/multiplayer      real server + two protocol clients
+tests/browser          Playwright smoke (offline) and online (two browsers + server)
+documentation/         bibles, ADRs, reports, state
+content/               asset license database
+```
+
+## 3. Simulation (`packages/game-core`)
+- `CollisionWorld`: axis-aligned boxes with flags (SLIPPERY, INVISIBLE, NO_WALK,
+  SHOOT_THROUGH, …), material per box (footsteps, penetration, impacts), ray slab tests,
+  ground queries. Maps are TypeScript builders (`MapBuilder`) producing boxes, zones, spawns,
+  capture points, lights and props — no binary level format.
+- `stepMovement`: fixed-step character controller (walk/sprint/crouch/slide/jump, step-up,
+  mantle/vault detection, slippery surfaces). Pure function of state + input + world.
+- `Match`: players, weapons (fire timing, reload, swap, spread/recoil), hitscan with penetration
+  and falloff, spawn selection, modes (TDM/FFA/KC/DOM/Training), medals, XP events, bots,
+  match end. `step(dt, stepHumans)` lets the server/client step humans themselves.
+- Lag compensation: each player keeps a short position history; a shot from a human is traced
+  against targets rewound by that shooter's `rewind` time (server-capped at 250 ms).
+- `BotBrain`: perception (FOV cone + LOS raycast + hearing radius + teammate callouts),
+  states roam/engage/search/retreat, aim model (reaction delay, error that decays while
+  tracking, headshot bias), burst discipline, strafing, cover, objective play. Bots produce
+  the same `PlayerInput` humans do.
+- `NavGrid`: walkable cells generated from the collision world with jump/drop/mantle links;
+  A* paths for bots.
+- Progression (`progression.ts`) is pure: `applyMatch(profile, summary)` returns the new
+  profile; challenges refresh by day/week keys.
+
+## 4. Client (`apps/game-client`)
+```
+main.ts          boot, menu ↔ match flow, settings application, SW registration
+engine/          renderer (quality profiles, post FX), stage (everything 3D that lives
+                 for the session), mapRenderer (merged chunk meshes, instanced props, water,
+                 lights), atmosphere (sky, fog, rain, lightning, weather variants),
+                 materials + textures (procedural PBR in a worker), characters (instanced
+                 rigs with palette texture + ragdolls), viewmodel (FP arms + weapon,
+                 attachments, camo, inspect), effects (tracers, decals, casings, particles),
+                 physics (Havok props), assets (GLB loading)
+game/            Game (per match: camera, events → feedback, HUD frame), sessions
+                 (LocalSession: runs Match; NetSession: predicts + interpolates), input
+                 (keyboard/mouse/pointer lock, gamepad, touch), menuScene (3D lobby)
+net/             NetSession
+ui/              menu, hud, pause, death and end screens, dom helpers
+audio/           WebAudio engine (buses, HRTF on high quality, reverb impulses per zone
+                 type) and a procedural synthesizer for every sound
+```
+Rendering notes:
+- Map geometry is merged per chunk and material (few draw calls); props and characters are
+  thin instances. Babylon's instanced `color` buffer replaces vertex colours, so characters use
+  a 16×64 palette texture addressed by UVs; the instance colour carries only light-probe tint
+  and hit flash.
+- Instance sources live at y = −5000 so map point lights never affect them; the menu uses
+  dedicated lights limited to character and weapon meshes.
+- Quality profiles (Potato/Low/Medium/High/Ultra) set DPR, shadow map size, texture size,
+  bloom/FXAA/grain/SSAO, max lights, rain particles, decals, physics props, ragdolls, view
+  distance. Auto-detection: software renderer → Potato; mobile → Low/Medium; integrated GPU →
+  Medium; else High. A governor lowers render scale under sustained frame drops.
+- WebGPU: Babylon supports it, but the client ships WebGL2 only for now (see ADR-002).
+
+## 5. Networking
+```
+client                                   server (Colyseus room 'frontline', filterBy mode)
+  'ready' ─────────────────────────────▶ welcome {protocol, you, mode, map, seed,
+                                          operation, teamFactions, difficulty, time}
+  'in' [NetInput×≤8] @ 60 Hz steps ─────▶ queue (≤12), ≤1 input/tick (2 when behind),
+                                          input credit budget (refill 1/tick, cap 10)
+  ◀───────────────────────────── 'snap' @ 20 Hz {t, acks, players (quantised), events}
+  ◀───────────────────────────── 'roster' @ 1 Hz + on join/leave {names, teams, scores}
+  'ping' t ─────────────────────────────▶ 'pong' t;  'rtt' ms (median of 5) → rewind
+  'loadout' ────────────────────────────▶ validated against weapon/attachment tables
+```
+- Inputs are quantised (`encodeInput`) and the client predicts with the *decoded* input, so
+  prediction and server use identical numbers.
+- Reconciliation: on each snapshot the predicted position at the acked sequence is compared
+  with the server's; above 6 cm (1.5 m during mantles) the client snaps to the server state and
+  replays pending inputs.
+- Remote players are interpolated 100 ms behind the server clock; the local match clock is
+  steered toward server time and hard-resynced beyond 0.75 s.
+- Only cosmetic events for the local player (shot, reload, empty, swap, move) come from local
+  prediction; hits, kills, XP and score always come from the server. Locally, remote players
+  are permanently "protected" so predicted shots can never deal damage.
+- Server room: 60 Hz `setSimulationInterval`, `TARGET_PLAYERS = 8` (bots fill and leave as
+  humans join), protocol version check on join, name sanitising, malformed-message tolerance,
+  idle kick after 60 s, match restart 12 s after the end.
+
+## 6. PWA & deployment
+- `manifest.webmanifest` (fullscreen, landscape), icons generated from `icons/icon.svg`.
+- `sw.js` is registered with `?v=<commit>-<build time>`: new deploys get a new cache; HTML is
+  network-first, other same-origin GETs cache-first.
+- `.github/workflows/pages.yml`: `npm ci` → typecheck → unit tests → multiplayer test →
+  `vite build` with `BASE=/<repo>/` → Pages deploy.
+- The dedicated server is not hosted anywhere yet (no paid hosting without approval); players
+  can enter any `ws://`/`wss://` server URL in the Online dialog.
+
+## 7. Performance budget (targets)
+| Profile | Target | Draw calls | Triangles | Notes |
+|---|---|---|---|---|
+| Potato | 30 FPS on software/very old iGPU | < 150 | < 250k | no shadows/post |
+| Medium | 60 FPS on 2020+ iGPU | < 350 | < 1M | 1k shadows, bloom |
+| High/Ultra | 120+ FPS on discrete GPU | < 500 | < 2M | 2–4k shadows, SSAO on Ultra |
+Measured so far only under SwiftShader (no GPU in the build environment): 7–12 FPS at Potato,
+1280×720. Real-hardware numbers are an open item in KNOWN_ISSUES.md.

@@ -4,7 +4,7 @@ import {
   WEAPONS, damageAt, shotsToKill, ttkMs, applyAttachments,
   getMap, buildCollision, NavGrid, Match, selectScenario, newProfile, applyMatch, refreshChallenges,
   traceShot, rayPlayer, sanitizeInput, PLAYER_RADIUS, STAND_HEIGHT, OPERATIONS, FACTIONS, botName,
-  buyCosmetic, xpForLevel, MODES,
+  buyCosmetic, xpForLevel, MODES, MAP_LIST,
 } from '@frontline/game-core';
 
 const DT = 1 / 60;
@@ -212,6 +212,30 @@ describe('scenario director', () => {
       expect(FACTIONS[s.teamFactions[0]]).toBeDefined();
     }
     expect(OPERATIONS.length).toBeGreaterThanOrEqual(4);
+  });
+  it('content references are consistent (factions, maps, variants, modes)', () => {
+    const ids = new Set<string>();
+    for (const o of OPERATIONS) {
+      expect(ids.has(o.id), `duplicate operation ${o.id}`).toBe(false);
+      ids.add(o.id);
+      expect(o.factions[0]).not.toBe(o.factions[1]);
+      for (const f of o.factions) expect(FACTIONS[f], `${o.id}: faction ${f}`).toBeDefined();
+      const entry = MAP_LIST.find((m) => m.id === o.map);
+      expect(entry, `${o.id}: map ${o.map}`).toBeDefined();
+      if (entry!.available) expect(getMap(o.map).variants[o.variant], `${o.id}: variant ${o.variant}`).toBeDefined();
+      for (const m of o.modes) expect(MODES[m as keyof typeof MODES], `${o.id}: mode ${m}`).toBeDefined();
+    }
+    for (const f of Object.values(FACTIONS)) {
+      for (const k of ['spawn', 'kill', 'death', 'win', 'lose', 'reload'] as const) expect(f.lines[k].length, `${f.id} lines.${k}`).toBeGreaterThan(0);
+    }
+  });
+  it('bot callsigns do not repeat within a full lobby', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const names = Array.from({ length: 11 }, (_, i) => botName(i, seed));
+      expect(new Set(names).size).toBe(names.length);
+    }
+    const taken = new Set(['Holm']);
+    for (let i = 0; i < 40; i++) expect(botName(i, 3, taken)).not.toBe('Holm');
   });
 });
 

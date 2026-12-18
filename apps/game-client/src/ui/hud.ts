@@ -380,7 +380,9 @@ export class Hud {
         this.tagEls.set(t.key, el);
       }
       el.className = 'wtag ' + t.cls;
-      const html = t.hp !== undefined ? `${t.text}<div class="hpm"><i style="width:${Math.max(0, t.hp)}%"></i></div>` : t.sub ? `${t.text}<span class="d">${t.sub}</span>` : t.text;
+      // names come from players: always escape before building markup
+      const text = escapeHtml(t.text);
+      const html = t.hp !== undefined ? `${text}<div class="hpm"><i style="width:${Math.max(0, Math.min(100, Number(t.hp) || 0))}%"></i></div>` : t.sub ? `${text}<span class="d">${escapeHtml(t.sub)}</span>` : text;
       if (el.innerHTML !== html) el.innerHTML = html;
       el.style.left = `${t.x}px`;
       el.style.top = `${t.y}px`;
@@ -468,4 +470,9 @@ export class Hud {
       ctx.restore();
     }
   }
+}
+
+const HTML_ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+function escapeHtml(x: string): string {
+  return String(x).replace(/[&<>"']/g, (c) => HTML_ESC[c]!);
 }

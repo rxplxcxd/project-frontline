@@ -1,0 +1,73 @@
+# Test Report — 2026-12-18
+
+Environment: Linux container, 4 vCPU, 15 GB RAM, **no GPU**; Node 22.23, npm 10.9;
+Chromium (Playwright 1.63) with SwiftShader software WebGL2. All results below come from
+runs on this date; nothing is extrapolated. Re-run with the commands in each section.
+
+## Summary
+| Suite | Command | Result |
+|---|---|---|
+| Typecheck (core, client, server) | `npm run typecheck` | ✅ pass |
+| Unit tests (game-core) | `npm test` | ✅ 22 / 22 |
+| Multiplayer integration (real server, 2 protocol clients) | `npm run test:mp` | ✅ 15 / 15 |
+| Browser smoke (production build, offline) | `npm run test:browser` | ✅ 21 / 21 |
+| Browser online (2 browsers + real server) | `npm run test:online` | ✅ 12 / 12 |
+| Production build | `npm run build` | ✅ (warning: 8.06 MB main chunk, 1.83 MB gzip) |
+| GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
+
+## Unit tests (22)
+Collision world (raycasts, ground height); movement (fall + walk, sprint vs walk + slide boost,
+jump and land, step-up small ledges / blocked by walls, mantle onto a chest-high ledge);
+weapons (all TTKs inside the arcade band, attachments change stats and respect slot
+compatibility, head vs torso hitboxes, penetration through thin cover with reduced damage);
+Blackwater (every spawn free with ground, nav grid connects both team spawns); match
+simulation (bots fight, kill and respawn in TDM; FFA ends at the score limit); scenario
+director (two different valid factions); **content integrity** (operations → factions, maps,
+variants, modes; all faction voice lines present); **bot callsigns unique per lobby**;
+progression (match → level-up, credits, mastery; shop rejects unaffordable and earn-only
+items); net protocol (malicious input sanitised; mode table complete).
+
+## Multiplayer integration (15)
+Server boots; both clients land in one room; welcome carries protocol + identity; roster has
+2 humans + 6 bots; both spawn; server moves a player from inputs (5.86 m in 2 s); acks advance
+(0 → 121 of 121 sent); the other client's shots arrive as events (21); snapshot rate 20.5/s;
+a 600-frame speed-hack burst moves only 1.01 m; malformed messages are ignored; ping/pong;
+`<script>alert(1)</script>` becomes `scriptalert1scri`; protocol 0 refused (close 4002, logged
+as expected); on leave the room refills with bots.
+
+## Browser smoke (21) — `tests/browser/out/*.jpg`
+Boot to menu 4.4 s; first-run welcome; callsign saved; Gunsmith, Operators, Challenges,
+Armory, Career, Settings render; locked attachment refused with reason ("Pinpoint Reflex
+unlocks at KV-7 mastery 2"); unlocked VX-9 equipped and used in match; **faction radio line on
+first spawn**; offline TDM with 10 players; keyboard movement; firing (24 shots in 2.5 s at
+~11 FPS); pause menu; forced match end → end screen; profile `matches` 0 → 1; back to menu;
+no uncaught page errors. Performance snapshot: 10.9 FPS, auto quality Potato, SwiftShader.
+
+## Browser online (12)
+Two browser contexts join the server; each sees the other; room filled to 8; unique bot
+callsigns; ping 717 ms **while each frame takes ~470 ms** (RTT is measured on the page's main
+thread, so in software rendering it is dominated by frame time); movement replicates (4.96 m);
+**prediction equals the server's view at rest (0.000 m)**; online firing consumes
+server-confirmed ammo; mode agreed; leaving returns to the menu and the other client sees the
+player replaced by a bot; no page errors.
+
+## Bugs found by these tests and fixed this session
+| Bug | Found by | Fix |
+|---|---|---|
+| Viewmodel and camera flung out of view at low FPS | smoke screenshot | sub-stepped springs |
+| End screen scrolled its header away | smoke screenshot | `focus({ preventScroll })` |
+| Only 4 distinct bot names (stride 7 over 28 names) | online test | coprime stride + skip taken |
+| Ping stuck at seconds after a long first frame | online test | median of last 5 samples |
+| "XP is kept by the server" in leave dialog (false) | review | corrected text |
+| Faction voice lines never shown | doc review | radio subtitles + chirp |
+| Suppressed human shots still pinged minimap | doc review | removed |
+| World name tags built via unescaped `innerHTML` | security review | `escapeHtml` |
+| Stale `SERVER_TICK = 30` constant | doc review | single source (60) |
+
+## Not tested (honest gaps)
+- Real GPUs and real phones/tablets: no hardware available here. Frame-rate targets in
+  TECHNICAL_ARCHITECTURE.md are unverified.
+- Touch controls and gamepad: implemented, not exercised by automated tests.
+- The deployed Pages URL could not be opened from this sandbox (host not in the allowlist);
+  the Actions deploy job reported success.
+- Network impairment (latency/jitter/loss) on the online path; long-session soak tests.
