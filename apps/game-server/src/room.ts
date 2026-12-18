@@ -163,6 +163,7 @@ export class FrontlineRoom extends Room {
       difficulty: this.difficulty,
       time: this.match.time,
       serverName: process.env.SERVER_NAME ?? 'FRONTLINE dedicated',
+      ...(this.match.destroyed.length ? { destroyed: [...this.match.destroyed] } : {}),
     };
     client.send('welcome', w);
     client.send('roster', this.roster());
@@ -327,6 +328,7 @@ function netPlayer(p: PlayerState): NetPlayer {
     ack: p.lastSeq,
     gr: p.move.onGround ? 1 : 0,
     mt: p.move.mantle ? r2(p.move.mantle.t / Math.max(0.01, p.move.mantle.dur)) || 0.01 : 0,
+    ...(p.move.zip ? { lz: 2 as const } : p.move.ladder ? { lz: 1 as const } : {}),
   };
 }
 

@@ -1,0 +1,85 @@
+# Map Building: MapBuilder, Archetypes, Collision Profiles, Validation
+
+Source: `packages/game-core/src/maps/types.ts` (MapBuilder), `collisionProfiles.ts`,
+`maps/validate.ts`. Client rendering: `apps/game-client/src/engine/mapRenderer.ts`.
+
+Maps are code: a `build*()` function drives a `MapBuilder` that emits axis-aligned boxes (visual and
+collision at once), container placements, props, lights, spawns, zones and non-solid volumes. The
+same `MapDef` feeds the server, the client's prediction, bots and nav generation, so what you see
+and what collides cannot drift apart except where a box is marked visual-only (`noCollide`) or
+invisible-but-solid (`'invisible'`).
+
+## Building blocks
+
+| Method | What it makes |
+|---|---|
+| `box`, `cbox` | One box: visual material, surface material (sound/impacts), flags, extras (`noCollide`, `far`, `uv`, `profile`, `hp`) |
+| `wallX`, `wallZ` | A wall with rectangular openings (doors, windows) |
+| `slab` | A floor with holes (stairwells); boxes get the `walkable` profile |
+| `stairs` | Open grating or solid flights; treads flush with the lower floor are skipped (z-fighting) |
+| `rail` | Visual posts + rails; collision is a separate decision |
+| `container` | One ISO container of an **archetype** (below) |
+| `containerStack` | Containers on one footprint, archetype per level, alternate facing |
+| `ladder` | Climb volume against a wall + visual rails and rungs |
+| `zipline` | Cable between two anchors (cable height); riders hang 2.05 m below |
+| `trigger` | Named non-solid volume read by modes (extraction points, loot rooms, zone edges) |
+| `destructible` | Box with hit points; disappears for everyone when destroyed |
+| `prop`, `light`, `spawn`, `zone` | Placed models, light sources, spawn points, audio/minimap zones |
+
+### Container archetypes
+
+| Kind | Collision | Model | Use |
+|---|---|---|---|
+| `closed` | one penetrable block | `c20` / `c40` (doors shut) | Cover, stacks, walls of the canyon |
+| `tunnel` | floor, roof, two side walls | `c20_open` / `c40_open` (doors open at both ends) | Walk-through lanes |
+| `room` | floor, roof, two sides, blind end | `c20_room` / `c40_room` (doors open at one end) | Dead-end hides, loot rooms |
+
+A `room` container's doors face −x in the world (+x when `flip`). Blender authors the doors at +X;
+the glTF import mirrors X into Babylon's left-handed space. This was found by rendering, not
+assumed (`documentation/quality/container-room.jpg`).
+
+## Collision profiles
+
+Every collidable thing belongs to one of ten profiles. The table is data
+(`COLLISION_PROFILES`); the validator checks that boxes carry the flags their profile requires.
+
+| Profile | Stored as | Blocks movement | Stops bullets | Notes |
+|---|---|---|---|---|
+| static | map box | yes | yes | Default |
+| walkable | map box | yes | yes | Floors, slabs, treads (nav nodes) |
+| movable_prop | client physics | no | no | Cosmetic Havok bodies, never authoritative |
+| vehicle | `CollisionWorld.dynamic` | yes | penetrable | For the Battle Royale vehicles; moved by the vehicle sim |
+| character | hitboxes | no (players pass) | yes | Capsule + head/torso/legs |
+| destructible | map box + `hp` | yes, until destroyed | penetrable | Shots damage it; `destroy` event; late joiners get the list in `welcome` |
+| trigger | volume | no | no | Read by modes |
+| climbable | map box + `CLIMBABLE` | yes | yes | Mantle reaches 3.2 m instead of 2.2 m |
+| ladder | volume | no | no | Toward the wall climbs, away descends, jump lets go |
+| zipline | volume | no | no | Jump under the cable to grab, rides toward the end you face, crouch drops |
+
+Runtime destruction is kept in the `CollisionWorld` (`disable`), not as a flag on the box: map
+definitions are cached and shared by every match in the process, so mutating a box would leak a
+destroyed crate into the next match (a unit test guards this).
+
+## Validation (`validateMap`)
+
+Run on every playable map by `tests/unit/world-features.test.ts`; **errors fail the build**.
+
+| Code | Severity | Check |
+|---|---|---|
+| box-nan, box-degenerate | error | Non-finite or thinner than 4 mm |
+| box-outside | warning | Collidable box more than 40 m past the bounds |
+| profile-flags, profile-store, destructible-hp | error | Box flags contradict the profile; destructible without hp |
+| container-length | error | Not 20 ft or 40 ft |
+| container-floating | error | Nothing under the footprint within 6 cm (ground or another container's roof) |
+| container-overlap | error | Two containers intersect by more than 5 cm on every axis |
+| spawn-blocked, spawn-no-ground | error | Standing capsule intersects geometry; no floor within 0.35 m |
+| prop-floating, prop-buried | warning | Ground props more than 12 cm off the surface (hanging fixtures exempt) |
+| ladder-no-floor, ladder-blocked, ladder-no-top | error | Bottom not on a floor; climber's capsule hits something; top does not lead onto a platform |
+| zip-short, zip-blocked | error | Under 5 m; rider's body hits geometry along the cable |
+| trigger-unnamed | error | Trigger without id |
+| z-fight | warning | Differently textured coplanar same-facing faces (bottom faces ignored); count bounded in tests |
+
+Current results: Blackwater 0 errors, 25 z-fight pairs; Dead Freight 0 errors, 24 z-fight pairs.
+While placing the new Dead Freight features the validator caught three real mistakes before any
+playtest: a destructible crate on an FFA spawn, a ladder whose top missed the signal-box roof by
+10 cm, and a ladder whose bottom overlapped a sleeper stack.

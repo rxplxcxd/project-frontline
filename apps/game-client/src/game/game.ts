@@ -97,6 +97,7 @@ export class Game {
     uiRoot: HTMLElement,
   ) {
     this.hud = new Hud(uiRoot);
+    for (const i of session.destroyed) stage.mapRenderer.destroyBox(i);
     // ~6 px per metre at 2x: matches the HUD minimap's zoom on high-DPI screens
     this.hud.setMinimap(renderMinimap(session.map, Math.round(512 * Math.min(2, Math.max(1, window.devicePixelRatio || 1)))));
     this.death = new DeathScreen(uiRoot);
@@ -267,6 +268,26 @@ export class Game {
     this.radioNext = performance.now() + 9000;
     this.hud.radio(`${f.voice.callsign} · ${speaker.name}`, lines[Math.floor(Math.random() * lines.length)]!, this.session.mode.teams ? 'var(--friend)' : 'var(--accent)');
     audio.play2d('radio', 0.45 * this.settings.voice, 1, 'ui');
+  }
+
+  /** Ladder / zipline hints under the crosshair. */
+  private contextPrompt(me: PlayerState): string {
+    const m = me.move;
+    const jump = this.input.touchActive ? 'JUMP' : 'SPACE';
+    if (m.zip) return 'Crouch to drop';
+    if (m.ladder) return `${jump} to let go`;
+    const p = m.pos;
+    const w = this.session.world;
+    const z = w.volumeAt('zipline', p.x, p.y, p.z, 0, 2.5);
+    if (z?.a && z.b) {
+      const dx = z.b.x - z.a.x, dz = z.b.z - z.a.z;
+      const k = Math.max(0, Math.min(1, ((p.x - z.a.x) * dx + (p.z - z.a.z) * dz) / Math.max(1e-6, dx * dx + dz * dz)));
+      const cx = z.a.x + dx * k, cz = z.a.z + dz * k, cy = z.a.y + (z.b.y - z.a.y) * k;
+      const hang = cy - p.y;
+      if (Math.hypot(p.x - cx, p.z - cz) < 1.2 && hang > 1.3 && hang < 3.2) return `${jump} to ride the zipline`;
+    }
+    if (w.volumeAt('ladder', p.x, p.y, p.z, 0.6, 0.2)) return 'Walk into the ladder to climb';
+    return '';
   }
 
   private onEvent(ev: GameEvent): void {
@@ -498,6 +519,16 @@ export class Game {
       case 'tagTaken':
         if (ev.by === myId) audio.play2d(ev.confirm ? 'ui_confirm' : 'medal1', 0.6, 1, 'ui');
         break;
+      case 'destroy': {
+        const b = s.map.boxes[ev.i];
+        if (b) {
+          s.world.disable(b);
+          this.stage.mapRenderer.destroyBox(ev.i);
+          const c = { x: (b.min.x + b.max.x) / 2, y: (b.min.y + b.max.y) / 2, z: (b.min.z + b.max.z) / 2 };
+          audio.play3d('imp_soft', c, { vol: 1, ref: 3, maxDist: 50 });
+        }
+        break;
+      }
       case 'capture': {
         const mine = ev.team === me?.team;
         this.hud.callout(`${mine ? 'Captured' : 'Lost'} ${ev.point}`, mine ? 'Hold it!' : 'Take it back', mine ? 'var(--friend)' : 'var(--enemy)');
@@ -826,6 +857,7 @@ export class Game {
       protect: !!me && me.alive && s.time < me.protectUntil,
       reloading,
       lowHp: me?.alive && me.hp < 55 ? ((55 - me.hp) / 55) * 0.85 : 0,
+      prompt: me?.alive ? this.contextPrompt(me) : '',
     };
     const ni = s.netInfo();
     this.hud.update(frame, dt, '', ni ? `${ni.server} · ${ni.ping} ms${ni.loss > 0 ? ` · ${(ni.loss * 100).toFixed(0)}% loss` : ''}` : '');

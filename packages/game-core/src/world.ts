@@ -30,7 +30,32 @@ export const BoxFlag = {
   NO_WALK: 8,
   /** Can be penetrated by bullets with damage reduction (thin wood, sheet metal). */
   PENETRABLE: 16,
+  /** Can be destroyed (fences, doors, crates); see MapBox.hp. */
+  DESTRUCTIBLE: 32,
+  /** Switched off for good (authoring: a box kept for reference but not simulated). */
+  DISABLED: 64,
+  /** Mantle reaches higher on this surface (handholds, rungs, cargo nets): 3.2 m instead of 2.2 m. */
+  CLIMBABLE: 128,
 } as const;
+
+/**
+ * Non-solid volumes: they never block movement or bullets. Ladders and ziplines change how the
+ * movement code moves a player inside them; triggers are read by game modes (zones, extraction).
+ */
+export type VolumeKind = 'trigger' | 'ladder' | 'zipline';
+
+export interface Volume {
+  kind: VolumeKind;
+  min: Vec3;
+  max: Vec3;
+  /** Trigger name (e.g. 'extract_a'). */
+  id?: string;
+  /** Ladder: horizontal unit vector from the ladder toward the climber. */
+  normal?: Vec3;
+  /** Zipline: the two cable anchors (cable height, not feet). */
+  a?: Vec3;
+  b?: Vec3;
+}
 
 export interface Box {
   min: Vec3;
@@ -55,6 +80,10 @@ const CELL = 4;
  */
 export class CollisionWorld {
   readonly boxes: Box[] = [];
+  /** Ladders, ziplines and triggers (few per map: a linear scan is fine). */
+  readonly volumes: Volume[] = [];
+  /** Moving solids (vehicles): checked linearly by every query, never hashed. */
+  readonly dynamic: Box[] = [];
   private grid = new Map<number, number[]>();
   private stamp: Uint32Array = new Uint32Array(0);
   private stampId = 1;
@@ -72,6 +101,35 @@ export class CollisionWorld {
         arr.push(idx);
       }
     return box;
+  }
+
+  addVolume(v: Volume): Volume {
+    this.volumes.push(v);
+    return v;
+  }
+
+  /** First volume of a kind overlapping a player-sized column at (x, y..y+h, z). */
+  volumeAt(kind: VolumeKind, x: number, y: number, z: number, r = 0, h = 0): Volume | null {
+    for (const v of this.volumes) {
+      if (v.kind !== kind) continue;
+      if (x + r >= v.min.x && x - r <= v.max.x && z + r >= v.min.z && z - r <= v.max.z && y + h >= v.min.y && y <= v.max.y) return v;
+    }
+    return null;
+  }
+
+  /**
+   * Boxes destroyed at runtime in this world. Kept here, not as a flag on the box, because map
+   * definitions (and their boxes) are cached and shared by every match in the process.
+   */
+  private off = new Set<Box>();
+
+  /** Marks a box destroyed: from now on nothing collides with it or hits it. */
+  disable(box: Box): void {
+    this.off.add(box);
+  }
+
+  isDisabled(box: Box): boolean {
+    return (box.flags & BoxFlag.DISABLED) !== 0 || this.off.has(box);
   }
 
   private nextStamp(): number {
@@ -99,6 +157,7 @@ export class CollisionWorld {
           if (this.stamp[i] === s) continue;
           this.stamp[i] = s;
           const b = this.boxes[i]!;
+          if (b.flags & BoxFlag.DISABLED || (this.off.size && this.off.has(b))) continue;
           if (
             b.max.x > minX + e && b.min.x < maxX - e &&
             b.max.y > minY + e && b.min.y < maxY - e &&
@@ -107,6 +166,10 @@ export class CollisionWorld {
             out.push(b);
         }
       }
+    for (const b of this.dynamic) {
+      if (b.flags & BoxFlag.DISABLED || (this.off.size && this.off.has(b))) continue;
+      if (b.max.x > minX + e && b.min.x < maxX - e && b.max.y > minY + e && b.min.y < maxY - e && b.max.z > minZ + e && b.min.z < maxZ - e) out.push(b);
+    }
     return out;
   }
 
@@ -145,7 +208,7 @@ export class CollisionWorld {
           if (this.stamp[i] === s) continue;
           this.stamp[i] = s;
           const b = this.boxes[i]!;
-          if (b.flags & skipFlags) continue;
+          if (b.flags & (skipFlags | BoxFlag.DISABLED) || (this.off.size && this.off.has(b))) continue;
           const r = raySlab(origin, dir, b.min, b.max, bestT);
           if (r && r.t < bestT) {
             bestT = r.t;
@@ -167,6 +230,14 @@ export class CollisionWorld {
       }
     }
     void tCell;
+    for (const b of this.dynamic) {
+      if (b.flags & (skipFlags | BoxFlag.DISABLED) || (this.off.size && this.off.has(b))) continue;
+      const r = raySlab(origin, dir, b.min, b.max, bestT);
+      if (r && r.t < bestT) {
+        bestT = r.t;
+        best = { t: r.t, normal: r.n, point: { x: origin.x + dir.x * r.t, y: origin.y + dir.y * r.t, z: origin.z + dir.z * r.t }, box: b };
+      }
+    }
     return best;
   }
 

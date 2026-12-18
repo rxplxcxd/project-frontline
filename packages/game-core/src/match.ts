@@ -1,7 +1,7 @@
 import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
 import { createMoveState, emptyInput, eyeHeight, MoveEvent, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
-import { BoxFlag, type CollisionWorld } from './world.js';
-import { buildCollision, type MapDef, type SpawnPoint } from './maps/types.js';
+import { BoxFlag, type Box, type CollisionWorld } from './world.js';
+import { buildCollision, type MapBox, type MapDef, type SpawnPoint } from './maps/types.js';
 import { applyAttachments, damageAt, fireInterval, isSuppressed, WEAPONS, type HitZone, type Loadout, type WeaponDef } from './weapons.js';
 import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
@@ -120,7 +120,9 @@ export type GameEvent =
   | { t: 'tagTaken'; tagId: number; by: string; confirm: boolean }
   | { t: 'capture'; point: string; team: number; by: string[] }
   | { t: 'end'; winner: number; winnerId: string | null; reason: 'score' | 'time' }
-  | { t: 'swap'; id: string; slot: number };
+  | { t: 'swap'; id: string; slot: number }
+  /** A destructible map box (index into map.boxes) was destroyed. */
+  | { t: 'destroy'; i: number; by: string };
 
 export interface MatchConfig {
   mapId: string;
@@ -156,6 +158,10 @@ const navCache = new Map<string, NavGrid>();
 export class Match {
   readonly map: MapDef;
   readonly world: CollisionWorld;
+  /** Remaining hit points of destructible boxes that have been damaged. */
+  private boxHp = new Map<Box, number>();
+  /** Indices (into map.boxes) of destroyed boxes, for late joiners. */
+  readonly destroyed: number[] = [];
   readonly mode: ModeDef;
   readonly cfg: MatchConfig;
   readonly players = new Map<string, PlayerState>();
@@ -480,6 +486,7 @@ export class Match {
       const tr = traceShot(this.world, origin, dir, w.def.range, targets, p.id, w.def.penetration);
       ends.push(tr.end);
       if (k < 3) imps.push(...tr.impacts);
+      for (const b of tr.struck) if (b.flags & BoxFlag.DESTRUCTIBLE) this.damageBox(b, damageAt(w.def, tr.dist, 'torso') * (k === 0 ? 1 : 0.8), p.id);
       if (tr.hit) {
         const dmg = damageAt(w.def, tr.dist, tr.hit.zone) * tr.damageMult;
         const prev = dmgByVictim.get(tr.hit.id);
@@ -812,6 +819,24 @@ export class Match {
 
   ranking(): PlayerState[] {
     return [...this.players.values()].sort((a, b) => (this.mode.id === 'ffa' ? b.stats.kills - a.stats.kills || b.stats.score - a.stats.score : b.stats.score - a.stats.score));
+  }
+
+  /** Applies weapon damage to a destructible box; at zero it stops colliding and an event goes out. */
+  damageBox(b: Box, dmg: number, by: string): void {
+    if (this.world.isDisabled(b)) return;
+    const mb = b as MapBox;
+    const hp = (this.boxHp.get(b) ?? mb.hp ?? 100) - dmg;
+    if (hp > 0) {
+      this.boxHp.set(b, hp);
+      return;
+    }
+    this.boxHp.delete(b);
+    this.world.disable(b);
+    const i = this.map.boxes.indexOf(mb);
+    if (i >= 0) {
+      this.destroyed.push(i);
+      this.events.push({ t: 'destroy', i, by });
+    }
   }
 
   drainEvents(): GameEvent[] {

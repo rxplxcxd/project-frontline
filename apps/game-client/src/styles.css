@@ -306,6 +306,8 @@ select option { background: #111923; }
 .hud .callout .small { font-size: 13px; letter-spacing: .2em; color: var(--text-dim); text-transform: uppercase; }
 @keyframes callout { 0% { opacity: 0; letter-spacing: .5em; } 15% { opacity: 1; letter-spacing: .16em; } 80% { opacity: 1; } 100% { opacity: 0; } }
 .hud .prompt { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); font-size: 13px; letter-spacing: .1em; text-shadow: 0 1px 3px #000; }
+.hud .ctx-prompt { position: absolute; left: 50%; top: calc(50% + 64px); transform: translateX(-50%); padding: 5px 12px; border-radius: 4px; background: rgba(6,10,14,.62); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text); opacity: 0; transition: opacity .15s; pointer-events: none; white-space: nowrap; }
+.hud .ctx-prompt.on { opacity: 1; }
 .hud .reload-ring { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; opacity: 0; transition: opacity .15s; }
 .hud .scope { position: absolute; inset: 0; opacity: 0; transition: opacity .08s; background: radial-gradient(circle at center, transparent 0, transparent 34vmin, rgba(0,0,0,.96) 34.4vmin); }
 .hud .scope::before, .hud .scope::after { content: ''; position: absolute; background: rgba(0,0,0,.9); }

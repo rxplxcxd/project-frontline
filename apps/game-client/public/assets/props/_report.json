@@ -1,5 +1,5 @@
 {
- "bytes": 1159284,
+ "bytes": 1361044,
  "assets": [
   {
    "asset": "p_c20",
@@ -16,6 +16,14 @@
   {
    "asset": "p_c20_open",
    "tris": 1156
+  },
+  {
+   "asset": "p_c20_room",
+   "tris": 1228
+  },
+  {
+   "asset": "p_c40_room",
+   "tris": 1768
   },
   {
    "asset": "p_barrel",

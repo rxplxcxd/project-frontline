@@ -81,6 +81,15 @@ export interface MantleState {
   vault: boolean;
 }
 
+export interface ZipState {
+  /** Cable start / end the rider travels between (cable height). */
+  ax: number; ay: number; az: number;
+  bx: number; by: number; bz: number;
+  /** Distance travelled along the cable and its length. */
+  d: number;
+  len: number;
+}
+
 export interface MoveState {
   pos: Vec3;
   vel: Vec3;
@@ -96,6 +105,10 @@ export interface MoveState {
   sprinting: boolean;
   airTime: number;
   mantle: MantleState | null;
+  /** Holding on to a ladder. */
+  ladder: boolean;
+  /** Riding a zipline. */
+  zip: ZipState | null;
   /** Last frame's landing impact speed (for camera/audio). */
   landSpeed: number;
 }
@@ -107,7 +120,13 @@ export enum MoveEvent {
   SlideStart = 4,
   Mantle = 8,
   Vault = 16,
+  ZipStart = 32,
 }
+
+export const LADDER_SPEED = 3.4;
+export const ZIP_SPEED = 13;
+/** Feet hang this far below the cable while riding. */
+export const ZIP_HANG = 2.05;
 
 export function createMoveState(pos: Vec3): MoveState {
   return {
@@ -125,6 +144,8 @@ export function createMoveState(pos: Vec3): MoveState {
     sprinting: false,
     airTime: 0,
     mantle: null,
+    ladder: false,
+    zip: null,
     landSpeed: 0,
   };
 }
@@ -198,6 +219,70 @@ export function stepMovement(
     }
     return ev;
   }
+
+  // ---- Zipline: scripted ride along the cable, collision-free like a mantle ----
+  if (s.zip) return ev | stepZip(s, inp, dt, world, crouchPressed);
+  if (jumpPressed && tryZip(s, world, fwdX, fwdZ)) return ev | MoveEvent.ZipStart;
+
+  // ---- Ladder ----
+  // Pushing toward the wall climbs, pushing away descends (so at the top you walk "off the
+  // edge" onto the ladder and keep walking to go down). Jump lets go.
+  const lad = world.volumeAt('ladder', s.pos.x, s.pos.y, s.pos.z, PLAYER_RADIUS, 0.2);
+  if (lad && lad.normal) {
+    const n = lad.normal;
+    const wishX = fwdX * inp.fwd + rightX * inp.right, wishZ = fwdZ * inp.fwd + rightZ * inp.right;
+    const along = -(wishX * n.x + wishZ * n.z); // > 0: toward the wall
+    const top = lad.max.y - 0.05;
+    const atTop = s.pos.y >= top - 0.1;
+    if (!s.ladder && ((along > 0.5 && !atTop) || (along < -0.5 && atTop && s.onGround))) s.ladder = true;
+    if (s.ladder) {
+      if (jumpPressed) {
+        s.ladder = false;
+        s.vel.x = n.x * 3.5;
+        s.vel.z = n.z * 3.5;
+        s.vel.y = 2.5;
+        s.onGround = false;
+        return ev | MoveEvent.Jump;
+      }
+      s.stance = Stance.Stand;
+      s.height = STAND_HEIGHT;
+      s.sprinting = false;
+      // hug the ladder: centre one radius out from the wall face (the volume side opposite the
+      // normal); sideways it stays within the ladder's width
+      if (n.x !== 0) {
+        s.pos.x = (n.x > 0 ? lad.min.x : lad.max.x) + n.x * (PLAYER_RADIUS + 0.01);
+        s.pos.z = clamp(s.pos.z, lad.min.z, lad.max.z);
+      } else {
+        s.pos.z = (n.z > 0 ? lad.min.z : lad.max.z) + n.z * (PLAYER_RADIUS + 0.01);
+        s.pos.x = clamp(s.pos.x, lad.min.x, lad.max.x);
+      }
+      const dir = along > 0.3 ? 1 : along < -0.3 ? -1 : 0;
+      s.vel.x = s.vel.z = 0;
+      s.vel.y = dir * LADDER_SPEED;
+      if (dir > 0 && s.pos.y + s.vel.y * dt >= top) {
+        // at the top: step onto the platform behind the ladder's wall
+        const ex = s.pos.x - n.x * 0.8, ez = s.pos.z - n.z * 0.8;
+        if (fits(world, ex, top + 0.02, ez, STAND_HEIGHT)) {
+          s.pos.x = ex;
+          s.pos.z = ez;
+          s.pos.y = top + 0.02;
+          s.vel.x = -n.x * 1.5;
+          s.vel.z = -n.z * 1.5;
+          s.vel.y = 0;
+          s.ladder = false;
+          s.onGround = true;
+          return ev;
+        }
+        s.pos.y = top;
+        s.vel.y = 0;
+      }
+      const landed = moveVertical(s, world, s.vel.y * dt);
+      if (landed && dir < 0) s.ladder = false; // reached the floor
+      s.onGround = landed;
+      s.airTime = 0;
+      return ev;
+    }
+  } else s.ladder = false;
 
   // ---- Stance ----
   const speed2d = Math.hypot(s.vel.x, s.vel.z);
@@ -409,13 +494,74 @@ function moveVertical(s: MoveState, world: CollisionWorld, dy: number): boolean 
   return false;
 }
 
+/** Attach to a zipline whose cable passes overhead (within reach) when jump is pressed. */
+function tryZip(s: MoveState, world: CollisionWorld, fx: number, fz: number): boolean {
+  const v = world.volumeAt('zipline', s.pos.x, s.pos.y, s.pos.z, 0, 2.5);
+  if (!v || !v.a || !v.b) return false;
+  const a = v.a, b = v.b;
+  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 1) return false;
+  // closest point on the cable (horizontal projection)
+  const h2 = dx * dx + dz * dz;
+  const k = clamp(((s.pos.x - a.x) * dx + (s.pos.z - a.z) * dz) / Math.max(1e-6, h2), 0, 1);
+  const cx = a.x + dx * k, cy = a.y + dy * k, cz = a.z + dz * k;
+  if (Math.hypot(s.pos.x - cx, s.pos.z - cz) > 1.2) return false;
+  const hang = cy - s.pos.y;
+  if (hang < 1.3 || hang > 3.2) return false;
+  // ride toward the end the player faces
+  const forward = fx * dx + fz * dz >= 0;
+  const d = forward ? k * len : (1 - k) * len;
+  if (len - d < 1.5) return false; // already at the end
+  s.zip = forward
+    ? { ax: a.x, ay: a.y, az: a.z, bx: b.x, by: b.y, bz: b.z, d, len }
+    : { ax: b.x, ay: b.y, az: b.z, bx: a.x, by: a.y, bz: a.z, d, len };
+  s.ladder = false;
+  s.mantle = null;
+  s.stance = Stance.Stand;
+  s.height = STAND_HEIGHT;
+  s.onGround = false;
+  return true;
+}
+
+function stepZip(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld, crouchPressed: boolean): number {
+  const z = s.zip!;
+  const ux = (z.bx - z.ax) / z.len, uy = (z.by - z.ay) / z.len, uz = (z.bz - z.az) / z.len;
+  // gravity helps on the way down, slows the way up (but never stalls)
+  const speed = clamp(ZIP_SPEED - uy * 6, 7, 18);
+  z.d += speed * dt;
+  const done = z.d >= z.len - 0.6 || crouchPressed;
+  const nx = z.ax + ux * z.d, ny = z.ay + uy * z.d - ZIP_HANG, nz = z.az + uz * z.d;
+  // anything solid in the way ends the ride where we are
+  const blocked = !fits(world, nx, ny, nz, STAND_HEIGHT);
+  if (!blocked) {
+    s.pos.x = nx;
+    s.pos.y = ny;
+    s.pos.z = nz;
+  }
+  s.vel.x = ux * speed;
+  s.vel.y = uy * speed;
+  s.vel.z = uz * speed;
+  if (done || blocked) {
+    s.zip = null;
+    s.vel.y = Math.max(0, s.vel.y);
+    s.vel.x *= 0.6;
+    s.vel.z *= 0.6;
+  }
+  s.airTime = 0;
+  s.onGround = false;
+  void inp;
+  return MoveEvent.None;
+}
+
 /** Ledge detection for mantling and vaulting. */
 function tryMantle(s: MoveState, world: CollisionWorld, fx: number, fz: number, fromGround: boolean): MantleState | null {
   const r = PLAYER_RADIUS;
   // There must be something blocking directly in front at knee/chest height.
   const probe = r + 0.45;
   const px = s.pos.x + fx * probe, pz = s.pos.z + fz * probe;
-  const maxRise = fromGround ? 2.2 : 1.7;
+  const climb = world.query(px - 0.1, s.pos.y + 0.2, pz - 0.1, px + 0.1, s.pos.y + 2.0, pz + 0.1).some((b) => (b.flags & BoxFlag.CLIMBABLE) !== 0);
+  const maxRise = climb ? 3.2 : fromGround ? 2.2 : 1.7;
   const minRise = fromGround ? 0.55 : 0.25;
   const top = world.groundHeight(px, pz, s.pos.y + maxRise + 0.05, maxRise + 0.05, 0.12);
   if (top === null) return null;

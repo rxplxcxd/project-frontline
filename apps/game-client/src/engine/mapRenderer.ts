@@ -16,7 +16,7 @@ import {
   type Light,
   type Scene,
 } from './babylon';
-import { CONTAINER_H, CONTAINER_W, type CollisionWorld, type ContainerPlacement, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
+import { BoxFlag, CONTAINER_H, CONTAINER_W, type CollisionWorld, type ContainerPlacement, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
 import { HIDDEN_Y, linColor, type BakedPart, type Templates } from './assets';
 import type { MaterialLibrary } from './materials';
 import type { QualityProfile } from './quality';
@@ -95,25 +95,56 @@ export class MapRenderer {
     this.buildBoxes();
     this.buildContainers();
     this.buildProps();
+    this.buildCables();
     this.buildLights();
+  }
+
+  /** Zipline cables (slight sag) with a pulley block at each anchor. */
+  private buildCables(): void {
+    for (const v of this.map.volumes ?? []) {
+      if (v.kind !== 'zipline' || !v.a || !v.b) continue;
+      const a = new Vector3(v.a.x, v.a.y, v.a.z), b = new Vector3(v.b.x, v.b.y, v.b.z);
+      const len = Vector3.Distance(a, b);
+      const path: Vector3[] = [];
+      for (let i = 0; i <= 24; i++) {
+        const t = i / 24;
+        const p = Vector3.Lerp(a, b, t);
+        p.y -= Math.sin(t * Math.PI) * len * 0.012; // sag
+        path.push(p);
+      }
+      const tube = MeshBuilder.CreateTube('zipline', { path, radius: 0.022, tessellation: 6 }, this.scene);
+      tube.material = this.mats.get('steel_dark');
+      tube.parent = this.root;
+      tube.isPickable = false;
+      tube.freezeWorldMatrix();
+      for (const p of [a, b]) {
+        const block = MeshBuilder.CreateBox('pulley', { width: 0.3, height: 0.4, depth: 0.3 }, this.scene);
+        block.position.copyFrom(p);
+        block.material = this.mats.get('steel_yellow');
+        block.parent = this.root;
+        block.isPickable = false;
+        block.freezeWorldMatrix();
+      }
+    }
   }
 
   // ------------------------------------------------------------------ static geometry
   private buildBoxes(): void {
     const chunks = new Map<string, Chunk>();
-    for (const b of this.map.boxes) {
-      if (b.vis === 'invisible') continue;
+    this.map.boxes.forEach((b, i) => {
+      if (b.vis === 'invisible') return;
       const cx = Math.floor((b.min.x + b.max.x) / 2 / CHUNK);
       const below = b.far ? 'f' : b.max.y <= 0.3 && b.min.y < -1.5 ? 'h' : 'u';
       const vis = b.vis;
-      const key = `${vis}|${cx}|${below}`;
+      // destructible boxes get a mesh of their own so they can disappear
+      const key = b.flags & BoxFlag.DESTRUCTIBLE ? `${vis}|d${i}|u` : `${vis}|${cx}|${below}`;
       let c = chunks.get(key);
       if (!c) {
         c = { key, vis, pos: [], nrm: [], uv: [], col: [], idx: [], min: new Vector3(1e9, 1e9, 1e9), max: new Vector3(-1e9, -1e9, -1e9) };
         chunks.set(key, c);
       }
       this.pushBox(c, b);
-    }
+    });
     for (const c of chunks.values()) {
       const m = new Mesh('chunk_' + c.key, this.scene);
       const vd = new VertexData();
@@ -132,7 +163,18 @@ export class MapRenderer {
       m.metadata = { min: c.min, max: c.max, vis: c.vis, far };
       if (c.vis === 'glass') m.alphaIndex = 10;
       this.chunks.push(m);
+      const d = /\|d(\d+)\|/.exec(c.key);
+      if (d) this.destructibles.set(Number(d[1]), m);
     }
+  }
+
+  /** Meshes of destructible boxes by map box index. */
+  private destructibles = new Map<number, Mesh>();
+
+  /** Hides a destroyed box (idempotent). */
+  destroyBox(i: number): void {
+    const m = this.destructibles.get(i);
+    if (m) m.setEnabled(false);
   }
 
   private pushBox(c: Chunk, b: MapBox): void {
@@ -198,14 +240,14 @@ export class MapRenderer {
   private buildContainers(): void {
     const decals = this.makeBrandDecals();
     const cmat = this.mats.containerMat;
-    for (const kind of ['c20', 'c40', 'c20_open', 'c40_open']) {
+    for (const kind of ['c20', 'c40', 'c20_open', 'c40_open', 'c20_room', 'c40_room']) {
       for (const p of this.tpl.props.get(kind) ?? []) {
         if (p.mat === 'container' || p.mat === 'container_frame') p.mesh.material = cmat;
       }
     }
     for (const c of this.map.containers) {
       const long = c.length > 8;
-      const kind = `${long ? 'c40' : 'c20'}${c.open ? '_open' : ''}`;
+      const kind = `${long ? 'c40' : 'c20'}${c.kind === 'tunnel' || c.open ? '_open' : c.kind === 'room' ? '_room' : ''}`;
       const parts = this.tpl.props.get(kind);
       if (!parts) continue;
       const node = new TransformNode('cont', this.scene);

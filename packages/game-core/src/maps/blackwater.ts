@@ -408,6 +408,7 @@ export function buildBlackwater(): MapDef {
     lights: m.lights,
     spawns: m.spawns,
     zones: m.zones,
+    volumes: m.volumes,
     capture: m.capture,
     hotspots: m.hotspots,
     bounds: { min: { x: -78, y: -10, z: -16 }, max: { x: 85, y: 20, z: 16 } },

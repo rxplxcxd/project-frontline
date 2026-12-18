@@ -1,5 +1,5 @@
 import { dirFromYawPitch, hash01, type Vec3 } from './math.js';
-import { BoxFlag, raySlab, type CollisionWorld, type SurfaceMaterial } from './world.js';
+import { BoxFlag, raySlab, type Box, type CollisionWorld, type SurfaceMaterial } from './world.js';
 import type { HitZone, WeaponDef } from './weapons.js';
 
 export interface HitTarget {
@@ -58,6 +58,8 @@ export interface TraceResult {
   impacts: Impact[];
   /** Damage multiplier from penetrated surfaces. */
   damageMult: number;
+  /** World boxes the shot struck, in order (destructibles take damage from these). */
+  struck: Box[];
 }
 
 /**
@@ -65,6 +67,7 @@ export interface TraceResult {
  */
 export function traceShot(world: CollisionWorld, origin: Vec3, dir: Vec3, range: number, targets: HitTarget[], shooterId: string, penetration: number): TraceResult {
   const impacts: Impact[] = [];
+  const struck: Box[] = [];
   let o = { ...origin };
   let travelled = 0;
   let mult = 1;
@@ -82,28 +85,29 @@ export function traceShot(world: CollisionWorld, origin: Vec3, dir: Vec3, range:
     }
     if (best) {
       const end = { x: o.x + dir.x * best.t, y: o.y + dir.y * best.t, z: o.z + dir.z * best.t };
-      return { end, dist: travelled + best.t, hit: best, impacts, damageMult: mult };
+      return { end, dist: travelled + best.t, hit: best, impacts, damageMult: mult, struck };
     }
     if (!wh) {
       const end = { x: o.x + dir.x * remaining, y: o.y + dir.y * remaining, z: o.z + dir.z * remaining };
-      return { end, dist: range, hit: null, impacts, damageMult: mult };
+      return { end, dist: range, hit: null, impacts, damageMult: mult, struck };
     }
     const canPen = (wh.box.flags & BoxFlag.PENETRABLE) !== 0 && penetration > 0.25 && pens === 0;
     impacts.push({ point: wh.point, normal: wh.normal, mat: wh.box.mat, pen: canPen });
-    if (!canPen) return { end: wh.point, dist: travelled + wh.t, hit: null, impacts, damageMult: mult };
+    struck.push(wh.box);
+    if (!canPen) return { end: wh.point, dist: travelled + wh.t, hit: null, impacts, damageMult: mult, struck };
     // find exit point through the box
     const far = { x: wh.point.x + dir.x * 8, y: wh.point.y + dir.y * 8, z: wh.point.z + dir.z * 8 };
     const back = { x: -dir.x, y: -dir.y, z: -dir.z };
     const ex = raySlab(far, back, wh.box.min, wh.box.max, 8);
     const thickness = ex ? Math.max(0, 8 - ex.t) : 1;
-    if (thickness > 0.6 + penetration * 0.6) return { end: wh.point, dist: travelled + wh.t, hit: null, impacts, damageMult: mult };
+    if (thickness > 0.6 + penetration * 0.6) return { end: wh.point, dist: travelled + wh.t, hit: null, impacts, damageMult: mult, struck };
     pens++;
     mult *= 0.45 + penetration * 0.35;
     const exitT = wh.t + thickness + 0.01;
     travelled += exitT;
     o = { x: o.x + dir.x * exitT, y: o.y + dir.y * exitT, z: o.z + dir.z * exitT };
   }
-  return { end: o, dist: travelled, hit: null, impacts, damageMult: mult };
+  return { end: o, dist: travelled, hit: null, impacts, damageMult: mult, struck };
 }
 
 /**

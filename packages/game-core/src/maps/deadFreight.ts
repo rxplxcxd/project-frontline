@@ -200,7 +200,11 @@ export function buildDeadFreight(): MapDef {
   for (const z of [BZ0, BZ1]) m.box(-0.6, band.y0, z - 0.03, 4.6, band.y1, z + 0.03, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
   m.box(BX0 - 0.03, band.y0, -13.6, BX0 + 0.03, band.y1, -10.4, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
   m.box(BX1 - 0.03, band.y0, -12, BX1 + 0.03, band.y1, -10.4, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
-  m.box(BX0 - 0.5, UP + 3, BZ0 - 0.5, BX1 + 0.5, UP + 3.25, BZ1 + 0.5, 'corrugated', 'metal');
+  // roof: no overhang on the east side, where a ladder climbs from the landing
+  m.box(BX0 - 0.5, UP + 3, BZ0 - 0.5, BX1 + 0.1, UP + 3.25, BZ1 + 0.5, 'corrugated', 'metal');
+  m.ladder(BX1 + 0.1, -14.05, UP, UP + 3.25, '-x', 0.6);
+  // zipline from the water tower down onto the signal box roof (rides both ways)
+  m.zipline({ x: -39.5, y: 15.2, z: 13.5 }, { x: 1.5, y: UP + 3.25 + 2.15, z: -12 });
   m.cbox(2, UP + 0.45, -13.45, 4.2, 0.9, 0.6, 'steel_dark', 'metal', PEN); // lever frame
   // outside stair along the south wall to a landing at the east door
   m.stairs(-2.4, -14.9, 0, UP, '+x', 1.6, 6.7, 'grate', 'grate');
@@ -255,7 +259,8 @@ export function buildDeadFreight(): MapDef {
   m.box(-0.42, 0.98, -27.3, 1.32, 1.52, -24.6, 'invisible', 'metal', PEN);
   m.prop('car_suv', 34.0, 0.03, -26.3, -Math.PI / 2);
   m.box(32.95, 0.03, -28.75, 35.05, 1.85, -23.85, 'invisible', 'metal', PEN);
-  m.container(26, 0, -26.4, 12.19, 'teal', 0.03, { brand: 4 });
+  // 'room' archetype: doors open toward the tractor, blind end at the SUV: a dead-end hide
+  m.container(26, 0, -26.4, 12.19, 'teal', 0.03, { brand: 4, room: true });
   m.container(23, 1, -26.4, 6.06, 'grey', 0.03, { brand: 3 });
   m.zone('Truck Lot', -4, -0.2, -30, 36, 6, -22.5, 'outdoor', false);
 
@@ -280,6 +285,8 @@ export function buildDeadFreight(): MapDef {
   stack(-44, 12.5, 'z'); stack(-36, 15.5, 'z', 1.15); stack(-41, 18.5, 'x'); stack(-46, -9.5, 'x'); stack(-38, -11.5, 'z', 1.15); stack(-31, 12, 'x');
   m.cbox(-49.5, 0.45, 11.5, 4.6, 0.9, 2.0, 'steel_dark', 'metal'); // maintenance trailer
   m.cbox(-50.5, 1.2, 11.5, 2.2, 0.7, 1.8, 'steel_yellow', 'metal');
+  // ladder up the west face of the tank: a long, exposed climb to the highest perch on the map
+  m.ladder(-42.7, 15, 0, 12.6, '+x', 0.6);
   m.zone('Water Tower', -46, -0.2, 10, -34, 13, 18, 'outdoor', false);
   m.zone('West Yard', -56, -0.2, -30, -34, 10, 30, 'outdoor', false);
 
@@ -297,6 +304,7 @@ export function buildDeadFreight(): MapDef {
     m.prop('fueltank', 44, 0, z, 0);
   }
   m.cbox(39.5, 0.75, -13.75, 0.9, 1.5, 0.9, 'steel_dark', 'metal'); // pump
+  m.ladder(48, -11, 0, 3.3, '-x', 0.6); // up onto the north fuel tank
   m.zone('Fuel Depot', 38, -0.2, -20, 50, 6, -8, 'outdoor', false);
   // pump house against the east fence
   m.box(52, 0, -18, 55.8, 0.15, -13, 'concrete', 'concrete');
@@ -317,6 +325,9 @@ export function buildDeadFreight(): MapDef {
   m.zone('Crew Hut', 44, 0.3, 12, 50, 3, 16.4, 'room', true);
   stack(40, 10.8, 'x'); stack(36, 14.5, 'z', 1.15); stack(46, -5.6, 'x'); stack(40.5, -22.5, 'x'); stack(31, 12, 'x');
   m.zone('East Yard', 34, -0.2, -30, 56, 10, 30, 'outdoor', false);
+
+  // destructible cover: plank crates that rifles chew through (hp per crate)
+  for (const [x, z] of [[-36, 5], [-26, -12.5], [30, 5], [26, -12], [-12, 5], [14, 5]] as const) m.destructible(x - 0.65, 0, z - 0.65, x + 0.65, 1.05, z + 0.65, 'crate', 'wood', 260);
 
   // ------------------------------------------------------------------ yard furniture
   // floodlight towers
@@ -432,6 +443,7 @@ export function buildDeadFreight(): MapDef {
     lights: m.lights,
     spawns: m.spawns,
     zones: m.zones,
+    volumes: m.volumes,
     capture: m.capture,
     hotspots: m.hotspots,
     bounds: { min: { x: -58, y: -3, z: -32 }, max: { x: 58, y: 16, z: 32 } },

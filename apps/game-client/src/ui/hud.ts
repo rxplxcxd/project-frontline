@@ -45,6 +45,8 @@ export interface HudFrame {
   protect: boolean;
   reloading: number; // 0..1 or -1
   lowHp: number;
+  /** Context prompt under the crosshair (ladder, zipline), or '' */
+  prompt?: string;
 }
 
 interface FeedItem {
@@ -88,6 +90,8 @@ export class Hud {
   private tagEls = new Map<string, HTMLElement>();
   private scope: HTMLElement;
   private reloadRing: HTMLElement;
+  private promptEl!: HTMLElement;
+  private promptText = '';
   private reloadArc: SVGCircleElement;
   private perf: HTMLElement;
   private net: HTMLElement;
@@ -168,8 +172,9 @@ export class Hud {
     this.perf = h('div', { class: 'perf' });
     this.net = h('div', { class: 'netstat' });
     this.prot = h('div', { class: 'spawnprot' }, 'Spawn protection');
+    this.promptEl = h('div', { class: 'ctx-prompt' });
     this.board = h('div', { class: 'scoreboard panel', style: { display: 'none' } });
-    this.el = h('div', { class: 'hud' }, this.scope, this.vignette, this.flashEl, this.tagsEl, this.dmgind, this.xh, this.hm, this.reloadRing, tl, top, br, bl, this.feed, this.center, this.calloutEl, this.radioEl, this.prot, this.perf, this.net, this.board);
+    this.el = h('div', { class: 'hud' }, this.scope, this.vignette, this.flashEl, this.tagsEl, this.dmgind, this.xh, this.hm, this.reloadRing, tl, top, br, bl, this.feed, this.center, this.calloutEl, this.radioEl, this.prot, this.promptEl, this.perf, this.net, this.board);
     root.appendChild(this.el);
   }
 
@@ -329,6 +334,13 @@ export class Hud {
       const shown = w.def.magSize > 40 ? Math.round((w.mag / w.def.magSize) * 40) : w.mag;
       const pipsEls = this.pips.children;
       for (let i = 0; i < pipsEls.length; i++) (pipsEls[i] as HTMLElement).className = i < shown ? '' : 'off';
+    }
+    // context prompt
+    const pr = f.prompt ?? '';
+    if (pr !== this.promptText) {
+      this.promptText = pr;
+      this.promptEl.textContent = pr;
+      this.promptEl.classList.toggle('on', pr !== '');
     }
     // reload ring
     if (f.reloading >= 0) {

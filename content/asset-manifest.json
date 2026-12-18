@@ -35,8 +35,8 @@
    "generator": "blender/generators/props.py",
    "license": "project-original",
    "author": "PROJECT: FRONTLINE contributors",
-   "sha256": "557078a71e40927d4511d09953e1036fbb235115c7e0488ca948db8686726c45",
-   "bytes": 1159284
+   "sha256": "76dd41555850ea69b43aef93aec9c4b200676abded0db30e6239bdcb6709e4c2",
+   "bytes": 1361044
   },
   {
    "id": "a_agrip",

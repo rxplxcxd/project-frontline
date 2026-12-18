@@ -1,5 +1,6 @@
 export * from './math.js';
 export * from './world.js';
+export * from './collisionProfiles.js';
 export * from './movement.js';
 export * from './weapons.js';
 export * from './combat.js';
@@ -13,5 +14,6 @@ export * from './match.js';
 export * from './progression.js';
 export * from './maps/types.js';
 export * from './maps/index.js';
+export * from './maps/validate.js';
 export * from './net.js';
 export * from './relevance.js';

@@ -12,6 +12,27 @@ All dates 2026-12-18 (first development run). Newest first.
   segmented button is at least 44 px tall on touch screens; the portrait header no longer overflows.
 - `MOBILE_RENDERING_AUDIT.md` with computed render sizes per device and profile.
 - Multiplayer test: walks four directions so a wall at the spawn cannot fail it (CI flake on 5b0d972).
+
+### Collision profiles, container archetypes, ladders, ziplines, destructibles, map validation (v1.1 A3/A4)
+- Ten collision profiles as data (`COLLISION_PROFILES`): static, walkable, movable prop, vehicle,
+  character, destructible, trigger, climbable, ladder, zipline. Non-solid volumes and a dynamic-box
+  list (for vehicles) in `CollisionWorld`.
+- Movement: ladders (toward the wall climbs, away descends, jump lets go), ziplines (jump under the
+  cable, ride toward the end you face, crouch drops), climbable surfaces (mantle to 3.2 m).
+  Snapshots carry ladder/zipline state; client reconciliation tolerates it like a mantle.
+- Destructible boxes with hit points: shots damage them, `destroy` events hide them for everyone,
+  late joiners get the destroyed list in `welcome`. Destruction lives in the world, not on the
+  shared cached map.
+- Container archetypes closed / tunnel / room (+ `containerStack`); new Blender models
+  `c20_room`, `c40_room`.
+- `validateMap()`: 18 checks (floating/intersecting containers, blocked spawns, floating props,
+  ladder and zipline reach, profile flags, z-fighting...). Zero errors required on every map.
+- Dead Freight: water-tower ladder, fuel-tank ladder, signal-box roof ladder, a 49 m zipline from
+  the water tower to the signal box, six destructible plank crates, a room container in the truck
+  lot. Context prompts in the HUD for ladders and ziplines.
+- Open grating stairs no longer draw a tread flush with the floor below (z-fighting).
+- `tools/manifest-sync.mjs` recomputes asset hashes after a generator run.
+- Tests: `tests/unit/world-features.test.ts` (11 tests).
 ### Added
 - Asset manager (`tools/asset-manager/am.mjs`): search, fetch, unpack (path-traversal guarded),
   inventory with SHA-256, glTF analysis (triangles, bounds, textures, skins, warnings), Blender

@@ -71,7 +71,8 @@ def corrugated_side(name, length, y, m, parent, period=0.28, depth=0.035):
     return fl.join(parts, name)
 
 
-def container(name, length, m, open_=False):
+def container(name, length, m, open_=False, room=False):
+    """open_: tunnel (both ends open). room: doors at +X swung open, blind end at -X."""
     r = root(name)
     hl = length / 2
     corr = []
@@ -108,9 +109,9 @@ def container(name, length, m, open_=False):
     # doors at +X
     dx = hl - 0.03
     dr = []
-    if open_:
-        # tunnel container: doors swung open against the sides at both ends
-        for ex in (-1, 1):
+    if open_ or room:
+        # doors swung open against the sides: both ends (tunnel) or the door end only (room)
+        for ex in ((-1, 1) if open_ else (1,)):
             for sy in (-1, 1):
                 d = fl.box(f"door_{ex}{sy}", (CW / 2 - 0.1, 0.04, CH - 0.3), (ex * (hl + 0.02), sy * (CW / 2 + 0.06), CH / 2), m["cont"], parent=r)
                 d.location.x += ex * (CW / 4 - 0.05)
@@ -509,6 +510,7 @@ def build():
     builders = [
         lambda: container("c20", 6.06, m), lambda: container("c40", 12.19, m), lambda: container("c40_open", 12.19, m, True),
         lambda: container("c20_open", 6.06, m, True),
+        lambda: container("c20_room", 6.06, m, room=True), lambda: container("c40_room", 12.19, m, room=True),
         lambda: barrel(m), lambda: bottle(m), lambda: cup(m), lambda: chair(m), lambda: monitor(m), lambda: lifebuoy(m),
         lambda: smallcrate(m), lambda: extinguisher(m), lambda: toolbox(m), lambda: rope(m), lambda: gascyl(m),
         lambda: lifeboat(m), lambda: crane_jib(m), lambda: bollard(m), lambda: dogtag(m), lambda: beacon(m),

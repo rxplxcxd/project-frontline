@@ -32,6 +32,8 @@ export interface Session {
   readonly mode: ModeDef;
   readonly scenario: Scenario;
   readonly world: CollisionWorld;
+  /** Destructible boxes destroyed so far (indices into map.boxes). */
+  readonly destroyed: readonly number[];
   readonly localId: string;
   readonly players: Map<string, PlayerState>;
   readonly time: number;
@@ -114,6 +116,9 @@ export class LocalSession implements Session {
   }
   get scenario(): Scenario {
     return this.match.cfg.scenario;
+  }
+  get destroyed(): readonly number[] {
+    return this.match.destroyed;
   }
   get world(): CollisionWorld {
     return this.match.world;

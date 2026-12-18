@@ -47,6 +47,8 @@ export interface NetPlayer {
   ack: number; // last processed input seq (only meaningful for the owner)
   gr: 0 | 1; // on ground
   mt: number; // mantle progress (0 = none)
+  /** 1 = on a ladder, 2 = riding a zipline (omitted when neither). */
+  lz?: 1 | 2;
 }
 
 export interface NetSnapshot {
@@ -83,6 +85,8 @@ export interface NetWelcome {
   difficulty: string;
   time: number;
   serverName: string;
+  /** Destructible boxes already destroyed when this client joined (indices into map.boxes). */
+  destroyed?: number[];
 }
 
 export interface JoinOptions {

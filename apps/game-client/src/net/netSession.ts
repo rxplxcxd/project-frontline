@@ -136,6 +136,13 @@ export class NetSession implements Session {
     this.difficulty = (w.difficulty as DifficultyId) ?? 'regular';
     this.match = new Match(getMap(w.map), { mapId: w.map, mode: w.mode as ModeId, botDifficulty: this.difficulty, seed: w.seed, scenario });
     this.match.time = w.time;
+    for (const i of w.destroyed ?? []) {
+      const b = this.match.map.boxes[i];
+      if (b) {
+        this.match.world.disable(b);
+        this.match.destroyed.push(i);
+      }
+    }
     this.localId = w.you;
     this.serverName = w.serverName;
     room.onMessage('snap', (m: NetSnapshot) => this.onSnap(m));
@@ -169,6 +176,9 @@ export class NetSession implements Session {
   }
   get scenario(): Scenario {
     return this.match.cfg.scenario;
+  }
+  get destroyed(): readonly number[] {
+    return this.match.destroyed;
   }
   get world(): CollisionWorld {
     return this.match.world;
@@ -413,7 +423,7 @@ export class NetSession implements Session {
     while (this.pending.length && this.pending[0]!.seq <= np.ack) at = this.pending.shift();
     if (!at) return;
     const err = Math.hypot(at.x - np.x, at.y - np.y, at.z - np.z);
-    const mantling = !!me.move.mantle || np.mt > 0;
+    const mantling = !!me.move.mantle || np.mt > 0 || !!me.move.zip || !!np.lz;
     if (err < 0.06 || (mantling && err < 1.5)) return;
     // rewind to the server state and replay everything it has not seen yet
     me.move.pos.x = np.x;
@@ -425,6 +435,8 @@ export class NetSession implements Session {
     me.move.onGround = np.gr === 1;
     me.move.stance = np.st;
     if (!np.mt) me.move.mantle = null;
+    if (np.lz !== 2) me.move.zip = null;
+    me.move.ladder = np.lz === 1;
     const speed = me.weapons[me.current]!.def.moveSpeedMult;
     for (const p of this.pending) {
       stepMovement(me.move, { ...p.inp, sprint: p.inp.sprint && !p.inp.fire }, STEP, this.match.world, speed);

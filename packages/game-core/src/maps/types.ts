@@ -1,5 +1,6 @@
 import type { Vec3 } from '../math.js';
-import { BoxFlag, CollisionWorld, makeBox, type Box, type SurfaceMaterial } from '../world.js';
+import { BoxFlag, CollisionWorld, makeBox, type Box, type SurfaceMaterial, type Volume } from '../world.js';
+import type { CollisionProfile } from '../collisionProfiles.js';
 import type { MapVariantId } from '../operations.js';
 
 /** Visual material keys understood by the client's material library. */
@@ -42,9 +43,20 @@ export interface MapBox extends Box {
   far?: boolean;
   /** Optional UV scale for textures. */
   uv?: number;
+  /** Collision profile (default: 'static', or 'walkable' for slabs and stair treads). */
+  profile?: CollisionProfile;
+  /** Hit points for destructible boxes. */
+  hp?: number;
 }
 
 export type ContainerColor = 'red' | 'blue' | 'teal' | 'grey' | 'orange' | 'yellow' | 'green' | 'white';
+
+/**
+ * Container archetypes: `closed` (solid block), `tunnel` (both ends open, walk-through),
+ * `room` (doors open at the -x end, or +x when flipped; blind wall at the other end: an
+ * interior you can hide in).
+ */
+export type ContainerKind = 'closed' | 'tunnel' | 'room';
 
 export interface ContainerPlacement {
   x: number;
@@ -53,7 +65,8 @@ export interface ContainerPlacement {
   /** length along x (6.06 or 12.19) */
   length: number;
   color: ContainerColor;
-  /** open-ended tunnel container */
+  kind: ContainerKind;
+  /** open-ended tunnel container (kind === 'tunnel'; kept for older code paths) */
   open?: boolean;
   brand: number;
   /** rotate 180° for visual variety */
@@ -134,6 +147,8 @@ export interface MapDef {
   lights: LightDef[];
   spawns: SpawnPoint[];
   zones: Zone[];
+  /** Ladders, ziplines and named triggers (non-solid). */
+  volumes: Volume[];
   capture: CapturePoint[];
   bounds: { min: Vec3; max: Vec3 };
   killY: number;
@@ -153,6 +168,7 @@ export class MapBuilder {
   lights: LightDef[] = [];
   spawns: SpawnPoint[] = [];
   zones: Zone[] = [];
+  volumes: Volume[] = [];
   capture: CapturePoint[] = [];
   hotspots: Vec3[] = [];
 
@@ -230,7 +246,8 @@ export class MapBuilder {
       // walkable slab; on open stairs it is invisible and bullets pass the grating
       seg(a0, a1, by0, hi, -hw, hw, open ? 'invisible' : vis, open && vis === 'grate' ? BoxFlag.SHOOT_THROUGH : 0, { uv: 0.5 });
       if (open) {
-        seg(a0 - 0.01, a1 + 0.01, top - 0.045, top, -hw + 0.07, hw - 0.07, vis, 0, { uv: 0.5, noCollide: true });
+        // a tread flush with the lower floor would z-fight with it: the floor is the step
+        if (Math.abs(top - Math.min(y0, y1)) > 0.02) seg(a0 - 0.01, a1 + 0.01, top - 0.045, top, -hw + 0.07, hw - 0.07, vis, 0, { uv: 0.5, noCollide: true });
         for (const sd of [-1, 1]) {
           const s0 = sd < 0 ? -hw : hw - 0.07;
           seg(a0, a1 + 0.02, top - 0.42, top + 0.03, s0, s0 + 0.07, stringer, 0, { uv: 0.5, noCollide: true });
@@ -265,21 +282,92 @@ export class MapBuilder {
     }
   }
 
-  container(x: number, level: number, z: number, length: number, color: ContainerColor, baseY: number, opts: { open?: boolean; brand?: number; flip?: boolean } = {}): void {
+  container(x: number, level: number, z: number, length: number, color: ContainerColor, baseY: number, opts: { open?: boolean; room?: boolean; brand?: number; flip?: boolean } = {}): ContainerPlacement {
     const y = baseY + level * CONTAINER_H;
-    const c: ContainerPlacement = { x, y, z, length, color, brand: opts.brand ?? 0, open: opts.open, flip: opts.flip };
+    const kind: ContainerKind = opts.room ? 'room' : opts.open ? 'tunnel' : 'closed';
+    const c: ContainerPlacement = { x, y, z, length, color, kind, brand: opts.brand ?? 0, open: kind === 'tunnel' || undefined, flip: opts.flip };
     this.containers.push(c);
     const hx = length / 2, hz = CONTAINER_W / 2;
-    if (opts.open) {
-      // tunnel: floor, roof, two side walls (walls along x)
-      const w = 0.12;
-      this.box(x - hx, y, z - hz, x + hx, y + 0.12, z + hz, 'invisible', 'metal', 0, { noCollide: false });
-      this.box(x - hx, y + CONTAINER_H - 0.12, z - hz, x + hx, y + CONTAINER_H, z + hz, 'invisible', 'metal');
-      this.box(x - hx, y, z - hz, x + hx, y + CONTAINER_H, z - hz + w, 'invisible', 'metal', BoxFlag.PENETRABLE);
-      this.box(x - hx, y, z + hz - w, x + hx, y + CONTAINER_H, z + hz, 'invisible', 'metal', BoxFlag.PENETRABLE);
-    } else {
+    if (kind === 'closed') {
       this.box(x - hx, y, z - hz, x + hx, y + CONTAINER_H, z + hz, 'invisible', 'metal', BoxFlag.PENETRABLE);
+      return c;
     }
+    // shell: floor, roof, two long side walls (walls along x)
+    const w = 0.12;
+    this.box(x - hx, y, z - hz, x + hx, y + 0.12, z + hz, 'invisible', 'metal', 0, { profile: 'walkable' });
+    this.box(x - hx, y + CONTAINER_H - 0.12, z - hz, x + hx, y + CONTAINER_H, z + hz, 'invisible', 'metal');
+    this.box(x - hx, y, z - hz, x + hx, y + CONTAINER_H, z - hz + w, 'invisible', 'metal', BoxFlag.PENETRABLE);
+    this.box(x - hx, y, z + hz - w, x + hx, y + CONTAINER_H, z + hz, 'invisible', 'metal', BoxFlag.PENETRABLE);
+    if (kind === 'room') {
+      // doors face -x in the world (+x when flipped, the model turned 180°); the blind end is
+      // opposite. (Blender authors the doors at +X; the glTF import mirrors X into Babylon's
+      // left-handed space, checked in a render: documentation/quality/container-room.jpg.)
+      const ex = opts.flip ? x - hx : x + hx - w;
+      this.box(ex, y, z - hz, ex + w, y + CONTAINER_H, z + hz, 'invisible', 'metal', BoxFlag.PENETRABLE);
+    }
+    return c;
+  }
+
+  /** A stack of containers on one footprint, bottom to top; `kinds` picks each level's archetype. */
+  containerStack(x: number, z: number, length: number, colors: ContainerColor[], baseY: number, opts: { kinds?: ContainerKind[]; brand?: number; flip?: boolean } = {}): void {
+    colors.forEach((color, level) => {
+      const k = opts.kinds?.[level] ?? 'closed';
+      this.container(x, level, z, length, color, baseY, { open: k === 'tunnel', room: k === 'room', brand: (opts.brand ?? 0) + level, flip: level % 2 === 1 ? !opts.flip : opts.flip });
+    });
+  }
+
+  /**
+   * Ladder against a wall: a climb volume from y0 (ground) to y1 (platform top). `facing` is the
+   * direction a climber looks while on it (toward the wall). Adds the visual rails and rungs.
+   */
+  ladder(x: number, z: number, y0: number, y1: number, facing: '+x' | '-x' | '+z' | '-z', width = 0.6): Volume {
+    const n = { x: facing === '+x' ? -1 : facing === '-x' ? 1 : 0, y: 0, z: facing === '+z' ? -1 : facing === '-z' ? 1 : 0 };
+    const along = n.x !== 0 ? 'z' : 'x';
+    const hw = width / 2;
+    const depth = 0.7;
+    // volume sits in front of the wall face at (x, z), extending `depth` toward the climber
+    const vx0 = n.x !== 0 ? Math.min(x, x + n.x * depth) : x - hw, vx1 = n.x !== 0 ? Math.max(x, x + n.x * depth) : x + hw;
+    const vz0 = n.z !== 0 ? Math.min(z, z + n.z * depth) : z - hw, vz1 = n.z !== 0 ? Math.max(z, z + n.z * depth) : z + hw;
+    const v: Volume = { kind: 'ladder', min: { x: vx0, y: y0, z: vz0 }, max: { x: vx1, y: y1 + 0.05, z: vz1 }, normal: n };
+    this.volumes.push(v);
+    // visuals: two rails and rungs every 0.3 m, 6 cm off the wall (no collision)
+    const off = 0.08;
+    const cx = x + n.x * off, cz = z + n.z * off;
+    for (const s of [-1, 1]) {
+      const rx = along === 'x' ? cx + s * hw : cx, rz = along === 'z' ? cz + s * hw : cz;
+      this.box(rx - 0.025, y0, rz - 0.025, rx + 0.025, y1 + 1.0, rz + 0.025, 'rail', 'metal', 0, { noCollide: true });
+    }
+    for (let y = y0 + 0.3; y < y1 + 0.01; y += 0.3) {
+      if (along === 'x') this.box(cx - hw, y - 0.015, cz - 0.015, cx + hw, y + 0.015, cz + 0.015, 'rail', 'metal', 0, { noCollide: true });
+      else this.box(cx - 0.015, y - 0.015, cz - hw, cx + 0.015, y + 0.015, cz + hw, 'rail', 'metal', 0, { noCollide: true });
+    }
+    return v;
+  }
+
+  /** Zipline cable between two anchors (cable height). Riders hang about 2 m below the cable. */
+  zipline(a: Vec3, b: Vec3): Volume {
+    const pad = 1.2;
+    const v: Volume = {
+      kind: 'zipline',
+      min: { x: Math.min(a.x, b.x) - pad, y: Math.min(a.y, b.y) - 3, z: Math.min(a.z, b.z) - pad },
+      max: { x: Math.max(a.x, b.x) + pad, y: Math.max(a.y, b.y) + 0.5, z: Math.max(a.z, b.z) + pad },
+      a: { ...a },
+      b: { ...b },
+    };
+    this.volumes.push(v);
+    return v;
+  }
+
+  /** Named non-solid volume read by game modes (extraction points, loot rooms, zone edges). */
+  trigger(id: string, minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number): Volume {
+    const v: Volume = { kind: 'trigger', id, min: { x: minX, y: minY, z: minZ }, max: { x: maxX, y: maxY, z: maxZ } };
+    this.volumes.push(v);
+    return v;
+  }
+
+  /** Destructible box (fence panel, door, plank wall): blocks until its hit points run out. */
+  destructible(minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number, vis: VisualMat, mat: SurfaceMaterial, hp: number): MapBox {
+    return this.box(minX, minY, minZ, maxX, maxY, maxZ, vis, mat, BoxFlag.DESTRUCTIBLE | BoxFlag.PENETRABLE, { profile: 'destructible', hp });
   }
 
   /** Horizontal slab (x0..x1, z0..z1) minus rectangular holes. */
@@ -296,10 +384,10 @@ export class MapBuilder {
       const cuts = holes.filter((h) => h.x0 <= mid && h.x1 >= mid).sort((p, q) => p.z0 - q.z0);
       let cz = z0;
       for (const h of cuts) {
-        if (h.z0 > cz) this.box(a, y0, cz, b, y1, Math.min(h.z0, z1), vis, mat, flags);
+        if (h.z0 > cz) this.box(a, y0, cz, b, y1, Math.min(h.z0, z1), vis, mat, flags, { profile: 'walkable' });
         cz = Math.max(cz, h.z1);
       }
-      if (cz < z1) this.box(a, y0, cz, b, y1, z1, vis, mat, flags);
+      if (cz < z1) this.box(a, y0, cz, b, y1, z1, vis, mat, flags, { profile: 'walkable' });
     }
   }
 
@@ -324,6 +412,7 @@ export class MapBuilder {
 export function buildCollision(map: MapDef): CollisionWorld {
   const w = new CollisionWorld();
   for (const b of map.boxes) if (!b.noCollide) w.add(b);
+  for (const v of map.volumes ?? []) w.addVolume(v);
   return w;
 }
 
