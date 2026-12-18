@@ -1,0 +1,845 @@
+import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
+import { createMoveState, emptyInput, eyeHeight, MoveEvent, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
+import { BoxFlag, type CollisionWorld } from './world.js';
+import { buildCollision, type MapDef, type SpawnPoint } from './maps/types.js';
+import { applyAttachments, damageAt, fireInterval, isSuppressed, WEAPONS, type HitZone, type Loadout, type WeaponDef } from './weapons.js';
+import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
+import { MODES, type ModeDef, type ModeId } from './modes.js';
+import { MEDALS } from './medals.js';
+import { NavGrid } from './nav.js';
+import { BotBrain, type DifficultyId } from './bots.js';
+import type { Scenario } from './operations.js';
+
+export interface PlayerInput extends MoveInput {
+  fire: boolean;
+  reload: boolean;
+  /** weapon slot to hold (0 primary, 1 secondary) */
+  slot: number;
+  seq: number;
+}
+
+export const emptyPlayerInput = (): PlayerInput => ({ ...emptyInput(), fire: false, reload: false, slot: 0, seq: 0 });
+
+export interface WeaponState {
+  id: string;
+  def: WeaponDef;
+  loadout: Loadout;
+  mag: number;
+  reserve: number;
+  nextFire: number;
+  reloadEnd: number;
+  reloading: boolean;
+  bloom: number;
+  shots: number;
+  triggerHeld: boolean;
+}
+
+export interface PlayerStats {
+  kills: number;
+  deaths: number;
+  assists: number;
+  score: number;
+  streak: number;
+  bestStreak: number;
+  headshots: number;
+  shots: number;
+  hits: number;
+  damage: number;
+  deathsSinceKill: number;
+  longest: number;
+  slideKills: number;
+  medals: Record<string, number>;
+  xp: number;
+  captures: number;
+  confirms: number;
+}
+
+export interface PlayerState {
+  id: string;
+  name: string;
+  team: number;
+  isBot: boolean;
+  difficulty?: DifficultyId;
+  faction: string;
+  look: number;
+  move: MoveState;
+  yaw: number;
+  pitch: number;
+  hp: number;
+  alive: boolean;
+  deathTime: number;
+  respawnAt: number;
+  protectUntil: number;
+  weapons: WeaponState[];
+  current: number;
+  equipEnd: number;
+  sprintEnd: number;
+  adsT: number;
+  stats: PlayerStats;
+  damageLog: { from: string; dmg: number; t: number }[];
+  lastDamageTime: number;
+  lastKiller: string | null;
+  input: PlayerInput;
+  lastSeq: number;
+  /** server side lag compensation (seconds to rewind) */
+  rewind: number;
+  lastKillTime: number;
+  multi: number;
+  bounty: boolean;
+  secondWind: boolean;
+  /** Visual aim recoil offset (bots) */
+  recoilP: number;
+}
+
+export interface KcTag {
+  id: number;
+  pos: Vec3;
+  team: number;
+  victim: string;
+  expires: number;
+}
+
+export interface CapturePointState {
+  id: string;
+  owner: number;
+  capTeam: number;
+  progress: number;
+  contested: boolean;
+}
+
+export type GameEvent =
+  | { t: 'shot'; id: string; w: string; o: Vec3; e: Vec3[]; imp: Impact[]; sup: boolean }
+  | { t: 'hit'; a: string; v: string; dmg: number; zone: HitZone; hp: number; from: Vec3 }
+  | { t: 'kill'; k: string; v: string; w: string; hs: boolean; dist: number; assists: string[]; medals: string[]; pos: Vec3 }
+  | { t: 'spawn'; id: string }
+  | { t: 'reload'; id: string }
+  | { t: 'empty'; id: string }
+  | { t: 'xp'; id: string; amount: number; reason: string }
+  | { t: 'move'; id: string; ev: number }
+  | { t: 'tag'; tag: KcTag }
+  | { t: 'tagTaken'; tagId: number; by: string; confirm: boolean }
+  | { t: 'capture'; point: string; team: number; by: string[] }
+  | { t: 'end'; winner: number; winnerId: string | null; reason: 'score' | 'time' }
+  | { t: 'swap'; id: string; slot: number };
+
+export interface MatchConfig {
+  mapId: string;
+  mode: ModeId;
+  scoreLimit?: number;
+  timeLimit?: number;
+  botDifficulty: DifficultyId;
+  seed: number;
+  scenario: Scenario;
+  lagCompensation?: boolean;
+}
+
+export interface AddPlayerOpts {
+  id: string;
+  name: string;
+  team?: number;
+  isBot?: boolean;
+  difficulty?: DifficultyId;
+  primary?: string;
+  secondary?: string;
+  loadouts?: Record<string, Loadout>;
+  look?: number;
+}
+
+const REGEN_DELAY = 4.5;
+const REGEN_RATE = 32;
+const MAX_HP = 100;
+const MULTI_WINDOW = 4.0;
+const HISTORY = 1.0;
+
+const navCache = new Map<string, NavGrid>();
+
+export class Match {
+  readonly map: MapDef;
+  readonly world: CollisionWorld;
+  readonly mode: ModeDef;
+  readonly cfg: MatchConfig;
+  readonly players = new Map<string, PlayerState>();
+  readonly bots = new Map<string, BotBrain>();
+  time = 0;
+  teamScore = [0, 0];
+  events: GameEvent[] = [];
+  ended = false;
+  winner = -1;
+  winnerId: string | null = null;
+  tags: KcTag[] = [];
+  points: CapturePointState[] = [];
+  /** Recent gunshots bots can hear. */
+  noises: { pos: Vec3; t: number; id: string; sup: boolean }[] = [];
+  scoreLimit: number;
+  timeLimit: number;
+  private tagSeq = 1;
+  private firstBlood = false;
+  private domAccum = 0;
+  private history = new Map<string, { t: number; x: number; y: number; z: number; h: number }[]>();
+  private rand: () => number;
+  private navGrid: NavGrid | null = null;
+
+  constructor(map: MapDef, cfg: MatchConfig) {
+    this.map = map;
+    this.cfg = cfg;
+    this.world = buildCollision(map);
+    this.mode = MODES[cfg.mode];
+    this.scoreLimit = cfg.scoreLimit ?? this.mode.scoreLimit;
+    this.timeLimit = cfg.timeLimit ?? this.mode.timeLimit;
+    this.rand = rng(cfg.seed);
+    if (this.mode.id === 'dom') this.points = map.capture.map((c) => ({ id: c.id, owner: -1, capTeam: -1, progress: 0, contested: false }));
+  }
+
+  get nav(): NavGrid {
+    if (!this.navGrid) {
+      const cached = navCache.get(this.map.id);
+      this.navGrid = cached ?? new NavGrid(this.world, this.map);
+      if (!cached) navCache.set(this.map.id, this.navGrid);
+    }
+    return this.navGrid;
+  }
+
+  // ------------------------------------------------------------------ players
+  addPlayer(o: AddPlayerOpts): PlayerState {
+    const team = o.team ?? (this.mode.teams ? this.smallerTeam() : -1);
+    const faction = team >= 0 ? this.cfg.scenario.teamFactions[team]! : this.cfg.scenario.teamFactions[hashString(o.id) % 2]!;
+    const mkWeapon = (id: string): WeaponState => {
+      const base = WEAPONS[id] ?? WEAPONS.kv7!;
+      const loadout = o.loadouts?.[id] ?? {};
+      const def = applyAttachments(base, loadout);
+      return { id: base.id, def, loadout, mag: def.magSize, reserve: def.reserve, nextFire: 0, reloadEnd: 0, reloading: false, bloom: 0, shots: 0, triggerHeld: false };
+    };
+    const p: PlayerState = {
+      id: o.id,
+      name: o.name,
+      team,
+      isBot: !!o.isBot,
+      difficulty: o.difficulty,
+      faction,
+      look: o.look ?? hashString(o.id),
+      move: createMoveState({ x: 0, y: 0, z: 0 }),
+      yaw: 0,
+      pitch: 0,
+      hp: MAX_HP,
+      alive: false,
+      deathTime: -10,
+      respawnAt: this.time + (this.players.size === 0 ? 0 : 0.2),
+      protectUntil: 0,
+      weapons: [mkWeapon(o.primary ?? 'kv7'), mkWeapon(o.secondary ?? 'p9')],
+      current: 0,
+      equipEnd: 0,
+      sprintEnd: -10,
+      adsT: 0,
+      stats: { kills: 0, deaths: 0, assists: 0, score: 0, streak: 0, bestStreak: 0, headshots: 0, shots: 0, hits: 0, damage: 0, deathsSinceKill: 0, longest: 0, slideKills: 0, medals: {}, xp: 0, captures: 0, confirms: 0 },
+      damageLog: [],
+      lastDamageTime: -10,
+      lastKiller: null,
+      input: emptyPlayerInput(),
+      lastSeq: 0,
+      rewind: 0,
+      lastKillTime: -10,
+      multi: 0,
+      bounty: false,
+      secondWind: false,
+      recoilP: 0,
+    };
+    this.players.set(p.id, p);
+    if (p.isBot) this.bots.set(p.id, new BotBrain(p.id, p.difficulty ?? this.cfg.botDifficulty, hashString(p.id) ^ this.cfg.seed));
+    return p;
+  }
+
+  removePlayer(id: string): void {
+    this.players.delete(id);
+    this.bots.delete(id);
+    this.history.delete(id);
+  }
+
+  smallerTeam(): number {
+    let a = 0, b = 0;
+    for (const p of this.players.values()) {
+      if (p.team === 0) a++;
+      else if (p.team === 1) b++;
+    }
+    return a <= b ? 0 : 1;
+  }
+
+  isEnemy(a: PlayerState, b: PlayerState): boolean {
+    if (a.id === b.id) return false;
+    if (!this.mode.teams) return true;
+    return a.team !== b.team;
+  }
+
+  setLoadout(id: string, primary: string, secondary: string, loadouts: Record<string, Loadout>): void {
+    const p = this.players.get(id);
+    if (!p) return;
+    const mk = (wid: string): WeaponState => {
+      const base = WEAPONS[wid] ?? WEAPONS.kv7!;
+      const def = applyAttachments(base, loadouts[wid] ?? {});
+      return { id: base.id, def, loadout: loadouts[wid] ?? {}, mag: def.magSize, reserve: def.reserve, nextFire: 0, reloadEnd: 0, reloading: false, bloom: 0, shots: 0, triggerHeld: false };
+    };
+    p.weapons = [mk(primary), mk(secondary)];
+    p.current = 0;
+  }
+
+  // ------------------------------------------------------------------ spawning
+  private chooseSpawn(p: PlayerState): SpawnPoint {
+    const early = this.time < 4;
+    let cands = this.map.spawns.filter((s) => (this.mode.teams ? (early ? s.team === p.team : s.team === p.team || s.team === -1) : true));
+    if (!cands.length) cands = this.map.spawns;
+    let best = cands[0]!;
+    let bestScore = -Infinity;
+    for (const s of cands) {
+      let minEnemy = 999;
+      let mates = 0;
+      let seen = 0;
+      for (const o of this.players.values()) {
+        if (!o.alive || o.id === p.id) continue;
+        const d = vdist(o.move.pos, s.pos);
+        if (this.isEnemy(p, o)) {
+          minEnemy = Math.min(minEnemy, d);
+          if (d < 45) {
+            const eye = { x: o.move.pos.x, y: o.move.pos.y + 1.6, z: o.move.pos.z };
+            const tgt = { x: s.pos.x, y: s.pos.y + 1.4, z: s.pos.z };
+            const dir = { x: tgt.x - eye.x, y: tgt.y - eye.y, z: tgt.z - eye.z };
+            const len = Math.hypot(dir.x, dir.y, dir.z);
+            const hit = this.world.raycast(eye, { x: dir.x / len, y: dir.y / len, z: dir.z / len }, len, BoxFlag.SHOOT_THROUGH | BoxFlag.INVISIBLE);
+            if (!hit) seen++;
+          }
+        } else if (d < 22) mates++;
+      }
+      // occupied?
+      let blocked = false;
+      for (const o of this.players.values()) if (o.alive && vdist(o.move.pos, s.pos) < 1.2) blocked = true;
+      if (blocked) continue;
+      const score = Math.min(minEnemy, 40) * 1.0 - seen * 30 + mates * 4 + this.rand() * 6 + (s.team === p.team ? 3 : 0);
+      if (score > bestScore) {
+        bestScore = score;
+        best = s;
+      }
+    }
+    return best;
+  }
+
+  private spawn(p: PlayerState): void {
+    const s = this.chooseSpawn(p);
+    p.move = createMoveState(s.pos);
+    p.move.onGround = true;
+    p.yaw = s.yaw;
+    p.pitch = 0;
+    p.hp = MAX_HP;
+    p.alive = true;
+    p.protectUntil = this.time + 1.6;
+    p.damageLog = [];
+    p.current = 0;
+    p.equipEnd = this.time + 0.35;
+    for (const w of p.weapons) {
+      w.mag = w.def.magSize;
+      w.reserve = w.def.reserve;
+      w.reloading = false;
+      w.bloom = 0;
+      w.nextFire = 0;
+    }
+    this.history.set(p.id, []);
+    this.events.push({ t: 'spawn', id: p.id });
+    this.bots.get(p.id)?.onSpawn(this, p);
+  }
+
+  // ------------------------------------------------------------------ simulation
+  setInput(id: string, input: PlayerInput): void {
+    const p = this.players.get(id);
+    if (!p) return;
+    p.input = input;
+  }
+
+  /** Full fixed step: bots think, every player moves/fires, mode logic runs. */
+  step(dt: number, stepHumans = true): void {
+    if (this.ended) {
+      this.time += dt;
+      return;
+    }
+    this.time += dt;
+    while (this.noises.length && this.noises[0]!.t < this.time - 1.0) this.noises.shift();
+    for (const p of this.players.values()) {
+      if (!p.alive) {
+        if (this.time >= p.respawnAt) this.spawn(p);
+        continue;
+      }
+      if (p.isBot) {
+        const brain = this.bots.get(p.id);
+        if (brain) brain.update(this, p, dt);
+        this.stepPlayer(p, p.input, dt);
+      } else if (stepHumans) {
+        this.stepPlayer(p, p.input, dt);
+      }
+    }
+    this.tickMode(dt);
+    this.recordHistory();
+    this.checkEnd();
+  }
+
+  /** Advances one player by one input frame (used by server for queued inputs and by offline step). */
+  stepPlayer(p: PlayerState, inp: PlayerInput, dt: number): void {
+    if (!p.alive) return;
+    p.yaw = inp.yaw;
+    p.pitch = clamp(inp.pitch, -1.45, 1.45);
+    const w = p.weapons[p.current]!;
+    // weapon swap
+    if (inp.slot !== p.current && inp.slot >= 0 && inp.slot < p.weapons.length) {
+      p.current = inp.slot;
+      const nw = p.weapons[p.current]!;
+      w.reloading = false;
+      p.equipEnd = this.time + nw.def.equipTime;
+      this.events.push({ t: 'swap', id: p.id, slot: p.current });
+    }
+    const cw = p.weapons[p.current]!;
+    const adsTarget = inp.ads && p.move.stance !== Stance.Slide && !p.move.mantle ? 1 : 0;
+    p.adsT = clamp(p.adsT + (adsTarget ? dt / cw.def.adsTime : -dt / (cw.def.adsTime * 0.8)), 0, 1);
+    const ev = stepMovement(p.move, { ...inp, sprint: inp.sprint && !inp.fire }, dt, this.world, cw.def.moveSpeedMult);
+    if (ev) this.events.push({ t: 'move', id: p.id, ev });
+    if (p.move.sprinting) p.sprintEnd = this.time;
+
+    // death by falling overboard
+    if (p.move.pos.y < this.map.killY) {
+      this.applyDamage(p, null, 999, 'torso', cw.id, 0, { x: p.move.pos.x, y: p.move.pos.y + 5, z: p.move.pos.z }, false, false);
+      return;
+    }
+
+    // reload
+    if (cw.reloading && this.time >= cw.reloadEnd) {
+      if (cw.def.perShellReload) {
+        cw.mag++;
+        cw.reserve--;
+        if (cw.mag < cw.def.magSize && cw.reserve > 0 && !inp.fire) {
+          cw.reloadEnd = this.time + cw.def.perShellReload;
+        } else cw.reloading = false;
+      } else {
+        const need = cw.def.magSize - cw.mag;
+        const take = Math.min(need, cw.reserve);
+        cw.mag += take;
+        cw.reserve -= take;
+        cw.reloading = false;
+      }
+    }
+    if (cw.reloading && cw.def.perShellReload && inp.fire && cw.mag > 0) cw.reloading = false; // interrupt shell reload
+    const wantsReload = inp.reload || (cw.mag === 0 && inp.fire && cw.reserve > 0);
+    if (wantsReload && !cw.reloading && cw.mag < cw.def.magSize && cw.reserve > 0 && this.time >= p.equipEnd) {
+      cw.reloading = true;
+      cw.reloadEnd = this.time + (cw.def.perShellReload ? cw.def.perShellReload + 0.25 : cw.mag === 0 ? cw.def.reloadEmptyTime : cw.def.reloadTime);
+      this.events.push({ t: 'reload', id: p.id });
+    }
+
+    // bloom recovery
+    cw.bloom = Math.max(0, cw.bloom - cw.def.spread.recovery * cw.bloom * dt - 0.002 * dt);
+
+    // fire
+    const semi = cw.def.fireMode !== 'auto';
+    const triggerPulled = inp.fire && (!semi || !cw.triggerHeld);
+    cw.triggerHeld = inp.fire;
+    const sprintBlock = this.time - p.sprintEnd < cw.def.sprintToFire;
+    if (triggerPulled && !cw.reloading && this.time >= cw.nextFire && this.time >= p.equipEnd && !p.move.mantle && !sprintBlock) {
+      if (cw.mag > 0) this.fire(p, cw);
+      else if (inp.fire && cw.reserve === 0) {
+        cw.nextFire = this.time + 0.3;
+        this.events.push({ t: 'empty', id: p.id });
+      }
+    }
+
+    // regen
+    if (p.hp < MAX_HP && this.time - p.lastDamageTime > REGEN_DELAY) p.hp = Math.min(MAX_HP, p.hp + REGEN_RATE * dt);
+  }
+
+  eyePos(p: PlayerState): Vec3 {
+    return { x: p.move.pos.x, y: p.move.pos.y + eyeHeight(p.move.stance), z: p.move.pos.z };
+  }
+
+  private fire(p: PlayerState, w: WeaponState): void {
+    w.mag--;
+    w.shots++;
+    p.stats.shots++;
+    w.nextFire = this.time + fireInterval(w.def);
+    p.protectUntil = 0;
+    const origin = this.eyePos(p);
+    const sp2 = Math.hypot(p.move.vel.x, p.move.vel.z);
+    const spread = currentSpread(w.def, {
+      ads: p.adsT,
+      moving: clamp(sp2 / 6, 0, 1),
+      airborne: !p.move.onGround,
+      bloom: w.bloom,
+      crouch: p.move.stance === Stance.Crouch,
+      sliding: p.move.stance === Stance.Slide,
+    });
+    w.bloom = Math.min(w.def.spread.maxBloom, w.bloom + w.def.spread.perShot);
+    const targets = this.hitTargets(p);
+    const ends: Vec3[] = [];
+    const imps: Impact[] = [];
+    const seedA = hashString(p.id);
+    const kills: string[] = [];
+    const dmgByVictim = new Map<string, { dmg: number; zone: HitZone; dist: number; pen: boolean }>();
+    for (let k = 0; k < w.def.pellets; k++) {
+      const dir = spreadDir(p.yaw, p.pitch, spread, seedA, w.shots + p.stats.shots * 7, k);
+      const tr = traceShot(this.world, origin, dir, w.def.range, targets, p.id, w.def.penetration);
+      ends.push(tr.end);
+      if (k < 3) imps.push(...tr.impacts);
+      if (tr.hit) {
+        const dmg = damageAt(w.def, tr.dist, tr.hit.zone) * tr.damageMult;
+        const prev = dmgByVictim.get(tr.hit.id);
+        if (prev) {
+          prev.dmg += dmg;
+          if (tr.hit.zone === 'head') prev.zone = 'head';
+        } else dmgByVictim.set(tr.hit.id, { dmg, zone: tr.hit.zone, dist: tr.dist, pen: tr.damageMult < 1 });
+      }
+    }
+    const sup = isSuppressed(w.loadout);
+    this.events.push({ t: 'shot', id: p.id, w: w.id, o: origin, e: ends, imp: imps, sup });
+    this.noises.push({ pos: origin, t: this.time, id: p.id, sup });
+    let hitAny = false;
+    for (const [vid, d] of dmgByVictim) {
+      const v = this.players.get(vid);
+      if (!v || !v.alive) continue;
+      if (!this.isEnemy(p, v)) continue; // no friendly fire
+      hitAny = true;
+      const killed = this.applyDamage(v, p, Math.round(d.dmg), d.zone, w.id, d.dist, origin, d.pen, true);
+      if (killed) kills.push(vid);
+    }
+    if (hitAny) p.stats.hits++;
+    if (kills.length >= 2) this.awardMedal(p, 'collateral');
+    if (w.mag === 0 && w.reserve > 0) {
+      // auto reload after a short beat
+      w.reloading = true;
+      w.reloadEnd = this.time + fireInterval(w.def) + (w.def.perShellReload ? w.def.perShellReload + 0.25 : w.def.reloadEmptyTime);
+      this.events.push({ t: 'reload', id: p.id });
+    }
+  }
+
+  private hitTargets(shooter: PlayerState): HitTarget[] {
+    const out: HitTarget[] = [];
+    const rewindT = this.cfg.lagCompensation && !shooter.isBot ? this.time - shooter.rewind : this.time;
+    for (const o of this.players.values()) {
+      if (!o.alive || o.id === shooter.id) continue;
+      let pos = o.move.pos;
+      let h = o.move.height;
+      if (rewindT < this.time - 0.001) {
+        const hp = this.historyAt(o.id, rewindT);
+        if (hp) {
+          pos = hp.pos;
+          h = hp.h;
+        }
+      }
+      out.push({ id: o.id, pos, height: h, alive: true });
+    }
+    return out;
+  }
+
+  private recordHistory(): void {
+    for (const p of this.players.values()) {
+      if (!p.alive) continue;
+      let h = this.history.get(p.id);
+      if (!h) this.history.set(p.id, (h = []));
+      h.push({ t: this.time, x: p.move.pos.x, y: p.move.pos.y, z: p.move.pos.z, h: p.move.height });
+      while (h.length > 2 && h[0]!.t < this.time - HISTORY) h.shift();
+    }
+  }
+
+  historyAt(id: string, t: number): { pos: Vec3; h: number } | null {
+    const h = this.history.get(id);
+    if (!h || !h.length) return null;
+    if (t <= h[0]!.t) return { pos: { x: h[0]!.x, y: h[0]!.y, z: h[0]!.z }, h: h[0]!.h };
+    for (let i = h.length - 1; i > 0; i--) {
+      const a = h[i - 1]!, b = h[i]!;
+      if (a.t <= t && t <= b.t) {
+        const k = (t - a.t) / Math.max(1e-6, b.t - a.t);
+        return { pos: { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k }, h: b.h };
+      }
+    }
+    const l = h[h.length - 1]!;
+    return { pos: { x: l.x, y: l.y, z: l.z }, h: l.h };
+  }
+
+  /** Returns true if the victim died. */
+  applyDamage(v: PlayerState, a: PlayerState | null, dmg: number, zone: HitZone, weapon: string, dist: number, from: Vec3, pen: boolean, countHit: boolean): boolean {
+    if (!v.alive) return false;
+    if (a && this.time < v.protectUntil) return false;
+    v.hp -= dmg;
+    v.lastDamageTime = this.time;
+    if (a) {
+      v.damageLog.push({ from: a.id, dmg, t: this.time });
+      a.stats.damage += Math.min(dmg, v.hp + dmg);
+      if (countHit) this.bots.get(v.id)?.onDamaged(this, v, a);
+    }
+    this.events.push({ t: 'hit', a: a?.id ?? '', v: v.id, dmg, zone, hp: Math.max(0, Math.round(v.hp)), from });
+    if (v.hp > 0) return false;
+    this.kill(v, a, weapon, zone === 'head', dist, pen);
+    return true;
+  }
+
+  private kill(v: PlayerState, k: PlayerState | null, weapon: string, hs: boolean, dist: number, pen: boolean): void {
+    v.alive = false;
+    v.hp = 0;
+    v.deathTime = this.time;
+    v.respawnAt = this.time + this.mode.respawnDelay;
+    v.stats.deaths++;
+    v.stats.deathsSinceKill++;
+    const victimStreak = v.stats.streak;
+    const victimBounty = v.bounty;
+    v.stats.streak = 0;
+    v.bounty = false;
+    v.lastKiller = k?.id ?? null;
+    if (v.stats.deathsSinceKill >= 3 && !v.secondWind) {
+      v.secondWind = true;
+      this.awardMedal(v, 'second_wind');
+    }
+    const medals: string[] = [];
+    const assists: string[] = [];
+    if (k && k.id !== v.id) {
+      k.stats.kills++;
+      k.stats.streak++;
+      k.stats.bestStreak = Math.max(k.stats.bestStreak, k.stats.streak);
+      if (hs) k.stats.headshots++;
+      k.stats.longest = Math.max(k.stats.longest, dist);
+      if (this.time - k.lastKillTime < MULTI_WINDOW) k.multi++;
+      else k.multi = 1;
+      k.lastKillTime = this.time;
+      let base = 100;
+      if (k.secondWind) {
+        base *= 2;
+        k.secondWind = false;
+      }
+      this.grantXp(k, base, 'Kill');
+      if (!this.firstBlood) {
+        this.firstBlood = true;
+        medals.push('first_blood');
+      }
+      if (hs) medals.push('headshot');
+      if (k.multi === 2) medals.push('double');
+      else if (k.multi === 3) medals.push('triple');
+      else if (k.multi === 4) medals.push('fury');
+      else if (k.multi >= 5) medals.push('frenzy');
+      if (k.stats.streak === 3) medals.push('streak3');
+      if (k.stats.streak === 5) {
+        medals.push('streak5');
+        k.bounty = true;
+      }
+      if (k.stats.streak === 10) medals.push('streak10');
+      if (dist >= 40) medals.push('longshot');
+      if (dist > 0 && dist < 3) medals.push('point_blank');
+      if (k.lastKiller === v.id) {
+        medals.push('payback');
+        k.lastKiller = null;
+      }
+      if (k.stats.deathsSinceKill >= 3) medals.push('comeback');
+      if (k.hp <= 25) medals.push('survivor');
+      if (!k.move.onGround && k.move.airTime > 0.15) medals.push('airborne');
+      if (k.move.stance === Stance.Slide) {
+        medals.push('slide');
+        k.stats.slideKills++;
+      }
+      if (victimBounty) medals.push('bounty');
+      else if (victimStreak >= 3) medals.push('buzzkill');
+      if (pen) medals.push('wallbang');
+      if (weapon === 'p9') medals.push('pistol');
+      // avenger: victim recently killed one of k's teammates
+      if (this.mode.teams) {
+        for (const o of this.players.values()) {
+          if (o.team === k.team && o.id !== k.id && !o.alive && o.lastKiller === v.id && this.time - o.deathTime < 3) {
+            medals.push('avenger');
+            break;
+          }
+        }
+        if (this.mode.id === 'dom') {
+          for (const cp of this.points) {
+            const def = this.map.capture.find((c) => c.id === cp.id)!;
+            if (cp.owner === k.team && vdist(def.pos, v.move.pos) < def.radius * 2.5) {
+              medals.push('defender');
+              break;
+            }
+          }
+        }
+      }
+      k.stats.deathsSinceKill = 0;
+      for (const m of medals) this.awardMedal(k, m);
+      // assists
+      const seen = new Set<string>();
+      for (const d of v.damageLog) {
+        if (d.from === k.id || seen.has(d.from) || this.time - d.t > 8) continue;
+        seen.add(d.from);
+        const ap = this.players.get(d.from);
+        if (ap) {
+          ap.stats.assists++;
+          this.grantXp(ap, d.dmg >= 50 ? 50 : 25, 'Assist');
+          assists.push(ap.id);
+        }
+      }
+      // scoring
+      if (this.mode.id === 'tdm' || this.mode.id === 'training') {
+        if (k.team >= 0) this.teamScore[k.team]!++;
+      }
+      if (this.mode.id === 'ffa') k.stats.score += 0;
+    }
+    if (this.mode.id === 'kc') {
+      const tag: KcTag = { id: this.tagSeq++, pos: { x: v.move.pos.x, y: v.move.pos.y + 0.9, z: v.move.pos.z }, team: v.team, victim: v.id, expires: this.time + 30 };
+      this.tags.push(tag);
+      this.events.push({ t: 'tag', tag });
+    }
+    this.events.push({ t: 'kill', k: k?.id ?? '', v: v.id, w: weapon, hs, dist, assists, medals, pos: { ...v.move.pos } });
+  }
+
+  grantXp(p: PlayerState, amount: number, reason: string): void {
+    const a = Math.round(amount * this.mode.xpMult);
+    p.stats.xp += a;
+    p.stats.score += a;
+    this.events.push({ t: 'xp', id: p.id, amount: a, reason });
+  }
+
+  awardMedal(p: PlayerState, id: string): void {
+    const m = MEDALS[id];
+    if (!m) return;
+    p.stats.medals[id] = (p.stats.medals[id] ?? 0) + 1;
+    if (m.xp) this.grantXp(p, m.xp, m.name);
+  }
+
+  private tickMode(dt: number): void {
+    if (this.mode.id === 'kc') {
+      for (let i = this.tags.length - 1; i >= 0; i--) {
+        const tag = this.tags[i]!;
+        if (this.time > tag.expires) {
+          this.tags.splice(i, 1);
+          this.events.push({ t: 'tagTaken', tagId: tag.id, by: '', confirm: false });
+          continue;
+        }
+        for (const p of this.players.values()) {
+          if (!p.alive) continue;
+          const dx = p.move.pos.x - tag.pos.x, dz = p.move.pos.z - tag.pos.z, dy = tag.pos.y - p.move.pos.y;
+          if (dx * dx + dz * dz < 1.4 * 1.4 && dy > -0.5 && dy < 2.0) {
+            const confirm = p.team !== tag.team;
+            if (confirm) {
+              this.teamScore[p.team]!++;
+              p.stats.confirms++;
+              this.awardMedal(p, 'confirm');
+            } else this.awardMedal(p, 'deny');
+            this.tags.splice(i, 1);
+            this.events.push({ t: 'tagTaken', tagId: tag.id, by: p.id, confirm });
+            break;
+          }
+        }
+      }
+    }
+    if (this.mode.id === 'dom') {
+      for (const cp of this.points) {
+        const def = this.map.capture.find((c) => c.id === cp.id)!;
+        const count = [0, 0];
+        const present: PlayerState[][] = [[], []];
+        for (const p of this.players.values()) {
+          if (!p.alive || p.team < 0) continue;
+          const dx = p.move.pos.x - def.pos.x, dz = p.move.pos.z - def.pos.z, dy = p.move.pos.y - def.pos.y;
+          if (dx * dx + dz * dz < def.radius * def.radius && Math.abs(dy) < 2.5) {
+            count[p.team]!++;
+            present[p.team]!.push(p);
+          }
+        }
+        cp.contested = count[0]! > 0 && count[1]! > 0;
+        if (cp.contested) continue;
+        const team = count[0]! > 0 ? 0 : count[1]! > 0 ? 1 : -1;
+        if (team < 0) continue;
+        if (cp.owner === team && cp.capTeam === team) {
+          cp.progress = 1;
+          continue;
+        }
+        const rate = (1 / 7) * Math.min(1 + (count[team]! - 1) * 0.5, 2);
+        if (cp.capTeam !== team && cp.progress > 0) {
+          cp.progress -= rate * dt;
+          if (cp.progress <= 0) {
+            cp.progress = 0;
+            cp.capTeam = team;
+            if (cp.owner !== team) cp.owner = -1;
+          }
+        } else {
+          cp.capTeam = team;
+          cp.progress += rate * dt;
+          if (cp.progress >= 1) {
+            cp.progress = 1;
+            cp.owner = team;
+            for (const p of present[team]!) {
+              p.stats.captures++;
+              this.awardMedal(p, 'capture');
+            }
+            this.events.push({ t: 'capture', point: cp.id, team, by: present[team]!.map((p) => p.id) });
+          }
+        }
+      }
+      this.domAccum += dt;
+      while (this.domAccum >= 2) {
+        this.domAccum -= 2;
+        for (const cp of this.points) if (cp.owner >= 0) this.teamScore[cp.owner]! += 1;
+      }
+    }
+  }
+
+  private checkEnd(): void {
+    if (this.mode.id === 'training') return;
+    let winner = -1;
+    let winnerId: string | null = null;
+    let reason: 'score' | 'time' | null = null;
+    if (this.mode.teams) {
+      for (const t of [0, 1]) if (this.scoreLimit > 0 && this.teamScore[t]! >= this.scoreLimit) {
+        winner = t;
+        reason = 'score';
+      }
+    } else {
+      for (const p of this.players.values())
+        if (this.scoreLimit > 0 && p.stats.kills >= this.scoreLimit) {
+          winnerId = p.id;
+          reason = 'score';
+        }
+    }
+    if (!reason && this.timeLimit > 0 && this.time >= this.timeLimit) {
+      reason = 'time';
+      if (this.mode.teams) winner = this.teamScore[0]! > this.teamScore[1]! ? 0 : this.teamScore[1]! > this.teamScore[0]! ? 1 : -1;
+      else winnerId = this.ranking()[0]?.id ?? null;
+    }
+    if (reason) {
+      this.ended = true;
+      this.winner = winner;
+      this.winnerId = winnerId;
+      // completion + win XP
+      for (const p of this.players.values()) {
+        this.grantXp(p, 250, 'Match Complete');
+        const won = this.mode.teams ? p.team === winner : this.ranking().slice(0, 3).some((r) => r.id === p.id);
+        if (won) this.grantXp(p, 500, this.mode.teams ? 'Victory' : 'Podium');
+      }
+      this.events.push({ t: 'end', winner, winnerId, reason });
+    }
+  }
+
+  ranking(): PlayerState[] {
+    return [...this.players.values()].sort((a, b) => (this.mode.id === 'ffa' ? b.stats.kills - a.stats.kills || b.stats.score - a.stats.score : b.stats.score - a.stats.score));
+  }
+
+  drainEvents(): GameEvent[] {
+    const e = this.events;
+    this.events = [];
+    return e;
+  }
+
+  /** Line of sight between two points (shoot-through surfaces don't block sight). */
+  los(a: Vec3, b: Vec3): boolean {
+    const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    const len = Math.hypot(dx, dy, dz);
+    if (len < 0.01) return true;
+    const hit = this.world.raycast(a, { x: dx / len, y: dy / len, z: dz / len }, len, BoxFlag.SHOOT_THROUGH | BoxFlag.INVISIBLE);
+    return !hit;
+  }
+
+  aimDir(p: PlayerState): Vec3 {
+    return dirFromYawPitch(p.yaw, p.pitch);
+  }
+
+  get standHeight(): number {
+    return STAND_HEIGHT;
+  }
+
+  randomFloat(): number {
+    return this.rand();
+  }
+}
+
+export { MoveEvent };

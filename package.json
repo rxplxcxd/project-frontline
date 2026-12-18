@@ -1,0 +1,28 @@
+{
+  "name": "project-frontline",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PROJECT: FRONTLINE — browser-based modern competitive FPS (Babylon.js + Havok + Colyseus)",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @frontline/game-client",
+    "build": "npm run build -w @frontline/game-client",
+    "server": "npm run start -w @frontline/game-server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:browser": "node tests/browser/smoke.mjs",
+    "test:mp": "node tests/multiplayer/two-clients.mjs",
+    "assets": "bash scripts/build-assets.sh"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

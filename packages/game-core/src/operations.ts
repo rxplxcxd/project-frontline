@@ -1,0 +1,144 @@
+import { hashString, rng } from './math.js';
+
+/**
+ * Operations are content packages: a narrative situation that decides which factions
+ * fight where, under which atmosphere. The Scenario Director picks one per match.
+ */
+export type MapVariantId = 'storm_night' | 'fog_dawn' | 'clear_dusk' | 'overcast_day';
+
+export interface OperationDef {
+  id: string;
+  codename: string;
+  map: string;
+  variant: MapVariantId;
+  factions: [string, string];
+  /** What each side is fighting for. */
+  sideBrief: [string, string];
+  briefing: string;
+  modes: string[];
+  /** Relative frequency inside the rotation. */
+  weight: number;
+  /** ISO dates; omit for evergreen. */
+  activeFrom?: string;
+  activeTo?: string;
+  challenge: { id: string; text: string; target: number; stat: string; reward: number };
+}
+
+export const OPERATIONS: OperationDef[] = [
+  {
+    id: 'low_tide',
+    codename: 'OPERATION LOW TIDE',
+    map: 'blackwater',
+    variant: 'storm_night',
+    factions: ['mis', 'blackwake'],
+    sideBrief: ['Board the MV Halcyon Star and seize the diverted cargo before it disappears.', 'Repel the boarders. The cargo stays aboard — whatever it costs.'],
+    briefing: 'A diverted freighter, the MV Halcyon Star, ignored three hails off Cape Varden. A storm is rolling in. Maritime Interdiction has twenty minutes before the cargo goes over the side.',
+    modes: ['tdm', 'ffa', 'kc', 'dom', 'training'],
+    weight: 3,
+    challenge: { id: 'op_low_tide', text: 'Get 15 kills aboard the Halcyon Star', target: 15, stat: 'kills', reward: 600 },
+  },
+  {
+    id: 'iron_manifest',
+    codename: 'OPERATION IRON MANIFEST',
+    map: 'blackwater',
+    variant: 'fog_dawn',
+    factions: ['fcig', 'dockside'],
+    sideBrief: ['Secure the seized freighter and the evidence in its hold.', 'Recover the ledgers before the feds read them.'],
+    briefing: 'Federal agents impounded the Halcyon Star at anchor. At dawn, Dockside crews came back for the account books hidden between the containers.',
+    modes: ['tdm', 'ffa', 'kc', 'dom', 'training'],
+    weight: 2,
+    challenge: { id: 'op_iron_manifest', text: 'Land 10 headshots in Iron Manifest', target: 10, stat: 'headshots', reward: 600 },
+  },
+  {
+    id: 'salt_line',
+    codename: 'OPERATION SALT LINE',
+    map: 'blackwater',
+    variant: 'clear_dusk',
+    factions: ['atlas', 'northstar'],
+    sideBrief: ['The ship is our contract. Remove Northstar from the deck.', 'Atlas jumped our contract. Take the ship back.'],
+    briefing: 'Two contractors were hired to escort the same vessel. Nobody called legal. At dusk, the rivalry turned live-fire.',
+    modes: ['tdm', 'ffa', 'kc', 'dom', 'training'],
+    weight: 2,
+    challenge: { id: 'op_salt_line', text: 'Win 2 matches in Salt Line', target: 2, stat: 'wins', reward: 800 },
+  },
+  {
+    id: 'grey_ledger',
+    codename: 'OPERATION GREY LEDGER',
+    map: 'blackwater',
+    variant: 'overcast_day',
+    factions: ['hct', 'blackwake'],
+    sideBrief: ['Inspect every container on deck. Contraband is aboard.', 'The inspectors are too thorough. Make the paperwork go away.'],
+    briefing: 'A routine customs inspection at the outer anchorage. Then container 7-Bravo opened from the inside.',
+    modes: ['tdm', 'ffa', 'kc', 'dom', 'training'],
+    weight: 1,
+    challenge: { id: 'op_grey_ledger', text: 'Get 5 slide kills', target: 5, stat: 'slideKills', reward: 700 },
+  },
+  {
+    id: 'harbor_lights',
+    codename: 'OPERATION HARBOR LIGHTS',
+    map: 'dead_freight',
+    variant: 'fog_dawn',
+    factions: ['pmpd', 'dockside'],
+    sideBrief: ['Stop the stolen freight train before it leaves the yard.', 'The train leaves on time. Hold the yard.'],
+    briefing: 'Dockside crews hijacked a freight consist at Meridian South yard. SRD has a narrow window at first light.',
+    modes: ['tdm', 'ffa', 'kc', 'dom', 'training'],
+    weight: 2,
+    challenge: { id: 'op_harbor_lights', text: 'Get 20 kills at Dead Freight', target: 20, stat: 'kills', reward: 600 },
+  },
+  {
+    id: 'cold_front',
+    codename: 'OPERATION COLD FRONT',
+    map: 'dead_freight',
+    variant: 'overcast_day',
+    factions: ['atlas', 'northstar'],
+    sideBrief: ['Secure the yard for the client\'s cargo.', 'Same client, same cargo, our contract. Push them out.'],
+    briefing: 'The rivalry continues on land: competing escort contracts for a sealed rail shipment.',
+    modes: ['tdm', 'ffa', 'kc', 'dom', 'training'],
+    weight: 1,
+    challenge: { id: 'op_cold_front', text: 'Get 3 longshots (40m+)', target: 3, stat: 'longshots', reward: 700 },
+  },
+];
+
+export interface Scenario {
+  operation: OperationDef;
+  /** Which faction the local player / team 0 represents. */
+  teamFactions: [string, string];
+}
+
+/**
+ * Scenario Director: deterministic for a given (map, mode, rotation seed) so every
+ * client of an online match and the server agree without extra messages.
+ * The rotation seed defaults to the ISO week so the featured operation changes weekly
+ * but never forces new content.
+ */
+export function selectScenario(mapId: string, modeId: string, seed: number = weekSeed(), now = new Date()): Scenario {
+  const iso = now.toISOString().slice(0, 10);
+  const pool = OPERATIONS.filter(
+    (o) => o.map === mapId && o.modes.includes(modeId) && (!o.activeFrom || o.activeFrom <= iso) && (!o.activeTo || o.activeTo >= iso),
+  );
+  const list = pool.length ? pool : OPERATIONS.filter((o) => o.map === mapId);
+  if (!list.length) throw new Error('No operation for map ' + mapId);
+  const r = rng(seed ^ hashString(mapId + ':' + modeId))();
+  const total = list.reduce((a, o) => a + o.weight, 0);
+  let acc = 0;
+  let pick = list[0]!;
+  for (const o of list) {
+    acc += o.weight / total;
+    if (r <= acc) {
+      pick = o;
+      break;
+    }
+  }
+  // Sides swap every other rotation so nobody is stuck with one faction forever.
+  const swap = ((seed >>> 3) & 1) === 1;
+  return { operation: pick, teamFactions: swap ? [pick.factions[1], pick.factions[0]] : [pick.factions[0], pick.factions[1]] };
+}
+
+export function weekSeed(d = new Date()): number {
+  const start = Date.UTC(2026, 0, 5);
+  return Math.floor((d.getTime() - start) / (7 * 86400000)) + 1000;
+}
+
+export function getOperation(id: string): OperationDef | undefined {
+  return OPERATIONS.find((o) => o.id === id);
+}

@@ -1,0 +1,99 @@
+/**
+ * Match framework: each mode is declarative data + hooks inside Match.
+ */
+export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'training';
+
+export interface ModeDef {
+  id: ModeId;
+  name: string;
+  short: string;
+  desc: string;
+  teams: boolean;
+  scoreLimit: number;
+  timeLimit: number;
+  respawnDelay: number;
+  maxPlayers: number;
+  defaultBots: number;
+  xpMult: number;
+  /** Ranked playlists lock perspective to first person. */
+  perspective: 'fpp' | 'any';
+  icon: string;
+}
+
+export const MODES: Record<ModeId, ModeDef> = {
+  tdm: {
+    id: 'tdm',
+    name: 'Team Deathmatch',
+    short: 'TDM',
+    desc: 'Two teams, one objective: out-frag the other side. First to the score limit wins.',
+    teams: true,
+    scoreLimit: 50,
+    timeLimit: 600,
+    respawnDelay: 3.0,
+    maxPlayers: 12,
+    defaultBots: 9,
+    xpMult: 1,
+    perspective: 'any',
+    icon: '⚔',
+  },
+  ffa: {
+    id: 'ffa',
+    name: 'Free for All',
+    short: 'FFA',
+    desc: 'Everyone for themselves. Top three make the podium.',
+    teams: false,
+    scoreLimit: 25,
+    timeLimit: 600,
+    respawnDelay: 2.5,
+    maxPlayers: 10,
+    defaultBots: 7,
+    xpMult: 1.1,
+    perspective: 'any',
+    icon: '✶',
+  },
+  kc: {
+    id: 'kc',
+    name: 'Kill Confirmed',
+    short: 'KC',
+    desc: 'Kills drop ID tags. Grab enemy tags to score, grab friendly tags to deny.',
+    teams: true,
+    scoreLimit: 40,
+    timeLimit: 600,
+    respawnDelay: 3.0,
+    maxPlayers: 12,
+    defaultBots: 9,
+    xpMult: 1.15,
+    perspective: 'any',
+    icon: '◈',
+  },
+  dom: {
+    id: 'dom',
+    name: 'Domination',
+    short: 'DOM',
+    desc: 'Capture and hold the three points. Each held point scores over time.',
+    teams: true,
+    scoreLimit: 150,
+    timeLimit: 720,
+    respawnDelay: 3.5,
+    maxPlayers: 12,
+    defaultBots: 9,
+    xpMult: 1.2,
+    perspective: 'any',
+    icon: '⬢',
+  },
+  training: {
+    id: 'training',
+    name: 'Bot Training',
+    short: 'TRAIN',
+    desc: 'No limits, no pressure. Tune your loadout against bots of your chosen difficulty.',
+    teams: true,
+    scoreLimit: 0,
+    timeLimit: 0,
+    respawnDelay: 1.5,
+    maxPlayers: 12,
+    defaultBots: 5,
+    xpMult: 0.5,
+    perspective: 'any',
+    icon: '◎',
+  },
+};

@@ -1,0 +1,486 @@
+import { clamp, dampAngle, pitchTo, rng, vdist, vdist2d, wrapAngle, yawTo, type Vec3 } from './math.js';
+import { eyeHeight, Stance } from './movement.js';
+import { LinkType } from './nav.js';
+import type { Match, PlayerState } from './match.js';
+
+export type DifficultyId = 'recruit' | 'regular' | 'veteran' | 'elite' | 'specialist';
+
+export interface Difficulty {
+  id: DifficultyId;
+  name: string;
+  desc: string;
+  reaction: number;
+  aimSpeed: number;
+  aimError: number;
+  errorDecay: number;
+  fovDeg: number;
+  hearing: number;
+  headshot: number;
+  burstMin: number;
+  burstMax: number;
+  burstPause: number;
+  strafe: number;
+  cover: number;
+  viewDist: number;
+  tolerance: number;
+  teamwork: number;
+  aggression: number;
+}
+
+export const DIFFICULTIES: Record<DifficultyId, Difficulty> = {
+  recruit: { id: 'recruit', name: 'Recruit', desc: 'Slow reactions, loose aim, wanders in the open.', reaction: 0.7, aimSpeed: 2.0, aimError: 0.15, errorDecay: 0.55, fovDeg: 95, hearing: 22, headshot: 0.04, burstMin: 3, burstMax: 5, burstPause: 0.5, strafe: 0.15, cover: 0, viewDist: 50, tolerance: 2.4, teamwork: 0, aggression: 0.4 },
+  regular: { id: 'regular', name: 'Regular', desc: 'Normal reactions, uses basic cover, sticks with the team.', reaction: 0.46, aimSpeed: 3.2, aimError: 0.095, errorDecay: 0.95, fovDeg: 110, hearing: 35, headshot: 0.1, burstMin: 4, burstMax: 7, burstPause: 0.36, strafe: 0.45, cover: 0.3, viewDist: 70, tolerance: 1.8, teamwork: 0.3, aggression: 0.55 },
+  veteran: { id: 'veteran', name: 'Veteran', desc: 'Good positioning, picks targets, fights at its preferred range.', reaction: 0.33, aimSpeed: 4.4, aimError: 0.068, errorDecay: 1.35, fovDeg: 120, hearing: 45, headshot: 0.18, burstMin: 5, burstMax: 9, burstPause: 0.28, strafe: 0.65, cover: 0.6, viewDist: 85, tolerance: 1.5, teamwork: 0.55, aggression: 0.65 },
+  elite: { id: 'elite', name: 'Elite', desc: 'Sharp reactions, cover discipline and coordinated pushes.', reaction: 0.25, aimSpeed: 5.8, aimError: 0.048, errorDecay: 1.85, fovDeg: 125, hearing: 55, headshot: 0.27, burstMin: 6, burstMax: 12, burstPause: 0.22, strafe: 0.8, cover: 0.8, viewDist: 95, tolerance: 1.3, teamwork: 0.8, aggression: 0.7 },
+  specialist: { id: 'specialist', name: 'Specialist', desc: 'Demanding opponents that adapt to every situation.', reaction: 0.19, aimSpeed: 7.2, aimError: 0.036, errorDecay: 2.3, fovDeg: 130, hearing: 60, headshot: 0.36, burstMin: 8, burstMax: 14, burstPause: 0.18, strafe: 0.9, cover: 1, viewDist: 100, tolerance: 1.15, teamwork: 1, aggression: 0.8 },
+};
+
+export const DIFFICULTY_IDS: DifficultyId[] = ['recruit', 'regular', 'veteran', 'elite', 'specialist'];
+
+interface Memory {
+  pos: Vec3;
+  t: number;
+  visible: boolean;
+}
+
+type State = 'roam' | 'engage' | 'search' | 'retreat';
+
+const BOT_NAMES = [
+  'Halloran', 'Okafor', 'Varga', 'Lindqvist', 'Moreau', 'Tanaka', 'Brennan', 'Castell', 'Ivers', 'Duarte', 'Novak', 'Sato', 'Reyes', 'Kowal',
+  'Achterberg', 'Mbeki', 'Quill', 'Ferrante', 'Holm', 'Petrova', 'Dunmore', 'Arkwright', 'Vasquez', 'Nakamura', 'Calloway', 'Strand', 'Oyelaran', 'Pike',
+];
+export function botName(i: number, seed: number): string {
+  return BOT_NAMES[(i * 7 + seed) % BOT_NAMES.length]!;
+}
+
+export class BotBrain {
+  readonly d: Difficulty;
+  private rnd: () => number;
+  state: State = 'roam';
+  target: string | null = null;
+  private acquiredAt = 0;
+  private memory = new Map<string, Memory>();
+  private path: number[] = [];
+  private pathIdx = 0;
+  goal: Vec3 | null = null;
+  private repathAt = 0;
+  private nextPerceive = 0;
+  private lastNoiseT = 0;
+  private aimYaw = 0;
+  private aimPitch = 0;
+  private errYaw = 0;
+  private errPitch = 0;
+  private strafe = 1;
+  private strafeUntil = 0;
+  private crouchUntil = 0;
+  private burstLeft = 0;
+  private burstPauseUntil = 0;
+  private semiToggle = false;
+  private stuckT = 0;
+  private lastPos: Vec3 = { x: 0, y: 0, z: 0 };
+  private jumpUntil = 0;
+  private aimHead = false;
+  private lookAround = 0;
+
+  constructor(readonly id: string, diff: DifficultyId, seed: number) {
+    this.d = DIFFICULTIES[diff];
+    this.rnd = rng(seed);
+  }
+
+  onSpawn(m: Match, p: PlayerState): void {
+    this.state = 'roam';
+    this.target = null;
+    this.memory.clear();
+    this.path = [];
+    this.goal = null;
+    this.aimYaw = p.yaw;
+    this.aimPitch = 0;
+    this.repathAt = m.time;
+  }
+
+  onDamaged(m: Match, p: PlayerState, attacker: PlayerState): void {
+    // Being hit reveals the rough direction of the attacker (no wall knowledge beyond that).
+    const err = 4 * (1 - this.d.cover * 0.5);
+    this.memory.set(attacker.id, { pos: { x: attacker.move.pos.x + (this.rnd() - 0.5) * err, y: attacker.move.pos.y, z: attacker.move.pos.z + (this.rnd() - 0.5) * err }, t: m.time, visible: false });
+    if (!this.target || this.state !== 'engage') this.lookAround = m.time + 1.2;
+    void p;
+  }
+
+  update(m: Match, p: PlayerState, dt: number): void {
+    const inp = p.input;
+    inp.jump = false;
+    inp.reload = false;
+    inp.fire = false;
+    inp.sprint = false;
+    inp.crouch = false;
+    inp.ads = false;
+    const eye = m.eyePos(p);
+
+    // ---------------- perception
+    if (m.time >= this.nextPerceive) {
+      this.nextPerceive = m.time + 0.12 + this.rnd() * 0.08;
+      this.perceive(m, p, eye);
+    }
+
+    // ---------------- decide
+    const tgt = this.target ? m.players.get(this.target) : undefined;
+    const tMem = this.target ? this.memory.get(this.target) : undefined;
+    const w = p.weapons[p.current]!;
+    const lowHp = p.hp < 35;
+    if (tgt && tgt.alive && tMem?.visible) {
+      this.state = lowHp && this.d.cover > 0.5 && this.rnd() < this.d.cover * dt * 2 ? 'retreat' : this.state === 'retreat' && lowHp ? 'retreat' : 'engage';
+    } else if (this.state === 'retreat' && p.hp < 70) {
+      // keep retreating until healed
+    } else {
+      let newest: Memory | null = null;
+      let newestId: string | null = null;
+      for (const [id, mem] of this.memory) {
+        const o = m.players.get(id);
+        if (!o || !o.alive) continue;
+        if (m.time - mem.t < 5 && (!newest || mem.t > newest.t)) {
+          newest = mem;
+          newestId = id;
+        }
+      }
+      if (newest && this.d.aggression > 0.3) {
+        this.state = 'search';
+        this.target = newestId;
+        if (!this.goal || vdist(this.goal, newest.pos) > 3) this.setGoal(m, p, newest.pos);
+      } else {
+        this.state = 'roam';
+        this.target = null;
+      }
+    }
+
+    // ---------------- reload management
+    if (w.mag === 0 && w.reserve > 0 && !w.reloading) inp.reload = true;
+    if (this.state !== 'engage' && w.mag < w.def.magSize * 0.4 && w.reserve > 0 && !w.reloading) inp.reload = true;
+    // swap to sidearm when primary is dry in close combat
+    if (this.state === 'engage' && p.current === 0 && w.reloading && this.d.aggression > 0.6 && tgt && vdist(tgt.move.pos, p.move.pos) < 12) inp.slot = 1;
+    if (this.state !== 'engage' && p.current === 1 && !w.reloading) inp.slot = 0;
+    if (p.current === 1 && p.weapons[1]!.mag === 0) inp.slot = 0;
+
+    // ---------------- act
+    let moveDir: Vec3 | null = null;
+    let desiredYaw = this.aimYaw;
+    let desiredPitch = 0;
+    if (this.state === 'engage' && tgt) {
+      const dist = vdist(tgt.move.pos, p.move.pos);
+      const aimPt = {
+        x: tgt.move.pos.x + tgt.move.vel.x * 0.05,
+        y: tgt.move.pos.y + (this.aimHead ? tgt.move.height - 0.17 : tgt.move.height * 0.66),
+        z: tgt.move.pos.z + tgt.move.vel.z * 0.05,
+      };
+      desiredYaw = yawTo(eye, aimPt);
+      desiredPitch = pitchTo(eye, aimPt);
+      // errors decay while tracking
+      const decay = Math.exp(-this.d.errorDecay * dt);
+      this.errYaw *= decay;
+      this.errPitch *= decay;
+      // moving targets are harder
+      const lateral = Math.abs(tgt.move.vel.x * Math.cos(desiredYaw) - tgt.move.vel.z * Math.sin(desiredYaw));
+      this.errYaw += (this.rnd() - 0.5) * lateral * 0.004 * (1.6 - this.d.aimSpeed / 7.2);
+      const reacted = m.time - this.acquiredAt > this.d.reaction;
+      // preferred range by weapon class
+      const cls = w.def.class;
+      const [prefMin, prefMax] = cls === 'SHOTGUN' ? [0, 8] : cls === 'SMG' ? [4, 16] : cls === 'SNIPER' ? [25, 80] : cls === 'DMR' ? [15, 55] : cls === 'PISTOL' ? [3, 15] : [8, 30];
+      // strafing
+      if (m.time > this.strafeUntil) {
+        this.strafe = this.rnd() < 0.5 ? -1 : 1;
+        this.strafeUntil = m.time + 0.35 + this.rnd() * 0.9;
+        if (this.d.strafe > 0.6 && this.rnd() < 0.18 && p.move.onGround) this.crouchUntil = m.time + 0.5 + this.rnd() * 0.8;
+      }
+      const fx = Math.sin(desiredYaw), fz = Math.cos(desiredYaw);
+      const rx = Math.cos(desiredYaw), rz = -Math.sin(desiredYaw);
+      let mf = 0;
+      if (dist > prefMax) mf = 1;
+      else if (dist < prefMin) mf = -0.7;
+      const ms = this.rnd() < this.d.strafe ? this.strafe * this.d.strafe : 0;
+      if (dist > prefMax + 6) {
+        // close the distance via nav
+        if (!this.goal || vdist(this.goal, tgt.move.pos) > 6 || m.time > this.repathAt) this.setGoal(m, p, tgt.move.pos);
+        moveDir = this.followPath(m, p);
+      } else {
+        moveDir = { x: fx * mf + rx * ms, y: 0, z: fz * mf + rz * ms };
+      }
+      inp.ads = dist > 9 && cls !== 'SHOTGUN' ? true : cls === 'SNIPER';
+      if (m.time < this.crouchUntil) inp.crouch = true;
+      // firing
+      const angErr = Math.abs(wrapAngle(this.aimYaw - desiredYaw)) + Math.abs(this.aimPitch - desiredPitch);
+      const tol = Math.max(0.02, Math.atan2(0.45, dist)) * this.d.tolerance;
+      if (reacted && angErr < tol && dist < w.def.range) {
+        if (w.def.fireMode === 'auto') {
+          if (m.time >= this.burstPauseUntil) {
+            if (this.burstLeft <= 0) this.burstLeft = this.d.burstMin + Math.floor(this.rnd() * (this.d.burstMax - this.d.burstMin + 1));
+            inp.fire = true;
+            const before = w.shots;
+            void before;
+            if (w.nextFire <= m.time + dt && w.mag > 0) {
+              this.burstLeft--;
+              if (this.burstLeft <= 0) this.burstPauseUntil = m.time + this.d.burstPause * (0.6 + this.rnd() * 0.8) * (dist > 25 ? 1.5 : 1);
+            }
+          }
+        } else {
+          this.semiToggle = !this.semiToggle;
+          inp.fire = this.semiToggle && m.time >= w.nextFire;
+        }
+      }
+      // recoil compensation: bots pull down a bit while firing
+      if (inp.fire) this.aimPitch += w.def.recoil.vertical * 0.15 * (1 - this.d.aimSpeed / 10);
+    } else if (this.state === 'retreat') {
+      if (!this.goal || m.time > this.repathAt) {
+        const cover = this.findCover(m, p);
+        if (cover) this.setGoal(m, p, cover);
+      }
+      moveDir = this.followPath(m, p);
+      inp.sprint = true;
+      if (tgt) {
+        desiredYaw = yawTo(eye, tgt.move.pos);
+        desiredPitch = 0;
+      } else if (moveDir) desiredYaw = Math.atan2(moveDir.x, moveDir.z);
+      if (p.hp > 80) this.state = 'roam';
+    } else {
+      // roam / search
+      if (!this.goal || m.time > this.repathAt || (this.path.length && this.pathIdx >= this.path.length)) {
+        if (this.state === 'roam') this.setGoal(m, p, this.pickRoamGoal(m, p));
+      }
+      moveDir = this.followPath(m, p);
+      inp.sprint = this.state === 'roam' && !!moveDir;
+      if (moveDir) desiredYaw = Math.atan2(moveDir.x, moveDir.z);
+      if (this.state === 'search') {
+        const mem = this.target ? this.memory.get(this.target) : undefined;
+        if (mem && vdist(mem.pos, p.move.pos) < 18) {
+          desiredYaw = yawTo(eye, mem.pos);
+          desiredPitch = pitchTo(eye, { x: mem.pos.x, y: mem.pos.y + 1.3, z: mem.pos.z });
+          inp.sprint = false;
+          inp.ads = this.d.cover > 0.5;
+        }
+        if (mem && vdist(mem.pos, p.move.pos) < 2.5) this.memory.delete(this.target!);
+      }
+      if (m.time < this.lookAround) {
+        desiredYaw += Math.sin(m.time * 3) * 1.2;
+        inp.sprint = false;
+      }
+      desiredPitch = clamp(desiredPitch, -0.6, 0.6);
+    }
+
+    // ---------------- aim smoothing
+    const speed = this.state === 'engage' ? this.d.aimSpeed : 4.5;
+    this.aimYaw = dampAngle(this.aimYaw, desiredYaw + (this.state === 'engage' ? this.errYaw : 0), speed, dt);
+    this.aimPitch = this.aimPitch + (desiredPitch + (this.state === 'engage' ? this.errPitch : 0) - this.aimPitch) * (1 - Math.exp(-speed * dt));
+    inp.yaw = this.aimYaw;
+    inp.pitch = clamp(this.aimPitch, -1.3, 1.3);
+
+    // ---------------- movement into local axes
+    if (moveDir) {
+      const len = Math.hypot(moveDir.x, moveDir.z);
+      if (len > 0.01) {
+        const mx = moveDir.x / len, mz = moveDir.z / len;
+        const fx = Math.sin(inp.yaw), fz = Math.cos(inp.yaw);
+        const rx = Math.cos(inp.yaw), rz = -Math.sin(inp.yaw);
+        inp.fwd = clamp(mx * fx + mz * fz, -1, 1) * Math.min(1, len);
+        inp.right = clamp(mx * rx + mz * rz, -1, 1) * Math.min(1, len);
+        if (inp.sprint && inp.fwd < 0.6) inp.sprint = false;
+      } else {
+        inp.fwd = 0;
+        inp.right = 0;
+      }
+    } else {
+      inp.fwd = 0;
+      inp.right = 0;
+    }
+    if (m.time < this.jumpUntil) inp.jump = true;
+
+    // ---------------- stuck detection
+    const moved = vdist2d(p.move.pos, this.lastPos);
+    this.lastPos = { ...p.move.pos };
+    if (moveDir && (Math.abs(inp.fwd) + Math.abs(inp.right)) > 0.3 && moved < 0.4 * dt && !p.move.mantle) {
+      this.stuckT += dt;
+      if (this.stuckT > 0.6 && this.stuckT < 0.7) this.jumpUntil = m.time + 0.12;
+      if (this.stuckT > 1.6) {
+        this.stuckT = 0;
+        this.path = [];
+        this.goal = null;
+        this.strafe = -this.strafe;
+      }
+    } else this.stuckT = Math.max(0, this.stuckT - dt);
+  }
+
+  private perceive(m: Match, p: PlayerState, eye: Vec3): void {
+    const fov = Math.cos(((this.d.fovDeg / 2) * Math.PI) / 180);
+    const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+    let best: PlayerState | null = null;
+    let bestScore = Infinity;
+    for (const o of m.players.values()) {
+      if (!o.alive || !m.isEnemy(p, o)) continue;
+      const dx = o.move.pos.x - p.move.pos.x, dz = o.move.pos.z - p.move.pos.z;
+      const d = Math.hypot(dx, dz);
+      const mem = this.memory.get(o.id);
+      if (d > this.d.viewDist) {
+        if (mem) mem.visible = false;
+        continue;
+      }
+      const inFov = d < 3.5 || (dx * fx + dz * fz) / Math.max(0.01, d) > fov;
+      let visible = false;
+      if (inFov) {
+        const head = { x: o.move.pos.x, y: o.move.pos.y + o.move.height - 0.2, z: o.move.pos.z };
+        const chest = { x: o.move.pos.x, y: o.move.pos.y + o.move.height * 0.6, z: o.move.pos.z };
+        visible = m.los(eye, chest) || m.los(eye, head);
+        if (visible) this.aimHead = !m.los(eye, chest) || this.rnd() < this.d.headshot;
+      }
+      if (visible) {
+        const wasVisible = mem?.visible;
+        this.memory.set(o.id, { pos: { ...o.move.pos }, t: m.time, visible: true });
+        // threat score: distance, facing me, already my target
+        const facing = Math.cos(wrapAngle(o.yaw - yawTo(o.move.pos, p.move.pos)));
+        const score = d - (facing > 0.9 ? 8 : 0) - (this.target === o.id ? 10 : 0) + (o.hp < 50 ? -4 : 0);
+        if (score < bestScore) {
+          bestScore = score;
+          best = o;
+        }
+        if (!wasVisible && this.target !== o.id) void 0;
+      } else if (mem) mem.visible = false;
+    }
+    // team callouts: share sightings with teammates (teamwork)
+    if (best && this.d.teamwork > 0 && this.rnd() < this.d.teamwork * 0.5) {
+      for (const [bid, brain] of m.bots) {
+        if (bid === p.id) continue;
+        const mate = m.players.get(bid);
+        if (!mate || !mate.alive || m.isEnemy(p, mate)) continue;
+        if (vdist(mate.move.pos, p.move.pos) > 40) continue;
+        brain.hear(best.id, best.move.pos, m.time);
+      }
+    }
+    if (best) {
+      if (this.target !== best.id || this.state !== 'engage') {
+        this.target = best.id;
+        this.acquiredAt = m.time - (this.state === 'search' ? this.d.reaction * 0.4 : 0);
+        const dist = vdist(best.move.pos, p.move.pos);
+        const e = this.d.aimError * (0.6 + Math.min(1.2, dist / 40)) * (p.move.onGround ? 1 : 1.5);
+        this.errYaw = (this.rnd() - 0.5) * 2 * e;
+        this.errPitch = (this.rnd() - 0.5) * 1.2 * e;
+      }
+    }
+    // hearing
+    for (const n of m.noises) {
+      if (n.t <= this.lastNoiseT || n.id === p.id) continue;
+      const shooter = m.players.get(n.id);
+      if (!shooter || !m.isEnemy(p, shooter)) continue;
+      const range = this.d.hearing * (n.sup ? 0.3 : 1);
+      if (vdist(n.pos, p.move.pos) > range) continue;
+      const mem = this.memory.get(n.id);
+      if (mem?.visible) continue;
+      const err = 5;
+      this.memory.set(n.id, { pos: { x: n.pos.x + (this.rnd() - 0.5) * err, y: n.pos.y - 1.5, z: n.pos.z + (this.rnd() - 0.5) * err }, t: m.time, visible: false });
+    }
+    if (m.noises.length) this.lastNoiseT = m.noises[m.noises.length - 1]!.t;
+  }
+
+  /** Teammate callout. */
+  hear(enemyId: string, pos: Vec3, t: number): void {
+    const mem = this.memory.get(enemyId);
+    if (mem?.visible) return;
+    this.memory.set(enemyId, { pos: { ...pos }, t, visible: false });
+  }
+
+  private pickRoamGoal(m: Match, p: PlayerState): Vec3 {
+    // objectives first
+    if (m.mode.id === 'dom' && m.points.length) {
+      const opts = m.points
+        .map((cp) => ({ cp, def: m.map.capture.find((c) => c.id === cp.id)! }))
+        .filter((o) => o.cp.owner !== p.team || this.rnd() < 0.15)
+        .sort((a, b) => vdist(a.def.pos, p.move.pos) - vdist(b.def.pos, p.move.pos));
+      const pick = opts[Math.min(opts.length - 1, this.rnd() < 0.65 ? 0 : 1)];
+      if (pick) return { x: pick.def.pos.x + (this.rnd() - 0.5) * 3, y: pick.def.pos.y, z: pick.def.pos.z + (this.rnd() - 0.5) * 3 };
+    }
+    if (m.mode.id === 'kc' && m.tags.length) {
+      let best: Vec3 | null = null;
+      let bd = 30;
+      for (const t of m.tags) {
+        const d = vdist(t.pos, p.move.pos);
+        if (d < bd) {
+          bd = d;
+          best = t.pos;
+        }
+      }
+      if (best) return best;
+    }
+    // hunt the most recent memory if aggressive
+    const hs = m.map.hotspots;
+    const weights = hs.map((h) => {
+      const d = vdist(h, p.move.pos);
+      let wgt = d < 8 ? 0.1 : d < 60 ? 1.2 : 0.6;
+      // spread bots
+      for (const [bid, b] of m.bots) if (bid !== p.id && b.goal && vdist(b.goal, h) < 6) wgt *= 0.4;
+      return wgt;
+    });
+    const total = weights.reduce((a, b) => a + b, 0);
+    let r = this.rnd() * total;
+    for (let i = 0; i < hs.length; i++) {
+      r -= weights[i]!;
+      if (r <= 0) return hs[i]!;
+    }
+    return hs[0] ?? p.move.pos;
+  }
+
+  private setGoal(m: Match, p: PlayerState, goal: Vec3): void {
+    const nav = m.nav;
+    const s = nav.nearest(p.move.pos);
+    const g = nav.nearest(goal, 4);
+    this.goal = { ...goal };
+    this.repathAt = m.time + 4 + this.rnd() * 3;
+    const raw = nav.findPath(s, g);
+    if (!raw) {
+      this.path = [];
+      this.pathIdx = 0;
+      this.repathAt = m.time + 1;
+      return;
+    }
+    this.path = nav.smooth(raw);
+    this.pathIdx = 1;
+  }
+
+  private followPath(m: Match, p: PlayerState): Vec3 | null {
+    const nav = m.nav;
+    if (!this.path.length || this.pathIdx >= this.path.length) return null;
+    const node = this.path[this.pathIdx]!;
+    const np = nav.pos(node);
+    const dx = np.x - p.move.pos.x, dz = np.z - p.move.pos.z;
+    const d = Math.hypot(dx, dz);
+    const dy = np.y - p.move.pos.y;
+    if (d < 0.7 && Math.abs(dy) < 1.4) {
+      this.pathIdx++;
+      return this.followPath(m, p);
+    }
+    const prev = this.path[this.pathIdx - 1];
+    if (prev !== undefined && nav.linkType(prev, node) === LinkType.Jump && d < 1.6 && p.move.onGround) this.jumpUntil = m.time + 0.15;
+    if (dy > 0.9 && d < 1.4 && p.move.onGround) this.jumpUntil = m.time + 0.15;
+    return { x: dx / d, y: 0, z: dz / d };
+  }
+
+  private findCover(m: Match, p: PlayerState): Vec3 | null {
+    const tgt = this.target ? m.players.get(this.target) : undefined;
+    const nav = m.nav;
+    let best: Vec3 | null = null;
+    let bestD = Infinity;
+    for (let i = 0; i < 14; i++) {
+      const n = nav.randomNear(p.move.pos, 12, this.rnd);
+      if (n < 0) continue;
+      const c = nav.pos(n);
+      if (tgt) {
+        const tEye = { x: tgt.move.pos.x, y: tgt.move.pos.y + eyeHeight(tgt.move.stance), z: tgt.move.pos.z };
+        if (m.los(tEye, { x: c.x, y: c.y + 1.2, z: c.z })) continue;
+      }
+      const d = vdist(c, p.move.pos);
+      if (d < bestD) {
+        bestD = d;
+        best = c;
+      }
+    }
+    return best;
+  }
+
+  get stanceHint(): Stance {
+    return Stance.Stand;
+  }
+}

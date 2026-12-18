@@ -1,0 +1,306 @@
+import type { Vec3 } from './math.js';
+import { BoxFlag, type CollisionWorld } from './world.js';
+import type { MapDef } from './maps/types.js';
+
+/**
+ * Navigation grid generated automatically from the collision world.
+ * Nodes live on walkable box tops (multi-level), edges are walk / jump(mantle) / drop links.
+ */
+export enum LinkType {
+  Walk = 0,
+  Jump = 1,
+  Drop = 2,
+}
+
+export class NavGrid {
+  readonly cell: number;
+  readonly x0: number;
+  readonly z0: number;
+  readonly nx: number;
+  readonly nz: number;
+  readonly px: number[] = [];
+  readonly py: number[] = [];
+  readonly pz: number[] = [];
+  /** adjacency: for node i -> list of [neighbor, linkType] packed */
+  readonly adj: Int32Array[] = [];
+  readonly linkTypes: Uint8Array[] = [];
+  private cells = new Map<number, number[]>();
+
+  constructor(private world: CollisionWorld, map: MapDef, cell = 1.0) {
+    this.cell = cell;
+    this.x0 = map.bounds.min.x;
+    this.z0 = map.bounds.min.z;
+    this.nx = Math.ceil((map.bounds.max.x - map.bounds.min.x) / cell);
+    this.nz = Math.ceil((map.bounds.max.z - map.bounds.min.z) / cell);
+    this.build(map);
+  }
+
+  private key(ix: number, iz: number): number {
+    return ix * 10000 + iz;
+  }
+
+  cellOf(x: number, z: number): [number, number] {
+    return [Math.floor((x - this.x0) / this.cell), Math.floor((z - this.z0) / this.cell)];
+  }
+
+  private build(map: MapDef): void {
+    const w = this.world;
+    const r = 0.3;
+    const tmpAdj: { n: number; t: LinkType }[][] = [];
+    for (let ix = 0; ix < this.nx; ix++) {
+      for (let iz = 0; iz < this.nz; iz++) {
+        const x = this.x0 + (ix + 0.5) * this.cell;
+        const z = this.z0 + (iz + 0.5) * this.cell;
+        const col = w.query(x - r, map.bounds.min.y, z - r, x + r, map.bounds.max.y, z + r);
+        const tops: number[] = [];
+        for (const b of col) {
+          if (b.flags & (BoxFlag.NO_WALK | BoxFlag.INVISIBLE)) continue;
+          // the box must contain the cell centre
+          if (b.max.x < x || b.min.x > x || b.max.z < z || b.min.z > z) continue;
+          tops.push(b.max.y);
+        }
+        tops.sort((a, b) => b - a);
+        const uniq: number[] = [];
+        for (const h of tops) if (!uniq.some((t) => Math.abs(t - h) < 0.3)) uniq.push(h);
+        for (const h of uniq) {
+          if (w.overlaps(x - 0.2, h + 0.5, z - 0.2, x + 0.2, h + 1.7, z + 0.2)) continue;
+          // the standing space itself must be free (rejects tops buried under slabs)
+          if (w.overlaps(x - 0.01, h + 0.03, z - 0.01, x + 0.01, h + 0.45, z + 0.01)) continue;
+          const id = this.px.length;
+          this.px.push(x);
+          this.py.push(h);
+          this.pz.push(z);
+          tmpAdj.push([]);
+          const k = this.key(ix, iz);
+          let arr = this.cells.get(k);
+          if (!arr) this.cells.set(k, (arr = []));
+          arr.push(id);
+        }
+      }
+    }
+    // edges
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
+    for (let i = 0; i < this.px.length; i++) {
+      const [ix, iz] = this.cellOf(this.px[i]!, this.pz[i]!);
+      for (const [dx, dz] of dirs) {
+        const ns = this.cells.get(this.key(ix + dx, iz + dz));
+        if (!ns) continue;
+        for (const j of ns) {
+          const dy = this.py[j]! - this.py[i]!;
+          const mx = (this.px[i]! + this.px[j]!) / 2, mz = (this.pz[i]! + this.pz[j]!) / 2;
+          const hi = Math.max(this.py[i]!, this.py[j]!);
+          const diag = dx !== 0 && dz !== 0;
+          const lo = Math.min(this.py[i]!, this.py[j]!);
+          const stairLike = Math.abs(dy) > 0.55 && Math.abs(dy) <= 1.15 && (() => {
+            const g = w.groundHeight(mx, mz, hi + 0.05, 1.3, 0.12);
+            return g !== null && g > lo + 0.15 && g < hi - 0.05;
+          })();
+          if (Math.abs(dy) <= 0.55 || stairLike) {
+            // walkable – check headroom at midpoint and that there is floor between
+            if (w.overlaps(mx - 0.22, hi + 0.5, mz - 0.22, mx + 0.22, hi + 1.6, mz + 0.22)) continue;
+            const g = w.groundHeight(mx, mz, hi + 0.1, Math.abs(dy) + 0.5, 0.05);
+            if (g === null) continue;
+            if (diag) {
+              // avoid cutting corners
+              const ax = this.px[i]! + dx * this.cell * 0.5, az = this.pz[i]!;
+              const bx = this.px[i]!, bz = this.pz[i]! + dz * this.cell * 0.5;
+              if (w.overlaps(ax - 0.2, hi + 0.3, az - 0.2, ax + 0.2, hi + 1.5, az + 0.2)) continue;
+              if (w.overlaps(bx - 0.2, hi + 0.3, bz - 0.2, bx + 0.2, hi + 1.5, bz + 0.2)) continue;
+            }
+            tmpAdj[i]!.push({ n: j, t: LinkType.Walk });
+          } else if (dy > 0.55 && dy <= 1.5 && !diag) {
+            // mantle up: need clearance above start for the jump
+            if (w.overlaps(this.px[i]! - r, this.py[i]! + 0.1, this.pz[i]! - r, this.px[i]! + r, this.py[j]! + 1.7, this.pz[i]! + r)) continue;
+            tmpAdj[i]!.push({ n: j, t: LinkType.Jump });
+          } else if (dy < -0.55 && dy >= -3.2 && !diag) {
+            if (w.overlaps(this.px[j]! - r, this.py[j]! + 0.1, this.pz[j]! - r, this.px[j]! + r, this.py[i]! + 1.6, this.pz[j]! + r)) continue;
+            tmpAdj[i]!.push({ n: j, t: LinkType.Drop });
+          }
+        }
+      }
+    }
+    for (const list of tmpAdj) {
+      this.adj.push(Int32Array.from(list.map((l) => l.n)));
+      this.linkTypes.push(Uint8Array.from(list.map((l) => l.t)));
+    }
+  }
+
+  get size(): number {
+    return this.px.length;
+  }
+
+  pos(i: number): Vec3 {
+    return { x: this.px[i]!, y: this.py[i]!, z: this.pz[i]! };
+  }
+
+  /** Nearest node to a point (searching neighbouring cells, preferring similar height). */
+  nearest(p: Vec3, maxRing = 3): number {
+    const [cx, cz] = this.cellOf(p.x, p.z);
+    let best = -1;
+    let bestD = Infinity;
+    for (let ring = 0; ring <= maxRing; ring++) {
+      for (let dx = -ring; dx <= ring; dx++)
+        for (let dz = -ring; dz <= ring; dz++) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) !== ring) continue;
+          const ns = this.cells.get(this.key(cx + dx, cz + dz));
+          if (!ns) continue;
+          for (const n of ns) {
+            const dy = this.py[n]! - p.y;
+            if (dy > 0.8) continue;
+            const d = Math.hypot(this.px[n]! - p.x, this.pz[n]! - p.z) + Math.abs(dy) * 3;
+            if (d < bestD) {
+              bestD = d;
+              best = n;
+            }
+          }
+        }
+      if (best >= 0 && ring >= 1) break;
+    }
+    return best;
+  }
+
+  /** A* returning node indices (start..goal) or null. */
+  findPath(start: number, goal: number, maxIter = 60000): number[] | null {
+    if (start < 0 || goal < 0) return null;
+    if (start === goal) return [start];
+    const n = this.px.length;
+    const g = new Float32Array(n).fill(Infinity);
+    const came = new Int32Array(n).fill(-1);
+    const closed = new Uint8Array(n);
+    const heap = new MinHeap();
+    const gx = this.px[goal]!, gy = this.py[goal]!, gz = this.pz[goal]!;
+    const h = (i: number) => Math.hypot(this.px[i]! - gx, this.pz[i]! - gz) + Math.abs(this.py[i]! - gy);
+    g[start] = 0;
+    heap.push(start, h(start));
+    let iter = 0;
+    while (heap.size && iter++ < maxIter) {
+      const cur = heap.pop();
+      if (cur === goal) {
+        const path: number[] = [];
+        for (let c = goal; c !== -1; c = came[c]!) path.push(c);
+        return path.reverse();
+      }
+      if (closed[cur]) continue;
+      closed[cur] = 1;
+      const nb = this.adj[cur]!;
+      const lt = this.linkTypes[cur]!;
+      for (let k = 0; k < nb.length; k++) {
+        const nn = nb[k]!;
+        if (closed[nn]) continue;
+        const step = Math.hypot(this.px[nn]! - this.px[cur]!, this.pz[nn]! - this.pz[cur]!) + Math.abs(this.py[nn]! - this.py[cur]!) * 0.5;
+        const cost = step * (lt[k] === LinkType.Jump ? 2.5 : lt[k] === LinkType.Drop ? 1.3 : 1);
+        const ng = g[cur]! + cost;
+        if (ng < g[nn]!) {
+          g[nn] = ng;
+          came[nn] = cur;
+          heap.push(nn, ng + h(nn));
+        }
+      }
+    }
+    return null;
+  }
+
+  linkType(a: number, b: number): LinkType {
+    const nb = this.adj[a];
+    if (!nb) return LinkType.Walk;
+    for (let k = 0; k < nb.length; k++) if (nb[k] === b) return this.linkTypes[a]![k] as LinkType;
+    return LinkType.Walk;
+  }
+
+  /** Remove intermediate waypoints where a straight walk is possible. */
+  smooth(path: number[]): number[] {
+    if (path.length <= 2) return path;
+    const out = [path[0]!];
+    let anchor = 0;
+    for (let i = 2; i < path.length; i++) {
+      const lt = this.linkType(path[i - 1]!, path[i]!);
+      if (lt !== LinkType.Walk || !this.straightWalkable(path[anchor]!, path[i]!)) {
+        out.push(path[i - 1]!);
+        anchor = i - 1;
+      }
+    }
+    out.push(path[path.length - 1]!);
+    return out;
+  }
+
+  private straightWalkable(a: number, b: number): boolean {
+    const ax = this.px[a]!, ay = this.py[a]!, az = this.pz[a]!;
+    const bx = this.px[b]!, by = this.py[b]!, bz = this.pz[b]!;
+    const d = Math.hypot(bx - ax, bz - az);
+    const steps = Math.ceil(d / 0.5);
+    let lastY = ay;
+    for (let s = 1; s < steps; s++) {
+      const t = s / steps;
+      const x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+      const [cx, cz] = this.cellOf(x, z);
+      const ns = this.cells.get(this.key(cx, cz));
+      if (!ns) return false;
+      let ok = false;
+      for (const n of ns) {
+        if (Math.abs(this.py[n]! - lastY) <= 0.6) {
+          lastY = this.py[n]!;
+          ok = true;
+          break;
+        }
+      }
+      if (!ok) return false;
+    }
+    return Math.abs(lastY - by) <= 0.6;
+  }
+
+  /** Random node within radius of a point. */
+  randomNear(p: Vec3, radius: number, rnd: () => number): number {
+    for (let tries = 0; tries < 20; tries++) {
+      const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * radius;
+      const n = this.nearest({ x: p.x + Math.cos(a) * r, y: p.y + 0.5, z: p.z + Math.sin(a) * r }, 2);
+      if (n >= 0) return n;
+    }
+    return this.nearest(p);
+  }
+}
+
+class MinHeap {
+  private ids: number[] = [];
+  private keys: number[] = [];
+  get size(): number {
+    return this.ids.length;
+  }
+  push(id: number, key: number): void {
+    this.ids.push(id);
+    this.keys.push(key);
+    let i = this.ids.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this.keys[p]! <= this.keys[i]!) break;
+      this.swap(i, p);
+      i = p;
+    }
+  }
+  pop(): number {
+    const top = this.ids[0]!;
+    const lastId = this.ids.pop()!;
+    const lastKey = this.keys.pop()!;
+    if (this.ids.length) {
+      this.ids[0] = lastId;
+      this.keys[0] = lastKey;
+      let i = 0;
+      for (;;) {
+        const l = i * 2 + 1, r = l + 1;
+        let m = i;
+        if (l < this.ids.length && this.keys[l]! < this.keys[m]!) m = l;
+        if (r < this.ids.length && this.keys[r]! < this.keys[m]!) m = r;
+        if (m === i) break;
+        this.swap(i, m);
+        i = m;
+      }
+    }
+    return top;
+  }
+  private swap(a: number, b: number): void {
+    const ti = this.ids[a]!, tk = this.keys[a]!;
+    this.ids[a] = this.ids[b]!;
+    this.keys[a] = this.keys[b]!;
+    this.ids[b] = ti;
+    this.keys[b] = tk;
+  }
+}

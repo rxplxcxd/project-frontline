@@ -1,0 +1,447 @@
+import { clamp, type Vec3 } from './math.js';
+import { BoxFlag, type CollisionWorld, type SurfaceMaterial } from './world.js';
+
+export const PLAYER_RADIUS = 0.34;
+export const STAND_HEIGHT = 1.8;
+export const CROUCH_HEIGHT = 1.25;
+export const SLIDE_HEIGHT = 1.0;
+export const EYE_STAND = 1.62;
+export const EYE_CROUCH = 1.1;
+export const EYE_SLIDE = 0.82;
+
+export enum Stance {
+  Stand = 0,
+  Crouch = 1,
+  Slide = 2,
+}
+
+export interface MoveTuning {
+  walkSpeed: number;
+  sprintSpeed: number;
+  crouchSpeed: number;
+  adsMult: number;
+  groundAccel: number;
+  airAccel: number;
+  friction: number;
+  stopSpeed: number;
+  gravity: number;
+  jumpVelocity: number;
+  stepHeight: number;
+  slideBoost: number;
+  slideFriction: number;
+  slideDuration: number;
+  slideCooldown: number;
+  slideMinSpeed: number;
+}
+
+export const DEFAULT_TUNING: MoveTuning = {
+  walkSpeed: 5.3,
+  sprintSpeed: 7.7,
+  crouchSpeed: 2.9,
+  adsMult: 0.62,
+  groundAccel: 11,
+  airAccel: 2.2,
+  friction: 7.5,
+  stopSpeed: 2.2,
+  gravity: 21,
+  jumpVelocity: 7.0,
+  stepHeight: 0.55,
+  slideBoost: 9.8,
+  slideFriction: 1.55,
+  slideDuration: 0.85,
+  slideCooldown: 0.55,
+  slideMinSpeed: 6.0,
+};
+
+export interface MoveInput {
+  /** -1..1 */
+  fwd: number;
+  /** -1..1 */
+  right: number;
+  jump: boolean;
+  crouch: boolean;
+  sprint: boolean;
+  ads: boolean;
+  yaw: number;
+  pitch: number;
+}
+
+export const emptyInput = (): MoveInput => ({ fwd: 0, right: 0, jump: false, crouch: false, sprint: false, ads: false, yaw: 0, pitch: 0 });
+
+export interface MantleState {
+  t: number;
+  dur: number;
+  fromX: number;
+  fromY: number;
+  fromZ: number;
+  toX: number;
+  toY: number;
+  toZ: number;
+  topY: number;
+  vault: boolean;
+}
+
+export interface MoveState {
+  pos: Vec3;
+  vel: Vec3;
+  onGround: boolean;
+  groundMat: SurfaceMaterial;
+  slippery: boolean;
+  stance: Stance;
+  height: number;
+  slideT: number;
+  slideCd: number;
+  jumpHeld: boolean;
+  crouchHeld: boolean;
+  sprinting: boolean;
+  airTime: number;
+  mantle: MantleState | null;
+  /** Last frame's landing impact speed (for camera/audio). */
+  landSpeed: number;
+}
+
+export enum MoveEvent {
+  None = 0,
+  Jump = 1,
+  Land = 2,
+  SlideStart = 4,
+  Mantle = 8,
+  Vault = 16,
+}
+
+export function createMoveState(pos: Vec3): MoveState {
+  return {
+    pos: { ...pos },
+    vel: { x: 0, y: 0, z: 0 },
+    onGround: false,
+    groundMat: 'metal',
+    slippery: false,
+    stance: Stance.Stand,
+    height: STAND_HEIGHT,
+    slideT: 0,
+    slideCd: 0,
+    jumpHeld: false,
+    crouchHeld: false,
+    sprinting: false,
+    airTime: 0,
+    mantle: null,
+    landSpeed: 0,
+  };
+}
+
+export function stanceHeight(s: Stance): number {
+  return s === Stance.Stand ? STAND_HEIGHT : s === Stance.Crouch ? CROUCH_HEIGHT : SLIDE_HEIGHT;
+}
+export function eyeHeight(s: Stance): number {
+  return s === Stance.Stand ? EYE_STAND : s === Stance.Crouch ? EYE_CROUCH : EYE_SLIDE;
+}
+
+function fits(world: CollisionWorld, x: number, y: number, z: number, h: number): boolean {
+  const r = PLAYER_RADIUS;
+  return !world.overlaps(x - r, y, z - r, x + r, y + h, z + r);
+}
+
+/**
+ * Advances one movement step. Pure function of (state, input, dt, world): identical on
+ * client (prediction) and server (authority). Returns a bitmask of MoveEvent.
+ */
+export function stepMovement(
+  s: MoveState,
+  inp: MoveInput,
+  dt: number,
+  world: CollisionWorld,
+  speedMult = 1,
+  t: MoveTuning = DEFAULT_TUNING,
+): number {
+  let ev = MoveEvent.None;
+  s.landSpeed = 0;
+  if (s.slideCd > 0) s.slideCd -= dt;
+
+  const fwdX = Math.sin(inp.yaw), fwdZ = Math.cos(inp.yaw);
+  const rightX = Math.cos(inp.yaw), rightZ = -Math.sin(inp.yaw);
+
+  const jumpPressed = inp.jump && !s.jumpHeld;
+  const crouchPressed = inp.crouch && !s.crouchHeld;
+  s.jumpHeld = inp.jump;
+  s.crouchHeld = inp.crouch;
+
+  // ---- Mantle in progress: scripted, collision-free interpolation ----
+  if (s.mantle) {
+    const m = s.mantle;
+    m.t += dt;
+    const k = clamp(m.t / m.dur, 0, 1);
+    const up = clamp(k / 0.55, 0, 1);
+    const fw = clamp((k - 0.3) / 0.7, 0, 1);
+    const eUp = 1 - (1 - up) * (1 - up);
+    const eFw = fw * fw * (3 - 2 * fw);
+    if (m.vault) {
+      // arc over the obstacle and land on the far side
+      const arc = Math.sin(k * Math.PI);
+      s.pos.x = m.fromX + (m.toX - m.fromX) * eFw;
+      s.pos.z = m.fromZ + (m.toZ - m.fromZ) * eFw;
+      s.pos.y = Math.max(m.fromY + (m.toY - m.fromY) * k, m.fromY + (m.topY + 0.05 - m.fromY) * Math.min(1, arc * 1.6));
+    } else {
+      s.pos.x = m.fromX + (m.toX - m.fromX) * eFw;
+      s.pos.z = m.fromZ + (m.toZ - m.fromZ) * eFw;
+      s.pos.y = m.fromY + (m.toY - m.fromY) * eUp;
+    }
+    if (k >= 1) {
+      s.mantle = null;
+      s.pos.x = m.toX;
+      s.pos.y = m.toY;
+      s.pos.z = m.toZ;
+      const carry = m.vault ? 5.6 : 3.4;
+      s.vel.x = fwdX * carry;
+      s.vel.z = fwdZ * carry;
+      s.vel.y = 0;
+      s.onGround = true;
+    }
+    return ev;
+  }
+
+  // ---- Stance ----
+  const speed2d = Math.hypot(s.vel.x, s.vel.z);
+  const wantsSprint = inp.sprint && inp.fwd > 0.3 && !inp.ads && s.stance !== Stance.Slide;
+  if (s.stance === Stance.Slide) {
+    s.slideT -= dt;
+    const endSlide = s.slideT <= 0 || speed2d < 3.2 || !s.onGround;
+    if (endSlide) {
+      s.stance = inp.crouch ? Stance.Crouch : Stance.Stand;
+      if (s.stance === Stance.Stand && !fits(world, s.pos.x, s.pos.y, s.pos.z, STAND_HEIGHT)) s.stance = Stance.Crouch;
+      s.slideCd = t.slideCooldown;
+    }
+  } else if (crouchPressed && s.onGround && (s.sprinting || speed2d > t.walkSpeed + 0.6) && s.slideCd <= 0 && speed2d >= t.slideMinSpeed * 0.8) {
+    // Slide: keep momentum along current velocity and boost.
+    s.stance = Stance.Slide;
+    s.slideT = t.slideDuration * (s.slippery ? 1.25 : 1);
+    const boost = Math.max(speed2d, t.slideBoost);
+    const nx = speed2d > 0.1 ? s.vel.x / speed2d : fwdX;
+    const nz = speed2d > 0.1 ? s.vel.z / speed2d : fwdZ;
+    s.vel.x = nx * boost;
+    s.vel.z = nz * boost;
+    ev |= MoveEvent.SlideStart;
+  } else if (inp.crouch && !wantsSprint) {
+    s.stance = Stance.Crouch;
+  } else if (s.stance === Stance.Crouch && (!inp.crouch || wantsSprint)) {
+    if (fits(world, s.pos.x, s.pos.y, s.pos.z, STAND_HEIGHT)) s.stance = Stance.Stand;
+  }
+  s.height = stanceHeight(s.stance);
+  s.sprinting = wantsSprint && s.stance === Stance.Stand;
+
+  // ---- Jump / mantle / vault ----
+  if (jumpPressed || (inp.jump && !s.onGround && inp.fwd > 0.2)) {
+    const m = tryMantle(s, world, fwdX, fwdZ, jumpPressed && s.onGround);
+    if (m) {
+      s.mantle = m;
+      s.stance = Stance.Stand;
+      s.height = STAND_HEIGHT;
+      s.vel.x = s.vel.y = s.vel.z = 0;
+      return ev | (m.vault ? MoveEvent.Vault : MoveEvent.Mantle);
+    }
+  }
+  if (jumpPressed && s.onGround) {
+    if (s.stance === Stance.Crouch) {
+      if (fits(world, s.pos.x, s.pos.y, s.pos.z, STAND_HEIGHT)) s.stance = Stance.Stand;
+    } else {
+      // slide-jump keeps momentum, standing jump is normal
+      if (s.stance === Stance.Slide) s.stance = Stance.Stand;
+      s.vel.y = t.jumpVelocity;
+      s.onGround = false;
+      ev |= MoveEvent.Jump;
+    }
+    s.height = stanceHeight(s.stance);
+  }
+
+  // ---- Horizontal acceleration ----
+  let wx = fwdX * inp.fwd + rightX * inp.right;
+  let wz = fwdZ * inp.fwd + rightZ * inp.right;
+  const wl = Math.hypot(wx, wz);
+  if (wl > 1) {
+    wx /= wl;
+    wz /= wl;
+  }
+  const wishLen = Math.min(1, wl);
+  let maxSpeed = s.stance === Stance.Crouch ? t.crouchSpeed : s.sprinting ? t.sprintSpeed : t.walkSpeed;
+  if (inp.ads && !s.sprinting) maxSpeed *= t.adsMult;
+  maxSpeed *= speedMult;
+  // Strafing / backpedal while sprinting is not allowed – keep forward feel snappy.
+  if (inp.fwd < 0) maxSpeed *= 0.9;
+
+  if (s.onGround) {
+    const fric = s.stance === Stance.Slide ? t.slideFriction : t.friction * (s.slippery ? 0.7 : 1);
+    const sp = Math.hypot(s.vel.x, s.vel.z);
+    if (sp > 1e-4) {
+      const control = Math.max(sp, s.stance === Stance.Slide ? 0 : t.stopSpeed);
+      const drop = control * fric * dt;
+      const ns = Math.max(0, sp - drop) / sp;
+      s.vel.x *= ns;
+      s.vel.z *= ns;
+    }
+    if (s.stance !== Stance.Slide) {
+      accelerate(s, wx, wz, maxSpeed * wishLen, t.groundAccel * (s.slippery ? 0.8 : 1), dt);
+    } else {
+      // gentle steering during slides
+      accelerate(s, wx, wz, 2.0 * wishLen, 3.0, dt);
+    }
+  } else {
+    accelerate(s, wx, wz, maxSpeed * wishLen, t.airAccel, dt);
+  }
+
+  // ---- Gravity ----
+  if (!s.onGround) s.vel.y -= t.gravity * dt;
+  else if (s.vel.y < 0) s.vel.y = 0;
+
+  // ---- Integrate with collision (substepped axis-separated) ----
+  const wasGround = s.onGround;
+  const fallSpeed = -s.vel.y;
+  const dx = s.vel.x * dt, dy = s.vel.y * dt, dz = s.vel.z * dt;
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) / 0.25));
+  let grounded = false;
+  for (let i = 0; i < n; i++) {
+    moveHorizontal(s, world, dx / n, 0, wasGround, t.stepHeight);
+    moveHorizontal(s, world, 0, dz / n, wasGround, t.stepHeight);
+    if (moveVertical(s, world, dy / n)) grounded = true;
+  }
+  // ground probe & snap
+  const r = PLAYER_RADIUS - 0.02;
+  if (!grounded && s.vel.y <= 0.01) {
+    const g = world.groundHeight(s.pos.x, s.pos.z, s.pos.y + 0.05, wasGround ? t.stepHeight + 0.05 : 0.06, r);
+    if (g !== null && s.pos.y - g <= (wasGround ? t.stepHeight + 0.05 : 0.06)) {
+      s.pos.y = g;
+      grounded = true;
+    }
+  }
+  if (grounded) {
+    const below = world.query(s.pos.x - r, s.pos.y - 0.08, s.pos.z - r, s.pos.x + r, s.pos.y + 0.01, s.pos.z + r);
+    let top = -Infinity;
+    for (const b of below) {
+      if (b.max.y > top) {
+        top = b.max.y;
+        s.groundMat = b.mat;
+        s.slippery = (b.flags & BoxFlag.SLIPPERY) !== 0;
+      }
+    }
+    if (s.vel.y < 0) s.vel.y = 0;
+  }
+  if (grounded && !wasGround) {
+    s.landSpeed = fallSpeed;
+    if (fallSpeed > 3) ev |= MoveEvent.Land;
+  }
+  s.onGround = grounded;
+  s.airTime = grounded ? 0 : s.airTime + dt;
+  return ev;
+}
+
+function accelerate(s: MoveState, wx: number, wz: number, wishSpeed: number, accel: number, dt: number): void {
+  if (wishSpeed <= 0) return;
+  const cur = s.vel.x * wx + s.vel.z * wz;
+  const add = wishSpeed - cur;
+  if (add <= 0) return;
+  const a = Math.min(accel * dt * wishSpeed, add);
+  s.vel.x += wx * a;
+  s.vel.z += wz * a;
+}
+
+function moveHorizontal(s: MoveState, world: CollisionWorld, dx: number, dz: number, canStep: boolean, stepH: number): void {
+  if (dx === 0 && dz === 0) return;
+  const r = PLAYER_RADIUS;
+  const h = s.height;
+  const nx = s.pos.x + dx, nz = s.pos.z + dz;
+  const hits = world.query(nx - r, s.pos.y, nz - r, nx + r, s.pos.y + h, nz + r);
+  if (hits.length === 0) {
+    s.pos.x = nx;
+    s.pos.z = nz;
+    return;
+  }
+  // try step up
+  if (canStep) {
+    let maxTop = -Infinity;
+    for (const b of hits) maxTop = Math.max(maxTop, b.max.y);
+    const rise = maxTop - s.pos.y;
+    if (rise > 0 && rise <= stepH && fits(world, nx, maxTop + 0.001, nz, h)) {
+      s.pos.x = nx;
+      s.pos.z = nz;
+      s.pos.y = maxTop + 0.001;
+      return;
+    }
+  }
+  // resolve against blocking boxes along the moving axis
+  if (dx !== 0) {
+    let x = nx;
+    for (const b of hits) {
+      if (dx > 0) x = Math.min(x, b.min.x - r - 1e-4);
+      else x = Math.max(x, b.max.x + r + 1e-4);
+    }
+    s.pos.x = x;
+    s.vel.x = 0;
+  } else {
+    let z = nz;
+    for (const b of hits) {
+      if (dz > 0) z = Math.min(z, b.min.z - r - 1e-4);
+      else z = Math.max(z, b.max.z + r + 1e-4);
+    }
+    s.pos.z = z;
+    s.vel.z = 0;
+  }
+}
+
+/** Returns true if landed on something. */
+function moveVertical(s: MoveState, world: CollisionWorld, dy: number): boolean {
+  if (dy === 0) return false;
+  const r = PLAYER_RADIUS;
+  const ny = s.pos.y + dy;
+  const hits = world.query(s.pos.x - r, ny, s.pos.z - r, s.pos.x + r, ny + s.height, s.pos.z + r);
+  if (hits.length === 0) {
+    s.pos.y = ny;
+    return false;
+  }
+  if (dy < 0) {
+    let y = ny;
+    for (const b of hits) y = Math.max(y, b.max.y);
+    s.pos.y = y + 1e-4;
+    s.vel.y = 0;
+    return true;
+  }
+  let y = ny;
+  for (const b of hits) y = Math.min(y, b.min.y - s.height);
+  s.pos.y = Math.min(s.pos.y, y - 1e-4);
+  s.vel.y = Math.min(0, s.vel.y);
+  return false;
+}
+
+/** Ledge detection for mantling and vaulting. */
+function tryMantle(s: MoveState, world: CollisionWorld, fx: number, fz: number, fromGround: boolean): MantleState | null {
+  const r = PLAYER_RADIUS;
+  // There must be something blocking directly in front at knee/chest height.
+  const probe = r + 0.45;
+  const px = s.pos.x + fx * probe, pz = s.pos.z + fz * probe;
+  const maxRise = fromGround ? 2.2 : 1.7;
+  const minRise = fromGround ? 0.55 : 0.25;
+  const top = world.groundHeight(px, pz, s.pos.y + maxRise + 0.05, maxRise + 0.05, 0.12);
+  if (top === null) return null;
+  const rise = top - s.pos.y;
+  if (rise < minRise || rise > maxRise) return null;
+  // blocked in front (i.e. this really is an obstacle, not a slope we can walk)
+  if (!world.overlaps(px - 0.1, s.pos.y + 0.05, pz - 0.1, px + 0.1, top - 0.02, pz + 0.1)) return null;
+  // headroom above our current position up to ledge height
+  if (!fits(world, s.pos.x, s.pos.y, s.pos.z, Math.max(s.height, rise + 0.9))) return null;
+
+  // Vault: thin obstacle up to 1.3m with free floor on the far side at similar height.
+  if (rise <= 1.3) {
+    for (const d of [1.35, 1.75]) {
+      const vx = s.pos.x + fx * (r + d), vz = s.pos.z + fz * (r + d);
+      const floor = world.groundHeight(vx, vz, s.pos.y + 0.6, 1.5, 0.2);
+      if (floor !== null && Math.abs(floor - s.pos.y) < 0.6 && fits(world, vx, floor + 0.01, vz, STAND_HEIGHT)) {
+        // clear path over the top?
+        const midx = s.pos.x + fx * (r + d * 0.5), midz = s.pos.z + fz * (r + d * 0.5);
+        if (!fits(world, midx, top + 0.02, midz, 0.9)) break;
+        return { t: 0, dur: 0.42, fromX: s.pos.x, fromY: s.pos.y, fromZ: s.pos.z, toX: vx, toY: floor + 0.001, toZ: vz, topY: top, vault: true };
+      }
+    }
+  }
+  // Mantle onto the ledge
+  const tx = s.pos.x + fx * (r + 0.55), tz = s.pos.z + fz * (r + 0.55);
+  if (!fits(world, tx, top + 0.01, tz, CROUCH_HEIGHT)) return null;
+  const dur = 0.26 + rise * 0.12;
+  return { t: 0, dur, fromX: s.pos.x, fromY: s.pos.y, fromZ: s.pos.z, toX: tx, toY: top + 0.001, toZ: tz, topY: top, vault: false };
+}

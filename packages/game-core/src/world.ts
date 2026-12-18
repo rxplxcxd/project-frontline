@@ -1,0 +1,249 @@
+import type { Vec3 } from './math.js';
+
+export type SurfaceMaterial =
+  | 'metal'
+  | 'grate'
+  | 'concrete'
+  | 'asphalt'
+  | 'wood'
+  | 'water'
+  | 'carpet'
+  | 'tile'
+  | 'sand'
+  | 'grass'
+  | 'gravel'
+  | 'snow'
+  | 'mud'
+  | 'glass'
+  | 'rubber';
+
+/** Collision flags. */
+export const BoxFlag = {
+  NONE: 0,
+  /** Bullets pass through (e.g. chain-link, railing gaps). */
+  SHOOT_THROUGH: 1,
+  /** Blocks movement only for players, invisible (e.g. map bounds). */
+  INVISIBLE: 2,
+  /** Slippery surface (wet metal / ice) – reduces friction. */
+  SLIPPERY: 4,
+  /** Not part of nav generation as walkable (e.g. railing tops). */
+  NO_WALK: 8,
+  /** Can be penetrated by bullets with damage reduction (thin wood, sheet metal). */
+  PENETRABLE: 16,
+} as const;
+
+export interface Box {
+  min: Vec3;
+  max: Vec3;
+  mat: SurfaceMaterial;
+  flags: number;
+}
+
+export interface RayHit {
+  t: number;
+  point: Vec3;
+  normal: Vec3;
+  box: Box;
+}
+
+const CELL = 4;
+
+/**
+ * Static collision world made of axis-aligned boxes in a 2D (XZ) spatial hash.
+ * Shared by client prediction, server authority, bots and nav generation,
+ * so every system agrees on what is solid.
+ */
+export class CollisionWorld {
+  readonly boxes: Box[] = [];
+  private grid = new Map<number, number[]>();
+  private stamp: Uint32Array = new Uint32Array(0);
+  private stampId = 1;
+
+  add(box: Box): Box {
+    const idx = this.boxes.length;
+    this.boxes.push(box);
+    const x0 = Math.floor(box.min.x / CELL), x1 = Math.floor(box.max.x / CELL);
+    const z0 = Math.floor(box.min.z / CELL), z1 = Math.floor(box.max.z / CELL);
+    for (let x = x0; x <= x1; x++)
+      for (let z = z0; z <= z1; z++) {
+        const k = key(x, z);
+        let arr = this.grid.get(k);
+        if (!arr) this.grid.set(k, (arr = []));
+        arr.push(idx);
+      }
+    return box;
+  }
+
+  private nextStamp(): number {
+    if (this.stamp.length < this.boxes.length) this.stamp = new Uint32Array(this.boxes.length + 256);
+    this.stampId = (this.stampId + 1) >>> 0;
+    if (this.stampId === 0) {
+      this.stamp.fill(0);
+      this.stampId = 1;
+    }
+    return this.stampId;
+  }
+
+  /** All boxes overlapping the given AABB (strict overlap with epsilon). */
+  query(minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number, out: Box[] = []): Box[] {
+    out.length = 0;
+    const s = this.nextStamp();
+    const x0 = Math.floor(minX / CELL), x1 = Math.floor(maxX / CELL);
+    const z0 = Math.floor(minZ / CELL), z1 = Math.floor(maxZ / CELL);
+    const e = 1e-6;
+    for (let x = x0; x <= x1; x++)
+      for (let z = z0; z <= z1; z++) {
+        const arr = this.grid.get(key(x, z));
+        if (!arr) continue;
+        for (const i of arr) {
+          if (this.stamp[i] === s) continue;
+          this.stamp[i] = s;
+          const b = this.boxes[i]!;
+          if (
+            b.max.x > minX + e && b.min.x < maxX - e &&
+            b.max.y > minY + e && b.min.y < maxY - e &&
+            b.max.z > minZ + e && b.min.z < maxZ - e
+          )
+            out.push(b);
+        }
+      }
+    return out;
+  }
+
+  overlaps(minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number, ignoreFlags = 0): boolean {
+    const hits = this.query(minX, minY, minZ, maxX, maxY, maxZ, tmpBoxes);
+    for (const b of hits) if ((b.flags & ignoreFlags) === 0) return true;
+    return false;
+  }
+
+  /**
+   * Ray cast using a DDA walk through the XZ grid and slab tests per box.
+   * @param skipFlags boxes having any of these flags are ignored.
+   */
+  raycast(origin: Vec3, dir: Vec3, maxDist: number, skipFlags = 0): RayHit | null {
+    let best: RayHit | null = null;
+    let bestT = maxDist;
+    const s = this.nextStamp();
+    // DDA over grid cells in XZ
+    let cx = Math.floor(origin.x / CELL);
+    let cz = Math.floor(origin.z / CELL);
+    const stepX = dir.x > 0 ? 1 : -1;
+    const stepZ = dir.z > 0 ? 1 : -1;
+    const invX = Math.abs(dir.x) > 1e-9 ? 1 / Math.abs(dir.x) : Infinity;
+    const invZ = Math.abs(dir.z) > 1e-9 ? 1 / Math.abs(dir.z) : Infinity;
+    const nextBoundX = (stepX > 0 ? (cx + 1) * CELL - origin.x : origin.x - cx * CELL);
+    const nextBoundZ = (stepZ > 0 ? (cz + 1) * CELL - origin.z : origin.z - cz * CELL);
+    let tMaxX = invX === Infinity ? Infinity : nextBoundX * invX;
+    let tMaxZ = invZ === Infinity ? Infinity : nextBoundZ * invZ;
+    const tDeltaX = CELL * invX;
+    const tDeltaZ = CELL * invZ;
+    let tCell = 0;
+    for (let iter = 0; iter < 512; iter++) {
+      const arr = this.grid.get(key(cx, cz));
+      if (arr) {
+        for (const i of arr) {
+          if (this.stamp[i] === s) continue;
+          this.stamp[i] = s;
+          const b = this.boxes[i]!;
+          if (b.flags & skipFlags) continue;
+          const r = raySlab(origin, dir, b.min, b.max, bestT);
+          if (r && r.t < bestT) {
+            bestT = r.t;
+            best = { t: r.t, normal: r.n, point: { x: origin.x + dir.x * r.t, y: origin.y + dir.y * r.t, z: origin.z + dir.z * r.t }, box: b };
+          }
+        }
+      }
+      // Early out: once the best hit is closer than the next cell boundary we are done.
+      const tNext = Math.min(tMaxX, tMaxZ);
+      if (best && best.t <= tNext) break;
+      if (tNext > maxDist || tNext === Infinity) break;
+      tCell = tNext;
+      if (tMaxX < tMaxZ) {
+        cx += stepX;
+        tMaxX += tDeltaX;
+      } else {
+        cz += stepZ;
+        tMaxZ += tDeltaZ;
+      }
+    }
+    void tCell;
+    return best;
+  }
+
+  /** Highest walkable surface below a point (feet), within maxDrop. */
+  groundHeight(x: number, z: number, fromY: number, maxDrop = 50, radius = 0): number | null {
+    const hits = this.query(x - radius, fromY - maxDrop, z - radius, x + radius, fromY + 0.01, z + radius, tmpBoxes);
+    let best: number | null = null;
+    for (const b of hits) {
+      if (b.flags & BoxFlag.INVISIBLE) continue;
+      if (b.max.y <= fromY + 0.01 && (best === null || b.max.y > best)) best = b.max.y;
+    }
+    return best;
+  }
+}
+
+const tmpBoxes: Box[] = [];
+
+function key(x: number, z: number): number {
+  return ((x + 4096) << 13) | (z + 4096);
+}
+
+/** Ray vs AABB slab test. Returns entry distance and face normal. */
+export function raySlab(o: Vec3, d: Vec3, min: Vec3, max: Vec3, maxT: number): { t: number; n: Vec3 } | null {
+  let tmin = 0;
+  let tmax = maxT;
+  let nAxis = -1;
+  let nSign = 0;
+  const axes: ['x', 'y', 'z'] = ['x', 'y', 'z'];
+  for (let a = 0; a < 3; a++) {
+    const k = axes[a]!;
+    const od = d[k];
+    const oo = o[k];
+    if (Math.abs(od) < 1e-12) {
+      if (oo < min[k] || oo > max[k]) return null;
+    } else {
+      const inv = 1 / od;
+      let t1 = (min[k] - oo) * inv;
+      let t2 = (max[k] - oo) * inv;
+      let sign = -1;
+      if (t1 > t2) {
+        const tt = t1;
+        t1 = t2;
+        t2 = tt;
+        sign = 1;
+      }
+      if (t1 > tmin) {
+        tmin = t1;
+        nAxis = a;
+        nSign = sign;
+      }
+      if (t2 < tmax) tmax = t2;
+      if (tmin > tmax) return null;
+    }
+  }
+  if (nAxis < 0) {
+    // origin inside box
+    return { t: 0, n: { x: -d.x, y: -d.y, z: -d.z } };
+  }
+  const n = { x: 0, y: 0, z: 0 };
+  n[axes[nAxis]!] = nSign;
+  return { t: tmin, n };
+}
+
+export function makeBox(
+  minX: number, minY: number, minZ: number,
+  maxX: number, maxY: number, maxZ: number,
+  mat: SurfaceMaterial = 'metal', flags = 0,
+): Box {
+  return {
+    min: { x: Math.min(minX, maxX), y: Math.min(minY, maxY), z: Math.min(minZ, maxZ) },
+    max: { x: Math.max(minX, maxX), y: Math.max(minY, maxY), z: Math.max(minZ, maxZ) },
+    mat,
+    flags,
+  };
+}
+
+/** Box from center + size. */
+export function cbox(cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, mat: SurfaceMaterial = 'metal', flags = 0): Box {
+  return makeBox(cx - sx / 2, cy - sy / 2, cz - sz / 2, cx + sx / 2, cy + sy / 2, cz + sz / 2, mat, flags);
+}

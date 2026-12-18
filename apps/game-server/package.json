@@ -1,0 +1,15 @@
+{
+  "name": "@frontline/game-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@frontline/game-core": "*",
+    "colyseus": "^0.18.12",
+    "tsx": "^4.23.16"
+  }
+}
