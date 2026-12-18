@@ -431,6 +431,44 @@ select option { background: #111923; }
   .hud .minimap { width: 110px; height: 110px; }
   .hud .ammo .mag { font-size: 32px; }
 }
+/* Landscape phones (e.g. 844×390): the whole Play screen fits, Deploy never scrolls away. */
+@media (max-height: 520px) and (min-width: 560px) {
+  .menu { grid-template-rows: calc(42px + var(--safe-t)) auto 1fr; }
+  .menu-top { gap: 10px; padding-right: calc(14px + var(--safe-r)); }
+  .logo span { display: none; }
+  .logo b { font-size: 14px; }
+  .menu-top .chip { font-size: 10px; padding: 2px 8px; }
+  .currency { font-size: 13px; }
+  .player-chip { padding: 3px 8px 3px 3px; gap: 8px; }
+  .player-chip .lvl { width: 26px; height: 26px; font-size: 13px; }
+  .menu-nav { padding: 0 calc(8px + var(--safe-l)); }
+  .menu-nav button { padding: 8px 10px; font-size: 11px; letter-spacing: .1em; }
+  .menu-body { padding: 0; }
+  .screen { inset: 6px calc(10px + var(--safe-r)) calc(4px + var(--safe-b)) calc(10px + var(--safe-l)); gap: 8px; }
+  .screen h2 { font-size: 15px; }
+  .screen .sub { display: none; }
+  .play-screen > h2 { display: none; }
+  .play-screen .play-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; }
+  .play-screen .col { gap: 8px; }
+  .op-card { padding: 7px 12px; }
+  .op-card .code { font-size: 9px; letter-spacing: .2em; }
+  .op-card .name { font-size: 14px; margin: 2px 0 3px; }
+  .op-card .brief { display: none; }
+  .op-card .sides { margin-top: 2px; font-size: 11px; }
+  .play-screen h3 { margin-bottom: 4px; font-size: 11px; }
+  .play-screen .modes { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; gap: 6px !important; }
+  .mode-card { padding: 7px 9px; min-height: 44px; }
+  .mode-card .ic { font-size: 14px; line-height: 1; }
+  .mode-card .nm { font-size: 11px; margin-top: 3px; letter-spacing: .05em; }
+  .mode-card .ds { display: none; }
+  .mode-card .tag { top: 5px; right: 5px; font-size: 8.5px; padding: 1px 5px; }
+  .play-cta { position: sticky; bottom: 0; z-index: 2; margin-top: 0; padding: 8px 0 2px; gap: 10px; background: linear-gradient(0deg, rgba(5,8,12,.97) 72%, rgba(5,8,12,0)); }
+  .play-cta .btn.big { padding: 11px 26px; font-size: 15px; }
+  .play-cta .muted { display: none; }
+  .map-card .thumb { height: 72px; }
+  .map-card .info { padding: 8px 10px; }
+  .map-chip { padding: 5px 9px; min-height: 36px; justify-content: center; }
+}
 .reduce-motion * { animation-duration: .01s !important; transition-duration: .01s !important; }
 
 /* map switch card */

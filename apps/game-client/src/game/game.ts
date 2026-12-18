@@ -97,7 +97,8 @@ export class Game {
     uiRoot: HTMLElement,
   ) {
     this.hud = new Hud(uiRoot);
-    this.hud.setMinimap(renderMinimap(session.map));
+    // ~6 px per metre at 2x: matches the HUD minimap's zoom on high-DPI screens
+    this.hud.setMinimap(renderMinimap(session.map, Math.round(512 * Math.min(2, Math.max(1, window.devicePixelRatio || 1)))));
     this.death = new DeathScreen(uiRoot);
     this.perspective = session.mode.perspective === 'fpp' ? 'fpp' : settings.perspective;
     stage.setVariant(session.scenario.operation.map === session.map.id ? session.scenario.operation.variant : 'storm_night');

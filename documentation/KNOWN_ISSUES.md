@@ -7,8 +7,6 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   characters from Quaternius UBC + UAL (CC0) are in progress.
 - 🟠 All weapons except the KV-7 are still procedural primitive meshes.
 - 🟠 First-person arms are primitive.
-- 🟠 Mobile landscape menu: Deploy button and mode cards below the fold on a 390 px tall screen;
-  map thumbnail rendered at 1×.
 - 🟡 Procedural wall/deck textures are low-frequency (cargo-hold walls read as plain blocks).
 - 🟡 A thin line of light at the roof/side join inside open tunnel containers.
 - 🟡 Prop colliders have not been audited against their meshes by script.

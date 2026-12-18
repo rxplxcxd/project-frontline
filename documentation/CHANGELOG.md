@@ -19,6 +19,8 @@ Full defect list with causes and evidence: `documentation/QUALITY_AUDIT.md`.
   instead of floating slabs; railings drawn as posts and bars instead of solid slabs.
 - Container brand decals only on exposed sides (they showed through open containers).
 - Floodlight beams fade with daylight and toward their far end (no more hard dome in daylight).
+- Landscape phones: compact Play screen (two columns, slim header, Deploy pinned in view);
+  map thumbnail and HUD minimap drawn at the screen's pixel density.
 ### Added
 - Render & performance overlay (F3, `?debug`, or Settings): render vs. CSS resolution, DPR,
   scaling, fps, frame times, draw calls, triangles, texture memory.

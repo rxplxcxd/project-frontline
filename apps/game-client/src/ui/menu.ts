@@ -244,13 +244,17 @@ export class Menu {
 
     const mapInfo = MAP_LIST.find((m) => m.id === this.mapId)!;
     const mapDef = getMap(this.mapId);
-    const mm = renderMinimap(mapDef);
+    // rasterised at the screen's pixel density (was 1x and looked soft on phones)
+    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    const mm = renderMinimap(mapDef, Math.round(512 * dpr));
     const thumb = h('div', { class: 'thumb' });
     const tc = document.createElement('canvas');
     const TW = 520, TH = 150;
-    tc.width = TW;
-    tc.height = TH;
+    tc.width = Math.round(TW * dpr);
+    tc.height = Math.round(TH * dpr);
     const ctx = tc.getContext('2d')!;
+    ctx.scale(dpr, dpr);
+    ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = '#07111b';
     ctx.fillRect(0, 0, TW, TH);
     // minimaps are long along x (bow / west yard on the left): draw as-is, centred
@@ -284,6 +288,7 @@ export class Menu {
       daily.appendChild(chRow(opCh));
     }
     const right = h('div', { class: 'col scroll', style: { minHeight: '0' } }, mapCard, more, daily, this.tipBox());
+    s.classList.add('play-screen');
     s.append(h('h2', {}, 'Deploy'), h('div', { class: 'sub' }, 'Offline matches run entirely in your browser — bots, progression and unlocks included.'), h('div', { class: 'play-grid' }, left, right));
   }
 

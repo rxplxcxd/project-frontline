@@ -11,7 +11,7 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Unit tests (game-core) | `npm test` | ✅ 42 / 42 |
 | Multiplayer integration (real server, 2 protocol clients) | `npm run test:mp` | ✅ 17 / 17 |
 | Browser smoke (production build, offline) | `npm run test:browser` | ✅ 26 / 26 |
-| Browser touch (emulated phone, real multi-touch) | `npm run test:touch` | ✅ 18 / 18 |
+| Browser touch (emulated phone, real multi-touch) | `npm run test:touch` | ✅ 19 / 19 |
 | Browser online (2 browsers + real server) | `npm run test:online` | ✅ 13 / 13 |
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
@@ -58,7 +58,8 @@ first spawn**; offline TDM with 10 players; **clicks reach the canvas through th
 ~11 FPS); pause menu; forced match end → end screen; profile `matches` 0 → 1; back to menu;
 no uncaught page errors. (Earlier run, old profiles: 10.9 FPS at Potato, SwiftShader.)
 
-## Browser touch (18) — `tests/browser/out/t*.jpg`
+## Browser touch (19) — `tests/browser/out/t*.jpg`
+Added: Deploy button and every mode card visible on an 844×390 landscape phone without scrolling.
 Phone in landscape (844 × 390, `hasTouch`, `isMobile`), touches sent through the DevTools
 protocol so several fingers can be down at once. Boot 3.8 s; the menu fits without sideways
 scroll and is driven by taps only; touch controls detected and shown in the match (9 buttons);

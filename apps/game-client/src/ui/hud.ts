@@ -62,6 +62,7 @@ export class Hud {
   private vignette: HTMLElement;
   private flashEl: HTMLElement;
   private mmCanvas: HTMLCanvasElement;
+  private mmRes = 256;
   private mmCtx: CanvasRenderingContext2D;
   private zoneEl: HTMLElement;
   private scoreF: HTMLElement;
@@ -110,7 +111,9 @@ export class Hud {
     this.dmgind = h('div', { class: 'dmgind' });
     this.vignette = h('div', { class: 'vignette' });
     this.flashEl = h('div', { class: 'flash' });
-    this.mmCanvas = h('canvas', { width: 256, height: 256 });
+    // drawn in a 256-unit space, backed by up to 2x device pixels so it stays sharp on phones
+    this.mmRes = Math.round(256 * Math.min(2, Math.max(1, window.devicePixelRatio || 1)));
+    this.mmCanvas = h('canvas', { width: this.mmRes, height: this.mmRes });
     this.mmCtx = this.mmCanvas.getContext('2d')!;
     this.zoneEl = h('div', { class: 'zone-name' });
     const tl = h('div', { class: 'tl' }, h('div', { class: 'minimap' }, this.mmCanvas, h('span', { class: 'n' }, 'N')), this.zoneEl);
@@ -411,17 +414,18 @@ export class Hud {
       const dx = x - f.pos.x, dz = z - f.pos.z;
       return [S / 2 + k * (dx * cy - dz * sy), S / 2 - k * (dx * sy + dz * cy)];
     };
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const r = this.mmRes / S;
+    ctx.setTransform(r, 0, 0, r, 0, 0);
     ctx.clearRect(0, 0, S, S);
     const img = this.mmImage;
     if (img) {
       const s = img.scale;
       const ex = img.ox - f.pos.x, ez = img.oz - f.pos.z;
-      ctx.setTransform((k * cy) / s, (-k * sy) / s, (-k * sy) / s, (-k * cy) / s, S / 2 + k * (ex * cy - ez * sy), S / 2 - k * (ex * sy + ez * cy));
+      ctx.setTransform((r * k * cy) / s, (-r * k * sy) / s, (-r * k * sy) / s, (-r * k * cy) / s, r * (S / 2 + k * (ex * cy - ez * sy)), r * (S / 2 - k * (ex * sy + ez * cy)));
       ctx.globalAlpha = 0.85;
       ctx.drawImage(img.canvas, 0, 0);
       ctx.globalAlpha = 1;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.setTransform(r, 0, 0, r, 0, 0);
     }
     const css = getComputedStyle(document.body);
     const friend = css.getPropertyValue('--friend').trim() || '#4aa8ff';

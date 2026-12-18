@@ -105,6 +105,13 @@ try {
   await shot('t01-menu');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check('menu fits a landscape phone (no sideways scroll)', overflow <= 0, `${overflow}px overflow`);
+  const fold = await page.evaluate(() => {
+    const inView = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 40; };
+    const deploy = document.querySelector('.play-cta .btn.primary');
+    const modes = [...document.querySelectorAll('.mode-card')];
+    return { deploy: !!deploy && inView(deploy), modes: modes.filter(inView).length, total: modes.length };
+  });
+  check('Deploy button and every mode card visible without scrolling', fold.deploy && fold.modes === fold.total, JSON.stringify(fold));
 
   await page.locator('.menu-nav button:has-text("Play")').tap();
   await sleep(500);

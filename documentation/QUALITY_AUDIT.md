@@ -40,7 +40,7 @@ Cause categories: 1 Rendering · 2 Model quality · 3 Materials · 4 Textures ·
 | 12 | Unnatural character animations | 9, 2 | The third-person operator is a rigid segmented model from our Blender script, moved by procedural code: no skeleton, no clips, no blending. The rifle is held at an odd high angle. | Downloaded and license-checked the Quaternius Universal Base Characters and Universal Animation Library (both CC0, free editions only; 65-bone humanoid, 43 clips). | **In progress**: rig, retarget rifle poses, replace `CharacterRig` |
 | 13 | Insufficient weapon models | 2, 6 | All weapons were primitive procedural meshes. | KV-7 rebuilt from "AR-15 3D Model – Game-Ready Rifle Asset" by Ace 3D (CC BY 4.0): 11.8k triangles, PBR textures, split into rifle, scope, vertical grip and suppressor, re-anchored to our weapon system. Attribution in Settings → Credits. | Done for KV-7; other weapons still procedural: **open** |
 | 14 | Primitive first-person arms | 2, 9 | Box-and-cylinder arms. BAMEN "FREE FPS Arms" (CC BY) was downloaded and checked: no animations, and a 100× scale mismatch between bones and mesh. | Deferred in favour of arms cut from the UBC body, so first and third person match. | **Open** (with #12) |
-| 15 | Mobile menus not optimized | 10, 11 | iPhone landscape (390 px tall): header, tab bar, a huge DEPLOY heading and the featured card fill the screen; mode cards and the Deploy button are below the fold (`before-iphone-menu.jpg`). The map thumbnail is rasterised at 1× and is blurry. | — | **Open**, next |
+| 15 | Mobile menus not optimized | 10, 11 | iPhone landscape (390 px tall): header, tab bar, a huge DEPLOY heading and the featured card filled the screen; mode cards and the Deploy button were below the fold (`before-iphone-menu.jpg`). Map thumbnail and HUD minimap were rasterised at 1× and looked soft. | Landscape-phone layout (`max-height: 520px`): slim header and tabs, two columns, compact operation card and mode cards (≥ 44 px touch height), Deploy bar pinned to the bottom of the column. Thumbnail and HUD minimap drawn at the screen's pixel density (up to 3× / 2×). Touch test checks that Deploy and every mode card are on screen without scrolling. | Fixed (`after-iphone-menu.jpg`; 844×390 and 667×375 checked) |
 | 16 | Unreliable touch | 10 | Fixed in `db6bcae` (pointer capture per control, separate touch HUD layout); automated touch test 18/18. | — | Fixed in emulation; real-device check open |
 | 17 | Mobile performance | 12 | Adaptive governor existed but traded sharpness first. | Governor now lowers resolution only down to the floor, then (Auto only) steps down a profile after three slow windows; it never blurs below the floor. | Needs real-device frame times |
 
@@ -90,9 +90,8 @@ being integrated; S.W.A.T. Operator rejected (real police insignia on its patch 
 deferred; Mixamo not used without the owner's own account.
 
 ## Still open, in priority order
-1. Mobile landscape menu (#15) and a sharp map thumbnail.
-2. Characters and animation from UBC + UAL (#12, #14).
-3. Texture detail for walls, decks and the hold (#5).
-4. Remaining weapons on real models (#13).
-5. Prop collider audit (#10) and the light seam in tunnel containers (#6).
-6. Real-device numbers for #1, #16 and #17 — needs the owner's phone.
+1. Characters and animation from UBC + UAL (#12, #14).
+2. Texture detail for walls, decks and the hold (#5).
+3. Remaining weapons on real models (#13).
+4. Prop collider audit (#10) and the light seam in tunnel containers (#6).
+5. Real-device numbers for #1, #16 and #17 — needs the owner's phone.

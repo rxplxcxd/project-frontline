@@ -17,7 +17,7 @@ npm test                       # vitest unit tests (game-core simulation, 42)
 npm run test:mp                # real server + two headless protocol clients (17 checks)
 npm run build                  # production client build (BASE=/repo/ for Pages)
 npm run test:browser           # Playwright smoke test against the build (26 checks)
-npm run test:touch             # emulated phone, real multi-touch (18 checks)
+npm run test:touch             # emulated phone, real multi-touch (19 checks)
 npm run test:online            # two browser clients on the real server (13 checks)
 BLENDER_PY=~/.venv-blender/bin/python npm run assets   # regenerate GLBs (bpy 5.3)
 ```
