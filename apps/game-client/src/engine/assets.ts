@@ -123,12 +123,19 @@ export async function loadTemplates(scene: Scene, base: string, onProgress: (f: 
   );
   for (const { f, c } of results) {
     c.addAllToScene();
-    for (const m of c.materials) {
+    for (const m of [...c.materials]) {
       if (m instanceof PBRMaterial) {
         m.usePhysicalLightFalloff = false;
         m.maxSimultaneousLights = 4;
         const k = matName(m);
-        if (!materials.has(k)) materials.set(k, m);
+        const prev = materials.get(k);
+        if (!prev) materials.set(k, m);
+        else if (prev !== m && m.albedoTexture && prev.albedoTexture) {
+          // Same textured material embedded in several files (e.g. a rifle and its attachments
+          // from one source model): share one instance so the textures exist once on the GPU.
+          for (const mesh of c.meshes) if (mesh.material === m) mesh.material = prev;
+          m.dispose(true, true);
+        }
       }
     }
     const root = c.rootNodes[0]!;

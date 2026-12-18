@@ -116,7 +116,7 @@ export class Effects {
     // particles
     this.texSpark = radialTex(scene, 'spark', [[0, 'rgba(255,255,255,1)'], [0.3, 'rgba(255,220,150,0.9)'], [1, 'rgba(255,140,40,0)']], 32);
     this.texDust = radialTex(scene, 'dust', [[0, 'rgba(255,255,255,0.7)'], [0.5, 'rgba(255,255,255,0.25)'], [1, 'rgba(255,255,255,0)']], 64);
-    const nPs = q.id === 'potato' ? 4 : 10;
+    const nPs = q.particles;
     for (let i = 0; i < nPs; i++) {
       const p = new ParticleSystem('fx' + i, 60, scene);
       p.emitter = new Vector3(0, HIDDEN_Y, 0);
@@ -295,7 +295,7 @@ export class Effects {
   }
 
   casing(pos: Vector3, dir: Vector3, big = false): void {
-    if (this.q.id === 'potato') return;
+    if (!this.q.casings) return;
     let m = this.casingPool.pop();
     if (!m) m = this.casingSrc.createInstance('c');
     m.setEnabled(true);
@@ -366,6 +366,11 @@ export class Effects {
   }
 
   /** Between matches: clear bullet holes, tracers, brass and flashes. */
+  /** After a map change: impacts and casings collide with the new geometry. */
+  setWorld(w: CollisionWorld): void {
+    this.world = w;
+  }
+
   reset(): void {
     for (const d of this.decals) d.setEnabled(false);
     for (const t of this.tracers) {

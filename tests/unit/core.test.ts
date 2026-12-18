@@ -4,7 +4,7 @@ import {
   WEAPONS, damageAt, shotsToKill, ttkMs, applyAttachments,
   getMap, buildCollision, NavGrid, Match, selectScenario, newProfile, applyMatch, refreshChallenges,
   traceShot, rayPlayer, sanitizeInput, PLAYER_RADIUS, STAND_HEIGHT, OPERATIONS, FACTIONS, botName,
-  buyCosmetic, xpForLevel, MODES, MAP_LIST, RelevanceTracker, type GameEvent,
+  buyCosmetic, xpForLevel, MODES, MAP_LIST, RelevanceTracker, spawnClearance, SPAWN_MIN_CLEAR, type GameEvent,
 } from '@frontline/game-core';
 
 const DT = 1 / 60;
@@ -170,7 +170,110 @@ describe('blackwater map', () => {
   });
 });
 
+describe('dead freight map', () => {
+  const map = getMap('dead_freight');
+  const world = buildCollision(map);
+  it('is a land map with its own operations and every spawn free and grounded', () => {
+    expect(map.id).toBe('dead_freight');
+    expect(map.env).toBe('land');
+    expect(selectScenario('dead_freight', 'tdm', 1).operation.map).toBe('dead_freight');
+    for (const t of [0, 1, -1]) expect(map.spawns.filter((s) => s.team === t).length).toBeGreaterThanOrEqual(10);
+    for (const s of map.spawns) {
+      const r = PLAYER_RADIUS;
+      const blocked = world.overlaps(s.pos.x - r, s.pos.y + 0.05, s.pos.z - r, s.pos.x + r, s.pos.y + STAND_HEIGHT, s.pos.z + r);
+      expect(blocked, `spawn ${JSON.stringify(s.pos)} blocked`).toBe(false);
+      const g = world.groundHeight(s.pos.x, s.pos.z, s.pos.y + 0.3, 0.6, 0.2);
+      expect(g, `spawn ${JSON.stringify(s.pos)} has no ground`).not.toBeNull();
+      expect(Math.abs(g! - s.pos.y), `spawn ${JSON.stringify(s.pos)} floats`).toBeLessThan(0.3);
+    }
+  });
+  it('connects both bases, every capture point and the key positions for bots', () => {
+    const nav = new NavGrid(world, map);
+    expect(nav.size).toBeGreaterThan(3000);
+    const a = nav.nearest(map.spawns.find((s) => s.team === 0)!.pos);
+    const b = nav.nearest(map.spawns.find((s) => s.team === 1)!.pos);
+    expect(nav.findPath(a, b)).not.toBeNull();
+    for (const c of map.capture) expect(nav.findPath(a, nav.nearest(c.pos)), `capture ${c.name}`).not.toBeNull();
+    const spots: [string, { x: number; y: number; z: number }][] = [
+      ['shed gallery', { x: 0, y: 4.2, z: 28.2 }],
+      ['inspection pit', { x: -5, y: -1.25, z: 19.5 }],
+      ['signal box upstairs', { x: 2, y: 3.6, z: -12.8 }],
+      ['boxcar interior', { x: -23.75, y: 1.25, z: 8 }],
+      ['warehouse', { x: -20, y: 1.2, z: -24.6 }],
+    ];
+    for (const [name, p] of spots) {
+      const n = nav.nearest(p);
+      expect(Math.abs(nav.py[n]! - p.y), `${name} has a nav node at its height`).toBeLessThan(0.4);
+      expect(nav.findPath(b, n), name).not.toBeNull();
+    }
+  });
+  it('lets a player mantle into an open boxcar from the ballast', () => {
+    // mantle into the open boxcar from the ballast
+    const s = createMoveState({ x: -23.75, y: 0.15, z: 5.5 });
+    const inp = { ...emptyInput(), yaw: 0, fwd: 1 };
+    let entered = false;
+    for (let i = 0; i < 240 && !entered; i++) {
+      stepMovement(s, { ...inp, jump: i % 20 === 0 }, DT, world);
+      if (s.pos.y > 1.2 && s.pos.z > 6.8) entered = true;
+    }
+    expect(entered, `ended at ${JSON.stringify(s.pos)}`).toBe(true);
+  });
+});
+
+describe('spawn placement', () => {
+  for (const info of MAP_LIST.filter((x) => x.available)) {
+    it(`${info.id}: every spawn faces at least ${SPAWN_MIN_CLEAR} m of open space`, () => {
+      const map = getMap(info.id);
+      const world = buildCollision(map);
+      const blocked = map.spawns.filter((s) => spawnClearance(world, s.pos, s.yaw) < SPAWN_MIN_CLEAR);
+      expect(blocked.map((s) => `${s.pos.x},${s.pos.y},${s.pos.z}`)).toEqual([]);
+    });
+  }
+});
+
+describe('stairwells', () => {
+  // [name, start, yaw, expect end y] – walk 4 s straight ahead from the approach point
+  const runs: [string, { x: number; y: number; z: number }, number, number][] = [
+    ['S1 down', { x: -53.0, y: 0, z: 0 }, Math.PI / 2, -6],
+    ['S1 up', { x: -43.6, y: -6, z: 0 }, -Math.PI / 2, 0],
+    ['S2 down', { x: -16.3, y: 0, z: 6.5 }, -Math.PI / 2, -6],
+    ['S3 up', { x: -26.0, y: -6, z: -6.5 }, Math.PI / 2, 0],
+    ['S4 down', { x: 26.1, y: 0, z: 6.5 }, -Math.PI / 2, -6],
+    ['S5 up', { x: 16.0, y: -6, z: -6.5 }, Math.PI / 2, 0],
+    ['S6 down', { x: 61.2, y: 0, z: 0 }, -Math.PI / 2, -6],
+    ['S6 up', { x: 51.4, y: -6, z: 0 }, Math.PI / 2, 0],
+  ];
+  const map = getMap('blackwater');
+  const w = buildCollision(map);
+  for (const [name, p, yaw, endY] of runs) {
+    it(`Blackwater ${name}: walkable without jumping`, () => {
+      const s = createMoveState({ ...p, y: p.y + 0.05 });
+      const inp = { ...emptyInput(), yaw };
+      for (let i = 0; i < 20; i++) stepMovement(s, inp, DT, w);
+      expect(s.pos.y).toBeCloseTo(p.y, 1);
+      inp.fwd = 1;
+      for (let i = 0; i < 240; i++) stepMovement(s, inp, DT, w);
+      expect(s.pos.y).toBeCloseTo(endY, 0);
+    });
+  }
+});
+
 describe('match simulation', () => {
+  it('bots fight on Dead Freight too', () => {
+    const map = getMap('dead_freight');
+    const m = new Match(map, { mapId: 'dead_freight', mode: 'tdm', botDifficulty: 'veteran', seed: 5, scenario: selectScenario('dead_freight', 'tdm', 1) });
+    for (let i = 0; i < 8; i++) m.addPlayer({ id: 'b' + i, name: botName(i, 1), isBot: true, team: i % 2, primary: ['kv7', 'vx9', 'm12', 'sr3'][i % 4] });
+    let kills = 0, shots = 0;
+    for (let i = 0; i < 60 * 120; i++) {
+      m.step(DT);
+      for (const e of m.drainEvents()) {
+        if (e.t === 'kill') kills++;
+        if (e.t === 'shot') shots++;
+      }
+    }
+    expect(shots).toBeGreaterThan(20);
+    expect(kills).toBeGreaterThan(1);
+  }, 90000);
   it('bots fight, kill and respawn in a TDM', () => {
     const map = getMap('blackwater');
     const m = new Match(map, { mapId: 'blackwater', mode: 'tdm', botDifficulty: 'veteran', seed: 42, scenario: selectScenario('blackwater', 'tdm', 1) });
@@ -340,5 +443,43 @@ describe('network relevance (anti-ESP)', () => {
     expect(ev.some((e) => e.t === 'reload' || e.t === 'xp')).toBe(false);
     const hit = ev.find((e) => e.t === 'hit') as Extract<GameEvent, { t: 'hit' }>;
     expect(hit.from).not.toEqual(origin); // attacker position stripped
+  });
+});
+
+describe('adaptive render resolution', () => {
+  // quality.ts only touches browser globals inside detectDevice(), so it is safe to import here
+  const load = () => import('../../apps/game-client/src/engine/quality');
+  const iphone = { cssWidth: 844, cssHeight: 390, dpr: 3, software: false, userScale: 1 };
+
+  it('never renders a phone below the sharpness floor and never above native', async () => {
+    const { QUALITY, QUALITY_IDS, resolveDensity } = await load();
+    for (const id of QUALITY_IDS) {
+      const d = resolveDensity(QUALITY[id], iphone);
+      expect(d.target).toBeGreaterThanOrEqual(QUALITY[id].minDensity - 1e-9);
+      expect(d.target).toBeLessThanOrEqual(3);
+      expect(d.floor).toBeGreaterThanOrEqual(QUALITY[id].minDensity - 1e-9);
+    }
+    // the old 'low' profile rendered this phone at 0.8 px per CSS px (27 % linear); every profile is now >= 1.25
+    expect(resolveDensity(QUALITY.performance, iphone).target).toBeGreaterThan(1.6);
+    expect(resolveDensity(QUALITY.ultra, iphone).target).toBe(3);
+  });
+
+  it('keeps standard-DPR desktops at native resolution and respects the pixel budget on big screens', async () => {
+    const { QUALITY, resolveDensity } = await load();
+    const desk = { cssWidth: 1920, cssHeight: 1080, dpr: 1, software: false, userScale: 1 };
+    for (const q of Object.values(QUALITY)) expect(resolveDensity(q, desk).target).toBe(1);
+    const retina = { cssWidth: 1512, cssHeight: 945, dpr: 2, software: false, userScale: 1 };
+    const perf = resolveDensity(QUALITY.performance, retina);
+    expect(perf.target).toBeGreaterThanOrEqual(1.25);
+    expect(perf.target).toBeLessThanOrEqual(2);
+  });
+
+  it('only the software rasteriser may go below native, and old profile ids migrate', async () => {
+    const { QUALITY, resolveDensity, migrateQualityId } = await load();
+    const sw = resolveDensity(QUALITY.high, { cssWidth: 1280, cssHeight: 720, dpr: 1, software: true, userScale: 1 });
+    expect(sw.target).toBeLessThan(1);
+    expect(migrateQualityId('potato')).toBe('performance');
+    expect(migrateQualityId('medium')).toBe('competitive');
+    expect(migrateQualityId('ultra')).toBe('ultra');
   });
 });

@@ -1,5 +1,5 @@
 {
- "bytes": 727440,
+ "bytes": 1159284,
  "assets": [
   {
    "asset": "p_c20",
@@ -96,6 +96,34 @@
   {
    "asset": "p_fx_nav",
    "tris": 72
+  },
+  {
+   "asset": "p_bogie",
+   "tris": 764
+  },
+  {
+   "asset": "p_tankcar",
+   "tris": 2188
+  },
+  {
+   "asset": "p_loco",
+   "tris": 1392
+  },
+  {
+   "asset": "p_watertower",
+   "tris": 1748
+  },
+  {
+   "asset": "p_fueltank",
+   "tris": 1820
+  },
+  {
+   "asset": "p_signal",
+   "tris": 392
+  },
+  {
+   "asset": "p_buffer",
+   "tris": 332
   }
  ]
 }

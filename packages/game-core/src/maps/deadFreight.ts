@@ -1,0 +1,452 @@
+import { BoxFlag } from '../world.js';
+import { MapBuilder, type ContainerColor, type MapDef, type VisualMat } from './types.js';
+
+/**
+ * DEAD FREIGHT — Meridian South freight yard at first light.
+ *
+ * Layout (x = along the tracks, west team at -x, east team at +x; z north +):
+ *  - North lane: the brick ENGINE SHED (x -22..22, z 15..29) with a locomotive, an
+ *    inspection pit (crouch-deep trench) and a gallery along the back wall.
+ *  - Centre lane: three tracks of parked freight — boxcars you can climb through
+ *    (doors open on both sides), flatcars with containers (crate steps up to the top),
+ *    tank cars with narrow coupling gaps. A clear LEVEL CROSSING at x -2..5.
+ *  - South lane: the two-storey SIGNAL BOX (power position, two staircases), the
+ *    raised LOADING DOCK with a canopy, the warehouse and a truck lot.
+ *  - West yard (team 0): yard office, water tower. East yard (team 1): fuel depot, crew huts.
+ * Domination: A Water Tower · B Level Crossing · C Fuel Depot.
+ */
+export function buildDeadFreight(): MapDef {
+  const m = new MapBuilder();
+  const BAL = 0.15; // ballast top = shed floor
+  const PEN = BoxFlag.PENETRABLE;
+  const FENCE = BoxFlag.INVISIBLE | BoxFlag.NO_WALK | BoxFlag.SHOOT_THROUGH;
+  const VIS = { noCollide: true } as const;
+  const T1 = -5, T2 = 1.5, T3 = 8, T4 = 19.5, T5 = 25.5;
+  const XF = 56, ZF = 30; // fence lines
+
+  // ------------------------------------------------------------------ ground, ballast, track
+  const pitHole = { x0: -16, x1: 6, z0: 18.6, z1: 20.4 };
+  m.slab(-66, 66, -40, 40, -0.6, 0, 'gravel', 'gravel', [pitHole]);
+  const track = (z: number, xa: number, xb: number, ballast = true, skip: [number, number][] = []) => {
+    if (ballast) m.box(xa, 0, z - 1.7, xb, BAL, z + 1.7, 'ballast', 'gravel');
+    for (const side of [-1, 1]) m.box(xa, BAL + 0.12, z + side * 0.755 - 0.035, xb, BAL + 0.27, z + side * 0.755 + 0.035, 'steel_dark', 'metal', 0, VIS);
+    if (!ballast) return;
+    for (let x = xa + 0.4; x < xb - 0.2; x += 0.72) {
+      if (skip.some(([a, b]) => x > a && x < b)) continue;
+      m.box(x - 0.13, BAL, z - 1.3, x + 0.13, BAL + 0.12, z + 1.3, 'sleeper', 'wood', 0, VIS);
+    }
+  };
+  track(T1, -66, 66);
+  track(T2, -66, 66);
+  track(T3, -66, 66);
+  for (const z of [T4, T5]) {
+    track(z, -47, -22);
+    track(z, 22, 47);
+    track(z, -22, 22, false); // embedded in the shed floor
+  }
+  // buffer stops where the shed roads end
+  for (const z of [T4, T5]) {
+    for (const [x, rot] of [[-46.4, Math.PI / 2], [46.4, -Math.PI / 2]] as const) {
+      m.cbox(x, 0.8, z, 0.9, 1.3, 2.6, 'invisible', 'metal');
+      m.prop('buffer', x, BAL, z, rot);
+    }
+  }
+
+  // ------------------------------------------------------------------ rolling stock helpers
+  const bogies = (x0: number, x1: number, z: number) => {
+    m.prop('bogie', x0 + 2.1, BAL, z, 0);
+    m.prop('bogie', x1 - 2.1, BAL, z, 0);
+    m.box(x0 - 0.5, 0.82, z - 0.14, x0, 1.06, z + 0.14, 'steel_dark', 'metal', 0, VIS); // couplers
+    m.box(x1, 0.82, z - 0.14, x1 + 0.5, 1.06, z + 0.14, 'steel_dark', 'metal', 0, VIS);
+  };
+  /** Boxcar with sliding doors on both sides (open = walk-through tunnel). */
+  const boxcar = (x0: number, x1: number, z: number, paint: VisualMat, open = true) => {
+    const hw = 1.45, FL = 1.25, TOP = 4.1;
+    const xm = (x0 + x1) / 2;
+    m.box(x0 + 0.5, BAL, z - 1.15, x1 - 0.5, FL - 0.12, z + 1.15, 'invisible', 'metal');
+    m.box(x0 + 0.3, 0.86, z - 1.2, x1 - 0.3, FL - 0.12, z + 1.2, 'steel_dark', 'metal', 0, VIS);
+    m.box(x0, FL - 0.12, z - hw, x1, FL, z + hw, 'crate', 'wood');
+    m.box(x0, FL, z - hw, x0 + 0.12, TOP, z + hw, paint, 'metal', PEN);
+    m.box(x1 - 0.12, FL, z - hw, x1, TOP, z + hw, paint, 'metal', PEN);
+    for (const side of [-1, 1]) {
+      const wz = z + side * (hw - 0.06);
+      m.wallX(x0 + 0.12, x1 - 0.12, wz, 0.12, FL, TOP, paint, open ? [{ a: xm - 1.25, b: xm + 1.25, y0: FL, y1: FL + 2.4 }] : [], 'metal', PEN);
+      // the door leaf, slid aside when open
+      const dz0 = z + side * hw, dz1 = z + side * (hw + 0.09);
+      const da = open ? xm + 1.3 : xm - 1.25;
+      m.box(da, FL + 0.02, Math.min(dz0, dz1), da + 2.5, FL + 2.5, Math.max(dz0, dz1), paint, 'metal', PEN);
+    }
+    m.box(x0 - 0.05, TOP, z - hw - 0.06, x1 + 0.05, TOP + 0.16, z + hw + 0.06, paint, 'metal');
+    bogies(x0, x1, z);
+  };
+  /** Flatcar; loads: containers on the deck (+ a crate step up to their roof). */
+  const flatcar = (x0: number, x1: number, z: number, load: { c?: { len: number; at: number; color: ContainerColor; brand: number }; crates?: number[] } = {}) => {
+    const DECK = 1.15;
+    m.box(x0 + 0.5, BAL, z - 1.1, x1 - 0.5, DECK - 0.1, z + 1.1, 'invisible', 'metal');
+    m.box(x0 + 0.3, 0.78, z - 1.15, x1 - 0.3, DECK - 0.1, z + 1.15, 'steel_dark', 'metal', 0, VIS);
+    m.box(x0, DECK - 0.1, z - 1.35, x1, DECK, z + 1.35, 'steel_dark', 'metal');
+    if (load.c) m.container(load.c.at, 0, z, load.c.len, load.c.color, DECK, { brand: load.c.brand });
+    for (const cx of load.crates ?? []) m.cbox(cx, DECK + 0.6, z + 0.55, 1.2, 1.2, 1.2, 'crate', 'wood', PEN);
+    bogies(x0, x1, z);
+  };
+  /** Tank car: round tank (visual prop) on a frame; collision is a box hull. */
+  const tankcar = (x0: number, x1: number, z: number) => {
+    m.box(x0 + 0.4, BAL, z - 1.15, x1 - 0.4, 1.1, z + 1.15, 'invisible', 'metal');
+    m.box(x0 + 0.45, 1.1, z - 1.35, x1 - 0.45, 3.8, z + 1.35, 'invisible', 'metal');
+    m.prop('tankcar', (x0 + x1) / 2, BAL, z, 0);
+    bogies(x0, x1, z);
+  };
+
+  // ------------------------------------------------------------------ centre lane: parked freight
+  // T3 boxcars (gap -2..5 = level crossing)
+  boxcar(-30.5, -17, T3, 'wagon');
+  boxcar(-15.5, -2, T3, 'wagon_alt');
+  boxcar(5, 18.5, T3, 'wagon');
+  boxcar(20, 33.5, T3, 'wagon_alt', false);
+  // T2 flatcars
+  flatcar(-44, -31, T2, { crates: [-40, -35.5] });
+  flatcar(-29.5, -16.5, T2, { c: { len: 12.19, at: -23, color: 'blue', brand: 2 } });
+  flatcar(-15, -2, T2, { c: { len: 6.06, at: -5.45, color: 'red', brand: 5 }, crates: [-9.3] });
+  flatcar(5, 18, T2, { c: { len: 6.06, at: 8.45, color: 'teal', brand: 1 }, crates: [12.3] });
+  flatcar(19.5, 32.5, T2, { c: { len: 12.19, at: 26, color: 'orange', brand: 6 } });
+  flatcar(34, 47, T2, { crates: [36, 42.5] });
+  // T1 tank cars (gap -1.2..6)
+  tankcar(-40.4, -28.4, T1);
+  tankcar(-26.6, -14.6, T1);
+  tankcar(-13.2, -1.2, T1);
+  tankcar(6, 18, T1);
+  tankcar(19.4, 31.4, T1);
+  m.zone('Centre Tracks', -34, -0.2, -7, 34, 6, 10, 'outdoor', false);
+  m.zone('Level Crossing', -2, -0.2, -7, 6, 6, 10, 'outdoor', false);
+  for (const [x, z] of [[-23.75, T3], [-8.75, T3], [11.75, T3]] as const) m.zone('Boxcar', x - 6.6, 1.1, z - 1.4, x + 6.6, 4.1, z + 1.4, 'corridor', true);
+
+  // ------------------------------------------------------------------ north lane: engine shed
+  const SH = { x0: -22, x1: 22, z0: 15, z1: 29.2, roof: 9 };
+  m.slab(SH.x0, SH.x1, SH.z0, SH.z1, 0, BAL, 'concrete', 'concrete', [pitHole]);
+  // inspection pit: concrete trench with steps at both ends
+  m.box(-16, -1.45, 18.6, 6, -1.25, 20.4, 'concrete', 'concrete');
+  m.box(-16, -1.45, 18.6, 6, BAL, 18.8, 'concrete', 'concrete');
+  m.box(-16, -1.45, 20.2, 6, BAL, 20.4, 'concrete', 'concrete');
+  m.box(-16.2, -1.45, 18.6, -16, BAL, 20.4, 'concrete', 'concrete');
+  m.box(6, -1.45, 18.6, 6.2, BAL, 20.4, 'concrete', 'concrete');
+  m.stairs(-16, T4, BAL, -1.25, '+x', 1.4, 2.0, 'concrete', 'concrete');
+  m.stairs(6, T4, BAL, -1.25, '-x', 1.4, 2.0, 'concrete', 'concrete');
+  m.zone('Inspection Pit', -16, -1.5, 18.6, 6, 0.3, 20.4, 'corridor', true);
+  // walls: track doors at both ends, personnel doors and windows on the yard side
+  for (const x of [SH.x0, SH.x1]) m.wallZ(SH.z0 - 0.2, SH.z1 + 0.2, x, 0.4, 0, SH.roof, 'brick', [{ a: 17.3, b: 21.7, y0: 0, y1: 5.6 }, { a: 23.3, b: 27.7, y0: 0, y1: 5.6 }], 'concrete');
+  m.wallX(SH.x0 - 0.2, SH.x1 + 0.2, SH.z0, 0.4, 0, SH.roof, 'brick', [
+    { a: -20, b: -17, y0: 1.3, y1: 3.3 },
+    { a: -15.2, b: -13.8 },
+    { a: -9, b: -5, y0: 1.3, y1: 3.3 },
+    { a: 1, b: 5, y0: 1.3, y1: 3.3 },
+    { a: 9.6, b: 11 },
+    { a: 15, b: 19, y0: 1.3, y1: 3.3 },
+  ], 'concrete');
+  m.wallX(SH.x0 - 0.2, SH.x1 + 0.2, SH.z1, 0.4, 0, SH.roof, 'brick', [], 'concrete');
+  m.box(SH.x0 - 0.6, SH.roof, SH.z0 - 0.5, SH.x1 + 0.6, SH.roof + 0.25, SH.z1 + 0.5, 'corrugated', 'metal');
+  for (let x = -18; x <= 18; x += 6) {
+    m.box(x - 0.12, 7.7, SH.z0 + 0.2, x + 0.12, 8.0, SH.z1 - 0.2, 'steel_dark', 'metal', 0, VIS); // trusses
+    m.box(x - 0.08, 8.0, 21.9, x + 0.08, SH.roof, 22.1, 'steel_dark', 'metal', 0, VIS);
+  }
+  for (const x of [-14, -4, 6, 16]) m.cbox(x, SH.roof / 2, 22.5, 0.45, SH.roof, 0.45, 'steel_yellow', 'metal'); // columns
+  // gallery along the back wall, stairs at both ends, gap in the railing over the loco
+  m.box(-14.5, 4.0, 27.3, 14.5, 4.2, SH.z1 - 0.2, 'grate', 'grate');
+  m.rail(-14.5, 27.3, -2.2, 27.3, 4.2);
+  m.rail(2.2, 27.3, 14.5, 27.3, 4.2);
+  m.stairs(-21.6, 28.1, BAL, 4.2, '+x', 1.5, 7.1);
+  m.stairs(21.6, 28.1, BAL, 4.2, '-x', 1.5, 7.1);
+  m.zone('Engine Shed', SH.x0, -0.2, SH.z0, SH.x1, SH.roof, SH.z1, 'hall', true);
+  m.zone('Gallery', -21.6, 2.6, 27.3, 21.6, 7, SH.z1, 'hall', true);
+  // locomotive on road 5: running boards at 1.4, cab and long hood
+  m.box(-9, BAL, 24.4, 8, 1.25, 26.6, 'invisible', 'metal');
+  m.box(-9.3, 1.25, 23.9, 8.3, 1.4, 27.1, 'invisible', 'metal');
+  m.box(-9, 1.4, 24.1, -5.2, 4.35, 26.9, 'invisible', 'metal');
+  m.box(-5.2, 1.4, 24.6, 7.4, 3.95, 26.4, 'invisible', 'metal');
+  m.box(7.4, 1.4, 24.6, 8.2, 2.7, 26.4, 'invisible', 'metal');
+  m.prop('loco', -0.5, BAL, T5, 0);
+  m.prop('bogie', -6.1, BAL, T5, 0, false, 1.08);
+  m.prop('bogie', 5.1, BAL, T5, 0, false, 1.08);
+  // flatcar with wheel sets on road 4 (vaultable cover), workshop clutter
+  flatcar(9, 19, T4, { crates: [11.5, 16.5] });
+  for (const [x, z, s] of [[-19, 16.4, 1.2], [-19, 17.6, 1.0], [-20.4, 16.5, 1.2], [19.6, 23, 1.2], [-11, 22.6, 1.0], [14, 28, 1.2], [-17.5, 28.3, 1.0]] as const) m.cbox(x, BAL + s / 2, z, s, s, s, 'crate', 'wood', PEN);
+  m.cbox(-6, BAL + 0.45, 16.1, 3.0, 0.9, 0.9, 'steel_dark', 'metal', PEN); // workbench
+  m.cbox(8, BAL + 0.45, 16.1, 2.4, 0.9, 0.9, 'steel_dark', 'metal', PEN);
+  m.cbox(-20.6, BAL + 1.1, 22.5, 0.9, 2.2, 1.6, 'steel_yellow', 'metal'); // compressor
+
+  // ------------------------------------------------------------------ south lane: signal box
+  const BX0 = -1, BX1 = 5, BZ0 = -14, BZ1 = -10, UP = 3.6;
+  m.box(BX0, 0, BZ0, BX1, 0.05, BZ1, 'concrete', 'concrete');
+  m.wallX(BX0 - 0.125, BX1 + 0.125, BZ0, 0.25, 0, UP - 0.2, 'brick', [{ a: 0.5, b: 2.5, y0: 1.2, y1: 2.2 }], 'concrete');
+  m.wallX(BX0 - 0.125, BX1 + 0.125, BZ1, 0.25, 0, UP - 0.2, 'brick', [{ a: 1.5, b: 3.5, y0: 1.2, y1: 2.2 }], 'concrete');
+  m.wallZ(BZ0, BZ1, BX0, 0.25, 0, UP - 0.2, 'brick', [{ a: -13.6, b: -12.4 }], 'concrete');
+  m.wallZ(BZ0, BZ1, BX1, 0.25, 0, UP - 0.2, 'brick', [{ a: -13.6, b: -12.4 }], 'concrete');
+  // inner stair up along the north wall, hole in the upper floor
+  m.stairs(4.6, -10.85, 0.05, UP, '-x', 1.3, 4.2);
+  m.slab(BX0 - 0.125, BX1 + 0.125, BZ0 - 0.125, BZ1 + 0.125, UP - 0.2, UP, 'crate', 'wood', [{ x0: 0.4, x1: 4.6, z0: -11.5, z1: -10.2 }]);
+  m.rail(0.4, -11.55, 4.6, -11.55, UP);
+  // upper cabin: window band on every side, door to the outside landing
+  const band = { y0: UP + 1.0, y1: UP + 2.2 };
+  m.wallX(BX0 - 0.1, BX1 + 0.1, BZ0, 0.2, UP, UP + 3, 'superstructure', [{ a: -0.6, b: 4.6, ...band }]);
+  m.wallX(BX0 - 0.1, BX1 + 0.1, BZ1, 0.2, UP, UP + 3, 'superstructure', [{ a: -0.6, b: 4.6, ...band }]);
+  m.wallZ(BZ0, BZ1, BX0, 0.2, UP, UP + 3, 'superstructure', [{ a: -13.6, b: -10.4, ...band }]);
+  m.wallZ(BZ0, BZ1, BX1, 0.2, UP, UP + 3, 'superstructure', [{ a: -13.6, b: -12.4, y0: UP, y1: UP + 2.3 }, { a: -12, b: -10.4, ...band }]);
+  for (const z of [BZ0, BZ1]) m.box(-0.6, band.y0, z - 0.03, 4.6, band.y1, z + 0.03, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
+  m.box(BX0 - 0.03, band.y0, -13.6, BX0 + 0.03, band.y1, -10.4, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
+  m.box(BX1 - 0.03, band.y0, -12, BX1 + 0.03, band.y1, -10.4, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
+  m.box(BX0 - 0.5, UP + 3, BZ0 - 0.5, BX1 + 0.5, UP + 3.25, BZ1 + 0.5, 'corrugated', 'metal');
+  m.cbox(2, UP + 0.45, -13.45, 4.2, 0.9, 0.6, 'steel_dark', 'metal', PEN); // lever frame
+  // outside stair along the south wall to a landing at the east door
+  m.stairs(-2.4, -14.9, 0, UP, '+x', 1.6, 6.7, 'grate', 'grate');
+  m.box(4.3, UP - 0.2, -15.7, 6.8, UP, BZ0 - 0.125, 'grate', 'grate');
+  m.box(BX1 + 0.125, UP - 0.2, BZ0 - 0.125, 6.8, UP, -11.8, 'grate', 'grate');
+  m.rail(4.3, -15.75, 6.8, -15.75, UP);
+  m.rail(6.85, -15.7, 6.85, -11.8, UP);
+  m.rail(5.2, -11.75, 6.8, -11.75, UP);
+  m.zone('Relay Room', BX0, -0.1, BZ0, BX1, UP - 0.2, BZ1, 'room', true);
+  m.zone('Signal Box', BX0, UP - 0.2, BZ0, BX1, UP + 3, BZ1, 'room', true);
+
+  // ------------------------------------------------------------------ south lane: loading dock + warehouse
+  const DK = 1.2;
+  m.box(-34, 0, -22, 16, DK, -17, 'concrete', 'concrete');
+  m.box(-34, DK, -17.35, 16, DK + 0.012, -17.05, 'steel_yellow', 'metal', 0, VIS);
+  m.stairs(-38, -19.5, 0, DK, '+x', 5, 4, 'concrete', 'concrete');
+  m.stairs(20, -19.5, 0, DK, '-x', 5, 4, 'concrete', 'concrete');
+  m.box(-34.2, 5.2, -23, 16.2, 5.4, -16.2, 'corrugated', 'metal');
+  for (const x of [-30, -20, -10, 0, 10]) m.cbox(x, (DK + 5.2) / 2, -21.4, 0.35, 5.2 - DK, 0.35, 'steel_yellow', 'metal');
+  for (const [x, z, s] of [[-28, -19, 1.2], [-27, -18.4, 1.0], [-16, -20.6, 1.2], [-16, -20.6, 1.2], [-6, -18.4, 1.2], [6, -20.4, 1.2], [7.1, -20.5, 1.0], [12, -18.3, 1.2]] as const) m.cbox(x, DK + s / 2, z, s, s, s, 'crate', 'wood', PEN);
+  m.cbox(-16, DK + 1.8, -20.6, 1.2, 1.2, 1.2, 'crate', 'wood', PEN);
+  m.cbox(-22, DK + 0.5, -18.6, 2.4, 1.0, 1.2, 'steel_dark', 'metal', PEN); // baggage cart
+  m.zone('Loading Dock', -38, -0.2, -22, 20, 5.2, -16.2, 'outdoor', false);
+  // warehouse at dock height, roller doors onto the platform
+  const WX0 = -34, WX1 = -4, WZ0 = -29.8, WZ1 = -22;
+  m.box(WX0, 0, WZ0, WX1, DK, WZ1, 'concrete', 'concrete');
+  m.wallX(WX0, WX1, WZ1 - 0.15, 0.3, DK, 6.5, 'corrugated', [{ a: -28, b: -24, y0: DK, y1: 4.4 }, { a: -16, b: -12, y0: DK, y1: 4.4 }, { a: -8, b: -6.8, y0: DK, y1: 3.5 }], 'metal', PEN);
+  m.wallX(WX0, WX1, WZ0 + 0.15, 0.3, 0, 6.5, 'corrugated', [], 'metal', PEN);
+  m.wallZ(WZ0, WZ1, WX0, 0.3, 0, 6.5, 'corrugated', [{ a: -27, b: -25.6, y0: DK, y1: 3.5 }], 'metal', PEN);
+  m.wallZ(WZ0, WZ1, WX1, 0.3, 0, 6.5, 'corrugated', [{ a: -27.5, b: -24.5, y0: DK, y1: 4.4 }], 'metal', PEN);
+  m.box(WX0 - 0.3, 6.5, WZ0 - 0.3, WX1 + 0.3, 6.7, WZ1 + 0.3, 'corrugated', 'metal');
+  m.stairs(-36.4, -26.3, 0, DK, '+x', 1.4, 2.2, 'concrete', 'concrete');
+  // racking (steel frames with crates) and a forklift
+  for (const [x0, x1] of [[-31, -22], [-18, -9]] as const) {
+    m.box(x0, DK, -27.6, x1, DK + 0.1, -26.4, 'steel_yellow', 'metal', 0, VIS);
+    m.box(x0, DK + 1.6, -27.6, x1, DK + 1.7, -26.4, 'steel_yellow', 'metal');
+    for (let x = x0; x <= x1 + 0.01; x += (x1 - x0) / 3) m.box(x - 0.06, DK, -27.6, x + 0.06, DK + 3.2, -26.4, 'steel_yellow', 'metal');
+    for (let x = x0 + 1.5; x < x1; x += 3) m.cbox(x, DK + 0.55, -27, 1.6, 1.1, 1.1, 'crate', 'wood', PEN);
+  }
+  m.cbox(-12, DK + 1.0, -24, 1.2, 2.0, 2.4, 'steel_yellow', 'metal', PEN);
+  m.zone('Warehouse', WX0, -0.2, WZ0, WX1, 6.5, WZ1, 'hall', true);
+  // truck lot: trailer, tractor unit, container stack
+  m.box(-4, 0, -30, 36, 0.03, -22.5, 'asphalt', 'asphalt');
+  m.box(2, 0.0, -27.25, 15, 4.0, -24.75, 'wagon_alt', 'metal', PEN);
+  m.box(15.2, 0.0, -27.1, 18.6, 3.2, -24.9, 'steel_yellow', 'metal');
+  m.box(18.6, 1.6, -26.9, 18.66, 2.7, -25.1, 'glass', 'glass', 0, VIS);
+  m.container(26, 0, -26.4, 12.19, 'teal', 0.03, { brand: 4 });
+  m.container(23, 1, -26.4, 6.06, 'grey', 0.03, { brand: 3 });
+  m.zone('Truck Lot', -4, -0.2, -30, 36, 6, -22.5, 'outdoor', false);
+
+  // ------------------------------------------------------------------ west yard (team 0)
+  const OX0 = -52, OX1 = -44, OZ0 = -22, OZ1 = -15;
+  m.box(OX0, 0, OZ0, OX1, 0.2, OZ1, 'concrete', 'concrete');
+  m.wallX(OX0 - 0.125, OX1 + 0.125, OZ1, 0.25, 0, 3.2, 'brick', [{ a: -50, b: -48.8 }, { a: -47, b: -45, y0: 1.1, y1: 2.2 }], 'concrete');
+  m.wallX(OX0 - 0.125, OX1 + 0.125, OZ0, 0.25, 0, 3.2, 'brick', [{ a: -49.6, b: -48.4, y0: 1.1, y1: 2.2 }], 'concrete');
+  m.wallZ(OZ0, OZ1, OX0, 0.25, 0, 3.2, 'brick', [], 'concrete');
+  m.wallZ(OZ0, OZ1, OX1, 0.25, 0, 3.2, 'brick', [{ a: -19.6, b: -18.4 }, { a: -17.2, b: -15.8, y0: 1.1, y1: 2.2 }], 'concrete');
+  m.wallZ(OZ0, OZ1, -48, 0.15, 0.2, 3.2, 'wall_inner', [{ a: -20, b: -18.8 }], 'concrete', PEN);
+  m.box(OX0 - 0.3, 3.2, OZ0 - 0.3, OX1 + 0.3, 3.45, OZ1 + 0.3, 'corrugated', 'metal');
+  m.cbox(-50.4, 0.6, -20.6, 1.8, 0.8, 0.8, 'steel_dark', 'metal', PEN);
+  m.cbox(-45.4, 0.6, -20.8, 1.6, 0.8, 0.8, 'steel_dark', 'metal', PEN);
+  m.zone('Yard Office', OX0, -0.1, OZ0, OX1, 3.2, OZ1, 'room', true);
+  // water tower (A)
+  for (const [dx, dz] of [[-1.8, -1.8], [1.8, -1.8], [-1.8, 1.8], [1.8, 1.8]] as const) m.cbox(-40 + dx, 4, 14 + dz, 0.35, 8, 0.35, 'invisible', 'metal');
+  m.box(-42.7, 8, 11.3, -37.3, 12.6, 16.7, 'invisible', 'metal');
+  m.prop('watertower', -40, 0, 14, 0.3);
+  // sleeper stacks and rail bundles: waist-high cover in the yards
+  const stack = (x: number, z: number, along: 'x' | 'z', h = 0.9) => along === 'x' ? m.cbox(x, h / 2, z, 2.6, h, 1.4, 'sleeper', 'wood', PEN) : m.cbox(x, h / 2, z, 1.4, h, 2.6, 'sleeper', 'wood', PEN);
+  stack(-44, 12.5, 'z'); stack(-36, 15.5, 'z', 1.15); stack(-41, 18.5, 'x'); stack(-46, -9.5, 'x'); stack(-38, -11.5, 'z', 1.15); stack(-31, 12, 'x');
+  m.cbox(-49.5, 0.45, 11.5, 4.6, 0.9, 2.0, 'steel_dark', 'metal'); // maintenance trailer
+  m.cbox(-50.5, 1.2, 11.5, 2.2, 0.7, 1.8, 'steel_yellow', 'metal');
+  m.zone('Water Tower', -46, -0.2, 10, -34, 13, 18, 'outdoor', false);
+  m.zone('West Yard', -56, -0.2, -30, -34, 10, 30, 'outdoor', false);
+
+  // ------------------------------------------------------------------ east yard (team 1)
+  // fuel depot (C): two tanks inside a low bund wall
+  m.box(38, 0, -8.2, 43, 0.9, -7.8, 'concrete', 'concrete');
+  m.box(46, 0, -8.2, 50, 0.9, -7.8, 'concrete', 'concrete');
+  m.box(38, 0, -20.2, 41, 0.9, -19.8, 'concrete', 'concrete');
+  m.box(44, 0, -20.2, 50, 0.9, -19.8, 'concrete', 'concrete');
+  m.box(37.8, 0, -20.2, 38.2, 0.9, -15, 'concrete', 'concrete');
+  m.box(37.8, 0, -12, 38.2, 0.9, -7.8, 'concrete', 'concrete');
+  m.box(49.8, 0, -20.2, 50.2, 0.9, -7.8, 'concrete', 'concrete');
+  for (const z of [-11, -16.5]) {
+    m.box(40, 0, z - 1.4, 48, 3.3, z + 1.4, 'invisible', 'metal');
+    m.prop('fueltank', 44, 0, z, 0);
+  }
+  m.cbox(39.5, 0.75, -13.75, 0.9, 1.5, 0.9, 'steel_dark', 'metal'); // pump
+  m.zone('Fuel Depot', 38, -0.2, -20, 50, 6, -8, 'outdoor', false);
+  // pump house against the east fence
+  m.box(52, 0, -18, 55.8, 0.15, -13, 'concrete', 'concrete');
+  m.wallZ(-18, -13, 52, 0.25, 0, 2.8, 'brick', [{ a: -16.2, b: -15 }], 'concrete');
+  m.wallX(52, 55.8, -18, 0.25, 0, 2.8, 'brick', [], 'concrete');
+  m.wallX(52, 55.8, -13, 0.25, 0, 2.8, 'brick', [{ a: 53.2, b: 54.8, y0: 1.1, y1: 2.0 }], 'concrete');
+  m.box(51.7, 2.8, -18.3, 56, 3.0, -12.7, 'corrugated', 'metal');
+  m.zone('Pump House', 52, -0.1, -18, 55.8, 2.8, -13, 'room', true);
+  // crew huts: portable cabin on blocks, two doors
+  m.box(44, 0, 12, 50, 0.45, 16.4, 'invisible', 'metal');
+  m.box(44, 0.3, 12, 50, 0.45, 16.4, 'crate', 'wood');
+  m.wallX(44, 50, 12, 0.12, 0.45, 3.0, 'wagon_alt', [{ a: 45, b: 46.1 }, { a: 47.5, b: 49, y0: 1.4, y1: 2.3 }], 'metal', PEN);
+  m.wallX(44, 50, 16.4, 0.12, 0.45, 3.0, 'wagon_alt', [{ a: 46, b: 48, y0: 1.4, y1: 2.3 }], 'metal', PEN);
+  m.wallZ(12, 16.4, 44, 0.12, 0.45, 3.0, 'wagon_alt', [{ a: 13.6, b: 14.7 }], 'metal', PEN);
+  m.wallZ(12, 16.4, 50, 0.12, 0.45, 3.0, 'wagon_alt', [], 'metal', PEN);
+  m.box(43.8, 3.0, 11.8, 50.2, 3.15, 16.6, 'steel_dark', 'metal');
+  m.cbox(48.5, 0.85, 15.6, 1.6, 0.8, 0.8, 'steel_dark', 'metal', PEN);
+  m.zone('Crew Hut', 44, 0.3, 12, 50, 3, 16.4, 'room', true);
+  stack(40, 10.8, 'x'); stack(36, 14.5, 'z', 1.15); stack(46, -5.6, 'x'); stack(40.5, -22.5, 'x'); stack(31, 12, 'x');
+  m.zone('East Yard', 34, -0.2, -30, 56, 10, 30, 'outdoor', false);
+
+  // ------------------------------------------------------------------ yard furniture
+  // floodlight towers
+  const towers: [number, number, number][] = [[-24, -9.6, 1], [24, -9.6, -1], [-28, 12, 1], [28, 12, -1]];
+  for (const [x, z] of towers) {
+    m.cbox(x, 7.5, z, 0.5, 15, 0.5, 'steel_dark', 'metal');
+    m.cbox(x, 0.3, z, 1.2, 0.6, 1.2, 'concrete', 'concrete');
+  }
+  m.cbox(-20, 0.5, 12.2, 0.6, 1.0, 0.6, 'steel_dark', 'metal'); // relay cabinets
+  m.cbox(20, 0.5, -8.6, 0.6, 1.0, 0.6, 'steel_dark', 'metal');
+  m.cbox(-12, 0.6, -8.4, 1.6, 1.2, 0.8, 'steel_dark', 'metal');
+  m.cbox(12, 0.6, 11.6, 1.6, 1.2, 0.8, 'steel_dark', 'metal');
+  for (const [x, z, rot] of [[-36, -7.3, 0], [36, 10.3, Math.PI], [-36, 10.3, 0], [36, -7.3, Math.PI], [-20, 3.6, 0], [20, -0.6, Math.PI]] as const) m.prop('signal', x, 0, z, rot);
+
+  // ------------------------------------------------------------------ boundary fence (+ invisible walls)
+  const fenceLine = (x0: number, z0: number, x1: number, z1: number) => {
+    m.box(x0, 0, z0, x1, 2.6, z1, 'chainlink', 'metal', 0, VIS);
+    const len = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
+    for (let t = 0; t <= len; t += 3) {
+      const px = x0 === x1 ? x0 : Math.min(x0, x1) + t, pz = z0 === z1 ? z0 : Math.min(z0, z1) + t;
+      m.cbox(px, 1.35, pz, 0.08, 2.7, 0.08, 'steel_dark', 'metal', 0, VIS);
+    }
+  };
+  fenceLine(-XF, -ZF, XF, -ZF + 0.03);
+  fenceLine(-XF, ZF - 0.03, XF, ZF);
+  fenceLine(-XF, -ZF, -XF + 0.03, ZF);
+  fenceLine(XF - 0.03, -ZF, XF, ZF);
+  m.box(-XF - 0.5, 0, -ZF - 0.5, XF + 0.5, 14, -ZF, 'invisible', 'metal', FENCE);
+  m.box(-XF - 0.5, 0, ZF - 0.6, XF + 0.5, 14, ZF + 0.5, 'invisible', 'metal', FENCE);
+  m.box(-XF - 0.5, 0, -ZF, -XF, 14, ZF, 'invisible', 'metal', FENCE);
+  m.box(XF, 0, -ZF, XF + 0.5, 14, ZF, 'invisible', 'metal', FENCE);
+
+  // ------------------------------------------------------------------ distant Port Meridian (visual only)
+  const far = { noCollide: true, far: true } as const;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let x = -220; x < 220; x += 14 + rnd() * 10) {
+    const h = 14 + rnd() * 52 + (Math.abs(x) < 70 ? 20 : 0);
+    const z = 95 + rnd() * 60;
+    const w = 10 + rnd() * 12;
+    m.box(x, 0, z, x + w, h, z + 8 + rnd() * 10, rnd() > 0.5 ? 'concrete' : 'superstructure', 'concrete', 0, far);
+  }
+  for (let x = -160; x < 160; x += 22 + rnd() * 12) m.box(x, 0, -58 - rnd() * 10, x + 16 + rnd() * 8, 7 + rnd() * 6, -44, 'corrugated', 'metal', 0, far);
+  for (const x of [-120, -70, -20, 40, 95]) {
+    // harbour gantry cranes to the south
+    m.box(x - 6, 0, -96, x - 5, 38, -95, 'steel_yellow', 'metal', 0, far);
+    m.box(x + 5, 0, -96, x + 6, 38, -95, 'steel_yellow', 'metal', 0, far);
+    m.box(x - 6, 0, -82, x - 5, 38, -81, 'steel_yellow', 'metal', 0, far);
+    m.box(x + 5, 0, -82, x + 6, 38, -81, 'steel_yellow', 'metal', 0, far);
+    m.box(x - 7, 36, -100, x + 7, 40, -55, 'steel_yellow', 'metal', 0, far);
+  }
+
+  // ------------------------------------------------------------------ props (cosmetic)
+  for (const [x, z] of [[-33, -9.2], [-32.4, -9.6], [41, -6.8], [36.6, -20.6], [-12.4, 16.3], [18.6, 16.3], [3, -23.2], [-38, -24.5]] as const) m.prop('barrel', x, z > 15 ? BAL : 0, z, x * 0.7, true);
+  for (const [x, z] of [[-45.5, -19.8], [-50.5, -19.6], [48.3, 14.6]] as const) m.prop('chair', x, z > 0 ? 0.45 : 0.2, z, x, true);
+  m.prop('monitor', -50.4, 1.0, -20.6, Math.PI, true);
+  m.prop('monitor', 1.2, UP + 0.9, -13.45, Math.PI, true);
+  m.prop('monitor', 2.8, UP + 0.9, -13.45, Math.PI, true);
+  for (const [x, y, z] of [[-6.6, BAL + 0.9, 16.1], [8.4, BAL + 0.9, 16.1], [-45.8, 1.0, -20.8]] as const) m.prop('toolbox', x, y, z, x, true);
+  for (const [x, y, z] of [[-21.6, BAL, 16.4], [21.3, BAL, 27.8], [-1.6, 0.05, -10.6], [-33.6, DK, -23.2], [44.3, 0.45, 12.5]] as const) m.prop('extinguisher', x, y, z, 0, true);
+  for (const [x, y, z] of [[-24, DK, -18.2], [-23.4, DK, -18.6], [-2, DK, -20.8], [32, 0, 8.6], [-31.5, 0, -12.6]] as const) m.prop('smallcrate', x, y, z, x * 0.37, true);
+  for (const [x, z] of [[51, -19], [51.4, -19.4], [-21, 18.5]] as const) m.prop('gascyl', x, z > 15 ? BAL : 0, z, 0, true);
+  m.prop('cup', 1.6, UP + 0.9, -13.3, 0, true);
+  m.prop('rope', -20.4, BAL, 26.8, 0, false);
+
+  // ------------------------------------------------------------------ lights
+  const sodium = '#ffb35a', warm = '#ffd9a0', cool = '#d6e6ff', red = '#ff3b2f';
+  for (const [x, z, dir] of towers) {
+    m.light({ kind: 'spot', pos: { x: x + dir * 0.4, y: 14.8, z }, dir: { x: dir * 0.55, y: -1, z: z > 0 ? -0.35 : 0.35 }, angle: 1.2, color: sodium, intensity: 1.5, range: 40, fixture: 'flood' });
+  }
+  for (const x of [-16, -8, 0, 8, 16]) m.light({ kind: 'point', pos: { x, y: 6.6, z: 22 }, color: warm, intensity: 0.85, range: 14, fixture: 'hanging', flicker: x === 8 });
+  m.light({ kind: 'point', pos: { x: -6, y: -0.6, z: 19.5 }, color: cool, intensity: 0.5, range: 8, fixture: 'none' });
+  m.light({ kind: 'point', pos: { x: 2, y: UP + 2.6, z: -12 }, color: warm, intensity: 0.8, range: 8, fixture: 'bulkhead' });
+  m.light({ kind: 'point', pos: { x: 2, y: 2.9, z: -12.6 }, color: cool, intensity: 0.55, range: 6, fixture: 'bulkhead', flicker: true });
+  for (const x of [-26, -14]) m.light({ kind: 'point', pos: { x, y: 5.6, z: -26 }, color: warm, intensity: 0.8, range: 12, fixture: 'hanging' });
+  for (const x of [-24, -4, 12]) m.light({ kind: 'point', pos: { x, y: 4.9, z: -19.4 }, color: sodium, intensity: 0.6, range: 10, fixture: 'none' });
+  m.light({ kind: 'point', pos: { x: -48, y: 2.8, z: -18.5 }, color: cool, intensity: 0.6, range: 8, fixture: 'bulkhead' });
+  m.light({ kind: 'point', pos: { x: 47, y: 2.7, z: 14.2 }, color: warm, intensity: 0.55, range: 7, fixture: 'bulkhead' });
+  m.light({ kind: 'point', pos: { x: 54, y: 2.4, z: -15.5 }, color: cool, intensity: 0.45, range: 6, fixture: 'bulkhead' });
+  for (const [x, z] of [[-36, -7.3], [36, 10.3], [-36, 10.3], [36, -7.3]] as const) m.light({ kind: 'point', pos: { x, y: 4.2, z }, color: red, intensity: 0.4, range: 4, fixture: 'none' });
+
+  // ------------------------------------------------------------------ spawns
+  for (const [x, z] of [[-53, -9], [-49, -9], [-53, -1.75], [-48, -1.75], [-53, 4.75], [-47, 4.75], [-53, 12.5], [-46, 15.5], [-51, 18], [-42, -13.5], [-50, -25.5], [-40, -26.8]] as const)
+    m.spawn(x, 0, z, Math.PI / 2, 0);
+  for (const [x, z] of [[53, -1.75], [48, -1.75], [53, 4.75], [47, 4.75], [53, 11], [47, 10.6], [53, 18], [40, 22.5], [52, -22], [44, -24], [36, -12.6], [53, -9]] as const)
+    m.spawn(x, 0, z, -Math.PI / 2, 1);
+  for (const [x, y, z, yaw] of [
+    [-30, 0, -9.6, 1.57], [-10, DK, -19, 1.57], [8, DK, -19.4, -1.57], [-20, DK, -24.6, 1.57], [2, 0, -8, 0], [-10, BAL, 22.6, 1.57],
+    [12, BAL, 22.6, -1.57], [-18, BAL, 17.4, 1.57], [0, 4.2, 28.2, 0], [-24, 0, 12.4, 1.57], [24, 0, 12.4, -1.57], [30, 0, -18.4, -1.57],
+    [10, 0, 12.6, 3.14], [-12, 0, 12.6, 0], [17.6, 0, -9.4, -1.57], [-36, 0, -1.75, 1.57], [36, 0, 4.75, -1.57],
+  ] as const) m.spawn(x, y, z, yaw, -1);
+
+  // ------------------------------------------------------------------ capture points + bot interests
+  m.capture.push({ id: 'A', name: 'Water Tower', pos: { x: -40, y: 0, z: 14 }, radius: 5 });
+  m.capture.push({ id: 'B', name: 'Level Crossing', pos: { x: 1.5, y: 0, z: 4.75 }, radius: 5 });
+  m.capture.push({ id: 'C', name: 'Fuel Depot', pos: { x: 44, y: 0, z: -13.75 }, radius: 5 });
+  m.hotspots.push(
+    { x: -40, y: 0, z: 14 }, { x: 1.5, y: 0, z: 4.75 }, { x: 44, y: 0, z: -13.75 }, { x: 0, y: 4.2, z: 28.2 },
+    { x: 2, y: UP, z: -12.6 }, { x: -20, y: DK, z: -24.6 }, { x: -10, y: DK, z: -19 }, { x: -5, y: -1.25, z: T4 },
+    { x: -23.75, y: 1.25, z: T3 }, { x: 11.75, y: 1.25, z: T3 }, { x: -12, y: BAL, z: 22.6 }, { x: 20, y: 0, z: -8.6 },
+  );
+
+  return {
+    id: 'dead_freight',
+    name: 'DEAD FREIGHT',
+    subtitle: 'Meridian South Freight Yard · first light',
+    lore: 'Meridian South is where Port Meridian\'s containers meet the rails. Tonight a consist was hijacked between shifts; at first light the yard is fog, diesel and long sightlines — with a boxcar, a pit or a signal box for every one of them.',
+    env: 'land',
+    showcase: { pos: { x: 30, y: 0, z: 22.5 }, yaw: Math.PI / 2 }, // the shed's east doors behind the squad
+    boxes: m.boxes,
+    containers: m.containers,
+    props: m.props,
+    lights: m.lights,
+    spawns: m.spawns,
+    zones: m.zones,
+    capture: m.capture,
+    hotspots: m.hotspots,
+    bounds: { min: { x: -58, y: -3, z: -32 }, max: { x: 58, y: 16, z: 32 } },
+    killY: -10,
+    waterY: -60,
+    variants: {
+      fog_dawn: {
+        id: 'fog_dawn', name: 'Fog · Dawn',
+        sky: { top: '#566a82', horizon: '#e0b996', sun: '#ffcf9c' },
+        fog: { color: '#aea7a0', density: 0.0115 },
+        ambient: 0.78,
+        moon: { dir: { x: -0.75, y: -0.3, z: 0.28 }, color: '#ffcf9e', intensity: 1.5 },
+        rain: 0, lightning: false, wind: 0.35, waves: 0, exposure: 1.0,
+      },
+      overcast_day: {
+        id: 'overcast_day', name: 'Overcast · Day',
+        sky: { top: '#7d8a97', horizon: '#c6ccd1', sun: '#f3f1ea' },
+        fog: { color: '#9ca5ad', density: 0.006 },
+        ambient: 1.0,
+        moon: { dir: { x: 0.3, y: -0.9, z: 0.25 }, color: '#f5f3ee', intensity: 1.7 },
+        rain: 0.2, lightning: false, wind: 0.6, waves: 0, exposure: 1.0,
+      },
+      clear_dusk: {
+        id: 'clear_dusk', name: 'Clear · Dusk',
+        sky: { top: '#26395a', horizon: '#ff9c5e', sun: '#ffb070' },
+        fog: { color: '#71646f', density: 0.005 },
+        ambient: 0.7,
+        moon: { dir: { x: 0.8, y: -0.22, z: -0.25 }, color: '#ffb278', intensity: 2.2 },
+        rain: 0, lightning: false, wind: 0.3, waves: 0, exposure: 1.0,
+      },
+    },
+  };
+}

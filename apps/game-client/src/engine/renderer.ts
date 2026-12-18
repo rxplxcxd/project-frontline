@@ -11,7 +11,26 @@ import {
   Vector3,
 } from './babylon';
 import type { Settings } from '../core/store';
-import { autoQuality, detectDevice, QUALITY, type DeviceInfo, type QualityProfile } from './quality';
+import { autoQuality, detectDevice, QUALITY, QUALITY_IDS, resolveDensity, type Density, type DeviceInfo, type QualityProfile } from './quality';
+
+export interface RenderStats {
+  api: string;
+  gpu: string;
+  profile: string;
+  cssW: number;
+  cssH: number;
+  renderW: number;
+  renderH: number;
+  dpr: number;
+  density: number;
+  densityTarget: number;
+  densityFloor: number;
+  hwScaling: number;
+  linearPct: number;
+  aa: string;
+  sharpen: number;
+  aniso: number;
+}
 
 export class Renderer {
   readonly engine: Engine;
@@ -21,9 +40,15 @@ export class Renderer {
   quality: QualityProfile;
   pipeline: DefaultRenderingPipeline | null = null;
   ssao: SSAO2RenderingPipeline | null = null;
-  private renderScale = 1;
+  private userScale = 1;
+  private density: Density = { target: 1, floor: 1 };
+  /** Density currently rendered (between floor and target, moved by the governor). */
+  private current = 1;
   private frameTimes: number[] = [];
   private governorCooldown = 5;
+  private slowAtFloor = 0;
+  /** True when the profile was chosen automatically and may be stepped down by the governor. */
+  autoProfile = false;
   onQualityChange: ((q: QualityProfile) => void) | null = null;
 
   constructor(readonly canvas: HTMLCanvasElement, settings: Settings) {
@@ -33,15 +58,17 @@ export class Renderer {
       preserveDrawingBuffer: false,
       premultipliedAlpha: false,
       audioEngine: false,
+      // AA happens on the post-process target (MSAA or FXAA), so the backbuffer needs none.
       antialias: false,
       failIfMajorPerformanceCaveat: false,
     }, false);
     const gl = (this.engine as unknown as { _gl: WebGL2RenderingContext })._gl;
     this.device = detectDevice(gl);
+    this.autoProfile = settings.quality === 'auto';
     const qid = settings.quality === 'auto' ? autoQuality(this.device) : settings.quality;
-    this.quality = QUALITY[qid];
-    this.renderScale = settings.renderScale;
-    this.applyScaling();
+    this.quality = QUALITY[qid] ?? QUALITY.performance;
+    this.userScale = settings.renderScale;
+    this.applyScaling(true);
     this.engine.enableOfflineSupport = false;
 
     const scene = new Scene(this.engine);
@@ -77,21 +104,32 @@ export class Renderer {
     // viewmodel renders on top with its own depth
     scene.setRenderingAutoClearDepthStencil(1, true, true, false);
     this.buildPipeline();
-    window.addEventListener('resize', () => this.engine.resize());
+    // CSS size changes (rotation, address bar, split view) change the ideal density.
+    window.addEventListener('resize', () => this.applyScaling(true));
   }
 
-  get dpr(): number {
-    return Math.min(window.devicePixelRatio || 1, this.quality.dpr);
-  }
-
-  applyScaling(): void {
-    const scale = Math.max(0.35, this.dpr * this.renderScale);
-    this.engine.setHardwareScalingLevel(1 / scale);
+  /** Re-resolves the target density for the current CSS size and DPR and applies it. */
+  applyScaling(resetCurrent = false): void {
+    const c = this.canvas;
+    this.density = resolveDensity(this.quality, {
+      cssWidth: c.clientWidth || window.innerWidth,
+      cssHeight: c.clientHeight || window.innerHeight,
+      dpr: window.devicePixelRatio || 1,
+      software: this.device.software,
+      userScale: this.userScale,
+    });
+    if (resetCurrent) this.current = this.density.target;
+    this.current = Math.min(this.density.target, Math.max(this.density.floor, this.current));
+    this.engine.setHardwareScalingLevel(1 / this.current);
   }
 
   setRenderScale(s: number): void {
-    this.renderScale = s;
-    this.applyScaling();
+    this.userScale = s;
+    this.applyScaling(true);
+  }
+
+  get msaa(): boolean {
+    return this.quality.aa === 'msaa4' && this.engine.webGLVersion >= 2 && !this.device.software;
   }
 
   buildPipeline(): void {
@@ -100,22 +138,25 @@ export class Renderer {
     this.pipeline = null;
     this.ssao = null;
     const q = this.quality;
-    if (!q.bloom && !q.fxaa && !q.grain) return;
     const p = new DefaultRenderingPipeline('main', true, this.scene, [this.camera]);
-    p.samples = 1;
-    p.fxaaEnabled = q.fxaa;
+    p.samples = this.msaa ? 4 : 1;
+    p.fxaaEnabled = !this.msaa;
     p.bloomEnabled = q.bloom;
     p.bloomThreshold = 0.82;
     p.bloomWeight = 0.32;
     p.bloomKernel = 48;
     p.bloomScale = 0.5;
-    p.grainEnabled = q.grain;
-    p.grain.intensity = 5;
-    p.grain.animated = true;
+    // Film grain is gone for good: it read as noise/blur on small screens.
+    p.grainEnabled = false;
+    // Kept enabled at zero so the hit flash can drive it without recompiling.
     p.chromaticAberrationEnabled = true;
     p.chromaticAberration.aberrationAmount = 0;
-    p.sharpenEnabled = q.texSize >= 1024;
-    if (p.sharpenEnabled) p.sharpen.edgeAmount = 0.18;
+    p.sharpenEnabled = q.sharpen > 0;
+    if (p.sharpenEnabled) {
+      p.sharpen.edgeAmount = q.sharpen;
+      p.sharpen.colorAmount = 1;
+    }
+    p.depthOfFieldEnabled = false;
     p.imageProcessingEnabled = true;
     this.pipeline = p;
     if (q.ssao) {
@@ -132,15 +173,21 @@ export class Renderer {
     }
   }
 
-  setQuality(q: QualityProfile): void {
+  setQuality(q: QualityProfile, auto = this.autoProfile): void {
     this.quality = q;
-    this.applyScaling();
+    this.autoProfile = auto;
+    this.applyScaling(true);
     this.buildPipeline();
     this.camera.maxZ = q.viewDistance + 800;
     this.onQualityChange?.(q);
   }
 
-  /** Dynamic resolution: keeps frame time near budget by nudging render scale. */
+  /**
+   * Dynamic resolution: keeps frame time near budget by moving the density between the
+   * profile's sharpness floor and its target. It never goes below the floor; if frames are
+   * still too slow at the floor and the profile was auto-picked, it steps the profile down
+   * (fewer shadows/lights/particles) instead of blurring the image.
+   */
   govern(dtMs: number, enabled: boolean): void {
     if (!enabled) return;
     this.frameTimes.push(dtMs);
@@ -149,16 +196,53 @@ export class Renderer {
     const p90 = sorted[Math.floor(sorted.length * 0.9)]!;
     this.frameTimes.length = 0;
     if (this.governorCooldown-- > 0) return;
-    if (p90 > 28 && this.renderScale > 0.55) {
-      this.renderScale = Math.max(0.55, this.renderScale - 0.1);
-      this.applyScaling();
-    } else if (p90 < 14 && this.renderScale < 1) {
-      this.renderScale = Math.min(1, this.renderScale + 0.05);
-      this.applyScaling();
-    }
+    const { target, floor } = this.density;
+    if (p90 > 28) {
+      if (this.current > floor + 1e-3) {
+        this.current = Math.max(floor, this.current - Math.max(0.08, (target - floor) * 0.25));
+        this.engine.setHardwareScalingLevel(1 / this.current);
+        this.slowAtFloor = 0;
+      } else if (this.autoProfile && !this.device.software && ++this.slowAtFloor >= 3) {
+        const i = QUALITY_IDS.indexOf(this.quality.id);
+        if (i > 0) this.setQuality(QUALITY[QUALITY_IDS[i - 1]!], true);
+        this.slowAtFloor = 0;
+        this.governorCooldown = 4;
+      }
+    } else if (p90 < 15 && this.current < target - 1e-3) {
+      this.current = Math.min(target, this.current + 0.05);
+      this.engine.setHardwareScalingLevel(1 / this.current);
+      this.slowAtFloor = 0;
+    } else this.slowAtFloor = 0;
   }
 
+  /** Fraction of the profile's target density currently rendered (1 = no dynamic reduction). */
   get currentRenderScale(): number {
-    return this.renderScale;
+    return this.current / Math.max(1e-3, this.density.target);
+  }
+
+  stats(): RenderStats {
+    const e = this.engine;
+    const c = this.canvas;
+    const dpr = window.devicePixelRatio || 1;
+    const renderW = e.getRenderWidth();
+    const cssW = c.clientWidth || window.innerWidth;
+    return {
+      api: e.isWebGPU ? 'WebGPU' : `WebGL${e.webGLVersion}`,
+      gpu: this.device.renderer,
+      profile: this.quality.label + (this.autoProfile ? ' (auto)' : ''),
+      cssW,
+      cssH: c.clientHeight || window.innerHeight,
+      renderW,
+      renderH: e.getRenderHeight(),
+      dpr,
+      density: this.current,
+      densityTarget: this.density.target,
+      densityFloor: this.density.floor,
+      hwScaling: e.getHardwareScalingLevel(),
+      linearPct: (renderW / Math.max(1, cssW * dpr)) * 100,
+      aa: this.msaa ? 'MSAA 4x' : 'FXAA',
+      sharpen: this.quality.sharpen,
+      aniso: this.quality.aniso,
+    };
   }
 }

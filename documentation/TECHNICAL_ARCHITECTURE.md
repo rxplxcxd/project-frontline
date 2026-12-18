@@ -76,10 +76,14 @@ Rendering notes:
   and hit flash.
 - Instance sources live at y = −5000 so map point lights never affect them; the menu uses
   dedicated lights limited to character and weapon meshes.
-- Quality profiles (Potato/Low/Medium/High/Ultra) set DPR, shadow map size, texture size,
-  bloom/FXAA/grain/SSAO, max lights, rain particles, decals, physics props, ragdolls, view
-  distance. Auto-detection: software renderer → Potato; mobile → Low/Medium; integrated GPU →
-  Medium; else High. A governor lowers render scale under sustained frame drops.
+- Quality profiles (Performance/Competitive/High/Ultra, `engine/quality.ts`) set a pixel budget
+  and density floor/cap, AA (FXAA or MSAA 4×), sharpen, anisotropy, shadows, texture size,
+  bloom/SSAO, max lights, rain, particles, decals, physics props, ragdolls, view distance.
+  `resolveDensity()` turns budget + CSS size + DPR into render pixels per CSS pixel; on DPR ≥ 2
+  screens a floor (1.25–2.0) keeps the 3D image sharp. Auto-detection: software renderer →
+  Performance; phones → Competitive (Apple GPU or ≥ 6 GB / 8 cores) else Performance;
+  integrated GPU → Competitive; else High. The governor lowers density only to the floor, then
+  steps the Auto profile down. Details and measurements: `QUALITY_AUDIT.md`.
 - WebGPU: Babylon supports it, but the client ships WebGL2 only for now (see ADR-002).
 
 ## 5. Networking
@@ -126,8 +130,8 @@ client                                   server (Colyseus room 'frontline', filt
 ## 7. Performance budget (targets)
 | Profile | Target | Draw calls | Triangles | Notes |
 |---|---|---|---|---|
-| Potato | 30 FPS on software/very old iGPU | < 150 | < 250k | no shadows/post |
-| Medium | 60 FPS on 2020+ iGPU | < 350 | < 1M | 1k shadows, bloom |
+| Performance | 60 FPS on phones and old iGPUs | < 150 | < 250k | no shadows, FXAA, sharpen |
+| Competitive | 60–120 FPS on 2020+ iGPU / recent phones | < 350 | < 1M | 1k shadows, MSAA, no bloom |
 | High/Ultra | 120+ FPS on discrete GPU | < 500 | < 2M | 2–4k shadows, SSAO on Ultra |
-Measured so far only under SwiftShader (no GPU in the build environment): 7–12 FPS at Potato,
-1280×720. Real-hardware numbers are an open item in KNOWN_ISSUES.md.
+Measured so far only under SwiftShader (no GPU in the build environment): 5–12 FPS at Performance,
+1280×720 (software rendering uses its own 0.35 MP budget). Real-hardware numbers are an open item in KNOWN_ISSUES.md.

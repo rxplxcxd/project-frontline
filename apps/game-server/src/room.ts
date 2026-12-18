@@ -4,6 +4,7 @@ import {
   botName,
   decodeInput,
   DIFFICULTY_IDS,
+  availableMapId,
   getMap,
   INTERP_DELAY,
   Match,
@@ -62,6 +63,7 @@ export class FrontlineRoom extends Room {
   override patchRate = null;
   match!: Match;
   private modeId: ModeId = 'tdm';
+  private mapId = 'blackwater';
   private difficulty: DifficultyId = 'regular';
   private seed = 1;
   private humans = new Map<string, Human>();
@@ -73,13 +75,14 @@ export class FrontlineRoom extends Room {
   private endedAt = -1;
   private botSeq = 0;
 
-  override onCreate(options: { mode?: string; difficulty?: string }): void {
+  override onCreate(options: { mode?: string; map?: string; difficulty?: string }): void {
     const m = options?.mode as ModeId;
     this.modeId = m && m in MODES && m !== 'training' ? m : 'tdm';
+    this.mapId = availableMapId(typeof options?.map === 'string' ? options.map : null);
     const d = options?.difficulty as DifficultyId;
     this.difficulty = DIFFICULTY_IDS.includes(d) ? d : 'regular';
     this.newMatch();
-    void this.setMetadata({ mode: this.modeId });
+    void this.setMetadata({ mode: this.modeId, map: this.mapId });
 
     this.onMessage('ready', (client) => this.sendWelcome(client));
     this.onMessage('in', (client, msg: unknown) => {
@@ -119,8 +122,8 @@ export class FrontlineRoom extends Room {
 
   private newMatch(): void {
     this.seed = (Math.random() * 1e9) | 0;
-    const scenario = selectScenario('blackwater', this.modeId);
-    this.match = new Match(getMap('blackwater'), { mapId: 'blackwater', mode: this.modeId, botDifficulty: this.difficulty, seed: this.seed, scenario, lagCompensation: true });
+    const scenario = selectScenario(this.mapId, this.modeId);
+    this.match = new Match(getMap(this.mapId), { mapId: this.mapId, mode: this.modeId, botDifficulty: this.difficulty, seed: this.seed, scenario, lagCompensation: true });
     this.relevance = new RelevanceTracker(this.match);
     this.endedAt = -1;
     this.evBuf = [];

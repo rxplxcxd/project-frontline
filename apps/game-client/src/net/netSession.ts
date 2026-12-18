@@ -36,6 +36,7 @@ const STEP = 1 / SERVER_TICK;
 const PREDICTED = new Set(['shot', 'reload', 'empty', 'swap', 'move']);
 
 export interface NetJoin {
+  map: string;
   mode: ModeId;
   name: string;
   primary: string;
@@ -96,6 +97,7 @@ export class NetSession implements Session {
     const room = await withTimeout(
       client.joinOrCreate('frontline', {
         mode: opts.mode === 'training' ? 'tdm' : opts.mode,
+        map: opts.map,
         difficulty: opts.difficulty,
         name: opts.name,
         primary: opts.primary,

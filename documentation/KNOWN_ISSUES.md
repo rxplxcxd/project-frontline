@@ -2,9 +2,20 @@
 
 Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file every session.
 
+## Visual quality (see `QUALITY_AUDIT.md` for causes and evidence)
+- 🟠 Third-person operators are rigid procedural models with procedural animation; skeletal
+  characters from Quaternius UBC + UAL (CC0) are in progress.
+- 🟠 All weapons except the KV-7 are still procedural primitive meshes.
+- 🟠 First-person arms are primitive.
+- 🟠 Mobile landscape menu: Deploy button and mode cards below the fold on a 390 px tall screen;
+  map thumbnail rendered at 1×.
+- 🟡 Procedural wall/deck textures are low-frequency (cargo-hold walls read as plain blocks).
+- 🟡 A thin line of light at the roof/side join inside open tunnel containers.
+- 🟡 Prop colliders have not been audited against their meshes by script.
+
 ## Performance & platform
 - 🟠 **Unmeasured on real hardware.** The build environment has no GPU; all FPS numbers come
-  from SwiftShader (7–12 FPS at Potato, 1280×720). Real desktop/mobile numbers are needed.
+  from SwiftShader (5–12 FPS at the Performance profile, 1280×720). Real desktop/mobile numbers are needed.
 - 🟡 Main JS chunk is 3.34 MB (0.85 MB gzip) after moving to Babylon deep imports (was 8.06 MB /
   1.83 MB). Shaders load on demand. Further splitting (menu vs. match code, lazy post-processing)
   could cut the first load again. Havok WASM (2 MB) is fetched only when physics props/ragdolls

@@ -11,6 +11,7 @@ import {
   ReflectionProbe,
   ShaderMaterial,
   ShadowGenerator,
+  StandardMaterial,
   TransformNode,
   Vector3,
   Vector4,
@@ -117,6 +118,8 @@ export class Atmosphere {
   private sky: Mesh;
   private skyMat: ShaderMaterial;
   private water: Mesh | null = null;
+  private ground: Mesh | null = null;
+  private land = false;
   private waterMat: ShaderMaterial | null = null;
   private probe: ReflectionProbe;
   private horizon = new TransformNode('horizon');
@@ -166,11 +169,45 @@ export class Atmosphere {
       });
       this.waterMat.setTexture('normalSampler', waterNormal);
       this.waterMat.setTexture('envSampler', this.probe.cubeTexture);
-      const b = map.bounds;
-      this.waterMat.setVector4('shipBox', new Vector4((b.min.x + b.max.x) / 2 + 3, 0, (b.max.x - b.min.x) / 2 - 6, 12.6));
       this.water.material = this.waterMat;
     }
     this.buildRain();
+    this.applyEnv(map);
+  }
+
+  /** Land maps: no ocean, a far ground plane under the map's own ground slab. */
+  private applyEnv(map: MapDef): void {
+    const land = map.env === 'land';
+    if (this.water && this.waterMat) {
+      this.water.setEnabled(!land);
+      this.water.position.y = map.waterY;
+      const b = map.bounds;
+      this.waterMat.setVector4('shipBox', new Vector4((b.min.x + b.max.x) / 2 + 3, 0, (b.max.x - b.min.x) / 2 - 6, 12.6));
+    }
+    if (land && !this.ground) {
+      const g = MeshBuilder.CreateGround('farGround', { width: 2400, height: 2400, subdivisions: 1 }, this.scene);
+      g.position.y = -0.04;
+      g.isPickable = false;
+      const gm = new StandardMaterial('farGroundMat', this.scene);
+      gm.diffuseColor = new Color3(0.27, 0.25, 0.22);
+      gm.specularColor = Color3.Black();
+      g.material = gm;
+      g.receiveShadows = true;
+      this.ground = g;
+    }
+    this.ground?.setEnabled(land);
+    this.land = land;
+  }
+
+  /** After Stage.loadMap: re-target ocean/ground and the shadow caster list. */
+  setMap(map: MapDef, casters: () => Mesh[]): void {
+    this.map = map;
+    this.applyEnv(map);
+    const sm = this.shadows?.getShadowMap();
+    if (this.shadows && sm) {
+      sm.renderList = [];
+      for (const m of casters()) this.shadows.addShadowCaster(m, false);
+    }
   }
 
   private buildRain(): void {

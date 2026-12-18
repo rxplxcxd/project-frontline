@@ -1,19 +1,39 @@
 import type { QualityId } from '../core/store';
 
+/**
+ * Graphics profiles.
+ *
+ * Resolution is NOT a fixed device-pixel-ratio cap any more (that rendered iPhones at ~27 % of
+ * their native linear resolution and stretched the result, while the HTML HUD stayed sharp).
+ * Each profile now has a pixel budget plus a sharpness floor; see resolveDensity().
+ * Mobile savings come from geometry, view distance, shadows, lights and particles, not from blur.
+ */
 export interface QualityProfile {
   id: QualityId;
   label: string;
-  /** device-pixel-ratio cap */
-  dpr: number;
+  blurb: string;
+  /** Internal render-pixel budget in megapixels the adaptive resolver aims for. */
+  pixelBudget: number;
+  /** Never render below this many device pixels per CSS pixel on high-DPR (>= 2) screens. */
+  minDensity: number;
+  /** Upper cap in device pixels per CSS pixel (further capped by the screen's own DPR). */
+  maxDensity: number;
+  /** Anti-aliasing: MSAA on the HDR target (WebGL2), or FXAA as the cheap fallback. */
+  aa: 'fxaa' | 'msaa4';
+  /** Edge sharpening strength (0 = off), compensates the remaining upscale. */
+  sharpen: number;
+  /** Anisotropic filtering level for world textures. */
+  aniso: number;
   shadows: 0 | 1024 | 2048 | 4096;
   texSize: 256 | 512 | 1024;
   bloom: boolean;
-  fxaa: boolean;
-  grain: boolean;
   ssao: boolean;
   maxLights: number;
   rain: number;
   splashes: boolean;
+  /** Impact particle systems in the pool and whether brass casings are spawned. */
+  particles: number;
+  casings: boolean;
   lodBias: number;
   physicsProps: boolean;
   ragdolls: boolean;
@@ -23,14 +43,40 @@ export interface QualityProfile {
 }
 
 export const QUALITY: Record<QualityId, QualityProfile> = {
-  potato: { id: 'potato', label: 'Potato', dpr: 0.6, shadows: 0, texSize: 256, bloom: false, fxaa: false, grain: false, ssao: false, maxLights: 2, rain: 500, splashes: false, lodBias: 0.5, physicsProps: false, ragdolls: false, decals: 24, waterDetail: 0, viewDistance: 160 },
-  low: { id: 'low', label: 'Low', dpr: 0.8, shadows: 0, texSize: 256, bloom: false, fxaa: true, grain: false, ssao: false, maxLights: 3, rain: 1200, splashes: false, lodBias: 0.7, physicsProps: true, ragdolls: true, decals: 48, waterDetail: 1, viewDistance: 220 },
-  medium: { id: 'medium', label: 'Medium', dpr: 1, shadows: 1024, texSize: 512, bloom: true, fxaa: true, grain: true, ssao: false, maxLights: 4, rain: 2600, splashes: true, lodBias: 1, physicsProps: true, ragdolls: true, decals: 96, waterDetail: 1, viewDistance: 320 },
-  high: { id: 'high', label: 'High', dpr: 1.5, shadows: 2048, texSize: 1024, bloom: true, fxaa: true, grain: true, ssao: false, maxLights: 6, rain: 4200, splashes: true, lodBias: 1.3, physicsProps: true, ragdolls: true, decals: 160, waterDetail: 2, viewDistance: 420 },
-  ultra: { id: 'ultra', label: 'Ultra', dpr: 2, shadows: 4096, texSize: 1024, bloom: true, fxaa: true, grain: true, ssao: true, maxLights: 8, rain: 6500, splashes: true, lodBias: 1.6, physicsProps: true, ragdolls: true, decals: 256, waterDetail: 2, viewDistance: 600 },
+  performance: {
+    id: 'performance', label: 'Performance', blurb: 'Phones and older laptops. Sharp image, no shadows, shorter view distance.',
+    pixelBudget: 1.0, minDensity: 1.25, maxDensity: 2, aa: 'fxaa', sharpen: 0.3, aniso: 4,
+    shadows: 0, texSize: 512, bloom: false, ssao: false, maxLights: 3, rain: 1200, splashes: false, particles: 6, casings: false,
+    lodBias: 0.7, physicsProps: true, ragdolls: true, decals: 48, waterDetail: 1, viewDistance: 220,
+  },
+  competitive: {
+    id: 'competitive', label: 'Competitive', blurb: 'Maximum clarity and frame rate: crisp edges, no bloom, light weather clutter.',
+    pixelBudget: 1.8, minDensity: 1.5, maxDensity: 2.5, aa: 'msaa4', sharpen: 0.22, aniso: 8,
+    shadows: 1024, texSize: 512, bloom: false, ssao: false, maxLights: 4, rain: 1500, splashes: false, particles: 10, casings: true,
+    lodBias: 1, physicsProps: true, ragdolls: true, decals: 96, waterDetail: 1, viewDistance: 320,
+  },
+  high: {
+    id: 'high', label: 'High', blurb: 'Near-native resolution, sharp shadows, bloom and full weather.',
+    pixelBudget: 2.8, minDensity: 1.75, maxDensity: 3, aa: 'msaa4', sharpen: 0.15, aniso: 8,
+    shadows: 2048, texSize: 1024, bloom: true, ssao: false, maxLights: 6, rain: 4200, splashes: true, particles: 10, casings: true,
+    lodBias: 1.3, physicsProps: true, ragdolls: true, decals: 160, waterDetail: 2, viewDistance: 420,
+  },
+  ultra: {
+    id: 'ultra', label: 'Ultra', blurb: 'Native resolution, 4K shadow maps, ambient occlusion. For strong GPUs.',
+    pixelBudget: 8.3, minDensity: 2, maxDensity: 4, aa: 'msaa4', sharpen: 0.1, aniso: 16,
+    shadows: 4096, texSize: 1024, bloom: true, ssao: true, maxLights: 8, rain: 6500, splashes: true, particles: 12, casings: true,
+    lodBias: 1.6, physicsProps: true, ragdolls: true, decals: 256, waterDetail: 2, viewDistance: 600,
+  },
 };
 
-export const QUALITY_IDS: QualityId[] = ['potato', 'low', 'medium', 'high', 'ultra'];
+export const QUALITY_IDS: QualityId[] = ['performance', 'competitive', 'high', 'ultra'];
+
+/** Old stored profile ids -> new ones (settings written by earlier builds). */
+export function migrateQualityId(id: string): QualityId | 'auto' {
+  if (id === 'auto' || (QUALITY_IDS as string[]).includes(id)) return id as QualityId | 'auto';
+  if (id === 'medium') return 'competitive';
+  return 'performance'; // potato, low, anything unknown
+}
 
 export interface DeviceInfo {
   mobile: boolean;
@@ -51,7 +97,9 @@ export function detectDevice(gl?: WebGL2RenderingContext | null): DeviceInfo {
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     renderer = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
   }
-  const software = /SwiftShader|llvmpipe|Software|Microsoft Basic Render/i.test(renderer);
+  // ?assumeGpu=1 is a test hook: screenshot comparisons in GPU-less CI must use the same
+  // resolution path a real phone/desktop GPU gets instead of the software-rasteriser fallback.
+  const software = /SwiftShader|llvmpipe|Software|Microsoft Basic Render/i.test(renderer) && new URLSearchParams(location.search).get('assumeGpu') !== '1';
   return {
     mobile,
     touch,
@@ -63,10 +111,49 @@ export function detectDevice(gl?: WebGL2RenderingContext | null): DeviceInfo {
   };
 }
 
-/** Picks a starting profile; the runtime governor may step it down if frames drop. */
+/** Picks a starting profile; the dynamic-resolution governor then adapts within its sharpness floor. */
 export function autoQuality(d: DeviceInfo): QualityId {
-  if (d.software) return 'potato';
-  if (d.mobile) return d.memory >= 6 && d.cores >= 8 ? 'medium' : 'low';
-  if (/Intel|UHD|Iris|Mali|Adreno/i.test(d.renderer)) return 'medium';
-  return d.cores >= 8 ? 'high' : 'medium';
+  if (d.software) return 'performance';
+  if (d.mobile) {
+    // Apple GPUs (iOS reports no deviceMemory) handle the competitive profile at a 1.8 MP budget.
+    if (/Apple/i.test(d.renderer) || (d.memory >= 6 && d.cores >= 8)) return 'competitive';
+    return 'performance';
+  }
+  if (/Intel|UHD|Iris|Mali|Adreno/i.test(d.renderer)) return 'competitive';
+  return d.cores >= 8 ? 'high' : 'competitive';
+}
+
+export interface DensityInput {
+  cssWidth: number;
+  cssHeight: number;
+  dpr: number;
+  software: boolean;
+  /** User resolution-scale multiplier (settings.renderScale). */
+  userScale: number;
+}
+
+export interface Density {
+  /** Device pixels rendered per CSS pixel before dynamic resolution. */
+  target: number;
+  /** Lowest density dynamic resolution may use. */
+  floor: number;
+}
+
+/**
+ * Adaptive render density: aim for the profile's pixel budget, never go below the sharpness floor
+ * (1.0 on standard screens, profile.minDensity on high-DPR screens) and never above the native DPR.
+ */
+export function resolveDensity(q: QualityProfile, i: DensityInput): Density {
+  const dpr = Math.max(1, i.dpr || 1);
+  const cssPx = Math.max(1, i.cssWidth * i.cssHeight);
+  if (i.software) {
+    // CPU rasteriser (no GPU): the only case where we accept sub-native resolution.
+    const t = Math.min(dpr, Math.max(0.5, Math.sqrt(0.35e6 / cssPx)));
+    return { target: t, floor: Math.min(t, 0.5) };
+  }
+  const floor = Math.min(dpr, dpr >= 2 ? q.minDensity : 1);
+  const cap = Math.min(dpr, q.maxDensity);
+  const budget = Math.sqrt((q.pixelBudget * 1e6) / cssPx);
+  const target = Math.min(cap, Math.max(floor, budget * Math.min(1.5, Math.max(0.75, i.userScale || 1))));
+  return { target, floor: Math.min(floor, target) };
 }

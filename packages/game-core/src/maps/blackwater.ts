@@ -51,16 +51,18 @@ export function buildBlackwater(): MapDef {
   for (const x of [-40, -28, -7, 10, 32, 46]) for (const z of [-4.2, 4.2]) m.cbox(x, (HOLD + DECK - 0.4) / 2, z, 0.7, 5.6, 0.7, 'steel_yellow', 'metal');
   // stairwells into the hold
   m.stairs(-52.4, 0, DECK, HOLD, '+x', 2.4, 7.2);
-  m.stairs(-21.4, 6.5, DECK, HOLD, '+x', 2.3, 7.2);
-  m.stairs(-21.4, -6.5, DECK, HOLD, '+x', 2.3, 7.2);
-  m.stairs(21.0, 6.5, DECK, HOLD, '+x', 2.3, 7.2);
-  m.stairs(21.0, -6.5, DECK, HOLD, '+x', 2.3, 7.2);
+  // S2–S5 sit in the cross-aisles between container rows. Their entry faces +x: the container
+  // row on the -x side ends 0.2 m from the opening, so an entry there was blocked.
+  m.stairs(-17.4, 6.5, DECK, HOLD, '-x', 2.3, 7.2);
+  m.stairs(-17.4, -6.5, DECK, HOLD, '-x', 2.3, 7.2);
+  m.stairs(25.0, 6.5, DECK, HOLD, '-x', 2.3, 7.2);
+  m.stairs(25.0, -6.5, DECK, HOLD, '-x', 2.3, 7.2);
   m.stairs(60.0, 0, DECK, HOLD, '-x', 2.4, 7.2);
-  // railings around stairwell openings (open on the entry side)
+  // railings around stairwell openings (open on the entry side, +x)
   for (const [x0, x1, zc] of [[-21.4, -17.4, 6.5], [-21.4, -17.4, -6.5], [21, 25, 6.5], [21, 25, -6.5]] as const) {
     m.rail(x0, zc - 1.25, x1, zc - 1.25, DECK);
     m.rail(x0, zc + 1.25, x1, zc + 1.25, DECK);
-    m.rail(x1, zc - 1.25, x1, zc + 1.25, DECK);
+    m.rail(x0, zc - 1.25, x0, zc + 1.25, DECK);
   }
   m.rail(-52.4, -1.35, -49.0, -1.35, DECK);
   m.rail(-52.4, 1.35, -49.0, 1.35, DECK);
@@ -73,7 +75,7 @@ export function buildBlackwater(): MapDef {
   const crate = (x: number, y: number, z: number, s = 1.2) => m.cbox(x, y + s / 2, z, s, s, s, 'crate', 'wood', BoxFlag.PENETRABLE);
   crate(-44, HOLD, 7.5); crate(-44, HOLD + 1.2, 7.5); crate(-42.7, HOLD, 7.6); crate(-36, HOLD, -8); crate(-34.8, HOLD, -8.1, 1.0);
   crate(-24, HOLD, 1.8); crate(-24, HOLD, -1.6); crate(-14, HOLD, 8.4); crate(-13, HOLD, 8.6, 0.9); crate(-2, HOLD, -8.3);
-  crate(18, HOLD, 8.2); crate(18, HOLD + 1.2, 8.2); crate(28, HOLD, -2); crate(39, HOLD, 7.9); crate(40.2, HOLD, 8.0, 1.0);
+  crate(16.4, HOLD, 8.7); crate(16.4, HOLD + 1.2, 8.7); crate(28, HOLD, -2); crate(39, HOLD, 7.9); crate(40.2, HOLD, 8.0, 1.0);
   crate(51, HOLD, -7.6); crate(51, HOLD + 1.2, -7.6); crate(52.2, HOLD, -7.5, 1.0);
   m.container(-31, 0, -9.0, 6.06, 'grey', HOLD, { brand: 2 });
   m.container(-31, 0, 9.0, 6.06, 'teal', HOLD, { brand: 1 });

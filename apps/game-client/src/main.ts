@@ -1,5 +1,5 @@
 import './styles.css';
-import { FACTIONS, selectScenario, type Profile } from '@frontline/game-core';
+import { availableMapId, FACTIONS, MAP_LIST, selectScenario, type Profile } from '@frontline/game-core';
 import { audio } from './audio/audio';
 import { loadProfile, loadSettings, saveSettings, type Settings } from './core/store';
 import { autoQuality, QUALITY } from './engine/quality';
@@ -12,6 +12,7 @@ import { toast } from './ui/dom';
 import { EndScreen } from './ui/endScreen';
 import { Menu, type PlayRequest } from './ui/menu';
 import { PauseMenu } from './ui/pause';
+import { RenderOverlay } from './ui/renderOverlay';
 
 /**
  * Boot + app state machine: BOOT → MENU ⇄ MATCH → END → MENU.
@@ -34,6 +35,7 @@ let pause: PauseMenu | null = null;
 let endScreen: EndScreen | null = null;
 let lastRequest: PlayRequest | null = null;
 let booted = false;
+let renderOverlay: RenderOverlay | null = null;
 
 applyBodySettings(settings);
 
@@ -62,7 +64,7 @@ window.addEventListener('unhandledrejection', (e) => fail(e.reason));
 async function boot(): Promise<void> {
   const gl = document.createElement('canvas').getContext('webgl2');
   if (!gl) throw new Error('WebGL2 is not available.');
-  await stage.boot(canvas, settings, import.meta.env.BASE_URL, progress);
+  await stage.boot(canvas, settings, import.meta.env.BASE_URL, progress, availableMapId(settings.map));
   input = new Input(canvas, settings);
   const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   if (touch) {
@@ -75,6 +77,14 @@ async function boot(): Promise<void> {
   input.onLockDenied = () => {
     if (game && !game.isPaused) toast('Click the game to take control of the mouse');
   };
+  renderOverlay = new RenderOverlay(document.body, stage.renderer);
+  renderOverlay.setEnabled(settings.showFps || new URLSearchParams(location.search).has('debug'));
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'F3') {
+      e.preventDefault();
+      renderOverlay?.setEnabled(!renderOverlay.on);
+    }
+  });
   menuScene = new MenuScene(stage);
   menuScene.enter(profile, settings.mode);
   openMenu();
@@ -83,7 +93,7 @@ async function boot(): Promise<void> {
   const unlock = () => {
     void audio.unlock().then(() => {
       audio.applySettings(settings);
-      if (!game) audio.setMusic('menu', FACTIONS[selectScenario('blackwater', settings.mode).teamFactions[0]] ?? null);
+      if (!game) audio.setMusic('menu', FACTIONS[selectScenario(stage.map.id, settings.mode).teamFactions[0]] ?? null);
     });
     window.removeEventListener('pointerdown', unlock);
     window.removeEventListener('keydown', unlock);
@@ -103,7 +113,8 @@ async function boot(): Promise<void> {
       if (game) game.frame(dt);
       else menuScene.update(dt);
       stage.scene.render();
-      stage.renderer.govern(dtMs, settings.quality === 'auto');
+      stage.renderer.govern(dtMs, true);
+      renderOverlay?.frame(dtMs);
     } catch (e) {
       engine.stopRenderLoop();
       fail(e);
@@ -145,7 +156,8 @@ async function startMatch(r: PlayRequest): Promise<void> {
         secondary: profile.secondary,
         loadouts: profile.loadouts,
         difficulty: r.difficulty,
-        look: Number(profile.settings[`look.${selectScenario('blackwater', r.mode).teamFactions[0]}`] ?? 0) | 0,
+        look: Number(profile.settings[`look.${selectScenario(availableMapId(r.map), r.mode).teamFactions[0]}`] ?? 0) | 0,
+        map: availableMapId(r.map),
       });
       ns.onDisconnect = (reason) => {
         toast(reason);
@@ -157,9 +169,10 @@ async function startMatch(r: PlayRequest): Promise<void> {
       return;
     }
   } else {
-    const sc = selectScenario('blackwater', r.mode);
+    const mapId = availableMapId(r.map);
+    const sc = selectScenario(mapId, r.mode);
     session = new LocalSession({
-      mapId: 'blackwater',
+      mapId,
       mode: r.mode,
       difficulty: r.difficulty,
       bots: r.bots,
@@ -171,6 +184,7 @@ async function startMatch(r: PlayRequest): Promise<void> {
       look: Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0,
     });
   }
+  if (session.map.id !== stage.map.id) await deployTo(session.map.id, session.scenario.operation.codename);
   menu?.hide();
   menuScene.leave();
   game = new Game(stage, session, settings, profile, input, ui);
@@ -194,6 +208,35 @@ async function startMatch(r: PlayRequest): Promise<void> {
   game.onEnd = (summary) => finishMatch(summary);
 }
 
+/** Map switch with a short briefing card over the menu while geometry and materials build. */
+async function deployTo(mapId: string, codename: string): Promise<void> {
+  const info = MAP_LIST.find((m) => m.id === mapId);
+  const bar = document.createElement('i');
+  const label = document.createElement('div');
+  label.className = 'dl';
+  const el = document.createElement('div');
+  el.className = 'deploying';
+  const title = document.createElement('b');
+  title.textContent = info?.name ?? mapId;
+  const sub = document.createElement('span');
+  sub.textContent = `${codename} · ${info?.subtitle ?? ''}`;
+  const track = document.createElement('div');
+  track.className = 'bar';
+  track.appendChild(bar);
+  el.append(title, sub, track, label);
+  ui.appendChild(el);
+  await new Promise((r) => requestAnimationFrame(() => r(null)));
+  try {
+    await stage.loadMap(mapId, (f, l) => {
+      bar.style.width = `${Math.round(f * 100)}%`;
+      label.textContent = l;
+    });
+    menuScene.enter(profile, settings.mode);
+  } finally {
+    el.remove();
+  }
+}
+
 function teardownGame(): void {
   pause?.dispose();
   pause = null;
@@ -208,7 +251,7 @@ function teardownGame(): void {
 function leaveMatch(): void {
   teardownGame();
   menuScene.enter(profile, settings.mode);
-  audio.setMusic('menu', FACTIONS[selectScenario('blackwater', settings.mode).teamFactions[0]] ?? null);
+  audio.setMusic('menu', FACTIONS[selectScenario(stage.map.id, settings.mode).teamFactions[0]] ?? null);
   openMenu();
 }
 
@@ -224,7 +267,7 @@ function finishMatch(summary: MatchSummary): void {
     menu: () => {
       endScreen?.dispose();
       endScreen = null;
-      audio.setMusic('menu', FACTIONS[selectScenario('blackwater', settings.mode).teamFactions[0]] ?? null);
+      audio.setMusic('menu', FACTIONS[selectScenario(stage.map.id, settings.mode).teamFactions[0]] ?? null);
       openMenu();
       menu?.setProfile(profile);
     },
@@ -242,7 +285,7 @@ function onSettings(s: Settings, k: keyof Settings): void {
       break;
     case 'quality': {
       const id = s.quality === 'auto' ? autoQuality(stage.renderer.device) : s.quality;
-      stage.renderer.setQuality(QUALITY[id]);
+      stage.renderer.setQuality(QUALITY[id], s.quality === 'auto');
       toast('Quality updated — shadows and texture detail apply fully after a reload.');
       break;
     }
@@ -250,7 +293,7 @@ function onSettings(s: Settings, k: keyof Settings): void {
       stage.renderer.setRenderScale(s.renderScale);
       break;
     case 'showFps':
-      if (game) game.hud.showPerf = s.showFps;
+      renderOverlay?.setEnabled(s.showFps);
       break;
     case 'mode':
       menuScene.enter(profile, s.mode);

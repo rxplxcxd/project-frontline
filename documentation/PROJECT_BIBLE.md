@@ -14,7 +14,7 @@ fictional port city, where every match — win or lose — leaves you with somet
 4. **Every match pays out.** XP, credits, weapon mastery, faction reputation, challenges and
    medals advance even on a loss. Death is a beat, not a punishment: a short, informative death
    screen, a "second wind" XP bonus after a rough life, and a respawn within seconds.
-5. **Browser-honest performance.** Five quality profiles from Potato to Ultra, auto-detected,
+5. **Browser-honest performance.** Four quality profiles (Performance, Competitive, High, Ultra), auto-detected and never blurrier than a per-device floor,
    with the simulation independent of frame rate.
 
 ## Tone & look

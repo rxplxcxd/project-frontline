@@ -69,7 +69,15 @@ def magazine(name, m, parent, loc, length, depth=0.06, width=0.026, curve=0.0, m
     return fl.join(parts, name)
 
 
+# Built from licensed source models by blender/importers/*.py instead (see blender/vendor/*/SOURCE.md).
+# Set FRONTLINE_PROCEDURAL_ALL=1 to regenerate the old procedural stand-ins anyway.
+VENDOR_BUILT = set() if os.environ.get("FRONTLINE_PROCEDURAL_ALL") else {"w_kv7", "a_ranger", "a_vgrip", "a_suppressor"}
+
+
 def finish(root, name, extras):
+    if name in VENDOR_BUILT:
+        print(f"  {name}: skipped (built by blender/importers from a vendor model)")
+        return
     if root is not None:
         fl.consolidate(root)
     fl.finalize()

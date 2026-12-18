@@ -191,6 +191,47 @@ function paintedSteel(u: number, v: number, s: Sample, base: string, opt: { seed
   s.h = h + (s.h - 0.5);
 }
 
+/** Tileable cellular noise: distance to the nearest / second nearest feature point (cell units) and its id. */
+function cell(u: number, v: number, n: number, seed: number): { f1: number; f2: number; id: number } {
+  const x = u * n, y = v * n;
+  const xi = Math.floor(x), yi = Math.floor(y);
+  let f1 = 9, f2 = 9, id = 0;
+  for (let j = -1; j <= 1; j++) {
+    for (let i = -1; i <= 1; i++) {
+      const cx = xi + i, cy = yi + j;
+      const wx = ((cx % n) + n) % n, wy = ((cy % n) + n) % n;
+      const px = cx + hash2(wx, wy, seed), py = cy + hash2(wx, wy, seed + 1);
+      const d = Math.hypot(px - x, py - y);
+      if (d < f1) {
+        f2 = f1;
+        f1 = d;
+        id = hash2(wx, wy, seed + 2);
+      } else if (d < f2) f2 = d;
+    }
+  }
+  return { f1, f2, id };
+}
+
+/** Freight wagon side: painted steel with vertical posts, rivet lines and rust runs. */
+function wagonSide(u: number, v: number, s: Sample, base: string, seed: number): void {
+  paintedSteel(u, v, s, base, { seed, rust: 0.8, grime: 0.8, streaks: 1, plate: 0, rough: 0.6, chips: 0.35, dark: '#3a2a22' });
+  const pu = (u * 5) % 1;
+  const post = pu < 0.06 ? 1 : 0;
+  s.h = 0.5 + post * 0.35;
+  if (post) {
+    s.r *= 0.85;
+    s.g *= 0.85;
+    s.b *= 0.85;
+  }
+  const rv = (v * 6) % 1;
+  if (rv < 0.02 && vnoise(u * 120, 0, 120, seed + 5) > 0.5) s.h += 0.2;
+  // stencilled reporting-mark block (abstract, no real operator)
+  if (Math.abs(u - 0.22) < 0.12 && Math.abs(v - 0.3) < 0.035 && vnoise(u * 70, v * 70, 70, seed + 6) > 0.42) {
+    s.r = s.g = s.b = 0.78;
+    s.rough = 0.7;
+  }
+}
+
 export const PAINTERS: Record<string, { p: Painter; bump: number; alpha?: boolean }> = {
   deck: {
     bump: 3,
@@ -365,6 +406,160 @@ export const PAINTERS: Record<string, { p: Painter; bump: number; alpha?: boolea
     p: (u, v, s) => {
       // grey-scale so containers can be instance-tinted; slight grime + rust
       paintedSteel(u, v, s, '#d9d9d9', { seed: 18, rust: 0.6, grime: 0.9, streaks: 1, plate: 0, rough: 0.55, chips: 0.25, dark: '#4a4a4a' });
+    },
+  },
+  // ---------------------------------------------------------------- rail yard (land maps)
+  gravel: {
+    bump: 2.5,
+    p: (u, v, s) => {
+      const n = fbm(u * 5, v * 5, 5, 61, 5);
+      const c = cell(u, v, 40, 62);
+      const fine = vnoise(u * 220, v * 220, 220, 63);
+      const base = hexRgb(n > 0.55 ? '#7b7266' : '#6a6257');
+      const stone = smooth(0.42, 0.18, c.f1) * (c.id > 0.35 ? 1 : 0);
+      const t = 0.78 + n * 0.3 + (fine - 0.5) * 0.12;
+      const sc = hexRgb(c.id > 0.7 ? '#a39d93' : c.id > 0.5 ? '#8d8a85' : '#857766');
+      s.r = mix(base[0] * t, sc[0] * (0.85 + fine * 0.2), stone);
+      s.g = mix(base[1] * t, sc[1] * (0.85 + fine * 0.2), stone);
+      s.b = mix(base[2] * t, sc[2] * (0.85 + fine * 0.2), stone);
+      // tyre-darkened patches and old oil
+      const oil = smooth(0.62, 0.78, fbm(u * 3 + 5, v * 3, 3, 64));
+      s.r *= 1 - oil * 0.35;
+      s.g *= 1 - oil * 0.36;
+      s.b *= 1 - oil * 0.33;
+      s.rough = 0.92 - oil * 0.25;
+      s.h = 0.35 + stone * 0.35 + fine * 0.1;
+      s.ao = 0.85 + stone * 0.15;
+    },
+  },
+  ballast: {
+    bump: 4,
+    p: (u, v, s) => {
+      const c = cell(u, v, 26, 71);
+      const c2 = cell(u + 0.37, v + 0.21, 52, 72);
+      const fine = vnoise(u * 256, v * 256, 256, 73);
+      const edge = smooth(0.0, 0.16, c.f2 - c.f1);
+      const tone = 0.62 + c.id * 0.38;
+      const g = hexRgb(c.id > 0.8 ? '#8a7a68' : '#8c8985');
+      paint(s, g, tone * (0.7 + edge * 0.3) * (0.92 + fine * 0.16));
+      const small = smooth(0.1, 0.0, c2.f2 - c2.f1);
+      s.r *= 1 - small * 0.25;
+      s.g *= 1 - small * 0.25;
+      s.b *= 1 - small * 0.25;
+      // rust dust from brake shoes
+      const rust = smooth(0.55, 0.85, fbm(u * 4, v * 4, 4, 74)) * 0.45;
+      s.r = mix(s.r, s.r * 1.08 + 0.06, rust);
+      s.g = mix(s.g, s.g * 0.86, rust);
+      s.b = mix(s.b, s.b * 0.72, rust);
+      s.rough = 0.88;
+      s.h = edge * 0.6 + (1 - c.f1) * 0.25 + fine * 0.05;
+      s.ao = 0.55 + edge * 0.45;
+    },
+  },
+  sleeper: {
+    bump: 3,
+    p: (u, v, s) => {
+      const grain = fbm(u * 3, v * 36, 3, 81, 4);
+      const crack = smooth(0.06, 0.0, Math.abs(fbm(u * 2 + 9, v * 18, 2, 82, 3) - 0.5));
+      const weather = smooth(0.45, 0.75, fbm(u * 4, v * 4, 4, 83));
+      const c = hexRgb('#3a2d23');
+      const w = hexRgb('#6c665d');
+      paint(s, [mix(c[0], w[0], weather * 0.7), mix(c[1], w[1], weather * 0.7), mix(c[2], w[2], weather * 0.7)], 0.75 + grain * 0.45);
+      s.r *= 1 - crack * 0.6;
+      s.g *= 1 - crack * 0.6;
+      s.b *= 1 - crack * 0.6;
+      s.rough = 0.82;
+      s.h = 0.5 + grain * 0.2 - crack * 0.35;
+    },
+  },
+  asphalt: {
+    bump: 1.5,
+    p: (u, v, s) => {
+      const n = fbm(u * 6, v * 6, 6, 91, 5);
+      const f = vnoise(u * 256, v * 256, 256, 92);
+      const agg = f > 0.78 ? 0.18 : 0;
+      paint(s, hexRgb('#3b3c3e'), 0.78 + n * 0.32 + agg);
+      const crack = smooth(0.012, 0.0, Math.abs(fbm(u * 3, v * 3, 3, 93, 5) - 0.5));
+      s.r *= 1 - crack * 0.55;
+      s.g *= 1 - crack * 0.55;
+      s.b *= 1 - crack * 0.55;
+      s.rough = 0.9 - n * 0.1;
+      s.h = 0.5 + agg * 0.5 - crack * 0.4 + f * 0.08;
+    },
+  },
+  brick: {
+    bump: 3,
+    p: (u, v, s) => {
+      const rows = 40, cols = 14;
+      const ry = v * rows;
+      const row = Math.floor(ry);
+      const rx = u * cols + (row % 2) * 0.5;
+      const col = Math.floor(rx);
+      const fy = ry - row, fx = rx - col;
+      const mortar = fy < 0.14 || fx < 0.045;
+      const id = hash2(((col % cols) + cols) % cols, row, 101);
+      const n = fbm(u * 8, v * 8, 8, 102);
+      const fine = vnoise(u * 200, v * 200, 200, 103);
+      if (mortar) {
+        paint(s, hexRgb('#8b8378'), 0.8 + fine * 0.25);
+        s.h = 0.25;
+        s.rough = 0.95;
+      } else {
+        const b = hexRgb(id > 0.85 ? '#5b2c22' : id > 0.5 ? '#7c3b2b' : '#8d4a33');
+        paint(s, b, 0.82 + n * 0.25 + (fine - 0.5) * 0.12);
+        s.h = 0.6 + fine * 0.1;
+        s.rough = 0.85;
+      }
+      // soot and efflorescence
+      const soot = smooth(0.5, 0.85, fbm(u * 2, v * 1.2, 2, 104));
+      s.r *= 1 - soot * 0.4;
+      s.g *= 1 - soot * 0.42;
+      s.b *= 1 - soot * 0.4;
+      const salt = smooth(0.7, 0.9, fbm(u * 5 + 2, v * 5, 5, 105)) * 0.3;
+      s.r = mix(s.r, 0.72, salt);
+      s.g = mix(s.g, 0.7, salt);
+      s.b = mix(s.b, 0.66, salt);
+    },
+  },
+  corrugated: {
+    bump: 4,
+    p: (u, v, s) => {
+      paintedSteel(u, v, s, '#7f858a', { seed: 111, rust: 0.7, grime: 0.7, streaks: 1, plate: 0, rough: 0.5 });
+      const rib = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 14);
+      s.h = 0.3 + rib * 0.6;
+      s.metal = 0.55;
+      const k = 0.88 + rib * 0.18;
+      s.r *= k;
+      s.g *= k;
+      s.b *= k;
+      // panel laps every half repeat
+      const lap = ((v * 2) % 1) < 0.012 ? 0.55 : 1;
+      s.r *= lap;
+      s.g *= lap;
+      s.b *= lap;
+    },
+  },
+  wagon: {
+    bump: 3,
+    p: (u, v, s) => wagonSide(u, v, s, '#6d3020', 121),
+  },
+  wagon_alt: {
+    bump: 3,
+    p: (u, v, s) => wagonSide(u, v, s, '#3d5765', 131),
+  },
+  chainlink: {
+    bump: 1,
+    alpha: true,
+    p: (u, v, s) => {
+      const k = 20;
+      const d1 = ((u + v) * k) % 1, d2 = (((u - v) * k) % 1 + 1) % 1;
+      const w = Math.min(d1, 1 - d1, d2, 1 - d2);
+      paintedSteel(u, v, s, '#9aa0a4', { seed: 141, rust: 0.35, grime: 0.3, streaks: 0, plate: 0, rough: 0.45 });
+      s.metal = 0.7;
+      if (w > 0.07) {
+        s.a = 0;
+        s.h = 0;
+      } else s.h = 0.8;
     },
   },
   water_normal: {

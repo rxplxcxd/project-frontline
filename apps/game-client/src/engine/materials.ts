@@ -23,9 +23,19 @@ export const TEX_METRES: Record<string, number> = {
   grate: 2,
   pipe: 2,
   ceiling: 4,
+  gravel: 3,
+  ballast: 2,
+  sleeper: 2.6,
+  asphalt: 6,
+  brick: 3,
+  corrugated: 2,
+  wagon: 3,
+  wagon_alt: 3,
+  chainlink: 1,
 };
 
-const MAP_MATS = Object.keys(TEX_METRES);
+/** Materials every map needs (fallbacks, shared props). */
+const CORE_MATS = ['steel_dark', 'container_paint'];
 
 export function texFromSet(scene: Scene, set: TexSet, name: string, aniso: number): { albedo: Texture; normal: Texture; orm: Texture } {
   const mk = (data: Uint8Array, gamma: boolean, n: string) => {
@@ -40,7 +50,7 @@ export function texFromSet(scene: Scene, set: TexSet, name: string, aniso: numbe
 }
 
 export function pbrFromSet(scene: Scene, set: TexSet, name: string, q: QualityProfile, opts: { alpha?: 'test' | 'blend'; bump?: number } = {}): PBRMaterial {
-  const t = texFromSet(scene, set, name, q.texSize >= 1024 ? 8 : 4);
+  const t = texFromSet(scene, set, name, q.aniso);
   const m = new PBRMaterial(name, scene);
   m.albedoTexture = t.albedo;
   m.bumpTexture = t.normal;
@@ -72,30 +82,40 @@ export function pbrFromSet(scene: Scene, set: TexSet, name: string, q: QualityPr
 export class MaterialLibrary {
   readonly mats = new Map<string, PBRMaterial>();
   containerMat!: PBRMaterial;
-  private pool = new TexPool();
   wetness = 0;
 
   constructor(private scene: Scene, private q: QualityProfile) {}
 
-  async init(onProgress: (f: number) => void): Promise<void> {
-    const names = [...MAP_MATS, 'container_paint'];
-    let done = 0;
-    await Promise.all(
-      names.map(async (n) => {
-        const set = await this.pool.get(n, n === 'rubber' ? Math.min(256, this.q.texSize) : this.q.texSize);
-        const alpha = n === 'grate' ? 'test' : n === 'glass' ? 'blend' : undefined;
-        const m = pbrFromSet(this.scene, set, 'm_' + n, this.q, { alpha, bump: n === 'glass' ? 0.2 : 0.8 });
-        if (n === 'glass') {
-          m.metallic = 0.2;
-          m.alpha = 1;
-          m.environmentIntensity = 1.4;
-        }
-        this.mats.set(n, m);
-        onProgress(++done / names.length);
-      }),
-    );
+  /** Paints the materials a map uses (plus the core set); later maps add theirs via ensure(). */
+  async init(needed: Iterable<string>, onProgress: (f: number) => void): Promise<void> {
+    await this.ensure(needed, onProgress);
     this.containerMat = this.mats.get('container_paint')!;
-    this.pool.dispose();
+  }
+
+  async ensure(needed: Iterable<string>, onProgress: (f: number) => void = () => {}): Promise<void> {
+    const names = [...new Set([...CORE_MATS, ...needed])].filter((n) => n !== 'invisible' && !this.mats.has(n));
+    if (!names.length) return;
+    const pool = new TexPool();
+    let done = 0;
+    try {
+      await Promise.all(
+        names.map(async (n) => {
+          const set = await pool.get(n, n === 'rubber' ? Math.min(256, this.q.texSize) : this.q.texSize);
+          const alpha = n === 'grate' || n === 'chainlink' ? 'test' : n === 'glass' ? 'blend' : undefined;
+          const m = pbrFromSet(this.scene, set, 'm_' + n, this.q, { alpha, bump: n === 'glass' ? 0.2 : 0.8 });
+          if (n === 'glass') {
+            m.metallic = 0.2;
+            m.alpha = 1;
+            m.environmentIntensity = 1.4;
+          }
+          this.mats.set(n, m);
+          onProgress(++done / names.length);
+        }),
+      );
+    } finally {
+      pool.dispose();
+    }
+    this.setWetness(this.wetness);
   }
 
   get(vis: string): PBRMaterial {

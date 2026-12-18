@@ -1,4 +1,4 @@
-import { Color3, Matrix, SceneInstrumentation, Vector3, Viewport } from '../engine/babylon';
+import { Color3, Matrix, Vector3, Viewport } from '../engine/babylon';
 import {
   currentSpread,
   emptyPlayerInput,
@@ -75,8 +75,6 @@ export class Game {
   private heartbeatT = 0;
   private lastLookDX = 0;
   private lastLookDY = 0;
-  private instr: SceneInstrumentation | null = null;
-  private fpsAcc = { t: 0, n: 0, fps: 0 };
   private tmp = { x: 0, y: 0, z: 0 };
   private startTime = performance.now();
   private hadFirstSpawn = false;
@@ -100,18 +98,16 @@ export class Game {
   ) {
     this.hud = new Hud(uiRoot);
     this.hud.setMinimap(renderMinimap(session.map));
-    this.hud.showPerf = settings.showFps;
     this.death = new DeathScreen(uiRoot);
     this.perspective = session.mode.perspective === 'fpp' ? 'fpp' : settings.perspective;
     stage.setVariant(session.scenario.operation.map === session.map.id ? session.scenario.operation.variant : 'storm_night');
     stage.objectives.clear();
     if (session.mode.id === 'dom') stage.objectives.setupBeacons(session.map.capture);
     const v = stage.atmosphere.variant;
-    audio.startAmbience(v.rain, v.wind, true);
+    audio.startAmbience(v.rain, v.wind, true, session.map.env ?? 'sea', v.id === 'fog_dawn');
     audio.setMusic('match', FACTIONS[this.me?.faction ?? 'pmpd'] ?? null);
     audio.occlusionTest = (a, b) => !session.world.raycast(a, norm(b, a), dist(a, b) - 0.3, 1 | 2);
     stage.atmosphere.onThunder = (delay, power) => audio.thunder(delay, power);
-    if (settings.showFps) this.instr = new SceneInstrumentation(stage.scene);
     this.input.enabled = true;
     this.input.resetToggles();
     const me = this.me;
@@ -708,7 +704,7 @@ export class Game {
       st.dist = 0;
       if (p.move.stance === Stance.Crouch) continue; // crouch-walking is silent
       const gm = p.move.groundMat as string;
-      const mat = gm === 'grate' ? 'grate' : gm === 'wood' ? 'wood' : gm === 'water' ? 'water' : gm === 'concrete' ? 'concrete' : 'metal';
+      const mat = gm === 'grate' ? 'grate' : gm === 'wood' ? 'wood' : gm === 'water' ? 'water' : gm === 'concrete' || gm === 'asphalt' ? 'concrete' : gm === 'gravel' || gm === 'sand' || gm === 'mud' ? 'gravel' : 'metal';
       const wet = this.stage.atmosphere.variant?.rain > 0 && !this.stage.atmosphere.indoor && mat === 'metal' && Math.random() < 0.4;
       if (p.id === s.localId) audio.play2d(`step_${wet ? 'water' : mat}`, p.move.sprinting ? 0.42 : 0.3);
       else audio.play3d(`step_${wet ? 'water' : mat}`, { x: p.move.pos.x, y: p.move.pos.y, z: p.move.pos.z }, { vol: p.move.sprinting ? 1 : 0.7, ref: 2.2, maxDist: 32 });
@@ -830,18 +826,8 @@ export class Game {
       reloading,
       lowHp: me?.alive && me.hp < 55 ? ((55 - me.hp) / 55) * 0.85 : 0,
     };
-    // perf
-    this.fpsAcc.t += dt;
-    this.fpsAcc.n++;
-    if (this.fpsAcc.t > 0.5) {
-      this.fpsAcc.fps = this.fpsAcc.n / this.fpsAcc.t;
-      this.fpsAcc.t = 0;
-      this.fpsAcc.n = 0;
-    }
-    const r = this.stage.renderer;
-    const perf = this.hud.showPerf ? `${this.fpsAcc.fps.toFixed(0)} fps  ${(1000 / Math.max(1, this.fpsAcc.fps)).toFixed(1)} ms\n${r.quality.label} · ${(r.currentRenderScale * 100).toFixed(0)}% · dc ${this.instr?.drawCallsCounter.current ?? '-'}\nmeshes ${this.stage.scene.getActiveMeshes().length}` : '';
     const ni = s.netInfo();
-    this.hud.update(frame, dt, perf, ni ? `${ni.server} · ${ni.ping} ms${ni.loss > 0 ? ` · ${(ni.loss * 100).toFixed(0)}% loss` : ''}` : '');
+    this.hud.update(frame, dt, '', ni ? `${ni.server} · ${ni.ping} ms${ni.loss > 0 ? ` · ${(ni.loss * 100).toFixed(0)}% loss` : ''}` : '');
     if (scoreboard !== this.scoreboardOn || (scoreboard && Math.floor(s.time * 4) !== Math.floor((s.time - dt) * 4))) {
       this.scoreboardOn = scoreboard;
       this.hud.showScoreboard(scoreboard || (this.ended && false), s.ranking(), s.localId, teams, myTeam, s.teamScore, `${s.mode.name} · ${s.scenario.operation.codename}`);
@@ -854,7 +840,6 @@ export class Game {
     this.hud.el.remove();
     this.death.dispose();
     this.stage.objectives.clear();
-    this.instr?.dispose();
     this.input.enabled = false;
     this.session.dispose();
   }

@@ -16,7 +16,7 @@ import {
   type Light,
   type Scene,
 } from './babylon';
-import { CONTAINER_H, CONTAINER_W, type CollisionWorld, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
+import { CONTAINER_H, CONTAINER_W, type CollisionWorld, type ContainerPlacement, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
 import { HIDDEN_Y, linColor, type BakedPart, type Templates } from './assets';
 import { TEX_METRES, type MaterialLibrary } from './materials';
 import type { QualityProfile } from './quality';
@@ -77,6 +77,10 @@ export class MapRenderer {
   private probeCache = new Map<number, Color3>();
   private flicker: { light: Light; base: number; t: number }[] = [];
   private lamps: { light: Light; base: number }[] = [];
+  /** Fake volumetric beams; only visible when the sky is dark enough to justify them. */
+  private beams: { mesh: Mesh; mat: StandardMaterial; base: Color3 }[] = [];
+  /** Resources not parented to root (decal sources, generated materials/textures). */
+  private owned: { dispose(): void }[] = [];
 
   constructor(
     private scene: Scene,
@@ -100,7 +104,7 @@ export class MapRenderer {
     for (const b of this.map.boxes) {
       if (b.vis === 'invisible') continue;
       const cx = Math.floor((b.min.x + b.max.x) / 2 / CHUNK);
-      const below = b.max.y <= 0.3 && b.min.y < -1.5 ? 'h' : 'u';
+      const below = b.far ? 'f' : b.max.y <= 0.3 && b.min.y < -1.5 ? 'h' : 'u';
       const vis = b.vis;
       const key = `${vis}|${cx}|${below}`;
       let c = chunks.get(key);
@@ -122,9 +126,10 @@ export class MapRenderer {
       m.material = this.mats.get(c.vis);
       m.parent = this.root;
       m.isPickable = false;
-      m.receiveShadows = true;
+      const far = c.key.endsWith('|f');
+      m.receiveShadows = !far;
       m.freezeWorldMatrix();
-      m.metadata = { min: c.min, max: c.max, vis: c.vis };
+      m.metadata = { min: c.min, max: c.max, vis: c.vis, far };
       if (c.vis === 'glass') m.alphaIndex = 10;
       this.chunks.push(m);
     }
@@ -213,9 +218,12 @@ export class MapRenderer {
         const col = p.mat === 'container' ? painted : p.mat === 'container_frame' ? new Color4(painted.r * 0.8, painted.g * 0.8, painted.b * 0.8, 1) : plain;
         this.instance(p, node, col);
       }
-      // brand decal on both long sides
+      // brand decal on each long side that is actually exposed. Containers in a row touch, so a
+      // decal on a covered side sits 1.5 cm inside the neighbour and shows through its walls when
+      // that neighbour is an open tunnel container.
       const dec = decals[c.brand % decals.length]!;
       for (const side of [-1, 1]) {
+        if (sideCovered(this.map.containers, c, side)) continue;
         const d = dec.createInstance('brand');
         d.parent = node;
         d.position.set(0, CONTAINER_H * 0.58, side * (CONTAINER_W / 2 + 0.045));
@@ -259,6 +267,7 @@ export class MapRenderer {
       m.maxSimultaneousLights = 2;
       const plane = MeshBuilder.CreatePlane('brandPlane' + i, { size: 1 }, this.scene);
       plane.material = m;
+      this.owned.push(plane, m, dt);
       plane.position.y = HIDDEN_Y;
       plane.registerInstancedBuffer('color', 4);
       plane.instancedBuffers.color = new Color4(1, 1, 1, 1);
@@ -320,7 +329,8 @@ export class MapRenderer {
       if (ld.flicker) this.flicker.push({ light, base: light.intensity, t: Math.random() * 10 });
       // which chunks does it reach
       for (const ch of this.chunks) {
-        const md = ch.metadata as { min: Vector3; max: Vector3 };
+        const md = ch.metadata as { min: Vector3; max: Vector3; far: boolean };
+        if (md.far) continue;
         const cx = Math.max(md.min.x, Math.min(pos.x, md.max.x));
         const cy = Math.max(md.min.y, Math.min(pos.y, md.max.y));
         const cz = Math.max(md.min.z, Math.min(pos.z, md.max.z));
@@ -366,10 +376,12 @@ export class MapRenderer {
     const dt = new DynamicTexture('beamTex', { width: 4, height: 128 }, this.scene, false);
     const ctx = dt.getContext() as CanvasRenderingContext2D;
     const g = ctx.createLinearGradient(0, 0, 0, 128);
-    g.addColorStop(0, 'rgba(255,255,255,0.0)');
-    g.addColorStop(0.15, 'rgba(255,255,255,0.05)');
-    g.addColorStop(0.85, 'rgba(255,255,255,0.55)');
-    g.addColorStop(1, 'rgba(255,255,255,0.8)');
+    // canvas top = v 1 = the lamp end. Brightest just below the lamp and fading to nothing at
+    // the far end: the old ramp peaked at the open far end and drew a hard ellipse in mid-air.
+    g.addColorStop(0, 'rgba(255,255,255,0.12)');
+    g.addColorStop(0.08, 'rgba(255,255,255,0.6)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0.28)');
+    g.addColorStop(1, 'rgba(255,255,255,0.0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 4, 128);
     dt.update();
@@ -383,6 +395,7 @@ export class MapRenderer {
     m.backFaceCulling = false;
     m.disableLighting = true;
     m.fogEnabled = true;
+    this.owned.push(m, dt);
     cone.material = m;
     cone.isPickable = false;
     const d = dir.normalize();
@@ -393,6 +406,15 @@ export class MapRenderer {
     q.set(c.x, c.y, c.z, 1 + Vector3.Dot(from, d)).normalize();
     cone.rotationQuaternion = q;
     cone.parent = this.root;
+    this.beams.push({ mesh: cone, mat: m, base: m.emissiveColor.clone() });
+  }
+
+  /** Scales the fake beams with how dark the sky is (0 = full daylight, 1 = night). */
+  setDarkness(k: number): void {
+    for (const b of this.beams) {
+      b.mesh.setEnabled(k > 0.02);
+      b.mat.emissiveColor.copyFrom(b.base).scaleInPlace(k);
+    }
   }
 
   /** Approximate local lighting for instanced/dynamic objects (cached per 1 m cell). */
@@ -442,9 +464,25 @@ export class MapRenderer {
 
   shadowCasters(): Mesh[] {
     return this.chunks.filter((c) => {
-      const v = (c.metadata as { vis: string }).vis;
-      return v !== 'glass' && v !== 'grate';
+      const md = c.metadata as { vis: string; far: boolean };
+      return md.vis !== 'glass' && md.vis !== 'grate' && md.vis !== 'chainlink' && !md.far;
     });
+  }
+
+  /** Removes everything this map built (shared materials and prop templates stay). */
+  dispose(): void {
+    for (const l of this.lights) l.dispose();
+    for (const dp of this.dynamicProps) dp.node.dispose();
+    this.root.dispose();
+    for (const o of this.owned) o.dispose();
+    this.owned.length = 0;
+    this.lights.length = 0;
+    this.chunks.length = 0;
+    this.dynamicProps.length = 0;
+    this.flicker.length = 0;
+    this.lamps.length = 0;
+    this.beams.length = 0;
+    this.probeCache.clear();
   }
 }
 
@@ -459,7 +497,7 @@ export function renderMinimap(map: MapDef, px = 512): { canvas: HTMLCanvasElemen
   const ctx = cv.getContext('2d')!;
   ctx.fillStyle = 'rgba(0,0,0,0)';
   ctx.clearRect(0, 0, cv.width, cv.height);
-  const boxes = [...map.boxes].filter((bx) => bx.vis !== 'invisible' && bx.max.y > -0.5 && bx.max.y < 12).sort((a, c) => a.max.y - c.max.y);
+  const boxes = [...map.boxes].filter((bx) => bx.vis !== 'invisible' && !bx.far && bx.vis !== 'chainlink' && bx.max.y > -0.5 && bx.max.y < 12).sort((a, c) => a.max.y - c.max.y);
   for (const bx of boxes) {
     const t = Math.max(0, Math.min(1, (bx.max.y + 1) / 12));
     const g = Math.round(40 + t * 110);
@@ -478,3 +516,15 @@ export function renderMinimap(map: MapDef, px = 512): { canvas: HTMLCanvasElemen
 }
 
 export type { LightDef };
+
+/** True when another container sits flush against the given long side (±z) of `c`. */
+export function sideCovered(all: readonly ContainerPlacement[], c: ContainerPlacement, side: number): boolean {
+  for (const o of all) {
+    if (o === c || Math.abs(o.y - c.y) > 0.3) continue;
+    const dz = (o.z - c.z) * side;
+    if (dz < CONTAINER_W - 0.35 || dz > CONTAINER_W + 0.35) continue;
+    const overlap = Math.min(c.x + c.length / 2, o.x + o.length / 2) - Math.max(c.x - c.length / 2, o.x - o.length / 2);
+    if (overlap > Math.min(c.length, 6.2) * 0.6) return true;
+  }
+  return false;
+}

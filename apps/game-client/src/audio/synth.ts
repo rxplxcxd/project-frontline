@@ -210,6 +210,11 @@ export function footstep(mat: string, seed: number): Mono {
       mixInto(out, env(lowpass(noise(n, r), 500 * j), 0.002, 0.04), 1.0);
       mixInto(out, env(modes(n, [140 * j, 310 * j], [0.05, 0.03], r), 0.002, 0.05), 0.6);
       break;
+    case 'gravel':
+      // a crunch: a burst of tiny stone clicks over a soft thud
+      for (let k = 0; k < 14; k++) mixInto(out, env(bandpass(noise(Math.floor(0.012 * SR), r), 2200 + r() * 2600, 1.2), 0.0005, 0.004), 0.25 + r() * 0.35, Math.floor((0.004 + r() * 0.07) * SR));
+      mixInto(out, env(lowpass(noise(n, r), 380 * j), 0.004, 0.05), 0.55);
+      break;
     case 'water':
       mixInto(out, env(bandpass(noise(n, r), 1400 * j, 0.7), 0.01, 0.07), 1.0);
       mixInto(out, env(bandpass(noise(n, r), 3000, 1), 0.02, 0.05, 0.04), 0.4);
@@ -410,6 +415,76 @@ export function creak(seed: number): Mono {
   }
   return normalize(bandpass(o, 600, 1.2), 0.35);
 }
+/** Distant city / yard rumble: traffic bed with slow swells. */
+export function yardLoop(seconds: number, seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(seconds * SR);
+  const b = lowpass(brown(n, r), 260);
+  mixInto(b, bandpass(noise(n, r), 900, 0.4), 0.05);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    b[i]! *= 0.7 + 0.3 * Math.sin(t * 0.21 + Math.sin(t * 0.07) * 3);
+  }
+  return loopify(normalize(b, 0.55));
+}
+
+/** Far-off two-tone diesel horn, smeared by distance. */
+export function trainHorn(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(3.6 * SR);
+  const o = new Float32Array(n);
+  const f1 = 311 * (0.97 + r() * 0.06), f2 = f1 * 1.26;
+  const len = 1.6 + r() * 1.2;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const a = Math.min(1, t / 0.12) * Math.max(0, Math.min(1, (len - t) / 0.25));
+    const saw = (f: number) => ((t * f) % 1) * 2 - 1;
+    o[i] = (saw(f1) + saw(f2) * 0.8 + saw(f1 * 1.5) * 0.3) * a;
+  }
+  // distance: lose the highs, add a slapback off the warehouses
+  const far = lowpass(lowpass(o, 1200), 1500);
+  const echo = new Float32Array(n);
+  const d = Math.floor(0.38 * SR);
+  for (let i = d; i < n; i++) echo[i] = far[i - d]! * 0.35;
+  mixInto(far, echo, 1);
+  return normalize(far, 0.5);
+}
+
+/** Couplers banging together somewhere down the yard. */
+export function clank(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(1.6 * SR);
+  const o = new Float32Array(n);
+  const hits = 1 + Math.floor(r() * 3);
+  for (let k = 0; k < hits; k++) {
+    const off = k * (0.18 + r() * 0.25);
+    mixInto(o, env(modes(Math.floor(0.9 * SR), [140 + r() * 40, 380 + r() * 90, 820 + r() * 200, 1650], [0.35, 0.22, 0.12, 0.06], r), 0.001, 0.4), 0.9 - k * 0.2, off);
+    mixInto(o, env(lowpass(noise(Math.floor(0.2 * SR), r), 900), 0.001, 0.05), 0.6, off);
+  }
+  return normalize(lowpass(o, 2400), 0.55);
+}
+
+/** A few small birds waking up (pure sine chirps). */
+export function birds(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(2.4 * SR);
+  const o = new Float32Array(n);
+  const calls = 2 + Math.floor(r() * 5);
+  const base = 2600 + r() * 1800;
+  for (let c = 0; c < calls; c++) {
+    const start = Math.floor((c * 0.28 + r() * 0.12) * SR);
+    const len = Math.floor((0.06 + r() * 0.09) * SR);
+    const f0 = base * (0.9 + r() * 0.25), f1 = f0 * (r() > 0.5 ? 1.35 : 0.75);
+    let ph = 0;
+    for (let i = 0; i < len && start + i < n; i++) {
+      const k = i / len;
+      ph += (2 * Math.PI * (f0 + (f1 - f0) * k)) / SR;
+      o[start + i]! += Math.sin(ph) * Math.sin(Math.PI * k);
+    }
+  }
+  return normalize(o, 0.3);
+}
+
 export function foghorn(): Mono {
   const n = Math.floor(3.2 * SR);
   const o = new Float32Array(n);

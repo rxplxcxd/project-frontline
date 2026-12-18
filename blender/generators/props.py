@@ -41,6 +41,11 @@ def M():
         "green": fl.mat("green", "#2f5b3a", rough=0.6, metal=0.2),
         "tag": fl.mat("tag", "#c9cdd2", rough=0.3, metal=0.9),
         "beacon": fl.mat("beacon", "#ffffff", rough=0.3, emission="#ffffff", emission_strength=3.0),
+        # rail yard (Dead Freight) – fictional liveries only, no real operators
+        "loco": fl.mat("loco", "#24425f", rough=0.5, metal=0.3),
+        "tank": fl.mat("tank", "#2b2e31", rough=0.55, metal=0.35),
+        "rust": fl.mat("rust", "#7a3b22", rough=0.85, metal=0.2),
+        "redlamp": fl.mat("redlamp", "#ff3b2f", rough=0.3, emission="#ff3b2f", emission_strength=5.0),
     }
 
 
@@ -296,6 +301,176 @@ def beacon(m):
     return r
 
 
+# --------------------------------------------------------------------------- rail yard
+# Rolling stock: origin = ballast top under the vehicle centre, long axis X.
+
+def bogie(m):
+    """Two-axle freight truck; wheels stand on rail tops 0.27 above the ballast."""
+    r = root("bogie")
+    wz = 0.69
+    for sx in (-0.9, 0.9):
+        fl.cyl(f"axle{sx}", 0.07, 1.7, (sx, 0, wz), m["dark"], axis="Y", verts=8, parent=r)
+        for sy in (-0.72, 0.72):
+            fl.cyl(f"wheel{sx}{sy}", 0.42, 0.13, (sx, sy, wz), m["dark"], axis="Y", verts=18, parent=r)
+            fl.cyl(f"hub{sx}{sy}", 0.16, 0.16, (sx, sy * 1.08, wz), m["steel"], axis="Y", verts=10, parent=r)
+    for sy in (-0.86, 0.86):
+        fl.box(f"side{sy}", (2.5, 0.12, 0.34), (0, sy, wz + 0.02), m["dark"], bevel=0.02, parent=r, taper=None)
+        fl.box(f"sidelow{sy}", (1.2, 0.12, 0.22), (0, sy, wz - 0.22), m["dark"], parent=r)
+        for sx in (-0.25, 0.0, 0.25):
+            fl.cyl(f"spring{sy}{sx}", 0.07, 0.22, (sx, sy, wz + 0.26), m["rust"], axis="Z", verts=8, parent=r)
+    fl.box("bolster", (0.45, 1.9, 0.26), (0, 0, wz + 0.3), m["dark"], parent=r)
+    return r
+
+
+def tankcar(m):
+    r = root("tankcar")
+    cz, tr, L = 2.3, 1.35, 11.0
+    fl.cyl("tank", tr, L, (0, 0, cz), m["tank"], axis="X", verts=28, parent=r)
+    for sx in (-1, 1):
+        fl.sphere(f"head{sx}", tr, (sx * L / 2, 0, cz), m["tank"], scale=(0.32, 1, 1), segs=28, rings=12, parent=r)
+        fl.cyl(f"band{sx}", tr + 0.02, 0.1, (sx * 3.2, 0, cz), m["dark"], axis="X", verts=28, parent=r)
+        fl.box(f"platform{sx}", (1.0, 2.6, 0.08), (sx * 5.7, 0, 0.98), m["dark"], parent=r)
+        fl.box(f"sill{sx}", (0.5, 2.5, 0.3), (sx * 5.8, 0, 0.8), m["dark"], parent=r)
+        for sy in (-1, 1):
+            fl.cyl(f"post{sx}{sy}", 0.025, 1.0, (sx * 6.15, sy * 1.25, 1.5), m["yellow"], axis="Z", verts=6, parent=r)
+        fl.cyl(f"endrail{sx}", 0.025, 2.5, (sx * 6.15, 0, 2.0), m["yellow"], axis="Y", verts=6, parent=r)
+    fl.box("centresill", (11.6, 0.45, 0.35), (0, 0, 0.92), m["dark"], parent=r)
+    for sy in (-1, 1):
+        fl.cyl(f"handrail{sy}", 0.025, 10.6, (0, sy * (tr + 0.12), cz - 0.1), m["steel"], axis="X", verts=6, parent=r)
+    fl.cyl("dome", 0.42, 0.36, (0, 0, cz + tr + 0.12), m["tank"], axis="Z", verts=18, parent=r)
+    fl.cyl("domecap", 0.46, 0.06, (0, 0, cz + tr + 0.32), m["dark"], axis="Z", verts=18, parent=r)
+    fl.box("walk", (2.2, 1.1, 0.05), (0, 0, cz + tr + 0.02), m["dark"], parent=r)
+    # side ladder + hazard placards (blank fictional diamond)
+    for sy in (-1, 1):
+        for lx in (-0.22, 0.22):
+            fl.box(f"ladder{sy}{lx}", (0.04, 0.04, 2.6), (lx, sy * (tr + 0.05), 2.2), m["yellow"], parent=r)
+        for k in range(8):
+            fl.box(f"rung{sy}{k}", (0.44, 0.03, 0.03), (0, sy * (tr + 0.05), 1.05 + k * 0.32), m["yellow"], parent=r)
+        fl.box(f"placard{sy}", (0.5, 0.02, 0.5), (3.9, sy * (tr + 0.005), cz + 0.2), m["orange"], parent=r, rot=(0, math.pi / 4, 0))
+    return r
+
+
+def loco(m):
+    """Diesel switcher in the fictional Meridian South Rail livery: cab at -X, long hood to +X."""
+    r = root("loco")
+    fl.box("frame", (17.0, 2.3, 0.42), (0, 0, 1.0), m["dark"], parent=r)
+    fl.box("deck", (17.6, 3.2, 0.12), (0, 0, 1.19), m["dark"], parent=r)
+    fl.box("fueltank", (5.2, 2.0, 0.75), (0, 0, 0.62), m["dark"], bevel=0.08, parent=r)
+    # cab
+    fl.box("cab", (3.8, 2.8, 2.95), (-6.6, 0, 2.725), m["loco"], bevel=0.04, parent=r)
+    fl.box("cabroof", (4.0, 2.9, 0.12), (-6.6, 0, 4.22), m["dark"], bevel=0.04, parent=r)
+    for sy in (-0.62, 0.62):
+        fl.box(f"winF{sy}", (0.04, 0.95, 0.75), (-8.51, sy, 3.45), m["glass"], parent=r)
+        fl.box(f"winB{sy}", (0.04, 0.8, 0.75), (-4.69, sy * 1.15, 3.45), m["glass"], parent=r)
+    for sy in (-1, 1):
+        fl.box(f"winS{sy}", (1.6, 0.04, 0.8), (-6.4, sy * 1.41, 3.4), m["glass"], parent=r)
+        fl.box(f"door{sy}", (0.85, 0.03, 2.0), (-7.6, sy * 1.41, 2.4), m["dark"], parent=r)
+    # long hood with doors, radiator and exhaust
+    fl.box("hood", (12.6, 1.8, 2.55), (1.6, 0, 2.525), m["loco"], bevel=0.06, parent=r)
+    fl.box("nose", (0.8, 1.8, 1.3), (8.3, 0, 1.9), m["loco"], bevel=0.05, parent=r)
+    for i in range(7):
+        x = -3.9 + i * 1.6
+        for sy in (-1, 1):
+            fl.box(f"seam{i}{sy}", (0.03, 0.02, 2.2), (x, sy * 0.905, 2.5), m["dark"], parent=r)
+    fl.box("radiator", (2.6, 1.5, 0.08), (6.2, 0, 3.81), m["dark"], parent=r)
+    for i in range(2):
+        fl.cyl(f"fan{i}", 0.55, 0.06, (5.6 + i * 1.3, 0, 3.86), m["steel"], axis="Z", verts=16, parent=r)
+    fl.cyl("stack", 0.16, 0.5, (0.4, 0, 4.05), m["dark"], axis="Z", verts=10, parent=r)
+    fl.cyl("horn", 0.07, 0.45, (-5.2, 0.4, 4.4), m["steel"], axis="X", verts=8, parent=r)
+    # safety yellow: stripe along the frame, chevron ends, handrails
+    for sy in (-1, 1):
+        fl.box(f"stripe{sy}", (17.0, 0.03, 0.16), (0, sy * 1.16, 1.0), m["yellow"], parent=r)
+        fl.cyl(f"rail{sy}", 0.025, 16.4, (0, sy * 1.5, 2.2), m["yellow"], axis="X", verts=6, parent=r)
+        for i in range(12):
+            fl.cyl(f"stanch{sy}{i}", 0.02, 0.95, (-8.1 + i * 1.46, sy * 1.5, 1.72), m["yellow"], axis="Z", verts=5, parent=r)
+        for sx in (-1, 1):
+            fl.box(f"step{sy}{sx}", (0.6, 0.35, 0.05), (sx * 8.4, sy * 1.45, 0.55), m["yellow"], parent=r)
+    for sx in (-1, 1):
+        fl.box(f"endplate{sx}", (0.06, 3.2, 0.5), (sx * 8.82, 0, 1.0), m["yellow"], parent=r)
+        fl.box(f"headlight{sx}", (0.06, 0.5, 0.22), (sx * (8.72 if sx > 0 else 8.54), 0, 2.45 if sx > 0 else 3.95), m["lamp"], parent=r)
+        for sy in (-1, 1):
+            fl.cyl(f"marker{sx}{sy}", 0.07, 0.05, (sx * 8.86, sy * 1.2, 1.35), m["redlamp"] if sx < 0 else m["lamp"], axis="X", verts=10, parent=r)
+    return r
+
+
+def watertower(m):
+    r = root("watertower")
+    for sx in (-1.8, 1.8):
+        for sy in (-1.8, 1.8):
+            fl.box(f"leg{sx}{sy}", (0.32, 0.32, 8.2), (sx, sy, 4.1), m["steel"], parent=r)
+    for z in (2.6, 5.4):
+        for s in (-1.8, 1.8):
+            fl.box(f"tieX{z}{s}", (3.6, 0.12, 0.12), (0, s, z), m["steel"], parent=r)
+            fl.box(f"tieY{z}{s}", (0.12, 3.6, 0.12), (s, 0, z), m["steel"], parent=r)
+    for s in (-1.8, 1.8):
+        fl.box(f"braceA{s}", (0.08, 0.08, 4.4), (0, s, 4.0), m["steel"], parent=r, rot=(0, 0.69, 0))
+        fl.box(f"braceB{s}", (0.08, 0.08, 4.4), (s, 0, 4.0), m["steel"], parent=r, rot=(0.69, 0, 0))
+    fl.box("deck", (5.8, 5.8, 0.18), (0, 0, 8.1), m["dark"], parent=r)
+    fl.cyl("tank", 2.6, 4.2, (0, 0, 10.35), m["rust"], axis="Z", verts=32, parent=r)
+    for z in (9.0, 10.4, 11.8):
+        fl.cyl(f"hoop{z}", 2.63, 0.08, (0, 0, z), m["dark"], axis="Z", verts=32, parent=r)
+    fl.cyl("roof", 2.75, 1.3, (0, 0, 13.1), m["dark"], axis="Z", verts=32, r2=0.25, parent=r)
+    fl.cyl("vent", 0.25, 0.4, (0, 0, 13.9), m["dark"], axis="Z", verts=10, parent=r)
+    fl.torus("balcony", 2.95, 0.035, (0, 0, 9.1), m["steel"], parent=r, seg=32, mseg=5)
+    for i in range(12):
+        a = i * math.pi / 6
+        fl.cyl(f"bpost{i}", 0.02, 1.0, (math.cos(a) * 2.95, math.sin(a) * 2.95, 8.65), m["steel"], axis="Z", verts=4, parent=r)
+    # water crane arm hanging over road 3
+    fl.cyl("spout", 0.2, 3.2, (0, -3.9, 8.7), m["rust"], axis="Y", verts=12, parent=r)
+    fl.cyl("spoutend", 0.17, 1.4, (0, -5.5, 8.1), m["rust"], axis="Z", verts=12, parent=r, rot=(0.5, 0, 0))
+    for lx in (-0.2, 0.2):
+        fl.box(f"ladder{lx}", (0.04, 0.04, 8.2), (1.95 + lx * 0.1, 1.95 + lx, 4.1), m["steel"], parent=r)
+    for k in range(26):
+        fl.box(f"rung{k}", (0.04, 0.42, 0.03), (1.95, 1.95, 0.3 + k * 0.3), m["steel"], parent=r)
+    return r
+
+
+def fueltank(m):
+    r = root("fueltank")
+    cz, tr, L = 1.9, 1.38, 7.2
+    fl.cyl("shell", tr, L, (0, 0, cz), m["white"], axis="X", verts=28, parent=r)
+    for sx in (-1, 1):
+        fl.sphere(f"head{sx}", tr, (sx * L / 2, 0, cz), m["white"], scale=(0.28, 1, 1), segs=28, rings=12, parent=r)
+    for x in (-2.8, 0, 2.8):
+        fl.box(f"saddle{x}", (0.45, 2.3, 0.75), (x, 0, 0.38), m["dark"], parent=r)
+        fl.cyl(f"strap{x}", tr + 0.02, 0.08, (x, 0, cz), m["dark"], axis="X", verts=28, parent=r)
+    fl.cyl("manway", 0.35, 0.3, (1.5, 0, cz + tr + 0.1), m["dark"], axis="Z", verts=14, parent=r)
+    fl.cyl("pipe", 0.08, 2.2, (-3.7, 0.9, 0.9), m["yellow"], axis="Z", verts=8, parent=r)
+    fl.cyl("pipe2", 0.08, 2.0, (-4.6, 0.9, 0.0 + 0.2), m["yellow"], axis="X", verts=8, parent=r)
+    fl.box("placard", (0.02, 0.6, 0.6), (-4.0 + 0.01, 0, cz + 0.3), m["orange"], parent=r, rot=(math.pi / 4, 0, 0))
+    return r
+
+
+def signal(m):
+    """Three-aspect yard signal showing red."""
+    r = root("signal")
+    fl.box("base", (0.6, 0.6, 0.3), (0, 0, 0.15), m["dark"], parent=r)
+    fl.cyl("post", 0.08, 3.9, (0, 0, 2.2), m["steel"], axis="Z", verts=10, parent=r)
+    fl.box("head", (0.32, 0.36, 1.05), (0.0, 0, 4.3), m["dark"], bevel=0.04, parent=r)
+    fl.box("plate", (0.04, 0.7, 1.4), (0.16, 0, 4.3), m["dark"], parent=r)
+    for i, mt in enumerate((m["redlamp"], m["dark"], m["dark"])):
+        z = 4.62 - i * 0.32
+        fl.cyl(f"lens{i}", 0.1, 0.05, (-0.17, 0, z), mt, axis="X", verts=12, parent=r)
+        fl.box(f"visor{i}", (0.2, 0.26, 0.03), (-0.26, 0, z + 0.12), m["dark"], parent=r)
+    for k in range(10):
+        fl.box(f"rung{k}", (0.03, 0.3, 0.03), (0.12, 0, 0.6 + k * 0.32), m["steel"], parent=r)
+    return r
+
+
+def buffer(m):
+    """Buffer stop at the end of a shed road (buffers face -X)."""
+    r = root("buffer")
+    fl.box("beam", (0.35, 2.7, 0.45), (0, 0, 0.92), m["red"], bevel=0.02, parent=r)
+    for k in range(4):
+        fl.box(f"stripe{k}", (0.36, 0.3, 0.46), (0, -1.05 + k * 0.7, 0.92), m["white"], parent=r)
+    for sy in (-0.88, 0.88):
+        fl.cyl(f"buf{sy}", 0.1, 0.5, (-0.4, sy, 0.92), m["steel"], axis="X", verts=10, parent=r)
+        fl.cyl(f"head{sy}", 0.22, 0.06, (-0.66, sy, 0.92), m["dark"], axis="X", verts=16, parent=r)
+        fl.box(f"strut{sy}", (0.14, 0.14, 1.5), (0.55, sy, 0.55), m["rust"], parent=r, rot=(0, -0.75, 0))
+        fl.box(f"sole{sy}", (1.6, 0.16, 0.12), (0.5, sy * 0.72, 0.2), m["rust"], parent=r)
+    return r
+
+
 def fixture_flood(m):
     r = root("fx_flood")
     fl.box("housing", (0.5, 0.25, 0.4), (0, 0.12, 0), m["dark"], bevel=0.02, parent=r)
@@ -338,6 +513,8 @@ def build():
         lambda: smallcrate(m), lambda: extinguisher(m), lambda: toolbox(m), lambda: rope(m), lambda: gascyl(m),
         lambda: lifeboat(m), lambda: crane_jib(m), lambda: bollard(m), lambda: dogtag(m), lambda: beacon(m),
         lambda: fixture_flood(m), lambda: fixture_bulkhead(m), lambda: fixture_hanging(m), lambda: fixture_nav(m),
+        lambda: bogie(m), lambda: tankcar(m), lambda: loco(m), lambda: watertower(m), lambda: fueltank(m),
+        lambda: signal(m), lambda: buffer(m),
     ]
     report = []
     for b in builders:

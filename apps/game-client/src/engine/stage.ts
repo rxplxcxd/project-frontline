@@ -31,8 +31,9 @@ export class Stage {
   viewmodel!: Viewmodel;
   variant: MapVariantId = 'storm_night';
   private propBodies: { body: PhysicsBody }[] = [];
+  private staticBody: PhysicsBody | null = null;
 
-  async boot(canvas: HTMLCanvasElement, settings: Settings, base: string, progress: Progress): Promise<void> {
+  async boot(canvas: HTMLCanvasElement, settings: Settings, base: string, progress: Progress, mapId = 'blackwater'): Promise<void> {
     progress(0.02, 'Starting renderer');
     this.renderer = new Renderer(canvas, settings);
     const scene = this.renderer.scene;
@@ -41,15 +42,16 @@ export class Stage {
     progress(0.05, 'Starting physics');
     const physP = q.physicsProps || q.ragdolls ? initPhysics(scene) : Promise.resolve(null);
     progress(0.08, 'Painting materials');
+    const first = getMap(mapId);
     this.mats = new MaterialLibrary(scene, q);
-    const matsP = this.mats.init((f) => progress(0.08 + f * 0.3, 'Painting materials'));
+    const matsP = this.mats.init(visualsOf(first), (f) => progress(0.08 + f * 0.3, 'Painting materials'));
     const tplP = loadTemplates(scene, base, (f, l) => progress(0.4 + f * 0.3, `Loading ${l}`));
     const [phys, , tpl] = await Promise.all([physP, matsP, tplP]);
     this.physics = phys;
     this.tpl = tpl;
-    progress(0.72, 'Building Blackwater');
+    progress(0.72, `Building ${first.name.charAt(0)}${first.name.slice(1).toLowerCase()}`);
     await nextFrame();
-    this.map = getMap('blackwater');
+    this.map = first;
     this.world = buildCollision(this.map);
     this.mapRenderer = new MapRenderer(scene, this.map, this.mats, tpl, q, this.world);
     this.mapRenderer.build();
@@ -58,7 +60,7 @@ export class Stage {
     const water = generate('water_normal', q.texSize >= 1024 ? 512 : 256);
     const waterTex = texFromSet(scene, water, 'water', 4).normal;
     this.atmosphere = new Atmosphere(scene, q, this.map, waterTex);
-    this.setVariant('storm_night');
+    this.setVariant(defaultVariant(this.map));
     this.atmosphere.enableShadows(() => this.mapRenderer.shadowCasters());
     this.effects = new Effects(scene, q, this.world);
     this.objectives = new ObjectiveVisuals(scene, tpl.props.get('dogtag'), tpl.props.get('beacon'));
@@ -67,30 +69,70 @@ export class Stage {
     this.viewmodel = new Viewmodel(scene, this.renderer.camera, tpl);
     progress(0.9, 'Physics props');
     if (phys) {
-      addStaticWorld(scene, this.map);
-      for (const dp of this.mapRenderer.dynamicProps) {
-        const body = new PhysicsBody(dp.node, PhysicsMotionType.DYNAMIC, true, scene);
-        const shape = new PhysicsShapeBox(Vector3.Zero(), Quaternion.Identity(), dp.half.scale(2), scene);
-        shape.material = { friction: 0.6, restitution: 0.2 };
-        body.shape = shape;
-        body.setMassProperties({ mass: dp.mass });
-        body.setLinearDamping(0.2);
-        body.setAngularDamping(0.3);
-        this.propBodies.push({ body });
-      }
+      this.buildPhysics();
       this.effects.onPropHit = (p, dir, force) => this.pushProps(p, dir, force * 6);
     }
-    for (const l of this.mapRenderer.lights) l.includedOnlyMeshes.length; // touch
     scene.blockMaterialDirtyMechanism = false;
     progress(0.95, 'Compiling shaders');
     await scene.whenReadyAsync();
     progress(1, 'Ready');
   }
 
+  /**
+   * Swaps the loaded map (geometry, lights, collision, physics, atmosphere). Shared
+   * materials, prop templates and characters stay; new materials are painted on demand.
+   */
+  async loadMap(id: string, progress: Progress = () => {}): Promise<boolean> {
+    const map = getMap(id);
+    if (map.id === this.map.id) return false;
+    const scene = this.scene;
+    progress(0.05, 'Painting materials');
+    await this.mats.ensure(visualsOf(map), (f) => progress(0.05 + f * 0.55, 'Painting materials'));
+    progress(0.65, `Building ${map.name}`);
+    scene.blockMaterialDirtyMechanism = true;
+    for (const pb of this.propBodies) pb.body.dispose();
+    this.propBodies = [];
+    this.staticBody?.transformNode.dispose();
+    this.staticBody?.dispose();
+    this.staticBody = null;
+    this.mapRenderer.dispose();
+    this.effects.reset();
+    this.objectives.clear();
+    this.map = map;
+    this.world = buildCollision(map);
+    this.mapRenderer = new MapRenderer(scene, map, this.mats, this.tpl, this.renderer.quality, this.world);
+    this.mapRenderer.build();
+    this.effects.setWorld(this.world);
+    this.atmosphere.setMap(map, () => this.mapRenderer.shadowCasters());
+    this.setVariant(defaultVariant(map));
+    if (this.physics) this.buildPhysics();
+    scene.blockMaterialDirtyMechanism = false;
+    progress(0.85, 'Compiling shaders');
+    await scene.whenReadyAsync();
+    progress(1, 'Ready');
+    return true;
+  }
+
+  private buildPhysics(): void {
+    const scene = this.scene;
+    this.staticBody = addStaticWorld(scene, this.map);
+    for (const dp of this.mapRenderer.dynamicProps) {
+      const body = new PhysicsBody(dp.node, PhysicsMotionType.DYNAMIC, true, scene);
+      const shape = new PhysicsShapeBox(Vector3.Zero(), Quaternion.Identity(), dp.half.scale(2), scene);
+      shape.material = { friction: 0.6, restitution: 0.2 };
+      body.shape = shape;
+      body.setMassProperties({ mass: dp.mass });
+      body.setLinearDamping(0.2);
+      body.setAngularDamping(0.3);
+      this.propBodies.push({ body });
+    }
+  }
+
   setVariant(id: MapVariantId): void {
-    const v = this.map.variants[id] ?? this.map.variants.storm_night!;
+    const v = this.map.variants[id] ?? this.map.variants[defaultVariant(this.map)]!;
     this.variant = v.id;
     this.atmosphere.setVariant(v);
+    this.mapRenderer.setDarkness(skyDarkness(v.sky.top));
     this.mats.setWetness(v.rain > 0 ? 1 : v.id === 'fog_dawn' ? 0.45 : 0);
   }
 
@@ -125,6 +167,24 @@ export class Stage {
   sampleLight(p: Vector3): Color3 {
     return this.mapRenderer.sampleLight(p);
   }
+}
+
+/** Visual materials a map's geometry uses (so only those get painted). */
+function visualsOf(map: MapDef): string[] {
+  return [...new Set(map.boxes.map((b) => b.vis))];
+}
+
+/** The map's signature weather: Blackwater's storm, otherwise the first variant listed. */
+export function defaultVariant(map: MapDef): MapVariantId {
+  if (map.variants.storm_night) return 'storm_night';
+  return Object.keys(map.variants)[0] as MapVariantId;
+}
+
+/** 1 for a night sky, 0 for daylight: light beams in the air only read as such in the dark. */
+export function skyDarkness(topHex: string): number {
+  const n = parseInt(topHex.slice(1), 16);
+  const lum = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+  return Math.min(1, Math.max(0, (0.32 - lum) / 0.24));
 }
 
 function nextFrame(): Promise<void> {

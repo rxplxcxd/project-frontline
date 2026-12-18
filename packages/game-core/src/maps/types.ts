@@ -22,12 +22,24 @@ export type VisualMat =
   | 'grate'
   | 'pipe'
   | 'ceiling'
+  // land maps (Dead Freight)
+  | 'gravel'
+  | 'ballast'
+  | 'sleeper'
+  | 'asphalt'
+  | 'brick'
+  | 'corrugated'
+  | 'wagon'
+  | 'wagon_alt'
+  | 'chainlink'
   | 'invisible';
 
 export interface MapBox extends Box {
   vis: VisualMat;
   /** Visual-only geometry (no collision). */
   noCollide?: boolean;
+  /** Distant scenery: no collision, no shadows, ignored by the minimap. */
+  far?: boolean;
   /** Optional UV scale for textures. */
   uv?: number;
 }
@@ -112,6 +124,10 @@ export interface MapDef {
   name: string;
   subtitle: string;
   lore: string;
+  /** 'sea' renders the ocean around the map, 'land' a ground plane and a distant skyline. */
+  env?: 'sea' | 'land';
+  /** Where the main menu poses the operators when this map is loaded. */
+  showcase?: { pos: Vec3; yaw: number };
   boxes: MapBox[];
   containers: ContainerPlacement[];
   props: PropPlacement[];
@@ -154,20 +170,20 @@ export class MapBuilder {
   /**
    * Wall along X (constant z band) from x0..x1, y0..y1 with rectangular openings.
    */
-  wallX(x0: number, x1: number, z: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[] = [], mat: SurfaceMaterial = 'metal'): void {
-    this.wallGeneric('x', x0, x1, z, thick, y0, y1, vis, openings, mat);
+  wallX(x0: number, x1: number, z: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[] = [], mat: SurfaceMaterial = 'metal', flags = 0): void {
+    this.wallGeneric('x', x0, x1, z, thick, y0, y1, vis, openings, mat, flags);
   }
   /** Wall along Z (constant x band). */
-  wallZ(z0: number, z1: number, x: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[] = [], mat: SurfaceMaterial = 'metal'): void {
-    this.wallGeneric('z', z0, z1, x, thick, y0, y1, vis, openings, mat);
+  wallZ(z0: number, z1: number, x: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[] = [], mat: SurfaceMaterial = 'metal', flags = 0): void {
+    this.wallGeneric('z', z0, z1, x, thick, y0, y1, vis, openings, mat, flags);
   }
 
-  private wallGeneric(axis: 'x' | 'z', a0: number, a1: number, c: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[], mat: SurfaceMaterial): void {
+  private wallGeneric(axis: 'x' | 'z', a0: number, a1: number, c: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[], mat: SurfaceMaterial, flags: number): void {
     const ops = [...openings].sort((p, q) => p.a - q.a);
     const seg = (s0: number, s1: number, sy0: number, sy1: number) => {
       if (s1 - s0 < 0.01 || sy1 - sy0 < 0.01) return;
-      if (axis === 'x') this.box(s0, sy0, c - thick / 2, s1, sy1, c + thick / 2, vis, mat);
-      else this.box(c - thick / 2, sy0, s0, c + thick / 2, sy1, s1, vis, mat);
+      if (axis === 'x') this.box(s0, sy0, c - thick / 2, s1, sy1, c + thick / 2, vis, mat, flags);
+      else this.box(c - thick / 2, sy0, s0, c + thick / 2, sy1, s1, vis, mat, flags);
     };
     let cur = a0;
     for (const o of ops) {
@@ -184,30 +200,69 @@ export class MapBuilder {
   /**
    * Straight stairs. Steps along +x/-x/+z/-z from a start edge.
    */
+  /**
+   * Straight flight of stairs. Collision is a 0.35 m slab per step (only the top matters for
+   * walking). The look depends on the material: open stairs (grating, painted steel) get thin
+   * treads between two steel stringers, solid ones (concrete) are filled down to the floor.
+   */
   stairs(x: number, z: number, y0: number, y1: number, dir: '+x' | '-x' | '+z' | '-z', width: number, run: number, vis: VisualMat = 'grate', mat: SurfaceMaterial = 'grate'): void {
     const rise = y1 - y0;
     const steps = Math.max(2, Math.round(Math.abs(rise) / 0.24));
     const stepRise = rise / steps;
     const stepRun = run / steps;
+    const open = vis === 'grate' || vis === 'steel_yellow';
+    const stringer: VisualMat = vis === 'grate' ? 'steel_dark' : vis;
+    const hw = width / 2;
+    // along = distance from the start in `dir`, side = offset across the flight
+    const seg = (a0: number, a1: number, ya: number, yb: number, s0: number, s1: number, v: VisualMat, flags: number, extra: Partial<MapBox>) => {
+      if (dir === '+x') this.box(x + a0, ya, z + s0, x + a1, yb, z + s1, v, mat, flags, extra);
+      else if (dir === '-x') this.box(x - a1, ya, z + s0, x - a0, yb, z + s1, v, mat, flags, extra);
+      else if (dir === '+z') this.box(x + s0, ya, z + a0, x + s1, yb, z + a1, v, mat, flags, extra);
+      else this.box(x + s0, ya, z - a1, x + s1, yb, z - a0, v, mat, flags, extra);
+    };
+    const bottom = Math.min(y0, y1) - 0.05;
     for (let i = 0; i < steps; i++) {
       const top = y0 + stepRise * (i + 1);
-      const bottom = Math.min(y0, y1) - 0.05;
-      const along0 = stepRun * i;
-      const along1 = stepRun * (i + 1);
+      const a0 = stepRun * i;
+      const a1 = stepRun * (i + 1);
       const lo = Math.min(top, bottom), hi = Math.max(top, bottom);
-      // only the top 0.35 of each step is collision-relevant – the solid block below fills it
       const by0 = Math.max(lo, top - 0.35);
-      if (dir === '+x') this.box(x + along0, by0, z - width / 2, x + along1, hi, z + width / 2, vis, mat, 0, { uv: 0.5 });
-      else if (dir === '-x') this.box(x - along1, by0, z - width / 2, x - along0, hi, z + width / 2, vis, mat, 0, { uv: 0.5 });
-      else if (dir === '+z') this.box(x - width / 2, by0, z + along0, x + width / 2, hi, z + along1, vis, mat, 0, { uv: 0.5 });
-      else this.box(x - width / 2, by0, z - along1, x + width / 2, hi, z - along0, vis, mat, 0, { uv: 0.5 });
+      // walkable slab; on open stairs it is invisible and bullets pass the grating
+      seg(a0, a1, by0, hi, -hw, hw, open ? 'invisible' : vis, open && vis === 'grate' ? BoxFlag.SHOOT_THROUGH : 0, { uv: 0.5 });
+      if (open) {
+        seg(a0 - 0.01, a1 + 0.01, top - 0.045, top, -hw + 0.07, hw - 0.07, vis, 0, { uv: 0.5, noCollide: true });
+        for (const sd of [-1, 1]) {
+          const s0 = sd < 0 ? -hw : hw - 0.07;
+          seg(a0, a1 + 0.02, top - 0.42, top + 0.03, s0, s0 + 0.07, stringer, 0, { uv: 0.5, noCollide: true });
+        }
+      } else if (by0 > lo + 0.01) {
+        // solid flight: fill under the step so it does not float
+        seg(a0, a1, lo, by0, -hw, hw, vis, 0, { uv: 0.5, noCollide: true });
+      }
     }
   }
 
   /** Railing (shoot-through, not walkable). */
   rail(x0: number, z0: number, x1: number, z1: number, y: number, h = 1.05): void {
     const t = 0.08;
-    this.box(Math.min(x0, x1) - t, y, Math.min(z0, z1) - t, Math.max(x0, x1) + t, y + h, Math.max(z0, z1) + t, 'rail', 'metal', BoxFlag.SHOOT_THROUGH | BoxFlag.NO_WALK);
+    // collision: one shoot-through slab; look: posts, handrail, mid-rail and toe board, so what
+    // you see matches what bullets do (the old solid slab read as a wall)
+    this.box(Math.min(x0, x1) - t, y, Math.min(z0, z1) - t, Math.max(x0, x1) + t, y + h, Math.max(z0, z1) + t, 'invisible', 'metal', BoxFlag.SHOOT_THROUGH | BoxFlag.NO_WALK);
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    const alongX = Math.abs(x1 - x0) >= Math.abs(z1 - z0);
+    const bar = (ya: number, yb: number, r: number) => {
+      if (alongX) this.box(Math.min(x0, x1) - r, ya, z0 - r, Math.max(x0, x1) + r, yb, z0 + r, 'rail', 'metal', 0, { noCollide: true });
+      else this.box(x0 - r, ya, Math.min(z0, z1) - r, x0 + r, yb, Math.max(z0, z1) + r, 'rail', 'metal', 0, { noCollide: true });
+    };
+    bar(y + h - 0.06, y + h, 0.03);
+    bar(y + h * 0.5 - 0.025, y + h * 0.5 + 0.025, 0.02);
+    bar(y, y + 0.1, 0.006);
+    const posts = Math.max(1, Math.ceil(len / 1.4));
+    for (let i = 0; i <= posts; i++) {
+      const k = i / posts;
+      const px = x0 + (x1 - x0) * k, pz = z0 + (z1 - z0) * k;
+      this.box(px - 0.025, y, pz - 0.025, px + 0.025, y + h - 0.06, pz + 0.025, 'rail', 'metal', 0, { noCollide: true });
+    }
   }
 
   container(x: number, level: number, z: number, length: number, color: ContainerColor, baseY: number, opts: { open?: boolean; brand?: number; flip?: boolean } = {}): void {

@@ -2,6 +2,33 @@
 
 All dates 2026-12-18 (first development run). Newest first.
 
+## 0.2.0 — quality pass (CRITICAL QUALITY directive)
+Full defect list with causes and evidence: `documentation/QUALITY_AUDIT.md`.
+### Changed
+- Rendering: adaptive resolution from a pixel budget per profile with a sharpness floor on
+  high-DPI screens (iPhone landscape, Performance profile: 26.7 % → 58.1 % of native linear
+  resolution; High: 50 % → 97 %). Profiles are now Performance, Competitive, High, Ultra (old
+  settings migrate). MSAA 4× on WebGL2, light sharpen on all profiles, film grain removed,
+  512 px minimum texture size, anisotropic filtering 4–16×. The governor lowers resolution only
+  down to the floor, then steps the Auto profile down instead of blurring.
+- KV-7 rifle, Ranger scope, vertical grip and suppressor rebuilt from "AR-15 3D Model –
+  Game-Ready Rifle Asset" by Ace 3D (CC BY 4.0) via `blender/importers/ar15.py`.
+- Blackwater: hold stairwells S2–S5 open toward the cross-aisle (a container row blocked the
+  old entries); 16 spawns on both maps that faced a wall now face open space.
+- Stairs: grating treads between steel stringers (open stairs) or filled steps (solid stairs)
+  instead of floating slabs; railings drawn as posts and bars instead of solid slabs.
+- Container brand decals only on exposed sides (they showed through open containers).
+- Floodlight beams fade with daylight and toward their far end (no more hard dome in daylight).
+### Added
+- Render & performance overlay (F3, `?debug`, or Settings): render vs. CSS resolution, DPR,
+  scaling, fps, frame times, draw calls, triangles, texture memory.
+- Settings → Credits with third-party attributions.
+- Second map **Dead Freight** (rail yard at first light) with map picker.
+- Unit tests: adaptive resolution, spawn open view on every map, all hold stairwells walkable
+  both ways (42 total). Smoke test covers Dead Freight, the overlay and leaving a match.
+- External asset register in `content/ASSET_LICENSES.md` (accepted, rejected and deferred
+  downloads with reasons).
+
 ## 0.1.0 — vertical slice
 ### Changed
 - Touch HUD layout: ammo and health between the thumb zones, pause/scoreboard buttons in the

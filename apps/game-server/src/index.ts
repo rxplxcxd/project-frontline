@@ -14,7 +14,7 @@ const port = Number(process.env.PORT ?? 2567);
 const http = createServer();
 const transport = new WebSocketTransport({ server: http });
 const server = new Server({ transport });
-server.define('frontline', FrontlineRoom).filterBy(['mode']);
+server.define('frontline', FrontlineRoom).filterBy(['mode', 'map']);
 transport.getExpressApp().get('/health', (_req: unknown, res: { set(k: string, v: string): void; json(v: unknown): void }) => {
   res.set('access-control-allow-origin', '*');
   res.json({ ok: true, protocol: PROTOCOL_VERSION, name: process.env.SERVER_NAME ?? 'FRONTLINE dedicated' });

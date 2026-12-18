@@ -42,6 +42,7 @@ export { ReflectionProbe } from '@babylonjs/core/Probes/reflectionProbe';
 export { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline';
 export { SSAO2RenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/ssao2RenderingPipeline';
 export { SceneInstrumentation } from '@babylonjs/core/Instrumentation/sceneInstrumentation';
+export type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture';
 export { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
 export { HavokPlugin } from '@babylonjs/core/Physics/v2/Plugins/havokPlugin';
 export { PhysicsBody } from '@babylonjs/core/Physics/v2/physicsBody';

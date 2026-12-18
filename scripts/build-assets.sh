@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Regenerates every procedural 3D asset with headless Blender (pip "bpy").
+# Regenerates every 3D asset with headless Blender (pip "bpy"): procedural generators first,
+# then the importers that convert licensed third-party source models from blender/vendor/.
 # Setup once:  python3.13 -m venv ~/.venv-blender && ~/.venv-blender/bin/pip install bpy==5.3.1
 # Usage:       npm run assets            (or BLENDER_PY=/path/to/python bash scripts/build-assets.sh)
 set -euo pipefail
@@ -12,5 +13,10 @@ fi
 for gen in weapons character props; do
   echo "== $gen"
   "$PY" "blender/generators/$gen.py" 2>&1 | grep -v -E "Draco|meshopt|INFO|^\s*$" || true
+done
+# Licensed source models (blender/vendor/*/SOURCE.md) converted into game assets
+for imp in blender/importers/*.py; do
+  echo "== $(basename "$imp")"
+  "$PY" "$imp" 2>&1 | grep -v -E "Draco|meshopt|MeshOptimizer|INFO|WARNING|^\s*$" || true
 done
 echo "done – outputs in apps/game-client/public/assets/"

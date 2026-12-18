@@ -25,6 +25,7 @@ export class AudioEngine {
   private reverbs = new Map<string, { conv: ConvolverNode; send: GainNode }>();
   private buffers = new Map<string, AudioBuffer[]>();
   private loops = new Map<string, { src: AudioBufferSourceNode; gain: GainNode }>();
+  private ambTimers = new Set<number>();
   private listener = { x: 0, y: 0, z: 0 };
   private zone = 'outdoor';
   occlusionTest: ((a: Vec, b: Vec) => boolean) | null = null;
@@ -119,7 +120,7 @@ export class AudioEngine {
       this.add(`far_${w.id}`, (i) => S.gunshot(w.sound, 300 + i, 'distant'), 2);
       this.add(`sup_${w.id}`, (i) => S.gunshot(w.sound, 500 + i, 'suppressed'), 2);
     }
-    for (const m of ['metal', 'grate', 'wood', 'water', 'concrete']) this.add(`step_${m}`, (i) => S.footstep(m, 900 + i * 13), 4);
+    for (const m of ['metal', 'grate', 'wood', 'water', 'concrete', 'gravel']) this.add(`step_${m}`, (i) => S.footstep(m, 900 + i * 13), 4);
     this.add('land', (i) => S.landThud(40 + i), 2);
     this.add('slide', () => S.slideSound(5));
     this.add('dry', () => S.dryFire(3));
@@ -156,6 +157,10 @@ export class AudioEngine {
     this.add('thunder', (i) => S.thunder(200 + i, 1), 2);
     this.add('creak', (i) => S.creak(300 + i), 3);
     this.add('foghorn', () => S.foghorn());
+    this.add('yard', () => S.yardLoop(10, 5));
+    this.add('trainhorn', (i) => S.trainHorn(600 + i), 2);
+    this.add('clank', (i) => S.clank(620 + i), 3);
+    this.add('birds', (i) => S.birds(640 + i), 3);
   }
 
   private pick(key: string): AudioBuffer | null {
@@ -268,9 +273,27 @@ export class AudioEngine {
   }
 
   // ------------------------------------------------------------------ ambience
-  startAmbience(rain: number, wind: number, indoorHum: boolean): void {
+  startAmbience(rain: number, wind: number, indoorHum: boolean, env: 'sea' | 'land' = 'sea', dawn = false): void {
     if (!this.ctx || !this.ready) return;
     this.stopAmbience();
+    // distant one-shots: ship creaks and the foghorn at sea, horns, couplers and birds in the yard
+    const events: [string, number, number, number][] = env === 'land'
+      ? [['trainhorn', 35, 70, 0.32], ['clank', 10, 26, 0.3], ...(dawn ? [['birds', 6, 16, 0.22] as [string, number, number, number]] : [])]
+      : [['creak', 12, 28, 0.22], ['foghorn', 45, 90, 0.25]];
+    for (const [key, min, max, vol] of events) {
+      const fire = () => {
+        this.ambTimers.delete(t);
+        if (!this.ctx) return;
+        this.playAmbient(key, vol * (0.6 + Math.random() * 0.4));
+        schedule();
+      };
+      let t = 0;
+      const schedule = () => {
+        t = window.setTimeout(fire, (min + Math.random() * (max - min)) * 1000);
+        this.ambTimers.add(t);
+      };
+      schedule();
+    }
     const loop = (key: string, vol: number, bus: GainNode = this.amb) => {
       const b = this.pick(key);
       if (!b || vol <= 0) return;
@@ -286,7 +309,8 @@ export class AudioEngine {
     };
     loop('rain', rain * 0.55);
     loop('wind', 0.12 + wind * 0.25);
-    loop('sea', 0.35);
+    if (env === 'land') loop('yard', 0.3);
+    else loop('sea', 0.35);
     if (indoorHum) loop('hum', 0.05, this.sfx);
   }
 
@@ -295,7 +319,25 @@ export class AudioEngine {
     if (l && this.ctx) l.gain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.4);
   }
 
+  /** Non-positional far sound on the ambience bus, randomly panned. */
+  private playAmbient(key: string, vol: number): void {
+    const ctx = this.ctx;
+    const b = this.pick(key);
+    if (!ctx || !b) return;
+    const src = ctx.createBufferSource();
+    src.buffer = b;
+    src.playbackRate.value = 0.94 + Math.random() * 0.12;
+    const g = ctx.createGain();
+    g.gain.value = vol;
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = Math.random() * 1.6 - 0.8;
+    src.connect(g).connect(pan).connect(this.amb);
+    src.start();
+  }
+
   stopAmbience(): void {
+    for (const t of this.ambTimers) clearTimeout(t);
+    this.ambTimers.clear();
     if (!this.ctx) return;
     for (const l of this.loops.values()) {
       l.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.4);

@@ -8,16 +8,21 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Suite | Command | Result |
 |---|---|---|
 | Typecheck (core, client, server) | `npm run typecheck` | ✅ pass |
-| Unit tests (game-core) | `npm test` | ✅ 25 / 25 |
+| Unit tests (game-core) | `npm test` | ✅ 42 / 42 |
 | Multiplayer integration (real server, 2 protocol clients) | `npm run test:mp` | ✅ 17 / 17 |
-| Browser smoke (production build, offline) | `npm run test:browser` | ✅ 22 / 22 |
+| Browser smoke (production build, offline) | `npm run test:browser` | ✅ 26 / 26 |
 | Browser touch (emulated phone, real multi-touch) | `npm run test:touch` | ✅ 18 / 18 |
 | Browser online (2 browsers + real server) | `npm run test:online` | ✅ 13 / 13 |
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
-## Unit tests (25)
+## Unit tests (42)
+Added in the quality pass: **adaptive render resolution** (phone floor and native cap, desktop
+native and retina budget, software path and settings migration); **spawn placement** (every spawn
+on every playable map has ≥ 5 m open view); **stairwells** (all six Blackwater hold stairwells
+walked up and down with the real movement code, no jumping); Dead Freight map checks.
+
 Collision world (raycasts, ground height); movement (fall + walk, sprint vs walk + slide boost,
 jump and land, step-up small ledges / blocked by walls, mantle onto a chest-high ledge);
 weapons (all TTKs inside the arcade band, attachments change stats and respect slot
@@ -41,13 +46,17 @@ a 600-frame speed-hack burst moves only 1.01 m; malformed messages are ignored; 
 `<script>alert(1)</script>` becomes `scriptalert1scri`; protocol 0 refused (close 4002, logged
 as expected); on leave the room refills with bots.
 
-## Browser smoke (22) — `tests/browser/out/*.jpg`
+## Browser smoke (26) — `tests/browser/out/*.jpg`
+Added: map picker selects Dead Freight; Dead Freight deploys with 10 players; render overlay
+(F3) shows CSS vs. render resolution, DPR and draw calls; leaving a match returns to the menu.
+Latest run: 26/26, 5.7 FPS, profile Performance (software: 640×360 render for 1280×720).
+
 Boot to menu 4.4 s; first-run welcome; callsign saved; Gunsmith, Operators, Challenges,
 Armory, Career, Settings render; locked attachment refused with reason ("Pinpoint Reflex
 unlocks at KV-7 mastery 2"); unlocked VX-9 equipped and used in match; **faction radio line on
 first spawn**; offline TDM with 10 players; **clicks reach the canvas through the HUD layers**; keyboard movement; firing (24 shots in 2.5 s at
 ~11 FPS); pause menu; forced match end → end screen; profile `matches` 0 → 1; back to menu;
-no uncaught page errors. Performance snapshot: 10.9 FPS, auto quality Potato, SwiftShader.
+no uncaught page errors. (Earlier run, old profiles: 10.9 FPS at Potato, SwiftShader.)
 
 ## Browser touch (18) — `tests/browser/out/t*.jpg`
 Phone in landscape (844 × 390, `hasTouch`, `isMobile`), touches sent through the DevTools

@@ -1,11 +1,13 @@
 import {
   applyAttachments,
   ATTACHMENTS,
+  availableMapId,
   buyCosmetic,
   COSMETICS,
   DIFFICULTIES,
   DIFFICULTY_IDS,
   FACTIONS,
+  getMap,
   isAttachmentUnlocked,
   isCosmeticOwned,
   isWeaponUnlocked,
@@ -27,6 +29,7 @@ import {
   type ModeId,
   type Profile,
 } from '@frontline/game-core';
+import { CREDITS, LICENSE_URL } from '../content/credits';
 import { audio } from '../audio/audio';
 import { resetProfile, saveProfile, saveSettings, type QualityId, type Settings } from '../core/store';
 import { renderMinimap } from '../engine/mapRenderer';
@@ -36,6 +39,7 @@ import { clear, factionBadge, fmtTime, h, medalSvg, toast } from './dom';
 
 
 export interface PlayRequest {
+  map: string;
   mode: ModeId;
   difficulty: DifficultyId;
   bots: number;
@@ -108,7 +112,7 @@ export class Menu {
     clear(this.top);
     const need = xpForLevel(p.level);
     const title = COSMETICS.find((c) => c.id === p.equippedTitle)?.name ?? '"Fresh Off the Boat"';
-    const sc = selectScenario('blackwater', this.settings.mode);
+    const sc = selectScenario(this.mapId, this.settings.mode);
     this.top.append(
       h('div', { class: 'logo' }, h('span', {}, 'PROJECT'), h('b', {}, 'FRONTLINE')),
       h('span', { class: 'chip accent', title: sc.operation.briefing }, '● ' + sc.operation.codename),
@@ -162,6 +166,11 @@ export class Menu {
     }
   }
 
+  /** The map chosen on the Play screen (falls back to the default if it is not playable). */
+  private get mapId(): string {
+    return availableMapId(this.settings.map);
+  }
+
   hide(): void {
     this.el.style.display = 'none';
   }
@@ -175,7 +184,7 @@ export class Menu {
   private playScreen(s: HTMLElement): void {
     const st = this.settings;
     const mode = MODES[st.mode as ModeId] ?? MODES.tdm;
-    const sc = selectScenario('blackwater', mode.id);
+    const sc = selectScenario(this.mapId, mode.id);
     const op = sc.operation;
     const myFac = FACTIONS[sc.teamFactions[0]]!;
     const theirFac = FACTIONS[sc.teamFactions[1]]!;
@@ -233,25 +242,39 @@ export class Menu {
       h('div', { class: 'play-cta' }, play, online, h('span', { class: 'muted', style: { fontSize: '12px' } }, h('span', { class: 'kbd' }, 'Enter'), ' to deploy')),
     );
 
-    const mapInfo = MAP_LIST[0]!;
-    const mm = renderMinimap(this.stage.map);
+    const mapInfo = MAP_LIST.find((m) => m.id === this.mapId)!;
+    const mapDef = getMap(this.mapId);
+    const mm = renderMinimap(mapDef);
     const thumb = h('div', { class: 'thumb' });
     const tc = document.createElement('canvas');
-    tc.width = 520;
-    tc.height = 120;
+    const TW = 520, TH = 150;
+    tc.width = TW;
+    tc.height = TH;
     const ctx = tc.getContext('2d')!;
     ctx.fillStyle = '#07111b';
-    ctx.fillRect(0, 0, 520, 120);
-    // the minimap is already long along x (bow to the right): draw it as-is, centred
-    const sc2 = Math.min(496 / mm.canvas.width, 100 / mm.canvas.height);
-    ctx.drawImage(mm.canvas, (520 - mm.canvas.width * sc2) / 2, (120 - mm.canvas.height * sc2) / 2, mm.canvas.width * sc2, mm.canvas.height * sc2);
+    ctx.fillRect(0, 0, TW, TH);
+    // minimaps are long along x (bow / west yard on the left): draw as-is, centred
+    const sc2 = Math.min((TW - 24) / mm.canvas.width, (TH - 20) / mm.canvas.height);
+    ctx.drawImage(mm.canvas, (TW - mm.canvas.width * sc2) / 2, (TH - mm.canvas.height * sc2) / 2, mm.canvas.width * sc2, mm.canvas.height * sc2);
     thumb.appendChild(tc);
-    const variant = this.stage.map.variants[op.variant];
+    const variant = mapDef.variants[op.variant];
     const mapCard = h('div', { class: 'map-card' }, thumb, h('div', { class: 'info' },
       h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('b', {}, mapInfo.name), h('span', { class: 'chip' }, variant?.name ?? op.variant)),
-      h('div', { class: 'muted', style: { fontSize: '12px', marginTop: '4px' } }, 'A diverted container freighter riding out a storm off Cape Varden. Three lanes: open deck, container canyon and the flooded hold below.'),
+      h('div', { class: 'muted', style: { fontSize: '12px', marginTop: '4px' } }, mapInfo.blurb ?? mapDef.lore),
     ));
-    const more = h('div', { class: 'row', style: { gap: '6px' } }, ...MAP_LIST.slice(1).map((m) => h('span', { class: 'chip', title: m.subtitle }, m.name)));
+    const more = h('div', { class: 'map-pick' }, ...MAP_LIST.map((m) => m.available
+      ? h('button', {
+        class: `map-chip${m.id === this.mapId ? ' on' : ''}`,
+        title: m.subtitle,
+        onclick: () => {
+          if (m.id === this.mapId) return;
+          audio.play2d('ui_click', 0.4);
+          this.set('map', m.id);
+          this.show('play');
+          this.renderTop();
+        },
+      }, h('b', {}, m.name), h('span', {}, m.subtitle))
+      : h('span', { class: 'map-chip locked', title: m.subtitle }, h('b', {}, m.name), h('span', {}, 'Planned'))));
 
     const daily = h('div', { class: 'daily-strip' }, h('h3', {}, 'Daily challenges'));
     for (const c of this.profile.challenges.filter((x) => x.kind === 'daily')) daily.appendChild(chRow(c));
@@ -280,7 +303,7 @@ export class Menu {
 
   private startOffline(): void {
     audio.play2d('ui_confirm', 0.6);
-    this.cb.play({ mode: (this.settings.mode as ModeId) ?? 'tdm', difficulty: this.settings.difficulty as DifficultyId, bots: this.settings.bots, mixed: !!this.profile.settings.mixedBots, online: null });
+    this.cb.play({ map: this.mapId, mode: (this.settings.mode as ModeId) ?? 'tdm', difficulty: this.settings.difficulty as DifficultyId, bots: this.settings.bots, mixed: !!this.profile.settings.mixedBots, online: null });
   }
 
   private onlineModal(): void {
@@ -288,7 +311,7 @@ export class Menu {
     const m = modal('Online match', [
       h('div', { class: 'muted', style: { fontSize: '13px', lineHeight: '1.5' } }, 'Connect to a FRONTLINE dedicated server (Colyseus, server-authoritative). Run one locally with ', h('span', { class: 'kbd' }, 'npm run server'), ' and connect to ws://localhost:2567. Empty slots are filled with bots.'),
       input,
-      h('div', { class: 'muted', style: { fontSize: '12px' } }, `Mode: ${MODES[this.settings.mode as ModeId]?.name ?? 'TDM'} · up to 8 players`),
+      h('div', { class: 'muted', style: { fontSize: '12px' } }, `Mode: ${MODES[this.settings.mode as ModeId]?.name ?? 'TDM'} · Map: ${MAP_LIST.find((m) => m.id === this.mapId)?.name ?? ''} · up to 8 players`),
     ], [
       ['Cancel', () => true],
       ['Connect', () => {
@@ -298,7 +321,7 @@ export class Menu {
           return false;
         }
         this.set('serverUrl', url);
-        this.cb.play({ mode: (this.settings.mode as ModeId) ?? 'tdm', difficulty: this.settings.difficulty as DifficultyId, bots: this.settings.bots, mixed: false, online: url });
+        this.cb.play({ map: this.mapId, mode: (this.settings.mode as ModeId) ?? 'tdm', difficulty: this.settings.difficulty as DifficultyId, bots: this.settings.bots, mixed: false, online: url });
         return true;
       }, true],
     ]);
@@ -489,7 +512,7 @@ export class Menu {
   // ------------------------------------------------------------------ operators
   private operatorScreen(s: HTMLElement): void {
     const p = this.profile;
-    const sc = selectScenario('blackwater', this.settings.mode);
+    const sc = selectScenario(this.mapId, this.settings.mode);
     let sel = (p.settings.viewFaction as string) ?? sc.teamFactions[0];
     if (!FACTIONS[sel]) sel = sc.teamFactions[0];
     const f = FACTIONS[sel]!;
@@ -662,7 +685,7 @@ export class Menu {
 
   // ------------------------------------------------------------------ settings
   private settingsScreen(s: HTMLElement): void {
-    const tabs: [string, string][] = [['gameplay', 'Gameplay'], ['controls', 'Controls'], ['graphics', 'Graphics'], ['audio', 'Audio'], ['access', 'Accessibility'], ['data', 'Profile & data']];
+    const tabs: [string, string][] = [['gameplay', 'Gameplay'], ['controls', 'Controls'], ['graphics', 'Graphics'], ['audio', 'Audio'], ['access', 'Accessibility'], ['data', 'Profile & data'], ['credits', 'Credits']];
     const tabEl = h('div', { class: 'settings-tabs' });
     for (const [id, label] of tabs) tabEl.appendChild(h('button', { class: id === this.settingsTab ? 'on' : '', onclick: () => { this.settingsTab = id; this.show('settings'); } }, label));
     const rows = h('div', { class: 'scroll', style: { minHeight: '0' } });
@@ -753,10 +776,11 @@ export function buildSettingsRows(
       ));
       break;
     case 'graphics': {
-      const q = seg([['auto', 'Auto'], ['potato', 'Potato'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra']], st.quality, (v) => set('quality', v as QualityId | 'auto'));
-      rows.appendChild(setRow('Quality preset', 'Auto picks a preset from your device and adapts resolution to hold the frame rate.', q));
-      slider('renderScale', 'Render scale', 'Lower = faster. The dynamic governor may still adjust it.', 0.5, 1.5, 0.05, pct);
-      tog('showFps', 'Performance overlay', 'FPS, frame time, draw calls.');
+      const q = seg([['auto', 'Auto'], ['performance', 'Performance'], ['competitive', 'Competitive'], ['high', 'High'], ['ultra', 'Ultra']], st.quality, (v) => set('quality', v as QualityId | 'auto'));
+      const cur = extra.stage?.renderer.quality;
+      rows.appendChild(setRow('Quality preset', `Auto picks a preset for your device${cur ? ` (now: ${cur.label} — ${cur.blurb})` : ''}. Resolution adapts to hold the frame rate but never drops below each preset's sharpness floor.`, q));
+      slider('renderScale', 'Resolution scale', 'Multiplies the preset\'s pixel budget. 100% is recommended; the sharpness floor always applies.', 0.75, 1.5, 0.05, pct);
+      tog('showFps', 'Render & performance overlay', 'Render resolution, DPR, scaling, FPS, frame time, draw calls, triangles, texture memory. Also F3.');
       const dev = extra.stage?.renderer.device;
       if (dev) rows.appendChild(setRow('Device', `${dev.renderer || 'unknown GPU'}${dev.software ? ' (software renderer — expect low performance)' : ''}`, h('span', { class: 'chip' }, 'WebGL2')));
       rows.appendChild(setRow('Graphics API', 'WebGPU support is planned; this build renders with WebGL2 everywhere.', h('span', { class: 'chip' }, 'WebGL2')));
@@ -767,6 +791,18 @@ export function buildSettingsRows(
       slider('sfx', 'Effects', 'Weapons, footsteps, impacts.', 0, 1, 0.01, pct);
       slider('music', 'Music', 'Generative score, follows the action.', 0, 1, 0.01, pct);
       slider('voice', 'Voice & radio', 'Callouts and announcer.', 0, 1, 0.01, pct);
+      break;
+    case 'credits':
+      rows.appendChild(h('div', { class: 'credits' },
+        h('p', { class: 'muted' }, 'PROJECT: FRONTLINE is built with free assets. Everything not listed here (maps, textures, audio, music, other models) is original work generated by the project\'s own tools.'),
+        ...CREDITS.map((c) => h('div', { class: 'credit' },
+          h('b', {}, c.title), ' by ', h('span', {}, c.author), ' · ',
+          h('a', { href: LICENSE_URL[c.license], target: '_blank', rel: 'noopener' }, c.license), ' · ',
+          h('a', { href: c.url, target: '_blank', rel: 'noopener' }, 'source'),
+          h('div', { class: 'muted' }, `Used for: ${c.use}. Changes: ${c.changes}`),
+        )),
+        h('p', { class: 'muted' }, 'Engine: Babylon.js (Apache-2.0), Havok physics (MIT), Colyseus (MIT). Full list: content/ASSET_LICENSES.md in the repository.'),
+      ));
       break;
     case 'access':
       tog('colorblind', 'Colour-blind palette', 'Enemy markers become orange instead of red.');

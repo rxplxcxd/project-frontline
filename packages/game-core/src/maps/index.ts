@@ -1,22 +1,31 @@
 import { buildBlackwater } from './blackwater.js';
-import type { MapDef } from './types.js';
+import { buildDeadFreight } from './deadFreight.js';
+import { buildCollision, type MapDef } from './types.js';
+import { BoxFlag, type CollisionWorld } from '../world.js';
 
 export interface MapInfo {
   id: string;
   name: string;
   subtitle: string;
+  /** One-line pitch for the map card. */
+  blurb?: string;
   available: boolean;
   build?: () => MapDef;
 }
 
 export const MAP_LIST: MapInfo[] = [
-  { id: 'blackwater', name: 'BLACKWATER', subtitle: 'Container freighter · storm', available: true, build: buildBlackwater },
-  { id: 'dead_freight', name: 'DEAD FREIGHT', subtitle: 'Rail yard · dawn (in production)', available: false },
+  { id: 'blackwater', name: 'BLACKWATER', subtitle: 'Container freighter · storm', blurb: 'A diverted container freighter riding out a storm off Cape Varden. Three lanes: open deck, container canyon and the flooded hold below.', available: true, build: buildBlackwater },
+  { id: 'dead_freight', name: 'DEAD FREIGHT', subtitle: 'Rail yard · first light', blurb: 'A freight yard in morning fog. Climb through boxcars, hold the signal box, crawl the inspection pit under the engine shed.', available: true, build: buildDeadFreight },
   { id: 'deepwater', name: 'DEEPWATER', subtitle: 'Offshore platform (planned)', available: false },
   { id: 'high_stakes', name: 'HIGH STAKES', subtitle: 'Casino · night (planned)', available: false },
   { id: 'sunfall', name: 'SUNFALL', subtitle: 'Resort island (planned)', available: false },
   { id: 'cold_storage', name: 'COLD STORAGE', subtitle: 'Research complex (planned)', available: false },
 ];
+
+/** The id itself if that map is playable, otherwise the default map. */
+export function availableMapId(id: string | null | undefined): string {
+  return MAP_LIST.find((x) => x.id === id && x.available)?.id ?? MAP_LIST[0]!.id;
+}
 
 const cache = new Map<string, MapDef>();
 export function getMap(id: string): MapDef {
@@ -24,7 +33,41 @@ export function getMap(id: string): MapDef {
   if (!m) {
     const info = MAP_LIST.find((x) => x.id === id && x.available) ?? MAP_LIST[0]!;
     m = info.build!();
+    orientSpawns(m);
     cache.set(info.id, m);
   }
   return m;
+}
+
+/** Eye-level distance to the first solid surface along a yaw (capped at 60 m). */
+export function spawnClearance(world: CollisionWorld, pos: { x: number; y: number; z: number }, yaw: number): number {
+  const o = { x: pos.x, y: pos.y + 1.6, z: pos.z };
+  return world.raycast(o, { x: Math.sin(yaw), y: 0, z: Math.cos(yaw) }, 60, BoxFlag.INVISIBLE)?.t ?? 60;
+}
+
+/** Minimum open view in front of a fresh spawn. */
+export const SPAWN_MIN_CLEAR = 5;
+
+/**
+ * Turns spawns that would stare at a wall toward the nearest open direction. Map authors set the
+ * yaw toward the action; this keeps that intent and only rotates as far as needed (in 11.25°
+ * steps), so nobody respawns with a bulkhead filling the screen.
+ */
+export function orientSpawns(map: MapDef, world: CollisionWorld = buildCollision(map)): number {
+  let changed = 0;
+  for (const s of map.spawns) {
+    if (spawnClearance(world, s.pos, s.yaw) >= SPAWN_MIN_CLEAR) continue;
+    let best = s.yaw, bestClear = 0;
+    for (let k = 1; k <= 16; k++) {
+      for (const sign of [1, -1]) {
+        const yaw = s.yaw + sign * k * (Math.PI / 16);
+        const c = spawnClearance(world, s.pos, yaw);
+        if (c > bestClear) { bestClear = c; best = yaw; }
+        if (c >= 12) { k = 99; best = yaw; bestClear = c; break; }
+      }
+    }
+    s.yaw = Math.atan2(Math.sin(best), Math.cos(best));
+    changed++;
+  }
+  return changed;
 }

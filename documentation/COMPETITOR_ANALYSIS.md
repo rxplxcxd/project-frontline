@@ -9,7 +9,7 @@ names, maps, UI art or code. Nothing in FRONTLINE is copied from these games.
 |---|---|---|---|
 | AAA modern military arena shooters | Call of Duty multiplayer, Battlefield | tight gunfeel, fast TTK, progression with weapon levels/attachments, killstreak-style dopamine, strong audio | readable lethality, mastery-driven attachments, medals and streak callouts, layered gunshot audio |
 | Tactical team shooters | Rainbow Six Siege, Counter-Strike, Valorant | fairness, clarity, sound as information, round tension | server authority, footsteps by surface, suppressors that matter, S&D planned |
-| Browser shooters | Krunker, Venge.io, Shell Shockers, 1v1.LOL | instant play from a link, low hardware needs, quick matches | boot to menu in seconds, Potato profile, no account needed, offline bots |
+| Browser shooters | Krunker, Venge.io, Shell Shockers, 1v1.LOL | instant play from a link, low hardware needs, quick matches | boot to menu in seconds, Performance profile, no account needed, offline bots |
 | Bot-focused / practice | Aim trainers, bot modes in AAA titles | warm-up, learning without pressure | Bot Training mode, five honest difficulties |
 
 ## Where browser shooters are usually weak (our opportunity)

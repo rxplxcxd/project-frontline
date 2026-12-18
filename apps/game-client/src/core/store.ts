@@ -4,7 +4,7 @@ import { migrateProfile, newProfile, refreshChallenges, type Profile } from '@fr
 const PROFILE_KEY = 'frontline.profile.v2';
 const SETTINGS_KEY = 'frontline.settings.v1';
 
-export type QualityId = 'potato' | 'low' | 'medium' | 'high' | 'ultra';
+export type QualityId = 'performance' | 'competitive' | 'high' | 'ultra';
 
 export interface Settings {
   quality: QualityId | 'auto';
@@ -32,6 +32,7 @@ export interface Settings {
   difficulty: string;
   bots: number;
   mode: string;
+  map: string;
   serverUrl: string;
   playerName: string;
   tutorialHints: boolean;
@@ -64,6 +65,7 @@ export const DEFAULT_SETTINGS: Settings = {
   difficulty: 'regular',
   bots: -1,
   mode: 'tdm',
+  map: 'blackwater',
   serverUrl: '',
   playerName: '',
   tutorialHints: true,
@@ -89,7 +91,13 @@ export function loadSettings(): Settings {
   const raw = safeGet(SETTINGS_KEY);
   if (!raw) return { ...DEFAULT_SETTINGS };
   try {
-    return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) };
+    const s = { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) };
+    // Profiles were renamed (potato/low/medium -> performance/competitive); old render scales
+    // below 0.75 only made the 3D view blurry and are reset.
+    const q = String(s.quality);
+    if (q !== 'auto' && q !== 'performance' && q !== 'competitive' && q !== 'high' && q !== 'ultra') s.quality = q === 'medium' ? 'competitive' : 'performance';
+    if (!(s.renderScale >= 0.75 && s.renderScale <= 1.5)) s.renderScale = 1;
+    return s;
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

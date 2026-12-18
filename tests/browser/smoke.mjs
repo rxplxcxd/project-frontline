@@ -54,7 +54,7 @@ const shot = (name) => page.screenshot({ path: join(out, `${name}.jpg`), type: '
 try {
   const t0 = Date.now();
   // QUALITY=ultra (etc.) forces a profile so shadows, SSAO, bloom, physics props and
-  // ragdolls are exercised too; the default (auto) resolves to Potato under SwiftShader.
+  // ragdolls are exercised too; the default (auto) resolves to Performance under SwiftShader.
   if (process.env.QUALITY) await page.addInitScript((q) => localStorage.setItem('frontline.settings.v1', JSON.stringify({ quality: q })), process.env.QUALITY);
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.menu', { timeout: 300000 });
@@ -152,6 +152,37 @@ try {
   await page.click('.endscreen .btn:has-text("Main menu")');
   await sleep(1000);
   check('back to menu after match', (await page.$('.menu')) !== null);
+
+  // second map: pick it on the play screen, deploy, and check the world actually switched
+  await page.click('.menu-nav button:has-text("Play")');
+  await sleep(400);
+  await page.click('.map-chip:has-text("Dead Freight")');
+  await sleep(300);
+  const chipOn = await page.$eval('.map-chip.on', (e) => e.textContent);
+  check('map picker selects Dead Freight', /Dead Freight/i.test(chipOn ?? ''), chipOn);
+  await page.click('.mode-card:has-text("Team Deathmatch")');
+  await page.click('.play-cta .btn.primary');
+  await page.waitForFunction(() => window.__frontline.game?.me?.alive && window.__frontline.stage.map.id === 'dead_freight', null, { timeout: 240000 });
+  const df = await page.evaluate(() => {
+    const g = window.__frontline.game;
+    return { map: g.session.map.id, stage: window.__frontline.stage.map.id, players: g.session.players.size, y: g.me.move.pos.y };
+  });
+  check('Dead Freight deploys and spawns players', df.map === 'dead_freight' && df.stage === 'dead_freight' && df.players >= 6 && df.y > -1, JSON.stringify(df));
+  await shot('13-dead-freight');
+  // render debug overlay (F3): real resolution numbers on screen
+  await page.keyboard.press('F3');
+  await sleep(1300);
+  const ov = await page.$eval('.render-overlay', (e) => ({ shown: e.style.display !== 'none', text: e.textContent }));
+  check('render overlay shows resolution, DPR and draw calls', ov.shown && /Render \d+×\d+/.test(ov.text) && /DPR/.test(ov.text) && /Draw calls \d+/.test(ov.text), (ov.text ?? '').split('\n').slice(2, 4).join(' | '));
+  await shot('14-render-overlay');
+  await page.keyboard.press('F3');
+  await page.keyboard.press('Escape');
+  await sleep(600);
+  await page.click('.pause .btn:has-text("Leave match")');
+  await sleep(500);
+  await page.click('.modal .btn.primary:has-text("Leave")');
+  await page.waitForSelector('.menu', { timeout: 30000 });
+  check('leave match returns to the menu', (await page.$('.menu')) !== null);
 
   // perf snapshot (software renderer – informational)
   const perf = await page.evaluate(() => {

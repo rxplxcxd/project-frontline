@@ -46,8 +46,12 @@ export class MenuScene {
 
   enter(profile: Profile, modeId: string): void {
     this.active = true;
-    const sc = selectScenario('blackwater', modeId);
-    this.stage.setVariant(sc.operation.variant);
+    const map = this.stage.map;
+    const sc = selectScenario(map.id, modeId);
+    this.stage.setVariant(sc.operation.map === map.id ? sc.operation.variant : 'fog_dawn');
+    const show = map.showcase?.pos ?? { x: -60, y: 0, z: 0 };
+    this.hero.set(show.x, show.y, show.z);
+    this.camPos.setAll(0);
     this.stage.viewmodel.setHidden(true);
     this.stage.atmosphere.indoor = false;
     const g = this.stage.world.groundHeight(this.hero.x, this.hero.z, 3, 8, 0.3);
