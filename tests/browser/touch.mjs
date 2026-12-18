@@ -106,6 +106,25 @@ try {
   });
   check('Deploy button and every mode card visible without scrolling', fold.deploy && fold.modes === fold.total, JSON.stringify(fold));
 
+  // touch layout editor: drag JUMP 20 px right and down, make it one step larger, save
+  await page.locator('.menu-nav button:has-text("Settings")').tap();
+  await sleep(500);
+  await page.locator('.settings-tabs button:has-text("Controls")').tap();
+  await sleep(400);
+  await page.locator('.set-row button:has-text("Customize")').tap();
+  await sleep(400);
+  check('touch layout editor opens', !!(await page.$('.touch-editor')));
+  const j = await centre('.touch-editor .tbtn[data-id="jump"]');
+  await down(7, j.x, j.y);
+  await move(7, j.x + 20, j.y + 20);
+  await up(7);
+  await page.locator('.touch-editor button[aria-label="Larger"]').tap();
+  await shot('t01b-touch-editor');
+  await page.locator('.touch-editor button:has-text("Save")').tap();
+  await sleep(300);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('frontline.settings.v1') || '{}').touchCustom?.jump);
+  check('editor saves a moved and resized button', !!saved && Math.abs(saved.r - 20) < 3 && Math.abs(saved.b - 20) < 3 && saved.s > 1.05, JSON.stringify(saved));
+
   await page.locator('.menu-nav button:has-text("Play")').tap();
   await sleep(500);
   await page.locator('.mode-card:has-text("Team Deathmatch")').tap();
@@ -144,6 +163,14 @@ try {
     return { off, overlaps, covered };
   });
   check('touch buttons all on screen', layout.off.length === 0, layout.off.join(', '));
+  const sizes = await page.evaluate(() => {
+    const all = [...document.querySelectorAll('.touch .tbtn')].map((el) => ({ n: el.textContent, b: el.getBoundingClientRect() }));
+    const small = all.filter(({ b }) => b.width < 44 || b.height < 44).map((x) => `${x.n} ${Math.round(x.b.width)}×${Math.round(x.b.height)}`);
+    const jb = document.querySelector('.touch .tbtn[data-id="jump"]').getBoundingClientRect();
+    return { small, jump: { right: Math.round(innerWidth - jb.right), bottom: Math.round(innerHeight - jb.bottom), d: Math.round(jb.width) } };
+  });
+  check('every touch control is at least 44×44 px', sizes.small.length === 0, sizes.small.join(', '));
+  check('custom touch layout applied in match', Math.abs(sizes.jump.right - 20) <= 2 && Math.abs(sizes.jump.bottom - 20) <= 2 && sizes.jump.d >= 66, JSON.stringify(sizes.jump));
   check('touch buttons do not overlap each other', layout.overlaps.length === 0, layout.overlaps.join(', '));
   check('HUD readouts not covered by touch controls', layout.covered.length === 0, layout.covered.join(', '));
 
@@ -153,6 +180,20 @@ try {
     return pts.map(([x, y]) => document.elementFromPoint(x, y)).filter((el) => el && el.tagName !== 'CANVAS').map((el) => el.className || el.tagName);
   }, [W, H]);
   check('overlays let touches through to the game', blockers.length === 0, blockers.join(', '));
+
+  // upright phone: a rotate hint appears (it must not catch touches), and goes away in landscape
+  const hintShown = async () => page.evaluate(() => {
+    const el = document.querySelector('.touch .rotate-hint');
+    return !!el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).pointerEvents === 'none';
+  });
+  await page.setViewportSize({ width: H, height: W });
+  await sleep(400);
+  const portraitHint = await hintShown();
+  await shot('t03b-portrait-hint');
+  await page.setViewportSize({ width: W, height: H });
+  await sleep(400);
+  const landscapeHint = await hintShown();
+  check('rotate hint only while the phone is upright', portraitHint && !landscapeHint, JSON.stringify({ portraitHint, landscapeHint }));
 
   // move stick: put a thumb down on the left half and push up
   const s0 = await state();
@@ -191,11 +232,11 @@ try {
   await shot('t04-move-and-fire');
 
   // crouch is a toggle; jump stands back up
-  await tapBtn('.touch .tbtn:has-text("CRCH")');
+  await tapBtn('.touch .tbtn[data-id="crouch"]');
   await sleep(900);
   const s4 = await state();
   check('crouch button toggles crouch', s4.stance !== s0.stance, `stance ${s0.stance} → ${s4.stance}`);
-  await tapBtn('.touch .tbtn:has-text("JUMP")');
+  await tapBtn('.touch .tbtn[data-id="jump"]');
   await sleep(1200);
   const s5 = await state();
   const crouchLit = await page.evaluate(() => document.querySelector('.touch .tbtn.small:nth-of-type(5)')?.classList.contains('on'));
@@ -214,7 +255,7 @@ try {
   await sleep(300);
   const s6 = await state();
   if (s6.alive && !s6.reloading && s6.mag > 0) {
-    await tapBtn('.touch .tbtn:has-text("RLD")');
+    await tapBtn('.touch .tbtn[data-id="reload"]');
     await sleep(400);
     const s7 = await state();
     check('reload button starts a reload', s7.reloading || s7.mag > s6.mag, `mag ${s6.mag} → ${s7.mag}, reloading ${s7.reloading}`);
@@ -223,7 +264,7 @@ try {
   }
 
   // pause button
-  await tapBtn('.touch .tbtn:has-text("❚❚")');
+  await tapBtn('.touch .tbtn[data-id="pause"]');
   await sleep(700);
   const paused = await page.evaluate(() => ({ menu: !!document.querySelector('.pause'), paused: window.__frontline.game.isPaused, touch: getComputedStyle(document.querySelector('.touch')).display }));
   check('pause button opens the pause menu and hides the controls', paused.menu && paused.paused && paused.touch === 'none', JSON.stringify(paused));

@@ -4962,13 +4962,16 @@
   {
    "id": "github:nieobie/game-icon-pack",
    "source": "github",
-   "reason": "1630 SVG icons (CC0, LICENSE file checked, commit b1a5fec); for loot, hazard and vehicle HUD icons",
+   "reason": "1630 SVG icons (CC0, LICENSE file checked, commit b1a5fec). 10 shipped as inline SVG for the touch controls and rotate hint (apps/game-client/src/ui/icons); more for loot, hazard and vehicle HUD",
    "title": "Game Icon Pack",
    "author": "Nieobie",
    "license": "CC0-1.0",
    "kind": "icons",
    "url": "https://github.com/Nieobie/game-icon-pack",
-   "status": "accepted"
+   "status": "integrated",
+   "usedIn": [
+    "apps/game-client/src/ui/icons"
+   ]
   },
   {
    "id": "itch:nieobie/free-icons",

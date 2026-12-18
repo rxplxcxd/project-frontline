@@ -260,6 +260,16 @@ export class Game {
    * Faction radio chatter: short voice lines as subtitles with a radio chirp.
    * Rate-limited so it stays flavour, never noise.
    */
+  /** Haptic tick for touch players; a no-op where the browser has no vibration API (iOS). */
+  private buzz(pattern: number | number[]): void {
+    if (!this.settings.haptics || !this.input.touchActive || typeof navigator.vibrate !== 'function') return;
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      /* blocked before the first user gesture: ignore */
+    }
+  }
+
   private radio(speaker: PlayerState | null | undefined, kind: 'spawn' | 'kill' | 'reload' | 'win' | 'lose', chance: number, force = false): void {
     if (!speaker || (!force && (Math.random() > chance || performance.now() < this.radioNext))) return;
     const f = FACTIONS[speaker.faction];
@@ -351,6 +361,7 @@ export class Game {
         if (ev.a === myId && ev.v !== myId) {
           if (ev.hp > 0) {
             this.hud.hitmarker(ev.zone === 'head' ? 'head' : 'hit');
+            this.buzz(ev.zone === 'head' ? 18 : 10);
             audio.play2d(ev.zone === 'head' ? 'hit_head' : 'hit', 0.9, 1, 'ui');
           }
         }
@@ -360,6 +371,7 @@ export class Game {
           this.hud.damageFrom(ang);
           this.hud.flash(0.06);
           audio.play2d('hurt', 0.8);
+          this.buzz(35);
           this.visKickV -= 4;
           if (a) {
             const e = this.dmgLog.get(a.id) ?? { name: a.name, dmg: 0, hits: 0, weapon: a.weapons[a.current]?.id ?? '' };
@@ -392,6 +404,7 @@ export class Game {
         }
         if (ev.k === myId && ev.v !== myId) {
           this.hud.hitmarker('kill');
+          this.buzz([25, 40, 25]);
           audio.play2d(ev.hs ? 'kill_head' : 'kill', 0.9, 1, 'ui');
           this.weaponKills[ev.w] = (this.weaponKills[ev.w] ?? 0) + 1;
           if (ev.medals.includes('first_blood')) this.hud.callout('FIRST BLOOD', 'The harbour is awake', 'var(--accent)');

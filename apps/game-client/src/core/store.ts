@@ -29,6 +29,11 @@ export interface Settings {
   reduceMotion: boolean;
   cameraShake: number;
   touchLayout: number;
+  /** Per-button positions and sizes from the touch layout editor (absent = defaults). */
+  touchCustom?: Record<string, { r: number; b: number; s: number }>;
+  touchOpacity: number;
+  /** Short vibrations on hits, kills and damage (Android browsers; iOS Safari has no vibration API). */
+  haptics: boolean;
   gyro: boolean;
   difficulty: string;
   bots: number;
@@ -62,6 +67,8 @@ export const DEFAULT_SETTINGS: Settings = {
   reduceMotion: false,
   cameraShake: 1,
   touchLayout: 1,
+  touchOpacity: 0.85,
+  haptics: true,
   gyro: false,
   difficulty: 'regular',
   bots: -1,

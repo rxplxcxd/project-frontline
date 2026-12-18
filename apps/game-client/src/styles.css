@@ -153,7 +153,20 @@ select option { background: #111923; }
 .seg.grid button { text-align: center; border-bottom: 1px solid var(--line); }
 .set-row.stack { grid-template-columns: 1fr; gap: 10px; }
 .set-row.stack .ctl { justify-content: stretch; }
-@media (pointer: coarse) { .seg button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; } }
+/* Touch screens: every control at least 44×44 px (Apple HIG / WCAG 2.5.5), visuals unchanged where
+   possible: toggles and sliders grow an invisible hit area instead of a bigger look. */
+@media (pointer: coarse) {
+  .seg button { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .btn, .btn.small { min-height: 44px; min-width: 44px; box-sizing: border-box; }
+  .att { min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; padding: 4px 12px; }
+  .menu-nav button { min-height: 44px; }
+  .map-chip { min-height: 44px; box-sizing: border-box; }
+  .settings-tabs button { min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; }
+  .toggle { border: solid transparent; border-width: 11px 1px; background-clip: padding-box; box-sizing: content-box; }
+  input[type=range] { height: 44px; background: linear-gradient(rgba(255,255,255,.14), rgba(255,255,255,.14)) center / 100% 4px no-repeat; }
+  input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; }
+  input[type=range]::-moz-range-thumb { width: 22px; height: 22px; }
+}
 .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .col { display: flex; flex-direction: column; gap: 12px; }
 .col > *, .screen > * { flex-shrink: 0; }
@@ -245,7 +258,7 @@ select option { background: #111923; }
 .hud .hm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
 .hud .hm i { position: absolute; width: 2px; height: 9px; background: #fff; box-shadow: 0 0 3px rgba(0,0,0,.8); left: -1px; top: -4.5px; }
 .hud .hm.kill i { background: var(--danger); width: 3px; height: 12px; top: -6px; }
-.hud .hm.head i { background: var(--gold); }
+.hud .hm.head i { background: var(--gold); height: 12px; top: -6px; } /* size, not only colour */
 .hud .dmgind { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .hud .dmgind i { position: absolute; left: -60px; top: -170px; width: 120px; height: 34px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: radial-gradient(ellipse at 50% 100%, rgba(255,60,40,.85), rgba(255,60,40,0) 70%); transform-origin: 60px 170px; transition: opacity .9s; }
 .hud .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(120,0,0,.65) 100%); opacity: 0; transition: opacity .25s; }
@@ -405,7 +418,34 @@ select option { background: #111923; }
 .touch .tbtn.on { background: rgba(255,138,61,.45); border-color: var(--accent); }
 .touch .tbtn.fire { width: 86px; height: 86px; font-size: 13px; background: rgba(255,80,60,.22); border-color: rgba(255,120,100,.5); }
 .touch .tbtn.small { width: 48px; height: 48px; font-size: 10px; }
-.touch .tbtn.corner { width: 40px; height: 40px; font-size: 14px; border-radius: 10px; background: rgba(10,14,20,.5); }
+.touch .tbtn.corner { width: 44px; height: 44px; font-size: 14px; border-radius: 10px; background: rgba(10,14,20,.5); }
+.touch .tbtn:not(.corner) { opacity: var(--touch-op, .85); }
+/* icon above a small label; both scale with the button (the editor uses the same face) */
+.tbtn { flex-direction: column; gap: 1px; }
+.touch .tbtn, .touch-editor .tbtn { display: flex; align-items: center; justify-content: center; }
+.tbtn .ico { display: block; width: 44%; height: 44%; color: #fff; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+.tbtn .ico svg { width: 100%; height: 100%; display: block; }
+.tbtn .tl { font-size: 8.5px; letter-spacing: .08em; line-height: 1; opacity: .9; }
+.tbtn.fire .tl { font-size: 10px; }
+.tbtn.fire .ico { color: #ffd2c4; }
+.tbtn.corner .ico { width: 52%; height: 52%; }
+.tbtn.on .ico { color: #fff; }
+.touch .rotate-hint { display: none; position: absolute; left: 50%; top: 22%; transform: translateX(-50%); flex-direction: column; align-items: center; gap: 8px; padding: 14px 18px; border-radius: 10px; background: rgba(6,10,14,.72); font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--text); pointer-events: none; text-align: center; }
+.touch .rotate-hint .ico { width: 34px; height: 34px; animation: rotate-hint 1.8s ease-in-out infinite; }
+.touch .rotate-hint .ico svg { width: 100%; height: 100%; display: block; }
+@keyframes rotate-hint { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (pointer: coarse) { .touch .rotate-hint { display: flex; } }
+@media (prefers-reduced-motion: reduce) { .touch .rotate-hint .ico { animation: none; transform: rotate(-90deg); } }
+.touch .tbtn.on { opacity: 1; }
+/* touch layout editor (Settings → Controls → Customize) */
+.touch-editor { position: fixed; inset: 0; z-index: 60; background: rgba(4,7,10,.78); touch-action: none; }
+.touch-editor .tbtn { position: absolute; border-radius: 50%; border: 2px dashed rgba(255,255,255,.45); background: rgba(10,14,20,.6); font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #fff; cursor: grab; touch-action: none; user-select: none; }
+.touch-editor .tbtn.fire { font-size: 13px; background: rgba(255,80,60,.25); }
+.touch-editor .tbtn.sel { border-style: solid; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,138,61,.3); }
+.touch-editor .te-bar { position: absolute; top: calc(10px + var(--safe-t)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 6px 8px; background: rgba(10,14,20,.92); border: 1px solid var(--line-hi); border-radius: 8px; white-space: nowrap; }
+.touch-editor .te-bar .btn { min-width: 44px; min-height: 44px; }
+.touch-editor .te-sel { font-family: var(--mono); font-size: 12px; color: var(--text-dim); min-width: 120px; }
+.touch-editor .te-hint { position: absolute; left: calc(14px + var(--safe-l)); top: calc(76px + var(--safe-t)); max-width: 36vw; padding: 8px 10px; border-radius: 8px; background: rgba(10,14,20,.92); border: 1px solid var(--line-hi); font-size: 12px; line-height: 1.5; color: var(--text-dim); }
 /* Touch HUD: the bottom-left (stick) and bottom-right (button arc) belong to the thumbs,
    so the readouts move between them and the kill feed steps left of the corner buttons. */
 .touch-ui .touch .stick { bottom: calc(64px + var(--safe-b)); }
@@ -489,7 +529,7 @@ select option { background: #111923; }
   .play-cta .muted { display: none; }
   .map-card .thumb { height: 72px; }
   .map-card .info { padding: 8px 10px; }
-  .map-chip { padding: 5px 9px; min-height: 36px; justify-content: center; }
+  .map-chip { padding: 5px 9px; min-height: 44px; justify-content: center; }
 }
 .reduce-motion * { animation-duration: .01s !important; transition-duration: .01s !important; }
 

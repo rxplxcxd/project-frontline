@@ -298,6 +298,11 @@ function onSettings(s: Settings, k: keyof Settings): void {
     case 'mode':
       menuScene.enter(profile, s.mode);
       break;
+    case 'touchLayout':
+    case 'touchCustom':
+    case 'touchOpacity':
+      input.relayoutTouch();
+      break;
     default:
       applyBodySettings(s);
   }

@@ -100,6 +100,14 @@ export const CREDITS: Credit[] = [
     use: 'Parked sedan, SUV and van on Dead Freight; gun case, ammo boxes, helmet, plate carrier and backpack as set dressing',
     changes: 'Reoriented, vertices welded, body paint recoloured, animations removed.',
   },
+  {
+    title: 'Game Icon Pack',
+    author: 'Nieobie',
+    license: 'CC0 1.0',
+    url: 'https://github.com/Nieobie/game-icon-pack',
+    use: 'Touch button icons (fire, aim, jump, crouch, reload, swap, sprint, pause, scoreboard)',
+    changes: 'None; coloured by the interface theme.',
+  },
 ];
 
 export const LICENSE_URL: Record<Credit['license'], string> = {

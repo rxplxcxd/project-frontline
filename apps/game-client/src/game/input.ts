@@ -1,4 +1,6 @@
 import type { Settings } from '../core/store';
+import { resolveTouchLayout, touchFace, TOUCH_BUTTONS } from '../ui/touchLayout';
+import { icon } from '../ui/icons';
 
 export interface Buttons {
   fwd: number;
@@ -130,6 +132,21 @@ export class Input {
     if (document.pointerLockElement) document.exitPointerLock();
   }
 
+  /** Re-applies size, opacity and per-button positions after a settings change. */
+  relayoutTouch(): void {
+    document.documentElement.style.setProperty('--touch-s', String(this.settings.touchLayout));
+    document.documentElement.style.setProperty('--touch-op', String(this.settings.touchOpacity ?? 0.85));
+    if (!this.touchUi) return;
+    const layout = resolveTouchLayout(this.settings);
+    for (const el of this.touchUi.querySelectorAll<HTMLElement>('.tbtn[data-id]')) {
+      const p = layout[el.dataset.id!];
+      if (!p) continue;
+      el.style.right = `calc(${p.r}px + var(--safe-r))`;
+      el.style.bottom = `calc(${p.b}px + var(--safe-b))`;
+      el.style.width = el.style.height = `${p.d}px`;
+    }
+  }
+
   /** Builds the on-screen touch layout. */
   buildTouch(root: HTMLElement): void {
     this.touchActive = true;
@@ -146,12 +163,17 @@ export class Input {
     this.stickKnob = knob;
     const s = this.settings.touchLayout;
     document.documentElement.style.setProperty('--touch-s', String(s));
-    const btn = (id: string, label: string, right: number, bottom: number, cls = '', toggle = false) => {
+    document.documentElement.style.setProperty('--touch-op', String(this.settings.touchOpacity ?? 0.85));
+    const layout = resolveTouchLayout(this.settings);
+    const btn = (id: string, face: Node[], right: number, bottom: number, cls = '', toggle = false, d = 0, aria = '') => {
       const b = document.createElement('div');
       b.className = 'tbtn ' + cls;
-      b.textContent = label;
-      b.style.right = `calc(${right * s}px + var(--safe-r))`;
-      b.style.bottom = `calc(${bottom * s}px + var(--safe-b))`;
+      b.dataset.id = id;
+      b.append(...face);
+      if (aria) b.setAttribute('aria-label', aria);
+      b.style.right = `calc(${right}px + var(--safe-r))`;
+      b.style.bottom = `calc(${bottom}px + var(--safe-b))`;
+      if (d) b.style.width = b.style.height = `${d}px`;
       b.addEventListener('touchstart', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -184,22 +206,26 @@ export class Input {
       ui.appendChild(b);
       return b;
     };
-    btn('fire', 'FIRE', 40, 150, 'fire');
-    btn('ads', 'AIM', 150, 90, '', true);
-    btn('jump', 'JUMP', 40, 40);
-    btn('crouch', 'CRCH', 130, 20, 'small', true);
-    btn('reload', 'RLD', 210, 30, 'small');
-    btn('swap', 'SWAP', 150, 175, 'small');
-    btn('sprint', 'RUN', 30, 260, 'small', true);
+    for (const def of TOUCH_BUTTONS) {
+      const p = layout[def.id]!;
+      btn(def.id, touchFace(def), p.r, p.b, def.cls ?? '', !!def.toggle, p.d, def.label);
+    }
     // menu buttons live in the top-right corner, clear of the score bar and the thumbs
-    const pauseBtn = btn('pause', '❚❚', 0, 0, 'small corner');
+    const pauseBtn = btn('pause', [icon('pause')], 0, 0, 'small corner', false, 0, 'Pause');
     pauseBtn.style.bottom = '';
     pauseBtn.style.top = 'calc(10px + var(--safe-t))';
     pauseBtn.style.right = 'calc(12px + var(--safe-r))';
-    const score = btn('score', '☰', 0, 0, 'small corner');
+    const score = btn('score', [icon('menu')], 0, 0, 'small corner', false, 0, 'Scoreboard');
     score.style.bottom = '';
     score.style.top = 'calc(10px + var(--safe-t))';
     score.style.right = 'calc(60px + var(--safe-r))';
+    // shown by CSS only while a phone is held upright: the layout is made for landscape
+    const hint = document.createElement('div');
+    hint.className = 'rotate-hint';
+    const hintText = document.createElement('span');
+    hintText.textContent = 'Turn your phone sideways';
+    hint.append(icon('mobile-phone'), hintText);
+    ui.appendChild(hint);
     root.appendChild(ui);
     this.touchUi = ui;
     const area = this.canvas;

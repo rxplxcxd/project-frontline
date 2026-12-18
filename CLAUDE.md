@@ -13,11 +13,11 @@ npm install                    # workspaces: packages/game-core, apps/game-clien
 npm run dev                    # client dev server (http://localhost:5173)
 npm run server                 # Colyseus server (ws://localhost:2567, GET /health)
 npm run typecheck              # tsc for core, client and server
-npm test                       # vitest unit tests (game-core simulation, 42)
+npm test                       # vitest unit tests (game-core simulation, maps, assets; 56)
 npm run test:mp                # real server + two headless protocol clients (17 checks)
 npm run build                  # production client build (BASE=/repo/ for Pages)
 npm run test:browser           # Playwright smoke test against the build (26 checks)
-npm run test:touch             # emulated phone, real multi-touch (19 checks)
+npm run test:touch             # emulated phone, real multi-touch (24 checks)
 npm run test:online            # two browser clients on the real server (13 checks)
 BLENDER_PY=~/.venv-blender/bin/python npm run assets   # regenerate GLBs (bpy 5.3)
 ```
@@ -36,7 +36,9 @@ See `documentation/TECHNICAL_ARCHITECTURE.md`.
 - Never commit secrets; never ask anyone to publish an API key. No paid services, accounts,
   subscriptions or credit-card steps without the owner's explicit consent.
 - Every asset needs a traceable license (see `content/ASSET_LICENSES.md`). No ripped, pirated,
-  paid or extracted commercial game assets. Today everything is procedural/original.
+  paid or extracted commercial game assets. External assets (CC0, CC BY) are registered in
+  `content/asset-library.json` via `tools/asset-manager/am.mjs`; CC BY and CC0 sources are listed in
+  Settings → Credits (`apps/game-client/src/content/credits.ts`).
 - No pay-to-win, no real-money randomness. Cosmetics only, bought with earned credits.
 - Bots must not cheat (no wallhacks): they use line of sight, FOV, hearing and reaction delays.
 - Never fake test results. Report failures with output. Never silently switch the engine.

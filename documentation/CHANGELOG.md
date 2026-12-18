@@ -4,6 +4,22 @@ All dates 2026-12-18 (first development run). Newest first.
 
 ## 0.4.0 — asset manager, scanned materials, inside-out fix
 
+### Mobile UI/UX (v1.1 A9)
+- Touch layout editor (Settings → Controls → Touch layout → Customize): drag buttons, resize each
+  from 60 to 180 %, reset, cancel, save. Saved per browser; nothing ever smaller than 44 px.
+- Touch button opacity setting; touch buttons show CC0 icons (Nieobie Game Icon Pack) above full
+  labels (CROUCH, RELOAD, SPRINT instead of CRCH, RLD, RUN); pause and scoreboard are 44 px icons.
+- Every tappable element on every menu screen is at least 44 × 44 px on touch screens (was 7–26
+  undersized elements per screen at 844 × 390); toggles and sliders keep their look with a larger
+  hit box.
+- Vibration on hit, kill and damage taken (Android; setting "Vibration"). iPhones have no
+  vibration API in the browser.
+- "Turn your phone sideways" hint in a match held upright. Headshot markers are longer, not only gold.
+- `MOBILE_UI_UX_AUDIT.md` (before/after per screen), `CHARACTER_ANIMATION_PIPELINE.md` (sources,
+  build, animation graph, weapon sockets, Mixamo status).
+- `test:touch`: 24 checks (editor drag/resize/save, custom layout applied in match, 44 px minimum,
+  rotate hint).
+
 ### Graphics profiles and mobile settings (v1.1 A1)
 - Six graphics profiles: Mobile Balanced, Mobile High, PC Performance, Competitive, PC High, PC Ultra.
   Each has a `fallback` the frame-rate governor steps down to; old saved ids migrate by device type.

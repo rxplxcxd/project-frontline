@@ -11,12 +11,13 @@ Policy: `documentation/ASSET_PIPELINE.md`. Last audit: 2026-12-18.
 | 3D models (GLB) | 1 of 20 (`operator_ubc`) | body and 14 animation clips from Quaternius UBC + UAL, clothing and gear fitted by `blender/importers/operator_ubc.py` | CC0 1.0 (body, clips) + project-original (gear) |
 | 3D models (GLB) | 4 of 20 (`w_kv7`, `a_ranger`, `a_vgrip`, `a_suppressor`) | cut from “AR-15 3D Model – Game-Ready Rifle Asset” by Ace 3D via `blender/importers/ar15.py` | CC BY 4.0 (attribution in-game: Settings → Credits) |
 | Icons | 3 (SVG + 2 PNG) | hand-written SVG, rasterised locally | project-original |
+| Icons (UI) | 10 SVG (`apps/game-client/src/ui/icons/`) | Nieobie Game Icon Pack, copied unchanged, see `SOURCE.md` there | CC0 1.0 |
 | Textures (scans) | 6 sets × 2 sizes + 2 detail maps (`public/assets/textures/`) | Poly Haven photo scans, resized and packed by `tools/asset-manager/prep_textures.py` | CC0 1.0 |
 | Textures (procedural) | every other material, plus fallback if a scan fails to load | generated at runtime (`engine/textures.ts`) | project-original |
 | Audio & music | all | synthesized at runtime (`audio/synth.ts`) | project-original |
 | Level geometry | Blackwater, Dead Freight | TypeScript map builders | project-original |
 | Fonts | none bundled | system font stack (Segoe UI/Inter/system-ui…, falls back per OS) | n/a |
-| External downloaded assets | **19 shipped** (AR-15; Quaternius UBC and UAL; 7 Poly Haven scans; 9 3dassets.dev models), more accepted for the Battle Royale work, see `asset-library.json` | see registers below and `content/asset-library.json` | see register |
+| External downloaded assets | **20 shipped** (AR-15; Quaternius UBC and UAL; 7 Poly Haven scans; 9 3dassets.dev models; Nieobie icon pack), more accepted for the Battle Royale work, see `asset-library.json` | see registers below and `content/asset-library.json` | see register |
 
 ## Third-party software shipped or used to build
 | Package | License | Role |
@@ -78,4 +79,4 @@ optional and given anyway in Settings → Credits. Per-file hashes are in `asset
 | 3dassets.dev "FPS Guns and Shooting Range" (56 of 105 models) | CC0 1.0 | yes | weapons, attachments, magazines, gear, ammo boxes | **Shipped**: gun case, ammo can, ammo box, helmet, plate carrier, backpack. **Weapons deferred**: blocky, untextured receivers; only a small step up from our procedural P9/M12/LR50 and each needs an anchor import (grip, muzzle, optic rail). |
 | 3dassets.dev "Wipe Day Survival Island" (91 models) | CC0 1.0 | yes | whole pack, 3.5 MB | Accepted for the Battle Royale loot and base props. |
 | mint.gg military cargo plane, cargo transport plane, ram-air parachute, round parachute with crate, attack helicopter, military transport helicopter | CC0 1.0 (page JSON-LD `license`) | yes ("generated with Mint Modeler") | 6 GLB, 11 MB | Accepted: drop plane, player chute, supply drop and helicopters for Battle Royale / Extraction. Textures still to be checked for markings before shipping. |
-| Nieobie "Game Icon Pack" (1630 SVG) | CC0 1.0 (LICENSE file in the official GitHub repo) | no | git clone of github.com/Nieobie/game-icon-pack | Accepted for the loot, hazard and vehicle HUD icons. The itch.io free-download flow answered "invalid key", so the author's own GitHub release was used instead. |
+| Nieobie "Game Icon Pack" (1630 SVG) | CC0 1.0 (LICENSE file in the official GitHub repo) | no | git clone of github.com/Nieobie/game-icon-pack | **Shipped**: 10 icons for the touch controls and the rotate hint (`apps/game-client/src/ui/icons/`); more planned for the loot, hazard and vehicle HUD. The itch.io free-download flow answered "invalid key", so the author's own GitHub release was used instead. |
