@@ -15,7 +15,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:browser": "node tests/browser/smoke.mjs",
-    "test:mp": "node tests/multiplayer/two-clients.mjs",
+    "test:mp": "tsx tests/multiplayer/two-clients.ts",
     "assets": "bash scripts/build-assets.sh"
   },
   "devDependencies": {
