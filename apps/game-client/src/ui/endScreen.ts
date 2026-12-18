@@ -190,7 +190,7 @@ export class EndScreen {
     this.el.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') again.click();
     });
-    again.focus();
+    again.focus({ preventScroll: true });
   }
 
   private animateLevel(r: ProgressReport, lv: HTMLElement, fill: HTMLElement, txt: HTMLElement): void {
@@ -245,10 +245,11 @@ function tile(v: string, k: string): HTMLElement {
 }
 
 function teamBlock(f: (typeof FACTIONS)[string], score: number, mine: boolean, won: boolean): HTMLElement {
-  return h('div', { class: 'pd', style: { width: '200px', borderColor: won ? 'var(--gold)' : mine ? 'var(--friend)' : '' } },
+  return h('div', { class: 'pd', title: f.name, style: { width: '200px', borderColor: won ? 'var(--gold)' : mine ? 'var(--friend)' : '' } },
     factionBadge(f),
     h('div', { class: 'rk', style: { marginTop: '8px', color: won ? 'var(--gold)' : '' } }, String(score)),
     h('div', { class: 'muted', style: { fontSize: '11px', letterSpacing: '.14em' } }, mine ? 'YOUR TEAM' : 'OPPOSITION'),
+    f.name !== f.short ? h('div', { class: 'muted', style: { fontSize: '11px', marginTop: '2px', opacity: '.7' } }, f.name) : null,
   );
 }
 

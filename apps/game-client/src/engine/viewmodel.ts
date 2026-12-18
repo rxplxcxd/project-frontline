@@ -340,15 +340,23 @@ export class Viewmodel {
     this.fill.intensity = 1.1 + (this.flashT > 0 ? 3 : 0);
     // sway spring from look delta
     const swayK = 1 - s.ads * 0.8;
-    this.swayVX += (-s.lookDX * 0.0009 * swayK - this.swayX * 60) * dt;
-    this.swayVY += (-s.lookDY * 0.0009 * swayK - this.swayY * 60) * dt;
-    this.swayVX *= Math.exp(-dt * 11);
-    this.swayVY *= Math.exp(-dt * 11);
-    this.swayX = Math.max(-0.06, Math.min(0.06, this.swayX + this.swayVX * dt * 8));
-    this.swayY = Math.max(-0.06, Math.min(0.06, this.swayY + this.swayVY * dt * 8));
-    // recoil spring
-    this.kickV += (-this.kick * 180 - this.kickV * 16) * dt;
-    this.kick += this.kickV * dt;
+    // Springs are integrated in fixed sub-steps: explicit integration with a whole
+    // low-FPS frame (dt ≈ 0.15 s) is unstable and flings the weapon out of view.
+    const steps = Math.min(24, Math.max(1, Math.ceil(dt * 120)));
+    const h = dt / steps;
+    const lookX = s.lookDX * 0.0009 * swayK;
+    const lookY = s.lookDY * 0.0009 * swayK;
+    for (let i = 0; i < steps; i++) {
+      this.swayVX += (-lookX - this.swayX * 60) * h;
+      this.swayVY += (-lookY - this.swayY * 60) * h;
+      this.swayVX *= Math.exp(-h * 11);
+      this.swayVY *= Math.exp(-h * 11);
+      this.swayX = Math.max(-0.06, Math.min(0.06, this.swayX + this.swayVX * h * 8));
+      this.swayY = Math.max(-0.06, Math.min(0.06, this.swayY + this.swayVY * h * 8));
+      // recoil spring (semi-implicit Euler)
+      this.kickV += (-this.kick * 180 - this.kickV * 16) * h;
+      this.kick += this.kickV * h;
+    }
     this.kickRoll *= Math.exp(-dt * 10);
     this.landDip *= Math.exp(-dt * 7);
     // bob

@@ -579,8 +579,11 @@ export class Game {
     const w = me.weapons[me.current]!;
     const pos = s.renderPos(me.id, this.tmp);
     // visual kick spring
-    this.visKickV += (-this.visKick * 220 - this.visKickV * 18) * dt;
-    this.visKick += this.visKickV * dt;
+    // sub-stepped so the spring stays stable at very low frame rates
+    for (let i = 0, n = Math.min(24, Math.max(1, Math.ceil(dt * 120))), h = dt / n; i < n; i++) {
+      this.visKickV += (-this.visKick * 220 - this.visKickV * 18) * h;
+      this.visKick += this.visKickV * h;
+    }
     this.landDip *= Math.exp(-dt * 6);
     const speed = Math.hypot(me.move.vel.x, me.move.vel.z);
     if (me.move.onGround && speed > 0.5) this.bobPhase += dt * speed * 1.9;

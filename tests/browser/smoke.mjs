@@ -1,0 +1,163 @@
+/**
+ * Browser smoke test (headless Chromium, software WebGL2 via SwiftShader).
+ *
+ *   npm run build && npm run test:browser            # tests the production build
+ *   URL=http://localhost:5173/ npm run test:browser  # or any running dev server
+ *
+ * Covers: boot, all menu screens, gunsmith changes, offline match start, player input
+ * (movement + firing), pause, forced match end → end screen, progression persisted.
+ * Writes screenshots + report.json to tests/browser/out/.
+ * NOTE: software rendering runs at ~1–5 FPS; this checks function, not performance.
+ */
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const here = dirname(fileURLToPath(import.meta.url));
+const out = join(here, 'out');
+mkdirSync(out, { recursive: true });
+const results = [];
+const check = (name, ok, detail = '') => {
+  results.push({ name, ok: !!ok, detail: String(detail) });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let preview = null;
+let url = process.env.URL;
+if (!url) {
+  preview = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', '4180', '--strictPort', '--bypass-lock'], { cwd: join(here, '../../apps/game-client'), env: { ...process.env, BASE: '/' }, stdio: 'pipe' });
+  url = 'http://127.0.0.1:4180/';
+  for (let i = 0; i < 200; i++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) break;
+    } catch {}
+    await sleep(200);
+  }
+}
+
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: Number(process.env.DPR ?? 1) });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => {
+  if (m.type() === 'error' && !/favicon|GPU stall/.test(m.text())) errors.push(m.text());
+});
+const shot = (name) => page.screenshot({ path: join(out, `${name}.jpg`), type: 'jpeg', quality: 82 });
+
+try {
+  const t0 = Date.now();
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.menu', { timeout: 180000 });
+  check('boots to main menu', true, `${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  const welcome = await page.$('.modal');
+  check('first-run welcome shown', !!welcome);
+  await shot('01-welcome');
+  await page.fill('.modal input[type=text]', 'Smoke Test');
+  await page.click('.modal .btn.primary');
+  await sleep(800);
+  const name = await page.textContent('.player-chip .nm');
+  check('callsign saved', name === 'Smoke Test', name);
+  await shot('02-menu-play');
+
+  for (const [label, file] of [['Gunsmith', '03-gunsmith'], ['Operators', '04-operators'], ['Challenges', '05-challenges'], ['Armory', '06-armory'], ['Career', '07-career'], ['Settings', '08-settings']]) {
+    await page.click(`.menu-nav button:has-text("${label}")`);
+    await sleep(label === 'Gunsmith' || label === 'Operators' ? 2500 : 700);
+    await shot(file);
+    check(`menu screen: ${label}`, (await page.$('.screen h2')) !== null);
+  }
+  // locked attachment must be refused, unlocked weapon selectable
+  await page.click('.menu-nav button:has-text("Gunsmith")');
+  await sleep(1200);
+  await page.click('.att.locked >> nth=0');
+  await sleep(300);
+  const toastTxt = await page.textContent('.toast').catch(() => '');
+  check('locked attachment refused with explanation', /unlocks at|mastery/i.test(toastTxt ?? ''), toastTxt);
+  await page.click('.wcard:has-text("VX-9")');
+  await sleep(1500);
+  const primary = await page.evaluate(() => window.__frontline.profile.primary);
+  check('equip unlocked weapon', primary === 'vx9', primary);
+
+  // offline match
+  await page.click('.menu-nav button:has-text("Play")');
+  await sleep(500);
+  await page.click('.mode-card:has-text("Team Deathmatch")');
+  await page.click('.seg button:has-text("Recruit")');
+  await page.click('.play-cta .btn.primary');
+  await page.waitForFunction(() => !!window.__frontline.game, null, { timeout: 60000 });
+  await sleep(3000);
+  const m0 = await page.evaluate(() => {
+    const g = window.__frontline.game;
+    const me = g.me;
+    return { players: g.session.players.size, alive: me.alive, pos: { ...me.move.pos }, weapon: me.weapons[0].id, mode: g.session.mode.id };
+  });
+  check('offline match running', m0.players >= 6 && m0.alive, JSON.stringify(m0));
+  check('match uses equipped weapon', m0.weapon === 'vx9', m0.weapon);
+  await shot('10-match-spawn');
+
+  // input: walk forward + fire (keyboard works without pointer lock; mouse fire needs lock, so use the session input path)
+  await page.keyboard.down('KeyW');
+  await sleep(4000);
+  await page.keyboard.up('KeyW');
+  const m1 = await page.evaluate(() => ({ ...window.__frontline.game.me.move.pos }));
+  const walked = Math.hypot(m1.x - m0.pos.x, m1.z - m0.pos.z);
+  check('keyboard movement moves the player', walked > 0.5, `${walked.toFixed(2)} m`);
+  const shots = await page.evaluate(async () => {
+    const g = window.__frontline.game;
+    const inp = g.input;
+    const orig = inp.poll.bind(inp);
+    inp.poll = () => ({ ...orig(), fire: true });
+    await new Promise((r) => setTimeout(r, 2500));
+    inp.poll = orig;
+    return g.me.stats.shots;
+  });
+  check('firing consumes ammo / counts shots', shots > 0, `${shots} shots`);
+  await shot('11-match-firing');
+
+  // pause
+  await page.evaluate(() => window.__frontline.game.setPaused(true));
+  await sleep(600);
+  check('pause menu opens', (await page.$('.pause')) !== null);
+  await shot('12-pause');
+  await page.evaluate(() => window.__frontline.game.setPaused(false));
+  await sleep(300);
+
+  // force end → end screen + progression persisted
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('frontline.profile.v2')).stats.matches);
+  await page.evaluate(() => {
+    const m = window.__frontline.game.session.match;
+    m.timeLimit = m.time + 0.5;
+  });
+  await page.waitForSelector('.endscreen', { timeout: 60000 });
+  await sleep(3500);
+  await shot('13-endscreen');
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('frontline.profile.v2')).stats.matches);
+  check('end screen + match recorded in profile', after === before + 1, `${before} → ${after}`);
+  await page.click('.endscreen .btn:has-text("Main menu")');
+  await sleep(1000);
+  check('back to menu after match', (await page.$('.menu')) !== null);
+
+  // perf snapshot (software renderer – informational)
+  const perf = await page.evaluate(() => {
+    const st = window.__frontline.stage;
+    return { fps: Math.round(st.renderer.engine.getFps() * 10) / 10, quality: st.renderer.quality.id, device: st.renderer.device.renderer, software: st.renderer.device.software };
+  });
+  check('performance snapshot (informational)', true, JSON.stringify(perf));
+  check('no uncaught page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+} catch (e) {
+  check('unexpected error', false, e && e.stack ? e.stack : String(e));
+  await shot('99-error').catch(() => {});
+} finally {
+  await browser.close();
+  preview?.kill('SIGTERM');
+}
+const failed = results.filter((r) => !r.ok).length;
+writeFileSync(join(out, 'report.json'), JSON.stringify({ date: new Date().toISOString(), url, results }, null, 2));
+console.log(`\n${results.length - failed}/${results.length} browser checks passed`);
+process.exit(failed ? 1 : 0);
