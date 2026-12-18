@@ -123,7 +123,7 @@ async function boot(): Promise<void> {
   booted = true;
   bootEl.classList.add('hide');
   setTimeout(() => bootEl.remove(), 800);
-  (window as unknown as { __frontline: unknown }).__frontline = { stage, get game() { return game; }, get profile() { return profile; }, settings, startMatch };
+  (window as unknown as { __frontline: unknown }).__frontline = { stage, get game() { return game; }, get profile() { return profile; }, get menuScene() { return menuScene; }, settings, startMatch };
 }
 
 function openMenu(): void {

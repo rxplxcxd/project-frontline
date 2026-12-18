@@ -11,11 +11,11 @@
  * screen or overlapping another), overlays not swallowing touches meant for the game.
  * Writes screenshots + touch-report.json to tests/browser/out/.
  */
-import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -32,15 +32,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let preview = null;
 let url = process.env.URL;
 if (!url) {
-  preview = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', '4185', '--strictPort', '--bypass-lock'], { cwd: join(here, '../../apps/game-client'), env: { ...process.env, BASE: '/' }, stdio: 'pipe' });
-  url = 'http://127.0.0.1:4185/';
-  for (let i = 0; i < 200; i++) {
-    try {
-      const r = await fetch(url);
-      if (r.ok) break;
-    } catch {}
-    await sleep(200);
-  }
+  preview = await startPreview(4185);
+  url = preview.url;
 }
 
 const W = 844, H = 390; // a common phone in landscape
@@ -246,7 +239,7 @@ try {
   await shot('t99-error').catch(() => {});
 } finally {
   await browser.close();
-  preview?.kill('SIGTERM');
+  preview?.stop();
 }
 const failed = results.filter((r) => !r.ok).length;
 writeFileSync(join(out, 'touch-report.json'), JSON.stringify({ date: new Date().toISOString(), url, viewport: { W, H }, results }, null, 2));

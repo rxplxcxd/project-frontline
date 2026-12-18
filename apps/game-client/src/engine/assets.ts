@@ -11,6 +11,7 @@ import {
   type Node,
   type Scene,
 } from './babylon';
+import { loadSkinned, type SkinnedSource } from './skinning';
 
 export const HIDDEN_Y = -5000;
 
@@ -28,21 +29,13 @@ export interface WeaponTemplate {
   points: Record<string, Vector3>;
 }
 
-export interface OperatorSource {
-  /** joint name -> parent joint name */
-  parents: Record<string, string | null>;
-  /** joint rest position in model space */
-  rest: Record<string, Vector3>;
-  /** meshes per joint: [variantName | null, baked mesh, material slot] */
-  parts: Record<string, { variant: string | null; mesh: Mesh; mat: string }[]>;
-}
-
 export interface Templates {
   weapons: Map<string, WeaponTemplate>;
   attachments: Map<string, WeaponTemplate>;
   arms: { R: BakedPart[]; L: BakedPart[] };
   props: Map<string, BakedPart[]>;
-  operator: OperatorSource;
+  /** skinned operator (body, clothing, gear, animation clips) */
+  skinned: SkinnedSource;
   materials: Map<string, PBRMaterial>;
 }
 
@@ -111,13 +104,14 @@ function mergeByMaterial(parts: Mesh[], name: string): BakedPart[] {
 
 export async function loadTemplates(scene: Scene, base: string, onProgress: (f: number, label: string) => void): Promise<Templates> {
   const materials = new Map<string, PBRMaterial>();
-  const files = ['weapons/w_kv7', 'weapons/w_vx9', 'weapons/w_m12', 'weapons/w_lr50', 'weapons/w_sr3', 'weapons/w_p9', 'weapons/a_reddot', 'weapons/a_holo', 'weapons/a_ranger', 'weapons/a_comp', 'weapons/a_suppressor', 'weapons/a_flash', 'weapons/a_vgrip', 'weapons/a_agrip', 'weapons/a_laser', 'weapons/a_extmag', 'weapons/a_fastmag', 'weapons/arms', 'props/props', 'characters/operator'];
-  const tpl: Templates = { weapons: new Map(), attachments: new Map(), arms: { R: [], L: [] }, props: new Map(), operator: { parents: {}, rest: {}, parts: {} }, materials };
+  const files = ['weapons/w_kv7', 'weapons/w_vx9', 'weapons/w_m12', 'weapons/w_lr50', 'weapons/w_sr3', 'weapons/w_p9', 'weapons/a_reddot', 'weapons/a_holo', 'weapons/a_ranger', 'weapons/a_comp', 'weapons/a_suppressor', 'weapons/a_flash', 'weapons/a_vgrip', 'weapons/a_agrip', 'weapons/a_laser', 'weapons/a_extmag', 'weapons/a_fastmag', 'weapons/arms', 'props/props'];
+  const skinnedP = loadSkinned(scene, `${base}assets/characters/operator_ubc.glb`);
+  const tpl = { weapons: new Map(), attachments: new Map(), arms: { R: [], L: [] }, props: new Map(), materials } as unknown as Templates;
   let done = 0;
   const results = await Promise.all(
     files.map(async (f) => {
       const c = await LoadAssetContainerAsync(`${base}assets/${f}.glb`, scene);
-      onProgress(++done / files.length, f.split('/')[1]!);
+      onProgress(++done / (files.length + 1), f.split('/')[1]!);
       return { f, c };
     }),
   );
@@ -182,41 +176,12 @@ export async function loadTemplates(scene: Scene, base: string, onProgress: (f: 
         ms.forEach(bake);
         tpl.props.set(cleanName(ar.name).slice(2), mergeByMaterial(ms, cleanName(ar.name)));
       }
-    } else if (name === 'operator') {
-      const op = tpl.operator;
-      const joints = root.getDescendants(false).filter((d) => cleanName(d.name).startsWith('j_'));
-      for (const j of joints) {
-        const jn = cleanName(j.name);
-        let p: Node | null = j.parent;
-        while (p && !cleanName(p.name).startsWith('j_')) p = p.parent;
-        op.parents[jn] = p ? cleanName(p.name) : null;
-        op.rest[jn] = absPos(j);
-        op.parts[jn] = [];
-      }
-      // assign meshes to nearest joint ancestor, remember variant ancestor
-      const meshes = root.getChildMeshes(false).filter((m): m is Mesh => m instanceof Mesh && m.getTotalVertices() > 0);
-      for (const m of meshes) {
-        let variant: string | null = null;
-        let p: Node | null = m;
-        let joint: string | null = null;
-        while (p) {
-          const nm = cleanName(p.name);
-          if (!variant && nm.startsWith('v_')) variant = nm.slice(2);
-          if (nm.startsWith('j_')) {
-            joint = nm;
-            break;
-          }
-          p = p.parent;
-        }
-        if (!joint) continue;
-        bake(m);
-        hide(m);
-        op.parts[joint]!.push({ variant, mesh: m, mat: matName(m.material) });
-      }
     }
     // drop now-empty transform nodes
     for (const tn of c.transformNodes) if (tn.getChildren().length === 0) tn.dispose();
   }
+  tpl.skinned = await skinnedP;
+  onProgress(1, 'operator');
   return tpl;
 }
 

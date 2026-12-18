@@ -27,7 +27,8 @@
 | Script | Output (`apps/game-client/public/assets/…`) | Contents |
 |---|---|---|
 | `generators/weapons.py` | `weapons/w_*.glb`, `a_*.glb`, `arms.glb` | 6 weapons with sockets (optic/muzzle/barrel/underbarrel/magazine/laser, grips, eject, sight), 11 attachment meshes, first-person arms with sleeves and gloves |
-| `generators/character.py` | `characters/operator.glb` | one rigged-by-joints operator with helmet/vest/mask/strip variants as separate parts for faction gear |
+| `generators/character.py` | (library, no output of its own) | procedural helmets, vests, masks, glasses, backpacks and pads; imported by `importers/operator_ubc.py`. Run alone it writes a preview to the temp folder |
+| `importers/operator_ubc.py` | `characters/operator_ubc.glb` | Quaternius UBC body (CC0) + 14 UAL clips (CC0) + clothing shells and the gear above fitted to the body; one kit mesh with a 16-slot palette UV, report in `_report_ubc.json` |
 | `generators/props.py` | `props/props.glb` | 20/40 ft containers (closed/open), barrels, crates, chairs, monitors, lifebuoys, extinguishers, toolboxes, bottles, cups … |
 
 ### Current budgets (from the generator reports)

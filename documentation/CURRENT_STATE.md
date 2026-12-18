@@ -13,8 +13,9 @@ push to `main`). Offline vs bots works fully in the browser; online needs a runn
 | Online | Colyseus server (60 Hz, 20 Hz snapshots, 8 slots with bot fill), client prediction + reconciliation, interpolation, lag compensation, protocol versioning, input rate limits |
 | Rendering | merged map chunks, instancing, procedural PBR textures, weather (rain, fog, lightning, waves), bloom/FXAA/grain/SSAO by quality, ragdolls, physics props, decals, tracers, casings |
 | Audio | synthesized SFX and music, 3D positional with HRTF on high quality, zone reverb, weather beds |
-| Assets | Blender-generated GLBs (weapons, attachments, arms, operator, props), all original |
-| Tests | 22 unit, 15 multiplayer, 21 browser smoke, 12 browser online — all passing |
+| Assets | Blender-generated GLBs (weapons, attachments, arms, props, operator gear); third-party: KV-7 + 3 attachments from Ace 3D's AR-15 (CC BY 4.0), operator body + animation clips from Quaternius UBC/UAL (CC0) — see `content/ASSET_LICENSES.md` |
+| Characters | skinned 65-bone operator, clip blending at real movement speed, aim twist, two-hand IK on every weapon, Havok ragdoll on the same skeleton |
+| Tests | 45 unit, 17 multiplayer, 26 browser smoke, 19 browser touch, 13 browser online — all passing (see TEST_REPORT.md) |
 | CI/CD | GitHub Actions: typecheck → unit → multiplayer → build → Pages |
 
 ## What does not exist yet

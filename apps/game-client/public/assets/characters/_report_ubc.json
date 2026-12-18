@@ -1,0 +1,80 @@
+{
+ "asset": "operator_ubc",
+ "tris": 22414,
+ "tris_body_and_clothes": 15674,
+ "tris_gear_all_variants": 6064,
+ "bytes": 2222984,
+ "clips": [
+  "Idle_Loop",
+  "Walk_Loop",
+  "Jog_Fwd_Loop",
+  "Sprint_Loop",
+  "Crouch_Idle_Loop",
+  "Crouch_Fwd_Loop",
+  "Jump_Start",
+  "Jump_Loop",
+  "Jump_Land",
+  "Death01",
+  "Hit_Chest",
+  "Hit_Head",
+  "Pistol_Idle_Loop",
+  "Roll"
+ ],
+ "head_fit": [
+  0.906,
+  1.006,
+  0.952
+ ],
+ "chest_fit": [
+  1.006,
+  1.243
+ ],
+ "sources": [
+  "blender/vendor/quaternius-ubc",
+  "blender/vendor/quaternius-ual"
+ ],
+ "license": "CC0-1.0 (Quaternius) + project-original gear and clothing",
+ "palette_slots": [
+  "skin",
+  "cloth",
+  "pants",
+  "vest",
+  "helmet",
+  "glove",
+  "boot",
+  "accent",
+  "reflect",
+  "visor",
+  "hair",
+  "detail",
+  "eye",
+  "pouch",
+  "sclera"
+ ],
+ "variants": [
+  "v_backpack",
+  "v_collar",
+  "v_elbowpad_L",
+  "v_elbowpad_R",
+  "v_forearms_skin",
+  "v_glasses",
+  "v_headset",
+  "v_helmet_ballistic",
+  "v_helmet_beanie",
+  "v_helmet_bump",
+  "v_helmet_cap",
+  "v_helmet_hood",
+  "v_helmet_maritime",
+  "v_holster",
+  "v_hood_down",
+  "v_kneepad_L",
+  "v_kneepad_R",
+  "v_mask",
+  "v_reflective",
+  "v_vest_chestrig",
+  "v_vest_float",
+  "v_vest_light",
+  "v_vest_plate",
+  "v_sleeve_long"
+ ]
+}

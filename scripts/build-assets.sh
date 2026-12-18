@@ -10,7 +10,9 @@ if ! "$PY" -c "import bpy" 2>/dev/null; then
   echo "bpy not importable with $PY – see header of this script" >&2
   exit 1
 fi
-for gen in weapons character props; do
+# (generators/character.py is no longer built on its own: its gear parts are fitted onto the
+#  Quaternius body by importers/operator_ubc.py, which imports it as a library)
+for gen in weapons props; do
   echo "== $gen"
   "$PY" "blender/generators/$gen.py" 2>&1 | grep -v -E "Draco|meshopt|INFO|^\s*$" || true
 done

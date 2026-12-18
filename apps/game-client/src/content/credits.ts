@@ -20,6 +20,22 @@ export const CREDITS: Credit[] = [
     use: 'KV-7 Kestrel rifle, 4× Ranger scope, vertical grip and suppressor',
     changes: 'Rescaled to real dimensions, split into rifle and attachments, rear sight and flash hider added, re-anchored.',
   },
+  {
+    title: 'Universal Base Characters (Standard)',
+    author: 'Quaternius',
+    license: 'CC0 1.0',
+    url: 'https://quaternius.itch.io/universal-base-characters',
+    use: 'Body and skeleton of every operator in third person',
+    changes: 'Clothing shells, boots, gloves, hair and all faction gear modelled on top; covered skin removed; textures resized.',
+  },
+  {
+    title: 'Universal Animation Library (Standard)',
+    author: 'Quaternius',
+    license: 'CC0 1.0',
+    url: 'https://quaternius.itch.io/universal-animation-library',
+    use: 'Idle, walk, jog, sprint, crouch, jump, death and hand-pose clips',
+    changes: '14 of 43 clips kept; aiming, weapon grip, backpedal and lean are layered on in code (IK).',
+  },
 ];
 
 export const LICENSE_URL: Record<Credit['license'], string> = {

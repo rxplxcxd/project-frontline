@@ -4,15 +4,28 @@
  "policy": "documentation/ASSET_PIPELINE.md",
  "assets": [
   {
-   "id": "operator",
-   "path": "apps/game-client/public/assets/characters/operator.glb",
+   "id": "operator_ubc",
+   "path": "apps/game-client/public/assets/characters/operator_ubc.glb",
    "type": "model/gltf-binary",
-   "origin": "procedural",
-   "generator": "blender/generators/character.py",
-   "license": "project-original",
-   "author": "PROJECT: FRONTLINE contributors",
-   "sha256": "c8f11edb8e8ed61a797059eb2ec8375005331e052f800adf0b276403f92acd31",
-   "bytes": 563932
+   "origin": "third-party+procedural",
+   "generator": "blender/importers/operator_ubc.py",
+   "license": "CC0-1.0 (body, clips) + project-original (clothing, gear)",
+   "author": "Quaternius (Universal Base Characters, Universal Animation Library); clothing and gear: PROJECT: FRONTLINE contributors",
+   "sha256": "457bf8959b223d693be093568fb49bb70944eb9d5b147248bce2bbea685f7111",
+   "bytes": 2222984,
+   "source": [
+    "https://quaternius.itch.io/universal-base-characters",
+    "https://quaternius.itch.io/universal-animation-library"
+   ],
+   "sourceFile": [
+    "blender/vendor/quaternius-ubc/Superhero_Male_FullBody.gltf",
+    "blender/vendor/quaternius-ual/UAL1_Standard.glb"
+   ],
+   "sourceSha256": {
+    "Universal Base Characters[Standard].zip": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
+    "UAL1_Standard.glb": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997"
+   },
+   "attribution": "Universal Base Characters and Universal Animation Library by Quaternius, CC0 1.0 (no attribution required; credited in Settings → Credits). Modified: clothing shells, gear and faction colours added, 14 clips kept."
   },
   {
    "id": "props",

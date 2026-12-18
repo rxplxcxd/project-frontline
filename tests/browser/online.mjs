@@ -16,6 +16,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -35,12 +36,11 @@ const server = spawn(process.execPath, ['--import', 'tsx', 'apps/game-server/src
 let serverLog = '';
 server.stdout.on('data', (d) => (serverLog += d));
 server.stderr.on('data', (d) => (serverLog += d));
-const preview = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', '4181', '--strictPort', '--bypass-lock'], { cwd: join(root, 'apps/game-client'), env: { ...process.env, BASE: '/' }, stdio: 'pipe' });
-const url = 'http://127.0.0.1:4181/';
+const preview = await startPreview(4181);
+const url = preview.url;
 for (let i = 0; i < 200; i++) {
   try {
-    const [a, b] = await Promise.all([fetch(url), fetch('http://127.0.0.1:2598/health')]);
-    if (a.ok && b.ok) break;
+    if ((await fetch('http://127.0.0.1:2598/health')).ok) break;
   } catch {}
   await sleep(200);
 }
@@ -176,7 +176,7 @@ try {
 }
 
 await browser.close();
-preview.kill('SIGTERM');
+preview.stop();
 server.kill('SIGTERM');
 writeFileSync(join(out, 'online-report.json'), JSON.stringify({ when: new Date().toISOString(), results, serverLog: serverLog.slice(-2000) }, null, 2));
 const failed = results.filter((r) => !r.ok).length;

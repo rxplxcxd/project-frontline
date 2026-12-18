@@ -3,8 +3,10 @@
 Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file every session.
 
 ## Visual quality (see `QUALITY_AUDIT.md` for causes and evidence)
-- 🟠 Third-person operators are rigid procedural models with procedural animation; skeletal
-  characters from Quaternius UBC + UAL (CC0) are in progress.
+- 🟠 Third-person operators are skinned (Quaternius UBC + UAL, CC0), but the free UAL has no
+  strafe, backpedal, rifle or reload clips: backpedal is the jog clip in reverse, strafing turns
+  the legs up to 72°, aiming and reloading are IK poses on top of the clips.
+- 🟡 The support hand is open-fingered on very short weapons (VX-9) seen from the side.
 - 🟠 All weapons except the KV-7 are still procedural primitive meshes.
 - 🟠 First-person arms are primitive.
 - 🟡 Procedural wall/deck textures are low-frequency (cargo-hold walls read as plain blocks).

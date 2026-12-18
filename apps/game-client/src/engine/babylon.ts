@@ -24,6 +24,7 @@ export { Mesh } from '@babylonjs/core/Meshes/mesh';
 export { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
 export { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 export { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
+export { BoundingInfo } from '@babylonjs/core/Culling/boundingInfo';
 export { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 export { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
 export { PointLight } from '@babylonjs/core/Lights/pointLight';
@@ -54,6 +55,8 @@ export type { InstancedMesh } from '@babylonjs/core/Meshes/instancedMesh';
 export type { Light } from '@babylonjs/core/Lights/light';
 export type { Material } from '@babylonjs/core/Materials/material';
 export type { Node } from '@babylonjs/core/node';
+export type { Bone } from '@babylonjs/core/Bones/bone';
+export type { Skeleton } from '@babylonjs/core/Bones/skeleton';
 
 // ---- side effects: scene components and engine extensions
 import '@babylonjs/core/Meshes/instancedMesh'; // Mesh.createInstance

@@ -2,6 +2,31 @@
 
 All dates 2026-12-18 (first development run). Newest first.
 
+## 0.3.0 — skeletal characters
+### Changed
+- Third-person operators are now a skinned 65-bone body (Quaternius Universal Base Characters,
+  CC0) animated with Universal Animation Library clips (CC0): idle, walk, jog, sprint, crouch
+  idle/walk, jump, death. Clips blend on a shared phase and play at the speed the player really
+  moves (no foot sliding from a fixed clip rate); the legs turn toward the movement direction
+  and play in reverse for backpedal. Upper body: spine/neck/head twist toward the aim, two-bone
+  IK puts both hands on the weapon (grip and handguard points of each weapon), clavicles help
+  reach long handguards, fingers take a grip pose. Clothing shells, boots, gloves, hair and all
+  faction gear (helmets, vests, masks, glasses, backpacks, pads) are fitted to the body by
+  `blender/importers/operator_ubc.py`; one kit mesh and a 16-colour palette per faction look.
+- Ragdolls follow the new skeleton (11 Havok bodies); the root and culling bounds travel with the
+  pelvis, corpses keep 70 % of the run-up instead of 100 % (they slid 4–5 m).
+- Asset build no longer ships the procedural `characters/operator.glb`.
+### Fixed
+- Characters that moved away from where they first appeared were culled while their weapon
+  stayed visible (`doNotSyncBoundingInfo` froze the world bounding box at the spawn point).
+- Corpses kept the red hit flash for as long as they lay there.
+- Browser tests killed only the `npx` wrapper, so `vite preview` servers kept running; a later
+  run on the same port silently tested whatever build the old server held. Tests now start vite
+  directly (`tests/browser/preview.mjs`) and refuse a port that already answers.
+### Added
+- Unit test: every shipped GLB is in `content/asset-manifest.json` with matching SHA-256 and
+  size, every manifest path exists, every third-party entry has source, license and attribution.
+
 ## 0.2.0 — quality pass (CRITICAL QUALITY directive)
 Full defect list with causes and evidence: `documentation/QUALITY_AUDIT.md`.
 ### Changed

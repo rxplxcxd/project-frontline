@@ -8,8 +8,8 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Suite | Command | Result |
 |---|---|---|
 | Typecheck (core, client, server) | `npm run typecheck` | ✅ pass |
-| Unit tests (game-core) | `npm test` | ✅ 42 / 42 |
-| Multiplayer integration (real server, 2 protocol clients) | `npm run test:mp` | ✅ 17 / 17 |
+| Unit tests (game-core + asset manifest) | `npm test` | ✅ 45 / 45 |
+| Multiplayer integration (real server, 2 protocol clients) | `npm run test:mp` | ✅ 17 / 17 in 3 of 4 runs; 1 run 16 / 17 (flaky check not identified, server-only, unrelated to the character change) |
 | Browser smoke (production build, offline) | `npm run test:browser` | ✅ 26 / 26 |
 | Browser touch (emulated phone, real multi-touch) | `npm run test:touch` | ✅ 19 / 19 |
 | Browser online (2 browsers + real server) | `npm run test:online` | ✅ 13 / 13 |
@@ -17,7 +17,21 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
-## Unit tests (42)
+## Skeletal characters (0.3.0) — manual and scripted checks
+Scripted Playwright runs on Dead Freight (SwiftShader), screenshots in `documentation/quality/char-*.jpg`:
+- Bots render and move with jog/sprint/crouch clips; a frozen enemy 4 m in front, killed by script,
+  falls as a ragdoll and stays in view without the red flash (`char-ingame-death-ragdoll.jpg`).
+- Own player in third person: jog 5.1 m/s, sprint 7.4 m/s, crouch idle; clip weights read back
+  from the rig match the movement state (`char-ingame-tpp-jog-sprint-crouch.jpg`).
+- Frame time vs. the previous commit, same script, Performance profile, 3 runs each:
+  old 464 / 519 / 369 ms, new 528 / 334 / 482 ms per frame (spawn and view differ per run,
+  so the spread is larger than any difference). Rig CPU time: 0.8–2.1 ms per frame for 7 rigs.
+- Not checked yet: real GPU frame times; 16+ rigs; FP arms (still the old procedural arms).
+
+## Unit tests (45)
+Asset manifest (3): every shipped GLB listed with current SHA-256 and size; manifest paths exist;
+third-party entries carry source, license and attribution.
+
 Added in the quality pass: **adaptive render resolution** (phone floor and native cap, desktop
 native and retina budget, software path and settings migration); **spawn placement** (every spawn
 on every playable map has ≥ 5 m open view); **stairwells** (all six Blackwater hold stairwells

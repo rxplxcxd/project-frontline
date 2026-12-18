@@ -8,7 +8,6 @@ Gear variants (helmets, vests, masks...) are exported as hidden-by-default child
 named v_<kind>_<style>; the client shows the ones a faction/look seed selects.
 Materials are slots (mat_cloth, mat_pants, mat_vest, ...) recoloured per faction.
 """
-import json
 import math
 import os
 import sys
@@ -53,7 +52,8 @@ def limb(name, parent, length, r_top, r_bot, material, ry_scale=0.9, bulge=0.12,
     return fl.loft(name, rings, material, verts=verts, parent=parent)
 
 
-def build():
+def make():
+    """Builds the procedural operator (body + every gear variant) in the current scene."""
     fl.reset()
     m = mats()
     root = fl.empty("operator")
@@ -218,6 +218,9 @@ def build():
         fl.box("holster_m", (0.04, 0.09, 0.16), (-0.1, 0.0, -0.14), m["detail"], bevel=0.012),
     ])
 
+
+def build():
+    make()
     fl.finalize()
     tris = fl.tri_count()
     path = os.path.join(OUT, "operator.glb")
@@ -227,7 +230,10 @@ def build():
 
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
+    # Standalone run = preview of the procedural gear on its old segmented body, written to the temp
+    # folder. The shipped operator is built by blender/importers/operator_ubc.py, which uses make().
+    import tempfile
+
+    OUT = tempfile.gettempdir()
     rep = build()
-    with open(os.path.join(OUT, "_report.json"), "w") as fh:
-        json.dump([rep], fh, indent=1)
+    print(f"  preview written to {os.path.join(OUT, 'operator.glb')}")
