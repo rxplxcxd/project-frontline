@@ -17,7 +17,7 @@ offline play, server-authoritative online prototype, PWA, automated tests.
    tuning; frame-time HUD graph.
 3. **Server hosting** decision with the owner (free tier vs self-host), `wss://` endpoint,
    region tag in the Online dialog, health page.
-4. **Relevance culling** in snapshots (no data for players far outside line of sight).
+4. **Relevance culling** in snapshots ✅ (line of sight + earshot, per-client snapshots).
 5. Network impairment tests (100/200 ms RTT, 2 % loss) + tuning of interpolation delay.
 6. Touch-control and gamepad automated tests (Playwright touch emulation).
 7. Profile import; first-time experience polish (training range prompts).

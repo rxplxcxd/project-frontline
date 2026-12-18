@@ -50,6 +50,8 @@ export interface Session {
   ranking(): PlayerState[];
   /** interpolated render position */
   renderPos(id: string, out: Vec): Vec;
+  /** False while the server withholds a player from this client (relevance culling). */
+  isVisible(id: string): boolean;
   setLoadout(primary: string, secondary: string, loadouts: Record<string, Loadout>): void;
   netInfo(): { ping: number; loss: number; server: string } | null;
   dispose(): void;
@@ -166,6 +168,10 @@ export class LocalSession implements Session {
       // one-shot buttons only on the first sub-step
       input = { ...input, reload: false };
     }
+  }
+
+  isVisible(_id: string): boolean {
+    return true;
   }
 
   renderPos(id: string, out: Vec): Vec {

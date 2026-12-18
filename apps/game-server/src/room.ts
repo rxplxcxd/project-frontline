@@ -10,6 +10,7 @@ import {
   MODES,
   PRIMARY_IDS,
   PROTOCOL_VERSION,
+  RelevanceTracker,
   sanitizeInput,
   sanitizeName,
   SECONDARY_IDS,
@@ -65,6 +66,9 @@ export class FrontlineRoom extends Room {
   private seed = 1;
   private humans = new Map<string, Human>();
   private evBuf: GameEvent[] = [];
+  private relevance!: RelevanceTracker;
+  /** Snapshot bytes are dominated by players; count what culling saves (for tests/ops). */
+  stats = { sentPlayers: 0, culledPlayers: 0 };
   private tick = 0;
   private endedAt = -1;
   private botSeq = 0;
@@ -110,13 +114,14 @@ export class FrontlineRoom extends Room {
       const { primary, secondary, loadouts } = validLoadout(o.primary, o.secondary, o.loadouts);
       this.match.setLoadout(h.id, primary, secondary, loadouts);
     });
-    this.setSimulationInterval(() => this.step(), 1000 / 60);
+    this.setSimulationInterval(() => this.step(), 1000 / SERVER_TICK);
   }
 
   private newMatch(): void {
     this.seed = (Math.random() * 1e9) | 0;
     const scenario = selectScenario('blackwater', this.modeId);
     this.match = new Match(getMap('blackwater'), { mapId: 'blackwater', mode: this.modeId, botDifficulty: this.difficulty, seed: this.seed, scenario, lagCompensation: true });
+    this.relevance = new RelevanceTracker(this.match);
     this.endedAt = -1;
     this.evBuf = [];
     this.botSeq = 0;
@@ -202,7 +207,10 @@ export class FrontlineRoom extends Room {
       }
     }
     m.step(TICK, false);
-    for (const e of m.drainEvents()) this.evBuf.push(e);
+    for (const e of m.drainEvents()) {
+      this.evBuf.push(e);
+      this.relevance.observe(e);
+    }
     this.tick++;
     if (this.tick % SNAP_EVERY === 0) this.sendSnapshot();
     if (this.tick % 60 === 0) this.broadcastRoster();
@@ -230,15 +238,33 @@ export class FrontlineRoom extends Room {
     for (const h of this.humans.values()) if (now - h.lastMsg > 60000) h.client.leave(4000);
   }
 
+  /**
+   * Per-client snapshots: each client receives only the players and positional events it
+   * could plausibly see or hear (see game-core `relevance.ts`), so wallhack data is not on
+   * the wire.
+   */
   private sendSnapshot(): void {
     const m = this.match;
-    const players: NetPlayer[] = [];
-    for (const p of m.players.values()) players.push(netPlayer(p));
-    const snap: NetSnapshot = { t: r3(m.time), tick: this.tick, players, score: [m.teamScore[0] ?? 0, m.teamScore[1] ?? 0], ev: this.evBuf };
-    if (m.mode.id === 'kc') snap.tags = m.tags.map((t) => ({ id: t.id, x: r2(t.pos.x), y: r2(t.pos.y), z: r2(t.pos.z), team: t.team }));
-    if (m.mode.id === 'dom') snap.pts = m.points.map((p) => ({ ...p, progress: r3(p.progress) }));
+    const all = new Map<string, NetPlayer>();
+    for (const p of m.players.values()) all.set(p.id, netPlayer(p));
+    const base = { t: r3(m.time), tick: this.tick, score: [m.teamScore[0] ?? 0, m.teamScore[1] ?? 0] as [number, number] };
+    const tags = m.mode.id === 'kc' ? m.tags.map((t) => ({ id: t.id, x: r2(t.pos.x), y: r2(t.pos.y), z: r2(t.pos.z), team: t.team })) : undefined;
+    const pts = m.mode.id === 'dom' ? m.points.map((p) => ({ ...p, progress: r3(p.progress) })) : undefined;
+    for (const h of this.humans.values()) {
+      const viewer = m.players.get(h.id);
+      if (!viewer) continue;
+      const vis = this.relevance.visibleTo(viewer);
+      const players: NetPlayer[] = [];
+      for (const [id, np] of all) if (vis.has(id)) players.push(np);
+      this.stats.sentPlayers += players.length;
+      this.stats.culledPlayers += all.size - players.length;
+      const snap: NetSnapshot = { ...base, players, ev: this.relevance.filterEvents(viewer, this.evBuf, vis) };
+      if (tags) snap.tags = tags;
+      if (pts) snap.pts = pts;
+      h.client.send('snap', snap);
+    }
     this.evBuf = [];
-    this.broadcast('snap', snap);
+    this.relevance.endWindow();
   }
 
   private roster(): NetRoster {

@@ -104,6 +104,12 @@ client                                   server (Colyseus room 'frontline', filt
 - Only cosmetic events for the local player (shot, reload, empty, swap, move) come from local
   prediction; hits, kills, XP and score always come from the server. Locally, remote players
   are permanently "protected" so predicted shots can never deal damage.
+- **Relevance culling** (`game-core/relevance.ts`): every client gets its own snapshot with
+  only the players it could see or hear (self, teammates, < 10 m, line of sight from the eye
+  or a ±0.55 m peek offset to head/chest/lead position, audible shots), lingering 0.6 s.
+  Positional events are filtered likewise; hit events keep the damage but drop the attacker
+  position for third parties. The client hides players it receives no data for and pings
+  the minimap at the shot origin instead of a live position.
 - Server room: 60 Hz `setSimulationInterval`, `TARGET_PLAYERS = 8` (bots fill and leave as
   humans join), protocol version check on join, name sanitising, malformed-message tolerance,
   idle kick after 60 s, match restart 12 s after the end.

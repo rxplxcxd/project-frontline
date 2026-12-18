@@ -4,6 +4,8 @@ All dates 2026-12-18 (first development run). Newest first.
 
 ## 0.1.0 — vertical slice
 ### Changed
+- Server sends per-client snapshots with relevance culling (anti-ESP): out-of-sight enemies
+  and their positional events are withheld; clients hide withheld players.
 - Babylon imported via deep paths through `engine/babylon.ts`: main chunk 8.06 MB → 3.34 MB
   (gzip 1.83 → 0.85 MB), shaders on demand.
 - Play screen: map card keeps its width on small screens; Blackwater plan drawn bow-right

@@ -93,6 +93,14 @@ async function main(): Promise<void> {
     check('input sequence acknowledged', end.ack > firstAck && end.ack <= a.seq, `ack ${firstAck} → ${end.ack} (sent ${a.seq})`);
     const bShotsSeenByA = a.snaps.flatMap((s) => s.ev).filter((e) => e.t === 'shot' && e.id === b.welcome.you).length;
     check("other client's shots replicate as events", bShotsSeenByA > 0, `${bShotsSeenByA} shot events from Bravo seen by Alpha`);
+    // relevance culling: over the run some snapshots must withhold players (8 in the room,
+    // most of them out of sight on a 140 m ship), and own shot events are never echoed back
+    const sizes = a.snaps.map((s) => s.players.length);
+    const inRoom = a.roster?.players.length ?? 8;
+    const withheld = sizes.filter((n) => n < inRoom).length;
+    check('snapshots withhold out-of-sight players', withheld > 0 && Math.min(...sizes) >= 1, `${withheld}/${sizes.length} snapshots culled; players per snapshot ${Math.min(...sizes)}–${Math.max(...sizes)} of ${inRoom}`);
+    const ownEcho = a.snaps.flatMap((s) => s.ev).filter((e) => e.t === 'shot' && e.id === a.welcome.you).length;
+    check('own shots are not echoed (predicted locally)', ownEcho === 0, `${ownEcho}`);
     const snapRate = a.snaps.filter((s) => s.t > a.snaps[a.snaps.length - 1]!.t - 2).length / 2;
     check('snapshot rate ≈ 20 Hz', snapRate >= 15 && snapRate <= 25, `${snapRate.toFixed(1)} /s`);
 

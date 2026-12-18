@@ -67,7 +67,8 @@ export class Game {
   private killerId: string | null = null;
   private deathInfo: { killer: PlayerState | null; weapon: string; hs: boolean; dist: number } | null = null;
   private steps = new Map<string, { dist: number; last: { x: number; z: number } }>();
-  private loudUntil = new Map<string, number>();
+  /** enemy id → until when it shows on the minimap, and where it fired from */
+  private loudUntil = new Map<string, { t: number; x: number; z: number }>();
   private weaponKills: Record<string, number> = {};
   private weaponXp: Record<string, number> = {};
   private matchXp = 0;
@@ -295,7 +296,7 @@ export class Game {
         }
         if (!ev.sup) this.stage.effects.muzzleLight(muzzle, local ? 1 : 0.8);
         audio.shot(ev.w, ev.o, local, ev.sup);
-        if (shooter && !ev.sup) this.loudUntil.set(ev.id, s.time + 2);
+        if (shooter && !ev.sup) this.loudUntil.set(ev.id, { t: s.time + 2, x: ev.o.x, z: ev.o.z });
         ev.e.forEach((end, i) => {
           if (i > 2 && def?.class === 'SHOTGUN') return;
           const to = new Vector3(end.x, end.y, end.z);
@@ -558,7 +559,7 @@ export class Game {
         this.rigs.set(p.id, rig);
       }
       const local = p.id === s.localId;
-      const showSelf = !local || this.perspective === 'tpp' || !p.alive;
+      const showSelf = (!local || this.perspective === 'tpp' || !p.alive) && s.isVisible(p.id);
       rig.setVisible(showSelf);
       if (!showSelf) continue;
       const w = p.weapons[p.current]!;
@@ -759,8 +760,11 @@ export class Game {
       if (p.id === s.localId) continue;
       const friendly = teams && p.team === myTeam;
       if (friendly && p.alive) blips.push({ x: p.move.pos.x, z: p.move.pos.z, kind: 'friend', yaw: p.yaw });
-      if (!friendly && p.alive && (this.loudUntil.get(p.id) ?? 0) > s.time) blips.push({ x: p.move.pos.x, z: p.move.pos.z, kind: 'enemy' });
-      if (!p.alive || !me) continue;
+      const loud = this.loudUntil.get(p.id);
+      const visible = s.isVisible(p.id);
+      // a withheld enemy pings where it fired from, never where it is now
+      if (!friendly && p.alive && loud && loud.t > s.time) blips.push(visible ? { x: p.move.pos.x, z: p.move.pos.z, kind: 'enemy' } : { x: loud.x, z: loud.z, kind: 'enemy' });
+      if (!p.alive || !me || !visible) continue;
       const head = new Vector3(p.move.pos.x, p.move.pos.y + p.move.height + 0.35, p.move.pos.z);
       const toP = head.subtract(cam.position);
       const d = toP.length();

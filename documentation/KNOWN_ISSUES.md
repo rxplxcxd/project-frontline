@@ -22,7 +22,9 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🔴 **No hosted dedicated server.** Online play needs someone to run `npm run server` and
   share a `ws://`/`wss://` URL. Hosting is an owner decision (accounts/payment policy).
 - 🟠 Progression earned online is applied to the local profile, not server-verified.
-- 🟠 Snapshots include every player regardless of visibility (wallhack data exposure).
+- 🟡 Relevance culling uses line of sight with a 0.55 m peek margin and 0.25 s velocity lead;
+  very fast peeks around thin cover can still pop in a frame late. Unsuppressed gunfire is
+  sent map-wide by design (it is audible and pings the minimap).
 - 🟡 Private matches have no invite codes/lobby browser; rooms are matched by mode only.
 - 🟡 Not yet tested under artificial latency, jitter and packet loss.
 

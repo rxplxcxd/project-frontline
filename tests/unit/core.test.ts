@@ -4,7 +4,7 @@ import {
   WEAPONS, damageAt, shotsToKill, ttkMs, applyAttachments,
   getMap, buildCollision, NavGrid, Match, selectScenario, newProfile, applyMatch, refreshChallenges,
   traceShot, rayPlayer, sanitizeInput, PLAYER_RADIUS, STAND_HEIGHT, OPERATIONS, FACTIONS, botName,
-  buyCosmetic, xpForLevel, MODES, MAP_LIST,
+  buyCosmetic, xpForLevel, MODES, MAP_LIST, RelevanceTracker, type GameEvent,
 } from '@frontline/game-core';
 
 const DT = 1 / 60;
@@ -276,5 +276,69 @@ describe('net protocol', () => {
   });
   it('mode table is complete', () => {
     expect(Object.keys(MODES)).toEqual(['tdm', 'ffa', 'kc', 'dom', 'training']);
+  });
+});
+
+describe('network relevance (anti-ESP)', () => {
+  const setup = () => {
+    const m = new Match(getMap('blackwater'), { mapId: 'blackwater', mode: 'tdm', seed: 3, scenario: selectScenario('blackwater', 'tdm', 1) });
+    const a = m.addPlayer({ id: 'A', name: 'A', team: 0 });
+    const b = m.addPlayer({ id: 'B', name: 'B', team: 1 });
+    const c = m.addPlayer({ id: 'C', name: 'C', team: 0 });
+    for (const p of [a, b, c]) {
+      p.alive = true;
+      p.yaw = 0;
+      p.move.vel.x = p.move.vel.y = p.move.vel.z = 0;
+    }
+    const place = (p: typeof a, x: number, y: number, z: number) => {
+      p.move.pos.x = x;
+      p.move.pos.y = y;
+      p.move.pos.z = z;
+    };
+    return { m, a, b, c, place, rel: new RelevanceTracker(m) };
+  };
+  it('withholds an enemy behind the deck, sends one in the open', () => {
+    const { m, a, b, place, rel } = setup();
+    place(a, -30, -5.9, 0); // cargo hold
+    place(b, -10, 0.05, 0); // main deck above
+    expect(rel.visibleTo(a).has('B')).toBe(false);
+    m.time += 1; // past the linger window
+    place(a, -40, 0.05, 12); // port walkway, clear lane
+    place(b, -22, 0.05, 12);
+    expect(rel.visibleTo(a).has('B')).toBe(true);
+  });
+  it('always sends self, teammates and nearby players; relevance lingers briefly', () => {
+    const { m, a, b, c, place, rel } = setup();
+    place(a, -30, -5.9, 0);
+    place(c, 40, 0.05, -12); // teammate far away
+    place(b, -10, 0.05, 0);
+    let vis = rel.visibleTo(a);
+    expect(vis.has('A') && vis.has('C')).toBe(true);
+    place(b, -34, -5.9, 3); // within 10 m in the hold
+    expect(rel.visibleTo(a).has('B')).toBe(true);
+    place(b, -10, 0.05, 0); // gone behind the deck again
+    m.time += 0.3;
+    expect(rel.visibleTo(a).has('B')).toBe(true); // linger
+    m.time += 0.5;
+    vis = rel.visibleTo(a);
+    expect(vis.has('B')).toBe(false);
+  });
+  it('filters positional events for withheld players', () => {
+    const { a, b, place, rel } = setup();
+    place(a, -30, -5.9, 0);
+    place(b, -10, 0.05, 0);
+    const vis = rel.visibleTo(a);
+    const origin = { x: -10, y: 1.6, z: 0 };
+    const ev = rel.filterEvents(a, [
+      { t: 'shot', id: 'B', w: 'kv7', o: origin, e: [], imp: [], sup: true },
+      { t: 'shot', id: 'B', w: 'kv7', o: origin, e: [], imp: [], sup: false },
+      { t: 'reload', id: 'B' },
+      { t: 'hit', a: 'B', v: 'C', dmg: 20, zone: 'torso', hp: 80, from: origin },
+      { t: 'xp', id: 'B', amount: 50, reason: 'x' },
+    ] as GameEvent[], vis);
+    expect(ev.filter((e) => e.t === 'shot').length).toBe(1); // only the loud one
+    expect(ev.some((e) => e.t === 'reload' || e.t === 'xp')).toBe(false);
+    const hit = ev.find((e) => e.t === 'hit') as Extract<GameEvent, { t: 'hit' }>;
+    expect(hit.from).not.toEqual(origin); // attacker position stripped
   });
 });

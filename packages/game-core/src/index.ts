@@ -14,3 +14,4 @@ export * from './progression.js';
 export * from './maps/types.js';
 export * from './maps/index.js';
 export * from './net.js';
+export * from './relevance.js';

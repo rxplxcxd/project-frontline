@@ -75,6 +75,8 @@ export class NetSession implements Session {
   private clockOffset: number | null = null;
   private rtt = 0;
   private rttSamples: number[] = [];
+  /** Players the server is currently not sending to us (out of sight and earshot). */
+  private culled = new Set<string>();
   private pingTimer = 0;
   private recv = 0;
   private recvWindow: number[] = [];
@@ -445,6 +447,12 @@ export class NetSession implements Session {
     const span = b.t - a.t;
     const k = span > 0 ? Math.max(0, Math.min(1, (rt - a.t) / span)) : 1;
     const amap = new Map(a.players.map((p) => [p.id, p]));
+    const present = new Set(b.players.map((p) => p.id));
+    for (const id of this.match.players.keys()) {
+      if (id === this.localId) continue;
+      if (present.has(id)) this.culled.delete(id);
+      else this.culled.add(id);
+    }
     for (const nb of b.players) {
       if (nb.id === this.localId) continue;
       const p = this.match.players.get(nb.id);
@@ -496,6 +504,10 @@ export class NetSession implements Session {
 
   ranking(): PlayerState[] {
     return this.match.ranking();
+  }
+
+  isVisible(id: string): boolean {
+    return !this.culled.has(id);
   }
 
   renderPos(id: string, out: Vec): Vec {

@@ -97,20 +97,36 @@ try {
   check('server filled the room with bots', sa.count === 8 && sb.count === 8, `${sa.count} players`);
   await a.screenshot({ path: join(out, 'online-a-spawn.jpg'), type: 'jpeg', quality: 80 });
 
-  // Alpha walks forward; Bravo must see it move
-  const bViewOfA0 = sb.humans.find((h) => h.name === 'Alpha');
+  // Alpha walks forward. The server is the judge: Alpha's own latest snapshot must agree with
+  // its prediction. Bravo only receives Alpha while Alpha is relevant to Bravo (line of
+  // sight / earshot / teammate) — otherwise Bravo must hide Alpha instead of showing a ghost.
+  const start = sa.me.pos;
   await a.keyboard.down('KeyW');
   await sleep(3500);
   await a.keyboard.up('KeyW');
   await sleep(1500); // settle: stop, let snapshots + interpolation catch up
   sa = await state(a);
-  sb = await state(b);
-  const bViewOfA1 = sb.humans.find((h) => h.name === 'Alpha');
-  const movedLocal = Math.hypot(sa.me.pos.x - bViewOfA0.pos.x, sa.me.pos.z - bViewOfA0.pos.z);
-  const movedRemote = Math.hypot(bViewOfA1.pos.x - bViewOfA0.pos.x, bViewOfA1.pos.z - bViewOfA0.pos.z);
-  check('movement replicates to the other client', movedRemote > 0.5, `Bravo saw Alpha move ${movedRemote.toFixed(2)} m`);
-  const agree = Math.hypot(sa.me.pos.x - bViewOfA1.pos.x, sa.me.pos.y - bViewOfA1.pos.y, sa.me.pos.z - bViewOfA1.pos.z);
-  check('prediction agrees with server view at rest', agree < 0.5 || !sa.me.alive, `Alpha local vs Bravo's view: ${agree.toFixed(3)} m (Alpha moved ${movedLocal.toFixed(2)} m)`);
+  const serverA = await a.evaluate(() => {
+    const s = window.__frontline.game.session;
+    const last = s.snaps[s.snaps.length - 1];
+    const np = last.players.find((p) => p.id === s.localId);
+    return { x: np.x, y: np.y, z: np.z };
+  });
+  const moved = Math.hypot(sa.me.pos.x - start.x, sa.me.pos.z - start.z);
+  check('server moved the player from browser input', moved > 0.5, `${moved.toFixed(2)} m`);
+  const agree = Math.hypot(sa.me.pos.x - serverA.x, sa.me.pos.y - serverA.y, sa.me.pos.z - serverA.z);
+  check('prediction agrees with the server at rest', agree < 0.1 || !sa.me.alive, `${agree.toFixed(3)} m`);
+  const bView = await b.evaluate((aid) => {
+    const g = window.__frontline.game;
+    const p = [...g.session.players.values()].find((x) => x.name === 'Alpha');
+    return { visible: g.session.isVisible(p.id), pos: { ...p.move.pos }, team: p.team, myTeam: g.me.team, rig: g.rigs.get(p.id)?.visible ?? null };
+  });
+  const bErr = Math.hypot(bView.pos.x - sa.me.pos.x, bView.pos.z - sa.me.pos.z);
+  check(
+    "other client: Alpha shown accurately or withheld",
+    bView.visible ? bErr < 0.5 : bView.rig !== true,
+    bView.visible ? `visible to Bravo, error ${bErr.toFixed(3)} m` : `withheld by relevance culling (${bView.team === bView.myTeam ? 'team' : 'enemy'}), rig hidden`,
+  );
 
   // Alpha fires through the server
   const shots = await a.evaluate(async () => {

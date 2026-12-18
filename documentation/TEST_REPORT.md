@@ -8,15 +8,15 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Suite | Command | Result |
 |---|---|---|
 | Typecheck (core, client, server) | `npm run typecheck` | ✅ pass |
-| Unit tests (game-core) | `npm test` | ✅ 22 / 22 |
-| Multiplayer integration (real server, 2 protocol clients) | `npm run test:mp` | ✅ 15 / 15 |
+| Unit tests (game-core) | `npm test` | ✅ 25 / 25 |
+| Multiplayer integration (real server, 2 protocol clients) | `npm run test:mp` | ✅ 17 / 17 |
 | Browser smoke (production build, offline) | `npm run test:browser` | ✅ 21 / 21 |
-| Browser online (2 browsers + real server) | `npm run test:online` | ✅ 12 / 12 |
+| Browser online (2 browsers + real server) | `npm run test:online` | ✅ 13 / 13 |
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
-## Unit tests (22)
+## Unit tests (25)
 Collision world (raycasts, ground height); movement (fall + walk, sprint vs walk + slide boost,
 jump and land, step-up small ledges / blocked by walls, mantle onto a chest-high ledge);
 weapons (all TTKs inside the arcade band, attachments change stats and respect slot
@@ -26,12 +26,16 @@ simulation (bots fight, kill and respawn in TDM; FFA ends at the score limit); s
 director (two different valid factions); **content integrity** (operations → factions, maps,
 variants, modes; all faction voice lines present); **bot callsigns unique per lobby**;
 progression (match → level-up, credits, mastery; shop rejects unaffordable and earn-only
-items); net protocol (malicious input sanitised; mode table complete).
+items); net protocol (malicious input sanitised; mode table complete); **network relevance**
+(enemy under the deck withheld, enemy on an open walkway sent; self/teammates/nearby always
+sent; 0.6 s linger; suppressed shots, reloads, foreign XP withheld and attacker position
+stripped from third-party hit events).
 
-## Multiplayer integration (15)
+## Multiplayer integration (17)
 Server boots; both clients land in one room; welcome carries protocol + identity; roster has
 2 humans + 6 bots; both spawn; server moves a player from inputs (5.86 m in 2 s); acks advance
-(0 → 121 of 121 sent); the other client's shots arrive as events (21); snapshot rate 20.5/s;
+(0 → 121 of 121 sent); the other client's shots arrive as events (20); **40 of 55 snapshots withheld out-of-sight
+players (4–8 of 8 per snapshot)**; own shots are not echoed back; snapshot rate 20.0/s;
 a 600-frame speed-hack burst moves only 1.01 m; malformed messages are ignored; ping/pong;
 `<script>alert(1)</script>` becomes `scriptalert1scri`; protocol 0 refused (close 4002, logged
 as expected); on leave the room refills with bots.
@@ -44,11 +48,12 @@ first spawn**; offline TDM with 10 players; keyboard movement; firing (24 shots 
 ~11 FPS); pause menu; forced match end → end screen; profile `matches` 0 → 1; back to menu;
 no uncaught page errors. Performance snapshot: 10.9 FPS, auto quality Potato, SwiftShader.
 
-## Browser online (12)
+## Browser online (13)
 Two browser contexts join the server; each sees the other; room filled to 8; unique bot
 callsigns; ping 717 ms **while each frame takes ~470 ms** (RTT is measured on the page's main
-thread, so in software rendering it is dominated by frame time); movement replicates (4.96 m);
-**prediction equals the server's view at rest (0.000 m)**; online firing consumes
+thread, so in software rendering it is dominated by frame time); the server moves the player from browser input;
+**prediction equals the server's authoritative position at rest (0.000 m)**; the other client
+either shows the player exactly (0.000 m) or — when out of sight — hides it (relevance); online firing consumes
 server-confirmed ammo; mode agreed; leaving returns to the menu and the other client sees the
 player replaced by a bot; no page errors.
 
