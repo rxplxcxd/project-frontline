@@ -1,0 +1,275 @@
+import './styles.css';
+import { FACTIONS, selectScenario, type Profile } from '@frontline/game-core';
+import { audio } from './audio/audio';
+import { loadProfile, loadSettings, saveSettings, type Settings } from './core/store';
+import { autoQuality, QUALITY } from './engine/quality';
+import { Stage } from './engine/stage';
+import { Game, type MatchSummary } from './game/game';
+import { Input } from './game/input';
+import { MenuScene } from './game/menuScene';
+import { LocalSession, type Session } from './game/session';
+import { toast } from './ui/dom';
+import { EndScreen } from './ui/endScreen';
+import { Menu, type PlayRequest } from './ui/menu';
+import { PauseMenu } from './ui/pause';
+
+/**
+ * Boot + app state machine: BOOT → MENU ⇄ MATCH → END → MENU.
+ * One Babylon scene lives for the whole session; menus are DOM on top of it.
+ */
+const canvas = document.getElementById('render') as HTMLCanvasElement;
+const ui = document.getElementById('ui') as HTMLElement;
+const bootEl = document.getElementById('boot') as HTMLElement;
+const bootFill = document.getElementById('boot-fill') as HTMLElement;
+const bootStatus = document.getElementById('boot-status') as HTMLElement;
+
+const settings: Settings = loadSettings();
+let profile: Profile = loadProfile();
+const stage = new Stage();
+let input: Input;
+let menuScene: MenuScene;
+let menu: Menu | null = null;
+let game: Game | null = null;
+let pause: PauseMenu | null = null;
+let endScreen: EndScreen | null = null;
+let lastRequest: PlayRequest | null = null;
+let booted = false;
+
+applyBodySettings(settings);
+
+function progress(f: number, label: string): void {
+  bootFill.style.width = `${Math.round(f * 100)}%`;
+  bootStatus.textContent = label;
+}
+
+function fail(err: unknown): void {
+  console.error(err);
+  const msg = err instanceof Error ? `${err.message}\n${err.stack ?? ''}` : String(err);
+  if (!booted) {
+    bootStatus.innerHTML = '';
+    const e = document.createElement('div');
+    e.className = 'boot-error';
+    const hint = /webgl/i.test(msg) ? 'Your browser or device could not start WebGL2. Try a current Chrome, Edge, Firefox or Safari, and make sure hardware acceleration is enabled.\n\n' : '';
+    e.textContent = `${hint}${msg}`;
+    bootStatus.appendChild(e);
+  } else {
+    toast(`Something went wrong: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+window.addEventListener('error', (e) => fail(e.error ?? e.message));
+window.addEventListener('unhandledrejection', (e) => fail(e.reason));
+
+async function boot(): Promise<void> {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  if (!gl) throw new Error('WebGL2 is not available.');
+  await stage.boot(canvas, settings, import.meta.env.BASE_URL, progress);
+  input = new Input(canvas, settings);
+  const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  if (touch) {
+    input.buildTouch(ui);
+    input.setTouchVisible(false);
+  }
+  input.onPointerLockChange = (locked) => {
+    if (!locked && game && !game.isPaused && !game.session.ended && !input.touchActive) game.setPaused(true);
+  };
+  menuScene = new MenuScene(stage);
+  menuScene.enter(profile, settings.mode);
+  openMenu();
+
+  // audio needs a user gesture
+  const unlock = () => {
+    void audio.unlock().then(() => {
+      audio.applySettings(settings);
+      if (!game) audio.setMusic('menu', FACTIONS[selectScenario('blackwater', settings.mode).teamFactions[0]] ?? null);
+    });
+    window.removeEventListener('pointerdown', unlock);
+    window.removeEventListener('keydown', unlock);
+  };
+  window.addEventListener('pointerdown', unlock);
+  window.addEventListener('keydown', unlock);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && game && game.session.kind === 'offline' && !game.isPaused && !game.session.ended) game.setPaused(true);
+  });
+
+  const engine = stage.renderer.engine;
+  engine.runRenderLoop(() => {
+    const dtMs = engine.getDeltaTime();
+    const dt = Math.min(0.1, dtMs / 1000);
+    try {
+      if (game) game.frame(dt);
+      else menuScene.update(dt);
+      stage.scene.render();
+      stage.renderer.govern(dtMs, settings.quality === 'auto');
+    } catch (e) {
+      engine.stopRenderLoop();
+      fail(e);
+    }
+  });
+  booted = true;
+  bootEl.classList.add('hide');
+  setTimeout(() => bootEl.remove(), 800);
+  (window as unknown as { __frontline: unknown }).__frontline = { stage, get game() { return game; }, get profile() { return profile; }, settings, startMatch };
+}
+
+function openMenu(): void {
+  if (!menu) {
+    menu = new Menu(ui, stage, menuScene, profile, settings, {
+      play: (r) => void startMatch(r),
+      settingsChanged: onSettings,
+      profileReplaced: (p) => {
+        profile = p;
+        menu?.setProfile(p);
+        menuScene.enter(profile, settings.mode);
+      },
+    });
+  } else menu.unhide();
+}
+
+async function startMatch(r: PlayRequest): Promise<void> {
+  lastRequest = r;
+  endScreen?.dispose();
+  endScreen = null;
+  let session: Session;
+  if (r.online) {
+    toast('Connecting…');
+    try {
+      const { NetSession } = await import('./net/netSession');
+      const ns = await NetSession.connect(r.online, {
+        mode: r.mode,
+        name: profile.name,
+        primary: profile.primary,
+        secondary: profile.secondary,
+        loadouts: profile.loadouts,
+        difficulty: r.difficulty,
+        look: Number(profile.settings[`look.${selectScenario('blackwater', r.mode).teamFactions[0]}`] ?? 0) | 0,
+      });
+      ns.onDisconnect = (reason) => {
+        toast(reason);
+        if (game?.session === ns) leaveMatch();
+      };
+      session = ns;
+    } catch (e) {
+      toast(`Could not join: ${e instanceof Error ? e.message : String(e)}`);
+      return;
+    }
+  } else {
+    const sc = selectScenario('blackwater', r.mode);
+    session = new LocalSession({
+      mapId: 'blackwater',
+      mode: r.mode,
+      difficulty: r.difficulty,
+      bots: r.bots,
+      playerName: profile.name,
+      primary: profile.primary,
+      secondary: profile.secondary,
+      loadouts: profile.loadouts,
+      mixedDifficulty: r.mixed,
+      look: Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0,
+    });
+  }
+  menu?.hide();
+  menuScene.leave();
+  game = new Game(stage, session, settings, profile, input, ui);
+  if (input.touchActive) input.setTouchVisible(true);
+  else input.requestLock();
+  game.onPause = (p) => {
+    if (p) {
+      input.exitLock();
+      if (input.touchActive) input.setTouchVisible(false);
+      pause = new PauseMenu(ui, settings, session.kind === 'online', {
+        resume: () => game?.setPaused(false),
+        leave: () => leaveMatch(),
+        changed: onSettings,
+      });
+    } else {
+      pause?.dispose();
+      pause = null;
+      if (input.touchActive) input.setTouchVisible(true);
+    }
+  };
+  game.onEnd = (summary) => finishMatch(summary);
+}
+
+function teardownGame(): void {
+  pause?.dispose();
+  pause = null;
+  game?.dispose();
+  game = null;
+  input.exitLock();
+  input.setTouchVisible(false);
+  stage.viewmodel.setHidden(true);
+  stage.effects.reset();
+}
+
+function leaveMatch(): void {
+  teardownGame();
+  menuScene.enter(profile, settings.mode);
+  audio.setMusic('menu', FACTIONS[selectScenario('blackwater', settings.mode).teamFactions[0]] ?? null);
+  openMenu();
+}
+
+function finishMatch(summary: MatchSummary): void {
+  teardownGame();
+  menuScene.enter(profile, settings.mode);
+  endScreen = new EndScreen(ui, summary, profile, {
+    again: () => {
+      endScreen?.dispose();
+      endScreen = null;
+      if (lastRequest) void startMatch(lastRequest);
+    },
+    menu: () => {
+      endScreen?.dispose();
+      endScreen = null;
+      audio.setMusic('menu', FACTIONS[selectScenario('blackwater', settings.mode).teamFactions[0]] ?? null);
+      openMenu();
+      menu?.setProfile(profile);
+    },
+  });
+}
+
+function onSettings(s: Settings, k: keyof Settings): void {
+  saveSettings(s);
+  switch (k) {
+    case 'master':
+    case 'sfx':
+    case 'music':
+    case 'voice':
+      audio.applySettings(s);
+      break;
+    case 'quality': {
+      const id = s.quality === 'auto' ? autoQuality(stage.renderer.device) : s.quality;
+      stage.renderer.setQuality(QUALITY[id]);
+      toast('Quality updated — shadows and texture detail apply fully after a reload.');
+      break;
+    }
+    case 'renderScale':
+      stage.renderer.setRenderScale(s.renderScale);
+      break;
+    case 'showFps':
+      if (game) game.hud.showPerf = s.showFps;
+      break;
+    case 'mode':
+      menuScene.enter(profile, s.mode);
+      break;
+    default:
+      applyBodySettings(s);
+  }
+}
+
+function applyBodySettings(s: Settings): void {
+  document.body.classList.toggle('cb', s.colorblind);
+  document.body.classList.toggle('reduce-motion', s.reduceMotion);
+  document.documentElement.style.setProperty('--hud-scale', String(s.hudScale));
+  document.documentElement.style.setProperty('--xh-color', s.crosshair);
+}
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js?v=${encodeURIComponent(__COMMIT__ + "-" + __BUILD_TIME__)}`).catch(() => {
+      /* offline cache is optional */
+    });
+  });
+}
+
+boot().catch(fail);

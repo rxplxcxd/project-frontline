@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16222f"/>
+      <stop offset="1" stop-color="#06090d"/>
+    </linearGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb070"/>
+      <stop offset="1" stop-color="#f0762a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- horizon + bow of a freighter, original mark -->
+  <path d="M64 330 L448 330" stroke="#2c3c4d" stroke-width="6"/>
+  <path d="M120 330 L170 250 L370 250 L410 330 Z" fill="#1f2b38" stroke="#3b4f63" stroke-width="6"/>
+  <rect x="200" y="196" width="46" height="54" fill="#d9601f"/>
+  <rect x="252" y="196" width="46" height="54" fill="#2f6d8a"/>
+  <rect x="304" y="210" width="40" height="40" fill="#c9a227"/>
+  <!-- reticle -->
+  <circle cx="256" cy="256" r="150" fill="none" stroke="url(#ac)" stroke-width="16"/>
+  <path d="M256 82 V150 M256 362 V430 M82 256 H150 M362 256 H430" stroke="url(#ac)" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="10" fill="#ffb070"/>
+</svg>

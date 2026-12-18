@@ -1,0 +1,322 @@
+import { Room, type Client } from 'colyseus';
+import {
+  ATTACHMENTS,
+  botName,
+  decodeInput,
+  DIFFICULTY_IDS,
+  getMap,
+  INTERP_DELAY,
+  Match,
+  MODES,
+  PRIMARY_IDS,
+  PROTOCOL_VERSION,
+  sanitizeInput,
+  sanitizeName,
+  SECONDARY_IDS,
+  selectScenario,
+  SNAPSHOT_RATE,
+  WEAPONS,
+  type DifficultyId,
+  type GameEvent,
+  type Loadout,
+  type ModeId,
+  type NetInput,
+  type NetPlayer,
+  type NetRoster,
+  type NetSnapshot,
+  type NetWelcome,
+  type PlayerState,
+} from '@frontline/game-core';
+
+const TICK = 1 / 60;
+const SNAP_EVERY = Math.round(60 / SNAPSHOT_RATE);
+/** Humans + bots the server keeps in a room. */
+const TARGET_PLAYERS = 8;
+const MAX_HUMANS = 8;
+const MAX_QUEUE = 12;
+const RESTART_AFTER_END = 12;
+
+interface Human {
+  client: Client;
+  id: string;
+  queue: NetInput[];
+  lastSeq: number;
+  /** Input budget (anti speed-hack): refills at 60/s, capped. */
+  credits: number;
+  rtt: number;
+  lastMsg: number;
+}
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const r3 = (v: number) => Math.round(v * 1000) / 1000;
+
+/**
+ * One authoritative match. The server owns every rule: movement, hits, damage, score.
+ * Clients only send quantised input frames; they never send positions or hits.
+ */
+export class FrontlineRoom extends Room {
+  override maxClients = MAX_HUMANS;
+  override maxMessagesPerSecond = 240;
+  override patchRate = null;
+  match!: Match;
+  private modeId: ModeId = 'tdm';
+  private difficulty: DifficultyId = 'regular';
+  private seed = 1;
+  private humans = new Map<string, Human>();
+  private evBuf: GameEvent[] = [];
+  private tick = 0;
+  private endedAt = -1;
+  private botSeq = 0;
+
+  override onCreate(options: { mode?: string; difficulty?: string }): void {
+    const m = options?.mode as ModeId;
+    this.modeId = m && m in MODES && m !== 'training' ? m : 'tdm';
+    const d = options?.difficulty as DifficultyId;
+    this.difficulty = DIFFICULTY_IDS.includes(d) ? d : 'regular';
+    this.newMatch();
+    void this.setMetadata({ mode: this.modeId });
+
+    this.onMessage('ready', (client) => this.sendWelcome(client));
+    this.onMessage('in', (client, msg: unknown) => {
+      const h = this.humans.get(client.sessionId);
+      if (!h) return;
+      const list = Array.isArray(msg) ? msg.slice(0, 8) : [msg];
+      for (const raw of list) {
+        const inp = sanitizeInput(raw);
+        if (!inp || inp.s <= h.lastSeq) continue;
+        if (h.queue.length && inp.s <= h.queue[h.queue.length - 1]!.s) continue;
+        h.queue.push(inp);
+      }
+      // a client that is far ahead is either lagging badly or cheating: drop the backlog
+      if (h.queue.length > MAX_QUEUE) h.queue.splice(0, h.queue.length - MAX_QUEUE);
+      h.lastMsg = Date.now();
+    });
+    this.onMessage('ping', (client, t: unknown) => {
+      if (typeof t === 'number' && Number.isFinite(t)) client.send('pong', t);
+    });
+    this.onMessage('rtt', (client, ms: unknown) => {
+      const h = this.humans.get(client.sessionId);
+      if (!h || typeof ms !== 'number' || !Number.isFinite(ms)) return;
+      h.rtt = Math.max(0, Math.min(1000, ms));
+      const p = this.match.players.get(h.id);
+      // lag compensation window: what the shooter saw (latency + interpolation buffer), capped
+      if (p) p.rewind = Math.min(0.25, h.rtt / 2000 + INTERP_DELAY + 0.5 / SNAPSHOT_RATE);
+    });
+    this.onMessage('loadout', (client, msg: unknown) => {
+      const h = this.humans.get(client.sessionId);
+      if (!h || !msg || typeof msg !== 'object') return;
+      const o = msg as { primary?: unknown; secondary?: unknown; loadouts?: unknown };
+      const { primary, secondary, loadouts } = validLoadout(o.primary, o.secondary, o.loadouts);
+      this.match.setLoadout(h.id, primary, secondary, loadouts);
+    });
+    this.setSimulationInterval(() => this.step(), 1000 / 60);
+  }
+
+  private newMatch(): void {
+    this.seed = (Math.random() * 1e9) | 0;
+    const scenario = selectScenario('blackwater', this.modeId);
+    this.match = new Match(getMap('blackwater'), { mapId: 'blackwater', mode: this.modeId, botDifficulty: this.difficulty, seed: this.seed, scenario, lagCompensation: true });
+    this.endedAt = -1;
+    this.evBuf = [];
+    this.botSeq = 0;
+  }
+
+  override onJoin(client: Client, options: Record<string, unknown>): void {
+    if (Number(options?.protocol) !== PROTOCOL_VERSION) throw new Error(`Protocol mismatch (server ${PROTOCOL_VERSION})`);
+    if (this.match.ended && this.humans.size === 0) this.newMatch();
+    const { primary, secondary, loadouts } = validLoadout(options?.primary, options?.secondary, options?.loadouts);
+    const id = client.sessionId;
+    this.match.addPlayer({ id, name: sanitizeName(options?.name), primary, secondary, loadouts, look: Number(options?.look) | 0 });
+    this.humans.set(id, { client, id, queue: [], lastSeq: 0, credits: 10, rtt: 80, lastMsg: Date.now() });
+    this.balanceBots();
+    this.broadcastRoster();
+    console.log(`[room ${this.roomId}] join ${id} (${this.humans.size} humans)`);
+  }
+
+  override onLeave(client: Client): void {
+    this.humans.delete(client.sessionId);
+    this.match.removePlayer(client.sessionId);
+    this.balanceBots();
+    this.broadcastRoster();
+    console.log(`[room ${this.roomId}] leave ${client.sessionId} (${this.humans.size} humans)`);
+  }
+
+  private sendWelcome(client: Client): void {
+    const sc = this.match.cfg.scenario;
+    const w: NetWelcome = {
+      protocol: PROTOCOL_VERSION,
+      you: client.sessionId,
+      mode: this.modeId,
+      map: this.match.map.id,
+      seed: this.seed,
+      operation: sc.operation.id,
+      teamFactions: sc.teamFactions,
+      difficulty: this.difficulty,
+      time: this.match.time,
+      serverName: process.env.SERVER_NAME ?? 'FRONTLINE dedicated',
+    };
+    client.send('welcome', w);
+    client.send('roster', this.roster());
+  }
+
+  /** Keeps the room at TARGET_PLAYERS with bots; bots leave as humans arrive. */
+  private balanceBots(): void {
+    const bots = [...this.match.players.values()].filter((p) => p.isBot);
+    let total = this.match.players.size;
+    while (total > TARGET_PLAYERS && bots.length) {
+      // remove from the bigger team first
+      const t0 = [...this.match.players.values()].filter((p) => p.team === 0).length;
+      const t1 = [...this.match.players.values()].filter((p) => p.team === 1).length;
+      const team = this.match.mode.teams ? (t0 >= t1 ? 0 : 1) : -1;
+      const idx = bots.findIndex((b) => team < 0 || b.team === team);
+      const b = bots.splice(idx >= 0 ? idx : 0, 1)[0]!;
+      this.match.removePlayer(b.id);
+      total--;
+    }
+    const prim = ['kv7', 'vx9', 'm12', 'lr50', 'sr3'];
+    while (total < TARGET_PLAYERS) {
+      const i = this.botSeq++;
+      this.match.addPlayer({ id: `bot${i}`, name: botName(i, this.seed), isBot: true, difficulty: this.difficulty, primary: prim[i % prim.length], secondary: 'p9', look: i });
+      total++;
+    }
+  }
+
+  private step(): void {
+    const m = this.match;
+    // humans: one queued input per tick (two when catching up), bounded by the input budget
+    for (const h of this.humans.values()) {
+      h.credits = Math.min(10, h.credits + 1);
+      const p = m.players.get(h.id);
+      if (!p) continue;
+      const n = h.queue.length > 3 ? 2 : 1;
+      for (let k = 0; k < n && h.queue.length && h.credits >= 1; k++) {
+        const ni = h.queue.shift()!;
+        h.credits -= 1;
+        h.lastSeq = ni.s;
+        p.lastSeq = ni.s;
+        const inp = decodeInput(ni);
+        p.input = inp;
+        if (p.alive && !m.ended) m.stepPlayer(p, inp, TICK);
+      }
+    }
+    m.step(TICK, false);
+    for (const e of m.drainEvents()) this.evBuf.push(e);
+    this.tick++;
+    if (this.tick % SNAP_EVERY === 0) this.sendSnapshot();
+    if (this.tick % 60 === 0) this.broadcastRoster();
+    if (m.ended) {
+      if (this.endedAt < 0) {
+        this.endedAt = m.time;
+        this.broadcastRoster();
+      } else if (m.time - this.endedAt > RESTART_AFTER_END) {
+        // fresh match for whoever stayed
+        const keep = [...this.humans.values()];
+        const names = new Map(keep.map((h) => [h.id, m.players.get(h.id)]));
+        this.newMatch();
+        for (const h of keep) {
+          const old = names.get(h.id);
+          this.match.addPlayer({ id: h.id, name: old?.name ?? 'Operator', primary: old?.weapons[0]?.id, secondary: old?.weapons[1]?.id, loadouts: old ? { [old.weapons[0]!.id]: old.weapons[0]!.loadout, [old.weapons[1]!.id]: old.weapons[1]!.loadout } : {} });
+          h.queue.length = 0;
+          this.sendWelcome(h.client);
+        }
+        this.balanceBots();
+        this.broadcastRoster();
+      }
+    }
+    // idle humans (no input for 60 s) are removed to free the slot
+    const now = Date.now();
+    for (const h of this.humans.values()) if (now - h.lastMsg > 60000) h.client.leave(4000);
+  }
+
+  private sendSnapshot(): void {
+    const m = this.match;
+    const players: NetPlayer[] = [];
+    for (const p of m.players.values()) players.push(netPlayer(p));
+    const snap: NetSnapshot = { t: r3(m.time), tick: this.tick, players, score: [m.teamScore[0] ?? 0, m.teamScore[1] ?? 0], ev: this.evBuf };
+    if (m.mode.id === 'kc') snap.tags = m.tags.map((t) => ({ id: t.id, x: r2(t.pos.x), y: r2(t.pos.y), z: r2(t.pos.z), team: t.team }));
+    if (m.mode.id === 'dom') snap.pts = m.points.map((p) => ({ ...p, progress: r3(p.progress) }));
+    this.evBuf = [];
+    this.broadcast('snap', snap);
+  }
+
+  private roster(): NetRoster {
+    const m = this.match;
+    return {
+      players: [...m.players.values()].map((p) => ({
+        id: p.id,
+        name: p.name,
+        team: p.team,
+        bot: p.isBot,
+        faction: p.faction,
+        look: p.look,
+        primary: p.weapons[0]!.id,
+        secondary: p.weapons[1]!.id,
+        kills: p.stats.kills,
+        deaths: p.stats.deaths,
+        assists: p.stats.assists,
+        score: p.stats.score,
+        ping: this.humans.get(p.id)?.rtt ?? 0,
+      })),
+      mode: this.modeId,
+      map: m.map.id,
+      operation: m.cfg.scenario.operation.id,
+      teamFactions: m.cfg.scenario.teamFactions,
+      timeLeft: m.timeLimit > 0 ? Math.max(0, m.timeLimit - m.time) : 0,
+      ended: m.ended,
+      winner: m.winner,
+      winnerId: m.winnerId,
+    };
+  }
+
+  private broadcastRoster(): void {
+    this.broadcast('roster', this.roster());
+  }
+}
+
+function netPlayer(p: PlayerState): NetPlayer {
+  const w = p.weapons[p.current]!;
+  return {
+    id: p.id,
+    x: r3(p.move.pos.x),
+    y: r3(p.move.pos.y),
+    z: r3(p.move.pos.z),
+    vx: r2(p.move.vel.x),
+    vy: r2(p.move.vel.y),
+    vz: r2(p.move.vel.z),
+    yaw: r3(p.yaw),
+    pit: r3(p.pitch),
+    st: p.move.stance,
+    hp: Math.round(p.hp),
+    al: p.alive ? 1 : 0,
+    w: p.current,
+    mag: w.mag,
+    res: w.reserve,
+    rl: w.reloading ? 1 : 0,
+    ads: r2(p.adsT),
+    ack: p.lastSeq,
+    gr: p.move.onGround ? 1 : 0,
+    mt: p.move.mantle ? r2(p.move.mantle.t / Math.max(0.01, p.move.mantle.dur)) || 0.01 : 0,
+  };
+}
+
+/** Never trust a client loadout: unknown weapons/attachments are dropped. */
+function validLoadout(primary: unknown, secondary: unknown, loadouts: unknown): { primary: string; secondary: string; loadouts: Record<string, Loadout> } {
+  const pr = typeof primary === 'string' && PRIMARY_IDS.includes(primary) ? primary : 'kv7';
+  const se = typeof secondary === 'string' && SECONDARY_IDS.includes(secondary) ? secondary : 'p9';
+  const out: Record<string, Loadout> = {};
+  if (loadouts && typeof loadouts === 'object') {
+    for (const wid of [pr, se]) {
+      const lo = (loadouts as Record<string, unknown>)[wid];
+      if (!lo || typeof lo !== 'object') continue;
+      const def = WEAPONS[wid]!;
+      const clean: Loadout = {};
+      for (const [slot, aid] of Object.entries(lo as Record<string, unknown>)) {
+        const a = typeof aid === 'string' ? ATTACHMENTS[aid] : undefined;
+        if (a && a.slot === slot && def.slots.includes(a.slot) && a.classes.includes(def.class)) clean[a.slot] = a.id;
+      }
+      out[wid] = clean;
+    }
+  }
+  return { primary: pr, secondary: se, loadouts: out };
+}
+

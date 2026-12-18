@@ -1,0 +1,480 @@
+import {
+  Color3,
+  Color4,
+  Constants,
+  DynamicTexture,
+  Mesh,
+  MeshBuilder,
+  PointLight,
+  Quaternion,
+  SpotLight,
+  StandardMaterial,
+  TransformNode,
+  Vector3,
+  VertexData,
+  type InstancedMesh,
+  type Light,
+  type Scene,
+} from '@babylonjs/core';
+import { CONTAINER_H, CONTAINER_W, type CollisionWorld, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
+import { HIDDEN_Y, linColor, type BakedPart, type Templates } from './assets';
+import { TEX_METRES, type MaterialLibrary } from './materials';
+import type { QualityProfile } from './quality';
+
+const CHUNK = 16;
+
+const CONTAINER_COLORS: Record<string, string> = {
+  red: '#8e2b22',
+  blue: '#1f4c84',
+  teal: '#1f6f6c',
+  grey: '#6d7378',
+  orange: '#c45a1c',
+  yellow: '#c99a1c',
+  green: '#2f5f3a',
+  white: '#c9ccc8',
+};
+
+/** Fictional shipping lines only – no real-world brands. */
+export const BRANDS = ['HALCYON', 'ORELIA LINE', 'TIDEWRIGHT', 'NORVANE', 'SALTGATE', 'KORVIN BULK', 'ALDERSEA', 'MERIDIAN FREIGHT'];
+
+interface Chunk {
+  key: string;
+  vis: string;
+  pos: number[];
+  nrm: number[];
+  uv: number[];
+  col: number[];
+  idx: number[];
+  min: Vector3;
+  max: Vector3;
+}
+
+export interface DynamicProp {
+  type: string;
+  node: TransformNode;
+  parts: InstancedMesh[];
+  half: Vector3;
+  mass: number;
+}
+
+const PROP_PHYS: Record<string, { half: [number, number, number]; cy: number; mass: number }> = {
+  barrel: { half: [0.3, 0.44, 0.3], cy: 0.44, mass: 30 },
+  bottle: { half: [0.04, 0.14, 0.04], cy: 0.14, mass: 0.6 },
+  cup: { half: [0.045, 0.045, 0.045], cy: 0.045, mass: 0.3 },
+  chair: { half: [0.22, 0.45, 0.22], cy: 0.45, mass: 6 },
+  monitor: { half: [0.26, 0.24, 0.08], cy: 0.24, mass: 4 },
+  smallcrate: { half: [0.32, 0.3, 0.32], cy: 0.3, mass: 14 },
+  extinguisher: { half: [0.08, 0.31, 0.08], cy: 0.31, mass: 6 },
+  toolbox: { half: [0.25, 0.14, 0.11], cy: 0.14, mass: 5 },
+  gascyl: { half: [0.11, 0.72, 0.11], cy: 0.72, mass: 40 },
+};
+
+export class MapRenderer {
+  readonly root = new TransformNode('map');
+  readonly chunks: Mesh[] = [];
+  readonly lights: Light[] = [];
+  readonly dynamicProps: DynamicProp[] = [];
+  private probeCache = new Map<number, Color3>();
+  private flicker: { light: Light; base: number; t: number }[] = [];
+  private lamps: { light: Light; base: number }[] = [];
+
+  constructor(
+    private scene: Scene,
+    private map: MapDef,
+    private mats: MaterialLibrary,
+    private tpl: Templates,
+    private q: QualityProfile,
+    private world: CollisionWorld,
+  ) {}
+
+  build(): void {
+    this.buildBoxes();
+    this.buildContainers();
+    this.buildProps();
+    this.buildLights();
+  }
+
+  // ------------------------------------------------------------------ static geometry
+  private buildBoxes(): void {
+    const chunks = new Map<string, Chunk>();
+    for (const b of this.map.boxes) {
+      if (b.vis === 'invisible') continue;
+      const cx = Math.floor((b.min.x + b.max.x) / 2 / CHUNK);
+      const below = b.max.y <= 0.3 && b.min.y < -1.5 ? 'h' : 'u';
+      const vis = b.vis;
+      const key = `${vis}|${cx}|${below}`;
+      let c = chunks.get(key);
+      if (!c) {
+        c = { key, vis, pos: [], nrm: [], uv: [], col: [], idx: [], min: new Vector3(1e9, 1e9, 1e9), max: new Vector3(-1e9, -1e9, -1e9) };
+        chunks.set(key, c);
+      }
+      this.pushBox(c, b);
+    }
+    for (const c of chunks.values()) {
+      const m = new Mesh('chunk_' + c.key, this.scene);
+      const vd = new VertexData();
+      vd.positions = c.pos;
+      vd.normals = c.nrm;
+      vd.uvs = c.uv;
+      vd.colors = c.col;
+      vd.indices = c.idx;
+      vd.applyToMesh(m, false);
+      m.material = this.mats.get(c.vis);
+      m.parent = this.root;
+      m.isPickable = false;
+      m.receiveShadows = true;
+      m.freezeWorldMatrix();
+      m.metadata = { min: c.min, max: c.max, vis: c.vis };
+      if (c.vis === 'glass') m.alphaIndex = 10;
+      this.chunks.push(m);
+    }
+  }
+
+  private pushBox(c: Chunk, b: MapBox): void {
+    const x0 = b.min.x, y0 = b.min.y, z0 = b.min.z, x1 = b.max.x, y1 = b.max.y, z1 = b.max.z;
+    c.min.minimizeInPlaceFromFloats(x0, y0, z0);
+    c.max.maximizeInPlaceFromFloats(x1, y1, z1);
+    const s = (b.uv ?? 1) / (TEX_METRES[b.vis] ?? 4);
+    const h = y1 - y0;
+    // fake AO: darker at the base of tall surfaces and in the hold
+    const holdK = y1 < -1 ? 0.82 : 1;
+    const aoBottom = (h > 0.6 ? 0.62 : 0.85) * holdK;
+    const aoTop = holdK;
+    const face = (verts: number[][], n: number[], uvs: number[][], cols: number[]) => {
+      const base = c.pos.length / 3;
+      for (let i = 0; i < 4; i++) {
+        c.pos.push(verts[i]![0]!, verts[i]![1]!, verts[i]![2]!);
+        c.nrm.push(n[0]!, n[1]!, n[2]!);
+        c.uv.push(uvs[i]![0]!, uvs[i]![1]!);
+        const k = cols[i]!;
+        c.col.push(k, k, k, 1);
+      }
+      c.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    };
+    // +Y top
+    face([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], [0, 1, 0], [[x0 * s, z0 * s], [x0 * s, z1 * s], [x1 * s, z1 * s], [x1 * s, z0 * s]], [aoTop, aoTop, aoTop, aoTop]);
+    // -Y bottom
+    if (y0 > -6.95 || h < 0.5) face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], [[x0 * s, z0 * s], [x1 * s, z0 * s], [x1 * s, z1 * s], [x0 * s, z1 * s]], [0.55, 0.55, 0.55, 0.55]);
+    // +X
+    face([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], [1, 0, 0], [[z0 * s, y0 * s], [z0 * s, y1 * s], [z1 * s, y1 * s], [z1 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
+    // -X
+    face([[x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [x0, y0, z0]], [-1, 0, 0], [[z1 * s, y0 * s], [z1 * s, y1 * s], [z0 * s, y1 * s], [z0 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
+    // +Z
+    face([[x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [x0, y0, z1]], [0, 0, 1], [[x1 * s, y0 * s], [x1 * s, y1 * s], [x0 * s, y1 * s], [x0 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
+    // -Z
+    face([[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], [0, 0, -1], [[x0 * s, y0 * s], [x0 * s, y1 * s], [x1 * s, y1 * s], [x1 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
+  }
+
+  // ------------------------------------------------------------------ instancing helpers
+  private prepSource(part: BakedPart, materialOverride?: StandardMaterial | null): Mesh {
+    const m = part.mesh;
+    if (!m.instancedBuffers?.color) {
+      m.registerInstancedBuffer('color', 4);
+      m.instancedBuffers.color = new Color4(1, 1, 1, 1);
+    }
+    if (materialOverride) m.material = materialOverride;
+    m.receiveShadows = true;
+    return m;
+  }
+
+  private instance(part: BakedPart, parent: TransformNode, color: Color4): InstancedMesh {
+    const src = this.prepSource(part);
+    const inst = src.createInstance(src.name + '_i');
+    inst.parent = parent;
+    inst.position.setAll(0);
+    inst.instancedBuffers.color = color;
+    inst.isPickable = false;
+    return inst;
+  }
+
+  // ------------------------------------------------------------------ containers
+  private buildContainers(): void {
+    const decals = this.makeBrandDecals();
+    const cmat = this.mats.containerMat;
+    for (const kind of ['c20', 'c40', 'c20_open', 'c40_open']) {
+      for (const p of this.tpl.props.get(kind) ?? []) {
+        if (p.mat === 'container' || p.mat === 'container_frame') p.mesh.material = cmat;
+      }
+    }
+    for (const c of this.map.containers) {
+      const long = c.length > 8;
+      const kind = `${long ? 'c40' : 'c20'}${c.open ? '_open' : ''}`;
+      const parts = this.tpl.props.get(kind);
+      if (!parts) continue;
+      const node = new TransformNode('cont', this.scene);
+      node.parent = this.root;
+      node.position.set(c.x, c.y, c.z);
+      node.rotation.y = c.flip ? Math.PI : 0;
+      const probe = this.sampleLight(new Vector3(c.x, c.y + 1.3, c.z), 2.2);
+      const paint = linColor(CONTAINER_COLORS[c.color] ?? '#777777');
+      const painted = new Color4(paint.r * probe.r * 1.4, paint.g * probe.g * 1.4, paint.b * probe.b * 1.4, 1);
+      const plain = new Color4(probe.r, probe.g, probe.b, 1);
+      for (const p of parts) {
+        const col = p.mat === 'container' ? painted : p.mat === 'container_frame' ? new Color4(painted.r * 0.8, painted.g * 0.8, painted.b * 0.8, 1) : plain;
+        this.instance(p, node, col);
+      }
+      // brand decal on both long sides
+      const dec = decals[c.brand % decals.length]!;
+      for (const side of [-1, 1]) {
+        const d = dec.createInstance('brand');
+        d.parent = node;
+        d.position.set(0, CONTAINER_H * 0.58, side * (CONTAINER_W / 2 + 0.045));
+        d.rotation.y = side > 0 ? Math.PI : 0;
+        const w = long ? 6.2 : 3.4;
+        d.scaling.set(w, w * 0.25, 1);
+        d.instancedBuffers.color = new Color4(probe.r, probe.g, probe.b, 1);
+      }
+      node.freezeWorldMatrix();
+    }
+  }
+
+  private makeBrandDecals(): Mesh[] {
+    const W = 1024, H = 256;
+    const out: Mesh[] = [];
+    BRANDS.forEach((name, i) => {
+      const dt = new DynamicTexture('brand_' + i, { width: W, height: H }, this.scene, true);
+      const ctx = dt.getContext() as CanvasRenderingContext2D;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(238,238,232,0.92)';
+      ctx.font = `bold ${i % 2 ? 132 : 148}px Arial Narrow, Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(name, W / 2, H / 2 + 6);
+      // weathering: punch random holes in the paint
+      ctx.globalCompositeOperation = 'destination-out';
+      for (let k = 0; k < 900; k++) {
+        ctx.globalAlpha = Math.random() * 0.5;
+        ctx.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 7, 1 + Math.random() * 4);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      dt.hasAlpha = true;
+      dt.update();
+      const m = new StandardMaterial('brandMat' + i, this.scene);
+      m.diffuseTexture = dt;
+      m.useAlphaFromDiffuseTexture = true;
+      m.specularColor = new Color3(0.05, 0.05, 0.05);
+      m.backFaceCulling = true;
+      m.zOffset = -2;
+      m.maxSimultaneousLights = 2;
+      const plane = MeshBuilder.CreatePlane('brandPlane' + i, { size: 1 }, this.scene);
+      plane.material = m;
+      plane.position.y = HIDDEN_Y;
+      plane.registerInstancedBuffer('color', 4);
+      plane.instancedBuffers.color = new Color4(1, 1, 1, 1);
+      plane.isPickable = false;
+      out.push(plane);
+    });
+    return out;
+  }
+
+  // ------------------------------------------------------------------ props
+  private buildProps(): void {
+    for (const p of this.map.props) {
+      const parts = this.tpl.props.get(p.type);
+      if (!parts) continue;
+      const node = new TransformNode('prop_' + p.type, this.scene);
+      node.position.set(p.pos.x, p.pos.y, p.pos.z);
+      node.rotation.y = p.rotY;
+      if (p.scale) node.scaling.setAll(p.scale);
+      const probe = this.sampleLight(new Vector3(p.pos.x, p.pos.y + 0.6, p.pos.z), 1.2);
+      const col = new Color4(probe.r, probe.g, probe.b, 1);
+      const insts = parts.map((part) => this.instance(part, node, col));
+      const phys = PROP_PHYS[p.type];
+      if (p.dynamic && phys && this.q.physicsProps) {
+        // physics body node: origin at shape centre; visual offset down
+        const body = new TransformNode('dyn_' + p.type, this.scene);
+        body.position.set(p.pos.x, p.pos.y + phys.cy + 0.01, p.pos.z);
+        body.rotationQuaternion = Quaternion.RotationYawPitchRoll(p.rotY, 0, 0);
+        node.parent = body;
+        node.position.set(0, -phys.cy, 0);
+        node.rotation.y = 0;
+        this.dynamicProps.push({ type: p.type, node: body, parts: insts, half: new Vector3(...phys.half), mass: phys.mass });
+      } else {
+        node.parent = this.root;
+        node.freezeWorldMatrix();
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ lights
+  private buildLights(): void {
+    const q = this.q;
+    const fixtureMap: Record<string, string> = { flood: 'fx_flood', bulkhead: 'fx_bulkhead', hanging: 'fx_hanging', nav: 'fx_nav' };
+    const assign = new Map<Mesh, { l: Light; score: number }[]>();
+    for (const ld of this.map.lights) {
+      const pos = new Vector3(ld.pos.x, ld.pos.y, ld.pos.z);
+      let light: Light;
+      if (ld.kind === 'spot' && ld.dir) {
+        const s = new SpotLight('l', pos, new Vector3(ld.dir.x, ld.dir.y, ld.dir.z).normalize(), ld.angle ?? 1, 2, this.scene);
+        light = s;
+      } else {
+        light = new PointLight('l', pos, this.scene);
+      }
+      light.diffuse = Color3.FromHexString(ld.color);
+      light.specular = light.diffuse.scale(0.6);
+      light.intensity = ld.intensity * 1.6;
+      light.range = ld.range;
+      light.falloffType = 0;
+      this.lights.push(light);
+      if (ld.flicker) this.flicker.push({ light, base: light.intensity, t: Math.random() * 10 });
+      // which chunks does it reach
+      for (const ch of this.chunks) {
+        const md = ch.metadata as { min: Vector3; max: Vector3 };
+        const cx = Math.max(md.min.x, Math.min(pos.x, md.max.x));
+        const cy = Math.max(md.min.y, Math.min(pos.y, md.max.y));
+        const cz = Math.max(md.min.z, Math.min(pos.z, md.max.z));
+        const d = Math.hypot(cx - pos.x, cy - pos.y, cz - pos.z);
+        if (d > ld.range) continue;
+        if (!assign.has(ch)) assign.set(ch, []);
+        assign.get(ch)!.push({ l: light, score: ld.intensity * (1 - d / ld.range) });
+      }
+      // fixture mesh
+      const fx = ld.fixture && ld.fixture !== 'none' ? this.tpl.props.get(fixtureMap[ld.fixture]!) : null;
+      if (fx) {
+        const node = new TransformNode('fx', this.scene);
+        node.parent = this.root;
+        node.position.copyFrom(pos);
+        if (ld.dir) {
+          const d = new Vector3(ld.dir.x, ld.dir.y, ld.dir.z).normalize();
+          node.rotation.y = Math.atan2(d.x, d.z);
+          node.rotation.x = -Math.asin(d.y);
+        }
+        const lc = Color3.FromHexString(ld.color);
+        for (const part of fx) {
+          const isLamp = part.mat === 'lamp' || part.mat === 'lampcool';
+          this.instance(part, node, isLamp ? new Color4(lc.r * 1.2, lc.g * 1.2, lc.b * 1.2, 1) : new Color4(0.6, 0.6, 0.6, 1));
+        }
+        node.freezeWorldMatrix();
+        if (ld.fixture === 'flood' && ld.dir && q.texSize >= 512) this.makeBeam(pos, new Vector3(ld.dir.x, ld.dir.y, ld.dir.z), ld.angle ?? 1, ld.range, lc);
+      }
+      this.lamps.push({ light, base: light.intensity });
+    }
+    // keep the strongest N lights per chunk
+    for (const [ch, list] of assign) {
+      list.sort((a, b) => b.score - a.score);
+      for (const { l } of list.slice(0, q.maxLights)) l.includedOnlyMeshes.push(ch);
+    }
+    for (const l of this.lights) if (l.includedOnlyMeshes.length === 0) l.setEnabled(false);
+  }
+
+  /** Fake volumetric beam: additive cone with a soft vertical gradient. */
+  private makeBeam(pos: Vector3, dir: Vector3, angle: number, range: number, color: Color3): void {
+    const len = Math.min(range * 0.55, 22);
+    const r = Math.tan(angle * 0.45) * len;
+    const cone = MeshBuilder.CreateCylinder('beam', { height: len, diameterTop: 0.35, diameterBottom: r * 2, tessellation: 24, cap: Mesh.NO_CAP }, this.scene);
+    const dt = new DynamicTexture('beamTex', { width: 4, height: 128 }, this.scene, false);
+    const ctx = dt.getContext() as CanvasRenderingContext2D;
+    const g = ctx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, 'rgba(255,255,255,0.0)');
+    g.addColorStop(0.15, 'rgba(255,255,255,0.05)');
+    g.addColorStop(0.85, 'rgba(255,255,255,0.55)');
+    g.addColorStop(1, 'rgba(255,255,255,0.8)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 4, 128);
+    dt.update();
+    const m = new StandardMaterial('beamMat', this.scene);
+    m.emissiveColor = color.scale(0.22);
+    m.diffuseColor = Color3.Black();
+    m.specularColor = Color3.Black();
+    m.opacityTexture = dt;
+    m.alphaMode = Constants.ALPHA_ADD;
+    m.disableDepthWrite = true;
+    m.backFaceCulling = false;
+    m.disableLighting = true;
+    m.fogEnabled = true;
+    cone.material = m;
+    cone.isPickable = false;
+    const d = dir.normalize();
+    cone.position = pos.add(d.scale(len / 2));
+    const q = new Quaternion();
+    const from = new Vector3(0, -1, 0);
+    const c = Vector3.Cross(from, d);
+    q.set(c.x, c.y, c.z, 1 + Vector3.Dot(from, d)).normalize();
+    cone.rotationQuaternion = q;
+    cone.parent = this.root;
+  }
+
+  /** Approximate local lighting for instanced/dynamic objects (cached per 1 m cell). */
+  sampleLight(p: Vector3, radius = 0): Color3 {
+    const key = (Math.round(p.x) + 512) * 1048576 + (Math.round(p.y * 2) + 256) * 2048 + (Math.round(p.z) + 1024);
+    const hit = this.probeCache.get(key);
+    if (hit) return hit;
+    const base = 0.55;
+    const c = new Color3(base, base, base * 1.04);
+    for (const ld of this.map.lights) {
+      const dx = ld.pos.x - p.x, dy = ld.pos.y - p.y, dz = ld.pos.z - p.z;
+      const d = Math.hypot(dx, dy, dz);
+      if (d > ld.range + radius) continue;
+      let k = Math.max(0, 1 - Math.max(0, d - radius) / ld.range) * ld.intensity;
+      if (ld.kind === 'spot' && ld.dir) {
+        const dl = Math.hypot(ld.dir.x, ld.dir.y, ld.dir.z);
+        const cos = -(dx * ld.dir.x + dy * ld.dir.y + dz * ld.dir.z) / (d * dl + 1e-6);
+        const lim = Math.cos((ld.angle ?? 1) / 2);
+        k *= Math.max(0, Math.min(1, (cos - lim) / 0.15));
+      }
+      if (k <= 0.01) continue;
+      // occlusion test (light shouldn't leak through bulkheads)
+      if (d > 1.2) {
+        const hitT = this.world.raycast({ x: p.x, y: p.y, z: p.z }, { x: dx / d, y: dy / d, z: dz / d }, d - 0.6, 2 | 1);
+        if (hitT) k *= 0.15;
+      }
+      const lc = Color3.FromHexString(ld.color);
+      c.r += lc.r * k * 1.4;
+      c.g += lc.g * k * 1.4;
+      c.b += lc.b * k * 1.4;
+    }
+    c.r = Math.min(c.r, 2.6);
+    c.g = Math.min(c.g, 2.6);
+    c.b = Math.min(c.b, 2.6);
+    this.probeCache.set(key, c);
+    return c;
+  }
+
+  update(dt: number, flash: number): void {
+    for (const f of this.flicker) {
+      f.t += dt;
+      const on = Math.sin(f.t * 13) + Math.sin(f.t * 7.3) + Math.sin(f.t * 2.1) > -1.4;
+      f.light.intensity = on ? f.base * (0.85 + Math.random() * 0.15) : f.base * 0.08;
+    }
+    void flash;
+  }
+
+  shadowCasters(): Mesh[] {
+    return this.chunks.filter((c) => {
+      const v = (c.metadata as { vis: string }).vis;
+      return v !== 'glass' && v !== 'grate';
+    });
+  }
+}
+
+/** Top-down minimap image of the map (heights as brightness). */
+export function renderMinimap(map: MapDef, px = 512): { canvas: HTMLCanvasElement; scale: number; ox: number; oz: number } {
+  const b = map.bounds;
+  const w = b.max.x - b.min.x, d = b.max.z - b.min.z;
+  const scale = px / Math.max(w, d);
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(w * scale);
+  cv.height = Math.ceil(d * scale);
+  const ctx = cv.getContext('2d')!;
+  ctx.fillStyle = 'rgba(0,0,0,0)';
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const boxes = [...map.boxes].filter((bx) => bx.vis !== 'invisible' && bx.max.y > -0.5 && bx.max.y < 12).sort((a, c) => a.max.y - c.max.y);
+  for (const bx of boxes) {
+    const t = Math.max(0, Math.min(1, (bx.max.y + 1) / 12));
+    const g = Math.round(40 + t * 110);
+    ctx.fillStyle = bx.vis === 'rail' ? `rgba(${g + 40},${g + 30},${g},0.8)` : `rgb(${g},${g + 8},${g + 14})`;
+    ctx.fillRect((bx.min.x - b.min.x) * scale, (bx.min.z - b.min.z) * scale, Math.max(1, (bx.max.x - bx.min.x) * scale), Math.max(1, (bx.max.z - bx.min.z) * scale));
+  }
+  for (const c of map.containers) {
+    const t = Math.max(0, Math.min(1, (c.y + CONTAINER_H + 1) / 12));
+    const g = Math.round(60 + t * 120);
+    ctx.fillStyle = `rgb(${g},${g + 6},${g + 10})`;
+    ctx.fillRect((c.x - c.length / 2 - b.min.x) * scale, (c.z - CONTAINER_W / 2 - b.min.z) * scale, c.length * scale, CONTAINER_W * scale);
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+    ctx.strokeRect((c.x - c.length / 2 - b.min.x) * scale, (c.z - CONTAINER_W / 2 - b.min.z) * scale, c.length * scale, CONTAINER_W * scale);
+  }
+  return { canvas: cv, scale, ox: b.min.x, oz: b.min.z };
+}
+
+export type { LightDef };

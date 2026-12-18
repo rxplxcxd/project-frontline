@@ -1,0 +1,553 @@
+import { Client, type Room } from '@colyseus/sdk';
+import {
+  createMoveState,
+  decodeInput,
+  encodeInput,
+  getMap,
+  getOperation,
+  inputButtons,
+  INTERP_DELAY,
+  Match,
+  PROTOCOL_VERSION,
+  stepMovement,
+  type CapturePointState,
+  type CollisionWorld,
+  type DifficultyId,
+  type GameEvent,
+  type KcTag,
+  type Loadout,
+  type MapDef,
+  type ModeDef,
+  type ModeId,
+  type NetInput,
+  type NetPlayer,
+  type NetRoster,
+  type NetSnapshot,
+  type NetWelcome,
+  type PlayerInput,
+  type PlayerState,
+  type Scenario,
+} from '@frontline/game-core';
+import type { Session, Vec } from '../game/session';
+
+const STEP = 1 / 60;
+/** Event types the client predicts for its own player (server copies are dropped). */
+const PREDICTED = new Set(['shot', 'reload', 'empty', 'swap', 'move']);
+
+export interface NetJoin {
+  mode: ModeId;
+  name: string;
+  primary: string;
+  secondary: string;
+  loadouts: Record<string, Loadout>;
+  difficulty: DifficultyId;
+  look?: number;
+}
+
+interface Pending {
+  seq: number;
+  inp: PlayerInput;
+  x: number;
+  y: number;
+  z: number;
+}
+
+/**
+ * Online session: server-authoritative.
+ * - Own player: client-side prediction of movement and weapon handling, reconciled
+ *   against the server's acknowledged input sequence.
+ * - Everyone else: snapshot interpolation 100 ms in the past.
+ * - Damage, kills, score, spawns: only from the server.
+ */
+export class NetSession implements Session {
+  readonly kind = 'online' as const;
+  readonly match: Match;
+  readonly localId: string;
+  readonly difficulty: DifficultyId;
+  private snaps: NetSnapshot[] = [];
+  private events: GameEvent[] = [];
+  private pending: Pending[] = [];
+  private outbox: NetInput[] = [];
+  private seq = 0;
+  private acc = 0;
+  private prevLocal: Vec = { x: 0, y: 0, z: 0 };
+  private clockOffset: number | null = null;
+  private rtt = 0;
+  private pingTimer = 0;
+  private recv = 0;
+  private recvWindow: number[] = [];
+  private score = [0, 0];
+  private tagsNet: KcTag[] = [];
+  private pointsNet: CapturePointState[] = [];
+  private rosterEnded = false;
+  private rosterWinner = -1;
+  private rosterWinnerId: string | null = null;
+  private serverName: string;
+  private closed = false;
+  private lastSnapAt = 0;
+  onDisconnect: ((reason: string) => void) | null = null;
+
+  static async connect(url: string, opts: NetJoin): Promise<NetSession> {
+    const client = new Client(url);
+    const room = await withTimeout(
+      client.joinOrCreate('frontline', {
+        mode: opts.mode === 'training' ? 'tdm' : opts.mode,
+        difficulty: opts.difficulty,
+        name: opts.name,
+        primary: opts.primary,
+        secondary: opts.secondary,
+        loadouts: opts.loadouts,
+        look: opts.look ?? 0,
+        protocol: PROTOCOL_VERSION,
+      }),
+      9000,
+      'Server did not answer',
+    );
+    const early: { type: string; msg: unknown }[] = [];
+    const offSnap = room.onMessage('snap', (m: unknown) => early.push({ type: 'snap', msg: m }));
+    const offRoster = room.onMessage('roster', (m: unknown) => early.push({ type: 'roster', msg: m }));
+    const welcome = await withTimeout(
+      new Promise<NetWelcome>((res) => {
+        room.onMessage('welcome', (w: NetWelcome) => res(w));
+        room.send('ready', {});
+      }),
+      6000,
+      'No welcome from server',
+    );
+    offSnap();
+    offRoster();
+    const s = new NetSession(room, welcome, opts);
+    for (const e of early) if (e.type === 'roster') s.onRoster(e.msg as NetRoster);
+    for (const e of early) if (e.type === 'snap') s.onSnap(e.msg as NetSnapshot);
+    return s;
+  }
+
+  private constructor(private room: Room, w: NetWelcome, private opts: NetJoin) {
+    if (w.protocol !== PROTOCOL_VERSION) throw new Error(`Protocol mismatch (client ${PROTOCOL_VERSION}, server ${w.protocol})`);
+    const op = getOperation(w.operation);
+    if (!op) throw new Error('Unknown operation ' + w.operation);
+    const scenario: Scenario = { operation: op, teamFactions: w.teamFactions };
+    this.difficulty = (w.difficulty as DifficultyId) ?? 'regular';
+    this.match = new Match(getMap(w.map), { mapId: w.map, mode: w.mode as ModeId, botDifficulty: this.difficulty, seed: w.seed, scenario });
+    this.match.time = w.time;
+    this.localId = w.you;
+    this.serverName = w.serverName;
+    room.onMessage('snap', (m: NetSnapshot) => this.onSnap(m));
+    room.onMessage('roster', (m: NetRoster) => this.onRoster(m));
+    room.onMessage('welcome', () => {
+      /* server restarted the match: this session ends; the client returns to the menu */
+      this.rosterEnded = true;
+    });
+    room.onMessage('pong', (t: number) => {
+      const r = performance.now() - t;
+      this.rtt = this.rtt ? this.rtt * 0.8 + r * 0.2 : r;
+      room.send('rtt', Math.round(this.rtt));
+    });
+    room.onLeave((code: number) => {
+      this.closed = true;
+      if (!this.rosterEnded) this.onDisconnect?.(code === 4000 ? 'Removed for inactivity' : 'Connection to server lost');
+    });
+  }
+
+  // ------------------------------------------------------------------ Session
+  get map(): MapDef {
+    return this.match.map;
+  }
+  get mode(): ModeDef {
+    return this.match.mode;
+  }
+  get scenario(): Scenario {
+    return this.match.cfg.scenario;
+  }
+  get world(): CollisionWorld {
+    return this.match.world;
+  }
+  get players(): Map<string, PlayerState> {
+    return this.match.players;
+  }
+  /** One clock for everything (weapon timers, death cam, match clock): the local
+   *  simulation clock, continuously steered towards the server's. */
+  get time(): number {
+    return this.match.time;
+  }
+  get timeLimit(): number {
+    return this.match.timeLimit;
+  }
+  get scoreLimit(): number {
+    return this.match.scoreLimit;
+  }
+  get teamScore(): number[] {
+    return this.score;
+  }
+  get ended(): boolean {
+    return this.rosterEnded || this.closed;
+  }
+  get winner(): number {
+    return this.rosterWinner;
+  }
+  get winnerId(): string | null {
+    return this.rosterWinnerId;
+  }
+  get tags(): KcTag[] {
+    return this.tagsNet;
+  }
+  get points(): CapturePointState[] {
+    return this.pointsNet;
+  }
+
+  private serverNow(): number {
+    return this.clockOffset === null ? this.match.time : performance.now() / 1000 + this.clockOffset;
+  }
+
+  update(dt: number, input: PlayerInput): void {
+    if (this.closed) return;
+    const me = this.match.players.get(this.localId);
+    this.acc += Math.min(dt, 0.1);
+    let steps = 0;
+    let first = true;
+    while (this.acc >= STEP && steps < 6) {
+      this.acc -= STEP;
+      steps++;
+      const ni = encodeInput(++this.seq, input.fwd, input.right, input.yaw, input.pitch, inputButtons({ ...input, reload: input.reload && first }), input.slot);
+      first = false;
+      this.outbox.push(ni);
+      const inp = decodeInput(ni);
+      if (me) {
+        this.prevLocal.x = me.move.pos.x;
+        this.prevLocal.y = me.move.pos.y;
+        this.prevLocal.z = me.move.pos.z;
+        if (me.alive && !this.ended) this.match.stepPlayer(me, inp, STEP);
+        this.pending.push({ seq: ni.s, inp, x: me.move.pos.x, y: me.move.pos.y, z: me.move.pos.z });
+        if (this.pending.length > 120) this.pending.shift();
+      }
+      this.match.time += STEP;
+      for (const e of this.match.drainEvents()) {
+        // keep only predicted, own-player events; everything else is the server's call
+        if (PREDICTED.has(e.t) && 'id' in e && e.id === this.localId) this.events.push(e);
+      }
+    }
+    this.syncClock();
+    if (this.outbox.length) {
+      this.room.send('in', this.outbox);
+      this.outbox = [];
+    }
+    this.interpolateRemotes();
+    this.pingTimer -= dt;
+    if (this.pingTimer <= 0) {
+      this.pingTimer = 1;
+      this.room.send('ping', performance.now());
+    }
+  }
+
+  private syncClock(): void {
+    if (this.clockOffset === null) return;
+    const diff = this.serverNow() - this.match.time;
+    if (Math.abs(diff) > 0.75) {
+      // hard resync: shift every timer that lives on this clock
+      this.match.time += diff;
+      for (const p of this.match.players.values()) {
+        p.equipEnd += diff;
+        p.sprintEnd += diff;
+        p.deathTime += diff;
+        p.respawnAt += diff;
+        p.lastDamageTime += diff;
+        if (p.id === this.localId) p.protectUntil += diff;
+        for (const w of p.weapons) {
+          w.nextFire += diff;
+          w.reloadEnd += diff;
+        }
+      }
+    } else this.match.time += diff * 0.02;
+  }
+
+  // ------------------------------------------------------------------ network in
+  private onRoster(r: NetRoster): void {
+    const seen = new Set<string>();
+    for (const rp of r.players) {
+      seen.add(rp.id);
+      let p = this.match.players.get(rp.id);
+      if (!p) {
+        const mine = rp.id === this.localId;
+        p = this.match.addPlayer({
+          id: rp.id,
+          name: rp.name,
+          team: rp.team,
+          isBot: rp.bot,
+          primary: rp.primary,
+          secondary: rp.secondary,
+          loadouts: mine ? this.opts.loadouts : undefined,
+          look: rp.look,
+        });
+        p.alive = false;
+        p.respawnAt = Infinity;
+        p.faction = rp.faction;
+        if (!mine) p.protectUntil = Infinity; // predicted shots never deal damage locally
+      }
+      p.name = rp.name;
+      p.stats.kills = rp.kills;
+      p.stats.deaths = rp.deaths;
+      p.stats.assists = rp.assists;
+      p.stats.score = rp.score;
+    }
+    for (const id of [...this.match.players.keys()]) if (!seen.has(id)) this.match.removePlayer(id);
+    if (r.ended && !this.rosterEnded) {
+      this.rosterEnded = true;
+      this.rosterWinner = r.winner;
+      this.rosterWinnerId = r.winnerId;
+    }
+    if (r.timeLeft > 0 && this.clockOffset !== null) {
+      // keep the local clock honest against the server's
+      const est = this.match.timeLimit - r.timeLeft;
+      if (Math.abs(est - this.serverNow()) > 1) this.clockOffset = est - performance.now() / 1000;
+    }
+  }
+
+  private onSnap(s: NetSnapshot): void {
+    const now = performance.now() / 1000;
+    const off = s.t - now;
+    this.clockOffset = this.clockOffset === null ? off : this.clockOffset + (off - this.clockOffset) * 0.08;
+    this.snaps.push(s);
+    while (this.snaps.length > 30) this.snaps.shift();
+    this.score = [s.score[0], s.score[1]];
+    this.recv++;
+    this.recvWindow.push(now);
+    while (this.recvWindow.length && this.recvWindow[0]! < now - 2) this.recvWindow.shift();
+    this.lastSnapAt = now;
+    if (s.tags) this.tagsNet = s.tags.map((t) => ({ id: t.id, pos: { x: t.x, y: t.y, z: t.z }, team: t.team, victim: '', expires: Infinity }));
+    if (s.pts) this.pointsNet = s.pts;
+    const me = this.match.players.get(this.localId);
+    for (const e of s.ev) {
+      if (PREDICTED.has(e.t) && 'id' in e && e.id === this.localId) continue;
+      if (e.t === 'shot') {
+        const sh = this.match.players.get(e.id);
+        const w = sh?.weapons[sh.current];
+        if (w) w.nextFire = this.match.time + 0.07;
+      } else if (e.t === 'kill') {
+        const v = this.match.players.get(e.v);
+        if (v) {
+          v.alive = false;
+          v.hp = 0;
+          v.deathTime = this.match.time;
+          v.respawnAt = this.match.time + this.match.mode.respawnDelay;
+          v.lastKiller = e.k || null;
+        }
+        const k = this.match.players.get(e.k);
+        if (k && k.id === this.localId) {
+          k.stats.streak++;
+          k.stats.bestStreak = Math.max(k.stats.bestStreak, k.stats.streak);
+          if (e.hs) k.stats.headshots++;
+          k.stats.longest = Math.max(k.stats.longest, e.dist);
+          for (const m of e.medals) k.stats.medals[m] = (k.stats.medals[m] ?? 0) + 1;
+        }
+        if (v && v.id === this.localId) {
+          v.stats.streak = 0;
+          v.stats.deathsSinceKill++;
+        }
+      } else if (e.t === 'hit') {
+        const v = this.match.players.get(e.v);
+        if (v) v.hp = e.hp;
+        if (e.a === this.localId && me) {
+          me.stats.hits++;
+          me.stats.damage += e.dmg;
+        }
+      } else if (e.t === 'xp' && e.id === this.localId && me) {
+        me.stats.xp += e.amount;
+      } else if (e.t === 'tagTaken' && e.by === this.localId && me) {
+        me.stats.confirms++;
+      } else if (e.t === 'end') {
+        this.rosterEnded = true;
+        this.rosterWinner = e.winner;
+        this.rosterWinnerId = e.winnerId;
+      }
+      this.events.push(e);
+    }
+    // own player: authority on life, health and (when we drift) position
+    const np = s.players.find((p) => p.id === this.localId);
+    if (np && me) this.reconcile(me, np);
+  }
+
+  private reconcile(me: PlayerState, np: NetPlayer): void {
+    me.hp = np.hp;
+    if (np.al && !me.alive) {
+      // (re)spawn: take the server state wholesale
+      me.alive = true;
+      me.move = createMoveState({ x: np.x, y: np.y, z: np.z });
+      me.move.onGround = true;
+      me.yaw = np.yaw;
+      me.pitch = 0;
+      me.current = 0;
+      me.equipEnd = this.match.time + 0.35;
+      for (const w of me.weapons) {
+        w.mag = w.def.magSize;
+        w.reserve = w.def.reserve;
+        w.reloading = false;
+        w.bloom = 0;
+        w.nextFire = 0;
+      }
+      this.pending.length = 0;
+      this.events.push({ t: 'spawn', id: me.id });
+      return;
+    }
+    if (!np.al) {
+      if (me.alive) {
+        me.alive = false;
+        me.deathTime = this.match.time;
+        me.respawnAt = this.match.time + this.match.mode.respawnDelay;
+      }
+      this.pending.length = 0;
+      return;
+    }
+    // drop acknowledged inputs; compare our prediction at that input with the server
+    let at: Pending | undefined;
+    while (this.pending.length && this.pending[0]!.seq <= np.ack) at = this.pending.shift();
+    if (!at) return;
+    const err = Math.hypot(at.x - np.x, at.y - np.y, at.z - np.z);
+    const mantling = !!me.move.mantle || np.mt > 0;
+    if (err < 0.06 || (mantling && err < 1.5)) return;
+    // rewind to the server state and replay everything it has not seen yet
+    me.move.pos.x = np.x;
+    me.move.pos.y = np.y;
+    me.move.pos.z = np.z;
+    me.move.vel.x = np.vx;
+    me.move.vel.y = np.vy;
+    me.move.vel.z = np.vz;
+    me.move.onGround = np.gr === 1;
+    me.move.stance = np.st;
+    if (!np.mt) me.move.mantle = null;
+    const speed = me.weapons[me.current]!.def.moveSpeedMult;
+    for (const p of this.pending) {
+      stepMovement(me.move, { ...p.inp, sprint: p.inp.sprint && !p.inp.fire }, STEP, this.match.world, speed);
+      p.x = me.move.pos.x;
+      p.y = me.move.pos.y;
+      p.z = me.move.pos.z;
+    }
+  }
+
+  private interpolateRemotes(): void {
+    if (this.snaps.length === 0) return;
+    const rt = this.serverNow() - INTERP_DELAY;
+    let a = this.snaps[0]!;
+    let b = a;
+    for (let i = this.snaps.length - 1; i >= 0; i--) {
+      if (this.snaps[i]!.t <= rt) {
+        a = this.snaps[i]!;
+        b = this.snaps[Math.min(i + 1, this.snaps.length - 1)]!;
+        break;
+      }
+    }
+    const span = b.t - a.t;
+    const k = span > 0 ? Math.max(0, Math.min(1, (rt - a.t) / span)) : 1;
+    const amap = new Map(a.players.map((p) => [p.id, p]));
+    for (const nb of b.players) {
+      if (nb.id === this.localId) continue;
+      const p = this.match.players.get(nb.id);
+      if (!p) continue;
+      const na = amap.get(nb.id) ?? nb;
+      const jump = na.al !== nb.al || Math.abs(na.x - nb.x) + Math.abs(na.z - nb.z) > 5;
+      const t = jump ? 1 : k;
+      p.move.pos.x = na.x + (nb.x - na.x) * t;
+      p.move.pos.y = na.y + (nb.y - na.y) * t;
+      p.move.pos.z = na.z + (nb.z - na.z) * t;
+      p.move.vel.x = nb.vx;
+      p.move.vel.y = nb.vy;
+      p.move.vel.z = nb.vz;
+      p.yaw = lerpAngle(na.yaw, nb.yaw, t);
+      p.pitch = na.pit + (nb.pit - na.pit) * t;
+      const src = t < 0.5 ? na : nb;
+      p.move.stance = src.st;
+      p.move.height = src.st === 0 ? 1.8 : src.st === 1 ? 1.25 : 1.0;
+      p.move.onGround = src.gr === 1;
+      p.move.mantle = src.mt > 0 ? (p.move.mantle ?? { t: 0, dur: 1, fromX: 0, fromY: 0, fromZ: 0, toX: 0, toY: 0, toZ: 0 } as never) : null;
+      p.adsT = src.ads;
+      if (src.al && !p.alive) {
+        p.alive = true;
+        p.hp = src.hp;
+      } else if (!src.al) p.alive = false;
+      if (p.alive) p.hp = src.hp;
+      if (p.current !== src.w && src.w < p.weapons.length) {
+        p.current = src.w;
+        p.equipEnd = this.match.time + p.weapons[p.current]!.def.equipTime;
+        this.events.push({ t: 'swap', id: p.id, slot: p.current });
+      }
+      const w = p.weapons[p.current]!;
+      if (src.rl === 1 && !w.reloading) w.reloadEnd = this.match.time + w.def.reloadTime;
+      w.reloading = src.rl === 1;
+      w.mag = src.mag;
+      w.reserve = src.res;
+    }
+  }
+
+  drainEvents(): GameEvent[] {
+    const e = this.events;
+    this.events = [];
+    return e;
+  }
+
+  isEnemy(a: PlayerState, b: PlayerState): boolean {
+    return this.match.isEnemy(a, b);
+  }
+
+  ranking(): PlayerState[] {
+    return this.match.ranking();
+  }
+
+  renderPos(id: string, out: Vec): Vec {
+    const p = this.match.players.get(id);
+    if (!p) return out;
+    if (id === this.localId && p.alive) {
+      const a = this.prevLocal;
+      const k = this.acc / STEP;
+      if (Math.abs(a.x - p.move.pos.x) + Math.abs(a.z - p.move.pos.z) < 3) {
+        out.x = a.x + (p.move.pos.x - a.x) * k;
+        out.y = a.y + (p.move.pos.y - a.y) * k;
+        out.z = a.z + (p.move.pos.z - a.z) * k;
+        return out;
+      }
+    }
+    out.x = p.move.pos.x;
+    out.y = p.move.pos.y;
+    out.z = p.move.pos.z;
+    return out;
+  }
+
+  setLoadout(primary: string, secondary: string, loadouts: Record<string, Loadout>): void {
+    this.match.setLoadout(this.localId, primary, secondary, loadouts);
+    this.room.send('loadout', { primary, secondary, loadouts });
+  }
+
+  netInfo(): { ping: number; loss: number; server: string } {
+    const expected = 2 * 20;
+    const got = this.recvWindow.length;
+    const stale = performance.now() / 1000 - this.lastSnapAt > 1;
+    return { ping: Math.round(this.rtt), loss: stale ? 1 : Math.max(0, Math.min(1, 1 - got / expected)), server: this.serverName };
+  }
+
+  dispose(): void {
+    if (!this.closed) void this.room.leave(true).catch(() => undefined);
+    this.closed = true;
+  }
+}
+
+function lerpAngle(a: number, b: number, t: number): number {
+  let d = b - a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return a + d * t;
+}
+
+function withTimeout<T>(p: Promise<T>, ms: number, msg: string): Promise<T> {
+  return new Promise<T>((res, rej) => {
+    const t = setTimeout(() => rej(new Error(msg)), ms);
+    p.then(
+      (v) => {
+        clearTimeout(t);
+        res(v);
+      },
+      (e) => {
+        clearTimeout(t);
+        rej(e instanceof Error ? e : new Error(String(e)));
+      },
+    );
+  });
+}
+

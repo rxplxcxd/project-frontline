@@ -3,7 +3,7 @@
  * Transport: Colyseus room messages (msgpack) – state is sent as compact snapshots,
  * not schema patches, so prediction/interpolation stays fully under our control.
  */
-import type { GameEvent } from './match.js';
+import type { GameEvent, PlayerInput } from './match.js';
 
 export const PROTOCOL_VERSION = 1;
 export const SERVER_TICK = 30;
@@ -70,6 +70,20 @@ export interface NetRoster {
   winnerId: string | null;
 }
 
+/** Sent once after the client says 'ready' (and again if the server restarts the match). */
+export interface NetWelcome {
+  protocol: number;
+  you: string;
+  mode: string;
+  map: string;
+  seed: number;
+  operation: string;
+  teamFactions: [string, string];
+  difficulty: string;
+  time: number;
+  serverName: string;
+}
+
 export interface JoinOptions {
   name: string;
   primary: string;
@@ -77,6 +91,7 @@ export interface JoinOptions {
   loadouts: Record<string, Record<string, string>>;
   protocol: number;
   token?: string;
+  mode?: string;
 }
 
 const q = (v: number, s: number) => Math.round(v * s);
@@ -100,4 +115,33 @@ export function sanitizeInput(raw: unknown): NetInput | null {
     b: Math.round(b) & 63,
     w: w === 1 ? 1 : 0,
   };
+}
+
+/** Inverse of encodeInput. Client prediction must use the decoded (quantised) values so it matches the server bit for bit. */
+export function decodeInput(n: NetInput): PlayerInput {
+  return {
+    fwd: n.f / 100,
+    right: n.r / 100,
+    yaw: n.y / 10000,
+    pitch: n.p / 10000,
+    jump: (n.b & Btn.JUMP) !== 0,
+    crouch: (n.b & Btn.CROUCH) !== 0,
+    sprint: (n.b & Btn.SPRINT) !== 0,
+    ads: (n.b & Btn.ADS) !== 0,
+    fire: (n.b & Btn.FIRE) !== 0,
+    reload: (n.b & Btn.RELOAD) !== 0,
+    slot: n.w,
+    seq: n.s,
+  };
+}
+
+export function inputButtons(i: { jump: boolean; crouch: boolean; sprint: boolean; ads: boolean; fire: boolean; reload: boolean }): number {
+  return (i.jump ? Btn.JUMP : 0) | (i.crouch ? Btn.CROUCH : 0) | (i.sprint ? Btn.SPRINT : 0) | (i.ads ? Btn.ADS : 0) | (i.fire ? Btn.FIRE : 0) | (i.reload ? Btn.RELOAD : 0);
+}
+
+/** Server-side sanitising of a display name. */
+export function sanitizeName(raw: unknown): string {
+  const s = typeof raw === 'string' ? raw : '';
+  const clean = s.replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, 16);
+  return clean || 'Operator';
 }

@@ -416,9 +416,9 @@ export function buildBlackwater(): MapDef {
         id: 'storm_night', name: 'Storm · Night',
         sky: { top: '#05070b', horizon: '#18222c', sun: '#8aa6c9' },
         fog: { color: '#121a22', density: 0.0115 },
-        ambient: 0.38,
-        moon: { dir: { x: 0.35, y: -0.8, z: 0.45 }, color: '#9bb4d6', intensity: 0.55 },
-        rain: 1, lightning: true, wind: 1, waves: 1, exposure: 1.25,
+        ambient: 0.62,
+        moon: { dir: { x: 0.35, y: -0.8, z: 0.45 }, color: '#9bb4d6', intensity: 0.9 },
+        rain: 1, lightning: true, wind: 1, waves: 1, exposure: 1.5,
       },
       fog_dawn: {
         id: 'fog_dawn', name: 'Fog · Dawn',

@@ -1,0 +1,444 @@
+/**
+ * Procedural sound synthesis. Every sound in the game is generated here at boot –
+ * there are no recorded/downloaded samples, so there is nothing to license.
+ */
+import type { WeaponSound } from '@frontline/game-core';
+
+export const SR = 44100;
+
+export function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** One-pole/biquad-ish helpers operating on Float32Arrays. */
+function lowpass(x: Float32Array, cutoff: number): Float32Array {
+  const rc = 1 / (2 * Math.PI * cutoff);
+  const a = 1 / SR / (rc + 1 / SR);
+  let y = 0;
+  for (let i = 0; i < x.length; i++) {
+    y += a * (x[i]! - y);
+    x[i] = y;
+  }
+  return x;
+}
+function highpass(x: Float32Array, cutoff: number): Float32Array {
+  const rc = 1 / (2 * Math.PI * cutoff);
+  const a = rc / (rc + 1 / SR);
+  let py = 0, px = 0;
+  for (let i = 0; i < x.length; i++) {
+    const v = x[i]!;
+    py = a * (py + v - px);
+    px = v;
+    x[i] = py;
+  }
+  return x;
+}
+/** Resonant band-pass (state variable filter). */
+function bandpass(x: Float32Array, f: number, q: number): Float32Array {
+  const F = 2 * Math.sin((Math.PI * Math.min(f, SR / 6)) / SR);
+  const Q = 1 / q;
+  let low = 0, band = 0;
+  for (let i = 0; i < x.length; i++) {
+    const high = x[i]! - low - Q * band;
+    band += F * high;
+    low += F * band;
+    x[i] = band;
+  }
+  return x;
+}
+function noise(n: number, r: () => number): Float32Array {
+  const a = new Float32Array(n);
+  for (let i = 0; i < n; i++) a[i] = r() * 2 - 1;
+  return a;
+}
+function brown(n: number, r: () => number): Float32Array {
+  const a = new Float32Array(n);
+  let v = 0;
+  for (let i = 0; i < n; i++) {
+    v = (v + (r() * 2 - 1) * 0.02) * 0.998;
+    a[i] = v * 6;
+  }
+  return a;
+}
+function env(x: Float32Array, attack: number, decay: number, start = 0): Float32Array {
+  const a = Math.max(1, Math.floor(attack * SR));
+  const s = Math.floor(start * SR);
+  for (let i = 0; i < x.length; i++) {
+    const t = i - s;
+    if (t < 0) {
+      x[i] = 0;
+      continue;
+    }
+    const e = t < a ? t / a : Math.exp(-(t - a) / (decay * SR));
+    x[i]! *= e;
+  }
+  return x;
+}
+function mixInto(dst: Float32Array, src: Float32Array, gain = 1, offset = 0): void {
+  const o = Math.floor(offset * SR);
+  for (let i = 0; i < src.length && i + o < dst.length; i++) dst[i + o]! += src[i]! * gain;
+}
+function normalize(x: Float32Array, peak = 0.9): Float32Array {
+  let m = 0;
+  for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]!));
+  if (m > 0) for (let i = 0; i < x.length; i++) x[i]! *= peak / m;
+  return x;
+}
+/** Soft clip for punch. */
+function saturate(x: Float32Array, drive: number): Float32Array {
+  for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i]! * drive);
+  return x;
+}
+function sweep(n: number, f0: number, f1: number, decay: number, shape = 0): Float32Array {
+  const a = new Float32Array(n);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const f = f1 + (f0 - f1) * Math.exp(-t / decay);
+    ph += (2 * Math.PI * f) / SR;
+    a[i] = shape ? Math.sign(Math.sin(ph)) * 0.6 + Math.sin(ph) * 0.4 : Math.sin(ph);
+  }
+  return a;
+}
+/** Modal metal ring: sum of decaying partials. */
+function modes(n: number, freqs: number[], decays: number[], r: () => number): Float32Array {
+  const a = new Float32Array(n);
+  freqs.forEach((f, k) => {
+    const ph0 = r() * Math.PI * 2;
+    const d = decays[k] ?? decays[0]!;
+    for (let i = 0; i < n; i++) a[i]! += (Math.sin(ph0 + (2 * Math.PI * f * i) / SR) * Math.exp(-i / (d * SR))) / freqs.length;
+  });
+  return a;
+}
+
+export type Mono = Float32Array;
+
+// ------------------------------------------------------------------ weapons
+export function gunshot(s: WeaponSound, seed: number, variant: 'close' | 'distant' | 'suppressed'): Mono {
+  const r = rng(seed);
+  const tail = variant === 'distant' ? s.tail * 1.4 : variant === 'suppressed' ? 0.25 : s.tail;
+  const n = Math.floor((0.12 + tail * 1.2) * SR);
+  const out = new Float32Array(n);
+  const jitter = 0.94 + r() * 0.12;
+  if (variant === 'suppressed') {
+    mixInto(out, env(lowpass(noise(n, r), 1800 * jitter), 0.001, 0.035), 0.9);
+    mixInto(out, env(sweep(n, s.body * 1.6, s.body * 0.8, 0.02), 0.001, 0.05), 0.7);
+    mixInto(out, env(bandpass(noise(n, r), 3500, 3), 0.0005, 0.012), 0.25);
+    if (s.mech > 0) mixInto(out, env(modes(Math.floor(0.08 * SR), [2200, 3400, 5100], [0.02, 0.015, 0.01], r), 0.0005, 0.03), s.mech * 0.5, 0.012);
+    return normalize(out, 0.55);
+  }
+  if (variant === 'close') {
+    // transient crack
+    mixInto(out, env(highpass(noise(n, r), s.crack * 0.6 * jitter), 0.0003, 0.006), 1.2);
+    mixInto(out, env(bandpass(noise(n, r), s.crack * jitter, 1.4), 0.0003, 0.02), 0.9);
+    // body thump
+    mixInto(out, env(sweep(n, s.body * 3, s.body * jitter, 0.012), 0.0005, 0.06 + s.power * 0.05), 1.3 * s.power + 0.4);
+    // noisy blast
+    mixInto(out, env(lowpass(noise(n, r), 2400 * jitter), 0.0005, 0.05 + s.power * 0.06), 1.0);
+    // mechanics
+    if (s.mech > 0) mixInto(out, env(modes(Math.floor(0.12 * SR), [1800 * jitter, 2900, 4400, 6200], [0.03, 0.02, 0.015, 0.01], r), 0.0005, 0.04), s.mech * 0.35, 0.018);
+  } else {
+    mixInto(out, env(lowpass(noise(n, r), 900), 0.002, 0.08), 1.0);
+    mixInto(out, env(sweep(n, s.body * 1.5, s.body * 0.7, 0.03), 0.002, 0.12), 0.8 * s.power + 0.3);
+  }
+  // environmental tail (outdoor rumble / harbour echo)
+  const tl = lowpass(lowpass(noise(n, r), variant === 'distant' ? 500 : 1100), variant === 'distant' ? 400 : 900);
+  mixInto(out, env(tl, 0.01, tail * 0.45, 0.02), variant === 'distant' ? 1.8 : 0.9 + s.power * 0.6);
+  // slapback echo off the superstructure
+  if (variant === 'close') {
+    const echo = env(lowpass(noise(n, r), 1500), 0.002, 0.06);
+    mixInto(out, echo, 0.18, 0.11 + r() * 0.05);
+  }
+  saturate(out, variant === 'close' ? 1.6 : 1.1);
+  return normalize(out, variant === 'distant' ? 0.6 : 0.95);
+}
+
+export function dryFire(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.08 * SR);
+  const o = env(modes(n, [2400, 3800, 5200], [0.01, 0.008, 0.006], r), 0.0005, 0.02);
+  return normalize(o, 0.5);
+}
+
+export function mechSound(kind: 'magout' | 'magin' | 'bolt' | 'shell' | 'swap' | 'pump', seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.35 * SR);
+  const out = new Float32Array(n);
+  if (kind === 'magout') {
+    mixInto(out, env(modes(n, [1300, 2100, 3300], [0.02, 0.015, 0.01], r), 0.0005, 0.03), 0.7);
+    mixInto(out, env(bandpass(noise(n, r), 2500, 2), 0.01, 0.06, 0.03), 0.4);
+  } else if (kind === 'magin') {
+    mixInto(out, env(bandpass(noise(n, r), 1800, 2), 0.005, 0.04), 0.4);
+    mixInto(out, env(modes(n, [900, 1700, 2600, 4100], [0.03, 0.02, 0.015, 0.01], r), 0.0005, 0.035, 0.06), 1.0);
+  } else if (kind === 'bolt' || kind === 'pump') {
+    mixInto(out, env(modes(n, [700, 1500, 2600], [0.03, 0.02, 0.012], r), 0.0005, 0.04), 0.9);
+    mixInto(out, env(bandpass(noise(n, r), 2200, 1.5), 0.02, 0.05, 0.02), 0.5);
+    mixInto(out, env(modes(n, [900, 1900, 3100], [0.03, 0.02, 0.012], r), 0.0005, 0.04, kind === 'pump' ? 0.16 : 0.2), 1.0);
+  } else if (kind === 'shell') {
+    mixInto(out, env(bandpass(noise(n, r), 1600, 2), 0.004, 0.03), 0.5);
+    mixInto(out, env(modes(n, [1100, 2300], [0.02, 0.012], r), 0.0005, 0.025, 0.04), 0.8);
+  } else {
+    mixInto(out, env(bandpass(noise(n, r), 900, 0.8), 0.04, 0.08), 0.5);
+    mixInto(out, env(modes(n, [1600, 2700], [0.02, 0.012], r), 0.0005, 0.03, 0.12), 0.6);
+  }
+  return normalize(out, 0.55);
+}
+
+// ------------------------------------------------------------------ movement / world
+export function footstep(mat: string, seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.3 * SR);
+  const out = new Float32Array(n);
+  const j = 0.9 + r() * 0.2;
+  switch (mat) {
+    case 'metal':
+      mixInto(out, env(lowpass(noise(n, r), 700 * j), 0.002, 0.03), 0.9);
+      mixInto(out, env(modes(n, [180 * j, 420 * j, 760 * j, 1230 * j], [0.08, 0.05, 0.03, 0.02], r), 0.001, 0.06), 0.7);
+      break;
+    case 'grate':
+      for (let k = 0; k < 4; k++) mixInto(out, env(modes(Math.floor(0.08 * SR), [900 * j + k * 130, 2100 * j, 3300], [0.015, 0.01, 0.008], r), 0.0005, 0.015), 0.5, k * 0.012 + r() * 0.01);
+      mixInto(out, env(lowpass(noise(n, r), 600), 0.002, 0.03), 0.6);
+      break;
+    case 'wood':
+      mixInto(out, env(lowpass(noise(n, r), 500 * j), 0.002, 0.04), 1.0);
+      mixInto(out, env(modes(n, [140 * j, 310 * j], [0.05, 0.03], r), 0.002, 0.05), 0.6);
+      break;
+    case 'water':
+      mixInto(out, env(bandpass(noise(n, r), 1400 * j, 0.7), 0.01, 0.07), 1.0);
+      mixInto(out, env(bandpass(noise(n, r), 3000, 1), 0.02, 0.05, 0.04), 0.4);
+      break;
+    default:
+      mixInto(out, env(bandpass(noise(n, r), 900 * j, 0.6), 0.003, 0.035), 1.0);
+      mixInto(out, env(lowpass(noise(n, r), 300), 0.002, 0.03), 0.5);
+  }
+  return normalize(out, 0.5);
+}
+
+export function landThud(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.4 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(lowpass(noise(n, r), 400), 0.002, 0.07), 1);
+  mixInto(out, env(modes(n, [120, 260, 530], [0.1, 0.06, 0.04], r), 0.002, 0.1), 0.7);
+  return normalize(out, 0.6);
+}
+
+export function slideSound(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.8 * SR);
+  const o = bandpass(noise(n, r), 1200, 0.6);
+  for (let i = 0; i < n; i++) o[i]! *= Math.min(1, i / (0.04 * SR)) * Math.exp(-i / (0.35 * SR)) * (0.8 + 0.2 * Math.sin(i / 400));
+  return normalize(o, 0.4);
+}
+
+export function bulletImpact(kind: 'metal' | 'soft' | 'flesh' | 'water', seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.3 * SR);
+  const out = new Float32Array(n);
+  if (kind === 'metal') {
+    mixInto(out, env(highpass(noise(n, r), 2000), 0.0003, 0.006), 0.8);
+    mixInto(out, env(modes(n, [2100 + r() * 800, 3900 + r() * 900, 5600], [0.06, 0.04, 0.03], r), 0.0003, 0.07), 0.7);
+  } else if (kind === 'flesh') {
+    mixInto(out, env(lowpass(noise(n, r), 900), 0.001, 0.03), 1);
+    mixInto(out, env(sweep(n, 260, 110, 0.02), 0.001, 0.04), 0.6);
+  } else if (kind === 'water') {
+    mixInto(out, env(bandpass(noise(n, r), 1800, 0.8), 0.002, 0.08), 1);
+  } else {
+    mixInto(out, env(bandpass(noise(n, r), 1300, 0.7), 0.0005, 0.03), 1);
+  }
+  return normalize(out, 0.5);
+}
+
+export function whizz(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.25 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(highpass(noise(n, r), 3000), 0.0002, 0.004), 1);
+  const w = bandpass(noise(n, r), 4500, 3);
+  for (let i = 0; i < n; i++) w[i]! *= Math.sin((Math.PI * i) / n) * 0.7;
+  mixInto(out, w, 0.6, 0.01);
+  return normalize(out, 0.5);
+}
+
+// ------------------------------------------------------------------ feedback / UI
+export function tone(freqs: number[], dur: number, opts: { attack?: number; decay?: number; wave?: 'sine' | 'tri' | 'square'; gap?: number; vol?: number } = {}): Mono {
+  const n = Math.floor((dur + (opts.gap ?? 0) * freqs.length + 0.1) * SR);
+  const out = new Float32Array(n);
+  freqs.forEach((f, k) => {
+    const start = Math.floor((opts.gap ?? 0) * k * SR);
+    const len = Math.floor(dur * SR);
+    for (let i = 0; i < len && start + i < n; i++) {
+      const t = i / SR;
+      const ph = 2 * Math.PI * f * t;
+      let v = Math.sin(ph);
+      if (opts.wave === 'tri') v = (2 / Math.PI) * Math.asin(Math.sin(ph));
+      if (opts.wave === 'square') v = Math.sign(Math.sin(ph)) * 0.5;
+      const a = Math.min(1, t / (opts.attack ?? 0.003));
+      const e = Math.exp(-t / (opts.decay ?? dur / 3));
+      out[start + i]! += v * a * e * (opts.vol ?? 1);
+    }
+  });
+  return normalize(out, opts.vol ?? 0.6);
+}
+
+export function hitTick(head: boolean): Mono {
+  return head ? tone([3100, 4650], 0.09, { decay: 0.03, gap: 0.0, vol: 0.55 }) : tone([2350], 0.05, { decay: 0.012, vol: 0.5 });
+}
+export function killDing(head: boolean): Mono {
+  return head ? tone([1568, 2349, 3136], 0.32, { decay: 0.12, gap: 0.045, wave: 'tri', vol: 0.6 }) : tone([1175, 1760], 0.3, { decay: 0.11, gap: 0.05, wave: 'tri', vol: 0.55 });
+}
+export function levelUp(): Mono {
+  return tone([523, 659, 784, 1047, 1319], 0.5, { decay: 0.25, gap: 0.08, wave: 'tri', vol: 0.6 });
+}
+export function medalSting(tier: number): Mono {
+  const base = tier === 3 ? [659, 988, 1319, 1976] : tier === 2 ? [587, 880, 1175] : [784, 1175];
+  return tone(base, 0.35, { decay: 0.14, gap: 0.05, wave: 'tri', vol: 0.5 });
+}
+export function uiClick(): Mono {
+  return tone([1800], 0.03, { decay: 0.008, vol: 0.35 });
+}
+export function uiHover(): Mono {
+  return tone([2600], 0.02, { decay: 0.005, vol: 0.18 });
+}
+export function uiConfirm(): Mono {
+  return tone([880, 1320], 0.12, { decay: 0.05, gap: 0.04, wave: 'tri', vol: 0.4 });
+}
+export function denied(): Mono {
+  return tone([220, 185], 0.12, { decay: 0.06, gap: 0.06, wave: 'square', vol: 0.3 });
+}
+export function heartbeat(): Mono {
+  const n = Math.floor(0.9 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(sweep(n, 90, 45, 0.03), 0.004, 0.06), 1);
+  mixInto(out, env(sweep(n, 80, 40, 0.03), 0.004, 0.06, 0.22), 0.7);
+  return normalize(out, 0.6);
+}
+export function damageThump(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.25 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(lowpass(noise(n, r), 500), 0.001, 0.04), 1);
+  mixInto(out, env(sweep(n, 140, 60, 0.03), 0.001, 0.06), 0.8);
+  return normalize(out, 0.55);
+}
+
+// ------------------------------------------------------------------ ambience
+export function rainLoop(seconds: number, seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(seconds * SR);
+  const base = lowpass(highpass(noise(n, r), 400), 6000);
+  for (let i = 0; i < n; i++) base[i]! *= 0.35;
+  // individual drops on metal
+  for (let k = 0; k < seconds * 140; k++) {
+    const at = r() * (seconds - 0.05);
+    const d = env(modes(Math.floor(0.04 * SR), [2500 + r() * 3000, 5000 + r() * 2000], [0.006, 0.004], r), 0.0003, 0.006);
+    mixInto(base, d, 0.15 + r() * 0.25, at);
+  }
+  return loopify(normalize(base, 0.5));
+}
+export function windLoop(seconds: number, seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(seconds * SR);
+  const b = bandpass(noise(n, r), 380, 0.5);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    b[i]! *= 0.6 + 0.4 * Math.sin(t * 0.7 + Math.sin(t * 0.23) * 2);
+  }
+  return loopify(normalize(b, 0.5));
+}
+export function seaLoop(seconds: number, seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(seconds * SR);
+  const b = lowpass(brown(n, r), 700);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    b[i]! *= 0.5 + 0.5 * Math.pow(Math.max(0, Math.sin(t * 0.9 + Math.sin(t * 0.31))), 2);
+  }
+  return loopify(normalize(b, 0.6));
+}
+export function humLoop(seconds: number, seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(seconds * SR);
+  const o = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    o[i] = Math.sin(2 * Math.PI * 50 * t) * 0.5 + Math.sin(2 * Math.PI * 100 * t) * 0.25 + Math.sin(2 * Math.PI * 150.5 * t) * 0.1;
+  }
+  mixInto(o, lowpass(noise(n, r), 200), 0.4);
+  return loopify(normalize(o, 0.4));
+}
+export function thunder(seed: number, power: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(5 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(highpass(noise(n, r), 800), 0.002, 0.08), 0.5 * power);
+  const rumble = lowpass(lowpass(brown(n, r), 180), 140);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    rumble[i]! *= Math.min(1, t / 0.15) * Math.exp(-t / 1.6) * (0.7 + 0.3 * Math.sin(t * 9 + Math.sin(t * 3) * 2));
+  }
+  mixInto(out, rumble, 1.6);
+  return normalize(out, 0.9 * power);
+}
+export function creak(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(1.6 * SR);
+  const o = new Float32Array(n);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const f = 140 + Math.sin(t * 3) * 40 + r() * 10;
+    ph += (2 * Math.PI * f) / SR;
+    const pulse = Math.pow(Math.max(0, Math.sin(ph)), 12);
+    o[i] = pulse * Math.sin((Math.PI * i) / n);
+  }
+  return normalize(bandpass(o, 600, 1.2), 0.35);
+}
+export function foghorn(): Mono {
+  const n = Math.floor(3.2 * SR);
+  const o = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const a = Math.min(1, t / 0.3) * Math.min(1, (3.0 - t) / 0.6);
+    o[i] = (Math.sin(2 * Math.PI * 108 * t) + 0.6 * Math.sin(2 * Math.PI * 108.7 * t * 2) + 0.3 * Math.sin(2 * Math.PI * 216 * t * 1.5)) * Math.max(0, a);
+  }
+  return normalize(lowpass(o, 700), 0.6);
+}
+
+function loopify(x: Float32Array): Float32Array {
+  const f = Math.floor(0.25 * SR);
+  for (let i = 0; i < f; i++) {
+    const k = i / f;
+    x[i] = x[i]! * k + x[x.length - f + i]! * (1 - k);
+  }
+  return x.subarray(0, x.length - f);
+}
+
+// ------------------------------------------------------------------ reverb impulse responses
+export function impulse(kind: 'outdoor' | 'room' | 'hall' | 'corridor', seed: number): [Float32Array, Float32Array] {
+  const r = rng(seed);
+  const len = kind === 'hall' ? 2.6 : kind === 'outdoor' ? 1.8 : kind === 'corridor' ? 1.1 : 0.6;
+  const n = Math.floor(len * SR);
+  const mk = () => {
+    const a = noise(n, r);
+    const decay = kind === 'hall' ? 0.7 : kind === 'outdoor' ? 0.35 : kind === 'corridor' ? 0.25 : 0.12;
+    for (let i = 0; i < n; i++) a[i]! *= Math.exp(-i / (decay * SR));
+    if (kind === 'outdoor') {
+      // discrete echoes off containers/superstructure
+      for (let k = 0; k < 6; k++) {
+        const at = Math.floor((0.08 + r() * 0.7) * SR);
+        for (let i = 0; i < 400 && at + i < n; i++) a[at + i]! += (r() * 2 - 1) * Math.exp(-i / 80) * 0.6;
+      }
+      lowpass(a, 2500);
+    } else if (kind === 'corridor') lowpass(a, 4000);
+    return a;
+  };
+  return [mk(), mk()];
+}
