@@ -17,7 +17,8 @@
     "test:browser": "node tests/browser/smoke.mjs",
     "test:mp": "tsx tests/multiplayer/two-clients.ts",
     "test:online": "node tests/browser/online.mjs",
-    "assets": "bash scripts/build-assets.sh"
+    "assets": "bash scripts/build-assets.sh",
+    "test:touch": "node tests/browser/touch.mjs"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

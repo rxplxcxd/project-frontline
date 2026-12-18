@@ -16,7 +16,7 @@ npm run dev        # game client on http://localhost:5173
 npm run server     # optional: multiplayer server on ws://localhost:2567
 npm test           # unit tests (game-core)
 npm run test:mp    # real server + two protocol clients
-npm run build && npm run test:browser && npm run test:online   # Playwright suites
+npm run build && npm run test:browser && npm run test:touch && npm run test:online   # Playwright suites
 ```
 
 ## Documentation

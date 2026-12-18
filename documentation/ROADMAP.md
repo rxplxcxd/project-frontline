@@ -19,7 +19,7 @@ offline play, server-authoritative online prototype, PWA, automated tests.
    region tag in the Online dialog, health page.
 4. **Relevance culling** in snapshots ✅ (line of sight + earshot, per-client snapshots).
 5. Network impairment tests (100/200 ms RTT, 2 % loss) + tuning of interpolation delay.
-6. Touch-control and gamepad automated tests (Playwright touch emulation).
+6. Touch-control automated test ✅ (`npm run test:touch`); gamepad test still open.
 7. Profile import; first-time experience polish (training range prompts).
 
 ## Phase 3 — Content

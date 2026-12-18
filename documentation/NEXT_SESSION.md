@@ -14,7 +14,9 @@
    (effects, post-processing, physics) and the menu scene separately; measure first load.
 2. **Network impairment test**: extend `tests/multiplayer/two-clients.ts` with a delaying
    WebSocket proxy (100/200 ms, jitter) and check reconciliation counts stay low.
-3. **Touch test**: Playwright `hasTouch` context driving the on-screen stick/buttons.
+3. ~~Touch test~~ ✅ `npm run test:touch` (found and fixed a bug that made touch play
+   impossible). Gamepad still untested (Playwright cannot emulate one; would need a
+   `navigator.getGamepads` stub).
 4. **Dead Freight** blockout as `packages/game-core/src/maps/deadFreight.ts` using
    `MapBuilder`, then flip `available: true` in `maps/index.ts`.
 

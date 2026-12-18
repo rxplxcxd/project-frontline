@@ -14,10 +14,11 @@ npm run dev                    # client dev server (http://localhost:5173)
 npm run server                 # Colyseus server (ws://localhost:2567, GET /health)
 npm run typecheck              # tsc for core, client and server
 npm test                       # vitest unit tests (game-core simulation)
-npm run test:mp                # real server + two headless protocol clients (15 checks)
+npm run test:mp                # real server + two headless protocol clients (17 checks)
 npm run build                  # production client build (BASE=/repo/ for Pages)
-npm run test:browser           # Playwright smoke test against the build (20 checks)
-npm run test:online            # two browser clients on the real server (12+ checks)
+npm run test:browser           # Playwright smoke test against the build (22 checks)
+npm run test:touch             # emulated phone, real multi-touch (18 checks)
+npm run test:online            # two browser clients on the real server (13 checks)
 BLENDER_PY=~/.venv-blender/bin/python npm run assets   # regenerate GLBs (bpy 5.3)
 ```
 Browser tests need a prior `cd apps/game-client && BASE=/ npx vite build`.
@@ -50,5 +51,8 @@ See `documentation/TECHNICAL_ARCHITECTURE.md`.
 - Import Babylon only via `apps/game-client/src/engine/babylon.ts` (deep imports). A new Babylon
   feature may need a side-effect import there; verify with `QUALITY=ultra npm run test:browser`.
 - Springs/integrators in the client must be stable at low frame rates (sub-step them).
+- Full-screen UI layers inside `#ui` that are not interactive must set `pointer-events: none`
+  on their own class (the `#ui` default has zero specificity on purpose); `npm run test:touch`
+  fails if a layer swallows touches or clicks meant for the game.
 - Update `documentation/CURRENT_STATE.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md` and
   `NEXT_SESSION.md` at the end of every session.

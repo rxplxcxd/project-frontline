@@ -10,7 +10,8 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Typecheck (core, client, server) | `npm run typecheck` | ✅ pass |
 | Unit tests (game-core) | `npm test` | ✅ 25 / 25 |
 | Multiplayer integration (real server, 2 protocol clients) | `npm run test:mp` | ✅ 17 / 17 |
-| Browser smoke (production build, offline) | `npm run test:browser` | ✅ 21 / 21 |
+| Browser smoke (production build, offline) | `npm run test:browser` | ✅ 22 / 22 |
+| Browser touch (emulated phone, real multi-touch) | `npm run test:touch` | ✅ 18 / 18 |
 | Browser online (2 browsers + real server) | `npm run test:online` | ✅ 13 / 13 |
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
@@ -40,13 +41,24 @@ a 600-frame speed-hack burst moves only 1.01 m; malformed messages are ignored; 
 `<script>alert(1)</script>` becomes `scriptalert1scri`; protocol 0 refused (close 4002, logged
 as expected); on leave the room refills with bots.
 
-## Browser smoke (21) — `tests/browser/out/*.jpg`
+## Browser smoke (22) — `tests/browser/out/*.jpg`
 Boot to menu 4.4 s; first-run welcome; callsign saved; Gunsmith, Operators, Challenges,
 Armory, Career, Settings render; locked attachment refused with reason ("Pinpoint Reflex
 unlocks at KV-7 mastery 2"); unlocked VX-9 equipped and used in match; **faction radio line on
-first spawn**; offline TDM with 10 players; keyboard movement; firing (24 shots in 2.5 s at
+first spawn**; offline TDM with 10 players; **clicks reach the canvas through the HUD layers**; keyboard movement; firing (24 shots in 2.5 s at
 ~11 FPS); pause menu; forced match end → end screen; profile `matches` 0 → 1; back to menu;
 no uncaught page errors. Performance snapshot: 10.9 FPS, auto quality Potato, SwiftShader.
+
+## Browser touch (18) — `tests/browser/out/t*.jpg`
+Phone in landscape (844 × 390, `hasTouch`, `isMobile`), touches sent through the DevTools
+protocol so several fingers can be down at once. Boot 3.8 s; the menu fits without sideways
+scroll and is driven by taps only; touch controls detected and shown in the match (9 buttons);
+all buttons on screen, none overlapping another, **no HUD readout (score, kill feed, ammo,
+health, minimap) under a button or the resting stick**; overlays let touches reach the game;
+floating stick walks the player (1.96 m) and its knob follows the thumb; a drag on the right
+turns the view (0.63 rad); fire button shoots (30 shots); **moving and firing with two
+fingers at once**; crouch toggles, jump clears it; reload starts a reload; pause button opens
+the pause menu and hides the controls; resume brings them back; no page errors.
 
 ## Browser online (13)
 Two browser contexts join the server; each sees the other; room filled to 8; unique bot
@@ -72,11 +84,14 @@ player replaced by a bot; no page errors.
 | Deep-import build: physics component missing → boot blocked at quality ≥ Low | Ultra smoke run | register joined physics component; physics init degrades safely |
 | Unhandled pointer-lock rejection after online join | online test | handled; "click the game" hint |
 | Map card clipped / ship plan drawn as a sliver at 960 px | screenshot review | grid min width, horizontal plan |
+| **Touch play impossible**: the full-screen HUD layer swallowed every touch (stick, look, fire, pause) because `#ui > *` (ID specificity) overrode `.hud { pointer-events: none }`; the same bug stopped a click from re-capturing the mouse on desktop | touch test | zero-specificity default `:where(#ui > *)` |
+| Touch HUD: JUMP covered the ammo counter, menu buttons covered the score bar | touch screenshot | touch layout (`.touch-ui`): readouts between the thumbs, menu buttons in the corner |
 
 ## Not tested (honest gaps)
 - Real GPUs and real phones/tablets: no hardware available here. Frame-rate targets in
   TECHNICAL_ARCHITECTURE.md are unverified.
-- Touch controls and gamepad: implemented, not exercised by automated tests.
+- Gamepad: implemented, not exercised by automated tests. Touch is covered in an emulated
+  phone only (no real device, no real thumbs: comfort and reach are unverified).
 - The deployed Pages URL could not be opened from this sandbox (host not in the allowlist);
   the Actions deploy job reported success.
 - Network impairment (latency/jitter/loss) on the online path; long-session soak tests.

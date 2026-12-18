@@ -4,6 +4,9 @@ All dates 2026-12-18 (first development run). Newest first.
 
 ## 0.1.0 — vertical slice
 ### Changed
+- Touch HUD layout: ammo and health between the thumb zones, pause/scoreboard buttons in the
+  top-right corner, kill feed beside them, radio subtitles above the readouts; the ammo offset
+  follows the touch-layout size setting.
 - Server sends per-client snapshots with relevance culling (anti-ESP): out-of-sight enemies
   and their positional events are withheld; clients hide withheld players.
 - Babylon imported via deep paths through `engine/babylon.ts`: main chunk 8.06 MB → 3.34 MB
@@ -12,6 +15,8 @@ All dates 2026-12-18 (first development run). Newest first.
   instead of as a rotated sliver.
 
 ### Added
+- `npm run test:touch`: emulated phone with real multi-touch (stick, look, fire while moving,
+  crouch/jump, reload, pause, layout and overlay checks).
 - `QUALITY=ultra npm run test:browser` exercises shadows, SSAO, bloom, physics and ragdolls.
 - Faction radio chatter: voice lines as subtitles with a synthesized radio chirp (spawn, kill,
   empty-mag reload, win/lose; occasional teammate chatter).
@@ -28,6 +33,9 @@ All dates 2026-12-18 (first development run). Newest first.
   modes, factions, operations, progression, net protocol), Blackwater map as code.
 
 ### Fixed
+- Touch controls did nothing in a match: the HUD layer caught every touch (CSS specificity of
+  `#ui > *` beat `.hud { pointer-events: none }`); also stopped desktop clicks from
+  re-capturing the mouse. Toasts no longer block taps either.
 - Missing physics scene component in the deep-import build blocked boot at quality ≥ Low
   (found by the Ultra run); physics init now degrades instead of breaking boot.
 - Pointer lock refused after an online join produced an unhandled rejection; now a click hint.

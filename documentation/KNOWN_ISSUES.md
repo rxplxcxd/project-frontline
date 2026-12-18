@@ -42,7 +42,7 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   foley. CC0 sample libraries are a candidate once network access is granted.
 
 ## Testing gaps
-- 🟠 Touch controls and gamepad are implemented but not covered by automated tests or real
-  devices.
+- 🟠 Gamepad is implemented but not covered by automated tests or real devices. Touch is
+  tested in an emulated phone (`npm run test:touch`), not on real hardware.
 - 🟡 The deployed GitHub Pages URL cannot be opened from the build sandbox; deploy status is
   taken from the Actions job result.

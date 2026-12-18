@@ -37,7 +37,8 @@ html, body {
 }
 #render { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
 #ui { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
-#ui > * { pointer-events: auto; }
+/* zero-specificity default so overlays (.hud, .touch, .toasts ...) can opt out with a plain class rule */
+:where(#ui > *) { pointer-events: auto; }
 #ui .passthru { pointer-events: none; }
 button { font-family: inherit; }
 .h-cond { text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; font-stretch: condensed; }
@@ -381,13 +382,26 @@ select option { background: #111923; }
 .modal h3 { margin: 0; letter-spacing: .12em; text-transform: uppercase; }
 
 /* touch controls */
-.touch { position: absolute; inset: 0; pointer-events: none; }
+.touch { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .touch .stick { position: absolute; left: calc(40px + var(--safe-l)); bottom: calc(40px + var(--safe-b)); width: 140px; height: 140px; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); background: rgba(255,255,255,.04); pointer-events: none; opacity: .8; }
 .touch .stick i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: rgba(255,255,255,.22); border: 2px solid rgba(255,255,255,.35); }
 .touch .tbtn { position: absolute; width: 62px; height: 62px; border-radius: 50%; border: 2px solid rgba(255,255,255,.28); background: rgba(10,14,20,.38); display: grid; place-items: center; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: rgba(255,255,255,.85); pointer-events: auto; touch-action: none; }
 .touch .tbtn.on { background: rgba(255,138,61,.45); border-color: var(--accent); }
 .touch .tbtn.fire { width: 86px; height: 86px; font-size: 13px; background: rgba(255,80,60,.22); border-color: rgba(255,120,100,.5); }
 .touch .tbtn.small { width: 48px; height: 48px; font-size: 10px; }
+.touch .tbtn.corner { width: 40px; height: 40px; font-size: 14px; border-radius: 10px; background: rgba(10,14,20,.5); }
+/* Touch HUD: the bottom-left (stick) and bottom-right (button arc) belong to the thumbs,
+   so the readouts move between them and the kill feed steps left of the corner buttons. */
+.touch-ui .touch .stick { bottom: calc(64px + var(--safe-b)); }
+.touch-ui .hud .bl { bottom: calc(10px + var(--safe-b)); }
+.touch-ui .hud .hp { width: calc(200px * var(--hud-scale)); }
+.touch-ui .hud .br { right: calc(210px * var(--touch-s, 1) + 58px + var(--safe-r)); bottom: calc(8px + var(--safe-b)); }
+.touch-ui .hud .tr { right: calc(112px + var(--safe-r)); top: calc(12px + var(--safe-t)); }
+.touch-ui .hud .radio { left: 50%; bottom: calc(66px + var(--safe-b)); transform: translateX(-50%); max-width: min(280px, 36vw); }
+.touch-ui .hud .netstat { left: calc(20px + var(--safe-l)); bottom: auto; top: calc(170px + var(--safe-t)); }
+@media (max-width: 760px) {
+  .touch-ui .hud .tr { top: calc(64px + var(--safe-t)); }
+}
 
 @media (max-width: 900px) {
   .menu { grid-template-columns: 1fr; grid-template-rows: 60px auto 1fr; }

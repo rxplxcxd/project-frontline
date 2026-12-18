@@ -106,6 +106,9 @@ try {
   });
   check('offline match running', m0.players >= 6 && m0.alive, JSON.stringify(m0));
   check('match uses equipped weapon', m0.weapon === 'vx9', m0.weapon);
+  // a click on the game must reach the canvas (it re-captures the mouse); HUD layers pass through
+  const onTop = await page.evaluate(() => [[0.5, 0.5], [0.25, 0.7], [0.8, 0.3]].map(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y)?.tagName));
+  check('clicks reach the game canvas through the HUD', onTop.every((t) => t === 'CANVAS'), onTop.join(', '));
   await shot('10-match-spawn');
 
   // input: walk forward + fire (keyboard works without pointer lock; mouse fire needs lock, so use the session input path)

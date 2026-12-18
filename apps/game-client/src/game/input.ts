@@ -133,6 +133,8 @@ export class Input {
   /** Builds the on-screen touch layout. */
   buildTouch(root: HTMLElement): void {
     this.touchActive = true;
+    // lets the HUD rearrange its readouts around the thumb zones (see styles.css)
+    document.documentElement.classList.add('touch-ui');
     const ui = document.createElement('div');
     ui.className = 'touch';
     const base = document.createElement('div');
@@ -143,6 +145,7 @@ export class Input {
     this.stickBase = base;
     this.stickKnob = knob;
     const s = this.settings.touchLayout;
+    document.documentElement.style.setProperty('--touch-s', String(s));
     const btn = (id: string, label: string, right: number, bottom: number, cls = '', toggle = false) => {
       const b = document.createElement('div');
       b.className = 'tbtn ' + cls;
@@ -188,14 +191,15 @@ export class Input {
     btn('reload', 'RLD', 210, 30, 'small');
     btn('swap', 'SWAP', 150, 175, 'small');
     btn('sprint', 'RUN', 30, 260, 'small', true);
-    const pauseBtn = btn('pause', '❚❚', 20, 0, 'small');
+    // menu buttons live in the top-right corner, clear of the score bar and the thumbs
+    const pauseBtn = btn('pause', '❚❚', 0, 0, 'small corner');
     pauseBtn.style.bottom = '';
-    pauseBtn.style.top = 'calc(12px + var(--safe-t))';
-    pauseBtn.style.right = 'calc(50% - 24px)';
-    const score = btn('score', '☰', 20, 0, 'small');
+    pauseBtn.style.top = 'calc(10px + var(--safe-t))';
+    pauseBtn.style.right = 'calc(12px + var(--safe-r))';
+    const score = btn('score', '☰', 0, 0, 'small corner');
     score.style.bottom = '';
-    score.style.top = 'calc(12px + var(--safe-t))';
-    score.style.right = 'calc(50% + 34px)';
+    score.style.top = 'calc(10px + var(--safe-t))';
+    score.style.right = 'calc(60px + var(--safe-r))';
     root.appendChild(ui);
     this.touchUi = ui;
     const area = this.canvas;
