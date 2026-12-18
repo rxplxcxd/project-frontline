@@ -33,7 +33,7 @@ export class PauseMenu {
     const leave = h('button', {
       class: 'btn',
       onclick: () => {
-        const m = modal('Leave match?', [h('div', { class: 'muted' }, online ? 'You will leave the server. XP earned so far is kept by the server.' : 'Progress from this match will not be saved.')], [
+        const m = modal('Leave match?', [h('div', { class: 'muted' }, online ? 'You will leave the server. Progress from an unfinished match is not saved.' : 'Progress from this match will not be saved.')], [
           ['Stay', () => true],
           ['Leave', () => {
             this.actions.leave();

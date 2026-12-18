@@ -73,6 +73,7 @@ export class NetSession implements Session {
   private prevLocal: Vec = { x: 0, y: 0, z: 0 };
   private clockOffset: number | null = null;
   private rtt = 0;
+  private rttSamples: number[] = [];
   private pingTimer = 0;
   private recv = 0;
   private recvWindow: number[] = [];
@@ -139,8 +140,13 @@ export class NetSession implements Session {
       this.rosterEnded = true;
     });
     room.onMessage('pong', (t: number) => {
-      const r = performance.now() - t;
-      this.rtt = this.rtt ? this.rtt * 0.8 + r * 0.2 : r;
+      if (typeof t !== 'number' || !Number.isFinite(t)) return;
+      // median of the last 5 samples: one long frame (shader compile, tab switch)
+      // must not inflate the shown ping or the server's lag-compensation window
+      this.rttSamples.push(Math.max(0, performance.now() - t));
+      if (this.rttSamples.length > 5) this.rttSamples.shift();
+      const sorted = [...this.rttSamples].sort((x, y) => x - y);
+      this.rtt = sorted[sorted.length >> 1]!;
       room.send('rtt', Math.round(this.rtt));
     });
     room.onLeave((code: number) => {

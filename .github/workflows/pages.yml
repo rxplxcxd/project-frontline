@@ -29,6 +29,8 @@ jobs:
         run: npm run typecheck
       - name: Unit tests (game-core simulation)
         run: npm test
+      - name: Multiplayer test (real server, two headless clients)
+        run: npm run test:mp
       - name: Build client for Pages
         run: npm run build -w @frontline/game-client
         env:

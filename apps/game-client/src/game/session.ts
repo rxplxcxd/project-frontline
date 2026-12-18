@@ -93,7 +93,7 @@ export class LocalSession implements Session {
       const diff: DifficultyId = opts.mixedDifficulty ? DIFFICULTY_IDS[Math.max(0, Math.min(4, DIFFICULTY_IDS.indexOf(opts.difficulty) + ((i % 3) - 1)))]! : opts.difficulty;
       this.match.addPlayer({
         id: 'bot' + i,
-        name: botName(i, seed),
+        name: botName(i, seed, new Set([...this.match.players.values()].map((p) => p.name))),
         isBot: true,
         difficulty: diff,
         primary: primaries[(i + (seed & 7)) % primaries.length],

@@ -176,7 +176,8 @@ export class FrontlineRoom extends Room {
     const prim = ['kv7', 'vx9', 'm12', 'lr50', 'sr3'];
     while (total < TARGET_PLAYERS) {
       const i = this.botSeq++;
-      this.match.addPlayer({ id: `bot${i}`, name: botName(i, this.seed), isBot: true, difficulty: this.difficulty, primary: prim[i % prim.length], secondary: 'p9', look: i });
+      const taken = new Set([...this.match.players.values()].map((p) => p.name));
+      this.match.addPlayer({ id: `bot${i}`, name: botName(i, this.seed, taken), isBot: true, difficulty: this.difficulty, primary: prim[i % prim.length], secondary: 'p9', look: i });
       total++;
     }
   }

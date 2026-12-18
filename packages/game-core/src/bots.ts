@@ -49,8 +49,18 @@ const BOT_NAMES = [
   'Halloran', 'Okafor', 'Varga', 'Lindqvist', 'Moreau', 'Tanaka', 'Brennan', 'Castell', 'Ivers', 'Duarte', 'Novak', 'Sato', 'Reyes', 'Kowal',
   'Achterberg', 'Mbeki', 'Quill', 'Ferrante', 'Holm', 'Petrova', 'Dunmore', 'Arkwright', 'Vasquez', 'Nakamura', 'Calloway', 'Strand', 'Oyelaran', 'Pike',
 ];
-export function botName(i: number, seed: number): string {
-  return BOT_NAMES[(i * 7 + seed) % BOT_NAMES.length]!;
+/**
+ * Bot callsign for slot `i`. The stride (11) is coprime with the list length so the
+ * first BOT_NAMES.length slots are all distinct; `taken` skips names already in use
+ * (servers replace bots over time, so slot numbers keep growing).
+ */
+export function botName(i: number, seed: number, taken?: ReadonlySet<string>): string {
+  const n = BOT_NAMES.length;
+  for (let k = 0; k < n; k++) {
+    const name = BOT_NAMES[(((i + k) * 11 + seed) % n + n) % n]!;
+    if (!taken || !taken.has(name)) return name;
+  }
+  return `${BOT_NAMES[((i * 11 + seed) % n + n) % n]!} ${i}`;
 }
 
 export class BotBrain {
