@@ -13,6 +13,7 @@ import {
   sanitizeInput,
   sanitizeName,
   SECONDARY_IDS,
+  SERVER_TICK,
   selectScenario,
   SNAPSHOT_RATE,
   WEAPONS,
@@ -28,8 +29,8 @@ import {
   type PlayerState,
 } from '@frontline/game-core';
 
-const TICK = 1 / 60;
-const SNAP_EVERY = Math.round(60 / SNAPSHOT_RATE);
+const TICK = 1 / SERVER_TICK;
+const SNAP_EVERY = Math.round(SERVER_TICK / SNAPSHOT_RATE);
 /** Humans + bots the server keeps in a room. */
 const TARGET_PLAYERS = 8;
 const MAX_HUMANS = 8;

@@ -98,6 +98,7 @@ export class Hud {
   private lastHp = 100;
   private medalQueue: { id: string; xp: number }[] = [];
   private medalT = 0;
+  private radioEl: HTMLElement;
   showPerf = false;
 
   constructor(root: HTMLElement) {
@@ -132,6 +133,7 @@ export class Hud {
     this.feed = h('div', { class: 'tr' });
     this.center = h('div', { class: 'center-feed' });
     this.calloutEl = h('div', { class: 'callout' });
+    this.radioEl = h('div', { class: 'radio' });
     this.tagsEl = h('div', { class: 'tags' });
     this.scope = h('div', { class: 'scope' }, h('div', { class: 'mil' }), h('div', { class: 'dot' }));
     const svgNS = 'http://www.w3.org/2000/svg';
@@ -162,7 +164,7 @@ export class Hud {
     this.net = h('div', { class: 'netstat' });
     this.prot = h('div', { class: 'spawnprot' }, 'Spawn protection');
     this.board = h('div', { class: 'scoreboard panel', style: { display: 'none' } });
-    this.el = h('div', { class: 'hud' }, this.scope, this.vignette, this.flashEl, this.tagsEl, this.dmgind, this.xh, this.hm, this.reloadRing, tl, top, br, bl, this.feed, this.center, this.calloutEl, this.prot, this.perf, this.net, this.board);
+    this.el = h('div', { class: 'hud' }, this.scope, this.vignette, this.flashEl, this.tagsEl, this.dmgind, this.xh, this.hm, this.reloadRing, tl, top, br, bl, this.feed, this.center, this.calloutEl, this.radioEl, this.prot, this.perf, this.net, this.board);
     root.appendChild(this.el);
   }
 
@@ -213,6 +215,19 @@ export class Hud {
     this.center.appendChild(el);
     setTimeout(() => el.remove(), 1700);
     while (this.center.children.length > 5) this.center.firstElementChild?.remove();
+  }
+
+  /** Radio chatter subtitle (faction voice lines), bottom-left above the health bar. */
+  radio(speaker: string, text: string, color: string): void {
+    clear(this.radioEl);
+    const line = h('div', { class: 'rl' }, h('span', { class: 'who', style: { color } }, '◉ ' + speaker), h('span', { class: 'txt' }, `“${text}”`));
+    this.radioEl.appendChild(line);
+    setTimeout(() => {
+      if (this.radioEl.contains(line)) line.classList.add('out');
+    }, 3200);
+    setTimeout(() => {
+      if (this.radioEl.contains(line)) clear(this.radioEl);
+    }, 3700);
   }
 
   callout(big: string, small = '', color = ''): void {

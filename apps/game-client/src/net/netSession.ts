@@ -7,6 +7,7 @@ import {
   getOperation,
   inputButtons,
   INTERP_DELAY,
+  SERVER_TICK,
   Match,
   PROTOCOL_VERSION,
   stepMovement,
@@ -30,7 +31,7 @@ import {
 } from '@frontline/game-core';
 import type { Session, Vec } from '../game/session';
 
-const STEP = 1 / 60;
+const STEP = 1 / SERVER_TICK;
 /** Event types the client predicts for its own player (server copies are dropped). */
 const PREDICTED = new Set(['shot', 'reload', 'empty', 'swap', 'move']);
 

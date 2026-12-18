@@ -91,7 +91,10 @@ try {
   await page.click('.seg button:has-text("Recruit")');
   await page.click('.play-cta .btn.primary');
   await page.waitForFunction(() => !!window.__frontline.game, null, { timeout: 60000 });
-  await sleep(3000);
+  const radio = await page.waitForSelector('.hud .radio .rl', { timeout: 10000 }).then((e) => e.textContent()).catch(() => '');
+  check('faction radio line on first spawn', !!radio, radio);
+  await shot('09-match-radio');
+  await sleep(2500);
   const m0 = await page.evaluate(() => {
     const g = window.__frontline.game;
     const me = g.me;

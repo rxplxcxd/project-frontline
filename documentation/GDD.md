@@ -1,0 +1,90 @@
+# Game Design Document — FRONTLINE
+
+Status markers: ✅ implemented · 🟡 partial · ⬜ planned.
+
+## 1. Core loop
+Menu (operation of the week, mode, difficulty) → deploy → fight / die / respawn (3 s) →
+match end → **end screen payout** (XP bar animating through level-ups, mastery, challenges,
+credits, medals, "next goal") → play again (one click, focused) or tweak loadout.
+
+## 2. Movement ✅ (`packages/game-core/src/movement.ts`)
+| Action | Value | Notes |
+|---|---|---|
+| Walk / Sprint / Crouch | 5.3 / 7.7 / 2.9 m/s | ADS ×0.62; weapon `moveSpeedMult` applies |
+| Jump | 7 m/s, gravity 21 | air control 2.2 |
+| Slide | boost 9.8, 0.85 s, cooldown 0.55 s | needs ≥ 6 m/s; slide kills give a medal |
+| Mantle / vault | auto on ledges ≤ ~2 m while moving forward | server-validated, bots use nav links |
+| Step height | 0.55 m | stairs and kerbs without jumping |
+| Slippery decks | wet steel flag reduces friction | storm variant feel |
+
+## 3. Combat ✅ (see WEAPON_AND_COMBAT_BIBLE.md)
+Hitscan with per-weapon spread, first-shot accuracy, recoil patterns + recovery, damage
+falloff, head/leg multipliers, wall penetration by material, lag-compensated hit detection
+(server rewinds ≤ 250 ms). Feedback: hit marker, kill marker, directional damage, chromatic
+flash, kill feed, medal popups, killer health on death screen.
+
+## 4. Perspective ✅
+FPP default, TPP (over-the-shoulder, camera collision) selectable in settings. Fairness:
+the TPP camera can see around corners, so the simulation fires from the **eye**, not the camera,
+and online servers may restrict perspective per mode (`ModeDef.perspective`, currently `any`).
+
+## 5. Modes
+| Mode | State | Score limit / time |
+|---|---|---|
+| Team Deathmatch | ✅ | 50 / 10 min |
+| Free for All (podium) | ✅ | 25 / 10 min |
+| Bot Training (no limits) | ✅ | — |
+| Kill Confirmed (tags) | ✅ | 40 / 10 min |
+| Domination (A/B/C) | ✅ | 150 / 12 min |
+| Private matches | 🟡 | own server URL in the Online dialog; no invite codes yet |
+| Search & Destroy, King of the Hill, Capture the Flag | ⬜ | next modes after second map |
+
+## 6. Bots ✅ (`bots.ts`, `nav.ts`)
+Five difficulties — Recruit, Regular, Veteran, Elite, Specialist — differ in reaction time
+(0.70 → 0.19 s), aim speed and error, FOV (95° → 130°), hearing radius, headshot bias, burst
+discipline, strafing, cover use, teamwork and aggression. Bots perceive only via line of sight
+inside their FOV, gunfire/footstep hearing and teammates' callouts; **no wallhacks**. They
+navigate a generated nav grid with jump/drop/mantle links, take cover, retreat when hurt,
+and play objectives (tags, capture points). Mixed difficulty spreads ±1 level across a lobby.
+
+## 7. Progression ✅ (`progression.ts`; local profile v2)
+- **Account level** 1–100 (XP curve 1,052 → 14,174 per level at 50). Unlocks weapons
+  (M-12 at 3, LR-50 at 5, SR-3 at 8) and cosmetics (cards at 10/30, title at 50).
+- **Weapon mastery** 1–20 per weapon: attachments unlock at mastery 2–14, camos at 3/6/10/14/20.
+- **Faction reputation** for the faction you fought as; looks I–III per faction.
+- **Challenges**: daily, weekly, operation and career sets, auto-refreshing.
+- **Credits** from every match; spent in the Armory on camos, cards, titles, charms.
+- **Medals**: 27 (first blood, multi-kills, streaks, longshot, payback, avenger, comeback,
+  survivor, airborne, slide, bounty, wallbang, collateral, objective medals, "second wind").
+- **Bounty**: a 5-streak marks you; ending it pays the hunter.
+Online progression is currently applied to the local profile (see SECURITY.md §4).
+
+## 8. Fun-under-failure design
+- Respawn in 1.5–3.5 s; spawn protection that ends when you fire.
+- Death screen: killer, weapon, distance, their remaining health, your life stats, a rotating
+  tip — no long kill-cams.
+- "Second wind": after a tough life (several deaths without a kill) the next kill pays double.
+- Comeback / payback / avenger medals turn frustration into a goal.
+- End screen always shows progress and the nearest next unlock, even on a 0-kill loss
+  ("Rough match — XP and credits still count").
+
+## 9. Factions & operations ✅ (see FACTIONS_AND_OPERATIONS_BIBLE.md)
+Nine fictional factions; six operations pair two of them on a map+weather variant with a
+briefing. The scenario director rotates the featured operation weekly (`weekSeed`).
+
+## 10. UI/UX ✅
+Main menu (Play, Gunsmith, Operators, Challenges, Armory, Career, Settings) over a live 3D
+lobby scene; HUD (score bar, minimap with zone names, health, ammo, kill feed, medal toasts,
+hit markers, net stats online); pause, death and end screens; first-run welcome with callsign.
+Touch controls (stick + buttons, size slider) on touch devices. Accessibility: colour-blind
+team colours, reduced motion, camera shake slider, HUD scale, crosshair colour, toggle ADS/crouch.
+
+## 11. Destruction 🟡
+- Tier 1 ✅: physics-reactive props (barrels, crates, bottles, chairs…) knocked by bullets and
+  explosions-free impulses (client-side, cosmetic, quality ≥ Low).
+- Tier 2 ⬜: breakable glass/panels with server-synced state.
+- Tier 3 ⬜: scripted structural events per operation.
+
+## 12. Audio ✅
+3D positional synthesized SFX (gunshots by class with distance filtering, reloads, footsteps by
+surface material, impacts), weather beds per variant, faction music motifs, radio barks.

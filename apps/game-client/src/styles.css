@@ -309,6 +309,12 @@ select option { background: #111923; }
 .hud .wtag.obj { color: #fff; font-size: 13px; text-align: center; }
 .hud .wtag.obj .d { font-size: 10px; color: var(--text-dim); display: block; }
 .hud .payback { color: var(--gold) !important; }
+.hud .radio { position: absolute; left: calc(24px + var(--safe-l)); bottom: calc(104px + var(--safe-b)); max-width: min(420px, 60vw); pointer-events: none; }
+.hud .radio .rl { display: flex; flex-direction: column; gap: 2px; padding: 7px 12px; border-left: 2px solid rgba(255,255,255,.35); background: linear-gradient(90deg, rgba(8,12,18,.72), rgba(8,12,18,0)); animation: radio-in .18s ease-out; transition: opacity .45s ease, transform .45s ease; }
+.hud .radio .rl.out { opacity: 0; transform: translateX(-8px); }
+.hud .radio .who { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+.hud .radio .txt { font-size: 14px; color: #e9eef3; text-shadow: 0 1px 3px #000; }
+@keyframes radio-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 .hud .netstat { position: absolute; left: calc(20px + var(--safe-l)); bottom: calc(80px + var(--safe-b)); font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
 .hud .perf { position: absolute; right: calc(8px + var(--safe-r)); top: calc(160px + var(--safe-t)); font-family: var(--mono); font-size: 11px; color: #9fe0a8; background: rgba(0,0,0,.5); padding: 4px 6px; border-radius: 4px; white-space: pre; }
 .hud .spawnprot { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); font-size: 12px; letter-spacing: .2em; color: var(--accent-2); text-transform: uppercase; }

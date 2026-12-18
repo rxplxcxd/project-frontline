@@ -143,6 +143,7 @@ export class AudioEngine {
     this.add('medal2', () => S.medalSting(2));
     this.add('medal3', () => S.medalSting(3));
     this.add('ui_click', () => S.uiClick());
+    this.add('radio', (i) => S.radioChirp(510 + i), 2);
     this.add('ui_hover', () => S.uiHover());
     this.add('ui_confirm', () => S.uiConfirm());
     this.add('denied', () => S.denied());

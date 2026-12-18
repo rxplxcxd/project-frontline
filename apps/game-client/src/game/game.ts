@@ -79,6 +79,7 @@ export class Game {
   private tmp = { x: 0, y: 0, z: 0 };
   private startTime = performance.now();
   private hadFirstSpawn = false;
+  private radioNext = 0;
   private equipStart = 0;
   private reloadStart = 0;
   private scoreboardOn = false;
@@ -256,6 +257,20 @@ export class Game {
   }
 
   // ------------------------------------------------------------------ events
+  /**
+   * Faction radio chatter: short voice lines as subtitles with a radio chirp.
+   * Rate-limited so it stays flavour, never noise.
+   */
+  private radio(speaker: PlayerState | null | undefined, kind: 'spawn' | 'kill' | 'reload' | 'win' | 'lose', chance: number, force = false): void {
+    if (!speaker || (!force && (Math.random() > chance || performance.now() < this.radioNext))) return;
+    const f = FACTIONS[speaker.faction];
+    const lines = f?.lines[kind];
+    if (!f || !lines?.length) return;
+    this.radioNext = performance.now() + 9000;
+    this.hud.radio(`${f.voice.callsign} · ${speaker.name}`, lines[Math.floor(Math.random() * lines.length)]!, this.session.mode.teams ? 'var(--friend)' : 'var(--accent)');
+    audio.play2d('radio', 0.45 * this.settings.voice, 1, 'ui');
+  }
+
   private onEvent(ev: GameEvent): void {
     const s = this.session;
     const myId = s.localId;
@@ -366,6 +381,9 @@ export class Game {
           if (ev.medals.includes('streak5')) this.hud.callout('BOUNTY ON YOU', 'Every enemy wants your tag now', 'var(--accent)');
           if (ev.medals.includes('bounty')) this.hud.callout('BOUNTY CLAIMED', '', 'var(--gold)');
           if (me && me.stats.streak >= 3 && me.stats.streak % 3 === 0) audio.sting('streak');
+          if (!ev.medals.some((m) => m === 'first_blood' || m === 'payback' || m === 'streak5' || m === 'bounty')) this.radio(me, 'kill', 0.3);
+        } else if (k && me && k.id !== myId && s.mode.teams && k.team === me.team && ev.v !== myId) {
+          this.radio(k, 'kill', 0.14);
         }
         if (ev.v === myId) {
           this.killerId = ev.k || null;
@@ -406,6 +424,7 @@ export class Game {
           if (this.settings.tutorialHints && !this.profile.tutorialDone && this.hadFirstSpawn === false) {
             this.hud.callout(s.scenario.operation.codename, s.mode.desc);
           }
+          this.radio(me, 'spawn', 0.35, !this.hadFirstSpawn);
         }
         break;
       }
@@ -423,6 +442,7 @@ export class Game {
         if (!p) break;
         const w = p.weapons[p.current]!;
         if (ev.id === myId) {
+          if (w.mag === 0) this.radio(p, 'reload', 0.12);
           this.reloadStart = s.time;
           const dur = w.reloading ? w.reloadEnd - s.time : 2;
           if (w.def.perShellReload) {
@@ -487,8 +507,14 @@ export class Game {
         audio.play2d(mine ? 'ui_confirm' : 'denied', 0.6, 1, 'ui');
         break;
       }
-      case 'end':
+      case 'end': {
+        if (!me) break;
+        const won = s.mode.teams ? ev.winner === me.team : ev.winnerId === myId;
+        const draw = s.mode.teams && ev.winner < 0;
+        // FFA: only the winner gets a line; a podium finish is celebrated on the end screen
+        if (!draw && (s.mode.teams || won)) this.radio(me, won ? 'win' : 'lose', 1, true);
         break;
+      }
       case 'spawn' as never:
         break;
     }

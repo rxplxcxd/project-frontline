@@ -6,7 +6,8 @@
 import type { GameEvent, PlayerInput } from './match.js';
 
 export const PROTOCOL_VERSION = 1;
-export const SERVER_TICK = 30;
+/** Server simulation rate (Hz); clients predict at the same fixed step. */
+export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
 export const INPUT_RATE = 60;
 export const INTERP_DELAY = 0.1;

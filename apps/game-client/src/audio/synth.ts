@@ -301,6 +301,15 @@ export function medalSting(tier: number): Mono {
   const base = tier === 3 ? [659, 988, 1319, 1976] : tier === 2 ? [587, 880, 1175] : [784, 1175];
   return tone(base, 0.35, { decay: 0.14, gap: 0.05, wave: 'tri', vol: 0.5 });
 }
+/** Radio key-up: band-limited squelch burst plus a short two-tone roger beep. */
+export function radioChirp(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.26 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(bandpass(noise(n, r), 1700, 1.1), 0.002, 0.035), 0.8);
+  mixInto(out, tone(seed % 2 ? [1250, 950] : [950, 1250], 0.11, { decay: 0.03, gap: 0.045, wave: 'square', vol: 0.25 }), 0.45, 0.05);
+  return normalize(out, 0.42);
+}
 export function uiClick(): Mono {
   return tone([1800], 0.03, { decay: 0.008, vol: 0.35 });
 }
