@@ -1,0 +1,298 @@
+{
+  "generator": "tools/branding/build_brand.py",
+  "masters": [
+    "branding/source/frontline-icon-source.png",
+    "branding/source/frontline-banner-source.png"
+  ],
+  "license": "owner-supplied artwork (PROJECT: FRONTLINE identity)",
+  "files": [
+    {
+      "path": "apps/game-client/public/icons/icon-1024.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 759588,
+      "sha256": "f32cb7c4d52fbfcea76659b894e8cd6ff6479ae5f295b1960204a2efae107e20"
+    },
+    {
+      "path": "apps/game-client/public/icons/icon-512.png",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 199841,
+      "sha256": "4eb412b5c5d4102258357bdca20c8e24040f84f40a0116c46626a65785117917"
+    },
+    {
+      "path": "apps/game-client/public/icons/icon-384.png",
+      "size": [
+        384,
+        384
+      ],
+      "bytes": 110468,
+      "sha256": "88d4386bbd05012b8ea495bbf3d57911379d612ef5581a5d0f43a92705d6c961"
+    },
+    {
+      "path": "apps/game-client/public/icons/icon-256.png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 51182,
+      "sha256": "22d8570c0b465487effc1000e96bc917f1123cf5125b4f129af28f227a616a3a"
+    },
+    {
+      "path": "apps/game-client/public/icons/icon-192.png",
+      "size": [
+        192,
+        192
+      ],
+      "bytes": 30831,
+      "sha256": "90c0bd53047b7a442dce512c32504850bf6fb62b520ba4cd09454c7b972594e0"
+    },
+    {
+      "path": "apps/game-client/public/icons/icon-144.png",
+      "size": [
+        144,
+        144
+      ],
+      "bytes": 19227,
+      "sha256": "8f70f74816dbd32ee629dcb9ab4e0e140b03a533615a8e77850b330625626cb0"
+    },
+    {
+      "path": "apps/game-client/public/icons/icon-96.png",
+      "size": [
+        96,
+        96
+      ],
+      "bytes": 10075,
+      "sha256": "883af12168fb4bfa8c0365ffe36622c329a575a4ecb28134b616175906a82439"
+    },
+    {
+      "path": "apps/game-client/public/icons/icon-maskable-512.png",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 124419,
+      "sha256": "11adc6a33bcc6806beb68d7d34cc669140e22b44dbac26f93877ce014259b7a4"
+    },
+    {
+      "path": "apps/game-client/public/icons/icon-maskable-192.png",
+      "size": [
+        192,
+        192
+      ],
+      "bytes": 19877,
+      "sha256": "97a1bdf98a2de513387e988c85f7889172f94ef1ec12aebc43008e3f9eaca10e"
+    },
+    {
+      "path": "apps/game-client/public/icons/apple-touch-icon.png",
+      "size": [
+        180,
+        180
+      ],
+      "bytes": 23575,
+      "sha256": "e7467ee5f215312dc7ba313c5cc32f1a8cada7db81489148dd12f221e9a8a61d"
+    },
+    {
+      "path": "apps/game-client/public/icons/apple-touch-icon-167.png",
+      "size": [
+        167,
+        167
+      ],
+      "bytes": 20859,
+      "sha256": "44e3bfc5c616204f8717b1a112331dce222a28b279b63832c18a0685d13c23f7"
+    },
+    {
+      "path": "apps/game-client/public/icons/apple-touch-icon-152.png",
+      "size": [
+        152,
+        152
+      ],
+      "bytes": 17811,
+      "sha256": "f2f99af27c473305dfa56236dcd77a997084f00a2142453cae3cb7a018016014"
+    },
+    {
+      "path": "apps/game-client/public/icons/favicon-16.png",
+      "size": [
+        16,
+        16
+      ],
+      "bytes": 774,
+      "sha256": "a27a615ecb95d01124185e4c2fdef41fbe60953e82c6de1bcec87cee252770dd"
+    },
+    {
+      "path": "apps/game-client/public/icons/favicon-32.png",
+      "size": [
+        32,
+        32
+      ],
+      "bytes": 2073,
+      "sha256": "ee8d10dcc5dcfa16c6fe86f14dc27eac785811caf53f0ae0900b7d91646902ca"
+    },
+    {
+      "path": "apps/game-client/public/icons/favicon-48.png",
+      "size": [
+        48,
+        48
+      ],
+      "bytes": 3781,
+      "sha256": "f463f6d46fe71a62a6ddea6113cfca10ba08e66970fc7f18c0563b4ea8584314"
+    },
+    {
+      "path": "apps/game-client/public/favicon.ico",
+      "size": [
+        64,
+        64
+      ],
+      "bytes": 12867,
+      "sha256": "739be5062cef3b298eadc4e4fbc032d8f266e86366bf3303128e2562aff68996"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-banner-2172.webp",
+      "size": [
+        2172,
+        724
+      ],
+      "bytes": 60434,
+      "sha256": "ea0c3616308b69de48696a5cd244eaad71f8c104eb3417f7590ba9c0ebf57d0a"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-banner-1600.webp",
+      "size": [
+        1600,
+        533
+      ],
+      "bytes": 41514,
+      "sha256": "f9ffbf3247020e1b30308b66ccbb85c65535a8ca03744ecdf1c9ac157def2c8b"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-banner-1280.webp",
+      "size": [
+        1280,
+        427
+      ],
+      "bytes": 31604,
+      "sha256": "c931e7e2a63a826382107e66495a9a2b511ac297d310650fc0210e538768638b"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-banner-960.webp",
+      "size": [
+        960,
+        320
+      ],
+      "bytes": 22128,
+      "sha256": "9e72db8ce89f0b91496ec1f6f320e7d4845fd0b2aebbfc8e1ad020705fa42744"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-banner-640.webp",
+      "size": [
+        640,
+        213
+      ],
+      "bytes": 13926,
+      "sha256": "bd87882e9b93e9848ebc7805462961d3e9ccbe13aebea7fbd57c1e4373a171c3"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-banner-master.png",
+      "size": [
+        2172,
+        724
+      ],
+      "bytes": 881741,
+      "sha256": "453514e69ab161ee8df71d11353e6cbda84b6a5d8158cebbb7d97381cee021f6"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-banner-transparent-1600.png",
+      "size": [
+        1600,
+        533
+      ],
+      "bytes": 510390,
+      "sha256": "d173df6f5fccedaac3f44c896babb096821b0f803a90613988613a088bdb275b"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-banner-transparent-960.png",
+      "size": [
+        960,
+        320
+      ],
+      "bytes": 200625,
+      "sha256": "f4f9499dd5583b80276cc510117b1d357b9c8ed0ce67958ff836c5d217aa4483"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-banner-transparent-1280.webp",
+      "size": [
+        1280,
+        427
+      ],
+      "bytes": 137252,
+      "sha256": "6416e6bd0ddbb5052517ccad3c4c730b23ced56d49422b5a0b75ac6612ac7a70"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-wordmark-1200.png",
+      "size": [
+        1200,
+        224
+      ],
+      "bytes": 161467,
+      "sha256": "f82dfa29244de505488a99e7cc92dac5ab602815b62c19a2a4a18ca0d6226f7f"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-wordmark-640.png",
+      "size": [
+        640,
+        119
+      ],
+      "bytes": 57047,
+      "sha256": "dc151d4546f055547049166ca0f30666451d586bf6b6ac23edc5bb2cb57e7e17"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-wordmark-320.png",
+      "size": [
+        320,
+        60
+      ],
+      "bytes": 20814,
+      "sha256": "4f86b19d18e3fa980387355b83612bc92ab0993dcbf3f8420f8e6928bee1d046"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-wordmark-640.webp",
+      "size": [
+        640,
+        119
+      ],
+      "bytes": 27476,
+      "sha256": "0941410d2cb1d97a51608d741bb8ac9d01393430ca960a13c9e9cc26f6456390"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-logo-compact-800.webp",
+      "size": [
+        800,
+        149
+      ],
+      "bytes": 11060,
+      "sha256": "b144ad1073b759ba310dc58aa027cf9b61b1e2f73de8750633017b36aae54f4d"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-logo-compact-400.webp",
+      "size": [
+        400,
+        75
+      ],
+      "bytes": 5458,
+      "sha256": "e6eb02a81182c29e04e03d04a81411a44e2bdf08569dc3756294fa30aacc1499"
+    },
+    {
+      "path": "apps/game-client/public/brand/frontline-og-1200x630.png",
+      "size": [
+        1200,
+        630
+      ],
+      "bytes": 270980,
+      "sha256": "218f9d9df0409c7223ec7aa31fafe768a4fe8d5f681bd28b0da11a19b0451f6f"
+    }
+  ]
+}

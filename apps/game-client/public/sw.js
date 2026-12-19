@@ -6,7 +6,7 @@ const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
 const CACHE = 'frontline-' + VERSION;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icons/icon.svg']).catch(() => undefined)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './favicon.ico', './icons/icon-192.png', './brand/frontline-banner-transparent-1280.webp']).catch(() => undefined)));
   self.skipWaiting();
 });
 

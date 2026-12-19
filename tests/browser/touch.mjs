@@ -421,6 +421,58 @@ try {
   const resumed = await page.evaluate(() => ({ paused: window.__frontline.game.isPaused, touch: getComputedStyle(document.querySelector('.touch')).display }));
   check('resume brings the controls back', !resumed.paused && resumed.touch !== 'none', JSON.stringify(resumed));
 
+  // scoreboard: a tap opens it, every gameplay control goes away and nothing fires underneath;
+  // the ✕ (the same button) or a tap on the board closes it and the controls come back
+  const visibleControls = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.touch > *')]
+        .filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(document.querySelector('.touch')).display !== 'none' && e.getBoundingClientRect().width > 0)
+        .map((e) => e.dataset.id ?? e.className.split(' ')[0]),
+    );
+  const sb0 = await state();
+  await tapBtn('.touch .tbtn[data-id="score"]');
+  await sleep(700);
+  const board = await page.evaluate(() => {
+    const b = document.querySelector('.scoreboard');
+    const r = b.getBoundingClientRect();
+    return { shown: getComputedStyle(b).display !== 'none', ui: document.documentElement.dataset.ui, rows: b.querySelectorAll('tr').length, me: !!b.querySelector('tr.me'), fits: r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1 };
+  });
+  const onBoard = await visibleControls();
+  check('scoreboard button opens the scoreboard (highlighted own row, fits the screen)', board.shown && board.ui === 'SCOREBOARD_OPEN' && board.rows > 3 && board.me && board.fits, JSON.stringify(board));
+  check('every gameplay control hidden under the scoreboard (only its ✕ stays)', onBoard.length === 1 && onBoard[0] === 'score', onBoard.join(', '));
+  await shot('t06-scoreboard');
+  // a finger where the fire button was must not shoot, the stick must not move the player
+  await down(3, fire.x, fire.y);
+  await down(1, stick.x, stick.y);
+  await move(1, stick.x + 50, stick.y - 40);
+  await sleep(1500);
+  const sb1 = await state();
+  await up(3);
+  await up(1);
+  check('no shooting or moving while the scoreboard is open', sb1.shots === sb0.shots && Math.hypot(sb1.pos.x - sb0.pos.x, sb1.pos.z - sb0.pos.z) < 0.2, `shots +${sb1.shots - sb0.shots}, moved ${Math.hypot(sb1.pos.x - sb0.pos.x, sb1.pos.z - sb0.pos.z).toFixed(2)} m`);
+  // open / close repeatedly, closing both ways
+  let cycles = 0;
+  for (let i = 0; i < 3; i++) {
+    if (i > 0) {
+      await tapBtn('.touch .tbtn[data-id="score"]');
+      await sleep(400);
+    }
+    if (i % 2 === 0) await tapBtn('.touch .tbtn[data-id="score"]');
+    else await page.locator('.scoreboard').tap();
+    await sleep(500);
+    const closed = await page.evaluate(() => getComputedStyle(document.querySelector('.scoreboard')).display === 'none' && document.documentElement.dataset.ui === 'NORMAL_GAMEPLAY');
+    if (closed) cycles++;
+  }
+  const back = await visibleControls();
+  check('scoreboard opens and closes repeatedly (button and tap on the board)', cycles === 3, `${cycles}/3 closed`);
+  check('closing the scoreboard restores every control', back.includes('fire') && back.includes('jump') && back.includes('stick') && back.length >= 8, back.join(', '));
+  const sb2 = await state();
+  await down(3, fire.x, fire.y);
+  await sleep(1200);
+  await up(3);
+  const sb3 = await state();
+  check('fire works again after the scoreboard closed', sb3.shots > sb2.shots, `${sb3.shots - sb2.shots} shots`);
+
   check('no uncaught page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } catch (e) {
   check('unexpected error', false, e && e.stack ? e.stack : String(e));

@@ -330,6 +330,7 @@ export class Hud {
     this.board.style.display = on ? '' : 'none';
     if (!on) return;
     clear(this.board);
+    this.board.onclick = () => this.onBoardClose?.();
     this.board.appendChild(h('h3', { style: { margin: '0 0 6px', letterSpacing: '.16em' } }, title));
     const table = (list: PlayerState[]) => {
       const t = h('table', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Name'), h('th', {}, 'Score'), h('th', {}, 'K'), h('th', {}, 'D'), h('th', {}, 'A'), h('th', {}, 'Streak'), h('th', {}, '')));
@@ -348,7 +349,11 @@ export class Hud {
         this.board.appendChild(table(rows.filter((p) => p.team === team)));
       }
     } else this.board.appendChild(table(rows));
+    this.board.appendChild(h('div', { class: 'close-hint' }, 'Tap to close'));
   }
+
+  /** Touch: the open scoreboard was tapped (it closes). */
+  onBoardClose: (() => void) | null = null;
 
   // ------------------------------------------------------------------ per frame
   update(f: HudFrame, dt: number, perfText: string, netText: string): void {

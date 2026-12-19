@@ -123,6 +123,21 @@ try {
   check('firing consumes ammo / counts shots', shots > 0, `${shots} shots`);
   await shot('11-match-firing');
 
+  // scoreboard (desktop: held Tab): shown while held, no shooting behind it
+  const tab = await page.evaluate(async () => {
+    const g = window.__frontline.game;
+    const inp = g.input;
+    const orig = inp.poll.bind(inp);
+    const s0 = g.me.stats.shots;
+    inp.poll = () => ({ ...orig(), scoreboard: true, fire: true });
+    await new Promise((r) => setTimeout(r, 1500));
+    const open = { ui: document.documentElement.dataset.ui, shown: getComputedStyle(document.querySelector('.scoreboard')).display !== 'none', shots: g.me.stats.shots - s0 };
+    inp.poll = orig;
+    await new Promise((r) => setTimeout(r, 800));
+    return { ...open, after: document.documentElement.dataset.ui, hidden: getComputedStyle(document.querySelector('.scoreboard')).display === 'none' };
+  });
+  check('Tab shows the scoreboard and blocks firing; release closes it', tab.ui === 'SCOREBOARD_OPEN' && tab.shown && tab.shots === 0 && tab.after === 'NORMAL_GAMEPLAY' && tab.hidden, JSON.stringify(tab));
+
   // pause
   await page.evaluate(() => window.__frontline.game.setPaused(true));
   await sleep(600);

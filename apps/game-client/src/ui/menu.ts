@@ -118,7 +118,7 @@ export class Menu {
     const title = COSMETICS.find((c) => c.id === p.equippedTitle)?.name ?? '"Fresh Off the Boat"';
     const sc = selectScenario(this.mapId, this.playMode);
     this.top.append(
-      h('div', { class: 'logo' }, h('span', {}, 'PROJECT'), h('b', {}, 'FRONTLINE')),
+      h('div', { class: 'logo', title: 'PROJECT: FRONTLINE' }, h('img', { src: `${import.meta.env.BASE_URL}brand/frontline-wordmark-320.png`, srcset: `${import.meta.env.BASE_URL}brand/frontline-wordmark-320.png 1x, ${import.meta.env.BASE_URL}brand/frontline-wordmark-640.webp 2x`, alt: 'FRONTLINE', width: '320', height: '59', draggable: 'false' })),
       h('span', { class: 'chip accent', title: sc.operation.briefing }, '● ' + sc.operation.codename),
       h('div', { class: 'spacer' }),
       h('div', { class: 'currency', title: 'Credits — earned by playing. Never sold for real money.' }, h('i', { class: 'coin' }), p.credits.toLocaleString()),
@@ -146,7 +146,7 @@ export class Menu {
     this.navEl.appendChild(h('div', { class: 'nav-foot' },
       `v${safe(() => __VERSION__, '0.0.0')} · ${safe(() => __COMMIT__, 'dev').slice(0, 7)}`, h('br'),
       `Build ${safe(() => __BUILD_TIME__, '').slice(0, 16).replace('T', ' ')}`, h('br'),
-      'All art, audio & code original/procedural.', h('br'),
+      'Original, CC0 and CC BY assets: see Settings → Credits.', h('br'),
       'No real-money purchases.',
     ));
   }

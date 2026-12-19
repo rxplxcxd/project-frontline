@@ -10,7 +10,7 @@ Policy: `documentation/ASSET_PIPELINE.md`. Last audit: 2026-12-19.
 | 3D models (GLB) | 1 (`props_ext`: 3 vehicles, 6 gear props, 10 nature props) | 3dassets.dev CC0 models (AI-generated), converted by `blender/importers/ext_props.py` | CC0 1.0 |
 | 3D models (GLB) | 1 of 20 (`operator_ubc`) | body and 14 animation clips from Quaternius UBC + UAL, clothing and gear fitted by `blender/importers/operator_ubc.py` | CC0 1.0 (body, clips) + project-original (gear) |
 | 3D models (GLB) | 4 of 20 (`w_kv7`, `a_ranger`, `a_vgrip`, `a_suppressor`) | cut from “AR-15 3D Model – Game-Ready Rifle Asset” by Ace 3D via `blender/importers/ar15.py` | CC BY 4.0 (attribution in-game: Settings → Credits) |
-| Icons | 3 (SVG + 2 PNG) | hand-written SVG, rasterised locally | project-original |
+| Brand (app icon, favicon, banner, wordmark) | 32 files from 2 masters (`branding/source/`), see `branding/brand-manifest.json` and `documentation/DESIGN_SYSTEM.md` | owner-supplied artwork (2026-12-19), resized / masked / keyed by `tools/branding/build_brand.py` | project-owned (owner's own identity, not third-party) |
 | Icons (UI) | 22 SVG from the Nieobie Game Icon Pack (copied unchanged) + 2 own stance icons (`apps/game-client/src/ui/icons/`), see `SOURCE.md` there | Nieobie / own | CC0 1.0 |
 | Interface sounds | 11 WAV (`apps/game-client/public/audio/ui/`), see `SOURCE.md` there | Kenney Interface Sounds, Kenney 51 UI SFX (OpenGameArt) | CC0 1.0 |
 | Textures (scans) | 6 sets × 2 sizes + 2 detail maps + 4 terrain layers × 2 sizes (`public/assets/textures/`) | Poly Haven photo scans, resized and packed by `tools/asset-manager/prep_textures.py` (terrain: diffuse only, resized) | CC0 1.0 |

@@ -1,6 +1,7 @@
 import type { Settings } from '../core/store';
 import { activeSlot, buttonRect, TOUCH_BUTTONS, touchFace, type TouchButtonDef, type TouchLayoutSlot } from '../ui/touchLayout';
 import { icon } from '../ui/icons';
+import { uiState } from '../ui/uiState';
 import { detectProfile, resolveBinds, resolvePadBinds, stickVector, type Action, type InputProfile, type PadBinds } from './controls';
 
 /** Raw control state for one frame. Aim and stance toggles are resolved by AimController / StanceController. */
@@ -24,7 +25,10 @@ export interface Buttons {
   slot: number; // -1 none
   melee: boolean;
   inspect: boolean;
+  /** Scoreboard held (keyboard Tab, gamepad Back): shown while held. */
   scoreboard: boolean;
+  /** Scoreboard button tapped (touch): opens it, the next tap closes it. */
+  scoreboardTap: boolean;
   pause: boolean;
   perspective: boolean;
   interact: boolean;
@@ -100,6 +104,12 @@ export class Input {
       padActive: false,
     });
     this.refreshBinds();
+    // an overlay that takes the screen takes the controls with it: hide them and let go of every
+    // finger on them, so nothing stays pressed underneath (and fires when the overlay closes)
+    uiState.onChange(() => {
+      if (uiState.rules.controls !== 'all') this.releaseTouches();
+      this.applyTouchVisibility();
+    });
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
       const t = (e.target as HTMLElement)?.tagName;
@@ -344,7 +354,7 @@ export class Input {
     }
     // menu buttons live in the top-right corner, clear of the score bar and the thumbs
     const corner = (id: string, ico: string, aria: string, top: number, right: number) => {
-      const b = this.makeButton({ id, label: aria, d: 44, kind: id === 'score' ? 'hold' : 'tap', side: 'r', x: 0, y: 0, cls: 'small corner' }, ui, [icon(ico)]);
+      const b = this.makeButton({ id, label: aria, d: 44, kind: 'tap', side: 'r', x: 0, y: 0, cls: 'small corner' }, ui, [icon(ico)]);
       b.style.top = `calc(${top}px + var(--safe-t))`;
       b.style.right = `calc(${right}px + var(--safe-r))`;
       return b;
@@ -518,8 +528,14 @@ export class Input {
   }
 
   private applyTouchVisibility(): void {
-    const show = this.touchWanted && this.touchActive;
-    if (this.touchUi) this.touchUi.style.display = show ? '' : 'none';
+    const rules = uiState.rules;
+    const show = this.touchWanted && this.touchActive && rules.controls !== 'none';
+    if (this.touchUi) {
+      this.touchUi.style.display = show ? '' : 'none';
+      // 'own': only the overlay's own button stays (it closes the overlay)
+      this.touchUi.classList.toggle('own-only', rules.controls === 'own');
+      for (const [id, el] of this.btnEls) el.classList.toggle('own', rules.controls === 'own' && id === rules.own);
+    }
     // lets the HUD rearrange its readouts around the thumb zones (see styles.css)
     document.documentElement.classList.toggle('touch-ui', this.touchActive);
     // Settings → Controls names the profile in use; the tests read it too
@@ -571,6 +587,7 @@ export class Input {
       melee: btn(m.melee),
       inspect: edge(m.inspect),
       scoreboard: btn(m.scoreboard),
+      scoreboardTap: false,
       pause: edge(m.pause),
       perspective: edge(m.perspective),
       interact: edge(m.interact),
@@ -615,6 +632,7 @@ export class Input {
       melee: held('melee'),
       inspect: tap('inspect'),
       scoreboard: held('scoreboard'),
+      scoreboardTap: false,
       pause: tap('pause'),
       perspective: tap('perspective'),
       interact: tap('interact'),
@@ -648,7 +666,7 @@ export class Input {
       b.interact ||= T.has('T_interact');
       b.perspective ||= T.has('T_perspective');
       b.pause ||= T.has('T_pause');
-      b.scoreboard ||= down('score');
+      b.scoreboardTap ||= T.has('T_score');
       b.map ||= T.has('T_map');
       if (this.touchActive) b.device = 'touch';
       // jumping or a stance change ends a sprint lock
@@ -684,6 +702,21 @@ export class Input {
     this.lookX = 0;
     this.lookY = 0;
     return r;
+  }
+
+  /** Lets go of every finger on the controls (stick, look, buttons); toggles keep their state. */
+  releaseTouches(): void {
+    for (const id of this.presses.keys()) this.btnEls.get(id)?.classList.remove('press');
+    this.presses.clear();
+    this.lookTouches.clear();
+    for (const k of [...this.pressed]) if (k.startsWith('T_')) this.pressed.delete(k);
+    this.stickId = null;
+    this.stickMove = { x: 0, y: 0 };
+    this.stickSprint = false;
+    this.stickLockArmed = false;
+    if (this.knobEl) this.knobEl.style.transform = '';
+    this.stickEl?.classList.remove('active', 'sprint', 'armed');
+    this.placeStick();
   }
 
   resetToggles(): void {

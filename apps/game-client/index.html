@@ -3,14 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b1016" />
+    <meta name="theme-color" content="#000000" />
     <meta name="description" content="PROJECT: FRONTLINE — a browser-based tactical arena shooter set in the fictional harbour city of Port Meridian." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FRONTLINE" />
+    <meta name="application-name" content="FRONTLINE" />
+    <meta property="og:title" content="PROJECT: FRONTLINE" />
+    <meta property="og:image" content="./brand/frontline-og-1200x630.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" href="./icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="./icons/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon-167.png" sizes="167x167" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon-152.png" sizes="152x152" />
+    <link rel="preload" href="./brand/frontline-banner-transparent-1280.webp" as="image" type="image/webp" />
     <title>PROJECT: FRONTLINE</title>
   </head>
   <body>
@@ -18,7 +28,7 @@
     <div id="ui"></div>
     <div id="boot" class="boot">
       <div class="boot-inner">
-        <div class="boot-logo"><span>PROJECT</span><b>FRONTLINE</b></div>
+        <img class="boot-banner" src="./brand/frontline-banner-transparent-1280.webp" alt="PROJECT: FRONTLINE" width="1280" height="427" decoding="async" />
         <div class="boot-sub">PORT MERIDIAN</div>
         <div class="boot-bar"><i id="boot-fill"></i></div>
         <div class="boot-status" id="boot-status">Booting…</div>

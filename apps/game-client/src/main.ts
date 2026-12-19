@@ -230,7 +230,11 @@ async function deployTo(mapId: string, codename: string): Promise<void> {
   const track = document.createElement('div');
   track.className = 'bar';
   track.appendChild(bar);
-  el.append(title, sub, track, label);
+  const mark = document.createElement('img');
+  mark.className = 'deploy-mark';
+  mark.src = `${import.meta.env.BASE_URL}brand/frontline-wordmark-640.webp`;
+  mark.alt = 'FRONTLINE';
+  el.append(mark, title, sub, track, label);
   ui.appendChild(el);
   await new Promise((r) => requestAnimationFrame(() => r(null)));
   try {

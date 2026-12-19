@@ -23,7 +23,8 @@
     "test:island": "node tests/browser/island.mjs",
     "validate:wheels": "${BLENDER_PY:-python3} -I blender/tools/validate_wheels.py && python3 tools/vehicles/wheel_sheets.py",
     "test:controls": "node tests/browser/controls.mjs",
-    "test:tracers": "node tests/browser/tracers.mjs"
+    "test:tracers": "node tests/browser/tracers.mjs",
+    "test:brand": "node tests/browser/brand.mjs"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

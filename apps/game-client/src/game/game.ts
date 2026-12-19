@@ -23,7 +23,8 @@ import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
 import { DeathScreen } from '../ui/deathScreen';
 import { Hud, type HudFrame, type MinimapBlip, type WorldTag } from '../ui/hud';
-import type { Input } from './input';
+import { uiState } from '../ui/uiState';
+import type { Buttons, Input } from './input';
 import { AimController, aimPolicy, StanceController, type AdsSpeed } from './controls';
 import type { Session } from './session';
 
@@ -86,6 +87,9 @@ export class Game {
   private equipStart = 0;
   private reloadStart = 0;
   private scoreboardOn = false;
+  /** Scoreboard opened by a tap (touch) and kept open until the next tap. */
+  private boardToggled = false;
+  private boardOpen = false;
   private lastTeamScore = [0, 0];
   private aim = new AimController();
   private stance = new StanceController();
@@ -133,6 +137,8 @@ export class Game {
     this.input.enabled = true;
     this.input.resetToggles();
     this.input.onTouchButton = (id) => this.onTouchButton(id);
+    uiState.enterGameplay();
+    this.hud.onBoardClose = () => (this.boardToggled = false);
     const me = this.me;
     if (me) {
       this.yaw = me.yaw;
@@ -155,6 +161,8 @@ export class Game {
     if (this.ended) return;
     this.paused = p;
     this.input.enabled = !p;
+    uiState.set('PAUSE_MENU_OPEN', p);
+    if (p) this.boardToggled = false;
     this.onPause?.(p);
     if (!p && !this.input.touchActive) this.input.requestLock();
   }
@@ -168,14 +176,31 @@ export class Game {
     const dt = Math.min(0.1, dtRaw);
     const s = this.session;
     const btn = this.input.poll();
-    const look = this.input.consumeLook();
+    let look = this.input.consumeLook();
     if (btn.pause && !this.ended) {
       if (this.hud.bigMapOpen) this.hud.showBigMap(false);
+      else if (this.boardToggled) this.boardToggled = false;
       else this.setPaused(!this.paused);
     }
     if (btn.map && this.hud.hasBigMap && !this.paused) this.hud.showBigMap(!this.hud.bigMapOpen);
     const me = this.me;
     const alive = !!me?.alive;
+    // overlays own the screen: the UI state decides which controls and inputs reach the game
+    if (btn.scoreboardTap && !this.paused) this.boardToggled = !this.boardToggled;
+    if (this.hud.bigMapOpen) this.boardToggled = false;
+    this.boardOpen = !this.ended && !this.paused && (btn.scoreboard || this.boardToggled);
+    uiState.set('SCOREBOARD_OPEN', this.boardOpen);
+    uiState.set('MAP_OPEN', this.hud.bigMapOpen);
+    uiState.set('DEATH_SCREEN', !!me && !alive && !!this.deathInfo);
+    const rules = uiState.rules;
+    if (!rules.actions) blockActions(btn);
+    if (!rules.move) {
+      btn.fwd = 0;
+      btn.right = 0;
+      btn.sprint = false;
+      btn.sprintLock = false;
+    }
+    if (!rules.look) look = { dx: 0, dy: 0 };
     // look: hip sensitivity, aim sensitivity for sights, scope sensitivity for magnified scopes
     const ads = me ? me.adsT : 0;
     const w = me?.weapons[me.current];
@@ -274,7 +299,7 @@ export class Game {
     // footsteps
     this.footsteps();
     // HUD + death screen
-    this.updateHud(dt, zone?.name ?? '', btn.scoreboard);
+    this.updateHud(dt, zone?.name ?? '', this.boardOpen);
     if (this.hud.bigMapOpen && me) this.hud.drawBigMap(me.move.pos.x, me.move.pos.z, this.yaw);
     if (me && !me.alive && this.deathInfo) this.death.update(s.time, me.respawnAt);
     // low hp heartbeat
@@ -293,6 +318,8 @@ export class Game {
       this.hud.callout(won ? 'VICTORY' : s.winner === -1 && s.mode.teams ? 'DRAW' : 'DEFEAT', s.mode.teams ? `${s.teamScore[me?.team ?? 0]} — ${s.teamScore[1 - (me?.team ?? 0)]}` : '', won ? 'var(--gold)' : '');
       audio.sting(won ? 'win' : 'loss');
       this.input.enabled = false;
+      this.boardToggled = false;
+      uiState.set('MATCH_END_SCREEN', true);
     }
     if (this.ended) {
       this.endTimer -= dt;
@@ -986,6 +1013,7 @@ export class Game {
   }
 
   dispose(): void {
+    uiState.enterMenu();
     for (const r of this.rigs.values()) r.dispose();
     this.rigs.clear();
     this.hud.el.remove();
@@ -995,6 +1023,26 @@ export class Game {
     this.input.showMapButton(false);
     this.session.dispose();
   }
+}
+
+/** Everything that acts in the world is off while an overlay owns the screen. */
+function blockActions(b: Buttons): void {
+  b.fire = false;
+  b.adsHeld = false;
+  b.adsTap = false;
+  b.jump = false;
+  b.jumpTap = false;
+  b.crouchHeld = false;
+  b.crouchTap = false;
+  b.proneHeld = false;
+  b.proneTap = false;
+  b.reload = false;
+  b.swap = false;
+  b.slot = -1;
+  b.melee = false;
+  b.inspect = false;
+  b.interact = false;
+  b.perspective = false;
 }
 
 function dist(a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }): number {
