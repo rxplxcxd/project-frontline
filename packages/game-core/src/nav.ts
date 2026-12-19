@@ -122,14 +122,40 @@ export class NavGrid {
             tmpAdj[i]!.push({ n: j, t: LinkType.Walk });
           } else if (dy > 0.55 && dy <= 1.5 && !diag) {
             // mantle up: need clearance above start for the jump
-            if (w.overlaps(this.px[i]! - r, this.py[i]! + 0.1, this.pz[i]! - r, this.px[i]! + r, this.py[j]! + 1.7, this.pz[i]! + r)) continue;
+            // (from above step height: ballast or a kerb under the take-off spot is no obstacle)
+            if (w.overlaps(this.px[i]! - r, this.py[i]! + 0.56, this.pz[i]! - r, this.px[i]! + r, this.py[j]! + 1.75, this.pz[i]! + r)) continue;
             tmpAdj[i]!.push({ n: j, t: LinkType.Jump });
           } else if (dy < -0.55 && dy >= -3.2 && !diag) {
             // the whole fall column must be free up to a standing head above the ledge, and the
             // ledge edge itself too (stepping off a stair under a low ceiling hits the head)
-            if (w.overlaps(this.px[j]! - r, this.py[j]! + 0.1, this.pz[j]! - r, this.px[j]! + r, this.py[i]! + 1.75, this.pz[j]! + r)) continue;
+            if (w.overlaps(this.px[j]! - r, this.py[j]! + 0.56, this.pz[j]! - r, this.px[j]! + r, this.py[i]! + 1.75, this.pz[j]! + r)) continue;
             if (w.overlaps(mx - r, this.py[i]! + 0.5, mz - r, mx + r, this.py[i]! + 1.75, mz + r)) continue;
             tmpAdj[i]!.push({ n: j, t: LinkType.Drop });
+          }
+        }
+      }
+      // mantles and drops through a doorway or over a wall top: with fine cells the nodes either
+      // side of a threshold (a boxcar door, a ledge with a lip) are two cells apart, the one
+      // between them holding no node at all
+      if (this.cell < 0.75) {
+        for (const [dx, dz] of dirs) {
+          if (dx !== 0 && dz !== 0) continue;
+          const ns = this.cells.get(this.key(ix + 2 * dx, iz + 2 * dz));
+          if (!ns) continue;
+          const between = this.cells.get(this.key(ix + dx, iz + dz)) ?? [];
+          for (const j of ns) {
+            const yi = this.py[i]!, yj = this.py[j]!, dy = yj - yi;
+            const up = dy > 0.55 && dy <= 1.5, down = dy < -0.55 && dy >= -3.2;
+            if (!up && !down) continue;
+            if (between.some((b) => Math.abs(this.py[b]! - yi) < 0.6 || Math.abs(this.py[b]! - yj) < 0.6)) continue;
+            const hi = Math.max(yi, yj);
+            const mx = (this.px[i]! + this.px[j]!) / 2, mz = (this.pz[i]! + this.pz[j]!) / 2;
+            // the body passes over the threshold at the high level, and the column at the low
+            // node must be free up to a head above the high one
+            if (w.overlaps(mx - r, hi + 0.1, mz - r, mx + r, hi + 1.75, mz + r)) continue;
+            const lx = up ? this.px[i]! : this.px[j]!, lz = up ? this.pz[i]! : this.pz[j]!, ly = Math.min(yi, yj);
+            if (w.overlaps(lx - r, ly + 0.56, lz - r, lx + r, hi + 1.75, lz + r)) continue;
+            tmpAdj[i]!.push({ n: j, t: up ? LinkType.Jump : LinkType.Drop });
           }
         }
       }

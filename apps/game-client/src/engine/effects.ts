@@ -17,14 +17,17 @@ import {
 import type { CollisionWorld, Impact } from '@frontline/game-core';
 import { HIDDEN_Y, type BakedPart } from './assets';
 import type { QualityProfile } from './quality';
+import { TRACER_CAP, TRACER_STYLES, tracerSegment, type TracerClass, type TracerStyle } from './tracerLife';
 
 interface Tracer {
   m: InstancedMesh;
   from: Vector3;
-  to: Vector3;
+  dir: Vector3;
+  total: number;
+  /** Seconds since the shot (the explicit creation time is `now - t`). */
   t: number;
-  len: number;
-  speed: number;
+  style: TracerStyle;
+  tint: Color4;
 }
 
 interface Casing {
@@ -53,6 +56,7 @@ export class Effects {
   private tracerSrc: Mesh;
   private tracers: Tracer[] = [];
   private tracerPool: InstancedMesh[] = [];
+  private tracersMade = 0;
   private decalSrc: Mesh;
   private decals: InstancedMesh[] = [];
   private decalIdx = 0;
@@ -70,17 +74,20 @@ export class Effects {
   onPropHit: ((p: Vector3, dir: Vector3, force: number) => void) | null = null;
 
   constructor(private scene: Scene, private q: QualityProfile, private world: CollisionWorld) {
-    // tracers
+    // tracers: one unit box, scaled per streak; brightness and fade ride on the instance colour
     const tm = new StandardMaterial('tracerMat', scene);
-    tm.emissiveColor = new Color3(1, 0.78, 0.45);
+    tm.emissiveColor = new Color3(1, 0.8, 0.5);
+    tm.diffuseColor = new Color3(0, 0, 0);
+    tm.specularColor = new Color3(0, 0, 0);
     tm.disableLighting = true;
     tm.alphaMode = Constants.ALPHA_ADD;
-    tm.alpha = 0.85;
     tm.disableDepthWrite = true;
-    this.tracerSrc = MeshBuilder.CreateBox('tracer', { width: 0.018, height: 0.018, depth: 1 }, scene);
+    this.tracerSrc = MeshBuilder.CreateBox('tracer', { size: 1 }, scene);
     this.tracerSrc.material = tm;
     this.tracerSrc.position.y = HIDDEN_Y;
     this.tracerSrc.isPickable = false;
+    this.tracerSrc.registerInstancedBuffer('color', 4);
+    this.tracerSrc.instancedBuffers.color = new Color4(1, 1, 1, 1);
     // bullet holes
     const dt = new DynamicTexture('holeTex', { width: 64, height: 64 }, scene, false);
     const ctx = dt.getContext() as CanvasRenderingContext2D;
@@ -147,16 +154,55 @@ export class Effects {
     this.worldFlashSrc.position.y = HIDDEN_Y;
   }
 
-  tracer(from: Vector3, to: Vector3, strong = false): void {
-    const len = Vector3.Distance(from, to);
-    if (len < 2) return;
+  /**
+   * A tracer streak from the muzzle to where the shot ended. Not every bullet is a tracer round:
+   * the weapon class decides how often one is drawn (always for other players' snipers, rarely
+   * for your own pistol). Returns whether one was drawn.
+   */
+  tracer(from: Vector3, to: Vector3, cls: TracerClass = 'AR', local = false): boolean {
+    const style = TRACER_STYLES[cls] ?? TRACER_STYLES.AR;
+    const total = Vector3.Distance(from, to);
+    if (!(total >= 2) || !isFinite(total)) return false;
+    if (Math.random() >= (local ? style.localChance : style.remoteChance)) return false;
+    // at the cap the oldest streak is recycled: they never pile up
+    if (this.tracers.length >= TRACER_CAP) this.retireTracer(0);
     let m = this.tracerPool.pop();
     if (!m) {
       m = this.tracerSrc.createInstance('tr');
       m.isPickable = false;
+      m.instancedBuffers.color = new Color4(0, 0, 0, 0);
     }
-    m.setEnabled(true);
-    this.tracers.push({ m, from: from.clone(), to: to.clone(), t: 0, len: strong ? 9 : 5, speed: 420 });
+    m.setEnabled(false); // placed on the first update
+    const dir = to.subtract(from).scaleInPlace(1 / total);
+    // slight colour variation: warm white to amber
+    const w = Math.random();
+    const tint = new Color4(1, 0.72 + w * 0.16, 0.38 + w * 0.22, 1);
+    this.tracers.push({ m, from: from.clone(), dir, total, t: 0, style, tint });
+    this.tracersMade++;
+    return true;
+  }
+
+  private retireTracer(i: number): void {
+    const tr = this.tracers[i]!;
+    tr.m.setEnabled(false);
+    tr.m.position.y = HIDDEN_Y;
+    this.tracerPool.push(tr.m);
+    this.tracers.splice(i, 1);
+  }
+
+  /** Live counts for tests and the debug overlay (rendering objects, not just bookkeeping). */
+  stats(): { made: number; tracers: number; visibleTracers: number; instances: number; pooled: number; flashes: number; muzzleLight: number; casings: number } {
+    const inst = this.tracerSrc.instances;
+    return {
+      made: this.tracersMade,
+      tracers: this.tracers.length,
+      visibleTracers: inst.filter((i) => i.isEnabled()).length,
+      instances: inst.length,
+      pooled: this.tracerPool.length,
+      flashes: this.worldFlashes.length,
+      muzzleLight: this.flashLight.intensity,
+      casings: this.casings.length,
+    };
   }
 
   worldFlash(p: Vector3): void {
@@ -308,22 +354,22 @@ export class Effects {
     for (let i = this.tracers.length - 1; i >= 0; i--) {
       const tr = this.tracers[i]!;
       tr.t += dt;
-      const total = Vector3.Distance(tr.from, tr.to);
-      const head = Math.min(total, tr.t * tr.speed);
-      const tail = Math.max(0, head - tr.len);
-      if (tail >= total) {
-        tr.m.setEnabled(false);
-        this.tracerPool.push(tr.m);
-        this.tracers.splice(i, 1);
+      const seg = tracerSegment(tr.t, tr.total, tr.style);
+      if (seg.done) {
+        this.retireTracer(i);
         continue;
       }
-      const dir = tr.to.subtract(tr.from).normalize();
-      const a = tr.from.add(dir.scale(tail));
-      const b = tr.from.add(dir.scale(head));
-      tr.m.position.copyFrom(a.add(b).scale(0.5));
-      tr.m.scaling.set(1, 1, Math.max(0.01, head - tail));
-      tr.m.rotation.y = Math.atan2(dir.x, dir.z);
-      tr.m.rotation.x = -Math.asin(Math.max(-1, Math.min(1, dir.y)));
+      const mid = (seg.tail + seg.head) / 2;
+      const d = tr.dir;
+      tr.m.position.set(tr.from.x + d.x * mid, tr.from.y + d.y * mid, tr.from.z + d.z * mid);
+      const wd = tr.style.width;
+      tr.m.scaling.set(wd, wd, Math.max(0.01, seg.head - seg.tail));
+      tr.m.rotation.y = Math.atan2(d.x, d.z);
+      tr.m.rotation.x = -Math.asin(Math.max(-1, Math.min(1, d.y)));
+      const k = tr.style.bright * seg.fade;
+      const c = tr.m.instancedBuffers.color as Color4;
+      c.set(tr.tint.r * k, tr.tint.g * k, tr.tint.b * k, k);
+      tr.m.setEnabled(true);
     }
     for (let i = this.casings.length - 1; i >= 0; i--) {
       const c = this.casings[i]!;
@@ -365,19 +411,20 @@ export class Effects {
     }
   }
 
-  /** Between matches: clear bullet holes, tracers, brass and flashes. */
   /** After a map change: impacts and casings collide with the new geometry. */
   setWorld(w: CollisionWorld): void {
     this.world = w;
   }
 
+  /** Every streak in flight ends now (death, respawn, match restart). */
+  clearTracers(): void {
+    for (let i = this.tracers.length - 1; i >= 0; i--) this.retireTracer(i);
+  }
+
+  /** Between matches: clear bullet holes, tracers, brass and flashes. */
   reset(): void {
     for (const d of this.decals) d.setEnabled(false);
-    for (const t of this.tracers) {
-      t.m.setEnabled(false);
-      this.tracerPool.push(t.m);
-    }
-    this.tracers.length = 0;
+    this.clearTracers();
     for (const c of this.casings) {
       c.m.setEnabled(false);
       this.casingPool.push(c.m);

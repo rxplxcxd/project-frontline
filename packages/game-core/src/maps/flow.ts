@@ -33,12 +33,19 @@ export interface WalkResult {
   mantles: number;
   ladders: number;
   end: Vec3;
+  /** The nav grid had no path and the walker went straight at the target (opts.direct). */
+  direct?: boolean;
 }
 
 export interface WalkOpts {
   sprint?: boolean;
   maxTime?: number;
   killY?: number;
+  /**
+   * Where the nav grid has no path, walk straight at the target like a player would. For maps
+   * with open terrain, whose nav covers only built surfaces (the result says it was needed).
+   */
+  direct?: boolean;
 }
 
 /**
@@ -52,14 +59,16 @@ export function walk(world: CollisionWorld, nav: NavGrid, from: Vec3, to: Vec3, 
   for (let i = 0; i < 6; i++) stepMovement(s, inp, DT, world);
   const res: WalkResult = { ok: false, time: 0, dist: 0, trail: [{ ...s.pos }], snags: [], jumps: 0, mantles: 0, ladders: 0, end: s.pos };
   const a = nav.nearest(s.pos, 4), b = nav.nearest(to, 4);
-  const raw = nav.findPath(a, b);
-  if (!raw) return { ...res, reason: 'no-path' };
-  const path = nav.smooth(raw);
+  const raw = a >= 0 && b >= 0 ? nav.findPath(a, b) : null;
+  if (!raw && !o.direct) return { ...res, reason: 'no-path' };
+  if (!raw) res.direct = true;
+  const path = raw ? nav.smooth(raw) : [];
   let navLen = 0;
   for (let i = 1; i < path.length; i++) {
     const p = nav.pos(path[i - 1]!), q = nav.pos(path[i]!);
     navLen += Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z);
   }
+  if (!raw) navLen = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
   const maxTime = o.maxTime ?? 6 + navLen / 2.5;
   const killY = o.killY ?? -1e9;
   let idx = 1, t = 0, jumpWas = false, wasLadder = false;
@@ -193,7 +202,9 @@ function isClutter(b: MapBox, floorY: number): boolean {
   if (b.noCollide || b.role) return false;
   if (b.flags & (BoxFlag.INVISIBLE | BoxFlag.NO_WALK)) return false;
   const top = b.max.y - floorY;
-  if (top < 0.56 || b.min.y - floorY > 1.6) return false; // steppable, or overhead
+  // steppable, or not standing on the lane's floor (a crate on a flatcar is the car's load,
+  // not something in the lane; overhangs are caught by the width probes)
+  if (top < 0.56 || b.min.y - floorY > 0.45) return false;
   const sx = b.max.x - b.min.x, sz = b.max.z - b.min.z;
   // walls, hull plates and container stacks are architecture, not clutter
   if (sx * sz > 6 || Math.max(sx, sz) > 4.5 || b.max.y - b.min.y > 2.4) return false;
@@ -266,6 +277,8 @@ export interface StairResult {
   bottom: Vec3;
   top: Vec3;
   issue?: string;
+  /** False when a player can use it but the nav grid has no path over it (bots cannot). */
+  navLinked: boolean;
 }
 
 /** Points just off both ends of a flight, at floor height. */
@@ -273,15 +286,19 @@ export function stairEnds(st: StairDef, off = 0.9): { bottom: Vec3; top: Vec3 } 
   const ax = st.dir === '+x' ? 1 : st.dir === '-x' ? -1 : 0, az = st.dir === '+z' ? 1 : st.dir === '-z' ? -1 : 0;
   const start = { x: st.x - ax * off, y: st.y0, z: st.z - az * off };
   const end = { x: st.x + ax * (st.run + off), y: st.y1, z: st.z + az * (st.run + off) };
-  return st.y1 > st.y0 ? { bottom: start, top: end } : { bottom: end, top: start };
+  const r = st.y1 > st.y0 ? { bottom: start, top: end } : { bottom: end, top: start };
+  if (st.entry) r.bottom = { x: st.entry.x, y: Math.min(st.y0, st.y1), z: st.entry.z };
+  return r;
 }
 
 export function auditStairs(map: MapDef, world: CollisionWorld, nav: NavGrid): StairResult[] {
   const out: StairResult[] = [];
   for (const st of map.stairs ?? []) {
     const { bottom, top } = stairEnds(st);
+    // steps down into deep water (a pool) end where the player floats: swimming starts there
+    if (world.terrain) bottom.y = Math.max(bottom.y, world.terrain.floorAt(bottom.x, bottom.z));
     const free = (p: Vec3) => !world.overlaps(p.x - PLAYER_RADIUS, p.y + 0.05, p.z - PLAYER_RADIUS, p.x + PLAYER_RADIUS, p.y + STAND_HEIGHT, p.z + PLAYER_RADIUS);
-    const r: StairResult = { stair: st, up: false, down: false, upTime: 0, downTime: 0, bottom, top };
+    const r: StairResult = { stair: st, up: false, down: false, upTime: 0, downTime: 0, bottom, top, navLinked: true };
     if (!free(bottom) || !free(top)) {
       r.issue = !free(bottom) ? 'bottom landing blocked' : 'top landing blocked';
       out.push(r);
@@ -290,8 +307,10 @@ export function auditStairs(map: MapDef, world: CollisionWorld, nav: NavGrid): S
     // a flight works if a player gets from one end to the other in about the time the flight
     // takes on foot (no detour through another staircase)
     const budget = 3 + (st.run + 1.8) / 3;
-    const u = walk(world, nav, bottom, top, { maxTime: budget, killY: map.killY });
-    const dn = walk(world, nav, top, bottom, { maxTime: budget, killY: map.killY });
+    const direct = !!world.terrain;
+    const u = walk(world, nav, bottom, top, { maxTime: budget, killY: map.killY, direct });
+    const dn = walk(world, nav, top, bottom, { maxTime: budget, killY: map.killY, direct });
+    r.navLinked = !u.direct && !dn.direct;
     r.up = u.ok && u.snags.length === 0;
     r.down = dn.ok && dn.snags.length === 0;
     r.upTime = u.time;
@@ -306,6 +325,7 @@ export interface LadderResult {
   at: Vec3;
   up: boolean;
   down: boolean;
+  navLinked: boolean;
 }
 
 export function auditLadders(map: MapDef, world: CollisionWorld, nav: NavGrid): LadderResult[] {
@@ -318,9 +338,12 @@ export function auditLadders(map: MapDef, world: CollisionWorld, nav: NavGrid): 
     const lo = { x: wx + n.x * 0.95, y: v.min.y, z: wz + n.z * 0.95 };
     const hi = { x: wx - n.x * 0.95, y: v.max.y - 0.05, z: wz - n.z * 0.95 };
     const budget = 4 + (v.max.y - v.min.y) / 3;
-    const u = walk(world, nav, lo, hi, { maxTime: budget });
-    const d = walk(world, nav, hi, lo, { maxTime: budget });
-    out.push({ at: { x: wx, y: v.min.y, z: wz }, up: u.ok && u.ladders > 0, down: d.ok });
+    // on terrain maps the nav covers built surfaces only: there the walker may go straight at
+    // the ladder like a player (the result records that bots have no link)
+    const direct = !!world.terrain;
+    const u = walk(world, nav, lo, hi, { maxTime: budget, direct });
+    const d = walk(world, nav, hi, lo, { maxTime: budget, direct });
+    out.push({ at: { x: wx, y: v.min.y, z: wz }, up: u.ok && u.ladders > 0, down: d.ok, navLinked: !u.direct && !d.direct });
   }
   return out;
 }
@@ -404,7 +427,11 @@ export function auditFlow(map: MapDef, world: CollisionWorld = buildCollision(ma
   }
   const stairs = auditStairs(map, world, nav);
   for (const s of stairs) if (s.issue) errors.push(`stairs at ${f(s.stair.x)}, ${f(s.stair.z)} (${f(s.stair.y0)}→${f(s.stair.y1)}): ${s.issue}`);
+  const navGapStairs = stairs.filter((s) => !s.issue && !s.navLinked).length;
+  if (navGapStairs) warnings.push(`${navGapStairs} flights walk fine but have no nav path over them (bots will not use them)`);
   const ladders = auditLadders(map, world, nav);
+  const navGapLadders = ladders.filter((l) => l.up && l.down && !l.navLinked).length;
+  if (navGapLadders) warnings.push(`${navGapLadders} ladders climb fine but have no nav link (bots will not use them)`);
   for (const l of ladders) if (!l.up || !l.down) errors.push(`ladder at ${f(l.at.x)}, ${f(l.at.z)}: ${!l.up ? 'cannot climb up' : ''}${!l.up && !l.down ? ', ' : ''}${!l.down ? 'cannot climb down' : ''}`);
   const spawns = auditSpawns(map, world, nav);
   for (const s of spawns) {

@@ -797,9 +797,15 @@ function building(c: Ctx, x: number, z: number, y: number, w: number, d: number,
   const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2;
   m.box(x0 - 0.2, y - 2.5, z0 - 0.2, x1 + 0.2, y + 0.15, z1 + 0.2, 'concrete', 'concrete');
   const base = y + 0.15;
-  const stairX = door === '-x' ? x1 - WALL_T - 0.75 : x0 + WALL_T + 0.75;
-  const run = 4.4;
-  const sz0 = z0 + WALL_T + 0.4;
+  // Stair core: a switchback in two lanes along the side wall away from the door. Flights
+  // alternate lane and direction, each starts and ends on a free landing, and no flight runs
+  // under the next one. (Flow audit: the old flights were stacked in one shaft, so from halfway
+  // up the next flight's underside met the climber's head, and each began against a wall.)
+  const run = Math.min(4.4, d - 3.5);
+  const laneA = door === '-x' ? x1 - WALL_T - 0.75 : x0 + WALL_T + 0.75;
+  const laneB = laneA + (door === '-x' ? -1.3 : 1.3);
+  const zA = z0 + WALL_T + 1.3; // low (south) end of the flights, a landing in front of it
+  const lane = (f: number) => (f % 2 === 0 ? laneA : laneB);
   const windows = (a0: number, a1: number, fy: number, doorAt?: number) => {
     const ops: { a: number; b: number; y0?: number; y1?: number }[] = [];
     if (doorAt !== undefined) ops.push({ a: doorAt - 0.65, b: doorAt + 0.65 });
@@ -809,6 +815,12 @@ function building(c: Ctx, x: number, z: number, y: number, w: number, d: number,
     }
     return ops;
   };
+  if (floors > 1) {
+    // spine wall between the two lanes, up to a parapet on the top floor: a climber going down
+    // one flight cannot step sideways onto the next one going up
+    const mid = (laneA + laneB) / 2;
+    m.box(mid - 0.04, base, zA, mid + 0.04, base + (floors - 1) * FLOOR_H + 1.05, zA + run, 'wall_inner', 'concrete', BoxFlag.NO_WALK, { role: 'wall' });
+  }
   for (let f = 0; f < floors; f++) {
     const fy = base + f * FLOOR_H;
     const ground = f === 0;
@@ -816,10 +828,24 @@ function building(c: Ctx, x: number, z: number, y: number, w: number, d: number,
     m.wallX(x0, x1, z1 - WALL_T / 2, WALL_T, fy, fy + FLOOR_H, vis, windows(x0, x1, fy, ground && door === '+z' ? x : undefined), 'concrete');
     m.wallZ(z0 + WALL_T, z1 - WALL_T, x0 + WALL_T / 2, WALL_T, fy, fy + FLOOR_H, vis, windows(z0, z1, fy, ground && door === '-x' ? z : undefined), 'concrete');
     m.wallZ(z0 + WALL_T, z1 - WALL_T, x1 - WALL_T / 2, WALL_T, fy, fy + FLOOR_H, vis, windows(z0, z1, fy, ground && door === '+x' ? z : undefined), 'concrete');
-    if (f > 0) m.slab(x0 + WALL_T, x1 - WALL_T, z0 + WALL_T, z1 - WALL_T, fy - 0.2, fy, 'floor_inner', 'concrete', [{ x0: stairX - 0.75, x1: stairX + 0.75, z0: sz0, z1: sz0 + run }]);
-    if (f < floors - 1) m.stairs(stairX, sz0, fy, fy + FLOOR_H, '+z', 1.2, run, 'concrete', 'concrete');
+    // the opening above each flight spans its whole lane; lane A's opening runs to the side wall
+    // so no sliver of floor is left between wall and hole for a climber to hang on
+    const hole = (l: number) => {
+      let h0 = l - 0.65, h1 = l + 0.65;
+      if (l === laneA) {
+        if (door === '-x') h1 = x1 - WALL_T;
+        else h0 = x0 + WALL_T;
+      }
+      return { x0: h0, x1: h1, z0: zA, z1: zA + run };
+    };
+    if (f > 0) m.slab(x0 + WALL_T, x1 - WALL_T, z0 + WALL_T, z1 - WALL_T, fy - 0.2, fy, 'floor_inner', 'concrete', [hole(lane(f - 1))]);
+    if (f < floors - 1) {
+      if (f % 2 === 0) m.stairs(laneA, zA, fy, fy + FLOOR_H, '+z', 1.2, run, 'concrete', 'concrete');
+      else m.stairs(laneB, zA + run, fy, fy + FLOOR_H, '-z', 1.2, run, 'concrete', 'concrete');
+    }
     for (let k = 0; k < 2; k++) {
-      const lx = door === '-x' ? x0 + 1.2 + c.r() * (w - 4) : x0 + 2.8 + c.r() * (w - 4);
+      // loot clear of the stair core
+      const lx = door === '-x' ? x0 + 1.2 + c.r() * (w - 4.6) : x0 + 3.4 + c.r() * (w - 4.6);
       const lz = z0 + 1.2 + c.r() * (d - 2.4);
       addLoot(c, lx, fy, lz, tier, poi);
     }
@@ -828,18 +854,31 @@ function building(c: Ctx, x: number, z: number, y: number, w: number, d: number,
   m.slab(x0 + WALL_T, x1 - WALL_T, z0 + WALL_T, z1 - WALL_T, ry - 0.2, ry, 'concrete', 'concrete');
   const hasLadder = floors >= 2;
   const lx = x + w / 4, lz = z + d / 4;
-  const gapX = (zSide: '-z' | '+z') => (hasLadder && door === zSide ? [{ a: lx - 0.6, b: lx + 0.6, y0: ry, y1: ry + 0.9 }] : []);
-  const gapZ = (xSide: '-x' | '+x') => (hasLadder && door === xSide ? [{ a: lz - 0.6, b: lz + 0.6, y0: ry, y1: ry + 0.9 }] : []);
-  m.wallX(x0, x1, z0 + 0.1, 0.2, ry, ry + 0.9, vis, gapX('+z'), 'concrete');
-  m.wallX(x0, x1, z1 - 0.1, 0.2, ry, ry + 0.9, vis, gapX('-z'), 'concrete');
-  m.wallZ(z0 + 0.2, z1 - 0.2, x0 + 0.1, 0.2, ry, ry + 0.9, vis, gapZ('+x'), 'concrete');
-  m.wallZ(z0 + 0.2, z1 - 0.2, x1 - 0.1, 0.2, ry, ry + 0.9, vis, gapZ('-x'), 'concrete');
+  // The roof ladder goes on the wall opposite the door, unless the ground there falls away (a
+  // quay edge over the water, a cliff): then beside the door, which is always on reachable ground.
+  // `facing` is the way the climber looks: toward the wall. The ladder stands on the plinth's
+  // face (0.2 m proud of the wall) and starts at the ground the climber stands on: mounted on
+  // the wall itself it put the climber inside the plinth (flow audit: 83 of 92 roof ladders).
+  const P = 0.2;
+  const opposite: Record<Door, Door> = { '-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x' };
+  const groundAt = (side: Door) =>
+    side === '+z' ? c.H(lx, z1 + 0.7) : side === '-z' ? c.H(lx, z0 - 0.7) : side === '+x' ? c.H(x1 + 0.7, lz) : c.H(x0 - 0.7, lz);
+  const fallsAway = (side: Door) => groundAt(side) < base - 2.4;
+  let ls = opposite[door];
+  if (fallsAway(ls) && !fallsAway(door)) ls = door;
+  const gapX = (zSide: '-z' | '+z') => (hasLadder && ls === zSide ? [{ a: lx - 0.6, b: lx + 0.6, y0: ry, y1: ry + 0.9 }] : []);
+  const gapZ = (xSide: '-x' | '+x') => (hasLadder && ls === xSide ? [{ a: lz - 0.6, b: lz + 0.6, y0: ry, y1: ry + 0.9 }] : []);
+  m.wallX(x0, x1, z0 + 0.1, 0.2, ry, ry + 0.9, vis, gapX('-z'), 'concrete');
+  m.wallX(x0, x1, z1 - 0.1, 0.2, ry, ry + 0.9, vis, gapX('+z'), 'concrete');
+  m.wallZ(z0 + 0.2, z1 - 0.2, x0 + 0.1, 0.2, ry, ry + 0.9, vis, gapZ('-x'), 'concrete');
+  m.wallZ(z0 + 0.2, z1 - 0.2, x1 - 0.1, 0.2, ry, ry + 0.9, vis, gapZ('+x'), 'concrete');
   if (hasLadder) {
-    // `facing` is the way the climber looks: toward the wall
-    if (door === '-z') m.ladder(lx, z1, base, ry, '-z', 0.6);
-    else if (door === '+z') m.ladder(lx, z0, base, ry, '+z', 0.6);
-    else if (door === '-x') m.ladder(x1, lz, base, ry, '-x', 0.6);
-    else m.ladder(x0, lz, base, ry, '+x', 0.6);
+    // on a deck or a pier (water or a drop on every side) the ladder starts on the plinth itself
+    const foot = (side: Door) => (fallsAway(side) ? base : Math.min(base, groundAt(side)));
+    if (ls === '+z') m.ladder(lx, z1 + P, foot(ls), ry, '-z', 0.6);
+    else if (ls === '-z') m.ladder(lx, z0 - P, foot(ls), ry, '+z', 0.6);
+    else if (ls === '+x') m.ladder(x1 + P, lz, foot(ls), ry, '-x', 0.6);
+    else m.ladder(x0 - P, lz, foot(ls), ry, '+x', 0.6);
   }
   addLoot(c, x + (c.r() - 0.5) * (w - 3), ry, z + (c.r() - 0.5) * (d - 3), tier, poi);
 }
@@ -1267,11 +1306,13 @@ export function buildMeridianIsland(): MapDef {
     const y = H(-600, 1130);
     for (const [x, z, r] of [[-640, 1160, 9], [-560, 1150, 7], [-575, 1095, 6]] as const) {
       m.box(x - r, y, z - r, x + r, y + 3, z + r, 'concrete', 'concrete');
-      m.box(x - r * 0.9, y + 3, z - r * 0.9, x + r * 0.9, y + 3 + r * 0.6, z + r * 0.9, 'wall_inner', 'metal');
+      // the drum stands back 1.4 m from the deck edge: a walkway around it that the ladder tops out on
+      const q = r - 1.4;
+      m.box(x - q, y + 3, z - q, x + q, y + 3 + r * 0.6, z + q, 'wall_inner', 'metal');
       m.box(x - r * 0.65, y + 3 + r * 0.6, z - r * 0.65, x + r * 0.65, y + 3 + r * 1.05, z + r * 0.65, 'wall_inner', 'metal');
       m.box(x - r * 0.35, y + 3 + r * 1.05, z - r * 0.35, x + r * 0.35, y + 3 + r * 1.25, z + r * 0.35, 'wall_inner', 'metal');
       m.ladder(x, z - r, y, y + 3, '+z', 0.6);
-      addLoot(c, x + r * 0.95, y + 3, z, 3, pi);
+      addLoot(c, x + r - 0.7, y + 3, z, 3, pi);
     }
     fence(c, -670, 1070, -530, 1070, y, [{ a: -626, b: -612 }]);
     fence(c, -670, 1190, -530, 1190, y);
@@ -1342,7 +1383,7 @@ export function buildMeridianIsland(): MapDef {
     const py = POOL.y;
     for (const sx of [-1, 1]) m.box(POOL.x + sx * POOL.hw - 0.5, py - 3, POOL.z - POOL.hd, POOL.x + sx * POOL.hw + 0.5, py + 0.15, POOL.z + POOL.hd, 'concrete', 'tile');
     for (const sz of [-1, 1]) m.box(POOL.x - POOL.hw + 0.5, py - 3, POOL.z + sz * POOL.hd - 0.5, POOL.x + POOL.hw - 0.5, py + 0.15, POOL.z + sz * POOL.hd + 0.5, 'concrete', 'tile');
-    m.stairs(POOL.x + POOL.hw - 0.5, POOL.z, py - 0.1, py - 2.9, '-x', 1.6, 4, 'concrete', 'concrete');
+    m.stairs(POOL.x + POOL.hw - 0.5, POOL.z, py + 0.15, py - 2.9, '-x', 1.6, 4, 'concrete', 'concrete');
     for (let k = 0; k < 10; k++) {
       const x = -1180 + k * 22 + c.r() * 6, z = -1075 - c.r() * 18;
       const g = H(x, z);
@@ -1478,6 +1519,8 @@ export function buildMeridianIsland(): MapDef {
     spawns: m.spawns,
     zones: m.zones,
     volumes: m.volumes,
+    stairs: m.stairList,
+    routes: m.routes,
     capture: m.capture,
     hotspots: m.hotspots,
     bounds: { min: { x: x0, y: -30, z: z0 }, max: { x: x0 + sx, y: 400, z: z0 + sz } },

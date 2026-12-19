@@ -56,7 +56,7 @@ export interface MapBox extends Box {
   role?: BoxRole;
 }
 
-export type BoxRole = 'cover' | 'stairs' | 'rail' | 'deco';
+export type BoxRole = 'cover' | 'stairs' | 'rail' | 'deco' | 'wall';
 
 /** Route tiers of the flow audit: main lanes, flanks and connectors, optional shortcuts and secrets. */
 export type RouteTier = 'primary' | 'secondary' | 'tertiary';
@@ -84,6 +84,11 @@ export interface StairDef {
   dir: '+x' | '-x' | '+z' | '-z';
   width: number;
   run: number;
+  /**
+   * Where a player steps on at the low end when that is not straight in line with the flight
+   * (a flight that starts against a wall is entered from the side). Used by the flow audit.
+   */
+  entry?: { x: number; z: number };
 }
 
 export type ContainerColor = 'red' | 'blue' | 'teal' | 'grey' | 'orange' | 'yellow' | 'green' | 'white';
@@ -315,8 +320,8 @@ export class MapBuilder {
     const ops = [...openings].sort((p, q) => p.a - q.a);
     const seg = (s0: number, s1: number, sy0: number, sy1: number) => {
       if (s1 - s0 < 0.01 || sy1 - sy0 < 0.01) return;
-      if (axis === 'x') this.box(s0, sy0, c - thick / 2, s1, sy1, c + thick / 2, vis, mat, flags);
-      else this.box(c - thick / 2, sy0, s0, c + thick / 2, sy1, s1, vis, mat, flags);
+      if (axis === 'x') this.box(s0, sy0, c - thick / 2, s1, sy1, c + thick / 2, vis, mat, flags, { role: 'wall' });
+      else this.box(c - thick / 2, sy0, s0, c + thick / 2, sy1, s1, vis, mat, flags, { role: 'wall' });
     };
     let cur = a0;
     for (const o of ops) {
@@ -338,8 +343,8 @@ export class MapBuilder {
    * walking). The look depends on the material: open stairs (grating, painted steel) get thin
    * treads between two steel stringers, solid ones (concrete) are filled down to the floor.
    */
-  stairs(x: number, z: number, y0: number, y1: number, dir: '+x' | '-x' | '+z' | '-z', width: number, run: number, vis: VisualMat = 'grate', mat: SurfaceMaterial = 'grate', opts: { under?: 'fill' | 'open' } = {}): void {
-    this.stairList.push({ x, z, y0, y1, dir, width, run });
+  stairs(x: number, z: number, y0: number, y1: number, dir: '+x' | '-x' | '+z' | '-z', width: number, run: number, vis: VisualMat = 'grate', mat: SurfaceMaterial = 'grate', opts: { under?: 'fill' | 'open'; entry?: { x: number; z: number } } = {}): void {
+    this.stairList.push({ x, z, y0, y1, dir, width, run, ...(opts.entry ? { entry: opts.entry } : {}) });
     // The space under a flight is closed by default: an open underside lets players walk in
     // until their head meets the steps and wedges them there (flow audit, Blackwater hold).
     // Open flights get a visible steel skirt, solid ones are filled; what you see is what blocks.

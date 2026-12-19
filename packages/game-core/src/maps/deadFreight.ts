@@ -36,9 +36,11 @@ export function buildDeadFreight(): MapDef {
       m.box(x - 0.13, BAL, z - 1.3, x + 0.13, BAL + 0.12, z + 1.3, 'sleeper', 'wood', 0, VIS);
     }
   };
-  track(T1, -66, 66);
-  track(T2, -66, 66);
-  track(T3, -66, 66);
+  for (const z of [T1, T2, T3]) {
+    track(z, -46.5, 46.5);
+    track(z, -56, -46.5, false); // into the team sheds (concrete floor, rails only)
+    track(z, 46.5, 56, false);
+  }
   for (const z of [T4, T5]) {
     track(z, -47, -22);
     track(z, 22, 47);
@@ -153,8 +155,9 @@ export function buildDeadFreight(): MapDef {
   m.box(-14.5, 4.0, 27.3, 14.5, 4.2, SH.z1 - 0.2, 'grate', 'grate');
   m.rail(-14.5, 27.3, -2.2, 27.3, 4.2);
   m.rail(2.2, 27.3, 14.5, 27.3, 4.2);
-  m.stairs(-21.6, 28.1, BAL, 4.2, '+x', 1.5, 7.1);
-  m.stairs(21.6, 28.1, BAL, 4.2, '-x', 1.5, 7.1);
+  // flights start 1.4 m clear of the end walls: a landing to step on, not a wall (flow audit)
+  m.stairs(-20.4, 28.1, BAL, 4.2, '+x', 1.5, 5.9);
+  m.stairs(20.4, 28.1, BAL, 4.2, '-x', 1.5, 5.9);
   m.zone('Engine Shed', SH.x0, -0.2, SH.z0, SH.x1, SH.roof, SH.z1, 'hall', true);
   m.zone('Gallery', -21.6, 2.6, 27.3, 21.6, 7, SH.z1, 'hall', true);
   // locomotive on road 5: running boards at 1.4, cab and long hood
@@ -187,10 +190,13 @@ export function buildDeadFreight(): MapDef {
   m.wallX(BX0 - 0.125, BX1 + 0.125, BZ1, 0.25, 0, UP - 0.2, 'brick', [{ a: 1.5, b: 3.5, y0: 1.2, y1: 2.2 }], 'concrete');
   m.wallZ(BZ0, BZ1, BX0, 0.25, 0, UP - 0.2, 'brick', [{ a: -13.6, b: -12.4 }], 'concrete');
   m.wallZ(BZ0, BZ1, BX1, 0.25, 0, UP - 0.2, 'brick', [{ a: -13.6, b: -12.4 }], 'concrete');
-  // inner stair up along the north wall, hole in the upper floor
-  m.stairs(4.6, -10.85, 0.05, UP, '-x', 1.3, 4.2);
-  m.slab(BX0 - 0.125, BX1 + 0.125, BZ0 - 0.125, BZ1 + 0.125, UP - 0.2, UP, 'crate', 'wood', [{ x0: 0.4, x1: 4.6, z0: -11.5, z1: -10.2 }]);
-  m.rail(0.4, -11.55, 4.6, -11.55, UP);
+  // inner stair up along the north wall (a steep signalman's stair), hole in the upper floor.
+  // It starts 1.3 m off the east wall so it is walked onto head-on (flow audit: the old flight
+  // began against the wall and could only be entered sideways, which bots never managed).
+  m.stairs(3.6, -10.85, 0.05, UP, '-x', 1.3, 3.25);
+  m.slab(BX0 - 0.125, BX1 + 0.125, BZ0 - 0.125, BZ1 + 0.125, UP - 0.2, UP, 'crate', 'wood', [{ x0: 0.35, x1: 3.6, z0: -11.5, z1: -10.2 }]);
+  m.rail(0.35, -11.55, 3.6, -11.55, UP);
+  m.rail(3.65, -11.5, 3.65, -10.2, UP);
   // upper cabin: window band on every side, door to the outside landing
   const band = { y0: UP + 1.0, y1: UP + 2.2 };
   m.wallX(BX0 - 0.1, BX1 + 0.1, BZ0, 0.2, UP, UP + 3, 'superstructure', [{ a: -0.6, b: 4.6, ...band }]);
@@ -202,17 +208,18 @@ export function buildDeadFreight(): MapDef {
   m.box(BX1 - 0.03, band.y0, -12, BX1 + 0.03, band.y1, -10.4, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
   // roof: no overhang on the east side, where a ladder climbs from the landing
   m.box(BX0 - 0.5, UP + 3, BZ0 - 0.5, BX1 + 0.1, UP + 3.25, BZ1 + 0.5, 'corrugated', 'metal');
-  m.ladder(BX1 + 0.1, -14.05, UP, UP + 3.25, '-x', 0.6);
+  // (north of the door, so the walk from the stair landing to the door does not brush it)
+  m.ladder(BX1 + 0.1, -12.1, UP, UP + 3.25, '-x', 0.6);
   // zipline from the water tower down onto the signal box roof (rides both ways)
   m.zipline({ x: -39.5, y: 15.2, z: 13.5 }, { x: 1.5, y: UP + 3.25 + 2.15, z: -12 });
   m.cbox(2, UP + 0.45, -13.45, 4.2, 0.9, 0.6, 'steel_dark', 'metal', PEN); // lever frame
   // outside stair along the south wall to a landing at the east door
   m.stairs(-2.4, -14.9, 0, UP, '+x', 1.6, 6.7, 'grate', 'grate');
   m.box(4.3, UP - 0.2, -15.7, 6.8, UP, BZ0 - 0.125, 'grate', 'grate');
-  m.box(BX1 + 0.125, UP - 0.2, BZ0 - 0.125, 6.8, UP, -11.8, 'grate', 'grate');
+  m.box(BX1 + 0.125, UP - 0.2, BZ0 - 0.125, 6.8, UP, -11.3, 'grate', 'grate'); // runs on past the door to the roof ladder
   m.rail(4.3, -15.75, 6.8, -15.75, UP);
-  m.rail(6.85, -15.7, 6.85, -11.8, UP);
-  m.rail(5.2, -11.75, 6.8, -11.75, UP);
+  m.rail(6.85, -15.7, 6.85, -11.3, UP);
+  m.rail(5.2, -11.25, 6.8, -11.25, UP);
   m.zone('Relay Room', BX0, -0.1, BZ0, BX1, UP - 0.2, BZ1, 'room', true);
   m.zone('Signal Box', BX0, UP - 0.2, BZ0, BX1, UP + 3, BZ1, 'room', true);
 
@@ -230,7 +237,7 @@ export function buildDeadFreight(): MapDef {
   m.zone('Loading Dock', -38, -0.2, -22, 20, 5.2, -16.2, 'outdoor', false);
   // warehouse at dock height, roller doors onto the platform
   const WX0 = -34, WX1 = -4, WZ0 = -29.8, WZ1 = -22;
-  m.box(WX0, 0, WZ0, WX1, DK, WZ1, 'concrete', 'concrete');
+  m.box(WX0 + 0.1, 0, WZ0 + 0.2, WX1 - 0.1, DK, WZ1, 'concrete', 'concrete'); // inside the wall faces (no z-fighting)
   m.wallX(WX0, WX1, WZ1 - 0.15, 0.3, DK, 6.5, 'corrugated', [{ a: -28, b: -24, y0: DK, y1: 4.4 }, { a: -16, b: -12, y0: DK, y1: 4.4 }, { a: -8, b: -6.8, y0: DK, y1: 3.5 }], 'metal', PEN);
   m.wallX(WX0, WX1, WZ0 + 0.15, 0.3, 0, 6.5, 'corrugated', [], 'metal', PEN);
   m.wallZ(WZ0, WZ1, WX0, 0.3, 0, 6.5, 'corrugated', [{ a: -27, b: -25.6, y0: DK, y1: 3.5 }], 'metal', PEN);
@@ -244,7 +251,7 @@ export function buildDeadFreight(): MapDef {
     for (let x = x0; x <= x1 + 0.01; x += (x1 - x0) / 3) m.box(x - 0.06, DK, -27.6, x + 0.06, DK + 3.2, -26.4, 'steel_yellow', 'metal');
     for (let x = x0 + 1.5; x < x1; x += 3) m.cbox(x, DK + 0.55, -27, 1.6, 1.1, 1.1, 'crate', 'wood', PEN);
   }
-  m.cbox(-12, DK + 1.0, -24, 1.2, 2.0, 2.4, 'steel_yellow', 'metal', PEN);
+  m.cbox(-10.5, DK + 1.0, -23.8, 1.2, 2.0, 2.4, 'steel_yellow', 'metal', PEN); // forklift, clear of the rack aisle and the doors
   m.zone('Warehouse', WX0, -0.2, WZ0, WX1, 6.5, WZ1, 'hall', true);
   // truck lot: trailer, tractor unit, container stack
   m.box(-4, 0, -30, 36, 0.03, -22.5, 'asphalt', 'asphalt');
@@ -281,10 +288,9 @@ export function buildDeadFreight(): MapDef {
   m.box(-42.7, 8, 11.3, -37.3, 12.6, 16.7, 'invisible', 'metal');
   m.prop('watertower', -40, 0, 14, 0.3);
   // sleeper stacks and rail bundles: waist-high cover in the yards
-  const stack = (x: number, z: number, along: 'x' | 'z', h = 0.9) => along === 'x' ? m.cbox(x, h / 2, z, 2.6, h, 1.4, 'sleeper', 'wood', PEN) : m.cbox(x, h / 2, z, 1.4, h, 2.6, 'sleeper', 'wood', PEN);
-  stack(-44, 12.5, 'z'); stack(-36, 15.5, 'z', 1.15); stack(-41, 18.5, 'x'); stack(-46, -9.5, 'x'); stack(-38, -11.5, 'z', 1.15); stack(-31, 12, 'x');
-  m.cbox(-49.5, 0.45, 11.5, 4.6, 0.9, 2.0, 'steel_dark', 'metal'); // maintenance trailer
-  m.cbox(-50.5, 1.2, 11.5, 2.2, 0.7, 1.8, 'steel_yellow', 'metal');
+  // (placed cover: the flow audit counts anything untagged in a lane as clutter)
+  const stack = (x: number, z: number, along: 'x' | 'z', h = 0.9) => along === 'x' ? m.cover(x, h / 2, z, 2.6, h, 1.4, 'sleeper', 'wood', PEN) : m.cover(x, h / 2, z, 1.4, h, 2.6, 'sleeper', 'wood', PEN);
+  stack(-36, 15.5, 'z', 1.15); stack(-41, 18.5, 'x'); stack(-44, -10.2, 'x'); stack(-38, -11.5, 'z', 1.15); stack(-31, 10.6, 'x');
   // ladder up the west face of the tank: a long, exposed climb to the highest perch on the map
   m.ladder(-42.7, 15, 0, 12.6, '+x', 0.6);
   m.zone('Water Tower', -46, -0.2, 10, -34, 13, 18, 'outdoor', false);
@@ -313,33 +319,73 @@ export function buildDeadFreight(): MapDef {
   m.wallX(52, 55.8, -13, 0.25, 0, 2.8, 'brick', [{ a: 53.2, b: 54.8, y0: 1.1, y1: 2.0 }], 'concrete');
   m.box(51.7, 2.8, -18.3, 56, 3.0, -12.7, 'corrugated', 'metal');
   m.zone('Pump House', 52, -0.1, -18, 55.8, 2.8, -13, 'room', true);
-  // crew huts: portable cabin on blocks, two doors
-  m.box(44, 0, 12, 50, 0.45, 16.4, 'invisible', 'metal');
-  m.box(44, 0.3, 12, 50, 0.45, 16.4, 'crate', 'wood');
-  m.wallX(44, 50, 12, 0.12, 0.45, 3.0, 'wagon_alt', [{ a: 45, b: 46.1 }, { a: 47.5, b: 49, y0: 1.4, y1: 2.3 }], 'metal', PEN);
-  m.wallX(44, 50, 16.4, 0.12, 0.45, 3.0, 'wagon_alt', [{ a: 46, b: 48, y0: 1.4, y1: 2.3 }], 'metal', PEN);
-  m.wallZ(12, 16.4, 44, 0.12, 0.45, 3.0, 'wagon_alt', [{ a: 13.6, b: 14.7 }], 'metal', PEN);
-  m.wallZ(12, 16.4, 50, 0.12, 0.45, 3.0, 'wagon_alt', [], 'metal', PEN);
-  m.box(43.8, 3.0, 11.8, 50.2, 3.15, 16.6, 'steel_dark', 'metal');
-  m.cbox(48.5, 0.85, 15.6, 1.6, 0.8, 0.8, 'steel_dark', 'metal', PEN);
-  m.zone('Crew Hut', 44, 0.3, 12, 50, 3, 16.4, 'room', true);
-  stack(40, 10.8, 'x'); stack(36, 14.5, 'z', 1.15); stack(46, -5.6, 'x'); stack(40.5, -22.5, 'x'); stack(31, 12, 'x');
+  // crew hut (east) and foreman's cabin (west): portable cabins on blocks, door toward the centre;
+  // each screens the north door of its team's shed
+  const cabin = (s: 1 | -1, name: string, at: number) => {
+    const xa = s * at, xb = s * (at + 6), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
+    m.box(x0, 0, 12, x1, 0.45, 16.4, 'invisible', 'metal');
+    m.box(x0, 0.3, 12, x1, 0.45, 16.4, 'crate', 'wood');
+    const span = (a: number, b: number) => ({ a: Math.min(s * (at + a), s * (at + b)), b: Math.max(s * (at + a), s * (at + b)) });
+    const win = span(3.5, 5), door = span(1, 2.1);
+    m.wallX(x0, x1, 12, 0.12, 0.45, 3.0, 'wagon_alt', [door, { ...win, y0: 1.4, y1: 2.3 }], 'metal', PEN);
+    m.wallX(x0, x1, 16.4, 0.12, 0.45, 3.0, 'wagon_alt', [{ ...span(2, 4), y0: 1.4, y1: 2.3 }], 'metal', PEN);
+    m.wallZ(12, 16.4, xa, 0.12, 0.45, 3.0, 'wagon_alt', [{ a: 13.6, b: 14.7 }], 'metal', PEN);
+    m.wallZ(12, 16.4, xb, 0.12, 0.45, 3.0, 'wagon_alt', [], 'metal', PEN);
+    m.box(x0 - 0.2, 3.0, 11.8, x1 + 0.2, 3.15, 16.6, 'steel_dark', 'metal');
+    m.cbox(s * (at + 4.5), 0.85, 15.6, 1.6, 0.8, 0.8, 'steel_dark', 'metal', PEN);
+    m.zone(name, x0, 0.3, 12, x1, 3, 16.4, 'room', true);
+  };
+  cabin(1, 'Crew Hut', 44);
+  cabin(-1, "Foreman's Cabin", 45); // a metre further out: the water tower ladder needs its foot free
+  stack(40, 10.8, 'x'); stack(36, 14.5, 'z', 1.15); stack(41, -5, 'x'); stack(40.5, -22.5, 'x'); stack(31, 10.6, 'x');
   m.zone('East Yard', 34, -0.2, -30, 56, 10, 30, 'outdoor', false);
 
+  // ------------------------------------------------------------------ team sheds (spawn rooms)
+  // Flow audit: the two yards saw each other end to end down the gaps between the trains, so
+  // nine of twelve team spawns were in an enemy spawn's sight. Each team now spawns in a shed
+  // across its yard throat: three track portals face the centre (one per lane between the
+  // trains), a cargo door and a personnel door lead north and south. Five ways out, cover inside,
+  // and the portals sit on the track lines, where parked rolling stock blocks the long views.
+  const SHED_IN = 46.5, SHED_OUT = 55.8, SZ0 = -7.4, SZ1 = 10.4, SHED_H = 6.6;
+  const teamShed = (s: 1 | -1, name: string, paint: VisualMat) => {
+    const xi = s * SHED_IN, xo = s * SHED_OUT, x0 = Math.min(xi, xo), x1 = Math.max(xi, xo);
+    // floor between the walls (not under them: coplanar end faces would z-fight)
+    m.box(s > 0 ? xi + 0.2 : xo + 0.15, 0, SZ0 + 0.2, s > 0 ? xo - 0.15 : xi - 0.2, BAL, SZ1 - 0.2, 'concrete', 'concrete');
+    const portal = (t: number) => ({ a: t - 1.8, b: t + 1.8, y0: 0, y1: 5.2 });
+    m.wallZ(SZ0, SZ1, xi, 0.4, 0, SHED_H, 'corrugated', [portal(T1), portal(T2), portal(T3)], 'metal');
+    m.wallZ(SZ0, SZ1, xo, 0.3, 0, SHED_H, 'corrugated', [], 'metal');
+    // cargo door at the fence end, personnel door near the portals
+    const doors = [{ a: s * 53 - 1.6, b: s * 53 + 1.6, y0: 0, y1: 3.6 }, { a: s * 48.3 - 0.6, b: s * 48.3 + 0.6, y0: 0, y1: 2.3 }].map((o) => ({ ...o, a: Math.min(o.a, o.b), b: Math.max(o.a, o.b) }));
+    m.wallX(x0, x1, SZ0, 0.4, 0, SHED_H, 'corrugated', doors, 'metal');
+    m.wallX(x0, x1, SZ1, 0.4, 0, SHED_H, 'corrugated', doors, 'metal');
+    m.box(x0 - 0.3, SHED_H, SZ0 - 0.5, x1 + 0.3, SHED_H + 0.22, SZ1 + 0.5, 'corrugated', 'metal');
+    for (const z of [-3.25, 4.75]) m.box(x0, SHED_H - 0.5, z - 0.12, x1, SHED_H - 0.2, z + 0.12, 'steel_dark', 'metal', 0, VIS); // roof beams
+    // a brake van under repair on the middle road: cover inside, and it closes the T2 sight line
+    boxcar(Math.min(s * 49.2, s * 55.4), Math.max(s * 49.2, s * 55.4), T2, paint);
+    // waist-high cover between the roads: a parts rack and a cable drum, both against walls
+    m.cover(s * 54.6, 0.6, -6.3, 1.6, 1.2, 1.2, 'steel_dark', 'metal', PEN);
+    m.cover(s * 54.6, 0.55, 9.3, 1.4, 1.1, 1.4, 'crate', 'wood', PEN);
+    m.zone(name, x0, -0.2, SZ0, x1, SHED_H, SZ1, 'hall', true);
+  };
+  teamShed(-1, 'Wagon Works', 'wagon');
+  teamShed(1, 'Diesel Depot', 'wagon_alt');
+
   // destructible cover: plank crates that rifles chew through (hp per crate)
-  for (const [x, z] of [[-36, 5], [-26, -12.5], [30, 5], [26, -12], [-12, 5], [14, 5]] as const) m.destructible(x - 0.65, 0, z - 0.65, x + 0.65, 1.05, z + 0.65, 'crate', 'wood', 260);
+  // (in the north track gap they sit against the flatcars, so the gap stays 2.5 m wide)
+  for (const [x, z] of [[-36, 3.3], [-26, -12.5], [30, 3.3], [26, -12], [-12, 3.3], [14, 3.3]] as const) m.destructible(x - 0.65, 0, z - 0.65, x + 0.65, 1.05, z + 0.65, 'crate', 'wood', 260).role = 'cover';
 
   // ------------------------------------------------------------------ yard furniture
   // floodlight towers
-  const towers: [number, number, number][] = [[-24, -9.6, 1], [24, -9.6, -1], [-28, 12, 1], [28, 12, -1]];
+  // (the north pair and the relay cabinets stand against the engine shed wall, out of the apron)
+  const towers: [number, number, number][] = [[-24, -9.6, 1], [24, -9.6, -1], [-28, 14.1, 1], [28, 14.1, -1]];
   for (const [x, z] of towers) {
-    m.cbox(x, 7.5, z, 0.5, 15, 0.5, 'steel_dark', 'metal');
-    m.cbox(x, 0.3, z, 1.2, 0.6, 1.2, 'concrete', 'concrete');
+    m.cover(x, 7.5, z, 0.5, 15, 0.5, 'steel_dark', 'metal');
+    m.cover(x, 0.3, z, 1.2, 0.6, 1.2, 'concrete', 'concrete');
   }
-  m.cbox(-20, 0.5, 12.2, 0.6, 1.0, 0.6, 'steel_dark', 'metal'); // relay cabinets
-  m.cbox(20, 0.5, -8.6, 0.6, 1.0, 0.6, 'steel_dark', 'metal');
-  m.cbox(-12, 0.6, -8.4, 1.6, 1.2, 0.8, 'steel_dark', 'metal');
-  m.cbox(12, 0.6, 11.6, 1.6, 1.2, 0.8, 'steel_dark', 'metal');
+  m.cover(-20, 0.5, 14.4, 0.6, 1.0, 0.6, 'steel_dark', 'metal'); // relay cabinets
+  m.cover(20, 0.5, -8.6, 0.6, 1.0, 0.6, 'steel_dark', 'metal');
+  m.cover(-12, 0.6, -8.4, 1.6, 1.2, 0.8, 'steel_dark', 'metal');
+  m.cover(12, 0.6, 14.3, 1.6, 1.2, 0.8, 'steel_dark', 'metal');
   for (const [x, z, rot] of [[-36, -7.3, 0], [36, 10.3, Math.PI], [-36, 10.3, 0], [36, -7.3, Math.PI], [-20, 3.6, 0], [20, -0.6, Math.PI]] as const) m.prop('signal', x, 0, z, rot);
 
   // ------------------------------------------------------------------ boundary fence (+ invisible walls)
@@ -382,7 +428,7 @@ export function buildDeadFreight(): MapDef {
 
   // ------------------------------------------------------------------ props (cosmetic)
   for (const [x, z] of [[-33, -9.2], [-32.4, -9.6], [41, -6.8], [36.6, -20.6], [-12.4, 16.3], [18.6, 16.3], [3, -23.2], [-38, -24.5]] as const) m.prop('barrel', x, z > 15 ? BAL : 0, z, x * 0.7, true);
-  for (const [x, z] of [[-45.5, -19.8], [-50.5, -19.6], [48.3, 14.6]] as const) m.prop('chair', x, z > 0 ? 0.45 : 0.2, z, x, true);
+  for (const [x, z] of [[-45.5, -19.8], [-50.5, -19.6], [48.3, 14.6], [-49.3, 14.6]] as const) m.prop('chair', x, z > 0 ? 0.45 : 0.2, z, x, true);
   m.prop('monitor', -50.4, 1.0, -20.6, Math.PI, true);
   m.prop('monitor', 1.2, UP + 0.9, -13.45, Math.PI, true);
   m.prop('monitor', 2.8, UP + 0.9, -13.45, Math.PI, true);
@@ -405,15 +451,24 @@ export function buildDeadFreight(): MapDef {
   for (const x of [-26, -14]) m.light({ kind: 'point', pos: { x, y: 5.6, z: -26 }, color: warm, intensity: 0.8, range: 12, fixture: 'hanging' });
   for (const x of [-24, -4, 12]) m.light({ kind: 'point', pos: { x, y: 4.9, z: -19.4 }, color: sodium, intensity: 0.6, range: 10, fixture: 'none' });
   m.light({ kind: 'point', pos: { x: -48, y: 2.8, z: -18.5 }, color: cool, intensity: 0.6, range: 8, fixture: 'bulkhead' });
-  m.light({ kind: 'point', pos: { x: 47, y: 2.7, z: 14.2 }, color: warm, intensity: 0.55, range: 7, fixture: 'bulkhead' });
+  for (const x of [47, -48]) m.light({ kind: 'point', pos: { x, y: 2.7, z: 14.2 }, color: warm, intensity: 0.55, range: 7, fixture: 'bulkhead' });
+  for (const s of [1, -1]) for (const z of [-1.75, 4.75]) m.light({ kind: 'point', pos: { x: s * 52, y: SHED_H - 0.7, z }, color: warm, intensity: 0.7, range: 11, fixture: 'hanging' });
   m.light({ kind: 'point', pos: { x: 54, y: 2.4, z: -15.5 }, color: cool, intensity: 0.45, range: 6, fixture: 'bulkhead' });
   for (const [x, z] of [[-36, -7.3], [36, 10.3], [-36, 10.3], [36, -7.3]] as const) m.light({ kind: 'point', pos: { x, y: 4.2, z }, color: red, intensity: 0.4, range: 4, fixture: 'none' });
 
   // ------------------------------------------------------------------ spawns
-  for (const [x, z] of [[-53, -9], [-49, -9], [-53, -1.75], [-48, -1.75], [-53, 4.75], [-47, 4.75], [-53, 12.5], [-46, 15.5], [-51, 18], [-42, -13.5], [-50, -25.5], [-40, -26.8]] as const)
-    m.spawn(x, 0, z, Math.PI / 2, 0);
-  for (const [x, z] of [[53, -1.75], [48, -1.75], [53, 4.75], [47, 4.75], [53, 11], [47, 10.6], [53, 18], [40, 22.5], [52, -22], [44, -24], [36, -12.6], [53, -9]] as const)
-    m.spawn(x, 0, z, -Math.PI / 2, 1);
+  // Team spawns: inside the team shed (between the roads, behind the portal walls), behind
+  // the cabin north of it and in the pocket south of the yard office / fuel tanks. Every spawn
+  // faces a way out, and none is in sight of an enemy spawn (flow audit).
+  const teamSpawns = (s: 1 | -1, team: number, outside: [number, number, number][]) => {
+    const portalYaw = (x: number, z: number, t: number) => Math.atan2(s * SHED_IN - x, t - z);
+    // (deep on the T3 road a spawn could see out of its portal diagonally, north of the trains)
+    for (const [x, z, t] of [[54, -1.75, T1], [54, 4.75, T3], [51.5, -1.75, T1], [51.5, 4.75, T3], [53.6, -4.9, T1], [47.6, -1.75, T1], [47.6, 4.75, T3]] as const)
+      m.spawn(s * x, BAL, z, portalYaw(s * x, z, t), team);
+    for (const [x, z, yaw] of outside) m.spawn(x, 0, z, yaw, team);
+  };
+  teamSpawns(-1, 0, [[-54, -17.5, Math.PI], [-54, -21.5, Math.PI / 2], [-50, -25.5, Math.PI / 2], [-40, -26.8, Math.PI / 2], [-53.2, 13.6, 0]]);
+  teamSpawns(1, 1, [[53.4, -10.6, Math.PI], [44, -28, -Math.PI / 2], [52, -28.4, -Math.PI / 2], [38, -27.6, -Math.PI / 2], [53.2, 13.6, 0]]);
   for (const [x, y, z, yaw] of [
     [-30, 0, -9.6, 1.57], [-10, DK, -19, 1.57], [8, DK, -19.4, -1.57], [-20, DK, -24.6, 1.57], [2, 0, -8, 0], [-10, BAL, 22.6, 1.57],
     [12, BAL, 22.6, -1.57], [-18, BAL, 17.4, 1.57], [0, 4.2, 28.2, 0], [-24, 0, 12.4, 1.57], [24, 0, 12.4, -1.57], [30, 0, -18.4, -1.57],
@@ -430,9 +485,29 @@ export function buildDeadFreight(): MapDef {
     { x: -23.75, y: 1.25, z: T3 }, { x: 11.75, y: 1.25, z: T3 }, { x: -12, y: BAL, z: 22.6 }, { x: 20, y: 0, z: -8.6 },
   );
 
+  // ------------------------------------------------------------------ routes (flow audit)
+  // Dead Freight plays long and lane-bound: rolling stock splits the yard into parallel lanes
+  // along the tracks, crossed only at the level crossing (B), through the boxcars and at the
+  // yard ends. The flow audit walks each of these with the real movement code.
+  m.route('north', 'North apron', 'primary', 'outside the engine shed: the long lane between the boxcars and the shed wall, floodlight bases for cover', [[-44, 0, 11], [-28, 0, 12], [0, 0, 12.4], [28, 0, 12], [43.5, 0, 11]]);
+  m.route('centre-n', 'North track gap', 'primary', 'between the flatcars and the boxcars, through the level crossing (B)', [[-45, 0, 4.75], [-20, 0, 4.75], [1.5, 0, 4.75], [20, 0, 4.75], [45, 0, 4.75]]);
+  m.route('centre-s', 'South track gap', 'primary', 'between the tank cars and the flatcars: the long sniper line', [[-45, 0, -1.75], [-20, 0, -1.75], [1.5, 0, -1.75], [20, 0, -1.75], [45, 0, -1.75]]);
+  m.route('south', 'South yard', 'primary', 'open yard past the signal box to the fuel depot (C)', [[-45, 0, -11.5], [-22, 0, -11.2], [2, 0, -8.3], [22, 0, -11.2], [36.5, 0, -12]]);
+  m.route('crossing', 'Level crossing', 'primary', 'the one place every lane meets: north apron to south yard across all three roads', [[1.5, 0, 12.5], [1.5, 0, 4.75], [1.5, 0, -1.75], [1.5, 0, -8.3]]);
+  m.route('shed', 'Engine shed', 'secondary', 'through the shed past the loco and the pit: close quarters off the north apron', [[-25, 0, 18.4], [-10, BAL, 17.4], [10, BAL, 17.4], [25, 0, 18.4]]);
+  m.route('gallery', 'Shed gallery', 'secondary', 'up the end stairs to the gallery over the loco and down the far side', [[-21.4, BAL, 28.1], [0, 4.2, 28.2], [21.4, BAL, 28.1]]);
+  m.route('dock', 'Loading dock', 'secondary', 'the raised platform under the canopy: height over the south yard', [[-41, 0, -19.5], [-10, DK, -19.6], [21, 0, -19.5]]);
+  m.route('warehouse', 'Warehouse', 'secondary', 'inside, between the racks, out onto the dock or the truck lot', [[-37.6, 0, -26.3], [-20, DK, -24.6], [-7.4, DK, -24.4], [-7.4, DK, -21]]);
+  m.route('boxcars', 'Through the boxcars', 'secondary', 'cross the north road inside a boxcar: doors on both sides', [[-23.75, 0, 12.2], [-23.75, 1.25, 8], [-23.75, 0, 4.75]]);
+  m.route('signal', 'Signal box', 'tertiary', 'outside stair up, through the cabin, down the inner stair', [[-3.4, 0, -14.9], [5.9, UP, -14.9], [2, UP, -12.4], [4.5, 0.05, -10.85], [6.2, 0, -12.9]]);
+  m.route('pit', 'Inspection pit', 'tertiary', 'crouch-deep trench under the shed roads', [[-17, BAL, 19.5], [-5, -1.25, 19.5], [7, BAL, 19.5]]);
+  m.route('tower', 'Water tower', 'tertiary', 'the long exposed ladder to the highest perch (zipline down to the signal box)', [[-43.7, 0, 15], [-40, 12.6, 14]]);
+  m.route('tank', 'Fuel tank', 'tertiary', 'ladder onto the north fuel tank at C', [[49, 0, -11], [44, 3.3, -11]]);
+
   return {
     id: 'dead_freight',
     name: 'DEAD FREIGHT',
+    navCell: 0.5,
     subtitle: 'Meridian South Freight Yard · first light',
     lore: 'Meridian South is where Port Meridian\'s containers meet the rails. Tonight a consist was hijacked between shifts; at first light the yard is fog, diesel and long sightlines — with a boxcar, a pit or a signal box for every one of them.',
     env: 'land',

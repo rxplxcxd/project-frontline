@@ -396,7 +396,7 @@ export class Game {
         ev.e.forEach((end, i) => {
           if (i > 2 && def?.class === 'SHOTGUN') return;
           const to = new Vector3(end.x, end.y, end.z);
-          if (!local || Math.random() < 0.6) this.stage.effects.tracer(muzzle, to, def?.class === 'SNIPER');
+          this.stage.effects.tracer(muzzle, to, def?.class ?? 'AR', local);
           // near-miss crack
           if (!local && me?.alive && shooter && s.isEnemy(shooter, me)) {
             const eye = new Vector3(me.move.pos.x, me.move.pos.y + 1.5, me.move.pos.z);
@@ -502,6 +502,7 @@ export class Game {
             mode: s.mode,
           });
           this.stage.viewmodel.setHidden(true);
+          this.stage.effects.clearTracers();
           this.recoilRecover = 0;
         }
         break;
@@ -513,6 +514,7 @@ export class Game {
           this.yaw = me.yaw;
           this.pitch = 0;
           this.recoilRecover = 0;
+          this.stage.effects.clearTracers();
           this.dmgLog.clear();
           this.deathInfo = null;
           this.death.hide();
