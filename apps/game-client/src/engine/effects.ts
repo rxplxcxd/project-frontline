@@ -30,6 +30,17 @@ interface Tracer {
   tint: Color4;
 }
 
+interface Puff {
+  m: InstancedMesh;
+  p: Vector3;
+  v: Vector3;
+  t: number;
+  life: number;
+  s0: number;
+  s1: number;
+  a: number;
+}
+
 interface Casing {
   m: InstancedMesh;
   p: Vector3;
@@ -64,6 +75,9 @@ export class Effects {
   private casings: Casing[] = [];
   private casingPool: InstancedMesh[] = [];
   private ps: ParticleSystem[] = [];
+  private smokeSrc: Mesh;
+  private puffs: Puff[] = [];
+  private puffPool: InstancedMesh[] = [];
   private psIdx = 0;
   private texSpark: DynamicTexture;
   private texDust: DynamicTexture;
@@ -152,6 +166,57 @@ export class Effects {
     this.worldFlashSrc.material = fm;
     this.worldFlashSrc.billboardMode = Mesh.BILLBOARDMODE_ALL;
     this.worldFlashSrc.position.y = HIDDEN_Y;
+    // gun smoke: soft grey billboards, alpha-blended, pooled
+    const sm = new StandardMaterial('gunSmoke', scene);
+    const stex = radialTex(scene, 'gunSmokeTex', [[0, 'rgba(255,255,255,0.6)'], [0.45, 'rgba(255,255,255,0.28)'], [1, 'rgba(255,255,255,0)']], 64);
+    sm.diffuseTexture = stex;
+    sm.opacityTexture = stex;
+    sm.emissiveColor = new Color3(0.62, 0.62, 0.6);
+    sm.disableLighting = true;
+    sm.disableDepthWrite = true;
+    sm.backFaceCulling = false;
+    this.smokeSrc = MeshBuilder.CreatePlane('gunSmokeP', { size: 1 }, scene);
+    this.smokeSrc.material = sm;
+    this.smokeSrc.billboardMode = Mesh.BILLBOARDMODE_ALL;
+    this.smokeSrc.position.y = HIDDEN_Y;
+    this.smokeSrc.isPickable = false;
+    this.smokeSrc.registerInstancedBuffer('color', 4);
+    this.smokeSrc.instancedBuffers.color = new Color4(1, 1, 1, 0);
+  }
+
+  /**
+   * Gun smoke at the muzzle: `amount` ≈ puffs (fractions are random), drifting along `dir`
+   * and rising. The pool is capped by the quality profile; the oldest puff is reused.
+   */
+  smoke(p: Vector3, dir: Vector3, amount: number): void {
+    const cap = Math.max(8, this.q.particles * 4);
+    let n = Math.floor(amount) + (Math.random() < amount % 1 ? 1 : 0);
+    n = Math.min(n, 4);
+    for (let i = 0; i < n; i++) {
+      if (this.puffs.length >= cap) this.retirePuff(0);
+      let m = this.puffPool.pop();
+      if (!m) {
+        m = this.smokeSrc.createInstance('puff');
+        m.isPickable = false;
+        m.instancedBuffers.color = new Color4(1, 1, 1, 0);
+      }
+      m.setEnabled(true);
+      const sp = 0.4 + Math.random() * 0.9;
+      const v = new Vector3(dir.x * sp + (Math.random() - 0.5) * 0.25, dir.y * sp + 0.2 + Math.random() * 0.15, dir.z * sp + (Math.random() - 0.5) * 0.25);
+      const q = p.add(dir.scale(0.03 + Math.random() * 0.08));
+      m.position.copyFrom(q);
+      m.rotation.z = Math.random() * Math.PI * 2;
+      this.puffs.push({ m, p: q, v, t: 0, life: 0.7 + Math.random() * 0.8, s0: 0.05 + Math.random() * 0.04, s1: 0.35 + Math.random() * 0.25, a: Math.min(0.55, 0.22 + 0.12 * amount) });
+    }
+  }
+
+  private retirePuff(i: number): void {
+    const pf = this.puffs[i]!;
+    pf.m.setEnabled(false);
+    pf.m.position.y = HIDDEN_Y;
+    (pf.m.instancedBuffers.color as Color4).a = 0;
+    this.puffPool.push(pf.m);
+    this.puffs.splice(i, 1);
   }
 
   /**
@@ -191,7 +256,7 @@ export class Effects {
   }
 
   /** Live counts for tests and the debug overlay (rendering objects, not just bookkeeping). */
-  stats(): { made: number; tracers: number; visibleTracers: number; instances: number; pooled: number; flashes: number; muzzleLight: number; casings: number } {
+  stats(): { made: number; tracers: number; visibleTracers: number; instances: number; pooled: number; flashes: number; muzzleLight: number; casings: number; smoke: number } {
     const inst = this.tracerSrc.instances;
     return {
       made: this.tracersMade,
@@ -202,14 +267,17 @@ export class Effects {
       flashes: this.worldFlashes.length,
       muzzleLight: this.flashLight.intensity,
       casings: this.casings.length,
+      smoke: this.puffs.length,
     };
   }
 
-  worldFlash(p: Vector3): void {
+  /** Another player's muzzle flash; `size` in metres (per weapon class, see muzzleFx). */
+  worldFlash(p: Vector3, size = 0.55, life = 0.05): void {
     const m = this.worldFlashSrc.createInstance('wf');
     m.position.copyFrom(p);
-    m.scaling.setAll(0.7 + Math.random() * 0.6);
-    this.worldFlashes.push({ m, t: 0.05 });
+    m.scaling.setAll((size / 0.6) * (0.75 + Math.random() * 0.5));
+    m.rotation.z = Math.random() * Math.PI;
+    this.worldFlashes.push({ m, t: life });
   }
 
   muzzleLight(p: Vector3, power = 1): void {
@@ -397,6 +465,22 @@ export class Effects {
       c.m.position.copyFrom(c.p);
       c.m.rotation.addInPlace(c.rv.scale(dt));
     }
+    for (let i = this.puffs.length - 1; i >= 0; i--) {
+      const pf = this.puffs[i]!;
+      pf.t += dt;
+      if (pf.t >= pf.life) {
+        this.retirePuff(i);
+        continue;
+      }
+      const k = pf.t / pf.life;
+      pf.v.scaleInPlace(Math.exp(-dt * 2.4));
+      pf.v.y += dt * 0.3;
+      pf.p.addInPlace(pf.v.scale(dt));
+      pf.m.position.copyFrom(pf.p);
+      pf.m.scaling.setAll(pf.s0 + (pf.s1 - pf.s0) * Math.sqrt(k));
+      pf.m.rotation.z += dt * 0.4;
+      (pf.m.instancedBuffers.color as Color4).a = pf.a * Math.min(1, pf.t * 12) * Math.pow(1 - k, 1.6);
+    }
     for (let i = this.worldFlashes.length - 1; i >= 0; i--) {
       const f = this.worldFlashes[i]!;
       f.t -= dt;
@@ -432,6 +516,7 @@ export class Effects {
     this.casings.length = 0;
     for (const f of this.worldFlashes) f.m.dispose();
     this.worldFlashes.length = 0;
+    while (this.puffs.length) this.retirePuff(this.puffs.length - 1);
     this.flashT = 0;
     this.flashLight.intensity = 0;
     for (const p of this.ps) p.stop();

@@ -2,6 +2,53 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.8.0 — Level flow, camera, weapon feel, branding (2026-12-19)
+
+### Camera (the "tilted horizon" screenshots)
+- New `game/cameraMotion.ts`: head bob on the footfalls (the local footstep sounds now play on
+  the same footfalls), landing dip scaled by the impact speed, stair steps eased in instead of
+  snapping, follow-through on starts and stops, a small lean while strafing and sliding.
+- Horizon rule: roll comes only from deliberate, short-lived motion, every source springs back
+  to zero, and the total is clamped to 2.6°. Terrain, ledges and stairs never tilt the view;
+  third person never rolls. Measured on Meridian Island with the strongest preset: ≤ 0.53°
+  while strafing across a 40° slope, 0.000° after stopping (`npm run test:camera`, 16/16).
+- Code review found no source of a permanent roll; the camera could only roll ±3.4° while
+  sliding. The tilted look in the screenshots most likely comes from sloped terrain silhouettes;
+  the test above now guards the camera itself.
+- **Comfort settings** (Settings → Accessibility): presets Realistic / Balanced (default) /
+  Reduced motion, plus head bob, movement sway, landing, camera inertia, weapon sway and camera
+  shake as single sliders. Old "Reduce motion" and "Camera shake" settings are carried over.
+- Fix: the landing speed was lost when several simulation ticks ran in one frame (landing
+  sound, weapon dip and camera dip then did nothing). The move event now carries it.
+
+### Weapons
+- **Muzzle flash redesign** (`engine/muzzleFx.ts`): a small core in front of the muzzle plus
+  flame jets along the barrel, per class (pistol → shotgun) and per muzzle device (suppressor
+  almost none, flash hider shorter, compensator wider). Aiming shrinks the core to 30 %: the
+  pistol flash covered about 20° of the view in the owner's screenshot, now 1.6° (test).
+- Gun smoke per shot and barrel smoke wisps after long strings of fire (pooled, capped by the
+  quality profile); other players' flashes sized by class.
+- Weapon weight: heavier classes sway further and settle slower; the weapon bobs on the same
+  footfalls as the camera.
+- Pistol: held out at arm's length when aiming (0.36 m instead of 0.20 m) and a notched rear
+  sight with a front dot, so the front post sits in the notch instead of behind a solid block.
+
+### Tracers, UI state, branding
+- Tracers no longer stay in the world forever (the tail never reached the impact point): new
+  lifecycle with lifetime, fade, per-class look and a cap; test fires hundreds of shots and
+  counts the live render objects back to zero.
+- UI state manager: the scoreboard hides and releases every touch control and blocks firing
+  and moving; death, pause, map and match end have their own rules.
+- Official icon and banner from the owner's images in every size (PWA, iOS, favicon, banners,
+  wordmark), used on the boot screen, menu and loading screen; design tokens in
+  `documentation/DESIGN_SYSTEM.md`.
+
+### Level flow
+- Walkability audit (`tools/map-flow/audit.ts`): simulated players walk every route, stair,
+  ladder and spawn with the real movement code. Blackwater 59 errors → 0, Dead Freight 0/0,
+  Meridian Island stairs 125/125 and ladders 92/92 walkable.
+- Movement fixes (teleports at stair tops, corner sliding, ladder release), nav and bot fixes.
+
 ## 0.7.0 — Controls for every device: Aim-on-Fire, prone, melee, layout editor (2026-12-19)
 
 ### Touch

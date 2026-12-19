@@ -302,10 +302,15 @@ def p9():
     fl.cyl("barrel_tip", 0.006, 0.012, (0, -0.135, 0.022), m["detail"], parent=root)
     mag = fl.box("mag", (0.024, 0.04, 0.02), (0, 0.04, -0.125), m["metal"], bevel=0.002, parent=root, rot=(0.28, 0, 0))
     mag.name = "mag"
-    fl.box("rear_sight", (0.022, 0.008, 0.008), (0, 0.045, 0.04), m["metal"], parent=root)
-    fl.box("front_sight", (0.004, 0.006, 0.007), (0, -0.125, 0.039), m["metal"], parent=root)
-    fl.empty("sight", (0, 0.06, 0.047), root)
-    fl.empty("sight_front", (0, -0.125, 0.047), root)
+    # rear sight with a notch: the front post sits in the gap, its top on the sight line
+    fl.box("rear_sight_base", (0.022, 0.008, 0.004), (0, 0.045, 0.038), m["metal"], parent=root)
+    for side in (-1, 1):
+        fl.box(f"rear_sight_{'l' if side < 0 else 'r'}", (0.008, 0.008, 0.006), (side * 0.0075, 0.045, 0.041), m["metal"], parent=root)
+    fl.box("front_sight", (0.0035, 0.006, 0.007), (0, -0.125, 0.039), m["metal"], parent=root)
+    dot = fl.mat("wpn_sightdot", "#ffb347", rough=0.4, emission="#ff9a2e", emission_strength=2.5)
+    fl.cyl("front_sight_dot", 0.0011, 0.001, (0, -0.1217, 0.0405), dot, parent=root)
+    fl.empty("sight", (0, 0.06, 0.0425), root)
+    fl.empty("sight_front", (0, -0.125, 0.0425), root)
     fl.empty("muzzle", (0, -0.142, 0.022), root)
     fl.empty("muzzle_mount", (0, -0.14, 0.022), root)
     fl.empty("optic_mount", (0, 0.0, 0.036), root)

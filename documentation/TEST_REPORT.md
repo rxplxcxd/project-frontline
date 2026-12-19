@@ -18,6 +18,22 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-19 (0.8.0, camera and weapon effects)
+| Check | Result |
+|---|---|
+| `npm run typecheck` | ✅ pass |
+| `npm test` | ✅ 139 / 139 (new: `camera-motion.test.ts` 10, `muzzle-fx.test.ts` 6, landing-speed event in `core.test.ts`) |
+| `npm run test:camera` (Meridian Island, Realistic preset) | ✅ 16 / 16: level when standing on a 39.9° slope; sprint up/down ≤ 0.34°, strafe across while turning ≤ 0.53°, stairs ≤ 0.19°, running jumps ≤ 0.51°, slide ≤ 1.92° (cap 2.6°); 0.000° after stopping; 5 m drop dips 12.8 cm at 14.7 m/s; third person 0° |
+| `npm run test:weaponfx` (Blackwater) | ✅ 7 / 7: rifle core 9.4 cm hip → 2.3 cm aimed; pistol aimed 1.6° of the view; smoke appears and is gone after 4.5 s |
+| `npm run test:browser` | ✅ 27 / 27 |
+| `npm run test:touch` | ✅ 42 / 42 |
+| Settings screen (desktop 1280×800 and phone 844×390, scripted) | ✅ old "reduce motion" save opens as "Reduced motion", shake 20 %; choosing Realistic sets every slider to 100 %; moving one slider switches to Custom |
+
+Screenshots: `documentation/quality/camera-weapons-0.8/`. All browser runs use SwiftShader
+(software WebGL, 2–10 FPS), so the camera is sampled per rendered frame and the motion module's
+own output is checked as well; a real device renders many more frames, the limits are the same.
+The flash in the screenshots is held on screen by the test (a real one lasts 2–3 frames).
+
 ## Run of 2026-12-19 (0.7.0, controls)
 | Check | Result |
 |---|---|

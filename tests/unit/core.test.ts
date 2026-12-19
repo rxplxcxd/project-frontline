@@ -257,6 +257,22 @@ describe('stairwells', () => {
 });
 
 describe('match simulation', () => {
+  it('a landing event carries its impact speed, even when more ticks follow in the same frame', () => {
+    const map = getMap('blackwater');
+    const m = new Match(map, { mapId: 'blackwater', mode: 'ffa', botDifficulty: 'regular', seed: 3, scenario: selectScenario('blackwater', 'ffa', 1) });
+    const p = m.addPlayer({ id: 'me', name: 'Me', isBot: false, primary: 'kv7' });
+    for (let i = 0; i < 30; i++) m.step(DT);
+    m.drainEvents();
+    p.move.pos.y += 5;
+    p.move.vel.y = 0;
+    p.move.onGround = false;
+    // one long frame: the landing tick is followed by more ticks before the events are read
+    for (let i = 0; i < 90; i++) m.step(DT);
+    const land = m.drainEvents().find((e) => e.t === 'move' && e.id === 'me' && e.ev & MoveEvent.Land) as Extract<GameEvent, { t: 'move' }> | undefined;
+    expect(land).toBeTruthy();
+    expect(p.move.landSpeed).toBe(0); // the state's own value is already gone...
+    expect(land!.ls).toBeGreaterThan(10); // ...the event still has it
+  });
   it('bots fight on Dead Freight too', () => {
     const map = getMap('dead_freight');
     const m = new Match(map, { mapId: 'dead_freight', mode: 'tdm', botDifficulty: 'veteran', seed: 5, scenario: selectScenario('dead_freight', 'tdm', 1) });

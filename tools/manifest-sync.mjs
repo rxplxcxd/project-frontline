@@ -27,6 +27,6 @@ for (const a of list) {
     changed++;
   }
 }
-if (!check && changed) writeFileSync(file, JSON.stringify(manifest, null, 1) + '\n');
+if (!check && changed) writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n');
 console.log(`${changed} entr${changed === 1 ? 'y' : 'ies'} ${check ? 'stale' : 'updated'}`);
 process.exit(check && changed ? 1 : 0);

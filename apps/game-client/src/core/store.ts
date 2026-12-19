@@ -1,5 +1,6 @@
 import { migrateProfile, newProfile, refreshChallenges, type Profile } from '@frontline/game-core';
 import { migrateQualityId } from '../engine/quality';
+import { MOTION_PRESETS, matchPreset, type MotionPreset, type MotionPrefs } from '../game/cameraMotion';
 import { AIM_DEFAULTS, PROFILES, type AimPrefs, type Binds, type InputProfile, type PadBinds } from '../game/controls';
 import { migrateTouchCustom, normalizeSlots, type TouchLayoutSlot } from '../ui/touchLayout';
 
@@ -28,8 +29,12 @@ export interface Settings {
   colorblind: boolean;
   crosshair: string;
   hudScale: number;
+  /** Calmer menus and transitions (CSS); switching it on also picks the 'reduced' camera preset. */
   reduceMotion: boolean;
-  cameraShake: number;
+  /** Camera comfort preset; 'custom' once a single value is changed. */
+  motionPreset: MotionPreset | 'custom';
+  /** Head bob, sway, landing, inertia, weapon sway and shake (0 = off, 1 = full). */
+  motion: MotionPrefs;
   touchLayout: number;
   /** Old single custom layout (0.6 and earlier); migrated into touchLayouts[0] on load. */
   touchCustom?: Record<string, { r: number; b: number; s: number }>;
@@ -92,7 +97,8 @@ export const DEFAULT_SETTINGS: Settings = {
   crosshair: '#ffffff',
   hudScale: 1,
   reduceMotion: false,
-  cameraShake: 1,
+  motionPreset: 'balanced',
+  motion: { ...MOTION_PRESETS.balanced },
   touchLayout: 1,
   touchOpacity: 0.85,
   inputProfile: 'auto',
@@ -142,7 +148,7 @@ function cloneAim(a: Record<InputProfile, AimPrefs>): Record<InputProfile, AimPr
 
 /** Fresh defaults (nested objects are copies, so changing one settings object never leaks into another). */
 export function defaultSettings(): Settings {
-  return { ...DEFAULT_SETTINGS, aim: cloneAim(AIM_DEFAULTS), touchLayouts: normalizeSlots([]) };
+  return { ...DEFAULT_SETTINGS, aim: cloneAim(AIM_DEFAULTS), touchLayouts: normalizeSlots([]), motion: { ...MOTION_PRESETS.balanced } };
 }
 
 /** Fills nested settings added after a save was written, and carries old values over. */
@@ -161,6 +167,20 @@ export function upgradeSettings(parsed: Partial<Settings>): Settings {
   s.touchLayouts = normalizeSlots(slots);
   s.touchSlot = Math.max(0, Math.min(s.touchLayouts.length - 1, Number(s.touchSlot) | 0));
   delete s.touchCustom;
+  // 0.7 and earlier had a 'reduce motion' switch and one camera-shake slider
+  const old = parsed as Partial<Settings> & { cameraShake?: number };
+  if (!parsed.motion) {
+    const base: MotionPreset = parsed.reduceMotion ? 'reduced' : 'balanced';
+    const m = { ...MOTION_PRESETS[base] };
+    if (typeof old.cameraShake === 'number') m.shake = Math.max(0, Math.min(m.shake, old.cameraShake));
+    s.motion = m;
+  } else s.motion = { ...MOTION_PRESETS.balanced, ...parsed.motion };
+  for (const k of Object.keys(s.motion) as (keyof MotionPrefs)[]) {
+    const v = Number(s.motion[k]);
+    s.motion[k] = Number.isFinite(v) ? Math.max(0, Math.min(1.5, v)) : MOTION_PRESETS.balanced[k];
+  }
+  s.motionPreset = matchPreset(s.motion);
+  delete (s as Partial<Settings> & { cameraShake?: number }).cameraShake;
   return s;
 }
 

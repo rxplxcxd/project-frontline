@@ -227,8 +227,8 @@
       "generator": "blender/generators/weapons.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "1c104fe412e5c232ad83bf4700ea42bed44e24eb39b3fca25683cf7455888049",
-      "bytes": 44960
+      "sha256": "c86bcf9dd337784c13ee5a730c499fccf975991c1d338d41a170c8c039ebb284",
+      "bytes": 50504
     },
     {
       "id": "w_sr3",

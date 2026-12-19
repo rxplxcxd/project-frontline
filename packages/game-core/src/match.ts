@@ -120,7 +120,8 @@ export type GameEvent =
   | { t: 'reload'; id: string }
   | { t: 'empty'; id: string }
   | { t: 'xp'; id: string; amount: number; reason: string }
-  | { t: 'move'; id: string; ev: number }
+  /** `ls`: landing speed (m/s) when `ev` has MoveEvent.Land; later ticks reset the state's own value. */
+  | { t: 'move'; id: string; ev: number; ls?: number }
   | { t: 'tag'; tag: KcTag }
   | { t: 'tagTaken'; tagId: number; by: string; confirm: boolean }
   | { t: 'capture'; point: string; team: number; by: string[] }
@@ -413,7 +414,7 @@ export class Match {
     const adsTarget = inp.ads && p.move.stance !== Stance.Slide && !p.move.mantle ? 1 : 0;
     p.adsT = clamp(p.adsT + (adsTarget ? dt / cw.def.adsTime : -dt / (cw.def.adsTime * 0.8)), 0, 1);
     const ev = stepMovement(p.move, { ...inp, sprint: inp.sprint && !inp.fire }, dt, this.world, cw.def.moveSpeedMult);
-    if (ev) this.events.push({ t: 'move', id: p.id, ev });
+    if (ev) this.events.push(ev & MoveEvent.Land ? { t: 'move', id: p.id, ev, ls: Math.round(p.move.landSpeed * 10) / 10 } : { t: 'move', id: p.id, ev });
     if (p.move.sprinting) p.sprintEnd = this.time;
 
     // death by falling overboard

@@ -34,6 +34,7 @@ import { CREDITS, LICENSE_URL } from '../content/credits';
 import { audio } from '../audio/audio';
 import { resetProfile, saveProfile, saveSettings, type QualityId, type Settings } from '../core/store';
 import { QUALITY, QUALITY_IDS } from '../engine/quality';
+import { MOTION_KEYS, MOTION_PRESETS, matchPreset, type MotionPreset, type MotionPrefs } from '../game/cameraMotion';
 import { buildControlsRows } from './controlsSettings';
 import { renderMinimap } from '../engine/mapRenderer';
 import { drawLabels } from '../engine/islandMap';
@@ -829,8 +830,7 @@ export function buildSettingsRows(
       break;
     case 'access':
       tog('colorblind', 'Colour-blind palette', 'Enemy markers become orange instead of red.');
-      tog('reduceMotion', 'Reduce motion', 'Less camera bob, roll, screen shake and UI motion.');
-      slider('cameraShake', 'Camera shake', '', 0, 1, 0.05, pct);
+      buildMotionRows(rows, st, set);
       slider('hudScale', 'HUD scale', '', 0.75, 1.3, 0.05, pct);
       {
         const c = h('input', { type: 'color', value: st.crosshair }) as HTMLInputElement;
@@ -844,6 +844,64 @@ export function buildSettingsRows(
       rows.appendChild(h('div', { class: 'shop-note', style: { marginTop: '14px' } }, 'Offline progress lives only in this browser (localStorage). Online accounts and cloud saves are planned; see docs/SECURITY.md for the authentication design.'));
       break;
   }
+}
+
+/** Camera comfort: three presets and the single values behind them. */
+function buildMotionRows(rows: HTMLElement, st: Settings, set: <K extends keyof Settings>(k: K, v: Settings[K]) => void): void {
+  const sliders: Record<string, { r: HTMLInputElement; out: HTMLElement }> = {};
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
+  const show = () => {
+    for (const k of MOTION_KEYS) {
+      const e = sliders[k];
+      if (!e) continue;
+      e.r.value = String(st.motion[k]);
+      e.out.textContent = pct(st.motion[k]);
+    }
+  };
+  const presets = seg([['realistic', 'Realistic'], ['balanced', 'Balanced'], ['reduced', 'Reduced motion'], ['custom', 'Custom']], st.motionPreset, (v) => {
+    if (v !== 'custom') {
+      set('motion', { ...MOTION_PRESETS[v as MotionPreset] });
+      set('motionPreset', v as MotionPreset);
+      show();
+    } else set('motionPreset', 'custom');
+  });
+  presets.classList.add('motion-presets');
+  const row = setRow('Camera motion', 'Realistic: full head bob, sway and landing. Balanced: the default. Reduced motion: a steady camera and weapon. The horizon stays level in every preset.', presets);
+  row.classList.add('stack');
+  rows.appendChild(row);
+  const markPreset = () => {
+    const id = matchPreset(st.motion);
+    set('motionPreset', id);
+    presets.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', ['realistic', 'balanced', 'reduced', 'custom'][i] === id));
+  };
+  const LABEL: Record<keyof MotionPrefs, [string, string]> = {
+    headBob: ['Head bob', 'Up and down with every footstep.'],
+    moveSway: ['Movement sway', 'Side sway while walking and running, lean while strafing and sliding.'],
+    landing: ['Landing', 'How hard the camera dips when you land.'],
+    inertia: ['Camera inertia', 'Follow-through on starts, stops and direction changes.'],
+    weaponSway: ['Weapon sway', 'Weapon weight, sway and bob in first person.'],
+    shake: ['Camera shake', 'Recoil kick and explosions.'],
+  };
+  for (const k of MOTION_KEYS) {
+    const out = h('output', {}, pct(st.motion[k]));
+    const r = h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(st.motion[k]) }) as HTMLInputElement;
+    r.addEventListener('input', () => {
+      out.textContent = pct(Number(r.value));
+      set('motion', { ...st.motion, [k]: Number(r.value) });
+      markPreset();
+    });
+    sliders[k] = { r, out };
+    rows.appendChild(setRow(LABEL[k][0], LABEL[k][1], r, out));
+  }
+  rows.appendChild(setRow('Reduce UI motion', 'Calmer menus and transitions. Switching it on also selects Reduced motion.', toggle(st.reduceMotion, (v) => {
+    set('reduceMotion', v);
+    if (v) {
+      set('motion', { ...MOTION_PRESETS.reduced });
+      set('motionPreset', 'reduced');
+      show();
+      presets.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === 2));
+    }
+  })));
 }
 
 export function setRow(label: string, desc: string, ...ctl: (Node | string)[]): HTMLElement {

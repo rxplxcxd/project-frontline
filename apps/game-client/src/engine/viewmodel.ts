@@ -2,6 +2,7 @@ import {
   Color3,
   Constants,
   DynamicTexture,
+  Matrix,
   Mesh,
   MeshBuilder,
   PBRMaterial,
@@ -18,6 +19,7 @@ import { ATTACHMENTS, WEAPONS, type Loadout, type WeaponDef } from '@frontline/g
 import type { BakedPart, Templates, WeaponTemplate } from './assets';
 import type { TexSet } from './textures';
 import { texFromSet } from './materials';
+import { flashFor, type FlashShot, type MuzzleDevice } from './muzzleFx';
 
 export interface ViewState {
   ads: number;
@@ -38,7 +40,24 @@ export interface ViewState {
   inspectT?: number;
   /** Melee strike progress 0..1 (0 = none). */
   meleeT?: number;
+  /** Footsteps travelled (from the camera), so the weapon bobs on the same footfalls. */
+  step?: number;
+  /** Weapon sway setting, 0..1. */
+  swayScale?: number;
 }
+
+/**
+ * How heavy each class feels in the hands: heavier weapons sway further, settle slower and bob
+ * more. Presentation only; handling numbers that affect play live in game-core.
+ */
+/**
+ * Distance from the eye to the rear sight while aiming (m). Long guns sit against the cheek; a
+ * pistol is held out at arm's length, so its slide stays small under the target instead of
+ * filling the lower half of the screen.
+ */
+export const ADS_EYE: Record<string, number> = { PISTOL: 0.36, SMG: 0.22, SHOTGUN: 0.22, AR: 0.2, DMR: 0.21, LMG: 0.23, SNIPER: 0.25 };
+
+export const CLASS_WEIGHT: Record<string, number> = { PISTOL: 0.35, SMG: 0.55, SHOTGUN: 0.8, AR: 0.75, DMR: 0.9, SNIPER: 1.1, LMG: 1.25 };
 
 const HIP = new Vector3(0.14, -0.2, 0.36);
 
@@ -59,6 +78,7 @@ export class Viewmodel {
   private muzzle = new Vector3();
   private eject = new Vector3();
   private phase = 0;
+  private bobAmp = 0;
   private swayX = 0;
   private swayY = 0;
   private swayVX = 0;
@@ -68,8 +88,16 @@ export class Viewmodel {
   private kickRoll = 0;
   private boltT = 0;
   private landDip = 0;
-  private flash: Mesh;
+  /** Flash at the muzzle: a small core facing the eye and flame jets along the bore. */
+  private flash: TransformNode;
+  private flashCore: Mesh;
+  private flashJets: Mesh;
   private flashT = 0;
+  private flashShot: FlashShot | null = null;
+  private muzzleDevice: MuzzleDevice = null;
+  /** Shots fired since the last ADS state, for tests and tuning. */
+  lastFlash: { core: number; jetL: number; device: MuzzleDevice; ads: number } | null = null;
+  private adsNow = 0;
   readonly fill: PointLight;
   private mats = new Map<string, Material>();
   private pristine = new Map<string, Mesh>();
@@ -114,45 +142,87 @@ export class Viewmodel {
     for (const [side, node] of [['R', this.armR], ['L', this.armL]] as const) {
       for (const p of tpl.arms[side]) this.addClone(p, node);
     }
-    // muzzle flash: two crossed additive quads
-    const ft = new DynamicTexture('flashTex', { width: 128, height: 128 }, scene, false);
-    const ctx = ft.getContext() as CanvasRenderingContext2D;
-    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, 'rgba(255,250,230,1)');
-    g.addColorStop(0.25, 'rgba(255,200,110,0.9)');
-    g.addColorStop(0.6, 'rgba(255,120,40,0.3)');
-    g.addColorStop(1, 'rgba(255,80,20,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = 'rgba(255,220,160,0.7)';
-    ctx.lineWidth = 6;
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(64, 64);
-      ctx.lineTo(64 + Math.cos(a) * 62, 64 + Math.sin(a) * 62);
-      ctx.stroke();
-    }
-    ft.hasAlpha = true;
-    ft.update();
-    const fm = new StandardMaterial('flashMat', scene);
-    fm.emissiveTexture = ft;
-    fm.opacityTexture = ft;
-    fm.disableLighting = true;
-    fm.alphaMode = Constants.ALPHA_ADD;
-    fm.backFaceCulling = false;
-    fm.disableDepthWrite = true;
-    const a = MeshBuilder.CreatePlane('flashA', { size: 1 }, scene);
-    const b = MeshBuilder.CreatePlane('flashB', { size: 1 }, scene);
-    b.rotation.y = Math.PI / 2;
-    const c = MeshBuilder.CreatePlane('flashC', { size: 1 }, scene);
-    c.rotation.x = Math.PI / 2;
-    this.flash = Mesh.MergeMeshes([a, b, c], true)!;
-    this.flash.material = fm;
+    // muzzle flash. From behind the gun a real flash is a small hot core with flame jets out
+    // to the sides, so the core quad faces the eye and stays small, and the jets are two
+    // crossed quads lying along the bore: they read from the side and are edge-on (nearly
+    // invisible) from straight behind, where they would cover the sight picture.
+    const flashMat = (name: string, draw: (ctx: CanvasRenderingContext2D) => void, w: number, hgt: number) => {
+      const tex = new DynamicTexture(name + 'Tex', { width: w, height: hgt }, scene, true);
+      const ctx = tex.getContext() as CanvasRenderingContext2D;
+      ctx.clearRect(0, 0, w, hgt);
+      draw(ctx);
+      tex.hasAlpha = true;
+      tex.update();
+      const m = new StandardMaterial(name, scene);
+      m.emissiveTexture = tex;
+      m.opacityTexture = tex;
+      m.disableLighting = true;
+      m.alphaMode = Constants.ALPHA_ADD;
+      m.backFaceCulling = false;
+      m.disableDepthWrite = true;
+      return m;
+    };
+    const coreMat = flashMat('flashCore', (ctx) => {
+      const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, 'rgba(255,253,240,1)');
+      g.addColorStop(0.28, 'rgba(255,232,165,1)');
+      g.addColorStop(0.55, 'rgba(255,165,70,0.55)');
+      g.addColorStop(1, 'rgba(255,90,20,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      // four short, soft petals (the gas escaping around the bullet)
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + 0.4;
+        const pg = ctx.createLinearGradient(64, 64, 64 + Math.cos(a) * 58, 64 + Math.sin(a) * 58);
+        pg.addColorStop(0, 'rgba(255,210,140,0.55)');
+        pg.addColorStop(1, 'rgba(255,120,40,0)');
+        ctx.strokeStyle = pg;
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(64, 64);
+        ctx.lineTo(64 + Math.cos(a) * 52, 64 + Math.sin(a) * 52);
+        ctx.stroke();
+      }
+    }, 128, 128);
+    // jet: hot at the muzzle end (u = 1, see the bake below), a ragged tongue fading forward
+    const jetMat = flashMat('flashJet', (ctx) => {
+      const W = 256, H = 64;
+      for (let k = 0; k < 3; k++) {
+        const len = W * (0.55 + k * 0.2);
+        const g = ctx.createLinearGradient(W, 0, W - len, 0);
+        g.addColorStop(0, k === 0 ? 'rgba(255,250,225,0.95)' : 'rgba(255,215,140,0.55)');
+        g.addColorStop(0.35, 'rgba(255,170,80,0.45)');
+        g.addColorStop(1, 'rgba(255,90,20,0)');
+        ctx.fillStyle = g;
+        const hh = H * (0.32 - k * 0.07);
+        ctx.beginPath();
+        ctx.moveTo(W, H / 2 - hh * 0.35);
+        ctx.quadraticCurveTo(W - len * 0.35, H / 2 - hh, W - len, H / 2 + (k - 1) * 3);
+        ctx.quadraticCurveTo(W - len * 0.35, H / 2 + hh, W, H / 2 + hh * 0.35);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }, 256, 64);
+    this.flash = new TransformNode('flash', scene);
     this.flash.parent = this.gun;
-    this.flash.renderingGroupId = 1;
-    this.flash.isPickable = false;
+    this.flashCore = MeshBuilder.CreatePlane('flashCoreQ', { size: 1 }, scene);
+    this.flashCore.material = coreMat;
+    // just in front of the muzzle, so the barrel tip does not hide half of it
+    this.flashCore.position.z = 0.03;
+    // jets: unit quads lying along +Z (the bore), from the muzzle (z = 0) to z = 1
+    const ja = MeshBuilder.CreatePlane('flashJetA', { size: 1 }, scene);
+    ja.bakeTransformIntoVertices(Matrix.RotationY(Math.PI / 2).multiply(Matrix.Translation(0, 0, 0.5)));
+    const jb = MeshBuilder.CreatePlane('flashJetB', { size: 1 }, scene);
+    jb.bakeTransformIntoVertices(Matrix.RotationY(Math.PI / 2).multiply(Matrix.RotationZ(Math.PI / 2)).multiply(Matrix.Translation(0, 0, 0.5)));
+    this.flashJets = Mesh.MergeMeshes([ja, jb], true)!;
+    this.flashJets.material = jetMat;
+    for (const m of [this.flashCore, this.flashJets]) {
+      m.parent = this.flash;
+      m.renderingGroupId = 1;
+      m.isPickable = false;
+    }
     this.flash.setEnabled(false);
   }
 
@@ -261,6 +331,8 @@ export class Viewmodel {
     this.muzzle = (loadout?.muzzle && t.points.muzzle_mount ? t.points.muzzle_mount.add(new Vector3(0, 0, 0.12)) : t.points.muzzle ?? new Vector3(0, 0, 0.6)).clone();
     this.eject = (t.points.eject ?? new Vector3(0.03, 0.03, 0.05)).clone();
     this.flash.position.copyFrom(this.muzzle);
+    const dev = loadout?.muzzle;
+    this.muzzleDevice = dev === 'suppressor' || dev === 'flashhider' || dev === 'comp' ? dev : null;
     if (this.camoTex) this.setCamo(this.camoTex);
     this.setHidden(this.hidden);
   }
@@ -310,10 +382,16 @@ export class Viewmodel {
     const k = Math.min(1.6, d.recoil.visualKick * (d.class === 'SNIPER' || d.class === 'SHOTGUN' ? 1.6 : 1));
     this.kickV += 9 * k;
     this.kickRoll = (Math.random() - 0.5) * 0.08 * k;
-    this.flashT = 0.05;
-    this.flash.rotation.z = Math.random() * Math.PI;
-    const s = d.class === 'SHOTGUN' ? 0.45 : d.class === 'SNIPER' ? 0.5 : d.class === 'PISTOL' ? 0.22 : 0.3;
-    this.flash.scaling.setAll(s * (0.8 + Math.random() * 0.4));
+    const f = flashFor(d.class, this.muzzleDevice, this.adsNow, Math.random());
+    this.flashShot = f;
+    this.flashT = f.life;
+    this.lastFlash = { core: f.core, jetL: f.jetL, device: this.muzzleDevice, ads: this.adsNow };
+    // a different petal and jet orientation every shot
+    this.flash.rotation.z = Math.random() * Math.PI * 2;
+    this.flashCore.scaling.set(f.core, f.core, 1);
+    this.flashJets.scaling.set(f.jetW, f.jetW, f.jetL);
+    this.flashJets.setEnabled(f.jetL > 0.001);
+    this.flashCore.setEnabled(f.core > 0.004);
     if (d.class === 'SNIPER' || d.class === 'SHOTGUN') this.boltT = 1;
   }
 
@@ -341,9 +419,16 @@ export class Viewmodel {
     if (!d || !this.t) return;
     this.endInspect();
     this.fill.diffuse.copyFrom(fillColor);
-    this.fill.intensity = 1.1 + (this.flashT > 0 ? 3 : 0);
+    this.adsNow = s.ads;
+    this.fill.intensity = 1.1 + (this.flashT > 0 && this.flashShot ? 3 * this.flashShot.light : 0);
     // sway spring from look delta
-    const swayK = 1 - s.ads * 0.8;
+    const weight = CLASS_WEIGHT[d.class] ?? 0.75;
+    const swayS = s.swayScale ?? 1;
+    const swayK = (1 - s.ads * 0.8) * swayS * (0.7 + 0.5 * weight);
+    // heavier weapons settle slower and overshoot a little more
+    const swayStiff = 60 / (0.55 + 0.65 * weight);
+    const swayDamp = 11 / (0.7 + 0.4 * weight);
+    const swayMax = 0.06 * (0.8 + 0.4 * weight);
     // Springs are integrated in fixed sub-steps: explicit integration with a whole
     // low-FPS frame (dt ≈ 0.15 s) is unstable and flings the weapon out of view.
     const steps = Math.min(24, Math.max(1, Math.ceil(dt * 120)));
@@ -351,12 +436,12 @@ export class Viewmodel {
     const lookX = s.lookDX * 0.0009 * swayK;
     const lookY = s.lookDY * 0.0009 * swayK;
     for (let i = 0; i < steps; i++) {
-      this.swayVX += (-lookX - this.swayX * 60) * h;
-      this.swayVY += (-lookY - this.swayY * 60) * h;
-      this.swayVX *= Math.exp(-h * 11);
-      this.swayVY *= Math.exp(-h * 11);
-      this.swayX = Math.max(-0.06, Math.min(0.06, this.swayX + this.swayVX * h * 8));
-      this.swayY = Math.max(-0.06, Math.min(0.06, this.swayY + this.swayVY * h * 8));
+      this.swayVX += (-lookX - this.swayX * swayStiff) * h;
+      this.swayVY += (-lookY - this.swayY * swayStiff) * h;
+      this.swayVX *= Math.exp(-h * swayDamp);
+      this.swayVY *= Math.exp(-h * swayDamp);
+      this.swayX = Math.max(-swayMax, Math.min(swayMax, this.swayX + this.swayVX * h * 8));
+      this.swayY = Math.max(-swayMax, Math.min(swayMax, this.swayY + this.swayVY * h * 8));
       // recoil spring (semi-implicit Euler)
       this.kickV += (-this.kick * 180 - this.kickV * 16) * h;
       this.kick += this.kickV * h;
@@ -365,14 +450,17 @@ export class Viewmodel {
     this.landDip *= Math.exp(-dt * 7);
     // bob
     const moving = s.onGround ? s.moving : 0;
-    this.phase += dt * (s.sprinting ? 13 : 9.5) * Math.min(1, moving * 1.4);
-    const bobA = (1 - s.ads * 0.85) * moving * (s.sprinting ? 1.7 : 1);
+    // half a bob cycle per footstep: the weapon dips on the same footfall as the camera
+    if (s.step !== undefined) this.phase = s.step * Math.PI;
+    else this.phase += dt * (s.sprinting ? 13 : 9.5) * Math.min(1, moving * 1.4);
+    this.bobAmp += (moving - this.bobAmp) * Math.min(1, dt * 8);
+    const bobA = (1 - s.ads * 0.85) * this.bobAmp * (s.sprinting ? 1.7 : 1) * (0.4 + 0.6 * swayS) * (0.8 + 0.4 * weight);
     const bobX = Math.sin(this.phase) * 0.011 * bobA;
     const bobY = -Math.abs(Math.cos(this.phase)) * 0.013 * bobA;
     this.sprintBlend += ((s.sprinting && !s.reloading ? 1 : 0) - this.sprintBlend) * Math.min(1, dt * 9);
     this.slideBlend += ((s.stance === 2 ? 1 : 0) - this.slideBlend) * Math.min(1, dt * 8);
     // ads alignment: put the sight on the view axis
-    const adsPos = new Vector3(-this.sight.x, -this.sight.y, 0.2 - this.sight.z + (d.class === 'SNIPER' ? 0.05 : 0));
+    const adsPos = new Vector3(-this.sight.x, -this.sight.y, (ADS_EYE[d.class] ?? 0.2) - this.sight.z);
     const hipPos = HIP.subtract(this.gripR);
     const e = s.ads * s.ads * (3 - 2 * s.ads);
     const pos = Vector3.Lerp(hipPos, adsPos, e);
@@ -451,7 +539,12 @@ export class Viewmodel {
     this.placeArm(this.armR, this.gripR, new Vector3(0.17, -0.3, -0.35));
     this.placeArm(this.armL, leftTarget, new Vector3(-0.22, -0.32, -0.05));
     // muzzle flash
-    if (this.flashT > 0) {
+    if (this.flashT > 0 && this.flashShot) {
+      // bright on the first frame, then a fast fade (and a slight swell of the jets)
+      const k = Math.max(0, Math.min(1, this.flashT / this.flashShot.life));
+      this.flashCore.visibility = 0.35 + 0.65 * k;
+      this.flashJets.visibility = 0.25 + 0.75 * k;
+      this.flashJets.scaling.z = this.flashShot.jetL * (1.15 - 0.15 * k);
       this.flashT -= dt;
       this.flash.setEnabled(!this.hiddenFlash);
     } else this.flash.setEnabled(false);

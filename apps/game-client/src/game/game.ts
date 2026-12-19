@@ -27,6 +27,8 @@ import { uiState } from '../ui/uiState';
 import type { Buttons, Input } from './input';
 import { AimController, aimPolicy, StanceController, type AdsSpeed } from './controls';
 import type { Session } from './session';
+import { CameraMotion, strideFor } from './cameraMotion';
+import { coolBarrel, flashFor, FLASH_STYLES, type FlashClass, type MuzzleDevice } from '../engine/muzzleFx';
 
 const MEDAL_BY_NAME = new Map(Object.values(MEDALS).map((m) => [m.name, m.id]));
 
@@ -55,9 +57,14 @@ export class Game {
   private visKick = 0;
   private visKickV = 0;
   private eyeH = 1.62;
-  private camRoll = 0;
-  private landDip = 0;
-  private bobPhase = 0;
+  /** Head bob, landing, step smoothing and lean for the first-person camera (presentation only). */
+  private motion: CameraMotion;
+  /** Impact speed of a landing since the last camera update. */
+  private pendingLand = 0;
+  /** Barrel heat of the local weapon (0..1): smoke wisps after long strings of fire. */
+  private barrelHeat = 0;
+  private wispT = 0;
+  private lastShotT = 0;
   private slot = 0;
   private seq = 0;
   private rigs = new Map<string, CharacterRig>();
@@ -125,6 +132,7 @@ export class Game {
     }
     else this.hud.setMinimap(renderMinimap(session.map, Math.round(512 * Math.min(2, Math.max(1, window.devicePixelRatio || 1)))));
     this.death = new DeathScreen(uiRoot);
+    this.motion = new CameraMotion(settings.motion);
     this.perspective = session.mode.perspective === 'fpp' ? 'fpp' : settings.perspective;
     stage.setVariant(session.scenario.operation.map === session.map.id ? session.scenario.operation.variant : 'storm_night');
     stage.objectives.clear();
@@ -405,19 +413,35 @@ export class Game {
         const local = ev.id === myId;
         const def = WEAPONS[ev.w];
         let muzzle: Vector3;
+        const cls = (def?.class ?? 'AR') as FlashClass;
+        const sw = shooter?.weapons.find((x) => x.id === ev.w);
+        const devId = sw?.loadout?.muzzle;
+        const device: MuzzleDevice = devId === 'suppressor' || devId === 'flashhider' || devId === 'comp' ? devId : null;
+        const fx = flashFor(cls, device, local ? (shooter?.adsT ?? 0) : 0, Math.random());
+        if (local) {
+          this.barrelHeat = Math.min(1, this.barrelHeat + fx.heat);
+          this.lastShotT = s.time;
+        }
         if (local && this.perspective === 'fpp') {
           this.stage.viewmodel.fire();
           muzzle = this.stage.viewmodel.muzzleWorld();
+          this.stage.effects.smoke(muzzle, this.viewDir(), fx.smoke * 0.6);
           const ej = this.stage.viewmodel.ejectWorld();
           if (def && def.class !== 'SHOTGUN' && def.class !== 'SNIPER') this.stage.effects.casing(ej.pos, ej.dir, def.class === 'DMR');
           this.applyRecoil(ev.w);
         } else {
           const rig = this.rigs.get(ev.id);
           muzzle = rig ? this.rigMuzzle(rig, ev.o) : new Vector3(ev.o.x, ev.o.y - 0.1, ev.o.z);
-          if (!ev.sup) this.stage.effects.worldFlash(muzzle);
+          if (!ev.sup) this.stage.effects.worldFlash(muzzle, FLASH_STYLES[cls]?.world ?? 0.55, fx.life + 0.01);
+          // smoke only where it can be seen
+          const camP = this.stage.renderer.camera.position;
+          if (Vector3.DistanceSquared(camP, muzzle) < 45 * 45) {
+            const yaw = shooter?.yaw ?? 0;
+            this.stage.effects.smoke(muzzle, new Vector3(Math.sin(yaw), 0, Math.cos(yaw)), fx.smoke * 0.5);
+          }
           if (local) this.applyRecoil(ev.w);
         }
-        if (!ev.sup) this.stage.effects.muzzleLight(muzzle, local ? 1 : 0.8);
+        if (!ev.sup) this.stage.effects.muzzleLight(muzzle, (local ? 1 : 0.8) * fx.light);
         audio.shot(ev.w, ev.o, local, ev.sup);
         if (shooter && !ev.sup) this.loudUntil.set(ev.id, { t: s.time + 2, x: ev.o.x, z: ev.o.z });
         ev.e.forEach((end, i) => {
@@ -531,6 +555,8 @@ export class Game {
           this.stage.viewmodel.setHidden(true);
           this.stage.effects.clearTracers();
           this.recoilRecover = 0;
+          this.motion.reset();
+          this.barrelHeat = 0;
         }
         break;
       }
@@ -542,6 +568,8 @@ export class Game {
           this.pitch = 0;
           this.recoilRecover = 0;
           this.stage.effects.clearTracers();
+          this.motion.reset();
+          this.barrelHeat = 0;
           this.dmgLog.clear();
           this.deathInfo = null;
           this.death.hide();
@@ -629,10 +657,11 @@ export class Game {
         if (!p) break;
         const pos = { x: p.move.pos.x, y: p.move.pos.y, z: p.move.pos.z };
         if (ev.ev & MoveEvent.Land) {
-          const sp = p.move.landSpeed;
+          // the event carries the speed: several simulation ticks can run in one frame
+          const sp = ev.ls ?? p.move.landSpeed;
           if (ev.id === myId) {
-            this.landDip = Math.min(1, sp / 12);
-            this.stage.viewmodel.land(sp);
+            this.pendingLand = Math.max(this.pendingLand, sp);
+            this.stage.viewmodel.land(sp * this.settings.motion.weaponSway);
             audio.play2d('land', Math.min(1, 0.3 + sp / 14));
           } else {
             this.rigs.get(ev.id)?.land(sp);
@@ -692,7 +721,7 @@ export class Game {
     this.pitch -= v;
     this.yaw += hz;
     this.recoilRecover += v * 0.55;
-    this.visKickV -= def.recoil.visualKick * (def.class === 'SNIPER' || def.class === 'SHOTGUN' ? 14 : 6) * this.settings.cameraShake;
+    this.visKickV -= def.recoil.visualKick * (def.class === 'SNIPER' || def.class === 'SHOTGUN' ? 14 : 6) * this.settings.motion.shake;
   }
 
   private rigMuzzle(rig: CharacterRig, o: { x: number; y: number; z: number }): Vector3 {
@@ -769,13 +798,30 @@ export class Game {
       this.visKickV += (-this.visKick * 220 - this.visKickV * 18) * h;
       this.visKick += this.visKickV * h;
     }
-    this.landDip *= Math.exp(-dt * 6);
     const speed = Math.hypot(me.move.vel.x, me.move.vel.z);
-    if (me.move.onGround && speed > 0.5) this.bobPhase += dt * speed * 1.9;
-    const reduce = this.settings.reduceMotion ? 0.3 : 1;
-    const bob = Math.sin(this.bobPhase) * 0.018 * Math.min(1, speed / 6) * (1 - me.adsT) * reduce;
-    const targetRoll = me.move.stance === Stance.Slide ? -0.06 : 0;
-    this.camRoll += (targetRoll - this.camRoll) * Math.min(1, dt * 8);
+    // velocity relative to the view: forward along the yaw, right = (cos yaw, 0, -sin yaw)
+    const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
+    const water = s.world.terrain ? s.world.terrain.waterAt(pos.x, pos.z) : -Infinity;
+    this.motion.prefs = this.settings.motion;
+    const mo = me.alive
+      ? this.motion.update({
+          dt,
+          fwd: me.move.vel.x * sy + me.move.vel.z * cy,
+          right: me.move.vel.x * cy - me.move.vel.z * sy,
+          footY: pos.y,
+          onGround: me.move.onGround,
+          sprinting: me.move.sprinting,
+          crouched: me.move.stance === Stance.Crouch,
+          prone: me.move.stance === Stance.Prone,
+          sliding: me.move.stance === Stance.Slide,
+          swimming: pos.y < water - 1.2,
+          ads: this.visAds,
+          land: this.pendingLand,
+        })
+      : this.motion.out;
+    this.pendingLand = 0;
+    // the local player's footsteps are heard on the footfalls the camera shows
+    if (mo.stepped && me.move.stance !== Stance.Crouch) this.stepSound(me, true);
     const hipFov = (this.settings.fov * Math.PI) / 180;
     // the look of the aim transition (fast / normal / smooth); accuracy follows the simulation's adsT
     this.visAds = visualAds(this.visAds, me.adsT, this.settings.aim[this.input.profile]?.adsSpeed ?? 'normal', dt);
@@ -784,11 +830,12 @@ export class Game {
     let fov = hipFov * zoom * sprintFov;
     if (me.alive) {
       this.eyeH += (eyeHeight(me.move.stance) - this.eyeH) * Math.min(1, dt * 14);
-      const eye = new Vector3(pos.x, pos.y + this.eyeH + Math.abs(bob) * 0.6 - this.landDip * 0.12, pos.z);
+      const eye = new Vector3(pos.x + cy * mo.x, pos.y + this.eyeH + mo.y, pos.z - sy * mo.x);
       const camPitch = this.pitch + this.visKick * 0.004;
       if (this.perspective === 'fpp') {
         cam.position.copyFrom(eye);
-        cam.rotation.set(camPitch, this.yaw + bob * 0.05, this.camRoll + bob * 0.3);
+        // roll comes only from CameraMotion, which clamps it and always returns it to zero
+        cam.rotation.set(camPitch + mo.pitch, this.yaw + mo.yaw, mo.roll);
         vm.setHidden(false);
         const scoped = !!w.def.scope && me.adsT > 0.92 && this.visAds > 0.85;
         vm.setHidden(scoped);
@@ -802,7 +849,8 @@ export class Game {
         const want = this.tppDist - me.adsT * 1.3 + this.tppProne * 0.4;
         const hit = s.world.raycast(pivot, { x: -fwd.x, y: -fwd.y, z: -fwd.z }, want + 0.3, 1 | 2);
         const d = hit ? Math.max(0.3, hit.t - 0.25) : want;
-        cam.position.copyFrom(pivot.subtract(fwd.scale(d)).add(new Vector3(0, 0.15, 0)));
+        // third person keeps the horizon fixed and only shows a share of the landing dip
+        cam.position.copyFrom(pivot.subtract(fwd.scale(d)).add(new Vector3(0, 0.15 + Math.min(0, mo.y) * 0.35, 0)));
         cam.rotation.set(camPitch, this.yaw, 0);
         vm.setHidden(true);
       }
@@ -821,12 +869,23 @@ export class Game {
           equipT: Math.max(0, Math.min(1, (me.equipEnd - s.time) / Math.max(0.1, w.def.equipTime))),
           lookDX: this.lastLookDX,
           lookDY: this.lastLookDY,
+          step: mo.step,
+          swayScale: this.settings.motion.weaponSway,
           mag: w.mag,
           dt,
           mantle: !!me.move.mantle,
         },
         this.stage.sampleLight(eye),
       );
+      // barrel smoke: wisps rise from a hot barrel once the shooting stops
+      this.barrelHeat = coolBarrel(this.barrelHeat, dt);
+      if (this.perspective === 'fpp' && this.barrelHeat > 0.25 && s.time - this.lastShotT > 0.35) {
+        this.wispT -= dt;
+        if (this.wispT <= 0) {
+          this.wispT = 0.2 + Math.random() * 0.15;
+          this.stage.effects.smoke(vm.muzzleWorld(), new Vector3(0, 1, 0), 0.3 + this.barrelHeat * 0.5);
+        }
+      }
     } else {
       // death cam: rise behind the body and look at the killer
       const t = s.time - me.deathTime;
@@ -858,6 +917,8 @@ export class Game {
   private footsteps(): void {
     const s = this.session;
     for (const p of s.players.values()) {
+      // the local player's steps follow the camera's footfalls (updateCamera)
+      if (p.id === s.localId && p.alive) continue;
       if (!p.alive || !p.move.onGround || p.move.stance === Stance.Slide) continue;
       let st = this.steps.get(p.id);
       if (!st) {
@@ -868,16 +929,25 @@ export class Game {
       st.last = { x: p.move.pos.x, z: p.move.pos.z };
       if (d > 2) continue; // teleport
       st.dist += d;
-      const stride = p.move.sprinting ? 2.1 : 1.65;
-      if (st.dist < stride) continue;
+      if (st.dist < strideFor(p.move.sprinting)) continue;
       st.dist = 0;
       if (p.move.stance === Stance.Crouch) continue; // crouch-walking is silent
-      const gm = p.move.groundMat as string;
-      const mat = gm === 'grate' ? 'grate' : gm === 'wood' ? 'wood' : gm === 'water' ? 'water' : gm === 'concrete' || gm === 'asphalt' ? 'concrete' : gm === 'gravel' || gm === 'sand' || gm === 'mud' ? 'gravel' : 'metal';
-      const wet = this.stage.atmosphere.variant?.rain > 0 && !this.stage.atmosphere.indoor && mat === 'metal' && Math.random() < 0.4;
-      if (p.id === s.localId) audio.play2d(`step_${wet ? 'water' : mat}`, p.move.sprinting ? 0.42 : 0.3);
-      else audio.play3d(`step_${wet ? 'water' : mat}`, { x: p.move.pos.x, y: p.move.pos.y, z: p.move.pos.z }, { vol: p.move.sprinting ? 1 : 0.7, ref: 2.2, maxDist: 32 });
+      this.stepSound(p, false);
     }
+  }
+
+  /** Unit vector the local view looks along. */
+  private viewDir(): Vector3 {
+    const cp = Math.cos(this.pitch);
+    return new Vector3(Math.sin(this.yaw) * cp, -Math.sin(this.pitch), Math.cos(this.yaw) * cp);
+  }
+
+  private stepSound(p: PlayerState, local: boolean): void {
+    const gm = p.move.groundMat as string;
+    const mat = gm === 'grate' ? 'grate' : gm === 'wood' ? 'wood' : gm === 'water' ? 'water' : gm === 'concrete' || gm === 'asphalt' ? 'concrete' : gm === 'gravel' || gm === 'sand' || gm === 'mud' ? 'gravel' : 'metal';
+    const wet = this.stage.atmosphere.variant?.rain > 0 && !this.stage.atmosphere.indoor && mat === 'metal' && Math.random() < 0.4;
+    if (local) audio.play2d(`step_${wet ? 'water' : mat}`, p.move.sprinting ? 0.42 : 0.3);
+    else audio.play3d(`step_${wet ? 'water' : mat}`, { x: p.move.pos.x, y: p.move.pos.y, z: p.move.pos.z }, { vol: p.move.sprinting ? 1 : 0.7, ref: 2.2, maxDist: 32 });
   }
 
   // ------------------------------------------------------------------ HUD
