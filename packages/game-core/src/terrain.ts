@@ -23,11 +23,24 @@ export interface TerrainData {
   m: Uint8Array;
   /** Sea level; below it is water. */
   seaY: number;
+  /**
+   * Water surface per sample, for lakes, rivers and pools above sea level (row-major like `h`).
+   * Absent: the sea is the only water. Dry samples hold seaY, or the level of water next to
+   * them (so the level interpolates cleanly up to the shore).
+   */
+  w?: Float32Array;
 }
 
-/** Ground surfaces a terrain sample can have (footsteps, impacts, splat painting). */
-export const TERRAIN_MATS: SurfaceMaterial[] = ['sand', 'grass', 'gravel', 'mud', 'asphalt', 'concrete'];
-export const TMAT = { sand: 0, grass: 1, rock: 2, mud: 3, road: 4, pad: 5 } as const;
+/**
+ * Ground a terrain sample can have. The index is the look (the renderer paints each one
+ * differently); the value is what it is physically (footsteps, impacts).
+ */
+export const TERRAIN_MATS: SurfaceMaterial[] = [
+  'sand', 'grass', 'gravel', 'mud', 'asphalt', 'concrete',
+  // basalt, lava crust, forest floor, ploughed field, crop field, ballast, dirt track
+  'gravel', 'gravel', 'grass', 'mud', 'grass', 'gravel', 'mud',
+];
+export const TMAT = { sand: 0, grass: 1, rock: 2, mud: 3, road: 4, pad: 5, basalt: 6, lava: 7, forest: 8, field: 9, crop: 10, ballast: 11, dirt: 12 } as const;
 
 const TILE = 8; // samples per coarse tile for ray skipping
 /** Feet depth of a swimming player below the sea surface. */
@@ -42,6 +55,7 @@ export class Heightfield {
   readonly h: Float32Array;
   readonly m: Uint8Array;
   readonly seaY: number;
+  readonly w: Float32Array | null;
   /** Max height per coarse tile (TILE x TILE cells), for ray marching. */
   private tmax: Float32Array;
   private tnx: number;
@@ -58,6 +72,7 @@ export class Heightfield {
     this.h = d.h;
     this.m = d.m;
     this.seaY = d.seaY;
+    this.w = d.w ?? null;
     this.tnx = Math.ceil((d.nx - 1) / TILE);
     this.tnz = Math.ceil((d.nz - 1) / TILE);
     this.tmax = new Float32Array(this.tnx * this.tnz).fill(-Infinity);
@@ -116,8 +131,26 @@ export class Heightfield {
    */
   floorAt(x: number, z: number): number {
     const g = this.heightAt(x, z);
-    const f = this.seaY - SWIM_DEPTH;
+    const f = this.waterAt(x, z) - SWIM_DEPTH;
     return g > f ? g : f;
+  }
+
+  /** Water surface height at a world position (sea level, or a lake / river / pool above it). */
+  waterAt(x: number, z: number): number {
+    const w = this.w;
+    if (!w) return this.seaY;
+    const fx = (x - this.x0) / this.cell, fz = (z - this.z0) / this.cell;
+    let ix = Math.floor(fx), iz = Math.floor(fz);
+    if (ix < 0) ix = 0;
+    else if (ix > this.nx - 2) ix = this.nx - 2;
+    if (iz < 0) iz = 0;
+    else if (iz > this.nz - 2) iz = this.nz - 2;
+    let tx = fx - ix, tz = fz - iz;
+    tx = tx < 0 ? 0 : tx > 1 ? 1 : tx;
+    tz = tz < 0 ? 0 : tz > 1 ? 1 : tz;
+    const i = iz * this.nx + ix;
+    const a = w[i]!, b = w[i + 1]!, c = w[i + this.nx]!, e = w[i + this.nx + 1]!;
+    return a + (b - a) * tx + (c - a) * tz + (a - b - c + e) * tx * tz;
   }
 
   /** Upward unit normal (central differences over one cell). */
@@ -132,7 +165,7 @@ export class Heightfield {
 
   /** Surface at a world position (nearest sample). Water below sea level. */
   matAt(x: number, z: number): SurfaceMaterial {
-    if (this.heightAt(x, z) < this.seaY - 0.05) return 'water';
+    if (this.heightAt(x, z) < this.waterAt(x, z) - 0.05) return 'water';
     const ix = Math.round((x - this.x0) / this.cell), iz = Math.round((z - this.z0) / this.cell);
     const cx = ix < 0 ? 0 : ix >= this.nx ? this.nx - 1 : ix;
     const cz = iz < 0 ? 0 : iz >= this.nz ? this.nz - 1 : iz;

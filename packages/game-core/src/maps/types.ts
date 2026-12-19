@@ -141,9 +141,31 @@ export interface Poi {
   z: number;
   /** Rough radius of the place in metres. */
   r: number;
-  kind: 'port' | 'town' | 'airfield' | 'village' | 'industrial' | 'military' | 'landmark' | 'farm' | 'forest' | 'quarry';
+  kind: 'port' | 'town' | 'city' | 'airfield' | 'village' | 'industrial' | 'military' | 'landmark' | 'farm' | 'forest' | 'quarry' | 'volcano' | 'resort' | 'junction';
   /** Loot quality 1 (low) to 3 (high). */
   tier: 1 | 2 | 3;
+  /** Small place (village, junction): smaller label on the map. */
+  minor?: boolean;
+  /** Extraction point or objective (map marker). */
+  objective?: boolean;
+}
+
+/** A road, railway or river as a polyline (map screen, minimap, bots, vehicles). */
+export interface MapLine {
+  kind: 'highway' | 'road' | 'street' | 'dirt' | 'rail' | 'river';
+  pts: [number, number][];
+  /** Full width in metres (rivers: width at each point). */
+  width: number | number[];
+}
+
+/** A spot the renderer and audio dress up: waterfalls, lava, smoke plumes, beacons. */
+export interface MapFeature {
+  kind: 'waterfall' | 'lava' | 'smoke' | 'beacon' | 'spray';
+  pos: Vec3;
+  /** Size in metres (radius, or width of a waterfall). */
+  size: number;
+  /** Waterfall: drop height. */
+  height?: number;
 }
 
 /** Where loot can appear (Battle Royale / Extraction). */
@@ -168,6 +190,10 @@ export interface MapDef {
   pois?: Poi[];
   /** Loot spawn spots (large maps). */
   loot?: LootSpot[];
+  /** Roads, railways and rivers (large maps). */
+  lines?: MapLine[];
+  /** Waterfalls, lava, smoke and the like (large maps). */
+  features?: MapFeature[];
   /** Where the main menu poses the operators when this map is loaded. */
   showcase?: { pos: Vec3; yaw: number };
   boxes: MapBox[];

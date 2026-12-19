@@ -352,7 +352,10 @@ export function stepMovement(
   // Strafing / backpedal while sprinting is not allowed – keep forward feel snappy.
   if (inp.fwd < 0) maxSpeed *= 0.9;
   // wading slows everyone down; swimming (feet on the floating floor) even more
-  if (world.terrain && s.pos.y < world.terrain.seaY - 0.35) maxSpeed = Math.min(maxSpeed, s.pos.y < world.terrain.seaY - 1.2 ? 2.4 : maxSpeed * 0.55);
+  if (world.terrain) {
+    const wy = world.terrain.waterAt(s.pos.x, s.pos.z);
+    if (s.pos.y < wy - 0.35) maxSpeed = Math.min(maxSpeed, s.pos.y < wy - 1.2 ? 2.4 : maxSpeed * 0.55);
+  }
 
   if (s.onGround) {
     const fric = s.stance === Stance.Slide ? t.slideFriction : t.friction * (s.slippery ? 0.7 : 1);

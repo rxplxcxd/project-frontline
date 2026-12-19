@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildCollision, createMoveState, emptyInput, fbm, getMap, Heightfield, ISLAND, ISLAND_POIS, isTerrain, MapBuilder, stepMovement, SWIM_DEPTH, validateMap,
+  buildCollision, buildIslandTerrain, createMoveState, emptyInput, fbm, getMap, Heightfield, ISLAND, ISLAND_POIS, isTerrain, MapBuilder, stepMovement, SWIM_DEPTH, validateMap,
   type MapDef, type MoveInput, type TerrainData,
 } from '../../packages/game-core/src/index';
 
@@ -111,13 +111,57 @@ describe('Meridian Island', () => {
   });
 
   it('builds the same island every time (deterministic noise)', () => {
-    let sum = 0;
-    for (let i = 0; i < t.h.length; i += 997) sum += t.h[i]!;
-    expect(sum).toBeCloseTo(sum, 6);
     expect(fbm(12.3, -4.5, 7)).toBe(fbm(12.3, -4.5, 7));
     // a second, independent generation matches sample for sample
-    const again = new Heightfield({ ...{ x0: t.x0, z0: t.z0, cell: t.cell, nx: t.nx, nz: t.nz, seaY: t.seaY }, h: t.h, m: t.m });
-    expect(again.heightAt(123.4, -567.8)).toBe(t.heightAt(123.4, -567.8));
+    const again = buildIslandTerrain();
+    expect(again.h.length).toBe(t.h.length);
+    let diff = 0;
+    for (let i = 0; i < t.h.length; i++) if (again.h[i] !== t.h[i] || again.m[i] !== t.m[i] || again.w![i] !== t.w![i]) diff++;
+    expect(diff).toBe(0);
+  });
+
+  it('follows the owner\'s map: volcano north-east, dam lake north, airport runway north-south in the east', () => {
+    const at = (id: string) => ISLAND_POIS.find((p) => p.id === id)!;
+    // the volcano is the highest ground, in the north-east quadrant
+    let best = -Infinity, bx = 0, bz = 0;
+    for (let z = ISLAND.z0; z < ISLAND.z0 + ISLAND.sz; z += 20)
+      for (let x = ISLAND.x0; x < ISLAND.x0 + ISLAND.sx; x += 20) {
+        const y = t.heightAt(x, z);
+        if (y > best) [best, bx, bz] = [y, x, z];
+      }
+    expect(bx).toBeGreaterThan(500);
+    expect(bz).toBeGreaterThan(500);
+    expect(Math.hypot(bx - at('vulcan').x, bz - at('vulcan').z)).toBeLessThan(200);
+    // Ridgelake stands 58 m above the sea and is deep enough to swim
+    expect(t.waterAt(190, 770)).toBeCloseTo(58, 3);
+    expect(t.heightAt(190, 770)).toBeLessThan(58 - 2);
+    expect(t.floorAt(190, 770)).toBeCloseTo(58 - SWIM_DEPTH, 3);
+    expect(t.matAt(190, 770)).toBe('water');
+    // the river runs downhill from the dam through Harborview to the sea
+    const levels = [[196, 520], [140, 250], [0, -420], [160, -1100]].map(([x, z]) => t.waterAt(x!, z!));
+    for (let i = 1; i < levels.length; i++) expect(levels[i]!).toBeLessThan(levels[i - 1]!);
+    expect(t.matAt(0, -420)).toBe('water');
+    // places from the map in their quadrants
+    for (const [id, sx, sz] of [['northpoint', -1, 1], ['radar', -1, 1], ['airport', 1, -1], ['southbay', 1, -1], ['suncrest', -1, -1], ['hillside', -1, -1], ['riverdale', -1, 1], ['checkpoint', 1, 1]] as const) {
+      const p = at(id);
+      expect(Math.sign(p.x), id).toBe(sx);
+      expect(Math.sign(p.z), id).toBe(sz);
+    }
+    expect(at('airport').x).toBeGreaterThan(1000);
+  });
+
+  it('bridges carry the roads over the river and the dam crest is a road', () => {
+    const w = buildCollision(map);
+    // H1 over the river: something walkable at road height above the water
+    const g = w.groundHeight(140, 250, 60, 80, 0.1);
+    expect(g).not.toBeNull();
+    expect(g!).toBeGreaterThan(t.waterAt(140, 250) + 3);
+    // a Harborview street bridge over the canal
+    const c = w.groundHeight(0, -420, 30, 40, 0.1);
+    expect(c!).toBeGreaterThan(t.waterAt(0, -420) + 2.5);
+    // the dam crest is walkable above the lake surface
+    const d = w.groundHeight(190, 632, 120, 80, 0.1);
+    expect(d!).toBeGreaterThan(58);
   });
 
   it('every place is on dry land and every loot spot has ground under it', () => {
@@ -134,5 +178,5 @@ describe('Meridian Island', () => {
   it('passes map validation', () => {
     const r = validateMap(map);
     expect(r.errors.map((e) => e.code)).toEqual([]);
-  });
+  }, 30000);
 });
