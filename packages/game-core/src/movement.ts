@@ -165,6 +165,30 @@ export function eyeHeight(s: Stance): number {
   return s === Stance.Stand ? EYE_STAND : s === Stance.Crouch ? EYE_CROUCH : s === Stance.Prone ? EYE_PRONE : EYE_SLIDE;
 }
 
+/** A box edge overlapping the body by at most this much on the cross axis is a corner to slide off. */
+const CORNER_SLIDE = 0.15;
+
+/**
+ * Sideways shift (on the axis across the move) that frees a body at (x, y, z) from boxes it only
+ * clips by up to CORNER_SLIDE, or null if none does (something is squarely in the way).
+ */
+function crossNudge(world: CollisionWorld, x: number, y: number, z: number, h: number, moveX: boolean): number | null {
+  const r = PLAYER_RADIUS;
+  const hits = world.query(x - r, y, z - r, x + r, y + h, z + r);
+  let up = 0, down = 0;
+  for (const b of hits) {
+    const lo = moveX ? b.max.z - (z - r) : b.max.x - (x - r);
+    const hi = moveX ? z + r - b.min.z : x + r - b.min.x;
+    if (lo > 0 && lo <= CORNER_SLIDE) up = Math.max(up, lo + 1e-3);
+    else if (hi > 0 && hi <= CORNER_SLIDE) down = Math.max(down, hi + 1e-3);
+    else return null;
+  }
+  if (up > 0 && down > 0) return null;
+  const n = up > 0 ? up : -down;
+  if (n === 0) return null;
+  return fits(world, moveX ? x : x + n, y, moveX ? z + n : z, h) ? n : null;
+}
+
 function fits(world: CollisionWorld, x: number, y: number, z: number, h: number): boolean {
   const r = PLAYER_RADIUS;
   return !world.overlaps(x - r, y, z - r, x + r, y + h, z + r);
@@ -264,6 +288,14 @@ export function stepMovement(
         s.pos.z = (n.z > 0 ? lad.min.z : lad.max.z) + n.z * (PLAYER_RADIUS + 0.01);
         s.pos.x = clamp(s.pos.x, lad.min.x, lad.max.x);
       }
+      const dir = along > 0.3 ? 1 : along < -0.3 ? -1 : 0;
+      if (dir <= 0 && s.pos.y - lad.min.y < 0.5) {
+        // at the foot of the ladder anything but "up" lets go: nobody hangs half a metre above
+        // the floor because they pushed sideways
+        s.ladder = false;
+      }
+    }
+    if (s.ladder) {
       const dir = along > 0.3 ? 1 : along < -0.3 ? -1 : 0;
       s.vel.x = s.vel.z = 0;
       s.vel.y = dir * LADDER_SPEED;
@@ -488,30 +520,72 @@ function moveHorizontal(s: MoveState, world: CollisionWorld, dx: number, dz: num
     let maxTop = -Infinity;
     for (const b of hits) maxTop = Math.max(maxTop, b.max.y);
     const rise = maxTop - s.pos.y;
-    if (rise > 0 && rise <= stepH && fits(world, nx, maxTop + 0.001, nz, h)) {
-      s.pos.x = nx;
-      s.pos.z = nz;
-      s.pos.y = maxTop + 0.001;
-      return;
+    if (rise > 0 && rise <= stepH) {
+      if (fits(world, nx, maxTop + 0.001, nz, h)) {
+        s.pos.x = nx;
+        s.pos.z = nz;
+        s.pos.y = maxTop + 0.001;
+        return;
+      }
+      // the step is free but the head clips an edge on the cross axis (a deck opening's rim
+      // above a stair edge): a capsule would glance off it, so shift sideways a little and climb
+      const c = crossNudge(world, nx, maxTop + 0.001, nz, h, dx !== 0);
+      if (c !== null) {
+        s.pos.x = dx !== 0 ? nx : nx + c;
+        s.pos.z = dx !== 0 ? nz + c : nz;
+        s.pos.y = maxTop + 0.001;
+        return;
+      }
     }
   }
-  // resolve against blocking boxes along the moving axis
-  if (dx !== 0) {
-    let x = nx;
-    for (const b of hits) {
-      if (dx > 0) x = Math.min(x, b.min.x - r - 1e-4);
-      else x = Math.max(x, b.max.x + r + 1e-4);
+  // resolve against blocking boxes along the moving axis. A box the body already overlaps (a
+  // step edge brushed at the top of a flight, a door frame corner after a step-up) is not "ahead"
+  // of us: pushing out of it along the move axis would put the player at its far side, which on
+  // long deck slabs was a teleport of up to 100 m (flow audit, Blackwater stairwells). Such a box
+  // only stops a move along its shallow axis that would go deeper; anything else slides on.
+  const ox = s.pos.x, oz = s.pos.z;
+  const axisX = dx !== 0;
+  let v = axisX ? nx : nz;
+  let corner = 0; // sideways nudge off a corner the body only clips (see below)
+  for (const b of hits) {
+    const inX = b.max.x > ox - r + 1e-4 && b.min.x < ox + r - 1e-4;
+    const inZ = b.max.z > oz - r + 1e-4 && b.min.z < oz + r - 1e-4;
+    if (inX && inZ) {
+      const px = Math.min(b.max.x - (ox - r), ox + r - b.min.x);
+      const pz = Math.min(b.max.z - (oz - r), oz + r - b.min.z);
+      if (axisX ? px > pz : pz > px) continue;
+      const c = axisX ? (b.min.x + b.max.x) / 2 - ox : (b.min.z + b.max.z) / 2 - oz;
+      if ((axisX ? dx : dz) * c > 0) v = axisX ? ox : oz;
+      continue;
     }
-    s.pos.x = x;
-    s.vel.x = 0;
+    if (axisX) v = dx > 0 ? Math.min(v, b.min.x - r - 1e-4) : Math.max(v, b.max.x + r + 1e-4);
+    else v = dz > 0 ? Math.min(v, b.min.z - r - 1e-4) : Math.max(v, b.max.z + r + 1e-4);
+    // the body is round: a box edge that overlaps the footprint by only a few centimetres on the
+    // other axis is a corner we brush, and a capsule would glance off it instead of stopping dead
+    // (bots and players snagged on container corners at the end of the deck aisles)
+    if (b.max.y > y0 + stepH) {
+      const lo = axisX ? b.max.z - (oz - r) : b.max.x - (ox - r); // box on the low side
+      const hi = axisX ? oz + r - b.min.z : ox + r - b.min.x; // box on the high side
+      if (lo > 0 && lo <= CORNER_SLIDE) corner = Math.max(corner, lo + 1e-3);
+      else if (hi > 0 && hi <= CORNER_SLIDE) corner = Math.min(corner, -(hi + 1e-3));
+    }
+  }
+  const step = Math.abs(axisX ? dx : dz);
+  if (axisX) {
+    s.pos.x = dx > 0 ? Math.max(ox, v) : Math.min(ox, v);
+    if (v !== nx) s.vel.x = 0;
   } else {
-    let z = nz;
-    for (const b of hits) {
-      if (dz > 0) z = Math.min(z, b.min.z - r - 1e-4);
-      else z = Math.max(z, b.max.z + r + 1e-4);
+    s.pos.z = dz > 0 ? Math.max(oz, v) : Math.min(oz, v);
+    if (v !== nz) s.vel.z = 0;
+  }
+  if (corner !== 0 && v !== (axisX ? nx : nz)) {
+    // glance off at up to the speed we hit it with
+    const n = Math.sign(corner) * Math.min(Math.abs(corner), step);
+    const cx = axisX ? s.pos.x : s.pos.x + n, cz = axisX ? s.pos.z + n : s.pos.z;
+    if (fits(world, cx, y0 + 0.01, cz, h)) {
+      s.pos.x = cx;
+      s.pos.z = cz;
     }
-    s.pos.z = z;
-    s.vel.z = 0;
   }
 }
 
@@ -644,4 +718,17 @@ function tryMantle(s: MoveState, world: CollisionWorld, fx: number, fz: number, 
   if (!fits(world, tx, top + 0.01, tz, CROUCH_HEIGHT)) return null;
   const dur = 0.26 + rise * 0.12;
   return { t: 0, dur, fromX: s.pos.x, fromY: s.pos.y, fromZ: s.pos.z, toX: tx, toY: top + 0.001, toZ: tz, topY: top, vault: false };
+}
+
+/**
+ * Which way to push while holding a ladder to climb by `dy` metres: into the wall to go up,
+ * away from it to go down. Null when not on a ladder or already level. Bots and the route
+ * walker use it so a ladder node straight below (no horizontal offset) is still reached.
+ */
+export function ladderPush(world: CollisionWorld, s: MoveState, dy: number): { x: number; z: number } | null {
+  if (!s.ladder || Math.abs(dy) < 0.3) return null;
+  const lad = world.volumeAt('ladder', s.pos.x, s.pos.y, s.pos.z, PLAYER_RADIUS, 0.2);
+  if (!lad || !lad.normal) return null;
+  const k = dy > 0 ? -1 : 1;
+  return { x: lad.normal.x * k, z: lad.normal.z * k };
 }

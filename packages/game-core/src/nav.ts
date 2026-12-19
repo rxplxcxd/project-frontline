@@ -1,5 +1,5 @@
 import type { Vec3 } from './math.js';
-import { BoxFlag, type CollisionWorld } from './world.js';
+import { BoxFlag, type Box, type CollisionWorld } from './world.js';
 import type { MapDef } from './maps/types.js';
 
 /**
@@ -10,7 +10,11 @@ export enum LinkType {
   Walk = 0,
   Jump = 1,
   Drop = 2,
+  /** Climb a ladder volume (both ways): walk into it facing the wall, or off the top edge. */
+  Ladder = 3,
 }
+
+const tmpQ: Box[] = [];
 
 export class NavGrid {
   readonly cell: number;
@@ -26,8 +30,12 @@ export class NavGrid {
   readonly linkTypes: Uint8Array[] = [];
   private cells = new Map<number, number[]>();
 
-  constructor(private world: CollisionWorld, map: MapDef, cell = 1.0) {
+  /** Clearance radius a node and a link need (fine grids can afford the full player width). */
+  private readonly clear: number;
+
+  constructor(private world: CollisionWorld, map: MapDef, cell = map.navCell ?? 1.0) {
     this.cell = cell;
+    this.clear = cell <= 0.6 ? 0.3 : 0.2;
     this.x0 = map.bounds.min.x;
     this.z0 = map.bounds.min.z;
     this.nx = Math.ceil((map.bounds.max.x - map.bounds.min.x) / cell);
@@ -63,9 +71,11 @@ export class NavGrid {
         const uniq: number[] = [];
         for (const h of tops) if (!uniq.some((t) => Math.abs(t - h) < 0.3)) uniq.push(h);
         for (const h of uniq) {
-          if (w.overlaps(x - 0.2, h + 0.5, z - 0.2, x + 0.2, h + 1.7, z + 0.2)) continue;
-          // the standing space itself must be free (rejects tops buried under slabs)
-          if (w.overlaps(x - 0.01, h + 0.03, z - 0.01, x + 0.01, h + 0.45, z + 0.01)) continue;
+          const c = this.clear;
+          if (w.overlaps(x - c, h + 0.5, z - c, x + c, h + 1.78, z + c)) continue;
+          // the standing space itself must be free (rejects tops buried under slabs). The next
+          // step of a flight may overlap it: a point exactly on a step edge is still on the stair.
+          if (w.query(x - 0.01, h + 0.03, z - 0.01, x + 0.01, h + 0.45, z + 0.01, tmpQ).some((b) => b.max.y > h + 0.3)) continue;
           const id = this.px.length;
           this.px.push(x);
           this.py.push(h);
@@ -97,15 +107,17 @@ export class NavGrid {
           })();
           if (Math.abs(dy) <= 0.55 || stairLike) {
             // walkable – check headroom at midpoint and that there is floor between
-            if (w.overlaps(mx - 0.22, hi + 0.5, mz - 0.22, mx + 0.22, hi + 1.6, mz + 0.22)) continue;
+            const c = Math.max(0.22, this.clear);
+            if (w.overlaps(mx - c, hi + 0.5, mz - c, mx + c, hi + 1.78, mz + c)) continue;
             const g = w.groundHeight(mx, mz, hi + 0.1, Math.abs(dy) + 0.5, 0.05);
             if (g === null) continue;
             if (diag) {
               // avoid cutting corners
               const ax = this.px[i]! + dx * this.cell * 0.5, az = this.pz[i]!;
               const bx = this.px[i]!, bz = this.pz[i]! + dz * this.cell * 0.5;
-              if (w.overlaps(ax - 0.2, hi + 0.3, az - 0.2, ax + 0.2, hi + 1.5, az + 0.2)) continue;
-              if (w.overlaps(bx - 0.2, hi + 0.3, bz - 0.2, bx + 0.2, hi + 1.5, bz + 0.2)) continue;
+              const c = this.clear;
+              if (w.overlaps(ax - c, hi + 0.3, az - c, ax + c, hi + 1.5, az + c)) continue;
+              if (w.overlaps(bx - c, hi + 0.3, bz - c, bx + c, hi + 1.5, bz + c)) continue;
             }
             tmpAdj[i]!.push({ n: j, t: LinkType.Walk });
           } else if (dy > 0.55 && dy <= 1.5 && !diag) {
@@ -113,11 +125,28 @@ export class NavGrid {
             if (w.overlaps(this.px[i]! - r, this.py[i]! + 0.1, this.pz[i]! - r, this.px[i]! + r, this.py[j]! + 1.7, this.pz[i]! + r)) continue;
             tmpAdj[i]!.push({ n: j, t: LinkType.Jump });
           } else if (dy < -0.55 && dy >= -3.2 && !diag) {
-            if (w.overlaps(this.px[j]! - r, this.py[j]! + 0.1, this.pz[j]! - r, this.px[j]! + r, this.py[i]! + 1.6, this.pz[j]! + r)) continue;
+            // the whole fall column must be free up to a standing head above the ledge, and the
+            // ledge edge itself too (stepping off a stair under a low ceiling hits the head)
+            if (w.overlaps(this.px[j]! - r, this.py[j]! + 0.1, this.pz[j]! - r, this.px[j]! + r, this.py[i]! + 1.75, this.pz[j]! + r)) continue;
+            if (w.overlaps(mx - r, this.py[i]! + 0.5, mz - r, mx + r, this.py[i]! + 1.75, mz + r)) continue;
             tmpAdj[i]!.push({ n: j, t: LinkType.Drop });
           }
         }
       }
+    }
+    // ladders: link the node in front of the foot to the node behind the top edge
+    for (const v of w.volumes) {
+      if (v.kind !== 'ladder' || !v.normal) continue;
+      const n = v.normal;
+      const cx = (v.min.x + v.max.x) / 2, cz = (v.min.z + v.max.z) / 2;
+      const wx = n.x > 0 ? v.min.x : n.x < 0 ? v.max.x : cx, wz = n.z > 0 ? v.min.z : n.z < 0 ? v.max.z : cz;
+      const top = v.max.y - 0.05;
+      const lo = this.nearest({ x: wx + n.x * 0.9, y: v.min.y + 0.3, z: wz + n.z * 0.9 }, 1);
+      const hi = this.nearest({ x: wx - n.x * 0.9, y: top + 0.3, z: wz - n.z * 0.9 }, 1);
+      if (lo < 0 || hi < 0 || lo === hi) continue;
+      if (Math.abs(this.py[lo]! - v.min.y) > 0.4 || Math.abs(this.py[hi]! - top) > 0.4) continue;
+      tmpAdj[lo]!.push({ n: hi, t: LinkType.Ladder });
+      tmpAdj[hi]!.push({ n: lo, t: LinkType.Ladder });
     }
     for (const list of tmpAdj) {
       this.adj.push(Int32Array.from(list.map((l) => l.n)));
@@ -188,7 +217,7 @@ export class NavGrid {
         const nn = nb[k]!;
         if (closed[nn]) continue;
         const step = Math.hypot(this.px[nn]! - this.px[cur]!, this.pz[nn]! - this.pz[cur]!) + Math.abs(this.py[nn]! - this.py[cur]!) * 0.5;
-        const cost = step * (lt[k] === LinkType.Jump ? 2.5 : lt[k] === LinkType.Drop ? 1.3 : 1);
+        const cost = step * (lt[k] === LinkType.Jump ? 2.5 : lt[k] === LinkType.Drop ? 1.3 : lt[k] === LinkType.Ladder ? 1.6 : 1);
         const ng = g[cur]! + cost;
         if (ng < g[nn]!) {
           g[nn] = ng;
@@ -224,10 +253,17 @@ export class NavGrid {
   }
 
   private straightWalkable(a: number, b: number): boolean {
-    const ax = this.px[a]!, ay = this.py[a]!, az = this.pz[a]!;
-    const bx = this.px[b]!, by = this.py[b]!, bz = this.pz[b]!;
+    return this.lineWalkable(this.px[a]!, this.py[a]!, this.pz[a]!, this.px[b]!, this.py[b]!, this.pz[b]!);
+  }
+
+  /** Whether a player at `from` can walk in a straight line to `to` (nav floor + body clearance). */
+  clearLine(from: Vec3, to: Vec3): boolean {
+    return this.lineWalkable(from.x, from.y, from.z, to.x, to.y, to.z);
+  }
+
+  private lineWalkable(ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean {
     const d = Math.hypot(bx - ax, bz - az);
-    const steps = Math.ceil(d / 0.5);
+    const steps = Math.ceil(d / Math.min(0.5, this.cell * 0.5));
     let lastY = ay;
     for (let s = 1; s < steps; s++) {
       const t = s / steps;
@@ -244,6 +280,10 @@ export class NavGrid {
         }
       }
       if (!ok) return false;
+      // the player's body must fit along the shortcut, not just the nav cells under it (a cut
+      // past a door frame or a crate corner snags the capsule)
+      const c = this.clear;
+      if (this.world.overlaps(x - c, lastY + 0.56, z - c, x + c, lastY + 1.78, z + c)) return false;
     }
     return Math.abs(lastY - by) <= 0.6;
   }

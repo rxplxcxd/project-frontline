@@ -48,6 +48,42 @@ export interface MapBox extends Box {
   profile?: CollisionProfile;
   /** Hit points for destructible boxes. */
   hp?: number;
+  /**
+   * What the object is for, read by the flow audit (documentation/MAP_FLOW_AUDIT.md). Cover is
+   * placed on purpose; stairs and rails are added by their builders. Any other small obstacle
+   * inside a primary route is reported as clutter.
+   */
+  role?: BoxRole;
+}
+
+export type BoxRole = 'cover' | 'stairs' | 'rail' | 'deco';
+
+/** Route tiers of the flow audit: main lanes, flanks and connectors, optional shortcuts and secrets. */
+export type RouteTier = 'primary' | 'secondary' | 'tertiary';
+
+/**
+ * A designed movement route: the level designer's intent, checked by the flow audit. Walkers
+ * with the real movement code run it point to point; widths, snags and clutter are measured
+ * along the path they actually took.
+ */
+export interface RouteDef {
+  id: string;
+  name: string;
+  tier: RouteTier;
+  pts: Vec3[];
+  /** One line on the route's tactical purpose. */
+  purpose: string;
+}
+
+/** A flight of stairs as authored (the audit walks every flight up and down). */
+export interface StairDef {
+  x: number;
+  z: number;
+  y0: number;
+  y1: number;
+  dir: '+x' | '-x' | '+z' | '-z';
+  width: number;
+  run: number;
 }
 
 export type ContainerColor = 'red' | 'blue' | 'teal' | 'grey' | 'orange' | 'yellow' | 'green' | 'white';
@@ -219,6 +255,12 @@ export interface MapDef {
   variants: Partial<Record<MapVariantId, MapVariant>>;
   /** Strategic points bots like to visit. */
   hotspots: Vec3[];
+  /** Nav grid cell size in metres (default 1; tight interiors want 0.5). */
+  navCell?: number;
+  /** Designed routes (flow audit). */
+  routes?: RouteDef[];
+  /** Every flight of stairs (flow audit). */
+  stairs?: StairDef[];
 }
 
 export const CONTAINER_H = 2.59;
@@ -234,6 +276,18 @@ export class MapBuilder {
   volumes: Volume[] = [];
   capture: CapturePoint[] = [];
   hotspots: Vec3[] = [];
+  routes: RouteDef[] = [];
+  stairList: StairDef[] = [];
+
+  /** Declares a designed route (see RouteDef). Points are [x, y, z] floor positions. */
+  route(id: string, name: string, tier: RouteTier, purpose: string, pts: [number, number, number][]): void {
+    this.routes.push({ id, name, tier, purpose, pts: pts.map(([x, y, z]) => ({ x, y, z })) });
+  }
+
+  /** Intentional cover: a box placed for gameplay (the flow audit accepts it beside a lane). */
+  cover(cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, vis: VisualMat, mat: SurfaceMaterial = 'metal', flags = 0): MapBox {
+    return this.cbox(cx, cy, cz, sx, sy, sz, vis, mat, flags, { role: 'cover' });
+  }
 
   box(minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number, vis: VisualMat, mat: SurfaceMaterial = 'metal', flags = 0, extra: Partial<MapBox> = {}): MapBox {
     const b: MapBox = { ...makeBox(minX, minY, minZ, maxX, maxY, maxZ, mat, flags), vis, ...extra };
@@ -284,7 +338,12 @@ export class MapBuilder {
    * walking). The look depends on the material: open stairs (grating, painted steel) get thin
    * treads between two steel stringers, solid ones (concrete) are filled down to the floor.
    */
-  stairs(x: number, z: number, y0: number, y1: number, dir: '+x' | '-x' | '+z' | '-z', width: number, run: number, vis: VisualMat = 'grate', mat: SurfaceMaterial = 'grate'): void {
+  stairs(x: number, z: number, y0: number, y1: number, dir: '+x' | '-x' | '+z' | '-z', width: number, run: number, vis: VisualMat = 'grate', mat: SurfaceMaterial = 'grate', opts: { under?: 'fill' | 'open' } = {}): void {
+    this.stairList.push({ x, z, y0, y1, dir, width, run });
+    // The space under a flight is closed by default: an open underside lets players walk in
+    // until their head meets the steps and wedges them there (flow audit, Blackwater hold).
+    // Open flights get a visible steel skirt, solid ones are filled; what you see is what blocks.
+    const fill = (opts.under ?? 'fill') === 'fill';
     const rise = y1 - y0;
     const steps = Math.max(2, Math.round(Math.abs(rise) / 0.24));
     const stepRise = rise / steps;
@@ -307,7 +366,7 @@ export class MapBuilder {
       const lo = Math.min(top, bottom), hi = Math.max(top, bottom);
       const by0 = Math.max(lo, top - 0.35);
       // walkable slab; on open stairs it is invisible and bullets pass the grating
-      seg(a0, a1, by0, hi, -hw, hw, open ? 'invisible' : vis, open && vis === 'grate' ? BoxFlag.SHOOT_THROUGH : 0, { uv: 0.5 });
+      seg(a0, a1, by0, hi, -hw, hw, open ? 'invisible' : vis, open && vis === 'grate' ? BoxFlag.SHOOT_THROUGH : 0, { uv: 0.5, role: 'stairs' });
       if (open) {
         // a tread flush with the lower floor would z-fight with it: the floor is the step
         if (Math.abs(top - Math.min(y0, y1)) > 0.02) seg(a0 - 0.01, a1 + 0.01, top - 0.045, top, -hw + 0.07, hw - 0.07, vis, 0, { uv: 0.5, noCollide: true });
@@ -315,9 +374,11 @@ export class MapBuilder {
           const s0 = sd < 0 ? -hw : hw - 0.07;
           seg(a0, a1 + 0.02, top - 0.42, top + 0.03, s0, s0 + 0.07, stringer, 0, { uv: 0.5, noCollide: true });
         }
+        // skirt: between the stringers, from the floor up to the step
+        if (fill && by0 > lo + 0.4) seg(a0, a1, lo, by0 - 0.07, -hw + 0.07, hw - 0.07, 'steel_dark', 0, { uv: 0.5, role: 'stairs' });
       } else if (by0 > lo + 0.01) {
-        // solid flight: fill under the step so it does not float
-        seg(a0, a1, lo, by0, -hw, hw, vis, 0, { uv: 0.5, noCollide: true });
+        // solid flight: filled under the step (it collides unless the flight is left open)
+        seg(a0, a1, lo, by0, -hw, hw, vis, 0, fill ? { uv: 0.5, role: 'stairs' } : { uv: 0.5, noCollide: true });
       }
     }
   }
@@ -327,7 +388,7 @@ export class MapBuilder {
     const t = 0.08;
     // collision: one shoot-through slab; look: posts, handrail, mid-rail and toe board, so what
     // you see matches what bullets do (the old solid slab read as a wall)
-    this.box(Math.min(x0, x1) - t, y, Math.min(z0, z1) - t, Math.max(x0, x1) + t, y + h, Math.max(z0, z1) + t, 'invisible', 'metal', BoxFlag.SHOOT_THROUGH | BoxFlag.NO_WALK);
+    this.box(Math.min(x0, x1) - t, y, Math.min(z0, z1) - t, Math.max(x0, x1) + t, y + h, Math.max(z0, z1) + t, 'invisible', 'metal', BoxFlag.SHOOT_THROUGH | BoxFlag.NO_WALK, { role: 'rail' });
     const len = Math.hypot(x1 - x0, z1 - z0);
     const alongX = Math.abs(x1 - x0) >= Math.abs(z1 - z0);
     const bar = (ya: number, yb: number, r: number) => {

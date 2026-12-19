@@ -1,31 +1,42 @@
 import { BoxFlag } from '../world.js';
-import { CONTAINER_W, MapBuilder, type ContainerColor, type MapDef } from './types.js';
+import { CONTAINER_H, CONTAINER_W, MapBuilder, type ContainerColor, type MapDef } from './types.js';
 
 /**
  * BLACKWATER — the container freighter MV Halcyon Star, caught in a storm off Cape Varden.
  *
- * Layout (x = length, bow at +x; z = beam, port side +z):
- *  - Stern superstructure (3 levels + bridge wings) at x -72..-54
- *  - Six container bays with alleys, tunnel containers and climbable tops
- *  - Port and starboard walkways along the full length
- *  - Central hatch-cover "Plaza"
- *  - Cargo hold below deck connected by six stairwells (flank route)
- *  - Raised forecastle with bosun's store at the bow
+ * Layout (x = length, bow at +x; z = beam, port side +z), built around designed routes that the
+ * flow audit walks with the real movement code (documentation/MAP_FLOW_AUDIT.md):
+ *  - three deck lanes (primary): the port and starboard walkways, 4 m wide with cover only against
+ *    the bulwark, and the centre lane, a 4.9 m alley straight through every bay that the two
+ *    cranes and the Plaza hatch split into 20–30 m fights
+ *  - cross-aisles between the bays every 16–18 m tie the lanes together
+ *  - the cargo hold under the deck is the covered flank (secondary), six stairwells
+ *  - the lashing catwalk on the starboard-inner container tops is the elevated flank
+ *    (secondary): high ground over the centre lane, no cover, ladders at both ends and the Plaza
+ *  - the superstructure (team 0) has a switchback stair core, balconies and bridge wings
+ *  - container tunnels, the pump room and the bosun's store are optional shortcuts (tertiary)
+ *  - stern superstructure x -72..-54, the Apron x -54..-43.8, bays A–F, the Plaza amidships,
+ *    the Fore Deck and the forecastle (team 1) behind its breakwater
  */
 export function buildBlackwater(): MapDef {
   const m = new MapBuilder();
   const DECK = 0;
   const HOLD = -6;
   const SLIP = BoxFlag.SLIPPERY;
+  const FENCE = BoxFlag.INVISIBLE | BoxFlag.NO_WALK | BoxFlag.SHOOT_THROUGH;
+  const CR1 = -18.6, CR2 = 23.8; // centres of the two wide cross-aisles (cranes, stairwells)
 
   // ------------------------------------------------------------------ hull & deck
+  // Stairwells into the hold. S1 sits on the Apron (starboard), S6 on the Fore Deck (port): both
+  // beside the centre lane instead of in it. S2–S5 run across the beam in the wide cross-aisles,
+  // entered from the walkway side, so the aisles stay open on both sides of each opening.
   const stairHoles = [
-    { x0: -52.4, x1: -49.0, z0: -1.3, z1: 1.3 }, // S1 stern
-    { x0: -21.4, x1: -17.4, z0: 5.3, z1: 7.7 }, // S2
-    { x0: -21.4, x1: -17.4, z0: -7.7, z1: -5.3 }, // S3
-    { x0: 21.0, x1: 25.0, z0: 5.3, z1: 7.7 }, // S4
-    { x0: 21.0, x1: 25.0, z0: -7.7, z1: -5.3 }, // S5
-    { x0: 56.4, x1: 60.0, z0: -1.3, z1: 1.3 }, // S6 bow
+    { x0: -50.2, x1: -46.8, z0: -6.6, z1: -4.2 }, // S1
+    { x0: CR1 - 1.2, x1: CR1 + 1.2, z0: 4.2, z1: 7.8 }, // S2
+    { x0: CR1 - 1.2, x1: CR1 + 1.2, z0: -7.8, z1: -4.2 }, // S3
+    { x0: CR2 - 1.2, x1: CR2 + 1.2, z0: 4.2, z1: 7.8 }, // S4
+    { x0: CR2 - 1.2, x1: CR2 + 1.2, z0: -7.8, z1: -4.2 }, // S5
+    { x0: 55.2, x1: 58.8, z0: 3.8, z1: 6.2 }, // S6
   ];
   m.slab(-76, 62, -14, 14, DECK - 0.4, DECK, 'deck_wet', 'metal', stairHoles, SLIP);
 
@@ -33,9 +44,9 @@ export function buildBlackwater(): MapDef {
   m.box(-76, DECK, 13.75, 62, DECK + 1.1, 14.05, 'hull', 'metal');
   m.box(-76, DECK, -14.05, 62, DECK + 1.1, -13.75, 'hull', 'metal');
   m.box(-76.3, DECK, -14, -75.95, DECK + 1.1, 14, 'hull', 'metal');
-  m.box(-76, DECK + 1.1, 14.05, 76.3, 14, 14.4, 'invisible', 'metal', BoxFlag.INVISIBLE | BoxFlag.NO_WALK | BoxFlag.SHOOT_THROUGH);
-  m.box(-76, DECK + 1.1, -14.4, 76.3, 14, -14.05, 'invisible', 'metal', BoxFlag.INVISIBLE | BoxFlag.NO_WALK | BoxFlag.SHOOT_THROUGH);
-  m.box(-76.7, DECK + 1.1, -14, -76.3, 14, 14, 'invisible', 'metal', BoxFlag.INVISIBLE | BoxFlag.NO_WALK | BoxFlag.SHOOT_THROUGH);
+  m.box(-76, DECK + 1.1, 14.05, 76.3, 14, 14.4, 'invisible', 'metal', FENCE);
+  m.box(-76, DECK + 1.1, -14.4, 76.3, 14, -14.05, 'invisible', 'metal', FENCE);
+  m.box(-76.7, DECK + 1.1, -14, -76.3, 14, 14, 'invisible', 'metal', FENCE);
   // visual hull sides (below deck, outside)
   m.box(-76.3, -9, 14.05, 62, DECK + 1.1, 14.4, 'hull_red', 'metal', 0, { noCollide: true });
   m.box(-76.3, -9, -14.4, 62, DECK + 1.1, -14.05, 'hull_red', 'metal', 0, { noCollide: true });
@@ -49,113 +60,116 @@ export function buildBlackwater(): MapDef {
   m.box(62, HOLD, -10.8, 62.3, DECK - 0.4, 10.8, 'wall_inner', 'metal');
   // hold pillars
   for (const x of [-40, -28, -7, 10, 32, 46]) for (const z of [-4.2, 4.2]) m.cbox(x, (HOLD + DECK - 0.4) / 2, z, 0.7, 5.6, 0.7, 'steel_yellow', 'metal');
-  // stairwells into the hold
-  m.stairs(-52.4, 0, DECK, HOLD, '+x', 2.4, 7.2);
-  // S2–S5 sit in the cross-aisles between container rows. Their entry faces +x: the container
-  // row on the -x side ends 0.2 m from the opening, so an entry there was blocked.
-  m.stairs(-17.4, 6.5, DECK, HOLD, '-x', 2.3, 7.2);
-  m.stairs(-17.4, -6.5, DECK, HOLD, '-x', 2.3, 7.2);
-  m.stairs(25.0, 6.5, DECK, HOLD, '-x', 2.3, 7.2);
-  m.stairs(25.0, -6.5, DECK, HOLD, '-x', 2.3, 7.2);
-  m.stairs(60.0, 0, DECK, HOLD, '-x', 2.4, 7.2);
-  // railings around stairwell openings (open on the entry side, +x)
-  for (const [x0, x1, zc] of [[-21.4, -17.4, 6.5], [-21.4, -17.4, -6.5], [21, 25, 6.5], [21, 25, -6.5]] as const) {
-    m.rail(x0, zc - 1.25, x1, zc - 1.25, DECK);
-    m.rail(x0, zc + 1.25, x1, zc + 1.25, DECK);
-    m.rail(x0, zc - 1.25, x0, zc + 1.25, DECK);
+  // stairwells (the builder closes the space under each flight with a steel skirt)
+  m.stairs(-50.2, -5.4, DECK, HOLD, '+x', 2.4, 7.2); // S1: entered from the Apron, facing the bow
+  m.stairs(CR1, 7.8, DECK, HOLD, '-z', 2.4, 6.0); // S2: entered from the port walkway
+  m.stairs(CR1, -7.8, DECK, HOLD, '+z', 2.4, 6.0); // S3: from the starboard walkway
+  m.stairs(CR2, 7.8, DECK, HOLD, '-z', 2.4, 6.0); // S4
+  m.stairs(CR2, -7.8, DECK, HOLD, '+z', 2.4, 6.0); // S5
+  m.stairs(58.8, 5.0, DECK, HOLD, '-x', 2.4, 7.2); // S6: entered from the Fore Deck, facing the stern
+  // railings around the openings, open on the entry side
+  m.rail(-50.2, -6.65, -46.8, -6.65, DECK);
+  m.rail(-50.2, -4.15, -46.8, -4.15, DECK);
+  m.rail(-46.75, -6.6, -46.75, -4.2, DECK);
+  for (const cx of [CR1, CR2]) {
+    for (const sd of [1, -1]) {
+      m.rail(cx - 1.25, sd * 4.2, cx - 1.25, sd * 7.8, DECK);
+      m.rail(cx + 1.25, sd * 4.2, cx + 1.25, sd * 7.8, DECK);
+      m.rail(cx - 1.2, sd * 4.15, cx + 1.2, sd * 4.15, DECK);
+    }
   }
-  m.rail(-52.4, -1.35, -49.0, -1.35, DECK);
-  m.rail(-52.4, 1.35, -49.0, 1.35, DECK);
-  m.rail(-49.0, -1.35, -49.0, 1.35, DECK);
-  m.rail(56.4, -1.35, 60, -1.35, DECK);
-  m.rail(56.4, 1.35, 60, 1.35, DECK);
-  m.rail(56.4, -1.35, 56.4, 1.35, DECK);
+  m.rail(55.2, 3.75, 58.8, 3.75, DECK);
+  m.rail(55.2, 6.25, 58.8, 6.25, DECK);
 
-  // hold cover: crate stacks, hold containers, pump room
-  const crate = (x: number, y: number, z: number, s = 1.2) => m.cbox(x, y + s / 2, z, s, s, s, 'crate', 'wood', BoxFlag.PENETRABLE);
+  // hold cover: crate stacks, hold containers, pump room (placed clear of the stair landings)
+  const crate = (x: number, y: number, z: number, s = 1.2) => m.cbox(x, y + s / 2, z, s, s, s, 'crate', 'wood', BoxFlag.PENETRABLE, { role: 'cover' });
   crate(-44, HOLD, 7.5); crate(-44, HOLD + 1.2, 7.5); crate(-42.7, HOLD, 7.6); crate(-36, HOLD, -8); crate(-34.8, HOLD, -8.1, 1.0);
-  crate(-24, HOLD, 1.8); crate(-24, HOLD, -1.6); crate(-14, HOLD, 8.4); crate(-13, HOLD, 8.6, 0.9); crate(-2, HOLD, -8.3);
+  crate(-25, HOLD, 2.4); crate(-25, HOLD, -2.2); crate(-14, HOLD, 8.4); crate(-13, HOLD, 8.6, 0.9); crate(-2, HOLD, -8.3);
   crate(16.4, HOLD, 8.7); crate(16.4, HOLD + 1.2, 8.7); crate(28, HOLD, -2); crate(39, HOLD, 7.9); crate(40.2, HOLD, 8.0, 1.0);
-  crate(51, HOLD, -7.6); crate(51, HOLD + 1.2, -7.6); crate(52.2, HOLD, -7.5, 1.0);
+  crate(49, HOLD, -7.6); crate(49, HOLD + 1.2, -7.6); crate(47.8, HOLD, -7.5, 1.0);
   m.container(-31, 0, -9.0, 6.06, 'grey', HOLD, { brand: 2 });
   m.container(-31, 0, 9.0, 6.06, 'teal', HOLD, { brand: 1 });
   m.container(40, 0, -9.0, 6.06, 'orange', HOLD, { brand: 3 });
-  m.container(25, 0, 9.0, 6.06, 'red', HOLD, { brand: 0 });
-  // pump room (enclosed with two doors) under the plaza
+  m.container(30, 0, 9.0, 6.06, 'red', HOLD, { brand: 0 });
+  // pump room (enclosed with four doors) under the Plaza
   m.wallX(-4, 10, -3.2, 0.25, HOLD, HOLD + 3.2, 'wall_inner', [{ a: 2.2, b: 3.8 }]);
   m.wallX(-4, 10, 3.2, 0.25, HOLD, HOLD + 3.2, 'wall_inner', [{ a: 2.2, b: 3.8 }]);
-  m.wallZ(-3.2, 3.2, -4, 0.25, HOLD, HOLD + 3.2, 'wall_inner', [{ a: -0.8, b: 0.8 }]);
-  m.wallZ(-3.2, 3.2, 10, 0.25, HOLD, HOLD + 3.2, 'wall_inner', [{ a: -0.8, b: 0.8 }]);
+  m.wallZ(-3.2, 3.2, -4, 0.25, HOLD, HOLD + 3.2, 'wall_inner', [{ a: -0.9, b: 0.9 }]);
+  m.wallZ(-3.2, 3.2, 10, 0.25, HOLD, HOLD + 3.2, 'wall_inner', [{ a: -0.9, b: 0.9 }]);
   m.box(-4, HOLD + 3.2, -3.3, 10, HOLD + 3.45, 3.3, 'ceiling', 'metal');
-  m.cbox(0.5, HOLD + 0.6, 0, 2.2, 1.2, 1.4, 'steel_dark', 'metal'); // pump
-  m.cbox(6, HOLD + 0.5, -1.6, 1.6, 1.0, 1.0, 'steel_dark', 'metal');
-  m.cbox(6, HOLD + 0.5, 1.8, 1.0, 1.0, 1.0, 'pipe', 'metal');
+  m.cover(0.5, HOLD + 0.6, 0, 2.2, 1.2, 1.4, 'steel_dark', 'metal'); // pump
+  m.cover(6, HOLD + 0.5, -1.9, 1.6, 1.0, 1.0, 'steel_dark', 'metal');
+  m.cover(6, HOLD + 0.5, 2.1, 1.0, 1.0, 1.0, 'pipe', 'metal');
   m.zone('Cargo Hold', -54, HOLD - 0.5, -10.5, 62, DECK - 0.4, 10.5, 'hall', true);
   m.zone('Pump Room', -4, HOLD - 0.5, -3.2, 10, HOLD + 3.2, 3.2, 'room', true);
 
   // ------------------------------------------------------------------ stern superstructure
   const SX0 = -72, SX1 = -54, L1 = 3.4, L2 = 6.8, ROOF = 10.2;
   const W = 0.3;
-  // L0
+  // Stair core in the open west end: flight 1 (L0→L1) rises toward the bow side, flight 2
+  // (L1→L2) comes back over it, so every flight starts and ends on a free landing.
+  const SCX = -70.5;
+  // L0: two 2 m front doors onto the Apron, 2 m side doors onto the walkways
   m.wallZ(-10, 10, SX1, W, DECK, L1 - 0.3, 'superstructure', [
-    { a: -5.7, b: -4.3 }, { a: 4.3, b: 5.7 },
+    { a: -6, b: -4 }, { a: 4, b: 6 },
     { a: -9, b: -7.2, y0: 1.1, y1: 2.3 }, { a: -1.6, b: 1.6, y0: 1.1, y1: 2.3 }, { a: 7.2, b: 9, y0: 1.1, y1: 2.3 },
   ]);
   m.wallZ(-10, 10, SX0, W, DECK, ROOF, 'superstructure');
-  m.wallX(SX0, SX1, 10, W, DECK, L1 - 0.3, 'superstructure', [{ a: -60, b: -58.6 }]);
-  m.wallX(SX0, SX1, -10, W, DECK, L1 - 0.3, 'superstructure', [{ a: -60, b: -58.6 }]);
-  m.wallZ(-10, 10, -63, 0.2, DECK, L1 - 0.3, 'wall_inner', [{ a: -1, b: 1 }, { a: 6, b: 7.4 }]);
+  m.wallX(SX0, SX1, 10, W, DECK, L1 - 0.3, 'superstructure', [{ a: -60.4, b: -58.4 }]);
+  m.wallX(SX0, SX1, -10, W, DECK, L1 - 0.3, 'superstructure', [{ a: -60.4, b: -58.4 }]);
+  m.wallZ(-10, 10, -63, 0.2, DECK, L1 - 0.3, 'wall_inner', [{ a: -1, b: 1 }, { a: 5.8, b: 7.6 }]);
   // windows glass (shoot-through)
   for (const [a, b] of [[-9, -7.2], [-1.6, 1.6], [7.2, 9]] as const) m.box(SX1 - 0.04, 1.1, a, SX1 + 0.04, 2.3, b, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
-  // mess hall furniture
-  for (const z of [-6, 0.0, 6]) {
-    if (z === 0) continue;
-    m.cbox(-58.5, 0.38, z, 3.4, 0.76, 1.1, 'steel_dark', 'metal', BoxFlag.PENETRABLE);
-  }
-  m.cbox(-61.8, 0.5, -8.5, 2.0, 1.0, 1.4, 'steel_dark', 'metal'); // serving counter
+  // mess hall furniture, between the door lanes
+  for (const z of [-2.4, 2.4]) m.cover(-58.0, 0.38, z, 2.8, 0.76, 1.0, 'steel_dark', 'metal', BoxFlag.PENETRABLE);
+  m.cover(-61.8, 0.5, -8.5, 2.0, 1.0, 1.4, 'steel_dark', 'metal'); // serving counter
   m.zone('Mess Hall', -63, DECK - 0.1, -10, -54, L1 - 0.3, 10, 'room', true);
   m.zone('Engine Control', -72, DECK - 0.1, -10, -63, L1 - 0.3, 10, 'room', true);
-  // inner stair L0 -> L1 (back left), L1 -> L2 (back right)
-  m.stairs(-70.5, -9.6, DECK, L1, '+z', 1.9, 4.2);
-  m.stairs(-70.5, 9.6, L1, L2, '-z', 1.9, 4.2);
-  m.cbox(-67.5, 0.9, 2, 2.6, 1.8, 3, 'steel_dark', 'metal'); // engine console block
-  m.cbox(-66, 0.6, -4, 1.4, 1.2, 1.4, 'steel_yellow', 'metal');
+  m.stairs(SCX, -5.6, DECK, L1, '+z', 1.8, 4.6, 'grate', 'grate'); // flight 1
+  m.stairs(SCX, 5.6, L1, L2, '-z', 1.8, 4.6, 'grate', 'grate'); // flight 2
+  m.cover(-67.5, 0.9, 2, 2.6, 1.8, 3, 'steel_dark', 'metal'); // engine console block
+  m.cover(-66, 0.6, -8.6, 1.4, 1.2, 1.4, 'steel_yellow', 'metal');
 
   // L1 floor + walls
-  m.slab(SX0, SX1, -10, 10, L1 - 0.3, L1, 'floor_inner', 'carpet', [{ x0: -71.6, x1: -69.4, z0: -9.7, z1: -5.2 }]);
-  m.wallZ(-10, 10, SX1, W, L1, L2 - 0.3, 'superstructure', [{ a: -0.7, b: 0.7 }, { a: -8.6, b: -3.2, y0: L1 + 1.0, y1: L1 + 2.3 }, { a: 3.2, b: 8.6, y0: L1 + 1.0, y1: L1 + 2.3 }]);
+  m.slab(SX0, SX1, -10, 10, L1 - 0.3, L1, 'floor_inner', 'carpet', [{ x0: SCX - 1.1, x1: SCX + 1.1, z0: -5.6, z1: -1.0 }]);
+  m.wallZ(-10, 10, SX1, W, L1, L2 - 0.3, 'superstructure', [{ a: -0.9, b: 0.9 }, { a: -8.6, b: -3.2, y0: L1 + 1.0, y1: L1 + 2.3 }, { a: 3.2, b: 8.6, y0: L1 + 1.0, y1: L1 + 2.3 }]);
   for (const [a, b] of [[-8.6, -3.2], [3.2, 8.6]] as const) m.box(SX1 - 0.04, L1 + 1.0, a, SX1 + 0.04, L1 + 2.3, b, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
-  m.wallX(SX0, SX1, 10, W, L1, L2 - 0.3, 'superstructure', [{ a: -57.6, b: -56.2 }]);
-  m.wallX(SX0, SX1, -10, W, L1, L2 - 0.3, 'superstructure', [{ a: -57.6, b: -56.2 }]);
-  // crew cabins: corridor along x at z -1.3..1.3
+  m.wallX(SX0, SX1, 10, W, L1, L2 - 0.3, 'superstructure', [{ a: -58, b: -56 }]);
+  m.wallX(SX0, SX1, -10, W, L1, L2 - 0.3, 'superstructure', [{ a: -58, b: -56 }]);
+  // crew cabins: corridor along x at z -1.3..1.3, open to the stair core at its west end
   m.wallX(-68, SX1, 1.4, 0.15, L1, L2 - 0.3, 'wall_inner', [{ a: -62, b: -60.8 }, { a: -58, b: -56.8 }]);
   m.wallX(-68, SX1, -1.4, 0.15, L1, L2 - 0.3, 'wall_inner', [{ a: -62, b: -60.8 }, { a: -58, b: -56.8 }]);
   m.wallZ(1.4, 10, -60, 0.15, L1, L2 - 0.3, 'wall_inner');
   m.wallZ(-10, -1.4, -60, 0.15, L1, L2 - 0.3, 'wall_inner');
-  m.cbox(-65, L1 + 0.3, 6.5, 2.0, 0.6, 1.0, 'crate', 'wood', BoxFlag.PENETRABLE); // bunk
-  m.cbox(-65, L1 + 0.3, -6.5, 2.0, 0.6, 1.0, 'crate', 'wood', BoxFlag.PENETRABLE);
+  m.cover(-65, L1 + 0.3, 7.5, 2.0, 0.6, 1.0, 'crate', 'wood', BoxFlag.PENETRABLE); // bunks
+  m.cover(-65, L1 + 0.3, -7.5, 2.0, 0.6, 1.0, 'crate', 'wood', BoxFlag.PENETRABLE);
   m.zone('Crew Deck', SX0, L1 - 0.1, -10, SX1, L2 - 0.3, 10, 'corridor', true);
-  // L1 front balcony + exterior stairs
-  m.box(SX1, L1 - 0.3, -11.9, -51.6, L1, 11.9, 'grate', 'grate');
-  m.rail(-51.6, -10.2, -51.6, -1.3, L1);
-  m.rail(-51.6, 1.3, -51.6, 10.2, L1);
-  m.rail(SX1, 11.9, -51.6, 11.9, L1);
-  m.rail(SX1, -11.9, -51.6, -11.9, L1);
-  m.stairs(-47.4, 11.1, DECK, L1, '-x', 1.6, 4.2);
-  m.stairs(-47.4, -11.1, DECK, L1, '-x', 1.6, 4.2);
-  // landing in front of the balcony gap so the balcony connects to the stairs
-  m.zone('Balcony', SX1, L1 - 0.1, -12, -51.6, L1 + 2.5, 12, 'outdoor', false);
+  // L1 balconies: front (with a drop gap in the middle), side strips to the side doors, and
+  // landings for the two outside stairs that run along the bulwarks down to the Apron
+  m.box(SX1, L1 - 0.3, -13.6, -51.6, L1, 13.6, 'grate', 'grate');
+  for (const sd of [1, -1]) {
+    m.box(-51.6, L1 - 0.3, sd > 0 ? 11.9 : -13.6, -49.8, L1, sd > 0 ? 13.6 : -11.9, 'grate', 'grate'); // stair landing
+    m.box(-58.6, L1 - 0.3, sd > 0 ? 10.15 : -11.9, SX1, L1, sd > 0 ? 11.9 : -10.15, 'grate', 'grate'); // side strip
+    m.rail(-51.6, sd * 1.2, -51.6, sd * 11.9, L1);
+    m.rail(-51.6, sd * 11.9, -49.8, sd * 11.9, L1);
+    m.rail(SX1, sd * 13.6, -49.8, sd * 13.6, L1);
+    m.rail(SX1, sd * 11.9, SX1, sd * 13.6, L1);
+    m.rail(-58.6, sd * 11.9, SX1, sd * 11.9, L1);
+    m.rail(-58.6, sd * 10.15, -58.6, sd * 11.9, L1);
+    m.stairs(-45.4, sd * 12.75, DECK, L1, '-x', 1.6, 4.4); // Apron → balcony
+  }
+  m.zone('Balcony', -58.6, L1 - 0.1, -13.6, -49.8, L1 + 2.5, 13.6, 'outdoor', false);
 
   // L2 bridge
-  m.slab(SX0, SX1, -10, 10, L2 - 0.3, L2, 'floor_inner', 'tile', [{ x0: -71.6, x1: -69.4, z0: 5.2, z1: 9.7 }]);
+  m.slab(SX0, SX1, -10, 10, L2 - 0.3, L2, 'floor_inner', 'tile', [{ x0: SCX - 1.1, x1: SCX + 1.1, z0: 1.0, z1: 5.6 }]);
   m.wallZ(-10, 10, SX1, W, L2, ROOF - 0.3, 'superstructure', [{ a: -9, b: 9, y0: L2 + 1.05, y1: L2 + 2.7 }]);
   m.box(SX1 - 0.04, L2 + 1.05, -9, SX1 + 0.04, L2 + 2.7, 9, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
-  m.wallX(SX0, SX1, 10, W, L2, ROOF - 0.3, 'superstructure', [{ a: -57.6, b: -56.2 }, { a: -66, b: -60, y0: L2 + 1.1, y1: L2 + 2.6 }]);
-  m.wallX(SX0, SX1, -10, W, L2, ROOF - 0.3, 'superstructure', [{ a: -57.6, b: -56.2 }, { a: -66, b: -60, y0: L2 + 1.1, y1: L2 + 2.6 }]);
+  m.wallX(SX0, SX1, 10, W, L2, ROOF - 0.3, 'superstructure', [{ a: -58, b: -56 }, { a: -66, b: -60, y0: L2 + 1.1, y1: L2 + 2.6 }]);
+  m.wallX(SX0, SX1, -10, W, L2, ROOF - 0.3, 'superstructure', [{ a: -58, b: -56 }, { a: -66, b: -60, y0: L2 + 1.1, y1: L2 + 2.6 }]);
   for (const zs of [10, -10]) m.box(-66, L2 + 1.1, zs - 0.04, -60, L2 + 2.6, zs + 0.04, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
-  m.cbox(-56.2, L2 + 0.55, 0, 1.0, 1.1, 10, 'steel_dark', 'metal'); // console
-  m.cbox(-60.5, L2 + 0.5, 0, 1.2, 1.0, 1.2, 'steel_dark', 'metal'); // helm
-  m.cbox(-65, L2 + 0.45, -6, 2.4, 0.9, 1.4, 'steel_dark', 'metal'); // chart table
+  m.cover(-56.2, L2 + 0.55, 0, 1.0, 1.1, 10, 'steel_dark', 'metal'); // console
+  m.cover(-60.5, L2 + 0.5, 0, 1.2, 1.0, 1.2, 'steel_dark', 'metal'); // helm
+  m.cover(-65, L2 + 0.45, -6, 2.4, 0.9, 1.4, 'steel_dark', 'metal'); // chart table
   m.slab(SX0, SX1, -10, 10, ROOF - 0.3, ROOF, 'ceiling', 'metal');
   // bridge wings
   m.box(-58.4, L2 - 0.3, 10, -55.4, L2, 14, 'grate', 'grate');
@@ -170,105 +184,103 @@ export function buildBlackwater(): MapDef {
   m.box(-62.2, ROOF, -0.2, -61.8, ROOF + 4, 0.2, 'steel_dark', 'metal', 0, { noCollide: true });
 
   // stern poop deck
-  m.cbox(-74, 0.45, 6, 1.4, 0.9, 1.4, 'steel_dark', 'metal'); // mooring winch
-  m.cbox(-74, 0.45, -6, 1.4, 0.9, 1.4, 'steel_dark', 'metal');
-  m.cbox(-74.8, 0.4, 11.5, 0.6, 0.8, 0.6, 'steel_dark', 'metal'); // bollards
-  m.cbox(-74.8, 0.4, -11.5, 0.6, 0.8, 0.6, 'steel_dark', 'metal');
+  m.cover(-74.6, 0.45, 10.8, 1.4, 0.9, 1.4, 'steel_dark', 'metal'); // mooring winches, in the corners
+  m.cover(-74.6, 0.45, -10.8, 1.4, 0.9, 1.4, 'steel_dark', 'metal');
+  m.cbox(-75.4, 0.4, 13.1, 0.6, 0.8, 0.6, 'steel_dark', 'metal', 0, { role: 'deco' }); // bollards
+  m.cbox(-75.4, 0.4, -13.1, 0.6, 0.8, 0.6, 'steel_dark', 'metal', 0, { role: 'deco' });
   m.zone('Stern', -76, -0.1, -14, -72, 6, 14, 'outdoor', false);
 
+  // ------------------------------------------------------------------ the Apron (bridge front)
+  // Team 0's front yard: 10 m of open deck between the superstructure and the first bay, the
+  // Domination A point in the middle, S1 on the starboard side and a winch house to port.
+  m.cover(-48.5, 0.7, 5.4, 2.4, 1.4, 1.6, 'steel_dark', 'metal'); // winch house
+  m.zone('Apron', SX1, -0.1, -14, -43.8, 6, 14, 'outdoor', false);
+
   // ------------------------------------------------------------------ container bays
+  // Per slot (z, starboard → port): stack height, 't' = the bottom box is a tunnel (open both
+  // ends). Slots 3 and 4 stay empty in every bay: that is the centre lane. Slot 2 is one high
+  // everywhere: the lashing catwalk. Bay A is a 20 ft bay so the Apron gets its depth.
   const slotZ = (i: number) => -4 * CONTAINER_W + CONTAINER_W / 2 + i * CONTAINER_W;
   const colors: ContainerColor[] = ['red', 'blue', 'teal', 'grey', 'orange', 'yellow', 'green', 'white'];
   let ci = 0;
   const pickColor = () => colors[(ci++ * 5 + 3) % colors.length]!;
-  const bays: { x: number; slots: string[]; name: string }[] = [
-    { x: -43.9, name: 'Bay A', slots: ['cc', 'cc', 'c', '', '', 's', 'cc', 'ccc'] },
-    { x: -27.7, name: 'Bay B', slots: ['ccc', 'cc', 'oc', '', 'c', 'cc', 'cc', 'ccc'] },
-    { x: -9.5, name: 'Bay C', slots: ['c', 'cc', '', 'S', 's', '', 'oc', 'c'] },
-    { x: 14.7, name: 'Bay D', slots: ['c', 'oc', '', 's', 'S', '', 'cc', 'c'] },
-    { x: 32.9, name: 'Bay E', slots: ['ccc', 'cc', 'cc', 'c', '', 'oc', 'cc', 'ccc'] },
-    { x: 49.1, name: 'Bay F', slots: ['ccc', 'cc', 's', '', '', 'c', 'cc', 'cc'] },
+  const bays: { x: number; len: number; slots: string[]; name: string }[] = [
+    { x: -40.8, len: 6.06, name: 'Bay A', slots: ['2', '2', '1', '', '', '2', 't2', '2'] },
+    { x: -27.7, len: 12.19, name: 'Bay B', slots: ['3', '2', '1', '', '', '1', '2', '3'] },
+    { x: -9.5, len: 12.19, name: 'Bay C', slots: ['2', '3', '1', '', '', '2', '2', '3'] },
+    { x: 14.7, len: 12.19, name: 'Bay D', slots: ['3', '2', '1', '', '', '2', '3', '2'] },
+    { x: 32.9, len: 12.19, name: 'Bay E', slots: ['3', '2', '1', '', '', '1', '2', '3'] },
+    { x: 49.1, len: 12.19, name: 'Bay F', slots: ['2', 't2', '1', '', '', '2', '3', '2'] },
   ];
   for (const bay of bays) {
     bay.slots.forEach((code, i) => {
+      if (!code) return;
       const z = slotZ(i);
-      if (code === 's' || code === 'S') {
-        const off = code === 's' ? -3.05 : 3.05;
-        m.container(bay.x + off, 0, z, 6.06, pickColor(), DECK, { brand: ci % 4 });
-        return;
-      }
-      for (let lvl = 0; lvl < code.length; lvl++) {
-        m.container(bay.x, lvl, z, 12.19, pickColor(), DECK, { open: code[lvl] === 'o', brand: (ci + lvl) % 4, flip: (i + lvl) % 2 === 1 });
+      const n = Number(code.replace('t', ''));
+      for (let lvl = 0; lvl < n; lvl++) {
+        m.container(bay.x, lvl, z, bay.len, pickColor(), DECK, { open: code.startsWith('t') && lvl === 0, brand: (ci + lvl) % 4, flip: (i + lvl) % 2 === 1 });
       }
     });
-    m.zone(bay.name, bay.x - 6.1, -0.1, -10, bay.x + 6.1, 9, 10, 'outdoor', false);
+    m.zone(bay.name, bay.x - bay.len / 2, -0.1, -10, bay.x + bay.len / 2, 9, 10, 'outdoor', false);
     m.hotspots.push({ x: bay.x, y: 0, z: 0 });
   }
-  // step crates (deck -> 1-high container tops), placed flush against the target stack
-  crate(-38.7, DECK, -1.82); // Bay A -> slot 2
-  crate(-48.9, DECK, 1.82); // Bay A -> slot 5 (20ft)
-  crate(-22.9, DECK, -0.62); // Bay B -> slot 4
-  crate(-29.5, 2.59, 0.9, 1.0); // cover on Bay B slot 4 top
-  crate(-6.5, DECK, -3.06); // Bay C -> slot 3 (20ft)
-  crate(-12.5, DECK, 3.06); // Bay C -> slot 4 (20ft)
-  crate(11.6, DECK, -3.06); // Bay D -> slot 3
-  crate(17.7, DECK, 3.06); // Bay D -> slot 4
-  crate(28.1, DECK, 0.62); // Bay E -> slot 3
-  crate(46.0, DECK, -1.82); // Bay F -> slot 2
-  crate(52.0, DECK, 1.82); // Bay F -> slot 5
-  // inclined ladders from 1-high tops up to adjacent 2-high stacks
-  m.stairs(-40.3, -3.48, 2.59, 5.18, '-z', 0.9, 1.4, 'steel_yellow', 'metal');
-  m.stairs(-24.7, 1.04, 2.59, 5.18, '+z', 0.9, 1.4, 'steel_yellow', 'metal');
-  m.stairs(29.9, -1.04, 2.59, 5.18, '-z', 0.9, 1.4, 'steel_yellow', 'metal');
-  m.stairs(52.1, 3.48, 2.59, 5.18, '+z', 0.9, 1.4, 'steel_yellow', 'metal');
-  m.hotspots.push({ x: -40, y: 5.18, z: -6 }, { x: 30, y: 5.18, z: -4 }, { x: -24, y: 5.18, z: 4 }, { x: 52, y: 5.18, z: 6 });
-
-  // lashing bridges between bays (cover walls on deck, catwalk on top)
-  for (const x of [-35.8, 41]) {
-    m.box(x - 0.6, DECK, -9.6, x + 0.6, DECK + 1.0, -2.6, 'steel_yellow', 'metal', BoxFlag.PENETRABLE);
-    m.box(x - 0.6, DECK, 2.6, x + 0.6, DECK + 1.0, 9.6, 'steel_yellow', 'metal', BoxFlag.PENETRABLE);
+  const CW = slotZ(2); // catwalk centre line
+  const TOP1 = CONTAINER_H; // one-high container top
+  // lashing catwalk: grating bridges between the slot-2 tops over the cross-aisles (2.4 m of
+  // headroom under them), ladders up at the Apron, both Plaza edges and the Fore Deck
+  for (const [x0, x1] of [[-37.77, -33.795], [-21.605, -15.595], [20.795, 26.805], [38.995, 43.005]] as const) {
+    m.box(x0, TOP1 - 0.2, CW - CONTAINER_W / 2, x1, TOP1, CW + CONTAINER_W / 2, 'grate', 'grate', 0, { profile: 'walkable' });
+    m.rail(x0, CW - CONTAINER_W / 2 + 0.05, x1, CW - CONTAINER_W / 2 + 0.05, TOP1);
+    m.rail(x0, CW + CONTAINER_W / 2 - 0.05, x1, CW + CONTAINER_W / 2 - 0.05, TOP1);
   }
+  m.ladder(-43.83, CW, DECK, TOP1, '+x'); // Apron
+  m.ladder(-3.405, CW, DECK, TOP1, '-x'); // Plaza, Bay C side
+  m.ladder(8.605, CW, DECK, TOP1, '+x'); // Plaza, Bay D side
+  m.ladder(55.195, CW, DECK, TOP1, '-x'); // Fore Deck
+  // two one-high perches on the port-inner row, reached from the 4 m aisles
+  m.ladder(-33.795, slotZ(5), DECK, TOP1, '+x');
+  m.ladder(38.995, slotZ(5), DECK, TOP1, '-x');
+  m.cover(-24.2, TOP1 + 0.5, slotZ(5), 1.0, 1.0, 1.4, 'crate', 'wood', BoxFlag.PENETRABLE); // perch cover
+  m.cover(29.4, TOP1 + 0.5, slotZ(5), 1.0, 1.0, 1.4, 'crate', 'wood', BoxFlag.PENETRABLE);
+  m.hotspots.push({ x: -27.7, y: TOP1, z: CW }, { x: 32.9, y: TOP1, z: CW }, { x: -27.7, y: TOP1, z: slotZ(5) }, { x: 32.9, y: TOP1, z: slotZ(5) }, { x: -9.5, y: TOP1, z: CW }, { x: 49.1, y: TOP1, z: CW });
 
-  // cranes in the two big gaps
-  for (const cx of [-18.6, 23.8]) {
-    m.cbox(cx, 4.5, 0, 3.0, 9, 3.0, 'steel_yellow', 'metal');
+  // cranes on the centre line of the two wide aisles: the centre lane forks around them
+  for (const cx of [CR1, CR2]) {
+    m.cover(cx, 4.5, 0, 3.0, 9, 3.0, 'steel_yellow', 'metal');
     m.cbox(cx, 10.2, 0, 4.2, 2.4, 3.6, 'steel_yellow', 'metal', 0, { noCollide: true }); // cab
     m.box(cx - 0.5, 10.5, -0.5, cx + 0.5, 11.3, 0.5, 'steel_dark', 'metal', 0, { noCollide: true });
-    m.hotspots.push({ x: cx + 2.4, y: 0, z: 3.2 });
+    m.hotspots.push({ x: cx + 2.4, y: 0, z: 2.8 }, { x: cx - 2.4, y: 0, z: -2.8 });
   }
   // crane jibs (visual) – long diagonal booms rendered by the client as props
-  m.prop('crane_jib', -18.6, 10.8, 0, Math.PI * 0.12);
-  m.prop('crane_jib', 23.8, 10.8, 0, Math.PI * 1.1);
+  m.prop('crane_jib', CR1, 10.8, 0, Math.PI * 0.12);
+  m.prop('crane_jib', CR2, 10.8, 0, Math.PI * 1.1);
 
-  // central plaza – raised hatch cover with cover
-  m.box(-2.2, DECK, -6, 7.4, DECK + 1.0, 6, 'hatch', 'metal', SLIP);
-  m.cbox(0.6, 1.0 + 0.6, -2.5, 1.2, 1.2, 1.2, 'crate', 'wood', BoxFlag.PENETRABLE);
-  m.cbox(4.3, 1.0 + 0.6, 2.8, 2.4, 1.2, 1.2, 'crate', 'wood', BoxFlag.PENETRABLE);
-  m.cbox(2.6, 1.0 + 0.45, 0.2, 0.9, 0.9, 0.9, 'steel_dark', 'metal');
+  // the Plaza amidships – a low hatch cover you step onto, cover kept off its centre
+  m.box(-1.6, DECK, -6, 6.8, DECK + 0.45, 6, 'hatch', 'metal', SLIP); // 1.8 m of deck to each bay: ladder room
+  const HT = DECK + 0.45;
+  m.cover(0.2, HT + 0.6, -3.6, 2.4, 1.2, 1.2, 'crate', 'wood', BoxFlag.PENETRABLE);
+  m.cover(5.0, HT + 0.6, 3.6, 2.4, 1.2, 1.2, 'crate', 'wood', BoxFlag.PENETRABLE);
+  m.cover(5.6, HT + 0.45, -4.2, 0.9, 0.9, 0.9, 'steel_dark', 'metal');
+  m.cover(-0.4, HT + 0.45, 4.3, 0.9, 0.9, 0.9, 'steel_dark', 'metal');
   m.zone('Plaza', -3.4, -0.1, -10, 8.6, 9, 10, 'outdoor', false);
-  m.hotspots.push({ x: 2.6, y: 1.0, z: 0 });
+  m.hotspots.push({ x: 2.6, y: HT, z: 0 });
 
-  // walkway obstacles (break long sightlines, alternating sides)
-  const deckLocker = (x: number, z: number, sx: number, sz: number, h = 1.3) => m.cbox(x, h / 2, z, sx, h, sz, 'steel_dark', 'metal');
-  deckLocker(-30, 12.8, 2.4, 1.6, 1.4);
-  deckLocker(-12, -12.6, 3.0, 1.8, 1.1);
-  deckLocker(3, 12.4, 1.6, 2.4, 1.6);
-  deckLocker(20, -12.8, 2.4, 1.6, 1.4);
-  deckLocker(38, 12.6, 3.0, 1.8, 1.1);
-  deckLocker(-2, -12.8, 1.4, 1.6, 1.8);
-  deckLocker(52, -12.4, 1.6, 2.4, 1.2);
-  deckLocker(-40, -12.8, 2.0, 1.6, 1.2);
-  // pipe runs along the walkways (low cover, vaultable)
-  m.box(-26, DECK, 10.1, -16, DECK + 0.6, 10.7, 'pipe', 'metal');
-  m.box(28, DECK, -10.7, 38, DECK + 0.6, -10.1, 'pipe', 'metal');
-  // bollards
-  for (const x of [-48, -10, 30, 58]) {
-    m.cbox(x, 0.4, 13.2, 0.55, 0.8, 0.55, 'steel_dark', 'metal');
-    m.cbox(x, 0.4, -13.2, 0.55, 0.8, 0.55, 'steel_dark', 'metal');
+  // ------------------------------------------------------------------ walkways
+  // 4 m from container face to bulwark. Cover sits against the bulwark only (1.2 m deep, 2.8 m
+  // of lane left) and alternates sides; bollards and pipes are decoration at the edges.
+  const wcover = (x: number, side: number, len: number, h: number) => m.cover(x, h / 2, side * 13.15, len, h, 1.2, 'steel_dark', 'metal');
+  wcover(-36, 1, 2.4, 1.3); wcover(-6, 1, 1.8, 1.1); wcover(22, 1, 2.4, 1.4); wcover(44, 1, 2.0, 1.2);
+  wcover(-22, -1, 2.4, 1.3); wcover(6, -1, 1.8, 1.4); wcover(30, -1, 2.4, 1.1); wcover(50, -1, 2.0, 1.2);
+  for (const x of [-40, -12, 16, 38]) {
+    m.cbox(x, 0.4, 13.2, 0.55, 0.8, 0.55, 'steel_dark', 'metal', 0, { role: 'deco' });
+    m.cbox(x + 4, 0.4, -13.2, 0.55, 0.8, 0.55, 'steel_dark', 'metal', 0, { role: 'deco' });
   }
+  // pipe runs along the container faces (low enough to walk over)
+  m.box(-26, DECK, 9.78, -16, DECK + 0.35, 10.2, 'pipe', 'metal', 0, { role: 'deco' });
+  m.box(28, DECK, -10.2, 38, DECK + 0.35, -9.78, 'pipe', 'metal', 0, { role: 'deco' });
   m.zone('Port Walkway', -76, -0.1, 9.8, 62, 8, 14, 'outdoor', false);
   m.zone('Starboard Walkway', -76, -0.1, -14, 62, 8, -9.8, 'outdoor', false);
-  m.hotspots.push({ x: -20, y: 0, z: 12 }, { x: 20, y: 0, z: -12 }, { x: 40, y: 0, z: 12 }, { x: -36, y: 0, z: -12 });
+  m.hotspots.push({ x: -20, y: 0, z: 11.2 }, { x: 20, y: 0, z: -11.2 }, { x: 40, y: 0, z: 11.2 }, { x: -36, y: 0, z: -11.2 });
 
   // ------------------------------------------------------------------ forecastle (bow)
   const FC = 2.4;
@@ -278,11 +290,11 @@ export function buildBlackwater(): MapDef {
   m.box(70, DECK, -6, 76, FC, 6, 'hull', 'metal');
   m.box(62, DECK - 0.4, -6, 70, DECK, 6, 'deck', 'metal');
   // bosun's store walls/roof
-  m.wallZ(-6, 6, 62.15, W, DECK, FC - 0.3, 'superstructure', [{ a: -4.4, b: -3 }, { a: 3, b: 4.4 }]);
+  m.wallZ(-6, 6, 62.15, W, DECK, FC - 0.3, 'superstructure', [{ a: -4.6, b: -2.8 }, { a: 2.8, b: 4.6 }]);
   m.box(62, FC - 0.3, -6, 70, FC, 6, 'deck', 'metal');
-  m.cbox(68.5, 0.6, -3.5, 1.2, 1.2, 1.2, 'crate', 'wood', BoxFlag.PENETRABLE);
-  m.cbox(68.5, 0.6, 3.2, 1.2, 1.2, 2.4, 'crate', 'wood', BoxFlag.PENETRABLE);
-  m.cbox(66, 0.4, 0, 2.2, 0.8, 1.2, 'steel_dark', 'metal');
+  m.cover(68.5, 0.6, -3.5, 1.2, 1.2, 1.2, 'crate', 'wood', BoxFlag.PENETRABLE);
+  m.cover(68.5, 0.6, 3.2, 1.2, 1.2, 2.4, 'crate', 'wood', BoxFlag.PENETRABLE);
+  m.cover(66, 0.4, 0, 2.2, 0.8, 1.2, 'steel_dark', 'metal');
   m.zone("Bosun's Store", 62, -0.1, -6, 70, FC - 0.3, 6, 'room', true);
   // bow taper
   m.box(76, DECK, -10, 80, FC, 10, 'hull', 'metal');
@@ -295,7 +307,6 @@ export function buildBlackwater(): MapDef {
   m.box(80, FC, 4.8, 83, FC + 1.1, 5.1, 'hull', 'metal');
   m.box(80, FC, -5.1, 83, FC + 1.1, -4.8, 'hull', 'metal');
   m.box(83, FC, -5, 83.3, FC + 1.1, 5, 'hull', 'metal');
-  const FENCE = BoxFlag.INVISIBLE | BoxFlag.NO_WALK | BoxFlag.SHOOT_THROUGH;
   m.box(83.3, FC + 1.1, -5, 84, 14, 5, 'invisible', 'metal', FENCE);
   m.box(76, FC + 1.1, 10.1, 80.4, 14, 10.5, 'invisible', 'metal', FENCE);
   m.box(76, FC + 1.1, -10.5, 80.4, 14, -10.1, 'invisible', 'metal', FENCE);
@@ -314,47 +325,45 @@ export function buildBlackwater(): MapDef {
   m.box(76, -9, -10.2, 80, FC + 1.1, -9.8, 'hull_red', 'metal', 0, { noCollide: true });
   m.box(80, -9, 4.8, 83.3, FC + 1.1, 5.2, 'hull_red', 'metal', 0, { noCollide: true });
   m.box(80, -9, -5.2, 83.3, FC + 1.1, -4.8, 'hull_red', 'metal', 0, { noCollide: true });
-  // the forecastle front face railings (looking down on the fore deck)
-  m.rail(62, -13.7, 62, -11.6, FC);
-  m.rail(62, -9.6, 62, -6.2, FC);
-  m.rail(62, 6.2, 62, 9.6, FC);
-  m.rail(62, 11.6, 62, 13.7, FC);
-  m.rail(62, -6.2, 62, 6.2, FC);
-  // stairs up to the forecastle
-  m.stairs(57.2, 10.6, DECK, FC, '+x', 1.8, 4.6);
-  m.stairs(57.2, -10.6, DECK, FC, '+x', 1.8, 4.6);
-  // openings in the front railing for the stairs are approximated: rails above stop at 9.6
+  // breakwater: a 2 m steel wall across the forecastle front, open where the stairs arrive. It
+  // keeps the bow spawns out of sight of the bridge and the deck lanes.
+  m.box(62.0, FC, -11.7, 62.5, FC + 2.0, 11.7, 'hull', 'metal');
+  m.cbox(62.9, FC + 0.9, 6, 0.8, 1.8, 0.25, 'hull', 'metal', 0, { noCollide: true }); // stiffeners
+  m.cbox(62.9, FC + 0.9, -6, 0.8, 1.8, 0.25, 'hull', 'metal', 0, { noCollide: true });
+  m.cbox(62.9, FC + 0.9, 0, 0.8, 1.8, 0.25, 'hull', 'metal', 0, { noCollide: true });
+  // stairs up to the forecastle, tight against the bulwarks so the walkways run straight in
+  m.stairs(57.2, 12.7, DECK, FC, '+x', 1.8, 4.6);
+  m.stairs(57.2, -12.7, DECK, FC, '+x', 1.8, 4.6);
+  m.rail(62, 11.75, 62, 11.8, FC);
+  m.rail(62, -11.8, 62, -11.75, FC);
   // bow machinery
-  m.cbox(72, FC + 0.6, 3.5, 2.4, 1.2, 1.6, 'steel_dark', 'metal'); // windlass
-  m.cbox(72, FC + 0.6, -3.5, 2.4, 1.2, 1.6, 'steel_dark', 'metal');
+  m.cover(72, FC + 0.6, 3.5, 2.4, 1.2, 1.6, 'steel_dark', 'metal'); // windlass
+  m.cover(72, FC + 0.6, -3.5, 2.4, 1.2, 1.6, 'steel_dark', 'metal');
   m.cbox(70, FC + 6, 0, 0.6, 12, 0.6, 'steel_yellow', 'metal'); // foremast
-  m.cbox(66, FC + 0.5, 9.5, 1.6, 1.0, 1.6, 'steel_yellow', 'metal');
-  m.cbox(66, FC + 0.5, -9.5, 1.6, 1.0, 1.6, 'steel_yellow', 'metal');
-  m.cbox(78, FC + 0.4, 0, 0.6, 0.8, 0.6, 'steel_dark', 'metal');
+  m.cover(66, FC + 0.5, 9.5, 1.6, 1.0, 1.6, 'steel_yellow', 'metal');
+  m.cover(66, FC + 0.5, -9.5, 1.6, 1.0, 1.6, 'steel_yellow', 'metal');
+  m.cbox(78, FC + 0.4, 0, 0.6, 0.8, 0.6, 'steel_dark', 'metal', 0, { role: 'deco' });
   m.zone('Forecastle', 62, FC - 0.1, -14, 84, FC + 8, 14, 'outdoor', false);
   m.zone('Fore Deck', 55.2, -0.1, -14, 62, 6, 14, 'outdoor', false);
-  m.hotspots.push({ x: 68, y: FC, z: 0 }, { x: 58, y: 0, z: 6 }, { x: -60, y: 0, z: 0 }, { x: -60, y: L2, z: 0 }, { x: -24, y: HOLD, z: 0 }, { x: 20, y: HOLD, z: 0 }, { x: 44, y: HOLD, z: -4 });
+  m.hotspots.push({ x: 68, y: FC, z: 0 }, { x: 59.5, y: 0, z: -6 }, { x: -60, y: 0, z: 0 }, { x: -60, y: L2, z: 0 }, { x: -24, y: HOLD, z: 0 }, { x: 20, y: HOLD, z: 0 }, { x: 44, y: HOLD, z: -4 }, { x: -48, y: 0, z: -1 });
 
   // ------------------------------------------------------------------ props (cosmetic, client physics)
-  for (const [x, z] of [[-48.5, 12.6], [-47.6, 12.9], [11, -12.9], [11.8, -12.5], [44, 12.8], [56, -12], [-20, HOLD + 100]] as const) {
-    if (z > 50) continue;
-    m.prop('barrel', x, DECK, z, x * 0.7, true);
-  }
-  for (const [x, y, z] of [[-26, HOLD, 4], [-25.2, HOLD, 4.4], [12, HOLD, -8], [34, HOLD, 4.5], [-58.8, 0.76, -6], [-58, 0.76, 6], [-58.2, 0.76, -5.8]] as const) {
+  for (const [x, z] of [[-52.6, 9.2], [-52.0, 9.7], [11, -12.9], [11.8, -12.5], [47, 13.1], [59.5, -9.5]] as const) m.prop('barrel', x, DECK, z, x * 0.7, true);
+  for (const [x, y, z] of [[-26, HOLD, 4.6], [-25.2, HOLD, 5.0], [12, HOLD, -8], [34, HOLD, 4.5], [-58.8, 0.76, -2.4], [-57.6, 0.76, 2.3], [-57.2, 0.76, -2.6]] as const) {
     m.prop(y > 0 ? 'bottle' : 'barrel', x, y, z, x, true);
   }
-  for (const [x, z] of [[-57, -6.9], [-59.5, -5.2], [-57.5, 5.2], [-59.8, 6.8], [-56.8, 0.5]] as const) m.prop('chair', x, DECK, z, x * 1.3, true);
-  for (const [x, z] of [[-58.8, -5.6], [-58, 6.3], [-57.6, -6.4]] as const) m.prop('cup', x, 0.76, z, 0, true);
+  for (const [x, z] of [[-57, -1.5], [-59.2, -3.3], [-57.5, 3.3], [-59.4, 1.5], [-56.6, -3.3]] as const) m.prop('chair', x, DECK, z, x * 1.3, true);
+  for (const [x, z] of [[-58.4, -2.2], [-58.2, 2.6], [-57.4, -2.5]] as const) m.prop('cup', x, 0.76, z, 0, true);
   for (const [x, y, z] of [[-56.2, L2 + 1.1, -3], [-56.2, L2 + 1.1, 3], [-56.2, L2 + 1.1, 0]] as const) m.prop('monitor', x, y, z, -Math.PI / 2, true);
-  for (const [x, z] of [[-30, 10.2], [10, -10.2], [45, 10.2], [-66, 13.6]] as const) m.prop('lifebuoy', x, 1.1, z, z > 0 ? 0 : Math.PI, false);
-  for (const [x, y, z] of [[0, 1.0, 4.2], [5, 1.0, -4.8], [-44, 0, 0.6], [49, 0, -0.8], [-10, 0, 0.3], [15, 0, -0.5], [33, 0, 0.8], [-28, 0, 0.5]] as const) m.prop('smallcrate', x, y, z, x * 0.37, true);
-  for (const [x, y, z] of [[-67, 0, -8.8], [66.5, 0, 4.8], [-56.5, L1, 9.2], [62.8, FC, 0]] as const) m.prop('extinguisher', x, y, z, 0, true);
-  m.prop('toolbox', -66.2, 1.2, -4, 0.4, true);
+  for (const [x, z] of [[-15, 13.6], [15, -13.6], [36, 13.6], [-66, 13.6]] as const) m.prop('lifebuoy', x, 1.1, z, z > 0 ? 0 : Math.PI, false);
+  for (const [x, y, z] of [[0.6, HT, 5.2], [3.5, HT, -5.2], [-44.6, 0, 2.1], [49, 0, -2.1], [-10, 0, 2.1], [15, 0, -2.1], [33, 0, 2.1], [-28, 0, -2.1]] as const) m.prop('smallcrate', x, y, z, x * 0.37, true);
+  for (const [x, y, z] of [[-67, 0, -9.3], [66.5, 0, 4.8], [-56.5, L1, 9.2], [63.0, FC, 0]] as const) m.prop('extinguisher', x, y, z, 0, true);
+  m.prop('toolbox', -66.2, 1.2, -8.6, 0.4, true);
   m.prop('toolbox', 66, 0.8, 0.2, 2.2, true);
   m.prop('rope', 74, FC, 9, 0, false);
   m.prop('rope', -73.8, 0, 2, 0, false);
-  m.prop('gascyl', 45.5, 0, 12.9, 0, true);
-  m.prop('gascyl', 45.9, 0, 12.6, 0, true);
+  m.prop('gascyl', 46.4, 0, 13.2, 0, true);
+  m.prop('gascyl', 46.8, 0, 12.9, 0, true);
   m.prop('gascyl', -14, HOLD, -9.6, 0, true);
   m.prop('lifeboat', -66, 4.8, 13.8, 0, false);
   m.prop('lifeboat', -66, 4.8, -13.8, Math.PI, false);
@@ -381,21 +390,38 @@ export function buildBlackwater(): MapDef {
   m.light({ kind: 'point', pos: { x: -56.9, y: L2 + 1.6, z: 13.8 }, color: red, intensity: 0.5, range: 5, fixture: 'nav' });
   m.light({ kind: 'point', pos: { x: -56.9, y: L2 + 1.6, z: -13.8 }, color: green, intensity: 0.5, range: 5, fixture: 'nav' });
 
+
   // ------------------------------------------------------------------ spawns
-  // team 0: stern / superstructure
-  for (const [x, y, z] of [[-59, 0, -2.5], [-59, 0, 3], [-66, 0, -6], [-74, 0, 8], [-74, 0, -9], [-64, L1, 0], [-57, L1, -5], [-57, L1, 5], [-62, L2, 3], [-56, 0, 12], [-56, 0, -12], [-52.8, L1, 0]] as const)
+  // Team 0 inside and behind the superstructure, team 1 in the bosun's store and on the
+  // forecastle behind the breakwater: no spawn is in sight of an enemy spawn (flow audit).
+  for (const [x, y, z] of [[-59, 0, 0], [-61.5, 0, -5], [-61.5, 0, 5], [-66, 0, -7], [-66, 0, 6.5], [-74, 0, 3], [-74, 0, -3], [-64, L1, 0], [-57, L1, -5], [-57, L1, 5], [-64, 0, 12], [-64, 0, -12]] as const)
     m.spawn(x, y, z, Math.PI / 2, 0);
-  // team 1: bow / forecastle
-  for (const [x, y, z] of [[66, 0, -1.5], [66, 0, 2.5], [68, FC, 0], [74, FC, 6], [74, FC, -6], [77.5, FC, 2.5], [59, 0, 8], [59, 0, -8], [60, 0, 12.2], [60, 0, -12.2], [65, FC, 11], [65, FC, -11]] as const)
+  for (const [x, y, z] of [[64.2, 0, -1.5], [64.2, 0, 1.5], [68.5, 0, 0], [66, FC, 5], [66, FC, -5], [72, FC, 6.5], [72, FC, -6.5], [74, FC, 0], [77.5, FC, 3], [77.5, FC, -3], [69, FC, 9], [69, FC, -9]] as const)
     m.spawn(x, y, z, -Math.PI / 2, 1);
-  // neutral (FFA / dynamic TDM)
-  for (const [x, y, z, yaw] of [[-44, 0, 0, 1.57], [-27.7, 0, -1.2, 1.57], [-9.5, 0, 3.7, -1.57], [14.7, 0, -3.7, 1.57], [32.9, 0, 1.2, -1.57], [49.1, 0, 0, -1.57], [-30, HOLD, 0, 1.57], [0, HOLD, 7.5, 1.57], [30, HOLD, -6, -1.57], [48, HOLD, 4, -1.57], [-20, 0, 12, 1.57], [20, 0, -11, -1.57], [3, HOLD, 0, 0], [-35.8, 0, 0, 0], [41, 0, 0, 3.14]] as const)
+  // neutral (FFA / dynamic TDM): bays, aisles, hold, walkways
+  for (const [x, y, z, yaw] of [[-46, 0, 2.5, 1.57], [-35.8, 0, 6.5, 1.57], [-35.8, 0, -6.5, 1.57], [CR1, 0, -3.0, 1.57], [CR1 + 2.4, 0, 2.6, -1.57], [-1.0, HT, 0, 1.57], [6.0, HT, -0.5, -1.57], [CR2, 0, 3.0, -1.57], [41, 0, -6.5, -1.57], [41, 0, 6.5, -1.57], [59, 0, 1.5, -1.57], [-30, HOLD, 0, 1.57], [0, HOLD, 7.5, 1.57], [30, HOLD, -6, -1.57], [48, HOLD, 4, -1.57], [3, HOLD, 0, 0], [-20, 0, 11.2, 1.57], [20, 0, -11.2, -1.57]] as const)
     m.spawn(x, y, z, yaw, -1);
 
   // ------------------------------------------------------------------ capture points (Domination)
-  m.capture.push({ id: 'A', name: 'Bridge Front', pos: { x: -46, y: 0, z: 0 }, radius: 4.5 });
-  m.capture.push({ id: 'B', name: 'Plaza', pos: { x: 2.6, y: 1.0, z: 0 }, radius: 5 });
-  m.capture.push({ id: 'C', name: 'Fore Deck', pos: { x: 50.5, y: 0, z: 0 }, radius: 4.5 });
+  m.capture.push({ id: 'A', name: 'Apron', pos: { x: -48, y: 0, z: 0 }, radius: 4.5 });
+  m.capture.push({ id: 'B', name: 'Plaza', pos: { x: 2.6, y: HT, z: 0 }, radius: 5 });
+  m.capture.push({ id: 'C', name: 'Fore Deck', pos: { x: 58.6, y: 0, z: -3.2 }, radius: 4.5 });
+
+  // ------------------------------------------------------------------ designed routes (flow audit)
+  const LANE = 11.1; // walkway lane centre, clear of the bulwark cover
+  m.route('port', 'Port walkway', 'primary', 'long outer lane: bulwark cover, a cross-aisle every 16–18 m to duck out', [[-50, 0, 10.6], [-40, 0, LANE], [-10, 0, LANE], [20, 0, LANE], [50, 0, LANE], [56.5, 0, 10.6]]);
+  m.route('starboard', 'Starboard walkway', 'primary', 'the mirror lane on the other side', [[-50, 0, -10.6], [-40, 0, -LANE], [-10, 0, -LANE], [20, 0, -LANE], [50, 0, -LANE], [56.5, 0, -10.6]]);
+  m.route('centre', 'Centre lane', 'primary', 'direct and exposed: Apron to Fore Deck through every bay, split by the cranes and the Plaza', [[-48, 0, 0], [-40.8, 0, 0], [-27.7, 0, 0], [-9.5, 0, 0], [2.6, HT, 0], [14.7, 0, 0], [32.9, 0, 0], [49.1, 0, 0], [58.5, 0, 0]]);
+  m.route('hold', 'Cargo hold', 'secondary', 'covered flank under the deck: S1 at the Apron to S6 at the Fore Deck', [[-51.4, 0, -5.4], [-40, HOLD, -5.4], [CR1, HOLD, 0], [3, HOLD, 6], [CR2, HOLD, 0], [48, HOLD, 5], [60, 0, 5]]);
+  m.route('catwalk', 'Lashing catwalk', 'secondary', 'elevated flank over the centre lane: high ground, no cover', [[-45.4, 0, CW], [-40.8, TOP1, CW], [-27.7, TOP1, CW], [-9.5, TOP1, CW], [2.6, HT, CW], [14.7, TOP1, CW], [32.9, TOP1, CW], [49.1, TOP1, CW], [56.4, 0, CW]]);
+  m.route('house', 'Superstructure', 'secondary', 'stair core from the mess hall to the bridge wings', [[-58, 0, 0], [SCX, 0, -6.5], [-66, L1, 0], [SCX, L1, 6.5], [-62, L2, -3], [-56.9, L2, -12]]);
+  m.route('balcony', 'Balcony loop', 'secondary', 'Apron to the crew deck over the outside stairs', [[-44.6, 0, 11.0], [-52.8, L1, 8], [-56, L1, 0], [-62, L1, 0]]);
+  m.route('aisles', 'Cross-aisles', 'secondary', 'lateral links between the three lanes', [[-35.8, 0, LANE], [-35.8, 0, -LANE], [CR1 - 2.1, 0, -LANE], [CR1 - 2.1, 0, LANE], [41, 0, LANE], [41, 0, -LANE], [CR2 + 2.1, 0, -LANE], [CR2 + 2.1, 0, LANE]]);
+  m.route('pump', 'Pump room', 'tertiary', 'hidden room under the Plaza, four doors', [[-8, HOLD, 0], [3, HOLD, 0], [14, HOLD, 0]]);
+  m.route('tunnel-a', 'Bay A tunnel', 'tertiary', 'covered run from the Apron past the port stack', [[-46, 0, slotZ(6)], [-40.8, 0.12, slotZ(6)], [-35.8, 0, slotZ(6)]]);
+  m.route('tunnel-f', 'Bay F tunnel', 'tertiary', 'covered run to the Fore Deck past the starboard stack', [[41, 0, slotZ(1)], [49.1, 0.12, slotZ(1)], [57, 0, slotZ(1)]]);
+  m.route('bosun', "Bosun's store", 'tertiary', 'through the store under the forecastle', [[60.5, 0, 3.7], [64, 0, 2.2], [60.5, 0, -3.7]]);
+  m.route('perches', 'Perches', 'tertiary', 'one-high lookouts on the port-inner row', [[-35, 0, slotZ(5)], [-27.7, TOP1, slotZ(5)], [-35, 0, 8.2], [40, 0, 8.2], [32.9, TOP1, slotZ(5)]]);
 
   return {
     id: 'blackwater',
@@ -411,6 +437,9 @@ export function buildBlackwater(): MapDef {
     volumes: m.volumes,
     capture: m.capture,
     hotspots: m.hotspots,
+    navCell: 0.5,
+    routes: m.routes,
+    stairs: m.stairList,
     bounds: { min: { x: -78, y: -10, z: -16 }, max: { x: 85, y: 20, z: 16 } },
     killY: -12,
     waterY: -7.2,

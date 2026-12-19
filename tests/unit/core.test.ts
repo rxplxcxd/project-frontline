@@ -4,7 +4,7 @@ import {
   WEAPONS, damageAt, shotsToKill, ttkMs, applyAttachments,
   getMap, buildCollision, NavGrid, Match, selectScenario, newProfile, applyMatch, refreshChallenges,
   traceShot, rayPlayer, sanitizeInput, PLAYER_RADIUS, STAND_HEIGHT, OPERATIONS, FACTIONS, botName,
-  buyCosmetic, xpForLevel, MODES, MAP_LIST, RelevanceTracker, spawnClearance, SPAWN_MIN_CLEAR, type GameEvent,
+  buyCosmetic, xpForLevel, MODES, MAP_LIST, RelevanceTracker, spawnClearance, SPAWN_MIN_CLEAR, stairEnds, type GameEvent,
 } from '@frontline/game-core';
 
 const DT = 1 / 60;
@@ -232,30 +232,28 @@ describe('spawn placement', () => {
 });
 
 describe('stairwells', () => {
-  // [name, start, yaw, expect end y] – walk 4 s straight ahead from the approach point
-  const runs: [string, { x: number; y: number; z: number }, number, number][] = [
-    ['S1 down', { x: -53.0, y: 0, z: 0 }, Math.PI / 2, -6],
-    ['S1 up', { x: -43.6, y: -6, z: 0 }, -Math.PI / 2, 0],
-    ['S2 down', { x: -16.3, y: 0, z: 6.5 }, -Math.PI / 2, -6],
-    ['S3 up', { x: -26.0, y: -6, z: -6.5 }, Math.PI / 2, 0],
-    ['S4 down', { x: 26.1, y: 0, z: 6.5 }, -Math.PI / 2, -6],
-    ['S5 up', { x: 16.0, y: -6, z: -6.5 }, Math.PI / 2, 0],
-    ['S6 down', { x: 61.2, y: 0, z: 0 }, -Math.PI / 2, -6],
-    ['S6 up', { x: 51.4, y: -6, z: 0 }, Math.PI / 2, 0],
-  ];
+  // every Blackwater flight into the hold, walked straight down and back up from its landings
   const map = getMap('blackwater');
   const w = buildCollision(map);
-  for (const [name, p, yaw, endY] of runs) {
-    it(`Blackwater ${name}: walkable without jumping`, () => {
-      const s = createMoveState({ ...p, y: p.y + 0.05 });
-      const inp = { ...emptyInput(), yaw };
-      for (let i = 0; i < 20; i++) stepMovement(s, inp, DT, w);
-      expect(s.pos.y).toBeCloseTo(p.y, 1);
-      inp.fwd = 1;
-      for (let i = 0; i < 240; i++) stepMovement(s, inp, DT, w);
-      expect(s.pos.y).toBeCloseTo(endY, 0);
-    });
-  }
+  const YAW = { '+x': Math.PI / 2, '-x': -Math.PI / 2, '+z': 0, '-z': Math.PI } as const;
+  const holds = (map.stairs ?? []).filter((st) => st.y0 === 0 && st.y1 === -6);
+  it('has six stairwells into the hold', () => expect(holds.length).toBe(6));
+  holds.forEach((st, i) => {
+    const { bottom, top } = stairEnds(st, 0.9);
+    const down = YAW[st.dir];
+    for (const [name, p, yaw, endY] of [[`S${i + 1} down`, top, down, -6], [`S${i + 1} up`, bottom, down + Math.PI, 0]] as const) {
+      it(`Blackwater ${name}: walkable without jumping`, () => {
+        const s = createMoveState({ ...p, y: p.y + 0.05 });
+        const inp = { ...emptyInput(), yaw };
+        for (let k = 0; k < 20; k++) stepMovement(s, inp, DT, w);
+        expect(s.pos.y).toBeCloseTo(p.y, 1);
+        inp.fwd = 1;
+        // opposite flights share an axis, so stop once the far landing is reached
+        for (let k = 0; k < 240 && Math.abs(s.pos.y - endY) > 0.05; k++) stepMovement(s, inp, DT, w);
+        expect(s.pos.y).toBeCloseTo(endY, 0);
+      });
+    }
+  });
 });
 
 describe('match simulation', () => {

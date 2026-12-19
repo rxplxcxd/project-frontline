@@ -1,5 +1,5 @@
 import { clamp, dampAngle, pitchTo, rng, vdist, vdist2d, wrapAngle, yawTo, type Vec3 } from './math.js';
-import { eyeHeight, Stance } from './movement.js';
+import { eyeHeight, ladderPush, Stance } from './movement.js';
 import { LinkType } from './nav.js';
 import type { Match, PlayerState } from './match.js';
 import { targetPoints } from './combat.js';
@@ -88,6 +88,8 @@ export class BotBrain {
   private burstPauseUntil = 0;
   private semiToggle = false;
   private stuckT = 0;
+  /** Where this bot gave up on a path because it could not move (flow audit statistic, last 40). */
+  readonly stuckAt: Vec3[] = [];
   private lastPos: Vec3 = { x: 0, y: 0, z: 0 };
   private jumpUntil = 0;
   private aimHead = false;
@@ -303,11 +305,14 @@ export class BotBrain {
     // ---------------- stuck detection
     const moved = vdist2d(p.move.pos, this.lastPos);
     this.lastPos = { ...p.move.pos };
-    if (moveDir && (Math.abs(inp.fwd) + Math.abs(inp.right)) > 0.3 && moved < 0.4 * dt && !p.move.mantle) {
+    if (moveDir && (Math.abs(inp.fwd) + Math.abs(inp.right)) > 0.3 && moved < 0.4 * dt && !p.move.mantle && !p.move.ladder) {
       this.stuckT += dt;
+      // first plan again from where we are (we may have been pushed off the path), then hop
+      if (this.stuckT > 0.35 && this.stuckT - dt <= 0.35 && this.goal) this.setGoal(m, p, this.goal);
       if (this.stuckT > 0.6 && this.stuckT < 0.7) this.jumpUntil = m.time + 0.12;
       if (this.stuckT > 1.6) {
         this.stuckT = 0;
+        if (this.stuckAt.length < 40) this.stuckAt.push({ ...p.move.pos });
         this.path = [];
         this.goal = null;
         this.strafe = -this.strafe;
@@ -445,7 +450,8 @@ export class BotBrain {
       return;
     }
     this.path = nav.smooth(raw);
-    this.pathIdx = 1;
+    // start at the first node: followPath skips it as soon as the leg after it is clear
+    this.pathIdx = 0;
   }
 
   private followPath(m: Match, p: PlayerState): Vec3 | null {
@@ -456,13 +462,25 @@ export class BotBrain {
     const dx = np.x - p.move.pos.x, dz = np.z - p.move.pos.z;
     const d = Math.hypot(dx, dz);
     const dy = np.y - p.move.pos.y;
-    if (d < 0.7 && Math.abs(dy) < 1.4) {
-      this.pathIdx++;
-      return this.followPath(m, p);
+    if (d < 0.7 && Math.abs(dy) < (p.move.ladder ? 0.4 : 1.4)) {
+      // move on early only if the next leg is clear from where we actually are: cutting
+      // toward it from beside the node clipped door frames and container corners
+      const after = this.path[this.pathIdx + 1];
+      if (d < 0.25 || p.move.ladder || after === undefined || nav.clearLine(p.move.pos, nav.pos(after))) {
+        this.pathIdx++;
+        return this.followPath(m, p);
+      }
     }
     const prev = this.path[this.pathIdx - 1];
-    if (prev !== undefined && nav.linkType(prev, node) === LinkType.Jump && d < 1.6 && p.move.onGround) this.jumpUntil = m.time + 0.15;
-    if (dy > 0.9 && d < 1.4 && p.move.onGround) this.jumpUntil = m.time + 0.15;
+    const link = prev !== undefined ? nav.linkType(prev, node) : LinkType.Walk;
+    // a ladder is climbed by walking into it: jumping would let go of it
+    if (link !== LinkType.Ladder && !p.move.ladder) {
+      if (link === LinkType.Jump && d < 1.6 && p.move.onGround) this.jumpUntil = m.time + 0.15;
+      if (dy > 0.9 && d < 1.4 && p.move.onGround) this.jumpUntil = m.time + 0.15;
+    }
+    const lp = ladderPush(m.world, p.move, dy);
+    if (lp) return { x: lp.x, y: 0, z: lp.z };
+    if (d < 1e-3) return null;
     return { x: dx / d, y: 0, z: dz / d };
   }
 

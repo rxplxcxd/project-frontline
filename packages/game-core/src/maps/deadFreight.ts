@@ -446,6 +446,8 @@ export function buildDeadFreight(): MapDef {
     volumes: m.volumes,
     capture: m.capture,
     hotspots: m.hotspots,
+    routes: m.routes,
+    stairs: m.stairList,
     bounds: { min: { x: -58, y: -3, z: -32 }, max: { x: 58, y: 16, z: 32 } },
     killY: -10,
     waterY: -60,
