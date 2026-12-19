@@ -7,8 +7,8 @@ the seed; no map data is shipped.
 ![Overview (generator debug render, 4 m per pixel, north up)](maps/meridian-island-overview.png)
 
 *The picture is the generator's debug render (terrain colour by surface, buildings dark, magenta
-dots are loot spots), not a game screenshot. The client does not draw the island's terrain yet;
-that is the next step (see "Status").*
+dots are loot spots), not a game screenshot. In-game screenshots from the browser test are in
+`tests/browser/out/island-*.jpg` (see "Client rendering").*
 
 ## 1. Source and scale
 
@@ -127,14 +127,39 @@ interchange overpass and the dam crest.
   the river runs downhill through the city; places sit in the render's quadrants; bridges carry
   roads above the water; every place is on dry land and every loot spot has ground under it.
 
-## 8. Status and honest limits
+## 8. Client rendering
 
-- **Not yet visible in the game.** The island is in game-core (collision, movement, bullets,
-  loot) but the client does not render terrain, water or trees yet, and the menus hide large
-  maps until the Battle Royale mode exists.
+Play → map chip **Meridian Island** → **Explore island** starts an offline free roam (mode
+`training`, no bots: the bot navigation grid is built for arena-sized maps). Online play stays
+on the arena maps until the Battle Royale server mode exists.
+
+| Part | How it is drawn (`apps/game-client/src/engine/`) |
+|---|---|
+| Ground | `terrainRenderer.ts`: 256 m chunks in three levels of detail (every cell, every 2nd, every 4th), streamed nearest-first around the camera with hysteresis; skirts hide the seams between levels. Vertex colours per surface with large-scale meadow variation, slope rock, dry grass on the heights, wet sand and laplacian AO; chunks that are all deep sea are skipped. |
+| Surface detail | `terrainSplat.ts`: a PBR material plugin blends four Poly Haven scans (grass, rock, sand, forest ground) by per-vertex weights; rock is side-projected on cliffs; weights below 1 leave room for procedural 3 m paving slabs (Harborview's blocks, the port, depots); the volcano's lava glows through the rock cracks. |
+| Water | Open sea: an 8 km warped grid that follows the camera; a depth map from the heightfield tints the shallows turquoise and draws a thin line of surf at the waterline. River, lakes and the resort pool: their own meshes at the water level, with calmer waves. |
+| Roads and rail | Ribbons laid on the stored road profiles (asphalt with centre dashes and highway edge lines, gravel tracks, ballast with sleepers and two rails), cut into 512 m tiles. |
+| Vegetation | 10 CC0 models from 3dassets.dev (pine, birch, dead tree, rocks, bush, grass, log, stump) as thin instances in 160 m buckets per model, shown within 380–720 m (300 m on phones), with per-tree tint. |
+| Effects | Waterfall sheet and spray at the dam, lava pool and smoke plume at the crater, blinking beacons. |
+| Map | `islandMap.ts`: hill-shaded relief with water, buildings, roads and rail for the minimap (160 m range) and the menu thumbnail (north up, objectives marked). |
+
+Draw distance: the camera's far plane is at least 3.4 km on the island, so the volcano and the
+far coast are always on screen; boxes (buildings) are culled per 128 m cell by distance.
+
+Verified by `npm run test:island` (headless Chromium with software WebGL): boots, starts free
+roam, stands at eight places and checks that all three detail levels stream in, that roads,
+inland water and vegetation exist, that the lava and the waterfall are there and that the
+minimap is drawn; 18/18 on 2026-12-19. Software rendering runs at 2–4 fps, so this says nothing
+about frame rate on real hardware; that still has to be measured on a phone and a PC.
+
+## 9. Status and honest limits
+
+- **Visible as a free-roam preview, not playable as Battle Royale yet**: no drop, zone, loot
+  pick-up, vehicles or bots on the island so far (Milestones D/E).
+- Frame rate on real devices is unmeasured (see above). Phones get shorter detail and
+  vegetation ranges, but no profile has been tuned on hardware yet.
 - Buildings are box-built like the arena maps: enterable houses, sheds, hangars and towers; the
   tower shafts above their podiums, the "closed blocks" and the bunker behind its door are not
   enterable.
 - Aircraft, the ship, cranes and tanks are box models for now; asset models can replace them.
-- Trees and rocks reference the `tree_pine`, `tree_broad` and `rock` props, which have no
-  models in the client yet.
+- No full-screen map yet (only the minimap and the menu thumbnail); place names will go there.

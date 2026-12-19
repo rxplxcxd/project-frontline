@@ -20,8 +20,12 @@ import { BoxFlag, CONTAINER_H, CONTAINER_W, type CollisionWorld, type ContainerP
 import { HIDDEN_Y, linColor, type BakedPart, type Templates } from './assets';
 import type { MaterialLibrary } from './materials';
 import type { QualityProfile } from './quality';
+import { TerrainRenderer, VEGETATION } from './terrainRenderer';
+import { renderIslandMap } from './islandMap';
 
 const CHUNK = 16;
+/** Large maps chunk their boxes on a 2D grid of this size instead (for culling). */
+const BIG_CHUNK = 128;
 
 const CONTAINER_COLORS: Record<string, string> = {
   red: '#8e2b22',
@@ -81,6 +85,11 @@ export class MapRenderer {
   private beams: { mesh: Mesh; mat: StandardMaterial; base: Color3 }[] = [];
   /** Resources not parented to root (decal sources, generated materials/textures). */
   private owned: { dispose(): void }[] = [];
+  /** Ground, water, roads and vegetation of a terrain map (Meridian Island). */
+  terrain: TerrainRenderer | null = null;
+  /** Large maps: chunks hidden beyond a distance (small parts sooner than big ones). */
+  private culled: { mesh: Mesh; min: Vector3; max: Vector3; far: number }[] = [];
+  private cullAt = new Vector3(1e9, 0, 1e9);
 
   constructor(
     private scene: Scene,
@@ -92,6 +101,11 @@ export class MapRenderer {
   ) {}
 
   build(): void {
+    if (this.map.terrain) {
+      this.terrain = new TerrainRenderer(this.scene, this.map, this.mats, this.tpl, this.q);
+      this.terrain.build();
+      this.terrain.root.parent = this.root;
+    }
     this.buildBoxes();
     this.buildContainers();
     this.buildProps();
@@ -131,13 +145,19 @@ export class MapRenderer {
   // ------------------------------------------------------------------ static geometry
   private buildBoxes(): void {
     const chunks = new Map<string, Chunk>();
+    const big = !!this.map.terrain;
     this.map.boxes.forEach((b, i) => {
       if (b.vis === 'invisible') return;
       const cx = Math.floor((b.min.x + b.max.x) / 2 / CHUNK);
       const below = b.far ? 'f' : b.max.y <= 0.3 && b.min.y < -1.5 ? 'h' : 'u';
       const vis = b.vis;
+      // large maps: 2D cells, and big parts (walls, towers, decks) apart from small ones so the
+      // small ones can be dropped first with distance
+      const cell = big
+        ? `${Math.floor((b.min.x + b.max.x) / 2 / BIG_CHUNK)}_${Math.floor((b.min.z + b.max.z) / 2 / BIG_CHUNK)}${Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 14 || b.max.y - b.min.y > 9 ? 'L' : 'S'}`
+        : String(cx);
       // destructible boxes get a mesh of their own so they can disappear
-      const key = b.flags & BoxFlag.DESTRUCTIBLE ? `${vis}|d${i}|u` : `${vis}|${cx}|${below}`;
+      const key = b.flags & BoxFlag.DESTRUCTIBLE ? `${vis}|d${i}|u` : `${vis}|${cell}|${below}`;
       let c = chunks.get(key);
       if (!c) {
         c = { key, vis, pos: [], nrm: [], uv: [], col: [], idx: [], min: new Vector3(1e9, 1e9, 1e9), max: new Vector3(-1e9, -1e9, -1e9) };
@@ -163,6 +183,10 @@ export class MapRenderer {
       m.metadata = { min: c.min, max: c.max, vis: c.vis, far };
       if (c.vis === 'glass') m.alphaIndex = 10;
       this.chunks.push(m);
+      if (big && !c.key.includes('|d')) {
+        const large = /L\|/.test(c.key);
+        this.culled.push({ mesh: m, min: c.min, max: c.max, far: large ? 1900 : Math.max(320, this.q.viewDistance * 1.5) });
+      }
       const d = /\|d(\d+)\|/.exec(c.key);
       if (d) this.destructibles.set(Number(d[1]), m);
     }
@@ -324,6 +348,7 @@ export class MapRenderer {
   // ------------------------------------------------------------------ props
   private buildProps(): void {
     for (const p of this.map.props) {
+      if (this.terrain && VEGETATION.has(p.type)) continue; // thin instances, see TerrainRenderer
       const parts = this.tpl.props.get(p.type);
       if (!parts) continue;
       const node = new TransformNode('prop_' + p.type, this.scene);
@@ -497,7 +522,22 @@ export class MapRenderer {
     return c;
   }
 
-  update(dt: number, flash: number): void {
+  /** Large maps: hides box chunks beyond their distance (re-checked every few metres). */
+  private cull(cam: Vector3): void {
+    if (!this.culled.length || Vector3.DistanceSquared(cam, this.cullAt) < 16) return;
+    this.cullAt.copyFrom(cam);
+    for (const c of this.culled) {
+      const dx = Math.max(c.min.x - cam.x, 0, cam.x - c.max.x), dz = Math.max(c.min.z - cam.z, 0, cam.z - c.max.z);
+      const on = dx * dx + dz * dz < c.far * c.far;
+      if (c.mesh.isEnabled() !== on) c.mesh.setEnabled(on);
+    }
+  }
+
+  update(dt: number, flash: number, cam?: Vector3): void {
+    if (cam) {
+      this.terrain?.update(dt, cam);
+      this.cull(cam);
+    }
     for (const f of this.flicker) {
       f.t += dt;
       const on = Math.sin(f.t * 13) + Math.sin(f.t * 7.3) + Math.sin(f.t * 2.1) > -1.4;
@@ -515,6 +555,9 @@ export class MapRenderer {
 
   /** Removes everything this map built (shared materials and prop templates stay). */
   dispose(): void {
+    this.terrain?.dispose();
+    this.terrain = null;
+    this.culled.length = 0;
     for (const l of this.lights) l.dispose();
     for (const dp of this.dynamicProps) dp.node.dispose();
     this.root.dispose();
@@ -532,6 +575,7 @@ export class MapRenderer {
 
 /** Top-down minimap image of the map (heights as brightness). */
 export function renderMinimap(map: MapDef, px = 512): { canvas: HTMLCanvasElement; scale: number; ox: number; oz: number } {
+  if (map.terrain) return renderIslandMap(map, px);
   const b = map.bounds;
   const w = b.max.x - b.min.x, d = b.max.z - b.min.z;
   const scale = px / Math.max(w, d);

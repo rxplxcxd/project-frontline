@@ -17,6 +17,8 @@ export interface Buttons {
   pause: boolean;
   perspective: boolean;
   interact: boolean;
+  /** Toggle the full-screen map (large maps). */
+  map: boolean;
 }
 
 /**
@@ -132,6 +134,14 @@ export class Input {
     if (document.pointerLockElement) document.exitPointerLock();
   }
 
+  /** The touch MAP button exists only where a full-screen map does (large maps). */
+  showMapButton(on: boolean): void {
+    const b = this.touchUi?.querySelector<HTMLElement>('.tbtn[data-id="map"]');
+    if (on && !b) this.makeMapBtn?.();
+    if (!on) b?.remove();
+  }
+  private makeMapBtn: (() => void) | null = null;
+
   /** Re-applies size, opacity and per-button positions after a settings change. */
   relayoutTouch(): void {
     document.documentElement.style.setProperty('--touch-s', String(this.settings.touchLayout));
@@ -219,6 +229,13 @@ export class Input {
     score.style.bottom = '';
     score.style.top = 'calc(10px + var(--safe-t))';
     score.style.right = 'calc(60px + var(--safe-r))';
+    // created only on large maps (see showMapButton), under the pause button
+    this.makeMapBtn = () => {
+      const m = btn('map', [icon('map')], 0, 0, 'small corner', false, 0, 'Map');
+      m.style.bottom = '';
+      m.style.top = 'calc(62px + var(--safe-t))';
+      m.style.right = 'calc(12px + var(--safe-r))';
+    };
     // shown by CSS only while a phone is held upright: the layout is made for landscape
     const hint = document.createElement('div');
     hint.className = 'rotate-hint';
@@ -323,6 +340,7 @@ export class Input {
       pause: edge(9),
       perspective: edge(11),
       interact: false,
+      map: edge(12),
     };
     this.gpPrev = gp.buttons.map((x) => x.pressed);
     return { b };
@@ -356,6 +374,7 @@ export class Input {
       pause: was('Escape') || was('KeyP'),
       perspective: was('KeyV'),
       interact: was('KeyF'),
+      map: was('KeyM'),
     };
     // a crouch toggle gets cancelled by jumping/sprinting like most shooters
     if (this.settings.toggleCrouch && (was('Space') || (b.sprint && fwd > 0 && this.crouchToggle && was('ShiftLeft')))) {
@@ -379,6 +398,7 @@ export class Input {
       b.swap ||= this.pressed.has('T_swap');
       b.pause ||= this.pressed.has('T_pause');
       b.scoreboard ||= tb.has('score');
+      b.map ||= this.pressed.has('T_map');
       if (this.pressed.has('T_jump') && tt.has('crouch')) {
         tt.delete('crouch');
         this.touchUi?.querySelectorAll('.tbtn').forEach((el) => {
@@ -404,6 +424,7 @@ export class Input {
       b.scoreboard ||= g.scoreboard;
       b.pause ||= g.pause;
       b.perspective ||= g.perspective;
+      b.map ||= g.map;
     }
     this.pressed.clear();
     this.wheel = 0;

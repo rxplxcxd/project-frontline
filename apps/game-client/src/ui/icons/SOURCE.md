@@ -18,3 +18,4 @@ embedded styles (they are inlined into the DOM by `ui/icons.ts`).
 | `pause.svg` | `9-media/pause.svg` | touch pause |
 | `menu.svg` | `8-ui/menu.svg` | touch scoreboard |
 | `mobile-phone.svg` | `9-media/mobile-phone.svg` | rotate-to-landscape hint |
+| `map.svg` | `2-items/map.svg` | touch MAP (full-screen map on large maps) |

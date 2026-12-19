@@ -26,9 +26,17 @@ export const MAP_LIST: MapInfo[] = [
   { id: 'cold_storage', name: 'COLD STORAGE', subtitle: 'Research complex (planned)', available: false },
 ];
 
-/** The id itself if that map is playable in arena modes, otherwise the default map. */
-export function availableMapId(id: string | null | undefined): string {
-  return MAP_LIST.find((x) => x.id === id && x.available && !x.large)?.id ?? MAP_LIST[0]!.id;
+/**
+ * The id itself if that map is playable, otherwise the default map. Large maps count only when
+ * `large` is set (the offline client roams them; arena modes and the server do not).
+ */
+export function availableMapId(id: string | null | undefined, large = false): string {
+  return MAP_LIST.find((x) => x.id === id && x.available && (large || !x.large))?.id ?? MAP_LIST[0]!.id;
+}
+
+/** Large outdoor map (Battle Royale / Extraction scale)? */
+export function isLargeMap(id: string): boolean {
+  return !!MAP_LIST.find((x) => x.id === id)?.large;
 }
 
 const cache = new Map<string, MapDef>();

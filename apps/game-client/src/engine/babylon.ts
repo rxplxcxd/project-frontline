@@ -37,6 +37,11 @@ export { Effect } from '@babylonjs/core/Materials/effect';
 export { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 export { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 export { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
+export { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase';
+export type { MaterialDefines } from '@babylonjs/core/Materials/materialDefines';
+export type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer';
+export type { SubMesh } from '@babylonjs/core/Meshes/subMesh';
+export type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 export { ImageProcessingConfiguration } from '@babylonjs/core/Materials/imageProcessingConfiguration';
 export { ParticleSystem } from '@babylonjs/core/Particles/particleSystem';
 export { ReflectionProbe } from '@babylonjs/core/Probes/reflectionProbe';
@@ -60,6 +65,7 @@ export type { Skeleton } from '@babylonjs/core/Bones/skeleton';
 
 // ---- side effects: scene components and engine extensions
 import '@babylonjs/core/Meshes/instancedMesh'; // Mesh.createInstance
+import '@babylonjs/core/Meshes/thinInstanceMesh'; // Mesh.thinInstanceSetBuffer (island vegetation)
 import '@babylonjs/core/Culling/ray'; // scene picking used by the pointer input manager
 import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent';
 import '@babylonjs/core/Rendering/depthRendererSceneComponent';

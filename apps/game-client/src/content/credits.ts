@@ -101,6 +101,27 @@ export const CREDITS: Credit[] = [
     changes: 'Reoriented, vertices welded, body paint recoloured, animations removed.',
   },
   {
+    title: 'Wipe Day Survival Island (10 models)',
+    author: '3dassets.dev (AI-generated)',
+    license: 'CC0 1.0',
+    url: 'https://3dassets.dev/packs/wipe-day-survival-island',
+    use: 'Pine, birch and dead trees, rocks, bushes, grass clumps, logs and stumps on Meridian Island',
+    changes: 'Reoriented, vertices welded, recoloured, drawn as instanced vegetation.',
+  },
+  ...([
+    ['Leafy Grass', 'Charlotte Baglioni', 'leafy_grass', 'Meadows'],
+    ['Aerial Rocks 02', 'Rob Tuytel', 'aerial_rocks_02', 'Cliffs, mountain rock and the volcano'],
+    ['Coast Sand 01', 'Rob Tuytel', 'coast_sand_01', 'Beaches and paving grit'],
+    ['Forest Ground 01', 'Rob Tuytel', 'forrest_ground_01', 'Mud, forest floor and fields'],
+  ] as const).map(([title, author, slug, use]): Credit => ({
+    title,
+    author: `${author} (Poly Haven)`,
+    license: 'CC0 1.0',
+    url: `https://polyhaven.com/a/${slug}`,
+    use: `Meridian Island terrain: ${use.toLowerCase()}`,
+    changes: 'Diffuse map only, resized to 1024/512 px, blended with the other layers in the terrain shader.',
+  })),
+  {
     title: 'Game Icon Pack',
     author: 'Nieobie',
     license: 'CC0 1.0',

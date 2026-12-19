@@ -1,4 +1,4 @@
-# Test Report — 2026-12-18
+# Test Report — 2026-12-19 (earlier runs from 2026-12-18 below)
 
 Environment: Linux container, 4 vCPU, 15 GB RAM, **no GPU**; Node 22.23, npm 10.9;
 Chromium (Playwright 1.63) with SwiftShader software WebGL2. All results below come from
@@ -16,6 +16,23 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
+
+## Run of 2026-12-19 (0.6.0, Meridian Island in the client)
+| Suite | Result |
+|---|---|
+| `npm run typecheck` | ✅ pass |
+| `npm test` (unit + asset manifest) | ✅ 74 / 74 |
+| `validateMap` on Meridian Island | ✅ 0 errors |
+| `npm run test:mp` | ✅ 17 / 17 |
+| `npm run test:browser` | ✅ 26 / 26 |
+| `npm run test:touch` | ✅ 24 / 24 |
+| `npm run test:online` | ✅ 13 / 13 on the second run; the first run had 12 / 13 ("firing online consumes server-confirmed ammo": 0 shots in the 2.5 s window, the check does not record why). Not reproduced; listed as flaky. |
+| `npm run test:audio` | ✅ 5 / 5 |
+| `npm run test:island` (new) | ✅ 20 / 20: boot, free roam, 8 places with all 3 terrain detail levels streamed, full-screen map opens and closes with M, roads, inland water, vegetation, lava, waterfall, minimap, no page errors. Screenshots `tests/browser/out/island-*.jpg`. SwiftShader: 2–4 fps, says nothing about real GPUs. |
+
+Found by looking at the island screenshots and fixed before this run: no trees anywhere (thin
+instances shared one geometry, so all buckets drew with one bucket's matrices), sandy river
+banks, a grass-covered city, a white band of surf over the whole beach shelf, a grey sky.
 
 ## Skeletal characters (0.3.0) — manual and scripted checks
 Scripted Playwright runs on Dead Freight (SwiftShader), screenshots in `documentation/quality/char-*.jpg`:

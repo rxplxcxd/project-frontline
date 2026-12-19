@@ -4956,8 +4956,9 @@
      "url": "https://3dassets.dev/assets/wipe-day-survival-island-shoreline-gathering-run-4236da17"
     }
    ],
-   "status": "accepted",
-   "reason": "Loot and base props for Battle Royale (Milestone D)"
+   "status": "integrated",
+   "reason": "Loot and base props for Battle Royale (Milestone D)",
+   "usedAs": "10 nature props (pine, birch, dead tree, boulder, small/shore rocks, berry bush, grass clump, log, stump) in props_ext.glb"
   },
   {
    "id": "github:nieobie/game-icon-pack",
@@ -5334,6 +5335,91 @@
    "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
   },
   {
+   "id": "polyhaven:aerial_rocks_02",
+   "source": "polyhaven",
+   "title": "Aerial Rocks 02",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/aerial_rocks_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-19",
+   "downloadBytes": 4718231,
+   "downloads": [
+    {
+     "name": "aerial_rocks_02_1k.gltf",
+     "bytes": 2723,
+     "sha256": "1f77b0c80b25fb082b416420aa8d54bf80d877b8a5f7f329dde803a0ef87e204"
+    },
+    {
+     "name": "aerial_rocks_02.bin",
+     "bytes": 2369908,
+     "sha256": "ed749d4d1a6aeb2e4e2e7bc46e6ce944ff06e47d05ac911cbc1fc83774d59c21"
+    },
+    {
+     "name": "textures/aerial_rocks_02_diff_1k.jpg",
+     "bytes": 785923,
+     "sha256": "708373b2af7fd07ac8de1500556006aaf904c41a99985a849cacc78874f38eac"
+    },
+    {
+     "name": "textures/aerial_rocks_02_rough_1k.jpg",
+     "bytes": 381745,
+     "sha256": "07e842a9c9f128fb2afc2655cb09db914b5ec7c7657dcff4dcfce9c487ee0aae"
+    },
+    {
+     "name": "textures/aerial_rocks_02_nor_gl_1k.jpg",
+     "bytes": 1177932,
+     "sha256": "6df5263ba6c30e9343ee324d87078b926024d710b0b349025083600369df8d25"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4718231,
+   "files": [
+    {
+     "path": "aerial_rocks_02_1k.gltf",
+     "bytes": 2723,
+     "sha256": "1f77b0c80b25fb082b416420aa8d54bf80d877b8a5f7f329dde803a0ef87e204"
+    },
+    {
+     "path": "textures/aerial_rocks_02_diff_1k.jpg",
+     "bytes": 785923,
+     "sha256": "708373b2af7fd07ac8de1500556006aaf904c41a99985a849cacc78874f38eac"
+    },
+    {
+     "path": "textures/aerial_rocks_02_nor_gl_1k.jpg",
+     "bytes": 1177932,
+     "sha256": "6df5263ba6c30e9343ee324d87078b926024d710b0b349025083600369df8d25"
+    },
+    {
+     "path": "textures/aerial_rocks_02_rough_1k.jpg",
+     "bytes": 381745,
+     "sha256": "07e842a9c9f128fb2afc2655cb09db914b5ec7c7657dcff4dcfce9c487ee0aae"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    50000,
+    50000
+   ],
+   "category": "terrain, outdoor, natural, rock, aerial",
+   "status": "integrated",
+   "usedAs": "terrain splat layer (diffuse only) on Meridian Island: apps/game-client/public/assets/textures/terrain/"
+  },
+  {
    "id": "polyhaven:asphalt_02",
    "source": "polyhaven",
    "title": "Asphalt 02",
@@ -5433,6 +5519,91 @@
    "usedIn": [
     "apps/game-client/public/assets/textures/asphalt/"
    ]
+  },
+  {
+   "id": "polyhaven:coast_sand_01",
+   "source": "polyhaven",
+   "title": "Coast Sand 01",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/coast_sand_01",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-19",
+   "downloadBytes": 4864261,
+   "downloads": [
+    {
+     "name": "coast_sand_01_1k.gltf",
+     "bytes": 2701,
+     "sha256": "0a38dc3b8a5c393179de53b8f5a9e5bc1107c75f1f5c241685f01a74540aebba"
+    },
+    {
+     "name": "coast_sand_01.bin",
+     "bytes": 2370228,
+     "sha256": "129bd7bd323ef5ef924588bd6f2ff9c9e4edf4f8cf500429a225d9335208f4a1"
+    },
+    {
+     "name": "textures/coast_sand_01_nor_gl_1k.jpg",
+     "bytes": 1146826,
+     "sha256": "fe4d045aec99e71e80f682fcf0ad958d2dff1fe614b73178b304d1bac047b54a"
+    },
+    {
+     "name": "textures/coast_sand_01_rough_1k.jpg",
+     "bytes": 383892,
+     "sha256": "cbc3e0bf2214e04318a643c9dc81f50f33cc5f7b935a20016c5d9efd9a6d1696"
+    },
+    {
+     "name": "textures/coast_sand_01_diff_1k.jpg",
+     "bytes": 960614,
+     "sha256": "58af2e40100f7f405703a86d593af64379f822c4786850def23ecfc921450d54"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4864261,
+   "files": [
+    {
+     "path": "coast_sand_01_1k.gltf",
+     "bytes": 2701,
+     "sha256": "0a38dc3b8a5c393179de53b8f5a9e5bc1107c75f1f5c241685f01a74540aebba"
+    },
+    {
+     "path": "textures/coast_sand_01_diff_1k.jpg",
+     "bytes": 960614,
+     "sha256": "58af2e40100f7f405703a86d593af64379f822c4786850def23ecfc921450d54"
+    },
+    {
+     "path": "textures/coast_sand_01_nor_gl_1k.jpg",
+     "bytes": 1146826,
+     "sha256": "fe4d045aec99e71e80f682fcf0ad958d2dff1fe614b73178b304d1bac047b54a"
+    },
+    {
+     "path": "textures/coast_sand_01_rough_1k.jpg",
+     "bytes": 383892,
+     "sha256": "cbc3e0bf2214e04318a643c9dc81f50f33cc5f7b935a20016c5d9efd9a6d1696"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    15000,
+    15000
+   ],
+   "category": "outdoor, terrain, sand, natural, aerial, collection: smugglers_cove, collection: verdant_trail",
+   "status": "integrated",
+   "usedAs": "terrain splat layer (diffuse only) on Meridian Island: apps/game-client/public/assets/textures/terrain/"
   },
   {
    "id": "polyhaven:concrete_floor_02",
@@ -5734,6 +5905,176 @@
    "usedIn": [
     "apps/game-client/public/assets/textures/corrugated/"
    ]
+  },
+  {
+   "id": "polyhaven:forrest_ground_01",
+   "source": "polyhaven",
+   "title": "Forest Ground 01",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/forrest_ground_01",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-19",
+   "downloadBytes": 4891616,
+   "downloads": [
+    {
+     "name": "forrest_ground_01_1k.gltf",
+     "bytes": 2741,
+     "sha256": "b6fadd070e3f5a34ad0464b9d813de3cb6d1586b5db52f1cbc8095d2ee02a067"
+    },
+    {
+     "name": "forrest_ground_01.bin",
+     "bytes": 2369236,
+     "sha256": "0af862b36af89baf034e0121d2045e60c37d854171cc3ffefd784e83257198e6"
+    },
+    {
+     "name": "textures/forrest_ground_01_nor_gl_1k.jpg",
+     "bytes": 1428763,
+     "sha256": "32528a7cdee962cc0b248ee4023a74d0df175737ea90e1eb425122351e0bdab4"
+    },
+    {
+     "name": "textures/forrest_ground_01_rough_1k.jpg",
+     "bytes": 257165,
+     "sha256": "30d8b56a03d7b12da16f58011b675662a40e58e1cdc768119a5f03968140058c"
+    },
+    {
+     "name": "textures/forrest_ground_01_diff_1k.jpg",
+     "bytes": 833711,
+     "sha256": "3dd6875cb3908e022a3c45ebbffa5e84c670ff2691fbbb6dc9ea4bff88523800"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4891616,
+   "files": [
+    {
+     "path": "forrest_ground_01_1k.gltf",
+     "bytes": 2741,
+     "sha256": "b6fadd070e3f5a34ad0464b9d813de3cb6d1586b5db52f1cbc8095d2ee02a067"
+    },
+    {
+     "path": "textures/forrest_ground_01_diff_1k.jpg",
+     "bytes": 833711,
+     "sha256": "3dd6875cb3908e022a3c45ebbffa5e84c670ff2691fbbb6dc9ea4bff88523800"
+    },
+    {
+     "path": "textures/forrest_ground_01_nor_gl_1k.jpg",
+     "bytes": 1428763,
+     "sha256": "32528a7cdee962cc0b248ee4023a74d0df175737ea90e1eb425122351e0bdab4"
+    },
+    {
+     "path": "textures/forrest_ground_01_rough_1k.jpg",
+     "bytes": 257165,
+     "sha256": "30d8b56a03d7b12da16f58011b675662a40e58e1cdc768119a5f03968140058c"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "terrain, outdoor, natural",
+   "status": "integrated",
+   "usedAs": "terrain splat layer (diffuse only) on Meridian Island: apps/game-client/public/assets/textures/terrain/"
+  },
+  {
+   "id": "polyhaven:leafy_grass",
+   "source": "polyhaven",
+   "title": "Leafy Grass",
+   "author": "Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/leafy_grass",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-19",
+   "downloadBytes": 6044717,
+   "downloads": [
+    {
+     "name": "leafy_grass_1k.gltf",
+     "bytes": 2773,
+     "sha256": "229d5eb0eb094020e59812261e4702e3e1347dbc651173553b265bcc45654470"
+    },
+    {
+     "name": "leafy_grass.bin",
+     "bytes": 2370420,
+     "sha256": "7bc6ccde22ac1a5e37ebb823e87961e4fe53da1d656eda4fbe0ba2e2cd5679e9"
+    },
+    {
+     "name": "textures/leafy_grass_diff_1k.jpg",
+     "bytes": 1195394,
+     "sha256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a"
+    },
+    {
+     "name": "textures/leafy_grass_arm_1k.jpg",
+     "bytes": 1010081,
+     "sha256": "95432451cb2693794459fe7ea339ea9ffdb5959c40373740f80a4aa1703f089d"
+    },
+    {
+     "name": "textures/leafy_grass_nor_gl_1k.jpg",
+     "bytes": 1466049,
+     "sha256": "832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 6044717,
+   "files": [
+    {
+     "path": "leafy_grass_1k.gltf",
+     "bytes": 2773,
+     "sha256": "229d5eb0eb094020e59812261e4702e3e1347dbc651173553b265bcc45654470"
+    },
+    {
+     "path": "textures/leafy_grass_arm_1k.jpg",
+     "bytes": 1010081,
+     "sha256": "95432451cb2693794459fe7ea339ea9ffdb5959c40373740f80a4aa1703f089d"
+    },
+    {
+     "path": "textures/leafy_grass_diff_1k.jpg",
+     "bytes": 1195394,
+     "sha256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a"
+    },
+    {
+     "path": "textures/leafy_grass_nor_gl_1k.jpg",
+     "bytes": 1466049,
+     "sha256": "832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "outdoor, floor",
+   "status": "integrated",
+   "usedAs": "terrain splat layer (diffuse only) on Meridian Island: apps/game-client/public/assets/textures/terrain/"
   },
   {
    "id": "polyhaven:metal_plate",
@@ -6392,5 +6733,5 @@
    "reason": "CC BY 4.0 survival prop pack; 25 objects, 19k tris; to be split into loot props for Meridian Island (Milestone D)"
   }
  ],
- "updated": "2026-12-18"
+ "updated": "2026-12-19"
 }

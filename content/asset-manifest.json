@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "policy": "documentation/ASSET_PIPELINE.md",
  "assets": [
   {
@@ -827,12 +827,125 @@
    "author": "3dassets.dev contributors (AI-generated models)",
    "source": [
     "https://3dassets.dev/packs/transport-collection-hd",
-    "https://3dassets.dev/packs/fps-weapon-set-and-firing-range"
+    "https://3dassets.dev/packs/fps-weapon-set-and-firing-range",
+    "https://3dassets.dev/packs/wipe-day-survival-island"
    ],
    "sourceFile": "blender/vendor/3dassets/ (hashes in SOURCE.md)",
-   "attribution": "Vehicles and gear from 3dassets.dev, CC0 1.0 (no attribution required; credited in Settings -> Credits). Modified: reoriented, welded, recoloured, animations removed.",
-   "sha256": "79c655993684ca3d71dad513f2f0adade6268d6e9ab94a43791c52d796ba5f2a",
-   "bytes": 1186560
+   "attribution": "Vehicles, gear and nature props (Wipe Day Survival Island) from 3dassets.dev, CC0 1.0 (no attribution required; credited in Settings -> Credits). Modified: reoriented, welded, recoloured, animations removed.",
+   "sha256": "53b860dc7a7d6f8c1470a16dd8557b4440d6f3d258120f7d66b63c81888b1189",
+   "bytes": 1327084
+  },
+  {
+   "id": "tex-terrain-grass",
+   "path": "apps/game-client/public/assets/textures/terrain/grass.jpg",
+   "type": "texture",
+   "origin": "third-party+derived",
+   "generator": "tools/asset-manager/am.mjs fetch polyhaven:leafy_grass --res 1k; diffuse map resized to 1024 px and re-encoded as JPEG",
+   "license": "CC0-1.0",
+   "author": "Charlotte Baglioni / Poly Haven",
+   "source": "https://polyhaven.com/a/leafy_grass",
+   "sourceTitle": "Leafy Grass",
+   "attribution": "\"Leafy Grass\" by Charlotte Baglioni, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+   "sha256": "9fd4e8ab5db646d8b2fb0cf94de3c3afe0a92ff09ebd46ab330f79a90ad91f20",
+   "bytes": 368644
+  },
+  {
+   "id": "tex-terrain-grass-512",
+   "path": "apps/game-client/public/assets/textures/terrain/512/grass.jpg",
+   "type": "texture",
+   "origin": "third-party+derived",
+   "generator": "tools/asset-manager/am.mjs fetch polyhaven:leafy_grass --res 1k; diffuse map resized to 512 px and re-encoded as JPEG",
+   "license": "CC0-1.0",
+   "author": "Charlotte Baglioni / Poly Haven",
+   "source": "https://polyhaven.com/a/leafy_grass",
+   "sourceTitle": "Leafy Grass",
+   "attribution": "\"Leafy Grass\" by Charlotte Baglioni, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+   "sha256": "a77f8c81acc3fac7922115137ed3f1e0ea020aab262545c423ec2607818d06ba",
+   "bytes": 86183
+  },
+  {
+   "id": "tex-terrain-rock",
+   "path": "apps/game-client/public/assets/textures/terrain/rock.jpg",
+   "type": "texture",
+   "origin": "third-party+derived",
+   "generator": "tools/asset-manager/am.mjs fetch polyhaven:aerial_rocks_02 --res 1k; diffuse map resized to 1024 px and re-encoded as JPEG",
+   "license": "CC0-1.0",
+   "author": "Rob Tuytel / Poly Haven",
+   "source": "https://polyhaven.com/a/aerial_rocks_02",
+   "sourceTitle": "Aerial Rocks 02",
+   "attribution": "\"Aerial Rocks 02\" by Rob Tuytel, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+   "sha256": "5ad2a54542091f604339feb6aea93bc3a0ced9a02297055941d96a572a72bc2d",
+   "bytes": 327169
+  },
+  {
+   "id": "tex-terrain-rock-512",
+   "path": "apps/game-client/public/assets/textures/terrain/512/rock.jpg",
+   "type": "texture",
+   "origin": "third-party+derived",
+   "generator": "tools/asset-manager/am.mjs fetch polyhaven:aerial_rocks_02 --res 1k; diffuse map resized to 512 px and re-encoded as JPEG",
+   "license": "CC0-1.0",
+   "author": "Rob Tuytel / Poly Haven",
+   "source": "https://polyhaven.com/a/aerial_rocks_02",
+   "sourceTitle": "Aerial Rocks 02",
+   "attribution": "\"Aerial Rocks 02\" by Rob Tuytel, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+   "sha256": "14d4395e9268c0ae44a9959d741b9f84216de4f26dd6e42191c83be9cbd583fb",
+   "bytes": 83297
+  },
+  {
+   "id": "tex-terrain-sand",
+   "path": "apps/game-client/public/assets/textures/terrain/sand.jpg",
+   "type": "texture",
+   "origin": "third-party+derived",
+   "generator": "tools/asset-manager/am.mjs fetch polyhaven:coast_sand_01 --res 1k; diffuse map resized to 1024 px and re-encoded as JPEG",
+   "license": "CC0-1.0",
+   "author": "Rob Tuytel / Poly Haven",
+   "source": "https://polyhaven.com/a/coast_sand_01",
+   "sourceTitle": "Coast Sand 01",
+   "attribution": "\"Coast Sand 01\" by Rob Tuytel, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+   "sha256": "a8d94965aabead67bd1e5b02c2a0aa85971250aeaa721c6dc499114575245bfc",
+   "bytes": 293216
+  },
+  {
+   "id": "tex-terrain-sand-512",
+   "path": "apps/game-client/public/assets/textures/terrain/512/sand.jpg",
+   "type": "texture",
+   "origin": "third-party+derived",
+   "generator": "tools/asset-manager/am.mjs fetch polyhaven:coast_sand_01 --res 1k; diffuse map resized to 512 px and re-encoded as JPEG",
+   "license": "CC0-1.0",
+   "author": "Rob Tuytel / Poly Haven",
+   "source": "https://polyhaven.com/a/coast_sand_01",
+   "sourceTitle": "Coast Sand 01",
+   "attribution": "\"Coast Sand 01\" by Rob Tuytel, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+   "sha256": "603f0f887ea7e9a9f23f3fc3e63a7798284e3a38c5addfcca39f03b7442fb3aa",
+   "bytes": 66780
+  },
+  {
+   "id": "tex-terrain-ground",
+   "path": "apps/game-client/public/assets/textures/terrain/ground.jpg",
+   "type": "texture",
+   "origin": "third-party+derived",
+   "generator": "tools/asset-manager/am.mjs fetch polyhaven:forrest_ground_01 --res 1k; diffuse map resized to 1024 px and re-encoded as JPEG",
+   "license": "CC0-1.0",
+   "author": "Rob Tuytel / Poly Haven",
+   "source": "https://polyhaven.com/a/forrest_ground_01",
+   "sourceTitle": "Forest Ground 01",
+   "attribution": "\"Forest Ground 01\" by Rob Tuytel, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+   "sha256": "5eb7cb0a2a43f3cfb738a28104546198c9d22176f625ca17b9d4a2e11371b8b9",
+   "bytes": 331645
+  },
+  {
+   "id": "tex-terrain-ground-512",
+   "path": "apps/game-client/public/assets/textures/terrain/512/ground.jpg",
+   "type": "texture",
+   "origin": "third-party+derived",
+   "generator": "tools/asset-manager/am.mjs fetch polyhaven:forrest_ground_01 --res 1k; diffuse map resized to 512 px and re-encoded as JPEG",
+   "license": "CC0-1.0",
+   "author": "Rob Tuytel / Poly Haven",
+   "source": "https://polyhaven.com/a/forrest_ground_01",
+   "sourceTitle": "Forest Ground 01",
+   "attribution": "\"Forest Ground 01\" by Rob Tuytel, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+   "sha256": "d6122cec818b056b6a66bc0d12f810b9a5d75289c20fee95bebf2c09f773d53f",
+   "bytes": 86591
   }
  ],
  "runtimeGenerated": [

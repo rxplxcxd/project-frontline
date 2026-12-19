@@ -649,7 +649,7 @@ export function buildIslandTerrain(): TerrainData {
       const v = wl + 0.9 + (d - hw) * 0.38;
       if (v < h[k]!) {
         h[k] = v;
-        if (d < hw + 4 && m[k] === 255) m[k] = TMAT.sand;
+        if (d < hw + 3 && m[k] === 255 && wl > seaY + 1.5) m[k] = TMAT.mud;
       }
     }
     if (d < hw + 2 && h[k]! < wl) {
@@ -669,6 +669,13 @@ export function buildIslandTerrain(): TerrainData {
       w[k] = POND.y;
       wet[k] = 1;
     }
+  });
+
+  // Harborview: paved blocks inside the street grid, one block left as a lawn in the north-west
+  each(CITY_X[0]! - 14, CITY_Z[CITY_Z.length - 1]! - 14, CITY_X[CITY_X.length - 1]! + 14, CITY_Z[0]! + 14, (k, x, z) => {
+    if (m[k] !== 255 || wet[k]) return;
+    if (x > -210 && x < -120 && z > -300 && z < -205) return; // the park
+    m[k] = TMAT.pad;
   });
 
   // 4. level ground for every building (roads and water keep theirs)
@@ -729,7 +736,7 @@ export function buildIslandTerrain(): TerrainData {
       const dv = dist(x, z, VX, VZ);
       if (dv < 72) m[i] = TMAT.lava;
       else if (dv < CRATER_R + 4) m[i] = TMAT.basalt;
-      else if (v < seaY + 2.4 && v < w[i]! + 2.4) {
+      else if (v < seaY + 2.4 && v < w[i]! + 2.4 && !(rD[i]! < rHW[i]! + 40 && rWL[i]! > seaY + 0.6)) {
         // shores: sand in the south and west, stones under the cliffs and in the north
         const rocky = z > 520 || slope > 0.5 || dv < VR || dist(x, z, -1400, 1180) < 330;
         m[i] = rocky ? TMAT.rock : TMAT.sand;
@@ -1213,8 +1220,9 @@ export function buildMeridianIsland(): MapDef {
       const x = QUARRY.x + (c.r() - 0.5) * 140, z = QUARRY.z + (c.r() - 0.5) * 140;
       if (dist(x, z, QUARRY.x, QUARRY.z) > QUARRY.r - 10) continue;
       const g = H(x, z);
-      m.prop('rock', x, g - 0.05, z, c.r() * 6.28, false, 2 + c.r() * 1.5);
-      m.box(x - 2.4, g - 0.5, z - 2.4, x + 2.4, g + 2.4, z + 2.4, 'invisible', 'concrete');
+      const rot = c.r() * 6.28, s = 2 + c.r() * 1.5;
+      m.prop('rock', x, g - 0.05, z, rot, false, s);
+      m.box(x - 0.9 * s, g - 0.5, z - 0.9 * s, x + 0.9 * s, g + 1.45 * s, z + 0.9 * s, 'invisible', 'concrete');
       addLoot(c, x + 3.5, H(x + 3.5, z), z, 2, pi);
     }
   }
@@ -1408,7 +1416,8 @@ export function buildMeridianIsland(): MapDef {
       if (!rocky || nearPadOrLine(x, z, 8) || onSite(x, z)) continue;
       const s = 0.6 + sc * 1.8;
       m.prop('rock', x, y - 0.05, z, rot * 6.28, false, s);
-      m.box(x - 1.1 * s, y - 0.5, z - 1.1 * s, x + 1.1 * s, y + 1.2 * s, z + 1.1 * s, 'invisible', 'concrete', 0);
+      // the boulder model is 2.2 m across and 1.7 m tall at scale 1, rounded: a box a little inside it
+      m.box(x - 0.9 * s, y - 0.5, z - 0.9 * s, x + 0.9 * s, y + 1.45 * s, z + 0.9 * s, 'invisible', 'concrete', 0);
     }
   }
 
@@ -1442,7 +1451,7 @@ export function buildMeridianIsland(): MapDef {
   m.zone('island', x0, -30, z0, x0 + sx, 400, z0 + sz, 'outdoor', false);
 
   const lines: MapLine[] = [
-    ...LINES.map((l): MapLine => ({ kind: l.kind, pts: l.pts, width: SPEC[l.kind].hw * 2 })),
+    ...LINES.map((l, li): MapLine => ({ kind: l.kind, pts: l.pts, width: SPEC[l.kind].hw * 2, prof: P.profiles[li]!.map((v) => Math.round(v * 100) / 100), step: PROFILE_STEP })),
     ...RIVERS.map((r): MapLine => ({ kind: 'river', pts: r.map((p) => [p[0], p[1]] as [number, number]), width: r.map((p) => p[3] * 2) })),
   ];
 
@@ -1477,11 +1486,11 @@ export function buildMeridianIsland(): MapDef {
     variants: {
       overcast_day: {
         id: 'overcast_day', name: 'Bright · Day',
-        sky: { top: '#5f86b5', horizon: '#c9d6df', sun: '#fff3dc' },
-        fog: { color: '#a9b7c2', density: 0.0011 },
+        sky: { top: '#3f74b8', horizon: '#bcd3e6', sun: '#fff3dc' },
+        fog: { color: '#adc2d4', density: 0.00085 },
         ambient: 1.0,
-        moon: { dir: { x: 0.35, y: -0.82, z: 0.3 }, color: '#fff1d8', intensity: 2.2 },
-        rain: 0, lightning: false, wind: 0.5, waves: 0.6, exposure: 1.0,
+        moon: { dir: { x: 0.35, y: -0.82, z: 0.3 }, color: '#fff1d8', intensity: 2.3 },
+        rain: 0, lightning: false, wind: 0.5, waves: 0.6, exposure: 1.0, clouds: 0.3,
       },
       clear_dusk: {
         id: 'clear_dusk', name: 'Clear · Dusk',

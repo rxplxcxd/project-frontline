@@ -46,7 +46,8 @@ export class Stage {
     this.mats = new MaterialLibrary(scene, q, base);
     const matsP = this.mats.init(visualsOf(first), (f) => progress(0.08 + f * 0.3, 'Painting materials'));
     const tplP = loadTemplates(scene, base, (f, l) => progress(0.4 + f * 0.3, `Loading ${l}`));
-    const [phys, , tpl] = await Promise.all([physP, matsP, tplP]);
+    const terrainP = first.terrain ? this.mats.ensureTerrain() : Promise.resolve();
+    const [phys, , tpl] = await Promise.all([physP, matsP, tplP, terrainP]);
     this.physics = phys;
     this.tpl = tpl;
     progress(0.72, `Building ${first.name.charAt(0)}${first.name.slice(1).toLowerCase()}`);
@@ -60,6 +61,8 @@ export class Stage {
     const water = generate('water_normal', q.texSize >= 1024 ? 512 : 256);
     const waterTex = texFromSet(scene, water, 'water', 4).normal;
     this.atmosphere = new Atmosphere(scene, q, this.map, waterTex);
+    this.atmosphere.useTerrain(this.mapRenderer.terrain);
+    this.renderer.setMinFar(this.map.terrain ? 3400 : 0);
     this.setVariant(defaultVariant(this.map));
     this.atmosphere.enableShadows(() => this.mapRenderer.shadowCasters());
     this.effects = new Effects(scene, q, this.world);
@@ -88,6 +91,7 @@ export class Stage {
     const scene = this.scene;
     progress(0.05, 'Painting materials');
     await this.mats.ensure(visualsOf(map), (f) => progress(0.05 + f * 0.55, 'Painting materials'));
+    if (map.terrain) await this.mats.ensureTerrain();
     progress(0.65, `Building ${map.name}`);
     scene.blockMaterialDirtyMechanism = true;
     for (const pb of this.propBodies) pb.body.dispose();
@@ -104,6 +108,8 @@ export class Stage {
     this.mapRenderer.build();
     this.effects.setWorld(this.world);
     this.atmosphere.setMap(map, () => this.mapRenderer.shadowCasters());
+    this.atmosphere.useTerrain(this.mapRenderer.terrain);
+    this.renderer.setMinFar(map.terrain ? 3400 : 0);
     this.setVariant(defaultVariant(map));
     if (this.physics) this.buildPhysics();
     scene.blockMaterialDirtyMechanism = false;
@@ -171,7 +177,9 @@ export class Stage {
 
 /** Visual materials a map's geometry uses (so only those get painted). */
 function visualsOf(map: MapDef): string[] {
-  return [...new Set(map.boxes.map((b) => b.vis))];
+  // terrain maps also lay roads and rail on the ground with these
+  const ground = map.terrain ? ['asphalt', 'gravel', 'ballast', 'sleeper', 'steel_dark'] : [];
+  return [...new Set([...map.boxes.map((b) => b.vis), ...ground])];
 }
 
 /** The map's signature weather: Blackwater's storm, otherwise the first variant listed. */

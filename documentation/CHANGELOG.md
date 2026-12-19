@@ -2,6 +2,26 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.6.0 — Meridian Island in the client (2026-12-19)
+
+### Explore the island
+- Play → **Meridian Island** → **Explore island**: offline free roam on the full island (no bots
+  yet). Online stays on the arena maps.
+- Ground in three streamed levels of detail with four blended Poly Haven scans (grass, rock,
+  sand, forest ground), procedural paving in the city and the port, glowing lava cracks.
+- Open sea to the horizon with turquoise shallows and a thin surf line; river, lakes and pool
+  with their own calmer water.
+- Roads, highways, gravel tracks and the railway drawn on their stored profiles (dashes, edge
+  lines, sleepers, rails).
+- About 4,200 trees, rocks and bushes from a CC0 3dassets.dev pack, drawn as thin instances.
+- Waterfall and spray at the dam, lava pool and smoke at the volcano, blinking beacons.
+- Hill-shaded minimap and menu thumbnail; brighter, bluer day sky on the island.
+- Fix found on the way: vegetation buckets shared one geometry, and Babylon keeps thin-instance
+  matrices on the geometry, so every bucket drew with the last bucket's matrices (no trees where
+  they belong). Each bucket now owns its vertex data.
+- Generator: river and creek banks are mud and grass instead of sand; Harborview's blocks are paved.
+- `npm run test:island`: 18 checks, 8 screenshots (`tests/browser/out/island-*.jpg`).
+
 ## 0.5.0 — Meridian Island after the owner's map, audio at the device rate (2026-12-19)
 
 ### Audio: no more silent game on 48 kHz devices

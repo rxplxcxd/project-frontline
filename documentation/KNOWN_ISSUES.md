@@ -40,7 +40,13 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Not yet tested under artificial latency, jitter and packet loss.
 
 ## Content & features
-- 🟠 One playable map (Blackwater). Dead Freight has operations written but no map yet.
+- 🟠 Two arena maps (Blackwater, Dead Freight). Meridian Island is explorable offline as a free
+  roam but has no Battle Royale rules yet (drop, zone, loot pick-up, vehicles), no bots (the
+  navigation grid is built for arena-sized maps) and no online rooms.
+- 🟠 Meridian Island's frame rate on real devices is unmeasured (2–4 fps in SwiftShader says
+  nothing about a GPU). Detail and vegetation ranges per quality profile are first guesses.
+- 🟡 Meridian Island: no full-screen map yet; island buildings, aircraft, cranes and the ship are
+  box-built; the dam's waterfall is a flat animated sheet.
 - 🟠 Modes Search & Destroy, King of the Hill, Capture the Flag not implemented.
 - 🟡 Destruction tiers 2–3 (breakable glass/panels, scripted events) not implemented; tier 1
   (physics-reactive props) is cosmetic and client-side.

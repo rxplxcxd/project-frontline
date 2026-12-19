@@ -64,7 +64,7 @@ window.addEventListener('unhandledrejection', (e) => fail(e.reason));
 async function boot(): Promise<void> {
   const gl = document.createElement('canvas').getContext('webgl2');
   if (!gl) throw new Error('WebGL2 is not available.');
-  await stage.boot(canvas, settings, import.meta.env.BASE_URL, progress, availableMapId(settings.map));
+  await stage.boot(canvas, settings, import.meta.env.BASE_URL, progress, availableMapId(settings.map, true));
   input = new Input(canvas, settings);
   const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   if (touch) {
@@ -175,7 +175,7 @@ async function startMatch(r: PlayRequest): Promise<void> {
       return;
     }
   } else {
-    const mapId = availableMapId(r.map);
+    const mapId = availableMapId(r.map, true);
     const sc = selectScenario(mapId, r.mode);
     session = new LocalSession({
       mapId,

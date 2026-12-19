@@ -130,6 +130,8 @@ export class MaterialLibrary {
   /** Materials that ended up on a scanned texture set (the rest use the procedural painter). */
   readonly scanned = new Set<string>();
   private detailTex = new Map<string, Promise<Texture | null>>();
+  /** Island ground: the four photo layers of the splat material and the mineral detail map. */
+  terrain: { layers: Texture[]; detail: Texture | null } | null = null;
 
   constructor(
     private scene: Scene,
@@ -195,6 +197,23 @@ export class MaterialLibrary {
     m.detailMap.diffuseBlendLevel = kind === 'metal' ? 0.3 : 0.4;
     m.detailMap.roughnessBlendLevel = 0.35;
     m.detailMap.bumpLevel = kind === 'metal' ? 0.6 : 0.8;
+  }
+
+  /**
+   * Loads the island's ground layers (CC0 Poly Haven scans, see content/asset-library.json):
+   * grass, rock, sand, forest ground. Without them the ground keeps its vertex colours.
+   */
+  async ensureTerrain(): Promise<void> {
+    if (this.terrain) return;
+    const dir = `${this.base}assets/textures/terrain/${this.q.texSize >= 1024 ? '' : '512/'}`;
+    let layers: Texture[] = [];
+    try {
+      layers = await Promise.all(['grass', 'rock', 'sand', 'ground'].map((n) => loadTex(this.scene, `${dir}${n}.jpg`, true, Math.max(this.q.aniso, 4))));
+    } catch (e) {
+      console.warn('[materials] terrain layers unavailable, plain ground colours', e);
+    }
+    const detail = this.q.detailMaps ? await this.detail('mineral') : null;
+    this.terrain = { layers, detail };
   }
 
   /** Paints the materials a map uses (plus the core set); later maps add theirs via ensure(). */

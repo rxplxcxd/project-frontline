@@ -18,6 +18,7 @@ import { audio } from '../audio/audio';
 import type { Settings } from '../core/store';
 import { CharacterRig, type JointName } from '../engine/characters';
 import { renderMinimap } from '../engine/mapRenderer';
+import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
 import { DeathScreen } from '../ui/deathScreen';
 import { Hud, type HudFrame, type MinimapBlip, type WorldTag } from '../ui/hud';
@@ -99,7 +100,14 @@ export class Game {
     this.hud = new Hud(uiRoot);
     for (const i of session.destroyed) stage.mapRenderer.destroyBox(i);
     // ~6 px per metre at 2x: matches the HUD minimap's zoom on high-DPI screens
-    this.hud.setMinimap(renderMinimap(session.map, Math.round(512 * Math.min(2, Math.max(1, window.devicePixelRatio || 1)))));
+    // the island's map is drawn once at ~2.3 m per pixel; the minimap shows 160 m around you
+    if (session.map.terrain) {
+      const img = renderMinimap(session.map, 1720);
+      this.hud.setMinimap(img, 160);
+      this.hud.setBigMap(img, session.map.name, (ctx, X, Z, px) => drawLabels(ctx, session.map, X, Z, px * 1.7));
+      input.showMapButton(true);
+    }
+    else this.hud.setMinimap(renderMinimap(session.map, Math.round(512 * Math.min(2, Math.max(1, window.devicePixelRatio || 1)))));
     this.death = new DeathScreen(uiRoot);
     this.perspective = session.mode.perspective === 'fpp' ? 'fpp' : settings.perspective;
     stage.setVariant(session.scenario.operation.map === session.map.id ? session.scenario.operation.variant : 'storm_night');
@@ -149,8 +157,10 @@ export class Game {
     const btn = this.input.poll();
     const look = this.input.consumeLook();
     if (btn.pause && !this.ended) {
-      this.setPaused(!this.paused);
+      if (this.hud.bigMapOpen) this.hud.showBigMap(false);
+      else this.setPaused(!this.paused);
     }
+    if (btn.map && this.hud.hasBigMap && !this.paused) this.hud.showBigMap(!this.hud.bigMapOpen);
     const me = this.me;
     const alive = !!me?.alive;
     // look
@@ -203,8 +213,8 @@ export class Game {
     // world
     this.updateRigs(dt);
     this.updateCamera(dt);
-    this.stage.mapRenderer.update(dt, this.stage.atmosphere.lightningFlash);
     const cam = this.stage.renderer.camera;
+    this.stage.mapRenderer.update(dt, this.stage.atmosphere.lightningFlash, cam.position);
     const zone = zoneAt(s.map, { x: cam.position.x, y: cam.position.y, z: cam.position.z });
     this.stage.atmosphere.indoor = !!zone?.indoor;
     const ground = s.world.groundHeight(cam.position.x, cam.position.z, cam.position.y, 8) ?? -999;
@@ -225,6 +235,7 @@ export class Game {
     this.footsteps();
     // HUD + death screen
     this.updateHud(dt, zone?.name ?? '', btn.scoreboard);
+    if (this.hud.bigMapOpen && me) this.hud.drawBigMap(me.move.pos.x, me.move.pos.z, this.yaw);
     if (me && !me.alive && this.deathInfo) this.death.update(s.time, me.respawnAt);
     // low hp heartbeat
     if (me?.alive && me.hp < 30) {
@@ -887,6 +898,7 @@ export class Game {
     this.death.dispose();
     this.stage.objectives.clear();
     this.input.enabled = false;
+    this.input.showMapButton(false);
     this.session.dispose();
   }
 }

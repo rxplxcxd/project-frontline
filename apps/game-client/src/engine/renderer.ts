@@ -178,8 +178,15 @@ export class Renderer {
     this.autoProfile = auto;
     this.applyScaling(true);
     this.buildPipeline();
-    this.camera.maxZ = q.viewDistance + 800;
+    this.camera.maxZ = Math.max(q.viewDistance + 800, this.minFar);
     this.onQualityChange?.(q);
+  }
+
+  /** Far plane floor of the loaded map (the island is seen across kilometres; arenas need less). */
+  private minFar = 0;
+  setMinFar(m: number): void {
+    this.minFar = m;
+    this.camera.maxZ = Math.max(this.quality.viewDistance + 800, m);
   }
 
   /**

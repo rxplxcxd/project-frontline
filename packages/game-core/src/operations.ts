@@ -97,6 +97,18 @@ export const OPERATIONS: OperationDef[] = [
     weight: 1,
     challenge: { id: 'op_cold_front', text: 'Get 3 longshots (40m+)', target: 3, stat: 'longshots', reward: 700 },
   },
+  {
+    id: 'first_light',
+    codename: 'OPERATION FIRST LIGHT',
+    map: 'meridian_island',
+    variant: 'overcast_day',
+    factions: ['fcig', 'aegis'],
+    sideBrief: ['Walk the ground before the drop: learn the roads, the river crossings and the high ground.', 'Scout the island ahead of the contract teams.'],
+    briefing: 'Meridian Island has been empty since Vulcan Ridge woke. Before anyone drops in for real, recon walks it end to end: Harborview, the dam, the airport and the port.',
+    modes: ['training'],
+    weight: 1,
+    challenge: { id: 'op_first_light', text: 'Get 5 kills on Meridian Island', target: 5, stat: 'kills', reward: 400 },
+  },
 ];
 
 export interface Scenario {

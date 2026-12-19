@@ -131,6 +131,8 @@ export interface MapVariant {
   wind: number;
   waves: number;
   exposure: number;
+  /** Cloud cover 0..1 (defaults from the variant id). */
+  clouds?: number;
 }
 
 /** A named place on a large map (Battle Royale drop targets, map labels, bot goals). */
@@ -156,6 +158,12 @@ export interface MapLine {
   pts: [number, number][];
   /** Full width in metres (rivers: width at each point). */
   width: number | number[];
+  /**
+   * Roads and rail: the surface height every `step` metres of arc length from the first point.
+   * The ground is blended to this, so where it differs (bridge decks, overpasses) a box carries it.
+   */
+  prof?: number[];
+  step?: number;
 }
 
 /** A spot the renderer and audio dress up: waterfalls, lava, smoke plumes, beacons. */

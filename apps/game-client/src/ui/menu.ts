@@ -2,6 +2,7 @@ import {
   applyAttachments,
   ATTACHMENTS,
   availableMapId,
+  isLargeMap,
   buyCosmetic,
   COSMETICS,
   DIFFICULTIES,
@@ -35,6 +36,7 @@ import { resetProfile, saveProfile, saveSettings, type QualityId, type Settings 
 import { QUALITY, QUALITY_IDS } from '../engine/quality';
 import { openTouchEditor } from './touchLayout';
 import { renderMinimap } from '../engine/mapRenderer';
+import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
 import type { MenuScene } from '../game/menuScene';
 import { clear, factionBadge, fmtTime, h, medalSvg, toast } from './dom';
@@ -114,7 +116,7 @@ export class Menu {
     clear(this.top);
     const need = xpForLevel(p.level);
     const title = COSMETICS.find((c) => c.id === p.equippedTitle)?.name ?? '"Fresh Off the Boat"';
-    const sc = selectScenario(this.mapId, this.settings.mode);
+    const sc = selectScenario(this.mapId, this.playMode);
     this.top.append(
       h('div', { class: 'logo' }, h('span', {}, 'PROJECT'), h('b', {}, 'FRONTLINE')),
       h('span', { class: 'chip accent', title: sc.operation.briefing }, '● ' + sc.operation.codename),
@@ -170,7 +172,17 @@ export class Menu {
 
   /** The map chosen on the Play screen (falls back to the default if it is not playable). */
   private get mapId(): string {
-    return availableMapId(this.settings.map);
+    return availableMapId(this.settings.map, true);
+  }
+
+  /** The island runs as an offline free-roam preview until Battle Royale lands. */
+  private get roam(): boolean {
+    return isLargeMap(this.mapId);
+  }
+
+  /** Mode actually played: free roam is training with no bots. */
+  private get playMode(): ModeId {
+    return this.roam ? 'training' : ((this.settings.mode as ModeId) ?? 'tdm');
   }
 
   hide(): void {
@@ -186,7 +198,7 @@ export class Menu {
   private playScreen(s: HTMLElement): void {
     const st = this.settings;
     const mode = MODES[st.mode as ModeId] ?? MODES.tdm;
-    const sc = selectScenario(this.mapId, mode.id);
+    const sc = selectScenario(this.mapId, this.roam ? 'training' : mode.id);
     const op = sc.operation;
     const myFac = FACTIONS[sc.teamFactions[0]]!;
     const theirFac = FACTIONS[sc.teamFactions[1]]!;
@@ -231,8 +243,8 @@ export class Menu {
       saveProfile(this.profile);
     });
 
-    const play = h('button', { class: 'btn primary big', onclick: () => this.startOffline() }, mode.id === 'training' ? 'Start training' : 'Deploy');
-    const online = h('button', { class: 'btn', onclick: () => this.onlineModal() }, 'Online match');
+    const play = h('button', { class: 'btn primary big', onclick: () => this.startOffline() }, this.roam ? 'Explore island' : mode.id === 'training' ? 'Start training' : 'Deploy');
+    const online = this.roam ? h('span', { class: 'muted', style: { fontSize: '12px' } }, 'Online: arena maps only for now') : h('button', { class: 'btn', onclick: () => this.onlineModal() }, 'Online match');
     const left = h('div', { class: 'col scroll', style: { minHeight: '0', paddingRight: '6px' } },
       opCard,
       h('h3', { style: { marginTop: '4px' } }, 'Mode'),
@@ -261,14 +273,25 @@ export class Menu {
     ctx.fillRect(0, 0, TW, TH);
     // minimaps are long along x (bow / west yard on the left): draw as-is, centred
     const sc2 = Math.min((TW - 24) / mm.canvas.width, (TH - 20) / mm.canvas.height);
-    ctx.drawImage(mm.canvas, (TW - mm.canvas.width * sc2) / 2, (TH - mm.canvas.height * sc2) / 2, mm.canvas.width * sc2, mm.canvas.height * sc2);
+    const dw = mm.canvas.width * sc2, dh = mm.canvas.height * sc2, dx = (TW - dw) / 2, dy = (TH - dh) / 2;
+    if (mapDef.terrain) {
+      // terrain maps read north-up, like the printed map: objectives marked, only the city named
+      ctx.save();
+      ctx.translate(0, dy * 2 + dh);
+      ctx.scale(1, -1);
+      ctx.drawImage(mm.canvas, dx, dy, dw, dh);
+      ctx.restore();
+      const k = sc2 * mm.scale;
+      const marked = { ...mapDef, pois: (mapDef.pois ?? []).filter((p) => p.objective || p.kind === 'city') };
+      drawLabels(ctx, marked, (x) => dx + (x - mm.ox) * k, (z) => dy + dh - (z - mm.oz) * k, 300, (p) => p.kind === 'city');
+    } else ctx.drawImage(mm.canvas, dx, dy, dw, dh);
     thumb.appendChild(tc);
     const variant = mapDef.variants[op.variant];
     const mapCard = h('div', { class: 'map-card' }, thumb, h('div', { class: 'info' },
       h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('b', {}, mapInfo.name), h('span', { class: 'chip' }, variant?.name ?? op.variant)),
       h('div', { class: 'muted', style: { fontSize: '12px', marginTop: '4px' } }, mapInfo.blurb ?? mapDef.lore),
     ));
-    const more = h('div', { class: 'map-pick' }, ...MAP_LIST.filter((m) => !m.large).map((m) => m.available
+    const more = h('div', { class: 'map-pick' }, ...MAP_LIST.map((m) => m.available
       ? h('button', {
         class: `map-chip${m.id === this.mapId ? ' on' : ''}`,
         title: m.subtitle,
@@ -279,7 +302,7 @@ export class Menu {
           this.show('play');
           this.renderTop();
         },
-      }, h('b', {}, m.name), h('span', {}, m.subtitle))
+      }, h('b', {}, m.name), h('span', {}, m.large ? 'Free roam preview · no bots' : m.subtitle))
       : h('span', { class: 'map-chip locked', title: m.subtitle }, h('b', {}, m.name), h('span', {}, 'Planned'))));
 
     const daily = h('div', { class: 'daily-strip' }, h('h3', {}, 'Daily challenges'));
@@ -310,7 +333,7 @@ export class Menu {
 
   private startOffline(): void {
     audio.play2d('ui_confirm', 0.6);
-    this.cb.play({ map: this.mapId, mode: (this.settings.mode as ModeId) ?? 'tdm', difficulty: this.settings.difficulty as DifficultyId, bots: this.settings.bots, mixed: !!this.profile.settings.mixedBots, online: null });
+    this.cb.play({ map: this.mapId, mode: this.playMode, difficulty: this.settings.difficulty as DifficultyId, bots: this.roam ? 0 : this.settings.bots, mixed: !!this.profile.settings.mixedBots, online: null });
   }
 
   private onlineModal(): void {
@@ -519,7 +542,7 @@ export class Menu {
   // ------------------------------------------------------------------ operators
   private operatorScreen(s: HTMLElement): void {
     const p = this.profile;
-    const sc = selectScenario(this.mapId, this.settings.mode);
+    const sc = selectScenario(this.mapId, this.playMode);
     let sel = (p.settings.viewFaction as string) ?? sc.teamFactions[0];
     if (!FACTIONS[sel]) sel = sc.teamFactions[0];
     const f = FACTIONS[sel]!;

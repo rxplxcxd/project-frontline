@@ -19,7 +19,8 @@
     "test:online": "node tests/browser/online.mjs",
     "assets": "bash scripts/build-assets.sh",
     "test:touch": "node tests/browser/touch.mjs",
-    "test:audio": "node tests/browser/audio.mjs"
+    "test:audio": "node tests/browser/audio.mjs",
+    "test:island": "node tests/browser/island.mjs"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

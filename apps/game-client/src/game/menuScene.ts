@@ -148,7 +148,7 @@ export class MenuScene {
     cam.setTarget(this.camTarget);
     cam.fov = 0.9;
     this.stage.atmosphere.update(dt, cam.position, h.y);
-    this.stage.mapRenderer.update(dt, this.stage.atmosphere.lightningFlash);
+    this.stage.mapRenderer.update(dt, this.stage.atmosphere.lightningFlash, cam.position);
     this.stage.objectives.update(dt);
     this.stage.effects.update(dt);
     // operators: idle stance, breathing, occasionally glance at the camera

@@ -350,6 +350,12 @@ select option { background: #111923; }
 .hud .spawnprot { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); font-size: 12px; letter-spacing: .2em; color: var(--accent-2); text-transform: uppercase; }
 
 /* scoreboard */
+.bigmap { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(4,9,14,.78); backdrop-filter: blur(2px); animation: fadein .15s; }
+.bigmap .frame { position: relative; width: min(88vh, 92vw); aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 10px 40px rgba(0,0,0,.55); background: #0c2a44; }
+.bigmap canvas { width: 100%; height: 100%; display: block; }
+.bigmap .cap { position: absolute; left: 12px; top: 10px; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 6px; background: rgba(6,10,14,.62); }
+.bigmap .cap b { font-size: 14px; letter-spacing: .16em; color: var(--text); }
+.bigmap .cap span { font-size: 11px; letter-spacing: .08em; color: var(--muted, #9aa7b4); text-transform: uppercase; }
 .scoreboard { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(820px, 94vw); max-height: 86vh; padding: 18px 20px; pointer-events: none; }
 .scoreboard table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .scoreboard th { text-align: left; font-size: 10px; letter-spacing: .14em; color: var(--text-dim); text-transform: uppercase; font-weight: 700; padding: 6px 8px; }

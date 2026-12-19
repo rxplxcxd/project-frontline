@@ -8,6 +8,7 @@ import {
   Mesh,
   MeshBuilder,
   ParticleSystem,
+  RawTexture,
   ReflectionProbe,
   ShaderMaterial,
   ShadowGenerator,
@@ -15,12 +16,14 @@ import {
   TransformNode,
   Vector3,
   Vector4,
+  VertexData,
   type Scene,
   type Texture,
 } from './babylon';
 import type { MapDef, MapVariant } from '@frontline/game-core';
 import type { QualityProfile } from './quality';
 import { hexRgb } from './textures';
+import type { TerrainRenderer } from './terrainRenderer';
 
 const c3 = (h: string) => {
   const [r, g, b] = hexRgb(h);
@@ -68,11 +71,13 @@ void main(){
 Effect.ShadersStore['waterVertexShader'] = `
 precision highp float;
 attribute vec3 position;
-uniform mat4 world; uniform mat4 viewProjection; uniform float time; uniform float waves;
+uniform mat4 world; uniform mat4 viewProjection; uniform float time; uniform float waves; uniform vec3 cameraPos;
 varying vec3 vPos; varying float vWave;
 void main(){
   vec4 wp = world * vec4(position,1.0);
   float w = sin(wp.x*0.11 + time*0.9)*0.5 + sin(wp.z*0.07 + time*0.6 + wp.x*0.03)*0.6 + sin((wp.x+wp.z)*0.21 + time*1.7)*0.18;
+  // far away the grid is coarse: flatten the swell there instead of letting it alias
+  w *= 1.0 - smoothstep(450.0, 900.0, length(wp.xz - cameraPos.xz));
   wp.y += w * waves;
   vWave = w; vPos = wp.xyz;
   gl_Position = viewProjection * wp;
@@ -84,6 +89,7 @@ varying vec3 vPos; varying float vWave;
 uniform vec3 cameraPos; uniform vec3 deep; uniform vec3 shallow; uniform vec3 sunCol; uniform vec3 sunDir; uniform vec3 fogCol; uniform vec3 skyCol;
 uniform float time; uniform float fogDensity; uniform float flash; uniform float waves; uniform vec4 shipBox;
 uniform sampler2D normalSampler; uniform samplerCube envSampler;
+uniform sampler2D depthSampler; uniform vec4 depthRect; uniform float depthOn; uniform vec3 lagoon;
 void main(){
   vec2 uv1 = vPos.xz * 0.045 + vec2(time*0.012, time*0.008);
   vec2 uv2 = vPos.xz * 0.11 + vec2(-time*0.02, time*0.015);
@@ -95,7 +101,11 @@ void main(){
   vec3 r = reflect(-v, nrm); r.y = abs(r.y);
   vec3 env = textureCube(envSampler, r).rgb;
   vec3 col = mix(deep, shallow, clamp(vWave*0.3+0.4, 0.0, 1.0));
-  col = mix(col, env * 0.9 + skyCol*0.1, fres);
+  // terrain maps: water depth from the heightfield tints the shallows and foams the shore
+  float depth = mix(40.0, texture2D(depthSampler, clamp((vPos.xz - depthRect.xy) / depthRect.zw, 0.0, 1.0)).r * 16.0, depthOn);
+  float shallowK = 1.0 - smoothstep(0.3, 9.0, depth);
+  col = mix(col, lagoon, shallowK * 0.7 * depthOn);
+  col = mix(col, env * 0.9 + skyCol*0.1, fres * (1.0 - shallowK * 0.55) * (1.0 - 0.3 * depthOn));
   vec3 hdir = normalize(normalize(sunDir) + v);
   col += sunCol * pow(max(dot(nrm, hdir), 0.0), 220.0) * 3.0;
   col += vec3(0.7,0.75,0.9) * flash * fres * 0.6;
@@ -105,6 +115,9 @@ void main(){
   float foamN = texture2D(normalSampler, vPos.xz*0.3 + time*0.05).x;
   float foam = (1.0 - smoothstep(0.0, 3.5, dShip)) * smoothstep(0.35, 0.75, foamN + vWave*0.15);
   col = mix(col, vec3(0.75,0.8,0.82), foam * 0.6);
+  // a thin broken line of surf at the waterline, not a white band over the whole shelf
+  float surf = (1.0 - smoothstep(0.02, 0.45, depth)) * smoothstep(0.5, 0.85, foamN + 0.2 * sin(time * 1.3 - depth * 9.0) + vWave * 0.15);
+  col = mix(col, vec3(0.82,0.86,0.86), surf * 0.55 * depthOn);
   float dist = length(cameraPos - vPos);
   float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
   col = mix(col, fogCol, clamp(fog, 0.0, 1.0));
@@ -121,6 +134,14 @@ export class Atmosphere {
   private ground: Mesh | null = null;
   private land = false;
   private waterMat: ShaderMaterial | null = null;
+  /** Terrain maps: a sea out to the horizon (fine near the camera, coarse far out). */
+  private openSea: Mesh | null = null;
+  /** Lakes, the river and pools: the same water, calmer. */
+  private inlandMat: ShaderMaterial | null = null;
+  private waterNormal!: Texture;
+  private noDepth: RawTexture | null = null;
+  /** Horizon rocking (the ship maps only). */
+  private rock = 1;
   private probe: ReflectionProbe;
   private horizon = new TransformNode('horizon');
   private rain: ParticleSystem | null = null;
@@ -162,27 +183,97 @@ export class Atmosphere {
       this.water.position.y = map.waterY;
       this.water.isPickable = false;
       this.water.parent = this.horizon;
-      this.waterMat = new ShaderMaterial('waterMat', scene, { vertex: 'water', fragment: 'water' }, {
-        attributes: ['position'],
-        uniforms: ['world', 'viewProjection', 'time', 'waves', 'cameraPos', 'deep', 'shallow', 'sunCol', 'sunDir', 'fogCol', 'skyCol', 'fogDensity', 'flash', 'shipBox'],
-        samplers: ['normalSampler', 'envSampler'],
-      });
-      this.waterMat.setTexture('normalSampler', waterNormal);
-      this.waterMat.setTexture('envSampler', this.probe.cubeTexture);
+      this.waterNormal = waterNormal;
+      this.waterMat = this.makeWaterMat('waterMat');
       this.water.material = this.waterMat;
     }
     this.buildRain();
     this.applyEnv(map);
   }
 
+  private makeWaterMat(name: string): ShaderMaterial {
+    const m = new ShaderMaterial(name, this.scene, { vertex: 'water', fragment: 'water' }, {
+      attributes: ['position'],
+      uniforms: ['world', 'viewProjection', 'time', 'waves', 'cameraPos', 'deep', 'shallow', 'sunCol', 'sunDir', 'fogCol', 'skyCol', 'fogDensity', 'flash', 'shipBox', 'depthRect', 'depthOn', 'lagoon'],
+      samplers: ['normalSampler', 'envSampler', 'depthSampler'],
+    });
+    m.setTexture('normalSampler', this.waterNormal);
+    m.setTexture('envSampler', this.probe.cubeTexture);
+    if (!this.noDepth) this.noDepth = RawTexture.CreateLuminanceTexture(new Uint8Array([255]), 1, 1, this.scene);
+    m.setTexture('depthSampler', this.noDepth);
+    m.setVector4('depthRect', new Vector4(0, 0, 1, 1));
+    m.setFloat('depthOn', 0);
+    m.setVector4('shipBox', new Vector4(1e6, 0, 1, 1));
+    m.setColor3('lagoon', new Color3(0.1, 0.42, 0.42));
+    return m;
+  }
+
+  /** Water meshes of every kind that are drawn with the water shader. */
+  private get waterMats(): ShaderMaterial[] {
+    return [this.waterMat, this.inlandMat].filter((m): m is ShaderMaterial => !!m);
+  }
+
+  /**
+   * Sea grid for terrain maps: 8 km across, vertices 6 m apart at the centre and far apart at the
+   * rim (the swell fades out before the spacing gets coarse), centred under the camera.
+   */
+  private buildOpenSea(): Mesh {
+    const n = this.q.waterDetail >= 2 ? 180 : 120;
+    const f = (t: number) => Math.sign(t) * 4000 * (0.14 * Math.abs(t) + 0.86 * Math.pow(Math.abs(t), 4));
+    const pos: number[] = [], idx: number[] = [];
+    for (let j = 0; j <= n; j++)
+      for (let i = 0; i <= n; i++) pos.push(f((i / n) * 2 - 1), 0, f((j / n) * 2 - 1));
+    for (let j = 0; j < n; j++)
+      for (let i = 0; i < n; i++) {
+        const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1;
+        idx.push(a, d, c, a, b, d);
+      }
+    const mesh = new Mesh('openSea', this.scene);
+    const vd = new VertexData();
+    vd.positions = pos;
+    vd.indices = idx;
+    vd.applyToMesh(mesh, false);
+    mesh.isPickable = false;
+    mesh.parent = this.horizon;
+    mesh.material = this.waterMat;
+    mesh.alwaysSelectAsActiveMesh = true;
+    return mesh;
+  }
+
+  /** Terrain maps: depth map for shallows and shore foam, and the inland water's material. */
+  useTerrain(tr: TerrainRenderer | null): void {
+    if (tr?.depthTex) {
+      if (!this.inlandMat) {
+        this.inlandMat = this.makeWaterMat('inlandWaterMat');
+        if (this.variant) this.setVariant(this.variant);
+      }
+      for (const m of this.waterMats) {
+        m.setTexture('depthSampler', tr.depthTex);
+        m.setVector4('depthRect', tr.depthRect);
+        m.setFloat('depthOn', 1);
+      }
+      for (const w of tr.water) w.material = this.inlandMat;
+    } else {
+      for (const m of this.waterMats) {
+        m.setTexture('depthSampler', this.noDepth!);
+        m.setFloat('depthOn', 0);
+      }
+    }
+  }
+
   /** Land maps: no ocean, a far ground plane under the map's own ground slab. */
   private applyEnv(map: MapDef): void {
     const land = map.env === 'land';
+    const island = map.env === 'island';
+    this.rock = !land && !island ? 1 : 0;
+    if (island && !this.openSea && this.waterMat) this.openSea = this.buildOpenSea();
+    this.openSea?.setEnabled(island);
+    if (this.openSea) this.openSea.position.y = map.waterY;
     if (this.water && this.waterMat) {
-      this.water.setEnabled(!land);
+      this.water.setEnabled(!land && !island);
       this.water.position.y = map.waterY;
       const b = map.bounds;
-      this.waterMat.setVector4('shipBox', new Vector4((b.min.x + b.max.x) / 2 + 3, 0, (b.max.x - b.min.x) / 2 - 6, 12.6));
+      this.waterMat.setVector4('shipBox', island ? new Vector4(1e6, 0, 1, 1) : new Vector4((b.min.x + b.max.x) / 2 + 3, 0, (b.max.x - b.min.x) / 2 - 6, 12.6));
     }
     if (land && !this.ground) {
       const g = MeshBuilder.CreateGround('farGround', { width: 2400, height: 2400, subdivisions: 1 }, this.scene);
@@ -199,10 +290,28 @@ export class Atmosphere {
     this.land = land;
   }
 
+  /** Shadow box: around the ship on Blackwater, following the camera on a terrain map. */
+  private shadowFrame(): void {
+    if (!this.shadows) return;
+    const m = this.moon;
+    if (this.map.terrain) {
+      m.orthoLeft = m.orthoBottom = -75;
+      m.orthoRight = m.orthoTop = 75;
+      m.shadowMaxZ = 420;
+    } else {
+      m.orthoLeft = -95;
+      m.orthoRight = 95;
+      m.orthoTop = 40;
+      m.orthoBottom = -40;
+      m.shadowMaxZ = 260;
+    }
+  }
+
   /** After Stage.loadMap: re-target ocean/ground and the shadow caster list. */
   setMap(map: MapDef, casters: () => Mesh[]): void {
     this.map = map;
     this.applyEnv(map);
+    this.shadowFrame();
     const sm = this.shadows?.getShadowMap();
     if (this.shadows && sm) {
       sm.renderList = [];
@@ -295,6 +404,7 @@ export class Atmosphere {
     this.moon.orthoBottom = -40;
     for (const m of casters()) sg.addShadowCaster(m, false);
     this.shadows = sg;
+    this.shadowFrame();
   }
 
   setVariant(v: MapVariant): void {
@@ -321,12 +431,11 @@ export class Atmosphere {
     sm.setColor3('sunCol', c3(v.sky.sun));
     sm.setColor3('fogCol', c3(v.fog.color));
     sm.setVector3('sunDir', this.moon.direction.scale(-1));
-    sm.setFloat('clouds', v.rain > 0 ? 0.9 : v.id === 'overcast_day' ? 0.8 : v.id === 'fog_dawn' ? 0.55 : 0.35);
+    sm.setFloat('clouds', v.clouds ?? (v.rain > 0 ? 0.9 : v.id === 'overcast_day' ? 0.8 : v.id === 'fog_dawn' ? 0.55 : 0.35));
     sm.setFloat('wind', v.wind);
     sm.setFloat('fogAmt', Math.min(1, v.fog.density * 35));
     sm.setFloat('flash', 0);
-    if (this.waterMat) {
-      const wm = this.waterMat;
+    for (const wm of this.waterMats) {
       const fog = c3(v.fog.color);
       wm.setColor3('deep', c3(v.sky.top).scale(0.25).add(new Color3(0.01, 0.03, 0.04)));
       wm.setColor3('shallow', c3(v.sky.horizon).scale(0.35).add(new Color3(0.0, 0.04, 0.05)));
@@ -335,7 +444,8 @@ export class Atmosphere {
       wm.setColor3('fogCol', fog);
       wm.setColor3('skyCol', c3(v.sky.horizon));
       wm.setFloat('fogDensity', v.fog.density);
-      wm.setFloat('waves', v.waves);
+      wm.setFloat('waves', wm === this.inlandMat ? v.waves * 0.08 : v.waves);
+      wm.setColor3('lagoon', c3(v.sky.horizon).scale(0.22).add(new Color3(0.02, 0.2, 0.2)));
     }
     if (this.rain) {
       if (v.rain > 0) {
@@ -357,19 +467,26 @@ export class Atmosphere {
     const v = this.variant;
     // horizon rocking (the ship is static for fair collision; the world moves around it)
     const w = v?.waves ?? 0.5;
-    this.horizon.rotation.z = Math.sin(this.time * 0.31) * 0.012 * w;
-    this.horizon.rotation.x = Math.sin(this.time * 0.19 + 1.3) * 0.007 * w;
-    this.horizon.position.y = Math.sin(this.time * 0.43) * 0.25 * w;
+    this.horizon.rotation.z = Math.sin(this.time * 0.31) * 0.012 * w * this.rock;
+    this.horizon.rotation.x = Math.sin(this.time * 0.19 + 1.3) * 0.007 * w * this.rock;
+    this.horizon.position.y = Math.sin(this.time * 0.43) * 0.25 * w * this.rock;
     this.skyMat.setFloat('time', this.time);
-    if (this.waterMat) {
-      this.waterMat.setFloat('time', this.time);
-      this.waterMat.setVector3('cameraPos', camPos);
-      this.waterMat.setFloat('flash', this.flash);
+    for (const wm of this.waterMats) {
+      wm.setFloat('time', this.time);
+      wm.setVector3('cameraPos', camPos);
+      wm.setFloat('flash', this.flash);
     }
-    if (this.water) {
-      // keep the water grid centred under the camera for detail where it matters (snap to avoid swimming)
-      this.water.position.x = Math.round(camPos.x / 20) * 20;
-      this.water.position.z = Math.round(camPos.z / 20) * 20;
+    // keep the water grid centred under the camera for detail where it matters (snap to avoid swimming)
+    for (const wmesh of [this.water, this.openSea]) {
+      if (!wmesh) continue;
+      wmesh.position.x = Math.round(camPos.x / 20) * 20;
+      wmesh.position.z = Math.round(camPos.z / 20) * 20;
+    }
+    // terrain maps: the shadow box follows the camera (snapped, so shadow edges do not crawl)
+    if (this.shadows && this.map.terrain) {
+      const d = this.moon.direction;
+      const sx = Math.round(camPos.x / 4) * 4, sy = Math.round(camPos.y / 4) * 4, sz = Math.round(camPos.z / 4) * 4;
+      this.moon.position.set(sx - d.x * 200, sy - d.y * 200, sz - d.z * 200);
     }
     // lightning
     if (v?.lightning) {

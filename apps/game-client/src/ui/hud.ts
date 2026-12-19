@@ -178,9 +178,85 @@ export class Hud {
     root.appendChild(this.el);
   }
 
-  setMinimap(img: { canvas: HTMLCanvasElement; scale: number; ox: number; oz: number }): void {
-    this.mmImage = img;
+  // ------------------------------------------------------------------ full-screen map (large maps)
+  private bigEl: HTMLElement | null = null;
+  private bigCv: HTMLCanvasElement | null = null;
+  private bigBase: HTMLCanvasElement | null = null;
+  private bigK = 1;
+  private bigO = { x: 0, z: 0, h: 0 };
+  bigMapOpen = false;
+
+  /**
+   * Builds the full-screen map once: the relief image turned north-up, with names drawn by
+   * `labels` (given canvas coordinates for world x and z, and the canvas size in px).
+   */
+  setBigMap(img: { canvas: HTMLCanvasElement; scale: number; ox: number; oz: number }, title: string, labels: (ctx: CanvasRenderingContext2D, X: (x: number) => number, Z: (z: number) => number, px: number) => void): void {
+    const W = img.canvas.width, H = img.canvas.height;
+    const base = document.createElement('canvas');
+    base.width = W;
+    base.height = H;
+    const ctx = base.getContext('2d')!;
+    ctx.save();
+    ctx.translate(0, H);
+    ctx.scale(1, -1);
+    ctx.drawImage(img.canvas, 0, 0);
+    ctx.restore();
+    this.bigK = img.scale;
+    this.bigO = { x: img.ox, z: img.oz, h: H };
+    labels(ctx, (x) => (x - img.ox) * img.scale, (z) => H - (z - img.oz) * img.scale, W);
+    this.bigBase = base;
+    this.bigCv = h('canvas', { width: W, height: H });
+    this.bigEl = h('div', { class: 'bigmap', style: { display: 'none' } },
+      h('div', { class: 'frame' }, this.bigCv, h('div', { class: 'cap' }, h('b', {}, title), h('span', {}, 'M / MAP to close'))));
+    this.el.appendChild(this.bigEl);
   }
+
+  get hasBigMap(): boolean {
+    return !!this.bigEl;
+  }
+
+  showBigMap(open: boolean): void {
+    if (!this.bigEl) return;
+    this.bigMapOpen = open;
+    this.bigEl.style.display = open ? '' : 'none';
+  }
+
+  /** Redraws the player marker (north-up; yaw 0 faces north). */
+  drawBigMap(x: number, z: number, yaw: number, marks: { x: number; z: number; kind: 'friend' | 'enemy' | 'obj' }[] = []): void {
+    if (!this.bigMapOpen || !this.bigCv || !this.bigBase) return;
+    const ctx = this.bigCv.getContext('2d')!;
+    ctx.drawImage(this.bigBase, 0, 0);
+    const X = (v: number) => (v - this.bigO.x) * this.bigK, Z = (v: number) => this.bigO.h - (v - this.bigO.z) * this.bigK;
+    const u = this.bigCv.width / 300;
+    for (const m of marks) {
+      ctx.fillStyle = m.kind === 'enemy' ? '#ff4d4d' : m.kind === 'obj' ? '#ffd15a' : '#4aa8ff';
+      ctx.beginPath();
+      ctx.arc(X(m.x), Z(m.z), u * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.save();
+    ctx.translate(X(x), Z(z));
+    ctx.rotate(yaw);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+    ctx.lineWidth = u * 0.7;
+    ctx.beginPath();
+    ctx.moveTo(0, -u * 5);
+    ctx.lineTo(u * 3.4, u * 3.6);
+    ctx.lineTo(0, u * 1.6);
+    ctx.lineTo(-u * 3.4, u * 3.6);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /** `range`: metres from the centre to the edge (the island needs far more than an arena). */
+  setMinimap(img: { canvas: HTMLCanvasElement; scale: number; ox: number; oz: number }, range = 42): void {
+    this.mmImage = img;
+    this.mmRange = range;
+  }
+  private mmRange = 42;
 
   setVisible(v: boolean): void {
     this.el.style.display = v ? '' : 'none';
@@ -419,7 +495,7 @@ export class Hud {
   private drawMinimap(f: HudFrame): void {
     const ctx = this.mmCtx;
     const S = 256;
-    const range = 42; // metres radius
+    const range = this.mmRange; // metres radius
     const k = S / 2 / range;
     const cy = Math.cos(f.yaw), sy = Math.sin(f.yaw);
     const toScreen = (x: number, z: number): [number, number] => {

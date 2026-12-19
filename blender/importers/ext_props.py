@@ -35,6 +35,7 @@ SEDAN = "transport-collection-hd-executive-sedan-cfa7dfcf.glb"
 VAN = "transport-collection-hd-panel-van-76d0553e.glb"
 SUV = "transport-collection-hd-touring-suv-f8566c14.glb"
 FPS = "fps-weapon-set-and-firing-range-"
+WILD = "wipe-day-survival-island-"
 
 # (prop type, source file, body paint as sRGB hex or None to keep)
 PROPS = [
@@ -47,6 +48,17 @@ PROPS = [
     ("helmet", FPS + "ballistic-helmet-ecff617d.glb", None),
     ("plate_carrier", FPS + "plate-carrier-beeb0c3c.glb", None),
     ("backpack", FPS + "backpack-cfdca16b.glb", None),
+    # Meridian Island vegetation and rocks (the client draws them as tinted thin instances)
+    ("tree_pine", WILD + "pine-tree-dfc88d2b.glb", None),
+    ("tree_broad", WILD + "birch-tree-e0a47b23.glb", None),
+    ("tree_dead", WILD + "dead-tree-c66812b4.glb", None),
+    ("rock", WILD + "boulder-15612e36.glb", None),
+    ("rock_small", WILD + "boulder-small-b17bb08b.glb", None),
+    ("rock_shore", WILD + "shoreline-rock-15780204.glb", None),
+    ("bush", WILD + "berry-bush-0694adfc.glb", None),
+    ("grass_clump", WILD + "tall-grass-clump-99fa2311.glb", None),
+    ("log", WILD + "fallen-log-94c04ea8.glb", None),
+    ("stump", WILD + "tree-stump-8a1f9d3f.glb", None),
 ]
 
 

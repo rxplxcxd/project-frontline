@@ -1,5 +1,5 @@
 {
- "bytes": 1186560,
+ "bytes": 1327084,
  "assets": {
   "car_sedan": {
    "source": "transport-collection-hd-executive-sedan-cfa7dfcf.glb",
@@ -125,6 +125,146 @@
     0.19,
     0.16,
     0.48
+   ]
+  },
+  "tree_pine": {
+   "source": "wipe-day-survival-island-pine-tree-dfc88d2b.glb",
+   "tris": 132,
+   "min": [
+    -1.35,
+    -1.35,
+    0.0
+   ],
+   "max": [
+    1.35,
+    1.35,
+    6.0
+   ]
+  },
+  "tree_broad": {
+   "source": "wipe-day-survival-island-birch-tree-e0a47b23.glb",
+   "tris": 440,
+   "min": [
+    -2.019,
+    -2.185,
+    0.0
+   ],
+   "max": [
+    1.683,
+    2.508,
+    5.297
+   ]
+  },
+  "tree_dead": {
+   "source": "wipe-day-survival-island-dead-tree-c66812b4.glb",
+   "tris": 300,
+   "min": [
+    -1.263,
+    -1.487,
+    0.0
+   ],
+   "max": [
+    1.13,
+    1.629,
+    4.48
+   ]
+  },
+  "rock": {
+   "source": "wipe-day-survival-island-boulder-15612e36.glb",
+   "tris": 164,
+   "min": [
+    -1.086,
+    -0.997,
+    0.0
+   ],
+   "max": [
+    1.045,
+    1.28,
+    1.68
+   ]
+  },
+  "rock_small": {
+   "source": "wipe-day-survival-island-boulder-small-b17bb08b.glb",
+   "tris": 164,
+   "min": [
+    -0.488,
+    -0.546,
+    -0.0
+   ],
+   "max": [
+    0.566,
+    0.602,
+    0.897
+   ]
+  },
+  "rock_shore": {
+   "source": "wipe-day-survival-island-shoreline-rock-15780204.glb",
+   "tris": 258,
+   "min": [
+    -0.74,
+    -1.011,
+    0.0
+   ],
+   "max": [
+    0.799,
+    1.205,
+    0.89
+   ]
+  },
+  "bush": {
+   "source": "wipe-day-survival-island-berry-bush-0694adfc.glb",
+   "tris": 494,
+   "min": [
+    -0.445,
+    -0.516,
+    0.0
+   ],
+   "max": [
+    0.446,
+    0.606,
+    0.801
+   ]
+  },
+  "grass_clump": {
+   "source": "wipe-day-survival-island-tall-grass-clump-99fa2311.glb",
+   "tris": 216,
+   "min": [
+    -0.458,
+    -0.593,
+    0.0
+   ],
+   "max": [
+    0.561,
+    0.664,
+    1.128
+   ]
+  },
+  "log": {
+   "source": "wipe-day-survival-island-fallen-log-94c04ea8.glb",
+   "tris": 148,
+   "min": [
+    -0.34,
+    -1.6,
+    0.0
+   ],
+   "max": [
+    0.484,
+    1.63,
+    0.589
+   ]
+  },
+  "stump": {
+   "source": "wipe-day-survival-island-tree-stump-8a1f9d3f.glb",
+   "tris": 160,
+   "min": [
+    -0.414,
+    -0.395,
+    -0.0
+   ],
+   "max": [
+    0.414,
+    0.42,
+    0.55
    ]
   }
  }
