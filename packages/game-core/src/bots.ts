@@ -2,6 +2,7 @@ import { clamp, dampAngle, pitchTo, rng, vdist, vdist2d, wrapAngle, yawTo, type 
 import { eyeHeight, Stance } from './movement.js';
 import { LinkType } from './nav.js';
 import type { Match, PlayerState } from './match.js';
+import { targetPoints } from './combat.js';
 
 export type DifficultyId = 'recruit' | 'regular' | 'veteran' | 'elite' | 'specialist';
 
@@ -176,11 +177,9 @@ export class BotBrain {
     let desiredPitch = 0;
     if (this.state === 'engage' && tgt) {
       const dist = vdist(tgt.move.pos, p.move.pos);
-      const aimPt = {
-        x: tgt.move.pos.x + tgt.move.vel.x * 0.05,
-        y: tgt.move.pos.y + (this.aimHead ? tgt.move.height - 0.17 : tgt.move.height * 0.66),
-        z: tgt.move.pos.z + tgt.move.vel.z * 0.05,
-      };
+      const tp = targetPoints(tgt.move.pos, tgt.move.height, tgt.move.stance === Stance.Prone ? tgt.yaw : null);
+      const base = this.aimHead ? tp.head : tp.chest;
+      const aimPt = { x: base.x + tgt.move.vel.x * 0.05, y: base.y, z: base.z + tgt.move.vel.z * 0.05 };
       desiredYaw = yawTo(eye, aimPt);
       desiredPitch = pitchTo(eye, aimPt);
       // errors decay while tracking
@@ -333,8 +332,7 @@ export class BotBrain {
       const inFov = d < 3.5 || (dx * fx + dz * fz) / Math.max(0.01, d) > fov;
       let visible = false;
       if (inFov) {
-        const head = { x: o.move.pos.x, y: o.move.pos.y + o.move.height - 0.2, z: o.move.pos.z };
-        const chest = { x: o.move.pos.x, y: o.move.pos.y + o.move.height * 0.6, z: o.move.pos.z };
+        const { head, chest } = targetPoints(o.move.pos, o.move.height, o.move.stance === Stance.Prone ? o.yaw : null);
         visible = m.los(eye, chest) || m.los(eye, head);
         if (visible) this.aimHead = !m.los(eye, chest) || this.rnd() < this.d.headshot;
       }

@@ -5,10 +5,14 @@
  *   npm run build && npm run test:touch
  *   URL=http://localhost:5173/ npm run test:touch
  *
- * Covers: touch detection + on-screen controls, touch-only menu navigation, floating
- * move stick, look drag, fire button (also while moving = two simultaneous touches),
- * crouch toggle, jump clearing crouch, reload, pause button, layout (no control off
- * screen or overlapping another), overlays not swallowing touches meant for the game.
+ * Covers: touch detection + on-screen controls, touch-only menu navigation, the layout
+ * editor (five slots, drag, corner-handle resize, opacity, hide, per-button reset, overlap
+ * warning, presets, test mode with several fingers, save), floating move stick, look drag,
+ * fire button (also while moving = two simultaneous touches), Smart Aim-on-Fire, manual aim
+ * surviving fire, weapon pills, crouch / prone toggles, crawling, melee cooldown ring,
+ * context button hidden, five fingers at once, pinch not zooming the page, UI sound samples,
+ * reload, pause button, layout (no control off screen or overlapping another), overlays not
+ * swallowing touches meant for the game.
  * Writes screenshots + touch-report.json to tests/browser/out/.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -106,24 +110,80 @@ try {
   });
   check('Deploy button and every mode card visible without scrolling', fold.deploy && fold.modes === fold.total, JSON.stringify(fold));
 
-  // touch layout editor: drag JUMP 20 px right and down, make it one step larger, save
+  // layout editor (Settings → Controls → Touch → Edit layout)
   await page.locator('.menu-nav button:has-text("Settings")').tap();
   await sleep(500);
   await page.locator('.settings-tabs button:has-text("Controls")').tap();
   await sleep(400);
-  await page.locator('.set-row button:has-text("Customize")').tap();
-  await sleep(400);
-  check('touch layout editor opens', !!(await page.$('.touch-editor')));
+  await page.locator('.ctl-sections button:has-text("Touch")').tap();
+  await sleep(300);
+  await page.locator('.set-row button:has-text("Edit layout")').tap();
+  await sleep(500);
+  const ed = await page.evaluate(() => ({ open: !!document.querySelector('.touch-editor'), slots: document.querySelectorAll('.touch-editor .te-slot').length, safe: !!document.querySelector('.touch-editor .te-safe'), stick: !!document.querySelector('.touch-editor .te-stick') }));
+  check('layout editor opens with five layouts, the move stick and the safe area', ed.open && ed.slots === 5 && ed.safe && ed.stick, JSON.stringify(ed));
+  // drag JUMP 10 px right and 8 px up, then grow it with the corner handle
   const j = await centre('.touch-editor .tbtn[data-id="jump"]');
   await down(7, j.x, j.y);
-  await move(7, j.x + 20, j.y + 20);
+  await move(7, j.x + 10, j.y - 8);
   await up(7);
-  await page.locator('.touch-editor button[aria-label="Larger"]').tap();
-  await shot('t01b-touch-editor');
+  const hd = await centre('.touch-editor .te-handle');
+  await down(7, hd.x, hd.y);
+  await move(7, hd.x + 6, hd.y - 6);
+  await up(7);
+  // opacity slider of the selected button
+  await page.evaluate(() => {
+    const r = [...document.querySelectorAll('.touch-editor .te-inspect .te-range')].find((x) => /opacity/i.test(x.textContent)).querySelector('input');
+    r.value = '0.6';
+    r.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  // hide INSPECT
+  await tapBtn('.touch-editor .tbtn[data-id="inspect"]');
+  await page.locator('.touch-editor .te-inspect .te-check:has-text("Visible") input').tap();
+  // overlap: RELOAD onto FIRE shows a warning; the per-button reset puts it back
+  const rl = await centre('.touch-editor .tbtn[data-id="reload"]');
+  const fc = await centre('.touch-editor .tbtn[data-id="fire"]');
+  await down(7, rl.x, rl.y);
+  await move(7, fc.x - 10, fc.y);
+  await up(7);
+  await sleep(100);
+  const warn = await page.evaluate(() => ({ warn: document.querySelector('.touch-editor .te-status').classList.contains('warn'), clash: document.querySelector('.touch-editor .tbtn[data-id="fire"]').classList.contains('clash'), text: document.querySelector('.touch-editor .te-status').textContent }));
+  await shot('t01b-touch-editor-overlap');
+  await page.locator('.touch-editor .te-inspect button:has-text("Reset")').tap();
+  await sleep(100);
+  const cleared = await page.evaluate(() => !document.querySelector('.touch-editor .te-status').classList.contains('warn'));
+  check('editor warns about overlapping buttons and a reset clears it', warn.warn && warn.clash && cleared, `${warn.text.slice(0, 70)} · cleared ${cleared}`);
+  // second layout from the 4-finger preset; then back to layout 1
+  await page.locator('.touch-editor .te-slot:has-text("2")').tap();
+  await page.selectOption('.touch-editor .te-preset', 'four');
+  await sleep(150);
+  const jump4 = await page.evaluate(() => document.querySelector('.touch-editor .tbtn[data-id="jump"]').getBoundingClientRect().top);
+  await shot('t01c-touch-editor-4finger');
+  await page.locator('.touch-editor .te-slot:has-text("1")').tap();
+  await sleep(150);
+  // test mode: three fingers, one on FIRE and one on AIM
+  await page.locator('.touch-editor button:has-text("Test")').tap();
+  await sleep(200);
+  const tf = await centre('.touch-editor .tbtn[data-id="fire"]');
+  const ta = await centre('.touch-editor .tbtn[data-id="ads"]');
+  await down(11, tf.x, tf.y);
+  await down(12, ta.x, ta.y);
+  await down(13, W * 0.2, H * 0.7);
+  await sleep(150);
+  const testTxt = await page.evaluate(() => document.querySelector('.touch-editor .te-testbar').textContent);
+  await shot('t01d-touch-editor-test');
+  await up(13);
+  await up(12);
+  await up(11);
+  await page.locator('.touch-editor .te-testbar button:has-text("Done")').tap();
+  check('editor test mode counts fingers and lights the buttons under them', /3 fingers/.test(testTxt) && /Fire/.test(testTxt) && /Aim/.test(testTxt), testTxt);
   await page.locator('.touch-editor button:has-text("Save")').tap();
   await sleep(300);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('frontline.settings.v1') || '{}').touchCustom?.jump);
-  check('editor saves a moved and resized button', !!saved && Math.abs(saved.r - 20) < 3 && Math.abs(saved.b - 20) < 3 && saved.s > 1.05, JSON.stringify(saved));
+  const saved = await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('frontline.settings.v1') || '{}');
+    return { slot: s.touchSlot, j: s.touchLayouts?.[0]?.btn?.jump, insp: s.touchLayouts?.[0]?.btn?.inspect?.on, rl: s.touchLayouts?.[0]?.btn?.reload, j2: s.touchLayouts?.[1]?.btn?.jump?.y };
+  });
+  check('editor saves move, resize, opacity and visibility in layout 1', saved.slot === 0 && saved.j && Math.abs(saved.j.x - 36) <= 2 && Math.abs(saved.j.y - 60) <= 2 && saved.j.s > 1.05 && Math.abs(saved.j.o - 0.6) < 0.01 && saved.insp === false && saved.rl.x === 194 && saved.rl.y === 104, JSON.stringify(saved));
+  check('layout 2 saved from the 4-finger preset (jump moved up for the index finger)', saved.j2 > 150 && jump4 < H / 2, `jump y ${saved.j2}, top ${Math.round(jump4)} px`);
 
   await page.locator('.menu-nav button:has-text("Play")').tap();
   await sleep(500);
@@ -145,7 +205,7 @@ try {
   // layout: every control on screen, none overlapping another, none over the ammo readout
   const layout = await page.evaluate(() => {
     const r = (el) => el.getBoundingClientRect();
-    const btns = [...document.querySelectorAll('.touch .tbtn')].map((el) => ({ n: el.textContent, b: r(el) }));
+    const btns = [...document.querySelectorAll('.touch .tbtn')].filter((el) => getComputedStyle(el).display !== 'none').map((el) => ({ n: el.dataset.id, b: r(el) }));
     const off = btns.filter(({ b }) => b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight).map((x) => x.n);
     const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const overlaps = [];
@@ -164,13 +224,14 @@ try {
   });
   check('touch buttons all on screen', layout.off.length === 0, layout.off.join(', '));
   const sizes = await page.evaluate(() => {
-    const all = [...document.querySelectorAll('.touch .tbtn')].map((el) => ({ n: el.textContent, b: el.getBoundingClientRect() }));
+    const all = [...document.querySelectorAll('.touch .tbtn')].filter((el) => getComputedStyle(el).display !== 'none').map((el) => ({ n: el.dataset.id, b: el.getBoundingClientRect() }));
     const small = all.filter(({ b }) => b.width < 44 || b.height < 44).map((x) => `${x.n} ${Math.round(x.b.width)}×${Math.round(x.b.height)}`);
-    const jb = document.querySelector('.touch .tbtn[data-id="jump"]').getBoundingClientRect();
-    return { small, jump: { right: Math.round(innerWidth - jb.right), bottom: Math.round(innerHeight - jb.bottom), d: Math.round(jb.width) } };
+    const je = document.querySelector('.touch .tbtn[data-id="jump"]');
+    const jb = je.getBoundingClientRect();
+    return { small, inspect: !!document.querySelector('.touch .tbtn[data-id="inspect"]'), jump: { cx: Math.round(innerWidth - (jb.left + jb.width / 2)), cy: Math.round(innerHeight - (jb.top + jb.height / 2)), d: Math.round(jb.width), op: Number(getComputedStyle(je).opacity).toFixed(2) } };
   });
   check('every touch control is at least 44×44 px', sizes.small.length === 0, sizes.small.join(', '));
-  check('custom touch layout applied in match', Math.abs(sizes.jump.right - 20) <= 2 && Math.abs(sizes.jump.bottom - 20) <= 2 && sizes.jump.d >= 66, JSON.stringify(sizes.jump));
+  check('custom touch layout applied in match (position, size, opacity, hidden button)', Math.abs(sizes.jump.cx - 36) <= 2 && Math.abs(sizes.jump.cy - 60) <= 2 && sizes.jump.d >= 66 && Math.abs(sizes.jump.op - 0.85 * 0.6) < 0.03 && !sizes.inspect, JSON.stringify(sizes));
   check('touch buttons do not overlap each other', layout.overlaps.length === 0, layout.overlaps.join(', '));
   check('HUD readouts not covered by touch controls', layout.covered.length === 0, layout.covered.join(', '));
 
@@ -262,6 +323,92 @@ try {
   } else {
     check('reload button starts a reload', true, `skipped: alive ${s6.alive}, reloading ${s6.reloading}, mag ${s6.mag}`);
   }
+
+  // ---------------------------------------------------------------- new control checks
+  const g = (fn) => page.evaluate(fn);
+  const waitT = (fn, arg, ms = 3000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true).catch(() => false);
+  await waitT(() => !window.__frontline.game.me.weapons[window.__frontline.game.me.current].reloading, null, 8000);
+  // Smart Aim-on-Fire (on by default for touch): firing raises the sights, release drops them
+  const fz = await centre('.touch .tbtn.fire');
+  await down(3, fz.x, fz.y);
+  const aofUp = await waitT(() => window.__frontline.game.me.adsT > 0.6 && window.__frontline.game.lastAim.source === 'fire', null, 2000);
+  await up(3);
+  const aofDown = await waitT(() => window.__frontline.game.me.adsT < 0.25, null, 2000);
+  check('Aim-on-Fire: fire raises the sights, release returns to the hip', aofUp && aofDown, JSON.stringify({ aofUp, aofDown }));
+  // manual aim (toggle) survives firing
+  await tapBtn('.touch .tbtn[data-id="ads"]');
+  const manUp = await waitT(() => window.__frontline.game.me.adsT > 0.85, null, 2000);
+  const fz2 = await centre('.touch .tbtn.fire');
+  await down(3, fz2.x, fz2.y);
+  await sleep(350);
+  await up(3);
+  await sleep(600);
+  const manKept = await g(() => ({ adsT: window.__frontline.game.me.adsT, src: window.__frontline.game.lastAim.source, lit: document.querySelector('.touch .tbtn[data-id="ads"]').classList.contains('on') }));
+  await tapBtn('.touch .tbtn[data-id="ads"]');
+  const manOff = await waitT(() => window.__frontline.game.me.adsT < 0.25, null, 2000);
+  check('manual aim stays up after firing; aim button toggles it off', manUp && manKept.adsT > 0.85 && manKept.src === 'manual' && manKept.lit && manOff, JSON.stringify({ manUp, ...manKept, manOff }));
+  // weapon pills: names and ammo, tap to switch
+  const pills = await g(() => [...document.querySelectorAll('.touch .tbtn.pill')].map((el) => ({ id: el.dataset.id, n: el.querySelector('.sn').textContent, a: el.querySelector('.sa').textContent, on: el.classList.contains('active') })));
+  await tapBtn('.touch .tbtn[data-id="slot2"]');
+  const sw2 = await waitT(() => window.__frontline.game.me.current === 1, null, 2500);
+  await tapBtn('.touch .tbtn[data-id="slot1"]');
+  const sw1 = await waitT(() => window.__frontline.game.me.current === 0, null, 2500);
+  check('weapon pills show name, fire mode and ammo and switch weapons', pills.length === 2 && pills[0].on && /\d+ \/ \d+/.test(pills[0].a) && /·/.test(pills[0].n) && sw2 && sw1, JSON.stringify(pills));
+  // prone: toggle down, crawl, toggle up
+  await waitT(() => window.__frontline.game.me.alive, null, 8000);
+  await tapBtn('.touch .tbtn[data-id="prone"]');
+  const proneOn = await waitT(() => window.__frontline.game.me.move.stance === 3, null, 2000);
+  const pz0 = (await state()).pos;
+  await down(1, stick.x, stick.y);
+  await move(1, stick.x, stick.y - 50);
+  await sleep(1500);
+  await up(1);
+  const pz1 = (await state()).pos;
+  const crawl = Math.hypot(pz1.x - pz0.x, pz1.z - pz0.z);
+  const proneLit = await g(() => document.querySelector('.touch .tbtn[data-id="prone"]').classList.contains('on'));
+  await shot('t04b-prone');
+  await tapBtn('.touch .tbtn[data-id="prone"]');
+  const proneOff = await waitT(() => window.__frontline.game.me.move.stance === 0, null, 2000);
+  check('prone button: lie down, crawl slowly, stand back up', proneOn && proneLit && crawl > 0.3 && crawl < 2.5 && proneOff, JSON.stringify({ proneOn, proneLit, crawl: crawl.toFixed(2), proneOff }));
+  // melee: one strike, cooldown ring on the button
+  await tapBtn('.touch .tbtn[data-id="melee"]');
+  const melee = await g(() => ({ cd: window.__frontline.game.me.meleeNext - window.__frontline.game.session.time, ring: document.querySelector('.touch .tbtn[data-id="melee"]').classList.contains('cooling') }));
+  check('melee button strikes and shows its cooldown ring', melee.cd > 0.2 && melee.ring, JSON.stringify(melee));
+  // context button: hidden away from ladders and ziplines
+  const ctxHidden = await g(() => document.querySelector('.touch .tbtn[data-id="interact"]')?.classList.contains('hidden'));
+  check('context (USE) button hidden when nothing to use is near', ctxHidden === true, String(ctxHidden));
+  // five fingers at once: move, look, fire, aim and jump
+  await waitT(() => window.__frontline.game.me.alive && !window.__frontline.game.me.weapons[window.__frontline.game.me.current].reloading, null, 8000);
+  const f0 = await state();
+  const pf = await centre('.touch .tbtn.fire');
+  const pa = await centre('.touch .tbtn[data-id="ads"]');
+  const pj = await centre('.touch .tbtn[data-id="jump"]');
+  await down(1, stick.x, stick.y);
+  await move(1, stick.x + 30, stick.y - 45, 3);
+  await down(2, W * 0.52, H * 0.4);
+  await down(3, pf.x, pf.y);
+  await down(4, pa.x, pa.y);
+  await down(5, pj.x, pj.y);
+  await move(2, W * 0.52 + 90, H * 0.4, 5);
+  await sleep(1200);
+  const five = await g(() => ({ fingers: document.querySelectorAll('.touch .tbtn.press').length, ads: window.__frontline.game.lastAim.ads }));
+  await up(5);
+  await up(4);
+  await up(3);
+  await up(2);
+  await up(1);
+  const f1 = await state();
+  check('five fingers at once: move, look, fire, aim and jump together', Math.hypot(f1.pos.x - f0.pos.x, f1.pos.z - f0.pos.z) > 0.3 && Math.abs(f1.yaw - f0.yaw) > 0.05 && f1.shots > f0.shots && five.fingers >= 3, JSON.stringify({ moved: Math.hypot(f1.pos.x - f0.pos.x, f1.pos.z - f0.pos.z).toFixed(2), dyaw: (f1.yaw - f0.yaw).toFixed(2), shots: f1.shots - f0.shots, ...five }));
+  // pinch on the game must not zoom the page
+  await down(1, W * 0.45, H * 0.5);
+  await down(2, W * 0.55, H * 0.5);
+  await move(2, W * 0.75, H * 0.5, 4);
+  await up(2);
+  await up(1);
+  const zoom = await g(() => ({ scale: window.visualViewport?.scale ?? 1, scrollX, scrollY }));
+  check('pinching the game does not zoom or scroll the page', zoom.scale === 1 && zoom.scrollX === 0 && zoom.scrollY === 0, JSON.stringify(zoom));
+  const samples = await g(() => document.documentElement.dataset.uiSamples);
+  check('interface sound samples loaded (CC0 Kenney)', samples === '11/11', String(samples));
 
   // pause button
   await tapBtn('.touch .tbtn[data-id="pause"]');

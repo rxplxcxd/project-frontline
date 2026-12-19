@@ -7,6 +7,59 @@ export interface HitTarget {
   pos: Vec3;
   height: number;
   alive: boolean;
+  /** body yaw while prone: the hitboxes then lie along the ground instead of standing up */
+  prone?: number | null;
+}
+
+/**
+ * Prone hitboxes in the body frame (+z = where the player faces, origin = the player's position).
+ * The head sits just ahead of the position (where the prone camera is), torso and legs trail behind,
+ * matching the lying rig on the client.
+ */
+export const PRONE_BOXES = {
+  head: { x: 0, y: 0.3, z: 0.12, r: 0.15 },
+  torso: { min: { x: -0.24, y: 0, z: -0.62 }, max: { x: 0.24, y: 0.36, z: 0.0 } },
+  legs: { min: { x: -0.22, y: 0, z: -1.5 }, max: { x: 0.22, y: 0.24, z: -0.62 } },
+} as const;
+
+/** Where to aim at a player (bots, assists): head and chest centres, prone players lying along their yaw. */
+export function targetPoints(pos: Vec3, height: number, prone: number | null): { head: Vec3; chest: Vec3 } {
+  if (prone == null) {
+    return { head: { x: pos.x, y: pos.y + height - 0.17, z: pos.z }, chest: { x: pos.x, y: pos.y + height * 0.62, z: pos.z } };
+  }
+  const fx = Math.sin(prone), fz = Math.cos(prone);
+  const H = PRONE_BOXES.head;
+  return {
+    head: { x: pos.x + fx * H.z, y: pos.y + H.y, z: pos.z + fz * H.z },
+    chest: { x: pos.x - fx * 0.3, y: pos.y + 0.2, z: pos.z - fz * 0.3 },
+  };
+}
+
+/** Ray vs prone hitboxes: the ray goes into the body frame, then the same sphere / slab tests. */
+export function rayProne(o: Vec3, d: Vec3, p: Vec3, yaw: number, maxT: number): PlayerHit | null {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  // world -> body: x' = x cos - z sin, z' = x sin + z cos (forward (sin, cos) maps to +z)
+  const rx = o.x - p.x, rz = o.z - p.z;
+  const lo = { x: rx * c - rz * s, y: o.y - p.y, z: rx * s + rz * c };
+  const ld = { x: d.x * c - d.z * s, y: d.y, z: d.x * s + d.z * c };
+  // broad phase: 1.8 m around the body's middle
+  const mx = lo.x, mz = lo.z + 0.6;
+  const along = mx * ld.x + mz * ld.z;
+  if (mx * mx + mz * mz - (along * along) / Math.max(1e-9, ld.x * ld.x + ld.z * ld.z) > 1.8 * 1.8 && Math.abs(ld.y) < 0.95) return null;
+  let best: PlayerHit | null = null;
+  const H = PRONE_BOXES.head;
+  const ox = lo.x - H.x, oy = lo.y - H.y, oz = lo.z - H.z;
+  const b = ox * ld.x + oy * ld.y + oz * ld.z;
+  const disc = b * b - (ox * ox + oy * oy + oz * oz - H.r * H.r);
+  if (disc >= 0) {
+    const t = -b - Math.sqrt(disc);
+    if (t > 0 && t < maxT) best = { id: '', zone: 'head', t };
+  }
+  const tr = raySlab(lo, ld, PRONE_BOXES.torso.min, PRONE_BOXES.torso.max, best ? best.t : maxT);
+  if (tr && tr.t > 0) best = { id: '', zone: 'torso', t: tr.t };
+  const lr = raySlab(lo, ld, PRONE_BOXES.legs.min, PRONE_BOXES.legs.max, best ? best.t : maxT);
+  if (lr && lr.t > 0) best = { id: '', zone: 'legs', t: lr.t };
+  return best;
 }
 
 export interface PlayerHit {
@@ -80,7 +133,7 @@ export function traceShot(world: CollisionWorld, origin: Vec3, dir: Vec3, range:
     let best: PlayerHit | null = null;
     for (const tg of targets) {
       if (!tg.alive || tg.id === shooterId) continue;
-      const ph = rayPlayer(o, dir, tg.pos, tg.height, best ? best.t : wallT);
+      const ph: PlayerHit | null = tg.prone != null ? rayProne(o, dir, tg.pos, tg.prone, best ? best.t : wallT) : rayPlayer(o, dir, tg.pos, tg.height, best ? best.t : wallT);
       if (ph) best = { ...ph, id: tg.id };
     }
     if (best) {
@@ -126,6 +179,8 @@ export interface SpreadContext {
   airborne: boolean;
   bloom: number;
   crouch: boolean;
+  /** Lying prone (steadier than crouching). */
+  prone?: boolean;
   sliding: boolean;
 }
 
@@ -135,6 +190,7 @@ export function currentSpread(w: WeaponDef, c: SpreadContext): number {
   s += w.spread.moveAdd * c.moving * (1 - c.ads * 0.7);
   if (c.airborne) s += w.spread.airAdd;
   if (c.crouch) s *= 0.85;
+  if (c.prone) s *= 0.7;
   if (c.sliding) s += w.spread.moveAdd * 0.5;
   return Math.max(0, s);
 }

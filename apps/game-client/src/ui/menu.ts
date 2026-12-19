@@ -34,7 +34,7 @@ import { CREDITS, LICENSE_URL } from '../content/credits';
 import { audio } from '../audio/audio';
 import { resetProfile, saveProfile, saveSettings, type QualityId, type Settings } from '../core/store';
 import { QUALITY, QUALITY_IDS } from '../engine/quality';
-import { openTouchEditor } from './touchLayout';
+import { buildControlsRows } from './controlsSettings';
 import { renderMinimap } from '../engine/mapRenderer';
 import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
@@ -789,27 +789,11 @@ export function buildSettingsRows(
       if (extra.profile) rows.appendChild(setRow('Callsign', 'Shown on scoreboards and killfeeds.', name));
       slider('fov', 'Field of view', 'Horizontal FOV in first person.', 70, 110, 1, (v) => `${v}°`);
       rows.appendChild(setRow('Default camera', 'Ranked playlists force first person.', seg([['fpp', 'First person'], ['tpp', 'Third person']], st.perspective, (v) => set('perspective', v as 'fpp' | 'tpp'))));
-      tog('toggleAds', 'Toggle aim', 'Tap to aim instead of hold.');
-      tog('toggleCrouch', 'Toggle crouch', 'Tap to crouch instead of hold.');
-      tog('autoSprint', 'Auto sprint', 'Always sprint when moving forward.');
       tog('tutorialHints', 'Hints', 'Contextual tips on the death screen and in menus.');
       break;
     }
     case 'controls':
-      slider('sens', 'Look sensitivity', 'Mouse, touch and stick.', 0.1, 3, 0.05, (v) => v.toFixed(2));
-      slider('adsSens', 'Aim sensitivity', 'Multiplier while aiming (scaled by zoom).', 0.3, 1.5, 0.05, (v) => v.toFixed(2));
-      tog('invertY', 'Invert vertical look', '');
-      slider('touchLayout', 'Touch button size', 'Scales every on-screen button; nothing goes below 44 px.', 0.7, 1.4, 0.05, pct);
-      slider('touchOpacity', 'Touch button opacity', '', 0.3, 1, 0.05, pct);
-      tog('haptics', 'Vibration', 'Short buzz on hits, kills and damage (Android; iPhone browsers cannot vibrate).');
-      rows.appendChild(setRow('Touch layout', st.touchCustom ? 'Custom layout saved.' : 'Default layout.',
-        h('button', { class: 'btn small', onclick: () => openTouchEditor(st, (custom) => { set('touchCustom', custom); toast('Touch layout saved'); }) }, 'Customize'),
-        ...(st.touchCustom ? [h('button', { class: 'btn small', onclick: () => { set('touchCustom', undefined); toast('Touch layout reset'); } }, 'Reset')] : []),
-      ));
-      rows.appendChild(h('div', { style: { padding: '14px 4px', fontSize: '12px', lineHeight: '2.1', color: 'var(--text-dim)' } },
-        ...[['W A S D', 'move'], ['Shift', 'sprint'], ['Space', 'jump / mantle'], ['C / Ctrl', 'crouch · slide while sprinting'], ['LMB', 'fire'], ['RMB', 'aim'], ['R', 'reload'], ['1 / 2 / Q / wheel', 'swap weapon'], ['V', 'first / third person'], ['Tab', 'scoreboard'], ['Esc / P', 'pause']].flatMap(([k, v]) => [h('span', { class: 'kbd' }, k!), ` ${v}   `]),
-        h('br'), 'Gamepads are supported (standard mapping).',
-      ));
+      buildControlsRows(rows, st, set);
       break;
     case 'graphics': {
       const q = seg([['auto', 'Auto'], ...QUALITY_IDS.map((id) => [id, QUALITY[id].label] as [string, string])], st.quality, (v) => set('quality', v as QualityId | 'auto'));
@@ -862,7 +846,7 @@ export function buildSettingsRows(
   }
 }
 
-function setRow(label: string, desc: string, ...ctl: (Node | string)[]): HTMLElement {
+export function setRow(label: string, desc: string, ...ctl: (Node | string)[]): HTMLElement {
   return h('div', { class: 'set-row' }, h('div', {}, h('div', { class: 'lb' }, label), desc ? h('div', { class: 'ds' }, desc) : null), h('div', { class: 'ctl' }, ...ctl));
 }
 

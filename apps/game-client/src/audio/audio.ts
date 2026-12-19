@@ -96,6 +96,7 @@ export class AudioEngine {
     await new Promise((r) => setTimeout(r, 0));
     this.buildBank();
     this.ready = true;
+    void this.loadSamples();
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
   }
@@ -157,6 +158,18 @@ export class AudioEngine {
     this.add('medal2', () => S.medalSting(2));
     this.add('medal3', () => S.medalSting(3));
     this.add('ui_click', () => S.uiClick());
+    // stand-ins until the Kenney interface sounds (CC0, public/audio/ui) are decoded
+    this.add('ui_tick', () => S.uiHover());
+    this.add('ui_select', () => S.uiClick());
+    this.add('ui_back', () => S.uiClick());
+    this.add('ui_drop', () => S.uiClick());
+    this.add('ui_toggle', () => S.uiClick());
+    this.add('ui_switch', () => S.uiClick());
+    this.add('ui_open', () => S.uiHover());
+    this.add('ui_close', () => S.uiHover());
+    this.add('ui_error', () => S.denied());
+    this.add('melee_swing', (i) => S.meleeSwing(700 + i), 2);
+    this.add('melee_hit', (i) => S.meleeHit(720 + i), 2);
     this.add('radio', (i) => S.radioChirp(510 + i), 2);
     this.add('ui_hover', () => S.uiHover());
     this.add('ui_confirm', () => S.uiConfirm());
@@ -174,6 +187,37 @@ export class AudioEngine {
     this.add('trainhorn', (i) => S.trainHorn(600 + i), 2);
     this.add('clank', (i) => S.clank(620 + i), 3);
     this.add('birds', (i) => S.birds(640 + i), 3);
+  }
+
+  /** Base URL of the public folder (set by main before the first unlock). */
+  sampleBase = '/';
+
+  /**
+   * Recorded interface sounds (Kenney "Interface Sounds" and "UI SFX", CC0; see
+   * public/audio/ui/SOURCE.md). Decoded at the context's rate; until they arrive, or if a file
+   * fails, the synthesized stand-ins above play instead.
+   */
+  private async loadSamples(): Promise<void> {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const files: Record<string, string> = {
+      ui_click: 'click', ui_tick: 'tick', ui_select: 'select', ui_confirm: 'confirm', ui_back: 'back', ui_drop: 'drop',
+      ui_toggle: 'toggle', ui_switch: 'switch', ui_open: 'open', ui_close: 'close', ui_error: 'error',
+    };
+    let loaded = 0;
+    await Promise.all(Object.entries(files).map(async ([key, f]) => {
+      try {
+        const r = await fetch(`${this.sampleBase}audio/ui/${f}.wav`);
+        if (!r.ok) return;
+        const b = await ctx.decodeAudioData(await r.arrayBuffer());
+        this.buffers.set(key, [b]);
+        loaded++;
+      } catch {
+        /* keep the synthesized stand-in */
+      }
+    }));
+    // read by the browser tests
+    document.documentElement.dataset.uiSamples = `${loaded}/${Object.keys(files).length}`;
   }
 
   private pick(key: string): AudioBuffer | null {

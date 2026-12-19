@@ -65,8 +65,9 @@ async function boot(): Promise<void> {
   const gl = document.createElement('canvas').getContext('webgl2');
   if (!gl) throw new Error('WebGL2 is not available.');
   await stage.boot(canvas, settings, import.meta.env.BASE_URL, progress, availableMapId(settings.map, true));
+  audio.sampleBase = import.meta.env.BASE_URL;
   input = new Input(canvas, settings);
-  const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window || settings.inputProfile === 'touch';
   if (touch) {
     input.buildTouch(ui);
     input.setTouchVisible(false);
@@ -305,8 +306,15 @@ function onSettings(s: Settings, k: keyof Settings): void {
       menuScene.enter(profile, s.mode);
       break;
     case 'touchLayout':
-    case 'touchCustom':
+    case 'touchLayouts':
+    case 'touchSlot':
     case 'touchOpacity':
+      input.relayoutTouch();
+      break;
+    case 'inputProfile':
+    case 'binds':
+    case 'padBinds':
+      input.refreshBinds();
       input.relayoutTouch();
       break;
     default:

@@ -62,7 +62,15 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   foley. CC0 sample libraries are a candidate once network access is granted.
 
 ## Testing gaps
-- 🟠 Gamepad is implemented but not covered by automated tests or real devices. Touch is
-  tested in an emulated phone (`npm run test:touch`), not on real hardware.
+- 🟠 Controls are tested in Chromium only: touch with emulated multi-touch (`npm run test:touch`),
+  the controller with a script-made gamepad object (`npm run test:controls`). Not yet tried on a
+  real iPhone, Android phone, laptop touchpad or physical controller.
+- 🟠 Grenades, equipment, vehicles, parachute and doors are not in the game, so their buttons and
+  contextual controls do not exist yet (see `CONTROLS.md` §6).
+- 🟡 The third-person prone pose and crawl are made in code on top of the standing clips (the
+  free animation library has no prone clips); the legs can cut into steep slopes and walls
+  behind a prone player, and movement collision is still the upright capsule (0.62 m high).
+- 🟡 One scope sensitivity for all magnified scopes (there is one sniper scope today).
+- 🟡 The touchpad profile has to be chosen in Settings: browsers report a touchpad as a mouse.
 - 🟡 The deployed GitHub Pages URL cannot be opened from the build sandbox; deploy status is
   taken from the Actions job result.

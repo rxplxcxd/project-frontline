@@ -8,14 +8,53 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Suite | Command | Result |
 |---|---|---|
 | Typecheck (core, client, server) | `npm run typecheck` | ✅ pass |
-| Unit tests (game-core + asset manifest) | `npm test` | ✅ 45 / 45 |
+| Unit tests (game-core, controls, asset manifest) | `npm test` | ✅ 107 / 107 |
 | Multiplayer integration (real server, 2 protocol clients) | `npm run test:mp` | ✅ 17 / 17 in 3 of 4 runs; 1 run 16 / 17 (flaky check not identified, server-only, unrelated to the character change) |
 | Browser smoke (production build, offline) | `npm run test:browser` | ✅ 26 / 26 |
-| Browser touch (emulated phone, real multi-touch) | `npm run test:touch` | ✅ 19 / 19 |
+| Browser touch (emulated phone, real multi-touch) | `npm run test:touch` | ✅ 36 / 36 |
+| Browser controls (keyboard, mouse, touchpad profile, emulated controller) | `npm run test:controls` | ✅ 16 / 16 |
 | Browser online (2 browsers + real server) | `npm run test:online` | ✅ 13 / 13 |
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
+
+## Run of 2026-12-19 (0.7.0, controls)
+| Check | Result |
+|---|---|
+| `npm run typecheck` | ✅ pass |
+| `npm test` | ✅ 107 / 107 (30 new in `controls.test.ts`, 3 new prone / melee cases in `core.test.ts`) |
+| `npm run test:touch` (844×390 emulated phone, CDP multi-touch) | ✅ 36 / 36 |
+| `npm run test:controls` (1280×720, keyboard, mouse events, script-made gamepad) | ✅ 16 / 16 |
+| `npm run test:browser` | ✅ 26 / 26 |
+| `npm run test:mp` | ✅ 17 / 17 |
+| `npm run test:online` | ✅ 13 / 13 |
+| `npm run test:audio` | ✅ 5 / 5 |
+| `npm run test:island` | ✅ 20 / 20 |
+| Prone rig, looked at by eye (third person, side views, Bot Training) | body flat on the deck, chest raised, head up, rifle forward; stands back up cleanly |
+
+Directive acceptance list (mobile control system), as tested here:
+
+| # | Acceptance item | How | Result |
+|---|---|---|---|
+| 1–2 | Movement stick, camera drag | touch test | ✅ |
+| 3 | Fire button | touch test | ✅ |
+| 4–5 | Aim-on-Fire on / off | touch test (on), unit tests (off, hold, toggle, while firing) | ✅ |
+| 6 | Manual aim still works | touch + controls tests | ✅ |
+| 7 | Hold / toggle | unit tests, controls test (hold on RMB) | ✅ |
+| 8 | Releasing fire does not drop manual aim | unit + touch test | ✅ |
+| 9 | Weapon switching | touch test (pills) | ✅ |
+| 10 | Reload | touch test | ✅ |
+| 11–13 | Jump, crouch, prone | touch + controls tests | ✅ |
+| 14 | Multi-touch | touch test, five fingers | ✅ |
+| 15–17 | HUD drag, resize, opacity | touch test (editor → match) | ✅ |
+| 18 | Layouts persist | touch test (localStorage), controls test (reload) | ✅ |
+| 19–20 | Vehicle / parachute contextual controls | — | ⛔ not testable: no vehicles or parachute in the game yet; the context button is tested hidden |
+| 21 | Menus usable by touch | touch test (menu, settings, editor by taps only) | ✅ |
+| 22 | No overlaps | touch test (match), unit test (7 screen classes, all presets) | ✅ |
+| 23 | No browser gestures | touch test (pinch: no zoom, no scroll) | ✅ |
+| 24 | Controller intact | controls test with a script-made standard gamepad | ✅ (no physical controller) |
+
+Not measured: frame rates on real phones, thumb reach on a real device, haptics strength.
 
 ## Run of 2026-12-19 (0.6.1, vehicle wheels)
 | Check | Result |

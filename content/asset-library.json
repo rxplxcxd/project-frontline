@@ -5023,7 +5023,7 @@
   {
    "id": "github:nieobie/game-icon-pack",
    "source": "github",
-   "reason": "1630 SVG icons (CC0, LICENSE file checked, commit b1a5fec). 10 shipped as inline SVG for the touch controls and rotate hint (apps/game-client/src/ui/icons); more for loot, hazard and vehicle HUD",
+   "reason": "1630 SVG icons (CC0, LICENSE file checked, commit b1a5fec). 22 shipped as inline SVG (touch buttons, stick lock, layout editor, controls settings); see apps/game-client/src/ui/icons/SOURCE.md.",
    "title": "Game Icon Pack",
    "author": "Nieobie",
    "license": "CC0-1.0",
@@ -6791,6 +6791,2859 @@
     }
    ],
    "reason": "CC BY 4.0 survival prop pack; 25 objects, 19k tris; to be split into loot props for Meridian Island (Milestone D)"
+  },
+  {
+   "id": "url:kenney-interface-sounds",
+   "source": "url",
+   "title": "Interface Sounds",
+   "author": "Kenney (kenney.nl)",
+   "url": "https://opengameart.org/content/interface-sounds",
+   "license": "CC0-1.0",
+   "licenseUrl": null,
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-19",
+   "downloadBytes": 834536,
+   "downloads": [
+    {
+     "name": "kenney_interfaceSounds.zip",
+     "bytes": 834536,
+     "sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232"
+    }
+   ],
+   "counts": {
+    ".ogg": 100,
+    ".url": 2,
+    ".txt": 1
+   },
+   "unpackedBytes": 961273,
+   "files": [
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/back_001.ogg",
+     "bytes": 6997,
+     "sha256": "07db973f79f6ae0f2edc34561e7592e24d0577455919fb602cb8ecc0da991dcf"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/back_002.ogg",
+     "bytes": 7029,
+     "sha256": "61581c58194e3f19f531072edabbc344204c7e0a2887b8ededce4357bcf09195"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/back_003.ogg",
+     "bytes": 7208,
+     "sha256": "ff5e87de1230b1a5f1fa83e5a4ba9d7eb1c07154267ac34b510a17d4caa03cef"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/back_004.ogg",
+     "bytes": 6923,
+     "sha256": "c22e3c49f42c2a5ba6748e91283efe124f32822469c1258c3e5d7b3d7ab9361c"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/bong_001.ogg",
+     "bytes": 4848,
+     "sha256": "d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/click_001.ogg",
+     "bytes": 4876,
+     "sha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/click_002.ogg",
+     "bytes": 4275,
+     "sha256": "adcd1f4adc35f1b41bc1b5bbefeff7aa44f2f3f0d96d3199b544140c7c1e761c"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/click_003.ogg",
+     "bytes": 4371,
+     "sha256": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/click_004.ogg",
+     "bytes": 4486,
+     "sha256": "09e2c1b643b71b9aff9932b4e02d78db116446b9a14b00a5b2a9b28d2668fd8e"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/click_005.ogg",
+     "bytes": 4410,
+     "sha256": "a3ee7ebb036bc3cdc218ae52bb27548c4f49bcf07505274f8b61b1af8236acc2"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/close_001.ogg",
+     "bytes": 9915,
+     "sha256": "44af8249b933e0fd35ec957a638bb1a0b01f85b53fbe9674bf77bd3ca3168ef4"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/close_002.ogg",
+     "bytes": 14752,
+     "sha256": "bc4279d2bb2bf86592473eab6a8eab55e51b54a8619315000dbd780a83b102d8"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/close_003.ogg",
+     "bytes": 15648,
+     "sha256": "39a1a7f3bc001766c1881841e9903c6b16f5a10b5666e0791d7f6444677d8b05"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/close_004.ogg",
+     "bytes": 16263,
+     "sha256": "41b41e01ac75f4bc5a9c8dc3b0de744fa7f877757463692783c12a8ae4bfae6b"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/confirmation_001.ogg",
+     "bytes": 8968,
+     "sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/confirmation_002.ogg",
+     "bytes": 14169,
+     "sha256": "33b17a9a9a2397c62b285c52c33a907fdffb476909c99e42dde603f6a7a8b12c"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/confirmation_003.ogg",
+     "bytes": 9535,
+     "sha256": "3091bf0be0497f825769ee0733ca7bdc3bcd59bd6c6e8f2ba8f93d580ff38022"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/confirmation_004.ogg",
+     "bytes": 12391,
+     "sha256": "568967a3d9f8a8f6af54ea01729c4882284308f2a27d78c07ffd7ee0d6951661"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/drop_001.ogg",
+     "bytes": 5859,
+     "sha256": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/drop_002.ogg",
+     "bytes": 6411,
+     "sha256": "4ac4d1cef7e936965cbf795852ca2020300b9e2ba7daa59f2bf4f1f7bf416218"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/drop_003.ogg",
+     "bytes": 6288,
+     "sha256": "43d086d50f90493a98cd2e09aa6dbf150d164f1578e1ec768d21cb185571ad87"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/drop_004.ogg",
+     "bytes": 7230,
+     "sha256": "10738707f9300f9b963ceba46d5da2ed4a221faf7d39484a643c2d3bc151c5f2"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/error_001.ogg",
+     "bytes": 7373,
+     "sha256": "46e67425d16339772e8d328fb36a49426c9467418686e11beeb71ff84b0f6433"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/error_002.ogg",
+     "bytes": 7369,
+     "sha256": "76810ec365f41078fd0507101da5bb7b8730fe011dde43908329fdabd8575e79"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/error_003.ogg",
+     "bytes": 12256,
+     "sha256": "885b28175c7b511118bcffab95675b48bbac9005cf6514656ebdad979276b3ab"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/error_004.ogg",
+     "bytes": 6393,
+     "sha256": "0b574cea597d96507e782ae9764f88482ce49f46e931e57054bf7150047f2d69"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/error_005.ogg",
+     "bytes": 7266,
+     "sha256": "3f75b11df5b06d68d2c25fbf0e9c9d9e7dd9250562a4007ee34856b8a309a2ae"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/error_006.ogg",
+     "bytes": 8288,
+     "sha256": "a97513d7fd2b12b1210c423be943b4c1ab0e899b11db95855e9b74836e646ae0"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/error_007.ogg",
+     "bytes": 10225,
+     "sha256": "f1ee4c1ac8bfe1a82eacb54b26f49e8974bab93bcf10c01800bc10dbf730f559"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/error_008.ogg",
+     "bytes": 9215,
+     "sha256": "eba17ecb2a426bfd4a8a6acff5f8a86202b6424a77af0fd842e37809a1ab6d81"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/glass_001.ogg",
+     "bytes": 6103,
+     "sha256": "183eebee20eb0a532b0b85104d139cbf2673eb66d95c3cc733ac9ea98362e7e8"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/glass_002.ogg",
+     "bytes": 4917,
+     "sha256": "08e972c73e53c91d6d310e107e80db60edce78ae47225889a028e628a6f3da49"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/glass_003.ogg",
+     "bytes": 5732,
+     "sha256": "9a6f16e3c2eff6fe5d017a4755a28306b14555728831cd00d70308e8f9689566"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/glass_004.ogg",
+     "bytes": 8323,
+     "sha256": "2379b58f953e3d86982aa8cddcae763022c6258e9820171bf905ce58b4e97766"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/glass_005.ogg",
+     "bytes": 6206,
+     "sha256": "1f6c88008d0d9fe449197512811785e1d4638daf408a96a4a02756530e019172"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/glass_006.ogg",
+     "bytes": 6956,
+     "sha256": "840500be48078f1210f1fd7a9ac4e5665ed9b6f4a2b8dce91a237152a65e94cc"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/glitch_001.ogg",
+     "bytes": 5121,
+     "sha256": "da78c642bbd95da2c364ed0e991ebbfc5a4c0d281165d932b5819e0dd31a39d2"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/glitch_002.ogg",
+     "bytes": 5473,
+     "sha256": "1da06a2e63ce131f5e0316ca27c75fc0d672db7a8f9b986c70693f2bd992eabc"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/glitch_003.ogg",
+     "bytes": 4915,
+     "sha256": "d55e0c64aee9f1ab2ba9523d0e256ca76639c3ec2f230405e2ff25aff36020b3"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/glitch_004.ogg",
+     "bytes": 5225,
+     "sha256": "d0f4db4d12f88592bc328bd621d356d099eaa2dda37bab37a6cf17891c5026d1"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/maximize_001.ogg",
+     "bytes": 12111,
+     "sha256": "fd3e75e1de2f2fda90aceeacaeb0427ac8bddd3b07a6ce2a8f9ba923df3771f9"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/maximize_002.ogg",
+     "bytes": 9915,
+     "sha256": "cc51162cb4506158b953b121bf479aad070056533ade5c5cd2f980183127ceb4"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/maximize_003.ogg",
+     "bytes": 11748,
+     "sha256": "df16f25d45189f5d44d6a482ab20d5067350ca8525a9affa1f8ce599e31a20a5"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/maximize_004.ogg",
+     "bytes": 17723,
+     "sha256": "59c7a24b204be24d2a44a86d1e4d18c2cf51fa0446967a14b2590e8fb3afaf34"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/maximize_005.ogg",
+     "bytes": 20900,
+     "sha256": "0ee06fc3ee494723fc95b2224f9dc0af857f2903e7f94d5d33d8e67f454b3cf7"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/maximize_006.ogg",
+     "bytes": 11618,
+     "sha256": "f050b3bb77cb0b901bc8df43d2cc1872c353aebae10b4030cf8ae681726ad343"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/maximize_007.ogg",
+     "bytes": 8097,
+     "sha256": "3400931f3f3a1e9cf253efef9069bcdf053edd2234e4ee9bf88977c389943484"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/maximize_008.ogg",
+     "bytes": 9085,
+     "sha256": "57c074e600e193a303ce781c04c0ccc191c6030f9f106594fd94a65e55435c17"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/maximize_009.ogg",
+     "bytes": 7650,
+     "sha256": "b4d56386258b3cc1c8f6e5a22465f8cd65de3d4309e022664050f43151e466cd"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/minimize_001.ogg",
+     "bytes": 11924,
+     "sha256": "8481912bc7fa5828924a00ef15b6cd613b994956e0817bd3122065c9b2896d2d"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/minimize_002.ogg",
+     "bytes": 9441,
+     "sha256": "670e47846dc003fe29d39c8dfebb8635bfcacae3c0916392c0e8bff659493ad6"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/minimize_003.ogg",
+     "bytes": 11739,
+     "sha256": "400e1041499de85ec8b5529a35ff36787288175c4696cf2018ecff24a3a3fd29"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/minimize_004.ogg",
+     "bytes": 17099,
+     "sha256": "fcfe6fbb03a728e90b907f34d2ec7bf3ea1857397c3e47ee01990c1be059e4f6"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/minimize_005.ogg",
+     "bytes": 19501,
+     "sha256": "4e6792a98c75d3ff187c0c55561c38c569e02c64757ebebb98831cfe84e3e172"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/minimize_006.ogg",
+     "bytes": 11292,
+     "sha256": "39d7c47855b9642f43548b7b132c20e20a1490c7eb13d10008c32fcb24da19f8"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/minimize_007.ogg",
+     "bytes": 7677,
+     "sha256": "e951505044de0d5d87b72ce7f312ac3fbbdde025ec8c10db70f9d2651a2c8947"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/minimize_008.ogg",
+     "bytes": 9298,
+     "sha256": "bc14c17875436dcaaf809c25db5e61454dbc35612880f329ff37a95ef9b6a865"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/minimize_009.ogg",
+     "bytes": 7665,
+     "sha256": "885c20fc8b5b52226288794842a403821cd16e9800ec1d76be7a2f1655542eb8"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/open_001.ogg",
+     "bytes": 9834,
+     "sha256": "a27c6bb0df7da1e6af5dd5937593c98bc58b6e513f42fe6a3254cd6a6949c648"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/open_002.ogg",
+     "bytes": 14975,
+     "sha256": "24ff224fe2c09c6aed1b41249825382dc74cf324b887ff279d8494912ce2beee"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/open_003.ogg",
+     "bytes": 15046,
+     "sha256": "bcdca6b5c9c33aa15ca3fb18a1fa8d98a01b528b85be08c5a610e57c75fc022d"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/open_004.ogg",
+     "bytes": 15879,
+     "sha256": "4e02b8287bc4d9e7bf7a889cb9e48613c8eb22a310dfb0bf29c2bfd0a1e4bea5"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/pluck_001.ogg",
+     "bytes": 6317,
+     "sha256": "be97ec4893a02d6eccfb678daa76c83e34cb2583b834ec2593d2641def739fa4"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/pluck_002.ogg",
+     "bytes": 6941,
+     "sha256": "c977fe249ff42d1c93a552b33abc13a8399df3879fa510475426e5c4bbac1da9"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/question_001.ogg",
+     "bytes": 11700,
+     "sha256": "abb8f9e4eb2071491b0b15f84ee302386b1847609310c1b000ae174639a6cc5a"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/question_002.ogg",
+     "bytes": 9455,
+     "sha256": "46056f10c70dda860e93bd27b66f4d33c0b7154eff28def06471b50028efa5b3"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/question_003.ogg",
+     "bytes": 8233,
+     "sha256": "00bafc564e29c12e99da584864a750260e7110378251d63d3aa5b3d727836efe"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/question_004.ogg",
+     "bytes": 9821,
+     "sha256": "585ecb58b529dc49b5c5ce5ba93427bf73b7052bae55e49c43ba8f169c93ac99"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/scratch_001.ogg",
+     "bytes": 8989,
+     "sha256": "5c294d2e1a6b6d07ee2d75b17105a55ad3527e5482dd60652dc49c2ea4c70096"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/scratch_002.ogg",
+     "bytes": 9319,
+     "sha256": "2b07edafc1f3f49c4813f2b0ae9481c566c1f9962a22d5f5b79da7111e058e56"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/scratch_003.ogg",
+     "bytes": 8849,
+     "sha256": "2d80371b55ebe2e8b916b84093a8ae7717d09a80c6b617079ade5bd0dacba7b7"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/scratch_004.ogg",
+     "bytes": 16478,
+     "sha256": "26009c67ef90ee7a5a2bc458ef9e7f5a9da83da9397a830cff9e4a1813914687"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/scratch_005.ogg",
+     "bytes": 15824,
+     "sha256": "65742c15dca9853611e1c9e83bd04ac0d693f79896715cafa90bad39745d7a62"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/scroll_001.ogg",
+     "bytes": 21633,
+     "sha256": "320c6aafb2c7a503eae508dc443b72d7f7c0a317bfd16813157ed400cd04cf16"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/scroll_002.ogg",
+     "bytes": 24628,
+     "sha256": "6fbcda22bc45349c66f1ba4b56d6c211b12264e83667de4b9af1e4ffcef74be5"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/scroll_003.ogg",
+     "bytes": 29488,
+     "sha256": "c2fecaa6e37c73d7141d0bd303d1c2231428d97c19ce83d50236a56804818643"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/scroll_004.ogg",
+     "bytes": 20348,
+     "sha256": "431398a3c12ba3aa30ead97f3e2f9b05eb00978facf04b31bda138ab77a2f54c"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/scroll_005.ogg",
+     "bytes": 20448,
+     "sha256": "e39d059462225efa31f758fb2e01871cc96781972b5062873a24a55c88174e02"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/select_001.ogg",
+     "bytes": 5468,
+     "sha256": "aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/select_002.ogg",
+     "bytes": 5463,
+     "sha256": "4cc6ac5341b9b2c86fef80c347de028e9ab9f2e037586ac7d9fa59a403a1c012"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/select_003.ogg",
+     "bytes": 6901,
+     "sha256": "9a612fd2f513d52a296906b41071c990f75defe56be3bee60d2d4e2423b51b8b"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/select_004.ogg",
+     "bytes": 6909,
+     "sha256": "eb6cb435f3f2ab14f85f46a2bdd9073ec511d0f1f8d8c890c6636045703a5fd4"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/select_005.ogg",
+     "bytes": 6767,
+     "sha256": "ad09146e4ea33b931b2f5dfb4051a4f1fe4a36f1a48c42c5e9269c292ae21214"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/select_006.ogg",
+     "bytes": 8101,
+     "sha256": "b44550fa8d3276c072ce7c3c1315d949f7a28a95bc22b3618ad4eea62eac8abe"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/select_007.ogg",
+     "bytes": 6580,
+     "sha256": "cd4390dd2b24f09016a5fa1be63334fa0f1859811f4cf29c02e8e2750f6a2cd0"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/select_008.ogg",
+     "bytes": 6339,
+     "sha256": "f703b6b1c62dae1c246a46d5c2442802588f68be2df4d17e0d65cf7e0dbfc826"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/switch_001.ogg",
+     "bytes": 6753,
+     "sha256": "3b74efad87f1e69dbd1d05c5ad952ab90859b5a3d11da6ec5bd79b4f03b42afa"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/switch_002.ogg",
+     "bytes": 7097,
+     "sha256": "6fc395be2ad1f99ce318a5d28f98fb76dbeb676d83a0b28239d8c1fb90736180"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/switch_003.ogg",
+     "bytes": 9653,
+     "sha256": "ca12dd32103f401481d5aff56d5e9831174e99bb577139c09b07d046eb8b837e"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/switch_004.ogg",
+     "bytes": 7248,
+     "sha256": "541c19cc1ab712a9efc5765df602e7d0da09d9cafdd297ce1e19b092289fd62f"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/switch_005.ogg",
+     "bytes": 7814,
+     "sha256": "e94dfab6fd6558068ab3ea97e22e4b4f16b83ee440e6abf33ec4c4e9fbe8a70e"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/switch_006.ogg",
+     "bytes": 7873,
+     "sha256": "2676ddc4e341ee557b4d1dc8767ef8655540d66fb3ded6a1614080dbc4dc6f18"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/switch_007.ogg",
+     "bytes": 7921,
+     "sha256": "eeaf60c2abc7e1b715e2b032401bcbf6b3753b77f96b238f861a034a75515967"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/tick_001.ogg",
+     "bytes": 4497,
+     "sha256": "9d057b918024c787bbe6c00beed13a7ef72a3fa0c259add3cef36582792f4230"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/tick_002.ogg",
+     "bytes": 4514,
+     "sha256": "869442f54214be902ec7437f79e400dc91c1bfd90d18a6dd2d5b7e41ffbf457b"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/tick_004.ogg",
+     "bytes": 5031,
+     "sha256": "0253d5f7d8d2afbbc370eac2a4539bb844239f0c98343e516d376b137c06d27c"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/toggle_001.ogg",
+     "bytes": 7369,
+     "sha256": "ca1d2dde5f0b286abac4f070e23edab8f30927c8a533665cdf2ac6492a415e49"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/toggle_002.ogg",
+     "bytes": 8056,
+     "sha256": "1f564f5520cfa0764028ce245ad97599d3ece8f0ab504554c403af92ac72b900"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/toggle_003.ogg",
+     "bytes": 8654,
+     "sha256": "7e69aba356d590826cce291bbd9dc6a85d7c53858b0e3712fcad30e1ad080b23"
+    },
+    {
+     "path": "unpacked/kenney_interfaceSounds/Audio/toggle_004.ogg",
+     "bytes": 6695,
+     "sha256": "d7bf2236fc95a0fe1e3b278259392bcb062644e2d4ec5f9c96f7c09a9928262f"
+    }
+   ],
+   "models": null,
+   "status": "integrated",
+   "reason": "CC0 (License.txt in the archive and the OpenGameArt page). 10 sounds shipped as mono 22.05 kHz WAV for the interface (click, tick, select, confirm, back, drop, toggle, open, close, error).",
+   "usedIn": [
+    "apps/game-client/public/audio/ui"
+   ]
+  },
+  {
+   "id": "url:kenney-ui-sfx-51",
+   "source": "url",
+   "title": "51 UI sound effects (buttons, switches and clicks)",
+   "author": "Kenney (kenney.nl)",
+   "url": "https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks",
+   "license": "CC0-1.0",
+   "licenseUrl": null,
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-19",
+   "downloadBytes": 1425902,
+   "downloads": [
+    {
+     "name": "UI_SFX_Set.zip",
+     "bytes": 1425902,
+     "sha256": "66026b9e39859b85964dbb3ee7a2d1fc46a6a406bb3e97c8b0defee0e25fb369"
+    }
+   ],
+   "counts": {
+    ".wav": 51,
+    ".txt": 1
+   },
+   "unpackedBytes": 2359077,
+   "files": [
+    {
+     "path": "unpacked/UI_SFX_Set/click1.wav",
+     "bytes": 16596,
+     "sha256": "359c8c98ecd48368f45b84d3a9b9d7e68cf3ac2fefcdbf32367b8482da76c9c7"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/click2.wav",
+     "bytes": 9876,
+     "sha256": "366a86202b215395eb9bb7376da4200453a0fb6751884e338a9e720f036fce0a"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/click3.wav",
+     "bytes": 15240,
+     "sha256": "9649d0ed86f2129e39568922eda43da25c287ca0d2905328ecddbd70d11fbb34"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/click4.wav",
+     "bytes": 6488,
+     "sha256": "f8b9acd3bc8cd01f2f3328b8705265ed035d76b008c791d5f4b51d412ce0def4"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/click5.wav",
+     "bytes": 5692,
+     "sha256": "65f261088ac9902c0c1aa125a26fc6115eb77f015475d7df97cb089e5811fef5"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/mouseclick1.wav",
+     "bytes": 10516,
+     "sha256": "d6841333ded83887f69d0cf1ef67e9f7204be6b3489490df5264a652fd00666b"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/mouserelease1.wav",
+     "bytes": 12224,
+     "sha256": "32b2da2e738cfce0cfd18df97db728ba20f4d57082c2ccd48147ab96eae3e39e"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/rollover1.wav",
+     "bytes": 40136,
+     "sha256": "fb081bdae3e97522d4526e7f914bf7755cb2a1f963596c1808f6c2a6964aaf8a"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/rollover2.wav",
+     "bytes": 10156,
+     "sha256": "b94d05c654435c46f331a43447ca70dc77647ddcd4a82d66ada5bbc12b766d06"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/rollover3.wav",
+     "bytes": 12268,
+     "sha256": "807a4e586f1a61e63c8f07d3dc4bc311b00ed824da1ebb810e70819429607ba0"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/rollover4.wav",
+     "bytes": 20012,
+     "sha256": "db9c79faf2555758f8344dbff93896e982c26130697309efc2021a1af638fd05"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/rollover5.wav",
+     "bytes": 19756,
+     "sha256": "0cc661357969d912f8c9500bdd5ce865af8b7f6e4238b4545d3eff7bc4293eb9"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/rollover6.wav",
+     "bytes": 30824,
+     "sha256": "acea59ec6dfdfdf04701c646298b1d80e593f4e2ebb6702ba6dc9bb24db1b62d"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch1.wav",
+     "bytes": 55556,
+     "sha256": "8524ee5cb3f9d636edad7d82c9fedc0399ec0d4a2b4bead49827d3e06dac01b6"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch10.wav",
+     "bytes": 64808,
+     "sha256": "1207d7bb246f5da46d81a8897f950f73bd122320c9c5a5ab6fef76e2516c1963"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch11.wav",
+     "bytes": 52472,
+     "sha256": "8ddd5b2bc3c049be48a3a7af8510853d96185d372e2170a3b4d97342e8378be9"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch12.wav",
+     "bytes": 9492,
+     "sha256": "d54f8c728ac296c9b3bddc512bbe0c8dd16ab8121bc4b1b4a96d181389a62ccf"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch13.wav",
+     "bytes": 4916,
+     "sha256": "5c66a2e13e4fd9a05c8b80a4d3148eee2eedeade39ff9a986e16a627e1cdf87c"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch14.wav",
+     "bytes": 5884,
+     "sha256": "962bd6f49716687106b5d4deff86f0c090b5ac7c1bc58e83feb0d0270aaabe07"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch15.wav",
+     "bytes": 45244,
+     "sha256": "c2261fbd86a69789485c8eef05f939624d0eab8dff5441f5ed89aba9493e69af"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch16.wav",
+     "bytes": 63312,
+     "sha256": "efad5da6089098c5d790be52fb6542b662ee9d85050eaedf9f586d70377169b7"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch17.wav",
+     "bytes": 58796,
+     "sha256": "9403ad431c23b005c6ed656e48258262b2e453c7f52d80ef722d9871edc691e4"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch18.wav",
+     "bytes": 76864,
+     "sha256": "6bb9dc563eab02998faad0f0c08a5b6713522af2d78dc5986e6169a23ba68309"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch19.wav",
+     "bytes": 67832,
+     "sha256": "c92b936c69421112f4deeb24f8f6d5d67ebbdf689d30f314df1f8306e0fcd50b"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch2.wav",
+     "bytes": 52472,
+     "sha256": "a96e5bbb98f507c2ee7fde867f1ddc10876b1578649a81ceb7e0d003faf6dfd5"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch20.wav",
+     "bytes": 63316,
+     "sha256": "394f14e8748958b673dec1148e17b79bce3ac12d83c7c407720c75ccfc1bf6a8"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch21.wav",
+     "bytes": 72348,
+     "sha256": "387e6d6e6d2cba2505e399ac4ec23f59121f1b6ba4f9ff350aabcbb66d979232"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch22.wav",
+     "bytes": 63312,
+     "sha256": "e163ad9ddb8f365f3fd1136d796c97820b09879c967bd90ef1df604f635cc27e"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch23.wav",
+     "bytes": 67828,
+     "sha256": "9a699bcaae4b68d7652fc8a450758bd610687f7694ce5316e15b0e4c2f680317"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch24.wav",
+     "bytes": 49762,
+     "sha256": "507203fd28a37092472dd83ad00064ccc586bd684635862c74757a403f6530ed"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch25.wav",
+     "bytes": 67834,
+     "sha256": "687e0f1bb62bfa4d796f2f22dec5a97b3d2c7c47ec57370ae711a9dd1fa6f8e1"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch26.wav",
+     "bytes": 40730,
+     "sha256": "1589fb7c71c84143e66bbcee76b51c687651e80284ec8c2678e502a7fb0e3485"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch27.wav",
+     "bytes": 49762,
+     "sha256": "4302484e4ff8d4091adedab252b3f57e65be7ff5b6117bf8936a501b4f90b04c"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch28.wav",
+     "bytes": 36214,
+     "sha256": "d244bab92bb8fefefdeade3e871b759f55b6b8d14c56b601ada6dded8a7a0324"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch29.wav",
+     "bytes": 54278,
+     "sha256": "24ce3f903b8ac55a01da51e82971964e7d32a9fec55edf40352c5ee05deefc26"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch3.wav",
+     "bytes": 64808,
+     "sha256": "777257d4d750853fc6c9581c69bf07fac2526c542e29238123ad2fcbc1287cb9"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch30.wav",
+     "bytes": 63318,
+     "sha256": "a98e9ba057410bdc3c43bb5bdeaee889bddc0edfa12a61aba62c1c9c273c7ab5"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch31.wav",
+     "bytes": 76866,
+     "sha256": "c59896a36cb4b0f360c98a8c438e08b9bcbc0e0f27fb7125835b77e16c2911b9"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch32.wav",
+     "bytes": 76866,
+     "sha256": "e4d03bea0bf4b0a8f6844695f97feb27d50bb4682a998bf745d9bbe7a64fa8da"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch33.wav",
+     "bytes": 90418,
+     "sha256": "b5ef1b62cb7a25c23590cbd9978d55393cdfdbccdc6521fd9d60db2f76792b47"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch34.wav",
+     "bytes": 81382,
+     "sha256": "a6963d782cbb7df8d13ecbc32ed962658424f3ae543bde4f531afa53f933d016"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch35.wav",
+     "bytes": 58798,
+     "sha256": "7998a43090682cb86e68c49eb44f5aa1bb06744d2eee1ff4ebabcbceecf4af80"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch36.wav",
+     "bytes": 54282,
+     "sha256": "e2e8e38e2a6ceffcd6b3a900a388348d48efd5cc4469bc7c4d3c756f171f57be"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch37.wav",
+     "bytes": 54282,
+     "sha256": "420fa5794d4a1d0b14e134c03d6e48e619bd7308afdc95a7cdafe219ddf9f3ac"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch38.wav",
+     "bytes": 74804,
+     "sha256": "1b5bd26cd5d2699b7c9faa4529456940673d7aef0eb6ddb011eb81f034458b86"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch4.wav",
+     "bytes": 74060,
+     "sha256": "546aa30a0b06ba9e3cf84e97df92ccf4c68d9f8602b25c7f9e6d25b4de429495"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch5.wav",
+     "bytes": 55556,
+     "sha256": "159f46c4d650d541b8ea17c807ddfbbd5db1276af66b1561f29a064aee03d081"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch6.wav",
+     "bytes": 61724,
+     "sha256": "3ec710003ec7e110d8d36d1a79a76edf58838eccf611037877378b61b36d66ec"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch7.wav",
+     "bytes": 33968,
+     "sha256": "9c97393129e8f589b600c2977b4f3a992126171047185cb0f008f9703238b6ab"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch8.wav",
+     "bytes": 58640,
+     "sha256": "34b2a2706f02cbee4a2300d0512b591e08508c80e66f576269efcef820973569"
+    },
+    {
+     "path": "unpacked/UI_SFX_Set/switch9.wav",
+     "bytes": 46304,
+     "sha256": "5e1be477d8c919171eeddfead5e2b81d7d5fc6770ab71636e700e4aaab661f5d"
+    }
+   ],
+   "models": null,
+   "status": "integrated",
+   "reason": "CC0 (OpenGameArt page; readme: free for personal and commercial use). switch3 shipped as ui/switch.wav (preset / slot switch).",
+   "usedIn": [
+    "apps/game-client/public/audio/ui/switch.wav"
+   ]
+  },
+  {
+   "id": "url:xelu-prompts",
+   "source": "url",
+   "title": "FREE Keyboard and controllers prompts pack",
+   "author": "Xelu (Nicolae Berbece)",
+   "url": "https://opengameart.org/content/free-keyboard-and-controllers-prompts-pack",
+   "license": "CC0-1.0",
+   "licenseUrl": null,
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-19",
+   "downloadBytes": 4233151,
+   "downloads": [
+    {
+     "name": "xelu_free_keyboardcontroller_prompts_pack.zip",
+     "bytes": 4233151,
+     "sha256": "493eef706b40a010df0de038f5a39a27f6ce4d14bfca1f81e3a3a2074dcd951f"
+    }
+   ],
+   "counts": {
+    ".png": 583,
+    ".fla": 1,
+    ".txt": 1
+   },
+   "unpackedBytes": 4265643,
+   "files": [
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_Black_Enter.png",
+     "bytes": 1321,
+     "sha256": "a199976530677e9af1fedc653c57786ce6b58deb00beba605df11e73ed3d6d65"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_Black_Mouse.png",
+     "bytes": 3081,
+     "sha256": "e6ed0216ee6f91f55f1694acd0c2ad9073674d640393b51afd580e5cf39e1d1c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_Black_Normal.png",
+     "bytes": 1162,
+     "sha256": "eb660287ad0a3fa5ff9b28bb6b08e26effeb5cef910203b1a45d427939dad59f"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_Black_Super_Wide.png",
+     "bytes": 957,
+     "sha256": "ebead105852860d8eaec983f4e21032da585cd1e4aa1b38e7d474cdb126c21d0"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_Black_Wide.png",
+     "bytes": 1103,
+     "sha256": "82857d51dd643203ce8a2e8ed16cbc22fe0bed3af12ad3d33f71e5c9dfcd5ee8"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_Black_tall.png",
+     "bytes": 1070,
+     "sha256": "37a0a975a5e1ecf6c3723bd6a167ab5fe3d224c760d35ecab84135604e5c4012"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_White_Enter.png",
+     "bytes": 1315,
+     "sha256": "83069c08220baf30d34fad104df4da1b05e19e72923bdb894dcf39cb70aa9888"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_White_Mouse.png",
+     "bytes": 3252,
+     "sha256": "e47a2b4993fa9994a2031aacfa33e00ec7d2fa2ce99a72d165ee7dab82b2c6cf"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_White_Normal.png",
+     "bytes": 1160,
+     "sha256": "1663c9dc53c22078cd502c84b8a051f948f1f4c707d797c7c527c4cc29693247"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_White_Super_Wide.png",
+     "bytes": 894,
+     "sha256": "eb55c635e120d0fe0037b9b13f529c99700f41f577ce732db1457747aeb8ae16"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_White_Tall.png",
+     "bytes": 1054,
+     "sha256": "151081fdae45bbfa81d6da3772c84540f9970f7e779df26591f49cdcbd0db4df"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Blanks/Blank_White_Wide.png",
+     "bytes": 1108,
+     "sha256": "6a6ddb265b9c32caf40ddce82100a100df577e5d6537626f6c58e88a3bb74fe9"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/0_Key_Dark.png",
+     "bytes": 1799,
+     "sha256": "39f00216d94e4d212dbe21be36c5fb0b93e76b9cb848c04204df005854bbf461"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/10_Key_Dark.png",
+     "bytes": 1691,
+     "sha256": "c45408518a8fe70c04cd240e8be6698734a5955d17e6d5bf8b36ccd3068bd64b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/11_Key_Dark.png",
+     "bytes": 1457,
+     "sha256": "332f391274e4e9124e7e77608ce99e9913ea9a2fefe4ed333e8c6b7ab14cfdb6"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/12_Key_Dark.png",
+     "bytes": 1657,
+     "sha256": "9c38e76c424218468e416cde81d5dbdc591ee0f9e8adc4b886606459e0d1c3a0"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/1_Key_Dark.png",
+     "bytes": 1405,
+     "sha256": "7f4cd4fb5dca267eab00611f30d07210f15be82a23743031a0d173fcd8e4fc1b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/2_Key_Dark.png",
+     "bytes": 1751,
+     "sha256": "71fe001d3292f2040fe02eb92ab393c2855f999f81bbcd20cc419d9d9d2f888c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/3_Key_Dark.png",
+     "bytes": 1905,
+     "sha256": "85b160099564bcbfb3d28bcb8e0c60072a23f3b250e05d1b9bccd920bdb07fac"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/4_Key_Dark.png",
+     "bytes": 1506,
+     "sha256": "172cf085bec4f6a683452f8cd34072c97875c1ed3ef160eda58741794d252210"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/5_Key_Dark.png",
+     "bytes": 1748,
+     "sha256": "362749294b3706663b7cb87ccc304defdc1c8a09fa976836e8960eacd879e199"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/6_Key_Dark.png",
+     "bytes": 1850,
+     "sha256": "1c34292f6cb0fb22c7bcbfaea64121b365f9b999de01f3d06dc5ed8b826723f6"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/7_Key_Dark.png",
+     "bytes": 1499,
+     "sha256": "128b4f644bee39af0294d844c2dc820d778c0d70955832952f7b25e23d106d91"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/8_Key_Dark.png",
+     "bytes": 1979,
+     "sha256": "49489dcff063c99b7591408b662c71b4da2d14c3676d5921038e0373e93b0c7c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/9_Key_Dark.png",
+     "bytes": 1851,
+     "sha256": "43b01574c7f8023cd15b8e3b4441b998fa6395a227ad28486d937f6b7dc06457"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/A_Key_Dark.png",
+     "bytes": 1662,
+     "sha256": "8bcea03263f365533ec773ecec83f69e2ef48987b2ef1cdb95bc1046c43cec89"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Alt_Key_Dark.png",
+     "bytes": 1808,
+     "sha256": "1853bd025725f096e6ca195cf9d898346b66cea018233f212fd704e3f8d67d97"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Arrow_Down_Key_Dark.png",
+     "bytes": 1413,
+     "sha256": "b19fff4352b3aba9adfeb93e3ec3113f61c888b7d2e4db4ee4da5246652bad28"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Arrow_Left_Key_Dark.png",
+     "bytes": 1441,
+     "sha256": "b96916d1cebe3f734cd424b1228afd60e84f40626716f9bf4c66566638f2e41e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Arrow_Right_Key_Dark.png",
+     "bytes": 1502,
+     "sha256": "24042fbcf17c29c346569ab02132071330dc34ac728ab534dc0f009bce1b827c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Arrow_Up_Key_Dark.png",
+     "bytes": 1384,
+     "sha256": "29d3e3e6156d72840d6a7995fab6bf9a4cb9711363c9a9387d7a8dabafc46c06"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Asterisk_Key_Dark.png",
+     "bytes": 1634,
+     "sha256": "4a997cd13de4bdc6dee5e324d85c9c25d1ff7c726ed7d6f0e1f097e387cdb141"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/B_Key_Dark.png",
+     "bytes": 1700,
+     "sha256": "fc63a863cec941dcdfb5fdaf7c4653616f024d57773ea87e361704a8cbf7215d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Backspace_Alt_Key_Dark.png",
+     "bytes": 1371,
+     "sha256": "d0c35066cd365574c19677c2777eaafce0f67046fa27ac6e183b897bb407316e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Backspace_Key_Dark.png",
+     "bytes": 2547,
+     "sha256": "fa797ae11bccc645e9346e4a16b4bfa9ddd055b5716546fac603fc99482e36ba"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Bracket_Left_Key_Dark.png",
+     "bytes": 1243,
+     "sha256": "ab1f912b9fbb2aed041b991fb45b72f23ad818433fbfcec36793cd5507062714"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Bracket_Right_Key_Dark.png",
+     "bytes": 1248,
+     "sha256": "ad0bb7ce67b13315a7492466a9329c3885d7aaa60870cea4a0490e5dd8181346"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/C_Key_Dark.png",
+     "bytes": 1870,
+     "sha256": "ab2b4148550d5223cb83d5172791ef0a7908b30ee716e8dce461a65a287ab5b4"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Caps_Lock_Key_Dark.png",
+     "bytes": 2329,
+     "sha256": "a6b09c9bc26ac4c45c317b301fe3c99d2a6f0c731a3de34a49c0f38d0e6b2936"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Command_Key_Dark.png",
+     "bytes": 2140,
+     "sha256": "0de952a4aab581b595e8f65fcbd6a40f6b95b5f05e340bdd6fa4f1bc4fd524cd"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Ctrl_Key_Dark.png",
+     "bytes": 2020,
+     "sha256": "62e38c3fa0c3206e193c8586d8c4c57b3900b3edfdad47066ab56a87d51aab69"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/D_Key_Dark.png",
+     "bytes": 1713,
+     "sha256": "06b5d18107989ac21f2523e6b6912afe40f448c77be261e3ab11076cdab57285"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Del_Key_Dark.png",
+     "bytes": 1951,
+     "sha256": "436a82b244f9a2b5a013977f98e9fd4178c400cd5707f0d8958c0cac1098591e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/E_Key_Dark.png",
+     "bytes": 1343,
+     "sha256": "204e3720e04c97e710a204d776cb8175df7291e8643099f4f821fa59b94b5b4b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/End_Key_Dark.png",
+     "bytes": 1758,
+     "sha256": "daf44fa5d64f0ea605c7eb08d5a0d811182308fe12ac9d6699a4f7eb352a2a89"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Enter_Alt_Key_Dark.png",
+     "bytes": 1619,
+     "sha256": "28fadf9ce1756ae520e81848771a8419665e2465ab72b50e87748f2e09dd265d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Enter_Key_Dark.png",
+     "bytes": 2279,
+     "sha256": "5b39b84ccfd3f46d42b75c8065687f0576b8937e32e7cf2b656466a63b8d2587"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Enter_Tall_Key_Dark.png",
+     "bytes": 1627,
+     "sha256": "17eec7ae0485549726dc79038b14c1a27ec5edbad1d7da26f863dfd097c4ec93"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Esc_Key_Dark.png",
+     "bytes": 2035,
+     "sha256": "78dc7b4acaaf5820e7ab4e49be675004b6df34ff70ee42028ca1b17c2f9f4797"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F10_Key_Dark.png",
+     "bytes": 1691,
+     "sha256": "c45408518a8fe70c04cd240e8be6698734a5955d17e6d5bf8b36ccd3068bd64b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F11_Key_Dark.png",
+     "bytes": 1457,
+     "sha256": "332f391274e4e9124e7e77608ce99e9913ea9a2fefe4ed333e8c6b7ab14cfdb6"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F12_Key_Dark.png",
+     "bytes": 1657,
+     "sha256": "9c38e76c424218468e416cde81d5dbdc591ee0f9e8adc4b886606459e0d1c3a0"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F1_Key_Dark.png",
+     "bytes": 1455,
+     "sha256": "85918c729ae7292c130aad8bc8b88a1889ac5e120e249df9ce4f468a6a730393"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F2_Key_Dark.png",
+     "bytes": 1630,
+     "sha256": "9281f7c4234e1ebd8c2593a943ac12b6a740c39c7670be8127c334d91fca7985"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F3_Key_Dark.png",
+     "bytes": 1767,
+     "sha256": "395758c00bbd30cbdab71036f5c246943ebd8cb27f307544f4beb53d01d34142"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F4_Key_Dark.png",
+     "bytes": 1472,
+     "sha256": "ac827ccb0e1079129b28326435820e3950c17929cd9bb092ec4b49608fc36a7b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F5_Key_Dark.png",
+     "bytes": 1674,
+     "sha256": "8f1fbc84629d520102f23778999af602f16fd216c2bb4dbe777dd7a692d88868"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F6_Key_Dark.png",
+     "bytes": 1736,
+     "sha256": "f2a91e5114c6062f87c381360e0219ec3a1551a2326b437e6c021b016e64c7da"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F7_Key_Dark.png",
+     "bytes": 1427,
+     "sha256": "88cbafc796a011ed51bb5f7e8ca4144ad59f677bf341f8d82bc96fbc8ee7d776"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F8_Key_Dark.png",
+     "bytes": 1802,
+     "sha256": "ec309b831140f3d26d3f84814849bdd811165290254317f71b3f56fddb90f7bc"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F9_Key_Dark.png",
+     "bytes": 1708,
+     "sha256": "6c6d37cdad4ffb09669cb32c7dc236d24f9ee056275ffb692e4faa40282a9c32"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/F_Key_Dark.png",
+     "bytes": 1309,
+     "sha256": "ed859134ba941c73cfa5474caa93a16082e2715b7944a61706fbbaf57b386bbb"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/G_Key_Dark.png",
+     "bytes": 1948,
+     "sha256": "402eee52c9ee9c56276fb26140a00d04b1af4e0c391c67873ca522ace01397e5"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/H_Key_Dark.png",
+     "bytes": 1336,
+     "sha256": "e7e1af53b52b9502e3f9960a40730c8e0c710dd79ee19ddfb866111cd30caa94"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Home_Key_Dark.png",
+     "bytes": 1879,
+     "sha256": "6705734659b7dbb62bb5bc8d962594698c4e41eaa191119a9da2a14aaa8f7b99"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/I_Key_Dark.png",
+     "bytes": 1230,
+     "sha256": "e531ed75d7366459d046068d38653ba0efcf2fcc07e0848ea1ec2ef5c62ed223"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Insert_Key_Dark.png",
+     "bytes": 1871,
+     "sha256": "d18816a585890dd7a3c9d4b4c76b3bdbd1e079c13c90d45c78b0e0d217981d93"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/J_Key_Dark.png",
+     "bytes": 1468,
+     "sha256": "5b4dfa087fa86e8a78e86d17ec05a8639523fdb37303f442bae43cd38bd0f9dc"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/K_Key_Dark.png",
+     "bytes": 1749,
+     "sha256": "81712610e2b2cc1af1fdb2d274aba236ce68d19e81b01c89b12fac0e7aab006a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/L_Key_Dark.png",
+     "bytes": 1265,
+     "sha256": "ca89b9e14b33c2be559a4b3cf704eed2a0e993d935cecfaed99732fbd3bcb307"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/M_Key_Dark.png",
+     "bytes": 1613,
+     "sha256": "d9bc14540a9c44cbce3e36a79c5e5f4179f9b99142596324f51e98fae9316954"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Mark_Left_Key_Dark.png",
+     "bytes": 1640,
+     "sha256": "c85a43aa137dd91a6a8bc7f53bd54e65b36bd956a42d925b5dc8f3cc17f01415"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Mark_Right_Key_Dark.png",
+     "bytes": 1568,
+     "sha256": "c14f626ce81b5643d17039a5b6fd360eb12066735930fbee9671883ed35a6f6f"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Minus_Key_Dark.png",
+     "bytes": 1225,
+     "sha256": "f1347f9e8ffe57dd2adda7cf15798723d65d006eb56aab4edda664b63a48e158"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Mouse_Left_Key_Dark.png",
+     "bytes": 3184,
+     "sha256": "df1dad17affd80b94ad76894188d1f479ad5ce8f3dc4cbb7d531a08ddf15279f"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Mouse_Middle_Key_Dark.png",
+     "bytes": 3089,
+     "sha256": "cbd9d80f3be5d52eab68027f2b59685cb60e31f9a19e19dc8bbf6277c43a0c70"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Mouse_Right_Key_Dark.png",
+     "bytes": 3227,
+     "sha256": "8eeb468622ad50b10301861f821ae42be328c89ea498a0b8a331d2d20a50ab74"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Mouse_Simple_Key_Dark.png",
+     "bytes": 3081,
+     "sha256": "e6ed0216ee6f91f55f1694acd0c2ad9073674d640393b51afd580e5cf39e1d1c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/N_Key_Dark.png",
+     "bytes": 1551,
+     "sha256": "331ebfa198316b9f2ac0145b9674cb8a37b757526ff4e84b74f796af5eff163e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Num_Lock_Key_Dark.png",
+     "bytes": 2371,
+     "sha256": "c82234c79c344376572732b8b7797fc4d6c80b9cac35cc92abe62632b5ee04fa"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/O_Key_Dark.png",
+     "bytes": 2008,
+     "sha256": "8cc61e35f709b9168f64d1d4597b6ab337a0cac7462819a96e2a2ce32d0cd332"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/P_Key_Dark.png",
+     "bytes": 1547,
+     "sha256": "ae8e40d106ebcfcbcc55259518a009fa041a610e9920ef188480856a4653d468"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Page_Down_Key_Dark.png",
+     "bytes": 2747,
+     "sha256": "5971addefa5600b971cc0678678dedf556417abf1b7388c1fe62a69d52b04867"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Page_Up_Key_Dark.png",
+     "bytes": 2373,
+     "sha256": "bc08822663c0dc718b09c0513b475d6da0fc15fd143c9845fc57b51a79cf789e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Plus_Key_Dark.png",
+     "bytes": 1337,
+     "sha256": "f0560be3efc7f2d55c91216ab813856f03bd639152614d4fae8d2b0f83cc333c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Plus_Tall_Key_Dark.png",
+     "bytes": 1247,
+     "sha256": "08772a88ae8d71aafc291b575c017f988b3a32ab25e69f65c0e1ea09dcce8b1c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Print_Screen_Key_Dark.png",
+     "bytes": 2605,
+     "sha256": "d527b21f98322f95e5c42fbe7160db5b769c04c1d08a0dd8251f0a3e479a7f39"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Q_Key_Dark.png",
+     "bytes": 1984,
+     "sha256": "261bfddcd8bf9da7a2defcb39be70b9922a16fe2982009f6828a4bfc63d2ffce"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Question_Key_Dark.png",
+     "bytes": 1830,
+     "sha256": "085503a8d473f5ad1776bd5de00f9da41453185a72f0589efb01b07abe670e8a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Quote_Key_Dark.png",
+     "bytes": 1262,
+     "sha256": "4af8c622f4f8fcc2dee9f5189590223a6e984da13a12db24ac24a3ede3f6ba57"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/R_Key_Dark.png",
+     "bytes": 1697,
+     "sha256": "d6e7d21cb84291976dcaef4bf16abd0847571c0138673162223dc2d431625e6d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/S_Key_Dark.png",
+     "bytes": 2028,
+     "sha256": "50c225347cfc416eb57703c86369a04b60e25e848a45bb197b2e58133459fd3e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Semicolon_Key_Dark.png",
+     "bytes": 1468,
+     "sha256": "26fdc783ceaf3b49d5a31ef416f16d007f472e6c643ae8d27357c940c69211bc"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Shift_Alt_Key_Dark.png",
+     "bytes": 1932,
+     "sha256": "8526fa0c4520371fe99f17da9118921d6e157d1d955347cd927f76c4b851d590"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Shift_Key_Dark.png",
+     "bytes": 2330,
+     "sha256": "b3219bf80dd471beba0d4001a8beba8c01a116581bd7ba33142916c3578ee658"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Slash_Key_Dark.png",
+     "bytes": 1508,
+     "sha256": "d0512e855769552a85d5f9232f85697b8ecd0b772006956213e3aa4056e80b9d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Space_Key_Dark.png",
+     "bytes": 2498,
+     "sha256": "ff445462d1508f806b5bad37f519cb1fda130883a5d64dfd3fac2b8652aa85f0"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/T_Key_Dark.png",
+     "bytes": 1283,
+     "sha256": "c36e783cfc2e53409d709c77baab0af52133437f16f2df163229d97eb72a7276"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Tab_Key_Dark.png",
+     "bytes": 2018,
+     "sha256": "f2f3eb84c7a8ca4d21016fcfde76b5f9c09e68775793c540c801f80cf001dc63"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Tilda_Key_Dark.png",
+     "bytes": 1734,
+     "sha256": "f9cc7d3bf4e7f221cae1d4ee35283243b8d7ec4337da252185950e496ce23abc"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/U_Key_Dark.png",
+     "bytes": 1544,
+     "sha256": "a37ad9f9c031f60c2eed75e1873eb1aec1dc7c169e22cf0c2a8b9e5e2b50d103"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/V_Key_Dark.png",
+     "bytes": 1658,
+     "sha256": "99d1b667486652e6d9045fc289c9bf71951bd9a595a912ad14485c24d8fc8efc"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/W_Key_Dark.png",
+     "bytes": 1906,
+     "sha256": "eca16447839d47ccb9c6f687ef557f8573fd80813f531c6e945e9e60792c346e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Win_Key_Dark.png",
+     "bytes": 1755,
+     "sha256": "3c84d8a073432d77ae351592e1c5f50896619f7c2911ae79a8930598745d5733"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/X_Key_Dark.png",
+     "bytes": 1883,
+     "sha256": "14d865acc97e366daa4c3583b23939fc9f1261a8a52bdbfd40adee162c0e5667"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Y_Key_Dark.png",
+     "bytes": 1610,
+     "sha256": "4e2ed8859e3b10ca3899f82a2c63be4f19a6308928efba473f68e791f828705f"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Dark/Z_Key_Dark.png",
+     "bytes": 1588,
+     "sha256": "92c91d5c059a4b384d39a77f167bca07e66068f96465ae7d6429da83d4e780e3"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/0_Key_Light.png",
+     "bytes": 1811,
+     "sha256": "3465dd81fc374ac3ff197072cf879734978ba3a046ab7577387305bca2fe86c8"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/10_Key_Light.png",
+     "bytes": 1714,
+     "sha256": "bb91902eb4fdf3d608413b27b7c3ae6b6083b2aabae19a601b90186ac4d2fec3"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/11_Key_Light.png",
+     "bytes": 1466,
+     "sha256": "54876ef6e8431e7069f6a1d2b24bef37bc1fc0126d254979a45ad15bb4c4f06d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/12_Key_Light.png",
+     "bytes": 1669,
+     "sha256": "5eaef43c0f848e64fb3b60e98c5630022a90cafbd213f240a5b8b24cee841dbf"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/1_Key_Light.png",
+     "bytes": 1391,
+     "sha256": "5a13d473fa2297fed626ee3d65e124a99b9e9c60855578a847a30b35ad0b89f5"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/2_Key_Light.png",
+     "bytes": 1752,
+     "sha256": "75c2a1a6593fa50fa769ba104ce384c9953bfc5496e8b2cda7f2992f99488380"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/3_Key_Light.png",
+     "bytes": 1920,
+     "sha256": "21564f7c2055d61e26bf12304fb2bd46058eb31c684e28f9c6c81364b7820b33"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/4_Key_Light.png",
+     "bytes": 1510,
+     "sha256": "0dbda5bdacb8dcfebfb9207d4545782f34d3d2113f175f2edb841a6e8d34a027"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/5_Key_Light.png",
+     "bytes": 1753,
+     "sha256": "8ab76a84722992b959af5bf726037a3e65188d5afcb34829f4ab2a7922b8fc8e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/6_Key_Light.png",
+     "bytes": 1866,
+     "sha256": "f83adaf29eb36c08cfdb51c7562e0aec2acc820cd407c2b619986262c8d77c85"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/7_Key_Light.png",
+     "bytes": 1513,
+     "sha256": "fba5e0dac117def788600dce8554b05cfb360a7ca47d770ac4fefde86d769174"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/8_Key_Light.png",
+     "bytes": 1994,
+     "sha256": "9769cfa51ef0eba497273522955c2aa90b32686b48a15d52e6298f2b65796e70"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/9_Key_Light.png",
+     "bytes": 1862,
+     "sha256": "467d4e9d455020c06d812a921dff00a681a8ed5d31824769a6fe88c9a2f0fd85"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/A_Key_Light.png",
+     "bytes": 1695,
+     "sha256": "7b5c5c878e0c24215ea69d416a59bd8b2b83db0d119c577506ae5504cca37bb1"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Alt_Key_Light.png",
+     "bytes": 1773,
+     "sha256": "bea4ef3f738f206004e7eff83f44c89b9468f82e07884f1a8bf320286a794eb3"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Arrow_Down_Key_Light.png",
+     "bytes": 1415,
+     "sha256": "a0ce399a0bb74ee2412c91facd6f180cd88c7030a068265c2eca66de8da90495"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Arrow_Left_Key_Light.png",
+     "bytes": 1462,
+     "sha256": "bf988ce687bbdce8a4723394a7b1f2510d7bbb7277093ff4d589207b064c03a3"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Arrow_Right_Key_Light.png",
+     "bytes": 1508,
+     "sha256": "2abe4944e3ba1643ab576726a5b6ed1eb7274c31be0ee2c060b86573901ea540"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Arrow_Up_Key_Light.png",
+     "bytes": 1388,
+     "sha256": "f017b8e43ebe44a6072a55cbca00e329a767fc79cb878a7b375d8d0085afce1e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Asterisk_Key_Light.png",
+     "bytes": 1653,
+     "sha256": "2fcec8a55c9204f33de4ade128bf11827a44d3e664c167f267c53a1e54e03463"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/B_Key_Light.png",
+     "bytes": 1703,
+     "sha256": "b7ef94d80b84f405cc36afe9ec3fa89659481538397113138f80f1d693e7a08f"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Backspace_Alt_Key_Light.png",
+     "bytes": 1409,
+     "sha256": "da4c1f88f0190a3cf9922877994fc51a2b20f5aed43578843146f923f3559887"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Backspace_Key_Light.png",
+     "bytes": 2636,
+     "sha256": "17b6d5ddb00002ae9c7246c489160ebb3ba7e422dbe6009c19e1175e69e93c52"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Bracket_Left_Key_Light.png",
+     "bytes": 1251,
+     "sha256": "8d2b3e1439ee4686a348d7cf46388976656b0478dc2478961f4a54e996a3b7d6"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Bracket_Right_Key_Light.png",
+     "bytes": 1254,
+     "sha256": "e24d59bb115e9a5ec0859a0f46b1655fdaf7f8302804379e80a836ef9e2df1cc"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/C_Key_Light.png",
+     "bytes": 1918,
+     "sha256": "2e5651fc40ad3136ff05065099d9c5528f993a7be1545dad70af94ba9af80d63"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Caps_Lock_Key_Light.png",
+     "bytes": 2360,
+     "sha256": "14dedb689660c36cd74c902a7230785751b8683e37e7d13330a3a5d56a78ec98"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Command_Key_Light.png",
+     "bytes": 2153,
+     "sha256": "05072d11d5e85772c6c67fed48ea61c9fc50dd1e98ef5b769cba7f237d2576ae"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Ctrl_Key_Light.png",
+     "bytes": 2004,
+     "sha256": "f4481dc5d0f6e0f325af53628272f453d0b05ad8f460d37b32e9756b045b768b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/D_Key_Light.png",
+     "bytes": 1699,
+     "sha256": "37353d034b94a26e87cb96d48df55e021027789174c3930465fa83284905fd2f"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Del_Key_Light.png",
+     "bytes": 1957,
+     "sha256": "b97dd3a7a9ef7a606fd0ee8fdc750f08629095241adb61b29d8524db8f42d9b5"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/E_Key_Light.png",
+     "bytes": 1341,
+     "sha256": "a035dd79500112754838bf5a2514cea60585a2bd9872a36727be59092a1b6bd7"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/End_Key_Light.png",
+     "bytes": 1765,
+     "sha256": "40c91ac011478d1f8e9825073f6b8a0cc4e89b9f3e67ec846a3a541099100b3d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Enter_Alt_Key_Light.png",
+     "bytes": 1627,
+     "sha256": "5117d28546721de417a2d1fd65b7c9b70d8d07be03d23d3028fce42600408f86"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Enter_Key_Light.png",
+     "bytes": 2312,
+     "sha256": "ccd91bea61c30a97b319f4d643fba7c40ca2d146eeb842c1dd555c42f523be09"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Enter_Tall_Key_Light.png",
+     "bytes": 1603,
+     "sha256": "21719743e2ae0e95c2a6c409f0b1620398fd186cca7efe7723f72cb461047a75"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Esc_Key_Light.png",
+     "bytes": 2041,
+     "sha256": "24e3e83c9270f5370e6d4ad38dc25f734b8d7b8b8d4943df86f88a465b51c7eb"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F10_Key_Light.png",
+     "bytes": 1714,
+     "sha256": "bb91902eb4fdf3d608413b27b7c3ae6b6083b2aabae19a601b90186ac4d2fec3"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F11_Key_Light.png",
+     "bytes": 1466,
+     "sha256": "54876ef6e8431e7069f6a1d2b24bef37bc1fc0126d254979a45ad15bb4c4f06d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F12_Key_Light.png",
+     "bytes": 1669,
+     "sha256": "5eaef43c0f848e64fb3b60e98c5630022a90cafbd213f240a5b8b24cee841dbf"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F1_Key_Light.png",
+     "bytes": 1469,
+     "sha256": "daabfc8f4dfb433f1cb3af5217d5c603c3deda1b10e2491c9080285b1eb0d574"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F2_Key_Light.png",
+     "bytes": 1655,
+     "sha256": "3da6ded36209d488678a6cdd15ca19e33efab566015b34da6b08a71b91aa2b71"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F3_Key_Light.png",
+     "bytes": 1782,
+     "sha256": "1b5b0544ffa4da2d98da0a5b085645881ce339a8b7fcf43288bc3a1b2a810010"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F4_Key_Light.png",
+     "bytes": 1482,
+     "sha256": "321958d9db995a1ec9ac0e25170bc97af504e6870221ce0d5cb81b29d9154710"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F5_Key_Light.png",
+     "bytes": 1677,
+     "sha256": "cee34776d577200143f0ed052809955d69468ad4ad793261d9ab32ee8fc4c91f"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F6_Key_Light.png",
+     "bytes": 1746,
+     "sha256": "7c204d3744d587a031ce7814aa5152e474de7d733cc63a09c6d7c2fb6d53f867"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F7_Key_Light.png",
+     "bytes": 1451,
+     "sha256": "65ff0121c84541a42fa16d860398dc82a6a739547348d291c46ff0e2fd406e90"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F8_Key_Light.png",
+     "bytes": 1838,
+     "sha256": "527f5ca4feafa688a26d2a8723938942662de87a5fa33a2b0a9213d6a4f26b1b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F9_Key_Light.png",
+     "bytes": 1729,
+     "sha256": "cbf734381c734471bb768922d7bc272c30ab9c25b6a815c473c41f199d742d36"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/F_Key_Light.png",
+     "bytes": 1301,
+     "sha256": "052f17279cff437e9c83ea921e37ac8457b19e2a8c673796f4226d083fe7ea2c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/G_Key_Light.png",
+     "bytes": 1967,
+     "sha256": "627396a562f5eefd6288e16d0ff307d468a8c0b137832786784cc04ae540c650"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/H_Key_Light.png",
+     "bytes": 1304,
+     "sha256": "a3c0449c34d4925a75c6cc2574a5cc83122d98525c4b625ceadda63c9301b0e7"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Home_Key_Light.png",
+     "bytes": 1943,
+     "sha256": "616e07df58459ed0be6d47ebdab262cd99a7fb6ba079b040de979f1987611312"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/I_Key_Light.png",
+     "bytes": 1216,
+     "sha256": "19c8999ca81874ae2bdc14342504bc84930d2e33e96770ea014b3419f194f1f6"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Insert_Key_Light.png",
+     "bytes": 1829,
+     "sha256": "30fe16e1f3fc07155c91f5ed0cc412f19626b57abf749c4548e5128ba5c2ce2b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/J_Key_Light.png",
+     "bytes": 1452,
+     "sha256": "7236be89da5c618c0ba1533b18a776c2be3aea078ea57e9b643db7245ffac879"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/K_Key_Light.png",
+     "bytes": 1762,
+     "sha256": "ded4d68ad1b2251c4fae9dccd88de2e2cb0fc4cac0f1ad1770101910f5ed737a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/L_Key_Light.png",
+     "bytes": 1254,
+     "sha256": "55a4f9d5ba61ebb56b5cfb3074871b5788cafc539ff52d883740fb4e14cbd07b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/M_Key_Light.png",
+     "bytes": 1646,
+     "sha256": "07b638c8e427c304f41a8fa5fdbb3bcc7dd98a3b6fea901895c95a960db90b6c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Mark_Left_Key_Light.png",
+     "bytes": 1642,
+     "sha256": "7545a53498003097a606034ec371a9c7766dc330da4e79ab1013a77e85bda2e3"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Mark_Right_Key_Light.png",
+     "bytes": 1587,
+     "sha256": "690f99269d0da6308897c4cb854dc4987044e00b56dbeb9be7ef972330ab8ae4"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Minus_Key_Light.png",
+     "bytes": 1223,
+     "sha256": "c4ab90a6a8f8aac34ec91ff1e6737b584a76b3bcca37077fb3d14c0df1bbebac"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Mouse_Left_Key_Light.png",
+     "bytes": 3362,
+     "sha256": "cae67e49a8dc344df456d07a1aa8c369dcba7fe3f982f63935b622185001f235"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Mouse_Middle_Key_Light.png",
+     "bytes": 3242,
+     "sha256": "3d1ef24fb0eb1329d23b38134740b65879726121d040ff8b838395ffaccbfc04"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Mouse_Right_Key_Light.png",
+     "bytes": 3340,
+     "sha256": "b7cdb493cefce9f7a44f13ea58ce6726819a12bde8eed5a182dfc3a254ca2101"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Mouse_Simple_Key_Light.png",
+     "bytes": 3252,
+     "sha256": "e47a2b4993fa9994a2031aacfa33e00ec7d2fa2ce99a72d165ee7dab82b2c6cf"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/N_Key_Light.png",
+     "bytes": 1550,
+     "sha256": "d684f375bb573bba7de0c3ace95384a46ae4f3b5377ba8c78509ed75c35ddf55"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Num_Lock_Key_Light.png",
+     "bytes": 2465,
+     "sha256": "89ccfb049fbc0104c35f7ef8a1423f65a6c6a70a07b7e8711730bbbb416d85ea"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/O_Key_Light.png",
+     "bytes": 2015,
+     "sha256": "22520037d5d76e03e43f1cb4d43c54e259a559a99d228059d5857ecddc88b471"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/P_Key_Light.png",
+     "bytes": 1534,
+     "sha256": "be836db1fae90b68120f58112fedf354efcb7b16cd9b5071cc6a2d744b7c9329"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Page_Down_Key_Light.png",
+     "bytes": 2922,
+     "sha256": "d530f81d9db11c83f4197f71b84b5a8b4af346b4ba2f0ff19b1fc2bb976df114"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Page_Up_Key_Light.png",
+     "bytes": 2463,
+     "sha256": "509ae57fe8240fbbba87b35a127c69fe49fc1a60a310b9883eb20b6fcd78f8dd"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Plus_Key_Light.png",
+     "bytes": 1330,
+     "sha256": "aeb73e6e71ad880f520d5643565eb1d349cffd4679b3870257e9cdd09d280958"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Plus_Tall_Key_Light.png",
+     "bytes": 1190,
+     "sha256": "65e2a2d539debd79d73cfdc82c04b931fbfb90fbeec69c8b6fffc1f92afac550"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Print_Screen_Key_Light.png",
+     "bytes": 2616,
+     "sha256": "f422d81cd403b46c8317b2e42c09a5707516ed2de509aaaf38f0bd5731e04a32"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Q_Key_Light.png",
+     "bytes": 2031,
+     "sha256": "48c3ca87d3642d5a9bc174085eea10605220101b1611b7aa6d154142858257bb"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Question_Key_Light.png",
+     "bytes": 1842,
+     "sha256": "8a325503852cec1b3df1d6553e5bdf2bde0d3f75d6c24c62d2b7cbf5dfabaf19"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Quote_Key_Light.png",
+     "bytes": 1251,
+     "sha256": "3064f9d12c8821cc171c9d692d58a2b0f7758ce6b4da31136c46791ba33105ad"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/R_Key_Light.png",
+     "bytes": 1675,
+     "sha256": "43d277d7b15e7b81232778d2f82824f4131c5305bfe1ef462a802785e21796c0"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/S_Key_Light.png",
+     "bytes": 1969,
+     "sha256": "79777972e3668a50829131c8eaf962581cc5fafc0589eb1f754cb3ffdad8d804"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Semicolon_Key_Light.png",
+     "bytes": 1496,
+     "sha256": "26cb785eb2f73834bf08912d969958d806ff4c6fbde641e46b8f4b9f2f482d9b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Shift_Alt_Key_Light.png",
+     "bytes": 1935,
+     "sha256": "2d410035b2197190504fd0c078f3f2eb20ee2aa2deac4c010215bc6fab27559f"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Shift_Key_Light.png",
+     "bytes": 2311,
+     "sha256": "9888765e8a99b7bb20ab490f9506bdbf0ca1fd94b130d88b709e3134d2acab01"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Slash_Key_Light.png",
+     "bytes": 1491,
+     "sha256": "0da9756249ec25808561ef466d66773a82ec5ba22eae3dfd9902aca8e50d144d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Space_Key_Light.png",
+     "bytes": 2583,
+     "sha256": "ebd6b78679f781fd73d6c8babf640a693ce82a940864c02a30eefd6864054a06"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/T_Key_Light.png",
+     "bytes": 1260,
+     "sha256": "4d2c9cd515612166949680e71ae3e1b18109662a248f50104b1bf83ae0a9dad4"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Tab_Key_Light.png",
+     "bytes": 2025,
+     "sha256": "2deb4217d51d62a01d45c32cef0979517c56c8b122ed17911c55ffcca84cfd45"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Tilda_Key_Light.png",
+     "bytes": 1757,
+     "sha256": "c7157cec7402d30b41fd0c0f1bfe3f3f8ba47e02b7a7375c8c3a18464e62781d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/U_Key_Light.png",
+     "bytes": 1568,
+     "sha256": "ab8ebbdbae699dc530a377d1a8e0a8cf8ca0f58bdda8c0f59bffdf38649f2721"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/V_Key_Light.png",
+     "bytes": 1695,
+     "sha256": "89373d80e05022ec646d9da7ae2da0477ca895d7b0841c30048c1f7e550d3742"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/W_Key_Light.png",
+     "bytes": 1931,
+     "sha256": "f73890f2040f501ca21fd81ee3d3ea5e3286e10c467a6b1bf042e4241a56046e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Win_Key_Light.png",
+     "bytes": 1794,
+     "sha256": "621c645280def47bd610914c8369cf1f087a4beb87d037b952c047ff00e8283a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/X_Key_Light.png",
+     "bytes": 1907,
+     "sha256": "ec21defd62cd42b132d27d636d54a142b1653debeea7abd4912890ff460389ea"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Y_Key_Light.png",
+     "bytes": 1596,
+     "sha256": "651c581cdac54afd165db7432420c890dc8e3c9726dcfa32ea38e92832af2ff6"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Keyboard & Mouse/Light/Z_Key_Light.png",
+     "bytes": 1589,
+     "sha256": "1f3f9982e5128daef8c7c03fd7e1cc58d6894c8a919425b81272e939ad19765c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_A.png",
+     "bytes": 3884,
+     "sha256": "908428b885a6c94458f85f8ecf9db5b01d3e41d6e36c7fcaa2962e13bb97bec6"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_B.png",
+     "bytes": 3879,
+     "sha256": "b1ec84afb27d4c97bab500fc5db37e29754a94800c21d96a3423b2875c1cd9ff"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Circle.png",
+     "bytes": 4054,
+     "sha256": "a7e62b02ef6298135bc034f23ccdacdcea599619c889a7e9cfd9e7ea3a14107b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Diagram.png",
+     "bytes": 140545,
+     "sha256": "c5318a2a894b6a8068424f4f89ef1033a65703cd38e91a6c75de3c1ba0760384"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Diagram_Simple.png",
+     "bytes": 130263,
+     "sha256": "6647c6d0bbc3a3399accf1668bffd42ea073102eb2de8219c4ff2056a9bf3cdb"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Dpad.png",
+     "bytes": 2165,
+     "sha256": "8d178f6b9c426d5dc86faad4f60367b5745671e695666419a46bd052f1f90f95"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Dpad_Down.png",
+     "bytes": 2549,
+     "sha256": "a5d8e0825014921f629a89be1ae510dfc7ba64ba817e3e8e91769104c097b0ac"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Dpad_Left.png",
+     "bytes": 2472,
+     "sha256": "ef1ba24f5cb572b6ebe224c20ba6d4bbd7f739f5dec949da039ef86a13d60688"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Dpad_Right.png",
+     "bytes": 2447,
+     "sha256": "3f96021e088f9b44ed64239bf4a853401b502ecd51b1613b50d482f501332b31"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Dpad_Up.png",
+     "bytes": 2559,
+     "sha256": "562d2e9dd19d45e77d2aa50ceb253f323cf252775462a9ac9d2dfa84f8b4b900"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_LB.png",
+     "bytes": 2923,
+     "sha256": "e6c8540376270ac0124934959215ffebe4e12d3d22611609d7bd6f270eeab4d6"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_LT.png",
+     "bytes": 2817,
+     "sha256": "19d129e906f7ae4ba7da11d1d2a33c99142136bb5817d000671c96da4c99603e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Left_Stick.png",
+     "bytes": 5196,
+     "sha256": "d27902c01bb450156112663473a160175a1fcf9a0eceda7e5d7c96ca0ba11d56"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Left_Stick_Click.png",
+     "bytes": 3006,
+     "sha256": "75b179832b2014d181d3327a5b201adc1d96bf10fa93639dd57a88b73392c7b8"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Menu.png",
+     "bytes": 3501,
+     "sha256": "81f11b12d614c039410ff93ab7c7cc00e63b1c20d171ea64cb0add3a07b45c4c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Microphone.png",
+     "bytes": 3834,
+     "sha256": "22fdd764404edcf2b280456fc7f135eb6e57f2fd472cee15d96ee6a1f6a184a1"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_RB.png",
+     "bytes": 2779,
+     "sha256": "75189a98a32bd2c2603776a74c594c4d554e379ebe5c5d05275983d70ceac09f"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_RT.png",
+     "bytes": 2950,
+     "sha256": "413e78e255844c8eabde450a2d453347d83411dd566cdc0d6e9a9e86e91d40b9"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Right_Stick.png",
+     "bytes": 5506,
+     "sha256": "21cbd553bd552a14e11be5e5ff5cdd9eb52f9ef1bac462148550d1c35a6b9a44"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Right_Stick_Click.png",
+     "bytes": 3314,
+     "sha256": "347597a28e87c850618074423cbbb592793e5b78fdc58a66d4f2471ca2c55f88"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_X.png",
+     "bytes": 4032,
+     "sha256": "90046c11166bbbe302586144fed4306852d6b0e0917b9324c0653a1944aaeacc"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Amazon Luna/Luna_Y.png",
+     "bytes": 3815,
+     "sha256": "97a7625232f20541f352ef6e4fbbedaa97003bbc76507e6f56ab5bfd10a0c00d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Arrows/Directional_Arrow_Cross.png",
+     "bytes": 7725,
+     "sha256": "4b8c5fa3bf16700a9d794581180ff5b82e5027ee26ce1c1a80f8e02fec05d987"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Arrows/Directional_Arrow_Diagonal.png",
+     "bytes": 7735,
+     "sha256": "222ab6c66ea4ac67efbddd86cc803fc79804bfed86204a840eee15d7fb5e5064"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Arrows/Directional_Arrow_Full_Circle.png",
+     "bytes": 11086,
+     "sha256": "5eca6db0e138b6ef970b840eb878f0b2cb392121f681d8e42597cf19b393f464"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Arrows/Directional_Arrow_Half_Circle.png",
+     "bytes": 8051,
+     "sha256": "8887e4cc1ba48e02e9898c31086bb4618ffed8aec0256e5de9f9f58e51c3318a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Arrows/Directional_Arrow_Horizontal.png",
+     "bytes": 5091,
+     "sha256": "ab1da9c9475c802fdd79ed35c1b8f9f8ff259e1b4049d02f7c4ecee1c32ad6b9"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Arrows/Directional_Arrow_Quarter_Circle.png",
+     "bytes": 6441,
+     "sha256": "cd051ff543c237ac3aba1ccacd05155aee479a29d417c1d2126fa025fc63cb6c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Arrows/Directional_Arrow_Sides.png",
+     "bytes": 5091,
+     "sha256": "ab1da9c9475c802fdd79ed35c1b8f9f8ff259e1b4049d02f7c4ecee1c32ad6b9"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Arrows/Directional_Arrow_Straight.png",
+     "bytes": 3969,
+     "sha256": "7319e0a04de7d094aedf3ac9fc96ffd16042d4143d09cd004cd7cb2bbbc72ff1"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Arrows/Directional_Arrow_Vertical.png",
+     "bytes": 5006,
+     "sha256": "2149c6b73af74dffdd1f1d2feb40e1c2dd81f40ffdf0c5147d4b28d6199d4e8a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Controller_Disconnected.png",
+     "bytes": 7792,
+     "sha256": "4876bf7d4ea2e3a6c898057154ae9a2b9e1ab5674f0e69edc3c6e55cd65b5004"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Double_Rotate.png",
+     "bytes": 10515,
+     "sha256": "dbbc2c4bbf9eac80c1e9bec72ed9fd07b8fee3ba0b79658bd50df5e3b3237509"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Double_Tap.png",
+     "bytes": 7024,
+     "sha256": "d489939f785013ed81f6e518f4cf4c57538de62858d28a7f45daddfec4ec2dfa"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Finger_Front.png",
+     "bytes": 2227,
+     "sha256": "b927f921f308b05b30b7669027df6c733a8b0d6a1a0fb8685bbd865c5384d532"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Finger_Side.png",
+     "bytes": 2596,
+     "sha256": "7694d249d6a4327f5188d37934e187a6ab2c741fda29c7c5ce5722989d879701"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Full_Circle.png",
+     "bytes": 8603,
+     "sha256": "4d64e9aca8a4a24ac8d5a5959c579fe5a5a90f8351a5c128667a934bf45ac50a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Half_Circle.png",
+     "bytes": 7655,
+     "sha256": "d0ffea4ba6dcec281f0a04b7a367ce8e08fcb39aff87e6b4492d7d5a46fb0c99"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Hold.png",
+     "bytes": 5816,
+     "sha256": "8051088a031f61a1614e09535916ba5b423f1da460ef3cd730cbe1a2fe807841"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Quarter_Circle.png",
+     "bytes": 6913,
+     "sha256": "509caa8076a13d7e193c51f702bf584ac3a0bf69d7d07001d31d656cf1483678"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Scroll_Down.png",
+     "bytes": 7735,
+     "sha256": "776b015d030a6a07ceda990caa3d77feba4729b94406b7ae39a9ec47e3645e92"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Scroll_Left.png",
+     "bytes": 7882,
+     "sha256": "e967bc840ab8c15f5d0e8cd7ec6a29f354a7f97a1b0928f8e5aaa9aeacb4d254"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Scroll_Right.png",
+     "bytes": 7807,
+     "sha256": "27cf600a0fc9b8af0627b752f008f26de49be6544ec48f6f3590e8e04a4d8cde"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Scroll_Up.png",
+     "bytes": 7584,
+     "sha256": "01adf9075427a99656198f4d835bbbc7e945055d6acfdf4634a082cad04af862"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Swipe_Bottom.png",
+     "bytes": 5279,
+     "sha256": "92be8da0276d645f0c7a1a2ecc51e0792d6dae5d85f80357ca787cb606dd976d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Swipe_Bottom_Left.png",
+     "bytes": 5504,
+     "sha256": "b7e815dd3897382b919a165f7ca32636b239aaa996e6e252a2672e5cdc69f6aa"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Swipe_Bottom_Right.png",
+     "bytes": 4735,
+     "sha256": "34a36bb2958aa1dcc509f4218622f6fb7384b43e61c8a4ec884c4381012739af"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Swipe_Left.png",
+     "bytes": 3919,
+     "sha256": "1ed7964345fc690d4e2e6fbbe7a67c3edafcbc51a410fa976a443d11cd287f1f"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Swipe_Right.png",
+     "bytes": 3706,
+     "sha256": "10e0a20ceb544744c7526a3a9784c68ee814a55bb705c5265ff2a16550efa598"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Swipe_Top_Left.png",
+     "bytes": 4644,
+     "sha256": "70c15102ab0c8c138e1f775ae6bbaa163271bee7a94228adbcc786239a016e07"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Swipe_Top_Right.png",
+     "bytes": 5005,
+     "sha256": "424c22a9b92ba6f799776befc2f43dc946b4a14b0532feec39a395b3c2459ef6"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Swipe_Up.png",
+     "bytes": 5013,
+     "sha256": "bb9559478c4a9500433e0ce77ebadb26e75702cc780f8703ef5487579ca24c7f"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Tap.png",
+     "bytes": 5220,
+     "sha256": "3fd859d235e8e1543c4d75aba66377f7d42a267200ec3a69bd4e5ee20c834183"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Zoom_In.png",
+     "bytes": 12529,
+     "sha256": "ec4ac20745e0b432c04339ed746222e596a20ce0fdbf4718d35c4e743faa2d0e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Gestures/Gesture_Zoom_Out.png",
+     "bytes": 12890,
+     "sha256": "43eb49be894dff3043fbef7ca713868dac7128d7f5783e0ec1036cb97438a86d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_A.png",
+     "bytes": 3819,
+     "sha256": "8449792cd3fcfc829ba7061b12f9294c4bf1b576df34cb75c32903b549230254"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Assistant.png",
+     "bytes": 3823,
+     "sha256": "f4ed485f8c53c664ae15e76e1870c8d18ad567c3a166f8907ef38bfa2f790e6d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_B.png",
+     "bytes": 3823,
+     "sha256": "45eb7f88502d528ec99ec61f24c589c17f2ad18e4986778de48339e54bf97c01"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Dots.png",
+     "bytes": 2744,
+     "sha256": "63c6d52ed7049fcdf21cf43669d05a2ecf270743cfe1934caba0bb13f26e4b1c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Dpad.png",
+     "bytes": 3258,
+     "sha256": "ee99ac484268af79800d315e94c45be96cf8c0243743f63fc5fcdcd57730a4f6"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Dpad_Down.png",
+     "bytes": 3752,
+     "sha256": "060ffb44cea6fb4eac6b01230e6395090a20fa51dceea19f11152254acece6e0"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Dpad_Left.png",
+     "bytes": 3642,
+     "sha256": "90e3e82699a12582ed31b23562854ffcda213af5e863a2a3773d42871585db33"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Dpad_Right.png",
+     "bytes": 3739,
+     "sha256": "556bd6000070f1b89e46494c06920c45458da4aad5533d50f560d6cb8a06bd8e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Dpad_Up.png",
+     "bytes": 3782,
+     "sha256": "d674b240c5fb9322be140680252b15a8665205f18d9b32bbe98266d084aa91cb"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_L1.png",
+     "bytes": 1603,
+     "sha256": "b53fed09b1a9433abbac6e61718d0e6d94c0ae732b618880d495b1f2cd45929e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_L2.png",
+     "bytes": 2613,
+     "sha256": "4d78945e9dce7be32224cf9c3247c6351d7d1fc14027eb93b4ee2ae33d6396b4"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Left_Stick.png",
+     "bytes": 5196,
+     "sha256": "d27902c01bb450156112663473a160175a1fcf9a0eceda7e5d7c96ca0ba11d56"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Menu.png",
+     "bytes": 2717,
+     "sha256": "14b74ab55be7ba012a6b55f52063439a8d719718e6b67be8ce5daf345bf623ce"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_R1.png",
+     "bytes": 1791,
+     "sha256": "e9bce994cdc485d6783997515d20a6c2afa791a22d1d7eb93f0cf0821ae5e4fc"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_R2.png",
+     "bytes": 2860,
+     "sha256": "b416c5de47081aee524894af5fdc88936bf5aaa9d40854c166db7df44c05320c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Right_Stick.png.png",
+     "bytes": 5506,
+     "sha256": "21cbd553bd552a14e11be5e5ff5cdd9eb52f9ef1bac462148550d1c35a6b9a44"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Select.png",
+     "bytes": 3493,
+     "sha256": "f89d2f9c1abcd31cb6c5595cd3818dd17376fa5109e5356d1621d21f54ff3510"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_X.png",
+     "bytes": 3972,
+     "sha256": "cc1509aa953253cb87cc5b9aaab17d435a3563c2074f4de93066bb18dd91f6ee"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Google Stadia/Stadia_Y.png",
+     "bytes": 3767,
+     "sha256": "4f1ca25ad052854369dda3057daaf995ad11726b8293d5aa3780c00ad5e9fd37"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_A.png",
+     "bytes": 3908,
+     "sha256": "1eeeeea13e7f8f8c4f19ece005d5213e790ec961c17456d9e0539f90420e1210"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_Dpad.png",
+     "bytes": 2845,
+     "sha256": "761c297b1afbc67e3ae4046a2b4b6ee1b09f21c3c62ca4e1af69099d0834d01d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_Dpad_Down.png",
+     "bytes": 3150,
+     "sha256": "b8f5a48da72f9caf528ba70d9079670e7a7c15dccc3fb45dc3348889fa9dd1a8"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_Dpad_Left.png",
+     "bytes": 3194,
+     "sha256": "895faffaee56cc9742d755f46051c13ee8bcc00204969ac9dcdea75804b7aa88"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_Dpad_Right.png",
+     "bytes": 3241,
+     "sha256": "e55c0202f0970b850a31dbfafe160d9e4c51430dfc02feb5c7c2ed3e23afdd19"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_Dpad_Up.png",
+     "bytes": 3143,
+     "sha256": "ff618d17ba05e0ef9e3e933d7bd1cafd8869ded215f48c7062e3edc72b244cb4"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_L1.png",
+     "bytes": 2531,
+     "sha256": "b90517acb55e642f7305b727d38e4ec2540aedf962dd82c85ba05a49867cef6c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_L2.png",
+     "bytes": 2866,
+     "sha256": "7012cd52da3a3667701b6cedb3b5f4b212b9d32242b9d6e10eb8e6eb2fcd01f0"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_Left_Stick.png",
+     "bytes": 3806,
+     "sha256": "f0ea54327ca33907c0402c5cba6207f7253714db360341b7b6dad76e11589a83"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_Menu.png",
+     "bytes": 4256,
+     "sha256": "e635f3606634791b9d31600435a27d0abc928d69d5d9195f6d573e3fd15aaf5a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_O.png",
+     "bytes": 4237,
+     "sha256": "96911459b2005590aa8b2455e9213a6e0e85cc99289ab8bfa81844de50dc1534"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_R1.png",
+     "bytes": 2659,
+     "sha256": "a7a8fa93090717f2f46b303133a3ecf2ceff399f3b4d602ae7dd1f1e3ddcf79b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_R2.png",
+     "bytes": 2902,
+     "sha256": "ba54cfd32b674d50a71f41b11c6d6d8574711c95ee0b676c776f130b81382270"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_Right_Stick.png",
+     "bytes": 4135,
+     "sha256": "5a30f76886162142b0ae7a1755898da0489b01e84f617a473ed3f81d404573f9"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_Touch.png",
+     "bytes": 2680,
+     "sha256": "76f7b3ac4187c8149581bc83fe9cc00ea437c05052e6e5ce5822bbd9b6075a88"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_U.png",
+     "bytes": 3859,
+     "sha256": "56be79137bf6004b0322e3e3319acf74c20d281e505ac93cc43c45b1d5712404"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Ouya/Ouya_Y.png",
+     "bytes": 3930,
+     "sha256": "eae34bb08d7f4af77f10accea384ad8ac9d6e6e50ff25cb3e4d0555a26ffad94"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Move/PSMove_Controller_Stick.png",
+     "bytes": 1237,
+     "sha256": "bd790c4f9c0246f900cb8affdaeac52413d047016a19c5dc0b9f22ed8b372aad"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Move/PSMove_Controller_Wand.png",
+     "bytes": 1107,
+     "sha256": "e323fb50717f6d025d4bddda80665aced010a06c5959905c56ee2f9f2a290d0b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Move/PSMove_Controllers.png",
+     "bytes": 1760,
+     "sha256": "32fe2621412178e3b611b4ceb3bb078673db86e4fc99fb30d111454f0eaacaaf"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Move/PSMove_LT.png",
+     "bytes": 2987,
+     "sha256": "ee64d7128d43309b8b1a1cb9464aaa6263ab02e6435183899f44719342e33e66"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Move/PSMove_Left_Stick.png",
+     "bytes": 4426,
+     "sha256": "bcb6ec44c1e9ec57681c2d2081f412939e03bc6714dc97f7ec86787e5cbb1977"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Move/PSMove_Move.png",
+     "bytes": 3086,
+     "sha256": "f2ce521d75d147d99c7ef4f879dc99299400795e3f333378f2faa310445afcfd"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Move/PSMove_RT.png",
+     "bytes": 3196,
+     "sha256": "330d8a589ccb2cf9679dbe808b378d44896800acc03c0143d3b62a55afcf9eb3"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Move/PSMove_Select.png",
+     "bytes": 2945,
+     "sha256": "04be1f9128bd5691d401ff503579bddf1b70958e12fe54f6f90c0b2d18d4f300"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Move/PSMove_Start.png",
+     "bytes": 3060,
+     "sha256": "52c6f582007b920f45007db8fb56748783dc1128e07c765fb6443bd2c39a0fda"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Move/PSMove_T.png",
+     "bytes": 2964,
+     "sha256": "fd3a92e3f2129fc111cbd53b13ab08dcbf863680d82b0d03c44581257f06e74d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Move/PSMove_Trigger_Blank.png",
+     "bytes": 2730,
+     "sha256": "1c99ba92980b0ab9b466e6a293ebc26cee1da23748b7d3b007e7f99468a0f9a8"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Bumper_Right.png",
+     "bytes": 2294,
+     "sha256": "6e529e0732fada5a91357b858e636506996551632bab92048afc7dadf43c4724"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Bumpter_Left.png",
+     "bytes": 2763,
+     "sha256": "61df1a109a2e292aadb8c9ea111895746a7e90b28b0700196eaef5ae6fafa72a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Dpad.png",
+     "bytes": 3042,
+     "sha256": "b673a69335fcb98aa0a23333b31e5e7b1964efce9db128832bc871407f5238d1"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Dpad_Down.png",
+     "bytes": 3253,
+     "sha256": "305cabe402c0346c9684044d9099a6f488b571ddcebb304c680743a14097e344"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Dpad_Left.png",
+     "bytes": 3209,
+     "sha256": "c91f0946fbc56b3ba0e39ce5ec982463844988d8ac5829423872165a90aa4e61"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Dpad_Right.png",
+     "bytes": 3218,
+     "sha256": "f120c31e95609c8c9a6c14cc208b9dc18d583e944015746c12d2551e695cd8ef"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Dpad_Up.png",
+     "bytes": 3208,
+     "sha256": "a3bd3f89092df2d2e4e08b6dd72829202d9dde5835c021bf9dc5bd54c8a2b0be"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Left_Stick.png",
+     "bytes": 5522,
+     "sha256": "549fc311c570be3025d11a3ad5f31f73bf7bed21358d1c63797ba937d032bdba"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Minus.png",
+     "bytes": 2180,
+     "sha256": "06d2afd87c21ad00d58bafce274acadafbd637f6c5b48fe1aa31745bef7c2fc9"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Plus.png",
+     "bytes": 2224,
+     "sha256": "949a662afdf71b49dabc4f09fc5daa8595fc4ff0abded149a3a6820fc10e7d88"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Power.png",
+     "bytes": 2708,
+     "sha256": "4a3a1d49666d083cad6919f76b2db9d6941c9c5439493e73d5f1290f38822a95"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Right_Stick.png",
+     "bytes": 5789,
+     "sha256": "365d9a330987d5843fc9e150cdf3dda71173396b3d2ef96466b16fb261660c74"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Select.png",
+     "bytes": 3444,
+     "sha256": "eea2af14695ce321566f10221953255815509ceb79681e0f8663849b20e5d6dc"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Start.png",
+     "bytes": 3463,
+     "sha256": "6365ad39620f4f65b739520353f70ccdaefa8f3742d0df7d9dcd17da85e02c85"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS Vita/Vita_Touch_Pad.png",
+     "bytes": 11009,
+     "sha256": "ae268a580ed6dc12a909f5f1a0ce3b21b61e97b68e587b8e2dd0f7b3c9e5886d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_Dpad.png",
+     "bytes": 3474,
+     "sha256": "3c549f2fda13136b9c641aa7469548d4bb28fc7b03de59a002300826f263f8e8"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_Dpad_Down.png",
+     "bytes": 3618,
+     "sha256": "d02a641b0371104b8220497cc3f85172206df4b14c66d562915cc8ecb8dc6ae1"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_Dpad_Left.png",
+     "bytes": 3641,
+     "sha256": "c73e1bfe482e09644780c2bd872539c55c95e0a303d0c5bfd0d98122a77c2ccf"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_Dpad_Right.png",
+     "bytes": 3706,
+     "sha256": "da5bfca9604bfd3efc6b785582aa89efd668c0f082d864aa6be857d0bba5835e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_Dpad_Up.png",
+     "bytes": 3655,
+     "sha256": "905faf2ee2eb408f94a6c8c9efebc003589fe8b37dac88ac403a29f5b4294121"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_L1.png",
+     "bytes": 2829,
+     "sha256": "92824ae86fd374061bc617d1686b842362cc141cf4ca90db990e45e9a9fb68f9"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_L2.png",
+     "bytes": 2224,
+     "sha256": "676682dba46ee939b0296456f1f7605af0bf96498fde340b70324607b03f7293"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_Left_Stick.png",
+     "bytes": 3888,
+     "sha256": "60b492becfd8edeaf4a742af60a43662bf261ab903aa675e482fb0918af9dd0c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_Left_Stick_Click.png",
+     "bytes": 2850,
+     "sha256": "0547371b580055230a5152894ba37a6f2b9bb90a1e36f4ac9ffd3c5cc67dffad"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_R1.png",
+     "bytes": 2704,
+     "sha256": "527e16673185894752fb05de42b0ffb17e17f553a7d3719a28ac5a5468789964"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_R2.png",
+     "bytes": 2569,
+     "sha256": "4680e800c71cdddbf8fb448c5e6141b683b6387f2fb63ae15a9d8ee7a37720b8"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_Right_Stick.png",
+     "bytes": 4178,
+     "sha256": "f6446b9739d3288ac8d5cda49b4fffdf5b073ac8e6f9283c5dfae96a9158e39c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_Right_Stick_Click.png",
+     "bytes": 3171,
+     "sha256": "9b136efc7e2073795087b60761314d4c904acd4bf5184a92a8197f246bae7315"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_Select.png",
+     "bytes": 1813,
+     "sha256": "f2bcfa02e5af3e17413f5d447ab983699ec5ab046a0ff721a33b2943f15e4125"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/PS3/PS3_Start.png",
+     "bytes": 2606,
+     "sha256": "da3f4d2bd9bf21a335c17e62a5d8d4be5e3429ce0e4209c03ac7067b64b2a79e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_A.png",
+     "bytes": 3865,
+     "sha256": "2455d61e59c28c21651a6db9508a5844ef21748308e694273f714a37da138c0c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_B.png",
+     "bytes": 3809,
+     "sha256": "e54ddbf3427974db550e2b454d2794a10e8ac6949e16da8ff9b9c9dd894a4112"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Back.png",
+     "bytes": 2536,
+     "sha256": "14dc6d4a0220fff84ffd5999eee6cc88d6639c4bd8a5c965b0af904eff5905d8"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Gyro.png",
+     "bytes": 2208,
+     "sha256": "8f1db1ab5594777045670755101d4066d1d5f5c79506588ae3db7dbd576e6912"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_LB.png",
+     "bytes": 2692,
+     "sha256": "8a6b2c33062363d019f08da80ba619691300b5f7457fdb7390d51f2d6d272baa"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_LT.png",
+     "bytes": 2958,
+     "sha256": "145a9cc68018f025e2e7aa126591ba7586c8ebe7955c9984b64a05f4e20ad32c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Left_Grip.png",
+     "bytes": 2892,
+     "sha256": "0ba651bce32e2ae0be4ad7a236a3af9ad2ee8aef637364d95926cdb14c4db154"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Left_Track.png",
+     "bytes": 3842,
+     "sha256": "bca18f718f9f2e2d4309256830255bd2f378e94cb67188f509502a2ee659b3b5"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Left_Track_Center.png",
+     "bytes": 5130,
+     "sha256": "26c8291e026f33ad4b0b93dc4162d23a017388bd58549cdcd002658f0bc759b1"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Left_Track_Down.png",
+     "bytes": 4559,
+     "sha256": "077a6177b3d70928a679c59c9051bb520d61cea0320c2151fc32ce89456952d9"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Left_Track_Left.png",
+     "bytes": 4597,
+     "sha256": "8fd5fecda68dd20ee5d8b6f8ef1a593e50cd0a1f4c373233ae5fbf6744e9a612"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Left_Track_Right.png",
+     "bytes": 4605,
+     "sha256": "81b045cf57ec8634a89b6fbf5ba36d473c0ebe70b45c9c3d5fb78128bc527e61"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Left_Track_Up.png",
+     "bytes": 4502,
+     "sha256": "4566a21160bd329908d0e51abb1b56fdab9c8489208eff3859c2abdd76b6d9a3"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_RB.png",
+     "bytes": 2763,
+     "sha256": "6a6c031d90feb7982c6b05f07ee18845f9fcbb284aa2dbb57f8813be9fa4e29a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_RT.png",
+     "bytes": 3124,
+     "sha256": "f4ef07d2e1ae0ef9a7f5504305e3a3b8101bf65fd5229bcd6da66d5201dd52e7"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Right_Grip.png",
+     "bytes": 3405,
+     "sha256": "05bb38ca718087193747b5ac9b1179145b4faa02e51b0d38332c851bca1d35f5"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Right_Track.png",
+     "bytes": 3199,
+     "sha256": "c86a50a99d7139f154df4ba6262c95a7225563d5604db0d77a2bb3747cc1382d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Right_Track_Center.png",
+     "bytes": 4261,
+     "sha256": "d5f7a8a6d0eb2306e9258cfa69060ca7cf18970d366bd7a2ca747d1587abe820"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Right_Track_Down.png",
+     "bytes": 3724,
+     "sha256": "299ee66a7bb53bdf1ded2cc13ffcf9e98d168a11a141520ff19ee2c523ce3d80"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Right_Track_Left.png",
+     "bytes": 3748,
+     "sha256": "7578123f5caa665d72333b8309fb728e453113229137627a12273e52bbf905de"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Right_Track_Right.png",
+     "bytes": 3868,
+     "sha256": "2f7f07fb5d842f57882b0406b65dddd4d4fc9c39bf16dc3158ee933f75f563f8"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Right_Track_Up.png",
+     "bytes": 3751,
+     "sha256": "01475e44e3a8092aa7f896dd8b9f351b49cefdd23919fd15b2d4e9b97c14900c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Start.png",
+     "bytes": 2518,
+     "sha256": "4aabb36d9e1192278cdb6185fb5aa015c57376a9807d0b9281e59c3abc4f0da5"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Stick.png",
+     "bytes": 4720,
+     "sha256": "bf2ec8c9a22baec9086cee932a5a2006844c8ed73740992c14c6f5d56cfa66ff"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Tilt_Pitch.png",
+     "bytes": 1734,
+     "sha256": "5f79995adb97a3038f35968e7c916d7649ace623aea40cab5b84269dae9c1c83"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Tilt_Roll.png",
+     "bytes": 1672,
+     "sha256": "e3fc08df9bac84aecaa79a1e3b6193005b50670cf251b45fccd796af670c4ebf"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Tilt_Yaw.png",
+     "bytes": 1807,
+     "sha256": "8330510d11d0d39a13710a40d41bfaaed5ea97de67c0bf358d051e14d265cd9e"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_X.png",
+     "bytes": 4033,
+     "sha256": "2c2c8ce72c31bf6d89463061fd40ec00c420ca42c56a5c607ff19a8f589fad72"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/Steam/Steam_Y.png",
+     "bytes": 3793,
+     "sha256": "ca1b6922cdefa42d0c2f26ce9b9a18ddcef350a2a542de3ab53f77e81643f8fd"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_A.png",
+     "bytes": 3239,
+     "sha256": "2b20cb40af85fbe960876772a08f4c17eae937f67beddddf76e372f82d598f7c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_B.png",
+     "bytes": 3229,
+     "sha256": "76bdb24b907aa9e01573ccb66f0438664a71359831432ed3c4650c14c4424a53"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_Grab_Blank.png",
+     "bytes": 2417,
+     "sha256": "ebe653f93ac5d07598104c2bdcf541773d8bc96068a9b37813f3faf26bfdd323"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_LT.png",
+     "bytes": 2801,
+     "sha256": "3485f17257ba4246b57fd6424e597137cfd87764998bc447b585987e47daf230"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_Left_Grab.png",
+     "bytes": 2936,
+     "sha256": "b297ffc1bff9a463a2bd79a764aff7fcfbfcf85223b143cdee7d16e31f001aff"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_Left_Stick.png",
+     "bytes": 3971,
+     "sha256": "f12576b36cae73739dfa4e8834b5ec9d04bfff953635cc66e7d2a900388ab277"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_RT.png",
+     "bytes": 3053,
+     "sha256": "87d04e5ff56f230dd019edb4052ea71672b29aa0a20f3812ec23ca4d30ba5408"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_Right_Grab.png",
+     "bytes": 3628,
+     "sha256": "a203367a7483737c6fca62dc20fd1b372ba30fd1f4c41127cc6939079739e3b1"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_Right_Stick.png",
+     "bytes": 4272,
+     "sha256": "588d8fffffe14613243eabfdb26a7cc7e4b0cb033e90c19e99dcfca86503ceed"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_Touch_Left.png",
+     "bytes": 1618,
+     "sha256": "238bb22cdaf7e0601e0ab8337f3048806ada9d1c7fd6343b395a3fe01f26bd02"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_Touch_Right.png",
+     "bytes": 1614,
+     "sha256": "9e6c4cf09987367c0e1e32bb99eaaf33cb2e6887ea93a750438f93781e15ed63"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_Trigger_Blank.png",
+     "bytes": 2536,
+     "sha256": "48888cd3207b4adeae1e762fb0e2386669233f2400d4a3a5cf20b922fb83bce7"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_X.png",
+     "bytes": 3396,
+     "sha256": "6e33db6b891052c8f71fc7cb37914d64d59088dcc01ff3894e6b11c7975847c3"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Oculus_Y.png",
+     "bytes": 3152,
+     "sha256": "fae9ba1171c93863b21514852a58eb4a293e711325a211f686739402e07b9512"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Back.png",
+     "bytes": 2564,
+     "sha256": "fe37fa0a9d503ceb561d015c0162d8a01f7e165a34d93a1ca6433ead941b4089"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Circle.png",
+     "bytes": 4152,
+     "sha256": "96004035e14e558ecaf2a0dd53d92e103e51362b857e020a7704c422e557d63d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Circle_Down.png",
+     "bytes": 4606,
+     "sha256": "4bf7b4f063e2bb91e8e9be22ef70c217d55870affb1c78ee3361325d87f64b22"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Circle_Inner.png",
+     "bytes": 4606,
+     "sha256": "712095f564106bec3a6986a05c994b5ac37cfc56e00e8ab27571489f66a74e2c"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Circle_Left.png",
+     "bytes": 4391,
+     "sha256": "4acd5e2d8a369d3e310cbeabc6778e711e6fb777bee55df4354a2991d43e097a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Circle_Outter.png",
+     "bytes": 3936,
+     "sha256": "912c65537bcd09375ffaebf9840784856728011ab43bde69117c3383ed2ea000"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Circle_Right.png",
+     "bytes": 4542,
+     "sha256": "d896063f5fee7687f68246fa3836adea7299337f18a1edf212e7cd4c9362252d"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Circle_Scroll_Left.png",
+     "bytes": 5818,
+     "sha256": "502f56c61776201e548195841649cd48801f27de55be5e88748a9d9a41d034f2"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Circle_Scroll_Right.png",
+     "bytes": 6040,
+     "sha256": "d488f87679838efb31e0ba76208a5f116de121eb0fda1afc9abb3c1e965638d4"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Circle_Up.png",
+     "bytes": 4631,
+     "sha256": "77f9578fe011522b3f34fb62cb586baec02e1e9c9aaadde4633c977e75a0051a"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Icon.png",
+     "bytes": 1428,
+     "sha256": "daed558e1da4ee83680539a5ee94ab2dde13760630504b6534b2d086542a13d9"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Minus.png",
+     "bytes": 354,
+     "sha256": "d51cb6db5445830301c1eae94a7f61aad7337edae9984af62938b966eb757869"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_Plus.png",
+     "bytes": 752,
+     "sha256": "c2a0f64db3c374e73b0a1e8bd82c17741584aea86ac7a510e04532110b9e8f54"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Oculus/Remote_System.png",
+     "bytes": 2095,
+     "sha256": "c898498a98cc866376f817d457ddb7e2c9c0f5fb629374df4c72aeaa99ab53a2"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Vive/Vive_Controller_Left.png",
+     "bytes": 1369,
+     "sha256": "29e39e08f1c352b7c6cce4177c7563dbcb66d2d48d500b17b6ce9bf70f4d54cd"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Vive/Vive_Controller_Right.png",
+     "bytes": 1321,
+     "sha256": "1492d9e20d5db3414fd4e78ec5e3670061efa84ad140db5c73c0598589f183b5"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Vive/Vive_Controllers.png",
+     "bytes": 1774,
+     "sha256": "a655d5983cff2984330958687c73218e23ee21d886854f1b0c450d31bc6d8caf"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Vive/Vive_Girp_Left.png",
+     "bytes": 4280,
+     "sha256": "61f169fb9fae4055d46aa59db345e5de86fb119bae564547905bfe648eabe2ee"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Vive/Vive_Grip_Right.png",
+     "bytes": 4582,
+     "sha256": "d47d3c4faf3374dcd83d676d8209874830cb8ed66eb2b6efbce1e7edfc1ce3ba"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Vive/Vive_Hand_Left.png",
+     "bytes": 1534,
+     "sha256": "d70b284565e0584049a1612d0390074a9afc44dba02f00b97a242ef3cac0bc61"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Vive/Vive_Hand_Right.png",
+     "bytes": 1518,
+     "sha256": "a66de8ad10bc5aedbacee948689f644f0f42487545a5fc33c451f09e458a1b10"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Vive/Vive_Hold_Left.png",
+     "bytes": 1737,
+     "sha256": "a7f9a3be2a7619ced1003f72efec753cc558247aef380c8a3bacfce25c41253b"
+    },
+    {
+     "path": "unpacked/xelu_free_keyboardcontroller_prompts_pack/Others/VR/Vive/Vive_Hold_Right.png",
+     "bytes": 1714,
+     "sha256": "f53c42fd3fa887b7587631963e31e2a733aac6c3847ea67bece0ec7714204f3f"
+    }
+   ],
+   "models": null,
+   "status": "deferred",
+   "reason": "CC0 (Readme). Downloaded and checked; the bindings screen uses text key labels for now. Brand logo and PlayStation-shape images are not to be used."
   }
  ],
  "updated": "2026-12-19"

@@ -126,8 +126,24 @@ export const CREDITS: Credit[] = [
     author: 'Nieobie',
     license: 'CC0 1.0',
     url: 'https://github.com/Nieobie/game-icon-pack',
-    use: 'Touch button icons (fire, aim, jump, crouch, reload, swap, sprint, pause, scoreboard)',
-    changes: 'None; coloured by the interface theme.',
+    use: 'Touch button icons (fire, aim, jump, reload, swap, melee, inspect, use, view, sprint lock), layout editor and menu icons',
+    changes: 'None; coloured by the interface theme. Crouch and prone icons are our own.',
+  },
+  {
+    title: 'Interface Sounds',
+    author: 'Kenney',
+    license: 'CC0 1.0',
+    url: 'https://opengameart.org/content/interface-sounds',
+    use: 'Interface sounds: clicks, toggles, confirm, back, layout editor',
+    changes: 'Converted from Ogg to mono 22 kHz WAV.',
+  },
+  {
+    title: '51 UI Sound Effects (Buttons, Switches and Clicks)',
+    author: 'Kenney Vleugels',
+    license: 'CC0 1.0',
+    url: 'https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks',
+    use: 'Interface sound: preset switch',
+    changes: 'Converted from Ogg to mono 22 kHz WAV.',
   },
 ];
 

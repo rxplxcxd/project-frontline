@@ -23,7 +23,7 @@ export interface NetInput {
   w: number; // weapon slot
 }
 
-export const Btn = { JUMP: 1, CROUCH: 2, SPRINT: 4, ADS: 8, FIRE: 16, RELOAD: 32 } as const;
+export const Btn = { JUMP: 1, CROUCH: 2, SPRINT: 4, ADS: 8, FIRE: 16, RELOAD: 32, PRONE: 64, MELEE: 128 } as const;
 
 /** Per-player snapshot entry. */
 export interface NetPlayer {
@@ -135,13 +135,15 @@ export function decodeInput(n: NetInput): PlayerInput {
     ads: (n.b & Btn.ADS) !== 0,
     fire: (n.b & Btn.FIRE) !== 0,
     reload: (n.b & Btn.RELOAD) !== 0,
+    prone: (n.b & Btn.PRONE) !== 0,
+    melee: (n.b & Btn.MELEE) !== 0,
     slot: n.w,
     seq: n.s,
   };
 }
 
-export function inputButtons(i: { jump: boolean; crouch: boolean; sprint: boolean; ads: boolean; fire: boolean; reload: boolean }): number {
-  return (i.jump ? Btn.JUMP : 0) | (i.crouch ? Btn.CROUCH : 0) | (i.sprint ? Btn.SPRINT : 0) | (i.ads ? Btn.ADS : 0) | (i.fire ? Btn.FIRE : 0) | (i.reload ? Btn.RELOAD : 0);
+export function inputButtons(i: { jump: boolean; crouch: boolean; sprint: boolean; ads: boolean; fire: boolean; reload: boolean; prone?: boolean; melee?: boolean }): number {
+  return (i.jump ? Btn.JUMP : 0) | (i.crouch ? Btn.CROUCH : 0) | (i.sprint ? Btn.SPRINT : 0) | (i.ads ? Btn.ADS : 0) | (i.fire ? Btn.FIRE : 0) | (i.reload ? Btn.RELOAD : 0) | (i.prone ? Btn.PRONE : 0) | (i.melee ? Btn.MELEE : 0);
 }
 
 /** Server-side sanitising of a display name. */

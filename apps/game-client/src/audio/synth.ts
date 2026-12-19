@@ -281,6 +281,37 @@ export function whizz(seed: number): Mono {
   return normalize(out, 0.5);
 }
 
+/** Melee swing: a short air whoosh rising then falling in pitch. */
+export function meleeSwing(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.28 * SR);
+  const out = new Float32Array(n);
+  const src = noise(n, r);
+  // band sweeps 600 -> 2200 -> 900 Hz with a swelling envelope
+  const parts = 8;
+  for (let k = 0; k < parts; k++) {
+    const t = k / (parts - 1);
+    const f = 600 + 1600 * Math.sin(t * Math.PI) + 300 * t;
+    const seg = bandpass(src, f, 2.2);
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      const w = Math.max(0, 1 - Math.abs(u - t) * parts * 0.9);
+      out[i]! += seg[i]! * w * Math.sin(Math.PI * u);
+    }
+  }
+  return normalize(out, 0.5);
+}
+/** Melee impact: a dull body thump with a short gear rattle. */
+export function meleeHit(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.3 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(sweep(n, 140, 60, 0.05), 0.001, 0.07), 1);
+  mixInto(out, env(lowpass(noise(n, r), 900), 0.001, 0.05), 0.8);
+  mixInto(out, env(bandpass(noise(n, r), 2600, 1.5), 0.0005, 0.02), 0.35, 0.008);
+  return normalize(saturate(out, 1.4), 0.8);
+}
+
 // ------------------------------------------------------------------ feedback / UI
 export function tone(freqs: number[], dur: number, opts: { attack?: number; decay?: number; wave?: 'sine' | 'tri' | 'square'; gap?: number; vol?: number } = {}): Mono {
   const n = Math.floor((dur + (opts.gap ?? 0) * freqs.length + 0.1) * SR);

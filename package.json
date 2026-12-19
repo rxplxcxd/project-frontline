@@ -2,7 +2,7 @@
   "name": "project-frontline",
   "private": true,
   "version": "0.1.0",
-  "description": "PROJECT: FRONTLINE \u2014 browser-based modern competitive FPS (Babylon.js + Havok + Colyseus)",
+  "description": "PROJECT: FRONTLINE — browser-based modern competitive FPS (Babylon.js + Havok + Colyseus)",
   "type": "module",
   "workspaces": [
     "packages/*",
@@ -21,7 +21,8 @@
     "test:touch": "node tests/browser/touch.mjs",
     "test:audio": "node tests/browser/audio.mjs",
     "test:island": "node tests/browser/island.mjs",
-    "validate:wheels": "${BLENDER_PY:-python3} -I blender/tools/validate_wheels.py && python3 tools/vehicles/wheel_sheets.py"
+    "validate:wheels": "${BLENDER_PY:-python3} -I blender/tools/validate_wheels.py && python3 tools/vehicles/wheel_sheets.py",
+    "test:controls": "node tests/browser/controls.mjs"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

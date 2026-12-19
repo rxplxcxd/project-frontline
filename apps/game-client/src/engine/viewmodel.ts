@@ -34,6 +34,10 @@ export interface ViewState {
   mag: number;
   dt: number;
   mantle: boolean;
+  /** Weapon inspect progress 0..1 (0 = not inspecting). */
+  inspectT?: number;
+  /** Melee strike progress 0..1 (0 = none). */
+  meleeT?: number;
 }
 
 const HIP = new Vector3(0.14, -0.2, 0.36);
@@ -406,6 +410,33 @@ export class Viewmodel {
     if (s.mantle) {
       pos.y -= 0.12;
       pitch += 0.4;
+    }
+    // prone: the weapon sits a little lower and steadier
+    if (s.stance === 3) {
+      pos.y -= 0.015 * (1 - s.ads);
+      roll += 0.04 * (1 - s.ads);
+    }
+    // inspect: turn the weapon to show its side, then back
+    if (s.inspectT && s.inspectT > 0) {
+      const k = Math.sin(Math.min(1, s.inspectT) * Math.PI);
+      const k2 = Math.sin(Math.min(1, s.inspectT) * Math.PI * 2);
+      yaw += k * 0.95;
+      roll -= k * 0.55 + k2 * 0.12;
+      pitch -= k * 0.12;
+      pos.x -= k * 0.09;
+      pos.y += k * 0.035;
+      pos.z += k * 0.04;
+    }
+    // melee: a short butt-stroke forward and to the left
+    if (s.meleeT && s.meleeT > 0) {
+      const t = Math.min(1, s.meleeT);
+      const k = t < 0.35 ? Math.sin((t / 0.35) * Math.PI * 0.5) : Math.cos(((t - 0.35) / 0.65) * Math.PI * 0.5);
+      pos.z += k * 0.17;
+      pos.x -= k * 0.08;
+      pos.y += k * 0.03;
+      yaw += k * 0.5;
+      pitch -= k * 0.25;
+      roll += k * 0.6;
     }
     this.gun.position.copyFrom(pos);
     this.gun.rotationQuaternion = Quaternion.RotationYawPitchRoll(yaw, pitch, roll);

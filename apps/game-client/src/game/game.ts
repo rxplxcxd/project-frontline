@@ -5,6 +5,7 @@ import {
   eyeHeight,
   FACTIONS,
   MEDALS,
+  MELEE,
   MoveEvent,
   Stance,
   WEAPONS,
@@ -23,6 +24,7 @@ import type { Stage } from '../engine/stage';
 import { DeathScreen } from '../ui/deathScreen';
 import { Hud, type HudFrame, type MinimapBlip, type WorldTag } from '../ui/hud';
 import type { Input } from './input';
+import { AimController, aimPolicy, StanceController, type AdsSpeed } from './controls';
 import type { Session } from './session';
 
 const MEDAL_BY_NAME = new Map(Object.values(MEDALS).map((m) => [m.name, m.id]));
@@ -59,6 +61,7 @@ export class Game {
   private seq = 0;
   private rigs = new Map<string, CharacterRig>();
   private perspective: 'fpp' | 'tpp';
+  private tppProne = 0;
   private tppDist = 2.6;
   private paused = false;
   private ended = false;
@@ -83,8 +86,17 @@ export class Game {
   private equipStart = 0;
   private reloadStart = 0;
   private scoreboardOn = false;
-  private prevBtnPerspective = false;
   private lastTeamScore = [0, 0];
+  private aim = new AimController();
+  private stance = new StanceController();
+  private prevSprint = false;
+  /** Visual aim fraction (eased per the ADS transition setting; the simulation's adsT stays authoritative). */
+  private visAds = 0;
+  /** Weapon inspect and melee animation timers (s left). */
+  private inspectT = 0;
+  private meleeT = 0;
+  /** What the aim and stance controllers decided last frame (tests, HUD). */
+  lastAim: { ads: boolean; fire: boolean; source: string } = { ads: false, fire: false, source: 'none' };
   private announcedMatchPoint = false;
   onEnd: ((s: MatchSummary) => void) | null = null;
   onPause: ((paused: boolean) => void) | null = null;
@@ -120,6 +132,7 @@ export class Game {
     stage.atmosphere.onThunder = (delay, power) => audio.thunder(delay, power);
     this.input.enabled = true;
     this.input.resetToggles();
+    this.input.onTouchButton = (id) => this.onTouchButton(id);
     const me = this.me;
     if (me) {
       this.yaw = me.yaw;
@@ -163,43 +176,70 @@ export class Game {
     if (btn.map && this.hud.hasBigMap && !this.paused) this.hud.showBigMap(!this.hud.bigMapOpen);
     const me = this.me;
     const alive = !!me?.alive;
-    // look
+    // look: hip sensitivity, aim sensitivity for sights, scope sensitivity for magnified scopes
     const ads = me ? me.adsT : 0;
     const w = me?.weapons[me.current];
     const zoom = w ? 1 - (1 - w.def.adsZoom) * ads : 1;
-    const sensK = (1 - ads) + ads * this.settings.adsSens * zoom;
+    const aimMul = w?.def.scope ? this.settings.scopeSens : this.settings.adsSens;
+    const sensK = (1 - ads) + ads * aimMul * zoom;
     if (!this.paused && alive) {
       this.yaw += look.dx * sensK;
       this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + look.dy * sensK));
       // partial recoil recovery while not firing
-      if (!btn.fire && this.recoilRecover > 0) {
+      if (!this.lastAim.fire && this.recoilRecover > 0) {
         const r = Math.min(this.recoilRecover, (w?.def.recoil.recovery ?? 6) * 0.08 * dt * 3);
         this.pitch += r;
         this.recoilRecover -= r;
       }
-      if (btn.fire) this.recoilRecover *= Math.exp(-dt * 1.5);
+      if (this.lastAim.fire) this.recoilRecover *= Math.exp(-dt * 1.5);
     }
     this.lastLookDX = look.dx * 450;
     this.lastLookDY = look.dy * 450;
+    const prevSlot = this.slot;
     if (btn.swap && me) this.slot = me.current === 0 ? 1 : 0;
-    if (btn.slot >= 0) this.slot = btn.slot;
-    if (btn.perspective && !this.prevBtnPerspective && s.mode.perspective !== 'fpp') {
+    if (btn.slot >= 0 && me && btn.slot < me.weapons.length) this.slot = btn.slot;
+    if (this.slot !== prevSlot && this.settings.uiSounds) audio.play2d('ui_select', 0.22, 1, 'ui');
+    if (btn.perspective && s.mode.perspective !== 'fpp') {
       this.perspective = this.perspective === 'fpp' ? 'tpp' : 'fpp';
     }
-    this.prevBtnPerspective = btn.perspective;
+    // stance toggles and Smart Aim-on-Fire (touch keeps stance buttons as toggles whatever the setting)
+    const sprintNow = btn.sprint && btn.fwd > 0.3;
+    const sprintStart = sprintNow && !this.prevSprint;
+    this.prevSprint = sprintNow;
+    const stance = this.stance.step({
+      crouchTap: btn.crouchTap, crouchHeld: btn.crouchHeld && !(btn.device === 'touch'), proneTap: btn.proneTap, proneHeld: btn.proneHeld,
+      jumpTap: btn.jumpTap, sprintStart, toggle: this.settings.toggleCrouch || btn.device === 'touch',
+    });
+    const mv = me?.move;
+    const canAim = alive && !!mv && mv.stance !== Stance.Slide && !mv.mantle && !mv.zip && !mv.ladder && !this.paused;
+    const prefs = this.settings.aim[btn.device] ?? this.settings.aim.kbm;
+    const aim = this.aim.step(prefs, { dt, fire: btn.fire, adsHeld: btn.adsHeld, adsTap: btn.adsTap, sprintStart, swapped: this.slot !== prevSlot, adsT: me?.adsT ?? 0, canAim }, w ? aimPolicy(w.def) : 'raise');
+    this.lastAim = aim;
+    this.input.setTouchState({ ads: aim.ads, crouch: stance.crouch, prone: stance.prone, sprint: sprintNow });
+    // context action (zipline, ladder): the interact control does what the prompt says
+    const ctx = me?.alive ? this.contextAction(me) : null;
+    const ctxJump = btn.interact && ctx?.act === 'jump';
+    const ctxCrouch = btn.interact && ctx?.act === 'crouch';
+    // weapon inspect: started by its control, ended by anything that needs the weapon
+    if (btn.inspect && alive && !w?.reloading) this.inspectT = this.inspectT > 0 ? 0 : 2.4;
+    if (this.inspectT > 0 && (aim.ads || aim.fire || btn.reload || sprintNow || btn.melee || this.slot !== prevSlot)) this.inspectT = 0;
+    this.inspectT = Math.max(0, this.inspectT - dt);
+    this.meleeT = Math.max(0, this.meleeT - dt);
     const inp: PlayerInput = this.paused || !alive
       ? { ...emptyPlayerInput(), yaw: this.yaw, pitch: this.pitch, slot: this.slot, seq: ++this.seq }
       : {
           fwd: btn.fwd,
           right: btn.right,
-          jump: btn.jump,
-          crouch: btn.crouch,
-          sprint: btn.sprint && btn.fwd > 0.3,
-          ads: btn.ads,
+          jump: btn.jump || ctxJump,
+          crouch: stance.crouch || ctxCrouch,
+          prone: stance.prone,
+          sprint: sprintNow,
+          ads: aim.ads,
           yaw: this.yaw,
           pitch: this.pitch,
-          fire: btn.fire,
+          fire: aim.fire,
           reload: btn.reload,
+          melee: btn.melee,
           slot: this.slot,
           seq: ++this.seq,
         };
@@ -291,12 +331,17 @@ export class Game {
     audio.play2d('radio', 0.45 * this.settings.voice, 1, 'ui');
   }
 
-  /** Ladder / zipline hints under the crosshair. */
-  private contextPrompt(me: PlayerState): string {
+  /**
+   * Ladder / zipline context: the hint under the crosshair, and what the interact control does
+   * (touch shows it as a context button).
+   */
+  private contextAction(me: PlayerState): { prompt: string; label: string; icon: string; act: 'jump' | 'crouch' | null } | null {
     const m = me.move;
-    const jump = this.input.touchActive ? 'JUMP' : 'SPACE';
-    if (m.zip) return 'Crouch to drop';
-    if (m.ladder) return `${jump} to let go`;
+    const touch = this.input.touchActive;
+    const jump = touch ? 'JUMP' : this.input.profile === 'gamepad' ? 'A' : 'SPACE';
+    const use = touch ? 'the hand button' : this.input.profile === 'gamepad' ? 'A' : 'F';
+    if (m.zip) return { prompt: `Crouch or ${use} to drop`, label: 'DROP', icon: 'arrow-down', act: 'crouch' };
+    if (m.ladder) return { prompt: `${jump} to let go`, label: 'LET GO', icon: 'arrow-up', act: 'jump' };
     const p = m.pos;
     const w = this.session.world;
     const z = w.volumeAt('zipline', p.x, p.y, p.z, 0, 2.5);
@@ -305,10 +350,22 @@ export class Game {
       const k = Math.max(0, Math.min(1, ((p.x - z.a.x) * dx + (p.z - z.a.z) * dz) / Math.max(1e-6, dx * dx + dz * dz)));
       const cx = z.a.x + dx * k, cz = z.a.z + dz * k, cy = z.a.y + (z.b.y - z.a.y) * k;
       const hang = cy - p.y;
-      if (Math.hypot(p.x - cx, p.z - cz) < 1.2 && hang > 1.3 && hang < 3.2) return `${jump} to ride the zipline`;
+      if (Math.hypot(p.x - cx, p.z - cz) < 1.2 && hang > 1.3 && hang < 3.2) return { prompt: `${jump} or ${use} to ride the zipline`, label: 'ZIPLINE', icon: 'open-the-door', act: 'jump' };
     }
-    if (w.volumeAt('ladder', p.x, p.y, p.z, 0.6, 0.2)) return 'Walk into the ladder to climb';
-    return '';
+    if (w.volumeAt('ladder', p.x, p.y, p.z, 0.6, 0.2)) return { prompt: 'Walk into the ladder to climb', label: '', icon: '', act: null };
+    return null;
+  }
+
+  /** Feedback for touch buttons: a short tick on Android, a soft click for the quieter controls. */
+  private onTouchButton(id: string): void {
+    if (this.settings.buttonHaptics && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(id === 'fire' || id === 'fireL' ? 6 : 10);
+      } catch {
+        /* not allowed yet */
+      }
+    }
+    if (this.settings.uiSounds && ['crouch', 'prone', 'ads', 'inspect', 'interact', 'perspective', 'sprint'].includes(id)) audio.play2d('ui_tick', 0.12, 1, 'ui');
   }
 
   private onEvent(ev: GameEvent): void {
@@ -463,10 +520,31 @@ export class Game {
           this.stage.viewmodel.setHidden(this.perspective !== 'fpp');
           this.applyLocalWeapon(me);
           this.input.resetToggles();
+          this.aim.reset();
+          this.stance.reset();
+          this.inspectT = this.meleeT = 0;
           if (this.settings.tutorialHints && !this.profile.tutorialDone && this.hadFirstSpawn === false) {
             this.hud.callout(s.scenario.operation.codename, s.mode.desc);
           }
           this.radio(me, 'spawn', 0.35, !this.hadFirstSpawn);
+        }
+        break;
+      }
+      case 'melee': {
+        const p = s.players.get(ev.id);
+        if (!p) break;
+        const at = { x: p.move.pos.x, y: p.move.pos.y + 1.2, z: p.move.pos.z };
+        if (ev.id === myId) {
+          this.meleeT = 0.45;
+          this.inspectT = 0;
+          audio.play2d('melee_swing', 0.55);
+          if (ev.v) {
+            audio.play2d('melee_hit', 0.8);
+            this.buzz(20);
+          }
+        } else {
+          this.rigs.get(ev.id)?.strike();
+          audio.play3d(ev.v ? 'melee_hit' : 'melee_swing', at, { vol: 0.6, ref: 2, maxDist: 25 });
         }
         break;
       }
@@ -579,7 +657,7 @@ export class Game {
     if (!def) return;
     const ads = me?.adsT ?? 0;
     const first = (w?.shots ?? 0) <= 1 ? def.recoil.firstShot : 1;
-    const crouchK = me?.move.stance === Stance.Crouch ? 0.85 : 1;
+    const crouchK = me?.move.stance === Stance.Crouch ? 0.85 : me?.move.stance === Stance.Prone ? 0.7 : 1;
     const v = def.recoil.vertical * first * crouchK * (1 - ads * 0.15);
     const hz = (Math.random() * 2 - 1 + def.recoil.bias) * def.recoil.horizontal * crouchK;
     this.pitch -= v;
@@ -670,7 +748,9 @@ export class Game {
     const targetRoll = me.move.stance === Stance.Slide ? -0.06 : 0;
     this.camRoll += (targetRoll - this.camRoll) * Math.min(1, dt * 8);
     const hipFov = (this.settings.fov * Math.PI) / 180;
-    const zoom = 1 - (1 - w.def.adsZoom) * me.adsT;
+    // the look of the aim transition (fast / normal / smooth); accuracy follows the simulation's adsT
+    this.visAds = visualAds(this.visAds, me.adsT, this.settings.aim[this.input.profile]?.adsSpeed ?? 'normal', dt);
+    const zoom = 1 - (1 - w.def.adsZoom) * this.visAds;
     const sprintFov = me.move.sprinting ? 1.06 : 1;
     let fov = hipFov * zoom * sprintFov;
     if (me.alive) {
@@ -681,14 +761,16 @@ export class Game {
         cam.position.copyFrom(eye);
         cam.rotation.set(camPitch, this.yaw + bob * 0.05, this.camRoll + bob * 0.3);
         vm.setHidden(false);
-        const scoped = !!w.def.scope && me.adsT > 0.92;
+        const scoped = !!w.def.scope && me.adsT > 0.92 && this.visAds > 0.85;
         vm.setHidden(scoped);
         if (scoped) fov = hipFov * w.def.adsZoom;
       } else {
         const fwd = new Vector3(Math.sin(this.yaw) * Math.cos(this.pitch), -Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch));
         const right = new Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-        const pivot = new Vector3(pos.x, pos.y + this.eyeH - 0.05, pos.z).add(right.scale(0.5 - me.adsT * 0.1));
-        const want = this.tppDist - me.adsT * 1.3;
+        // lying down the body stretches out behind the head: lift the camera over it
+        this.tppProne += ((me.move.stance === Stance.Prone ? 1 : 0) - this.tppProne) * Math.min(1, dt * 6);
+        const pivot = new Vector3(pos.x, pos.y + this.eyeH - 0.05 + this.tppProne * 0.55, pos.z).add(right.scale(0.5 - me.adsT * 0.1));
+        const want = this.tppDist - me.adsT * 1.3 + this.tppProne * 0.4;
         const hit = s.world.raycast(pivot, { x: -fwd.x, y: -fwd.y, z: -fwd.z }, want + 0.3, 1 | 2);
         const d = hit ? Math.max(0.3, hit.t - 0.25) : want;
         cam.position.copyFrom(pivot.subtract(fwd.scale(d)).add(new Vector3(0, 0.15, 0)));
@@ -697,7 +779,9 @@ export class Game {
       }
       vm.update(
         {
-          ads: me.adsT,
+          ads: this.visAds,
+          inspectT: this.inspectT > 0 ? 1 - this.inspectT / 2.4 : 0,
+          meleeT: this.meleeT > 0 ? 1 - this.meleeT / 0.45 : 0,
           sprinting: me.move.sprinting,
           moving: Math.min(1, speed / 7.5),
           onGround: me.move.onGround,
@@ -793,7 +877,7 @@ export class Game {
       }
     }
     this.lastTeamScore = [...s.teamScore];
-    const spread = me && w ? currentSpread(w.def, { ads: me.adsT, moving: Math.min(1, Math.hypot(me.move.vel.x, me.move.vel.z) / 6), airborne: !me.move.onGround, bloom: w.bloom, crouch: me.move.stance === Stance.Crouch, sliding: me.move.stance === Stance.Slide }) : 0.03;
+    const spread = me && w ? currentSpread(w.def, { ads: me.adsT, moving: Math.min(1, Math.hypot(me.move.vel.x, me.move.vel.z) / 6), airborne: !me.move.onGround, bloom: w.bloom, crouch: me.move.stance === Stance.Crouch, sliding: me.move.stance === Stance.Slide, prone: me.move.stance === Stance.Prone }) : 0.03;
     // world tags + minimap
     const tags: WorldTag[] = [];
     const blips: MinimapBlip[] = [];
@@ -856,6 +940,14 @@ export class Game {
       }
     }
     const reloading = me && w && w.reloading ? Math.max(0, Math.min(1, (s.time - this.reloadStart) / Math.max(0.2, w.reloadEnd - this.reloadStart))) : -1;
+    const ctxAct = me?.alive ? this.contextAction(me) : null;
+    // touch HUD: the context button, weapon pills with ammo, cooldown rings on reload and melee
+    if (this.input.touchActive) {
+      this.input.setContext(ctxAct?.act ? ctxAct.label : '', ctxAct?.icon ?? '', s.mode.perspective !== 'fpp');
+      this.input.setSlots(me?.alive ? me.weapons.map((wp, i) => ({ name: `${wp.def.name} · ${wp.def.fireMode.toUpperCase()}`, ammo: wp.def.magSize > 0 ? `${wp.mag} / ${wp.reserve}` : '', active: i === me.current })) : []);
+      this.input.setCooldown('reload', reloading >= 0 ? 1 - reloading : 0);
+      this.input.setCooldown('melee', me?.alive ? (me.meleeNext - s.time) / MELEE.cooldown : 0);
+    }
     const frame: HudFrame = {
       me,
       weapon: w,
@@ -881,7 +973,7 @@ export class Game {
       protect: !!me && me.alive && s.time < me.protectUntil,
       reloading,
       lowHp: me?.alive && me.hp < 55 ? ((55 - me.hp) / 55) * 0.85 : 0,
-      prompt: me?.alive ? this.contextPrompt(me) : '',
+      prompt: ctxAct?.prompt ?? '',
     };
     const ni = s.netInfo();
     this.hud.update(frame, dt, '', ni ? `${ni.server} · ${ni.ping} ms${ni.loss > 0 ? ` · ${(ni.loss * 100).toFixed(0)}% loss` : ''}` : '');
@@ -918,4 +1010,15 @@ function lerpAngle(a: number, b: number, t: number): number {
   while (d > Math.PI) d -= Math.PI * 2;
   while (d < -Math.PI) d += Math.PI * 2;
   return a + d * t;
+}
+
+/**
+ * Visual aim fraction from the simulation's: 'fast' eases out (the sights snap up), 'normal' is a
+ * smoothstep, 'smooth' also trails a little. Only FOV and weapon motion use it.
+ */
+export function visualAds(prev: number, adsT: number, speed: AdsSpeed, dt: number): number {
+  if (speed === 'fast') return 1 - (1 - adsT) * (1 - adsT);
+  const e = adsT * adsT * (3 - 2 * adsT);
+  if (speed === 'normal') return e;
+  return prev + (e - prev) * Math.min(1, dt * 14);
 }

@@ -502,3 +502,90 @@ describe('adaptive render resolution', () => {
     }
   });
 });
+
+describe('prone and melee', () => {
+  it('goes prone, crawls slowly, and stands up on release or jump', () => {
+    const w = flatWorld();
+    const s = createMoveState({ x: 0, y: 0, z: 0 });
+    s.onGround = true;
+    const inp = { ...emptyInput(), fwd: 1, prone: true };
+    for (let i = 0; i < 120; i++) stepMovement(s, inp, DT, w);
+    expect(s.stance).toBe(Stance.Prone);
+    expect(s.height).toBeLessThan(0.7);
+    const crawl = Math.hypot(s.vel.x, s.vel.z);
+    expect(crawl).toBeGreaterThan(0.8);
+    expect(crawl).toBeLessThan(1.3);
+    // sprint is ignored while prone, jump does not leave the ground but stands up
+    inp.sprint = true;
+    stepMovement(s, inp, DT, w);
+    expect(s.sprinting).toBe(false);
+    inp.jump = true;
+    stepMovement(s, inp, DT, w);
+    expect(s.stance).toBe(Stance.Stand);
+    expect(s.vel.y).toBeLessThanOrEqual(0);
+    // releasing prone with crouch held ends in a crouch
+    inp.jump = false;
+    inp.sprint = false;
+    inp.prone = true;
+    stepMovement(s, inp, DT, w);
+    expect(s.stance).toBe(Stance.Prone);
+    inp.prone = false;
+    inp.crouch = true;
+    stepMovement(s, inp, DT, w);
+    expect(s.stance).toBe(Stance.Crouch);
+  });
+  it('stays prone under a low ceiling', () => {
+    const w = flatWorld();
+    w.add(makeBox(-2, 1.0, -2, 2, 2, 2, 'concrete'));
+    const s = createMoveState({ x: 0, y: 0, z: 0 });
+    s.onGround = true;
+    s.stance = Stance.Prone;
+    s.height = 0.62;
+    stepMovement(s, { ...emptyInput(), prone: false }, DT, w);
+    expect(s.stance).toBe(Stance.Prone);
+  });
+  it('melee strikes an enemy in front, kills from behind, misses through a wall', () => {
+    const map = getMap('blackwater');
+    const m = new Match(map, { mapId: 'blackwater', mode: 'tdm', botDifficulty: 'regular', seed: 3, scenario: selectScenario('blackwater', 'tdm', 1) });
+    const a = m.addPlayer({ id: 'a', name: 'A', isBot: false, team: 0 });
+    const v = m.addPlayer({ id: 'v', name: 'V', isBot: false, team: 1 });
+    m.step(DT);
+    for (const p of [a, v]) {
+      p.alive = true;
+      p.hp = 100;
+      p.protectUntil = 0;
+      p.equipEnd = 0;
+    }
+    const w = flatWorld();
+    (m as unknown as { world: CollisionWorld }).world = w;
+    a.move = createMoveState({ x: 0, y: 0, z: 0 });
+    v.move = createMoveState({ x: 0, y: 0, z: 1.5 });
+    a.move.onGround = v.move.onGround = true;
+    v.yaw = Math.PI; // facing the attacker
+    const strike = () => {
+      m.stepPlayer(a, { ...emptyInput(), yaw: 0, fire: false, reload: false, slot: 0, seq: 1, melee: true }, DT);
+      m.stepPlayer(a, { ...emptyInput(), yaw: 0, fire: false, reload: false, slot: 0, seq: 2, melee: false }, DT);
+    };
+    strike();
+    expect(v.hp).toBe(45);
+    // still on cooldown: a second press right away does nothing
+    strike();
+    expect(v.hp).toBe(45);
+    // from behind: one strike kills
+    (m as unknown as { time: number }).time += 1;
+    v.hp = 100;
+    v.yaw = 0; // looking away
+    strike();
+    expect(v.alive).toBe(false);
+    const evs = m.drainEvents();
+    expect(evs.some((e) => e.t === 'kill' && e.w === 'melee')).toBe(true);
+    // a wall between them blocks the strike
+    v.alive = true;
+    v.hp = 100;
+    v.yaw = Math.PI;
+    w.add(makeBox(-1, 0, 0.7, 1, 3, 0.8, 'metal'));
+    (m as unknown as { time: number }).time += 1;
+    strike();
+    expect(v.hp).toBe(100);
+  });
+});

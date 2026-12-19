@@ -22,7 +22,7 @@ import {
   type Scene,
   type Skeleton,
 } from './babylon';
-import { FACTIONS, hashString, rng, type FactionDef } from '@frontline/game-core';
+import { FACTIONS, hashString, PRONE_BOXES, rng, type FactionDef } from '@frontline/game-core';
 import type { Templates, WeaponTemplate } from './assets';
 import { accumulateClip, type SkinClip, type SkinnedSource } from './skinning';
 
@@ -370,7 +370,7 @@ export interface RigState {
   pitch: number;
   vel: Vector3;
   onGround: boolean;
-  stance: number; // 0 stand 1 crouch 2 slide
+  stance: number; // 0 stand 1 crouch 2 slide 3 prone
   sprinting: boolean;
   ads: number;
   reloading: boolean;
@@ -434,6 +434,13 @@ export class CharacterRig {
   private bodyYaw = 0;
   private yawInit = false;
   private landKick = 0;
+  /** 0 upright .. 1 lying flat (prone), eased */
+  private proneW = 0;
+  /** last frame's head position relative to the root, in the body frame (x right, z forward) */
+  private headOff = new Vector3();
+  private crawlPhase = 0;
+  /** melee strike (remote players), counts down from 1 */
+  private strikeT = 0;
   private deathT = 0;
   private deathW = 0;
   private ragdoll: RagdollPart[] | null = null;
@@ -690,18 +697,26 @@ export class CharacterRig {
     }
   }
 
+  /** Plays a melee strike (rifle-butt thrust) on this rig. */
+  strike(): void {
+    this.strikeT = 1;
+  }
+
   update(s: RigState, dt: number): void {
     // the hit flash fades on corpses too (it used to stay lit once the ragdoll took over)
     this.hitFlash = Math.max(0, this.hitFlash - dt * 5);
+    this.strikeT = Math.max(0, this.strikeT - dt / 0.45);
     if (this.ragdoll) {
       this.deathT += dt;
       this.followRagdoll();
       return;
     }
     const B = this.factory.bone;
-    this.root.position.copyFrom(s.pos);
     const speed = Math.hypot(s.vel.x, s.vel.z);
-    const moving = s.alive && s.onGround && speed > 0.35 && s.stance !== 2;
+    const prone = s.alive && s.stance === 3;
+    this.proneW += ((prone ? 1 : 0) - this.proneW) * Math.min(1, dt * 7);
+    if (this.proneW < 0.002) this.proneW = 0;
+    const moving = s.alive && s.onGround && speed > 0.35 && s.stance !== 2 && !prone;
     if (!this.yawInit) {
       this.bodyYaw = s.yaw;
       this.yawInit = true;
@@ -716,13 +731,27 @@ export class CharacterRig {
       legOffset = Math.max(-1.25, Math.min(1.25, back ? wrapA(rel - Math.PI) : rel));
     } else if (s.alive) this.dir = 1;
     const dy = wrapA(s.yaw + legOffset - this.bodyYaw);
-    if (s.alive && (moving || Math.abs(dy) > 0.75)) this.bodyYaw += dy * Math.min(1, dt * (moving ? 9 : 6));
+    // lying down the whole body turns with the aim (there are no legs to step around with)
+    if (s.alive && (moving || prone || Math.abs(dy) > 0.75)) this.bodyYaw += dy * Math.min(1, dt * (moving ? 9 : prone ? 5 : 6));
     this.root.rotationQuaternion = null;
-    this.root.rotation.set(0, this.bodyYaw, 0);
+    // prone: the body pitches forward about its right axis to lie on its front; the root then slides
+    // so the head stays where the prone hitbox has it (just ahead of the player position) and the
+    // chest clears the ground
+    const pw = this.proneW;
+    this.root.rotation.set(pw * Math.PI * 0.5, this.bodyYaw, 0);
+    this.root.position.copyFrom(s.pos);
+    if (pw > 0) {
+      const fx = Math.sin(this.bodyYaw), fz = Math.cos(this.bodyYaw);
+      const df = (PRONE_BOXES.head.z - this.headOff.z) * pw, dr = -this.headOff.x * pw;
+      this.root.position.x += fx * df + fz * dr;
+      this.root.position.z += fz * df - fx * dr;
+      this.root.position.y += 0.13 * pw;
+    }
 
     // ---- clip weights
     const tgt: Record<LocoKey, number> = { idle: 0, walk: 0, jog: 0, sprint: 0, cidle: 0, cwalk: 0, air: 0 };
-    if (!s.onGround && !s.mantle) tgt.air = 1;
+    if (!s.onGround && !s.mantle && !prone) tgt.air = 1;
+    else if (prone) tgt.idle = 1; // straight legs, the body tilt does the rest
     else if (s.stance === 1 || s.stance === 2) {
       const k = s.stance === 2 ? 0 : Math.min(1, speed / 1.2);
       tgt.cidle = 1 - k;
@@ -763,9 +792,35 @@ export class CharacterRig {
       this.fk(pel);
     }
     this.updateArmMatrix();
+    if (pw > 0.01 && s.alive) this.crawl(dt, speed);
     if (s.alive) this.aimAndArms(s);
     for (const p of this.weaponParts) p.setEnabled(this.weaponShown());
     this.writeBones();
+    // where the head ended up, for next frame's prone placement
+    const hd = this.boneWorld('Head').subtract(this.root.position);
+    const fx = Math.sin(this.bodyYaw), fz = Math.cos(this.bodyYaw);
+    this.headOff.set(hd.x * fz - hd.z * fx, hd.y, hd.x * fx + hd.z * fz);
+  }
+
+  /** Prone crawl: thighs and calves paddle in turn while the body moves. */
+  private crawl(dt: number, speed: number): void {
+    const B = this.factory.bone;
+    if (speed > 0.15) this.crawlPhase += dt * (1.2 + speed * 1.6);
+    const k = Math.min(1, speed / 0.6) * this.proneW;
+    if (k < 0.01) return;
+    const rightA = this.toArmDir(new Vector3(Math.cos(this.bodyYaw), 0, -Math.sin(this.bodyYaw)));
+    const sw = Math.sin(this.crawlPhase * Math.PI * 2);
+    // a crawl draws one knee out to the side and up, then the other
+    const outA = this.toArmDir(new Vector3(0, 1, 0));
+    for (const [nm, sg] of [['thigh_l', 1], ['thigh_r', -1]] as const) {
+      const i = B[nm];
+      if (i === undefined) continue;
+      const lift = Math.max(0, sw * sg);
+      this.rotateWorld(i, Quaternion.RotationAxis(outA, 0.55 * lift * k * sg).multiply(Quaternion.RotationAxis(rightA, -0.25 * lift * k)));
+      const c = B[nm.replace('thigh', 'calf')];
+      if (c !== undefined) this.rotateWorld(c, Quaternion.RotationAxis(rightA, 0.6 * lift * k));
+    }
+    if (B.pelvis !== undefined) this.rotateWorld(B.pelvis, Quaternion.RotationAxis(this.toArmDir(new Vector3(Math.sin(this.bodyYaw), 0, Math.cos(this.bodyYaw))), 0.06 * sw * k));
   }
 
   private aimAndArms(s: RigState): void {
@@ -773,8 +828,20 @@ export class CharacterRig {
     const B = f.bone;
     // ---- aim: yaw (aim vs. body) and pitch, spread over the spine
     const aimW = new Vector3(Math.sin(s.yaw) * Math.cos(s.pitch), -Math.sin(s.pitch), Math.cos(s.yaw) * Math.cos(s.pitch));
-    const aim = this.toArmDir(aimW);
-    const body = this.toArmDir(new Vector3(Math.sin(this.bodyYaw), 0, Math.cos(this.bodyYaw)));
+    let aim = this.toArmDir(aimW);
+    // the body's front, also when the root lies tilted forward (prone)
+    const body = this.toArmDir(this.root.getDirection(Vector3.Forward()));
+    const pw = this.proneW;
+    if (pw > 0.01) {
+      // lying down, a level aim runs along the spine: turning the spine all the way would fold the
+      // body upright. The chest arches only `arch` (resting on the elbows); neck and head finish it.
+      const arch = 0.75;
+      const ang = Math.acos(Math.max(-1, Math.min(1, Vector3.Dot(aim, body))));
+      if (ang > arch) {
+        const q = Quaternion.Slerp(IDQ, fromTo(aim, body, new Quaternion()), ((ang - arch) / ang) * pw);
+        aim = aim.applyRotationQuaternion(q).normalize();
+      }
+    }
     const flat = new Vector3(aim.x, 0, aim.z).normalize();
     const yawQ = fromTo(body, flat, new Quaternion());
     const pitchQ = fromTo(flat, aim, new Quaternion());
@@ -783,6 +850,12 @@ export class CharacterRig {
       if (i === undefined) return;
       this.rotateWorld(i, Quaternion.Slerp(IDQ, pitchQ, SPINE_PITCH[k]!).multiply(Quaternion.Slerp(IDQ, yawQ, SPINE_YAW[k]!)));
     });
+    if (pw > 0.01) {
+      // head up to look ahead while lying on the front
+      const lift = fromTo(body, new Vector3(0, 1, 0), new Quaternion());
+      if (B.neck_01 !== undefined) this.rotateWorld(B.neck_01, Quaternion.Slerp(IDQ, lift, 0.32 * pw));
+      if (B.Head !== undefined) this.rotateWorld(B.Head, Quaternion.Slerp(IDQ, lift, 0.22 * pw));
+    }
     // hit reaction: a short jolt back through the chest
     if (this.hitFlash > 0.01 && B.spine_03 !== undefined) {
       const axis = Vector3.Cross(new Vector3(0, 1, 0), flat).normalize();
@@ -824,6 +897,15 @@ export class CharacterRig {
     if (s.swapT > 0) {
       wPitch += s.swapT * 1.2;
       anchor.addInPlace(up.scale(-0.25 * s.swapT));
+    }
+    if (this.strikeT > 0) {
+      // rifle-butt thrust: wind back, then drive the weapon forward and up
+      const ph = 1 - this.strikeT;
+      const k = ph < 0.25 ? -0.4 * Math.sin((ph / 0.25) * Math.PI * 0.5) : Math.sin(((ph - 0.25) / 0.75) * Math.PI);
+      anchor.addInPlace(fwd.scale(0.3 * k)).addInPlace(up.scale(0.08 * Math.max(0, k)));
+      wPitch -= 0.45 * Math.max(0, k);
+      wRoll += 0.5 * Math.max(0, k);
+      if (B.spine_03 !== undefined) this.rotateWorld(B.spine_03, Quaternion.RotationAxis(this.toArmDir(up), -0.3 * k));
     }
     anchor.addInPlace(fwd.scale(-0.05 * s.fireKick));
     const wq = Quaternion.RotationYawPitchRoll(wYaw, wPitch - 0.08 * s.fireKick, wRoll);

@@ -82,6 +82,12 @@ export interface WeaponDef {
   adsZoom: number;
   /** Optional scope overlay (sniper). */
   scope?: boolean;
+  /**
+   * Smart Aim-on-Fire behaviour on touch and touchpad (client input only): 'raise' fires at once
+   * while the sights come up, 'scope-first' holds the first shot until the scope is up. Default:
+   * 'scope-first' for scoped / sniper weapons, 'raise' for the rest.
+   */
+  aimOnFire?: 'raise' | 'scope-first';
   moveSpeedMult: number;
   sprintToFire: number;
   equipTime: number;

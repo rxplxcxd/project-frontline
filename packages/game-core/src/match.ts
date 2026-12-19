@@ -1,5 +1,5 @@
 import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
-import { createMoveState, emptyInput, eyeHeight, MoveEvent, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
+import { createMoveState, emptyInput, eyeHeight, MoveEvent, PLAYER_RADIUS as PLAYER_R, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
 import { BoxFlag, type Box, type CollisionWorld } from './world.js';
 import { buildCollision, type MapBox, type MapDef, type SpawnPoint } from './maps/types.js';
 import { applyAttachments, damageAt, fireInterval, isSuppressed, WEAPONS, type HitZone, type Loadout, type WeaponDef } from './weapons.js';
@@ -13,12 +13,14 @@ import type { Scenario } from './operations.js';
 export interface PlayerInput extends MoveInput {
   fire: boolean;
   reload: boolean;
+  /** Quick melee strike (edge-triggered: a new press strikes once). */
+  melee?: boolean;
   /** weapon slot to hold (0 primary, 1 secondary) */
   slot: number;
   seq: number;
 }
 
-export const emptyPlayerInput = (): PlayerInput => ({ ...emptyInput(), fire: false, reload: false, slot: 0, seq: 0 });
+export const emptyPlayerInput = (): PlayerInput => ({ ...emptyInput(), fire: false, reload: false, melee: false, slot: 0, seq: 0 });
 
 export interface WeaponState {
   id: string;
@@ -89,6 +91,9 @@ export interface PlayerState {
   secondWind: boolean;
   /** Visual aim recoil offset (bots) */
   recoilP: number;
+  /** Earliest time of the next melee strike, and whether melee was held last frame. */
+  meleeNext: number;
+  meleeHeld: boolean;
 }
 
 export interface KcTag {
@@ -121,6 +126,8 @@ export type GameEvent =
   | { t: 'capture'; point: string; team: number; by: string[] }
   | { t: 'end'; winner: number; winnerId: string | null; reason: 'score' | 'time' }
   | { t: 'swap'; id: string; slot: number }
+  /** Melee strike; `v` is the player struck, if any. */
+  | { t: 'melee'; id: string; v: string }
   /** A destructible map box (index into map.boxes) was destroyed. */
   | { t: 'destroy'; i: number; by: string };
 
@@ -152,6 +159,8 @@ const REGEN_RATE = 32;
 const MAX_HP = 100;
 const MULTI_WINDOW = 4.0;
 const HISTORY = 1.0;
+/** Melee: reach from the eye, half-angle of the strike cone, damage (front / from behind), cooldown. */
+export const MELEE = { range: 2.1, cone: 0.95, damage: 55, backstab: 100, cooldown: 0.85, lockout: 0.4 } as const;
 
 const navCache = new Map<string, NavGrid>();
 
@@ -181,7 +190,8 @@ export class Match {
   private tagSeq = 1;
   private firstBlood = false;
   private domAccum = 0;
-  private history = new Map<string, { t: number; x: number; y: number; z: number; h: number }[]>();
+  /** pr: body yaw while prone (null standing or crouched); the prone hitbox lies along it */
+  private history = new Map<string, { t: number; x: number; y: number; z: number; h: number; pr: number | null }[]>();
   private rand: () => number;
   private navGrid: NavGrid | null = null;
 
@@ -248,6 +258,8 @@ export class Match {
       bounty: false,
       secondWind: false,
       recoilP: 0,
+      meleeNext: 0,
+      meleeHeld: false,
     };
     this.players.set(p.id, p);
     if (p.isBot) this.bots.set(p.id, new BotBrain(p.id, p.difficulty ?? this.cfg.botDifficulty, hashString(p.id) ^ this.cfg.seed));
@@ -450,12 +462,52 @@ export class Match {
       }
     }
 
+    // melee: a new press strikes once; cancels a reload and briefly blocks firing
+    const meleePressed = !!inp.melee && !p.meleeHeld;
+    p.meleeHeld = !!inp.melee;
+    if (meleePressed && this.time >= p.meleeNext && this.time >= p.equipEnd && !p.move.mantle && !p.move.zip && !p.move.ladder) this.melee(p, cw);
+
     // regen
     if (p.hp < MAX_HP && this.time - p.lastDamageTime > REGEN_DELAY) p.hp = Math.min(MAX_HP, p.hp + REGEN_RATE * dt);
   }
 
   eyePos(p: PlayerState): Vec3 {
     return { x: p.move.pos.x, y: p.move.pos.y + eyeHeight(p.move.stance), z: p.move.pos.z };
+  }
+
+  /** Strikes the nearest enemy in a short cone in front of the eye, if nothing solid is between. */
+  private melee(p: PlayerState, w: WeaponState): void {
+    p.meleeNext = this.time + MELEE.cooldown;
+    w.reloading = false;
+    w.nextFire = Math.max(w.nextFire, this.time + MELEE.lockout);
+    p.protectUntil = 0;
+    const eye = this.eyePos(p);
+    const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+    let best: PlayerState | null = null;
+    let bestD = Infinity;
+    for (const v of this.players.values()) {
+      if (!v.alive || v.id === p.id || !this.isEnemy(p, v)) continue;
+      const cy = v.move.pos.y + v.move.height * 0.6;
+      const dx = v.move.pos.x - eye.x, dy = cy - eye.y, dz = v.move.pos.z - eye.z;
+      const flat = Math.hypot(dx, dz);
+      if (flat - PLAYER_R > MELEE.range || dy > 0.9 || dy < -1.7) continue;
+      if (flat > 0.25 && (dx * fx + dz * fz) / flat < Math.cos(MELEE.cone)) continue;
+      const d = Math.hypot(flat, dy);
+      const hit = this.world.raycast(eye, { x: dx / d, y: dy / d, z: dz / d }, Math.max(0, d - PLAYER_R), BoxFlag.SHOOT_THROUGH | BoxFlag.INVISIBLE);
+      if (hit) continue;
+      if (d < bestD) {
+        bestD = d;
+        best = v;
+      }
+    }
+    this.events.push({ t: 'melee', id: p.id, v: best?.id ?? '' });
+    this.noises.push({ pos: eye, t: this.time, id: p.id, sup: true });
+    if (!best) return;
+    // from behind (the victim faces away from the attacker): one strike is enough
+    const behind = Math.sin(best.yaw) * fx + Math.cos(best.yaw) * fz > 0.55;
+    p.stats.shots++;
+    p.stats.hits++;
+    this.applyDamage(best, p, behind ? MELEE.backstab : MELEE.damage, 'torso', 'melee', bestD, eye, false, true);
   }
 
   private fire(p: PlayerState, w: WeaponState): void {
@@ -472,6 +524,7 @@ export class Match {
       airborne: !p.move.onGround,
       bloom: w.bloom,
       crouch: p.move.stance === Stance.Crouch,
+      prone: p.move.stance === Stance.Prone,
       sliding: p.move.stance === Stance.Slide,
     });
     w.bloom = Math.min(w.def.spread.maxBloom, w.bloom + w.def.spread.perShot);
@@ -525,14 +578,16 @@ export class Match {
       if (!o.alive || o.id === shooter.id) continue;
       let pos = o.move.pos;
       let h = o.move.height;
+      let prone: number | null = o.move.stance === Stance.Prone ? o.yaw : null;
       if (rewindT < this.time - 0.001) {
         const hp = this.historyAt(o.id, rewindT);
         if (hp) {
           pos = hp.pos;
           h = hp.h;
+          prone = hp.prone;
         }
       }
-      out.push({ id: o.id, pos, height: h, alive: true });
+      out.push({ id: o.id, pos, height: h, alive: true, prone });
     }
     return out;
   }
@@ -542,24 +597,24 @@ export class Match {
       if (!p.alive) continue;
       let h = this.history.get(p.id);
       if (!h) this.history.set(p.id, (h = []));
-      h.push({ t: this.time, x: p.move.pos.x, y: p.move.pos.y, z: p.move.pos.z, h: p.move.height });
+      h.push({ t: this.time, x: p.move.pos.x, y: p.move.pos.y, z: p.move.pos.z, h: p.move.height, pr: p.move.stance === Stance.Prone ? p.yaw : null });
       while (h.length > 2 && h[0]!.t < this.time - HISTORY) h.shift();
     }
   }
 
-  historyAt(id: string, t: number): { pos: Vec3; h: number } | null {
+  historyAt(id: string, t: number): { pos: Vec3; h: number; prone: number | null } | null {
     const h = this.history.get(id);
     if (!h || !h.length) return null;
-    if (t <= h[0]!.t) return { pos: { x: h[0]!.x, y: h[0]!.y, z: h[0]!.z }, h: h[0]!.h };
+    if (t <= h[0]!.t) return { pos: { x: h[0]!.x, y: h[0]!.y, z: h[0]!.z }, h: h[0]!.h, prone: h[0]!.pr };
     for (let i = h.length - 1; i > 0; i--) {
       const a = h[i - 1]!, b = h[i]!;
       if (a.t <= t && t <= b.t) {
         const k = (t - a.t) / Math.max(1e-6, b.t - a.t);
-        return { pos: { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k }, h: b.h };
+        return { pos: { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k }, h: b.h, prone: b.pr };
       }
     }
     const l = h[h.length - 1]!;
-    return { pos: { x: l.x, y: l.y, z: l.z }, h: l.h };
+    return { pos: { x: l.x, y: l.y, z: l.z }, h: l.h, prone: l.pr };
   }
 
   /** Returns true if the victim died. */

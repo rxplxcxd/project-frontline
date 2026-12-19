@@ -5,20 +5,25 @@ export const PLAYER_RADIUS = 0.34;
 export const STAND_HEIGHT = 1.8;
 export const CROUCH_HEIGHT = 1.25;
 export const SLIDE_HEIGHT = 1.0;
+export const PRONE_HEIGHT = 0.62;
 export const EYE_STAND = 1.62;
 export const EYE_CROUCH = 1.1;
 export const EYE_SLIDE = 0.82;
+export const EYE_PRONE = 0.42;
 
 export enum Stance {
   Stand = 0,
   Crouch = 1,
   Slide = 2,
+  /** Lying flat: slow crawl, steadier aim, no sprint or jump (jump stands up). */
+  Prone = 3,
 }
 
 export interface MoveTuning {
   walkSpeed: number;
   sprintSpeed: number;
   crouchSpeed: number;
+  proneSpeed: number;
   adsMult: number;
   groundAccel: number;
   airAccel: number;
@@ -38,6 +43,7 @@ export const DEFAULT_TUNING: MoveTuning = {
   walkSpeed: 5.3,
   sprintSpeed: 7.7,
   crouchSpeed: 2.9,
+  proneSpeed: 1.15,
   adsMult: 0.62,
   groundAccel: 11,
   airAccel: 2.2,
@@ -64,9 +70,11 @@ export interface MoveInput {
   ads: boolean;
   yaw: number;
   pitch: number;
+  /** Held while the player wants to lie prone (the client turns a toggle into a held state). */
+  prone?: boolean;
 }
 
-export const emptyInput = (): MoveInput => ({ fwd: 0, right: 0, jump: false, crouch: false, sprint: false, ads: false, yaw: 0, pitch: 0 });
+export const emptyInput = (): MoveInput => ({ fwd: 0, right: 0, jump: false, crouch: false, sprint: false, ads: false, yaw: 0, pitch: 0, prone: false });
 
 export interface MantleState {
   t: number;
@@ -151,10 +159,10 @@ export function createMoveState(pos: Vec3): MoveState {
 }
 
 export function stanceHeight(s: Stance): number {
-  return s === Stance.Stand ? STAND_HEIGHT : s === Stance.Crouch ? CROUCH_HEIGHT : SLIDE_HEIGHT;
+  return s === Stance.Stand ? STAND_HEIGHT : s === Stance.Crouch ? CROUCH_HEIGHT : s === Stance.Prone ? PRONE_HEIGHT : SLIDE_HEIGHT;
 }
 export function eyeHeight(s: Stance): number {
-  return s === Stance.Stand ? EYE_STAND : s === Stance.Crouch ? EYE_CROUCH : EYE_SLIDE;
+  return s === Stance.Stand ? EYE_STAND : s === Stance.Crouch ? EYE_CROUCH : s === Stance.Prone ? EYE_PRONE : EYE_SLIDE;
 }
 
 function fits(world: CollisionWorld, x: number, y: number, z: number, h: number): boolean {
@@ -286,8 +294,22 @@ export function stepMovement(
 
   // ---- Stance ----
   const speed2d = Math.hypot(s.vel.x, s.vel.z);
-  const wantsSprint = inp.sprint && inp.fwd > 0.3 && !inp.ads && s.stance !== Stance.Slide;
-  if (s.stance === Stance.Slide) {
+  const wantsSprint = inp.sprint && inp.fwd > 0.3 && !inp.ads && s.stance !== Stance.Slide && s.stance !== Stance.Prone;
+  let jumpUsed = false;
+  if (s.stance === Stance.Prone) {
+    // get up when prone is released or jump is pressed: to crouch if crouch is held or there is
+    // no room to stand, and stay down if there is not even room to crouch
+    if (!inp.prone || jumpPressed) {
+      jumpUsed = jumpPressed;
+      const stand = !inp.crouch && fits(world, s.pos.x, s.pos.y, s.pos.z, STAND_HEIGHT);
+      if (stand) s.stance = Stance.Stand;
+      else if (fits(world, s.pos.x, s.pos.y, s.pos.z, CROUCH_HEIGHT)) s.stance = Stance.Crouch;
+    }
+  } else if (inp.prone && s.onGround && s.stance !== Stance.Slide) {
+    s.stance = Stance.Prone;
+    s.vel.x *= 0.35;
+    s.vel.z *= 0.35;
+  } else if (s.stance === Stance.Slide) {
     s.slideT -= dt;
     const endSlide = s.slideT <= 0 || speed2d < 3.2 || !s.onGround;
     if (endSlide) {
@@ -314,7 +336,7 @@ export function stepMovement(
   s.sprinting = wantsSprint && s.stance === Stance.Stand;
 
   // ---- Jump / mantle / vault ----
-  if (jumpPressed || (inp.jump && !s.onGround && inp.fwd > 0.2)) {
+  if (!jumpUsed && s.stance !== Stance.Prone && (jumpPressed || (inp.jump && !s.onGround && inp.fwd > 0.2))) {
     const m = tryMantle(s, world, fwdX, fwdZ, jumpPressed && s.onGround);
     if (m) {
       s.mantle = m;
@@ -324,7 +346,7 @@ export function stepMovement(
       return ev | (m.vault ? MoveEvent.Vault : MoveEvent.Mantle);
     }
   }
-  if (jumpPressed && s.onGround) {
+  if (jumpPressed && s.onGround && !jumpUsed && s.stance !== Stance.Prone) {
     if (s.stance === Stance.Crouch) {
       if (fits(world, s.pos.x, s.pos.y, s.pos.z, STAND_HEIGHT)) s.stance = Stance.Stand;
     } else {
@@ -346,7 +368,7 @@ export function stepMovement(
     wz /= wl;
   }
   const wishLen = Math.min(1, wl);
-  let maxSpeed = s.stance === Stance.Crouch ? t.crouchSpeed : s.sprinting ? t.sprintSpeed : t.walkSpeed;
+  let maxSpeed = s.stance === Stance.Prone ? t.proneSpeed : s.stance === Stance.Crouch ? t.crouchSpeed : s.sprinting ? t.sprintSpeed : t.walkSpeed;
   if (inp.ads && !s.sprinting) maxSpeed *= t.adsMult;
   maxSpeed *= speedMult;
   // Strafing / backpedal while sprinting is not allowed – keep forward feel snappy.
@@ -361,7 +383,8 @@ export function stepMovement(
     const fric = s.stance === Stance.Slide ? t.slideFriction : t.friction * (s.slippery ? 0.7 : 1);
     const sp = Math.hypot(s.vel.x, s.vel.z);
     if (sp > 1e-4) {
-      const control = Math.max(sp, s.stance === Stance.Slide ? 0 : t.stopSpeed);
+      // prone uses a low stop speed, or friction would eat the slow crawl every frame
+      const control = Math.max(sp, s.stance === Stance.Slide ? 0 : s.stance === Stance.Prone ? 0.5 : t.stopSpeed);
       const drop = control * fric * dt;
       const ns = Math.max(0, sp - drop) / sp;
       s.vel.x *= ns;

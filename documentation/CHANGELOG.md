@@ -2,6 +2,58 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.7.0 — Controls for every device: Aim-on-Fire, prone, melee, layout editor (2026-12-19)
+
+### Touch
+- **Smart Aim-on-Fire** (on by default on touch): pressing fire raises the sights while the
+  shots go out; letting go returns to the hip, keeps the sights up, or restores the previous
+  state (setting). Sights raised by hand stay up. Scoped sniper rifles wait up to 0.45 s for the
+  scope before the first shot. It never moves the view or locks onto anyone.
+- New buttons: **prone**, **melee**, **inspect**, **view** (first/third person where allowed),
+  **USE** (appears only at ziplines and ladders), weapon **pills** with name, fire mode and
+  ammo (tap to switch); optional left fire button, swap and sprint toggle.
+- Move stick: floating or fixed, size, dead zone, sensitivity; push past the ring to sprint,
+  further up to lock sprint (lock icon).
+- **Layout editor v2**: five named layouts, presets for 2 / 3 / 4 / 5 fingers, drag, corner
+  resize, opacity, hide, spacing, reset one / reset all, safe area drawn on screen, overlap
+  warnings, test mode that shows every finger, Save / Cancel. The editor's panels move away
+  from the control being edited.
+- Five fingers at once; pinch and page gestures blocked while playing; reload and melee
+  cooldown rings; press animation (off with reduced motion); optional button vibration.
+- The corner ammo readout makes way for the weapon pills on touch.
+
+### Desktop, laptop, controller
+- Input profiles: touchscreen, keyboard & mouse, **laptop touchpad** (fire on E, aim on X,
+  Aim-on-Fire on, extra look speed), controller; "Auto" follows the device used last.
+- **Key rebinding** (two keys per action, mouse buttons and wheel) and **controller button
+  rebinding**; conflicts move the key and say so.
+- Aim settings per profile: Aim-on-Fire, hold / toggle / while firing, after firing, aim
+  transition (camera only; aiming time is the same for everyone).
+- Sensitivity: look, horizontal, vertical, aim, scope, touch look, touchpad.
+- New keys: Z prone, E melee, I inspect.
+
+### Simulation (server-authoritative)
+- **Prone**: 0.62 m tall, crawl 1.15 m/s, less spread and recoil, stays down under low
+  ceilings. Prone hit boxes lie along the body (lag compensation included); bots aim at it.
+- **Melee**: 2.1 m reach, 55 damage, 100 from behind, 0.85 s cooldown, needs line of sight,
+  kill feed shows melee kills.
+
+### Characters
+- Third-person prone pose (lying on the front, chest up, head up, rifle forward), crawl with
+  alternating knees, rifle-butt strike for melee; third-person camera rises over a prone body.
+- First person: weapon lowered and canted while prone, butt-stroke, inspect animation.
+
+### Interface sounds and icons
+- 11 interface sounds from Kenney's CC0 packs (via OpenGameArt) replace the synthesised
+  clicks; 12 more Nieobie CC0 icons; own crouch and prone icons.
+
+### Tests
+- `tests/unit/controls.test.ts` (30): Aim-on-Fire rules, stance toggles, bindings, stick,
+  layouts on seven screen classes, settings migration, prone hit boxes.
+- `npm run test:touch` now 36 checks (editor, Aim-on-Fire, manual aim, pills, prone, melee,
+  five fingers, pinch, sounds). New `npm run test:controls` (16): key rebinding in a match,
+  prone / melee / inspect keys, mouse aim, touchpad profile, emulated controller, persistence.
+
 ## 0.6.1 — Real wheels on every vehicle (2026-12-19)
 
 - The sedan, SUV and van (3dassets.dev CC0 pack) had wheels made of a thin smooth rubber band
