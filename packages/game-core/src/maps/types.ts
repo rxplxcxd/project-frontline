@@ -2,6 +2,7 @@ import type { Vec3 } from '../math.js';
 import { BoxFlag, CollisionWorld, makeBox, type Box, type SurfaceMaterial, type Volume } from '../world.js';
 import type { CollisionProfile } from '../collisionProfiles.js';
 import type { MapVariantId } from '../operations.js';
+import type { Heightfield } from '../terrain.js';
 
 /** Visual material keys understood by the client's material library. */
 export type VisualMat =
@@ -132,13 +133,41 @@ export interface MapVariant {
   exposure: number;
 }
 
+/** A named place on a large map (Battle Royale drop targets, map labels, bot goals). */
+export interface Poi {
+  id: string;
+  name: string;
+  x: number;
+  z: number;
+  /** Rough radius of the place in metres. */
+  r: number;
+  kind: 'port' | 'town' | 'airfield' | 'village' | 'industrial' | 'military' | 'landmark' | 'farm' | 'forest' | 'quarry';
+  /** Loot quality 1 (low) to 3 (high). */
+  tier: 1 | 2 | 3;
+}
+
+/** Where loot can appear (Battle Royale / Extraction). */
+export interface LootSpot {
+  pos: Vec3;
+  tier: 1 | 2 | 3;
+  /** Index into MapDef.pois, -1 in the open. */
+  poi: number;
+}
+
 export interface MapDef {
   id: string;
   name: string;
   subtitle: string;
   lore: string;
-  /** 'sea' renders the ocean around the map, 'land' a ground plane and a distant skyline. */
-  env?: 'sea' | 'land';
+  /** 'sea' renders the ocean around the map, 'land' a ground plane and a distant skyline,
+   *  'island' the terrain heightfield with the sea around it. */
+  env?: 'sea' | 'land' | 'island';
+  /** Heightfield ground (large outdoor maps). Shared, never mutated. */
+  terrain?: Heightfield;
+  /** Named places (large maps). */
+  pois?: Poi[];
+  /** Loot spawn spots (large maps). */
+  loot?: LootSpot[];
   /** Where the main menu poses the operators when this map is loaded. */
   showcase?: { pos: Vec3; yaw: number };
   boxes: MapBox[];
@@ -411,6 +440,7 @@ export class MapBuilder {
 /** Build the collision world for a map (client and server share this). */
 export function buildCollision(map: MapDef): CollisionWorld {
   const w = new CollisionWorld();
+  w.terrain = map.terrain ?? null;
   for (const b of map.boxes) if (!b.noCollide) w.add(b);
   for (const v of map.volumes ?? []) w.addVolume(v);
   return w;

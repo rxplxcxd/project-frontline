@@ -351,6 +351,8 @@ export function stepMovement(
   maxSpeed *= speedMult;
   // Strafing / backpedal while sprinting is not allowed – keep forward feel snappy.
   if (inp.fwd < 0) maxSpeed *= 0.9;
+  // wading slows everyone down; swimming (feet on the floating floor) even more
+  if (world.terrain && s.pos.y < world.terrain.seaY - 0.35) maxSpeed = Math.min(maxSpeed, s.pos.y < world.terrain.seaY - 1.2 ? 2.4 : maxSpeed * 0.55);
 
   if (s.onGround) {
     const fric = s.stance === Stance.Slide ? t.slideFriction : t.friction * (s.slippery ? 0.7 : 1);
@@ -406,6 +408,10 @@ export function stepMovement(
         s.slippery = (b.flags & BoxFlag.SLIPPERY) !== 0;
       }
     }
+    if (world.terrain && world.terrain.floorAt(s.pos.x, s.pos.z) >= Math.max(top, s.pos.y - 0.1) - 0.01) {
+      s.groundMat = world.terrain.matAt(s.pos.x, s.pos.z);
+      s.slippery = false;
+    }
     if (s.vel.y < 0) s.vel.y = 0;
   }
   if (grounded && !wasGround) {
@@ -432,10 +438,23 @@ function moveHorizontal(s: MoveState, world: CollisionWorld, dx: number, dz: num
   const r = PLAYER_RADIUS;
   const h = s.height;
   const nx = s.pos.x + dx, nz = s.pos.z + dz;
-  const hits = world.query(nx - r, s.pos.y, nz - r, nx + r, s.pos.y + h, nz + r);
+  // terrain: walk up slopes (lift to the ground), refuse slopes steeper than ~50° while walking
+  let ty = -Infinity;
+  if (world.terrain) {
+    ty = world.terrain.floorAt(nx, nz);
+    const rise = ty - s.pos.y;
+    if (canStep && rise > 0.001 && rise > Math.hypot(dx, dz) * 1.25) {
+      if (dx !== 0) s.vel.x = 0;
+      else s.vel.z = 0;
+      return;
+    }
+  }
+  const y0 = Math.max(s.pos.y, ty);
+  const hits = world.query(nx - r, y0, nz - r, nx + r, y0 + h, nz + r);
   if (hits.length === 0) {
     s.pos.x = nx;
     s.pos.z = nz;
+    s.pos.y = y0;
     return;
   }
   // try step up
@@ -475,9 +494,18 @@ function moveVertical(s: MoveState, world: CollisionWorld, dy: number): boolean 
   if (dy === 0) return false;
   const r = PLAYER_RADIUS;
   const ny = s.pos.y + dy;
+  const ty = world.terrainAt(s.pos.x, s.pos.z);
   const hits = world.query(s.pos.x - r, ny, s.pos.z - r, s.pos.x + r, ny + s.height, s.pos.z + r);
+  if (dy < 0 && ny <= ty) {
+    // landing on terrain (or on a box sitting on it)
+    let y = ty;
+    for (const b of hits) y = Math.max(y, b.max.y + 1e-4);
+    s.pos.y = y;
+    s.vel.y = 0;
+    return true;
+  }
   if (hits.length === 0) {
-    s.pos.y = ny;
+    s.pos.y = Math.max(ny, ty);
     return false;
   }
   if (dy < 0) {

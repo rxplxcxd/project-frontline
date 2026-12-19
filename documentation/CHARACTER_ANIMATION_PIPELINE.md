@@ -102,9 +102,10 @@ script; the weapon is not parented to a hand bone but placed in world space and 
 ## 5. Mixamo (terms check)
 
 Not used. Downloading needs an Adobe ID, which only the owner can create and sign in with; nothing
-here stores or asks for credentials. The Adobe Mixamo FAQ (helpx.adobe.com) could not be read
-from this environment (host not reachable through the network policy), so its terms are **not
-checked** in this session. Until they are, no Mixamo file goes into the repository. If the owner
+here stores or asks for credentials. The Adobe Mixamo FAQ (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)
+could not be read: after the host was allowed in the network policy, Adobe's CDN answered
+`403 Access Denied` to the download client (2026-12-18). Its terms are therefore **not checked**
+in this session, and the block is not worked around. Until they are, no Mixamo file goes into the repository. If the owner
 wants Mixamo clips later: they download them with their own account, we read the FAQ terms first,
 and the clips are retargeted to the UBC skeleton (bone-name map + rest-pose correction in Blender).
 

@@ -1,5 +1,6 @@
 import { buildBlackwater } from './blackwater.js';
 import { buildDeadFreight } from './deadFreight.js';
+import { buildMeridianIsland } from './meridianIsland.js';
 import { buildCollision, type MapDef } from './types.js';
 import { BoxFlag, type CollisionWorld } from '../world.js';
 
@@ -10,21 +11,24 @@ export interface MapInfo {
   /** One-line pitch for the map card. */
   blurb?: string;
   available: boolean;
+  /** Large outdoor map: only offered by large-map modes (Battle Royale, Extraction). */
+  large?: boolean;
   build?: () => MapDef;
 }
 
 export const MAP_LIST: MapInfo[] = [
   { id: 'blackwater', name: 'BLACKWATER', subtitle: 'Container freighter · storm', blurb: 'A diverted container freighter riding out a storm off Cape Varden. Three lanes: open deck, container canyon and the flooded hold below.', available: true, build: buildBlackwater },
   { id: 'dead_freight', name: 'DEAD FREIGHT', subtitle: 'Rail yard · first light', blurb: 'A freight yard in morning fog. Climb through boxcars, hold the signal box, crawl the inspection pit under the engine shed.', available: true, build: buildDeadFreight },
+  { id: 'meridian_island', name: 'MERIDIAN ISLAND', subtitle: 'Island · 6.2 km² of land', blurb: 'Docks, an old town, a disused airfield and the radar on Signal Hill. Battle Royale and Extraction.', available: true, large: true, build: buildMeridianIsland },
   { id: 'deepwater', name: 'DEEPWATER', subtitle: 'Offshore platform (planned)', available: false },
   { id: 'high_stakes', name: 'HIGH STAKES', subtitle: 'Casino · night (planned)', available: false },
   { id: 'sunfall', name: 'SUNFALL', subtitle: 'Resort island (planned)', available: false },
   { id: 'cold_storage', name: 'COLD STORAGE', subtitle: 'Research complex (planned)', available: false },
 ];
 
-/** The id itself if that map is playable, otherwise the default map. */
+/** The id itself if that map is playable in arena modes, otherwise the default map. */
 export function availableMapId(id: string | null | undefined): string {
-  return MAP_LIST.find((x) => x.id === id && x.available)?.id ?? MAP_LIST[0]!.id;
+  return MAP_LIST.find((x) => x.id === id && x.available && !x.large)?.id ?? MAP_LIST[0]!.id;
 }
 
 const cache = new Map<string, MapDef>();

@@ -268,7 +268,7 @@ export class Menu {
       h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('b', {}, mapInfo.name), h('span', { class: 'chip' }, variant?.name ?? op.variant)),
       h('div', { class: 'muted', style: { fontSize: '12px', marginTop: '4px' } }, mapInfo.blurb ?? mapDef.lore),
     ));
-    const more = h('div', { class: 'map-pick' }, ...MAP_LIST.map((m) => m.available
+    const more = h('div', { class: 'map-pick' }, ...MAP_LIST.filter((m) => !m.large).map((m) => m.available
       ? h('button', {
         class: `map-chip${m.id === this.mapId ? ' on' : ''}`,
         title: m.subtitle,

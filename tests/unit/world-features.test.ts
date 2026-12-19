@@ -33,7 +33,8 @@ describe('map geometry validation', () => {
     it(`${info.id}: no errors, z-fighting bounded`, () => {
       const r = validateMap(getMap(info.id));
       expect(r.errors.map((e) => e.msg)).toEqual([]);
-      expect(r.stats.zFightPairs).toBeLessThanOrEqual(40);
+      // the island has ~10x the boxes of an arena map
+      expect(r.stats.zFightPairs).toBeLessThanOrEqual(info.large ? 100 : 40);
     });
   }
 

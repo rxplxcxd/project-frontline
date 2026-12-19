@@ -1,4 +1,5 @@
 import type { Vec3 } from './math.js';
+import type { Heightfield } from './terrain.js';
 
 export type SurfaceMaterial =
   | 'metal'
@@ -74,6 +75,20 @@ export interface RayHit {
 const CELL = 4;
 
 /**
+ * Stand-in boxes for terrain hits (one per surface), so code that reads `hit.box.mat` or
+ * `hit.box.flags` works unchanged. Never added to a world; `isTerrain()` tells them apart.
+ */
+const TERRAIN_BOXES = new Map<SurfaceMaterial, Box>();
+export function terrainBox(mat: SurfaceMaterial): Box {
+  let b = TERRAIN_BOXES.get(mat);
+  if (!b) TERRAIN_BOXES.set(mat, (b = { min: { x: -Infinity, y: -Infinity, z: -Infinity }, max: { x: Infinity, y: -Infinity, z: Infinity }, mat, flags: BoxFlag.NO_WALK }));
+  return b;
+}
+export function isTerrain(b: Box): boolean {
+  return TERRAIN_BOXES.get(b.mat) === b;
+}
+
+/**
  * Static collision world made of axis-aligned boxes in a 2D (XZ) spatial hash.
  * Shared by client prediction, server authority, bots and nav generation,
  * so every system agrees on what is solid.
@@ -84,6 +99,8 @@ export class CollisionWorld {
   readonly volumes: Volume[] = [];
   /** Moving solids (vehicles): checked linearly by every query, never hashed. */
   readonly dynamic: Box[] = [];
+  /** Heightfield ground under the boxes (large outdoor maps), or null. */
+  terrain: Heightfield | null = null;
   private grid = new Map<number, number[]>();
   private stamp: Uint32Array = new Uint32Array(0);
   private stampId = 1;
@@ -238,6 +255,10 @@ export class CollisionWorld {
         best = { t: r.t, normal: r.n, point: { x: origin.x + dir.x * r.t, y: origin.y + dir.y * r.t, z: origin.z + dir.z * r.t }, box: b };
       }
     }
+    if (this.terrain) {
+      const th = this.terrain.raycast(origin, dir, bestT);
+      if (th && th.t < bestT) best = { t: th.t, normal: th.normal, point: th.point, box: terrainBox(this.terrain.matAt(th.point.x, th.point.z)) };
+    }
     return best;
   }
 
@@ -249,7 +270,16 @@ export class CollisionWorld {
       if (b.flags & BoxFlag.INVISIBLE) continue;
       if (b.max.y <= fromY + 0.01 && (best === null || b.max.y > best)) best = b.max.y;
     }
+    if (this.terrain) {
+      const th = this.terrain.floorAt(x, z);
+      if (th <= fromY + 0.01 && th >= fromY - maxDrop && (best === null || th > best)) best = th;
+    }
     return best;
+  }
+
+  /** What a player stands on at (x, z): terrain or the swimming floor; -Infinity without terrain. */
+  terrainAt(x: number, z: number): number {
+    return this.terrain ? this.terrain.floorAt(x, z) : -Infinity;
   }
 }
 
