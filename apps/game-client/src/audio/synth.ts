@@ -4,7 +4,16 @@
  */
 import type { WeaponSound } from '@frontline/game-core';
 
-export const SR = 44100;
+/**
+ * Sample rate every sound is generated at. It follows the AudioContext (setSampleRate at
+ * unlock): a ConvolverNode only takes an impulse response at the context's own rate, and
+ * buffers at the device rate play without resampling.
+ */
+export let SR = 44100;
+
+export function setSampleRate(rate: number): void {
+  SR = Math.round(rate);
+}
 
 export function rng(seed: number): () => number {
   let a = seed >>> 0;

@@ -49,6 +49,12 @@ export class AudioEngine {
     if (!Ctx) return;
     const ctx = new Ctx({ latencyHint: 'interactive' });
     this.ctx = ctx;
+    // Generate every buffer at the device's rate. The reverb impulse responses used to be made
+    // at a fixed 44.1 kHz; on a 48 kHz device (most phones and Macs) setting them on a
+    // ConvolverNode threw "buffer sample rate of 44100 does not match the context rate of
+    // 48000 Hz", which aborted unlock() and left the whole game silent.
+    S.setSampleRate(ctx.sampleRate);
+    document.documentElement.dataset.audioRate = String(ctx.sampleRate);
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14;
     comp.knee.value = 12;
@@ -74,16 +80,23 @@ export class AudioEngine {
       const b = ctx.createBuffer(2, l.length, S.SR);
       b.copyToChannel(l as Float32Array<ArrayBuffer>, 0);
       b.copyToChannel(r as Float32Array<ArrayBuffer>, 1);
-      conv.buffer = b;
       const send = ctx.createGain();
       send.gain.value = k === 'outdoor' ? 0.35 : 0;
-      send.connect(conv).connect(this.sfx);
+      try {
+        conv.buffer = b;
+        send.connect(conv).connect(this.sfx);
+      } catch (e) {
+        // should not happen any more (same rate); if a browser still refuses, play dry rather
+        // than lose all sound, and say so
+        console.warn(`reverb "${k}" unavailable:`, e);
+      }
       this.reverbs.set(k, { conv, send });
     }
     this.applySettings(this.settings);
     await new Promise((r) => setTimeout(r, 0));
     this.buildBank();
     this.ready = true;
+    document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
   }
 

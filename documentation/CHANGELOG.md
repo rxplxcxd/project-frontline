@@ -1,6 +1,25 @@
 # Changelog
 
-All dates 2026-12-18 (first development run). Newest first.
+All dates 2026-12-18 (first development run) unless noted. Newest first.
+
+## 0.5.0 — Meridian Island after the owner's map, audio at the device rate (2026-12-19)
+
+### Audio: no more silent game on 48 kHz devices
+- Cause: reverb impulse responses were generated at a fixed 44.1 kHz. On a device whose audio
+  runs at 48 kHz (most phones and Macs) Chrome refuses such a buffer on a `ConvolverNode`
+  ("The buffer sample rate of 44100 does not match the context rate of 48000 Hz"); the
+  exception aborted audio start-up, so there was no sound at all.
+- Fix: every sound is generated at the AudioContext's own rate (`setSampleRate` at unlock), so
+  no buffer is resampled and the reverb buffers always match. If a browser still refused a
+  reverb, the game now plays dry and logs a warning instead of going silent.
+- `npm run test:audio`: starts the game with the context forced to 44.1 kHz and to 48 kHz
+  (passes both; with the old code it fails at 48 kHz with the exact error above). Unit tests
+  check the impulse responses keep their length and decay in seconds at both rates.
+
+### Meridian Island rebuilt after the owner's operational map
+- 21 places in the render's positions; volcano, dam lake, river through the city, highways
+  with an interchange, railway, 17 bridges; 7.8 km² of land. See `MERIDIAN_ISLAND_MAP_BIBLE.md`.
+- Terrain carries water levels above the sea (lake, river, creek, pond, pool) for swimming.
 
 ## 0.4.0 — asset manager, scanned materials, inside-out fix
 

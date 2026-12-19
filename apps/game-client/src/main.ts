@@ -91,10 +91,16 @@ async function boot(): Promise<void> {
 
   // audio needs a user gesture
   const unlock = () => {
-    void audio.unlock().then(() => {
-      audio.applySettings(settings);
-      if (!game) audio.setMusic('menu', FACTIONS[selectScenario(stage.map.id, settings.mode).teamFactions[0]] ?? null);
-    });
+    void audio
+      .unlock()
+      .then(() => {
+        audio.applySettings(settings);
+        if (!game) audio.setMusic('menu', FACTIONS[selectScenario(stage.map.id, settings.mode).teamFactions[0]] ?? null);
+      })
+      .catch((e: unknown) => {
+        document.documentElement.dataset.audio = 'failed';
+        console.warn('audio unavailable:', e);
+      });
     window.removeEventListener('pointerdown', unlock);
     window.removeEventListener('keydown', unlock);
   };
