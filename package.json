@@ -20,7 +20,8 @@
     "assets": "bash scripts/build-assets.sh",
     "test:touch": "node tests/browser/touch.mjs",
     "test:audio": "node tests/browser/audio.mjs",
-    "test:island": "node tests/browser/island.mjs"
+    "test:island": "node tests/browser/island.mjs",
+    "validate:wheels": "${BLENDER_PY:-python3} -I blender/tools/validate_wheels.py && python3 tools/vehicles/wheel_sheets.py"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

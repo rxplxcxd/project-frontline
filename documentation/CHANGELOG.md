@@ -2,6 +2,28 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.6.1 — Real wheels on every vehicle (2026-12-19)
+
+- The sedan, SUV and van (3dassets.dev CC0 pack) had wheels made of a thin smooth rubber band
+  and a mirror-like metal disc; in the game the disc reflected the sky and read as a flat grey
+  plate. All twelve wheels are replaced by new wheel assemblies built in Blender
+  (`blender/lib/wheels.py`):
+  - tyre with a rounded sidewall, two tread grooves and staggered shoulder sipes, dark well
+    behind the spokes, bead seated on the rim flange;
+  - rim barrel with flange, five split alloy spokes (sedan), six dark spokes (SUV) or a
+    pressed steel face with eight vent holes and a hub cap (van);
+  - brake disc, calliper, hub, five wheel nuts, centre cap.
+  Sizes come from the original tyres (radius 0.36 / 0.42 / 0.39 m); the rim is about two
+  thirds of the tyre radius like a real car.
+- Searched 3dassets.dev for CC0 wheels and tyres first: the only candidate, a spare wheel from
+  the Road Car Showroom pack, has the same smooth band and plain rim, so it was rejected
+  (recorded in `content/asset-library.json`).
+- New gate `npm run validate:wheels`: checks every vehicle in `props_ext.glb` (tyre and rim
+  present, rim/tyre ratio, width, axle direction, ground contact, fit in the body, matching
+  left/right pairs) and renders seven views per vehicle into
+  `documentation/quality/vehicles/<vehicle>-sheet.jpg`. `npm run assets` runs the checks
+  (without renders) after every rebuild and fails on a bad wheel. The old wheels fail it.
+
 ## 0.6.0 — Meridian Island in the client (2026-12-19)
 
 ### Explore the island

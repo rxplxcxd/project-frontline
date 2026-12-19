@@ -21,4 +21,7 @@ for imp in blender/importers/*.py; do
   echo "== $(basename "$imp")"
   "$PY" "$imp" 2>&1 | grep -v -E "Draco|meshopt|MeshOptimizer|INFO|WARNING|^\s*$" || true
 done
+# every vehicle must pass the wheel check before it ships (renders: npm run validate:wheels)
+echo "== wheel validation"
+"$PY" -I blender/tools/validate_wheels.py --no-render 2>&1 | grep -v -E "Draco|meshopt|MeshOptimizer|INFO|WARNING|^\s*$"
 echo "done – outputs in apps/game-client/public/assets/"

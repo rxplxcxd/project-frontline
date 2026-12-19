@@ -821,7 +821,7 @@
    "id": "props_ext",
    "path": "apps/game-client/public/assets/props/props_ext.glb",
    "type": "model/gltf-binary",
-   "origin": "third-party+derived",
+   "origin": "third-party+derived+procedural",
    "generator": "blender/importers/ext_props.py",
    "license": "CC0-1.0",
    "author": "3dassets.dev contributors (AI-generated models)",
@@ -831,9 +831,9 @@
     "https://3dassets.dev/packs/wipe-day-survival-island"
    ],
    "sourceFile": "blender/vendor/3dassets/ (hashes in SOURCE.md)",
-   "attribution": "Vehicles, gear and nature props (Wipe Day Survival Island) from 3dassets.dev, CC0 1.0 (no attribution required; credited in Settings -> Credits). Modified: reoriented, welded, recoloured, animations removed.",
-   "sha256": "53b860dc7a7d6f8c1470a16dd8557b4440d6f3d258120f7d66b63c81888b1189",
-   "bytes": 1327084
+   "attribution": "Vehicles, gear and nature props (Wipe Day Survival Island) from 3dassets.dev, CC0 1.0 (no attribution required; credited in Settings -> Credits). Modified: reoriented, welded, recoloured, animations removed; vehicle wheels replaced by project-original wheel assemblies (blender/lib/wheels.py).",
+   "sha256": "b59f5921c0385612aafd453613763a386d40c0346effafc10e1ce34e63cbc427",
+   "bytes": 1346416
   },
   {
    "id": "tex-terrain-grass",

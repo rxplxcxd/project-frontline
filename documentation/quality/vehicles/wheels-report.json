@@ -1,0 +1,216 @@
+{
+ "source": "apps/game-client/public/assets/props/props_ext.glb",
+ "vehicles": {
+  "car_sedan": {
+   "wheels": [
+    {
+     "wheel": "front-left",
+     "radius": 0.36,
+     "width": 0.259,
+     "rim_ratio": 0.676,
+     "width_ratio": 0.36,
+     "ground": -0.008,
+     "centre": [
+      1.555,
+      -0.875,
+      0.352
+     ]
+    },
+    {
+     "wheel": "front-right",
+     "radius": 0.36,
+     "width": 0.259,
+     "rim_ratio": 0.676,
+     "width_ratio": 0.36,
+     "ground": -0.008,
+     "centre": [
+      1.555,
+      0.875,
+      0.352
+     ]
+    },
+    {
+     "wheel": "rear-left",
+     "radius": 0.36,
+     "width": 0.259,
+     "rim_ratio": 0.676,
+     "width_ratio": 0.36,
+     "ground": -0.008,
+     "centre": [
+      -1.455,
+      -0.875,
+      0.352
+     ]
+    },
+    {
+     "wheel": "rear-right",
+     "radius": 0.36,
+     "width": 0.259,
+     "rim_ratio": 0.676,
+     "width_ratio": 0.36,
+     "ground": -0.008,
+     "centre": [
+      -1.455,
+      0.875,
+      0.352
+     ]
+    }
+   ],
+   "problems": [],
+   "body_min": [
+    -2.6,
+    -1.135,
+    0.162
+   ],
+   "body_max": [
+    2.6,
+    1.135,
+    1.562
+   ],
+   "views": [
+    "documentation/quality/vehicles/car_sedan-sheet.jpg"
+   ]
+  },
+  "car_suv": {
+   "wheels": [
+    {
+     "wheel": "front-left",
+     "radius": 0.42,
+     "width": 0.305,
+     "rim_ratio": 0.668,
+     "width_ratio": 0.363,
+     "ground": -0.008,
+     "centre": [
+      1.485,
+      -0.93,
+      0.412
+     ]
+    },
+    {
+     "wheel": "front-right",
+     "radius": 0.42,
+     "width": 0.305,
+     "rim_ratio": 0.668,
+     "width_ratio": 0.363,
+     "ground": -0.008,
+     "centre": [
+      1.485,
+      0.93,
+      0.412
+     ]
+    },
+    {
+     "wheel": "rear-left",
+     "radius": 0.42,
+     "width": 0.305,
+     "rim_ratio": 0.668,
+     "width_ratio": 0.363,
+     "ground": -0.008,
+     "centre": [
+      -1.425,
+      -0.93,
+      0.412
+     ]
+    },
+    {
+     "wheel": "rear-right",
+     "radius": 0.42,
+     "width": 0.305,
+     "rim_ratio": 0.668,
+     "width_ratio": 0.363,
+     "ground": -0.008,
+     "centre": [
+      -1.425,
+      0.93,
+      0.412
+     ]
+    }
+   ],
+   "problems": [],
+   "body_min": [
+    -2.525,
+    -1.185,
+    0.162
+   ],
+   "body_max": [
+    2.525,
+    1.185,
+    1.93
+   ],
+   "views": [
+    "documentation/quality/vehicles/car_suv-sheet.jpg"
+   ]
+  },
+  "van": {
+   "wheels": [
+    {
+     "wheel": "front-left",
+     "radius": 0.39,
+     "width": 0.275,
+     "rim_ratio": 0.671,
+     "width_ratio": 0.353,
+     "ground": -0.008,
+     "centre": [
+      1.735,
+      -1.02,
+      0.382
+     ]
+    },
+    {
+     "wheel": "front-right",
+     "radius": 0.39,
+     "width": 0.275,
+     "rim_ratio": 0.671,
+     "width_ratio": 0.353,
+     "ground": -0.008,
+     "centre": [
+      1.735,
+      1.02,
+      0.382
+     ]
+    },
+    {
+     "wheel": "rear-left",
+     "radius": 0.39,
+     "width": 0.275,
+     "rim_ratio": 0.671,
+     "width_ratio": 0.353,
+     "ground": -0.008,
+     "centre": [
+      -1.715,
+      -1.02,
+      0.382
+     ]
+    },
+    {
+     "wheel": "rear-right",
+     "radius": 0.39,
+     "width": 0.275,
+     "rim_ratio": 0.671,
+     "width_ratio": 0.353,
+     "ground": -0.008,
+     "centre": [
+      -1.715,
+      1.02,
+      0.382
+     ]
+    }
+   ],
+   "problems": [],
+   "body_min": [
+    -2.765,
+    -1.231,
+    0.292
+   ],
+   "body_max": [
+    2.765,
+    1.231,
+    2.392
+   ],
+   "views": [
+    "documentation/quality/vehicles/van-sheet.jpg"
+   ]
+  }
+ },
+ "ok": true
+}

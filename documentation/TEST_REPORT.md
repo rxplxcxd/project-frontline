@@ -17,6 +17,16 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-19 (0.6.1, vehicle wheels)
+| Check | Result |
+|---|---|
+| `validate_wheels.py --no-render` on the new `props_ext.glb` | ✅ sedan, SUV, van: 4 wheels each, all checks pass |
+| same on the previous `props_ext.glb` (commit 479acfc) | ❌ as intended: 0 wheels found (no tyre, no rim material), exit 1 |
+| `npm run validate:wheels` (renders) | ✅ 3 sheets in `documentation/quality/vehicles/` |
+| `npm run typecheck`, `npm test` | ✅ pass, 74 / 74 |
+| `npm run test:browser` | ✅ 26 / 26 |
+| In game (Dead Freight truck lot, SwiftShader) | looked at by eye: black tyres with visible tread edge, spoked alloy (sedan), dark rims with red calliper (SUV), dark steel wheel (van) |
+
 ## Run of 2026-12-19 (0.6.0, Meridian Island in the client)
 | Suite | Result |
 |---|---|

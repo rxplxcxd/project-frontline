@@ -1,47 +1,185 @@
 {
- "bytes": 1327084,
+ "bytes": 1346416,
  "assets": {
   "car_sedan": {
    "source": "transport-collection-hd-executive-sedan-cfa7dfcf.glb",
-   "tris": 10498,
+   "tris": 15410,
    "min": [
     -2.6,
     -1.135,
-    0.0
+    -0.008
    ],
    "max": [
     2.6,
     1.135,
-    1.57
-   ]
+    1.562
+   ],
+   "wheel_assembly": {
+    "lift": -0.008,
+    "style": "alloy",
+    "wheels": [
+     {
+      "wheel": "wheel-front-left",
+      "centre": [
+       1.555,
+       -0.875,
+       0.352
+      ],
+      "radius": 0.36,
+      "width": 0.262
+     },
+     {
+      "wheel": "wheel-front-right",
+      "centre": [
+       1.555,
+       0.875,
+       0.352
+      ],
+      "radius": 0.36,
+      "width": 0.262
+     },
+     {
+      "wheel": "wheel-rear-left",
+      "centre": [
+       -1.455,
+       -0.875,
+       0.352
+      ],
+      "radius": 0.36,
+      "width": 0.262
+     },
+     {
+      "wheel": "wheel-rear-right",
+      "centre": [
+       -1.455,
+       0.875,
+       0.352
+      ],
+      "radius": 0.36,
+      "width": 0.262
+     }
+    ]
+   }
   },
   "car_suv": {
    "source": "transport-collection-hd-touring-suv-f8566c14.glb",
-   "tris": 9786,
+   "tris": 15274,
    "min": [
     -2.525,
     -1.185,
-    0.0
+    -0.008
    ],
    "max": [
     2.525,
     1.185,
-    1.938
-   ]
+    1.93
+   ],
+   "wheel_assembly": {
+    "lift": -0.008,
+    "style": "dark",
+    "wheels": [
+     {
+      "wheel": "wheel-front-left",
+      "centre": [
+       1.485,
+       -0.93,
+       0.412
+      ],
+      "radius": 0.42,
+      "width": 0.308
+     },
+     {
+      "wheel": "wheel-front-right",
+      "centre": [
+       1.485,
+       0.93,
+       0.412
+      ],
+      "radius": 0.42,
+      "width": 0.308
+     },
+     {
+      "wheel": "wheel-rear-left",
+      "centre": [
+       -1.425,
+       -0.93,
+       0.412
+      ],
+      "radius": 0.42,
+      "width": 0.308
+     },
+     {
+      "wheel": "wheel-rear-right",
+      "centre": [
+       -1.425,
+       0.93,
+       0.412
+      ],
+      "radius": 0.42,
+      "width": 0.308
+     }
+    ]
+   }
   },
   "van": {
    "source": "transport-collection-hd-panel-van-76d0553e.glb",
-   "tris": 8984,
+   "tris": 13672,
    "min": [
     -2.765,
     -1.231,
-    0.0
+    -0.008
    ],
    "max": [
     2.765,
     1.231,
-    2.4
-   ]
+    2.392
+   ],
+   "wheel_assembly": {
+    "lift": -0.008,
+    "style": "steel",
+    "wheels": [
+     {
+      "wheel": "wheel-front-left",
+      "centre": [
+       1.735,
+       -1.02,
+       0.382
+      ],
+      "radius": 0.39,
+      "width": 0.278
+     },
+     {
+      "wheel": "wheel-front-right",
+      "centre": [
+       1.735,
+       1.02,
+       0.382
+      ],
+      "radius": 0.39,
+      "width": 0.278
+     },
+     {
+      "wheel": "wheel-rear-left",
+      "centre": [
+       -1.715,
+       -1.02,
+       0.382
+      ],
+      "radius": 0.39,
+      "width": 0.278
+     },
+     {
+      "wheel": "wheel-rear-right",
+      "centre": [
+       -1.715,
+       1.02,
+       0.382
+      ],
+      "radius": 0.39,
+      "width": 0.278
+     }
+    ]
+   }
   },
   "ammo_can": {
    "source": "fps-weapon-set-and-firing-range-ammo-can-88f7c12d.glb",

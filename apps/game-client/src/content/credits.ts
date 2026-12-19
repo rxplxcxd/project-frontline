@@ -98,7 +98,7 @@ export const CREDITS: Credit[] = [
     license: 'CC0 1.0',
     url: 'https://3dassets.dev/packs/transport-collection-hd',
     use: 'Parked sedan, SUV and van on Dead Freight; gun case, ammo boxes, helmet, plate carrier and backpack as set dressing',
-    changes: 'Reoriented, vertices welded, body paint recoloured, animations removed.',
+    changes: 'Reoriented, vertices welded, body paint recoloured, animations removed; car wheels replaced by our own tyre and rim models.',
   },
   {
     title: 'Wipe Day Survival Island (10 models)',

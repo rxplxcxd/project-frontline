@@ -61,3 +61,32 @@ download ≤ 3 MB.
 3. Register it in `content/asset-manifest.json` (id, path, origin `procedural`, license
    `project-original`), or for an external file: source URL, author, license, date, checksum.
 4. Load it via `engine/assets.ts`; never reference a file that is not in the manifest.
+
+## 5. Vehicle wheel standard
+Every vehicle that ships in a props GLB must pass `npm run validate:wheels`
+(`blender/tools/validate_wheels.py`, then `tools/vehicles/wheel_sheets.py`). `npm run assets`
+runs the same checks without renders as its last step and stops on a failure.
+
+- **Naming**: wheel meshes are `<vehicle>_wheel-<front|rear>-<left|right>_<material>`, with at
+  least a `tyre` and one `rim_*` material. `blender/lib/wheels.py` builds assemblies with this
+  naming (`build_wheel(name, centre, radius, width, outboard, style)`, styles `alloy`, `dark`,
+  `steel`).
+- **Checks per wheel** (measured on the exported geometry, metres):
+
+| Check | Limit |
+|---|---|
+| tyre and rim present | yes |
+| rim (bead) radius / tyre radius | 0.55–0.75 (real cars about 0.58–0.70) |
+| tyre width / diameter | 0.18–0.45 |
+| axle across the car | tyre extent along the car = diameter ± 3 cm |
+| ground contact | lowest tyre point −2 cm … +0.5 cm |
+| fit | inside the body length; outer face at most 6 cm outside the body |
+| pairs | left and right wheel of an axle: same radius and height ± 1 cm |
+
+- **Previews**: front, rear, left, right, front 3/4, rear 3/4 and a wheel close-up per vehicle,
+  Cycles CPU (EEVEE needs EGL, which the container lacks), joined into
+  `documentation/quality/vehicles/<vehicle>-sheet.jpg`; figures in `wheels-report.json`.
+- **Importing a new vehicle**: add it to `VEHICLES` in `blender/importers/ext_props.py` with a
+  rim style. `replace_wheels()` measures the source tyres, removes them, rests the body on the
+  ground and builds new assemblies in their place. Keep a source wheel only if it already has a
+  tread, a sidewall and a rim inside the tyre, and passes the gate.

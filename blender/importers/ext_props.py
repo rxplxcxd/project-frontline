@@ -7,6 +7,9 @@ The client loads it next to props.glb, so maps place these with m.prop('<type>',
 
   * imports each source GLB (metres, glTF +Y up, +Z front) and turns its front to Blender +X
   * drops the source animations (wheel roll, lid open/close): map props are static
+  * replaces the vehicles' plain source wheels with full wheel assemblies (blender/lib/wheels.py:
+    tyre with sidewall and tread, rim, hub, nuts, brake disc and calliper) and lifts the body so
+    the tyres stand on the ground
   * recolours the vehicle body paint per variant so a car park is not a row of identical blue cars
   * merges duplicate materials by name so the client gets one material per surface type
   * welds the unshared vertices of the source (flat colours, no textures: UVs dropped) and keeps
@@ -27,6 +30,7 @@ import mathutils
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import fl  # noqa: E402
+import wheels  # noqa: E402
 
 VENDOR = os.path.join(HERE, "..", "vendor", "3dassets")
 OUT = os.path.join(HERE, "..", "..", "apps", "game-client", "public", "assets", "props")
@@ -62,6 +66,50 @@ PROPS = [
 ]
 
 
+# Vehicles whose source wheels are replaced by procedural wheel assemblies (blender/lib/wheels.py):
+# the sources have a smooth band of rubber around a shiny disc, sunk 8 cm into the ground.
+VEHICLES = {"car_sedan": "alloy", "car_suv": "dark", "van": "steel"}
+
+
+def replace_wheels(name, meshes, style):
+    """Swaps the source wheels for full assemblies of the same size and lifts the body so the
+    tyres stand on the ground. Returns the meshes to keep and the wheel report."""
+    groups = {}
+    keep = [o for o in meshes if not o.name.split(".")[0].startswith("wheel-")]
+    for o in meshes:
+        base = o.name.split(".")[0]
+        if base.startswith("wheel-") and "/" in base:
+            groups.setdefault(base.split("/")[0], []).append(o)
+    if len(groups) < 4:
+        raise RuntimeError(f"{name}: expected 4 source wheels, found {sorted(groups)}")
+    found = []
+    for wname, parts in sorted(groups.items()):
+        tyre = next((o for o in parts if o.name.split(".")[0].endswith("/rubber")), parts[0])
+        lo, hi = bounds([tyre])
+        cx, cy, cz = ((lo[i] + hi[i]) / 2 for i in range(3))
+        radius = (hi[2] - lo[2]) / 2
+        width = hi[1] - lo[1]
+        found.append((wname, (cx, cy, cz), radius, width))
+        for o in parts:
+            bpy.data.objects.remove(o, do_unlink=True)
+    # lift: the lowest tyre point 8 mm into the ground (a loaded tyre's contact patch)
+    lift = max(r - c[2] for _, c, r, _ in found) - 0.008
+    for o in keep:
+        o.location.z += lift
+    report = []
+    new = []
+    for wname, (cx, cy, cz), radius, width in found:
+        objs = wheels.build_wheel(f"{name}_{wname}", (cx, cy, cz + lift), radius, width, 1.0 if cy > 0 else -1.0, style)
+        new.extend(objs)
+        report.append({"wheel": wname, "centre": [round(cx, 3), round(cy, 3), round(cz + lift, 3)], "radius": round(radius, 3), "width": round(width, 3)})
+    for o in keep:
+        bpy.context.view_layer.objects.active = o
+        o.select_set(True)
+        bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+        o.select_set(False)
+    return keep, new, {"lift": round(lift, 3), "style": style, "wheels": report}
+
+
 def srgb_to_linear(c):
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
@@ -92,6 +140,11 @@ def import_prop(name, src, paint):
         o.select_set(True)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         o.select_set(False)
+    wheel_report = None
+    new_wheels = []
+    if name in VEHICLES:
+        meshes, new_wheels, wheel_report = replace_wheels(name, meshes, VEHICLES[name])
+    for o in meshes:
         weld(o)
         o.name = f"{name}_{o.name}"
         o.parent = root
@@ -106,7 +159,13 @@ def import_prop(name, src, paint):
                     if bsdf:
                         bsdf.inputs["Base Color"].default_value = hex_lin(paint)
                     o.material_slots[i].material = nm
-    return root, meshes
+    for o in new_wheels:
+        o.parent = root
+    import_prop.wheels[name] = wheel_report
+    return root, meshes + new_wheels
+
+
+import_prop.wheels = {}
 
 
 def weld(o):
@@ -160,6 +219,8 @@ def build():
         root, meshes = import_prop(name, src, paint)
         lo, hi = bounds(meshes)
         report[name] = {"source": src, "tris": fl.tri_count(meshes), "min": lo, "max": hi}
+        if import_prop.wheels.get(name):
+            report[name]["wheel_assembly"] = import_prop.wheels[name]
         root.location.y = x * 8.0  # spread out only for inspection; the client re-roots per asset
     merge_materials()
     for o in bpy.data.objects:

@@ -45,8 +45,11 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   navigation grid is built for arena-sized maps) and no online rooms.
 - 🟠 Meridian Island's frame rate on real devices is unmeasured (2–4 fps in SwiftShader says
   nothing about a GPU). Detail and vegetation ranges per quality profile are first guesses.
-- 🟡 Meridian Island: no full-screen map yet; island buildings, aircraft, cranes and the ship are
-  box-built; the dam's waterfall is a flat animated sheet.
+- 🟡 Meridian Island: island buildings, aircraft, cranes and the ship are box-built; the dam's
+  waterfall is a flat animated sheet.
+- 🟡 Vehicles are static props: wheels do not turn and there is no suspension, because nothing
+  can be driven yet. A car is now about 13.7–15.4k triangles (sedan 10.6k before the new
+  wheels); a lower-detail wheel for distant cars is not built yet.
 - 🟠 Modes Search & Destroy, King of the Hill, Capture the Flag not implemented.
 - 🟡 Destruction tiers 2–3 (breakable glass/panels, scripted events) not implemented; tier 1
   (physics-reactive props) is cosmetic and client-side.
