@@ -16,8 +16,9 @@ import {
   type Light,
   type Scene,
 } from './babylon';
-import { BoxFlag, CONTAINER_H, CONTAINER_W, type CollisionWorld, type ContainerPlacement, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
+import { BoxFlag, CONTAINER_H, CONTAINER_W, type CollisionWorld, type ContainerPlacement, type Face, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
 import { HIDDEN_Y, linColor, type BakedPart, type Templates } from './assets';
+import { LibraryRenderer } from './libraryRenderer';
 import type { MaterialLibrary } from './materials';
 import type { QualityProfile } from './quality';
 import { TerrainRenderer, VEGETATION } from './terrainRenderer';
@@ -26,6 +27,9 @@ import { renderIslandMap } from './islandMap';
 const CHUNK = 16;
 /** Large maps chunk their boxes on a 2D grid of this size instead (for culling). */
 const BIG_CHUNK = 128;
+
+/** Interior surfaces painted in the box's own colour. */
+const TINTED = new Set(['plaster', 'floor_lino', 'floor_carpet']);
 
 const CONTAINER_COLORS: Record<string, string> = {
   red: '#8e2b22',
@@ -87,6 +91,8 @@ export class MapRenderer {
   private owned: { dispose(): void }[] = [];
   /** Ground, water, roads and vegetation of a terrain map (Meridian Island). */
   terrain: TerrainRenderer | null = null;
+  /** Furniture, vehicles, plant: streamed in around the camera. */
+  library: LibraryRenderer | null = null;
   /** Large maps: chunks hidden beyond a distance (small parts sooner than big ones). */
   private culled: { mesh: Mesh; min: Vector3; max: Vector3; far: number }[] = [];
   private cullAt = new Vector3(1e9, 0, 1e9);
@@ -111,6 +117,7 @@ export class MapRenderer {
     this.buildProps();
     this.buildCables();
     this.buildLights();
+    if (this.map.library?.items.length) this.library = new LibraryRenderer(this.scene, this.mats.base, this.map, this.map.library, this.q, (p, r) => this.sampleLight(p, r));
   }
 
   /** Zipline cables (slight sag) with a pulley block at each anchor. */
@@ -146,6 +153,14 @@ export class MapRenderer {
   private buildBoxes(): void {
     const chunks = new Map<string, Chunk>();
     const big = !!this.map.terrain;
+    const chunkFor = (key: string, vis: string): Chunk => {
+      let c = chunks.get(key);
+      if (!c) {
+        c = { key, vis, pos: [], nrm: [], uv: [], col: [], idx: [], min: new Vector3(1e9, 1e9, 1e9), max: new Vector3(-1e9, -1e9, -1e9) };
+        chunks.set(key, c);
+      }
+      return c;
+    };
     this.map.boxes.forEach((b, i) => {
       if (b.vis === 'invisible') return;
       const cx = Math.floor((b.min.x + b.max.x) / 2 / CHUNK);
@@ -154,16 +169,14 @@ export class MapRenderer {
       // large maps: 2D cells, and big parts (walls, towers, decks) apart from small ones so the
       // small ones can be dropped first with distance
       const cell = big
-        ? `${Math.floor((b.min.x + b.max.x) / 2 / BIG_CHUNK)}_${Math.floor((b.min.z + b.max.z) / 2 / BIG_CHUNK)}${Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 14 || b.max.y - b.min.y > 9 ? 'L' : 'S'}`
+        ? `${Math.floor((b.min.x + b.max.x) / 2 / BIG_CHUNK)}_${Math.floor((b.min.z + b.max.z) / 2 / BIG_CHUNK)}${b.finish ? 'S' : Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 14 || b.max.y - b.min.y > 9 ? 'L' : 'S'}`
         : String(cx);
       // destructible boxes get a mesh of their own so they can disappear
-      const key = b.flags & BoxFlag.DESTRUCTIBLE ? `${vis}|d${i}|u` : `${vis}|${cell}|${below}`;
-      let c = chunks.get(key);
-      if (!c) {
-        c = { key, vis, pos: [], nrm: [], uv: [], col: [], idx: [], min: new Vector3(1e9, 1e9, 1e9), max: new Vector3(-1e9, -1e9, -1e9) };
-        chunks.set(key, c);
-      }
-      this.pushBox(c, b);
+      const key = (v: string) => (b.flags & BoxFlag.DESTRUCTIBLE ? `${v}|d${i}|u` : `${v}|${cell}|${below}`);
+      this.pushBox(chunkFor(key(vis), vis), b, b.faces);
+      // faces in another material: interiors are only seen from close by, so they go with the
+      // small parts and drop out sooner
+      if (b.faces) for (const v of new Set(Object.values(b.faces))) this.pushBox(chunkFor(big ? `${v}|${cell.slice(0, -1)}S|${below}` : key(v), v), b, b.faces, v);
     });
     for (const c of chunks.values()) {
       const m = new Mesh('chunk_' + c.key, this.scene);
@@ -201,15 +214,23 @@ export class MapRenderer {
     if (m) m.setEnabled(false);
   }
 
-  private pushBox(c: Chunk, b: MapBox): void {
+  /** Adds a box to a chunk: all faces but the `lined` ones, or (with `only`) just those lined in that material. */
+  private pushBox(c: Chunk, b: MapBox, lined?: MapBox['faces'], only?: string): void {
     const x0 = b.min.x, y0 = b.min.y, z0 = b.min.z, x1 = b.max.x, y1 = b.max.y, z1 = b.max.z;
     c.min.minimizeInPlaceFromFloats(x0, y0, z0);
     c.max.maximizeInPlaceFromFloats(x1, y1, z1);
-    const s = (b.uv ?? 1) / this.mats.metres(b.vis);
+    const s = (b.uv ?? 1) / this.mats.metres(c.vis);
+    const tint = b.tint && TINTED.has(c.vis) ? linColor(b.tint) : null;
+    // paint reflects more light into a room than the outside walls the lighting is tuned for, and
+    // ceilings live off what the floor sends back
+    const bright = tint && c.vis === 'plaster' ? 1.45 : 1;
+    const under = tint && c.vis === 'plaster' ? 1.5 : 0.55;
+    const show = (f: Face) => (only ? lined![f] === only : !lined?.[f]);
     const h = y1 - y0;
     // fake AO: darker at the base of tall surfaces and in the hold
     const holdK = y1 < -1 ? 0.82 : 1;
-    const aoBottom = (h > 0.6 ? 0.62 : 0.85) * holdK;
+    // plaster: none, a wall is cut into pieces at its windows and each would get its own gradient
+    const aoBottom = (b.tint && c.vis === 'plaster' ? 1 : h > 0.6 ? 0.62 : 0.85) * holdK;
     const aoTop = holdK;
     const face = (verts: number[][], n: number[], uvs: number[][], cols: number[]) => {
       const base = c.pos.length / 3;
@@ -218,24 +239,25 @@ export class MapRenderer {
         c.nrm.push(n[0]!, n[1]!, n[2]!);
         c.uv.push(uvs[i]![0]!, uvs[i]![1]!);
         const k = cols[i]!;
-        c.col.push(k, k, k, 1);
+        if (tint) c.col.push(k * tint.r * bright, k * tint.g * bright, k * tint.b * bright, 1);
+        else c.col.push(k, k, k, 1);
       }
       // Winding that makes the outward side the front face under Babylon's left-handed default.
       // The previous order culled every outward face, so all map boxes rendered inside-out.
       c.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
     };
     // +Y top
-    face([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], [0, 1, 0], [[x0 * s, z0 * s], [x0 * s, z1 * s], [x1 * s, z1 * s], [x1 * s, z0 * s]], [aoTop, aoTop, aoTop, aoTop]);
+    if (show('+y')) face([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], [0, 1, 0], [[x0 * s, z0 * s], [x0 * s, z1 * s], [x1 * s, z1 * s], [x1 * s, z0 * s]], [aoTop, aoTop, aoTop, aoTop]);
     // -Y bottom
-    if (y0 > -6.95 || h < 0.5) face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], [[x0 * s, z0 * s], [x1 * s, z0 * s], [x1 * s, z1 * s], [x0 * s, z1 * s]], [0.55, 0.55, 0.55, 0.55]);
+    if (show('-y') && (y0 > -6.95 || h < 0.5)) face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], [[x0 * s, z0 * s], [x1 * s, z0 * s], [x1 * s, z1 * s], [x0 * s, z1 * s]], [under, under, under, under]);
     // +X
-    face([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], [1, 0, 0], [[z0 * s, y0 * s], [z0 * s, y1 * s], [z1 * s, y1 * s], [z1 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
+    if (show('+x')) face([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], [1, 0, 0], [[z0 * s, y0 * s], [z0 * s, y1 * s], [z1 * s, y1 * s], [z1 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
     // -X
-    face([[x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [x0, y0, z0]], [-1, 0, 0], [[z1 * s, y0 * s], [z1 * s, y1 * s], [z0 * s, y1 * s], [z0 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
+    if (show('-x')) face([[x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [x0, y0, z0]], [-1, 0, 0], [[z1 * s, y0 * s], [z1 * s, y1 * s], [z0 * s, y1 * s], [z0 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
     // +Z
-    face([[x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [x0, y0, z1]], [0, 0, 1], [[x1 * s, y0 * s], [x1 * s, y1 * s], [x0 * s, y1 * s], [x0 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
+    if (show('+z')) face([[x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [x0, y0, z1]], [0, 0, 1], [[x1 * s, y0 * s], [x1 * s, y1 * s], [x0 * s, y1 * s], [x0 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
     // -Z
-    face([[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], [0, 0, -1], [[x0 * s, y0 * s], [x0 * s, y1 * s], [x1 * s, y1 * s], [x1 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
+    if (show('-z')) face([[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], [0, 0, -1], [[x0 * s, y0 * s], [x0 * s, y1 * s], [x1 * s, y1 * s], [x1 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
   }
 
   // ------------------------------------------------------------------ instancing helpers
@@ -537,6 +559,7 @@ export class MapRenderer {
     if (cam) {
       this.terrain?.update(dt, cam);
       this.cull(cam);
+      this.library?.update(dt, cam);
     }
     for (const f of this.flicker) {
       f.t += dt;
@@ -557,6 +580,8 @@ export class MapRenderer {
   dispose(): void {
     this.terrain?.dispose();
     this.terrain = null;
+    this.library?.dispose();
+    this.library = null;
     this.culled.length = 0;
     for (const l of this.lights) l.dispose();
     for (const dp of this.dynamicProps) dp.node.dispose();

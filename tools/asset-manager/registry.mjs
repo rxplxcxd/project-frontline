@@ -14,7 +14,7 @@
  *   documentation/ASSET_INTEGRATION_REPORT.md             where the game really uses what
  *
  * Nothing in here is typed in by hand: an asset is `integrated` only when a placement file under
- * packages/game-core/src/maps/data/ or a list in content/assets/usage/ names it. Without the local
+ * packages/game-core/src/maps/data/*Library.ts or a list in content/assets/usage/ names it. Without the local
  * download cache (.asset-cache) the source fields of the previous registry are kept.
  * --check writes nothing and fails when a shipped file and its entry differ.
  */
@@ -42,10 +42,10 @@ const use = (id, where, n = 1) => {
   usage.set(id, u);
 };
 const DATA = join(ROOT, 'packages/game-core/src/maps/data');
-for (const f of existsSync(DATA) ? readdirSync(DATA).filter((x) => x.endsWith('.json')) : []) {
-  const d = read(join(DATA, f));
-  if (d.kind !== 'library-placements') continue;
-  for (const p of d.items) use(d.ids[p[0]], d.map);
+for (const f of existsSync(DATA) ? readdirSync(DATA).filter((x) => x.endsWith('Library.ts')) : []) {
+  // written by tools/world/furnish.ts: one JSON text; seven numbers per piece, the model first
+  const d = JSON.parse(/JSON\.parse\(\s*'(.*)'/.exec(readFileSync(join(DATA, f), 'utf8'))[1]);
+  for (let i = 0; i < d.items.length; i += 7) use(d.ids[d.items[i]], d.map);
 }
 const USE = join(ROOT, 'content/assets/usage');
 for (const f of existsSync(USE) ? readdirSync(USE) : []) for (const [id, n] of Object.entries(read(join(USE, f)).assets)) use(id, f.replace(/\.json$/, ''), n);

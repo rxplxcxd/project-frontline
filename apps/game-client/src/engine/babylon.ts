@@ -53,7 +53,7 @@ export { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
 export { HavokPlugin } from '@babylonjs/core/Physics/v2/Plugins/havokPlugin';
 export { PhysicsBody } from '@babylonjs/core/Physics/v2/physicsBody';
 export { PhysicsMotionType } from '@babylonjs/core/Physics/v2/IPhysicsEnginePlugin';
-export { PhysicsShapeBox, PhysicsShapeContainer, PhysicsShapeSphere } from '@babylonjs/core/Physics/v2/physicsShape';
+export { PhysicsShapeBox, PhysicsShapeContainer, PhysicsShapeMesh, PhysicsShapeSphere, type PhysicsShape } from '@babylonjs/core/Physics/v2/physicsShape';
 export { BallAndSocketConstraint } from '@babylonjs/core/Physics/v2/physicsConstraint';
 export type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 export type { InstancedMesh } from '@babylonjs/core/Meshes/instancedMesh';
@@ -80,3 +80,4 @@ import '@babylonjs/core/Engines/Extensions/engine.multiRender';
 import '@babylonjs/core/Engines/Extensions/engine.query';
 // glTF 2.0 loader (registers the .glb plugin with the scene loader)
 import '@babylonjs/loaders/glTF/2.0';
+export { GLTFLoader } from '@babylonjs/loaders/glTF/2.0/glTFLoader';

@@ -165,6 +165,24 @@ function glassFromTransmission(root) {
   }
 }
 
+/** Covers lettering of real forces: rectangles (as shares of the skin) in their own median colour. */
+async function paintOver(root, list) {
+  for (const [suffix, [u0, v0, u1, v1]] of list) {
+    const t = root.listMaterials().find((m) => m.getName().endsWith(suffix))?.getBaseColorTexture();
+    if (!t) throw new Error(`paint: no skin on ${suffix}`);
+    const { data, info } = await sharp(t.getImage()).raw().toBuffer({ resolveWithObject: true });
+    const { width: W, height: H, channels: C } = info;
+    const x0 = Math.round(u0 * W), x1 = Math.round(u1 * W), y0 = Math.round(v0 * H), y1 = Math.round(v1 * H);
+    const mid = Array.from({ length: C }, (_, c) => {
+      const v = [];
+      for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) v.push(data[(y * W + x) * C + c]);
+      return v.sort((p, q) => p - q)[v.length >> 1];
+    });
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) for (let c = 0; c < C; c++) data[(y * W + x) * C + c] = mid[c];
+    t.setImage(await sharp(data, { raw: { width: W, height: H, channels: C } }).png().toBuffer()).setMimeType('image/png');
+  }
+}
+
 let done = 0, bad = 0, bytes = 0;
 const t0 = Date.now();
 for (const [i, a] of plan.entries()) {
@@ -182,6 +200,7 @@ for (const [i, a] of plan.entries()) {
     const B = { ...budget(a, dim), ...(overrides[a.id]?.budget ?? {}) };
     // names matter: lib_paint and lib_glass are equal in every other property
     await doc.transform(dedup({ keepUniqueNames: true }));
+    await paintOver(root, overrides[a.id]?.paint ?? []);
     const meshes = root.listMeshes();
     const single = meshes.length === 1;
     const texBefore = root.listTextures().map((t) => t.getSize());

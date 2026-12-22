@@ -13,9 +13,24 @@ All dates 2026-12-18 (first development run) unless noted. Newest first.
 - Third person keeps its crosshair while aiming (it disappeared, so aiming over the shoulder was blind).
 - Tests: third-person pass on a phone viewport, nav hand-over test, camera test counts simulated time.
 
-### Asset library (in progress)
-- Tools for the 1,500-model programme: downloader, Blender inspection, optimiser, preview. No library
-  model is placed in a map yet.
+### Meridian Island: furnished interiors and yards
+- 1,614 external models (CC0 and CC BY, each with licence, author, hash and load test in
+  [ASSET_REGISTRY.md](ASSET_REGISTRY.md)); 1,609 of them stand on the island at about 36,700 places:
+  29,100 pieces in 1,409 rooms, the rest on the apron, quay, railway, streets, camps and in nature.
+- `tools/world/furnish.ts` plans them: a recipe per kind of room, furniture against walls and never
+  before doors and windows, every solid piece checked against doorways, stairs and loot for players
+  and for the bots' grid. Collision comes from the models' own boxes.
+- Rooms got plaster in a colour per building and use, eight floor finishes, door frames, lined window
+  reveals and white ceilings.
+- `engine/libraryRenderer.ts` streams the models around the camera: groups per room and size class,
+  one draw call per distant group, light meshes, textures shrunk to what a profile can show, unused
+  models freed, soft contact shadows under furniture.
+- Shadow map: only what is inside the lit square is drawn (in a city flat 1,203 → 746 draw calls,
+  before the furniture it was 993).
+- Ragdolls and loose props: Havok's world is built in 32 m cells around the camera, now with the
+  terrain. One body for the whole island did not finish building any more with the furniture in it.
+- Removed: a transport aircraft whose skin carried another author's name and a real squadron badge;
+  lettering of a real army on a helicopter is painted over.
 
 ## 0.8.0 — Level flow, camera, weapon feel, branding (2026-12-19)
 

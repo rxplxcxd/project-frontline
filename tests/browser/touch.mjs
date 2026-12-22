@@ -36,7 +36,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let preview = null;
 let url = process.env.URL;
 if (!url) {
-  preview = await startPreview(4185);
+  preview = await startPreview(+(process.env.PORT ?? 4185));
   url = preview.url;
 }
 

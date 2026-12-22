@@ -3,6 +3,8 @@ import { BoxFlag, CollisionWorld, makeBox, type Box, type SurfaceMaterial, type 
 import type { CollisionProfile } from '../collisionProfiles.js';
 import type { MapVariantId } from '../operations.js';
 import type { Heightfield } from '../terrain.js';
+import type { RoomDef } from './interiors.js';
+import type { LibraryData } from './library.js';
 
 /** Visual material keys understood by the client's material library. */
 export type VisualMat =
@@ -34,7 +36,19 @@ export type VisualMat =
   | 'wagon'
   | 'wagon_alt'
   | 'chainlink'
+  // interiors (Meridian Island); plaster, lino and carpet take their colour from the box's tint
+  | 'plaster'
+  | 'floor_wood'
+  | 'floor_parquet'
+  | 'floor_tile'
+  | 'floor_checker'
+  | 'floor_white'
+  | 'floor_lino'
+  | 'floor_carpet'
   | 'invisible';
+
+/** Faces of a box, named by their outward direction. */
+export type Face = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
 
 export interface MapBox extends Box {
   vis: VisualMat;
@@ -44,6 +58,12 @@ export interface MapBox extends Box {
   far?: boolean;
   /** Optional UV scale for textures. */
   uv?: number;
+  /** Single faces in another material: the plastered inside of a brick wall, the ceiling under a slab. */
+  faces?: Partial<Record<Face, VisualMat>>;
+  /** Interior finish (partition, floor covering, door frame): only seen from close by, drawn that way. */
+  finish?: boolean;
+  /** Paint colour (#rrggbb) of the plaster, lino and carpet on this box. */
+  tint?: string;
   /** Collision profile (default: 'static', or 'walkable' for slabs and stair treads). */
   profile?: CollisionProfile;
   /** Hit points for destructible boxes. */
@@ -276,6 +296,10 @@ export interface MapDef {
   routes?: RouteDef[];
   /** Every flight of stairs (flow audit). */
   stairs?: StairDef[];
+  /** Rooms inside the buildings with what they are used for (Meridian Island). */
+  rooms?: RoomDef[];
+  /** Placements of the model library; their collision boxes are already in `boxes`. */
+  library?: LibraryData;
 }
 
 export const CONTAINER_H = 2.59;
@@ -318,31 +342,35 @@ export class MapBuilder {
   /**
    * Wall along X (constant z band) from x0..x1, y0..y1 with rectangular openings.
    */
-  wallX(x0: number, x1: number, z: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[] = [], mat: SurfaceMaterial = 'metal', flags = 0): void {
-    this.wallGeneric('x', x0, x1, z, thick, y0, y1, vis, openings, mat, flags);
+  wallX(x0: number, x1: number, z: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[] = [], mat: SurfaceMaterial = 'metal', flags = 0, extra: Partial<MapBox> = {}): void {
+    this.wallGeneric('x', x0, x1, z, thick, y0, y1, vis, openings, mat, flags, extra);
   }
   /** Wall along Z (constant x band). */
-  wallZ(z0: number, z1: number, x: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[] = [], mat: SurfaceMaterial = 'metal', flags = 0): void {
-    this.wallGeneric('z', z0, z1, x, thick, y0, y1, vis, openings, mat, flags);
+  wallZ(z0: number, z1: number, x: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[] = [], mat: SurfaceMaterial = 'metal', flags = 0, extra: Partial<MapBox> = {}): void {
+    this.wallGeneric('z', z0, z1, x, thick, y0, y1, vis, openings, mat, flags, extra);
   }
 
-  private wallGeneric(axis: 'x' | 'z', a0: number, a1: number, c: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[], mat: SurfaceMaterial, flags: number): void {
+  private wallGeneric(axis: 'x' | 'z', a0: number, a1: number, c: number, thick: number, y0: number, y1: number, vis: VisualMat, openings: { a: number; b: number; y0?: number; y1?: number }[], mat: SurfaceMaterial, flags: number, extra: Partial<MapBox>): void {
     const ops = [...openings].sort((p, q) => p.a - q.a);
-    const seg = (s0: number, s1: number, sy0: number, sy1: number) => {
+    // a wall lined on one side has its window and door reveals lined as well
+    const lining = extra.faces && Object.values(extra.faces)[0];
+    const seg = (s0: number, s1: number, sy0: number, sy1: number, reveal: Face[] = []) => {
       if (s1 - s0 < 0.01 || sy1 - sy0 < 0.01) return;
-      if (axis === 'x') this.box(s0, sy0, c - thick / 2, s1, sy1, c + thick / 2, vis, mat, flags, { role: 'wall' });
-      else this.box(c - thick / 2, sy0, s0, c + thick / 2, sy1, s1, vis, mat, flags, { role: 'wall' });
+      const faces = lining && reveal.length ? { faces: { ...extra.faces, ...Object.fromEntries(reveal.map((f) => [f, lining])) } } : {};
+      if (axis === 'x') this.box(s0, sy0, c - thick / 2, s1, sy1, c + thick / 2, vis, mat, flags, { role: 'wall', ...extra, ...faces });
+      else this.box(c - thick / 2, sy0, s0, c + thick / 2, sy1, s1, vis, mat, flags, { role: 'wall', ...extra, ...faces });
     };
+    const low: Face = axis === 'x' ? '-x' : '-z', high: Face = axis === 'x' ? '+x' : '+z';
     let cur = a0;
     for (const o of ops) {
-      seg(cur, o.a, y0, y1);
+      seg(cur, o.a, y0, y1, cur > a0 ? [low, high] : [high]);
       const oy0 = o.y0 ?? y0;
       const oy1 = o.y1 ?? y0 + 2.3;
-      seg(o.a, o.b, y0, oy0); // below opening (windows)
-      seg(o.a, o.b, oy1, y1); // lintel
+      seg(o.a, o.b, y0, oy0, ['+y']); // below opening (windows)
+      seg(o.a, o.b, oy1, y1, ['-y']); // lintel
       cur = o.b;
     }
-    seg(cur, a1, y0, y1);
+    seg(cur, a1, y0, y1, ops.length ? [low] : []);
   }
 
   /**
@@ -510,7 +538,7 @@ export class MapBuilder {
   }
 
   /** Horizontal slab (x0..x1, z0..z1) minus rectangular holes. */
-  slab(x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, vis: VisualMat, mat: SurfaceMaterial, holes: { x0: number; x1: number; z0: number; z1: number }[] = [], flags = 0): void {
+  slab(x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, vis: VisualMat, mat: SurfaceMaterial, holes: { x0: number; x1: number; z0: number; z1: number }[] = [], flags = 0, extra: Partial<MapBox> = {}): void {
     const xs = new Set<number>([x0, x1]);
     for (const h of holes) {
       if (h.x0 > x0 && h.x0 < x1) xs.add(h.x0);
@@ -523,10 +551,10 @@ export class MapBuilder {
       const cuts = holes.filter((h) => h.x0 <= mid && h.x1 >= mid).sort((p, q) => p.z0 - q.z0);
       let cz = z0;
       for (const h of cuts) {
-        if (h.z0 > cz) this.box(a, y0, cz, b, y1, Math.min(h.z0, z1), vis, mat, flags, { profile: 'walkable' });
+        if (h.z0 > cz) this.box(a, y0, cz, b, y1, Math.min(h.z0, z1), vis, mat, flags, { profile: 'walkable', ...extra });
         cz = Math.max(cz, h.z1);
       }
-      if (cz < z1) this.box(a, y0, cz, b, y1, z1, vis, mat, flags, { profile: 'walkable' });
+      if (cz < z1) this.box(a, y0, cz, b, y1, z1, vis, mat, flags, { profile: 'walkable', ...extra });
     }
   }
 

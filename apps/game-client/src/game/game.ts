@@ -288,6 +288,7 @@ export class Game {
     this.updateCamera(dt);
     const cam = this.stage.renderer.camera;
     this.stage.mapRenderer.update(dt, this.stage.atmosphere.lightningFlash, cam.position);
+    this.stage.staticWorld?.update(cam.position);
     const zone = zoneAt(s.map, { x: cam.position.x, y: cam.position.y, z: cam.position.z });
     this.stage.atmosphere.indoor = !!zone?.indoor;
     const ground = s.world.groundHeight(cam.position.x, cam.position.z, cam.position.y, 8) ?? -999;
@@ -508,7 +509,7 @@ export class Game {
         if (!v) break;
         this.hud.killfeed(k, v, ev.w, ev.hs, myId, me?.team ?? 0, s.mode.teams);
         const rig = this.rigs.get(ev.v);
-        if (rig && this.stage.renderer.quality.ragdolls && this.stage.physics) {
+        if (rig && this.stage.renderer.quality.ragdolls && this.stage.staticWorld?.ready(v.move.pos.x, v.move.pos.z)) {
           const from = k ? new Vector3(k.move.pos.x, k.move.pos.y + 1.4, k.move.pos.z) : new Vector3(v.move.pos.x, v.move.pos.y + 3, v.move.pos.z);
           const to = new Vector3(v.move.pos.x, v.move.pos.y + 1.2, v.move.pos.z);
           const dir = to.subtract(from).normalize();

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ISLAND_LIBRARY } from '../../packages/game-core/src/maps/data/islandLibrary.js';
 
 // The asset license database must cover every shipped model and texture, byte for byte
 // (ASSET_PIPELINE.md: "Add to asset-manifest.json in the same commit as the file").
@@ -98,6 +99,15 @@ describe('asset registry', () => {
     expect(registry.totals.accepted).toBe(registry.assets.length);
     expect(registry.totals.integrated).toBe(registry.assets.filter((e) => Object.keys(e.usedIn).length > 0).length);
     for (const r of registry.rejected) expect(r.reason, r.id).toBeTruthy();
+  });
+
+  it('places only registered models on the island, under their current file hash', () => {
+    const byId = new Map(registry.assets.map((e) => [e.id, e]));
+    ISLAND_LIBRARY.ids.forEach((id, i) => {
+      expect(byId.get(id), id).toBeDefined();
+      expect(byId.get(id)!.sha256.startsWith(ISLAND_LIBRARY.sha[i]!), `${id}: run tools/world/furnish.ts again`).toBe(true);
+      expect(byId.get(id)!.usedIn[ISLAND_LIBRARY.map], id).toBeGreaterThan(0);
+    });
   });
 
   it('points only at library files that exist', () => {

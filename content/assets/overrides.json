@@ -916,7 +916,7 @@
   "size": 1.04
  },
  "sf_lockheed_c_130_hercules": {
-  "size": 39.8
+  "reject": "its skins carry another author's name (Junkers W.34, E. Baranger 2013) and a real squadron badge: the CC BY claim cannot be traced"
  },
  "sf_low_poly_game_ready_armor_vest": {
   "size": 0.56
@@ -1330,7 +1330,27 @@
   "size": 4.0
  },
  "sf_us_army_uh_60m_black_hawk_low_poly": {
-  "size": 17.0
+  "size": 17.0,
+  "paint": [
+   [
+    "_10",
+    [
+     0.4,
+     0.074,
+     0.634,
+     0.112
+    ]
+   ],
+   [
+    "_10",
+    [
+     0.4,
+     0.136,
+     0.634,
+     0.178
+    ]
+   ]
+  ]
  },
  "sf_usmc_m40a5_sniper": {
   "reject": "modelled at an angle to its own axes"

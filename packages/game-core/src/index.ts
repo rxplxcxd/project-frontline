@@ -14,6 +14,8 @@ export * from './bots.js';
 export * from './match.js';
 export * from './progression.js';
 export * from './maps/types.js';
+export * from './maps/interiors.js';
+export * from './maps/library.js';
 export * from './maps/index.js';
 export * from './maps/validate.js';
 export * from './maps/flow.js';

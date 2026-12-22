@@ -32,6 +32,19 @@ export const TEX_METRES: Record<string, number> = {
   wagon: 3,
   wagon_alt: 3,
   chainlink: 1,
+  plaster: 2.6,
+  floor_wood: 1.7,
+  floor_parquet: 3,
+  floor_tile: 1.9,
+  floor_checker: 2.4,
+  floor_white: 1.27,
+  floor_lino: 2,
+  floor_carpet: 0.9,
+};
+
+/** What stands in for a scanned interior surface that did not load. */
+const STAND_IN: Record<string, string> = {
+  plaster: 'superstructure', floor_wood: 'crate', floor_parquet: 'crate', floor_tile: 'floor_inner', floor_checker: 'floor_inner', floor_white: 'superstructure', floor_lino: 'floor_inner', floor_carpet: 'floor_inner',
 };
 
 /**
@@ -48,6 +61,15 @@ export const SCANNED: Record<string, { metres: number; tint: [number, number, nu
   asphalt: { metres: 4, tint: [1, 1, 1.04], bump: 0.8, source: 'polyhaven:asphalt_02' },
   gravel: { metres: 2.5, tint: [0.86, 0.9, 1.02], bump: 1, source: 'polyhaven:rocks_ground_02' },
   crate: { metres: 1.8, tint: [1.3, 1.22, 1.12], bump: 1, source: 'polyhaven:weathered_brown_planks' },
+  // interiors: plaster, lino and carpet are greyed so that the box tint sets their colour
+  plaster: { metres: 2.6, tint: [1, 1, 1], bump: 0.5, source: 'polyhaven:painted_plaster_wall' },
+  floor_wood: { metres: 1.7, tint: [1, 0.98, 0.94], bump: 0.9, source: 'polyhaven:laminate_floor_02' },
+  floor_parquet: { metres: 3, tint: [1.05, 1, 0.95], bump: 0.9, source: 'polyhaven:herringbone_parquet' },
+  floor_tile: { metres: 1.9, tint: [1, 1, 1], bump: 0.8, source: 'polyhaven:interior_tiles' },
+  floor_checker: { metres: 2.4, tint: [1.15, 1.15, 1.15], bump: 0.6, source: 'polyhaven:floor_tiles_06' },
+  floor_white: { metres: 1.27, tint: [1, 1.01, 1.04], bump: 0.7, source: 'polyhaven:long_white_tiles' },
+  floor_lino: { metres: 2, tint: [1, 1, 1], bump: 0.5, source: 'polyhaven:linoleum_brown' },
+  floor_carpet: { metres: 0.9, tint: [1, 1, 1], bump: 1, source: 'polyhaven:dirty_carpet' },
 };
 
 /**
@@ -136,7 +158,7 @@ export class MaterialLibrary {
   constructor(
     private scene: Scene,
     private q: QualityProfile,
-    private base = './',
+    readonly base = './',
   ) {}
 
   /** World metres one texture repeat covers for a visual material (scan or procedural). */
@@ -232,7 +254,7 @@ export class MaterialLibrary {
         names.map(async (n) => {
           let m = await this.scan(n);
           if (!m) {
-            const set = await pool.get(n, n === 'rubber' ? Math.min(256, this.q.texSize) : this.q.texSize);
+            const set = await pool.get(STAND_IN[n] ?? n, n === 'rubber' ? Math.min(256, this.q.texSize) : this.q.texSize);
             const alpha = n === 'grate' || n === 'chainlink' ? 'test' : n === 'glass' ? 'blend' : undefined;
             m = pbrFromSet(this.scene, set, 'm_' + n, this.q, { alpha, bump: n === 'glass' ? 0.2 : 0.8 });
             if (n === 'glass') {

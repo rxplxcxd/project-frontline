@@ -1,7 +1,12 @@
 import { rng, type Vec3 } from '../math.js';
-import { BoxFlag } from '../world.js';
+import { BoxFlag, type SurfaceMaterial } from '../world.js';
 import { fbm, hash2, Heightfield, ridged, TMAT, type TerrainData } from '../terrain.js';
-import { MapBuilder, type ContainerColor, type LootSpot, type MapDef, type MapFeature, type MapLine, type Poi, type VisualMat } from './types.js';
+import {
+  FLOOR_FINISH, FLOOR_USES, PARTITION_DOOR_H, PARTITION_T, paintOf, trimOf, planFloor, SHED_THEMES, usesOf, windowSpans, type FloorFinish, type FloorPlan, type RoomDef,
+} from './interiors.js';
+import { ISLAND_LIBRARY } from './data/islandLibrary.js';
+import { addLibrarySolids } from './library.js';
+import { MapBuilder, type ContainerColor, type Face, type LootSpot, type MapBox, type MapDef, type MapFeature, type MapLine, type Poi, type VisualMat } from './types.js';
 
 /**
  * MERIDIAN ISLAND – the Battle Royale / Extraction island (up to 50 players), laid out after the
@@ -341,7 +346,7 @@ function nearLine(x: number, z: number, clear: number, kinds?: LineKind[]): bool
   return false;
 }
 
-function planSites(): Site[] {
+export function planSites(): Site[] {
   const s: Site[] = [];
   const r = rng(SEED + 31);
   const overlaps = (x: number, z: number, w: number, d: number, gap: number) =>
@@ -784,18 +789,50 @@ interface Ctx {
   r: () => number;
   H: (x: number, z: number) => number;
   features: MapFeature[];
+  rooms: RoomDef[];
 }
 
 function addLoot(c: Ctx, x: number, y: number, z: number, tier: 1 | 2 | 3, poi: number): void {
   c.loot.push({ pos: { x, y, z }, tier, poi });
 }
 
+/** Thickness of a floor covering. */
+const FLOOR_FINISH_H = 0.02;
+/** How the coverings sound and splinter. */
+const FINISH_SOUND: Record<FloorFinish, SurfaceMaterial> = {
+  floor_wood: 'wood', floor_parquet: 'wood', floor_tile: 'tile', floor_checker: 'tile', floor_white: 'tile', floor_lino: 'tile', floor_carpet: 'carpet',
+};
+
+/** Frame around a doorway in a partition (look only, 2 cm proud of the wall). */
+function doorFrame(m: MapBuilder, axis: 'x' | 'z', c: number, a: number, b: number, y: number, tint: string): void {
+  const t = PARTITION_T / 2 + 0.02, w = 0.07, h = PARTITION_DOOR_H;
+  const bar = (a0: number, a1: number, y0: number, y1: number) => {
+    if (axis === 'x') m.box(a0, y0, c - t, a1, y1, c + t, 'plaster', 'wood', 0, { noCollide: true, role: 'deco', finish: true, tint });
+    else m.box(c - t, y0, a0, c + t, y1, a1, 'plaster', 'wood', 0, { noCollide: true, role: 'deco', finish: true, tint });
+  };
+  bar(a - w, a + 0.015, y, y + h + w);
+  bar(b - 0.015, b + w, y, y + h + w);
+  bar(a + 0.015, b - 0.015, y + h - 0.015, y + h + w);
+}
+
+/** The nearest spot to (x, z) at least 0.45 m from every wall of its room, for loot. */
+function clearOfWalls(plan: FloorPlan, x: number, z: number): { x: number; z: number; theme: string } {
+  let best = { x, z, theme: '' }, bd = Infinity;
+  for (const q of plan.rooms) {
+    const px = Math.min(Math.max(x, q.x0 + 0.45), q.x1 - 0.45), pz = Math.min(Math.max(z, q.z0 + 0.45), q.z1 - 0.45);
+    const d = (px - x) ** 2 + (pz - z) ** 2;
+    if (d < bd) (bd = d), (best = { x: px, z: pz, theme: q.theme });
+  }
+  return best;
+}
+
 /**
  * A walk-in building: plinth, walls with a door and windows, floors joined by stairs, flat roof
  * with a parapet, a ladder to the roof from two storeys. Loot on every floor.
  */
-function building(c: Ctx, x: number, z: number, y: number, w: number, d: number, floors: number, door: Door, vis: VisualMat, poi: number, tier: 1 | 2 | 3, winStep = 4.2): void {
+function building(c: Ctx, x: number, z: number, y: number, w: number, d: number, floors: number, door: Door, vis: VisualMat, poi: number, tier: 1 | 2 | 3, winStep = 4.2, site = -1): void {
   const { m } = c;
+  const uses = usesOf(site, floors);
   const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2;
   m.box(x0 - 0.2, y - 2.5, z0 - 0.2, x1 + 0.2, y + 0.15, z1 + 0.2, 'concrete', 'concrete');
   const base = y + 0.15;
@@ -811,10 +848,7 @@ function building(c: Ctx, x: number, z: number, y: number, w: number, d: number,
   const windows = (a0: number, a1: number, fy: number, doorAt?: number) => {
     const ops: { a: number; b: number; y0?: number; y1?: number }[] = [];
     if (doorAt !== undefined) ops.push({ a: doorAt - 0.65, b: doorAt + 0.65 });
-    for (let a = a0 + 1.6; a + 1.2 < a1 - 1.2; a += winStep) {
-      if (doorAt !== undefined && Math.abs(a + 0.6 - doorAt) < 1.6) continue;
-      ops.push({ a, b: a + 1.2, y0: fy + 1.0, y1: fy + 2.2 });
-    }
+    for (const s of windowSpans(a0, a1, winStep, doorAt)) ops.push({ ...s, y0: fy + 1.0, y1: fy + 2.2 });
     return ops;
   };
   if (floors > 1) {
@@ -826,10 +860,41 @@ function building(c: Ctx, x: number, z: number, y: number, w: number, d: number,
   for (let f = 0; f < floors; f++) {
     const fy = base + f * FLOOR_H;
     const ground = f === 0;
-    m.wallX(x0, x1, z0 + WALL_T / 2, WALL_T, fy, fy + FLOOR_H, vis, windows(x0, x1, fy, ground && door === '-z' ? x : undefined), 'concrete');
-    m.wallX(x0, x1, z1 - WALL_T / 2, WALL_T, fy, fy + FLOOR_H, vis, windows(x0, x1, fy, ground && door === '+z' ? x : undefined), 'concrete');
-    m.wallZ(z0 + WALL_T, z1 - WALL_T, x0 + WALL_T / 2, WALL_T, fy, fy + FLOOR_H, vis, windows(z0, z1, fy, ground && door === '-x' ? z : undefined), 'concrete');
-    m.wallZ(z0 + WALL_T, z1 - WALL_T, x1 - WALL_T / 2, WALL_T, fy, fy + FLOOR_H, vis, windows(z0, z1, fy, ground && door === '+x' ? z : undefined), 'concrete');
+    const tint = paintOf(uses[f]!);
+    // plastered inside; what shows from the street keeps the building's own material
+    const inside = (face: Face): Partial<MapBox> => ({ faces: { [face]: 'plaster' }, tint });
+    const at = (side: Door) => (ground && door === side ? (side === '-z' || side === '+z' ? x : z) : undefined);
+    m.wallX(x0, x1, z0 + WALL_T / 2, WALL_T, fy, fy + FLOOR_H, vis, windows(x0, x1, fy, at('-z')), 'concrete', 0, inside('+z'));
+    m.wallX(x0, x1, z1 - WALL_T / 2, WALL_T, fy, fy + FLOOR_H, vis, windows(x0, x1, fy, at('+z')), 'concrete', 0, inside('-z'));
+    m.wallZ(z0 + WALL_T, z1 - WALL_T, x0 + WALL_T / 2, WALL_T, fy, fy + FLOOR_H, vis, windows(z0, z1, fy, at('-x')), 'concrete', 0, inside('+x'));
+    m.wallZ(z0 + WALL_T, z1 - WALL_T, x1 - WALL_T / 2, WALL_T, fy, fy + FLOOR_H, vis, windows(z0, z1, fy, at('+x')), 'concrete', 0, inside('-x'));
+    // rooms: partitions with doorways, floor coverings, and what each room is used for
+    const span = (a0: number, a1: number, side: Door) => {
+      const d = at(side);
+      return [...windowSpans(a0, a1, winStep, d), ...(d === undefined ? [] : [{ a: d - 0.65, b: d + 0.65 }])];
+    };
+    const plan = planFloor({
+      inner: { x0: x0 + WALL_T, z0: z0 + WALL_T, x1: x1 - WALL_T, z1: z1 - WALL_T },
+      use: FLOOR_USES[uses[f]!]!,
+      seed: SEED + 7919 * (site + 2) + 131 * f,
+      blocked: { '-z': span(x0, x1, '-z'), '+z': span(x0, x1, '+z'), '-x': span(z0, z1, '-x'), '+x': span(z0, z1, '+x') },
+      door: ground ? { side: door, at: door === '-z' || door === '+z' ? x : z } : undefined,
+      stairs: floors > 1 ? { side: door === '-x' ? '+x' : '-x', width: 2.8, zA, zB: zA + run, low: f > 0 && f % 2 === 0 } : undefined,
+    });
+    const paint: Partial<MapBox> = { tint, finish: true };
+    for (const w of plan.walls) {
+      const ops = w.ops.map((o) => ({ ...o, y1: fy + PARTITION_DOOR_H }));
+      if (w.axis === 'x') m.wallX(w.a0, w.a1, w.c, PARTITION_T, fy, fy + FLOOR_H - 0.2, 'plaster', ops, 'wood', BoxFlag.PENETRABLE, paint);
+      else m.wallZ(w.a0, w.a1, w.c, PARTITION_T, fy, fy + FLOOR_H - 0.2, 'plaster', ops, 'wood', BoxFlag.PENETRABLE, paint);
+      for (const o of w.ops) doorFrame(m, w.axis, w.c, o.a, o.b, fy, trimOf(uses[f]!));
+    }
+    for (const q of plan.rooms) {
+      const fin = FLOOR_FINISH[q.theme];
+      const e = PARTITION_T / 2;
+      if (fin) m.box(q.x0 - e, fy, q.z0 - e, q.x1 + e, fy + FLOOR_FINISH_H, q.z1 + e, fin[0], FINISH_SOUND[fin[0]], 0, { profile: 'walkable', finish: true, ...(fin[1] ? { tint: fin[1] } : {}) });
+      c.rooms.push({ ...q, y: fy + (fin ? FLOOR_FINISH_H : 0), h: FLOOR_H - 0.2, site, floor: f });
+    }
+    for (const q of plan.halls) c.rooms.push({ ...q, theme: 'hall', y: fy, h: FLOOR_H - 0.2, site, floor: f });
     // the opening above each flight spans its whole lane; lane A's opening runs to the side wall
     // so no sliver of floor is left between wall and hole for a climber to hang on
     const hole = (l: number) => {
@@ -840,7 +905,7 @@ function building(c: Ctx, x: number, z: number, y: number, w: number, d: number,
       }
       return { x0: h0, x1: h1, z0: zA, z1: zA + run };
     };
-    if (f > 0) m.slab(x0 + WALL_T, x1 - WALL_T, z0 + WALL_T, z1 - WALL_T, fy - 0.2, fy, 'floor_inner', 'concrete', [hole(lane(f - 1))]);
+    if (f > 0) m.slab(x0 + WALL_T, x1 - WALL_T, z0 + WALL_T, z1 - WALL_T, fy - 0.2, fy, 'floor_inner', 'concrete', [hole(lane(f - 1))], 0, { faces: { '-y': 'plaster' }, tint: '#e4e1da' });
     if (f < floors - 1) {
       if (f % 2 === 0) m.stairs(laneA, zA, fy, fy + FLOOR_H, '+z', 1.2, run, 'concrete', 'concrete');
       else m.stairs(laneB, zA + run, fy, fy + FLOOR_H, '-z', 1.2, run, 'concrete', 'concrete');
@@ -849,11 +914,12 @@ function building(c: Ctx, x: number, z: number, y: number, w: number, d: number,
       // loot clear of the stair core
       const lx = door === '-x' ? x0 + 1.2 + c.r() * (w - 4.6) : x0 + 3.4 + c.r() * (w - 4.6);
       const lz = z0 + 1.2 + c.r() * (d - 2.4);
-      addLoot(c, lx, fy, lz, tier, poi);
+      const p = clearOfWalls(plan, lx, lz);
+      addLoot(c, p.x, fy + (FLOOR_FINISH[p.theme] ? FLOOR_FINISH_H : 0), p.z, tier, poi);
     }
   }
   const ry = base + floors * FLOOR_H;
-  m.slab(x0 + WALL_T, x1 - WALL_T, z0 + WALL_T, z1 - WALL_T, ry - 0.2, ry, 'concrete', 'concrete');
+  m.slab(x0 + WALL_T, x1 - WALL_T, z0 + WALL_T, z1 - WALL_T, ry - 0.2, ry, 'concrete', 'concrete', [], 0, { faces: { '-y': 'plaster' }, tint: '#e4e1da' });
   const hasLadder = floors >= 2;
   const lx = x + w / 4, lz = z + d / 4;
   // The roof ladder goes on the wall opposite the door, unless the ground there falls away (a
@@ -904,11 +970,12 @@ function shed(c: Ctx, x: number, z: number, y: number, w: number, d: number, h: 
   const U = alongX ? w : d, V = alongX ? d : w;
   const sg = door === '+z' || door === '+x' ? 1 : -1;
   const P = (u: number, v: number): [number, number] => (alongX ? [x + u, z + v * sg] : [x + v * sg, z + u]);
-  const B = (u0: number, v0: number, u1: number, v1: number, y0: number, y1: number, vis: VisualMat, mat: 'metal' | 'concrete' | 'grate' | 'wood', flags = 0) => {
+  const B = (u0: number, v0: number, u1: number, v1: number, y0: number, y1: number, vis: VisualMat, mat: 'metal' | 'concrete' | 'grate' | 'wood', flags = 0, extra: Partial<MapBox> = {}) => {
     const [ax, az] = P(u0, v0), [bx, bz] = P(u1, v1);
-    m.box(Math.min(ax, bx), y0, Math.min(az, bz), Math.max(ax, bx), y1, Math.max(az, bz), vis, mat, flags);
+    m.box(Math.min(ax, bx), y0, Math.min(az, bz), Math.max(ax, bx), y1, Math.max(az, bz), vis, mat, flags, extra);
   };
-  B(-U / 2 - 0.2, -V / 2 - 0.2, U / 2 + 0.2, V / 2 + 0.2, y - 2.5, y + 0.15, 'concrete', 'concrete');
+  // power-floated, sealed concrete
+  B(-U / 2 - 0.2, -V / 2 - 0.2, U / 2 + 0.2, V / 2 + 0.2, y - 2.5, y + 0.15, 'concrete', 'concrete', 0, { faces: { '+y': 'floor_lino' }, tint: '#9da2a4' });
   const b = y + 0.15;
   // front wall with the big door, back wall with a small one
   const fv = V / 2 - 0.15, bv = -V / 2 + 0.15;
@@ -981,18 +1048,6 @@ function fence(c: Ctx, x0: number, z0: number, x1: number, z1: number, y: number
   else c.m.wallZ(Math.min(z0, z1), Math.max(z0, z1), x0, 0.1, y, y + 2.6, 'chainlink', gaps, 'metal', BoxFlag.SHOOT_THROUGH);
 }
 
-/** A parked aeroplane facing +z or -z (boxes: fuselage, wings, tail). */
-function plane(c: Ctx, x: number, z: number, y: number, len: number, dir: 1 | -1): void {
-  const { m } = c;
-  const L = len / 2;
-  m.box(x - 1.8, y + 1.2, z - L, x + 1.8, y + 4.6, z + L, 'superstructure', 'metal');
-  m.box(x - len * 0.55, y + 2.4, z - len * 0.06 * dir - 2.5, x + len * 0.55, y + 2.9, z - len * 0.06 * dir + 2.5, 'superstructure', 'metal');
-  m.box(x - len * 0.2, y + 4.2, z - dir * (L - 2.5) - 1.2, x + len * 0.2, y + 4.6, z - dir * (L - 2.5) + 1.2, 'superstructure', 'metal');
-  m.box(x - 0.25, y + 4.6, z - dir * (L - 1.5) - 2, x + 0.25, y + 9, z - dir * (L - 1.5) + 2, 'hull_red', 'metal');
-  for (const sx of [-1, 1]) m.box(x + sx * len * 0.22 - 1, y + 1.4, z - 1.5, x + sx * len * 0.22 + 1, y + 2.4, z + 1.5, 'steel_dark', 'metal');
-  m.box(x - 0.3, y, z - 0.3 + dir * (L - 4), x + 0.3, y + 1.2, z + 0.3 + dir * (L - 4), 'steel_dark', 'metal', BoxFlag.NO_WALK);
-}
-
 /** A ship-to-shore gantry crane straddling the quay, its boom over the water (-z). */
 function crane(c: Ctx, x: number, z: number, y: number, poi: number): void {
   const { m } = c;
@@ -1036,8 +1091,9 @@ const PORT_Y = 3.4;
 
 let cached: MapDef | null = null;
 
-export function buildMeridianIsland(): MapDef {
-  if (cached) return cached;
+/** `bare` leaves the library's models out (for the tool that places them). */
+export function buildMeridianIsland(o: { bare?: boolean } = {}): MapDef {
+  if (cached && !o.bare) return cached;
   const td = buildIslandTerrain();
   const terrain = new Heightfield(td);
   const P = plan!;
@@ -1045,25 +1101,29 @@ export function buildMeridianIsland(): MapDef {
   const loot: LootSpot[] = [];
   const features: MapFeature[] = [];
   const H = (x: number, z: number) => terrain.heightAt(x, z);
-  const c: Ctx = { m, loot, r: rng(SEED + 99), H, features };
+  const rooms: RoomDef[] = [];
+  const c: Ctx = { m, loot, r: rng(SEED + 99), H, features, rooms };
 
   // ---- planned buildings
-  for (const s of P.sites) {
+  P.sites.forEach((s, si) => {
     const y = H(s.x, s.z);
-    if (s.kind === 'house') building(c, s.x, s.z, y, s.w, s.d, s.floors, s.door, s.vis, s.poi, s.tier);
-    else if (s.kind === 'hall') building(c, s.x, s.z, y, s.w, s.d, s.floors, s.door, s.vis, s.poi, s.tier, 3.2);
-    else if (s.kind === 'shed') shed(c, s.x, s.z, y, s.w, s.d, s.h ?? 9, s.door, s.poi, s.tier);
+    if (s.kind === 'house') building(c, s.x, s.z, y, s.w, s.d, s.floors, s.door, s.vis, s.poi, s.tier, 4.2, si);
+    else if (s.kind === 'hall') building(c, s.x, s.z, y, s.w, s.d, s.floors, s.door, s.vis, s.poi, s.tier, 3.2, si);
+    else if (s.kind === 'shed') {
+      shed(c, s.x, s.z, y, s.w, s.d, s.h ?? 9, s.door, s.poi, s.tier);
+      rooms.push({ x0: s.x - s.w / 2 + 0.3, z0: s.z - s.d / 2 + 0.3, x1: s.x + s.w / 2 - 0.3, z1: s.z + s.d / 2 - 0.3, theme: SHED_THEMES[si] ?? 'warehouse', y: y + 0.15, h: s.h ?? 9, site: si, floor: 0 });
+    }
     else if (s.kind === 'block') block(c, s.x, s.z, y, s.w, s.d, s.h ?? 12, s.vis);
     else if (s.kind === 'tower') {
       // enterable podium, tower above, a helipad on top
-      building(c, s.x, s.z, y, s.w, s.d, s.floors, s.door, 'concrete', s.poi, s.tier);
+      building(c, s.x, s.z, y, s.w, s.d, s.floors, s.door, 'concrete', s.poi, s.tier, 4.2, si);
       const top = y + 0.15 + s.floors * FLOOR_H + 0.9;
       const inset = 3;
       m.box(s.x - s.w / 2 + inset, top, s.z - s.d / 2 + inset, s.x + s.w / 2 - inset, y + (s.h ?? 40), s.z + s.d / 2 - inset, 'glass', 'glass');
       m.box(s.x - 5, y + (s.h ?? 40), s.z - 5, s.x + 5, y + (s.h ?? 40) + 0.4, s.z + 5, 'concrete', 'concrete');
       addLoot(c, s.x, y + (s.h ?? 40) + 0.4, s.z, 3, s.poi);
     }
-  }
+  });
 
   // ---- bridges wherever a road or the railway crosses a river
   LINES.forEach((l, li) => {
@@ -1137,7 +1197,7 @@ export function buildMeridianIsland(): MapDef {
     ship(c, 990, PORT_QUAY - 13.5, 150, pi);
   }
 
-  // ---- Island Airport: runway, taxiway, apron, control tower, planes
+  // ---- Island Airport: runway, taxiway, apron, control tower
   {
     const pi = poiOf('airport');
     const y = H(1320, -390);
@@ -1161,10 +1221,7 @@ export function buildMeridianIsland(): MapDef {
     m.wallX(tx + 0.5, tx + 5, tz - 4.9, 0.2, y + 22.2, y + 25, 'glass', [], 'glass');
     m.box(tx - 5.3, y + 25, tz - 5.3, tx + 5.3, y + 25.3, tz + 5.3, 'concrete', 'concrete');
     addLoot(c, tx + 2, y + 22.2, tz + 2, 3, pi);
-    plane(c, 1300, -330, y + 0.06, 34, 1);
-    plane(c, 1300, -470, y + 0.06, 30, 1);
-    plane(c, 1420, -700, y + 0.06, 40, -1);
-    plane(c, 1300, -650, y + 0.06, 22, 1);
+    // the aircraft come from the model library (tools/world/outdoors.ts)
     features.push({ kind: 'beacon', pos: { x: tx, y: y + 25.6, z: tz }, size: 1 });
   }
 
@@ -1192,7 +1249,7 @@ export function buildMeridianIsland(): MapDef {
     m.containerStack(1230, 0, 12.19, ['green'], y, { kinds: ['room'] });
   }
 
-  // ---- Freight Depot: the yard tracks, wagons, a water tower
+  // ---- Freight Depot: the yard tracks, a water tower
   {
     const pi = poiOf('freight');
     const y = H(-720, 60);
@@ -1204,10 +1261,11 @@ export function buildMeridianIsland(): MapDef {
       for (let k = 0; k < n; k++) {
         const x = x0 + k * 16;
         if (c.r() < 0.2) continue;
-        const tankcar = c.r() < 0.35;
-        m.box(x - 7, y + 1.2, z - 1.4, x + 7, y + 4.3, z + 1.4, tankcar ? 'steel_dark' : c.r() < 0.5 ? 'wagon' : 'wagon_alt', 'metal');
-        m.box(x - 6, y + 0.3, z - 1, x + 6, y + 1.2, z + 1, 'steel_dark', 'metal', BoxFlag.NO_WALK);
-        if (!tankcar) addLoot(c, x, y + 4.3, z, 2, pi);
+        // the trains on these tracks come from the model library (tools/world/outdoors.ts); the
+        // draws stay, everything placed after them depends on their number
+        if (c.r() < 0.35) continue;
+        c.r();
+        addLoot(c, x, H(x, z + 3), z + 3, 2, pi);
       }
     m.prop('p_watertower', -560, y, 0, 0, false, 1.4);
     m.box(-563, y, -3, -557, y + 14, 3, 'invisible', 'metal');
@@ -1383,7 +1441,7 @@ export function buildMeridianIsland(): MapDef {
     m.trigger('bunker_door', x - 6, y, zf + 5, x + 6, y + 7, zf + 8);
   }
 
-  // ---- Suncrest Resort: pool deck, beach umbrellas, the pier, sailboats
+  // ---- Suncrest Resort: pool deck, beach umbrellas, the pier
   {
     const pi = poiOf('suncrest');
     const py = POOL.y;
@@ -1405,10 +1463,6 @@ export function buildMeridianIsland(): MapDef {
     for (let z = pz1 + 4; z < pz0; z += 12) for (const dx of [-2.2, 2.2]) m.box(px + dx - 0.2, -6, z - 0.2, px + dx + 0.2, pyy - 0.4, z + 0.2, 'sleeper', 'wood', BoxFlag.NO_WALK);
     m.box(px - 7, pyy - 0.4, pz1 - 8, px + 7, pyy, pz1, 'deck', 'wood', 0, { profile: 'walkable' });
     addLoot(c, px, pyy, pz1 - 4, 2, pi);
-    for (const [bx, bz] of [[-1190, -1250], [-1100, -1265], [-1210, -1310]] as const) {
-      m.box(bx - 1.6, -0.6, bz - 5, bx + 1.6, 0.9, bz + 5, 'superstructure', 'metal');
-      m.box(bx - 0.08, 0.9, bz - 0.6, bx + 0.08, 11, bz - 0.4, 'steel_dark', 'metal', BoxFlag.NO_WALK);
-    }
   }
 
   // ---- Lakeside: a jetty into the pond
@@ -1425,7 +1479,6 @@ export function buildMeridianIsland(): MapDef {
     const y = H(-110, 300);
     m.box(-122, y + 4.8, 290, -98, y + 5.3, 310, 'superstructure', 'metal');
     for (const [dx, dz] of [[-10, -8], [10, -8], [-10, 8], [10, 8]]) m.box(-110 + dx - 0.3, y, 300 + dz - 0.3, -110 + dx + 0.3, y + 4.8, 300 + dz + 0.3, 'concrete', 'concrete');
-    for (const dx of [-5, 5]) m.box(-110 + dx - 0.6, y, 299, -110 + dx + 0.6, y + 1.6, 301, 'steel_dark', 'metal');
   }
 
   // ---- trees: dense pines in Pinecrest, pines on the high ground, broadleaf lower down;
@@ -1540,6 +1593,9 @@ export function buildMeridianIsland(): MapDef {
   }
   m.zone('island', x0, -30, z0, x0 + sx, 400, z0 + sz, 'outdoor', false);
 
+  // ---- furniture, vehicles, plant, boats: the model library's pieces (collision only)
+  if (!o.bare) addLibrarySolids(m, ISLAND_LIBRARY);
+
   const lines: MapLine[] = [
     ...LINES.map((l, li): MapLine => ({ kind: l.kind, pts: l.pts, width: SPEC[l.kind].hw * 2, prof: P.profiles[li]!.map((v) => Math.round(v * 100) / 100), step: PROFILE_STEP })),
     ...RIVERS.map((r): MapLine => ({ kind: 'river', pts: r.map((p) => [p[0], p[1]] as [number, number]), width: r.map((p) => p[3] * 2) })),
@@ -1549,7 +1605,7 @@ export function buildMeridianIsland(): MapDef {
   for (let i = 0; i < td.h.length; i++) if (td.h[i]! > ISLAND.seaY) land++;
   const km2 = (land * ISLAND.cell * ISLAND.cell) / 1e6;
 
-  cached = {
+  const map: MapDef = {
     id: 'meridian_island',
     name: 'MERIDIAN ISLAND',
     subtitle: `Island · ${km2.toFixed(1)} km² of land`,
@@ -1569,6 +1625,8 @@ export function buildMeridianIsland(): MapDef {
     zones: m.zones,
     volumes: m.volumes,
     stairs: m.stairList,
+    rooms,
+    ...(o.bare ? {} : { library: ISLAND_LIBRARY }),
     routes: m.routes,
     capture: m.capture,
     hotspots: m.hotspots,
@@ -1594,7 +1652,8 @@ export function buildMeridianIsland(): MapDef {
       },
     },
   };
-  return cached;
+  if (!o.bare) cached = map;
+  return map;
 }
 
 /** Bridge deck over a river at a crossing: one box along an axis, or short steps on a diagonal. */

@@ -19,6 +19,7 @@ import {
   VertexData,
   type Scene,
   type Texture,
+  type AbstractMesh,
 } from './babylon';
 import type { MapDef, MapVariant } from '@frontline/game-core';
 import type { QualityProfile } from './quality';
@@ -403,9 +404,36 @@ export class Atmosphere {
     this.moon.orthoTop = 40;
     this.moon.orthoBottom = -40;
     for (const m of casters()) sg.addShadowCaster(m, false);
+    // Babylon draws the whole list into the shadow map; on the island that is over a thousand
+    // meshes, most of them far outside the lit square around the camera
+    const at = new Vector3(), seen: AbstractMesh[] = [];
+    sg.getShadowMap()!.getCustomRenderList = (_layer, list) => {
+      if (!list) return null;
+      const light = sg.getTransformMatrix(), a = light.m;
+      const kx = Math.hypot(a[0]!, a[4]!, a[8]!), ky = Math.hypot(a[1]!, a[5]!, a[9]!);
+      seen.length = 0;
+      for (const m of list) {
+        if (!m.isEnabled()) continue;
+        const b = m.getBoundingInfo().boundingSphere;
+        Vector3.TransformCoordinatesToRef(b.centerWorld, light, at);
+        if (Math.abs(at.x) < 1 + b.radiusWorld * kx && Math.abs(at.y) < 1 + b.radiusWorld * ky) seen.push(m);
+      }
+      return seen;
+    };
     this.shadows = sg;
     this.shadowFrame();
   }
+
+  /** Large library models come and go with the camera: keeps the shadow map's list in step. */
+  readonly changeCasters = (add: Mesh[], remove: Mesh[]): void => {
+    const sm = this.shadows?.getShadowMap();
+    if (!sm?.renderList) return;
+    if (remove.length) {
+      const gone = new Set<unknown>(remove);
+      sm.renderList = sm.renderList.filter((m) => !gone.has(m));
+    }
+    if (add.length) sm.renderList.push(...add);
+  };
 
   setVariant(v: MapVariant): void {
     this.variant = v;

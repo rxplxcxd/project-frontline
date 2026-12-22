@@ -9,8 +9,10 @@
  */
 import {
   Color3,
+  GLTFLoader,
   LoadAssetContainerAsync,
   Material,
+  MaterialPluginBase,
   Mesh,
   MeshoptCompression,
   PBRMaterial,
@@ -57,6 +59,41 @@ export const LIB_LOOK: Record<LibClass, LibLook> = {
   glass: { roughness: 0.06, metallic: 0, alpha: 0.34 },
   light: { roughness: 1, metallic: 0, unlit: true },
 };
+
+/**
+ * Packs what a class's surface is like into one number (the unused fourth colour channel), so
+ * distant furniture of all classes can share one draw call: below 0.5 non-metal, from 0.5 metal,
+ * the rest of the range its roughness; 1 glows.
+ */
+export function packSurface(cls: LibClass): number {
+  const l = LIB_LOOK[cls];
+  if (l.unlit) return 1;
+  const rough = cls === 'metal' || cls === 'darkmetal' ? 0.45 : cls === 'paint' ? 0.42 : l.tex ? 0.7 : l.roughness;
+  return (l.metallic > 0.5 && cls !== 'paint' ? 0.5 : 0) + rough * 0.48;
+}
+
+/** Mean brightness of the shared textures (all neutral grey), for surfaces drawn without them. */
+export const FAR_TINT = 0.75;
+
+class PackedSurfacePlugin extends MaterialPluginBase {
+  constructor(material: Material) {
+    super(material, 'PackedSurface', 210, { PACKED_SURFACE: true });
+    this._enable(true);
+  }
+
+  override getClassName(): string {
+    return 'PackedSurfacePlugin';
+  }
+
+  override getCustomCode(type: string): { [k: string]: string } | null {
+    if (type !== 'fragment') return null;
+    return {
+      CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS: `metallicRoughness.r = vColor.a >= 0.5 && vColor.a < 0.99 ? 1.0 : 0.0;
+metallicRoughness.g = clamp((vColor.a >= 0.5 ? vColor.a - 0.5 : vColor.a) / 0.48, 0.05, 1.0);`,
+      CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION: `if (vColor.a >= 0.99) { finalEmissive = vColor.rgb * 1.6; }`,
+    };
+  }
+}
 
 /** The shared materials, created on first use. */
 export class LibMaterials {
@@ -111,6 +148,34 @@ export class LibMaterials {
     return m;
   }
 
+  private farMat: PBRMaterial | null = null;
+  /** One material for every opaque class, for things some metres away (see packSurface). */
+  far(): PBRMaterial {
+    if (this.farMat) return this.farMat;
+    const m = new PBRMaterial('lib_far', this.scene);
+    m.albedoColor = Color3.White();
+    m.metallic = 0;
+    m.roughness = 0.7;
+    m.backFaceCulling = true;
+    new PackedSurfacePlugin(m);
+    this.tune(m);
+    return (this.farMat = m);
+  }
+
+  private shade: PBRMaterial | null = null;
+  /** Soft contact shadows under furniture: black, its strength in the vertices. */
+  shadow(): PBRMaterial {
+    if (this.shade) return this.shade;
+    const m = new PBRMaterial('lib_shadow', this.scene);
+    m.albedoColor = Color3.Black();
+    m.unlit = true;
+    m.transparencyMode = Material.MATERIAL_ALPHABLEND;
+    m.disableDepthWrite = true;
+    m.backFaceCulling = false;
+    m.zOffset = -1.5;
+    return (this.shade = m);
+  }
+
   /** Light handling every library material shares with the rest of the map. */
   tune(m: PBRMaterial): void {
     m.usePhysicalLightFalloff = false;
@@ -121,6 +186,9 @@ export class LibMaterials {
   dispose(): void {
     for (const m of this.cache.values()) m.dispose(true, true);
     this.cache.clear();
+    this.farMat?.dispose();
+    this.shade?.dispose();
+    this.farMat = this.shade = null;
   }
 }
 
@@ -143,17 +211,64 @@ export interface LibModel {
   variants: LibVariant[];
   /** All variants together. */
   triangles: number;
+  /** Texture memory in bytes. */
+  texels: number;
 }
 
 const HIDDEN = -5000;
+
+export interface LibLoaderOptions {
+  /** First characters of each file's SHA-256: part of the address, so a cached file never goes stale. */
+  hash?: Map<string, string>;
+  /** Models smaller than this (metres) keep only their colour texture: a third of the memory. */
+  plainBelow?: number;
+  /** Longest texture side worth keeping for a model (pixels). */
+  texSide?: (id: string) => number;
+}
+
+/** Width and height from a WebP file's header. */
+function webpSize(b: Uint8Array): [number, number] | null {
+  const tag = String.fromCharCode(b[12]!, b[13]!, b[14]!, b[15]!);
+  if (tag === 'VP8X') return [1 + b[24]! + (b[25]! << 8) + (b[26]! << 16), 1 + b[27]! + (b[28]! << 8) + (b[29]! << 16)];
+  if (tag === 'VP8 ') return [(b[26]! | (b[27]! << 8)) & 0x3fff, (b[28]! | (b[29]! << 8)) & 0x3fff];
+  if (tag === 'VP8L') return [1 + (b[21]! | ((b[22]! & 0x3f) << 8)), 1 + ((b[22]! >> 6) | (b[23]! << 2) | ((b[24]! & 0x0f) << 10))];
+  return null;
+}
+
+/** Texture limits by library file name, read by the hook below. */
+const sideOf = new Map<string, number>();
+let hooked = false;
+/**
+ * Library textures are decoded off the main thread and shrunk on the way in where a profile has
+ * no use for all their pixels: Babylon takes the finished bitmap instead of the file.
+ */
+function hookImages(): void {
+  if (hooked || typeof createImageBitmap === 'undefined') return;
+  hooked = true;
+  type Loader = { _fileName: string; loadImageAsync(context: string, image: { _data?: Promise<unknown>; mimeType?: string }): Promise<ArrayBufferView | ImageBitmap> };
+  const proto = GLTFLoader.prototype as unknown as Loader;
+  const plain = proto.loadImageAsync;
+  proto.loadImageAsync = async function (this: Loader, context, image) {
+    const data = (await plain.call(this, context, image)) as ArrayBufferView;
+    const max = sideOf.get(this._fileName.split('?')[0]!.split('/').pop()!);
+    if (!max || image.mimeType !== 'image/webp') return data;
+    const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength), size = webpSize(bytes);
+    if (!size) return data;
+    const k = Math.min(1, max / Math.max(...size));
+    const opt: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
+    if (k < 1) Object.assign(opt, { resizeWidth: Math.max(4, Math.round(size[0] * k)), resizeHeight: Math.max(4, Math.round(size[1] * k)), resizeQuality: 'medium' });
+    return createImageBitmap(new Blob([bytes as BlobPart], { type: 'image/webp' }), opt).catch(() => data);
+  };
+}
 
 /** Loads models once and keeps them as hidden templates. */
 export class LibLoader {
   private models = new Map<string, Promise<LibModel | null>>();
   readonly failed = new Set<string>();
 
-  constructor(private scene: Scene, private base: string, readonly mats: LibMaterials, private q: Pick<QualityProfile, 'aniso'>) {
+  constructor(private scene: Scene, private base: string, readonly mats: LibMaterials, private q: Pick<QualityProfile, 'aniso'>, private opt: LibLoaderOptions = {}) {
     // the decoder ships with the game instead of coming from Babylon's CDN
+    hookImages();
     MeshoptCompression.Configuration = { decoder: { url: `${base}vendor/meshopt_decoder.js` } };
   }
 
@@ -165,8 +280,10 @@ export class LibLoader {
 
   private async fetch(id: string): Promise<LibModel | null> {
     try {
-      const c = await LoadAssetContainerAsync(`${this.base}assets/lib/${id}.glb`, this.scene);
-      const out: LibModel = { id, variants: [], triangles: 0 };
+      const h = this.opt.hash?.get(id);
+      if (this.opt.texSide) sideOf.set(`${id}.glb`, this.opt.texSide(id));
+      const c = await LoadAssetContainerAsync(`${this.base}assets/lib/${id}.glb${h ? `?h=${h}` : ''}`, this.scene, { pluginExtension: '.glb' });
+      const out: LibModel = { id, variants: [], triangles: 0, texels: 0 };
       const own = new Set<Material>();
       for (const am of [...c.meshes]) {
         if (!(am instanceof Mesh) || !am.getTotalVertices()) continue;
@@ -193,6 +310,29 @@ export class LibLoader {
         const v = (out.variants[index] ??= { lod0: [], lod1: [] });
         (lod1 ? v.lod1 : v.lod0).push({ mesh: am, cls: cls && LIB_LOOK[cls] ? cls : null });
         if (!lod1) out.triangles += (am.getTotalIndices() || am.getTotalVertices()) / 3;
+      }
+      let size = 0;
+      for (const v of out.variants) for (const p of v?.lod0 ?? []) size = Math.max(size, p.mesh.getBoundingInfo().boundingSphere.radius * 2);
+      for (const m of own) {
+        const pbr = m as PBRMaterial;
+        if (size < (this.opt.plainBelow ?? 0)) {
+          for (const t of [pbr.bumpTexture, pbr.metallicTexture]) t?.dispose();
+          pbr.bumpTexture = null;
+          if (pbr.metallicTexture) {
+            pbr.metallicTexture = null;
+            pbr.metallic = 0.1;
+            pbr.roughness = 0.7;
+          }
+        }
+        for (const t of pbr.getActiveTextures()) {
+          const d = t.getSize(), it = t.getInternalTexture() as unknown as { _buffer?: { close?: () => void } | null } | null;
+          out.texels += d.width * d.height * 5.4;
+          // the pixels are on the GPU now
+          if (it?._buffer?.close) {
+            it._buffer.close();
+            it._buffer = null;
+          }
+        }
       }
       for (const m of c.materials) if (own.has(m)) this.scene.addMaterial(m);
       for (const m of [...c.materials]) if (!own.has(m)) m.dispose(false, false);
@@ -224,6 +364,14 @@ export class LibLoader {
       if (d) m.setVerticesData(k, new Float32Array(d), false);
     }
     m.bakeCurrentTransformIntoVertices();
+  }
+
+  /** Forgets a model and frees its geometry and textures; it loads again when needed. */
+  unload(id: string): void {
+    const p = this.models.get(id);
+    if (!p) return;
+    this.models.delete(id);
+    void p.then((m) => m && m.variants.forEach((v) => [...v.lod0, ...v.lod1].forEach((x) => x.mesh.dispose(false, x.cls === null))));
   }
 
   dispose(): void {

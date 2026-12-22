@@ -7,7 +7,7 @@ import { CharacterFactory } from './characters';
 import { Effects, ObjectiveVisuals } from './effects';
 import { MapRenderer } from './mapRenderer';
 import { MaterialLibrary, texFromSet } from './materials';
-import { addStaticWorld, initPhysics } from './physics';
+import { initPhysics, StaticWorld } from './physics';
 import { Renderer } from './renderer';
 import { camoTexture, generate, type TexSet } from './textures';
 import { COSMETICS } from '@frontline/game-core';
@@ -31,7 +31,8 @@ export class Stage {
   viewmodel!: Viewmodel;
   variant: MapVariantId = 'storm_night';
   private propBodies: { body: PhysicsBody }[] = [];
-  private staticBody: PhysicsBody | null = null;
+  /** Collision for ragdolls and loose props. */
+  staticWorld: StaticWorld | null = null;
 
   async boot(canvas: HTMLCanvasElement, settings: Settings, base: string, progress: Progress, mapId = 'blackwater'): Promise<void> {
     progress(0.02, 'Starting renderer');
@@ -65,6 +66,7 @@ export class Stage {
     this.renderer.setMinFar(this.map.terrain ? 3400 : 0);
     this.setVariant(defaultVariant(this.map));
     this.atmosphere.enableShadows(() => this.mapRenderer.shadowCasters());
+    if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
     this.effects = new Effects(scene, q, this.world);
     this.objectives = new ObjectiveVisuals(scene, tpl.props.get('dogtag'), tpl.props.get('beacon'));
     this.factory = new CharacterFactory(scene, tpl);
@@ -96,9 +98,8 @@ export class Stage {
     scene.blockMaterialDirtyMechanism = true;
     for (const pb of this.propBodies) pb.body.dispose();
     this.propBodies = [];
-    this.staticBody?.transformNode.dispose();
-    this.staticBody?.dispose();
-    this.staticBody = null;
+    this.staticWorld?.dispose();
+    this.staticWorld = null;
     this.mapRenderer.dispose();
     this.effects.reset();
     this.objectives.clear();
@@ -108,6 +109,7 @@ export class Stage {
     this.mapRenderer.build();
     this.effects.setWorld(this.world);
     this.atmosphere.setMap(map, () => this.mapRenderer.shadowCasters());
+    if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
     this.atmosphere.useTerrain(this.mapRenderer.terrain);
     this.renderer.setMinFar(map.terrain ? 3400 : 0);
     this.setVariant(defaultVariant(map));
@@ -121,7 +123,7 @@ export class Stage {
 
   private buildPhysics(): void {
     const scene = this.scene;
-    this.staticBody = addStaticWorld(scene, this.map);
+    this.staticWorld = new StaticWorld(scene, this.map);
     for (const dp of this.mapRenderer.dynamicProps) {
       const body = new PhysicsBody(dp.node, PhysicsMotionType.DYNAMIC, true, scene);
       const shape = new PhysicsShapeBox(Vector3.Zero(), Quaternion.Identity(), dp.half.scale(2), scene);
@@ -179,7 +181,7 @@ export class Stage {
 function visualsOf(map: MapDef): string[] {
   // terrain maps also lay roads and rail on the ground with these
   const ground = map.terrain ? ['asphalt', 'gravel', 'ballast', 'sleeper', 'steel_dark'] : [];
-  return [...new Set([...map.boxes.map((b) => b.vis), ...ground])];
+  return [...new Set([...map.boxes.flatMap((b) => (b.faces ? [b.vis, ...Object.values(b.faces)] : [b.vis])), ...ground])];
 }
 
 /** The map's signature weather: Blackwater's storm, otherwise the first variant listed. */
