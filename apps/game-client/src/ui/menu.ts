@@ -46,9 +46,13 @@ import { renderMinimap } from '../engine/mapRenderer';
 import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
 import type { MenuScene } from '../game/menuScene';
-import { clear, factionBadge, fmtTime, h, toast } from './dom';
+import { clear, h, titleCase, toast } from './dom';
+import { emblem, factionBadge } from './emblems';
 import { itemIcon } from './hud';
 import { medalSvg } from './hud/medals';
+import './hud/tokens.css';
+import './hud/screens.css';
+import './menu.css';
 import { icon } from './icons';
 
 export interface PlayRequest {
@@ -78,13 +82,17 @@ const NAV: { id: ScreenId; label: string }[] = [
   { id: 'settings', label: 'Settings' },
 ];
 
+/** Pictogram per game mode (ui/icons). */
+const MODE_ICON: Record<ModeId, string> = { tdm: 'mode-tdm', ffa: 'k-skull', kc: 'mode-kc', dom: 'flag', training: 'target' } as Record<ModeId, string>;
+
 const SLOT_NAMES: Record<AttachmentSlot, string> = { optic: 'Optic', muzzle: 'Muzzle', barrel: 'Barrel', underbarrel: 'Underbarrel', magazine: 'Magazine', laser: 'Laser' };
 
 export class Menu {
   readonly el: HTMLElement;
   private body: HTMLElement;
   private navEl: HTMLElement;
-  private top: HTMLElement;
+  private brand = h('div', { class: 'logo', title: 'PROJECT: FRONTLINE' }, h('img', { src: `${import.meta.env.BASE_URL}brand/frontline-wordmark-320.png`, srcset: `${import.meta.env.BASE_URL}brand/frontline-wordmark-320.png 1x, ${import.meta.env.BASE_URL}brand/frontline-wordmark-640.webp 2x`, alt: 'FRONTLINE', width: '320', height: '59', draggable: 'false' }));
+  private meEl = h('div', { class: 'menu-me' });
   private screen: ScreenId = 'play';
   private selWeapon: string;
   private settingsTab = 'gameplay';
@@ -99,10 +107,9 @@ export class Menu {
     private cb: MenuCallbacks,
   ) {
     this.selWeapon = profile.primary;
-    this.top = h('div', { class: 'menu-top' });
     this.navEl = h('nav', { class: 'menu-nav' });
     this.body = h('div', { class: 'menu-body' });
-    this.el = h('div', { class: 'menu' }, this.top, this.navEl, this.body);
+    this.el = h('div', { class: 'menu' }, h('header', { class: 'menu-top' }, this.brand, this.navEl, this.meEl), this.body);
     root.appendChild(this.el);
     this.renderTop();
     this.renderNav();
@@ -122,19 +129,12 @@ export class Menu {
   // ------------------------------------------------------------------ chrome
   private renderTop(): void {
     const p = this.profile;
-    clear(this.top);
-    const need = xpForLevel(p.level);
     const title = COSMETICS.find((c) => c.id === p.equippedTitle)?.name ?? '"Fresh Off the Boat"';
-    const sc = selectScenario(this.mapId, this.playMode);
-    this.top.append(
-      h('div', { class: 'logo', title: 'PROJECT: FRONTLINE' }, h('img', { src: `${import.meta.env.BASE_URL}brand/frontline-wordmark-320.png`, srcset: `${import.meta.env.BASE_URL}brand/frontline-wordmark-320.png 1x, ${import.meta.env.BASE_URL}brand/frontline-wordmark-640.webp 2x`, alt: 'FRONTLINE', width: '320', height: '59', draggable: 'false' })),
-      h('span', { class: 'chip accent', title: sc.operation.briefing }, '● ' + sc.operation.codename),
-      h('div', { class: 'spacer' }),
-      h('div', { class: 'currency', title: 'Credits — earned by playing. Never sold for real money.' }, h('i', { class: 'coin' }), p.credits.toLocaleString()),
-      h('div', { class: 'player-chip', onclick: () => this.show('career') },
+    this.meEl.replaceChildren(
+      h('div', { class: 'currency', title: 'Credits. Earned by playing, never sold for real money.' }, h('i', { class: 'coin' }), p.credits.toLocaleString('en-US')),
+      h('button', { class: 'player-chip', 'aria-label': `${p.name}, level ${p.level}`, onclick: () => this.show('career') },
         h('div', { class: 'lvl' }, String(p.level)),
-        h('div', {}, h('div', { class: 'nm' }, p.name), h('div', { class: 'tt' }, title), h('div', { class: 'bar' }, h('i', { style: { width: `${(p.xp / need) * 100}%` } }))),
-      ),
+        h('div', {}, h('div', { class: 'nm' }, p.name), h('div', { class: 'tt' }, title), h('div', { class: 'bar' }, h('i', { style: { width: `${(p.xp / xpForLevel(p.level)) * 100}%` } })))),
     );
   }
 
@@ -152,12 +152,6 @@ export class Menu {
       }, n.label, n.id === 'challenges' && openCh ? h('span', { class: 'badge' }, String(openCh)) : null);
       this.navEl.appendChild(b);
     }
-    this.navEl.appendChild(h('div', { class: 'nav-foot' },
-      `v${safe(() => __VERSION__, '0.0.0')} · ${safe(() => __COMMIT__, 'dev').slice(0, 7)}`, h('br'),
-      `Build ${safe(() => __BUILD_TIME__, '').slice(0, 16).replace('T', ' ')}`, h('br'),
-      'Original, CC0 and CC BY assets: see Settings → Credits.', h('br'),
-      'No real-money purchases.',
-    ));
   }
 
   show(id: ScreenId): void {
@@ -168,6 +162,8 @@ export class Menu {
     this.scene3d.setMode(id === 'loadout' ? 'gunsmith' : id === 'operator' ? 'operator' : 'lobby');
     const s = h('div', { class: 'screen' });
     this.body.appendChild(s);
+    // the phone keeps the open tab in view
+    this.navEl.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     switch (id) {
       case 'play': this.playScreen(s); break;
       case 'loadout': this.loadoutScreen(s); break;
@@ -214,37 +210,32 @@ export class Menu {
     const sideIdx = op.factions[0] === sc.teamFactions[0] ? 0 : 1;
 
     const opCard = h('div', { class: 'op-card' },
-      h('div', { class: 'code' }, 'FEATURED OPERATION · THIS WEEK'),
-      h('div', { class: 'name' }, op.codename),
-      h('div', { class: 'brief' }, op.briefing),
-      h('div', { class: 'brief', style: { marginTop: '8px', color: 'var(--text)' } }, h('b', {}, 'Your side: '), op.sideBrief[sideIdx]),
-      h('div', { class: 'sides' }, factionBadge(myFac), h('span', { class: 'vs' }, 'VS'), factionBadge(theirFac)),
+      h('div', {}, h('div', { class: 'k' }, 'This week'), h('div', { class: 'name' }, titleCase(op.codename)),
+        h('div', { class: 'brief' }, op.briefing),
+        h('div', { class: 'brief' }, h('b', {}, 'Your side: '), op.sideBrief[sideIdx])),
+      h('div', { class: 'sides' }, factionBadge(myFac), h('span', { class: 'vs' }, 'vs'), factionBadge(theirFac)),
     );
 
-    const modes = h('div', { class: 'modes', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '8px' } });
+    const modes = h('div', { class: 'modes' });
     for (const m of Object.values(MODES)) {
-      const card = h('div', {
-        class: `mode-card${m.id === mode.id ? ' on' : ''}`,
+      const xp = Math.round((m.xpMult - 1) * 100);
+      modes.appendChild(h('button', {
+        class: `pick mode-card${m.id === mode.id ? ' on' : ''}`,
+        'aria-pressed': String(m.id === mode.id),
         onclick: () => {
           audio.play2d('ui_click', 0.4);
           this.set('mode', m.id);
           this.show('play');
-          this.renderTop();
         },
-      },
-      h('div', { class: 'ic' }, m.icon),
-      h('div', { class: 'nm' }, m.name),
-      h('div', { class: 'ds' }, m.desc),
-      m.id === 'tdm' ? h('span', { class: 'tag chip accent' }, 'Featured') : m.id === 'training' ? h('span', { class: 'tag chip ok' }, 'Warm-up') : m.xpMult > 1 ? h('span', { class: 'tag chip gold' }, `${Math.round((m.xpMult - 1) * 100)}% XP`) : null,
-      );
-      modes.appendChild(card);
+      }, icon(MODE_ICON[m.id], 'ico ic'), h('span', {}, h('div', { class: 'nm' }, m.name), h('div', { class: 'ds' }, m.desc)),
+      m.id === 'training' ? h('span', { class: 'tg ok' }, 'Warm-up') : xp > 0 ? h('span', { class: 'tg' }, `+${xp}% XP`) : h('span')));
     }
 
     const diffSeg = seg(DIFFICULTY_IDS.map((d) => [d, DIFFICULTIES[d].name]), st.difficulty, (v) => {
       this.set('difficulty', v);
       diffDesc.textContent = DIFFICULTIES[v as DifficultyId].desc;
     });
-    const diffDesc = h('div', { class: 'muted', style: { fontSize: '12px' } }, DIFFICULTIES[st.difficulty as DifficultyId]?.desc ?? '');
+    const diffDesc = h('div', { class: 'fine' }, DIFFICULTIES[st.difficulty as DifficultyId]?.desc ?? '');
     const botOpts: [string, string][] = [['-1', `Auto (${mode.defaultBots})`], ['1', '1'], ['3', '3'], ['5', '5'], ['7', '7'], ['9', '9'], ['11', '11']];
     const botSeg = seg(botOpts, String(st.bots), (v) => this.set('bots', Number(v)));
     const mixed = toggle(!!this.profile.settings.mixedBots, (v) => {
@@ -253,17 +244,14 @@ export class Menu {
     });
 
     const play = h('button', { class: 'btn primary big', onclick: () => this.startOffline() }, this.roam ? 'Explore island' : mode.id === 'training' ? 'Start training' : 'Deploy');
-    const online = this.roam ? h('span', { class: 'muted', style: { fontSize: '12px' } }, 'Online: arena maps only for now') : h('button', { class: 'btn', onclick: () => this.onlineModal() }, 'Online match');
-    const left = h('div', { class: 'col scroll', style: { minHeight: '0', paddingRight: '6px' } },
-      opCard,
-      h('h3', { style: { marginTop: '4px' } }, 'Mode'),
-      modes,
-      h('div', { class: 'row' }, h('span', { class: 'field-label' }, 'Bot skill'), diffSeg),
-      diffDesc,
-      h('div', { class: 'row' }, h('span', { class: 'field-label' }, 'Bots'), botSeg),
-      h('div', { class: 'row' }, h('span', { class: 'field-label' }, 'Mixed skill'), mixed, h('span', { class: 'muted', style: { fontSize: '12px' } }, 'Bots spread one step around your pick')),
-      h('div', { class: 'play-cta' }, play, online, h('span', { class: 'muted', style: { fontSize: '12px' } }, h('span', { class: 'kbd' }, 'Enter'), ' to deploy')),
-    );
+    const online = this.roam ? h('span', { class: 'fine' }, 'No online play on the island yet') : h('button', { class: 'btn', onclick: () => this.onlineModal() }, 'Online match');
+    const left = h('div', { class: 'play-left' },
+      h('div', { class: 'scroll' }, opCard, modes,
+        h('div', { class: 'bots' },
+          h('b', {}, 'Bot skill'), diffSeg, diffDesc,
+          h('b', {}, 'Bots'), botSeg,
+          h('b', {}, 'Mixed skill'), h('div', { class: 'row' }, mixed, h('span', { class: 'fine' }, 'One step above and below your pick')))),
+      h('div', { class: 'play-cta' }, play, online, matchMedia('(pointer: coarse)').matches ? null : h('span', { class: 'fine' }, h('span', { class: 'kbd' }, 'Enter'))));
 
     const mapInfo = MAP_LIST.find((m) => m.id === this.mapId)!;
     const mapDef = getMap(this.mapId);
@@ -278,8 +266,6 @@ export class Menu {
     const ctx = tc.getContext('2d')!;
     ctx.scale(dpr, dpr);
     ctx.imageSmoothingQuality = 'high';
-    ctx.fillStyle = '#07111b';
-    ctx.fillRect(0, 0, TW, TH);
     // minimaps are long along x (bow / west yard on the left): draw as-is, centred
     const sc2 = Math.min((TW - 24) / mm.canvas.width, (TH - 20) / mm.canvas.height);
     const dw = mm.canvas.width * sc2, dh = mm.canvas.height * sc2, dx = (TW - dw) / 2, dy = (TH - dh) / 2;
@@ -297,47 +283,44 @@ export class Menu {
     thumb.appendChild(tc);
     const variant = mapDef.variants[op.variant];
     const mapCard = h('div', { class: 'map-card' }, thumb, h('div', { class: 'info' },
-      h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('b', {}, mapInfo.name), h('span', { class: 'chip' }, variant?.name ?? op.variant)),
-      h('div', { class: 'muted', style: { fontSize: '12px', marginTop: '4px' } }, mapInfo.blurb ?? mapDef.lore),
-    ));
+      h('div', { class: 'row' }, h('b', {}, titleCase(mapInfo.name)), h('span', { class: 'fine' }, variant?.name ?? op.variant)),
+      h('div', { class: 'fine' }, mapInfo.blurb ?? mapDef.lore)));
     const more = h('div', { class: 'map-pick' }, ...MAP_LIST.map((m) => m.available
       ? h('button', {
-        class: `map-chip${m.id === this.mapId ? ' on' : ''}`,
+        class: `pick map-chip${m.id === this.mapId ? ' on' : ''}`,
         title: m.subtitle,
         onclick: () => {
           if (m.id === this.mapId) return;
           audio.play2d('ui_click', 0.4);
           this.set('map', m.id);
           this.show('play');
-          this.renderTop();
         },
-      }, h('b', {}, m.name), h('span', {}, m.large ? 'Free roam preview · no bots' : m.subtitle))
-      : h('span', { class: 'map-chip locked', title: m.subtitle }, h('b', {}, m.name), h('span', {}, 'Planned'))));
+      }, h('b', {}, titleCase(m.name)), h('span', {}, m.large ? 'Free roam, no bots' : m.subtitle))
+      : h('span', { class: 'pick map-chip locked', title: m.subtitle }, h('b', {}, titleCase(m.name)), h('span', {}, 'Planned'))));
 
     const daily = h('div', { class: 'daily-strip' }, h('h3', {}, 'Daily challenges'));
     for (const c of this.profile.challenges.filter((x) => x.kind === 'daily')) daily.appendChild(chRow(c));
     const opCh = this.profile.challenges.find((x) => x.kind === 'operation' && x.weapon === op.id);
     if (opCh) {
-      daily.appendChild(h('h3', { style: { marginTop: '8px' } }, 'Operation challenge'));
+      daily.appendChild(h('h3', {}, 'Operation challenge'));
       daily.appendChild(chRow(opCh));
     }
-    const right = h('div', { class: 'col scroll', style: { minHeight: '0' } }, mapCard, more, daily, this.tipBox());
-    s.classList.add('play-screen');
-    s.append(h('h2', {}, 'Deploy'), h('div', { class: 'sub' }, 'Offline matches run entirely in your browser — bots, progression and unlocks included.'), h('div', { class: 'play-grid' }, left, right));
+    s.append(h('div', { class: 'play-grid' }, left, h('div', { class: 'play-right scroll' }, mapCard, more, daily, this.tipBox())),
+      h('div', { class: 'menu-foot' }, `v${safe(() => __VERSION__, '0.0.0')} · ${safe(() => __COMMIT__, 'dev').slice(0, 7)}`));
   }
 
   private tipBox(): HTMLElement {
     const tips = [
-      'Slide out of a sprint (crouch while sprinting) to drop under fire and keep your speed.',
-      'Walk up to a ledge and press jump to mantle — the container stacks are climbable.',
+      'Crouch while you sprint to slide under fire and keep your speed.',
+      'Walk up to a ledge and jump to pull yourself up. Most container stacks can be climbed.',
       'Suppressed weapons keep you off the enemy minimap when you fire.',
-      'Every death shows who got you and from where — use the Payback tag to settle the score.',
+      'Hold a frag grenade to cook it. It goes off 3.6 seconds after the pin.',
       'Bots hear footsteps too. Crouch-walking is silent.',
-      'Weapon mastery unlocks attachments and camos. Play the guns you like — everything is earned in-game.',
-      'Below deck the cargo hold is dry-ish, dark and loud. Great for shotguns.',
+      'Playing with a weapon unlocks its attachments and camos.',
+      'Armour plates stop body shots, not headshots.',
     ];
     const t = tips[Math.floor(Date.now() / 60000) % tips.length]!;
-    return h('div', { class: 'shop-note' }, h('b', {}, 'Field note — '), t);
+    return h('div', { class: 'note' }, h('b', {}, 'Tip '), t);
   }
 
   private startOffline(): void {
@@ -350,7 +333,7 @@ export class Menu {
     const m = modal('Online match', [
       h('div', { class: 'muted', style: { fontSize: '13px', lineHeight: '1.5' } }, 'Connect to a FRONTLINE dedicated server (Colyseus, server-authoritative). Run one locally with ', h('span', { class: 'kbd' }, 'npm run server'), ' and connect to ws://localhost:2567. Empty slots are filled with bots.'),
       input,
-      h('div', { class: 'muted', style: { fontSize: '12px' } }, `Mode: ${MODES[this.settings.mode as ModeId]?.name ?? 'TDM'} · Map: ${MAP_LIST.find((m) => m.id === this.mapId)?.name ?? ''} · up to 8 players`),
+      h('div', { class: 'muted', style: { fontSize: '12px' } }, `Mode: ${MODES[this.settings.mode as ModeId]?.name ?? 'TDM'} · Map: ${titleCase(MAP_LIST.find((m) => m.id === this.mapId)?.name ?? '')} · up to 8 players`),
     ], [
       ['Cancel', () => true],
       ['Connect', () => {
@@ -430,8 +413,8 @@ export class Menu {
       const unlocked = isWeaponUnlocked(p, id);
       const m = p.mastery[id] ?? { level: 1, xp: 0, kills: 0 };
       const equipped = p.primary === id || p.secondary === id;
-      list.appendChild(h('div', {
-        class: `wl-card${id === wid ? ' on' : ''}${unlocked ? '' : ' locked'}`,
+      list.appendChild(h('button', {
+        class: `pick wl-card${id === wid ? ' on' : ''}${unlocked ? '' : ' locked'}`,
         onclick: () => {
           audio.play2d('ui_click', 0.35);
           this.selWeapon = id;
@@ -444,53 +427,46 @@ export class Menu {
           this.show('loadout');
         },
       },
-      h('div', { class: 'wn' }, `${w.name} `, h('span', { class: 'muted', style: { fontWeight: '600' } }, w.nickname), equipped ? h('span', { class: 'chip accent', style: { marginLeft: '6px', padding: '0 6px' } }, 'equipped') : null),
-      h('div', { class: 'wc' }, `${w.class} · ${w.manufacturer}`),
-      h('div', { class: 'wm' }, unlocked ? `M${m.level}` : `LV ${w.unlockLevel}`),
-      ));
+      icon(`w-${id}`, 'ico wi'),
+      h('span', {}, h('div', { class: 'wn' }, `${w.name} `, h('span', {}, w.nickname)), h('div', { class: 'wc' }, CLASS_NAMES[w.class] ?? w.class)),
+      h('span', { class: `wm${equipped ? ' eq' : ''}` }, !unlocked ? `Level ${w.unlockLevel}` : equipped ? 'Equipped' : `Mastery ${m.level}`)));
     }
 
     // centre: stats under the 3D weapon
     const mod = applyAttachments(def, lo);
-    const stats = h('div', { class: 'panel', style: { padding: '14px', marginTop: 'auto' } },
-      h('div', { class: 'row', style: { justifyContent: 'space-between', marginBottom: '6px' } },
-        h('div', {}, h('div', { style: { fontWeight: '800', fontSize: '20px', letterSpacing: '.06em' } }, `${def.name} “${def.nickname}”`), h('div', { class: 'muted', style: { fontSize: '12px' } }, def.lore)),
-      ),
-      statBar('Damage', def.ui.damage, 0),
-      statBar('Fire rate', def.ui.fireRate, 0),
-      statBar('Range', def.ui.range, Math.sign(mod.damage.rangeEnd - def.damage.rangeEnd)),
-      statBar('Accuracy', def.ui.accuracy, Math.sign(def.spread.hip - mod.spread.hip)),
-      statBar('Mobility', def.ui.mobility, Math.sign(def.adsTime - mod.adsTime) || Math.sign(mod.moveSpeedMult - def.moveSpeedMult)),
-      statBar('Control', def.ui.control, Math.sign(def.recoil.vertical - mod.recoil.vertical)),
-      h('div', { class: 'row', style: { marginTop: '8px', gap: '6px' } },
-        h('span', { class: 'chip' }, `${mod.rpm} RPM`),
-        h('span', { class: 'chip' }, `Mag ${mod.magSize}`),
-        h('span', { class: 'chip' }, `TTK 10m ${Math.round(ttkMs(mod, 10))} ms`),
-        h('span', { class: 'chip' }, `TTK 35m ${Math.round(ttkMs(mod, 35))} ms`),
-        h('span', { class: 'chip' }, `ADS ${Math.round(mod.adsTime * 1000)} ms`),
-      ),
-    );
-    const centre = h('div', { class: 'col', style: { minHeight: '0', justifyContent: 'flex-end' } }, stats);
+    const num = (v: string, k: string) => h('span', {}, h('b', {}, v), ` ${k}`);
+    const stats = h('div', { class: 'panel wstats' },
+      h('div', { class: 't' }, `${def.name} ${def.nickname}`), h('div', { class: 'fine lore' }, def.lore),
+      h('div', { class: 'bars' },
+        statBar('Damage', def.ui.damage, 0),
+        statBar('Accuracy', def.ui.accuracy, Math.sign(def.spread.hip - mod.spread.hip)),
+        statBar('Fire rate', def.ui.fireRate, 0),
+        statBar('Mobility', def.ui.mobility, Math.sign(def.adsTime - mod.adsTime) || Math.sign(mod.moveSpeedMult - def.moveSpeedMult)),
+        statBar('Range', def.ui.range, Math.sign(mod.damage.rangeEnd - def.damage.rangeEnd)),
+        statBar('Control', def.ui.control, Math.sign(def.recoil.vertical - mod.recoil.vertical))),
+      h('div', { class: 'nums' },
+        num(String(mod.magSize), 'rounds'), num(String(mod.rpm), 'per minute'), num(`${Math.round(mod.adsTime * 1000)} ms`, 'to aim'),
+        num(`${Math.round(ttkMs(mod, 10))} ms`, 'to kill at 10 m'), num(`${Math.round(ttkMs(mod, 35))} ms`, 'at 35 m')));
+    const centre = h('div', { class: 'view3d' }, stats);
 
     // right: attachments + camos + mastery
     const m = p.mastery[wid] ?? { level: 1, xp: 0, kills: 0 };
-    const right = h('div', { class: 'col scroll', style: { minHeight: '0' } });
-    right.appendChild(h('div', { class: 'panel', style: { padding: '12px' } },
-      h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('b', {}, `Mastery ${m.level}`), h('span', { class: 'muted', style: { fontSize: '12px' } }, m.level >= MAX_MASTERY ? 'MAX' : `${m.xp} / ${masteryXpForLevel(m.level)}`)),
-      h('div', { class: 'bar teal', style: { marginTop: '6px' } }, h('i', { style: { width: `${m.level >= MAX_MASTERY ? 100 : (m.xp / masteryXpForLevel(m.level)) * 100}%` } })),
-      h('div', { class: 'muted', style: { fontSize: '11px', marginTop: '6px' } }, `${m.kills} kills · next unlock: ${nextMasteryUnlock(wid, m.level)}`),
-    ));
-    const slots = h('div', { class: 'slots', style: { display: 'flex', flexDirection: 'column', gap: '8px' } });
+    const right = h('div', { class: 'side scroll' });
+    right.appendChild(h('div', {},
+      h('div', { class: 'kv' }, h('h3', {}, `Mastery ${m.level}`), h('span', { class: 'fine' }, m.level >= MAX_MASTERY ? 'Complete' : `${m.xp} / ${masteryXpForLevel(m.level)} XP`)),
+      h('div', { class: 'bar', style: { margin: '6px 0' } }, h('i', { style: { width: `${m.level >= MAX_MASTERY ? 100 : (m.xp / masteryXpForLevel(m.level)) * 100}%` } })),
+      h('div', { class: 'fine' }, `${m.kills} kills. Next: ${nextMasteryUnlock(wid, m.level)}`)));
+    const slots = h('div', { class: 'slots' });
     for (const slot of def.slots) {
       const opts = h('div', { class: 'opts' });
-      const none = h('span', { class: `att${!lo[slot] ? ' on' : ''}`, onclick: () => this.setAtt(wid, slot, undefined) }, 'None');
+      const none = h('button', { class: `att${!lo[slot] ? ' on' : ''}`, onclick: () => this.setAtt(wid, slot, undefined) }, 'None');
       opts.appendChild(none);
       for (const a of Object.values(ATTACHMENTS)) {
         if (a.slot !== slot || !a.classes.includes(def.class)) continue;
         const ok = isAttachmentUnlocked(p, wid, a.id);
-        opts.appendChild(h('span', {
+        opts.appendChild(h('button', {
           class: `att${lo[slot] === a.id ? ' on' : ''}${ok ? '' : ' locked'}`,
-          title: ok ? a.desc : `${a.desc} — unlocks at mastery ${a.mastery}`,
+          title: ok ? a.desc : `${a.desc} Unlocks at mastery ${a.mastery}.`,
           onclick: () => {
             if (!ok) {
               audio.play2d('denied', 0.4);
@@ -499,19 +475,20 @@ export class Menu {
             }
             this.setAtt(wid, slot, a.id);
           },
-        }, a.name));
+        }, ok ? null : icon('lock'), a.name));
       }
       slots.appendChild(h('div', { class: 'slot' }, h('div', { class: 'sn' }, SLOT_NAMES[slot]), opts));
     }
-    right.append(h('h3', { style: { margin: '4px 0 0' } }, 'Attachments'), slots);
+    right.append(h('h3', {}, 'Attachments'), slots);
     const camos = h('div', { class: 'camos' });
     const camoList = COSMETICS.filter((c) => c.kind === 'camo');
-    camos.appendChild(h('div', { class: `camo${!p.camos[wid] ? ' on' : ''}`, title: 'Factory finish', style: { background: '#2a2d31' }, onclick: () => this.setCamo(wid, null) }));
+    camos.appendChild(h('button', { class: `camo${!p.camos[wid] ? ' on' : ''}`, title: 'Factory finish', 'aria-label': 'Factory finish', style: { background: '#2a2d31' }, onclick: () => this.setCamo(wid, null) }));
     for (const c of camoList) {
       const owned = isCosmeticOwned(p, c.id, wid);
-      camos.appendChild(h('div', {
+      camos.appendChild(h('button', {
         class: `camo${p.camos[wid] === c.id ? ' on' : ''}${owned ? '' : ' locked'}`,
-        title: `${c.name}${owned ? '' : c.unlock?.mastery ? ` — mastery ${c.unlock.mastery}` : ` — ${c.price} credits in the Armory`}`,
+        title: `${c.name}${owned ? '' : c.unlock?.mastery ? `: mastery ${c.unlock.mastery}` : `: ${c.price} credits in the Armory`}`,
+        'aria-label': c.name,
         style: { background: camoCss(c) },
         onclick: () => {
           if (!owned) {
@@ -521,16 +498,16 @@ export class Menu {
           }
           this.setCamo(wid, c.id);
         },
-      }, owned ? null : h('span', { class: 'lk' }, '🔒')));
+      }, owned ? null : icon('lock')));
     }
-    right.append(h('h3', { style: { margin: '6px 0 0' } }, 'Camo'), camos);
+    right.append(h('h3', {}, 'Camo'), camos);
 
     // field kit: grenades, medicine and plates every spawn starts with
     const kits = h('div', { class: 'kits' });
     for (const id of KIT_IDS) {
       const k = KITS[id];
       kits.appendChild(h('button', {
-        class: `kit${p.kit === id ? ' on' : ''}`,
+        class: `pick kit${p.kit === id ? ' on' : ''}`,
         'aria-pressed': String(p.kit === id),
         onclick: () => {
           p.kit = id;
@@ -542,12 +519,9 @@ export class Menu {
       h('b', {}, k.name), h('span', { class: 'kd' }, k.desc),
       h('span', { class: 'ki' }, ...(Object.entries(k.items) as [GearId, number][]).map(([g, n]) => h('span', { title: g === 'plate' ? PLATE.name : g in THROWS ? THROWS[g as 'frag'].name : MEDS[g as 'bandage'].name }, icon(itemIcon(g as 'frag')), String(n))))));
     }
-    list.append(h('h3', { style: { margin: '12px 0 6px' } }, 'Field kit'), kits);
+    list.append(h('h3', {}, 'Field kit'), kits);
 
-    s.append(
-      h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('h2', {}, 'Gunsmith'), filter),
-      h('div', { class: 'loadout-grid' }, h('div', { class: 'col scroll', style: { minHeight: '0' } }, list), centre, right),
-    );
+    s.append(h('div', { class: 's-head' }, h('h2', {}, 'Gunsmith'), filter), h('div', { class: 'loadout-grid' }, h('div', { class: 'scroll' }, list), centre, right));
   }
 
   private setAtt(wid: string, slot: AttachmentSlot, id: string | undefined): void {
@@ -578,15 +552,15 @@ export class Menu {
     const list = h('div', { class: 'wlist' });
     for (const fac of Object.values(FACTIONS)) {
       const rep = p.reputation[fac.id] ?? { level: 1, xp: 0 };
-      list.appendChild(h('div', {
-        class: `wl-card${fac.id === sel ? ' on' : ''}`,
+      list.appendChild(h('button', {
+        class: `pick wl-card fac${fac.id === sel ? ' on' : ''}`,
         onclick: () => {
           p.settings.viewFaction = fac.id;
           saveProfile(p);
           audio.play2d('ui_click', 0.35);
           this.show('operator');
         },
-      }, h('div', { class: 'wn' }, factionBadge(fac, false), ' ', fac.short), h('div', { class: 'wc' }, fac.kind), h('div', { class: 'wm' }, `REP ${rep.level}`)));
+      }, emblem(fac), h('span', {}, h('div', { class: 'wn' }, fac.short), h('div', { class: 'wc' }, titleCase(fac.kind))), h('span', { class: `wm${sc.teamFactions.includes(fac.id) ? ' eq' : ''}` }, `Rep ${rep.level}`)));
     }
     const lookKey = `look.${sel}`;
     const look = Number(p.settings[lookKey] ?? 0) | 0;
@@ -597,18 +571,15 @@ export class Menu {
     });
     const rep = p.reputation[sel] ?? { level: 1, xp: 0 };
     const inOp = sc.teamFactions.includes(sel);
-    const info = h('div', { class: 'panel', style: { padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' } },
-      h('div', { class: 'row' }, factionBadge(f), inOp ? h('span', { class: 'chip accent' }, 'In this week\'s operation') : null),
-      h('div', { style: { fontWeight: '800', fontSize: '18px' } }, f.name),
-      h('div', { style: { fontStyle: 'italic', color: f.colors.accent } }, `“${f.motto}”`),
-      h('div', { class: 'muted', style: { fontSize: '13px', lineHeight: '1.55' } }, f.lore),
-      h('div', { style: { fontSize: '12px' } }, h('b', {}, 'Specialty: '), f.specialty),
-      h('div', { class: 'row' }, h('span', { class: 'field-label' }, 'Appearance'), looks),
-      h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('b', {}, `Reputation ${rep.level}`), h('span', { class: 'muted', style: { fontSize: '12px' } }, `${rep.xp} / ${repXpForLevel(rep.level)}`)),
-      h('div', { class: 'bar blue' }, h('i', { style: { width: `${(rep.xp / repXpForLevel(rep.level)) * 100}%` } })),
-      h('div', { class: 'muted', style: { fontSize: '11px' } }, 'Your side in a match is set by the running operation. Appearance is remembered per faction. Reputation grows whenever you fight for a faction.'),
-    );
-    s.append(h('h2', {}, 'Operators'), h('div', { class: 'loadout-grid' }, h('div', { class: 'col scroll', style: { minHeight: '0' } }, list), h('div', {}), h('div', { class: 'col scroll', style: { minHeight: '0' } }, info)));
+    const info = h('div', { class: 'side scroll' },
+      h('div', {}, h('div', { class: 'f-name' }, f.name), h('div', { class: 'f-motto', style: { color: f.colors.accent } }, f.motto), inOp ? h('div', { class: 'fine', style: { marginTop: '4px', color: '#ffb27c' } }, 'In this week’s operation') : null),
+      h('div', {}, f.lore),
+      h('div', {}, h('b', {}, 'Specialty: '), f.specialty),
+      h('div', {}, h('h3', { style: { marginBottom: '6px' } }, 'Appearance'), looks),
+      h('div', {}, h('div', { class: 'kv' }, h('h3', {}, `Reputation ${rep.level}`), h('span', { class: 'fine' }, `${rep.xp} / ${repXpForLevel(rep.level)}`)),
+        h('div', { class: 'bar', style: { marginTop: '6px' } }, h('i', { style: { width: `${(rep.xp / repXpForLevel(rep.level)) * 100}%` } }))),
+      h('div', { class: 'fine' }, 'The running operation decides which side you fight for. Every match for a faction raises its reputation.'));
+    s.append(h('div', { class: 's-head' }, h('h2', {}, 'Operators')), h('div', { class: 'loadout-grid' }, h('div', { class: 'scroll' }, list), h('div'), info));
   }
 
   // ------------------------------------------------------------------ challenges
@@ -623,19 +594,15 @@ export class Menu {
       ['Operations', 'Tied to the operation rotation', p.challenges.filter((c) => c.kind === 'operation')],
       ['Career', 'Permanent milestones', p.challenges.filter((c) => c.kind === 'career')],
     ];
-    const wrap = h('div', { class: 'scroll', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px', minHeight: '0', alignContent: 'start' } });
-    for (const [title, sub, list] of groups) {
-      const col = h('div', { class: 'col panel', style: { padding: '14px', gap: '8px' } }, h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('h3', { style: { margin: '0' } }, title), h('span', { class: 'muted', style: { fontSize: '11px' } }, sub)));
-      for (const c of list) col.appendChild(chRow(c));
-      wrap.appendChild(col);
-    }
-    s.append(h('h2', {}, 'Challenges'), h('div', { class: 'sub' }, 'Progress counts in every mode, including bot matches. Rewards are credits and XP — never randomised.'), wrap);
+    const wrap = h('div', { class: 'boxes scroll' });
+    for (const [name, sub, list] of groups) if (list.length) wrap.appendChild(h('div', { class: 'panel' }, h('div', { class: 'kv' }, h('h3', {}, name), h('span', { class: 'fine' }, sub)), ...list.map(chRow)));
+    s.append(h('div', { class: 's-head' }, h('h2', {}, 'Challenges'), h('span', { class: 'fine' }, 'Every mode counts, bot matches too.')), wrap);
   }
 
   // ------------------------------------------------------------------ shop
   private shopScreen(s: HTMLElement): void {
     const p = this.profile;
-    const grid = h('div', { class: 'shop-grid scroll', style: { minHeight: '0', alignContent: 'start' } });
+    const grid = h('div', { class: 'shop-grid scroll' });
     const items = COSMETICS.filter((c) => c.price > 0 || c.unlock?.level);
     for (const c of items) {
       const owned = isCosmeticOwned(p, c.id);
@@ -654,13 +621,13 @@ export class Menu {
               this.show('shop');
             },
           }, equipped ? 'Equipped' : 'Equip');
-        } else action = h('span', { class: 'chip ok' }, c.kind === 'camo' ? 'Owned · Gunsmith' : 'Owned');
+        } else action = h('span', { class: 'fine' }, c.kind === 'camo' ? 'Owned, see Gunsmith' : 'Owned');
       } else if (c.price > 0) {
         action = h('button', {
           class: 'btn small',
           disabled: p.credits < c.price ? 'true' : undefined,
           onclick: () => {
-            const m = modal(`Buy ${c.name}?`, [h('div', { class: 'muted' }, `${c.price.toLocaleString()} credits. Cosmetic only — no gameplay advantage.`)], [
+            const m = modal(`Buy ${c.name}?`, [h('div', { class: 'muted' }, `${c.price.toLocaleString('en-US')} credits. It changes how things look, not how they play.`)], [
               ['Cancel', () => true],
               ['Buy', () => {
                 const r = buyCosmetic(p, c.id);
@@ -676,22 +643,13 @@ export class Menu {
             ]);
             this.root.appendChild(m);
           },
-        }, h('i', { class: 'coin', style: { display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', background: 'var(--gold)', marginRight: '6px' } }), c.price.toLocaleString());
-      } else action = h('span', { class: 'chip' }, `Level ${c.unlock?.level}`);
+        }, h('i', { class: 'coin' }), c.price.toLocaleString('en-US'));
+      } else action = h('span', { class: 'fine' }, `Level ${c.unlock?.level}`);
       grid.appendChild(h('div', { class: 'shop-item' },
-        h('div', { class: 'sw', style: { background: swatchCss(c) } }, c.kind === 'title' ? h('div', { style: { position: 'absolute', inset: '0', display: 'grid', placeItems: 'center', fontWeight: '800', letterSpacing: '.08em' } }, c.name) : null),
-        h('div', { class: 'bd' },
-          h('div', { class: 'nm' }, c.name),
-          h('div', { class: `rarity-${c.rarity}`, style: { fontSize: '11px', letterSpacing: '.12em', textTransform: 'uppercase' } }, `${c.rarity} ${c.kind}`),
-          h('div', { class: 'ft' }, action),
-        ),
-      ));
+        h('div', { class: 'sw', style: { background: swatchCss(c) } }, c.kind === 'title' ? c.name : null),
+        h('div', { class: 'bd' }, h('div', { class: 'nm' }, c.name), h('div', { class: `rt rarity-${c.rarity}` }, `${c.rarity} ${c.kind}`), h('div', { class: 'ft' }, action))));
     }
-    s.append(
-      h('h2', {}, 'Armory'),
-      h('div', { class: 'shop-note' }, 'Everything here is cosmetic and bought with credits you earn by playing. No real money, no loot boxes, no random drops, no stat boosts. Mastery camos can only be earned.'),
-      grid,
-    );
+    s.append(h('div', { class: 's-head' }, h('h2', {}, 'Armory'), h('span', { class: 'fine' }, 'Looks only, paid with credits from matches. No real money, no random drops.')), grid);
   }
 
   // ------------------------------------------------------------------ career
@@ -703,42 +661,39 @@ export class Menu {
       tile(String(p.level), 'Level'),
       tile(p.totalXp.toLocaleString(), 'Total XP'),
       tile(String(st.matches), 'Matches'),
-      tile(st.matches ? `${Math.round((st.wins / st.matches) * 100)}%` : '—', 'Win rate'),
+      tile(st.matches ? `${Math.round((st.wins / st.matches) * 100)}%` : '0%', 'Win rate'),
       tile(String(st.kills), 'Kills'),
       tile(kd, 'K/D'),
-      tile(st.kills ? `${Math.round((st.headshots / st.kills) * 100)}%` : '—', 'Headshot %'),
+      tile(st.kills ? `${Math.round((st.headshots / st.kills) * 100)}%` : '0%', 'Headshots'),
       tile(String(st.bestStreak), 'Best streak'),
-      tile(st.longest ? `${Math.round(st.longest)} m` : '—', 'Longest kill'),
-      tile(fmtTime(st.playTime).replace(/^(\d+):/, '$1m ') + 's', 'Time played'),
+      tile(st.longest ? `${Math.round(st.longest)} m` : '0 m', 'Longest kill'),
+      tile(st.playTime >= 3600 ? `${Math.floor(st.playTime / 3600)} h ${Math.floor((st.playTime % 3600) / 60)} m` : `${Math.floor(st.playTime / 60)} min`, 'Time played'),
     );
-    const mastery = h('div', { class: 'panel', style: { padding: '14px' } }, h('h3', {}, 'Weapon mastery'));
+    const pct = (v: number) => ({ width: `${Math.min(100, v * 100)}%` });
+    const mastery = h('div', { class: 'panel' }, h('div', { class: 'kv' }, h('h3', {}, 'Weapon mastery')));
     for (const id of [...PRIMARY_IDS, ...SECONDARY_IDS]) {
       const w = WEAPONS[id]!;
       const m = p.mastery[id] ?? { level: 1, xp: 0, kills: 0 };
-      mastery.appendChild(h('div', { class: 'mastery-row' }, h('span', {}, h('b', {}, w.name), ' ', h('span', { class: 'muted' }, w.nickname)), h('div', { class: 'bar teal' }, h('i', { style: { width: `${m.level >= MAX_MASTERY ? 100 : (m.xp / masteryXpForLevel(m.level)) * 100}%` } })), h('span', { class: 'chip' }, `M${m.level}`)));
+      mastery.appendChild(h('div', { class: 'mastery-row' }, icon(`w-${id}`), h('div', {}, h('b', {}, w.name), h('span', { class: 'muted' }, ` ${w.nickname}`), h('div', { class: 'bar' }, h('i', { style: pct(m.level >= MAX_MASTERY ? 1 : m.xp / masteryXpForLevel(m.level)) }))), h('span', { class: 'v' }, String(m.level))));
     }
-    const reps = h('div', { class: 'panel', style: { padding: '14px' } }, h('h3', {}, 'Faction reputation'));
+    const reps = h('div', { class: 'panel' }, h('div', { class: 'kv' }, h('h3', {}, 'Faction reputation')));
     for (const f of Object.values(FACTIONS)) {
       const r = p.reputation[f.id] ?? { level: 1, xp: 0 };
-      reps.appendChild(h('div', { class: 'rep-row' }, factionBadge(f, false), h('div', {}, h('div', { style: { fontSize: '12px', marginBottom: '4px' } }, f.short), h('div', { class: 'bar blue' }, h('i', { style: { width: `${(r.xp / repXpForLevel(r.level)) * 100}%` } }))), h('span', { class: 'chip' }, `REP ${r.level}`)));
+      reps.appendChild(h('div', { class: 'rep-row' }, emblem(f), h('div', {}, h('b', {}, f.short), h('div', { class: 'bar' }, h('i', { style: pct(r.xp / repXpForLevel(r.level)) }))), h('span', { class: 'v' }, String(r.level))));
     }
-    const medals = h('div', { class: 'panel', style: { padding: '14px' } }, h('h3', {}, 'Medal case'));
-    const mg = h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(64px, 1fr))', gap: '8px' } });
-    for (const m of Object.values(MEDALS)) {
-      const n = st.medals[m.id] ?? 0;
-      mg.appendChild(h('div', { title: `${m.name} — ${m.desc}`, style: { textAlign: 'center', opacity: n ? '1' : '.28', fontSize: '10px' } }, h('div', { html: medalSvg(m.id, m.tier, 40) }), h('div', {}, n ? `×${n}` : m.name)));
-    }
-    medals.appendChild(mg);
-    const hist = h('div', { class: 'panel', style: { padding: '14px' } }, h('h3', {}, 'Recent matches'));
-    if (!p.history.length) hist.appendChild(h('div', { class: 'muted', style: { fontSize: '13px' } }, 'No matches yet — your story starts with the first deploy.'));
+    const won = Object.values(MEDALS).filter((m) => st.medals[m.id]).length;
+    const medals = h('div', { class: 'panel' }, h('div', { class: 'kv' }, h('h3', {}, 'Medals'), h('span', { class: 'fine' }, `${won} of ${Object.keys(MEDALS).length}`)),
+      h('div', { class: 'medal-case' }, ...Object.values(MEDALS).map((m) => {
+        const n = st.medals[m.id] ?? 0;
+        return h('div', { class: n ? '' : 'no', title: `${m.name}: ${m.desc}` }, h('div', { html: medalSvg(m.id, m.tier, 42) }), h('div', {}, m.name), n ? h('b', {}, String(n)) : null);
+      })));
+    const hist = h('div', { class: 'panel' }, h('div', { class: 'kv' }, h('h3', {}, 'Recent matches')));
+    if (!p.history.length) hist.appendChild(h('div', { class: 'fine' }, 'Your last twelve matches show up here.'));
     for (const m of p.history.slice(0, 12)) {
-      hist.appendChild(h('div', { class: 'xprow', style: { gridTemplateColumns: '70px 1fr auto' } },
-        h('span', { style: { color: m.result === 'win' ? 'var(--ok)' : m.result === 'draw' ? 'var(--warn)' : 'var(--text-dim)', fontWeight: '700' } }, m.result.toUpperCase()),
-        h('span', {}, `${MODES[m.mode as ModeId]?.short ?? m.mode} · ${m.kills}/${m.deaths}`),
-        h('b', {}, `+${m.xp} XP`),
-      ));
+      hist.appendChild(h('div', { class: 'hist-row' }, h('b', { class: m.result }, m.result === 'win' ? 'Won' : m.result === 'draw' ? 'Draw' : 'Lost'),
+        h('span', {}, `${MODES[m.mode as ModeId]?.short ?? m.mode} · ${m.kills} / ${m.deaths}`), h('span', {}, `+${m.xp} XP`)));
     }
-    s.append(h('h2', {}, 'Career'), h('div', { class: 'col scroll', style: { minHeight: '0' } }, tiles, h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' } }, mastery, reps, medals, hist)));
+    s.append(h('div', { class: 's-head' }, h('h2', {}, 'Career')), tiles, h('div', { class: 'boxes scroll' }, mastery, reps, medals, hist));
   }
 
   // ------------------------------------------------------------------ settings
@@ -746,10 +701,10 @@ export class Menu {
     const tabs: [string, string][] = [['gameplay', 'Gameplay'], ['controls', 'Controls'], ['graphics', 'Graphics'], ['hud', 'HUD'], ['audio', 'Audio'], ['access', 'Accessibility'], ['data', 'Profile & data'], ['credits', 'Credits']];
     const tabEl = h('div', { class: 'settings-tabs' });
     for (const [id, label] of tabs) tabEl.appendChild(h('button', { class: id === this.settingsTab ? 'on' : '', onclick: () => { this.settingsTab = id; this.show('settings'); } }, label));
-    const rows = h('div', { class: 'scroll', style: { minHeight: '0' } });
+    const rows = h('div', { class: 'scroll' });
     buildSettingsRows(rows, this.settingsTab, this.settings, (k, v) => this.set(k, v), {
       reset: () => {
-        const m = modal('Reset profile?', [h('div', { class: 'muted' }, 'This wipes level, unlocks, credits and stats stored in this browser. It cannot be undone.')], [
+        const m = modal('Reset profile?', [h('div', { class: 'muted' }, 'This deletes level, unlocks, credits and stats stored in this browser. It cannot be undone.')], [
           ['Cancel', () => true],
           ['Reset', () => {
             const p = resetProfile();
@@ -769,7 +724,7 @@ export class Menu {
       profile: this.profile,
       stage: this.stage,
     });
-    s.append(h('h2', {}, 'Settings'), h('div', { class: 'settings-wrap' }, tabEl, rows));
+    s.append(h('div', { class: 's-head' }, h('h2', {}, 'Settings')), h('div', { class: 'settings-wrap' }, tabEl, rows));
   }
 
   private set<K extends keyof Settings>(k: K, v: Settings[K]): void {
@@ -1037,11 +992,9 @@ export function modal(title: string, content: Node[], buttons: [string, () => bo
 
 function chRow(c: Profile['challenges'][number]): HTMLElement {
   return h('div', { class: `ch-row${c.done ? ' done' : ''}` },
-    h('span', {}, c.done ? '✓ ' : '', c.text),
-    h('span', { class: 'rw' }, c.done ? 'COMPLETE' : `+${c.reward} ¢ · +${c.xp} XP`),
-    h('div', { class: 'bar' }, h('i', { style: { width: `${(c.progress / c.target) * 100}%` } })),
-    h('span', { class: 'muted', style: { fontSize: '11px' } }, `${c.progress} / ${c.target}`),
-  );
+    h('span', {}, c.text.replace(/^OPERATION [A-Z ]+/, titleCase), ' ', h('span', { class: 'n' }, `${Math.min(c.progress, c.target)} / ${c.target}`)),
+    h('span', { class: 'rw' }, c.done ? 'Complete' : `${c.reward} cr, ${c.xp} XP`),
+    h('div', { class: 'bar' }, h('i', { style: { width: `${Math.min(100, (c.progress / c.target) * 100)}%` } })));
 }
 
 function tile(v: string, k: string): HTMLElement {
@@ -1101,3 +1054,5 @@ function safe(f: () => string, d: string): string {
     return d;
   }
 }
+
+const CLASS_NAMES: Record<string, string> = { AR: 'Assault rifle', SMG: 'Submachine gun', SHOTGUN: 'Shotgun', SNIPER: 'Sniper rifle', DMR: 'Marksman rifle', PISTOL: 'Pistol', LMG: 'Machine gun' };

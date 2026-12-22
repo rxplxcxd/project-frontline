@@ -9,7 +9,7 @@ import { Input } from './game/input';
 import { MenuScene } from './game/menuScene';
 import { prepareNav } from './game/navLoader';
 import { LocalSession, type Session } from './game/session';
-import { toast } from './ui/dom';
+import { toast, titleCase } from './ui/dom';
 import { applyHudPrefs } from './ui/hud/prefs';
 import { EndScreen } from './ui/endScreen';
 import { Menu, type PlayRequest } from './ui/menu';
@@ -208,7 +208,7 @@ async function startMatch(r: PlayRequest): Promise<void> {
     if (p) {
       input.exitLock();
       if (input.touchActive) input.setTouchVisible(false);
-      pause = new PauseMenu(ui, settings, session.kind === 'online', `${session.mode.name} · ${session.scenario.operation.codename}`, {
+      pause = new PauseMenu(ui, settings, session.kind === 'online', `${session.mode.name} · ${titleCase(session.scenario.operation.codename)}`, {
         resume: () => game?.setPaused(false),
         leave: () => leaveMatch(),
         changed: onSettings,
@@ -231,9 +231,9 @@ async function deployTo(mapId: string, codename: string): Promise<void> {
   const el = document.createElement('div');
   el.className = 'deploying';
   const title = document.createElement('b');
-  title.textContent = info?.name ?? mapId;
+  title.textContent = titleCase(info?.name ?? mapId);
   const sub = document.createElement('span');
-  sub.textContent = `${codename} · ${info?.subtitle ?? ''}`;
+  sub.textContent = `${titleCase(codename)} · ${info?.subtitle ?? ''}`;
   const track = document.createElement('div');
   track.className = 'bar';
   track.appendChild(bar);

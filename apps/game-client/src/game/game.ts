@@ -34,6 +34,7 @@ import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
 import { DeathScreen } from '../ui/deathScreen';
 import { killIcon } from '../ui/hud/feed';
+import { titleCase } from '../ui/dom';
 import { Hud, itemIcon, type HudFrame, type HudItems, type InteractInfo, type MinimapBlip, type WorldTag } from '../ui/hud';
 import { weaponInfo } from '../ui/hud/cards';
 import type { CompassMark } from '../ui/hud/compass';
@@ -707,7 +708,7 @@ export class Game {
           this.stance.reset();
           this.inspectT = this.meleeT = this.trauma = 0;
           if (this.settings.tutorialHints && !this.profile.tutorialDone && this.hadFirstSpawn === false) {
-            this.hud.callout(s.scenario.operation.codename, s.mode.desc);
+            this.hud.callout(titleCase(s.scenario.operation.codename), s.mode.desc);
           }
           this.radio(me, 'spawn', 0.35, !this.hadFirstSpawn);
         }

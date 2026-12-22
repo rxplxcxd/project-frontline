@@ -2,7 +2,7 @@ import { applyMatch, FACTIONS, MEDALS, WEAPONS, xpForLevel, masteryXpForLevel, t
 import { audio } from '../audio/audio';
 import { saveProfile } from '../core/store';
 import type { MatchSummary } from '../game/game';
-import { fmtTime, h } from './dom';
+import { fmtTime, h, titleCase } from './dom';
 import { standings } from './hud/board';
 import { medalEl } from './hud/medals';
 import { icon } from './icons';
@@ -56,7 +56,7 @@ export class EndScreen {
     this.el = h('div', { class: `endscreen ${summary.draw ? 'draw' : summary.won ? 'win' : 'loss'}` },
       h('header', { class: 'e-top' },
         h('div', { class: 'e-res' }, h('b', { class: 'result' }, summary.draw ? 'Draw' : summary.won ? 'Victory' : 'Defeat'),
-          h('span', {}, `${s.mode.name} · ${s.scenario.operation.codename} · ${fmtTime(summary.duration)}`)),
+          h('span', {}, `${s.mode.name} · ${titleCase(s.scenario.operation.codename)} · ${fmtTime(summary.duration)}`)),
         s.mode.teams ? this.score(me) : h('div', { class: 'e-place' }, h('b', {}, ordinal(place)), h('span', {}, `of ${ranking.length}`))),
       h('div', { class: 'e-main' }, this.standings(ranking, me), this.stats(me, medals), this.progress(r, me, medals)),
       h('footer', { class: 'e-foot' }, goal ? h('div', { class: 'e-goal' }, h('span', {}, goal[0]), goal[1]) : h('div'), menu, again));

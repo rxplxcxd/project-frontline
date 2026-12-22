@@ -49,6 +49,7 @@ export function toast(text: string, kind: '' | 'gold' = '', ms = 3200): void {
   }, ms);
 }
 
-export function factionBadge(f: { colors: { primary: string; accent: string }; emblem: { glyph: string }; short: string }, showName = true): HTMLElement {
-  return h('span', { class: 'faction-badge' }, h('span', { class: 'em', style: { background: `linear-gradient(135deg, ${f.colors.primary}, ${f.colors.accent}55)` } }, f.emblem.glyph), showName ? f.short : null);
+/** "OPERATION SALT LINE" as a line of text: "Operation Salt Line". */
+export function titleCase(t: string): string {
+  return t.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
 }
