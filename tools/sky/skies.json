@@ -1,0 +1,11 @@
+{
+  "bw_storm": { "map": "blackwater", "variant": "storm_night", "src": "overcast_soil_puresky", "sunFrom": [-0.35, 0.8, -0.45], "tint": [0.52, 0.72, 1.12], "sat": 0.45, "level": 0.075, "sun": 0.1, "sunColor": [0.6, 0.76, 1.0], "contrast": 1.25, "ground": [0.015, 0.02, 0.026] },
+  "bw_dawn": { "map": "blackwater", "variant": "fog_dawn", "src": "kloppenheim_01_puresky", "sunFrom": [0.7, 0.35, -0.3], "level": 0.62, "sun": 1.25, "sunColor": [1.0, 0.75, 0.5], "minElev": 13, "warm": 1.12, "ground": [0.05, 0.055, 0.06] },
+  "bw_dusk": { "map": "blackwater", "variant": "clear_dusk", "src": "belfast_sunset_puresky", "sunFrom": [0.8, 0.25, 0.2], "level": 0.5, "sun": 1.7, "sunColor": [1.0, 0.6, 0.34], "minElev": 12, "ground": [0.05, 0.05, 0.06] },
+  "bw_day": { "map": "blackwater", "variant": "overcast_day", "src": "farm_field_puresky", "sunFrom": [-0.3, 0.7, -0.5], "level": 0.9, "sun": 0.9, "sunColor": [1.0, 0.95, 0.88], "minElev": 38, "ground": [0.05, 0.065, 0.075] },
+  "df_dawn": { "map": "dead_freight", "variant": "fog_dawn", "src": "drackenstein_quarry_puresky", "sunFrom": [0.75, 0.3, -0.45], "level": 0.6, "sun": 1.6, "sunColor": [1.0, 0.76, 0.5], "minElev": 14, "ground": [0.09, 0.08, 0.068] },
+  "df_day": { "map": "dead_freight", "variant": "overcast_day", "src": "kloofendal_overcast_puresky", "sunFrom": [-0.3, 0.8, -0.45], "level": 0.95, "sun": 0.55, "sunColor": [1.0, 0.97, 0.92], "minElev": 48, "ground": [0.09, 0.085, 0.078] },
+  "df_dusk": { "map": "dead_freight", "variant": "clear_dusk", "src": "industrial_sunset_02_puresky", "sunFrom": [-0.8, 0.22, 0.4], "level": 0.5, "sun": 1.9, "sunColor": [1.0, 0.58, 0.3], "minElev": 12, "ground": [0.09, 0.08, 0.068] },
+  "mi_day": { "map": "meridian_island", "variant": "overcast_day", "src": "table_mountain_1_puresky", "sunFrom": [-0.55, 0.6, -0.5], "level": 0.72, "sun": 2.9, "sunColor": [1.0, 0.9, 0.76], "minElev": 33, "ground": [0.09, 0.1, 0.07] },
+  "mi_dusk": { "map": "meridian_island", "variant": "clear_dusk", "src": "citrus_orchard_road_puresky", "sunFrom": [-0.8, 0.22, 0.25], "level": 0.5, "sun": 2.0, "sunColor": [1.0, 0.6, 0.35], "minElev": 12, "ground": [0.09, 0.09, 0.065] }
+}

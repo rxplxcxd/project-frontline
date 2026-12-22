@@ -29,6 +29,9 @@ const polyhaven = {
       const g = files.gltf[res]?.gltf ?? files.gltf['1k']?.gltf;
       out.push({ url: g.url, name: g.url.split('/').pop() });
       for (const [p, inc] of Object.entries(g.include ?? {})) out.push({ url: inc.url, name: p });
+    } else if (files.hdri) {
+      const h = files.hdri[res]?.hdr ?? files.hdri['4k']?.hdr;
+      out.push({ url: h.url, name: h.url.split('/').pop() });
     } else {
       // textures: albedo, GL normal, AO/rough/metal packed (arm), displacement for height
       const pick = { Diffuse: 'albedo', nor_gl: 'normal', arm: 'arm', Rough: 'rough', AO: 'ao' };

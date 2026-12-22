@@ -5581,6 +5581,35 @@
    ]
   },
   {
+   "id": "polyhaven:belfast_sunset_puresky",
+   "source": "polyhaven",
+   "title": "Belfast Sunset (Pure Sky)",
+   "author": "Greg Zaal, Dimitrios Savva, Jarod Guest",
+   "url": "https://polyhaven.com/a/belfast_sunset_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 17420114,
+   "downloads": [
+    {
+     "name": "belfast_sunset_puresky_4k.hdr",
+     "bytes": 17420114,
+     "sha256": "cafc52b99ce15d84bd039826a0333f5ab0259d8c1f4feb2f7faf5fafa039108a"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 17420114,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "natural light, outdoor, nature, low contrast, partly cloudy, sunrise-sunset, skies, pure skies",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:blue_metal_plate",
    "source": "polyhaven",
    "title": "Blue Metal Plate",
@@ -5620,11 +5649,12 @@
     }
    ],
    "counts": {
+    ".json": 1,
     ".bin": 1,
     ".gltf": 1,
     ".jpg": 3
    },
-   "unpackedBytes": 3425332,
+   "unpackedBytes": 3426292,
    "files": [
     {
      "path": "blue_metal_plate_1k.gltf",
@@ -5662,6 +5692,119 @@
     2500
    ],
    "category": "metal, industrial",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:citrus_orchard_road_puresky",
+   "source": "polyhaven",
+   "title": "Citrus Orchard Road (Pure Sky)",
+   "author": "Dimitrios Savva, Jarod Guest",
+   "url": "https://polyhaven.com/a/citrus_orchard_road_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 18704335,
+   "downloads": [
+    {
+     "name": "citrus_orchard_road_puresky_4k.hdr",
+     "bytes": 18704335,
+     "sha256": "89c6067c9961fb70cd7a529ce4ded64610ab29c916bdc75e0d9e9bd59720a3da"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 18704335,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, natural light, nature, partly cloudy, sunrise-sunset, skies, low contrast, pure skies",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:clean_asphalt",
+   "source": "polyhaven",
+   "title": "Clean Asphalt",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/clean_asphalt",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4607683,
+   "downloads": [
+    {
+     "name": "clean_asphalt_1k.gltf",
+     "bytes": 2790,
+     "sha256": "11e11d934454a75c4ba1e3b0a058a6bbde1283b79f1e790ae451896c8e4e7309"
+    },
+    {
+     "name": "textures/clean_asphalt_nor_gl_1k.jpg",
+     "bytes": 776360,
+     "sha256": "99cdf6b6f0b8a319d206e1d561bf2a5d9933d8d33e1d685f8e25388101d21310"
+    },
+    {
+     "name": "textures/clean_asphalt_diff_1k.jpg",
+     "bytes": 697630,
+     "sha256": "ddf9224e9cfa3eb2998d9097e4cd34bd3630c85e0e6798e5a0a000415a684083"
+    },
+    {
+     "name": "textures/clean_asphalt_arm_1k.jpg",
+     "bytes": 760451,
+     "sha256": "dedb9a28ebadd2848856af8672eeabed1286b5729c3387c0734efa66819dbed3"
+    },
+    {
+     "name": "clean_asphalt.bin",
+     "bytes": 2370452,
+     "sha256": "d405db4c38b09649863d69957cedad20275a455e37dc5975f673751c3befeb2a"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4607683,
+   "files": [
+    {
+     "path": "clean_asphalt_1k.gltf",
+     "bytes": 2790,
+     "sha256": "11e11d934454a75c4ba1e3b0a058a6bbde1283b79f1e790ae451896c8e4e7309"
+    },
+    {
+     "path": "textures/clean_asphalt_arm_1k.jpg",
+     "bytes": 760451,
+     "sha256": "dedb9a28ebadd2848856af8672eeabed1286b5729c3387c0734efa66819dbed3"
+    },
+    {
+     "path": "textures/clean_asphalt_diff_1k.jpg",
+     "bytes": 697630,
+     "sha256": "ddf9224e9cfa3eb2998d9097e4cd34bd3630c85e0e6798e5a0a000415a684083"
+    },
+    {
+     "path": "textures/clean_asphalt_nor_gl_1k.jpg",
+     "bytes": 776360,
+     "sha256": "99cdf6b6f0b8a319d206e1d561bf2a5d9933d8d33e1d685f8e25388101d21310"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2099.9999046325684,
+    2099.9999046325684
+   ],
+   "category": "floor, asphalt",
    "status": "downloaded"
   },
   {
@@ -5852,6 +5995,90 @@
    ]
   },
   {
+   "id": "polyhaven:concrete_floor_worn_02",
+   "source": "polyhaven",
+   "title": "Concrete Floor Worn 02",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/concrete_floor_worn_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4922211,
+   "downloads": [
+    {
+     "name": "concrete_floor_worn_02_1k.gltf",
+     "bytes": 2861,
+     "sha256": "92eb2fd254929943a46ed34e9e8c1c1ed8cd133a6d2fdafaa8e3d3f2c7be99e5"
+    },
+    {
+     "name": "concrete_floor_worn_02.bin",
+     "bytes": 2369972,
+     "sha256": "7e566ae38155ffe61c3b1a87c629d765196adb14fa8d11c31501a761e29f5167"
+    },
+    {
+     "name": "textures/concrete_floor_worn_02_nor_gl_1k.jpg",
+     "bytes": 1163338,
+     "sha256": "9bfd5d33849043dc13d938b2901b51c2cfd03b4e9a87b52a629b86a8bdbe1dc7"
+    },
+    {
+     "name": "textures/concrete_floor_worn_02_arm_1k.jpg",
+     "bytes": 677756,
+     "sha256": "5a4f5ca4f93c3c61d1ebf535af1f0300da8ae0138189639ff25b9dd99c5adb2b"
+    },
+    {
+     "name": "textures/concrete_floor_worn_02_diff_1k.jpg",
+     "bytes": 708284,
+     "sha256": "ff489f9196bb19d908981f4e9cde48f915a9860986b6718357c04e8a088bb744"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4922211,
+   "files": [
+    {
+     "path": "concrete_floor_worn_02_1k.gltf",
+     "bytes": 2861,
+     "sha256": "92eb2fd254929943a46ed34e9e8c1c1ed8cd133a6d2fdafaa8e3d3f2c7be99e5"
+    },
+    {
+     "path": "textures/concrete_floor_worn_02_arm_1k.jpg",
+     "bytes": 677756,
+     "sha256": "5a4f5ca4f93c3c61d1ebf535af1f0300da8ae0138189639ff25b9dd99c5adb2b"
+    },
+    {
+     "path": "textures/concrete_floor_worn_02_diff_1k.jpg",
+     "bytes": 708284,
+     "sha256": "ff489f9196bb19d908981f4e9cde48f915a9860986b6718357c04e8a088bb744"
+    },
+    {
+     "path": "textures/concrete_floor_worn_02_nor_gl_1k.jpg",
+     "bytes": 1163338,
+     "sha256": "9bfd5d33849043dc13d938b2901b51c2cfd03b4e9a87b52a629b86a8bdbe1dc7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1999.9996423721313,
+    1999.9996423721313
+   ],
+   "category": "floor, man made, concrete, plaster-concrete",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:concrete_wall_003",
    "source": "polyhaven",
    "title": "Concrete Wall 003",
@@ -5948,6 +6175,174 @@
     }
    ],
    "reason": "Overlaps concrete_floor_02; kept as an alternative for wall-only concrete on Meridian Island"
+  },
+  {
+   "id": "polyhaven:concrete_wall_008",
+   "source": "polyhaven",
+   "title": "Concrete Wall 008",
+   "author": "Dario Barresi, Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/concrete_wall_008",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4173938,
+   "downloads": [
+    {
+     "name": "concrete_wall_008_1k.gltf",
+     "bytes": 2821,
+     "sha256": "26a17cf6dfb40eb3b983f6f80e07f6cbc0e37a345b5dfdf8d1ea6d6727167065"
+    },
+    {
+     "name": "textures/concrete_wall_008_nor_gl_1k.jpg",
+     "bytes": 511519,
+     "sha256": "83cd3fa2c7cbf4c81402386065daf8fa6f72e1f1f77e02ccb1eedb28496909ae"
+    },
+    {
+     "name": "concrete_wall_008.bin",
+     "bytes": 2369524,
+     "sha256": "9b6cbc87fcf8c334c259394194bdd076c1b268130d6f5528ccef3733d85528ae"
+    },
+    {
+     "name": "textures/concrete_wall_008_arm_1k.jpg",
+     "bytes": 667023,
+     "sha256": "12b8b88bd0a9b303150f45cf0080371d78b7f04744d4ab14030b8958ec7dc2e3"
+    },
+    {
+     "name": "textures/concrete_wall_008_diff_1k.jpg",
+     "bytes": 623051,
+     "sha256": "a203166d280d3cfc6a91bbc9ffdae406eb9555b4a4f658cd92619063eb17c147"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4173938,
+   "files": [
+    {
+     "path": "concrete_wall_008_1k.gltf",
+     "bytes": 2821,
+     "sha256": "26a17cf6dfb40eb3b983f6f80e07f6cbc0e37a345b5dfdf8d1ea6d6727167065"
+    },
+    {
+     "path": "textures/concrete_wall_008_arm_1k.jpg",
+     "bytes": 667023,
+     "sha256": "12b8b88bd0a9b303150f45cf0080371d78b7f04744d4ab14030b8958ec7dc2e3"
+    },
+    {
+     "path": "textures/concrete_wall_008_diff_1k.jpg",
+     "bytes": 623051,
+     "sha256": "a203166d280d3cfc6a91bbc9ffdae406eb9555b4a4f658cd92619063eb17c147"
+    },
+    {
+     "path": "textures/concrete_wall_008_nor_gl_1k.jpg",
+     "bytes": 511519,
+     "sha256": "83cd3fa2c7cbf4c81402386065daf8fa6f72e1f1f77e02ccb1eedb28496909ae"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2710.0000381469727,
+    2710.0000381469727
+   ],
+   "category": "outdoor, man made, wall, plaster-concrete, concrete, plaster",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:container_side",
+   "source": "polyhaven",
+   "title": "Container Side",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/container_side",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 3965013,
+   "downloads": [
+    {
+     "name": "container_side_1k.gltf",
+     "bytes": 2798,
+     "sha256": "0b253192dd0a88e44c238a188b9a0f3d82cebf18902af0b02842ad0a601178a2"
+    },
+    {
+     "name": "container_side.bin",
+     "bytes": 2368244,
+     "sha256": "b98ff7729ffb295788c4a087cbb0bcf89f8a8cff1994f0009913259998b6883e"
+    },
+    {
+     "name": "textures/container_side_arm_1k.jpg",
+     "bytes": 387982,
+     "sha256": "c5238fd9c6d234b1c6c9a62e2b1b97343636a4e42abd429e03faf58a613318b7"
+    },
+    {
+     "name": "textures/container_side_diff_1k.jpg",
+     "bytes": 667470,
+     "sha256": "9d6a8a9a243b6111f9d13af12d90325f0f1d52e45c2e1731f2d496702f024452"
+    },
+    {
+     "name": "textures/container_side_nor_gl_1k.jpg",
+     "bytes": 538519,
+     "sha256": "1e9e54d5816c97e5abeb448c3468b1eafb4add9acb41fcdc26817563c8f21f22"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 3965013,
+   "files": [
+    {
+     "path": "container_side_1k.gltf",
+     "bytes": 2798,
+     "sha256": "0b253192dd0a88e44c238a188b9a0f3d82cebf18902af0b02842ad0a601178a2"
+    },
+    {
+     "path": "textures/container_side_arm_1k.jpg",
+     "bytes": 387982,
+     "sha256": "c5238fd9c6d234b1c6c9a62e2b1b97343636a4e42abd429e03faf58a613318b7"
+    },
+    {
+     "path": "textures/container_side_diff_1k.jpg",
+     "bytes": 667470,
+     "sha256": "9d6a8a9a243b6111f9d13af12d90325f0f1d52e45c2e1731f2d496702f024452"
+    },
+    {
+     "path": "textures/container_side_nor_gl_1k.jpg",
+     "bytes": 538519,
+     "sha256": "1e9e54d5816c97e5abeb448c3468b1eafb4add9acb41fcdc26817563c8f21f22"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1940.000057220459,
+    1939.9999380111694
+   ],
+   "category": "man made, metal",
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:corrugated_iron_02",
@@ -6139,6 +6534,148 @@
    ]
   },
   {
+   "id": "polyhaven:drackenstein_quarry_puresky",
+   "source": "polyhaven",
+   "title": "Drackenstein Quarry (Pure Sky)",
+   "author": "Andreas Mischok, Jarod Guest",
+   "url": "https://polyhaven.com/a/drackenstein_quarry_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 18937863,
+   "downloads": [
+    {
+     "name": "drackenstein_quarry_puresky_4k.hdr",
+     "bytes": 18937863,
+     "sha256": "c789da5b358ee10e06b5cc72df1267766374608b1366e4dd3e7493603937f478"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 18937863,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, skies, partly cloudy, nature, natural light, low contrast, sunrise-sunset, pure skies",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:factory_wall",
+   "source": "polyhaven",
+   "title": "Factory Wall",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/factory_wall",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 3029323,
+   "downloads": [
+    {
+     "name": "factory_wall_1k.gltf",
+     "bytes": 3544,
+     "sha256": "09840b9b3e50d079a596ea7dc9d27d1d095555adc938a2c5b4a31897cbaef866"
+    },
+    {
+     "name": "factory_wall.bin",
+     "bytes": 2367252,
+     "sha256": "c5e512fe5be6665d854b95e8dcb33f4ef1f5022211b42945dc10c3482dc965bc"
+    },
+    {
+     "name": "textures/factory_wall_rough_1k.jpg",
+     "bytes": 109634,
+     "sha256": "e53fef4bb77a942915b74a169d1406d2d0269100bcae99ac7ca81594fb7e8789"
+    },
+    {
+     "name": "textures/factory_wall_nor_gl_1k.jpg",
+     "bytes": 239999,
+     "sha256": "0500e643299efb2e716673ded425d27d8a71c04047e3143a0aee84aa067cabe3"
+    },
+    {
+     "name": "textures/factory_wall_diff_1k.jpg",
+     "bytes": 308894,
+     "sha256": "6a8d2d4decc7754e56b5c4a3371d98ac5c521ebc732f255ddaa3b1bdd2f1a564"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 3029323,
+   "files": [
+    {
+     "path": "factory_wall_1k.gltf",
+     "bytes": 3544,
+     "sha256": "09840b9b3e50d079a596ea7dc9d27d1d095555adc938a2c5b4a31897cbaef866"
+    },
+    {
+     "path": "textures/factory_wall_diff_1k.jpg",
+     "bytes": 308894,
+     "sha256": "6a8d2d4decc7754e56b5c4a3371d98ac5c521ebc732f255ddaa3b1bdd2f1a564"
+    },
+    {
+     "path": "textures/factory_wall_nor_gl_1k.jpg",
+     "bytes": 239999,
+     "sha256": "0500e643299efb2e716673ded425d27d8a71c04047e3143a0aee84aa067cabe3"
+    },
+    {
+     "path": "textures/factory_wall_rough_1k.jpg",
+     "bytes": 109634,
+     "sha256": "e53fef4bb77a942915b74a169d1406d2d0269100bcae99ac7ca81594fb7e8789"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    3000,
+    3000
+   ],
+   "category": "metal, outdoor, wall, clean, roofing, man made",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:farm_field_puresky",
+   "source": "polyhaven",
+   "title": "Farm Field (Pure Sky)",
+   "author": "Dimitrios Savva, Jarod Guest",
+   "url": "https://polyhaven.com/a/farm_field_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 18996174,
+   "downloads": [
+    {
+     "name": "farm_field_puresky_4k.hdr",
+     "bytes": 18996174,
+     "sha256": "7090661f06ed7f6b8a66b75879712164b42d819e2ce2088f69c5a643e4e503cc"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 18996174,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "natural light, outdoor, nature, partly cloudy, low contrast, midday, skies, pure skies",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:floor_tiles_06",
    "source": "polyhaven",
    "title": "Floor Tiles 06",
@@ -6227,6 +6764,90 @@
    ]
   },
   {
+   "id": "polyhaven:forest_ground_04",
+   "source": "polyhaven",
+   "title": "Forest Ground 04",
+   "author": "Rob Tuytel, Rico Cilliers",
+   "url": "https://polyhaven.com/a/forest_ground_04",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 5440602,
+   "downloads": [
+    {
+     "name": "forest_ground_04_1k.gltf",
+     "bytes": 2732,
+     "sha256": "b644d7866c6e926e251597442920379f2c67d33471529f1baf0a5f9a60125018"
+    },
+    {
+     "name": "textures/forest_ground_04_diff_1k.jpg",
+     "bytes": 1113899,
+     "sha256": "50a4dda30875020c64385261aa7e00e2155b592302fa6794165f58fae73cbd2c"
+    },
+    {
+     "name": "textures/forest_ground_04_nor_gl_1k.jpg",
+     "bytes": 1326812,
+     "sha256": "9c3a0200e02ce40edffbbf9f5f623ef08ea9b1b7812b556182ec978f88887151"
+    },
+    {
+     "name": "textures/forest_ground_04_rough_1k.jpg",
+     "bytes": 627507,
+     "sha256": "89d4d50395eb92824a64132c4bc8a5a09009071e0b325ab66dc3104c7a3090ed"
+    },
+    {
+     "name": "forest_ground_04.bin",
+     "bytes": 2369652,
+     "sha256": "198883cb523fda223ea74c9b46b6cc7397783da818881924126266d37ebb7c9b"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5440602,
+   "files": [
+    {
+     "path": "forest_ground_04_1k.gltf",
+     "bytes": 2732,
+     "sha256": "b644d7866c6e926e251597442920379f2c67d33471529f1baf0a5f9a60125018"
+    },
+    {
+     "path": "textures/forest_ground_04_diff_1k.jpg",
+     "bytes": 1113899,
+     "sha256": "50a4dda30875020c64385261aa7e00e2155b592302fa6794165f58fae73cbd2c"
+    },
+    {
+     "path": "textures/forest_ground_04_nor_gl_1k.jpg",
+     "bytes": 1326812,
+     "sha256": "9c3a0200e02ce40edffbbf9f5f623ef08ea9b1b7812b556182ec978f88887151"
+    },
+    {
+     "path": "textures/forest_ground_04_rough_1k.jpg",
+     "bytes": 627507,
+     "sha256": "89d4d50395eb92824a64132c4bc8a5a09009071e0b325ab66dc3104c7a3090ed"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    3150.0000953674316,
+    3150.0000953674316
+   ],
+   "category": "outdoor, natural, terrain, rock, collection: pine_forest, collection: verdant_trail",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:forrest_ground_01",
    "source": "polyhaven",
    "title": "Forest Ground 01",
@@ -6310,6 +6931,90 @@
    "category": "terrain, outdoor, natural",
    "status": "integrated",
    "usedAs": "terrain splat layer (diffuse only) on Meridian Island: apps/game-client/public/assets/textures/terrain/"
+  },
+  {
+   "id": "polyhaven:green_metal_rust",
+   "source": "polyhaven",
+   "title": "Green Metal Rust",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/green_metal_rust",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 2830310,
+   "downloads": [
+    {
+     "name": "green_metal_rust_1k.gltf",
+     "bytes": 2735,
+     "sha256": "7e0634a212e701c5a58846a2a50db8ec33795e10db6e149905b47374c31dae35"
+    },
+    {
+     "name": "textures/green_metal_rust_rough_1k.jpg",
+     "bytes": 124360,
+     "sha256": "f214f22608dd75aa3e7b4da8bffac97c344cbacbc50f49ba0beb0236701a622c"
+    },
+    {
+     "name": "green_metal_rust.bin",
+     "bytes": 2369748,
+     "sha256": "7c864277ccc1a99f17288df20cdb1d1e492e805566988f68cdf67dbe849640c9"
+    },
+    {
+     "name": "textures/green_metal_rust_nor_gl_1k.jpg",
+     "bytes": 121379,
+     "sha256": "8ecb28b0ea4026b740ce492e3f606f61a76bdce1f78cb2e29287bf9a56c54a80"
+    },
+    {
+     "name": "textures/green_metal_rust_diff_1k.jpg",
+     "bytes": 212088,
+     "sha256": "4509ab0cb1cf6bf9b9f970450a41f83ebd9bff178006deae568ff34b404856fc"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 2830310,
+   "files": [
+    {
+     "path": "green_metal_rust_1k.gltf",
+     "bytes": 2735,
+     "sha256": "7e0634a212e701c5a58846a2a50db8ec33795e10db6e149905b47374c31dae35"
+    },
+    {
+     "path": "textures/green_metal_rust_diff_1k.jpg",
+     "bytes": 212088,
+     "sha256": "4509ab0cb1cf6bf9b9f970450a41f83ebd9bff178006deae568ff34b404856fc"
+    },
+    {
+     "path": "textures/green_metal_rust_nor_gl_1k.jpg",
+     "bytes": 121379,
+     "sha256": "8ecb28b0ea4026b740ce492e3f606f61a76bdce1f78cb2e29287bf9a56c54a80"
+    },
+    {
+     "path": "textures/green_metal_rust_rough_1k.jpg",
+     "bytes": 124360,
+     "sha256": "f214f22608dd75aa3e7b4da8bffac97c344cbacbc50f49ba0beb0236701a622c"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1000,
+    1000
+   ],
+   "category": "metal, outdoor, indoor, man made, dirty",
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:herringbone_parquet",
@@ -6494,6 +7199,35 @@
    "status": "downloaded"
   },
   {
+   "id": "polyhaven:industrial_sunset_02_puresky",
+   "source": "polyhaven",
+   "title": "Industrial Sunset 02 (Pure Sky)",
+   "author": "Jarod Guest, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/industrial_sunset_02_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 16086915,
+   "downloads": [
+    {
+     "name": "industrial_sunset_02_puresky_4k.hdr",
+     "bytes": 16086915,
+     "sha256": "79c8cbb67b306a04ae8e5aa17536f8f5fb71b2219c09b39793890bc53b1ef9f7"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 16086915,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, skies, nature, natural light, partly cloudy, medium contrast, sunrise-sunset, pure skies",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:interior_tiles",
    "source": "polyhaven",
    "title": "Interior Tiles",
@@ -6580,6 +7314,93 @@
    "usedIn": [
     "apps/game-client/public/assets/textures/floor_tile/"
    ]
+  },
+  {
+   "id": "polyhaven:kloofendal_48d_partly_cloudy_puresky",
+   "source": "polyhaven",
+   "title": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 20674857,
+   "downloads": [
+    {
+     "name": "kloofendal_48d_partly_cloudy_puresky_4k.hdr",
+     "bytes": 20674857,
+     "sha256": "3061c00a16ecae748e84fd6c44c04804f539c118bb66325db858bad87b11bf88"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 20674857,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, skies, nature, midday, partly cloudy, high contrast, natural light, pure skies",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:kloofendal_overcast_puresky",
+   "source": "polyhaven",
+   "title": "Kloofendal Overcast (Pure Sky)",
+   "author": "Greg Zaal",
+   "url": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 16953534,
+   "downloads": [
+    {
+     "name": "kloofendal_overcast_puresky_4k.hdr",
+     "bytes": 16953534,
+     "sha256": "77ade807bd208195073a51b970dea574fa70cd80cf666aeedf5cd416ab5c8abd"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 16953534,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, skies, nature, natural light, overcast, low contrast, morning-afternoon, pure skies",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:kloppenheim_01_puresky",
+   "source": "polyhaven",
+   "title": "Kloppenheim 01 (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/kloppenheim_01_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 12968721,
+   "downloads": [
+    {
+     "name": "kloppenheim_01_puresky_4k.hdr",
+     "bytes": 12968721,
+     "sha256": "e667700214b1141dd0890c6e45decf9c84964b3c6596b717a48c56e3d893bde3"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 12968721,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, skies, nature, sunrise-sunset, overcast, low contrast, natural light, pure skies",
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:laminate_floor_02",
@@ -7024,7 +7845,7 @@
    "licenseUrl": "https://polyhaven.com/license",
    "attribution": null,
    "kind": "texture",
-   "downloaded": "2026-12-18",
+   "downloaded": "2026-12-22",
    "downloadBytes": 4609650,
    "downloads": [
     {
@@ -7054,11 +7875,12 @@
     }
    ],
    "counts": {
+    ".json": 1,
     ".bin": 1,
     ".gltf": 1,
     ".jpg": 3
    },
-   "unpackedBytes": 4609650,
+   "unpackedBytes": 4610592,
    "files": [
     {
      "path": "metal_plate_1k.gltf",
@@ -7152,11 +7974,12 @@
     }
    ],
    "counts": {
+    ".json": 1,
     ".bin": 1,
     ".gltf": 1,
     ".jpg": 3
    },
-   "unpackedBytes": 4257106,
+   "unpackedBytes": 4258078,
    "files": [
     {
      "path": "metal_plate_02_1k.gltf",
@@ -7268,6 +8091,119 @@
     1830.0000429153442
    ],
    "category": "wood, raw wood, natural",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:old_planks_02",
+   "source": "polyhaven",
+   "title": "Old Planks 02",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/old_planks_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 3451941,
+   "downloads": [
+    {
+     "name": "old_planks_02_1k.gltf",
+     "bytes": 3550,
+     "sha256": "c1015139c5d5fa9a11229438c4f242c68ba6285af2b93c94f584b4ddb7960bb6"
+    },
+    {
+     "name": "textures/old_planks_02_rough_1k.jpg",
+     "bytes": 189699,
+     "sha256": "2f1d087fe0b48d6723273ac1857dad45f6edecc04513c48852a7da4643246061"
+    },
+    {
+     "name": "old_planks_02.bin",
+     "bytes": 2367188,
+     "sha256": "a88c4a4024672b9198f33a303f529c4f92899918c2e5fb73f48f96b8ed878e16"
+    },
+    {
+     "name": "textures/old_planks_02_nor_gl_1k.jpg",
+     "bytes": 557304,
+     "sha256": "751ead379865a80c03df8e893afe6dfd918acdaaaa5c3a486b006716bbddbe74"
+    },
+    {
+     "name": "textures/old_planks_02_diff_1k.jpg",
+     "bytes": 334200,
+     "sha256": "fda6019406a61ce5eb0ccb1cb92fd8f196eca6421cb2e118791ffa51ea005d45"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 3451941,
+   "files": [
+    {
+     "path": "old_planks_02_1k.gltf",
+     "bytes": 3550,
+     "sha256": "c1015139c5d5fa9a11229438c4f242c68ba6285af2b93c94f584b4ddb7960bb6"
+    },
+    {
+     "path": "textures/old_planks_02_diff_1k.jpg",
+     "bytes": 334200,
+     "sha256": "fda6019406a61ce5eb0ccb1cb92fd8f196eca6421cb2e118791ffa51ea005d45"
+    },
+    {
+     "path": "textures/old_planks_02_nor_gl_1k.jpg",
+     "bytes": 557304,
+     "sha256": "751ead379865a80c03df8e893afe6dfd918acdaaaa5c3a486b006716bbddbe74"
+    },
+    {
+     "path": "textures/old_planks_02_rough_1k.jpg",
+     "bytes": 189699,
+     "sha256": "2f1d087fe0b48d6723273ac1857dad45f6edecc04513c48852a7da4643246061"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "wood, wall, floor, man made, outdoor, indoor",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:overcast_soil_puresky",
+   "source": "polyhaven",
+   "title": "Overcast Soil (Pure Sky)",
+   "author": "Jarod Guest, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/overcast_soil_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 16949123,
+   "downloads": [
+    {
+     "name": "overcast_soil_puresky_4k.hdr",
+     "bytes": 16949123,
+     "sha256": "717958e9dfd092fcead82ff4691f3d615088803dd1888bb638ba948669021140"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 16949123,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, skies, natural light, nature, low contrast, overcast, morning-afternoon, pure skies",
    "status": "downloaded"
   },
   {
@@ -7458,6 +8394,90 @@
    ]
   },
   {
+   "id": "polyhaven:plastered_wall",
+   "source": "polyhaven",
+   "title": "Plastered Wall",
+   "author": "Amal Kumar",
+   "url": "https://polyhaven.com/a/plastered_wall",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4686358,
+   "downloads": [
+    {
+     "name": "plastered_wall_1k.gltf",
+     "bytes": 2798,
+     "sha256": "0ef9c8773096419038bb0764fcb52bd47049cd95d7610457da58dd6a83ff942c"
+    },
+    {
+     "name": "textures/plastered_wall_diff_1k.jpg",
+     "bytes": 617080,
+     "sha256": "73312ebb6eabc8e0a55addd8a82a8924bcd1e717b9488a887cc77f14b6ea554e"
+    },
+    {
+     "name": "plastered_wall.bin",
+     "bytes": 2370196,
+     "sha256": "500f05715d26d0cbd9e62fdab6b4fbe20320017c80baabab4323b4293d9f88c0"
+    },
+    {
+     "name": "textures/plastered_wall_nor_gl_1k.jpg",
+     "bytes": 1072153,
+     "sha256": "504e1f7baf4b68714c64b6670e7954bebe99efe31c49f7ce5a2089e4b76023b5"
+    },
+    {
+     "name": "textures/plastered_wall_arm_1k.jpg",
+     "bytes": 624131,
+     "sha256": "cd927f46fa85b7e5c1a9747b90258c505529d7347d5f4dd356ae0ed2bda34d4f"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4686358,
+   "files": [
+    {
+     "path": "plastered_wall_1k.gltf",
+     "bytes": 2798,
+     "sha256": "0ef9c8773096419038bb0764fcb52bd47049cd95d7610457da58dd6a83ff942c"
+    },
+    {
+     "path": "textures/plastered_wall_arm_1k.jpg",
+     "bytes": 624131,
+     "sha256": "cd927f46fa85b7e5c1a9747b90258c505529d7347d5f4dd356ae0ed2bda34d4f"
+    },
+    {
+     "path": "textures/plastered_wall_diff_1k.jpg",
+     "bytes": 617080,
+     "sha256": "73312ebb6eabc8e0a55addd8a82a8924bcd1e717b9488a887cc77f14b6ea554e"
+    },
+    {
+     "path": "textures/plastered_wall_nor_gl_1k.jpg",
+     "bytes": 1072153,
+     "sha256": "504e1f7baf4b68714c64b6670e7954bebe99efe31c49f7ce5a2089e4b76023b5"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1999.9996423721313,
+    1999.9996423721313
+   ],
+   "category": "wall, plaster",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:red_brick_03",
    "source": "polyhaven",
    "title": "Red Brick 03",
@@ -7559,6 +8579,174 @@
    ]
   },
   {
+   "id": "polyhaven:red_bricks_04",
+   "source": "polyhaven",
+   "title": "Red Bricks 04",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/red_bricks_04",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 3267646,
+   "downloads": [
+    {
+     "name": "red_bricks_04_1k.gltf",
+     "bytes": 2703,
+     "sha256": "bfd661bd6744e0611d441883ea0decf5ec27dbaa8c1ebb32a6bc59db256c212a"
+    },
+    {
+     "name": "textures/red_bricks_04_arm_1k.jpg",
+     "bytes": 271822,
+     "sha256": "cd09ad1d86122a5eae9c18034025be95664ba031ac2739cc34371efe112fd69b"
+    },
+    {
+     "name": "red_bricks_04.bin",
+     "bytes": 2369940,
+     "sha256": "1bea63d6f2414d67cab37d0a93cdb059f9d58adc0b44c7e4f6e468eb0191915b"
+    },
+    {
+     "name": "textures/red_bricks_04_diff_1k.jpg",
+     "bytes": 283965,
+     "sha256": "c3a51662fd3e859242d949843e88e8ca7ae50dd3bb57c4cad5b544d0a16111cd"
+    },
+    {
+     "name": "textures/red_bricks_04_nor_gl_1k.jpg",
+     "bytes": 339216,
+     "sha256": "cb9d3da93ef192ddbe5f649b15bd940fe2631bb8715002ff31a0f19294b354da"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 3267646,
+   "files": [
+    {
+     "path": "red_bricks_04_1k.gltf",
+     "bytes": 2703,
+     "sha256": "bfd661bd6744e0611d441883ea0decf5ec27dbaa8c1ebb32a6bc59db256c212a"
+    },
+    {
+     "path": "textures/red_bricks_04_arm_1k.jpg",
+     "bytes": 271822,
+     "sha256": "cd09ad1d86122a5eae9c18034025be95664ba031ac2739cc34371efe112fd69b"
+    },
+    {
+     "path": "textures/red_bricks_04_diff_1k.jpg",
+     "bytes": 283965,
+     "sha256": "c3a51662fd3e859242d949843e88e8ca7ae50dd3bb57c4cad5b544d0a16111cd"
+    },
+    {
+     "path": "textures/red_bricks_04_nor_gl_1k.jpg",
+     "bytes": 339216,
+     "sha256": "cb9d3da93ef192ddbe5f649b15bd940fe2631bb8715002ff31a0f19294b354da"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2500,
+    2500
+   ],
+   "category": "outdoor, man made, wall, brick",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:rocks_ground_01",
+   "source": "polyhaven",
+   "title": "Rocks Ground 01",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/rocks_ground_01",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4952304,
+   "downloads": [
+    {
+     "name": "rocks_ground_01_1k.gltf",
+     "bytes": 2725,
+     "sha256": "d1d8c7f12fa89b27f2d652c2eacb387ad189411ea29ee6092256533927f522ae"
+    },
+    {
+     "name": "rocks_ground_01.bin",
+     "bytes": 2369396,
+     "sha256": "de18e7f714abd0580d85f2cb55f9cc3868f8c80f3e6e18be6043ceccddae388c"
+    },
+    {
+     "name": "textures/rocks_ground_01_nor_gl_1k.jpg",
+     "bytes": 1394176,
+     "sha256": "3e4b405b57d3515169e585e005a0b8d6155a169350e6190124669ca6ed334c51"
+    },
+    {
+     "name": "textures/rocks_ground_01_diff_1k.jpg",
+     "bytes": 748640,
+     "sha256": "294214908cbb1785125954ac5e631cb12ad05f2c2960458cf5fc485799841294"
+    },
+    {
+     "name": "textures/rocks_ground_01_rough_1k.jpg",
+     "bytes": 437367,
+     "sha256": "cfdf41c4c78634f7fa11666ec39c190eb5f48880efe073fb20e9f243cb4e7398"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4952304,
+   "files": [
+    {
+     "path": "rocks_ground_01_1k.gltf",
+     "bytes": 2725,
+     "sha256": "d1d8c7f12fa89b27f2d652c2eacb387ad189411ea29ee6092256533927f522ae"
+    },
+    {
+     "path": "textures/rocks_ground_01_diff_1k.jpg",
+     "bytes": 748640,
+     "sha256": "294214908cbb1785125954ac5e631cb12ad05f2c2960458cf5fc485799841294"
+    },
+    {
+     "path": "textures/rocks_ground_01_nor_gl_1k.jpg",
+     "bytes": 1394176,
+     "sha256": "3e4b405b57d3515169e585e005a0b8d6155a169350e6190124669ca6ed334c51"
+    },
+    {
+     "path": "textures/rocks_ground_01_rough_1k.jpg",
+     "bytes": 437367,
+     "sha256": "cfdf41c4c78634f7fa11666ec39c190eb5f48880efe073fb20e9f243cb4e7398"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "terrain, natural, outdoor, rock, collection: verdant_trail",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:rocks_ground_02",
    "source": "polyhaven",
    "title": "Rocks Ground 02",
@@ -7658,6 +8846,35 @@
    "usedIn": [
     "apps/game-client/public/assets/textures/gravel/"
    ]
+  },
+  {
+   "id": "polyhaven:rosendal_park_sunset_puresky",
+   "source": "polyhaven",
+   "title": "Rosendal Park Sunset (Pure Sky)",
+   "author": "Dimitrios Savva, Jarod Guest",
+   "url": "https://polyhaven.com/a/rosendal_park_sunset_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 20435289,
+   "downloads": [
+    {
+     "name": "rosendal_park_sunset_puresky_4k.hdr",
+     "bytes": 20435289,
+     "sha256": "9c5ce57318680bcb870b118e3a71c9cafb896d0d0dd930cb7c5a3c5d48049e31"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 20435289,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, natural light, nature, clear, skies, low contrast, sunrise-sunset, pure skies",
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:rusty_metal_02",
@@ -7842,6 +9059,35 @@
     2000
    ],
    "category": "man made, metal",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:table_mountain_1_puresky",
+   "source": "polyhaven",
+   "title": "Table Mountain 1 (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/table_mountain_1_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 19336378,
+   "downloads": [
+    {
+     "name": "table_mountain_1_puresky_4k.hdr",
+     "bytes": 19336378,
+     "sha256": "1b1c70d89fdd257b242c6790d1a3e92bcaa4e72ea5f6644641df29e9efbb8617"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 19336378,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, skies, nature, sunrise-sunset, partly cloudy, high contrast, natural light, pure skies",
    "status": "downloaded"
   },
   {
