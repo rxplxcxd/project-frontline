@@ -7,6 +7,7 @@ import { Stage } from './engine/stage';
 import { Game, type MatchSummary } from './game/game';
 import { Input } from './game/input';
 import { MenuScene } from './game/menuScene';
+import { prepareNav } from './game/navLoader';
 import { LocalSession, type Session } from './game/session';
 import { toast } from './ui/dom';
 import { EndScreen } from './ui/endScreen';
@@ -130,6 +131,8 @@ async function boot(): Promise<void> {
   booted = true;
   bootEl.classList.add('hide');
   setTimeout(() => bootEl.remove(), 800);
+  // the map behind the menu is the one most likely played next
+  void prepareNav(stage.map.id);
   (window as unknown as { __frontline: unknown }).__frontline = { stage, get game() { return game; }, get profile() { return profile; }, get menuScene() { return menuScene; }, settings, startMatch };
 }
 
@@ -178,6 +181,7 @@ async function startMatch(r: PlayRequest): Promise<void> {
   } else {
     const mapId = availableMapId(r.map, true);
     const sc = selectScenario(mapId, r.mode);
+    void prepareNav(mapId);
     session = new LocalSession({
       mapId,
       mode: r.mode,

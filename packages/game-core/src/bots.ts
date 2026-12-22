@@ -440,6 +440,13 @@ export class BotBrain {
   }
 
   private setGoal(m: Match, p: PlayerState, goal: Vec3): void {
+    if (!m.navReady) {
+      this.goal = { ...goal };
+      this.path = [];
+      this.pathIdx = 0;
+      this.repathAt = m.time + 0.3 + this.rnd() * 0.3;
+      return;
+    }
     const nav = m.nav;
     const s = nav.nearest(p.move.pos);
     const g = nav.nearest(goal, 4);
@@ -460,8 +467,8 @@ export class BotBrain {
   }
 
   private followPath(m: Match, p: PlayerState): Vec3 | null {
-    const nav = m.nav;
     if (!this.path.length || this.pathIdx >= this.path.length) return null;
+    const nav = m.nav;
     const node = this.path[this.pathIdx]!;
     const np = nav.pos(node);
     const dx = np.x - p.move.pos.x, dz = np.z - p.move.pos.z;
@@ -490,6 +497,7 @@ export class BotBrain {
   }
 
   private findCover(m: Match, p: PlayerState): Vec3 | null {
+    if (!m.navReady) return null;
     const tgt = this.target ? m.players.get(this.target) : undefined;
     const nav = m.nav;
     let best: Vec3 | null = null;

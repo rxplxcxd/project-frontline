@@ -40,9 +40,10 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Not yet tested under artificial latency, jitter and packet loss.
 
 ## Content & features
-- 🟠 Two arena maps (Blackwater, Dead Freight). Meridian Island is explorable offline as a free
-  roam but has no Battle Royale rules yet (drop, zone, loot pick-up, vehicles), no bots (the
-  navigation grid is built for arena-sized maps) and no online rooms.
+- 🟠 Two arena maps (Blackwater, Dead Freight). Meridian Island is playable offline with bots, but
+  has no Battle Royale rules yet (drop, zone, loot pick-up, vehicles) and no online rooms.
+- 🟡 Bots on Meridian Island hold their position until the navigation grid is ready. It is built in
+  a worker (7–8 s on the development machine, longer on phones, not measured there).
 - 🟠 Meridian Island's frame rate on real devices is unmeasured (2–4 fps in SwiftShader says
   nothing about a GPU). Detail and vegetation ranges per quality profile are first guesses.
 - 🟡 Meridian Island: island buildings, aircraft, cranes and the ship are box-built; the dam's

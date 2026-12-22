@@ -110,14 +110,18 @@ const drive = (buttons, ms, turn = 0, tap = null, place = null) =>
       g.me.move.vel.x = g.me.move.vel.y = g.me.move.vel.z = 0;
       r.y0 = p.y;
     }
-    await new Promise((res) => setTimeout(res, ms));
+    // `ms` counts simulated time: a slow software renderer skips simulation, which made a walk
+    // up the stairs end halfway. The wall clock only caps the wait.
+    const sim0 = g.session.time;
+    while ((g.session.time - sim0) * 1000 < ms && performance.now() - t0 < Math.max(20000, ms * 10)) await new Promise((res) => setTimeout(res, 20));
+    r.simMs = Math.round((g.session.time - sim0) * 1000);
     st.renderer.scene.onAfterRenderObservable.remove(obs);
     inp.poll = orig;
     g.motion.update = mu;
     return r;
   }, [buttons, ms, turn, tap, place]);
 
-const fmt = (r) => `roll ≤ ${(r.maxRoll * DEG).toFixed(2)}°, horizon ≤ ${(r.maxTilt * DEG).toFixed(2)}°, ${r.frames} frames, y ${r.y0.toFixed(1)}→${r.y1.toFixed(1)}`;
+const fmt = (r) => `roll ≤ ${(r.maxRoll * DEG).toFixed(2)}°, horizon ≤ ${(r.maxTilt * DEG).toFixed(2)}°, ${r.frames} frames in ${r.simMs} ms, y ${r.y0.toFixed(1)}→${r.y1.toFixed(1)}`;
 
 try {
   await page.addInitScript(() => {

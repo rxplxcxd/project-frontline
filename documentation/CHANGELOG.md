@@ -2,6 +2,21 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## Unreleased
+
+### Level flow, finished
+- [MAP_FLOW_AUDIT.md](MAP_FLOW_AUDIT.md): the 11 points per map with before/now numbers and diagrams.
+- Bots walk the island's terrain, roads and shallow water; 17 island routes from the road network;
+  dam road and Highway 1 bridge repaired.
+- The island's navigation grid is built in a worker. Building it on first use froze the start of an
+  island match for about 7 seconds.
+- Third person keeps its crosshair while aiming (it disappeared, so aiming over the shoulder was blind).
+- Tests: third-person pass on a phone viewport, nav hand-over test, camera test counts simulated time.
+
+### Asset library (in progress)
+- Tools for the 1,500-model programme: downloader, Blender inspection, optimiser, preview. No library
+  model is placed in a map yet.
+
 ## 0.8.0 — Level flow, camera, weapon feel, branding (2026-12-19)
 
 ### Camera (the "tilted horizon" screenshots)

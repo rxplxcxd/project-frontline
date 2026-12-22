@@ -29,6 +29,22 @@ const MAX_DEPTH = 6;
 
 const tmpQ: Box[] = [];
 
+/** A finished grid without its world: NavGrid.toData() writes it, the constructor takes it back. */
+export interface NavData {
+  px: Float64Array;
+  py: Float64Array;
+  pz: Float64Array;
+  nodeIz: Int32Array;
+  adjStart: Int32Array;
+  adjTo: Int32Array;
+  adjType: Uint8Array;
+  colStart: Int32Array;
+  coarse: Int32Array;
+  gridCount: number;
+  cnx: number;
+  cnz: number;
+}
+
 export class NavGrid {
   readonly cell: number;
   readonly x0: number;
@@ -66,15 +82,41 @@ export class NavGrid {
   /** Clearance radius a node and a link need (fine grids can afford the full player width). */
   private readonly clear: number;
 
-  constructor(private world: CollisionWorld, map: MapDef, cell = map.navCell ?? 1.0) {
+  constructor(private world: CollisionWorld, map: MapDef, cell = map.navCell ?? 1.0, data?: NavData) {
     this.cell = cell;
     this.clear = cell <= 0.6 ? 0.3 : 0.2;
     this.x0 = map.bounds.min.x;
     this.z0 = map.bounds.min.z;
     this.nx = Math.ceil((map.bounds.max.x - map.bounds.min.x) / cell);
     this.nz = Math.ceil((map.bounds.max.z - map.bounds.min.z) / cell);
-    this.colStart = new Int32Array(this.nx + 1);
-    this.build(map);
+    this.colStart = data?.colStart ?? new Int32Array(this.nx + 1);
+    if (data) this.restore(data);
+    else this.build(map);
+  }
+
+  /** Everything the build computed, as transferable arrays (built in a worker, used elsewhere). */
+  toData(): NavData {
+    return {
+      px: Float64Array.from(this.px), py: Float64Array.from(this.py), pz: Float64Array.from(this.pz),
+      nodeIz: Int32Array.from(this.nodeIz), adjStart: this.adjStart, adjTo: this.adjTo, adjType: this.adjType,
+      colStart: this.colStart, coarse: this.coarse, gridCount: this.gridCount, cnx: this.cnx, cnz: this.cnz,
+    };
+  }
+
+  private restore(d: NavData): void {
+    // typed arrays read like the plain ones; only build() grows them
+    const w = this as unknown as { px: ArrayLike<number>; py: ArrayLike<number>; pz: ArrayLike<number>; nodeIz: ArrayLike<number> };
+    w.px = d.px;
+    w.py = d.py;
+    w.pz = d.pz;
+    w.nodeIz = d.nodeIz;
+    this.adjStart = d.adjStart;
+    this.adjTo = d.adjTo;
+    this.adjType = d.adjType;
+    this.coarse = d.coarse;
+    this.gridCount = d.gridCount;
+    this.cnx = d.cnx;
+    this.cnz = d.cnz;
   }
 
   /** Finds the nodes of a grid cell; the range is left in s0..s1. False when it has none. */

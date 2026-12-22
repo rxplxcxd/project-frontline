@@ -6,7 +6,7 @@ import { applyAttachments, damageAt, fireInterval, isSuppressed, WEAPONS, type H
 import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
 import { MEDALS } from './medals.js';
-import { NavGrid } from './nav.js';
+import { NavGrid, type NavData } from './nav.js';
 import { BotBrain, type DifficultyId } from './bots.js';
 import type { Scenario } from './operations.js';
 
@@ -164,6 +164,19 @@ const HISTORY = 1.0;
 export const MELEE = { range: 2.1, cone: 0.95, damage: 55, backstab: 100, cooldown: 0.85, lockout: 0.4 } as const;
 
 const navCache = new Map<string, NavGrid>();
+/** Maps whose grid is being built elsewhere (null) or has arrived (the data). */
+const navOutside = new Map<string, NavData | null>();
+
+/**
+ * Large maps take seconds to analyse. A client announces that a worker does it (`null`) and hands
+ * the result in later; until then bots hold their position instead of freezing the first step.
+ * `undefined` takes the announcement back: the grid is then built on first use as usual.
+ */
+export function provideNav(mapId: string, data: NavData | null | undefined): void {
+  if (data === undefined) navOutside.delete(mapId);
+  else navOutside.set(mapId, data);
+}
+export const hasNav = (mapId: string): boolean => navCache.has(mapId) || !!navOutside.get(mapId);
 
 export class Match {
   readonly map: MapDef;
@@ -210,10 +223,16 @@ export class Match {
   get nav(): NavGrid {
     if (!this.navGrid) {
       const cached = navCache.get(this.map.id);
-      this.navGrid = cached ?? new NavGrid(this.world, this.map);
+      this.navGrid = cached ?? new NavGrid(this.world, this.map, undefined, navOutside.get(this.map.id) ?? undefined);
       if (!cached) navCache.set(this.map.id, this.navGrid);
+      navOutside.delete(this.map.id);
     }
     return this.navGrid;
+  }
+
+  /** False while a worker still builds the grid of this map. */
+  get navReady(): boolean {
+    return this.navGrid !== null || navCache.has(this.map.id) || navOutside.get(this.map.id) !== null;
   }
 
   // ------------------------------------------------------------------ players

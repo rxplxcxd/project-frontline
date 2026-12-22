@@ -142,11 +142,11 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 
 | # | Requirement | Status | Evidence | Problems / next step | Verify with | Prio |
 |---|---|---|---|---|---|---|
-| L1 | Primary / secondary / tertiary routes per map | ✅ Blackwater, Dead Freight · 🟡 island | `maps/flow.ts` routes, SVG diagrams from `tools/map-flow/audit.ts` | island routes not yet declared | `npx tsx tools/map-flow/audit.ts blackwater dead_freight` | P1 |
-| L2 | No stuck points; movement tested for real | ✅ Blackwater, Dead Freight · 🟡 island | 0 bot stuck events in 300 s runs; island stairs 125/125, ladders 92/92 | island: "team spawns not connected for a walking player" (the nav grid has no terrain cells, so the check cannot pass yet); 56 flights and 82 ladders have no nav link (bots cannot use them) | flow audit | P1 |
+| L1 | Primary / secondary / tertiary routes per map | ✅ | 13 + 14 + 17 declared routes in `maps/flow.ts` and `maps/meridianIsland.ts`, all walkable; SVG diagrams | — | `npx tsx tools/map-flow/audit.ts blackwater dead_freight meridian_island` | P1 |
+| L2 | No stuck points; movement tested for real | ✅ | 0 errors and 0 warnings on all three maps; bots stuck 0×; island stairs 125/125 and ladders 92/92, walkable and linked for bots | — | flow audit, `navdata.test.ts` | P1 |
 | L3 | Spawn design (no spawn sightlines, several exits) | ✅ | spawn LOS check in the audit | — | `flow.test.ts` | P1 |
-| L4 | `MAP_FLOW_AUDIT.md` with diagrams and before/after numbers | ⬜ | numbers exist in commits and `TEST_REPORT.md` | the document itself is not written yet | — | P1 |
-| L5 | FPP and TPP checked on desktop and mobile | 🟡 | camera test covers FPP + TPP on desktop viewport; touch test covers phone viewport | no combined TPP-on-phone pass | `test:camera`, `test:touch` | P1 |
+| L4 | `MAP_FLOW_AUDIT.md` with diagrams and before/after numbers | ✅ | [MAP_FLOW_AUDIT.md](MAP_FLOW_AUDIT.md): the 11 points per map, before/now numbers, diagrams | open recommendations are listed there | — | P1 |
+| L5 | FPP and TPP checked on desktop and mobile | ✅ (🔍 on a real phone) | camera test covers FPP + TPP on the island; touch test switches to TPP on a phone viewport, walks and fires there | measured in an emulated phone, not on the owner's device | `test:camera`, `test:touch` | P1 |
 | L6 | Sunfall and High Stakes | ⬜ | listed as *planned* in the map list | not built (documented as planned, not hidden) | menu | P2 |
 
 ## 9. Realism, World Quality, Animation, Audio & Content Expansion v1.0 (this session)

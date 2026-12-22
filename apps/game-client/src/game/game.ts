@@ -1052,7 +1052,8 @@ export class Game {
       weapon: w,
       spread,
       fov: cam.fov,
-      ads: me?.adsT ?? 0,
+      // first person aims through the sight; over the shoulder the crosshair has to stay
+      ads: this.perspective === 'fpp' ? (me?.adsT ?? 0) : 0,
       sprinting: !!me?.move.sprinting,
       scoped: !!(w?.def.scope && (me?.adsT ?? 0) > 0.92 && this.perspective === 'fpp' && me?.alive),
       modeShort: s.mode.short,

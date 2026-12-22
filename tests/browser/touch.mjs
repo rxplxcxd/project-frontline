@@ -473,6 +473,37 @@ try {
   const sb3 = await state();
   check('fire works again after the scoreboard closed', sb3.shots > sb2.shots, `${sb3.shots - sb2.shots} shots`);
 
+  // third person on a phone: the VIEW button moves the camera behind the player, walking and
+  // firing still work there, and a second tap returns to first person
+  const view = () =>
+    page.evaluate(() => {
+      const g = window.__frontline.game, c = window.__frontline.stage.renderer.camera, p = g.me.move.pos;
+      return { mode: g.perspective, back: Math.hypot(c.position.x - p.x, c.position.z - p.z), w: g.session.world.overlaps(c.position.x - 0.05, c.position.y - 0.05, c.position.z - 0.05, c.position.x + 0.05, c.position.y + 0.05, c.position.z + 0.05) };
+    });
+  const v0 = await view();
+  await tapBtn('.touch .tbtn[data-id="perspective"]');
+  await sleep(1500);
+  const v1 = await view();
+  await shot('t08-third-person');
+  check('VIEW button switches to third person, camera outside walls', v0.mode === 'fpp' && v1.mode === 'tpp' && v1.back > 0.5 && !v1.w, `${v0.mode} → ${v1.mode}, camera ${v1.back.toFixed(2)} m from the player`);
+  const tp0 = await state();
+  await down(1, stick.x, stick.y);
+  await move(1, stick.x, stick.y + 50);
+  await down(3, fire.x, fire.y);
+  await sleep(2500);
+  await up(3);
+  await up(1);
+  const tp1 = await state();
+  check('third person: walking and firing with two thumbs', Math.hypot(tp1.pos.x - tp0.pos.x, tp1.pos.z - tp0.pos.z) > 0.3 && tp1.shots > tp0.shots, `${Math.hypot(tp1.pos.x - tp0.pos.x, tp1.pos.z - tp0.pos.z).toFixed(2)} m, ${tp1.shots - tp0.shots} shots`);
+  const xh = () => page.evaluate(() => ({ ads: window.__frontline.game.me.adsT, op: getComputedStyle(window.__frontline.game.hud.xh).opacity }));
+  if ((await xh()).ads < 0.5) await tapBtn('.touch .tbtn[data-id="ads"]');
+  await sleep(1500);
+  const xhT = await xh();
+  check('third person: crosshair stays while aiming', xhT.ads > 0.6 && xhT.op === '1', `aim ${xhT.ads.toFixed(2)}, opacity ${xhT.op}`);
+  await tapBtn('.touch .tbtn[data-id="perspective"]');
+  await sleep(800);
+  check('VIEW button returns to first person', (await view()).mode === 'fpp');
+
   check('no uncaught page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } catch (e) {
   check('unexpected error', false, e && e.stack ? e.stack : String(e));
