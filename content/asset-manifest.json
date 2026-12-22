@@ -25,7 +25,7 @@
         "Universal Base Characters[Standard].zip": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
         "UAL1_Standard.glb": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997"
       },
-      "attribution": "Universal Base Characters and Universal Animation Library by Quaternius, CC0 1.0 (no attribution required; credited in Settings \u2192 Credits). Modified: clothing shells, gear and faction colours added, 14 clips kept."
+      "attribution": "Universal Base Characters and Universal Animation Library by Quaternius, CC0 1.0 (no attribution required; credited in Settings → Credits). Modified: clothing shells, gear and faction colours added, 14 clips kept."
     },
     {
       "id": "props",
@@ -128,7 +128,7 @@
       "source": "https://sketchfab.com/3d-models/ar-15-3d-model-game-ready-rifle-asset-4b6a99c4b3fb4c6fa551f78d9cfce5d8",
       "sourceFile": "blender/vendor/ar15-ace3d/ar15_sketchfab.glb",
       "sourceSha256": "c88e3e851fdd7c10ff3d0e67e0b14274fc48486b0cf186205654f9e62639b393",
-      "attribution": "\"AR-15 3D Model \u2013 Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
+      "attribution": "\"AR-15 3D Model – Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
     },
     {
       "id": "a_reddot",
@@ -154,7 +154,7 @@
       "source": "https://sketchfab.com/3d-models/ar-15-3d-model-game-ready-rifle-asset-4b6a99c4b3fb4c6fa551f78d9cfce5d8",
       "sourceFile": "blender/vendor/ar15-ace3d/ar15_sketchfab.glb",
       "sourceSha256": "c88e3e851fdd7c10ff3d0e67e0b14274fc48486b0cf186205654f9e62639b393",
-      "attribution": "\"AR-15 3D Model \u2013 Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
+      "attribution": "\"AR-15 3D Model – Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
     },
     {
       "id": "a_vgrip",
@@ -169,7 +169,7 @@
       "source": "https://sketchfab.com/3d-models/ar-15-3d-model-game-ready-rifle-asset-4b6a99c4b3fb4c6fa551f78d9cfce5d8",
       "sourceFile": "blender/vendor/ar15-ace3d/ar15_sketchfab.glb",
       "sourceSha256": "c88e3e851fdd7c10ff3d0e67e0b14274fc48486b0cf186205654f9e62639b393",
-      "attribution": "\"AR-15 3D Model \u2013 Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
+      "attribution": "\"AR-15 3D Model – Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
     },
     {
       "id": "arms",
@@ -195,7 +195,7 @@
       "source": "https://sketchfab.com/3d-models/ar-15-3d-model-game-ready-rifle-asset-4b6a99c4b3fb4c6fa551f78d9cfce5d8",
       "sourceFile": "blender/vendor/ar15-ace3d/ar15_sketchfab.glb",
       "sourceSha256": "c88e3e851fdd7c10ff3d0e67e0b14274fc48486b0cf186205654f9e62639b393",
-      "attribution": "\"AR-15 3D Model \u2013 Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
+      "attribution": "\"AR-15 3D Model – Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
     },
     {
       "id": "w_lr50",
@@ -1297,8 +1297,8 @@
       "author": "Amal Kumar / Poly Haven",
       "source": "https://polyhaven.com/a/rusty_metal_04",
       "attribution": "\"Rusty Metal 04\" by Amal Kumar, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "40769a699c8023c8ff65ffce0e3e170dd12f74b3b57784e24eb20d3bf69fdc4d",
-      "bytes": 65654,
+      "sha256": "e07d1465d17cc96a5e2767bc953166adde9be1e538f756c13e97fe7de1c13dd6",
+      "bytes": 38580,
       "sourceTitle": "Rusty Metal 04",
       "generator": "tools/asset-manager/lib-materials.mjs: neutral 512 px detail map (WebP) from the scan"
     },
@@ -1311,8 +1311,8 @@
       "author": "Amal Kumar / Poly Haven",
       "source": "https://polyhaven.com/a/rusty_metal_04",
       "attribution": "\"Rusty Metal 04\" by Amal Kumar, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "9dfce7f578b8f4f6b691866f38cbc269ede4c0398438cd4b2d4477b922eb7136",
-      "bytes": 16230,
+      "sha256": "77c3cec817d12cc47ac17dc1792430cfbd743a55ef0715b44c6c55f541eeff6b",
+      "bytes": 6618,
       "sourceTitle": "Rusty Metal 04",
       "generator": "tools/asset-manager/lib-materials.mjs: neutral 512 px detail map (WebP) from the scan"
     },
@@ -1423,8 +1423,8 @@
       "author": "Rob Tuytel / Poly Haven",
       "source": "https://polyhaven.com/a/metal_plate_02",
       "attribution": "\"Metal Plate 02\" by Rob Tuytel, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "206b41ce894e5592cc38c8c6e6542d15939f82771e685314e98923f5f5a94aff",
-      "bytes": 30636,
+      "sha256": "6349a5e9612fa24be8fc97319e08fa6a9238f39a5043791a495d38ddcec5545a",
+      "bytes": 15616,
       "sourceTitle": "Metal Plate 02",
       "generator": "tools/asset-manager/lib-materials.mjs: neutral 512 px detail map (WebP) from the scan"
     },
@@ -1437,8 +1437,8 @@
       "author": "Rob Tuytel / Poly Haven",
       "source": "https://polyhaven.com/a/metal_plate_02",
       "attribution": "\"Metal Plate 02\" by Rob Tuytel, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "a3b07f4ad63246acfa4789700fd4949450c28a6acf92cecd2a92aac2a50411b4",
-      "bytes": 33120,
+      "sha256": "123cd543ab0b7d5ddabfc8d20a22c8d58a7743b46e116e30e0823b7ea52de5a5",
+      "bytes": 12400,
       "sourceTitle": "Metal Plate 02",
       "generator": "tools/asset-manager/lib-materials.mjs: neutral 512 px detail map (WebP) from the scan"
     },
@@ -1465,8 +1465,8 @@
       "author": "Rob Tuytel / Poly Haven",
       "source": "https://polyhaven.com/a/blue_metal_plate",
       "attribution": "\"Blue Metal Plate\" by Rob Tuytel, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "bbf66232dce5140150367dc094773f941fc1ed6da7af8af5f4c7a4e87727a4c6",
-      "bytes": 9242,
+      "sha256": "4b39149acf61f63e9e7a7d0f309a4d359d8ef1ff9c686366ab15645c48d02dcf",
+      "bytes": 2550,
       "sourceTitle": "Blue Metal Plate",
       "generator": "tools/asset-manager/lib-materials.mjs: neutral 512 px detail map (WebP) from the scan"
     },
@@ -1479,8 +1479,8 @@
       "author": "Rob Tuytel / Poly Haven",
       "source": "https://polyhaven.com/a/blue_metal_plate",
       "attribution": "\"Blue Metal Plate\" by Rob Tuytel, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "1c12594a21b7bbecc8a70a87b5dc785d95fd93d4f74d39eefeab09729ed15445",
-      "bytes": 4716,
+      "sha256": "2fb722cce02cd25d40460c578d61871dc98a66e4eafd10a0c0b3d0b490344775",
+      "bytes": 1832,
       "sourceTitle": "Blue Metal Plate",
       "generator": "tools/asset-manager/lib-materials.mjs: neutral 512 px detail map (WebP) from the scan"
     },
@@ -1549,8 +1549,8 @@
       "author": "Amal Kumar / Poly Haven",
       "source": "https://polyhaven.com/a/weathered_pvc_tank",
       "attribution": "\"Weathered Pvc Tank\" by Amal Kumar, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "75d12f2bad24a4c501544599be6acf4d4ce163ea335a0d402fe98c91087542ce",
-      "bytes": 1958,
+      "sha256": "60c0591f7e9a4364a31d5d19d3489d6258ddc76cdd8bbbf316a625f0f9314331",
+      "bytes": 1220,
       "sourceTitle": "Weathered Pvc Tank",
       "generator": "tools/asset-manager/lib-materials.mjs: neutral 512 px detail map (WebP) from the scan"
     },
@@ -1563,8 +1563,8 @@
       "author": "Amal Kumar / Poly Haven",
       "source": "https://polyhaven.com/a/weathered_pvc_tank",
       "attribution": "\"Weathered Pvc Tank\" by Amal Kumar, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "bf7a4fefdf5fc7ac5c77518607a8b0540a040aacd1335cd19628a34524dbabe9",
-      "bytes": 1290,
+      "sha256": "e86d5ad1b3e44051095d387f8617273a5aba83177c5f6df67ad574be2d386dac",
+      "bytes": 1034,
       "sourceTitle": "Weathered Pvc Tank",
       "generator": "tools/asset-manager/lib-materials.mjs: neutral 512 px detail map (WebP) from the scan"
     },

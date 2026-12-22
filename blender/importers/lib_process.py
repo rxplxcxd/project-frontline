@@ -13,6 +13,9 @@ For every downloaded model in .asset-cache/lib/<source>/<id>/ this
      detail), box-projects UVs in metres and bakes ambient occlusion into the vertex colours
   5. measures collision boxes (up to three stacked slabs) and writes a report
 
+Sets (several plants, rocks or kit pieces laid out side by side in one file; override "set") are
+split into variants: one object per piece, <libId>_v0, _v1, ... A set still counts as one asset.
+
 Output: .asset-cache/stage/<libId>.glb and .json. tools/asset-manager/optimize.mjs turns those
 into the files the game ships.
 
@@ -384,46 +387,35 @@ def colliders(ob):
     return [[round(v, 3) for v in b] for b in out], [round(float(v), 4) for v in (hi - lo)]
 
 
-def process(a, ov):
-    t0 = time.time()
-    lib = a["id"]
-    d = os.path.join(CACHE, "lib", a["source"], a["sourceId"])
-    meta = json.load(open(os.path.join(d, "meta.json")))
-    rep = {"id": lib, "source": a["source"], "sourceId": a["sourceId"], "fixes": [], "warnings": []}
-    src = os.path.join(d, meta["main"])
-    if src.endswith(".zip"):
-        zd = os.path.join(d, "unzipped")
-        with zipfile.ZipFile(src) as z:
-            if any(n.startswith("/") or ".." in n.split("/") for n in z.namelist()) or sum(i.file_size for i in z.infolist()) > 900e6:
-                raise RuntimeError("archive rejected: unsafe path or size")
-            z.extractall(zd)
-        src = next(os.path.join(r, f) for r, _, fs in os.walk(zd) for f in fs if f.endswith((".gltf", ".glb")))
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=src)
+def split_set(parts, opt):
+    """Groups parts whose footprints touch (within `gap` metres); largest groups first."""
+    gap = opt.get("gap", 0.004)
+    boxes = []
+    for me in parts:
+        co = np.empty(len(me.vertices) * 3, dtype=np.float32)
+        me.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        boxes.append([co.min(axis=0), co.max(axis=0)])
+    axes = {"xy": (0, 1), "xz": (0, 2), "xyz": (0, 1, 2)}[opt.get("plane", "xy")]
+    groups = [([i], b[0].copy(), b[1].copy()) for i, b in enumerate(boxes)]
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(groups)):
+            for j in range(len(groups) - 1, i, -1):
+                A, B = groups[i], groups[j]
+                if all(A[1][k] - gap <= B[2][k] and B[1][k] - gap <= A[2][k] for k in axes):
+                    groups[i] = (A[0] + B[0], np.minimum(A[1], B[1]), np.maximum(A[2], B[2]))
+                    groups.pop(j)
+                    merged = True
+    groups.sort(key=lambda g: -float(np.linalg.norm(g[2] - g[1])))
+    return [[parts[i] for i in g[0]] for g in groups[: opt.get("max", 6)]]
+
+
+def build(name, parts, ov, flat, rep, floor_ok):
+    """One finished object (base centre at the origin) from mesh parts."""
     sc = bpy.context.scene
-    rep["animations"] = len(bpy.data.actions)
-    for act in list(bpy.data.actions):
-        bpy.data.actions.remove(act)
-    dg = bpy.context.evaluated_depsgraph_get()
-    drop_rx = re.compile(ov["drop"], re.I) if ov.get("drop") else None
-    parts, helpers = [], []
-    for ob in list(sc.objects):
-        if ob.type != "MESH" or not ob.data.polygons:
-            continue
-        if HELPER.search(ob.name) or (drop_rx and (drop_rx.search(ob.name) or any(m and drop_rx.search(m.name) for m in ob.data.materials))):
-            helpers.append(ob.name)
-            continue
-        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), depsgraph=dg)
-        me.transform(ob.matrix_world)
-        if ob.matrix_world.determinant() < 0:
-            me.flip_normals()
-        parts.append(me)
-    if helpers:
-        rep["fixes"].append(f"{len(helpers)} helper objects dropped: {', '.join(helpers[:4])}")
-    if not parts:
-        raise RuntimeError("no mesh geometry")
-    for ob in list(sc.objects):
-        bpy.data.objects.remove(ob)
+    bpy.ops.object.select_all(action="DESELECT")
     obs = []
     for me in parts:
         ob = bpy.data.objects.new("part", me)
@@ -444,11 +436,11 @@ def process(a, ov):
     if len(obs) > 1:
         bpy.ops.object.join()
     ob = bpy.context.view_layer.objects.active
-    ob.name = ob.data.name = lib
+    ob.name = ob.data.name = name
     me = ob.data
     rep["trianglesSource"] = sum(len(p.vertices) - 2 for p in me.polygons)
     rep["verticesSource"] = len(me.vertices)
-    rep["partsJoined"] = len(obs)
+    rep["partsJoined"] = len(parts)
     repair(me, rep)
     # orientation and size
     M = Matrix.Identity(4)
@@ -461,40 +453,115 @@ def process(a, ov):
     me.vertices.foreach_get("co", co)
     co = co.reshape(-1, 3)
     dims = co.max(axis=0) - co.min(axis=0)
-    if ov.get("size"):
-        s = ov["size"] / float(dims.max())
+    s = ov.get("scale") or (ov["size"] / float(dims.max()) if ov.get("size") else None)
+    if s:
         me.transform(Matrix.Scale(s, 4))
         rep["scaleApplied"] = round(s, 5)
         co *= s
-        dims = dims * s
     mn, mx = co.min(axis=0), co.max(axis=0)
     me.transform(Matrix.Translation((-(mn[0] + mx[0]) / 2, -(mn[1] + mx[1]) / 2, -mn[2])))
     me.update()
-    textured = any(m and m.node_tree and any(n.type == "TEX_IMAGE" for n in m.node_tree.nodes) for m in me.materials)
+    if flat:
+        flat_to_library(ob, rep, ov.get("floor", floor_ok))
+    else:
+        if no_uv:
+            rep["warnings"].append(f"{no_uv} of {len(parts)} parts have no UVs (plain-colour parts)")
+        while me.color_attributes:
+            me.color_attributes.remove(me.color_attributes[0])
+        rep["materialsBefore"] = len({p.material_index for p in me.polygons})
+    rep["colliders"], rep["dims"] = colliders(ob)
+    me.calc_loop_triangles()
+    rep["triangles"] = len(me.loop_triangles)
+    return ob
+
+
+def process(a, ov):
+    t0 = time.time()
+    lib = a["id"]
+    d = os.path.join(CACHE, "lib", a["source"], a["sourceId"])
+    meta = json.load(open(os.path.join(d, "meta.json")))
+    rep = {"id": lib, "source": a["source"], "sourceId": a["sourceId"], "fixes": [], "warnings": []}
+    src = os.path.join(d, meta["main"])
+    if src.endswith(".zip"):
+        zd = os.path.join(d, "unzipped")
+        with zipfile.ZipFile(src) as z:
+            if any(n.startswith("/") or ".." in n.split("/") for n in z.namelist()) or sum(i.file_size for i in z.infolist()) > 900e6:
+                raise RuntimeError("archive rejected: unsafe path or size")
+            z.extractall(zd)
+        src = next(os.path.join(r, f) for r, _, fs in os.walk(zd) for f in fs if f.endswith((".gltf", ".glb")))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=src, disable_bone_shape=True)
+    sc = bpy.context.scene
+    rep["animations"] = len(bpy.data.actions)
+    for act in list(bpy.data.actions):
+        bpy.data.actions.remove(act)
+    dg = bpy.context.evaluated_depsgraph_get()
+    drop_rx = re.compile(ov["drop"], re.I) if ov.get("drop") else None
+    has_lod0 = any(re.search(r"_LOD0\b", ob.name, re.I) for ob in sc.objects)
+    parts, helpers = [], []
+    for ob in list(sc.objects):
+        if ob.type != "MESH" or not ob.data.polygons:
+            continue
+        lower_lod = has_lod0 and re.search(r"_LOD[1-9]\b", ob.name, re.I)
+        if lower_lod or HELPER.search(ob.name) or (drop_rx and (drop_rx.search(ob.name) or any(m and drop_rx.search(m.name) for m in ob.data.materials))):
+            helpers.append(ob.name)
+            continue
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), depsgraph=dg)
+        me.transform(ob.matrix_world)
+        if ob.matrix_world.determinant() < 0:
+            me.flip_normals()
+        parts.append(me)
+    if helpers:
+        rep["fixes"].append(f"{len(helpers)} helper or lower-LOD objects dropped: {', '.join(helpers[:4])}")
+    if not parts:
+        raise RuntimeError("no mesh geometry")
+    for ob in list(sc.objects):
+        bpy.data.objects.remove(ob)
+    textured = any(m and m.node_tree and any(n.type == "TEX_IMAGE" for n in m.node_tree.nodes) for me in parts for m in me.materials)
     miss = [i.name for i in bpy.data.images if i.source == "FILE" and not i.packed_file and not (i.filepath and os.path.exists(bpy.path.abspath(i.filepath)))]
     if miss:
         rep["warnings"].append(f"missing textures: {', '.join(miss[:3])}")
     rep["textures"] = [[i.name, i.size[0], i.size[1]] for i in bpy.data.images if i.size[0]]
     flat = a["source"] == "3dassets" or not textured or ov.get("flat")
     rep["flat"] = bool(flat)
-    if flat:
-        flat_to_library(ob, rep, ov.get("floor", True))
-    else:
-        if no_uv:
-            rep["warnings"].append(f"{no_uv} of {len(obs)} parts have no UVs (plain-colour parts)")
-        while me.color_attributes:
-            me.color_attributes.remove(me.color_attributes[0])
-        used = {p.material_index for p in me.polygons}
-        for i, m in enumerate(me.materials):
-            if m:
-                m.name = f"x_{lib}_{i}"
-        rep["materialsBefore"] = len(used)
-    rep["colliders"], rep["dims"] = colliders(ob)
-    ob.select_set(True)
+    groups = split_set(parts, ov["set"]) if "set" in ov else [parts]
+    if "set" in ov:
+        rep["fixes"].append(f"set split into {len(groups)} variants")
+    obs, variants = [], []
+    totals = {k: 0 for k in ("trianglesSource", "verticesSource", "partsJoined", "weldedVertices", "shells", "openEdges", "nonManifoldEdges", "triangles")}
+    fixes = {}
+    for i, g in enumerate(groups):
+        name = f"{lib}_v{i}" if len(groups) > 1 else lib
+        r = {"fixes": [], "warnings": []}
+        ob = build(name, g, ov, flat, r, i == 0 and len(groups) == 1)
+        obs.append(ob)
+        for f in r["fixes"]:
+            n, _, what = f.partition(" ")
+            if n.isdigit():
+                fixes[what] = fixes.get(what, 0) + int(n)
+            else:
+                fixes[f] = None
+        rep["warnings"] += r["warnings"]
+        for k in totals:
+            totals[k] += r.get(k, 0)
+        for k in ("materialsBefore", "library", "aoMean", "scaleApplied"):
+            if k in r:
+                rep[k] = r[k]
+        variants.append({"name": name, "dims": r["dims"], "colliders": r["colliders"]})
+    rep["fixes"] += [w if n is None else f"{n} {w}" for w, n in fixes.items()]
+    rep.update(totals)
+    if not flat:
+        for i, m in enumerate(bpy.data.materials):
+            m.name = f"x_{lib}_{i}"
+    big = max(variants, key=lambda v: max(v["dims"]))
+    rep["dims"], rep["colliders"] = big["dims"], big["colliders"]
+    if len(variants) > 1:
+        rep["variants"] = variants
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in obs:
+        ob.select_set(True)
     out = os.path.join(STAGE, lib + ".glb")
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_yup=True, export_apply=False, export_animations=False, export_skins=False, export_morph=False, export_image_format="AUTO", export_vertex_color="ACTIVE" if flat else "NONE", export_tangents=False, export_extras=False, export_cameras=False, export_lights=False)
-    me.calc_loop_triangles()
-    rep["triangles"] = len(me.loop_triangles)
     rep["seconds"] = round(time.time() - t0, 2)
     return rep
 

@@ -825,7 +825,8 @@ export function buildSettingsRows(
           h('a', { href: c.url, target: '_blank', rel: 'noopener' }, 'source'),
           h('div', { class: 'muted' }, `Used for: ${c.use}. Changes: ${c.changes}`),
         )),
-        h('p', { class: 'muted' }, 'Engine: Babylon.js (Apache-2.0), Havok physics (MIT), Colyseus (MIT). Full list: content/ASSET_LICENSES.md in the repository.'),
+        libraryCredits(),
+        h('p', { class: 'muted' }, 'Engine: Babylon.js (Apache-2.0), Havok physics (MIT), Colyseus (MIT). Full lists: content/ASSET_LICENSES.md and documentation/ASSET_LICENSE_MANIFEST.md in the repository.'),
       ));
       break;
     case 'access':
@@ -844,6 +845,26 @@ export function buildSettingsRows(
       rows.appendChild(h('div', { class: 'shop-note', style: { marginTop: '14px' } }, 'Offline progress lives only in this browser (localStorage). Online accounts and cloud saves are planned; see docs/SECURITY.md for the authentication design.'));
       break;
   }
+}
+
+/** Attributions of the model library. The list is long, so it loads when the page is opened. */
+function libraryCredits(): HTMLElement {
+  const list = h('div', {}, h('p', { class: 'muted' }, 'Loading…'));
+  import('../content/libCredits.json')
+    .then((m) => {
+      const by = LICENSE_URL['CC BY 4.0'];
+      list.replaceChildren(
+        ...(m.default as [string, string, string][]).map(([title, author, url]) =>
+          h('div', { class: 'credit' }, h('b', {}, title), ' by ', h('span', {}, author), ' · ', h('a', { href: by, target: '_blank', rel: 'noopener' }, 'CC BY 4.0'), ' · ', h('a', { href: url, target: '_blank', rel: 'noopener' }, 'source')),
+        ),
+      );
+    })
+    .catch(() => list.replaceChildren(h('p', { class: 'muted' }, 'The list could not be loaded. It is also in documentation/ASSET_LICENSE_MANIFEST.md.')));
+  return h('div', {},
+    h('h3', {}, 'Model library'),
+    h('p', { class: 'muted' }, 'Furniture, vehicles, tools, plants and equipment around the maps. Public domain (CC0) models come from Poly Haven and 3dassets.dev (AI-generated). The models below are used under CC BY 4.0. Changes to all of them: rescaled, geometry reduced and cleaned, textures resized, a lighter version for distance added.'),
+    list,
+  );
 }
 
 /** Camera comfort: three presets and the single values behind them. */

@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 export const CACHE = join(ROOT, '.asset-cache');
 export const DB_PATH = join(ROOT, 'content/asset-library.json');
-export const UA = 'project-frontline-asset-manager/0.1 (+https://github.com/rxplxcxd/project-frontline)';
+/** A plain client name: requests to other services carry no project or owner details. */
+export const UA = 'game-asset-manager/0.1';
 
 export const STATUSES = ['candidate', 'downloaded', 'accepted', 'integrated', 'deferred', 'rejected'];
 
@@ -66,19 +67,23 @@ let lastCall = 0;
 
 /** fetch with a generic user agent, a small gap between calls and retries on 429/5xx. */
 export async function politeFetch(url, opts = {}, gapMs = 350) {
+  let limited = 0;
   for (let attempt = 0; attempt < 4; attempt++) {
     const wait = lastCall + gapMs - Date.now();
     if (wait > 0) await sleep(wait);
     lastCall = Date.now();
     const r = await fetch(url, { ...opts, headers: { 'User-Agent': UA, ...(opts.headers ?? {}) } });
     if (r.status === 429 || r.status >= 500) {
-      const ra = Number(r.headers.get('retry-after')) || 2 ** attempt * 2;
+      if (r.status === 429) limited++;
+      const ra = Number(r.headers.get('retry-after')) || (r.status === 429 ? 15 * 2 ** attempt : 2 ** attempt * 2);
       await sleep(ra * 1000);
       continue;
     }
     return r;
   }
-  throw new Error(`gave up on ${url}`);
+  const e = new Error(`gave up on ${url}`);
+  e.rateLimited = limited === 4;
+  throw e;
 }
 
 export async function download(url, dest, opts = {}) {

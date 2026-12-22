@@ -2,7 +2,7 @@
  * Renders library models with the game's own loader and materials. Driven by
  * tools/asset-manager/preview.mjs (contact sheets, load check of every file).
  */
-import { Color3, Color4, Constants, DirectionalLight, DynamicTexture, Engine, FreeCamera, HemisphericLight, ImageProcessingConfiguration, Mesh, MeshBuilder, ReflectionProbe, Scene, StandardMaterial, Vector3, Viewport } from '../src/engine/babylon';
+import { Color3, Color4, Constants, DirectionalLight, DynamicTexture, Engine, FreeCamera, HemisphericLight, ImageProcessingConfiguration, Mesh, MeshBuilder, ReflectionProbe, Scene, StandardMaterial, Vector3, VertexBuffer, Viewport } from '../src/engine/babylon';
 import { LibLoader, LibMaterials } from '../src/engine/libAssets';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
@@ -54,11 +54,26 @@ scene.activeCameras = cams;
 async function show(id: string, lod = 0): Promise<{ png: string; tris: number; draws: number; dims: number[] } | { error: string }> {
   const m = await loader.load(id);
   if (!m) return { error: 'did not load' };
-  const parts = lod && m.lod1.length ? m.lod1 : m.lod0;
+  const parts = m.variants.flatMap((v) => (lod && v.lod1.length ? v.lod1 : v.lod0));
+  // variants of a set stand next to each other
+  let at = 0;
+  const offs = new Map<unknown, number>();
+  if (m.variants.length > 1)
+    for (const v of m.variants) {
+      let lo = 1e9, hi = -1e9;
+      for (const p of v.lod0) {
+        p.mesh.refreshBoundingInfo();
+        const b = p.mesh.getBoundingInfo().boundingBox;
+        lo = Math.min(lo, b.minimum.x);
+        hi = Math.max(hi, b.maximum.x);
+      }
+      for (const p of [...v.lod0, ...v.lod1]) offs.set(p, at - lo);
+      at += (hi - lo) * 1.08;
+    }
   const min = new Vector3(1e9, 1e9, 1e9), max = new Vector3(-1e9, -1e9, -1e9);
   for (const p of parts) {
     p.mesh.setEnabled(true);
-    p.mesh.position.y = 0;
+    p.mesh.position.set(offs.get(p) ?? 0, 0, 0);
     p.mesh.computeWorldMatrix(true);
     p.mesh.refreshBoundingInfo();
     const b = p.mesh.getBoundingInfo().boundingBox;
@@ -79,7 +94,25 @@ async function show(id: string, lod = 0): Promise<{ png: string; tris: number; d
   const png = canvas.toDataURL('image/jpeg', 0.9);
   for (const p of parts) p.mesh.setEnabled(false);
   // models are looked at once: free the textures again
-  for (const p of [...m.lod0, ...m.lod1]) p.mesh.dispose(false, p.cls === null);
+  for (const v of m.variants) for (const p of [...v.lod0, ...v.lod1]) p.mesh.dispose(false, p.cls === null);
   return { png, tris: Math.round(m.triangles), draws: parts.length, dims: [max.x - min.x, max.y - min.y, max.z - min.z].map((v) => +v.toFixed(3)) };
 }
-Object.assign(window, { showAsset: show, ready: true, glError: () => engine._gl.getError(), Constants });
+/** Triangles whose winding agrees with their normals, per part (tools/debug/lib-winding.mjs). */
+async function winding(id: string): Promise<string[]> {
+  const m = await loader.load(id);
+  if (!m) return ['did not load'];
+  return m.variants.flatMap((v) => v.lod0).map(({ mesh, cls }) => {
+    const P = mesh.getVerticesData(VertexBuffer.PositionKind)!, N = mesh.getVerticesData(VertexBuffer.NormalKind)!, I = mesh.getIndices()!;
+    let agree = 0, against = 0;
+    for (let i = 0; i < I.length; i += 3) {
+      const [a, b, c] = [I[i]! * 3, I[i + 1]! * 3, I[i + 2]! * 3] as [number, number, number];
+      const at = (A: ArrayLike<number>, o: number) => new Vector3(A[o], A[o + 1], A[o + 2]);
+      const g = Vector3.Cross(at(P, b).subtract(at(P, a)), at(P, c).subtract(at(P, a)));
+      if (Vector3.Dot(g, at(N, a).add(at(N, b)).add(at(N, c))) > 0) agree++;
+      else against++;
+    }
+    return `${cls ?? 'own'}: mesh side ${mesh.sideOrientation}, material side ${mesh.material?.sideOrientation}, culling ${mesh.material?.backFaceCulling}, winding along normal ${agree}, against ${against}`;
+  });
+}
+
+Object.assign(window, { winding, showAsset: show, ready: true, glError: () => engine._gl.getError(), Constants });

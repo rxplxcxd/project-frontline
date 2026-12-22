@@ -10,7 +10,7 @@
  * (<id>_lod1) in the same file. Textures become WebP; geometry is quantised and packed with
  * meshopt. A report line per asset goes to .asset-cache/stage/<id>.opt.json.
  */
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Logger, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -58,6 +58,113 @@ function simplifyTo(doc, prims, target, error) {
   return triCount(prims);
 }
 
+/** One primitive per material. */
+function joinByMaterial(mesh) {
+  const byMat = new Map();
+  for (const p of mesh.listPrimitives()) (byMat.get(p.getMaterial()) ?? byMat.set(p.getMaterial(), []).get(p.getMaterial())).push(p);
+  for (const list of byMat.values()) {
+    if (list.length < 2) continue;
+    try {
+      const j = joinPrimitives(list);
+      for (const p of list) (mesh.removePrimitive(p), p.dispose());
+      mesh.addPrimitive(j);
+    } catch { /* different attributes: stays separate */ }
+  }
+}
+
+/**
+ * Opacity: joins separate alpha maps (Poly Haven) with the colour texture and gives every
+ * see-through material the cheapest mode that looks right. Blending needs sorting and writes no
+ * depth, so whole bodies that are only nominally transparent turn opaque or cut-out.
+ */
+async function opacity(doc, a, dir) {
+  const root = doc.getRoot();
+  const texDir = dir && join(dir, 'textures');
+  const maps = texDir && existsSync(texDir) ? readdirSync(texDir).filter((f) => /_(alpha|opacity)_1k\.(png|jpg)$/i.test(f)) : [];
+  const joined = new Map();
+  for (const m of root.listMaterials()) {
+    if (m.getName().startsWith('lib_')) continue;
+    const clear = m.getExtension('KHR_materials_transmission')?.getTransmissionTexture();
+    const t = m.getBaseColorTexture();
+    if (!t) continue;
+    const stem = (t.getName() || t.getURI()).split('/').pop().replace(/_diff.*$/i, '');
+    const map = maps.find((f) => f.replace(/_(alpha|opacity)_1k\..*$/i, '') === stem);
+    if (m.getAlphaMode() === 'OPAQUE' && !clear && !map) continue; // some sources call cut-out leaves opaque, so the map decides
+    const img = Buffer.from(t.getImage());
+    let alpha = null;
+    if (map) {
+      if (!joined.has(t)) {
+        const { width, height } = await sharp(img).metadata();
+        const grey = await sharp(join(texDir, map)).greyscale().extractChannel(0).resize(width, height, { fit: 'fill' }).raw({ depth: 'uchar' }).toBuffer(); // the maps are 16 bit
+        // two steps: sharp would drop the joined channel if both ran in one pipeline
+        const rgb = await sharp(img).removeAlpha().raw({ depth: 'uchar' }).toBuffer();
+        const png = await sharp(rgb, { raw: { width, height, channels: 3 } }).joinChannel(grey, { raw: { width, height, channels: 1 } }).png({ compressionLevel: 3 }).toBuffer();
+        joined.set(t, doc.createTexture(`${stem}_cut`).setImage(png).setMimeType('image/png'));
+      }
+      m.setBaseColorTexture(joined.get(t));
+      alpha = await alphaUsed(root, m, joined.get(t));
+    } else {
+      const meta = await sharp(img).metadata();
+      if (meta.hasAlpha) alpha = await alphaUsed(root, m, t);
+    }
+    const f = m.getBaseColorFactor()[3];
+    const plant = /^Nature|^Food/i.test(a.group);
+    if (!alpha) {
+      if (f > 0.95) m.setAlphaMode('OPAQUE');
+      continue;
+    }
+    if (clear) { if (alpha.mean < 0.97) m.setAlphaMode('BLEND'); continue; }
+    const cut = alpha.low + alpha.high > 0.9; // almost only fully clear and fully solid texels
+    if (alpha.high > 0.985 && alpha.low < 0.005) m.setAlphaMode('OPAQUE');
+    else if (plant || (cut && f > 0.95)) m.setAlphaMode('MASK').setAlphaCutoff(0.4);
+    else if (alpha.high > 0.75) m.setAlphaMode('MASK').setAlphaCutoff(0.5);
+    else m.setAlphaMode('BLEND');
+  }
+}
+
+/** Opacity of the texels a material really uses, weighted by surface area. */
+async function alphaUsed(root, m, t) {
+  const { data, info } = await sharp(Buffer.from(t.getImage())).ensureAlpha().extractChannel(3).raw({ depth: 'uchar' }).toBuffer({ resolveWithObject: true });
+  let sum = 0, low = 0, high = 0, w = 0;
+  const [p0, p1, p2] = [[], [], []], [u0, u1, u2] = [[], [], []];
+  for (const p of root.listMeshes().flatMap((x) => x.listPrimitives()).filter((p) => p.getMaterial() === m)) {
+    const I = p.getIndices(), P = p.getAttribute('POSITION'), U = p.getAttribute(`TEXCOORD_${m.getBaseColorTextureInfo()?.getTexCoord() ?? 0}`);
+    if (!U) continue;
+    const n = (I?.getCount() ?? P.getCount()) / 3, step = Math.max(1, Math.floor(n / 4000));
+    for (let i = 0; i < n; i += step) {
+      const [a, b, c] = [0, 1, 2].map((j) => (I ? I.getScalar(i * 3 + j) : i * 3 + j));
+      P.getElement(a, p0); P.getElement(b, p1); P.getElement(c, p2);
+      U.getElement(a, u0); U.getElement(b, u1); U.getElement(c, u2);
+      const e = [0, 1, 2].map((x) => p1[x] - p0[x]), g = [0, 1, 2].map((x) => p2[x] - p0[x]);
+      const area = Math.hypot(e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]) / 7;
+      for (const [r, s] of [[1 / 3, 1 / 3], [0.6, 0.2], [0.2, 0.6], [0.2, 0.2], [0.45, 0.45], [0.1, 0.45], [0.45, 0.1]]) {
+        const u = u0[0] * (1 - r - s) + u1[0] * r + u2[0] * s, v = u0[1] * (1 - r - s) + u1[1] * r + u2[1] * s;
+        const x = Math.min(info.width - 1, Math.floor((u - Math.floor(u)) * info.width)), y = Math.min(info.height - 1, Math.floor((v - Math.floor(v)) * info.height));
+        const al = data[y * info.width + x] / 255;
+        sum += al * area;
+        w += area;
+        if (al < 0.1) low += area;
+        if (al > 0.9) high += area;
+      }
+    }
+  }
+  return w ? { mean: sum / w, low: low / w, high: high / w } : null;
+}
+
+/** Real refraction is too expensive for props: clear glass becomes a thin blended surface. */
+function glassFromTransmission(root) {
+  for (const m of root.listMaterials()) {
+    const t = m.getExtension('KHR_materials_transmission');
+    if (!t) continue;
+    // a transmission texture means "partly glass": without a mask that part stays opaque
+    if (t.getTransmissionFactor() > 0.3 && !t.getTransmissionTexture()) {
+      const c = m.getBaseColorFactor();
+      m.setAlphaMode('BLEND').setBaseColorFactor([c[0], c[1], c[2], Math.max(0.16, 1 - t.getTransmissionFactor() * 0.8)]).setRoughnessFactor(Math.min(0.15, m.getRoughnessFactor())).setMetallicFactor(0);
+    }
+    for (const e of ['KHR_materials_transmission', 'KHR_materials_volume', 'KHR_materials_ior']) m.setExtension(e, null);
+  }
+}
+
 let done = 0, bad = 0, bytes = 0;
 const t0 = Date.now();
 for (const [i, a] of plan.entries()) {
@@ -73,49 +180,52 @@ for (const [i, a] of plan.entries()) {
     const root = doc.getRoot();
     const dim = Math.max(...rep.dims);
     const B = { ...budget(a, dim), ...(overrides[a.id]?.budget ?? {}) };
-    await doc.transform(dedup());
-    const mesh = root.listMeshes()[0];
+    // names matter: lib_paint and lib_glass are equal in every other property
+    await doc.transform(dedup({ keepUniqueNames: true }));
+    const meshes = root.listMeshes();
+    const single = meshes.length === 1;
     const texBefore = root.listTextures().map((t) => t.getSize());
-    const merged = rep.flat ? 0 : await atlasMaterials(doc, mesh, dim < 0.35 ? 512 : 1024);
+    // a source can mark a solid body as glass by mistake
+    for (const m of root.listMaterials()) if (overrides[a.id]?.opaque?.some((x) => m.getName().endsWith(x))) m.setAlphaMode('OPAQUE').setExtension('KHR_materials_transmission', null);
+    await opacity(doc, a, join(CACHE, 'lib', a.source, a.sourceId));
+    glassFromTransmission(root);
+    const merged = rep.flat || !single ? 0 : await atlasMaterials(doc, meshes[0], dim < 0.35 ? 512 : 1024);
     if (merged) B.tex = Math.max(B.tex, dim < 0.35 ? 512 : 1024);
     await doc.transform(weld());
-    // one primitive per material
-    const byMat = new Map();
-    for (const p of mesh.listPrimitives()) (byMat.get(p.getMaterial()) ?? byMat.set(p.getMaterial(), []).get(p.getMaterial())).push(p);
-    for (const list of byMat.values()) {
-      if (list.length < 2) continue;
-      try {
-        const j = joinPrimitives(list);
-        for (const p of list) (mesh.removePrimitive(p), p.dispose());
-        mesh.addPrimitive(j);
-      } catch { /* different attributes: stays separate */ }
-    }
     for (const m of root.listMaterials()) {
-      // cut-out leaves instead of sorted transparency; glass keeps blending
-      if (m.getAlphaMode() === 'BLEND' && m.getBaseColorTexture() && /^Nature|^Food|fabric|leaf|leaves|hair|grass/i.test(a.group + m.getName())) m.setAlphaMode('MASK').setAlphaCutoff(0.4);
       m.setEmissiveFactor(m.getEmissiveFactor().map((v) => Math.min(1, v)));
     }
-    const prims = mesh.listPrimitives();
-    const before = Math.round(triCount(prims));
-    // flat models are precise boxes: keep the error small there; scans can lose more
-    let lod0 = simplifyTo(doc, prims, B.tris, rep.flat ? 0.004 : 0.01);
-    if (lod0 > B.tris * 1.6) lod0 = simplifyTo(doc, prims, B.tris * 1.3, 0.03);
-    let lod1 = 0;
-    if (lod0 > 700) {
+    let before = 0, lod0 = 0, lod1 = 0, primCount = 0;
+    for (const mesh of meshes) {
+      const v = rep.variants?.find((x) => x.name === mesh.getName());
+      const name = v?.name ?? a.id;
+      const limit = overrides[a.id]?.budget?.tris ?? (v ? budget(a, Math.max(...v.dims)).tris : B.tris);
+      joinByMaterial(mesh);
+      const prims = mesh.listPrimitives();
+      primCount += prims.length;
+      before += triCount(prims);
+      // flat models are precise boxes: keep the error small there; scans can lose more
+      let t0 = simplifyTo(doc, prims, limit, rep.flat ? 0.004 : 0.01);
+      if (t0 > limit * 1.6) t0 = simplifyTo(doc, prims, limit * 1.3, 0.03);
+      lod0 += t0;
       const node = root.listNodes().find((nd) => nd.getMesh() === mesh);
-      const m2 = doc.createMesh(`${a.id}_lod1`);
-      for (const p of prims) {
-        const q = p.clone();
-        for (const s of q.listSemantics()) q.setAttribute(s, q.getAttribute(s).clone());
-        if (q.getIndices()) q.setIndices(q.getIndices().clone());
-        m2.addPrimitive(q);
+      if (t0 > 700) {
+        const m2 = doc.createMesh(`${name}_lod1`);
+        for (const p of prims) {
+          const q = p.clone();
+          for (const s of q.listSemantics()) q.setAttribute(s, q.getAttribute(s).clone());
+          if (q.getIndices()) q.setIndices(q.getIndices().clone());
+          m2.addPrimitive(q);
+        }
+        const t1 = simplifyTo(doc, m2.listPrimitives(), Math.max(160, t0 * 0.22), 0.06);
+        if (t1 < t0 * 0.7) {
+          root.listScenes()[0].addChild(doc.createNode(`${name}_lod1`).setMesh(m2).setTranslation(node?.getTranslation() ?? [0, 0, 0]));
+          lod1 += t1;
+        } else m2.dispose();
       }
-      lod1 = simplifyTo(doc, m2.listPrimitives(), Math.max(160, lod0 * 0.22), 0.06);
-      if (lod1 < lod0 * 0.7) root.listScenes()[0].addChild(doc.createNode(`${a.id}_lod1`).setMesh(m2).setTranslation(node?.getTranslation() ?? [0, 0, 0]));
-      else { m2.dispose(); lod1 = 0; }
+      node?.setName(name);
+      mesh.setName(name);
     }
-    root.listNodes().find((nd) => nd.getMesh() === mesh)?.setName(a.id);
-    mesh.setName(a.id);
     if (root.listTextures().length) {
       // several textured materials share the texel budget of one
       const sets = root.listMaterials().filter((m) => m.getBaseColorTexture()).length;
@@ -129,7 +239,7 @@ for (const [i, a] of plan.entries()) {
     root.getAsset().generator = 'Project Frontline asset library';
     const glb = await io.writeBinary(doc);
     writeFileSync(dst, glb);
-    const o = { id: a.id, bytes: glb.length, trianglesStage: before, triangles: Math.round(lod0), trianglesLod1: Math.round(lod1), vertices: getSceneVertexCount(root.listScenes()[0], 'upload'), materials: root.listMaterials().map((m) => m.getName()), textures: root.listTextures().map((t) => t.getSize()), texturesBefore: texBefore, atlasOf: merged, primitives: prims.length };
+    const o = { id: a.id, bytes: glb.length, trianglesStage: Math.round(before), triangles: Math.round(lod0), trianglesLod1: Math.round(lod1), vertices: getSceneVertexCount(root.listScenes()[0], 'upload'), materials: root.listMaterials().map((m) => m.getName()), textures: root.listTextures().map((t) => t.getSize()), texturesBefore: texBefore, atlasOf: merged, variants: meshes.length, primitives: primCount };
     writeFileSync(op, JSON.stringify(o));
     bytes += glb.length;
     done++;

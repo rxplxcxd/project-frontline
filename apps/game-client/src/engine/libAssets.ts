@@ -41,11 +41,11 @@ interface LibLook {
 
 /** How the shared materials look. Roughness and metallic scale the texture when there is one. */
 export const LIB_LOOK: Record<LibClass, LibLook> = {
-  metal: { tex: 'metal', metres: 0.8, roughness: 1, metallic: 1, bump: 0.35 },
-  darkmetal: { tex: 'darkmetal', metres: 0.7, roughness: 1, metallic: 0.85, bump: 0.5 },
+  metal: { tex: 'metal', metres: 0.8, roughness: 1, metallic: 1, bump: 0.2 },
+  darkmetal: { tex: 'darkmetal', metres: 0.7, roughness: 1, metallic: 0.85, bump: 0.22 },
   chrome: { roughness: 0.12, metallic: 1 },
-  paint: { tex: 'paint', metres: 1.1, roughness: 0.95, metallic: 1, bump: 0.5 },
-  plastic: { tex: 'plastic', metres: 0.6, roughness: 1, metallic: 0, bump: 0.5 },
+  paint: { tex: 'paint', metres: 1.1, roughness: 0.95, metallic: 1, bump: 0.18 },
+  plastic: { tex: 'plastic', metres: 0.6, roughness: 1, metallic: 0, bump: 0.3 },
   rubber: { tex: 'plastic', metres: 0.3, roughness: 1.6, metallic: 0, bump: 0.8 },
   wood: { tex: 'wood', metres: 0.9, roughness: 1, metallic: 0 },
   fabric: { tex: 'fabric', metres: 0.32, roughness: 1, metallic: 0, bump: 0.7 },
@@ -131,11 +131,17 @@ export interface LibPart {
   cls: LibClass | null;
 }
 
+export interface LibVariant {
+  lod0: LibPart[];
+  /** Empty when the variant has no light version. */
+  lod1: LibPart[];
+}
+
 export interface LibModel {
   id: string;
-  lod0: LibPart[];
-  /** Empty when the model has no light version. */
-  lod1: LibPart[];
+  /** One entry; sets (rocks, plants, kit pieces) have several. */
+  variants: LibVariant[];
+  /** All variants together. */
   triangles: number;
 }
 
@@ -160,11 +166,11 @@ export class LibLoader {
   private async fetch(id: string): Promise<LibModel | null> {
     try {
       const c = await LoadAssetContainerAsync(`${this.base}assets/lib/${id}.glb`, this.scene);
-      const out: LibModel = { id, lod0: [], lod1: [], triangles: 0 };
+      const out: LibModel = { id, variants: [], triangles: 0 };
       const own = new Set<Material>();
       for (const am of [...c.meshes]) {
         if (!(am instanceof Mesh) || !am.getTotalVertices()) continue;
-        const lod1 = this.under(am, `${id}_lod1`);
+        const [index, lod1] = this.slot(am, id);
         this.bake(am);
         const mat = am.material;
         const cls = mat?.name.startsWith('lib_') ? (mat.name.slice(4).split('.')[0] as LibClass) : null;
@@ -175,19 +181,24 @@ export class LibLoader {
           this.mats.tune(mat);
           for (const t of mat.getActiveTextures()) t.anisotropicFilteringLevel = Math.min(4, this.q.aniso);
         }
+        // four-channel vertex colours (baked occlusion) make the glTF loader treat a mesh as
+        // see-through: no depth writes, far sides drawn over near ones
+        am.hasVertexAlpha = false;
         am.name = `lib_${id}`;
         am.isPickable = false;
         am.parent = null;
         am.position.y = HIDDEN;
         am.setEnabled(false);
         this.scene.addMesh(am);
-        (lod1 ? out.lod1 : out.lod0).push({ mesh: am, cls: cls && LIB_LOOK[cls] ? cls : null });
+        const v = (out.variants[index] ??= { lod0: [], lod1: [] });
+        (lod1 ? v.lod1 : v.lod0).push({ mesh: am, cls: cls && LIB_LOOK[cls] ? cls : null });
         if (!lod1) out.triangles += (am.getTotalIndices() || am.getTotalVertices()) / 3;
       }
       for (const m of c.materials) if (own.has(m)) this.scene.addMaterial(m);
       for (const m of [...c.materials]) if (!own.has(m)) m.dispose(false, false);
       for (const n of [...c.transformNodes]) n.dispose(true);
-      if (!out.lod0.length) throw new Error('no meshes');
+      out.variants = out.variants.filter((v) => v?.lod0.length);
+      if (!out.variants.length) throw new Error('no meshes');
       return out;
     } catch (e) {
       this.failed.add(id);
@@ -196,9 +207,13 @@ export class LibLoader {
     }
   }
 
-  private under(m: AbstractMesh, name: string): boolean {
-    for (let n: { name: string; parent: unknown } | null = m; n; n = n.parent as typeof n) if (n.name === name || n.name.startsWith(name + '_primitive')) return true;
-    return false;
+  /** Which variant and level of detail a mesh belongs to, from its node: <id>[_v2][_lod1]. */
+  private slot(m: AbstractMesh, id: string): [number, boolean] {
+    for (let n: { name: string; parent: unknown } | null = m; n; n = n.parent as typeof n) {
+      const r = n.name.startsWith(id) ? /^(?:_v(\d+))?(_lod1)?(?:_primitive\d+)?$/.exec(n.name.slice(id.length)) : null;
+      if (r) return [Number(r[1] ?? 0), !!r[2]];
+    }
+    return [0, false];
   }
 
   /** World transform (quantisation scale, handedness) into plain float vertices. */
@@ -212,7 +227,7 @@ export class LibLoader {
   }
 
   dispose(): void {
-    for (const p of this.models.values()) void p.then((m) => m && [...m.lod0, ...m.lod1].forEach((x) => x.mesh.dispose(false, x.cls === null)));
+    for (const p of this.models.values()) void p.then((m) => m && m.variants.forEach((v) => [...v.lod0, ...v.lod1].forEach((x) => x.mesh.dispose(false, x.cls === null))));
     this.models.clear();
     this.mats.dispose();
   }

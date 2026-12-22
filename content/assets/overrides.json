@@ -1,0 +1,1396 @@
+{
+ "ph_adjustable_wrench": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_anthurium_botany_01": {
+  "set": {}
+ },
+ "ph_antique_estoc": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_antique_katana_01": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_bananas": {
+  "set": {}
+ },
+ "ph_bark_debris_01": {
+  "set": {}
+ },
+ "ph_baseball_bat": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_binder_notebook": {
+  "set": {}
+ },
+ "ph_bolt_cutters_01": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_brass_candleholders": {
+  "set": {}
+ },
+ "ph_brass_goblets": {
+  "set": {}
+ },
+ "ph_calathea_orbifolia_01": {
+  "set": {}
+ },
+ "ph_cheiridopsis_succulent": {
+  "set": {}
+ },
+ "ph_chemistry_set": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_chinese_cabinet": {
+  "scale": 0.74
+ },
+ "ph_chinese_commode": {
+  "scale": 0.42
+ },
+ "ph_classic_laptop": {
+  "scale": 0.6
+ },
+ "ph_compost_bags": {
+  "set": {}
+ },
+ "ph_cross_pein_hammer": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_crowbar_01": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_crystalline_iceplant": {
+  "set": {}
+ },
+ "ph_dandelion_01": {
+  "set": {}
+ },
+ "ph_digital_wrist_watch": {
+  "reject": "strap links lie apart in the source file"
+ },
+ "ph_dry_branches_medium_01": {
+  "set": {}
+ },
+ "ph_dry_quiver_leaf": {
+  "set": {}
+ },
+ "ph_exterior_aircon_unit": {
+  "set": {}
+ },
+ "ph_fern_02": {
+  "set": {}
+ },
+ "ph_fire_hydrant": {
+  "set": {}
+ },
+ "ph_fish_knife": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_flathead_screwdriver": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_flood_lights": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_flower_empodium": {
+  "set": {}
+ },
+ "ph_flower_gazania": {
+  "set": {}
+ },
+ "ph_flower_heliophila": {
+  "set": {}
+ },
+ "ph_flower_stinkkruid": {
+  "set": {}
+ },
+ "ph_flower_ursinia": {
+  "set": {}
+ },
+ "ph_food_ginger_01": {
+  "scale": 0.3
+ },
+ "ph_food_pears_asian_01": {
+  "set": {}
+ },
+ "ph_football": {
+  "set": {}
+ },
+ "ph_gothiccabinet_01": {
+  "scale": 0.85
+ },
+ "ph_grass_bermuda_01": {
+  "set": {}
+ },
+ "ph_hamburger_buns": {
+  "set": {}
+ },
+ "ph_hanging_picture_frame_01": {
+  "reject": "empty frame, black pane"
+ },
+ "ph_hanging_picture_frame_02": {
+  "reject": "empty frame, black pane"
+ },
+ "ph_hatchet": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_industrial_caged_sconce": {
+  "set": {
+   "max": 8
+  }
+ },
+ "ph_lantern_01": {
+  "opaque": [
+   "_10"
+  ]
+ },
+ "ph_long_life_food": {
+  "set": {}
+ },
+ "ph_machete": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_metal_trash_can": {
+  "set": {}
+ },
+ "ph_modular_airduct_circular_01": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_modular_airduct_rectangular_01": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_modular_chainlink_fence": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_modular_electric_cables": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_modular_electricity_poles": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_modular_factory_facade": {
+  "set": {
+   "max": 12,
+   "plane": "xz"
+  }
+ },
+ "ph_modular_fire_escape": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_modular_fort_01": {
+  "set": {
+   "max": 10
+  }
+ },
+ "ph_modular_industrial_pipes_01": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_modular_metal_gutter": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_modular_pipes": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_modular_pipes_plastic_01": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_modular_street_seating": {
+  "set": {}
+ },
+ "ph_modular_urban_apartments_facade": {
+  "set": {
+   "max": 12,
+   "plane": "xz"
+  }
+ },
+ "ph_moss_01": {
+  "set": {}
+ },
+ "ph_mounted_fluorescent_lights": {
+  "set": {}
+ },
+ "ph_namaqualand_boulders_01": {
+  "set": {}
+ },
+ "ph_namaqualand_rocks_01": {
+  "set": {}
+ },
+ "ph_namaqualand_stones_01": {
+  "set": {}
+ },
+ "ph_nettle_plant": {
+  "set": {}
+ },
+ "ph_office_notepads": {
+  "set": {}
+ },
+ "ph_old_military_crate": {
+  "set": {}
+ },
+ "ph_ornate_medieval_dagger": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_ornate_medieval_mace": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_ornate_war_hammer": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_pachira_aquatica_01": {
+  "set": {}
+ },
+ "ph_painted_wooden_cabinet_02": {
+  "scale": 0.82
+ },
+ "ph_painted_wooden_chair_02": {
+  "scale": 0.8
+ },
+ "ph_periwinkle_plant": {
+  "set": {}
+ },
+ "ph_picke_dirty_01": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_pine_roots": {
+  "set": {}
+ },
+ "ph_pipe_wrench": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_pliers": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_pocket_watch": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_postcard_set_01": {
+  "set": {
+   "max": 20,
+   "plane": "xyz"
+  }
+ },
+ "ph_ratchet_wrench": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_rock_moss_set_01": {
+  "set": {}
+ },
+ "ph_rock_moss_set_02": {
+  "set": {}
+ },
+ "ph_rollershutter_door": {
+  "set": {}
+ },
+ "ph_rollershutter_window_01": {
+  "set": {}
+ },
+ "ph_rollershutter_window_02": {
+  "set": {}
+ },
+ "ph_rollershutter_window_03": {
+  "set": {}
+ },
+ "ph_root_cluster_02": {
+  "set": {}
+ },
+ "ph_rubber_boots": {
+  "set": {
+   "gap": 0.09,
+   "max": 2
+  }
+ },
+ "ph_russian_food_cans_01": {
+  "set": {}
+ },
+ "ph_rusted_spade_01": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_screwdriver": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_screwdrivers_02": {
+  "set": {}
+ },
+ "ph_service_pistol": {
+  "set": {}
+ },
+ "ph_shrub_01": {
+  "set": {}
+ },
+ "ph_shrub_02": {
+  "set": {}
+ },
+ "ph_shrub_03": {
+  "set": {}
+ },
+ "ph_shrub_04": {
+  "set": {}
+ },
+ "ph_shrub_sorrel_01": {
+  "set": {
+   "max": 8
+  }
+ },
+ "ph_sledgehammer_01": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_spray_paint_bottles": {
+  "set": {}
+ },
+ "ph_spray_paint_bottles_02": {
+  "set": {}
+ },
+ "ph_standing_picture_frame_01": {
+  "reject": "empty frame, black pane"
+ },
+ "ph_standing_picture_frame_02": {
+  "reject": "empty frame, black pane"
+ },
+ "ph_stationery_supplies": {
+  "set": {
+   "max": 8,
+   "plane": "xyz"
+  }
+ },
+ "ph_steel_frame_shelves_01": {
+  "scale": 0.1
+ },
+ "ph_stick_grenade": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_tea_set_01": {
+  "set": {
+   "max": 8
+  }
+ },
+ "ph_throw_pillows_01": {
+  "set": {}
+ },
+ "ph_ukulele_01": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_vintage_crutches_01": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_vintage_hand_drill": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_vintage_microwave": {
+  "scale": 0.52
+ },
+ "ph_vintage_pocket_watch": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_vintage_suitcase": {
+  "set": {}
+ },
+ "ph_weed_plant_02": {
+  "set": {}
+ },
+ "ph_wild_rooibos_bush": {
+  "set": {}
+ },
+ "ph_wine_bottles_01": {
+  "set": {}
+ },
+ "ph_wooden_axe": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_wooden_axe_02": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_wooden_axe_03": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_wooden_barrels_01": {
+  "set": {}
+ },
+ "ph_wooden_hammer_01": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "ph_wooden_handle_saber": {
+  "rot": [
+   [
+    "x",
+    -90
+   ]
+  ]
+ },
+ "sf_10_lowpoly_muzzle_brakes_flash_sup": {
+  "size": 0.6,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_acog_scope": {
+  "size": 0.147,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_adaptive_combat_rifle": {
+  "size": 0.9,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_advanced_combat_optical_gunsight_g": {
+  "size": 0.147
+ },
+ "sf_agram_2000_submachine_gun": {
+  "size": 0.5,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_ak_7_62x39_muzzle_break": {
+  "size": 0.08
+ },
+ "sf_akm_assault_rifle_game_ready_model": {
+  "size": 0.88
+ },
+ "sf_akm_free_lowpoly": {
+  "size": 0.88
+ },
+ "sf_alfa_mod_4_riot": {
+  "size": 0.11
+ },
+ "sf_ar_15_game_ready": {
+  "size": 0.9
+ },
+ "sf_ar_15_mod": {
+  "size": 0.9
+ },
+ "sf_armalite_ar_10_t_battle_rifle": {
+  "size": 1.05
+ },
+ "sf_armeta_flip_v": {
+  "size": 0.16
+ },
+ "sf_b_t_spr_300": {
+  "size": 0.9
+ },
+ "sf_balaclava": {
+  "size": 0.27
+ },
+ "sf_bell_huey_helicopter": {
+  "size": 14.5
+ },
+ "sf_body_armor_flak_jacket": {
+  "size": 1.3
+ },
+ "sf_burned_out_cars": {
+  "size": 4.7
+ },
+ "sf_c17_plane_game_ready": {
+  "size": 53.0
+ },
+ "sf_cold_steel_recon_1_tanto_knife": {
+  "size": 0.24
+ },
+ "sf_combat_dirk": {
+  "size": 0.42
+ },
+ "sf_conquer_89_pickup_low_poly_model": {
+  "size": 5.22,
+  "rot": [
+   [
+    "y",
+    -90
+   ]
+  ]
+ },
+ "sf_crashed_abandoned_car_game_ready": {
+  "size": 4.6
+ },
+ "sf_crashed_abandoned_truck_game_ready": {
+  "size": 5.4
+ },
+ "sf_crimson_trace_cts_1550_red_dot_sig": {
+  "size": 0.048
+ },
+ "sf_cz_scorpion_evo_3_a1_model": {
+  "size": 0.67,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_desert_eagle": {
+  "size": 0.27
+ },
+ "sf_destroyed_jeep": {
+  "reject": "carries a real military star"
+ },
+ "sf_dtkp_suppressor_silencer_lowpoly_g": {
+  "size": 0.2
+ },
+ "sf_eotech_553": {
+  "size": 0.143
+ },
+ "sf_eotech_exps3_0_holographic_weapon": {
+  "size": 0.095
+ },
+ "sf_er_315_military_radio_game_ready": {
+  "size": 0.4
+ },
+ "sf_finnish_m39_gas_mask": {
+  "size": 0.5
+ },
+ "sf_fisher_munitions_vgbnd_45_smg_game": {
+  "size": 0.5,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_flashbang_grenade": {
+  "size": 0.13
+ },
+ "sf_fn_502_tactical_22_lr": {
+  "size": 0.28
+ },
+ "sf_fps_red_dot_sight_game_model": {
+  "size": 0.095
+ },
+ "sf_free_holographic_sight_game_ready": {
+  "size": 0.095
+ },
+ "sf_free_modular_l1a1_slr": {
+  "size": 1.14
+ },
+ "sf_game_ready_cz_75_ts_czechmate": {
+  "size": 0.27
+ },
+ "sf_game_ready_pbr_grenade_launcher_gl": {
+  "size": 0.6
+ },
+ "sf_game_ready_tatical_knife": {
+  "size": 0.3,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_gameready_colt_python_revolver": {
+  "size": 0.29
+ },
+ "sf_gas_mask": {
+  "size": 0.3
+ },
+ "sf_gas_mask_2": {
+  "reject": "strap hangs down as a metre-long line"
+ },
+ "sf_gas_masks": {
+  "size": 0.5
+ },
+ "sf_generic_red_dot_scope_rifle_attach": {
+  "size": 0.07
+ },
+ "sf_gloves_for_fps_game": {
+  "reject": "cut-off arms, only usable in first person"
+ },
+ "sf_grabell_co_vcc": {
+  "size": 0.2
+ },
+ "sf_h_k_mp7_a1": {
+  "size": 0.64,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_heckler_koch_usp_pistol": {
+  "size": 0.194
+ },
+ "sf_helicopter": {
+  "size": 12.5
+ },
+ "sf_hexagon_dtkp_ar_15_223rem_suppress": {
+  "size": 0.17
+ },
+ "sf_high_quality_pbr_reflex_sight_free": {
+  "size": 0.06
+ },
+ "sf_hk_g28_sniper_rifle": {
+  "size": 1.08,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_hk_mp5_smg": {
+  "size": 0.68
+ },
+ "sf_holosun_he_509t_rd": {
+  "reject": "no textures, plain white"
+ },
+ "sf_honey_badger": {
+  "size": 0.8,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ],
+  "drop": "laser light"
+ },
+ "sf_hunting_scope": {
+  "size": 0.31
+ },
+ "sf_hybrid_red_dot_sight_and_scope": {
+  "size": 0.24
+ },
+ "sf_iron_sight_free": {
+  "size": 0.12,
+  "drop": "Ground"
+ },
+ "sf_jeep": {
+  "reject": "carries a real military star"
+ },
+ "sf_kimber_1911": {
+  "size": 0.22
+ },
+ "sf_kirys_2_0_balistic_vest_outdated": {
+  "size": 0.75
+ },
+ "sf_komplex_9mm": {
+  "size": 0.06,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_korpion_vz_61": {
+  "size": 0.27
+ },
+ "sf_krsv_vector": {
+  "size": 0.617
+ },
+ "sf_larue_tactical_c_note": {
+  "reject": "no textures, plain white"
+ },
+ "sf_lee_enfield_mk3_rifle": {
+  "size": 1.13,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_lightbody_90_md_tow_truck_low_poly": {
+  "size": 5.66,
+  "rot": [
+   [
+    "y",
+    -90
+   ]
+  ]
+ },
+ "sf_lightbody_90_md_utility_low_poly_m": {
+  "size": 5.37,
+  "rot": [
+   [
+    "y",
+    -90
+   ]
+  ]
+ },
+ "sf_lmg": {
+  "size": 1.04
+ },
+ "sf_lockheed_c_130_hercules": {
+  "size": 39.8
+ },
+ "sf_low_poly_game_ready_armor_vest": {
+  "size": 0.56
+ },
+ "sf_low_poly_game_ready_boots": {
+  "size": 0.3
+ },
+ "sf_low_poly_game_ready_military_tacti": {
+  "size": 0.55
+ },
+ "sf_low_poly_m240b": {
+  "size": 1.26,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_low_poly_pkm": {
+  "size": 1.19,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_low_poly_svd_dragunov": {
+  "size": 1.225,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_lpvo_orion_scope": {
+  "size": 0.28
+ },
+ "sf_m16_assault_rifle": {
+  "size": 0.99
+ },
+ "sf_m18_smoke_grenade": {
+  "size": 0.25
+ },
+ "sf_m40a3_sniper_rifle": {
+  "size": 1.12,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_m4_carbine": {
+  "size": 0.84
+ },
+ "sf_m4_super_90_jw2_brand_friendly_ver": {
+  "size": 0.89
+ },
+ "sf_m67": {
+  "size": 0.24,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_m725_military_ambulance": {
+  "size": 5.4,
+  "rot": [
+   [
+    "y",
+    -90
+   ]
+  ]
+ },
+ "sf_m84_stun_grenade_flashbang": {
+  "size": 0.3
+ },
+ "sf_m9_bayonet_tactical_knife": {
+  "size": 0.3
+ },
+ "sf_mac_10_game_ready_model": {
+  "size": 0.55,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_machine_pistol_mac_11": {
+  "size": 0.25
+ },
+ "sf_makarov": {
+  "size": 0.27
+ },
+ "sf_military_armor_3d_model": {
+  "size": 0.6
+ },
+ "sf_military_backpack": {
+  "size": 0.5
+ },
+ "sf_military_backpack_italian_army_fre": {
+  "size": 0.55
+ },
+ "sf_military_box_with_ammunition_pg_7v": {
+  "size": 1.1
+ },
+ "sf_military_combat_boot": {
+  "size": 0.31
+ },
+ "sf_military_defcon_ares_backpack": {
+  "size": 0.6
+ },
+ "sf_military_duffel_bag": {
+  "size": 0.9
+ },
+ "sf_military_radio": {
+  "size": 0.42
+ },
+ "sf_military_radio_2": {
+  "size": 0.42
+ },
+ "sf_military_radio_ra_801_mt": {
+  "size": 0.4
+ },
+ "sf_military_uaz_469_car_3d_model": {
+  "size": 4.0,
+  "rot": [
+   [
+    "y",
+    -90
+   ]
+  ]
+ },
+ "sf_mini_14_ranch_rifle": {
+  "size": 0.95
+ },
+ "sf_modern_holographic_sight": {
+  "size": 0.1
+ },
+ "sf_modern_sniper_rifle_free_lowpoly": {
+  "size": 1.2
+ },
+ "sf_modern_tactical_vest_plate_carrier": {
+  "size": 0.6
+ },
+ "sf_modular_tactical_vest": {
+  "size": 0.6
+ },
+ "sf_mossberg_590_mariner": {
+  "size": 1.0
+ },
+ "sf_night_vision": {
+  "size": 0.17
+ },
+ "sf_night_vision_binocular": {
+  "size": 0.22
+ },
+ "sf_night_vision_goggles_low": {
+  "size": 0.18
+ },
+ "sf_noreen_ulr_50_caliber_rifle": {
+  "size": 1.45
+ },
+ "sf_norko_afg": {
+  "size": 0.12
+ },
+ "sf_okp_7_reflex_sight": {
+  "size": 0.17
+ },
+ "sf_old_style_military_radio": {
+  "size": 1.5
+ },
+ "sf_p_305_soviet_radio": {
+  "size": 0.5
+ },
+ "sf_pbs_4_4_rifle_silencer_suppressor": {
+  "size": 0.2
+ },
+ "sf_pickup_truck": {
+  "size": 5.3
+ },
+ "sf_pp_91_kedr_machine_pistol_midpoly": {
+  "size": 0.305
+ },
+ "sf_prc_152": {
+  "size": 0.42
+ },
+ "sf_prc_77_military_radio": {
+  "size": 0.33
+ },
+ "sf_pso_1_1_sniper_scope_lowpoly_gamer": {
+  "size": 0.375
+ },
+ "sf_quad_night_vision_goggle": {
+  "size": 0.2
+ },
+ "sf_radio_receiver_an_grr_5": {
+  "size": 0.42
+ },
+ "sf_radiostation_rf5800_mp": {
+  "size": 0.32
+ },
+ "sf_rancher_50_custom_low_poly_model": {
+  "size": 4.95,
+  "rot": [
+   [
+    "y",
+    -90
+   ]
+  ]
+ },
+ "sf_rancher_80_lifted_low_poly_model": {
+  "size": 4.95,
+  "rot": [
+   [
+    "y",
+    -90
+   ]
+  ]
+ },
+ "sf_reap_ir": {
+  "size": 0.16
+ },
+ "sf_remington_870_police_magnum_12_gau": {
+  "size": 0.98
+ },
+ "sf_remington_870_shotgun": {
+  "reject": "modelled at an angle to its own axes"
+ },
+ "sf_remington_870_with_magpul_furnitur": {
+  "size": 0.98
+ },
+ "sf_remington_model_700_bdl": {
+  "size": 1.1
+ },
+ "sf_rodega_cm_sturmbrake": {
+  "size": 0.06
+ },
+ "sf_rpg26i": {
+  "size": 0.77
+ },
+ "sf_rpg_7_free_model": {
+  "size": 0.95
+ },
+ "sf_ruger_10_22_carbine": {
+  "size": 0.94
+ },
+ "sf_russian_gp_5_gas_mask_filter_damag": {
+  "size": 0.38
+ },
+ "sf_rusty_abandoned_truck_with_interio": {
+  "size": 5.4
+ },
+ "sf_saiga_9mm": {
+  "size": 0.8,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_sector_optics_riflescope_g1t3_ther": {
+  "size": 0.34,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_shotgun_benelli_m4": {
+  "size": 0.89,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_sig_sauer_romeo3_reflex_sight": {
+  "size": 0.05,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_sightmark_wolverine_csr_red_dot_si": {
+  "size": 0.083
+ },
+ "sf_silencerco_osprey_suppressor": {
+  "size": 0.18
+ },
+ "sf_silencers_pack_1": {
+  "size": 0.3
+ },
+ "sf_small_muzzle_break": {
+  "size": 0.09,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_smg_9a_91": {
+  "size": 0.6
+ },
+ "sf_smg_vsk_94": {
+  "size": 0.93
+ },
+ "sf_sniper": {
+  "size": 1.1
+ },
+ "sf_sniper_3": {
+  "size": 1.3
+ },
+ "sf_sniper_rifle_gameready_free": {
+  "size": 1.25
+ },
+ "sf_suppressors_10_pack": {
+  "size": 0.28
+ },
+ "sf_surefire_m952v_weapon_light": {
+  "size": 0.12
+ },
+ "sf_swampfox_optics_kingslayer_reflex": {
+  "size": 0.13
+ },
+ "sf_tactical_axe_sog": {
+  "size": 0.4
+ },
+ "sf_tactical_backpack_1t": {
+  "size": 0.6
+ },
+ "sf_tactical_explorer_backpack": {
+  "size": 0.55
+ },
+ "sf_tactical_flashlight": {
+  "size": 0.15
+ },
+ "sf_tactical_gear": {
+  "size": 0.8
+ },
+ "sf_tactical_gloves_low_poly_game_read": {
+  "size": 0.32
+ },
+ "sf_tactical_helmet_with_headset_game": {
+  "size": 0.32
+ },
+ "sf_tactical_knife": {
+  "size": 0.3,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_tactical_knife_2": {
+  "size": 0.28,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_tactical_kukri": {
+  "size": 0.25,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_tactical_medical_backpack": {
+  "reject": "carries the protected red cross emblem"
+ },
+ "sf_tactical_plate_carrier_vest_game_r": {
+  "size": 0.6
+ },
+ "sf_tactical_vest10": {
+  "size": 0.6
+ },
+ "sf_team_wendy_exfil_helmet": {
+  "size": 0.29
+ },
+ "sf_telescope_night_vision_goggles": {
+  "size": 0.16
+ },
+ "sf_three_prong_5_express": {
+  "size": 0.065
+ },
+ "sf_trijicon_mro_compatible_reflex_sig": {
+  "size": 0.2
+ },
+ "sf_type_56_carbine_sks": {
+  "size": 1.02
+ },
+ "sf_uaz_469": {
+  "size": 4.0
+ },
+ "sf_us_army_uh_60m_black_hawk_low_poly": {
+  "size": 17.0
+ },
+ "sf_usmc_m40a5_sniper": {
+  "reject": "modelled at an angle to its own axes"
+ },
+ "sf_v_i_p_r_tactical_helmet_system": {
+  "size": 0.3
+ },
+ "sf_vepr_vpo_205_00": {
+  "size": 0.92,
+  "drop": "^Shell$"
+ },
+ "sf_vest_armor_holster_lowpoly_gamerea": {
+  "size": 1.5
+ },
+ "sf_vintage_military_backpack": {
+  "size": 0.6
+ },
+ "sf_vortex_viper_red_dot": {
+  "size": 0.046,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_vss_vintorez": {
+  "size": 0.894,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_za_mini_red_dot_sight": {
+  "size": 0.046,
+  "rot": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "sf_zenitco_vzor_colimator_sight_magni": {
+  "size": 0.236
+ },
+ "td_collapsing_stock": {
+  "reject": "shape not readable"
+ },
+ "td_fixed_stock": {
+  "reject": "shape not readable"
+ },
+ "td_holographic_sight": {
+  "reject": "sight window blocked"
+ },
+ "td_reflex_sight": {
+  "reject": "sight window blocked"
+ },
+ "td_snub_revolver": {
+  "reject": "proportions are wrong"
+ }
+}

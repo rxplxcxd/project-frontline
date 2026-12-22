@@ -3,6 +3,7 @@
  * Batch downloader of the asset program (documentation/ASSET_ACQUISITION_REPORT.md).
  *
  *   node tools/asset-manager/batch.mjs <source> [--limit n] [--retry-failed]
+ *   node tools/asset-manager/batch.mjs polyhaven --opacity     fetch missing opacity maps only
  *
  * Reads content/assets/plan.json (the curated list: what the maps and modes need, never a whole
  * catalogue), downloads every planned asset of one source that is not in the cache yet and
@@ -53,6 +54,19 @@ async function grab(url, dir, name, gap, want) {
   return { name, bytes: buf.length, sha256: sha256(buf), url: url.split('?')[0] };
 }
 
+/**
+ * Poly Haven's glTF files leave out opacity: leaves, wire and glass come with an opaque JPEG and
+ * a separate alpha map. optimize.mjs puts the two together again.
+ */
+async function opacityMaps(files, dir) {
+  const got = [];
+  for (const [k, v] of Object.entries(files)) {
+    const f = /(^|_)(alpha|opacity)$/i.test(k) ? v['1k']?.png ?? v['1k']?.jpg : null;
+    if (f) got.push({ ...(await grab(f.url, dir, `textures/${f.url.split('/').pop()}`, 60, f.size)), role: 'opacity' });
+  }
+  return got;
+}
+
 const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
 const FETCH = {
   async polyhaven(id, dir) {
@@ -62,13 +76,14 @@ const FETCH = {
     if (!g) throw new Error('no glTF offered');
     const got = [await grab(g.url, dir, `${id}.gltf`, 60, g.size)];
     for (const [p, inc] of Object.entries(g.include ?? {})) got.push(await grab(inc.url, dir, p, 60, inc.size));
+    got.push(...(await opacityMaps(files, dir))); // offered or not is the only reliable sign: some glTFs call cut-out leaves opaque
     return { title: info.name, author: Object.keys(info.authors ?? {}).join(', '), url: `https://polyhaven.com/a/${id}`, main: `${id}.gltf`, files: got, license: 'CC0-1.0', licenseUrl: 'https://polyhaven.com/license', attribution: null, aiGenerated: false };
   },
   async '3dassets'(id, dir) {
     const a = (await json(`https://3dassets.dev/api/v1/assets/${id}`, 120)).data;
     if (a.license?.slug !== 'cc0-1.0') throw new Error(`license ${a.license?.slug} is not CC0`);
     const f = await grab(a.cdnUrl, dir, 'model.glb', 60); // the API's fileSize lags behind re-exports
-    return { title: a.title, author: '3dassets.dev contributors', url: a.url, main: 'model.glb', files: [f], license: 'CC0-1.0', licenseUrl: a.license.url ?? CC0, attribution: null, aiGenerated: !!a.aiGenerated, aiModel: a.aiModel ?? null, category: a.category?.slug ?? null };
+    return { title: a.title, author: '3dassets.dev contributors', url: a.url, main: 'model.glb', files: [f], license: 'CC0-1.0', licenseUrl: a.license.url ?? CC0, attribution: null, aiGenerated: !!a.aiGenerated, category: a.category?.slug ?? null };
   },
   async sketchfab(id, dir) {
     const m = await json(`https://api.sketchfab.com/v3/models/${id}`, 300);
@@ -84,6 +99,24 @@ const FETCH = {
     return { title: m.name, author, url: m.viewerUrl, main, files: [f], license: cc0 ? 'CC0-1.0' : 'CC-BY-4.0', licenseUrl: m.license?.url ?? null, attribution: cc0 ? null : `"${m.name}" (${m.viewerUrl}) by ${author} is licensed under Creative Commons Attribution (https://creativecommons.org/licenses/by/4.0/)`, aiGenerated: !!m.isAiGenerated };
   },
 };
+
+if (source === 'polyhaven' && rest.includes('--opacity')) {
+  let n = 0, none = 0;
+  for (const a of plan) {
+    const dir = join(base, a.sourceId), mp = join(dir, 'meta.json');
+    if (!existsSync(mp)) continue;
+    const m = JSON.parse(readFileSync(mp, 'utf8'));
+    if (m.opacityChecked) continue;
+    const got = await opacityMaps(await json(`https://api.polyhaven.com/files/${a.sourceId}`, 120), dir);
+    m.files = [...m.files.filter((f) => !got.some((x) => x.name === f.name)), ...got];
+    m.opacityChecked = true;
+    writeFileSync(mp, JSON.stringify(m, null, 1));
+    if (got.length) (n++, console.log(`  + ${a.id}`));
+    else none++;
+  }
+  console.log(`opacity maps: ${n} models completed; ${none} without one`);
+  process.exit(0);
+}
 
 const intact = (dir) => {
   try {
@@ -118,6 +151,7 @@ for (const a of plan) {
       if (++denied >= 3) { console.log(`${source}: access denied three times in a row, stopping`); process.exit(2); }
       continue;
     }
+    if (e.rateLimited) { console.log(`${source}: rate limit reached, stopping; run again later`); break; }
     failed[a.sourceId] = msg;
   }
   writeFileSync(LOG, JSON.stringify(failed, null, 1));

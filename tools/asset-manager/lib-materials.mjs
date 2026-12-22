@@ -17,10 +17,10 @@ import { CACHE, ROOT } from './lib/store.mjs';
 const SIZE = 512;
 /** class -> scan, contrast of the albedo grain, roughness target (mean) and spread, metal 0/1 */
 const SETS = {
-  metal: { scan: 'metal_plate_02', grain: 0.55, rough: 0.36, spread: 0.7, metal: 1 },
-  darkmetal: { scan: 'rusty_metal_04', grain: 0.5, rough: 0.5, spread: 0.6, metal: 0.9 },
-  paint: { scan: 'blue_metal_plate', grain: 0.5, rough: 0.42, spread: 0.8, metal: 0.05 },
-  plastic: { scan: 'weathered_pvc_tank', grain: 0.4, rough: 0.55, spread: 0.7, metal: 0 },
+  metal: { scan: 'metal_plate_02', grain: 0.3, rough: 0.4, spread: 0.3, metal: 1 },
+  darkmetal: { scan: 'rusty_metal_04', grain: 0.22, rough: 0.5, spread: 0.28, metal: 0.9 },
+  paint: { scan: 'blue_metal_plate', grain: 0.16, rough: 0.42, spread: 0.3, metal: 0.05 },
+  plastic: { scan: 'weathered_pvc_tank', grain: 0.22, rough: 0.55, spread: 0.35, metal: 0 },
   wood: { scan: 'oak_veneer_01', grain: 1.5, rough: 0.6, spread: 0.8, metal: 0 },
   fabric: { scan: 'hessian_230', grain: 0.75, rough: 0.92, spread: 0.4, metal: 0 },
   leather: { scan: 'leather_white', grain: 0.9, rough: 0.55, spread: 0.8, metal: 0 },
