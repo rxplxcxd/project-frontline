@@ -821,7 +821,7 @@ export function buildSettingsRows(
     case 'data':
       rows.appendChild(setRow('Export profile', 'Download your local progress as JSON.', h('button', { class: 'btn small', onclick: () => extra.exportProfile?.() }, 'Export')));
       rows.appendChild(setRow('Reset profile', 'Start over from level 1.', h('button', { class: 'btn small', onclick: () => extra.reset?.() }, 'Reset')));
-      rows.appendChild(h('div', { class: 'shop-note', style: { marginTop: '14px' } }, 'Offline progress lives only in this browser (localStorage). Online accounts and cloud saves are planned; see docs/SECURITY.md for the authentication design.'));
+      rows.appendChild(h('div', { class: 'note', style: { marginTop: '14px' } }, 'Your progress is stored in this browser only. Export it before you clear the browser data.'));
       break;
   }
 }

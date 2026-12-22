@@ -242,11 +242,34 @@ describe('touch layouts', () => {
       }
     }
   });
-  it('presets add fingers: 3 adds a left fire button, 4 moves jump up, 5 moves aim left', () => {
-    expect(defaultSlot().btn.fireL!.on).toBe(false);
-    expect(presetSlot('three', 'x').btn.fireL!.on).toBe(true);
+  it('two fire buttons from the start, the right one larger; presets add fingers: 3 enlarges the left one, 4 moves jump up, 5 moves aim left', () => {
+    const d = defaultSlot().btn;
+    expect(d.fire!.on && d.fireL!.on).toBe(true);
+    expect([d.fire!.side, d.fireL!.side]).toEqual(['r', 'l']);
+    expect(BUTTON_BY_ID.get('fire')!.d).toBeGreaterThan(BUTTON_BY_ID.get('fireL')!.d);
+    expect(presetSlot('three', 'x').btn.fireL!.s).toBeGreaterThan(d.fireL!.s);
     expect(presetSlot('four', 'x').btn.jump!.y).toBeGreaterThan(150);
     expect(presetSlot('five', 'x').btn.ads!.side).toBe('l');
+  });
+  it('nothing sits over the middle of the screen', () => {
+    for (const p of PRESETS) for (const [w, h, ins] of screens) {
+      const cx = ins.l + (w - ins.l - ins.r) / 2, cy = h / 2;
+      for (const r of layoutRects(presetSlot(p.id, 'x'), 1, w, h, ins)) {
+        const dx = Math.max(r.left - cx, 0, cx - r.left - r.w), dy = Math.max(r.top - cy, 0, cy - r.top - r.h);
+        expect(Math.hypot(dx, dy), `${p.id} ${r.id} at ${w}x${h}`).toBeGreaterThan(38);
+      }
+    }
+  });
+  it('the two fire buttons are independent: size, place, opacity, look speed, fire mode, on and off', () => {
+    const s = defaultSlot();
+    Object.assign(s.btn.fireL!, { x: 80, y: 200, s: 1.4, o: 0.5, look: 0, mode: 'release' });
+    const back = normalizeSlots([JSON.parse(JSON.stringify(s))])[0]!;
+    expect(back.btn.fireL).toMatchObject({ x: 80, y: 200, s: 1.4, o: 0.5, look: 0, mode: 'release', on: true });
+    expect(back.btn.fire).toEqual(defaultSlot().btn.fire);
+    s.btn.fire!.on = false;
+    const only = normalizeSlots([s])[0]!;
+    expect(only.btn.fire!.on).toBe(false);
+    expect(only.btn.fireL!.on).toBe(true);
   });
   it('buttons never shrink below 44 px', () => {
     const def = BUTTON_BY_ID.get('inspect')!;
@@ -267,7 +290,7 @@ describe('touch layouts', () => {
     const s = upgradeSettings({ touchCustom: { jump: { r: 20, b: 20, s: 1.1 } }, toggleAds: true, touchLayout: 1 } as never);
     expect(s.touchLayouts).toHaveLength(5);
     const j = s.touchLayouts[0]!.btn.jump!;
-    const d = Math.max(MIN_TOUCH, 60 * 1.1);
+    const d = Math.max(MIN_TOUCH, BUTTON_BY_ID.get('jump')!.d * 1.1);
     expect(j.x).toBeCloseTo(20 + d / 2, 0);
     expect(j.y).toBeCloseTo(20 + d / 2, 0);
     expect(s.aim.kbm.adsMode).toBe('toggle');

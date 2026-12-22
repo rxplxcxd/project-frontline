@@ -169,6 +169,22 @@ export const CREDITS: Credit[] = [
     use: 'Interface sound: preset switch',
     changes: 'Converted from Ogg to mono 22 kHz WAV.',
   },
+  {
+    title: 'Particle Pack (80 sprites)',
+    author: 'Kenney',
+    license: 'CC0 1.0',
+    url: 'https://opengameart.org/content/particle-pack-80-sprites',
+    use: 'Smoke, fire, dirt and scorch marks of grenades and impacts',
+    changes: 'Nine sprites resized and packed into one atlas.',
+  },
+  {
+    title: 'Smoke Particle Assets',
+    author: 'Kenney',
+    license: 'CC0 1.0',
+    url: 'https://opengameart.org/content/smoke-particle-assets',
+    use: 'Explosions and smoke clouds',
+    changes: 'Six sprites resized and packed into one atlas.',
+  },
 ];
 
 export const LICENSE_URL: Record<Credit['license'], string> = {

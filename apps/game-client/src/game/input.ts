@@ -107,6 +107,8 @@ export class Input {
   private presses = new Map<string, Press>();
   private toggles = new Set<string>();
   private btnEls = new Map<string, HTMLElement>();
+  /** Where the buttons were placed (CSS px), so the HUD can keep markers readable around them. */
+  private areas: { el: HTMLElement; left: number; top: number; w: number; h: number }[] = [];
   private faces = new Map<string, ButtonFace>();
   /** Fire buttons set to toggle that are firing, and shots of the release mode waiting for a frame. */
   private fireLatch = new Set<string>();
@@ -287,6 +289,7 @@ export class Input {
     this.touchUi.remove();
     this.touchUi = null;
     this.btnEls.clear();
+    this.areas = [];
     this.faces.clear();
     this.presses.clear();
     this.fireLatch.clear();
@@ -311,6 +314,11 @@ export class Input {
     }
     this.btnEls.get('perspective')?.classList.toggle('hidden', !tpp);
     this.btnEls.get('cancel')?.classList.toggle('hidden', !throwing);
+  }
+
+  /** A marker at this point would sit on a touch button. */
+  underButton(x: number, y: number): boolean {
+    return this.touchActive && this.areas.some((a) => x > a.left - 6 && x < a.left + a.w + 6 && y > a.top - 4 && y < a.top + a.h + 14 && !a.el.classList.contains('hidden'));
   }
 
   /** Lights toggle-like buttons from the resolved aim / stance state. */
@@ -454,6 +462,7 @@ export class Input {
       if (!c?.on) continue;
       const r = buttonRect(def, c, st.touchLayout || 1, this.slot.spacing, vw, vh, ins);
       const el = this.makeButton(def, ui);
+      this.areas.push({ el, ...r });
       // anchored to the edge the player placed it against, so another screen size keeps the hand position
       if (c.side === 'l') el.style.left = `${r.left}px`;
       else if (c.side === 'c') el.style.left = `calc(50% + ${Math.round(r.left - vw / 2)}px)`;

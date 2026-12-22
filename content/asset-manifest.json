@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-19",
+  "updated": "2026-12-22",
   "policy": "documentation/ASSET_PIPELINE.md",
   "assets": [
     {
@@ -2323,6 +2323,31 @@
       "attribution": "\"Dirty Carpet\" by Rohit Seervi, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
       "sha256": "b295e70f17bc73d44fa86a195726f1b97fe120a908faddc16cff22a31e500faf",
       "bytes": 67564
+    },
+    {
+      "id": "gear",
+      "path": "apps/game-client/public/assets/props/gear.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural",
+      "generator": "blender/generators/gear.py, compressed by tools/quantize-props.mjs",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE contributors",
+      "sha256": "7965a838429f9310961738782b2b76531285d23d687730f25b178c206910d12f",
+      "bytes": 620512
+    },
+    {
+      "id": "fx-puffs",
+      "path": "apps/game-client/public/assets/fx/puffs.webp",
+      "type": "texture",
+      "origin": "third-party+derived",
+      "generator": "tools/fx/atlas.py: 15 sprites cut, resized and packed into one atlas, 1 glow cell drawn",
+      "license": "CC0-1.0",
+      "author": "Kenney",
+      "source": "https://opengameart.org/content/particle-pack-80-sprites",
+      "sourceTitle": "Particle Pack (80 sprites); Smoke Particle Assets",
+      "attribution": "\"Particle Pack\" and \"Smoke Particle Assets\" by Kenney (kenney.nl), CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "4d7a611dd46ab3af91ceab50e2324527776951c04ae7d801f0876eed35a19250",
+      "bytes": 120152
     }
   ],
   "runtimeGenerated": [

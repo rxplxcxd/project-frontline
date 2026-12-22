@@ -199,7 +199,9 @@ body.cb .hud .kf .e { color: #ffc878; }
 .hud .hpbar > * { position: absolute; inset: 0; transform-origin: 0 50%; }
 .hud .hpbar i { background: linear-gradient(180deg, #ffffff, #d5dde4); }
 .hud .hpbar b { background: #ff5a4a; }
-.hud .hpbar u { background: var(--h-heal); opacity: 0; transition: opacity .15s; animation: late .8s steps(2, jump-none) infinite; }
+/* endless animations only run while they can be seen: each one makes the browser redraw the page without a pause */
+.hud .hpbar u { background: var(--h-heal); opacity: 0; }
+.hud .hpbar u.on { opacity: 1; animation: late .8s steps(2, jump-none) infinite; }
 /* quarter marks */
 .hud .hpbar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(25% - 1px), rgba(9, 13, 17, .75) 25%, transparent 25%, transparent calc(50% - 1px), rgba(9, 13, 17, .75) 50%, transparent 50%, transparent calc(75% - 1px), rgba(9, 13, 17, .75) 75%, transparent 75%); }
 .hud .hpbar.done, .hud .armor.done { animation: bardone .9s ease-out; }
@@ -295,6 +297,7 @@ body.cb .hud .kf .e { color: #ffc878; }
 
 /* ---------------------------------------------------------------- names in the world */
 .hud .wtag { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); font-size: calc(var(--u) * 11); white-space: nowrap; text-shadow: 0 0 3px rgba(0, 0, 0, .8), 0 1px 1px #000; }
+.hud .wtag.under { opacity: .22; }
 .hud .wtag.f { color: #a9d5ff; } .hud .wtag.e { color: #ff9b95; } body.cb .hud .wtag.e { color: #ffc878; }
 .hud .wtag .hpm { width: calc(var(--u) * 34); height: calc(var(--u) * 2.5); background: rgba(6, 9, 12, .6); overflow: hidden; }
 .hud .wtag .hpm i { display: block; height: 100%; background: var(--h-friend); }
@@ -366,7 +369,7 @@ html[data-ui="MAP_OPEN"] .hud > :not(.bigmap) { opacity: 0; }
 .touch-ui .hud .vbars { width: calc(var(--u) * 204); gap: calc(var(--u) * 3.2); }
 .touch-ui .hud .hpbar { height: calc(var(--u) * 5.5); } .touch-ui .hud .armor { height: calc(var(--u) * 3); }
 .touch-ui .hud .vitals { position: relative; } .touch-ui .hud .notes .lg { display: none; }
-.touch-ui .hud .notes { position: absolute; left: calc(100% + var(--u) * 8); bottom: 0; margin: 0; min-height: 0; flex-direction: column-reverse; gap: calc(var(--u) * 2); white-space: nowrap; font-size: .92em; }
+.touch-ui .hud .notes { position: absolute; left: calc(100% + var(--u) * 8); bottom: 0; margin: 0; min-height: 0; gap: calc(var(--u) * 8); white-space: nowrap; font-size: .92em; }
 .touch-ui .hud .tr { top: calc(var(--u) * 62 + var(--safe-t)); }
 .touch-ui .hud .kf { height: calc(var(--u) * 18); font-size: calc(var(--u) * 11); }
 .touch-ui .hud .ctx-prompt.act { display: none; }

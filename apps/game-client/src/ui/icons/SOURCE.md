@@ -70,5 +70,6 @@ square removed (as in the package), colour set by the interface theme. Credited 
 
 | File | Used for |
 |---|---|
-| `stance-crouch.svg` | touch CROUCH: a crouching figure (drawn for this project; the pack has no stance icons) |
-| `stance-prone.svg` | touch PRONE: a figure lying on the ground |
+| `mode-tdm.svg` | Team Deathmatch in the menu: two crossed KV-7 silhouettes (from our own `w-kv7.svg`) |
+| `mode-kc.svg` | Kill Confirmed in the menu: dog tags |
+| `x-cancel.svg` | cancel a throw |

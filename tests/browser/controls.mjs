@@ -152,7 +152,7 @@ try {
   // laptop touchpad profile: chosen in the pause menu, Aim-on-Fire on, E fires
   await g(() => window.__frontline.game.setPaused(true));
   await sleep(400);
-  await page.click('.pause .seg button:has-text("Controls")');
+  await page.click('.pause .p-tabs button:has-text("Controls")');
   await page.click('.pause .ctl-sections button:has-text("General")');
   await page.click('.pause .seg button:has-text("Laptop touchpad")');
   await sleep(200);

@@ -66,14 +66,17 @@ try {
     const made0 = window.__frontline.stage.effects.stats().made;
     inp.poll = () => ({ ...orig(), fire: true });
     const t0 = performance.now();
+    let frames = 0, dead = 0;
+    const count = () => { frames++; if (!g.me.alive) dead++; if (performance.now() - t0 < 6000) requestAnimationFrame(count); };
+    requestAnimationFrame(count);
     while (performance.now() - t0 < 6000) {
       peak = Math.max(peak, window.__frontline.stage.effects.stats().tracers);
       await new Promise((r) => setTimeout(r, 50));
     }
     inp.poll = orig;
-    return { shots: g.me.stats.shots, peak, made: window.__frontline.stage.effects.stats().made - made0 };
+    return { shots: g.me.stats.shots, peak, made: window.__frontline.stage.effects.stats().made - made0, frames, deadFrames: dead, deaths: g.me.stats.deaths, mag: g.me.weapons[g.me.current].mag, sim: g.session.time };
   });
-  check('local player fired', fired.shots > 5, `${fired.shots} shots`);
+  check('local player fired', fired.shots > 5, JSON.stringify(fired));
   // (software rendering runs at ~2 FPS, so a 50 ms sample rarely catches a streak in flight)
   check('tracers were drawn while firing', fired.made > 0, `${fired.made} streaks drawn, ${fired.peak} live at the busiest sample`);
   await shot('tracers-01-firing');

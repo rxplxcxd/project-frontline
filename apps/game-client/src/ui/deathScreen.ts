@@ -84,8 +84,8 @@ export class DeathScreen {
             k ? h('span', { class: 'f' }, 'Dealt ', h('b', {}, String(Math.round(i.dealt?.dmg ?? 0))), i.dealt ? ` in ${i.dealt.hits} hit${i.dealt.hits === 1 ? '' : 's'}` : '') : null,
             ...others.map((d) => h('span', { class: 'o' }, `${d.name} `, h('b', {}, String(Math.round(d.dmg))))))),
         h('div', { class: 'd-pro' },
-          h('div', {}, h('span', {}, `Level ${p.level}`), h('span', { class: 'v' }, `+${i.matchXp.toLocaleString('en-US')} XP`), bar(p.xp / need, (p.xp + i.matchXp) / need)),
-          h('div', {}, h('span', {}, `${WEAPONS[wid]?.name ?? wid} mastery ${m.level}`), h('span', { class: 'v' }, `+${Math.round(i.weaponXp[wid] ?? 0).toLocaleString('en-US')} XP`), bar(m.xp / mNeed, (m.xp + (i.weaponXp[wid] ?? 0)) / mNeed))),
+          h('div', {}, h('span', {}, `Level ${p.level}`), h('span', { class: 'v' }, gained(i.matchXp)), bar(p.xp / need, (p.xp + i.matchXp) / need)),
+          h('div', {}, h('span', {}, `${WEAPONS[wid]?.name ?? wid} mastery ${m.level}`), h('span', { class: 'v' }, gained(i.weaponXp[wid] ?? 0)), bar(m.xp / mNeed, (m.xp + (i.weaponXp[wid] ?? 0)) / mNeed))),
         h('div', { class: 'd-re' }, this.label, this.left, h('div', { class: 'reb' }, this.fill))));
     this.el.style.display = '';
   }
@@ -106,4 +106,9 @@ export class DeathScreen {
   dispose(): void {
     this.el.remove();
   }
+}
+
+/** XP earned so far; nothing is written while there is none. */
+function gained(xp: number): string {
+  return xp >= 1 ? `+${Math.round(xp).toLocaleString('en-US')} XP` : '';
 }

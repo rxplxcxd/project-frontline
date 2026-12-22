@@ -37,45 +37,67 @@ Where the brand appears:
 | Place | Asset |
 |---|---|
 | Boot / splash screen (`index.html`) | transparent banner. It is preloaded and cached by the service worker |
-| Main menu, every screen (lobby, mode and map selection, gunsmith…) | wordmark in the top bar (34 px, 26 px tablet, 22 px phone) |
-| Map loading ("deploying") screen | wordmark above the map name |
+| Main menu, every screen (lobby, mode and map selection, gunsmith…) | wordmark at the left of the top bar (32 px, 26 px upright, 21 px on a phone held sideways) |
+| Map loading ("deploying") screen | wordmark top right, map name bottom left |
 | Installed app, home screen, tab | icons above. The manifest and HTML metadata are updated |
 | Link previews | `og:image` |
 
-## Colour
+## Interface (HUD, touch controls, menu, every screen)
 
+One look for everything drawn over the game. Tokens: `apps/game-client/src/ui/hud/tokens.css`.
+Styles: `ui/hud/hud.css` (combat HUD), `ui/hud/touch.css` (buttons), `ui/hud/screens.css` (death,
+results, pause, dialogs, toasts), `ui/menu.css` (main menu), `src/styles.css` (shared controls,
+layout editor). Pictures of every state: `documentation/hud/`.
+
+What makes it FRONTLINE without the logo:
+
+1. **The slash.** The broken orange slash of the wordmark (14° lean, `--h-slant`) marks headings,
+   progress segments, slider handles, score blocks and the medal frames.
+2. **Two cut corners.** Panels are a hairline frame with the top left and bottom right corner cut,
+   drawn by one SVG border image (`--fr…`). No rounded boxes, no glow, no blur.
+3. **Orange means "yours, now".** The selected tab, the weapon in hand, the right fire button, your
+   own row on the scoreboard. It is never decoration.
+4. **Things look like things.** Weapons, grenades, medicine and stances are outlines traced from the
+   game's own 3D models (`blender/generators/hud_icons.py`), not symbols.
+
+### Colour
 | Token | Value | Role |
 |---|---|---|
-| `--brand` | `#fc6401` | the orange of the icon frame and the banner, sampled from the masters. Brand marks, glows |
-| `--brand-glow` | `rgba(252,100,1,.55)` | focus ring, emphasis glow |
-| `--brand-white` / `--brand-black` | `#f5f5f5` / `#000` | lettering and background of the marks |
-| `--accent` | `#ff7a21` | interactive accent: active buttons, selected tabs, the touch buttons' "on" state, the local player's scoreboard row. One step lighter than `--brand` so small UI text stays readable on dark panels |
-| `--accent-2` | `#5fd1c9` | secondary accent (positive events, second-wind) |
-| `--gold` | `#f4c35a` | rewards, legendary, victory |
-| `--friend` / `--enemy` | `#4aa8ff` / `#ff4d4d` | team colours. Colour-blind mode turns enemy to `#ffa31a` |
-| `--ok`, `--warn`, `--danger` | green / amber / red | states |
-| `--bg`, `--panel`, `--panel-solid`, `--panel-hi` | dark blue-greys | surfaces |
-| `--text`, `--text-dim`, `--text-faint` | | text hierarchy |
-| `--line`, `--line-hi` | | hairlines and borders |
-| `--overlay` | `rgba(6,8,11,.94)` | full-screen overlays: scoreboard, pause, map |
+| `--brand` | `#fc6401` | the orange of the masters; brand marks only |
+| `--h-accent` | `#ff7a21` | selection and the active control; one step lighter, readable on dark surfaces |
+| `--h-text`, `--h-dim`, `--h-faint` | `#eef2f5`, 68 %, 42 % | text hierarchy |
+| `--h-surface`, `--h-surface-2`, `--h-solid` | dark glass 50 %, 72 %, 95 % | on the game, on the game with text, dialogs |
+| `--h-line`, `--h-line-2`, `--h-steel` | cool light grey | hairlines, rings, notes |
+| `--h-friend` / `--h-enemy` | `#58aefc` / `#ff5a52` | teams. Colour-blind palette: enemy becomes amber |
+| `--h-heal`, `--h-warn`, `--h-crit`, `--h-gold` | green, amber, red, gold | healing, low ammunition, critical health, rewards |
 
-## Typography
-- UI: system stack (`--font`: Segoe UI, Inter, system-ui…). No webfont is shipped. The title
-  lettering is the image wordmark, never live text.
-- Labels and headings: uppercase, letter-spacing .12–.16 em, weight 700–800 (`.h-cond`).
-- Numbers that change (ammo, scores, timers): `font-variant-numeric: tabular-nums`.
-- Monospace (`--mono`): debug overlay only.
+### Type
+Barlow Semi Condensed 500, 600 and 700 (SIL OFL 1.1, shipped as WOFF2). Sentence case, no spaced
+capitals. Numbers use tabular figures. Hierarchy comes from size, weight and dimming.
 
-## Shape, spacing and states
-- Radii `--r-sm` 6 px (chips, inputs), `--r-md` 10 px (buttons, corner touch buttons),
-  `--r-lg` 14 px (panels). Round touch buttons are circles.
-- Spacing scale `--sp-1…5`: 4, 8, 12, 16, 24 px.
-- Borders `--border` (hairline) and `--border-accent` (selected).
-- Hover: `--panel-hi` background. Active and pressed: `--accent` border plus a 0.92 scale on
-  touch buttons. Focus: `--focus` ring. Disabled: 40 % opacity, no pointer events.
-- Overlay transparency: HUD panels `--panel` (78 %); full-screen overlays `--overlay` (94 %).
-  The HUD behind an open scoreboard drops to 12 % so nothing reads through.
-- Touch targets ≥ 44 × 44 px (checked by `npm run test:touch`).
+### Size and spacing
+- HUD unit `--u`: 1 px on an 844 × 390 phone, about 1.6 px at 1080p, times the "HUD size" setting.
+  Every HUD measure is a multiple of it, so the whole picture scales together.
+- Touch buttons are placed in px (`ui/touchLayout.ts`) and are never smaller than 44 px. Right fire
+  78, left fire 56, jump 54, aim 52, others 44–48; weapon cards 92 × 44.
+- Icons: 60 % of a round button, 28 px in lists, 46 px medals.
+- The middle of the screen stays free: no button within 38 px of the crosshair on any preset and
+  screen size (unit-tested).
+
+### States
+| State | Look |
+|---|---|
+| default | dark glass, thin light ring |
+| pressed | 70 ms: scale 0.92, brighter fill |
+| active (aiming, crouched, weapon in hand) | orange ring or edge |
+| cooldown, reload | the ring fills clockwise |
+| unavailable (no grenades, nothing to heal) | 38 % opacity |
+| context (use, cancel) | chip that exists only while it applies |
+
+### Timing
+`--t-press` 70 ms, `--t-fast` 120 ms, `--t-mid` 200 ms, `--t-slow` 420 ms, one easing (`--ease`).
+Things that inform (hit marker, damage arc) appear at once and fade; nothing slides across the
+crosshair. "Reduced motion" keeps the information and drops the movement.
 
 ## Overlay and UI states
 `apps/game-client/src/ui/uiState.ts` holds the overlay state that decides which gameplay controls

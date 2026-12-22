@@ -4,6 +4,26 @@ All dates 2026-12-18 (first development run) unless noted. Newest first.
 
 ## Unreleased
 
+### New combat HUD, touch controls and menu
+- One interface for the whole game (see [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and `documentation/hud/`):
+  new typeface, cut-corner frames, the slash of the wordmark, orange only for what is selected.
+- Redesigned: score, minimap, compass, kill feed, health and armour, ammunition, weapon cards,
+  grenades and medicine, interaction prompts, hit markers (hit, headshot, armour, kill), damage
+  arcs, kill confirmation, medals, objective messages, healing and reload progress, scoreboard, full
+  map, death screen, results, pause, settings, layout editor, loading card and all menu pages.
+- 26 icons traced from the game's own 3D models: every weapon, grenade, medicine and stance.
+- Two independent fire buttons on touch, each with its own place, size, opacity, look speed and mode.
+  Presets for 2 thumbs, 3 fingers, 4 finger claw and 5 fingers. See [CONTROLS.md](CONTROLS.md).
+- Keyboard and controller get their own HUD with matching prompts; touch controls never show there.
+- Settings → HUD: size, crosshair colour, minimap (size, opacity, range, rotation), compass, hit
+  marker, its sound, damage direction strength.
+
+### Gear you can see and hear
+- Grenades, medicine and plates are modelled, held in the hand in first and third person, and
+  animated. Aiming arc, explosions, smoke clouds, flash, dirt and debris by surface, scorch marks.
+- New particle system with CC0 sprites by Kenney; fallen players leave a pouch.
+- Fixed: two pairs of touch buttons overlapped on 640 × 360 screens; markers no longer cover buttons.
+
 ### Gear: grenades, medicine, armour plates, pouches (game-core)
 - `packages/game-core/src/gear.ts`: frag (cooked while held), smoke (blocks what bots see) and
   flashbang; bandage, first-aid kit, medical kit, energy drink and painkillers; armour plates that

@@ -10,17 +10,18 @@
      Pages domain for live smoke tests (rxplxcxd.github.io).
 
 ## Highest-value tasks (in order)
-1. **Bundle, step 2** (step 1 done: deep imports, 8.06 → 3.34 MB): lazy-load match-only code
-   (effects, post-processing, physics) and the menu scene separately; measure first load.
-2. **Network impairment test**: extend `tests/multiplayer/two-clients.ts` with a delaying
-   WebSocket proxy (100/200 ms, jitter) and check reconciliation counts stay low.
-3. ~~Touch test~~ ✅ `npm run test:touch` (found and fixed a bug that made touch play
-   impossible). Gamepad still untested (Playwright cannot emulate one; would need a
-   `navigator.getGamepads` stub).
-4. **Dead Freight** blockout as `packages/game-core/src/maps/deadFreight.ts` using
-   `MapBuilder`, then flip `available: true` in `maps/index.ts`.
+1. **Graphic revamp, one identity**: materials, light, sky, colour per map, first-person arms, operators
+   (owner's directives; findings in `CREATIVE_QUALITY_AUDIT.md` once written).
+2. **Destruction and impacts per material** (glass, wood, metal, ceramics, plastic, masonry) on top of
+   `engine/debris.ts`, `engine/surfaces.ts`, `engine/blasts.ts`.
+3. Open points of [PROJECT_REQUIREMENTS_AUDIT.md](PROJECT_REQUIREMENTS_AUDIT.md): loot and inventory,
+   Battle Royale rules, vehicles, Extraction, Prop Hunt, recorded audio, more maps.
+4. Real-device check of the touch layout and the frame rate (needs the owner's phones).
 
 ## Gotchas
+- HUD pictures without starting a match: `node tools/hud/lab.mjs`; effects: `node tools/fx/lab.mjs`.
+- No endless CSS animation on hidden elements: it keeps the browser redrawing (cost 25 % of the frames).
+- Browser tests with time limits (controls, tracers, camera) fail when they share the machine.
 - Shell `cd` does not persist between tool calls; always `cd /home/user/project-frontline`.
 - `vite preview` holds a command lock: tests pass `--bypass-lock`; kill stray previews you
   started.

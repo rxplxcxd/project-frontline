@@ -121,10 +121,10 @@ try {
   await sleep(500);
   const ed = await page.evaluate(() => ({ open: !!document.querySelector('.touch-editor'), slots: document.querySelectorAll('.touch-editor .te-slot').length, safe: !!document.querySelector('.touch-editor .te-safe'), stick: !!document.querySelector('.touch-editor .te-stick') }));
   check('layout editor opens with five layouts, the move stick and the safe area', ed.open && ed.slots === 5 && ed.safe && ed.stick, JSON.stringify(ed));
-  // drag JUMP 10 px right and 8 px up, then grow it with the corner handle
+  // drag JUMP 4 px left and 10 px down, then grow it with the corner handle
   const j = await centre('.touch-editor .tbtn[data-id="jump"]');
   await down(7, j.x, j.y);
-  await move(7, j.x + 10, j.y - 8);
+  await move(7, j.x - 4, j.y + 10);
   await up(7);
   const hd = await centre('.touch-editor .te-handle');
   await down(7, hd.x, hd.y);
@@ -136,8 +136,8 @@ try {
     r.value = '0.6';
     r.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  // hide INSPECT
-  await tapBtn('.touch-editor .tbtn[data-id="inspect"]');
+  // hide the armour plate button
+  await tapBtn('.touch-editor .tbtn[data-id="plate"]');
   await page.locator('.touch-editor .te-inspect .te-check:has-text("Visible") input').tap();
   // overlap: RELOAD onto FIRE shows a warning; the per-button reset puts it back
   const rl = await centre('.touch-editor .tbtn[data-id="reload"]');
@@ -180,9 +180,9 @@ try {
   await sleep(300);
   const saved = await page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem('frontline.settings.v1') || '{}');
-    return { slot: s.touchSlot, j: s.touchLayouts?.[0]?.btn?.jump, insp: s.touchLayouts?.[0]?.btn?.inspect?.on, rl: s.touchLayouts?.[0]?.btn?.reload, j2: s.touchLayouts?.[1]?.btn?.jump?.y };
+    return { slot: s.touchSlot, j: s.touchLayouts?.[0]?.btn?.jump, plate: s.touchLayouts?.[0]?.btn?.plate?.on, rl: s.touchLayouts?.[0]?.btn?.reload, j2: s.touchLayouts?.[1]?.btn?.jump?.y };
   });
-  check('editor saves move, resize, opacity and visibility in layout 1', saved.slot === 0 && saved.j && Math.abs(saved.j.x - 36) <= 2 && Math.abs(saved.j.y - 60) <= 2 && saved.j.s > 1.05 && Math.abs(saved.j.o - 0.6) < 0.01 && saved.insp === false && saved.rl.x === 194 && saved.rl.y === 104, JSON.stringify(saved));
+  check('editor saves move, resize, opacity and visibility in layout 1', saved.slot === 0 && saved.j && Math.abs(saved.j.x - 40) <= 2 && Math.abs(saved.j.y - 108) <= 2 && saved.j.s > 1.05 && Math.abs(saved.j.o - 0.6) < 0.01 && saved.plate === false && saved.rl.x === 184 && saved.rl.y === 98, JSON.stringify(saved));
   check('layout 2 saved from the 4-finger preset (jump moved up for the index finger)', saved.j2 > 150 && jump4 < H / 2, `jump y ${saved.j2}, top ${Math.round(jump4)} px`);
 
   await page.locator('.menu-nav button:has-text("Play")').tap();
@@ -193,6 +193,11 @@ try {
   await page.locator('.play-cta .btn.primary').tap();
   await page.waitForFunction(() => !!window.__frontline.game?.me?.alive, null, { timeout: 60000 });
   await sleep(2500);
+  // these checks are about the controls: the player takes no damage, so that no bot ends them half way
+  await page.evaluate(() => {
+    const G = window.__frontline.game, m = G.session.match, hurt = m.applyDamage.bind(m);
+    m.applyDamage = (v, ...rest) => (v.id === G.me.id ? false : hurt(v, ...rest));
+  });
 
   const ui = await page.evaluate(() => {
     const inp = window.__frontline.game.input;
@@ -208,12 +213,15 @@ try {
     const btns = [...document.querySelectorAll('.touch .tbtn')].filter((el) => getComputedStyle(el).display !== 'none').map((el) => ({ n: el.dataset.id, b: r(el) }));
     const off = btns.filter(({ b }) => b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight).map((x) => x.n);
     const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    // round buttons are compared as circles, cards and chips as rectangles
+    const round = (b) => Math.abs(b.width - b.height) < 2;
+    const touches = (a, b) => hit(a, b) && !(round(a) && round(b) && Math.hypot(a.left + a.width / 2 - b.left - b.width / 2, a.top + a.height / 2 - b.top - b.height / 2) >= (a.width + b.width) / 2);
     const overlaps = [];
-    for (let i = 0; i < btns.length; i++) for (let j = i + 1; j < btns.length; j++) if (hit(btns[i].b, btns[j].b)) overlaps.push(`${btns[i].n}/${btns[j].n}`);
+    for (let i = 0; i < btns.length; i++) for (let j = i + 1; j < btns.length; j++) if (touches(btns[i].b, btns[j].b)) overlaps.push(`${btns[i].n}/${btns[j].n}`);
     // HUD readouts must stay readable: none of them under a button or the resting stick
     const stick = { n: 'stick', b: r(document.querySelector('.touch .stick')) };
     const covered = [];
-    for (const sel of ['.hud .top .score', '.hud .tr', '.hud .br', '.hud .bl', '.hud .tl']) {
+    for (const sel of ['.hud .top .score', '.hud .minimap', '.hud .vitals .vrow', '.hud .tr']) {
       const el = document.querySelector(sel);
       if (!el) continue;
       const rb = r(el);
@@ -228,10 +236,10 @@ try {
     const small = all.filter(({ b }) => b.width < 44 || b.height < 44).map((x) => `${x.n} ${Math.round(x.b.width)}×${Math.round(x.b.height)}`);
     const je = document.querySelector('.touch .tbtn[data-id="jump"]');
     const jb = je.getBoundingClientRect();
-    return { small, inspect: !!document.querySelector('.touch .tbtn[data-id="inspect"]'), jump: { cx: Math.round(innerWidth - (jb.left + jb.width / 2)), cy: Math.round(innerHeight - (jb.top + jb.height / 2)), d: Math.round(jb.width), op: Number(getComputedStyle(je).opacity).toFixed(2) } };
+    return { small, plate: !!document.querySelector('.touch .tbtn[data-id="plate"]'), jump: { cx: Math.round(innerWidth - (jb.left + jb.width / 2)), cy: Math.round(innerHeight - (jb.top + jb.height / 2)), d: Math.round(jb.width), op: Number(getComputedStyle(je).opacity).toFixed(2) } };
   });
   check('every touch control is at least 44×44 px', sizes.small.length === 0, sizes.small.join(', '));
-  check('custom touch layout applied in match (position, size, opacity, hidden button)', Math.abs(sizes.jump.cx - 36) <= 2 && Math.abs(sizes.jump.cy - 60) <= 2 && sizes.jump.d >= 66 && Math.abs(sizes.jump.op - 0.85 * 0.6) < 0.03 && !sizes.inspect, JSON.stringify(sizes));
+  check('custom touch layout applied in match (position, size, opacity, hidden button)', Math.abs(sizes.jump.cx - 40) <= 2 && Math.abs(sizes.jump.cy - 108) <= 2 && sizes.jump.d >= 57 && Math.abs(sizes.jump.op - 0.85 * 0.6) < 0.03 && !sizes.plate, JSON.stringify(sizes));
   check('touch buttons do not overlap each other', layout.overlaps.length === 0, layout.overlaps.join(', '));
   check('HUD readouts not covered by touch controls', layout.covered.length === 0, layout.covered.join(', '));
 
@@ -283,7 +291,7 @@ try {
   await move(1, stick.x + 50, stick.y - 20);
   await down(3, fire.x, fire.y);
   await sleep(2500);
-  const fireOn = await page.evaluate(() => document.querySelector('.touch .tbtn.fire').classList.contains('on'));
+  const fireOn = await page.evaluate(() => document.querySelector('.touch .tbtn.fire').classList.contains('press'));
   const s3 = await state();
   await up(3);
   await up(1);
@@ -300,8 +308,8 @@ try {
   await tapBtn('.touch .tbtn[data-id="jump"]');
   await sleep(1200);
   const s5 = await state();
-  const crouchLit = await page.evaluate(() => document.querySelector('.touch .tbtn.small:nth-of-type(5)')?.classList.contains('on'));
-  check('jump clears the crouch toggle', s5.stance === s0.stance, `stance ${s5.stance}, button lit ${crouchLit}`);
+  const crouchLit = await page.evaluate(() => document.querySelector('.touch .tbtn[data-id="crouch"]').classList.contains('on'));
+  check('jump clears the crouch toggle', s5.stance === s0.stance && !crouchLit, `stance ${s5.stance}, button lit ${crouchLit}`);
 
   // reload needs a partly empty magazine: a short burst first (the long burst above
   // emptied the mag and auto-reloaded it)
@@ -347,13 +355,13 @@ try {
   await tapBtn('.touch .tbtn[data-id="ads"]');
   const manOff = await waitT(() => window.__frontline.game.me.adsT < 0.25, null, 2000);
   check('manual aim stays up after firing; aim button toggles it off', manUp && manKept.adsT > 0.85 && manKept.src === 'manual' && manKept.lit && manOff, JSON.stringify({ manUp, ...manKept, manOff }));
-  // weapon pills: names and ammo, tap to switch
-  const pills = await g(() => [...document.querySelectorAll('.touch .tbtn.pill')].map((el) => ({ id: el.dataset.id, n: el.querySelector('.sn').textContent, a: el.querySelector('.sa').textContent, on: el.classList.contains('active') })));
+  // weapon cards: silhouette, name, fire mode and ammo, tap to switch
+  const pills = await g(() => [...document.querySelectorAll('.touch .tbtn.f-weapon')].map((el) => ({ id: el.dataset.id, t: el.textContent.replace(/\s+/g, ' ').trim(), pic: !!el.querySelector('.ico svg'), on: el.classList.contains('active') })));
   await tapBtn('.touch .tbtn[data-id="slot2"]');
   const sw2 = await waitT(() => window.__frontline.game.me.current === 1, null, 2500);
   await tapBtn('.touch .tbtn[data-id="slot1"]');
   const sw1 = await waitT(() => window.__frontline.game.me.current === 0, null, 2500);
-  check('weapon pills show name, fire mode and ammo and switch weapons', pills.length === 2 && pills[0].on && /\d+ \/ \d+/.test(pills[0].a) && /·/.test(pills[0].n) && sw2 && sw1, JSON.stringify(pills));
+  check('weapon cards show the weapon, its name, fire mode and ammo, and switch weapons', pills.length === 2 && pills[0].on && !pills[1].on && pills.every((x) => x.pic && /\d/.test(x.t)) && /KV-7/.test(pills[0].t) && /AUTO/i.test(pills[0].t) && sw2 && sw1, JSON.stringify(pills));
   // prone: toggle down, crawl, toggle up
   await waitT(() => window.__frontline.game.me.alive, null, 8000);
   await tapBtn('.touch .tbtn[data-id="prone"]');
@@ -370,7 +378,62 @@ try {
   await tapBtn('.touch .tbtn[data-id="prone"]');
   const proneOff = await waitT(() => window.__frontline.game.me.move.stance === 0, null, 2000);
   check('prone button: lie down, crawl slowly, stand back up', proneOn && proneLit && crawl > 0.3 && crawl < 2.5 && proneOff, JSON.stringify({ proneOn, proneLit, crawl: crawl.toFixed(2), proneOff }));
+  // left fire button: fires on its own, together with the right one, and with its own mode
+  const ready = () => waitT(() => { const m = window.__frontline.game.me; return m.alive && !m.weapons[m.current].reloading && m.weapons[m.current].mag > 5; }, null, 9000);
+  await ready();
+  const fl = await centre('.touch .tbtn[data-id="fireL"]');
+  const fr = await centre('.touch .tbtn[data-id="fire"]');
+  const l0 = await state();
+  await down(6, fl.x, fl.y);
+  await sleep(900);
+  const l1 = await state();
+  const lOnly = await g(() => [document.querySelector('.touch .tbtn[data-id="fireL"]').classList.contains('press'), document.querySelector('.touch .tbtn[data-id="fire"]').classList.contains('press')]);
+  await down(3, fr.x, fr.y); // both down, then the left one lets go: it keeps firing
+  await up(6);
+  await ready();
+  const l2 = await state();
+  await waitT((n) => window.__frontline.game.me.stats.shots > n, l2.shots, 3000);
+  const l3 = await state();
+  await up(3);
+  check('left fire button fires on its own; letting go of one does not stop the other', l1.shots > l0.shots && lOnly[0] && !lOnly[1] && l3.shots > l2.shots, JSON.stringify({ left: l1.shots - l0.shots, lOnly, right: l3.shots - l2.shots }));
+  await g(() => { const F = window.__frontline; F.settings.touchLayouts[F.settings.touchSlot].btn.fireL.mode = 'release'; F.game.input.relayoutTouch(); });
+  await ready();
+  const r0 = await state();
+  await down(6, fl.x, fl.y);
+  await sleep(700);
+  const r1 = await state();
+  await up(6);
+  const rel = await waitT((n) => window.__frontline.game.me.stats.shots > n, r1.shots, 2500);
+  check('each fire button has its own mode (left one set to fire on release)', r1.shots === r0.shots && rel, JSON.stringify({ held: r1.shots - r0.shots, released: rel }));
+  await g(() => { const F = window.__frontline; F.settings.touchLayouts[F.settings.touchSlot].btn.fireL.mode = 'hold'; F.game.input.relayoutTouch(); });
+  // grenade: hold to aim, the cancel chip puts it away, letting go throws one
+  await g(() => { const m = window.__frontline.game.me; m.gear.count.frag = 2; m.gear.count.bandage = 2; });
+  const frags = () => g(() => window.__frontline.game.me.gear.count.frag);
+  await waitT(() => window.__frontline.game.me.alive && !window.__frontline.game.me.weapons[window.__frontline.game.me.current].reloading, null, 8000);
+  const nb = await centre('.touch .tbtn[data-id="nade"]');
+  await down(3, nb.x, nb.y);
+  const armed = await waitT(() => !document.querySelector('.touch .tbtn[data-id="cancel"]').classList.contains('hidden'), null, 3000);
+  await shot('t04c-grenade');
+  await tapBtn('.touch .tbtn[data-id="cancel"]');
+  await up(3);
+  await sleep(900);
+  const kept = await frags();
+  await down(3, nb.x, nb.y);
+  await waitT(() => !document.querySelector('.touch .tbtn[data-id="cancel"]').classList.contains('hidden'), null, 3000);
+  await sleep(700);
+  await up(3);
+  const thrown = await waitT(() => window.__frontline.game.me.gear.count.frag === 1, null, 4000);
+  check('grenade button: hold readies it, cancel keeps it, letting go throws it', armed && kept === 2 && thrown, JSON.stringify({ armed, kept, thrown, left: await frags() }));
+  // medicine: one tap uses one item and heals
+  await g(() => { const G = window.__frontline.game; const m = G.me; m.hp = 40; m.gear.count = { ...m.gear.count, bandage: 2, firstaid: 0, medkit: 0, drink: 0, pills: 0 }; });
+  await sleep(300);
+  await tapBtn('.touch .tbtn[data-id="heal"]');
+  const bar = await waitT(() => document.querySelector('.usebar').classList.contains('on') || getComputedStyle(document.querySelector('.usebar')).opacity > 0.3, null, 3000);
+  const healed = await waitT(() => window.__frontline.game.me.gear.count.bandage === 1, null, 9000);
+  const hp = await g(() => window.__frontline.game.me.hp);
+  check('heal button: progress bar, one bandage used, health up', bar && healed && hp > 40, JSON.stringify({ bar, healed, hp: Math.round(hp) }));
   // melee: one strike, cooldown ring on the button
+  await waitT(() => window.__frontline.game.me.alive && window.__frontline.game.me.meleeNext <= window.__frontline.game.session.time, null, 8000);
   await tapBtn('.touch .tbtn[data-id="melee"]');
   const melee = await g(() => ({ cd: window.__frontline.game.me.meleeNext - window.__frontline.game.session.time, ring: document.querySelector('.touch .tbtn[data-id="melee"]').classList.contains('cooling') }));
   check('melee button strikes and shows its cooldown ring', melee.cd > 0.2 && melee.ring, JSON.stringify(melee));

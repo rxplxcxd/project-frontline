@@ -1,10 +1,10 @@
-# Test Report — 2026-12-19 (earlier runs from 2026-12-18 below)
+# Test Report — 2026-12-22 (earlier runs from 2026-12-18 below)
 
 Environment: Linux container, 4 vCPU, 15 GB RAM, **no GPU**; Node 22.23, npm 10.9;
 Chromium (Playwright 1.63) with SwiftShader software WebGL2. All results below come from
 runs on this date; nothing is extrapolated. Re-run with the commands in each section.
 
-## Summary
+## Summary (state of 2026-12-19; newer numbers in the run below)
 | Suite | Command | Result |
 |---|---|---|
 | Typecheck (core, client, server) | `npm run typecheck` | ✅ pass |
@@ -17,6 +17,27 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
+
+## Run of 2026-12-22 (new HUD, touch controls, gear, menu)
+| Check | Result |
+|---|---|
+| `npm run typecheck` | ✅ pass |
+| `npm test` | ✅ 167 / 167 (new: gear 16, layouts of all presets on 7 screen sizes, free screen centre, independent fire buttons) |
+| `npm run test:mp` (protocol 2) | ✅ 17 / 17 |
+| `node tests/browser/smoke.mjs` | ✅ 27 / 27 |
+| `node tests/browser/touch.mjs` | ✅ 50 / 50 (new: left fire button alone and together with the right one, fire on release, grenade hold / cancel / throw, bandage heals and is used up) |
+| `node tests/browser/controls.mjs` | ✅ 16 / 16 when run alone; 12 / 16 when it shared the machine with another browser test (the checks have time limits) |
+| `node tests/browser/online.mjs` | ✅ 13 / 13 |
+| `node tests/browser/camera.mjs` | ✅ 16 / 16 |
+| `node tests/browser/weaponfx.mjs`, `tracers.mjs` | ✅ 7 / 7, 7 / 7 |
+| `node tests/browser/brand.mjs`, `island.mjs`, `audio.mjs` | ✅ 11 / 11, 20 / 20, 5 / 5 |
+
+Found by these tests and fixed: the tracer test first failed (3 shots in 6 s). A hidden, endless
+animation in the health bar made the browser redraw the page without a pause and cost about a quarter
+of the frame rate in software rendering. After the fix the new HUD is as fast as the old one (3.1 and
+3.1 fps, same place, same view). On 640 × 360 screens two pairs of touch buttons overlapped.
+
+Not tested: real phones, tablets and controllers.
 
 ## Run of 2026-12-19 (0.8.0, camera and weapon effects)
 | Check | Result |

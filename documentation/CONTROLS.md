@@ -1,6 +1,6 @@
 # Controls
 
-How the game reads input on phones, tablets, desktops, laptops and controllers (0.7.0). Code:
+How the game reads input on phones, tablets, desktops, laptops and controllers. Code:
 `apps/game-client/src/game/controls.ts` (rules, no DOM), `game/input.ts` (devices),
 `ui/touchLayout.ts` (layout model), `ui/touchEditor.ts` (editor), `ui/controlsSettings.ts`
 (Settings → Controls). Simulation side: `packages/game-core` (prone, melee, server-authoritative).
@@ -46,46 +46,76 @@ multiplier (magnified scopes), touch look speed, touchpad speed, controller curv
 
 ## 3. Touch layout
 
-- **Left**: floating move stick (appears under the thumb on the left 42 % of the screen) or a
-  fixed one. Circular clamp (diagonals are not faster), dead zone, sensitivity, size per layout.
-  Push past the ring to sprint; push further up and let go to lock sprint (lock icon lights;
-  jumping, crouching or going prone ends it).
-- **Right**: fire (also a look pad: drag while firing), aim, jump, crouch, prone, reload, melee,
-  inspect, view (first/third person, only where the mode allows it), USE (context: zipline,
-  ladder; hidden otherwise).
-- **Centre bottom**: weapon pills with name, fire mode and ammo; tap to switch.
+The default is made for two thumbs; the left fire button is there from the start for players who
+rest the index finger on it.
+
+- **Left**: floating move stick (appears under the thumb on the left 42 % of the screen) or a fixed
+  one. Circular clamp (diagonals are not faster), dead zone, sensitivity and size per layout. Push
+  past the ring to sprint; push further up and let go to lock sprint. Above it the **left fire
+  button**.
+- **Right**: the large **right fire button** with jump, aim, melee, reload, crouch, prone and the
+  grenade button around it. View (first/third person) shows only where the mode allows it.
+- **Bottom centre**: medicine, the two weapon cards (silhouette, magazine, reserve, fire mode, reload
+  progress; tap to switch) and the armour plate. Below them health and armour.
 - **Top right**: scoreboard, pause, map (large maps).
-- Optional buttons: left fire (3-finger preset), swap, sprint toggle.
-- Several fingers at once: every button tracks its own touches; tested with five.
-- Page gestures are blocked while playing (no pinch zoom, no scroll, iOS `gesturestart`).
-- Feedback: press scale, lit state for toggles, reload and melee cooldown rings, optional button
-  vibration (Android) and interface sounds (Kenney CC0). Reduced motion turns the animations off.
+- **Context chips** beside the crosshair, never on it: use / pick up, cancel throw.
+- Optional buttons: next weapon, sprint toggle, inspect.
+
+### Two independent fire buttons
+Each has its own position, size, opacity, visibility, look speed (0 % = dragging on it does not turn
+the view) and mode: *while held*, *tap on / off*, *on release* (aim with the finger, fire when it
+lifts). Both can be down at once; letting one go does not stop the other.
+
+### Grenades and medicine
+- Grenade: hold to pull the pin and see the arc, drag to aim, let go to throw. A frag cooks while it
+  is held (3.6 s). "Cancel" puts it away. The small tab above the button opens the choice.
+- Medicine: one tap uses what fits the wound best; the tab picks a specific item. Shooting, sprinting
+  or tapping again cancels.
+- Plate: one tap fits an armour plate.
+
+### Presets
+| Preset | Difference |
+|---|---|
+| 2 thumbs (default) | everything within reach of two thumbs |
+| 3 fingers | larger left fire button |
+| 4 finger claw | jump, crouch and aim along the top right edge for the right index finger |
+| 5 fingers | aim moves to the left index finger as well |
 
 ### Layout editor (Settings → Controls → Touch → Edit layout)
-
-- Five layout slots with names; the saved slot becomes the one in use.
-- Presets: 2 fingers (thumbs only), 3 (left fire button), 4 (jump and crouch for the right index
-  finger), 5 (aim for the left index finger). Presets are starting points; everything stays editable.
-- Drag any control (it anchors to the nearer screen edge, so another screen size keeps the hand
-  position); corner handle or slider to resize (60–180 %, never under 44 px); opacity; visible;
-  reset one; reset the layout; spacing; global size and opacity.
+- Five named layouts; the editor shows them over a real game picture, or over the running match.
+- Drag any control (it anchors to the nearer edge, so other screen sizes keep the hand position);
+  corner handle or slider to resize (60–180 %, never under 44 px); opacity; visible; reset one; reset
+  all; spacing; global size and opacity.
 - The safe area (notch, Dynamic Island, home indicator) is drawn; controls cannot leave it.
 - Overlapping controls are outlined red with a warning naming them.
-- Test mode: shows every finger (numbered) and which buttons are under them.
+- Test mode shows every finger, numbered, and which buttons are under them.
 - Nothing is stored until Save; Cancel discards.
 
-## 4. Keyboard, mouse and controller bindings
+Several fingers at once are tested with five. Page gestures are blocked while playing (no pinch zoom,
+no scroll). A marker that would sit on a button fades, so the button stays readable.
 
-Settings → Controls → Keyboard (two keys per action, separate sets for keyboard & mouse and for
-the touchpad profile) and → Controller (one button per action, standard mapping). Click a key
-chip, then press the key, mouse button or wheel direction (Esc cancels). A key already used
-elsewhere moves to the new action, with a note. "Defaults" restores the set.
+## 4. Keyboard, mouse and controller
 
-Defaults: WASD / arrows, Shift sprint, Space jump, C / Ctrl crouch (slide while sprinting),
-Z prone, LMB fire, RMB aim, R reload, Q / wheel next weapon, 1 / 2 weapons, E melee, I inspect,
-F use, V view, M map, Tab scoreboard, Esc / P pause. Controller: A jump, B crouch, X reload,
-Y swap, LB inspect, RB melee, LT aim, RT fire, L3 sprint, D-pad up map, D-pad down prone,
-D-pad left view, View scoreboard, Menu pause.
+Settings → Controls → Keyboard (two keys per action, separate sets for keyboard & mouse and for the
+touchpad profile) and → Controller (one button per action, tap or hold). Click a key chip, then press
+the key, mouse button or wheel direction (Esc cancels). A key already used elsewhere moves to the new
+action, with a note. "Defaults" restores the set. The HUD shows prompts for the device in use, with
+PlayStation shapes for PlayStation pads.
+
+| Action | Keyboard & mouse | Controller |
+|---|---|---|
+| Move / look | WASD or arrows / mouse | left stick / right stick |
+| Fire, aim | left, right mouse button | RT, LT |
+| Jump, crouch (slide), prone | Space, C or Ctrl, Z | A, B, D-pad down |
+| Sprint | Shift | L3 |
+| Reload, melee | R, E | X, R3 |
+| Next weapon; weapon 1 / 2 | Q or wheel; 1 / 2 | Y |
+| Grenade (hold, let go to throw); next type | G; 3 | RB; D-pad left |
+| Heal; next medicine | H; 4 | LB; D-pad right |
+| Armour plate | T | D-pad up |
+| Use, pick up | F | X while something is in reach |
+| Inspect, view, map | I, V, M | D-pad left, right, up (hold) |
+| Scoreboard, pause | Tab, Esc or P | View, Menu |
 
 ## 5. Prone and melee (simulation)
 
@@ -101,10 +131,9 @@ D-pad left view, View scoreboard, Menu pause.
 
 ## 6. Not built yet / not tested
 
-- Grenades, equipment, vehicles, parachute and doors do not exist yet, so their buttons and
-  contextual controls are not there; the context button already handles zipline and ladder.
-- Real devices: everything above was tested in Chromium with emulated touch and an emulated
-  gamepad object (`npm run test:touch`, `npm run test:controls`), not on a real iPhone, Android
-  phone, touchpad or controller. Frame rates on real hardware are unmeasured.
-- Per-magnification scope sensitivity: one scope multiplier for all magnified scopes (the game
-  has one sniper scope today).
+- Vehicles, parachute and openable doors do not exist yet, so there are no controls for them.
+- Gyro aiming is not built.
+- Real devices: everything above was tested in Chromium with emulated touch and an emulated gamepad
+  object (`npm run test:touch`, `npm run test:controls`), not on a real iPhone, Android phone,
+  touchpad or controller. Frame rates on real hardware are unmeasured.
+- One scope multiplier for all magnified scopes (the game has one sniper scope today).

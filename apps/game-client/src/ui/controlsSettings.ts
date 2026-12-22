@@ -113,13 +113,13 @@ export function buildControlsRows(rows: HTMLElement, st: Settings, set: <K exten
         seg([['fast', 'Fast'], ['normal', 'Normal'], ['smooth', 'Smooth']], prefs.adsSpeed, (v) => put({ adsSpeed: v as AimPrefs['adsSpeed'] }))));
       slider('adsSens', 'Aim sensitivity', 'Multiplier while aiming down sights (also scaled by the zoom).', 0.3, 1.5, 0.05, x2);
       slider('scopeSens', 'Scope sensitivity', 'Multiplier through magnified scopes (sniper rifles).', 0.3, 1.5, 0.05, x2);
-      rows.appendChild(h('div', { class: 'shop-note' }, 'Sniper rifles with a scope wait (at most 0.45 s) until the scope is up before the first shot; other weapons fire as the sights rise.'));
+      rows.appendChild(h('div', { class: 'note' }, 'Sniper rifles with a scope wait (at most 0.45 s) until the scope is up before the first shot; other weapons fire as the sights rise.'));
       break;
     }
     case 'move':
       tog('toggleCrouch', 'Toggle crouch', 'Keyboard and controller: tap to crouch instead of hold. Touch buttons always toggle.');
       tog('autoSprint', 'Auto sprint', 'Always sprint when moving forward.');
-      rows.appendChild(h('div', { class: 'shop-note' }, 'Touch: push the stick past its ring to sprint; push further up and let go to keep sprinting (the lock icon lights). Stick size, dead zone and sensitivity are part of each touch layout (Touch → Edit layout).'));
+      rows.appendChild(h('div', { class: 'note' }, 'Touch: push the stick past its ring to sprint; push further up and let go to keep sprinting (the lock icon lights). Stick size, dead zone and sensitivity are part of each touch layout (Touch → Edit layout).'));
       break;
     case 'touch': {
       const slots = normalizeSlots(st.touchLayouts);
@@ -143,7 +143,7 @@ export function buildControlsRows(rows: HTMLElement, st: Settings, set: <K exten
       tog('fireLook', 'Drag fire to aim', 'Sliding a finger on the fire button also turns the view.');
       tog('touchLabels', 'Button names', 'Small names under the touch buttons.');
       tog('buttonHaptics', 'Button vibration', 'A tick on each button press (Android).');
-      rows.appendChild(h('div', { class: 'shop-note' }, `Up to five fingers at once. Slots: ${LAYOUT_SLOTS}. The screen edges keep clear of the notch, Dynamic Island and home indicator.`));
+      rows.appendChild(h('div', { class: 'note' }, `Up to five fingers at once. Slots: ${LAYOUT_SLOTS}. The screen edges keep clear of the notch, Dynamic Island and home indicator.`));
       break;
     }
     case 'keys': {
@@ -189,7 +189,7 @@ export function buildControlsRows(rows: HTMLElement, st: Settings, set: <K exten
     }
     case 'pad': {
       const binds = resolvePadBinds(st.padBinds);
-      rows.appendChild(h('div', { class: 'shop-note' }, 'Standard mapping (Xbox-style names). Aim and fire stay on their own buttons; controllers get no aim assistance.'));
+      rows.appendChild(h('div', { class: 'note' }, 'Standard mapping (Xbox-style names). Aim and fire stay on their own buttons; controllers get no aim assistance.'));
       let group = '';
       for (const a of ACTIONS) {
         if (a.group !== group) head((group = a.group));

@@ -157,6 +157,8 @@ export class Game {
     uiRoot: HTMLElement,
   ) {
     this.hud = new Hud(uiRoot);
+    this.hud.underButton = (x, y) => this.input.underButton(x, y);
+    this.stage.gearFx.sound = (key, p, vol, ref, maxDist) => audio.play3d(key, p, { vol, ref, maxDist });
     this.applyHudSettings();
     for (const i of session.destroyed) stage.mapRenderer.destroyBox(i);
     // ~6 px per metre at 2x: matches the HUD minimap's zoom on high-DPI screens

@@ -7,6 +7,9 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   strafe, backpedal, rifle or reload clips: backpedal is the jog clip in reverse, strafing turns
   the legs up to 72°, aiming and reloading are IK poses on top of the clips.
 - 🟡 The support hand is open-fingered on very short weapons (VX-9) seen from the side.
+- 🟠 Many library weapons, optics and a few household props carry small engraved real brand names
+  (for example on scopes and silencers). They are part of the CC BY and CC0 originals and still have
+  to be painted over.
 - 🟠 All weapons except the KV-7 are still procedural primitive meshes.
 - 🟠 First-person arms are primitive.
 - 🟡 Procedural wall/deck textures are low-frequency (cargo-hold walls read as plain blocks).
@@ -55,7 +58,8 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Destruction tiers 2–3 (breakable glass/panels, scripted events) not implemented; tier 1
   (physics-reactive props) is cosmetic and client-side.
 - 🟡 The ship's collision is static; ship motion is suggested by horizon/camera rocking only.
-- 🟡 Gyro aiming setting is stored but not implemented (not shown in the UI).
+- 🟡 Gyro aiming is not implemented.
+- 🟡 Gear sounds (pins, bounces, blasts, bandages) are synthesized, like the rest of the effects.
 - 🟡 Profile import is missing (export exists).
 - 🟡 Character animation is procedural (joint poses), no motion capture; ragdolls need
   quality ≥ Low.
@@ -66,8 +70,7 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟠 Controls are tested in Chromium only: touch with emulated multi-touch (`npm run test:touch`),
   the controller with a script-made gamepad object (`npm run test:controls`). Not yet tried on a
   real iPhone, Android phone, laptop touchpad or physical controller.
-- 🟠 Grenades, equipment, vehicles, parachute and doors are not in the game, so their buttons and
-  contextual controls do not exist yet (see `CONTROLS.md` §6).
+- 🟠 Vehicles, parachute and openable doors are not in the game, so there are no controls for them.
 - 🟡 The third-person prone pose and crawl are made in code on top of the standing clips (the
   free animation library has no prone clips); the legs can cut into steep slopes and walls
   behind a prone player, and movement collision is still the upright capsule (0.62 m high).

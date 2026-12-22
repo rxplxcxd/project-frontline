@@ -52,7 +52,7 @@ export class Vitals {
     const med = g?.use && g.use.item !== 'plate' ? MEDS[g.use.item] : null;
     const to = med ? Math.min(100, hp + med.heal) : hp;
     this.gain.style.transform = `scaleX(${(to / 100).toFixed(3)})`;
-    this.gain.style.opacity = to > hp + 0.5 ? '1' : '0';
+    this.gain.classList.toggle('on', to > hp + 0.5);
     const c = this.el.classList;
     c.toggle('low', hp > 0 && hp < 35);
     c.toggle('hurt', hp >= 35 && hp < 60);

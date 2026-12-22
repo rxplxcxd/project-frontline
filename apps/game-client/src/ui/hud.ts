@@ -133,6 +133,8 @@ export class Hud {
   private colT = 0;
   private keyState = '';
   private bigOpen = false;
+  /** Touch: is this point below a button? Markers there fade so the button stays readable. */
+  underButton: (x: number, y: number) => boolean = () => false;
   /** Last radio line (for tests and the accessibility log). */
   lastRadio = '';
   showPerf = false;
@@ -442,7 +444,7 @@ export class Hud {
         this.tagsEl.appendChild(e.el);
         this.tagEls.set(t.key, e);
       }
-      const cls = `wtag ${t.cls}`;
+      const cls = `wtag ${t.cls}${this.underButton(t.x, t.y) ? ' under' : ''}`;
       if (e.el.className !== cls) e.el.className = cls;
       const sig = `${t.text}|${t.hp !== undefined ? Math.round(t.hp) : ''}|${t.sub ?? ''}|${t.icon ?? ''}`;
       if (e.html !== sig) {
