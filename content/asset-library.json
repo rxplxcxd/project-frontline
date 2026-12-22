@@ -6051,6 +6051,182 @@
    ]
   },
   {
+   "id": "polyhaven:dirty_carpet",
+   "source": "polyhaven",
+   "title": "Dirty Carpet",
+   "author": "Rohit Seervi",
+   "url": "https://polyhaven.com/a/dirty_carpet",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 5493507,
+   "downloads": [
+    {
+     "name": "dirty_carpet_1k.gltf",
+     "bytes": 2785,
+     "sha256": "98a33563747c6a82271fd2f6602710e531235da8ad177145e6ab3502d66a1859"
+    },
+    {
+     "name": "textures/dirty_carpet_arm_1k.jpg",
+     "bytes": 1054681,
+     "sha256": "c7d89d591dcc3691d28cec7eddb3a75126a1e0a49e9808b521c7c33450f9e50e"
+    },
+    {
+     "name": "textures/dirty_carpet_diff_1k.jpg",
+     "bytes": 978020,
+     "sha256": "b0ef2b248cb7dfa1d33f1b2215fb3b83e815527d4091a2c3a423bdcd63bef60a"
+    },
+    {
+     "name": "dirty_carpet.bin",
+     "bytes": 2368724,
+     "sha256": "ff30233b4081bfef9f9fe1ce4793d6d486231924b07e665839ac19060a31ff98"
+    },
+    {
+     "name": "textures/dirty_carpet_nor_gl_1k.jpg",
+     "bytes": 1089297,
+     "sha256": "ba96f6f098ac64456f4cc310469200ff702596a9070d2553f990da8f7b86d29f"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5493507,
+   "files": [
+    {
+     "path": "dirty_carpet_1k.gltf",
+     "bytes": 2785,
+     "sha256": "98a33563747c6a82271fd2f6602710e531235da8ad177145e6ab3502d66a1859"
+    },
+    {
+     "path": "textures/dirty_carpet_arm_1k.jpg",
+     "bytes": 1054681,
+     "sha256": "c7d89d591dcc3691d28cec7eddb3a75126a1e0a49e9808b521c7c33450f9e50e"
+    },
+    {
+     "path": "textures/dirty_carpet_diff_1k.jpg",
+     "bytes": 978020,
+     "sha256": "b0ef2b248cb7dfa1d33f1b2215fb3b83e815527d4091a2c3a423bdcd63bef60a"
+    },
+    {
+     "path": "textures/dirty_carpet_nor_gl_1k.jpg",
+     "bytes": 1089297,
+     "sha256": "ba96f6f098ac64456f4cc310469200ff702596a9070d2553f990da8f7b86d29f"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    599.9999046325684,
+    599.9999046325684
+   ],
+   "category": "floor, fabric, carpet",
+   "status": "integrated",
+   "reason": "Interior surface (floor_carpet)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/floor_carpet/"
+   ]
+  },
+  {
+   "id": "polyhaven:floor_tiles_06",
+   "source": "polyhaven",
+   "title": "Floor Tiles 06",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/floor_tiles_06",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 2964652,
+   "downloads": [
+    {
+     "name": "floor_tiles_06_1k.gltf",
+     "bytes": 3559,
+     "sha256": "885c6d0a2503fb02126ebc57eac1c34e21a166d6c41f53d754aaeaeac9953662"
+    },
+    {
+     "name": "textures/floor_tiles_06_diff_1k.jpg",
+     "bytes": 356257,
+     "sha256": "ac159ca6072e30dd9d5c65e2d6eae7bb55a7dc9f06e6d141e9119390563511c2"
+    },
+    {
+     "name": "textures/floor_tiles_06_nor_gl_1k.jpg",
+     "bytes": 121299,
+     "sha256": "efaff964d5688dd52ea3b876d5dac63ffee76d8d7270e30c11c81095246d5fdd"
+    },
+    {
+     "name": "floor_tiles_06.bin",
+     "bytes": 2369524,
+     "sha256": "b011174ce797be1aa21ee4a481b815221cdf3a7a7ea87c720570560134d4a7c7"
+    },
+    {
+     "name": "textures/floor_tiles_06_rough_1k.jpg",
+     "bytes": 114013,
+     "sha256": "9c1996177892f220bcfdbc44675d0cd404482cfa80b1c577c7bcc100637ef8b6"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 2964652,
+   "files": [
+    {
+     "path": "floor_tiles_06_1k.gltf",
+     "bytes": 3559,
+     "sha256": "885c6d0a2503fb02126ebc57eac1c34e21a166d6c41f53d754aaeaeac9953662"
+    },
+    {
+     "path": "textures/floor_tiles_06_diff_1k.jpg",
+     "bytes": 356257,
+     "sha256": "ac159ca6072e30dd9d5c65e2d6eae7bb55a7dc9f06e6d141e9119390563511c2"
+    },
+    {
+     "path": "textures/floor_tiles_06_nor_gl_1k.jpg",
+     "bytes": 121299,
+     "sha256": "efaff964d5688dd52ea3b876d5dac63ffee76d8d7270e30c11c81095246d5fdd"
+    },
+    {
+     "path": "textures/floor_tiles_06_rough_1k.jpg",
+     "bytes": 114013,
+     "sha256": "9c1996177892f220bcfdbc44675d0cd404482cfa80b1c577c7bcc100637ef8b6"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    3000,
+    3000
+   ],
+   "category": "floor, indoor, clean, man made",
+   "status": "integrated",
+   "reason": "Interior surface (floor_checker)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/floor_checker/"
+   ]
+  },
+  {
    "id": "polyhaven:forrest_ground_01",
    "source": "polyhaven",
    "title": "Forest Ground 01",
@@ -6134,6 +6310,94 @@
    "category": "terrain, outdoor, natural",
    "status": "integrated",
    "usedAs": "terrain splat layer (diffuse only) on Meridian Island: apps/game-client/public/assets/textures/terrain/"
+  },
+  {
+   "id": "polyhaven:herringbone_parquet",
+   "source": "polyhaven",
+   "title": "Herringbone Parquet",
+   "author": "Jenelle van Heerden, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/herringbone_parquet",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4129985,
+   "downloads": [
+    {
+     "name": "herringbone_parquet_1k.gltf",
+     "bytes": 2875,
+     "sha256": "df54ac8bdc3ff862d19c9e44e1d37bdaa61e374942981a763222d8224bc75ce1"
+    },
+    {
+     "name": "textures/herringbone_parquet_arm_1k.jpg",
+     "bytes": 554910,
+     "sha256": "64ded181ebe84df02998929e95b5a9a4b613f268a5355f7ef56cd91da879b207"
+    },
+    {
+     "name": "herringbone_parquet.bin",
+     "bytes": 2369716,
+     "sha256": "19e1301e344c97d49e90ab9fc3f75ef61e19d87b1e7a435cde178140ab6289a0"
+    },
+    {
+     "name": "textures/herringbone_parquet_diff_1k.jpg",
+     "bytes": 829046,
+     "sha256": "d6c66492a6c4cfd4e8ed18c9cdd4e0303f3de4e04613d2adca8bc2b8f2dd2350"
+    },
+    {
+     "name": "textures/herringbone_parquet_nor_gl_1k.jpg",
+     "bytes": 373438,
+     "sha256": "af6a822100fd6369bb75e43bb764f4a71ca41f521538ac796e92e681e3ad38f5"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4129985,
+   "files": [
+    {
+     "path": "herringbone_parquet_1k.gltf",
+     "bytes": 2875,
+     "sha256": "df54ac8bdc3ff862d19c9e44e1d37bdaa61e374942981a763222d8224bc75ce1"
+    },
+    {
+     "path": "textures/herringbone_parquet_arm_1k.jpg",
+     "bytes": 554910,
+     "sha256": "64ded181ebe84df02998929e95b5a9a4b613f268a5355f7ef56cd91da879b207"
+    },
+    {
+     "path": "textures/herringbone_parquet_diff_1k.jpg",
+     "bytes": 829046,
+     "sha256": "d6c66492a6c4cfd4e8ed18c9cdd4e0303f3de4e04613d2adca8bc2b8f2dd2350"
+    },
+    {
+     "path": "textures/herringbone_parquet_nor_gl_1k.jpg",
+     "bytes": 373438,
+     "sha256": "af6a822100fd6369bb75e43bb764f4a71ca41f521538ac796e92e681e3ad38f5"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    3400.0000953674316,
+    3400.0000953674316
+   ],
+   "category": "man made, floor, wood",
+   "status": "integrated",
+   "reason": "Interior surface (floor_parquet)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/floor_parquet/"
+   ]
   },
   {
    "id": "polyhaven:hessian_230",
@@ -6228,6 +6492,182 @@
    ],
    "category": "fabric, hessian",
    "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:interior_tiles",
+   "source": "polyhaven",
+   "title": "Interior Tiles",
+   "author": "Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/interior_tiles",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4045911,
+   "downloads": [
+    {
+     "name": "interior_tiles_1k.gltf",
+     "bytes": 2798,
+     "sha256": "41850cb554358c5b0d72590504b0806ab2a08a978d643f1686a1493557190804"
+    },
+    {
+     "name": "textures/interior_tiles_nor_gl_1k.jpg",
+     "bytes": 414639,
+     "sha256": "fdfb9fe192d438176508290fe873e181d88c5e6444a43bbab2ec156c9a78aa33"
+    },
+    {
+     "name": "textures/interior_tiles_diff_1k.jpg",
+     "bytes": 694562,
+     "sha256": "f267c4357e629f5ca2ab86f30da4fb0ae8c655a566cec6d81278df8d78dcca4a"
+    },
+    {
+     "name": "textures/interior_tiles_arm_1k.jpg",
+     "bytes": 564996,
+     "sha256": "e21a6758bb84ffce7baf0dd5937f77fa9e40c94d4d6b779097b1c5dd6189d81b"
+    },
+    {
+     "name": "interior_tiles.bin",
+     "bytes": 2368916,
+     "sha256": "9a33fba240fa7a2e785ca5e0516babd4fc866cfbc572e7af9875e3acd51a8ae3"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4045911,
+   "files": [
+    {
+     "path": "interior_tiles_1k.gltf",
+     "bytes": 2798,
+     "sha256": "41850cb554358c5b0d72590504b0806ab2a08a978d643f1686a1493557190804"
+    },
+    {
+     "path": "textures/interior_tiles_arm_1k.jpg",
+     "bytes": 564996,
+     "sha256": "e21a6758bb84ffce7baf0dd5937f77fa9e40c94d4d6b779097b1c5dd6189d81b"
+    },
+    {
+     "path": "textures/interior_tiles_diff_1k.jpg",
+     "bytes": 694562,
+     "sha256": "f267c4357e629f5ca2ab86f30da4fb0ae8c655a566cec6d81278df8d78dcca4a"
+    },
+    {
+     "path": "textures/interior_tiles_nor_gl_1k.jpg",
+     "bytes": 414639,
+     "sha256": "fdfb9fe192d438176508290fe873e181d88c5e6444a43bbab2ec156c9a78aa33"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1899.9998569488525,
+    1899.9998569488525
+   ],
+   "category": "floor, man made, tiles",
+   "status": "integrated",
+   "reason": "Interior surface (floor_tile)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/floor_tile/"
+   ]
+  },
+  {
+   "id": "polyhaven:laminate_floor_02",
+   "source": "polyhaven",
+   "title": "Laminate Floor 02",
+   "author": "Dario Barresi, Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/laminate_floor_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4171413,
+   "downloads": [
+    {
+     "name": "laminate_floor_02_1k.gltf",
+     "bytes": 3356,
+     "sha256": "bf9cc1e16da43534fb282c69ca1082305998fb9e2736ab96e277edb93522c0d0"
+    },
+    {
+     "name": "textures/laminate_floor_02_nor_gl_1k.jpg",
+     "bytes": 515725,
+     "sha256": "ec501e1c76269cabc1648ab0e3f38db1b062ffef7ff4ce037fdc369383afd005"
+    },
+    {
+     "name": "textures/laminate_floor_02_diff_1k.jpg",
+     "bytes": 721641,
+     "sha256": "c112a8fb107d8600a2974af2f9fa9b595c491a33a59982e22706e9650990bf8f"
+    },
+    {
+     "name": "textures/laminate_floor_02_rough_1k.jpg",
+     "bytes": 560815,
+     "sha256": "1d48d21a8497d83d4148e4378bf6891e052c98b58cdce1f79003bcc24a3aff8f"
+    },
+    {
+     "name": "laminate_floor_02.bin",
+     "bytes": 2369876,
+     "sha256": "94a96013f669e72eae496127ba3ae19bda907e5b720fd2637faec2f23c42314e"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4171413,
+   "files": [
+    {
+     "path": "laminate_floor_02_1k.gltf",
+     "bytes": 3356,
+     "sha256": "bf9cc1e16da43534fb282c69ca1082305998fb9e2736ab96e277edb93522c0d0"
+    },
+    {
+     "path": "textures/laminate_floor_02_diff_1k.jpg",
+     "bytes": 721641,
+     "sha256": "c112a8fb107d8600a2974af2f9fa9b595c491a33a59982e22706e9650990bf8f"
+    },
+    {
+     "path": "textures/laminate_floor_02_nor_gl_1k.jpg",
+     "bytes": 515725,
+     "sha256": "ec501e1c76269cabc1648ab0e3f38db1b062ffef7ff4ce037fdc369383afd005"
+    },
+    {
+     "path": "textures/laminate_floor_02_rough_1k.jpg",
+     "bytes": 560815,
+     "sha256": "1d48d21a8497d83d4148e4378bf6891e052c98b58cdce1f79003bcc24a3aff8f"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1699.9999284744263,
+    1700.0000476837158
+   ],
+   "category": "floor, man made, indoor, clean, wood",
+   "status": "integrated",
+   "reason": "Interior surface (floor_wood)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/floor_wood/"
+   ]
   },
   {
    "id": "polyhaven:leafy_grass",
@@ -6397,6 +6837,182 @@
    ],
    "category": "fabric, leather",
    "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:linoleum_brown",
+   "source": "polyhaven",
+   "title": "Linoleum Brown",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/linoleum_brown",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4305726,
+   "downloads": [
+    {
+     "name": "linoleum_brown_1k.gltf",
+     "bytes": 2798,
+     "sha256": "773e6c1ec826f6674dc2a6a64d366a830e70a0446cd9edc0480b7e3e382275f0"
+    },
+    {
+     "name": "textures/linoleum_brown_nor_gl_1k.jpg",
+     "bytes": 555729,
+     "sha256": "e880ac8cad3f79fe7babd61871e95c859f258deeba45aab5b53c3f18f139df2d"
+    },
+    {
+     "name": "textures/linoleum_brown_diff_1k.jpg",
+     "bytes": 684269,
+     "sha256": "8947b927043fafc668d6b90454aee18edd37e6f49dc8f87253ca3693ef94f3a4"
+    },
+    {
+     "name": "textures/linoleum_brown_arm_1k.jpg",
+     "bytes": 694142,
+     "sha256": "afc044820d88da82f4508be44296e757801e43d17322b2c44337c0674eb5abf1"
+    },
+    {
+     "name": "linoleum_brown.bin",
+     "bytes": 2368788,
+     "sha256": "4f037dd03036197610dd2bf0c94c4e8abfe640b10140f3ee306aa65372466f3e"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4305726,
+   "files": [
+    {
+     "path": "linoleum_brown_1k.gltf",
+     "bytes": 2798,
+     "sha256": "773e6c1ec826f6674dc2a6a64d366a830e70a0446cd9edc0480b7e3e382275f0"
+    },
+    {
+     "path": "textures/linoleum_brown_arm_1k.jpg",
+     "bytes": 694142,
+     "sha256": "afc044820d88da82f4508be44296e757801e43d17322b2c44337c0674eb5abf1"
+    },
+    {
+     "path": "textures/linoleum_brown_diff_1k.jpg",
+     "bytes": 684269,
+     "sha256": "8947b927043fafc668d6b90454aee18edd37e6f49dc8f87253ca3693ef94f3a4"
+    },
+    {
+     "path": "textures/linoleum_brown_nor_gl_1k.jpg",
+     "bytes": 555729,
+     "sha256": "e880ac8cad3f79fe7babd61871e95c859f258deeba45aab5b53c3f18f139df2d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "floor, man made",
+   "status": "integrated",
+   "reason": "Interior surface (floor_lino)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/floor_lino/"
+   ]
+  },
+  {
+   "id": "polyhaven:long_white_tiles",
+   "source": "polyhaven",
+   "title": "Long White Tiles",
+   "author": "Jenelle van Heerden, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/long_white_tiles",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4213274,
+   "downloads": [
+    {
+     "name": "long_white_tiles_1k.gltf",
+     "bytes": 2814,
+     "sha256": "77ed61f2864672542d730bd3216cfecc315994ee14572b3307d172f4df64737f"
+    },
+    {
+     "name": "textures/long_white_tiles_nor_gl_1k.jpg",
+     "bytes": 651009,
+     "sha256": "a488ee3a2dbb81f334e191b51a43567f4ee6bb8adce5fd3ed85d5a6958fddfc1"
+    },
+    {
+     "name": "textures/long_white_tiles_diff_1k.jpg",
+     "bytes": 619644,
+     "sha256": "0aa70e14117e9b1fbf726868675f6afa8fd62a2691f7ba3964f47796df06cd9c"
+    },
+    {
+     "name": "long_white_tiles.bin",
+     "bytes": 2367796,
+     "sha256": "d91505f423c61cd20f40f74ea6f2f68662507c4959f3a992aa7e14c0086c670f"
+    },
+    {
+     "name": "textures/long_white_tiles_arm_1k.jpg",
+     "bytes": 572011,
+     "sha256": "6bbaa09ff62436dd839a211d946ea2b09a07f1b5430408a415fd37bec594f829"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4213274,
+   "files": [
+    {
+     "path": "long_white_tiles_1k.gltf",
+     "bytes": 2814,
+     "sha256": "77ed61f2864672542d730bd3216cfecc315994ee14572b3307d172f4df64737f"
+    },
+    {
+     "path": "textures/long_white_tiles_arm_1k.jpg",
+     "bytes": 572011,
+     "sha256": "6bbaa09ff62436dd839a211d946ea2b09a07f1b5430408a415fd37bec594f829"
+    },
+    {
+     "path": "textures/long_white_tiles_diff_1k.jpg",
+     "bytes": 619644,
+     "sha256": "0aa70e14117e9b1fbf726868675f6afa8fd62a2691f7ba3964f47796df06cd9c"
+    },
+    {
+     "path": "textures/long_white_tiles_nor_gl_1k.jpg",
+     "bytes": 651009,
+     "sha256": "a488ee3a2dbb81f334e191b51a43567f4ee6bb8adce5fd3ed85d5a6958fddfc1"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1269.9999809265137,
+    1269.9999809265137
+   ],
+   "category": "floor, man made",
+   "status": "integrated",
+   "reason": "Interior surface (floor_white)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/floor_white/"
+   ]
   },
   {
    "id": "polyhaven:metal_plate",
@@ -6792,11 +7408,12 @@
     }
    ],
    "counts": {
+    ".json": 1,
     ".bin": 1,
     ".gltf": 1,
     ".jpg": 3
    },
-   "unpackedBytes": 4471397,
+   "unpackedBytes": 4472377,
    "files": [
     {
      "path": "painted_plaster_wall_1k.gltf",
@@ -6834,7 +7451,11 @@
     2000
    ],
    "category": "wall, plaster-concrete, outdoor",
-   "status": "downloaded"
+   "status": "integrated",
+   "reason": "Interior surface (plaster)",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/plaster/"
+   ]
   },
   {
    "id": "polyhaven:red_brick_03",

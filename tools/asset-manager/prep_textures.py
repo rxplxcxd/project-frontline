@@ -2,6 +2,9 @@
 
   python3 -I tools/asset-manager/prep_textures.py set <cache_dir> <out_dir> [size]
       albedo.jpg, normal.jpg (OpenGL convention, as downloaded), orm.jpg (R=AO, G=roughness, B=metal)
+  python3 -I tools/asset-manager/prep_textures.py neutral <out_dir> <mean 0-255> [colour kept in %] [contrast in %]
+      takes the colour out of a finished albedo.jpg and sets its mean, for surfaces the game paints
+      with vertex colours (plaster, linoleum, carpet)
   python3 -I tools/asset-manager/prep_textures.py detail <cache_dir> <out.png> [size] [tiles]
       Babylon detail map (R=albedo detail, G=normal Y, B=roughness detail, A=normal X), built from
       the high frequencies of a scanned set so it can sit on top of any procedural material.
@@ -53,6 +56,16 @@ def cmd_set(src, out, size=1024):
     print({k: os.path.getsize(os.path.join(out, k)) for k in ("albedo.jpg", "normal.jpg", "orm.jpg")})
 
 
+def cmd_neutral(out, mean, keep=0, contrast=100):
+    p = os.path.join(out, "albedo.jpg")
+    a = np.asarray(Image.open(p).convert("RGB"), np.float32)
+    lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
+    g = lum[..., None] + (a - lum[..., None]) * keep / 100
+    g = int(mean) + (g * (int(mean) / lum.mean()) - int(mean)) * contrast / 100
+    g = np.clip(g, 0, 255)
+    Image.fromarray(g.astype(np.uint8)).save(p, quality=86, optimize=True)
+
+
 def highpass(a, radius):
     im = Image.fromarray(np.clip(a * 255, 0, 255).astype(np.uint8))
     blur = np.asarray(im.filter(ImageFilter.GaussianBlur(radius)), np.float32) / 255
@@ -86,4 +99,4 @@ def cmd_detail(src, out, size=512, tiles=1):
 if __name__ == "__main__":
     cmd, a, b = sys.argv[1], sys.argv[2], sys.argv[3]
     extra = [int(x) for x in sys.argv[4:]]
-    (cmd_set if cmd == "set" else cmd_detail)(a, b, *extra)
+    {"set": cmd_set, "neutral": cmd_neutral, "detail": cmd_detail}[cmd](a, b, *extra)
