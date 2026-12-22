@@ -24,14 +24,14 @@ function pingEl(ms: number | null, bot: boolean): HTMLElement {
   return h('span', { class: `pg q${q}` }, h('i'), h('i'), h('i'), h('b', {}, String(Math.round(ms))));
 }
 
-function table(rows: PlayerState[], d: BoardData, side: 'f' | 'e' | 'n', from = 0): HTMLElement {
+export function standings(rows: PlayerState[], d: Pick<BoardData, 'myId' | 'ping'> & { best?: string }, side: 'f' | 'e' | 'n', from = 0): HTMLElement {
   const t = h('table', {}, h('thead', {}, h('tr', {}, h('th', { class: 'rk' }, '#'), h('th', { class: 'nm' }, 'Player'), h('th', {}, 'K'), h('th', {}, 'D'), h('th', {}, 'A'), h('th', { class: 'sc' }, 'Score'), h('th', { class: 'pi' }, 'Ping'))));
   const body = h('tbody');
   rows.forEach((p, i) => {
     const me = p.id === d.myId;
     body.appendChild(h('tr', { class: (me ? 'me ' : '') + (p.alive ? '' : 'dead ') + side },
       h('td', { class: 'rk' }, String(from + i + 1)),
-      h('td', { class: 'nm' }, h('span', { class: 'n' }, p.name), p.alive ? null : icon('k-skull', 'ico dd'), p.bounty ? h('span', { class: 'bty' }, 'BOUNTY') : null),
+      h('td', { class: 'nm' }, h('span', { class: 'n' }, p.name), d.best === p.id ? icon('trophy', 'ico bst') : null, p.alive ? null : icon('k-skull', 'ico dd'), p.bounty ? h('span', { class: 'bty' }, 'BOUNTY') : null),
       h('td', {}, String(p.stats.kills)), h('td', {}, String(p.stats.deaths)), h('td', {}, String(p.stats.assists)),
       h('td', { class: 'sc' }, String(p.stats.score)),
       h('td', { class: 'pi' }, pingEl(d.ping(p.id), p.isBot))));
@@ -70,12 +70,12 @@ export class Scoreboard {
         const score = d.teamScore[team] ?? 0;
         body.appendChild(h('section', { class: `sb-team ${side}` },
           h('header', {}, h('span', { class: 'tn' }, fac?.short ?? (side === 'f' ? 'Your team' : 'Enemy team')), h('span', { class: 'tw' }, side === 'f' ? 'YOUR TEAM' : 'ENEMY'), h('b', { class: score === best && score > 0 ? 'lead' : '' }, String(score))),
-          table(rows, d, side)));
+          standings(rows, d, side)));
       }
     } else {
       const half = Math.max(6, Math.ceil(d.rows.length / 2));
-      body.appendChild(h('section', { class: 'sb-team n' }, table(d.rows.slice(0, half), d, 'n')));
-      if (d.rows.length > half) body.appendChild(h('section', { class: 'sb-team n' }, table(d.rows.slice(half), d, 'n', half)));
+      body.appendChild(h('section', { class: 'sb-team n' }, standings(d.rows.slice(0, half), d, 'n')));
+      if (d.rows.length > half) body.appendChild(h('section', { class: 'sb-team n' }, standings(d.rows.slice(half), d, 'n', half)));
     }
     const top = this.el.scrollTop;
     this.el.replaceChildren(head, body);

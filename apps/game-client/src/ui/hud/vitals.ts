@@ -66,8 +66,8 @@ export class Vitals {
       this.noteKey = key;
       const n: HTMLElement[] = [];
       if (boost) n.push(h('span', { class: 'note heal' }, icon('m-drink'), `${boost}s`));
-      if (me?.secondWind) n.push(h('span', { class: 'note gold' }, 'SECOND WIND', h('b', {}, '2x XP')));
-      else if (me?.bounty) n.push(h('span', { class: 'note hot' }, 'BOUNTY ON YOU', h('b', {}, String(streak))));
+      if (me?.secondWind) n.push(h('span', { class: 'note gold' }, h('span', { class: 'lg' }, 'SECOND WIND'), h('b', {}, '2× XP')));
+      else if (me?.bounty) n.push(h('span', { class: 'note hot' }, 'BOUNTY', h('b', {}, String(streak))));
       else if (streak >= 2) n.push(h('span', { class: 'note' }, 'STREAK', h('b', {}, String(streak))));
       this.notes.replaceChildren(...n);
     }

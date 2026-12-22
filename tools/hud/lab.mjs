@@ -49,7 +49,7 @@ async function run(m) {
     await r.fulfill({ body: await readFile(f), contentType: type });
   });
   await page.goto(`${url}?${query}`);
-  await page.waitForFunction(() => window.__lab, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__lab, null, { timeout: 12000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(Number(new URLSearchParams(query).get('wait') ?? 700));
   await page.screenshot({ path: path.join(out, `${name}.png`) });

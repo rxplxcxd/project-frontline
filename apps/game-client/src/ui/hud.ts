@@ -7,7 +7,7 @@ import { BigMap } from './hud/bigmap';
 import { Scoreboard, type BoardData } from './hud/board';
 import { ammoState, ItemFace, WeaponCard, type ItemInfo, type WeaponInfo } from './hud/cards';
 import { Compass, type CompassMark } from './hud/compass';
-import { KillFeed, Rewards, type KillInfo } from './hud/feed';
+import { KillFeed, killIcon, Rewards, type KillInfo } from './hud/feed';
 import { HitFeedback, type HitKind } from './hud/hits';
 import { Minimap, type HudColors, type MapImage, type MinimapBlip } from './hud/minimap';
 import { actionGlyph, promptKey, type PromptSource } from './hud/prompts';
@@ -261,7 +261,12 @@ export class Hud {
     const c = h('div', { class: 'co', style: color ? { '--c': color } : {} }, h('div', { class: 'big' }, big), small ? h('div', { class: 'small' }, small) : null);
     if (color) c.style.setProperty('--c', color);
     this.calloutEl.replaceChildren(c);
-    setTimeout(() => c.remove(), 2800);
+    // names and markers behind the big letters step back while it is up
+    this.el.classList.add('calling');
+    setTimeout(() => {
+      c.remove();
+      if (!this.calloutEl.firstChild) this.el.classList.remove('calling');
+    }, 2800);
   }
 
   showScoreboard(d: BoardData | null): void {
@@ -468,7 +473,4 @@ export function itemIcon(id: GearUse['item'] | ThrowId | 'ammo'): string {
 }
 function useLabel(id: GearUse['item']): string {
   return id === 'plate' ? PLATE.name : MEDS[id].name;
-}
-function killIcon(id: string): string {
-  return WEAPONS[id] ? `w-${id}` : id in THROWS ? `g-${id}` : id === 'melee' ? 'a-melee' : '';
 }

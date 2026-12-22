@@ -208,7 +208,7 @@ async function startMatch(r: PlayRequest): Promise<void> {
     if (p) {
       input.exitLock();
       if (input.touchActive) input.setTouchVisible(false);
-      pause = new PauseMenu(ui, settings, session.kind === 'online', {
+      pause = new PauseMenu(ui, settings, session.kind === 'online', `${session.mode.name} · ${session.scenario.operation.codename}`, {
         resume: () => game?.setPaused(false),
         leave: () => leaveMatch(),
         changed: onSettings,

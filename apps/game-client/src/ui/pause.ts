@@ -1,29 +1,33 @@
 import { saveSettings, type Settings } from '../core/store';
 import { buildSettingsRows, modal } from './menu';
 import { h } from './dom';
+import './hud/screens.css';
+
+const TABS = [['controls', 'Controls'], ['hud', 'HUD'], ['gameplay', 'Gameplay'], ['audio', 'Audio'], ['access', 'Accessibility']] as const;
 
 /** In-match pause overlay. Offline matches freeze; online matches keep running. */
 export class PauseMenu {
   readonly el: HTMLElement;
-  private tab = 'controls';
-  private rows: HTMLElement;
+  private tab: string = 'controls';
+  private rows = h('div', { class: 'p-rows' });
 
   constructor(
     private root: HTMLElement,
     private settings: Settings,
     online: boolean,
+    /** Mode and operation, under the title. */
+    where: string,
     private actions: { resume: () => void; leave: () => void; changed: (s: Settings, k: keyof Settings) => void },
   ) {
-    this.rows = h('div', { class: 'scroll', style: { maxHeight: '40vh' } });
-    const tabs = h('div', { class: 'seg' });
-    for (const [id, label] of [['controls', 'Controls'], ['hud', 'HUD'], ['gameplay', 'Gameplay'], ['audio', 'Audio'], ['access', 'Access']] as const) {
+    const tabs = h('nav', { class: 'p-tabs' });
+    for (const [id, label] of TABS) {
       const b = h('button', {
         class: id === this.tab ? 'on' : '',
         onclick: () => {
-          tabs.querySelectorAll('button').forEach((x) => x.classList.remove('on'));
-          b.classList.add('on');
+          for (const x of tabs.children) x.classList.toggle('on', x === b);
           this.tab = id;
           this.renderRows();
+          this.rows.scrollTop = 0;
         },
       }, label);
       tabs.appendChild(b);
@@ -32,26 +36,23 @@ export class PauseMenu {
     const resume = h('button', { class: 'btn primary', onclick: () => this.actions.resume() }, 'Resume');
     const leave = h('button', {
       class: 'btn',
-      onclick: () => {
-        const m = modal('Leave match?', [h('div', { class: 'muted' }, online ? 'You will leave the server. Progress from an unfinished match is not saved.' : 'Progress from this match will not be saved.')], [
-          ['Stay', () => true],
-          ['Leave', () => {
-            this.actions.leave();
-            return true;
-          }, true],
-        ]);
-        this.root.appendChild(m);
-      },
+      onclick: () => this.root.appendChild(modal('Leave the match?', [h('div', { class: 'muted' }, online ? 'You leave the server. An unfinished match does not count towards your progress.' : 'An unfinished match does not count towards your progress.')], [
+        ['Stay', () => true],
+        ['Leave', () => {
+          this.actions.leave();
+          return true;
+        }, true],
+      ])),
     }, 'Leave match');
-    this.el = h('div', { class: 'pause' }, h('div', { class: 'box panel', style: { width: 'min(620px, 94vw)' } },
-      h('h2', {}, online ? 'Menu' : 'Paused'),
-      online ? h('div', { class: 'muted', style: { fontSize: '12px' } }, 'The match continues while this menu is open.') : null,
-      h('div', { class: 'row' }, resume, leave),
-      tabs,
-      this.rows,
-    ));
+    this.el = h('div', { class: 'pause' }, h('div', { class: 'p-box' },
+      h('div', { class: 'p-side' },
+        h('h2', {}, online ? 'Menu' : 'Paused'),
+        h('div', { class: 'p-where' }, where, online ? h('em', {}, 'The match goes on') : null),
+        tabs,
+        h('div', { class: 'p-act' }, resume, leave)),
+      this.rows));
     root.appendChild(this.el);
-    resume.focus();
+    resume.focus({ preventScroll: true });
   }
 
   private renderRows(): void {

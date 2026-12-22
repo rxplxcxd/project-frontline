@@ -1,9 +1,14 @@
-import { MEDALS } from '@frontline/game-core';
+import { MEDALS, THROWS, WEAPONS } from '@frontline/game-core';
 import { clear, h } from '../dom';
 import { icon } from '../icons';
 import { medalSvg } from './medals';
 
 export type Side = 'f' | 'e' | 'w';
+
+/** Icon of what killed: weapon, grenade or knife; '' for a fall. */
+export function killIcon(id: string): string {
+  return WEAPONS[id] ? `w-${id}` : id in THROWS ? `g-${id}` : id === 'melee' ? 'a-melee' : '';
+}
 
 export interface KillLine {
   killer: string;

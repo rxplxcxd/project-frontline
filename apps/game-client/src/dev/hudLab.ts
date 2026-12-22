@@ -4,7 +4,7 @@
  *
  * ?scene=calm|fight|heal|dom|board|ffa|throw|dead-ammo &device=touch|kbm|gamepad &bg=<name> &map=<name>
  */
-import { newGear, WEAPONS, type GearState, type PlayerState, type WeaponState } from '@frontline/game-core';
+import { newGear, newProfile, WEAPONS, type GearState, type PlayerState, type WeaponState } from '@frontline/game-core';
 import '../styles.css';
 import { defaultSettings } from '../core/store';
 import { Input } from '../game/input';
@@ -13,6 +13,10 @@ import { weaponInfo } from '../ui/hud/cards';
 import { applyHudPrefs } from '../ui/hud/prefs';
 import { presetSlot, type PresetId } from '../ui/touchLayout';
 import { uiState } from '../ui/uiState';
+import { DeathScreen } from '../ui/deathScreen';
+import { EndScreen } from '../ui/endScreen';
+import { PauseMenu } from '../ui/pause';
+import type { MatchSummary } from '../game/game';
 
 const q = new URLSearchParams(location.search);
 const scene = q.get('scene') ?? 'calm';
@@ -37,7 +41,7 @@ function weapon(id: string, mag: number, reserve: number): WeaponState {
 function player(i: number, team: number): PlayerState {
   const k = 18 - i - rnd(3), d = 4 + rnd(9), a = rnd(8);
   return {
-    id: `p${i}`, name: NAMES[i] ?? `Player ${i}`, team, isBot: i > 6, difficulty: 'regular', faction: team === 0 ? 'pmpd' : 'ironwake', hp: 100, alive: i % 5 !== 3,
+    id: `p${i}`, name: NAMES[i] ?? `Player ${i}`, team, isBot: i > 6, difficulty: 'regular', faction: team === 0 ? 'pmpd' : 'aegis', hp: 100, alive: i % 5 !== 3,
     yaw: i, stats: { kills: Math.max(0, k), deaths: d, assists: a, score: Math.max(0, k) * 100 + a * 40, streak: 0 }, bounty: i === 6, secondWind: false,
     gear: newGear('assault'), weapons: [], current: 0,
   } as unknown as PlayerState;
@@ -152,6 +156,36 @@ if (q.get('tray')) at.push([150, () => {
   const t = new Touch({ identifier: 1, target: el, clientX: r.left + 20, clientY: r.top + 10 });
   el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], changedTouches: [t], targetTouches: [t] }));
 }]);
+
+if (scene === 'dead' || scene === 'end' || scene === 'endffa' || scene === 'pause') {
+  const profile = newProfile('IronGull52');
+  Object.assign(profile, { level: 11, xp: 900 });
+  profile.mastery.kv7 = { level: 4, xp: 220, kills: 61 };
+  Object.assign(me.stats, { kills: 14, deaths: 9, assists: 5, score: 1860, headshots: 4, shots: 312, hits: 97, damage: 1842, bestStreak: 5, longest: 47, xp: 2450, deathsSinceKill: 0, medals: { headshot: 4, double: 2, streak5: 1, longshot: 2, payback: 1, first_blood: 1, capture: 2 } });
+  for (const p of rows) p.stats.medals ??= {};
+  if (scene === 'pause') {
+    uiState.set('PAUSE_MENU_OPEN', true);
+    input.setTouchVisible(false);
+    new PauseMenu(ui, st, false, 'Team Deathmatch · Salt Lantern', { resume: () => {}, leave: () => {}, changed: () => {} });
+  } else if (scene === 'dead') {
+    uiState.set('DEATH_SCREEN', true);
+    me.alive = false;
+    const killer = rows.find((p) => p.team === 1)!;
+    const d = new DeathScreen(ui);
+    d.show({ killer: q.has('self') ? null : killer, weapon: q.has('self') ? 'frag' : 'lr50', hs: !q.has('self'), dist: 47, dmg: [{ id: killer.id, name: killer.name, dmg: 104, hits: 1 }, { id: 'z', name: 'Dockrat', dmg: 38, hits: 2 }], dealt: { dmg: 62, hits: 3 }, me, profile, matchXp: 1240, weaponXp: { kv7: 310 }, currentWeapon: 'kv7', killerHp: 38, mode: { respawnDelay: 3 } as never, sea: true });
+    d.update(0, 1.4);
+  } else {
+    uiState.set('MATCH_END_SCREEN', true);
+    input.setTouchVisible(false);
+    hud.setVisible(false);
+    rows.sort((a, b) => b.stats.score - a.stats.score);
+    const teams = scene === 'end';
+    new EndScreen(ui, {
+      session: { mode: { id: teams ? 'tdm' : 'ffa', name: teams ? 'Team Deathmatch' : 'Free for All', teams }, map: { id: 'blackwater' }, scenario: { operation: { id: 'salt_lantern', codename: 'Salt Lantern' }, teamFactions: ['pmpd', 'aegis'] }, ranking: () => rows, teamScore: [75, 68], winner: 0 },
+      me, won: !q.has('lost'), draw: false, weaponKills: { kv7: 11, p9: 3 }, weaponXp: { kv7: 880, p9: 190 }, duration: 512,
+    } as unknown as MatchSummary, profile, { again: () => {}, menu: () => {} });
+  }
+}
 
 let last = t0;
 function loop(now: number): void {

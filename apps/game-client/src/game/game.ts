@@ -33,6 +33,7 @@ import { renderMinimap } from '../engine/mapRenderer';
 import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
 import { DeathScreen } from '../ui/deathScreen';
+import { killIcon } from '../ui/hud/feed';
 import { Hud, itemIcon, type HudFrame, type HudItems, type InteractInfo, type MinimapBlip, type WorldTag } from '../ui/hud';
 import { weaponInfo } from '../ui/hud/cards';
 import type { CompassMark } from '../ui/hud/compass';
@@ -64,10 +65,10 @@ export interface MatchSummary {
 }
 
 interface DamageEntry {
+  id: string;
   name: string;
   dmg: number;
   hits: number;
-  weapon: string;
 }
 
 export class Game {
@@ -95,7 +96,9 @@ export class Game {
   private paused = false;
   private ended = false;
   private endTimer = 0;
+  /** Damage taken and dealt in this life, by player id (death screen). */
   private dmgLog = new Map<string, DamageEntry>();
+  private dealtLog = new Map<string, { dmg: number; hits: number }>();
   private death: DeathScreen;
   private killerId: string | null = null;
   private deathInfo: { killer: PlayerState | null; weapon: string; hs: boolean; dist: number } | null = null;
@@ -589,6 +592,10 @@ export class Game {
           this.stage.effects.impact({ point: c, normal: norm(ev.from, c), mat: 'metal', pen: false }, Vector3.Zero(), true);
         }
         if (ev.a === myId && ev.v !== myId) {
+          const e = this.dealtLog.get(ev.v) ?? { dmg: 0, hits: 0 };
+          e.dmg += ev.dmg;
+          e.hits++;
+          this.dealtLog.set(ev.v, e);
           if (ev.hp > 0) {
             const plated = ev.zone !== 'head' && !!ev.ab;
             this.hud.hitmarker(ev.zone === 'head' ? 'head' : plated ? 'armor' : 'hit');
@@ -607,7 +614,7 @@ export class Game {
           this.buzz(35);
           this.visKickV -= 4;
           if (a) {
-            const e = this.dmgLog.get(a.id) ?? { name: a.name, dmg: 0, hits: 0, weapon: a.weapons[a.current]?.id ?? '' };
+            const e = this.dmgLog.get(a.id) ?? { id: a.id, name: a.name, dmg: 0, hits: 0 };
             e.dmg += ev.dmg;
             e.hits++;
             this.dmgLog.set(a.id, e);
@@ -638,7 +645,7 @@ export class Game {
         if (ev.k === myId && ev.v !== myId) {
           this.hud.hitmarker(ev.hs ? 'headkill' : 'kill');
           const chain = ev.medals.reduce((n, m) => Math.max(n, CHAINS[m] ?? 1), 1);
-          this.hud.killConfirm({ victim: v.name, headshot: ev.hs, chain, weaponIcon: WEAPONS[ev.w] ? `w-${ev.w}` : '', dist: ev.dist });
+          this.hud.killConfirm({ victim: v.name, headshot: ev.hs, chain, weaponIcon: killIcon(ev.w), dist: ev.dist });
           this.buzz([25, 40, 25]);
           audio.play2d(ev.hs ? 'kill_head' : 'kill', 0.9 * Math.max(0.35, this.settings.hud.markerSound), 1, 'ui');
           this.weaponKills[ev.w] = (this.weaponKills[ev.w] ?? 0) + 1;
@@ -660,6 +667,7 @@ export class Game {
             hs: ev.hs,
             dist: ev.dist,
             dmg: [...this.dmgLog.values()],
+            dealt: k ? this.dealtLog.get(k.id) ?? null : null,
             me: v,
             profile: this.profile,
             matchXp: this.matchXp,
@@ -667,6 +675,7 @@ export class Game {
             currentWeapon: v.weapons[v.current]?.id ?? 'kv7',
             killerHp: k ? Math.max(0, Math.round(k.hp)) : 0,
             mode: s.mode,
+            sea: (s.map.env ?? 'sea') === 'sea',
           });
           this.stage.viewmodel.setHidden(true);
           this.stage.effects.clearTracers();
@@ -687,6 +696,7 @@ export class Game {
           this.motion.reset();
           this.barrelHeat = 0;
           this.dmgLog.clear();
+          this.dealtLog.clear();
           this.deathInfo = null;
           this.death.hide();
           this.slot = me.current;
