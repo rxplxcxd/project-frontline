@@ -5,7 +5,7 @@
 export interface Credit {
   title: string;
   author: string;
-  license: 'CC BY 4.0' | 'CC0 1.0';
+  license: 'CC BY 4.0' | 'CC BY 3.0' | 'CC0 1.0' | 'OFL 1.1';
   url: string;
   use: string;
   changes: string;
@@ -130,6 +130,30 @@ export const CREDITS: Credit[] = [
     changes: 'None; coloured by the interface theme. Crouch and prone icons are our own.',
   },
   {
+    title: 'Game-icons.net: Headshot, Death Skull, Swap Bag, Ladder, Hand',
+    author: 'Lorc, Delapouite & contributors',
+    license: 'CC BY 3.0',
+    url: 'https://game-icons.net',
+    use: 'Kill feed, kill confirmation and interaction prompts',
+    changes: 'Background removed, coloured by the interface theme.',
+  },
+  {
+    title: 'Input Prompts',
+    author: 'Kenney',
+    license: 'CC0 1.0',
+    url: 'https://kenney.nl/assets/input-prompts',
+    use: 'Controller and mouse prompts',
+    changes: 'Minified, coloured by the interface theme. The PlayStation shapes are our own.',
+  },
+  {
+    title: 'Barlow Semi Condensed',
+    author: 'The Barlow Project Authors',
+    license: 'OFL 1.1',
+    url: 'https://github.com/jpt/barlow',
+    use: 'Interface typeface',
+    changes: 'None.',
+  },
+  {
     title: 'Interface Sounds',
     author: 'Kenney',
     license: 'CC0 1.0',
@@ -149,5 +173,7 @@ export const CREDITS: Credit[] = [
 
 export const LICENSE_URL: Record<Credit['license'], string> = {
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
+  'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/',
+  'OFL 1.1': 'https://openfontlicense.org',
   'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
 };

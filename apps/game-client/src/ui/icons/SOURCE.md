@@ -31,6 +31,41 @@ embedded styles (they are inlined into the DOM by `ui/icons.ts`).
 | `save.svg` | `8-ui/save.svg` | layout editor: Save |
 | `undo.svg` | `10-editing/undo.svg` | reset buttons (layout editor, key bindings) |
 
+| `trophy.svg`, `location.svg`, `flag.svg`, `shield.svg` | same folders, unchanged names | results, map pings, objectives |
+| `visible.svg`, `invisible.svg`, `volume.svg` | `8-ui/`, `9-media/` | layout editor (hide / show a control), settings |
+
+## Icons rendered from this project's models
+
+`blender/generators/hud_icons.py` renders the listed models (normals, depth, parts, occlusion),
+turns them into a three-tone relief with engraved gaps and traces that to a compact SVG
+(`currentColor` only). Re-create: `blender/generators/hud_icons.py [--only w-kv7,g-frag]`.
+
+| File | Shows | Model |
+|---|---|---|
+| `w-kv7`, `w-vx9`, `w-m12`, `w-lr50`, `w-sr3`, `w-p9` | the six weapons, muzzle to the right | the game's own weapon GLBs (`public/models/weapons`). `w-kv7` is based on "AR-15 3D Model – Game-Ready Rifle Asset" by Ace 3D, CC BY 4.0 |
+| `g-frag`, `g-smoke` | hand grenade, smoke canister | modelled in the generator |
+| `g-flash` | flash grenade | "Flashbang grenade" by Nikolay Kudrin, CC BY 4.0, https://sketchfab.com/3d-models/flashbang-grenade-2799b0b859c74db6ae8752fdc6bb4c04 |
+| `m-bandage`, `m-medkit`, `m-drink`, `m-pills`, `plate` | medicine and armour plate | modelled in the generator |
+| `m-firstaid` | first-aid case | "First Aid Case", 3dassets.dev, CC0 1.0 |
+| `vest` | plate carrier | "Tactical Plate Carrier Vest - Game Ready" by Exactly, CC BY 4.0, https://sketchfab.com/3d-models/tactical-plate-carrier-vest-game-ready-3b51e6329dbb4b0aa14e43f12eb6c42a |
+| `a-fire`, `a-aim`, `a-reload` | cartridge, sight picture, magazine | modelled in the generator |
+| `a-melee` | combat knife | "Combat Knife", 3dassets.dev, CC0 1.0 |
+| `s-stand`, `s-crouch`, `s-prone`, `s-jump`, `s-sprint`, `s-slide` | operator poses | the game's operator (Quaternius Universal Base Characters, CC0 1.0), posed in the generator |
+
+## game-icons.net (CC BY 3.0, attribution required)
+
+Icons by **Lorc, Delapouite & contributors**, https://game-icons.net, taken from the npm package
+`@iconify-json/game-icons`. License: https://creativecommons.org/licenses/by/3.0/. Changes: background
+square removed (as in the package), colour set by the interface theme. Credited in Settings → Credits.
+
+| File | Name in the set | Used for |
+|---|---|---|
+| `k-headshot.svg` | `headshot` | headshot in the kill feed and kill confirmation |
+| `k-skull.svg` | `death-skull` | kill confirmation, deaths |
+| `x-pouch.svg` | `swap-bag` | pick up a pouch |
+| `x-ladder.svg` | `ladder` | climb |
+| `x-hand.svg` | `hand` | interact |
+
 ## Own icons (this project, CC0 like the rest of the project's original art)
 
 | File | Used for |
