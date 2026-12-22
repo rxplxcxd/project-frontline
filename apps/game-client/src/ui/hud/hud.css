@@ -65,13 +65,17 @@
 .hud .reload-ring .a { stroke: #f2f5f7; stroke-width: 2; }
 
 /* points beside the crosshair */
-.hud .pops { position: absolute; left: calc(var(--u) * 78); top: calc(var(--u) * -14); display: flex; flex-direction: column; gap: calc(var(--u) * 1); white-space: nowrap; text-shadow: var(--h-shadow); transition: opacity .3s; }
+.hud .pops { position: absolute; left: calc(var(--u) * 66); top: calc(var(--u) * -52); display: flex; flex-direction: column; gap: calc(var(--u) * 1); white-space: nowrap; text-shadow: var(--h-shadow); transition: opacity .3s; }
 .hud .pops.out { opacity: 0; }
 .hud .pop-sum { font-weight: 700; font-size: calc(var(--u) * 21); line-height: 1; color: #fff; transform-origin: 0 50%; }
 .hud .pop-sum.bump { animation: bump .22s var(--ease); }
 .hud .pop-l { font-size: calc(var(--u) * 11); color: var(--h-dim); animation: pop-l .18s var(--ease); }
 .hud .pop-l i { font-style: normal; color: var(--h-gold); margin-left: calc(var(--u) * 5); }
 @keyframes bump { 0% { transform: scale(1.32); } 100% { transform: none; } }
+.hud .picks { position: absolute; left: calc(var(--u) * 66); top: calc(var(--u) * 34); display: flex; flex-direction: column; gap: calc(var(--u) * 3); white-space: nowrap; text-shadow: var(--h-shadow); }
+.hud .pop-n { display: inline-flex; align-items: center; gap: calc(var(--u) * 6); font-size: calc(var(--u) * 12); font-weight: 600; color: #fff; animation: pop-l .18s var(--ease); transition: opacity .35s; }
+.hud .pop-n .ico { width: calc(var(--u) * 18); height: calc(var(--u) * 18); color: var(--h-gold); }
+.hud .pop-n.out { opacity: 0; }
 @keyframes pop-l { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
 
 /* ---------------------------------------------------------------- minimap, zone */
@@ -197,6 +201,8 @@ body.cb .hud .kf .e { color: #ffc878; }
 .hud .hpbar u { background: var(--h-heal); opacity: 0; transition: opacity .15s; animation: late .8s steps(2, jump-none) infinite; }
 /* quarter marks */
 .hud .hpbar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(25% - 1px), rgba(9, 13, 17, .75) 25%, transparent 25%, transparent calc(50% - 1px), rgba(9, 13, 17, .75) 50%, transparent 50%, transparent calc(75% - 1px), rgba(9, 13, 17, .75) 75%, transparent 75%); }
+.hud .hpbar.done, .hud .armor.done { animation: bardone .9s ease-out; }
+@keyframes bardone { 0% { filter: brightness(1.9); box-shadow: 0 0 0 1px #fff, 0 0 calc(var(--u) * 14) rgba(140, 235, 175, .9); } 100% { filter: none; box-shadow: 0 0 0 1px rgba(214, 224, 234, .2); } }
 .hud .hurt .hpbar i { background: linear-gradient(180deg, #ffe0b0, #ffb95e); }
 .hud .low .hpbar i { background: linear-gradient(180deg, #ff8b7c, #ff4b3e); }
 .hud .low .hpn { color: #ff9284; }
@@ -365,5 +371,11 @@ html[data-ui="MAP_OPEN"] .hud > :not(.bigmap) { opacity: 0; }
 .touch-ui .hud .radio { left: 50%; bottom: calc(var(--u) * 86 + var(--safe-b)); transform: translateX(-50%); max-width: 44vw; }
 .touch-ui .hud .spawnprot { bottom: 30%; }
 
-@media (prefers-reduced-motion: reduce) { .hud *, .scoreboard { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+/* reduced motion: nothing flies, swells or blinks; things appear and fade where they are */
+@keyframes hold-fade { 0% { opacity: 0; } 8%, 84% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .hud *, .scoreboard { animation-iteration-count: 1 !important; }
+  .hud .medal, .hud .co { animation-name: hold-fade !important; }
+  .hud .co .big, .hud .kc, .hud .kc-chain, .hud .pop-l, .hud .pop-n, .hud .rl, .hud .kf, .hud .pop-sum.bump, .hud .score b.bump, .scoreboard.enter { animation: none !important; }
+}
 body.reduce-motion .hud * { animation-iteration-count: 1 !important; }

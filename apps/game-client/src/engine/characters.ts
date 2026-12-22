@@ -24,6 +24,8 @@ import {
 } from './babylon';
 import { FACTIONS, hashString, PRONE_BOXES, rng, type FactionDef } from '@frontline/game-core';
 import type { Templates, WeaponTemplate } from './assets';
+import { GEAR_MODEL } from './gearFx';
+import type { HoldState } from './viewmodel';
 import { accumulateClip, type SkinClip, type SkinnedSource } from './skinning';
 
 /**
@@ -379,6 +381,8 @@ export interface RigState {
   mantle: boolean;
   fireKick: number;
   swapT: number;
+  /** Grenade or item in the hand (see viewmodel.ts HoldState). */
+  hold?: HoldState | null;
 }
 
 interface RagdollPart {
@@ -395,6 +399,11 @@ const SPINE_YAW = [0.22, 0.24, 0.3, 0.1, 0.14];
 const SPINE_PITCH = [0.12, 0.18, 0.3, 0.16, 0.24];
 
 export class CharacterRig {
+  private holdK = 0;
+  private lastHold: HoldState | null = null;
+  private heldNode: TransformNode;
+  private held: Mesh[] = [];
+  private heldItem = '';
   readonly root: TransformNode;
   /** glTF root (handedness flip) and armature node; meshes hang from the last one */
   private chain: TransformNode[] = [];
@@ -449,6 +458,7 @@ export class CharacterRig {
   constructor(private scene: Scene, private factory: CharacterFactory, private tpl: Templates, readonly id: string) {
     const src = factory.src;
     this.root = new TransformNode('rig_' + id, scene);
+    this.heldNode = new TransformNode(`${id}_held`, scene);
     let parent: TransformNode = this.root;
     for (const t of src.chain) {
       const nd = new TransformNode(`${id}_gl${this.chain.length}`, scene);
@@ -570,6 +580,7 @@ export class CharacterRig {
   setVisible(v: boolean): void {
     if (v === this.visible) return;
     this.visible = v;
+    if (!v) this.heldNode.setEnabled(false);
     this.body.setEnabled(v);
     this.kit?.setEnabled(v);
     for (const i of this.weaponParts) i.setEnabled(this.weaponShown());
@@ -706,6 +717,8 @@ export class CharacterRig {
     // the hit flash fades on corpses too (it used to stay lit once the ragdoll took over)
     this.hitFlash = Math.max(0, this.hitFlash - dt * 5);
     this.strikeT = Math.max(0, this.strikeT - dt / 0.45);
+    if (s.hold) this.lastHold = s.hold;
+    this.holdK = Math.max(0, Math.min(1, this.holdK + (s.hold ? dt / 0.18 : -dt / 0.22)));
     if (this.ragdoll) {
       this.deathT += dt;
       this.followRagdoll();
@@ -907,6 +920,14 @@ export class CharacterRig {
       wRoll += 0.5 * Math.max(0, k);
       if (B.spine_03 !== undefined) this.rotateWorld(B.spine_03, Quaternion.RotationAxis(this.toArmDir(up), -0.3 * k));
     }
+    // item in the right hand: the left keeps the weapon low across the body
+    const hk = this.holdK * this.holdK * (3 - 2 * this.holdK);
+    if (hk > 0) {
+      wPitch += 0.75 * hk;
+      wYaw -= 0.85 * hk;
+      wRoll += 0.25 * hk;
+      anchor.addInPlace(up.scale(-0.12 * hk)).addInPlace(right.scale(-0.06 * hk));
+    }
     anchor.addInPlace(fwd.scale(-0.05 * s.fireKick));
     const wq = Quaternion.RotationYawPitchRoll(wYaw, wPitch - 0.08 * s.fireKick, wRoll);
     this.weaponRoot.rotationQuaternion = wq;
@@ -930,7 +951,19 @@ export class CharacterRig {
     const wFrame = frame(this.toArmDir(Vector3.TransformNormal(Vector3.Forward(), rot)), this.toArmDir(Vector3.TransformNormal(Vector3.Up(), rot)), new Quaternion());
     const upA = this.toArmDir(up);
     const rightA = this.toArmDir(right);
-    this.solveArm('r', this.toArm(gripR), upA, rightA, wFrame.multiply(f.handCal.R));
+    if (hk > 0.02 && this.lastHold) {
+      const at = this.holdHand(this.lastHold, shR, fwd, up, right, head);
+      const hand = Vector3.Lerp(gripR, at.p, hk);
+      const hf = frame(this.toArmDir(at.f), this.toArmDir(at.u), new Quaternion());
+      this.solveArm('r', this.toArm(hand), upA, rightA, Quaternion.Slerp(wFrame, hf, hk).multiply(f.handCal.R));
+      // the bone ends at the wrist; the palm is a hand's length further on
+      const wrist = this.boneWorld('hand_r');
+      const palm = wrist.add(wrist.subtract(this.boneWorld('lowerarm_r')).normalize().scaleInPlace(0.085));
+      this.showHeld(this.lastHold, palm, at.f, at.u, hk);
+    } else {
+      this.showHeld(null);
+      this.solveArm('r', this.toArm(gripR), upA, rightA, wFrame.multiply(f.handCal.R));
+    }
     // support hand: handguard on the palm, knuckles forward and to the right, fingers wrapping over
     const wfA = this.toArmDir(Vector3.TransformNormal(Vector3.Forward(), rot));
     const wuA = this.toArmDir(Vector3.TransformNormal(Vector3.Up(), rot));
@@ -940,6 +973,59 @@ export class CharacterRig {
     this.solveArm('l', this.toArm(gripL), upA, rightA, frame(knuckles, palm, new Quaternion()).multiply(f.supportFrame));
     for (const [i, q] of f.fingers) this.L[i]!.copyFrom(q);
     this.fk(Math.min(B.hand_l ?? 0, B.hand_r ?? 0));
+  }
+
+  /** Where the right hand is with an item, and how the item points. */
+  private holdHand(h: HoldState, sh: Vector3, fwd: Vector3, up: Vector3, right: Vector3, head: Vector3): { p: Vector3; f: Vector3; u: Vector3 } {
+    const sm = (a: number, b: number, x: number) => {
+      const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+      return k * k * (3 - 2 * k);
+    };
+    const pt = (r: number, u: number, f: number) => sh.add(right.scale(r)).addInPlace(up.scale(u)).addInPlace(fwd.scale(f));
+    if (h.phase === 'ready') {
+      // pin at the chest, then the arm goes back over the shoulder
+      const b = sm(0.14, 0.4, h.t);
+      return { p: Vector3.Lerp(pt(-0.14, -0.14, 0.3), pt(0.2, 0.2, -0.2), b), f: Vector3.Lerp(fwd, up.add(fwd.scale(0.4)), b).normalize(), u: Vector3.Lerp(up, fwd.scale(-1), b * 0.8).normalize() };
+    }
+    if (h.phase === 'throw') {
+      const k = sm(0, 0.45, h.t), d = sm(0.45, 1, h.t);
+      const p = Vector3.Lerp(pt(0.2, 0.2, -0.2), pt(0.02, 0.26, 0.5), k);
+      p.addInPlace(up.scale(Math.sin(k * Math.PI) * 0.12));
+      return { p: Vector3.Lerp(p, pt(-0.14, -0.35, 0.3), d), f: Vector3.Lerp(up, fwd, k).normalize(), u: Vector3.Lerp(fwd.scale(-1), up, k).normalize() };
+    }
+    if (h.item === 'drink' || h.item === 'pills') {
+      const k = sm(0.2, 0.42, h.t) * (1 - sm(0.86, 1, h.t));
+      const mouth = head.add(fwd.scale(0.17)).addInPlace(up.scale(0.02)).addInPlace(right.scale(0.03));
+      return { p: Vector3.Lerp(pt(-0.1, -0.24, 0.32), mouth, k), f: fwd, u: Vector3.Lerp(up, fwd.scale(-1), k * 0.6).normalize() };
+    }
+    const w = Math.sin(h.t * 40) * 0.03;
+    return { p: pt(-0.16 + w, -0.26 + Math.cos(h.t * 40) * 0.02, 0.28), f: fwd, u: up };
+  }
+
+  private showHeld(h: HoldState | null, p?: Vector3, f?: Vector3, u?: Vector3, k = 1): void {
+    const gone = !h || (h.phase === 'throw' && h.t > 0.3) || k < 0.35;
+    if (gone || !h || !p || !f || !u) {
+      if (this.held.length) this.heldNode.setEnabled(false);
+      return;
+    }
+    if (this.heldItem !== h.item) {
+      for (const m of this.held) m.dispose();
+      this.heldItem = h.item;
+      this.held = (this.tpl.props.get(GEAR_MODEL[h.item]) ?? []).map((b) => {
+        const c = b.mesh.clone('held', this.heldNode, true) as Mesh;
+        c.position.setAll(0);
+        c.isPickable = false;
+        c.doNotSyncBoundingInfo = false;
+        return c;
+      });
+    }
+    this.heldNode.setEnabled(true);
+    for (const m of this.held) m.setEnabled(true);
+    // the item stands up out of the fist; big items are carried by the handle, so they hang from it
+    const big = h.item === 'medkit' || h.item === 'firstaid' || h.item === 'plate';
+    this.heldNode.position.copyFrom(p.add(u.scale(big ? -0.12 : 0.01)).add(f.scale(0.02)));
+    const x = Vector3.Cross(u, f).normalize();
+    this.heldNode.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(x, Vector3.Cross(f, x).normalize(), f);
   }
 
   /** Two-bone IK (armature space): upper arm and forearm reach `target`, the hand takes `handRot`. */
@@ -976,6 +1062,8 @@ export class CharacterRig {
   /** Converts the character into a Havok ragdoll. impulse in world units. */
   startRagdoll(impulse: Vector3, hitJoint: JointName, vel: Vector3): void {
     if (this.ragdoll || !this.scene.getPhysicsEngine()) return;
+    this.heldNode.setEnabled(false);
+    this.holdK = 0;
     const B = this.factory.bone;
     this.updateArmMatrix();
     const segs: { bone: string; tip: string | null; w: number; d: number; mass: number; parent: string | null; sphere?: number }[] = [
@@ -1126,6 +1214,8 @@ export class CharacterRig {
       m.dispose();
     }
     for (const p of this.weaponParts) p.dispose();
+    for (const m of this.held) m.dispose();
+    this.heldNode.dispose();
     this.magNode?.dispose();
     this.weaponRoot.dispose();
     this.skinMat.dispose();

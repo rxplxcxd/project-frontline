@@ -163,7 +163,7 @@ export class Hud {
     this.useEl = h('div', { class: 'usebar' }, this.usePic, h('div', { class: 'u-c' }, h('div', { class: 'u-h' }, this.useName, this.useLeft), h('div', { class: 'u-b' }, this.useBar)));
     this.el = h('div', { class: 'hud' },
       this.scope, this.hits.vignette, this.hits.flashEl, this.whiteout, this.tagsEl,
-      h('div', { class: 'mid' }, this.hits.arcs, this.threatHost, this.xh, this.hits.marker, this.ring, this.rewards.pops),
+      h('div', { class: 'mid' }, this.hits.arcs, this.threatHost, this.xh, this.hits.marker, this.ring, this.rewards.pops, this.rewards.picks),
       h('div', { class: 'tl' }, this.minimap.el, this.zoneEl),
       this.top.el, this.dockEl, h('div', { class: 'bl' }, this.vitals.el), this.feed.el,
       this.rewards.kill, this.rewards.medals, this.calloutEl, this.hint, this.useEl, this.prompt,
@@ -239,6 +239,11 @@ export class Hud {
   }
   xpLine(text: string, xp: number): void {
     this.rewards.points(text, xp);
+  }
+
+  /** A pickup, named once with its icon. */
+  picked(text: string, ic: string): void {
+    this.rewards.note(text, ic);
   }
 
   /** Radio chatter subtitle (faction voice lines). */
@@ -343,6 +348,11 @@ export class Hud {
   }
 
   /** Progress of a medical item or plate, or the cooking time of a grenade in the hand. */
+  /** An item took effect: the health or armour bar lights up once. */
+  useDone(armor: boolean): void {
+    this.vitals.pulse(armor);
+  }
+
   private updateUse(f: HudFrame, hands: boolean): void {
     const g = f.me?.gear;
     const u = g?.use ?? null;

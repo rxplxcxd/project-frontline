@@ -104,7 +104,7 @@ function mergeByMaterial(parts: Mesh[], name: string): BakedPart[] {
 
 export async function loadTemplates(scene: Scene, base: string, onProgress: (f: number, label: string) => void): Promise<Templates> {
   const materials = new Map<string, PBRMaterial>();
-  const files = ['weapons/w_kv7', 'weapons/w_vx9', 'weapons/w_m12', 'weapons/w_lr50', 'weapons/w_sr3', 'weapons/w_p9', 'weapons/a_reddot', 'weapons/a_holo', 'weapons/a_ranger', 'weapons/a_comp', 'weapons/a_suppressor', 'weapons/a_flash', 'weapons/a_vgrip', 'weapons/a_agrip', 'weapons/a_laser', 'weapons/a_extmag', 'weapons/a_fastmag', 'weapons/arms', 'props/props', 'props/props_ext'];
+  const files = ['weapons/w_kv7', 'weapons/w_vx9', 'weapons/w_m12', 'weapons/w_lr50', 'weapons/w_sr3', 'weapons/w_p9', 'weapons/a_reddot', 'weapons/a_holo', 'weapons/a_ranger', 'weapons/a_comp', 'weapons/a_suppressor', 'weapons/a_flash', 'weapons/a_vgrip', 'weapons/a_agrip', 'weapons/a_laser', 'weapons/a_extmag', 'weapons/a_fastmag', 'weapons/arms', 'props/props', 'props/props_ext', 'props/gear'];
   const skinnedP = loadSkinned(scene, `${base}assets/characters/operator_ubc.glb`);
   const tpl = { weapons: new Map(), attachments: new Map(), arms: { R: [], L: [] }, props: new Map(), materials } as unknown as Templates;
   let done = 0;
@@ -169,11 +169,13 @@ export async function loadTemplates(scene: Scene, base: string, onProgress: (f: 
         ms.forEach(bake);
         tpl.arms[side] = mergeByMaterial(ms, `arm_${side}`);
       }
-    } else if (name === 'props' || name === 'props_ext') {
+    } else if (name === 'props' || name === 'props_ext' || name === 'gear') {
       const assetRoots = root.getDescendants(false).filter((d) => cleanName(d.name).startsWith('p_') && !(d instanceof Mesh));
       for (const ar of assetRoots) {
         const ms = meshesUnder(ar);
         ms.forEach(bake);
+        // vertex colours carry an alpha channel that must not make the meshes see-through
+        if (name === 'gear') for (const m of ms) m.hasVertexAlpha = false;
         tpl.props.set(cleanName(ar.name).slice(2), mergeByMaterial(ms, cleanName(ar.name)));
       }
     }

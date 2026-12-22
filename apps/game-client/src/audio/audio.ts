@@ -38,6 +38,8 @@ export class AudioEngine {
   private lastPlay = new Map<string, number>();
   ready = false;
   private hrtf = true;
+  /** Everything in the world passes through this; it closes while the ears ring. */
+  private ears!: BiquadFilterNode;
 
   /** Must be called from a user gesture. */
   async unlock(): Promise<void> {
@@ -63,8 +65,13 @@ export class AudioEngine {
     comp.release.value = 0.2;
     this.master = ctx.createGain();
     this.master.connect(comp).connect(ctx.destination);
+    this.ears = ctx.createBiquadFilter();
+    this.ears.type = 'lowpass';
+    this.ears.frequency.value = 22000;
+    this.ears.Q.value = 0.3;
+    this.ears.connect(this.master);
     this.sfx = ctx.createGain();
-    this.sfx.connect(this.master);
+    this.sfx.connect(this.ears);
     this.ui = ctx.createGain();
     this.ui.connect(this.master);
     this.music = ctx.createGain();
@@ -73,7 +80,7 @@ export class AudioEngine {
     this.ambFilter.type = 'lowpass';
     this.ambFilter.frequency.value = 20000;
     this.amb = ctx.createGain();
-    this.amb.connect(this.ambFilter).connect(this.master);
+    this.amb.connect(this.ambFilter).connect(this.ears);
     for (const k of ['outdoor', 'room', 'hall', 'corridor'] as const) {
       const conv = ctx.createConvolver();
       const [l, r] = S.impulse(k, 77);
@@ -185,6 +192,7 @@ export class AudioEngine {
     this.add('radio', (i) => S.radioChirp(510 + i), 2);
     this.add('ui_hover', () => S.uiHover());
     this.add('ui_confirm', () => S.uiConfirm());
+    this.add('heal_done', () => S.healDone());
     this.add('denied', () => S.denied());
     this.add('heartbeat', () => S.heartbeat());
     this.add('hurt', (i) => S.damageThump(30 + i), 2);
@@ -264,6 +272,38 @@ export class AudioEngine {
       for (const [k, r] of this.reverbs) r.send.gain.setTargetAtTime(k === zone ? (k === 'outdoor' ? 0.35 : 0.5) : 0, t, 0.3);
     }
     this.ambFilter.frequency.setTargetAtTime(indoor ? 700 : 20000, t, 0.25);
+  }
+
+  /**
+   * Hearing after a flash or a blast close by: the world turns dull and distant, then comes back
+   * over `dur` seconds. `k` 0..1 is how badly.
+   */
+  deafen(dur: number, k: number): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.ready || k < 0.05) return;
+    const t = ctx.currentTime, f = this.ears.frequency;
+    const now = f.value;
+    f.cancelScheduledValues(t);
+    f.setValueAtTime(Math.min(now, 22000), t);
+    f.exponentialRampToValueAtTime(Math.max(260, 5000 * Math.pow(0.06, k)), t + 0.04);
+    f.setValueAtTime(Math.max(260, 5000 * Math.pow(0.06, k)), t + dur * 0.35);
+    f.exponentialRampToValueAtTime(22000, t + dur);
+    this.play2d('ears', 0.5 * k, 1, 'ui', 0.8);
+  }
+
+  /** Like play2d, for sounds an action can cut short: returns what stops it. */
+  playHeld(key: string, vol = 1): () => void {
+    const ctx = this.ctx, b = this.ready ? this.pick(key) : null;
+    if (!ctx || !b) return () => {};
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = b;
+    g.gain.value = vol;
+    src.connect(g).connect(this.sfx);
+    src.start();
+    return () => {
+      g.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+      src.stop(ctx.currentTime + 0.15);
+    };
   }
 
   /** Non-positional (UI / local player). */

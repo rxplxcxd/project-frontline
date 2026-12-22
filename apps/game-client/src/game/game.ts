@@ -16,6 +16,7 @@ import {
   PLATE,
   Stance,
   THROW_IDS,
+  throwArc,
   THROWS,
   WEAPONS,
   zoneAt,
@@ -41,6 +42,7 @@ import type { Buttons, Input } from './input';
 import { AimController, aimPolicy, StanceController, type AdsSpeed } from './controls';
 import type { Session } from './session';
 import { CameraMotion, strideFor } from './cameraMotion';
+import type { HoldState } from '../engine/viewmodel';
 import { coolBarrel, flashFor, FLASH_STYLES, type FlashClass, type MuzzleDevice } from '../engine/muzzleFx';
 
 /** Medals of a kill chain and how many kills they stand for. */
@@ -125,6 +127,12 @@ export class Game {
   /** Weapon inspect and melee animation timers (s left). */
   private inspectT = 0;
   private meleeT = 0;
+  /** Camera shake from explosions, 0..1. */
+  private trauma = 0;
+  private shakeT = 0;
+  /** What each player holds instead of the weapon (from events; see engine/viewmodel.ts). */
+  private holds = new Map<string, { item: GearId; phase: HoldState['phase']; at: number; dur: number }>();
+  private stopUse: () => void = () => {};
   /** What the aim and stance controllers decided last frame (tests, HUD). */
   lastAim: { ads: boolean; fire: boolean; source: string } = { ads: false, fire: false, source: 'none' };
   private announcedMatchPoint = false;
@@ -332,6 +340,14 @@ export class Game {
     const ground = s.world.groundHeight(cam.position.x, cam.position.z, cam.position.y, 8) ?? -999;
     this.stage.atmosphere.update(dt, cam.position, ground);
     this.stage.effects.update(dt);
+    // aiming arc while a grenade is held (first and third person)
+    const g = me?.alive ? me.gear.ready : null;
+    if (g && me) {
+      const path = throwArc(s.world, { ...me, yaw: this.yaw, pitch: this.pitch }, g.item);
+      const end = path[path.length - 1]!;
+      this.stage.gearFx.showArc(path, g.item === 'frag' && Math.hypot(end.x - me.move.pos.x, end.z - me.move.pos.z) < 5);
+    } else this.stage.gearFx.showArc(null);
+    this.stage.updateFx(dt, s.time, s.drops, s.smokes);
     this.stage.objectives.syncTags(s.tags, (t) => this.teamColor(t));
     this.stage.objectives.update(dt);
     if (s.mode.id === 'dom') {
@@ -445,6 +461,15 @@ export class Game {
     this.radioNext = performance.now() + 9000;
     this.hud.radio(`${f.voice.callsign} · ${speaker.name}`, lines[Math.floor(Math.random() * lines.length)]!, this.session.mode.teams ? 'var(--h-friend)' : 'var(--h-accent)');
     audio.play2d('radio', 0.45 * this.settings.voice, 1, 'ui');
+  }
+
+  /** A short line over the radio that is not tied to a faction's phrases. */
+  private radioLine(p: PlayerState, text: string, chance: number): void {
+    const f = FACTIONS[p.faction];
+    if (!f || Math.random() > chance || performance.now() < this.radioNext) return;
+    this.radioNext = performance.now() + 7000;
+    this.hud.radio(`${f.voice.callsign} · ${p.name}`, text, 'var(--h-friend)');
+    audio.play2d('radio', 0.4 * this.settings.voice, 1, 'ui');
   }
 
   /**
@@ -670,7 +695,7 @@ export class Game {
           this.input.resetToggles();
           this.aim.reset();
           this.stance.reset();
-          this.inspectT = this.meleeT = 0;
+          this.inspectT = this.meleeT = this.trauma = 0;
           if (this.settings.tutorialHints && !this.profile.tutorialDone && this.hadFirstSpawn === false) {
             this.hud.callout(s.scenario.operation.codename, s.mode.desc);
           }
@@ -794,9 +819,110 @@ export class Game {
         if (!draw && (s.mode.teams || won)) this.radio(me, won ? 'win' : 'lose', 1, true);
         break;
       }
-      case 'spawn' as never:
+      default:
+        this.onGearEvent(ev);
+    }
+  }
+
+  // ------------------------------------------------------------------ grenades, medicine, pouches
+  private onGearEvent(ev: GameEvent): void {
+    const s = this.session, myId = s.localId, me = this.me, fx = this.stage.gearFx;
+    const near = (id: string, key: string, vol: number, ref = 1.5, maxDist = 22) => {
+      const p = s.players.get(id);
+      if (p && s.isVisible(id)) audio.play3d(key, { x: p.move.pos.x, y: p.move.pos.y + 1.2, z: p.move.pos.z }, { vol, ref, maxDist });
+    };
+    switch (ev.t) {
+      case 'pull':
+        this.holds.set(ev.id, { item: ev.k, phase: 'ready', at: s.time, dur: 0 });
+        if (ev.id === myId) audio.play2d('pin', 0.55);
+        else near(ev.id, 'pin', 0.7);
+        break;
+      case 'throw': {
+        this.holds.set(ev.id, { item: ev.k, phase: 'throw', at: s.time, dur: 0.42 });
+        fx.throw(ev.pid, ev.k, ev.id, ev.o, ev.v, ev.fuse);
+        const p = s.players.get(ev.id);
+        if (ev.id === myId) {
+          audio.play2d('throw', 0.6);
+          this.buzz(12);
+        } else {
+          near(ev.id, 'throw', 0.7, 2, 28);
+          // team mates call their grenades
+          if (p && me && s.mode.teams && p.team === me.team && ev.k === 'frag') this.radioLine(p, 'Frag out!', 0.35);
+        }
+        break;
+      }
+      case 'boom': {
+        fx.boom(ev.pid, ev.k, ev.pos);
+        const ear = this.stage.renderer.camera.position;
+        const d = Math.hypot(ev.pos.x - ear.x, ev.pos.y - ear.y, ev.pos.z - ear.z);
+        if (ev.k === 'smoke') audio.play3d('smoke_hiss', ev.pos, { vol: 0.8, ref: 3, maxDist: 60 });
+        else if (ev.k === 'flash') audio.play3d('flashbang', ev.pos, { vol: 1.2, ref: 8, maxDist: 220 });
+        else {
+          audio.play3d('frag', ev.pos, { vol: 1.5, ref: 11, far: 'frag_far', farDist: 48, maxDist: 600 });
+          // the pressure is felt: hard close by, a tremble further out; less behind a wall
+          const open = s.world.raycast(ear, norm(ev.pos, ear), Math.max(0.1, d - 0.4), 1 | 2) === null;
+          const k = Math.max(0, 1 - d / 26) ** 1.6 * (open ? 1 : 0.55);
+          this.trauma = Math.min(1, this.trauma + k * 1.1);
+          if (me?.alive && d < 9) audio.deafen(1.6 + (1 - d / 9) * 2.2, (1 - d / 9) * (open ? 0.9 : 0.4));
+          if (k > 0.25) this.buzz([30, 20, 40]);
+        }
+        break;
+      }
+      case 'flash':
+        if (ev.v === myId) {
+          audio.deafen(ev.dur * 1.25, Math.min(1, 0.35 + ev.dur / 4));
+          this.trauma = Math.min(1, this.trauma + 0.35);
+          this.buzz([40, 30, 20]);
+        }
+        break;
+      case 'use': {
+        this.holds.set(ev.id, { item: ev.item, phase: 'use', at: s.time, dur: ev.dur });
+        const key = `use_${ev.item === 'firstaid' || ev.item === 'medkit' ? 'kit' : ev.item}`;
+        if (ev.id === myId) {
+          this.stopUse();
+          this.stopUse = audio.playHeld(key, 0.7);
+        } else near(ev.id, key, 0.5);
+        break;
+      }
+      case 'used':
+        this.holds.delete(ev.id);
+        if (ev.id === myId) {
+          audio.play2d(ev.item === 'plate' ? 'ui_confirm' : 'heal_done', 0.4, 1, 'ui');
+          this.hud.useDone(ev.item === 'plate');
+          this.buzz(15);
+        }
+        break;
+      case 'cancel':
+        this.holds.delete(ev.id);
+        if (ev.id === myId) {
+          this.stopUse();
+          this.stopUse = () => {};
+        }
+        break;
+      case 'drop':
+        audio.play3d('pouch', ev.d.pos, { vol: 0.4, ref: 1.5, maxDist: 16 });
+        break;
+      case 'taken':
+        if (ev.by === myId) {
+          audio.play2d('pouch', 0.6);
+          this.hud.picked(ev.item === 'ammo' ? 'Ammunition' : `${gearName(ev.item)}${ev.n > 1 ? ` ×${ev.n}` : ''}`, itemIcon(ev.item));
+        } else if (ev.by) near(ev.by, 'pouch', 0.4);
+        break;
+      default:
         break;
     }
+  }
+
+  /** The hold state of a player for the viewmodel and the rigs. */
+  private holdOf(p: PlayerState): HoldState | null {
+    const h = this.holds.get(p.id);
+    if (!h) return null;
+    const t = this.session.time - h.at;
+    if (!p.alive || (h.phase !== 'ready' && t > h.dur) || (h.phase === 'ready' && t > 0.3 && !p.gear.ready)) {
+      this.holds.delete(p.id);
+      return null;
+    }
+    return { item: h.item, phase: h.phase, t: h.phase === 'ready' ? t : t / Math.max(0.05, h.dur) };
   }
 
   private applyRecoil(weaponId: string): void {
@@ -862,6 +988,7 @@ export class Game {
           mantle: !!p.move.mantle,
           fireKick: Math.max(0, w.nextFire - s.time) > 0 ? 1 : 0,
           swapT: Math.max(0, Math.min(1, (p.equipEnd - s.time) / Math.max(0.1, w.def.equipTime))),
+          hold: this.holdOf(p),
         },
         dt,
       );
@@ -875,6 +1002,16 @@ export class Game {
   }
 
   // ------------------------------------------------------------------ camera
+  /** Explosion shake: layered smooth waves, strongest at once and gone within a second. */
+  private shake(dt: number): { x: number; y: number; z: number } {
+    this.trauma = Math.max(0, this.trauma - dt * 1.25);
+    const k = this.trauma * this.trauma * this.settings.motion.shake;
+    if (k < 1e-4) return { x: 0, y: 0, z: 0 };
+    this.shakeT += dt;
+    const t = this.shakeT, w = (a: number, b: number) => Math.sin(t * a + b) * 0.6 + Math.sin(t * a * 2.13 + b * 1.7) * 0.4;
+    return { x: w(41, 0.3) * 0.03 * k, y: w(37, 2.1) * 0.024 * k, z: w(29, 4.4) * 0.028 * k };
+  }
+
   private updateCamera(dt: number): void {
     const s = this.session;
     const me = this.me;
@@ -923,10 +1060,11 @@ export class Game {
       this.eyeH += (eyeHeight(me.move.stance) - this.eyeH) * Math.min(1, dt * 14);
       const eye = new Vector3(pos.x + cy * mo.x, pos.y + this.eyeH + mo.y, pos.z - sy * mo.x);
       const camPitch = this.pitch + this.visKick * 0.004;
+      const sh = this.shake(dt);
       if (this.perspective === 'fpp') {
         cam.position.copyFrom(eye);
         // roll comes only from CameraMotion, which clamps it and always returns it to zero
-        cam.rotation.set(camPitch + mo.pitch, this.yaw + mo.yaw, mo.roll);
+        cam.rotation.set(camPitch + mo.pitch + sh.x, this.yaw + mo.yaw + sh.y, mo.roll + sh.z);
         vm.setHidden(false);
         const scoped = !!w.def.scope && me.adsT > 0.92 && this.visAds > 0.85;
         vm.setHidden(scoped);
@@ -942,7 +1080,7 @@ export class Game {
         const d = hit ? Math.max(0.3, hit.t - 0.25) : want;
         // third person keeps the horizon fixed and only shows a share of the landing dip
         cam.position.copyFrom(pivot.subtract(fwd.scale(d)).add(new Vector3(0, 0.15 + Math.min(0, mo.y) * 0.35, 0)));
-        cam.rotation.set(camPitch, this.yaw, 0);
+        cam.rotation.set(camPitch + sh.x, this.yaw + sh.y, 0);
         vm.setHidden(true);
       }
       vm.update(
@@ -965,6 +1103,7 @@ export class Game {
           mag: w.mag,
           dt,
           mantle: !!me.move.mantle,
+          hold: this.holdOf(me),
         },
         this.stage.sampleLight(eye),
       );
@@ -1145,6 +1284,19 @@ export class Game {
       const sp = project(new Vector3(d.pos.x, d.pos.y + 0.55, d.pos.z));
       if (sp) tags.push({ key: 'drop' + d.did, x: sp.x, y: sp.y, text: '', icon: itemIcon(d.item), cls: 'drop' });
     }
+    // live frag grenades: a dot on the map, a warning mark when one lies close
+    const threats: { dir: number; dist: number }[] = [];
+    if (me?.alive) {
+      for (const g of this.stage.gearFx.live()) {
+        const by = s.players.get(g.by);
+        const mine = g.by === s.localId, harmful = mine || !by || !teams || by.team !== myTeam;
+        const dx = g.pos.x - px, dz = g.pos.z - pz, d = Math.hypot(dx, dz, g.pos.y - me.move.pos.y);
+        if (d < 40 && (mine || !harmful || d < 14)) blips.push({ x: g.pos.x, z: g.pos.z, kind: 'nade' });
+        if (g.kind === 'frag' && harmful && d < 9 && (!mine || g.fuse < 2.9)) threats.push({ dir: Math.atan2(dx, dz), dist: d });
+      }
+      threats.sort((a, b) => a.dist - b.dist);
+      threats.length = Math.min(threats.length, 3);
+    }
     const ctxAct = me?.alive ? this.contextAction(me) : null;
     const slots = me?.alive ? me.weapons.map((wp, i) => weaponInfo(wp, i === me.current, reloading)) : [];
     const items = me?.alive ? this.hudItems(me) : null;
@@ -1188,7 +1340,7 @@ export class Game {
       interact: ctxAct,
       compass: compassOn(this.settings, this.hud.hasBigMap),
       marks,
-      threats: [],
+      threats,
       prompts: this.input.prompts,
     };
     const ni = s.netInfo();

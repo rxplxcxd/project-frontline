@@ -3,7 +3,6 @@
  *   node tools/hud/lab.mjs [--out dir] [--bg dir] [--port n] <name>=<query>@<w>x<h>[*dpr] …
  * `--bg` holds <name>.jpg (scenes without HUD) and <map>-mm.json (minimap image), see tools/world/look.mjs.
  */
-import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
@@ -17,11 +16,10 @@ const opt = (k, d) => {
 const out = path.resolve(opt('out', 'documentation/hud'));
 const bg = path.resolve(opt('bg', 'tools/hud/scenes'));
 const port = Number(opt('port', 5199));
-void createServer;
 await mkdir(out, { recursive: true });
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(import.meta.dirname, '../..');
-const srv = spawn(process.execPath, [path.join(root, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: path.join(root, 'apps/game-client'), stdio: 'ignore' });
+const srv = spawn(process.execPath, [path.join(root, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: path.join(root, 'apps/game-client'), stdio: 'ignore' });
 const stop = () => srv.kill();
 process.on('exit', stop);
 const url = `http://127.0.0.1:${port}/hud-lab.html`;

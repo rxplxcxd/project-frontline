@@ -1,0 +1,49 @@
+{
+ "bytes": 915732,
+ "assets": [
+  {
+   "asset": "p_g_frag",
+   "tris": 4580
+  },
+  {
+   "asset": "p_g_smoke",
+   "tris": 2164
+  },
+  {
+   "asset": "p_g_flash",
+   "tris": 2948
+  },
+  {
+   "asset": "p_m_bandage",
+   "tris": 772
+  },
+  {
+   "asset": "p_m_firstaid",
+   "tris": 1720
+  },
+  {
+   "asset": "p_m_medkit",
+   "tris": 3188
+  },
+  {
+   "asset": "p_m_drink",
+   "tris": 976
+  },
+  {
+   "asset": "p_m_pills",
+   "tris": 772
+  },
+  {
+   "asset": "p_plate",
+   "tris": 804
+  },
+  {
+   "asset": "p_pouch",
+   "tris": 1396
+  },
+  {
+   "asset": "p_ammo",
+   "tris": 2012
+  }
+ ]
+}

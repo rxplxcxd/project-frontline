@@ -684,6 +684,17 @@ export function useSound(kind: 'bandage' | 'kit' | 'drink' | 'pills' | 'plate', 
   return normalize(out, 0.55);
 }
 
+/** Medicine took effect: a breath out and a soft rising pair of notes. */
+export function healDone(): Mono {
+  const r = rng(57);
+  const n = Math.floor(0.62 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(bandpass(noise(Math.floor(0.4 * SR), r), 900, 0.8), 0.12, 0.16), 0.5);
+  mixInto(out, env(modes(Math.floor(0.4 * SR), [392, 784], [0.16, 0.08], r), 0.01, 0.14), 0.5, 0.1);
+  mixInto(out, env(modes(Math.floor(0.4 * SR), [523.3, 1046.5], [0.2, 0.09], r), 0.01, 0.18), 0.55, 0.2);
+  return normalize(out, 0.5);
+}
+
 /** Bullet on an armour plate, as the shooter hears it confirmed: duller than flesh, with a ring. */
 export function armorTick(): Mono {
   const r = rng(41);

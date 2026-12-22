@@ -1,10 +1,14 @@
 import { Color3, PhysicsBody, PhysicsMotionType, PhysicsShapeBox, Quaternion, Vector3, type HavokPlugin } from './babylon';
-import { buildCollision, getMap, type CollisionWorld, type MapDef, type MapVariantId } from '@frontline/game-core';
+import { buildCollision, getMap, type CollisionWorld, type MapDef, type Drop, type MapVariantId, type Smoke } from '@frontline/game-core';
 import type { Settings } from '../core/store';
 import { loadTemplates, type Templates } from './assets';
 import { Atmosphere } from './atmosphere';
 import { CharacterFactory } from './characters';
+import { Blasts } from './blasts';
+import { Debris } from './debris';
 import { Effects, ObjectiveVisuals } from './effects';
+import { GearFx } from './gearFx';
+import { PuffSystem } from './puffs';
 import { MapRenderer } from './mapRenderer';
 import { MaterialLibrary, texFromSet } from './materials';
 import { initPhysics, StaticWorld } from './physics';
@@ -26,6 +30,11 @@ export class Stage {
   mapRenderer!: MapRenderer;
   atmosphere!: Atmosphere;
   effects!: Effects;
+  /** Smoke, dust and fire sprites; loose pieces; explosions; grenades, clouds and pouches. */
+  puffs!: PuffSystem;
+  debris!: Debris;
+  blasts!: Blasts;
+  gearFx!: GearFx;
   objectives!: ObjectiveVisuals;
   factory!: CharacterFactory;
   viewmodel!: Viewmodel;
@@ -68,6 +77,12 @@ export class Stage {
     this.atmosphere.enableShadows(() => this.mapRenderer.shadowCasters());
     if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
     this.effects = new Effects(scene, q, this.world);
+    this.puffs = new PuffSystem(scene, base, q.particles < 8 ? 150 : q.particles < 12 ? 240 : 340);
+    this.debris = new Debris(scene, this.world, q.particles < 8 ? 36 : 80);
+    this.blasts = new Blasts(scene, base, q, this.world, this.puffs, this.debris);
+    this.gearFx = new GearFx(scene, tpl.props, q, this.world, this.puffs, this.blasts, (p) => this.sampleLight(p));
+    this.blasts.onPush = (p, r, k) => this.pushAway(p, r, k);
+    this.syncSmokeLight();
     this.objectives = new ObjectiveVisuals(scene, tpl.props.get('dogtag'), tpl.props.get('beacon'));
     this.factory = new CharacterFactory(scene, tpl);
     // viewmodel clones the weapon templates before any instanced buffers get registered
@@ -108,6 +123,10 @@ export class Stage {
     this.mapRenderer = new MapRenderer(scene, map, this.mats, this.tpl, this.renderer.quality, this.world);
     this.mapRenderer.build();
     this.effects.setWorld(this.world);
+    this.puffs.clear();
+    this.debris.setWorld(this.world);
+    this.blasts.setWorld(this.world);
+    this.gearFx.setWorld(this.world);
     this.atmosphere.setMap(map, () => this.mapRenderer.shadowCasters());
     if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
     this.atmosphere.useTerrain(this.mapRenderer.terrain);
@@ -142,6 +161,7 @@ export class Stage {
     this.atmosphere.setVariant(v);
     this.mapRenderer.setDarkness(skyDarkness(v.sky.top));
     this.mats.setWetness(v.rain > 0 ? 1 : v.id === 'fog_dawn' ? 0.45 : 0);
+    this.syncSmokeLight();
   }
 
   /** Bullet/explosion push on loose props. */
@@ -152,6 +172,43 @@ export class Stage {
       if (d > 0.9) continue;
       pb.body.applyImpulse(dir.normalizeToNew().scale(impulse * (1 - d / 0.9)), p);
     }
+  }
+
+  /** An explosion throws loose props outwards and up. */
+  private pushAway(p: Vector3, radius: number, impulse: number): void {
+    for (const pb of this.propBodies) {
+      const at = pb.body.transformNode.getAbsolutePosition();
+      const d = Vector3.Distance(at, p);
+      if (d > radius) continue;
+      const dir = at.subtract(p).add(new Vector3(0, 0.6, 0)).normalize();
+      pb.body.applyImpulse(dir.scale(impulse * (1 - d / radius)), at.add(new Vector3((Math.random() - 0.5) * 0.2, 0.1, (Math.random() - 0.5) * 0.2)));
+    }
+  }
+
+  /** Smoke is lit by the same sun and sky as the map. */
+  syncSmokeLight(): void {
+    if (!this.puffs) return;
+    const { moon, hemi } = this.atmosphere;
+    const k = hemi.intensity;
+    this.puffs.light(moon.direction, moon.diffuse.scale(moon.intensity * 0.55), hemi.diffuse.scale(k * 0.8), hemi.groundColor.scale(k * 0.7));
+  }
+
+  /** Effects that live beside the match: grenades, clouds, pouches, debris, smoke. */
+  updateFx(dt: number, time: number, drops: readonly Drop[], smokes: readonly Smoke[]): void {
+    const cam = this.renderer.camera;
+    this.gearFx.update(dt, time, drops, smokes, cam.globalPosition);
+    this.blasts.update(dt);
+    this.debris.update(dt);
+    this.puffs.update(dt, cam);
+  }
+
+  /** Between matches. */
+  resetFx(): void {
+    this.effects.reset();
+    this.gearFx.clear();
+    this.blasts.clear();
+    this.debris.clear();
+    this.puffs.clear();
   }
 
   private camoCache = new Map<string, TexSet>();

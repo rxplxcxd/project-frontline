@@ -263,7 +263,7 @@ function teardownGame(): void {
   input.exitLock();
   input.setTouchVisible(false);
   stage.viewmodel.setHidden(true);
-  stage.effects.reset();
+  stage.resetFx();
 }
 
 function leaveMatch(): void {

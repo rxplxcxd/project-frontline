@@ -70,6 +70,7 @@ const IN_CARD = new Set(['headshot', 'double', 'triple', 'fury', 'frenzy']);
 export class Rewards {
   readonly kill = h('div', { class: 'killcard' });
   readonly pops = h('div', { class: 'pops' });
+  readonly picks = h('div', { class: 'picks' });
   readonly medals = h('div', { class: 'medals' });
   private killT = 0;
   private queue: { id: string; xp: number }[] = [];
@@ -113,6 +114,15 @@ export class Rewards {
     this.pops.classList.remove('out');
   }
 
+  /** Something picked up: icon and name where the points appear. */
+  note(text: string, ic: string): void {
+    const el = h('span', { class: 'pop-n' }, icon(ic), text);
+    this.picks.appendChild(el);
+    while (this.picks.children.length > 3) this.picks.firstElementChild!.remove();
+    setTimeout(() => el.classList.add('out'), 1700);
+    setTimeout(() => el.remove(), 2100);
+  }
+
   medal(id: string, xp: number): void {
     // the kill confirmation already says these
     if (IN_CARD.has(id)) return;
@@ -128,6 +138,7 @@ export class Rewards {
     this.queue = [];
     clear(this.kill);
     clear(this.pops);
+    clear(this.picks);
     clear(this.medals);
     this.sumT = this.killT = 0;
   }

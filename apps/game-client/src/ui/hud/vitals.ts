@@ -26,6 +26,14 @@ export class Vitals {
     this.el = h('div', { class: 'vitals' }, this.notes, h('div', { class: 'vrow' }, this.num, h('div', { class: 'vbars' }, this.armor, h('div', { class: 'hpbar' }, this.lag, this.gain, this.bar))));
   }
 
+  /** Lights the health or armour bar up once. */
+  pulse(armor: boolean): void {
+    const el = armor ? this.armor : this.bar.parentElement!;
+    el.classList.remove('done');
+    void el.offsetWidth;
+    el.classList.add('done');
+  }
+
   update(me: PlayerState | null, time: number, dt: number): void {
     const hp = me?.alive ? Math.max(0, me.hp) : 0;
     if (hp < this.hp - 0.5) this.lagWait = 0.35;
