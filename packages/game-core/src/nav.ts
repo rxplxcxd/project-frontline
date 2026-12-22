@@ -1,6 +1,6 @@
 import type { Vec3 } from './math.js';
 import { BoxFlag, type Box, type CollisionWorld } from './world.js';
-import type { MapDef } from './maps/types.js';
+import { stairEnds, type MapBox, type MapDef } from './maps/types.js';
 
 /**
  * Navigation grid generated automatically from the collision world.
@@ -12,7 +12,20 @@ export enum LinkType {
   Drop = 2,
   /** Climb a ladder volume (both ways): walk into it facing the wall, or off the top edge. */
   Ladder = 3,
+  /** Deep water: moves like walking, but slowly. */
+  Swim = 4,
 }
+
+/** Spacing of the open-terrain nodes (large maps). */
+const COARSE = 8;
+/** Built surfaces get fine nodes this far around them, so doors and stairs meet the ground. */
+const FINE_MARGIN = 3;
+/** Steepest climb (rise per metre along an axis) a link may need; movement refuses 1.25. */
+const MAX_CLIMB = 1.1;
+/** Feet this far under the surface: swimming (movement.ts slows down at 1.2). */
+const SWIM_AT = 1.2;
+/** Water deeper than this is open sea or lake: no nodes there. */
+const MAX_DEPTH = 6;
 
 const tmpQ: Box[] = [];
 
@@ -25,10 +38,30 @@ export class NavGrid {
   readonly px: number[] = [];
   readonly py: number[] = [];
   readonly pz: number[] = [];
-  /** adjacency: for node i -> list of [neighbor, linkType] packed */
-  readonly adj: Int32Array[] = [];
-  readonly linkTypes: Uint8Array[] = [];
-  private cells = new Map<number, number[]>();
+  /** Links of node i: adjTo / adjType from adjStart[i] to adjStart[i + 1]. */
+  private adjStart: Int32Array = new Int32Array(1);
+  private adjTo: Int32Array = new Int32Array(0);
+  private adjType: Uint8Array = new Uint8Array(0);
+  /**
+   * Grid nodes come first and are sorted by column (ix), then iz, then height (top first):
+   * colStart[ix] is the first node of a column, nodeIz the row of each. Open-terrain nodes
+   * (index >= gridCount) follow and are found through `coarse`.
+   */
+  private colStart: Int32Array;
+  private nodeIz: number[] = [];
+  private gridCount = 0;
+  private coarse: Int32Array = new Int32Array(0);
+  private cnx = 0;
+  private cnz = 0;
+  /** Last cell looked up by span(): nodes s0 <= n < s1. */
+  private s0 = 0;
+  private s1 = 0;
+  // A* scratch, reused between searches (a fresh set of arrays per search was 5 MB on the island)
+  private gCost: Float32Array = new Float32Array(0);
+  private came: Int32Array = new Int32Array(0);
+  private seen: Uint32Array = new Uint32Array(0);
+  private done: Uint32Array = new Uint32Array(0);
+  private searchId = 0;
 
   /** Clearance radius a node and a link need (fine grids can afford the full player width). */
   private readonly clear: number;
@@ -40,31 +73,68 @@ export class NavGrid {
     this.z0 = map.bounds.min.z;
     this.nx = Math.ceil((map.bounds.max.x - map.bounds.min.x) / cell);
     this.nz = Math.ceil((map.bounds.max.z - map.bounds.min.z) / cell);
+    this.colStart = new Int32Array(this.nx + 1);
     this.build(map);
   }
 
-  private key(ix: number, iz: number): number {
-    return ix * 10000 + iz;
+  /** Finds the nodes of a grid cell; the range is left in s0..s1. False when it has none. */
+  private span(ix: number, iz: number): boolean {
+    if (ix < 0 || ix >= this.nx || iz < 0) return false;
+    const end = this.colStart[ix + 1]!;
+    let lo = this.colStart[ix]!, hi = end;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (this.nodeIz[mid]! < iz) lo = mid + 1;
+      else hi = mid;
+    }
+    if (lo >= end || this.nodeIz[lo] !== iz) return false;
+    this.s0 = lo;
+    let e = lo + 1;
+    while (e < end && this.nodeIz[e] === iz) e++;
+    this.s1 = e;
+    return true;
   }
 
   cellOf(x: number, z: number): [number, number] {
     return [Math.floor((x - this.x0) / this.cell), Math.floor((z - this.z0) / this.cell)];
   }
 
+  /** Cells within FINE_MARGIN of anything built (terrain maps: the rest gets coarse nodes). */
+  private builtMask(): Uint8Array {
+    const mask = new Uint8Array(this.nx * this.nz);
+    for (const b of this.world.boxes as MapBox[]) {
+      // trees and boulders are obstacles on open ground, not places; map-edge walls are neither
+      if (b.flags & BoxFlag.INVISIBLE || b.vis === 'invisible') continue;
+      const m = FINE_MARGIN;
+      const ix0 = Math.max(0, Math.floor((b.min.x - m - this.x0) / this.cell)), ix1 = Math.min(this.nx - 1, Math.floor((b.max.x + m - this.x0) / this.cell));
+      const iz0 = Math.max(0, Math.floor((b.min.z - m - this.z0) / this.cell)), iz1 = Math.min(this.nz - 1, Math.floor((b.max.z + m - this.z0) / this.cell));
+      for (let ix = ix0; ix <= ix1; ix++) mask.fill(1, ix * this.nz + iz0, ix * this.nz + iz1 + 1);
+    }
+    return mask;
+  }
+
   private build(map: MapDef): void {
     const w = this.world;
+    const terrain = w.terrain;
+    const mask = terrain ? this.builtMask() : null;
     const r = 0.3;
-    const tmpAdj: { n: number; t: LinkType }[][] = [];
+    const col: Box[] = [];
     for (let ix = 0; ix < this.nx; ix++) {
+      this.colStart[ix] = this.px.length;
       for (let iz = 0; iz < this.nz; iz++) {
+        if (mask && !mask[ix * this.nz + iz]) continue;
         const x = this.x0 + (ix + 0.5) * this.cell;
         const z = this.z0 + (iz + 0.5) * this.cell;
-        const col = w.query(x - r, map.bounds.min.y, z - r, x + r, map.bounds.max.y, z + r);
+        w.query(x - r, map.bounds.min.y, z - r, x + r, map.bounds.max.y, z + r, col);
         const tops: number[] = [];
+        // the ground itself; nothing under it can be reached
+        const ground = terrain ? terrain.floorAt(x, z) : -Infinity;
+        if (terrain && terrain.heightAt(x, z) > terrain.waterAt(x, z) - MAX_DEPTH) tops.push(ground);
         for (const b of col) {
           if (b.flags & (BoxFlag.NO_WALK | BoxFlag.INVISIBLE)) continue;
           // the box must contain the cell centre
           if (b.max.x < x || b.min.x > x || b.max.z < z || b.min.z > z) continue;
+          if (b.max.y < ground) continue;
           tops.push(b.max.y);
         }
         tops.sort((a, b) => b - a);
@@ -76,26 +146,42 @@ export class NavGrid {
           // the standing space itself must be free (rejects tops buried under slabs). The next
           // step of a flight may overlap it: a point exactly on a step edge is still on the stair.
           if (w.query(x - 0.01, h + 0.03, z - 0.01, x + 0.01, h + 0.45, z + 0.01, tmpQ).some((b) => b.max.y > h + 0.3)) continue;
-          const id = this.px.length;
           this.px.push(x);
           this.py.push(h);
           this.pz.push(z);
-          tmpAdj.push([]);
-          const k = this.key(ix, iz);
-          let arr = this.cells.get(k);
-          if (!arr) this.cells.set(k, (arr = []));
-          arr.push(id);
+          this.nodeIz.push(iz);
         }
       }
     }
+    this.colStart[this.nx] = this.gridCount = this.px.length;
+    // links that do not come from the grid neighbourhood, by node (ladders, open terrain)
+    const extra = new Map<number, { n: number; t: LinkType }[]>();
+    const link = (a: number, b: number, t: LinkType) => {
+      let l = extra.get(a);
+      if (!l) extra.set(a, (l = []));
+      l.push({ n: b, t });
+    };
+    if (terrain) this.buildTerrain(mask!, link);
+    this.linkLadders(link);
+    if (this.cell > 0.6) for (const st of map.stairs ?? []) this.linkStairs(stairEnds(st), link);
+    const to: number[] = [], types: number[] = [];
+    const add = (n: number, t: LinkType) => {
+      to.push(n);
+      types.push(t);
+    };
+    this.adjStart = new Int32Array(this.px.length + 1);
     // edges
     const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
     for (let i = 0; i < this.px.length; i++) {
-      const [ix, iz] = this.cellOf(this.px[i]!, this.pz[i]!);
+      this.adjStart[i] = to.length;
+      const more = extra.get(i);
+      if (more) for (const l of more) add(l.n, l.t);
+      if (i >= this.gridCount) continue;
+      const iz = this.nodeIz[i]!, ix = Math.floor((this.px[i]! - this.x0) / this.cell);
+      const swimI = this.deep(i);
       for (const [dx, dz] of dirs) {
-        const ns = this.cells.get(this.key(ix + dx, iz + dz));
-        if (!ns) continue;
-        for (const j of ns) {
+        if (!this.span(ix + dx, iz + dz)) continue;
+        for (let j = this.s0, je = this.s1; j < je; j++) {
           const dy = this.py[j]! - this.py[i]!;
           const mx = (this.px[i]! + this.px[j]!) / 2, mz = (this.pz[i]! + this.pz[j]!) / 2;
           const hi = Math.max(this.py[i]!, this.py[j]!);
@@ -119,18 +205,18 @@ export class NavGrid {
               if (w.overlaps(ax - c, hi + 0.3, az - c, ax + c, hi + 1.5, az + c)) continue;
               if (w.overlaps(bx - c, hi + 0.3, bz - c, bx + c, hi + 1.5, bz + c)) continue;
             }
-            tmpAdj[i]!.push({ n: j, t: LinkType.Walk });
+            add(j, swimI || this.deep(j) ? LinkType.Swim : LinkType.Walk);
           } else if (dy > 0.55 && dy <= 1.5 && !diag) {
             // mantle up: need clearance above start for the jump
             // (from above step height: ballast or a kerb under the take-off spot is no obstacle)
             if (w.overlaps(this.px[i]! - r, this.py[i]! + 0.56, this.pz[i]! - r, this.px[i]! + r, this.py[j]! + 1.75, this.pz[i]! + r)) continue;
-            tmpAdj[i]!.push({ n: j, t: LinkType.Jump });
+            add(j, LinkType.Jump);
           } else if (dy < -0.55 && dy >= -3.2 && !diag) {
             // the whole fall column must be free up to a standing head above the ledge, and the
             // ledge edge itself too (stepping off a stair under a low ceiling hits the head)
             if (w.overlaps(this.px[j]! - r, this.py[j]! + 0.56, this.pz[j]! - r, this.px[j]! + r, this.py[i]! + 1.75, this.pz[j]! + r)) continue;
             if (w.overlaps(mx - r, this.py[i]! + 0.5, mz - r, mx + r, this.py[i]! + 1.75, mz + r)) continue;
-            tmpAdj[i]!.push({ n: j, t: LinkType.Drop });
+            add(j, LinkType.Drop);
           }
         }
       }
@@ -140,14 +226,16 @@ export class NavGrid {
       if (this.cell < 0.75) {
         for (const [dx, dz] of dirs) {
           if (dx !== 0 && dz !== 0) continue;
-          const ns = this.cells.get(this.key(ix + 2 * dx, iz + 2 * dz));
-          if (!ns) continue;
-          const between = this.cells.get(this.key(ix + dx, iz + dz)) ?? [];
-          for (const j of ns) {
+          const mid = this.span(ix + dx, iz + dz);
+          const m0 = this.s0, m1 = mid ? this.s1 : m0;
+          if (!this.span(ix + 2 * dx, iz + 2 * dz)) continue;
+          for (let j = this.s0, je = this.s1; j < je; j++) {
             const yi = this.py[i]!, yj = this.py[j]!, dy = yj - yi;
             const up = dy > 0.55 && dy <= 1.5, down = dy < -0.55 && dy >= -3.2;
             if (!up && !down) continue;
-            if (between.some((b) => Math.abs(this.py[b]! - yi) < 0.6 || Math.abs(this.py[b]! - yj) < 0.6)) continue;
+            let between = false;
+            for (let b = m0; b < m1; b++) if (Math.abs(this.py[b]! - yi) < 0.6 || Math.abs(this.py[b]! - yj) < 0.6) between = true;
+            if (between) continue;
             const hi = Math.max(yi, yj);
             const mx = (this.px[i]! + this.px[j]!) / 2, mz = (this.pz[i]! + this.pz[j]!) / 2;
             // the body passes over the threshold at the high level, and the column at the low
@@ -155,29 +243,179 @@ export class NavGrid {
             if (w.overlaps(mx - r, hi + 0.1, mz - r, mx + r, hi + 1.75, mz + r)) continue;
             const lx = up ? this.px[i]! : this.px[j]!, lz = up ? this.pz[i]! : this.pz[j]!, ly = Math.min(yi, yj);
             if (w.overlaps(lx - r, ly + 0.56, lz - r, lx + r, hi + 1.75, lz + r)) continue;
-            tmpAdj[i]!.push({ n: j, t: up ? LinkType.Jump : LinkType.Drop });
+            add(j, up ? LinkType.Jump : LinkType.Drop);
           }
         }
       }
     }
-    // ladders: link the node in front of the foot to the node behind the top edge
-    for (const v of w.volumes) {
+    this.adjStart[this.px.length] = to.length;
+    this.adjTo = Int32Array.from(to);
+    this.adjType = Uint8Array.from(types);
+  }
+
+  /** Whether a node is in water a player swims in. */
+  private deep(i: number): boolean {
+    const t = this.world.terrain;
+    return !!t && this.py[i]! < t.waterAt(this.px[i]!, this.pz[i]!) - SWIM_AT;
+  }
+
+  /** Ladders: link the node in front of the foot to the node behind the top edge. */
+  private linkLadders(link: (a: number, b: number, t: LinkType) => void): void {
+    for (const v of this.world.volumes) {
       if (v.kind !== 'ladder' || !v.normal) continue;
       const n = v.normal;
       const cx = (v.min.x + v.max.x) / 2, cz = (v.min.z + v.max.z) / 2;
       const wx = n.x > 0 ? v.min.x : n.x < 0 ? v.max.x : cx, wz = n.z > 0 ? v.min.z : n.z < 0 ? v.max.z : cz;
       const top = v.max.y - 0.05;
-      const lo = this.nearest({ x: wx + n.x * 0.9, y: v.min.y + 0.3, z: wz + n.z * 0.9 }, 1);
-      const hi = this.nearest({ x: wx - n.x * 0.9, y: top + 0.3, z: wz - n.z * 0.9 }, 1);
+      const foot = { x: wx + n.x * 0.9, y: v.min.y, z: wz + n.z * 0.9 }, over = { x: wx - n.x * 0.9, y: top, z: wz - n.z * 0.9 };
+      let lo = this.nearest({ ...foot, y: foot.y + 0.3 }, 1), hi = this.nearest({ ...over, y: top + 0.3 }, 1);
       if (lo < 0 || hi < 0 || lo === hi) continue;
       if (Math.abs(this.py[lo]! - v.min.y) > 0.4 || Math.abs(this.py[hi]! - top) > 0.4) continue;
-      tmpAdj[lo]!.push({ n: hi, t: LinkType.Ladder });
-      tmpAdj[hi]!.push({ n: lo, t: LinkType.Ladder });
+      // on a coarse grid the nearest node can be half a metre beside the rungs: whoever heads
+      // for it climbs at the edge and hits the parapet next to the gap at the top
+      if (this.cell > 0.6) {
+        lo = this.anchor(foot, link);
+        hi = this.anchor(over, link);
+      }
+      link(lo, hi, LinkType.Ladder);
+      link(hi, lo, LinkType.Ladder);
     }
-    for (const list of tmpAdj) {
-      this.adj.push(Int32Array.from(list.map((l) => l.n)));
-      this.linkTypes.push(Uint8Array.from(list.map((l) => l.t)));
+  }
+
+  /**
+   * A flight of stairs as one link along its middle. For grids too coarse to follow a narrow
+   * flight (cell centres near its edge hit the rim of the opening in the floor above).
+   */
+  private linkStairs(e: { bottom: Vec3; top: Vec3 }, link: (a: number, b: number, t: LinkType) => void): void {
+    const t = this.world.terrain;
+    if (t) e.bottom.y = Math.max(e.bottom.y, t.floorAt(e.bottom.x, e.bottom.z));
+    const a = this.anchor(e.bottom, link), b = this.anchor(e.top, link);
+    link(a, b, LinkType.Walk);
+    link(b, a, LinkType.Walk);
+  }
+
+  /** Adds a node at an exact spot, linked to the nodes a player can walk to from there. */
+  private anchor(p: Vec3, link: (a: number, b: number, t: LinkType) => void): number {
+    const id = this.px.length;
+    this.px.push(p.x);
+    this.py.push(p.y);
+    this.pz.push(p.z);
+    const [cx, cz] = this.cellOf(p.x, p.z);
+    const near: { n: number; d: number }[] = [];
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dz = -1; dz <= 1; dz++) {
+        if (!this.span(cx + dx, cz + dz)) continue;
+        for (let n = this.s0; n < this.s1; n++) if (Math.abs(this.py[n]! - p.y) < 0.5) near.push({ n, d: Math.hypot(this.px[n]! - p.x, this.pz[n]! - p.z) });
+      }
+    near.sort((a, b) => a.d - b.d);
+    let linked = 0;
+    for (const c of near) {
+      if (linked && !this.clearLine(p, this.pos(c.n))) continue;
+      link(id, c.n, LinkType.Walk);
+      link(c.n, id, LinkType.Walk);
+      linked++;
     }
+    return id;
+  }
+
+  /**
+   * Open ground of large maps: one node per COARSE cell, linked to its neighbours where the
+   * slope can be climbed and no tree or boulder stands in between, and to the fine nodes at the
+   * rim of the built areas.
+   */
+  private buildTerrain(mask: Uint8Array, link: (a: number, b: number, t: LinkType) => void): void {
+    const w = this.world, terrain = w.terrain!;
+    this.cnx = Math.ceil((this.nx * this.cell) / COARSE);
+    this.cnz = Math.ceil((this.nz * this.cell) / COARSE);
+    this.coarse = new Int32Array(this.cnx * this.cnz).fill(-1);
+    const tries = [[0, 0], [2, 2], [-2, -2], [2, -2], [-2, 2]] as const;
+    for (let cx = 0; cx < this.cnx; cx++)
+      for (let cz = 0; cz < this.cnz; cz++) {
+        for (const [ox, oz] of tries) {
+          const x = this.x0 + (cx + 0.5) * COARSE + ox, z = this.z0 + (cz + 0.5) * COARSE + oz;
+          if (terrain.heightAt(x, z) < terrain.waterAt(x, z) - MAX_DEPTH) continue;
+          const g = terrain.floorAt(x, z);
+          if (w.overlaps(x - 0.5, g + 0.05, z - 0.5, x + 0.5, g + 1.78, z + 0.5)) continue;
+          this.coarse[cx * this.cnz + cz] = this.px.length;
+          this.px.push(x);
+          this.py.push(g);
+          this.pz.push(z);
+          break;
+        }
+      }
+    // neighbours
+    for (let cx = 0; cx < this.cnx; cx++)
+      for (let cz = 0; cz < this.cnz; cz++) {
+        const a = this.coarse[cx * this.cnz + cz]!;
+        if (a < 0) continue;
+        for (const [dx, dz] of [[1, 0], [0, 1], [1, 1], [1, -1]] as const) {
+          const b = this.coarseAt(cx + dx, cz + dz);
+          if (b >= 0) this.linkGround(a, b, link);
+        }
+      }
+    // rim of the built areas: the fine node at ground level next to unmarked cells
+    for (let ix = 0; ix < this.nx; ix++)
+      for (let i = this.colStart[ix]!; i < this.colStart[ix + 1]!; i++) {
+        const iz = this.nodeIz[i]!;
+        const x = this.px[i]!, z = this.pz[i]!;
+        if (Math.abs(this.py[i]! - terrain.floorAt(x, z)) > 0.05) continue;
+        const open = (jx: number, jz: number) => jx >= 0 && jz >= 0 && jx < this.nx && jz < this.nz && !mask[jx * this.nz + jz];
+        const cx = Math.floor((x - this.x0) / COARSE), cz = Math.floor((z - this.z0) / COARSE);
+        const rim = open(ix + 1, iz) || open(ix - 1, iz) || open(ix, iz + 1) || open(ix, iz - 1);
+        const own = this.coarseAt(cx, cz);
+        const onOwn = own >= 0 && Math.hypot(this.px[own]! - x, this.pz[own]! - z) < this.cell;
+        if (onOwn) this.linkGround(i, own, link);
+        if (!rim) continue;
+        // the two nearest open-terrain nodes
+        let b0 = -1, b1 = -1, d0 = Infinity, d1 = Infinity;
+        for (let dx = -1; dx <= 1; dx++)
+          for (let dz = -1; dz <= 1; dz++) {
+            const n = this.coarseAt(cx + dx, cz + dz);
+            if (n < 0) continue;
+            const d = Math.hypot(this.px[n]! - x, this.pz[n]! - z);
+            if (d < d0) {
+              b1 = b0; d1 = d0; b0 = n; d0 = d;
+            } else if (d < d1) {
+              b1 = n; d1 = d;
+            }
+          }
+        if (b0 >= 0 && !(onOwn && b0 === own)) this.linkGround(i, b0, link);
+        if (b1 >= 0 && d1 < COARSE * 1.2) this.linkGround(i, b1, link);
+      }
+  }
+
+  private coarseAt(cx: number, cz: number): number {
+    return cx < 0 || cz < 0 || cx >= this.cnx || cz >= this.cnz ? -1 : this.coarse[cx * this.cnz + cz]!;
+  }
+
+  /** Links two ground nodes both ways where the ground between them can be walked. */
+  private linkGround(a: number, b: number, link: (a: number, b: number, t: LinkType) => void): void {
+    const w = this.world, t = w.terrain!;
+    const ax = this.px[a]!, az = this.pz[a]!, bx = this.px[b]!, bz = this.pz[b]!;
+    const d = Math.hypot(bx - ax, bz - az);
+    const steps = Math.max(1, Math.ceil(d));
+    const sx = (bx - ax) / steps, sz = (bz - az) / steps;
+    let ab = true, ba = true, swim = this.deep(a) || this.deep(b);
+    let x = ax, z = az, g = t.floorAt(ax, az);
+    for (let i = 1; i <= steps; i++) {
+      const nx = ax + sx * i, nz = az + sz * i, ng = t.floorAt(nx, nz);
+      // movement moves one axis at a time and refuses a climb per axis, so test it like that
+      const mid = t.floorAt(nx, z);
+      const e = 0.02;
+      if (mid - g > Math.abs(sx) * MAX_CLIMB + e || ng - mid > Math.abs(sz) * MAX_CLIMB + e) ab = false;
+      if (mid - ng > Math.abs(sz) * MAX_CLIMB + e || g - mid > Math.abs(sx) * MAX_CLIMB + e) ba = false;
+      if (!ab && !ba) return;
+      const hx = (nx + x) / 2, hz = (nz + z) / 2, lo = Math.min(g, ng), hi = Math.max(g, ng);
+      const ex = Math.abs(sx) / 2 + 0.42, ez = Math.abs(sz) / 2 + 0.42;
+      if (w.overlaps(hx - ex, lo + 0.5, hz - ez, hx + ex, hi + 1.78, hz + ez)) return;
+      if (!swim && ng < t.waterAt(nx, nz) - SWIM_AT) swim = true;
+      x = nx;
+      z = nz;
+      g = ng;
+    }
+    const type = swim ? LinkType.Swim : LinkType.Walk;
+    if (ab) link(a, b, type);
+    if (ba) link(b, a, type);
   }
 
   get size(): number {
@@ -197,9 +435,8 @@ export class NavGrid {
       for (let dx = -ring; dx <= ring; dx++)
         for (let dz = -ring; dz <= ring; dz++) {
           if (Math.max(Math.abs(dx), Math.abs(dz)) !== ring) continue;
-          const ns = this.cells.get(this.key(cx + dx, cz + dz));
-          if (!ns) continue;
-          for (const n of ns) {
+          if (!this.span(cx + dx, cz + dz)) continue;
+          for (let n = this.s0; n < this.s1; n++) {
             const dy = this.py[n]! - p.y;
             if (dy > 0.8) continue;
             const d = Math.hypot(this.px[n]! - p.x, this.pz[n]! - p.z) + Math.abs(dy) * 3;
@@ -211,21 +448,46 @@ export class NavGrid {
         }
       if (best >= 0 && ring >= 1) break;
     }
+    // open ground: the terrain nodes around, one with a clear way first
+    if (this.coarse.length && bestD > 1.5) {
+      const kx = Math.floor((p.x - this.x0) / COARSE), kz = Math.floor((p.z - this.z0) / COARSE);
+      const near: { n: number; d: number }[] = [];
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dz = -1; dz <= 1; dz++) {
+          const n = this.coarseAt(kx + dx, kz + dz);
+          if (n < 0) continue;
+          const d = Math.hypot(this.px[n]! - p.x, this.pz[n]! - p.z), dy = Math.abs(this.py[n]! - p.y);
+          if (dy < 0.8 + d * 1.3) near.push({ n, d });
+        }
+      near.sort((a, b) => a.d - b.d);
+      const free = near.find((c) => c.d < bestD && this.clearLine(p, this.pos(c.n)));
+      if (free) return free.n;
+      if (best < 0 && near[0]) return near[0].n;
+    }
     return best;
   }
 
   /** A* returning node indices (start..goal) or null. */
-  findPath(start: number, goal: number, maxIter = 60000): number[] | null {
+  findPath(start: number, goal: number, maxIter = this.coarse.length ? 250000 : 60000): number[] | null {
     if (start < 0 || goal < 0) return null;
     if (start === goal) return [start];
     const n = this.px.length;
-    const g = new Float32Array(n).fill(Infinity);
-    const came = new Int32Array(n).fill(-1);
-    const closed = new Uint8Array(n);
+    if (this.gCost.length < n) {
+      this.gCost = new Float32Array(n);
+      this.came = new Int32Array(n);
+      this.seen = new Uint32Array(n);
+      this.done = new Uint32Array(n);
+    }
+    const id = ++this.searchId;
+    const g = this.gCost, came = this.came, seen = this.seen, done = this.done;
     const heap = new MinHeap();
     const gx = this.px[goal]!, gy = this.py[goal]!, gz = this.pz[goal]!;
-    const h = (i: number) => Math.hypot(this.px[i]! - gx, this.pz[i]! - gz) + Math.abs(this.py[i]! - gy);
+    // across open country a slightly greedy search is as good and expands far fewer nodes
+    const greed = this.coarse.length ? 1.15 : 1;
+    const h = (i: number) => (Math.hypot(this.px[i]! - gx, this.pz[i]! - gz) + Math.abs(this.py[i]! - gy)) * greed;
     g[start] = 0;
+    came[start] = -1;
+    seen[start] = id;
     heap.push(start, h(start));
     let iter = 0;
     while (heap.size && iter++ < maxIter) {
@@ -235,17 +497,17 @@ export class NavGrid {
         for (let c = goal; c !== -1; c = came[c]!) path.push(c);
         return path.reverse();
       }
-      if (closed[cur]) continue;
-      closed[cur] = 1;
-      const nb = this.adj[cur]!;
-      const lt = this.linkTypes[cur]!;
-      for (let k = 0; k < nb.length; k++) {
-        const nn = nb[k]!;
-        if (closed[nn]) continue;
+      if (done[cur] === id) continue;
+      done[cur] = id;
+      for (let k = this.adjStart[cur]!, e = this.adjStart[cur + 1]!; k < e; k++) {
+        const nn = this.adjTo[k]!;
+        if (done[nn] === id) continue;
+        const t = this.adjType[k]!;
         const step = Math.hypot(this.px[nn]! - this.px[cur]!, this.pz[nn]! - this.pz[cur]!) + Math.abs(this.py[nn]! - this.py[cur]!) * 0.5;
-        const cost = step * (lt[k] === LinkType.Jump ? 2.5 : lt[k] === LinkType.Drop ? 1.3 : lt[k] === LinkType.Ladder ? 1.6 : 1);
+        const cost = step * (t === LinkType.Jump ? 2.5 : t === LinkType.Swim ? 3 : t === LinkType.Drop ? 1.3 : t === LinkType.Ladder ? 1.6 : 1);
         const ng = g[cur]! + cost;
-        if (ng < g[nn]!) {
+        if (seen[nn] !== id || ng < g[nn]!) {
+          seen[nn] = id;
           g[nn] = ng;
           came[nn] = cur;
           heap.push(nn, ng + h(nn));
@@ -256,9 +518,8 @@ export class NavGrid {
   }
 
   linkType(a: number, b: number): LinkType {
-    const nb = this.adj[a];
-    if (!nb) return LinkType.Walk;
-    for (let k = 0; k < nb.length; k++) if (nb[k] === b) return this.linkTypes[a]![k] as LinkType;
+    if (a < 0 || a >= this.px.length) return LinkType.Walk;
+    for (let k = this.adjStart[a]!, e = this.adjStart[a + 1]!; k < e; k++) if (this.adjTo[k] === b) return this.adjType[k] as LinkType;
     return LinkType.Walk;
   }
 
@@ -269,7 +530,10 @@ export class NavGrid {
     let anchor = 0;
     for (let i = 2; i < path.length; i++) {
       const lt = this.linkType(path[i - 1]!, path[i]!);
-      if (lt !== LinkType.Walk || !this.straightWalkable(path[anchor]!, path[i]!)) {
+      const a = path[anchor]!, b = path[i]!;
+      // open country: long enough legs already, and testing ever longer ones is quadratic
+      const far = this.coarse.length > 0 && Math.hypot(this.px[b]! - this.px[a]!, this.pz[b]! - this.pz[a]!) > 48;
+      if (lt !== LinkType.Walk || far || !this.straightWalkable(a, b)) {
         out.push(path[i - 1]!);
         anchor = i - 1;
       }
@@ -290,25 +554,36 @@ export class NavGrid {
   private lineWalkable(ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean {
     const d = Math.hypot(bx - ax, bz - az);
     const steps = Math.ceil(d / Math.min(0.5, this.cell * 0.5));
+    const terrain = this.world.terrain;
     let lastY = ay;
     for (let s = 1; s < steps; s++) {
       const t = s / steps;
       const x = ax + (bx - ax) * t, z = az + (bz - az) * t;
-      const [cx, cz] = this.cellOf(x, z);
-      const ns = this.cells.get(this.key(cx, cz));
-      if (!ns) return false;
       let ok = false;
-      for (const n of ns) {
-        if (Math.abs(this.py[n]! - lastY) <= 0.6) {
-          lastY = this.py[n]!;
+      if (terrain) {
+        // on the ground: no nav cell needed, the slope decides
+        const g = terrain.floorAt(x, z), rise = g - lastY;
+        if (rise <= (d / steps) * MAX_CLIMB + 0.05 && rise >= -0.75) {
+          if (g < terrain.waterAt(x, z) - SWIM_AT) return false; // do not cut across deep water
+          lastY = g;
           ok = true;
-          break;
+        }
+      }
+      const cx = Math.floor((x - this.x0) / this.cell), cz = Math.floor((z - this.z0) / this.cell);
+      if ((!ok || this.world.overlaps(x - 0.05, lastY + 0.02, z - 0.05, x + 0.05, lastY + 0.5, z + 0.05)) && this.span(cx, cz)) {
+        ok = false;
+        for (let n = this.s0; n < this.s1; n++) {
+          if (Math.abs(this.py[n]! - lastY) <= 0.6) {
+            lastY = this.py[n]!;
+            ok = true;
+            break;
+          }
         }
       }
       if (!ok) return false;
       // the player's body must fit along the shortcut, not just the nav cells under it (a cut
       // past a door frame or a crate corner snags the capsule)
-      const c = this.clear;
+      const c = terrain ? Math.max(this.clear, 0.36) : this.clear;
       if (this.world.overlaps(x - c, lastY + 0.56, z - c, x + c, lastY + 1.78, z + c)) return false;
     }
     return Math.abs(lastY - by) <= 0.6;

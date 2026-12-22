@@ -420,9 +420,12 @@ export class BotBrain {
     }
     // hunt the most recent memory if aggressive
     const hs = m.map.hotspots;
+    const large = !!m.map.terrain;
     const weights = hs.map((h) => {
       const d = vdist(h, p.move.pos);
       let wgt = d < 8 ? 0.1 : d < 60 ? 1.2 : 0.6;
+      // kilometres of island: stay where the fight is, the far places are for drop modes
+      if (large && d > 60) wgt = 0.6 * Math.exp(-(d - 60) / 90);
       // spread bots
       for (const [bid, b] of m.bots) if (bid !== p.id && b.goal && vdist(b.goal, h) < 6) wgt *= 0.4;
       return wgt;
@@ -450,6 +453,8 @@ export class BotBrain {
       return;
     }
     this.path = nav.smooth(raw);
+    // a long walk keeps its goal until it is nearly there (each new goal is another long search)
+    if (m.map.terrain) this.repathAt += Math.max(0, vdist(goal, p.move.pos) - 30) / 6;
     // start at the first node: followPath skips it as soon as the leg after it is clear
     this.pathIdx = 0;
   }

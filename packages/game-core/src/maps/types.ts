@@ -176,6 +176,16 @@ export interface MapVariant {
   clouds?: number;
 }
 
+/** Points just off both ends of a flight, at floor height. */
+export function stairEnds(st: StairDef, off = 0.9): { bottom: Vec3; top: Vec3 } {
+  const ax = st.dir === '+x' ? 1 : st.dir === '-x' ? -1 : 0, az = st.dir === '+z' ? 1 : st.dir === '-z' ? -1 : 0;
+  const start = { x: st.x - ax * off, y: st.y0, z: st.z - az * off };
+  const end = { x: st.x + ax * (st.run + off), y: st.y1, z: st.z + az * (st.run + off) };
+  const r = st.y1 > st.y0 ? { bottom: start, top: end } : { bottom: end, top: start };
+  if (st.entry) r.bottom = { x: st.entry.x, y: Math.min(st.y0, st.y1), z: st.entry.z };
+  return r;
+}
+
 /** A named place on a large map (Battle Royale drop targets, map labels, bot goals). */
 export interface Poi {
   id: string;

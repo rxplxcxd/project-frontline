@@ -2,7 +2,7 @@ import type { Vec3 } from '../math.js';
 import { MoveEvent, PLAYER_RADIUS, STAND_HEIGHT, createMoveState, emptyInput, ladderPush, stepMovement } from '../movement.js';
 import { LinkType, NavGrid } from '../nav.js';
 import { BoxFlag, type CollisionWorld } from '../world.js';
-import { buildCollision, type MapBox, type MapDef, type RouteDef, type RouteTier, type StairDef } from './types.js';
+import { buildCollision, stairEnds, type MapBox, type MapDef, type RouteDef, type RouteTier, type StairDef } from './types.js';
 
 /**
  * Flow audit (documentation/MAP_FLOW_AUDIT.md). Checks what a level designer checks by playing:
@@ -279,16 +279,6 @@ export interface StairResult {
   issue?: string;
   /** False when a player can use it but the nav grid has no path over it (bots cannot). */
   navLinked: boolean;
-}
-
-/** Points just off both ends of a flight, at floor height. */
-export function stairEnds(st: StairDef, off = 0.9): { bottom: Vec3; top: Vec3 } {
-  const ax = st.dir === '+x' ? 1 : st.dir === '-x' ? -1 : 0, az = st.dir === '+z' ? 1 : st.dir === '-z' ? -1 : 0;
-  const start = { x: st.x - ax * off, y: st.y0, z: st.z - az * off };
-  const end = { x: st.x + ax * (st.run + off), y: st.y1, z: st.z + az * (st.run + off) };
-  const r = st.y1 > st.y0 ? { bottom: start, top: end } : { bottom: end, top: start };
-  if (st.entry) r.bottom = { x: st.entry.x, y: Math.min(st.y0, st.y1), z: st.entry.z };
-  return r;
 }
 
 export function auditStairs(map: MapDef, world: CollisionWorld, nav: NavGrid): StairResult[] {

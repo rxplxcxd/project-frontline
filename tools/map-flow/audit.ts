@@ -46,8 +46,33 @@ const TIER_COLOR = { primary: '#ff7a1a', secondary: '#2aa8ff', tertiary: '#5fd16
 const TIER_W = { primary: 1.5, secondary: 0.85, tertiary: 0.55 } as const;
 const CONT: Record<string, string> = { red: '#8e3b33', blue: '#34527a', teal: '#2f6c6c', grey: '#5d6166', orange: '#a05a2a', yellow: '#a08a2e', green: '#3f6a3a', white: '#8d9196' };
 
+/** Terrain backdrop of a large map: 16 m cells by surface and height, merged into row runs. */
+function ground(map: MapDef, X: (x: number) => string, Y: (z: number) => string, k: number): string[] {
+  const t = map.terrain!, out: string[] = [], S = 16;
+  const color = (x: number, z: number): string => {
+    const h = t.heightAt(x, z);
+    if (h < t.waterAt(x, z)) return '#16405a';
+    const m = t.m[Math.round((z - t.z0) / t.cell) * t.nx + Math.round((x - t.x0) / t.cell)] ?? 1;
+    const base = [[44, 32, 46], [98, 20, 26], [30, 8, 34], [30, 20, 28], [210, 6, 38], [210, 5, 34], [15, 10, 20], [14, 45, 30], [130, 24, 19], [38, 26, 30], [62, 30, 32], [30, 8, 32], [32, 24, 32]][m] ?? [98, 20, 26];
+    return `hsl(${base[0]},${base[1]}%,${Math.round(base[2]! + Math.min(14, Math.floor(h / 25) * 2))}%)`;
+  };
+  for (let z = map.bounds.min.z; z < map.bounds.max.z; z += S) {
+    let run = '', x0 = map.bounds.min.x;
+    for (let x = map.bounds.min.x; x <= map.bounds.max.x; x += S) {
+      const c = x < map.bounds.max.x ? color(x + S / 2, z + S / 2) : '';
+      if (c === run) continue;
+      if (run && run !== '#16405a') out.push(`<rect x="${X(x0)}" y="${Y(z + S)}" width="${((x - x0) * k + 0.3).toFixed(1)}" height="${(S * k + 0.3).toFixed(1)}" fill="${run}"/>`);
+      run = c;
+      x0 = x;
+    }
+  }
+  return [`<rect x="${X(map.bounds.min.x)}" y="${Y(map.bounds.max.z)}" width="${((map.bounds.max.x - map.bounds.min.x) * k).toFixed(0)}" height="${((map.bounds.max.z - map.bounds.min.z) * k).toFixed(0)}" fill="#16405a"/>`, ...out];
+}
+
 function svg(map: MapDef, rep: FlowReport, stuck: Vec3[]): string {
-  const k = 6; // px per metre
+  const large = !!map.terrain;
+  const k = large ? 0.4 : 6; // px per metre
+  const lw = large ? 9 : 1; // line widths in metres would vanish at island scale
   const b = map.bounds;
   const pad = 4;
   const x0 = b.min.x - pad, x1 = b.max.x + pad, z0 = b.min.z - pad, z1 = b.max.z + pad;
@@ -58,6 +83,7 @@ function svg(map: MapDef, rep: FlowReport, stuck: Vec3[]): string {
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W.toFixed(0)}" height="${H.toFixed(0)}" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" font-family="Inter, Arial, sans-serif">`);
   out.push(`<rect width="100%" height="100%" fill="#0f141a"/>`);
   out.push(`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#151b22"/><line x1="0" y1="0" x2="0" y2="6" stroke="#22303c" stroke-width="2"/></pattern></defs>`);
+  if (map.terrain) out.push(...ground(map, X, Y, k));
   // geometry, low to high
   const boxes = map.boxes.filter((bx) => !bx.far && !(bx.flags & BoxFlag.INVISIBLE) && (bx.vis !== 'invisible' || bx.role === 'stairs') && bx.max.y > -1.5 && !(bx.noCollide && bx.vis === 'rail'));
   const items: { y: number; s: string }[] = [];
@@ -96,7 +122,7 @@ function svg(map: MapDef, rep: FlowReport, stuck: Vec3[]): string {
       const flush = (below: boolean) => {
         if (seg.length > 1) {
           const d = seg.map((p, i) => `${i ? 'L' : 'M'}${X(p.x)} ${Y(p.z)}`).join(' ');
-          out.push(`<path d="${d}" fill="none" stroke="${TIER_COLOR[tier]}" stroke-width="${(TIER_W[tier] * k).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="${below ? 0.5 : 0.8}"${below || tier === 'tertiary' ? ' stroke-dasharray="6 5"' : ''}/>`);
+          out.push(`<path d="${d}" fill="none" stroke="${TIER_COLOR[tier]}" stroke-width="${(TIER_W[tier] * k * lw).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="${below ? 0.5 : 0.8}"${below || tier === 'tertiary' ? ' stroke-dasharray="6 5"' : ''}/>`);
         }
         seg = seg.slice(-1);
       };
@@ -115,6 +141,7 @@ function svg(map: MapDef, rep: FlowReport, stuck: Vec3[]): string {
       if (lp) out.push(`<text x="${X(lp.x)}" y="${(Number(Y(lp.z)) - 8).toFixed(1)}" font-size="11" font-weight="700" fill="${TIER_COLOR[tier]}" stroke="#0f141a" stroke-width="3" paint-order="stroke">${r.route.name}${r.ok ? '' : ' ✗'}</text>`);
     }
   }
+  for (const p of map.pois ?? []) out.push(`<text x="${X(p.x)}" y="${Y(p.z)}" font-size="${p.minor ? 10 : 12}" font-weight="700" fill="#ffffff" fill-opacity="0.9" text-anchor="middle" stroke="#0f141a" stroke-width="3" paint-order="stroke">${p.name}</text>`);
   // capture points
   for (const c of map.capture) {
     out.push(`<circle cx="${X(c.pos.x)}" cy="${Y(c.pos.z)}" r="${(c.radius * k).toFixed(1)}" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 3"/>`);

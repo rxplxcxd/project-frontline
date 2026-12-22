@@ -226,11 +226,13 @@ const PADS: Pad[] = [
 type LineKind = 'highway' | 'road' | 'street' | 'dirt' | 'rail';
 interface Line {
   kind: LineKind;
+  /** Name for the designed routes that follow it. */
+  id?: string;
   pts: [number, number][];
   /** Sample the profile from the ground before any road (pass under earlier embankments). */
   base?: boolean;
   /** Raise the profile near a point (overpass embankments). */
-  lift?: { x: number; z: number; r: number; h: number }[];
+  lift?: { x: number; z: number; r: number; h: number; /** Exact level instead of ground + h (the road meets a structure). */ y?: number }[];
 }
 const SPEC: Record<LineKind, { hw: number; blend: number; win: number; mat: number; minY: number }> = {
   highway: { hw: 8, blend: 20, win: 70, mat: TMAT.road, minY: 2.8 },
@@ -251,38 +253,38 @@ const CITY_Z = [-205, -300, -420, -540, -660];
 
 const LINES: Line[] = [
   // H1, west to east; it rises over H2 at the interchange
-  { kind: 'highway', pts: [[-1450, 250], [-1250, 250], [-1000, 240], [-780, 215], [-560, 250], [-400, 250], [IC.x, IC.z], [-60, 250], [100, 250], [300, 250], [560, 205], [820, 110], [1040, 60], [1300, 60], [1230, -60], [1200, -210]], lift: [{ x: IC.x, z: IC.z, r: 70, h: 8.5 }] },
+  { id: 'h1', kind: 'highway', pts: [[-1450, 250], [-1250, 250], [-1000, 240], [-780, 215], [-560, 250], [-400, 250], [IC.x, IC.z], [-60, 250], [100, 250], [300, 250], [560, 205], [820, 110], [1040, 60], [1300, 60], [1230, -60], [1200, -210]], lift: [{ x: IC.x, z: IC.z, r: 70, h: 8.5 }] },
   // cloverleaf ramps
   { kind: 'road', pts: petal(1, 1) }, { kind: 'road', pts: petal(-1, 1) }, { kind: 'road', pts: petal(1, -1) }, { kind: 'road', pts: petal(-1, -1) },
   // H2, north to south at ground level, through Harborview to the Fuel Terminal
-  { kind: 'highway', base: true, pts: [[-130, 880], [-190, 700], [-230, 520], [IC.x, IC.z], [IC.x, 40], [-212, -120], [-210, -170], [-210, -670], [-230, -820], [-280, -960], [-300, -1060]] },
+  { id: 'h2', kind: 'highway', base: true, pts: [[-130, 880], [-190, 700], [-230, 520], [IC.x, IC.z], [IC.x, 40], [-212, -120], [-210, -170], [-210, -670], [-230, -820], [-280, -960], [-300, -1060]] },
   // north-west: Riverdale – Pinecrest – Northpoint, and on to the radar
-  { kind: 'road', pts: [[-1300, 250], [-1290, 330], [-1260, 520], [-1210, 720], [-1270, 930], [-1340, 1080], [-1385, 1120]] },
-  { kind: 'road', pts: [[-1210, 720], [-1020, 800], [-840, 930], [-700, 1060], [-619, 1064]] },
+  { id: 'northwest', kind: 'road', pts: [[-1300, 250], [-1290, 330], [-1260, 520], [-1210, 720], [-1270, 930], [-1340, 1080], [-1385, 1120]] },
+  { id: 'radar', kind: 'road', pts: [[-1210, 720], [-1020, 800], [-840, 930], [-700, 1060], [-619, 1064]] },
   // Comms Tower (switchback) and the dam road to the quarry
-  { kind: 'dirt', pts: [[-130, 880], [-30, 915], [-115, 958], [-82, 975]] },
-  { kind: 'road', pts: [[-130, 880], [-60, 760], [20, 676], [52, 632]] },
-  { kind: 'road', pts: [[328, 632], [460, 620], [620, 600], [790, 600]] },
-  { kind: 'dirt', pts: [[790, 600], [850, 680], [960, 700], [980, 722]] },
+  { id: 'comms', kind: 'dirt', pts: [[-130, 880], [-30, 915], [-115, 958], [-82, 975]] },
+  { id: 'dam-w', kind: 'road', pts: [[-130, 880], [-60, 760], [16, 676], [36, 632], [66, 632]], lift: [{ x: 58, z: 632, r: 26, h: 0, y: LAKE.y + 2.5 }] },
+  { id: 'dam-e', kind: 'road', lift: [{ x: 322, z: 632, r: 26, h: 0, y: LAKE.y + 2.5 }], pts: [[314, 632], [344, 632], [460, 620], [620, 600], [790, 600]] },
+  { id: 'observatory', kind: 'dirt', pts: [[790, 600], [850, 680], [960, 700], [980, 722]] },
   // farm roads
-  { kind: 'road', pts: [[300, 250], [400, 140], [500, 40], [560, -140], [610, -380], [640, -560]] },
-  { kind: 'dirt', pts: [[1300, 60], [1220, 280], [1130, 480], [1080, 620]] },
+  { id: 'farm', kind: 'road', pts: [[300, 250], [400, 140], [500, 40], [560, -140], [610, -380], [640, -560]] },
+  { id: 'crater', kind: 'dirt', pts: [[1300, 60], [1220, 280], [1130, 480], [1080, 620]] },
   // city east – Lakeside – Southbay Port; city west – Hillside – Suncrest
-  { kind: 'road', pts: [[280, -420], [450, -470], [640, -560], [760, -700], [860, -880], [930, -980]] },
-  { kind: 'road', pts: [[-300, -420], [-520, -500], [-760, -640], [-940, -740], [-1040, -880], [-1070, -955]] },
+  { id: 'port', kind: 'road', pts: [[280, -420], [450, -470], [640, -560], [760, -700], [860, -880], [930, -980]] },
+  { id: 'resort', kind: 'road', pts: [[-300, -420], [-520, -500], [-760, -640], [-940, -740], [-1040, -880], [-1070, -955]] },
   // Supply Depot links
-  { kind: 'road', pts: [[-1240, -330], [-1100, -380], [-860, -420], [-640, -470], [-520, -500]] },
-  { kind: 'road', pts: [[-700, 60], [-900, 0], [-1080, -140], [-1240, -300]] },
+  { id: 'supply', kind: 'road', pts: [[-1240, -330], [-1100, -380], [-860, -420], [-640, -470], [-520, -500]] },
+  { id: 'depot', kind: 'road', pts: [[-700, 60], [-900, 0], [-1080, -140], [-1240, -300]] },
   { kind: 'road', pts: [[-720, 85], [-760, 210]] },
   // south coast: Fuel Terminal – river bridge – bunker – Southbay; port – airport
-  { kind: 'road', pts: [[-300, -1060], [-120, -1100], [300, -1100], [560, -1120], [700, -1100], [930, -1060]] },
-  { kind: 'dirt', pts: [[540, -1116], [540, -1070]] },
-  { kind: 'road', pts: [[1100, -990], [1180, -940], [1220, -880]] },
+  { id: 'coast', kind: 'road', pts: [[-300, -1060], [-120, -1100], [300, -1100], [560, -1120], [700, -1100], [930, -1060]] },
+  { id: 'bunker', kind: 'dirt', pts: [[540, -1116], [540, -1070]] },
+  { id: 'airport', kind: 'road', pts: [[1100, -990], [1180, -940], [1220, -880]] },
   // Harborview streets
   ...CITY_X.filter((x) => x !== -210).map((x): Line => ({ kind: 'street', pts: [[x, -190], [x, -675]] })),
   ...CITY_Z.map((z): Line => ({ kind: 'street', pts: [[-315, z], [295, z]] })),
   // railway: quarry – river bridge – north of the interchange – Freight Depot – Supply – Fuel Terminal – Southbay
-  { kind: 'rail', pts: [[800, 420], [640, 425], [400, 420], [190, 420], [0, 420], [-232, 410], [-420, 330], [-500, 180], [-560, 70], [-640, 50], [-900, 50], [-1040, 10], [-1110, -150], [-1080, -420], [-900, -580], [-760, -760], [-600, -980], [-470, -1150], [-380, -1265], [-100, -1270], [170, -1262], [420, -1250], [700, -1215], [815, -1160]] },
+  { id: 'rail', kind: 'rail', pts: [[800, 420], [640, 425], [400, 420], [190, 420], [0, 420], [-232, 410], [-420, 330], [-500, 180], [-560, 70], [-640, 50], [-900, 50], [-1040, 10], [-1110, -150], [-1080, -420], [-900, -580], [-760, -760], [-600, -980], [-470, -1150], [-380, -1265], [-100, -1270], [170, -1262], [420, -1250], [700, -1215], [815, -1160]] },
 ];
 
 /** The river from the foot of the dam through Harborview to the sea: [x, z, water level, half width]. */
@@ -578,7 +580,7 @@ export function buildIslandTerrain(): TerrainData {
       if (rv.d < rv.hw + 26) lo = Math.max(lo, rv.wl + (l.kind === 'rail' ? 5 : l.kind === 'street' ? 3 : 4.2));
       for (const lf of l.lift ?? []) {
         const d = dist(x, z, lf.x, lf.z);
-        if (d < lf.r) lo = Math.max(lo, hBase[Math.round((lf.z - z0) / cell) * nx + Math.round((lf.x - x0) / cell)]! + lf.h);
+        if (d < lf.r) lo = Math.max(lo, lf.y ?? hBase[Math.round((lf.z - z0) / cell) * nx + Math.round((lf.x - x0) / cell)]! + lf.h);
       }
       floor.push(lo);
     }
@@ -1078,7 +1080,10 @@ export function buildMeridianIsland(): MapDef {
           const hw = p[3] + (q[3] - p[3]) * u, wl = p[2] + (q[2] - p[2]) * u;
           const s = P.arcs[li]![si]! + t * dist(a[0], a[1], b[0], b[1]);
           const y = profileAt(li, s, P);
-          bridge(c, cx, cz, (b[0] - a[0]) / dist(a[0], a[1], b[0], b[1]), (b[1] - a[1]) / dist(a[0], a[1], b[0], b[1]), hw, sp.hw, y, wl, l.kind === 'rail');
+          // a river crossed at an angle is wider along the road
+          const rl = dist(p[0], p[1], q[0], q[1]), sl = dist(a[0], a[1], b[0], b[1]);
+          const skew = Math.max(0.45, Math.abs((b[0] - a[0]) * (q[1] - p[1]) - (b[1] - a[1]) * (q[0] - p[0])) / (rl * sl));
+          bridge(c, cx, cz, (b[0] - a[0]) / dist(a[0], a[1], b[0], b[1]), (b[1] - a[1]) / dist(a[0], a[1], b[0], b[1]), hw / skew, sp.hw, y, wl, l.kind === 'rail');
         }
     }
   });
@@ -1267,10 +1272,11 @@ export function buildMeridianIsland(): MapDef {
   }
 
   // ---- Ridgelake Dam: the wall, its crest road, the spillway waterfall
+  let damCrest = 0;
   {
     const pi = poiOf('dam');
     const yW = H(70, 642), yE = H(310, 642);
-    const crest = Math.max(LAKE.y + 2.5, (yW + yE) / 2);
+    const crest = (damCrest = Math.max(LAKE.y + 2.5, (yW + yE) / 2));
     const foot = H(190, 600) - 1;
     m.box(60, foot, LAKE.damZ - 4, 320, crest, LAKE.damZ + 4, 'concrete', 'concrete');
     m.box(60, foot, LAKE.damZ - 12, 320, foot + (crest - foot) * 0.45, LAKE.damZ - 4, 'concrete', 'concrete');
@@ -1488,7 +1494,50 @@ export function buildMeridianIsland(): MapDef {
   m.box(x0, -30, z0 - 2, x0 + sx, 400, z0, B, 'concrete', BoxFlag.INVISIBLE);
   m.box(x0, -30, z0 + sz, x0 + sx, 400, z0 + sz + 2, B, 'concrete', BoxFlag.INVISIBLE);
 
-  for (const p of ISLAND_POIS) m.hotspots.push({ x: p.x, y: H(p.x, p.z), z: p.z });
+  // the dam's place is its crest road, not the wall under it
+  for (const p of ISLAND_POIS) m.hotspots.push(p.id === 'dam' ? { x: p.x, y: damCrest, z: LAKE.damZ } : { x: p.x, y: H(p.x, p.z), z: p.z });
+  // Harborview, where team modes start: the crossings between the two spawn streets
+  for (const z of [-300, -420, -540]) for (const x of [-120, -30, 30, 120]) m.hotspots.push({ x, y: H(x, z), z });
+
+  // ---- designed routes (flow audit): the road net is the map's lanes. Points follow the road's
+  // own surface, so bridges and overpasses are walked on the deck
+  {
+    const along = (id: string, skip = 0): [number, number, number][] => {
+      const li = LINES.findIndex((l) => l.id === id), l = LINES[li]!, arcs = P.arcs[li]!;
+      const out: [number, number, number][] = [];
+      const total = arcs[arcs.length - 1]!, n = Math.max(1, Math.round((total - skip) / 70));
+      for (let k = 0; k <= n; k++) {
+        const s = skip + ((total - skip) * k) / n;
+        let i = 0;
+        while (i < l.pts.length - 2 && arcs[i + 1]! < s) i++;
+        const t = Math.min(1, (s - arcs[i]!) / Math.max(1e-6, arcs[i + 1]! - arcs[i]!));
+        const x = l.pts[i]![0] + (l.pts[i + 1]![0] - l.pts[i]![0]) * t, z = l.pts[i]![1] + (l.pts[i + 1]![1] - l.pts[i]![1]) * t, y = profileAt(li, s, P);
+        // the profile where a deck carries the road; elsewhere the ground (a later road may have
+        // reshaped it where two meet)
+        const deck = m.boxes.some((b) => !b.noCollide && b.min.x < x && b.max.x > x && b.min.z < z && b.max.z > z && Math.abs(b.max.y - y) < 0.8);
+        out.push([x, deck ? y : H(x, z), z]);
+      }
+      return out;
+    };
+    const g = (x: number, z: number): [number, number, number] => [x, H(x, z), z];
+    m.route('h1', 'Highway 1', 'primary', 'west to east across the island: fast, open, over H2 at the interchange', along('h1'));
+    m.route('h2', 'Highway 2', 'primary', 'north to south through Harborview: joins the heights, the city and the fuel terminal', along('h2'));
+    m.route('coast', 'South coast road', 'primary', 'fuel terminal to the port behind the beaches, over the river mouth', along('coast'));
+    m.route('port', 'Port road', 'primary', 'city east side through Lakeside to Southbay Port', along('port'));
+    m.route('main-street', 'Harborview main street', 'primary', 'spawn street to spawn street over the canal bridge', [g(-120, -420), g(-60, -420), [0, H(-30, -420), -420], g(60, -420), g(120, -420)]);
+    m.route('northwest', 'North-west road', 'secondary', 'Riverdale through Pinecrest to the lighthouse: wooded cover on both sides', along('northwest'));
+    m.route('radar', 'Radar road', 'secondary', 'forest edge up to the radar station', along('radar'));
+    m.route('dam', 'Dam road', 'secondary', 'the high crossing: over the dam crest to the quarry, one exposed kilometre', [...along('dam-w'), [120, damCrest, LAKE.damZ], [190, damCrest, LAKE.damZ], [260, damCrest, LAKE.damZ], ...along('dam-e')]);
+    m.route('resort', 'Resort road', 'secondary', 'city west side through Hillside down to Suncrest', along('resort'));
+    m.route('supply', 'Supply road', 'secondary', 'links the resort road and the supply depot', along('supply'));
+    m.route('depot', 'Depot road', 'secondary', 'freight depot to supply depot, clear of the highway', along('depot'));
+    m.route('farm', 'Farm road', 'secondary', 'highway to Lakeside through the fields: low cover, long views', along('farm'));
+    m.route('airport', 'Airport link', 'secondary', 'port to the runway', along('airport'));
+    m.route('rail', 'Railway line', 'tertiary', 'quiet flank round the whole west and south: cuttings, bridges, no traffic', along('rail'));
+    m.route('comms', 'Comms switchback', 'tertiary', 'dirt track up to the mast', along('comms'));
+    m.route('crater', 'Crater trail', 'tertiary', 'checkpoint to the foot of Vulcan Ridge', along('crater'));
+    m.route('observatory', 'Observatory trail', 'tertiary', 'quarry rim to the observatory below the crater', along('observatory'));
+  }
   m.zone('island', x0, -30, z0, x0 + sx, 400, z0 + sz, 'outdoor', false);
 
   const lines: MapLine[] = [
@@ -1551,7 +1600,7 @@ export function buildMeridianIsland(): MapDef {
 /** Bridge deck over a river at a crossing: one box along an axis, or short steps on a diagonal. */
 function bridge(c: Ctx, cx: number, cz: number, dx: number, dz: number, riverHw: number, roadHw: number, y: number, wl: number, rail: boolean): void {
   const { m } = c;
-  const half = riverHw + 6;
+  const half = riverHw + 8;
   const top = y + 0.05;
   const deckVis: VisualMat = rail ? 'ballast' : 'asphalt';
   const deckMat = rail ? 'gravel' : 'asphalt';
