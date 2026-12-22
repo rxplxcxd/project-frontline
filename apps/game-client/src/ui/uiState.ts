@@ -67,6 +67,11 @@ export class UiStateManager {
     return UI_RULES[this.cur];
   }
 
+  /** A match is loaded (paused or not). */
+  get inMatch(): boolean {
+    return !this.open.has('MENU');
+  }
+
   isOpen(s: UiState): boolean {
     return this.open.has(s);
   }

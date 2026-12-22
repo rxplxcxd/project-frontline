@@ -10,6 +10,24 @@ const SETTINGS_KEY = 'frontline.settings.v1';
 
 export type QualityId = 'mobile-balanced' | 'mobile-high' | 'pc-performance' | 'competitive' | 'pc-high' | 'pc-ultra';
 
+export interface HudPrefs {
+  mapSize: number;
+  mapOpacity: number;
+  /** The minimap turns with the player; off: north stays up. */
+  mapRotate: boolean;
+  /** 1 = the map's own range, smaller shows less and larger. */
+  mapZoom: number;
+  marker: 'all' | 'kills' | 'off';
+  /** Volume of the hit confirmation sounds (0..1). */
+  markerSound: number;
+  /** Strength of the damage direction arcs (0..1). */
+  damage: number;
+  /** auto: only on large maps. */
+  compass: 'auto' | 'on' | 'off';
+}
+
+export const HUD_DEFAULTS: HudPrefs = { mapSize: 1, mapOpacity: 0.92, mapRotate: true, mapZoom: 1, marker: 'all', markerSound: 0.8, damage: 1, compass: 'auto' };
+
 export interface Settings {
   quality: QualityId | 'auto';
   renderScale: number;
@@ -58,6 +76,10 @@ export interface Settings {
   /** Five saved touch layouts and the one in use. */
   touchLayouts: TouchLayoutSlot[];
   touchSlot: number;
+  /** Small names under the touch buttons. */
+  touchLabels: boolean;
+  /** HUD readouts: minimap size, opacity, rotation and zoom; hit markers; damage indicator strength; compass. */
+  hud: HudPrefs;
   /** Dragging on the fire button also turns the view. */
   fireLook: boolean;
   /** Short tick on touch-button presses (Android; iOS browsers cannot vibrate). */
@@ -110,6 +132,8 @@ export const DEFAULT_SETTINGS: Settings = {
   scopeSens: 0.8,
   touchLayouts: normalizeSlots([]),
   touchSlot: 0,
+  touchLabels: false,
+  hud: { ...HUD_DEFAULTS },
   fireLook: true,
   buttonHaptics: false,
   uiSounds: true,
@@ -148,7 +172,7 @@ function cloneAim(a: Record<InputProfile, AimPrefs>): Record<InputProfile, AimPr
 
 /** Fresh defaults (nested objects are copies, so changing one settings object never leaks into another). */
 export function defaultSettings(): Settings {
-  return { ...DEFAULT_SETTINGS, aim: cloneAim(AIM_DEFAULTS), touchLayouts: normalizeSlots([]), motion: { ...MOTION_PRESETS.balanced } };
+  return { ...DEFAULT_SETTINGS, aim: cloneAim(AIM_DEFAULTS), touchLayouts: normalizeSlots([]), motion: { ...MOTION_PRESETS.balanced }, hud: { ...HUD_DEFAULTS } };
 }
 
 /** Fills nested settings added after a save was written, and carries old values over. */
@@ -165,6 +189,7 @@ export function upgradeSettings(parsed: Partial<Settings>): Settings {
     slots = m ? [m] : [];
   }
   s.touchLayouts = normalizeSlots(slots);
+  s.hud = { ...HUD_DEFAULTS, ...(parsed.hud ?? {}) };
   s.touchSlot = Math.max(0, Math.min(s.touchLayouts.length - 1, Number(s.touchSlot) | 0));
   delete s.touchCustom;
   // 0.7 and earlier had a 'reduce motion' switch and one camera-shake slider

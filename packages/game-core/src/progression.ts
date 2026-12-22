@@ -1,6 +1,7 @@
 import { hashString, rng } from './math.js';
 import { ATTACHMENTS, WEAPONS, type Loadout } from './weapons.js';
 import { FACTIONS } from './factions.js';
+import { KITS, type KitId } from './gear.js';
 import type { PlayerStats } from './match.js';
 import { OPERATIONS } from './operations.js';
 
@@ -106,6 +107,8 @@ export interface Profile {
   equippedCard: string;
   equippedTitle: string;
   primary: string;
+  /** Grenades, medicine and plates carried from every spawn. */
+  kit: KitId;
   secondary: string;
   stats: { kills: number; deaths: number; matches: number; wins: number; headshots: number; assists: number; playTime: number; bestStreak: number; longest: number; medals: Record<string, number> };
   challenges: Challenge[];
@@ -137,6 +140,7 @@ export function newProfile(name = 'Operator'): Profile {
     equippedCard: '',
     equippedTitle: 'title_rookie',
     primary: 'kv7',
+    kit: 'assault',
     secondary: 'p9',
     stats: { kills: 0, deaths: 0, matches: 0, wins: 0, headshots: 0, assists: 0, playTime: 0, bestStreak: 0, longest: 0, medals: {} },
     challenges: [],
@@ -160,6 +164,7 @@ export function migrateProfile(raw: unknown): Profile {
   p.version = PROFILE_VERSION;
   if (!WEAPONS[p.primary]) p.primary = 'kv7';
   if (!WEAPONS[p.secondary]) p.secondary = 'p9';
+  if (!KITS[p.kit]) p.kit = 'assault';
   return p;
 }
 

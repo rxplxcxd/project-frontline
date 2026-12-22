@@ -6,7 +6,7 @@ import {
   detectProfile,
   keyLabel,
   PAD_BINDS,
-  PAD_BUTTON_LABEL,
+  padLabel,
   PROFILE_LABEL,
   PROFILES,
   rebind,
@@ -141,6 +141,7 @@ export function buildControlsRows(rows: HTMLElement, st: Settings, set: <K exten
       slider('touchOpacity', 'Button opacity', '', 0.3, 1, 0.05, pct);
       slider('touchSens', 'Touch look speed', 'Speed of a finger dragged on the screen.', 0.4, 2.5, 0.05, x2);
       tog('fireLook', 'Drag fire to aim', 'Sliding a finger on the fire button also turns the view.');
+      tog('touchLabels', 'Button names', 'Small names under the touch buttons.');
       tog('buttonHaptics', 'Button vibration', 'A tick on each button press (Android).');
       rows.appendChild(h('div', { class: 'shop-note' }, `Up to five fingers at once. Slots: ${LAYOUT_SLOTS}. The screen edges keep clear of the notch, Dynamic Island and home indicator.`));
       break;
@@ -197,11 +198,11 @@ export function buildControlsRows(rows: HTMLElement, st: Settings, set: <K exten
           class: `kchip${b >= 0 ? '' : ' empty'}`,
           onclick: (e: Event) => capture(e.currentTarget as HTMLElement, 'pad', (c) => {
             const r = rebindPad(binds, a.id as Action, Number(c));
-            if (r.displaced) toast(`${PAD_BUTTON_LABEL[Number(c)]} moved from ${ACTIONS.find((x) => x.id === r.displaced)!.label}`);
+            if (r.displaced) toast(`${padLabel(Number(c))} moved from ${ACTIONS.find((x) => x.id === r.displaced)!.label}`);
             set('padBinds', r.binds);
             rerender();
           }),
-        }, b >= 0 ? PAD_BUTTON_LABEL[b] ?? `Button ${b}` : '—')));
+        }, b >= 0 ? padLabel(b) : 'none')));
       }
       rows.appendChild(setRow('Reset controller', '', h('button', { class: 'btn small', onclick: () => {
         set('padBinds', { ...PAD_BINDS });

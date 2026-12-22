@@ -566,3 +566,150 @@ export function impulse(kind: 'outdoor' | 'room' | 'hall' | 'corridor', seed: nu
   };
   return [mk(), mk()];
 }
+
+// ------------------------------------------------------------------ gear
+/** A fragmentation grenade: hard front, chest-deep body, debris falling afterwards. */
+export function explosion(seed: number, variant: 'close' | 'distant'): Mono {
+  const r = rng(seed);
+  const n = Math.floor((variant === 'close' ? 2.4 : 2.9) * SR);
+  const out = new Float32Array(n);
+  if (variant === 'close') {
+    mixInto(out, env(highpass(noise(n, r), 1800), 0.0002, 0.012), 1.1);
+    mixInto(out, env(sweep(n, 150, 34, 0.05), 0.0008, 0.24), 2.0);
+    mixInto(out, env(lowpass(noise(n, r), 1500), 0.001, 0.13), 1.6);
+    mixInto(out, env(lowpass(lowpass(noise(n, r), 520), 420), 0.01, 0.62, 0.03), 2.2);
+    // splinters and grit come down
+    for (let i = 0; i < 26; i++) {
+      const at = 0.18 + Math.pow(r(), 1.6) * 1.5;
+      const m = Math.floor(0.05 * SR);
+      mixInto(out, env(bandpass(noise(m, r), 1400 + r() * 4200, 5), 0.0005, 0.006 + r() * 0.012), 0.05 + r() * 0.12, at);
+    }
+    saturate(out, 2.2);
+    return normalize(out, 0.98);
+  }
+  mixInto(out, env(sweep(n, 90, 30, 0.09), 0.004, 0.4), 1.4);
+  mixInto(out, env(lowpass(lowpass(noise(n, r), 420), 340), 0.012, 0.85), 2.4);
+  saturate(out, 1.2);
+  return normalize(out, 0.75);
+}
+
+/** Flashbang: a dry, very short crack with little body. */
+export function flashBang(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(1.1 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(highpass(noise(n, r), 900), 0.0002, 0.028), 1.6);
+  mixInto(out, env(sweep(n, 260, 70, 0.02), 0.0006, 0.09), 1.3);
+  mixInto(out, env(lowpass(noise(n, r), 1300), 0.004, 0.24, 0.02), 0.9);
+  saturate(out, 2);
+  return normalize(out, 0.95);
+}
+
+/** Ringing ears after a flash or a close blast. */
+export function earRing(): Mono {
+  const n = Math.floor(3.4 * SR);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const e = Math.min(1, t * 14) * Math.pow(1 - t / 3.4, 1.7);
+    out[i] = (Math.sin(2 * Math.PI * 4120 * t) * 0.6 + Math.sin(2 * Math.PI * 4163 * t) * 0.3 + Math.sin(2 * Math.PI * 6230 * t) * 0.12) * e;
+  }
+  return normalize(out, 0.3);
+}
+
+/** Smoke grenade: igniter pop, then a long hiss that dies down. */
+export function smokeHiss(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(4.2 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(bandpass(noise(n, r), 1100, 1.2), 0.0005, 0.03), 0.9);
+  const h = highpass(lowpass(noise(n, r), 5200), 1500);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    out[i]! += h[i]! * 0.5 * Math.min(1, t * 6) * Math.pow(1 - t / 4.2, 1.3) * (0.85 + 0.15 * Math.sin(t * 31 + Math.sin(t * 7)));
+  }
+  return normalize(out, 0.6);
+}
+
+/** Pin drawn: a ring slides, the lever springs. */
+export function pinPull(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.32 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(bandpass(noise(n, r), 4200, 3), 0.01, 0.03), 0.35);
+  mixInto(out, env(modes(n, [3100, 4700, 6900], [0.05, 0.035, 0.02], r), 0.0005, 0.06, 0.05), 0.9);
+  mixInto(out, env(modes(n, [1500, 2600], [0.02, 0.015], r), 0.0005, 0.02, 0.17), 0.5);
+  return normalize(out, 0.5);
+}
+
+/** Grenade body bouncing off something hard. */
+export function grenadeBounce(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.22 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(modes(n, [620 + r() * 120, 1480, 2350, 3700], [0.045, 0.03, 0.018, 0.01], r), 0.0004, 0.05), 1);
+  mixInto(out, env(lowpass(noise(n, r), 700), 0.0008, 0.02), 0.7);
+  return normalize(out, 0.6);
+}
+
+/** Medicine and plates; each is one gesture that ends when the item takes effect. */
+export function useSound(kind: 'bandage' | 'kit' | 'drink' | 'pills' | 'plate', seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(1.5 * SR);
+  const out = new Float32Array(n);
+  const rip = (at: number, len: number, f: number, v: number) => mixInto(out, env(bandpass(noise(Math.floor(len * SR), r), f, 1.1), len * 0.3, len * 0.35), v, at);
+  const click = (at: number, f: number[], v: number) => mixInto(out, env(modes(Math.floor(0.16 * SR), f, [0.025, 0.018, 0.012], r), 0.0005, 0.03), v, at);
+  if (kind === 'bandage') {
+    rip(0.02, 0.2, 2600, 0.8);
+    for (let i = 0; i < 4; i++) rip(0.32 + i * 0.24, 0.2, 1100 + r() * 500, 0.4);
+  } else if (kind === 'kit') {
+    click(0.03, [1300, 2500, 3900], 0.8);
+    click(0.13, [1500, 2800], 0.6);
+    rip(0.26, 0.24, 1500, 0.5);
+    rip(0.62, 0.26, 2300, 0.55);
+    rip(1.0, 0.24, 1200, 0.4);
+  } else if (kind === 'drink') {
+    click(0.03, [2100, 3600, 5200], 0.7);
+    mixInto(out, env(highpass(noise(Math.floor(0.5 * SR), r), 3400), 0.004, 0.14), 0.7, 0.06);
+    for (let i = 0; i < 3; i++) mixInto(out, env(sweep(Math.floor(0.16 * SR), 210, 120, 0.05), 0.02, 0.05), 0.55, 0.55 + i * 0.27);
+  } else if (kind === 'pills') {
+    for (let i = 0; i < 11; i++) click(0.03 + r() * 0.5, [2700 + r() * 1500, 4600 + r() * 900], 0.22 + r() * 0.2);
+    click(0.66, [1700, 3100], 0.5);
+  } else {
+    rip(0.02, 0.26, 900, 0.7);
+    rip(0.4, 0.3, 700, 0.6);
+    mixInto(out, env(modes(Math.floor(0.3 * SR), [310, 620, 1150], [0.05, 0.03, 0.02], r), 0.001, 0.06), 1.1, 0.86);
+    rip(1.0, 0.2, 2400, 0.5);
+  }
+  return normalize(out, 0.55);
+}
+
+/** Bullet on an armour plate, as the shooter hears it confirmed: duller than flesh, with a ring. */
+export function armorTick(): Mono {
+  const r = rng(41);
+  const n = Math.floor(0.14 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(modes(n, [980, 1870, 3140], [0.035, 0.025, 0.012], r), 0.0004, 0.035), 1);
+  mixInto(out, env(lowpass(noise(n, r), 1300), 0.0004, 0.012), 0.6);
+  return normalize(out, 0.5);
+}
+
+/** The plate gives way. */
+export function armorBreak(): Mono {
+  const r = rng(43);
+  const n = Math.floor(0.5 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(highpass(noise(n, r), 1600), 0.0004, 0.03), 0.8);
+  for (let i = 0; i < 7; i++) mixInto(out, env(modes(Math.floor(0.12 * SR), [1500 + r() * 2600, 3200 + r() * 2400], [0.03, 0.02], r), 0.0004, 0.03), 0.5 - i * 0.05, i * 0.022 + r() * 0.02);
+  return normalize(out, 0.55);
+}
+
+/** Pouch picked up: cloth and a buckle. */
+export function pouch(seed: number): Mono {
+  const r = rng(seed);
+  const n = Math.floor(0.3 * SR);
+  const out = new Float32Array(n);
+  mixInto(out, env(bandpass(noise(n, r), 1300, 0.9), 0.03, 0.06), 0.7);
+  mixInto(out, env(modes(n, [1900, 3300], [0.02, 0.012], r), 0.0005, 0.025, 0.12), 0.7);
+  return normalize(out, 0.5);
+}

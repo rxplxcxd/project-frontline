@@ -16,7 +16,7 @@ export class PauseMenu {
   ) {
     this.rows = h('div', { class: 'scroll', style: { maxHeight: '40vh' } });
     const tabs = h('div', { class: 'seg' });
-    for (const [id, label] of [['controls', 'Controls'], ['gameplay', 'Gameplay'], ['audio', 'Audio'], ['access', 'Access']] as const) {
+    for (const [id, label] of [['controls', 'Controls'], ['hud', 'HUD'], ['gameplay', 'Gameplay'], ['audio', 'Audio'], ['access', 'Access']] as const) {
       const b = h('button', {
         class: id === this.tab ? 'on' : '',
         onclick: () => {

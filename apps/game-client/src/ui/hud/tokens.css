@@ -1,0 +1,63 @@
+/* FRONTLINE HUD tokens: one place for typeface, colours, frames, sizes and timings of everything
+ * drawn over the game (documentation/DESIGN_SYSTEM.md §3). */
+@font-face { font-family: 'Barlow FL'; font-weight: 500; font-display: swap; src: url('../fonts/barlow-semi-condensed-500.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow FL'; font-weight: 600; font-display: swap; src: url('../fonts/barlow-semi-condensed-600.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow FL'; font-weight: 700; font-display: swap; src: url('../fonts/barlow-semi-condensed-700.woff2') format('woff2'); }
+
+:root {
+  --hf: 'Barlow FL', 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
+  /* type */
+  --h-text: #eef2f5;
+  --h-dim: rgba(224, 232, 239, .68);
+  --h-faint: rgba(224, 232, 239, .42);
+  --h-shadow: 0 1px 1px rgba(0, 0, 0, .8), 0 0 5px rgba(0, 0, 0, .45);
+  /* surfaces: dark glass without blur (a blur costs a full-screen pass on phones) */
+  --h-surface: rgba(10, 14, 18, .5);
+  --h-surface-2: rgba(10, 14, 18, .72);
+  --h-solid: rgba(13, 17, 22, .95);
+  --h-line: rgba(214, 224, 234, .2);
+  --h-line-2: rgba(214, 224, 234, .45);
+  /* meaning */
+  --h-accent: #ff7a21;
+  --h-friend: #58aefc;
+  --h-enemy: #ff5a52;
+  --h-steel: #b4c4d3;
+  --h-warn: #ffb03a;
+  --h-crit: #ff4b3e;
+  --h-heal: #7fe0a0;
+  --h-gold: #f0c468;
+  /* the slash of the wordmark: every slanted edge uses it */
+  --h-slant: -14deg;
+  /* timings */
+  --t-press: 70ms;
+  --t-fast: 120ms;
+  --t-mid: 200ms;
+  --t-slow: 420ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  /* frames: hairline with two cut corners (top left, bottom right), drawn 1:1 at any size */
+  --fr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M7.5.5h16v16l-7 7H.5v-16z' fill='%230a0e12' fill-opacity='.5' stroke='%23d6e0ea' stroke-opacity='.24'/%3E%3C/svg%3E");
+  --fr-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M7.5.5h16v16l-7 7H.5v-16z' fill='%230a0e12' fill-opacity='.74' stroke='%23d6e0ea' stroke-opacity='.3'/%3E%3C/svg%3E");
+  --fr-solid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M7.5.5h16v16l-7 7H.5v-16z' fill='%230d1116' fill-opacity='.95' stroke='%23d6e0ea' stroke-opacity='.26'/%3E%3C/svg%3E");
+  --fr-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M7.5.5h16v16l-7 7H.5v-16z' fill='%2312100d' fill-opacity='.66' stroke='%23ff7a21' stroke-opacity='.95'/%3E%3C/svg%3E");
+  --fr-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M7.5.5h16v16l-7 7H.5v-16z' fill='none' stroke='%23d6e0ea' stroke-opacity='.34'/%3E%3C/svg%3E");
+}
+body.cb { --h-enemy: #ffa31a; }
+/* player settings (Settings → HUD); set on <html> by ui/hud/prefs.ts */
+:root { --mm-size: 1; --mm-op: 1; --dmg-op: 1; }
+
+/* a framed box; put content padding on the element itself */
+.fr { border: 8px solid transparent; border-image: var(--fr) 8 fill / 8px; background: none; }
+.fr.f2 { border-image-source: var(--fr-2); }
+.fr.on { border-image-source: var(--fr-on); }
+
+/* keycap for keyboard prompts; pad and mouse prompts are SVG at the same height */
+.glyph { display: inline-grid; place-items: center; flex: none; height: 1.6em; color: #f3f6f8; }
+.glyph svg { height: 1.6em; width: auto; display: block; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+.glyph.wide svg { height: 1.9em; }
+.glyph.hold { position: relative; }
+.glyph.hold::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: -3px; height: 2px; border-radius: 1px; background: var(--h-accent); }
+.key {
+  display: inline-grid; place-items: center; flex: none; min-width: 1.62em; height: 1.62em; padding: 0 .38em; border-radius: 3px;
+  background: linear-gradient(180deg, #f1f4f6, #cfd6dc); color: #12161b; box-shadow: 0 2px 0 #7f8a94, 0 3px 5px rgba(0, 0, 0, .5);
+  font: 700 .86em/1 var(--hf); letter-spacing: .02em; text-shadow: none; text-transform: none;
+}

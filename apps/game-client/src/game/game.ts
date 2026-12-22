@@ -1,16 +1,26 @@
 import { Color3, Matrix, Vector3, Viewport } from '../engine/babylon';
 import {
+  canTake,
   currentSpread,
   emptyPlayerInput,
   eyeHeight,
   FACTIONS,
+  MED_IDS,
   MEDALS,
+  MEDS,
   MELEE,
   MoveEvent,
+  nearestDrop,
+  pickMed,
+  pickThrow,
+  PLATE,
   Stance,
+  THROW_IDS,
+  THROWS,
   WEAPONS,
   zoneAt,
   type GameEvent,
+  type GearId,
   type PlayerInput,
   type PlayerState,
   type Profile,
@@ -22,13 +32,22 @@ import { renderMinimap } from '../engine/mapRenderer';
 import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
 import { DeathScreen } from '../ui/deathScreen';
-import { Hud, type HudFrame, type MinimapBlip, type WorldTag } from '../ui/hud';
+import { Hud, itemIcon, type HudFrame, type HudItems, type InteractInfo, type MinimapBlip, type WorldTag } from '../ui/hud';
+import { weaponInfo } from '../ui/hud/cards';
+import type { CompassMark } from '../ui/hud/compass';
+import { applyHudPrefs, compassOn } from '../ui/hud/prefs';
 import { uiState } from '../ui/uiState';
 import type { Buttons, Input } from './input';
 import { AimController, aimPolicy, StanceController, type AdsSpeed } from './controls';
 import type { Session } from './session';
 import { CameraMotion, strideFor } from './cameraMotion';
 import { coolBarrel, flashFor, FLASH_STYLES, type FlashClass, type MuzzleDevice } from '../engine/muzzleFx';
+
+/** Medals of a kill chain and how many kills they stand for. */
+const CHAINS: Record<string, number> = { double: 2, triple: 3, fury: 4, frenzy: 5 };
+
+/** A context action: what the prompt says and which simulation input carries it out. */
+type ContextAction = InteractInfo & { input: 'jump' | 'crouch' | 'take' | null };
 
 const MEDAL_BY_NAME = new Map(Object.values(MEDALS).map((m) => [m.name, m.id]));
 
@@ -109,6 +128,11 @@ export class Game {
   /** What the aim and stance controllers decided last frame (tests, HUD). */
   lastAim: { ads: boolean; fire: boolean; source: string } = { ads: false, fire: false, source: 'none' };
   private announcedMatchPoint = false;
+  /** Grenade in the selection (index into THROW_IDS) and medical item (index into MED_IDS, -1 = by the wound). */
+  private nadeSel = 0;
+  private medSel = -1;
+  /** Medicine picked from the touch tray: used as soon as the hands are free. */
+  private medPick: { i: number; until: number } | null = null;
   onEnd: ((s: MatchSummary) => void) | null = null;
   onPause: ((paused: boolean) => void) | null = null;
 
@@ -121,6 +145,7 @@ export class Game {
     uiRoot: HTMLElement,
   ) {
     this.hud = new Hud(uiRoot);
+    this.applyHudSettings();
     for (const i of session.destroyed) stage.mapRenderer.destroyBox(i);
     // ~6 px per metre at 2x: matches the HUD minimap's zoom on high-DPI screens
     // the island's map is drawn once at ~2.3 m per pixel; the minimap shows 160 m around you
@@ -152,6 +177,11 @@ export class Game {
       this.yaw = me.yaw;
       this.applyLocalWeapon(me);
     }
+  }
+
+  /** Settings → HUD (also while the match runs). */
+  applyHudSettings(): void {
+    applyHudPrefs(this.settings, this.hud);
   }
 
   get me(): PlayerState | null {
@@ -249,22 +279,24 @@ export class Game {
     const aim = this.aim.step(prefs, { dt, fire: btn.fire, adsHeld: btn.adsHeld, adsTap: btn.adsTap, sprintStart, swapped: this.slot !== prevSlot, adsT: me?.adsT ?? 0, canAim }, w ? aimPolicy(w.def) : 'raise');
     this.lastAim = aim;
     this.input.setTouchState({ ads: aim.ads, crouch: stance.crouch, prone: stance.prone, sprint: sprintNow });
-    // context action (zipline, ladder): the interact control does what the prompt says
+    // context action (zipline, ladder, pouch): the interact control does what the prompt says
     const ctx = me?.alive ? this.contextAction(me) : null;
-    const ctxJump = btn.interact && ctx?.act === 'jump';
-    const ctxCrouch = btn.interact && ctx?.act === 'crouch';
+    const act = btn.interact && !this.paused ? (ctx?.input ?? null) : null;
+    // on a gamepad the reload button interacts while something is offered
+    if (act && btn.device === 'gamepad') btn.reload = false;
+    const gear = me ? this.gearInput(me, btn) : null;
     // weapon inspect: started by its control, ended by anything that needs the weapon
-    if (btn.inspect && alive && !w?.reloading) this.inspectT = this.inspectT > 0 ? 0 : 2.4;
+    if (btn.inspect && alive && !w?.reloading && !me?.gear.use && !me?.gear.ready) this.inspectT = this.inspectT > 0 ? 0 : 2.4;
     if (this.inspectT > 0 && (aim.ads || aim.fire || btn.reload || sprintNow || btn.melee || this.slot !== prevSlot)) this.inspectT = 0;
     this.inspectT = Math.max(0, this.inspectT - dt);
     this.meleeT = Math.max(0, this.meleeT - dt);
     const inp: PlayerInput = this.paused || !alive
-      ? { ...emptyPlayerInput(), yaw: this.yaw, pitch: this.pitch, slot: this.slot, seq: ++this.seq }
+      ? { ...emptyPlayerInput(), yaw: this.yaw, pitch: this.pitch, slot: this.slot, seq: ++this.seq, melee: !!me?.gear.ready }
       : {
           fwd: btn.fwd,
           right: btn.right,
-          jump: btn.jump || ctxJump,
-          crouch: stance.crouch || ctxCrouch,
+          jump: btn.jump || act === 'jump',
+          crouch: stance.crouch || act === 'crouch',
           prone: stance.prone,
           sprint: sprintNow,
           ads: aim.ads,
@@ -272,9 +304,15 @@ export class Game {
           pitch: this.pitch,
           fire: aim.fire,
           reload: btn.reload,
-          melee: btn.melee,
+          melee: btn.melee || !!gear?.cancel,
           slot: this.slot,
           seq: ++this.seq,
+          throwing: !!gear?.throwing,
+          heal: !!gear?.heal,
+          equip: btn.plate,
+          take: act === 'take',
+          nade: this.nadeSel,
+          med: gear?.med ?? this.medSel,
         };
     const offlinePause = this.paused && s.kind === 'offline';
     if (!offlinePause) s.update(dt, inp);
@@ -324,7 +362,7 @@ export class Game {
       this.ended = true;
       this.endTimer = 3.2;
       const won = s.mode.teams ? s.winner === me?.team : s.winnerId === s.localId;
-      this.hud.callout(won ? 'VICTORY' : s.winner === -1 && s.mode.teams ? 'DRAW' : 'DEFEAT', s.mode.teams ? `${s.teamScore[me?.team ?? 0]} — ${s.teamScore[1 - (me?.team ?? 0)]}` : '', won ? 'var(--gold)' : '');
+      this.hud.callout(won ? 'Victory' : s.winner === -1 && s.mode.teams ? 'Draw' : 'Defeat', s.mode.teams ? `${s.teamScore[me?.team ?? 0]} : ${s.teamScore[1 - (me?.team ?? 0)]}` : '', won ? 'var(--h-gold)' : '');
       audio.sting(won ? 'win' : 'loss');
       this.input.enabled = false;
       this.boardToggled = false;
@@ -340,6 +378,48 @@ export class Game {
       }
     }
     this.stage.renderer.govern(dtRaw * 1000, this.settings.quality === 'auto');
+  }
+
+  /**
+   * Grenade and medicine controls for this frame: what the buttons select, and which of the
+   * simulation's inputs they become. A grenade in the hand is put away by the cancel control, by
+   * aiming, and by anything that takes the controls away (never thrown by opening a menu).
+   */
+  private gearInput(me: PlayerState, btn: Buttons): { throwing: boolean; cancel: boolean; heal: boolean; med: number } {
+    const g = me.gear, now = this.session.time;
+    const step = (ids: readonly GearId[], from: number, auto: boolean): number => {
+      const n = ids.length;
+      for (let k = 1; k <= n + 1; k++) {
+        const i = auto ? ((from + 1 + k) % (n + 1)) - 1 : (from + k) % n;
+        if (i < 0 || g.count[ids[i]!] > 0) return i;
+      }
+      return from;
+    };
+    const prevN = this.nadeSel, prevM = this.medSel;
+    // the choice follows what is still carried
+    const cur = pickThrow(g, this.nadeSel);
+    if (cur && !g.ready) this.nadeSel = THROW_IDS.indexOf(cur);
+    if (btn.nextNade && !g.ready) this.nadeSel = step(THROW_IDS, this.nadeSel, false);
+    if (btn.pickNade >= 0) this.nadeSel = btn.pickNade;
+    if (btn.nextMed) this.medSel = step(MED_IDS, this.medSel, true);
+    if (this.medSel >= 0 && g.count[MED_IDS[this.medSel]!] <= 0) this.medSel = -1;
+    if (((btn.nextNade || btn.pickNade >= 0) && this.nadeSel !== prevN) || (btn.nextMed && this.medSel !== prevM)) if (this.settings.uiSounds) audio.play2d('ui_tick', 0.25, 1, 'ui');
+    let heal = btn.heal, med = this.medSel;
+    if (btn.pickMed >= 0) {
+      // another item is running: this press ends it, the next free step starts the picked one
+      this.medPick = { i: btn.pickMed, until: now + 1 };
+      heal = !!g.use;
+    } else if (this.medPick) {
+      if (now > this.medPick.until || !me.alive) this.medPick = null;
+      else if (!g.use && !g.heldHeal) {
+        heal = true;
+        med = this.medPick.i;
+        this.medPick = null;
+      } else heal = false;
+    }
+    if (heal && !g.use && !g.ready && !pickMed(g, me.hp, med) && this.settings.uiSounds) audio.play2d('ui_error', 0.2, 1, 'ui', 0.3);
+    const cancel = !!g.ready && (btn.cancel || btn.adsTap || !uiState.rules.actions);
+    return { throwing: btn.throwHeld, cancel, heal, med };
   }
 
   // ------------------------------------------------------------------ events
@@ -363,21 +443,19 @@ export class Game {
     const lines = f?.lines[kind];
     if (!f || !lines?.length) return;
     this.radioNext = performance.now() + 9000;
-    this.hud.radio(`${f.voice.callsign} · ${speaker.name}`, lines[Math.floor(Math.random() * lines.length)]!, this.session.mode.teams ? 'var(--friend)' : 'var(--accent)');
+    this.hud.radio(`${f.voice.callsign} · ${speaker.name}`, lines[Math.floor(Math.random() * lines.length)]!, this.session.mode.teams ? 'var(--h-friend)' : 'var(--h-accent)');
     audio.play2d('radio', 0.45 * this.settings.voice, 1, 'ui');
   }
 
   /**
-   * Ladder / zipline context: the hint under the crosshair, and what the interact control does
-   * (touch shows it as a context button).
+   * What the interact control does here: ziplines, ladders and the pouches of fallen players.
+   * The HUD shows the text with the bound key; touch shows a button with the short label.
    */
-  private contextAction(me: PlayerState): { prompt: string; label: string; icon: string; act: 'jump' | 'crouch' | null } | null {
+  private contextAction(me: PlayerState): ContextAction | null {
     const m = me.move;
-    const touch = this.input.touchActive;
-    const jump = touch ? 'JUMP' : this.input.profile === 'gamepad' ? 'A' : 'SPACE';
-    const use = touch ? 'the hand button' : this.input.profile === 'gamepad' ? 'A' : 'F';
-    if (m.zip) return { prompt: `Crouch or ${use} to drop`, label: 'DROP', icon: 'arrow-down', act: 'crouch' };
-    if (m.ladder) return { prompt: `${jump} to let go`, label: 'LET GO', icon: 'arrow-up', act: 'jump' };
+    if (m.zip) return { label: 'Drop', text: 'Drop from the zipline', icon: 'arrow-down', act: true, input: 'crouch' };
+    if (m.ladder) return { label: 'Let go', text: 'Let go of the ladder', icon: 'arrow-down', act: true, input: 'jump' };
+    if (m.mantle) return null;
     const p = m.pos;
     const w = this.session.world;
     const z = w.volumeAt('zipline', p.x, p.y, p.z, 0, 2.5);
@@ -386,9 +464,16 @@ export class Game {
       const k = Math.max(0, Math.min(1, ((p.x - z.a.x) * dx + (p.z - z.a.z) * dz) / Math.max(1e-6, dx * dx + dz * dz)));
       const cx = z.a.x + dx * k, cz = z.a.z + dz * k, cy = z.a.y + (z.b.y - z.a.y) * k;
       const hang = cy - p.y;
-      if (Math.hypot(p.x - cx, p.z - cz) < 1.2 && hang > 1.3 && hang < 3.2) return { prompt: `${jump} or ${use} to ride the zipline`, label: 'ZIPLINE', icon: 'open-the-door', act: 'jump' };
+      if (Math.hypot(p.x - cx, p.z - cz) < 1.2 && hang > 1.3 && hang < 3.2) return { label: 'Zipline', text: 'Ride the zipline', icon: 'x-hand', act: true, input: 'jump' };
     }
-    if (w.volumeAt('ladder', p.x, p.y, p.z, 0.6, 0.2)) return { prompt: 'Walk into the ladder to climb', label: '', icon: '', act: null };
+    const d = nearestDrop(this.session.drops, me);
+    if (d) {
+      const name = gearName(d.item);
+      return canTake(me, d)
+        ? { label: 'Take', text: `Take ${name.toLowerCase()}`, icon: itemIcon(d.item), act: true, input: 'take' }
+        : { label: '', text: `${name}: you cannot carry more`, icon: itemIcon(d.item), act: false, input: null };
+    }
+    if (w.volumeAt('ladder', p.x, p.y, p.z, 0.6, 0.2)) return { label: '', text: 'Walk into the ladder to climb', icon: 'arrow-up', act: false, input: null };
     return null;
   }
 
@@ -480,17 +565,20 @@ export class Game {
         }
         if (ev.a === myId && ev.v !== myId) {
           if (ev.hp > 0) {
-            this.hud.hitmarker(ev.zone === 'head' ? 'head' : 'hit');
+            const plated = ev.zone !== 'head' && !!ev.ab;
+            this.hud.hitmarker(ev.zone === 'head' ? 'head' : plated ? 'armor' : 'hit');
             this.buzz(ev.zone === 'head' ? 18 : 10);
-            audio.play2d(ev.zone === 'head' ? 'hit_head' : 'hit', 0.9, 1, 'ui');
+            const vol = this.settings.hud.markerSound;
+            audio.play2d(ev.zone === 'head' ? 'hit_head' : plated ? 'hit_armor' : 'hit', 0.9 * vol, 1, 'ui');
+            if (plated && ev.ar === 0) audio.play2d('armor_break', 0.8 * vol, 1, 'ui');
           }
         }
         if (ev.v === myId) {
           const a = s.players.get(ev.a);
-          const ang = Math.atan2(ev.from.x - (me?.move.pos.x ?? 0), ev.from.z - (me?.move.pos.z ?? 0)) - this.yaw;
-          this.hud.damageFrom(ang);
-          this.hud.flash(0.06);
+          this.hud.damageFrom(Math.atan2(ev.from.x - (me?.move.pos.x ?? 0), ev.from.z - (me?.move.pos.z ?? 0)), ev.dmg);
+          this.hud.flash(Math.min(0.16, 0.04 + ev.dmg * 0.0014));
           audio.play2d('hurt', 0.8);
+          if (ev.ab) audio.play2d(ev.ar === 0 ? 'armor_break' : 'hit_armor', 0.6);
           this.buzz(35);
           this.visKickV -= 4;
           if (a) {
@@ -523,14 +611,16 @@ export class Game {
           }
         }
         if (ev.k === myId && ev.v !== myId) {
-          this.hud.hitmarker('kill');
+          this.hud.hitmarker(ev.hs ? 'headkill' : 'kill');
+          const chain = ev.medals.reduce((n, m) => Math.max(n, CHAINS[m] ?? 1), 1);
+          this.hud.killConfirm({ victim: v.name, headshot: ev.hs, chain, weaponIcon: WEAPONS[ev.w] ? `w-${ev.w}` : '', dist: ev.dist });
           this.buzz([25, 40, 25]);
-          audio.play2d(ev.hs ? 'kill_head' : 'kill', 0.9, 1, 'ui');
+          audio.play2d(ev.hs ? 'kill_head' : 'kill', 0.9 * Math.max(0.35, this.settings.hud.markerSound), 1, 'ui');
           this.weaponKills[ev.w] = (this.weaponKills[ev.w] ?? 0) + 1;
-          if (ev.medals.includes('first_blood')) this.hud.callout('FIRST BLOOD', 'The harbour is awake', 'var(--accent)');
-          if (ev.medals.includes('payback')) this.hud.callout('PAYBACK', `${v.name} won't forget that`, 'var(--gold)');
-          if (ev.medals.includes('streak5')) this.hud.callout('BOUNTY ON YOU', 'Every enemy wants your tag now', 'var(--accent)');
-          if (ev.medals.includes('bounty')) this.hud.callout('BOUNTY CLAIMED', '', 'var(--gold)');
+          if (ev.medals.includes('first_blood')) this.hud.callout('First blood', 'The harbour is awake', 'var(--h-accent)');
+          if (ev.medals.includes('payback')) this.hud.callout('Payback', `${v.name} won't forget that`, 'var(--h-gold)');
+          if (ev.medals.includes('streak5')) this.hud.callout('Bounty on you', 'Every enemy wants your tag now', 'var(--h-accent)');
+          if (ev.medals.includes('bounty')) this.hud.callout('Bounty claimed', '', 'var(--h-gold)');
           if (me && me.stats.streak >= 3 && me.stats.streak % 3 === 0) audio.sting('streak');
           if (!ev.medals.some((m) => m === 'first_blood' || m === 'payback' || m === 'streak5' || m === 'bounty')) this.radio(me, 'kill', 0.3);
         } else if (k && me && k.id !== myId && s.mode.teams && k.team === me.team && ev.v !== myId) {
@@ -648,8 +738,8 @@ export class Game {
             this.hud.medal(medal, ev.amount);
             const tier = MEDALS[medal]?.tier ?? 1;
             audio.play2d(`medal${tier}`, 0.55, 1, 'ui');
-            if (medal === 'second_wind') this.hud.callout('SECOND WIND', 'Double XP until your next kill — you got this', 'var(--accent-2)');
-            if (medal === 'comeback') this.hud.callout('COMEBACK', '', 'var(--accent-2)');
+            if (medal === 'second_wind') this.hud.callout('Second wind', 'Double XP until your next kill', 'var(--h-accent)');
+            if (medal === 'comeback') this.hud.callout('Comeback', '', 'var(--h-accent)');
           } else this.hud.xpLine(ev.reason, ev.amount);
         }
         break;
@@ -692,7 +782,7 @@ export class Game {
       }
       case 'capture': {
         const mine = ev.team === me?.team;
-        this.hud.callout(`${mine ? 'Captured' : 'Lost'} ${ev.point}`, mine ? 'Hold it!' : 'Take it back', mine ? 'var(--friend)' : 'var(--enemy)');
+        this.hud.callout(`${ev.point} ${mine ? 'captured' : 'lost'}`, mine ? 'Hold it' : 'Take it back', mine ? 'var(--h-friend)' : 'var(--h-enemy)');
         audio.play2d(mine ? 'ui_confirm' : 'denied', 0.6, 1, 'ui');
         break;
       }
@@ -971,7 +1061,7 @@ export class Game {
     if (teams && !this.announcedMatchPoint && s.scoreLimit > 0) {
       for (const t of [0, 1]) {
         if ((s.teamScore[t] ?? 0) >= s.scoreLimit - 5 && (this.lastTeamScore[t] ?? 0) < s.scoreLimit - 5) {
-          this.hud.callout('MATCH POINT', t === myTeam ? 'Close it out' : 'Hold the line', t === myTeam ? 'var(--friend)' : 'var(--enemy)');
+          this.hud.callout('Match point', t === myTeam ? 'Close it out' : 'Hold the line', t === myTeam ? 'var(--h-friend)' : 'var(--h-enemy)');
           this.announcedMatchPoint = true;
         }
       }
@@ -995,11 +1085,12 @@ export class Game {
     for (const p of s.players.values()) {
       if (p.id === s.localId) continue;
       const friendly = teams && p.team === myTeam;
-      if (friendly && p.alive) blips.push({ x: p.move.pos.x, z: p.move.pos.z, kind: 'friend', yaw: p.yaw });
       const loud = this.loudUntil.get(p.id);
+      const heard = loud ? Math.max(0, Math.min(1, (loud.t - s.time) / 1.2)) : 0;
+      if (friendly && p.alive) blips.push({ x: p.move.pos.x, z: p.move.pos.z, kind: 'friend', yaw: p.yaw, loud: heard > 0.6 });
       const visible = s.isVisible(p.id);
       // a withheld enemy pings where it fired from, never where it is now
-      if (!friendly && p.alive && loud && loud.t > s.time) blips.push(visible ? { x: p.move.pos.x, z: p.move.pos.z, kind: 'enemy' } : { x: loud.x, z: loud.z, kind: 'enemy' });
+      if (!friendly && p.alive && loud && heard > 0) blips.push(visible ? { x: p.move.pos.x, z: p.move.pos.z, kind: 'enemy', a: heard } : { x: loud.x, z: loud.z, kind: 'enemy', a: heard });
       if (!p.alive || !me || !visible) continue;
       const head = new Vector3(p.move.pos.x, p.move.pos.y + p.move.height + 0.35, p.move.pos.z);
       const toP = head.subtract(cam.position);
@@ -1017,40 +1108,58 @@ export class Game {
           const chest = new Vector3(p.move.pos.x, p.move.pos.y + 1.2, p.move.pos.z);
           if (s.world.raycast(cam.position, norm3(chest, cam.position), d, 1 | 2) === null) {
             const sp = project(head);
-            if (sp) tags.push({ key: p.id, x: sp.x, y: sp.y, text: isKiller ? `⟲ PAYBACK · ${p.name}` : p.name, cls: 'e' + (isKiller ? ' payback' : '') });
+            if (sp) tags.push({ key: p.id, x: sp.x, y: sp.y, text: p.name, sub: isKiller ? 'Payback' : undefined, cls: 'e' + (isKiller ? ' payback' : '') });
           }
         }
       }
     }
     if (me) blips.push({ x: me.move.pos.x, z: me.move.pos.z, kind: 'self', yaw: this.yaw });
+    const marks: CompassMark[] = [];
+    const col = this.hud.colors;
+    const px = me?.move.pos.x ?? 0, pz = me?.move.pos.z ?? 0;
     for (const cp of s.points) {
       const def = s.map.capture.find((c) => c.id === cp.id);
       if (!def) continue;
-      const col = cp.owner < 0 ? '#ffffff' : cp.owner === myTeam ? '#4aa8ff' : '#ff4d4d';
-      blips.push({ x: def.pos.x, z: def.pos.z, kind: 'obj', label: def.id, color: col });
+      const own = cp.owner < 0 ? '' : cp.owner === myTeam ? ' own' : ' foe';
+      const c = own === ' own' ? col.friend : own ? col.enemy : '#ffffff';
+      blips.push({ x: def.pos.x, z: def.pos.z, kind: 'obj', label: def.id, color: c });
+      marks.push({ dir: Math.atan2(def.pos.x - px, def.pos.z - pz), color: c, label: def.id });
       const sp = project(new Vector3(def.pos.x, def.pos.y + 2.6, def.pos.z));
-      if (sp) tags.push({ key: 'cp' + def.id, x: sp.x, y: sp.y, text: def.id, sub: `${Math.round(Vector3.Distance(cam.position, new Vector3(def.pos.x, def.pos.y, def.pos.z)))} m`, cls: 'obj' });
+      if (sp) tags.push({ key: 'cp' + def.id, x: sp.x, y: sp.y, text: def.id, sub: `${Math.round(Vector3.Distance(cam.position, new Vector3(def.pos.x, def.pos.y, def.pos.z)))} m`, cls: `obj${own}` });
     }
     for (const t of s.tags) {
-      blips.push({ x: t.pos.x, z: t.pos.z, kind: 'tag', color: t.team === myTeam ? '#4aa8ff' : '#ffcc4d' });
+      blips.push({ x: t.pos.x, z: t.pos.z, kind: 'tag', color: t.team === myTeam ? col.friend : '#f0c15a' });
       const d = Math.hypot(t.pos.x - cam.position.x, t.pos.z - cam.position.z);
       if (d < 30) {
         const sp = project(new Vector3(t.pos.x, t.pos.y + 1.1, t.pos.z));
-        if (sp) tags.push({ key: 'tag' + t.id, x: sp.x, y: sp.y, text: t.team === myTeam ? 'DENY' : 'CONFIRM', cls: 'obj' });
+        if (sp) tags.push({ key: 'tag' + t.id, x: sp.x, y: sp.y, text: t.team === myTeam ? 'Deny' : 'Confirm', cls: t.team === myTeam ? 'own' : 'pay' });
       }
     }
     const reloading = me && w && w.reloading ? Math.max(0, Math.min(1, (s.time - this.reloadStart) / Math.max(0.2, w.reloadEnd - this.reloadStart))) : -1;
+    // pouches: a mark over each one close by, dots on the map
+    for (const d of s.drops) {
+      const dist2 = Math.hypot(d.pos.x - cam.position.x, d.pos.z - cam.position.z);
+      if (dist2 > 26) continue;
+      blips.push({ x: d.pos.x, z: d.pos.z, kind: 'drop' });
+      if (dist2 > 14 || Math.abs(d.pos.y - cam.position.y) > 4) continue;
+      const sp = project(new Vector3(d.pos.x, d.pos.y + 0.55, d.pos.z));
+      if (sp) tags.push({ key: 'drop' + d.did, x: sp.x, y: sp.y, text: '', icon: itemIcon(d.item), cls: 'drop' });
+    }
     const ctxAct = me?.alive ? this.contextAction(me) : null;
-    // touch HUD: the context button, weapon pills with ammo, cooldown rings on reload and melee
+    const slots = me?.alive ? me.weapons.map((wp, i) => weaponInfo(wp, i === me.current, reloading)) : [];
+    const items = me?.alive ? this.hudItems(me) : null;
+    // touch HUD: the context button, weapon cards with ammo, items, cooldown rings on reload and melee
     if (this.input.touchActive) {
-      this.input.setContext(ctxAct?.act ? ctxAct.label : '', ctxAct?.icon ?? '', s.mode.perspective !== 'fpp');
-      this.input.setSlots(me?.alive ? me.weapons.map((wp, i) => ({ name: `${wp.def.name} · ${wp.def.fireMode.toUpperCase()}`, ammo: wp.def.magSize > 0 ? `${wp.mag} / ${wp.reserve}` : '', active: i === me.current })) : []);
+      this.input.setContext(ctxAct?.act ? ctxAct.label : '', ctxAct?.icon ?? '', s.mode.perspective !== 'fpp', !!me?.alive && !!me.gear.ready);
+      this.input.setSlots(slots);
+      if (items && me) this.input.setItems(items, me.gear.count, { nade: this.nadeSel, med: this.medSel });
       this.input.setCooldown('reload', reloading >= 0 ? 1 - reloading : 0);
       this.input.setCooldown('melee', me?.alive ? (me.meleeNext - s.time) / MELEE.cooldown : 0);
     }
     const frame: HudFrame = {
       me,
       weapon: w,
+      time: s.time,
       spread,
       fov: cam.fov,
       // first person aims through the sight; over the shoulder the crosshair has to stay
@@ -1074,14 +1183,36 @@ export class Game {
       protect: !!me && me.alive && s.time < me.protectUntil,
       reloading,
       lowHp: me?.alive && me.hp < 55 ? ((55 - me.hp) / 55) * 0.85 : 0,
-      prompt: ctxAct?.prompt ?? '',
+      slots,
+      items,
+      interact: ctxAct,
+      compass: compassOn(this.settings, this.hud.hasBigMap),
+      marks,
+      threats: [],
+      prompts: this.input.prompts,
     };
     const ni = s.netInfo();
     this.hud.update(frame, dt, '', ni ? `${ni.server} · ${ni.ping} ms${ni.loss > 0 ? ` · ${(ni.loss * 100).toFixed(0)}% loss` : ''}` : '');
     if (scoreboard !== this.scoreboardOn || (scoreboard && Math.floor(s.time * 4) !== Math.floor((s.time - dt) * 4))) {
       this.scoreboardOn = scoreboard;
-      this.hud.showScoreboard(scoreboard || (this.ended && false), s.ranking(), s.localId, teams, myTeam, s.teamScore, `${s.mode.name} · ${s.scenario.operation.codename}`);
+      this.hud.showScoreboard(scoreboard
+        ? { mode: s.mode.name, place: s.map.name, rows: s.ranking(), myId: s.localId, teams, myTeam, teamScore: s.teamScore, limit: s.scoreLimit, timeLeft: s.timeLimit > 0 ? s.timeLimit - s.time : -1, ping: (id) => s.pingOf(id) }
+        : null);
     }
+  }
+
+  /** Item slots for the HUD: what a press of each control would use, and how far a running one is. */
+  private hudItems(me: PlayerState): HudItems {
+    const g = me.gear, now = this.session.time;
+    const k = g.use ? Math.max(0.01, Math.min(1, (now - g.use.start) / Math.max(0.1, g.use.end - g.use.start))) : 0;
+    const med = g.use && g.use.item !== 'plate' ? g.use.item : (pickMed(g, me.hp, this.medSel) ?? MED_IDS[this.medSel] ?? MED_IDS.find((id) => g.count[id] > 0) ?? 'bandage');
+    const thr = g.ready?.item ?? pickThrow(g, this.nadeSel) ?? THROW_IDS[this.nadeSel]!;
+    const useMed = !!g.use && g.use.item !== 'plate';
+    return {
+      nade: { icon: itemIcon(thr), count: g.count[thr], active: !!g.ready },
+      med: { icon: itemIcon(med), count: g.count[med], active: useMed, off: !useMed && !pickMed(g, me.hp, this.medSel), use: useMed ? k : 0 },
+      plate: { icon: 'plate', count: g.count.plate, active: g.use?.item === 'plate', off: g.armor >= PLATE.max && g.use?.item !== 'plate', use: g.use?.item === 'plate' ? k : 0 },
+    };
   }
 
   dispose(): void {
@@ -1095,6 +1226,10 @@ export class Game {
     this.input.showMapButton(false);
     this.session.dispose();
   }
+}
+
+function gearName(id: GearId): string {
+  return id === 'ammo' ? 'Ammunition' : id === 'plate' ? PLATE.name : id in THROWS ? THROWS[id as 'frag'].name : MEDS[id as 'bandage'].name;
 }
 
 /** Everything that acts in the world is off while an overlay owns the screen. */
@@ -1114,6 +1249,12 @@ function blockActions(b: Buttons): void {
   b.melee = false;
   b.inspect = false;
   b.interact = false;
+  b.throwHeld = false;
+  b.cancel = false;
+  b.heal = false;
+  b.plate = false;
+  b.nextNade = b.nextMed = false;
+  b.pickNade = b.pickMed = -1;
   b.perspective = false;
 }
 

@@ -64,6 +64,8 @@ export interface Session {
   isVisible(id: string): boolean;
   setLoadout(primary: string, secondary: string, loadouts: Record<string, Loadout>, kit?: KitId): void;
   netInfo(): { ping: number; loss: number; server: string } | null;
+  /** Round trip of a player in ms; null for bots and in offline matches. */
+  pingOf(id: string): number | null;
   dispose(): void;
 }
 
@@ -237,6 +239,9 @@ export class LocalSession implements Session {
     this.match.setLoadout(this.localId, primary, secondary, loadouts, kit);
   }
   netInfo(): null {
+    return null;
+  }
+  pingOf(_id: string): null {
     return null;
   }
   dispose(): void {

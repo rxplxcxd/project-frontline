@@ -75,7 +75,7 @@ try {
   await sleep(300);
   const toastTxt = await page.textContent('.toast').catch(() => '');
   check('locked attachment refused with explanation', /unlocks at|mastery/i.test(toastTxt ?? ''), toastTxt);
-  await page.click('.wcard:has-text("VX-9")');
+  await page.click('.wl-card:has-text("VX-9")');
   await sleep(1500);
   const primary = await page.evaluate(() => window.__frontline.profile.primary);
   check('equip unlocked weapon', primary === 'vx9', primary);

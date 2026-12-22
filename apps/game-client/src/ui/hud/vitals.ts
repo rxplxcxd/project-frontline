@@ -1,0 +1,67 @@
+import { MEDS, PLATE, type PlayerState } from '@frontline/game-core';
+import { h, setText } from '../dom';
+import { icon } from '../icons';
+
+/** Health bar with loss trail and healing preview, armour segments, and the states that matter now. */
+export class Vitals {
+  readonly el: HTMLElement;
+  private num: HTMLElement;
+  private bar = h('i');
+  private lag = h('b');
+  private gain = h('u');
+  private plates: HTMLElement[] = [];
+  private armor: HTMLElement;
+  private notes: HTMLElement;
+  private hp = 100;
+  private shown = 100;
+  private lagHp = 100;
+  private lagWait = 0;
+  private noteKey = '';
+
+  constructor() {
+    this.num = h('span', { class: 'hpn' }, '100');
+    for (let i = 0; i < PLATE.max / PLATE.armor; i++) this.plates.push(h('i'));
+    this.armor = h('div', { class: 'armor' }, ...this.plates.map((p) => h('span', {}, p)));
+    this.notes = h('div', { class: 'notes' });
+    this.el = h('div', { class: 'vitals' }, this.notes, h('div', { class: 'vrow' }, this.num, h('div', { class: 'vbars' }, this.armor, h('div', { class: 'hpbar' }, this.lag, this.gain, this.bar))));
+  }
+
+  update(me: PlayerState | null, time: number, dt: number): void {
+    const hp = me?.alive ? Math.max(0, me.hp) : 0;
+    if (hp < this.hp - 0.5) this.lagWait = 0.35;
+    if (hp > this.lagHp) this.lagHp = hp;
+    this.hp = hp;
+    // the white bar eases over a tenth of a second, the trail follows later
+    this.shown += (hp - this.shown) * Math.min(1, dt * 18);
+    if (Math.abs(this.shown - hp) < 0.2) this.shown = hp;
+    this.lagWait -= dt;
+    if (this.lagWait <= 0 && this.lagHp > hp) this.lagHp = Math.max(hp, this.lagHp - dt * 90);
+    setText(this.num, String(Math.ceil(hp)));
+    this.bar.style.transform = `scaleX(${(this.shown / 100).toFixed(3)})`;
+    this.lag.style.transform = `scaleX(${(this.lagHp / 100).toFixed(3)})`;
+    const g = me?.alive ? me.gear : null;
+    // what the item being applied will give
+    const med = g?.use && g.use.item !== 'plate' ? MEDS[g.use.item] : null;
+    const to = med ? Math.min(100, hp + med.heal) : hp;
+    this.gain.style.transform = `scaleX(${(to / 100).toFixed(3)})`;
+    this.gain.style.opacity = to > hp + 0.5 ? '1' : '0';
+    const c = this.el.classList;
+    c.toggle('low', hp > 0 && hp < 35);
+    c.toggle('hurt', hp >= 35 && hp < 60);
+    const armor = g?.armor ?? 0;
+    c.toggle('has-armor', armor > 0);
+    this.plates.forEach((p, i) => (p.style.transform = `scaleX(${Math.max(0, Math.min(1, (armor - i * PLATE.armor) / PLATE.armor)).toFixed(2)})`));
+    const boost = g && g.boostUntil > time ? Math.ceil(g.boostUntil - time) : 0;
+    const streak = me?.stats.streak ?? 0;
+    const key = `${boost}|${me?.secondWind ? 1 : 0}|${me?.bounty ? 1 : 0}|${streak}`;
+    if (key !== this.noteKey) {
+      this.noteKey = key;
+      const n: HTMLElement[] = [];
+      if (boost) n.push(h('span', { class: 'note heal' }, icon('m-drink'), `${boost}s`));
+      if (me?.secondWind) n.push(h('span', { class: 'note gold' }, 'SECOND WIND', h('b', {}, '2x XP')));
+      else if (me?.bounty) n.push(h('span', { class: 'note hot' }, 'BOUNTY ON YOU', h('b', {}, String(streak))));
+      else if (streak >= 2) n.push(h('span', { class: 'note' }, 'STREAK', h('b', {}, String(streak))));
+      this.notes.replaceChildren(...n);
+    }
+  }
+}

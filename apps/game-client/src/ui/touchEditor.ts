@@ -3,21 +3,29 @@ import type { Settings } from '../core/store';
 import { STICK_DEFAULT } from '../game/controls';
 import { readInsets } from '../game/input';
 import { h } from './dom';
+import { Hud } from './hud';
+import { sampleHud } from './hud/sample';
+import './hud/touch.css';
 import { icon } from './icons';
+import { uiState } from './uiState';
 import {
   BUTTON_BY_ID,
+  buildFace,
   buttonRect,
   clamp,
   defaultConf,
   defaultSlot,
+  fitScale,
   layoutOverlaps,
   rectsOverlap,
   LAYOUT_SLOTS,
   normalizeSlots,
+  PILL,
   PRESETS,
   presetSlot,
   TOUCH_BUTTONS,
-  touchFace,
+  type ButtonFace,
+  type FireMode2,
   type BtnRect,
   type Insets,
   type PresetId,
@@ -25,10 +33,12 @@ import {
 } from './touchLayout';
 
 /**
- * HUD / touch layout editor (directive: mobile control system). Five layout slots, presets for two
- * to five fingers, drag to move, a corner handle or slider to resize, opacity, visibility, spacing,
- * move-stick settings, per-element and full resets, overlap warnings, the safe area drawn on screen
- * and a test mode that shows every finger. Nothing is stored until Save.
+ * Touch layout editor. It shows the game as it will look: the real HUD with an invented match state,
+ * the real buttons, over the running match (or a picture of one when opened from the main menu).
+ * Five layout slots, presets for two to five fingers, drag to move, a corner handle or slider to
+ * resize, opacity, visibility, spacing, how each fire button fires and turns the view, move-stick
+ * settings, per-element and full resets, overlap warnings, the safe area drawn on screen and a test
+ * mode that shows every finger. Nothing is stored until Save.
  */
 
 export interface TouchEditorResult {
@@ -39,11 +49,7 @@ export interface TouchEditorResult {
   opacity: number;
 }
 
-const NAMES: Record<string, string> = { fireL: 'Fire (left)', slot1: 'Primary', slot2: 'Secondary' };
-const nameOf = (id: string) => (id === 'stick' ? 'Move stick' : NAMES[id] ?? cap(BUTTON_BY_ID.get(id)?.label ?? id));
-function cap(s: string): string {
-  return s.charAt(0) + s.slice(1).toLowerCase();
-}
+const nameOf = (id: string) => (id === 'stick' ? 'Move stick' : BUTTON_BY_ID.get(id)?.name ?? id);
 
 export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => void, onClose?: () => void): HTMLElement {
   const slots = normalizeSlots(JSON.parse(JSON.stringify(st.touchLayouts ?? [])));
@@ -62,28 +68,36 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
   };
 
   // ------------------------------------------------------------------ scene
-  const overlay = h('div', { class: 'touch-editor', role: 'dialog', 'aria-label': 'Touch layout editor' });
+  // `touch-ui` lays the HUD out for touch even when the editor is opened with a mouse
+  const inMatch = uiState.inMatch;
+  const overlay = h('div', { class: `touch-editor touch-ui${inMatch ? '' : ' te-scene'}`, role: 'dialog', 'aria-label': 'Touch layout editor' });
   const safe = h('div', { class: 'te-safe' }, h('span', {}, 'Safe area'));
-  const hud = h('div', { class: 'te-hud' },
-    h('div', { class: 'te-mock mm' }, 'Minimap'),
-    h('div', { class: 'te-mock sc' }, 'Score · timer'),
-    h('div', { class: 'te-mock hp' }, 'Health · armour'),
-    h('div', { class: 'te-mock xh' }),
-  );
-  const stage = h('div', { class: 'te-stage' });
+  const hud = h('div', { class: 'te-hud' });
+  const stage = h('div', { class: 'te-stage touch' });
   overlay.append(hud, safe, stage);
 
+  const preview = new Hud(hud);
+  const sample = sampleHud(preview, { device: 'touch', binds: {} as never, pad: {} as never, ps: false });
+  document.documentElement.classList.add('te-open');
+
   const els = new Map<string, HTMLElement>();
+  const faces = new Map<string, ButtonFace>();
   for (const def of TOUCH_BUTTONS) {
-    const el = h('div', { class: `tbtn ${def.cls ?? ''}${def.pill ? ' pill' : ''}`, 'data-id': def.id },
-      ...(def.pill ? [h('span', { class: 'sn' }, def.label), h('span', { class: 'sa' }, '30 / 90')] : touchFace(def)),
-      def.context ? h('em', { class: 'te-ctx' }, def.context === 'interact' ? 'context' : 'TPP') : null,
-    );
+    const el = h('div', {});
+    const face = buildFace(el, def);
+    faces.set(def.id, face);
+    if (def.face === 'weapon') {
+      const w = sample.slots[def.id === 'slot1' ? 0 : 1]!;
+      face.weapon?.set(w);
+      el.classList.toggle('active', w.active);
+    }
+    if (def.face === 'item' && sample.items) face.item?.set(def.id === 'nade' ? sample.items.nade : def.id === 'heal' ? sample.items.med : sample.items.plate);
+    if (def.context) el.append(h('em', { class: 'te-ctx' }, def.context === 'interact' ? 'near things' : def.context === 'throw' ? 'grenade in hand' : 'third person'));
     els.set(def.id, el);
     stage.appendChild(el);
     dragMove(el, def.id);
   }
-  const stickEl = h('div', { class: 'te-stick', 'data-id': 'stick' }, h('i'), h('span', { class: 'te-stick-l' }, ''));
+  const stickEl = h('div', { class: 'stick te-stick', 'data-id': 'stick' }, h('i'), h('span', { class: 'te-stick-l' }, ''));
   stage.appendChild(stickEl);
   dragMove(stickEl, 'stick');
   const handle = h('div', { class: 'te-handle', 'aria-label': 'Resize' }, icon('expand'));
@@ -130,6 +144,7 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
     h('button', { class: `btn small ${cls}`, onclick: fn, 'aria-label': aria ?? label }, ...(ico ? [icon(ico)] : []), label ? h('span', { class: 'bl' }, label) : null);
   const close = () => {
     overlay.remove();
+    document.documentElement.classList.remove('te-open');
     removeEventListener('resize', onResize);
     onClose?.();
   };
@@ -154,14 +169,14 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
     }, 'primary', 'save'),
   );
   const inspector = h('div', { class: 'te-card te-inspect' },
-    h('div', { class: 'te-cardhead' }, selName, h('button', { class: 'te-x', 'aria-label': 'Close', onclick: () => select('') }, '×')),
+    h('div', { class: 'te-cardhead' }, selName, h('button', { class: 'te-x', 'aria-label': 'Close', onclick: () => select('') }, icon('x-cancel'))),
     selCtl,
   );
   const more = h('div', { class: 'te-card te-more' },
     h('div', { class: 'te-cardhead' }, h('b', {}, 'Layout'), h('button', { class: 'te-x', 'aria-label': 'Close', onclick: () => {
       more.classList.remove('open');
       layout();
-    } }, '×')),
+    } }, icon('x-cancel'))),
     nameIn,
     range('Spacing', 0.8, 1.3, 0.01, () => slot().spacing, (v) => (slot().spacing = v), pct),
     range('All buttons', 0.7, 1.4, 0.05, () => size, (v) => (size = v), pct),
@@ -211,7 +226,7 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
       dot.dataset.on = hitButton(t.clientX, t.clientY) ?? '';
     }
     const on = new Set([...fingers.values()].map((d) => d.dataset.on).filter(Boolean) as string[]);
-    for (const [id, el] of els) el.classList.toggle('on', on.has(id));
+    for (const [id, el] of els) el.classList.toggle('press', on.has(id));
     (testBar.firstChild as HTMLElement).textContent = fingers.size
       ? `${fingers.size} finger${fingers.size > 1 ? 's' : ''}${on.size ? ' · ' + [...on].map(nameOf).join(' + ') : ''}`
       : 'Touch the screen with up to five fingers';
@@ -225,7 +240,7 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
     overlay.classList.toggle('testing', v);
     for (const d of fingers.values()) d.remove();
     fingers.clear();
-    for (const el of els.values()) el.classList.remove('on');
+    for (const el of els.values()) el.classList.remove('press');
     sound(v ? 'ui_open' : 'ui_close');
     renderAll();
   }
@@ -373,7 +388,17 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
         }, '', 'undo'),
       ),
     );
-    if (def.context) selCtl.append(h('span', { class: 'te-note' }, def.context === 'interact' ? 'Shows only near doors, ladders and ziplines.' : 'Shows only where third person is allowed.'));
+    if (def.cls === 'fire') {
+      selCtl.append(
+        h('span', { class: 'te-lab' }, 'Fires'),
+        segCtl([['hold', 'While held'], ['toggle', 'Tap on / off'], ['release', 'On release']], c.mode ?? 'hold', (v) => (c.mode = v as FireMode2)),
+        range('Look speed', 0, 2, 0.05, () => c.look ?? 1, (v) => (c.look = v), (v) => (v < 0.03 ? 'Off' : pct(v))),
+        h('span', { class: 'te-note' }, st.fireLook ? 'Drag on the button to aim while you fire. Each fire button has its own speed.' : 'Turning the view on fire buttons is switched off in the control settings.'),
+      );
+    }
+    if (def.context) {
+      selCtl.append(h('span', { class: 'te-note' }, { interact: 'Shows only near ziplines, ladders and pouches on the ground.', tpp: 'Shows only where third person is allowed.', throw: 'Shows while a grenade is in your hand.' }[def.context]));
+    }
   }
 
   function renderHidden(): void {
@@ -447,11 +472,12 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
       return;
     }
     const c = s.btn[id]!;
-    const k = size * s.spacing;
+    const g = size * fitScale(W, H);
+    const k = g * s.spacing;
     const mid = ins.l + (W - ins.l - ins.r) / 2;
     const side = cx < mid - W * 0.14 ? 'l' : cx > mid + W * 0.14 ? 'r' : 'c';
     c.side = side;
-    c.x = Math.round(side === 'r' ? (W - ins.r - cx) / k : side === 'l' ? (cx - ins.l) / k : (cx - mid) / size);
+    c.x = Math.round(side === 'r' ? (W - ins.r - cx) / k : side === 'l' ? (cx - ins.l) / k : (cx - mid) / Math.max(1, g));
     c.y = Math.round((H - ins.b - cy) / k);
   }
 
@@ -466,7 +492,7 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
     };
     const halfAt = (x: number, y: number) => {
       const c = centre();
-      return Math.max(Math.abs(x - c.x) / (c.pill ? 2.4 : 1), Math.abs(y - c.y), 8);
+      return Math.max(Math.abs(x - c.x) / (c.pill ? PILL : 1), Math.abs(y - c.y), 8);
     };
     el.addEventListener('pointerdown', (e) => {
       if (!selected) return;

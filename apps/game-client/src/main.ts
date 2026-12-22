@@ -10,6 +10,7 @@ import { MenuScene } from './game/menuScene';
 import { prepareNav } from './game/navLoader';
 import { LocalSession, type Session } from './game/session';
 import { toast } from './ui/dom';
+import { applyHudPrefs } from './ui/hud/prefs';
 import { EndScreen } from './ui/endScreen';
 import { Menu, type PlayRequest } from './ui/menu';
 import { PauseMenu } from './ui/pause';
@@ -165,6 +166,7 @@ async function startMatch(r: PlayRequest): Promise<void> {
         primary: profile.primary,
         secondary: profile.secondary,
         loadouts: profile.loadouts,
+        kit: profile.kit,
         difficulty: r.difficulty,
         look: Number(profile.settings[`look.${selectScenario(availableMapId(r.map), r.mode).teamFactions[0]}`] ?? 0) | 0,
         map: availableMapId(r.map),
@@ -191,6 +193,7 @@ async function startMatch(r: PlayRequest): Promise<void> {
       primary: profile.primary,
       secondary: profile.secondary,
       loadouts: profile.loadouts,
+      kit: profile.kit,
       mixedDifficulty: r.mixed,
       look: Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0,
     });
@@ -317,6 +320,8 @@ function onSettings(s: Settings, k: keyof Settings): void {
     case 'touchLayouts':
     case 'touchSlot':
     case 'touchOpacity':
+    case 'touchLabels':
+    case 'fireLook':
       input.relayoutTouch();
       break;
     case 'inputProfile':
@@ -333,8 +338,8 @@ function onSettings(s: Settings, k: keyof Settings): void {
 function applyBodySettings(s: Settings): void {
   document.body.classList.toggle('cb', s.colorblind);
   document.body.classList.toggle('reduce-motion', s.reduceMotion);
-  document.documentElement.style.setProperty('--hud-scale', String(s.hudScale));
-  document.documentElement.style.setProperty('--xh-color', s.crosshair);
+  if (game) game.applyHudSettings();
+  else applyHudPrefs(s);
 }
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

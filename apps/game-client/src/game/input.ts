@@ -1,8 +1,14 @@
+import { CARRY, MED_IDS, MEDS, THROW_IDS, THROWS, type GearId } from '@frontline/game-core';
 import type { Settings } from '../core/store';
-import { activeSlot, buttonRect, TOUCH_BUTTONS, touchFace, type TouchButtonDef, type TouchLayoutSlot } from '../ui/touchLayout';
+import { activeSlot, buildFace, buttonRect, TOUCH_BUTTONS, type ButtonFace, type TouchButtonDef, type TouchLayoutSlot } from '../ui/touchLayout';
+import { h } from '../ui/dom';
+import { itemIcon, type HudItems, type WeaponInfo } from '../ui/hud';
+import { ammoState } from '../ui/hud/cards';
 import { icon } from '../ui/icons';
+import '../ui/hud/touch.css';
 import { uiState } from '../ui/uiState';
-import { detectProfile, resolveBinds, resolvePadBinds, stickVector, type Action, type InputProfile, type PadBinds } from './controls';
+import { detectProfile, PAD_HOLD, PAD_HOLD_TIME, resolveBinds, resolvePadBinds, stickVector, type Action, type Binds, type InputProfile, type PadBinds } from './controls';
+import { isPlayStation, type PromptSource } from '../ui/hud/prompts';
 
 /** Raw control state for one frame. Aim and stance toggles are resolved by AimController / StanceController. */
 export interface Buttons {
@@ -32,16 +38,22 @@ export interface Buttons {
   pause: boolean;
   perspective: boolean;
   interact: boolean;
+  /** Grenade control held: ready it (and aim); letting go throws. */
+  throwHeld: boolean;
+  /** Put a readied grenade away. */
+  cancel: boolean;
+  /** Next grenade type, or a type picked from the tray (index into THROW_IDS, -1 none). */
+  nextNade: boolean;
+  pickNade: number;
+  /** Use medicine; next medical item, or one picked from the tray (index into MED_IDS, -1 none). */
+  heal: boolean;
+  nextMed: boolean;
+  pickMed: number;
+  plate: boolean;
   /** Toggle the full-screen map (large maps). */
   map: boolean;
   /** Device that gave the latest input (decides which aim preferences apply). */
   device: InputProfile;
-}
-
-export interface TouchSlotInfo {
-  name: string;
-  ammo: string;
-  active: boolean;
 }
 
 /** One or more fingers on a button. */
@@ -64,6 +76,12 @@ export class Input {
   private touchBuilt = false;
   private touchWanted = false;
   private gpPrev: boolean[] = [];
+  private gpDown: number[] = [];
+  private gpHeld: boolean[] = [];
+  private gpTapped: boolean[] = [];
+  private gpTime = 0;
+  private padId = '';
+  private bindTable!: Binds;
   private lastDevice: InputProfile;
   enabled = false;
   onPointerLockChange: ((locked: boolean) => void) | null = null;
@@ -84,13 +102,24 @@ export class Input {
   private stickSprint = false;
   private stickLockArmed = false;
   private sprintLocked = false;
-  /** Fingers turning the view, with their last position. */
-  private lookTouches = new Map<number, { x: number; y: number }>();
+  /** Fingers turning the view, with their last position and the look speed of where they started. */
+  private lookTouches = new Map<number, { x: number; y: number; k: number }>();
   private presses = new Map<string, Press>();
   private toggles = new Set<string>();
   private btnEls = new Map<string, HTMLElement>();
+  private faces = new Map<string, ButtonFace>();
+  /** Fire buttons set to toggle that are firing, and shots of the release mode waiting for a frame. */
+  private fireLatch = new Set<string>();
+  private fireOnce = 0;
+  private pressAt = new Map<string, number>();
+  private tray: HTMLElement | null = null;
+  private trayFor = '';
+  private trayT = 0;
+  private picks = { nade: -1, med: -1 };
+  private counts: Partial<Record<GearId, number>> = {};
+  private sel = { nade: 0, med: -1 };
   private slot: TouchLayoutSlot | null = null;
-  private context = { interact: '', interactIcon: '', tpp: false };
+  private context = { interact: '', interactIcon: '', tpp: false, throwing: false };
   private gestureBlock = (e: Event): void => {
     if (this.enabled) e.preventDefault();
   };
@@ -186,7 +215,7 @@ export class Input {
   /** Re-reads key and gamepad bindings from the settings. */
   refreshBinds(): void {
     const prof = this.profile === 'touchpad' ? 'touchpad' : 'kbm';
-    const binds = resolveBinds(prof, this.settings.binds?.[prof]);
+    const binds = (this.bindTable = resolveBinds(prof, this.settings.binds?.[prof]));
     this.codeToActions.clear();
     for (const [a, codes] of Object.entries(binds) as [Action, string[]][]) {
       for (const c of codes) {
@@ -197,6 +226,11 @@ export class Input {
     }
     this.pad = resolvePadBinds(this.settings.padBinds);
     document.documentElement.dataset.input = this.profile;
+  }
+
+  /** What the HUD needs to draw prompts for the device in use. */
+  get prompts(): PromptSource {
+    return { device: this.profile, binds: this.bindTable, pad: this.pad, ps: isPlayStation(this.padId) };
   }
 
   /**
@@ -253,59 +287,138 @@ export class Input {
     this.touchUi.remove();
     this.touchUi = null;
     this.btnEls.clear();
+    this.faces.clear();
     this.presses.clear();
+    this.fireLatch.clear();
     this.lookTouches.clear();
+    this.closeTray();
     this.stickId = null;
     if (root) this.buildTouch(root);
     if (this.touchUi) (this.touchUi as HTMLElement).style.display = display;
   }
 
-  /** Shows the context buttons the game currently offers (interaction, camera switch). */
-  setContext(interact: string, interactIcon: string, tpp: boolean): void {
-    if (interact === this.context.interact && tpp === this.context.tpp && interactIcon === this.context.interactIcon) return;
-    this.context = { interact, interactIcon, tpp };
+  /** Shows the context buttons the game currently offers (interaction, camera switch, cancel a throw). */
+  setContext(interact: string, interactIcon: string, tpp: boolean, throwing = false): void {
+    const c = this.context;
+    if (interact === c.interact && tpp === c.tpp && interactIcon === c.interactIcon && throwing === c.throwing) return;
+    this.context = { interact, interactIcon, tpp, throwing };
     const ib = this.btnEls.get('interact');
     if (ib) {
       ib.classList.toggle('hidden', !interact);
       const tl = ib.querySelector('.tl');
-      if (tl) tl.textContent = interact || 'USE';
-      const old = ib.querySelector('.ico');
-      if (old) old.replaceWith(icon(interactIcon || 'open-the-door'));
+      if (tl) tl.textContent = interact || 'Use';
+      ib.querySelector('.ico')?.replaceWith(icon(interactIcon || 'x-hand'));
     }
     this.btnEls.get('perspective')?.classList.toggle('hidden', !tpp);
+    this.btnEls.get('cancel')?.classList.toggle('hidden', !throwing);
   }
 
   /** Lights toggle-like buttons from the resolved aim / stance state. */
   setTouchState(s: { ads: boolean; crouch: boolean; prone: boolean; sprint: boolean }): void {
     if (!this.touchBuilt) return;
-    const lit = (id: string, on: boolean) => this.btnEls.get(id)?.classList.toggle('on', on || this.presses.has(id));
+    const lit = (id: string, on: boolean) => this.btnEls.get(id)?.classList.toggle('on', on);
     lit('ads', s.ads);
     lit('crouch', s.crouch);
     lit('prone', s.prone);
     lit('sprint', s.sprint || this.sprintLocked || this.toggles.has('sprint'));
+    for (const id of ['fire', 'fireL']) lit(id, this.fireLatch.has(id));
     this.lockEl?.classList.toggle('on', this.sprintLocked);
   }
 
-  /** Weapon slot pills: name and ammo, the active one highlighted. */
-  setSlots(slots: TouchSlotInfo[]): void {
+  /** Weapon cards; the magazine of the weapon in hand also drives the ring of the fire buttons. */
+  setSlots(slots: WeaponInfo[]): void {
     for (let i = 0; i < 2; i++) {
       const el = this.btnEls.get(`slot${i + 1}`);
-      const s = slots[i];
+      const w = slots[i];
       if (!el) continue;
-      el.classList.toggle('hidden', !s);
-      if (!s) continue;
-      el.classList.toggle('active', s.active);
-      const n = el.querySelector('.sn'), a = el.querySelector('.sa');
-      if (n && n.textContent !== s.name) n.textContent = s.name;
-      if (a && a.textContent !== s.ammo) a.textContent = s.ammo;
+      el.classList.toggle('hidden', !w);
+      if (!w) continue;
+      el.classList.toggle('active', w.active);
+      this.faces.get(`slot${i + 1}`)?.weapon?.set(w);
     }
+    const ui = this.touchUi;
+    const w = slots.find((x) => x.active);
+    if (!ui || !w) return;
+    const f = w.reload >= 0 ? w.reload : w.magSize > 0 ? w.mag / w.magSize : 1;
+    const v = f.toFixed(3);
+    if (ui.style.getPropertyValue('--mag') !== v) ui.style.setProperty('--mag', v);
+    const st = ammoState(w.mag, w.magSize);
+    ui.classList.toggle('reloading', w.reload >= 0);
+    ui.classList.toggle('low-mag', st === 'low' && w.reload < 0);
+    ui.classList.toggle('no-mag', st === 'empty' && w.reload < 0);
+  }
+
+  /** Grenade, medicine and plate buttons, and what the trays offer. `sel.med` -1 = chosen by the wound. */
+  setItems(items: HudItems, counts: Partial<Record<GearId, number>>, sel: { nade: number; med: number }): void {
+    this.faces.get('nade')?.item?.set(items.nade);
+    this.faces.get('heal')?.item?.set(items.med);
+    this.faces.get('plate')?.item?.set(items.plate);
+    this.counts = counts;
+    this.sel = sel;
+    const kinds = (ids: readonly GearId[]) => ids.filter((id) => (counts[id] ?? 0) > 0).length;
+    this.btnEls.get('nade')?.classList.toggle('solo', kinds(THROW_IDS) < 2);
+    this.btnEls.get('heal')?.classList.toggle('solo', kinds(MED_IDS) < 2);
+    if (this.tray && performance.now() > this.trayT) this.closeTray();
+  }
+
+  /** The choice of grenades or medicine above its button. Picking medicine uses it at once. */
+  private openTray(kind: 'nade' | 'med', anchor: HTMLElement): void {
+    if (this.trayFor === kind) {
+      this.closeTray();
+      return;
+    }
+    this.closeTray();
+    const ids: readonly GearId[] = kind === 'nade' ? THROW_IDS : MED_IDS;
+    const def = (id: GearId): { name: string; note: string } => {
+      if (kind === 'nade') return { name: THROWS[id as 'frag'].name, note: '' };
+      const m = MEDS[id as 'bandage'];
+      return { name: m.name, note: `${m.heal > 0 ? `+${m.heal}` : `+${m.boost!.rate}/s`} · ${m.time.toFixed(1)} s` };
+    };
+    const el = h('div', { class: 'tray' });
+    ids.forEach((id, i) => {
+      const n = this.counts[id] ?? 0;
+      if (CARRY[id] <= 0 || (n <= 0 && kind === 'med')) return;
+      const d = def(id);
+      const chosen = kind === 'nade' ? this.sel.nade === i : this.sel.med === i;
+      const b = h('button', { class: chosen ? 'sel' : '', disabled: n <= 0 ? 'true' : undefined }, icon(itemIcon(id as 'frag')), h('span', {}, d.name, d.note ? h('small', {}, d.note) : null), h('b', {}, String(n)));
+      b.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (n <= 0) return;
+        b.classList.add('press');
+        this.onTouchButton?.('tray');
+        if (kind === 'nade') this.picks.nade = i;
+        else {
+          this.picks.med = i;
+          this.pressed.add('T_heal');
+        }
+        setTimeout(() => this.closeTray(), 90);
+      }, { passive: false });
+      el.appendChild(b);
+    });
+    const r = anchor.getBoundingClientRect();
+    el.style.bottom = `${innerHeight - r.top + 6}px`;
+    const ins = readInsets();
+    const mid = r.left + r.width / 2;
+    el.style.left = `${Math.max(ins.l + 6, Math.min(innerWidth - ins.r - 164, mid - 79))}px`;
+    this.touchUi?.appendChild(el);
+    this.tray = el;
+    this.trayFor = kind;
+    this.trayT = performance.now() + 3500;
+  }
+
+  private closeTray(): void {
+    this.tray?.remove();
+    this.tray = null;
+    this.trayFor = '';
   }
 
   /** Progress rings (0..1, 0 = ready) on buttons such as reload and melee. */
   setCooldown(id: string, f: number): void {
     const el = this.btnEls.get(id);
     if (!el) return;
-    const v = f > 0.001 ? Math.min(1, f).toFixed(3) : '0';
+    // very short waits only flicker
+    const v = f > 0.03 ? Math.min(1, f).toFixed(3) : '0';
     if (el.style.getPropertyValue('--cd') !== v) el.style.setProperty('--cd', v);
     el.classList.toggle('cooling', v !== '0');
   }
@@ -317,7 +430,7 @@ export class Input {
     document.documentElement.style.setProperty('--touch-s', String(st.touchLayout));
     document.documentElement.style.setProperty('--touch-op', String(st.touchOpacity ?? 0.85));
     const ui = document.createElement('div');
-    ui.className = 'touch';
+    ui.className = `touch${st.touchLabels ? ' touch-labels' : ''}`;
     this.slot = activeSlot(st);
     const stick = this.slot.stick;
     // move stick: ring, knob and the sprint lock above it
@@ -327,7 +440,7 @@ export class Input {
     const knob = document.createElement('i');
     const lock = document.createElement('b');
     lock.className = 'lock';
-    lock.append(icon('lock'));
+    lock.append(icon('s-sprint'));
     base.append(knob, lock);
     ui.appendChild(base);
     this.stickEl = base;
@@ -351,18 +464,19 @@ export class Input {
       el.style.setProperty('--bo', String(c.o));
       if (def.context === 'interact') el.classList.toggle('hidden', !this.context.interact);
       if (def.context === 'tpp') el.classList.toggle('hidden', !this.context.tpp);
+      if (def.context === 'throw') el.classList.toggle('hidden', !this.context.throwing);
     }
     // menu buttons live in the top-right corner, clear of the score bar and the thumbs
-    const corner = (id: string, ico: string, aria: string, top: number, right: number) => {
-      const b = this.makeButton({ id, label: aria, d: 44, kind: 'tap', side: 'r', x: 0, y: 0, cls: 'small corner' }, ui, [icon(ico)]);
-      b.style.top = `calc(${top}px + var(--safe-t))`;
+    const corner = (id: string, ico: string, aria: string, right: number) => {
+      const b = this.makeButton({ id, label: aria, name: aria, icon: ico, d: 44, kind: 'tap', side: 'r', x: 0, y: 0, cls: 'corner' }, ui);
+      b.style.top = 'calc(8px + var(--safe-t))';
       b.style.right = `calc(${right}px + var(--safe-r))`;
       return b;
     };
-    corner('pause', 'pause', 'Pause', 10, 12);
-    corner('score', 'menu', 'Scoreboard', 10, 60);
-    // created only on large maps (see showMapButton), under the pause button
-    this.makeMapBtn = () => corner('map', 'map', 'Map', 62, 12);
+    corner('pause', 'pause', 'Pause', 8);
+    corner('score', 'menu', 'Scoreboard', 54);
+    // created only on large maps (see showMapButton)
+    this.makeMapBtn = () => corner('map', 'map', 'Map', 100);
     if (this.mapWanted) this.makeMapBtn();
     // shown by CSS only while a phone is held upright: the layout is made for landscape
     const hint = document.createElement('div');
@@ -385,40 +499,48 @@ export class Input {
     el.style.bottom = `calc(${s.y - s.size / 2}px + var(--safe-b))`;
   }
 
-  private makeButton(def: TouchButtonDef, ui: HTMLElement, face?: Node[]): HTMLElement {
+  private makeButton(def: TouchButtonDef, ui: HTMLElement): HTMLElement {
     const b = document.createElement('div');
-    b.className = `tbtn ${def.cls ?? ''}${def.pill ? ' pill' : ''}`;
-    b.dataset.id = def.id;
-    if (def.pill) {
-      const n = document.createElement('span');
-      n.className = 'sn';
-      n.textContent = def.label;
-      const a = document.createElement('span');
-      a.className = 'sa';
-      b.append(n, a);
-    } else b.append(...(face ?? touchFace(def)));
-    b.setAttribute('aria-label', def.label || def.id);
+    const face = buildFace(b, def);
+    this.faces.set(def.id, face);
+    b.setAttribute('role', 'button');
+    b.setAttribute('aria-label', def.name || def.label || def.id);
     const id = def.id;
+    const conf = this.slot?.btn[id];
+    const isFire = id === 'fire' || id === 'fireL';
+    const mode = isFire ? (conf?.mode ?? 'hold') : 'hold';
+    const lookK = def.look && this.settings.fireLook ? (conf?.look ?? 1) : 0;
     b.addEventListener('touchstart', (e) => {
       e.preventDefault();
       e.stopPropagation();
       this.noteTouch();
+      if (face.tab && def.tray && e.target instanceof Node && face.tab.contains(e.target)) {
+        this.openTray(def.tray, b);
+        this.onTouchButton?.('tray');
+        return;
+      }
+      if (this.tray) this.closeTray();
       let p = this.presses.get(id);
       const first = !p;
       if (!p) this.presses.set(id, (p = { id, touches: new Set() }));
       for (const t of Array.from(e.changedTouches)) {
         p.touches.add(t.identifier);
-        // the fire button doubles as a look pad: drag to aim while firing
-        if (def.look && this.settings.fireLook) this.lookTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+        // fire and grenade buttons double as a look pad: drag to aim while holding them
+        if (lookK > 0) this.lookTouches.set(t.identifier, { x: t.clientX, y: t.clientY, k: lookK });
       }
       if (first) {
         this.pressed.add('T_' + id);
+        this.pressAt.set(id, performance.now());
+        if (mode === 'toggle') {
+          if (this.fireLatch.has(id)) this.fireLatch.delete(id);
+          else this.fireLatch.add(id);
+        }
         if (def.kind === 'toggle') {
           if (this.toggles.has(id)) this.toggles.delete(id);
           else this.toggles.add(id);
           if (id === 'sprint') this.sprintLocked = false;
         }
-        b.classList.add('on', 'press');
+        b.classList.add('press');
         this.onTouchButton?.(id);
       }
     }, { passive: false });
@@ -432,7 +554,9 @@ export class Input {
       if (p && p.touches.size === 0) {
         this.presses.delete(id);
         b.classList.remove('press');
-        b.classList.toggle('on', def.kind === 'toggle' && this.toggles.has(id));
+        if (mode === 'release' && e.type === 'touchend') this.fireOnce = 2;
+        // holding the card of the weapon in hand shows it off
+        if (def.face === 'weapon' && b.classList.contains('active') && performance.now() - (this.pressAt.get(id) ?? 0) > 420) this.pressed.add('T_inspect');
       }
     };
     b.addEventListener('touchend', up, { passive: false });
@@ -449,6 +573,7 @@ export class Input {
     area.addEventListener('touchstart', (e) => {
       this.noteTouch();
       if (!this.enabled || !this.touchActive) return;
+      if (this.tray) this.closeTray();
       const s = this.slot?.stick;
       const ins = readInsets();
       for (const t of Array.from(e.changedTouches)) {
@@ -469,7 +594,7 @@ export class Input {
           }
           this.stickEl?.classList.add('active');
           this.updateStick(t.clientX, t.clientY);
-        } else this.lookTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+        } else this.lookTouches.set(t.identifier, { x: t.clientX, y: t.clientY, k: 1 });
       }
       e.preventDefault();
     }, { passive: false });
@@ -480,7 +605,7 @@ export class Input {
         if (t.identifier === this.stickId) this.updateStick(t.clientX, t.clientY);
         const lt = this.lookTouches.get(t.identifier);
         if (lt) {
-          const k = 0.0045 * st.sens * st.touchSens;
+          const k = 0.0045 * st.sens * st.touchSens * lt.k;
           this.lookX += (t.clientX - lt.x) * k * st.sensX;
           this.lookY += (t.clientY - lt.y) * k * st.sensY * (st.invertY ? -1 : 1);
           lt.x = t.clientX;
@@ -536,7 +661,8 @@ export class Input {
       this.touchUi.classList.toggle('own-only', rules.controls === 'own');
       for (const [id, el] of this.btnEls) el.classList.toggle('own', rules.controls === 'own' && id === rules.own);
     }
-    // lets the HUD rearrange its readouts around the thumb zones (see styles.css)
+    if (!show || rules.controls !== 'all') this.closeTray();
+    // lets the HUD rearrange its readouts around the thumb zones (see ui/hud/hud.css)
     document.documentElement.classList.toggle('touch-ui', this.touchActive);
     // Settings → Controls names the profile in use; the tests read it too
     document.documentElement.dataset.input = this.profile;
@@ -550,9 +676,29 @@ export class Input {
     if (!gp) return null;
     const dz = (v: number) => (Math.abs(v) < 0.15 ? 0 : (v - Math.sign(v) * 0.15) / 0.85);
     const ax = gp.axes;
+    this.padId = gp.id;
     const isTrigger = (i: number) => i === 6 || i === 7;
-    const btn = (i: number) => i >= 0 && (isTrigger(i) ? (gp.buttons[i]?.value ?? 0) > 0.3 : !!gp.buttons[i]?.pressed);
-    const edge = (i: number) => i >= 0 && btn(i) && !(this.gpPrev[i] ?? false);
+    const raw = (i: number) => i >= 0 && (isTrigger(i) ? (gp.buttons[i]?.value ?? 0) > 0.3 : !!gp.buttons[i]?.pressed);
+    // buttons with a second action on holding: the tap counts when it is let go early
+    const now = performance.now() / 1000;
+    const holds = new Set<number>();
+    for (const v of Object.values(this.pad)) if (v >= PAD_HOLD) holds.add(v - PAD_HOLD);
+    for (let i = 0; i < gp.buttons.length; i++) {
+      const d = raw(i), was = this.gpPrev[i] ?? false;
+      this.gpTapped[i] = false;
+      if (d && !was) this.gpDown[i] = now;
+      const long = d && now - (this.gpDown[i] ?? now) >= PAD_HOLD_TIME;
+      if (!d && was && !this.gpHeld[i]) this.gpTapped[i] = true;
+      if (!d) this.gpHeld[i] = false;
+      else if (long && !this.gpHeld[i] && holds.has(i)) {
+        this.gpHeld[i] = true;
+        this.gpTapped[i + PAD_HOLD] = true;
+        continue;
+      }
+      this.gpTapped[i + PAD_HOLD] = false;
+    }
+    const btn = (i: number) => (i >= PAD_HOLD ? !!this.gpHeld[i - PAD_HOLD] : raw(i));
+    const edge = (i: number) => i >= 0 && (i >= PAD_HOLD || holds.has(i) ? !!this.gpTapped[i] : raw(i) && !(this.gpPrev[i] ?? false));
     const lx = dz(ax[0] ?? 0), ly = dz(ax[1] ?? 0), rx = dz(ax[2] ?? 0), ry = dz(ax[3] ?? 0);
     const anyInput = Math.abs(rx) + Math.abs(ry) + Math.abs(lx) + Math.abs(ly) > 0 || gp.buttons.some((b) => b.pressed);
     if (anyInput && this.lastDevice !== 'gamepad') {
@@ -562,11 +708,14 @@ export class Input {
     const m = this.pad;
     const st = this.settings;
     const adsHeld = btn(m.ads);
+    // per second, so the turn speed does not depend on the frame rate
+    const dt = Math.min(0.05, Math.max(0.001, this.gpTime ? now - this.gpTime : 1 / 60));
+    this.gpTime = now;
     const k = (adsHeld ? 1.6 : 3.2) * st.sens;
     // response curve for fine aim
     const curve = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), 1.8);
-    this.lookX += curve(rx) * k * (1 / 60) * st.sensX;
-    this.lookY += curve(ry) * k * (1 / 60) * st.sensY * (st.invertY ? -1 : 1);
+    this.lookX += curve(rx) * k * dt * st.sensX;
+    this.lookY += curve(ry) * k * dt * st.sensY * (st.invertY ? -1 : 1);
     const b: Buttons = {
       fwd: -ly,
       right: lx,
@@ -590,7 +739,16 @@ export class Input {
       scoreboardTap: false,
       pause: edge(m.pause),
       perspective: edge(m.perspective),
-      interact: edge(m.interact),
+      // reload also interacts while the game offers something (it has no button of its own by default)
+      interact: m.interact >= 0 ? edge(m.interact) : edge(m.reload),
+      throwHeld: btn(m.throw),
+      cancel: false,
+      nextNade: edge(m.nextNade),
+      pickNade: -1,
+      heal: edge(m.heal),
+      nextMed: edge(m.nextMed),
+      pickMed: -1,
+      plate: edge(m.plate),
       map: edge(m.map),
       device: 'gamepad',
     };
@@ -636,6 +794,14 @@ export class Input {
       pause: tap('pause'),
       perspective: tap('perspective'),
       interact: tap('interact'),
+      throwHeld: held('throw'),
+      cancel: false,
+      nextNade: tap('nextNade'),
+      pickNade: -1,
+      heal: tap('heal'),
+      nextMed: tap('nextMed'),
+      pickMed: -1,
+      plate: tap('plate'),
       map: tap('map'),
       device: this.profile === 'touchpad' ? 'touchpad' : 'kbm',
     };
@@ -646,7 +812,16 @@ export class Input {
       } else if (this.sprintLocked) b.fwd = 1;
       const P = this.presses, T = this.pressed;
       const down = (id: string) => P.has(id);
-      b.fire ||= down('fire') || down('fireL');
+      const fires = (id: string) => (this.slot?.btn[id]?.mode ?? 'hold') === 'hold' && down(id);
+      b.fire ||= fires('fire') || fires('fireL') || this.fireLatch.size > 0 || this.fireOnce > 0;
+      if (this.fireOnce > 0) this.fireOnce--;
+      b.throwHeld ||= down('nade');
+      b.cancel ||= T.has('T_cancel');
+      b.heal ||= T.has('T_heal');
+      b.plate ||= T.has('T_plate');
+      if (this.picks.nade >= 0) b.pickNade = this.picks.nade;
+      if (this.picks.med >= 0) b.pickMed = this.picks.med;
+      this.picks.nade = this.picks.med = -1;
       b.jump ||= down('jump');
       b.jumpTap ||= T.has('T_jump');
       b.adsHeld ||= down('ads');
@@ -681,7 +856,7 @@ export class Input {
         b.fwd = g.fwd;
         b.right = g.right;
       }
-      for (const k of ['jump', 'jumpTap', 'crouchHeld', 'crouchTap', 'proneHeld', 'proneTap', 'sprint', 'adsHeld', 'adsTap', 'fire', 'reload', 'swap', 'melee', 'inspect', 'scoreboard', 'pause', 'perspective', 'interact', 'map'] as const) {
+      for (const k of ['jump', 'jumpTap', 'crouchHeld', 'crouchTap', 'proneHeld', 'proneTap', 'sprint', 'adsHeld', 'adsTap', 'fire', 'reload', 'swap', 'melee', 'inspect', 'scoreboard', 'pause', 'perspective', 'interact', 'throwHeld', 'nextNade', 'heal', 'nextMed', 'plate', 'map'] as const) {
         if (g[k]) b[k] = true;
       }
       if (g.slot >= 0) b.slot = g.slot;
@@ -708,6 +883,8 @@ export class Input {
   releaseTouches(): void {
     for (const id of this.presses.keys()) this.btnEls.get(id)?.classList.remove('press');
     this.presses.clear();
+    this.fireLatch.clear();
+    this.fireOnce = 0;
     this.lookTouches.clear();
     for (const k of [...this.pressed]) if (k.startsWith('T_')) this.pressed.delete(k);
     this.stickId = null;
@@ -721,6 +898,7 @@ export class Input {
 
   resetToggles(): void {
     this.toggles.clear();
+    this.fireLatch.clear();
     this.presses.clear();
     this.lookTouches.clear();
     this.sprintLocked = false;

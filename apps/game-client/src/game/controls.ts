@@ -205,9 +205,10 @@ export type Action =
   | 'fwd' | 'back' | 'left' | 'right'
   | 'jump' | 'crouch' | 'prone' | 'sprint'
   | 'fire' | 'ads' | 'reload' | 'swap' | 'slot1' | 'slot2' | 'melee'
+  | 'throw' | 'nextNade' | 'heal' | 'nextMed' | 'plate'
   | 'interact' | 'inspect' | 'perspective' | 'map' | 'scoreboard' | 'pause';
 
-export const ACTIONS: { id: Action; label: string; group: 'Movement' | 'Combat' | 'Other' }[] = [
+export const ACTIONS: { id: Action; label: string; group: 'Movement' | 'Combat' | 'Gear' | 'Other' }[] = [
   { id: 'fwd', label: 'Move forward', group: 'Movement' },
   { id: 'back', label: 'Move back', group: 'Movement' },
   { id: 'left', label: 'Move left', group: 'Movement' },
@@ -224,7 +225,12 @@ export const ACTIONS: { id: Action; label: string; group: 'Movement' | 'Combat' 
   { id: 'slot2', label: 'Secondary weapon', group: 'Combat' },
   { id: 'melee', label: 'Melee', group: 'Combat' },
   { id: 'inspect', label: 'Inspect weapon', group: 'Combat' },
-  { id: 'interact', label: 'Interact', group: 'Other' },
+  { id: 'throw', label: 'Throw grenade (hold to aim)', group: 'Gear' },
+  { id: 'nextNade', label: 'Next grenade type', group: 'Gear' },
+  { id: 'heal', label: 'Use medicine', group: 'Gear' },
+  { id: 'nextMed', label: 'Next medical item', group: 'Gear' },
+  { id: 'plate', label: 'Insert armour plate', group: 'Gear' },
+  { id: 'interact', label: 'Interact / pick up', group: 'Other' },
   { id: 'perspective', label: 'First / third person', group: 'Other' },
   { id: 'map', label: 'Map', group: 'Other' },
   { id: 'scoreboard', label: 'Scoreboard', group: 'Other' },
@@ -251,6 +257,11 @@ export const KBM_BINDS: Binds = {
   slot2: ['Digit2'],
   melee: ['KeyE'],
   inspect: ['KeyI'],
+  throw: ['KeyG'],
+  nextNade: ['Digit3'],
+  heal: ['KeyH'],
+  nextMed: ['Digit4'],
+  plate: ['KeyT'],
   interact: ['KeyF'],
   perspective: ['KeyV'],
   map: ['KeyM'],
@@ -268,13 +279,18 @@ export const TOUCHPAD_BINDS: Binds = {
   fire: ['Mouse0', 'KeyE'],
   ads: ['Mouse2', 'KeyX'],
   melee: ['KeyG'],
+  throw: ['KeyB'],
 };
 
 export const DEFAULT_BINDS: Record<'kbm' | 'touchpad', Binds> = { kbm: KBM_BINDS, touchpad: TOUCHPAD_BINDS };
 
+/** Defaults plus the player's changes. A key the player put somewhere is taken off the defaults of other actions. */
 export function resolveBinds(profile: 'kbm' | 'touchpad', overrides?: Partial<Binds>): Binds {
   const out = { ...DEFAULT_BINDS[profile] };
-  if (overrides) for (const a of ACTIONS) if (Array.isArray(overrides[a.id])) out[a.id] = [...overrides[a.id]!];
+  if (!overrides) return out;
+  const taken = new Set<string>();
+  for (const a of ACTIONS) if (Array.isArray(overrides[a.id])) for (const c of overrides[a.id]!) taken.add(c);
+  for (const a of ACTIONS) out[a.id] = Array.isArray(overrides[a.id]) ? [...overrides[a.id]!] : out[a.id].filter((c) => !taken.has(c));
   return out;
 }
 
@@ -301,7 +317,7 @@ export function keyLabel(code: string): string {
     Mouse0: 'Left click', Mouse1: 'Middle click', Mouse2: 'Right click', Mouse3: 'Mouse 4', Mouse4: 'Mouse 5',
     WheelUp: 'Wheel up', WheelDown: 'Wheel down', Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'Right Shift',
     ControlLeft: 'Ctrl', ControlRight: 'Right Ctrl', AltLeft: 'Alt', AltRight: 'Alt Gr', Escape: 'Esc', Tab: 'Tab',
-    ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: 'Enter', Backspace: 'Backspace', CapsLock: 'Caps',
+    ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Enter: 'Enter', Backspace: 'Backspace', CapsLock: 'Caps',
   };
   if (m[code]) return m[code]!;
   if (code.startsWith('Key')) return code.slice(3);
@@ -310,20 +326,39 @@ export function keyLabel(code: string): string {
   return code;
 }
 
-/** Standard-mapping gamepad buttons per action (-1 = none). Sticks: left moves, right looks. */
+/**
+ * Standard-mapping gamepad buttons per action (-1 = none). Sticks: left moves, right looks.
+ * `PAD_HOLD + n` means holding button n (0.35 s); a button with a tap and a hold action fires the
+ * tap when it is let go early. `interact` has no button of its own: reload does it while the game
+ * offers an interaction.
+ */
 export type PadBinds = Record<Action, number>;
+export const PAD_HOLD = 100;
+export const PAD_HOLD_TIME = 0.35;
 export const PAD_BINDS: PadBinds = {
   fwd: -1, back: -1, left: -1, right: -1,
   jump: 0, crouch: 1, reload: 2, swap: 3,
-  inspect: 4, melee: 5, ads: 6, fire: 7,
-  scoreboard: 8, pause: 9, sprint: 10, interact: -1,
-  perspective: 14, map: 12, prone: 13, slot1: -1, slot2: -1,
+  heal: 4, throw: 5, ads: 6, fire: 7,
+  scoreboard: 8, pause: 9, sprint: 10, melee: 11,
+  plate: 12, prone: 13, nextNade: 14, nextMed: 15,
+  map: PAD_HOLD + 12, inspect: PAD_HOLD + 14, perspective: PAD_HOLD + 15,
+  interact: -1, slot1: -1, slot2: -1,
 };
-export const PAD_BUTTON_LABEL = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', 'D-pad ↑', 'D-pad ↓', 'D-pad ←', 'D-pad →'];
+export const PAD_BUTTON_LABEL = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'];
+export function padLabel(i: number): string {
+  if (i < 0) return 'none';
+  return i >= PAD_HOLD ? `${PAD_BUTTON_LABEL[i - PAD_HOLD] ?? '?'} (hold)` : (PAD_BUTTON_LABEL[i] ?? '?');
+}
 
 export function resolvePadBinds(overrides?: Partial<PadBinds>): PadBinds {
   const out = { ...PAD_BINDS };
-  if (overrides) for (const a of ACTIONS) if (typeof overrides[a.id] === 'number') out[a.id] = overrides[a.id]!;
+  if (!overrides) return out;
+  const taken = new Set<number>();
+  for (const a of ACTIONS) if (typeof overrides[a.id] === 'number' && overrides[a.id]! >= 0) taken.add(overrides[a.id]!);
+  for (const a of ACTIONS) {
+    if (typeof overrides[a.id] === 'number') out[a.id] = overrides[a.id]!;
+    else if (taken.has(out[a.id])) out[a.id] = -1;
+  }
   return out;
 }
 
@@ -381,7 +416,7 @@ export interface StickConf {
   sprint: boolean;
 }
 
-export const STICK_DEFAULT: StickConf = { mode: 'floating', x: 112, y: 132, size: 140, dead: 0.08, sens: 1, sprint: true };
+export const STICK_DEFAULT: StickConf = { mode: 'floating', x: 122, y: 112, size: 128, dead: 0.08, sens: 1, sprint: true };
 
 /** Stick vector from a thumb offset: circular clamp (no faster diagonals), dead zone, sprint flags. */
 export function stickVector(dx: number, dy: number, c: Pick<StickConf, 'size' | 'dead' | 'sens' | 'sprint'>): { x: number; y: number; sprint: boolean; lock: boolean; knobX: number; knobY: number } {

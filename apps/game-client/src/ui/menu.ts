@@ -12,27 +12,33 @@ import {
   isAttachmentUnlocked,
   isCosmeticOwned,
   isWeaponUnlocked,
+  KIT_IDS,
+  KITS,
   MAP_LIST,
   masteryXpForLevel,
   MAX_MASTERY,
   MEDALS,
+  MEDS,
   MODES,
+  PLATE,
   PRIMARY_IDS,
   repXpForLevel,
   SECONDARY_IDS,
   selectScenario,
+  THROWS,
   ttkMs,
   WEAPONS,
   xpForLevel,
   type AttachmentSlot,
   type Cosmetic,
   type DifficultyId,
+  type GearId,
   type ModeId,
   type Profile,
 } from '@frontline/game-core';
 import { CREDITS, LICENSE_URL } from '../content/credits';
 import { audio } from '../audio/audio';
-import { resetProfile, saveProfile, saveSettings, type QualityId, type Settings } from '../core/store';
+import { resetProfile, saveProfile, saveSettings, type HudPrefs, type QualityId, type Settings } from '../core/store';
 import { QUALITY, QUALITY_IDS } from '../engine/quality';
 import { MOTION_KEYS, MOTION_PRESETS, matchPreset, type MotionPreset, type MotionPrefs } from '../game/cameraMotion';
 import { buildControlsRows } from './controlsSettings';
@@ -40,8 +46,10 @@ import { renderMinimap } from '../engine/mapRenderer';
 import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
 import type { MenuScene } from '../game/menuScene';
-import { clear, factionBadge, fmtTime, h, medalSvg, toast } from './dom';
-
+import { clear, factionBadge, fmtTime, h, toast } from './dom';
+import { itemIcon } from './hud';
+import { medalSvg } from './hud/medals';
+import { icon } from './icons';
 
 export interface PlayRequest {
   map: string;
@@ -423,7 +431,7 @@ export class Menu {
       const m = p.mastery[id] ?? { level: 1, xp: 0, kills: 0 };
       const equipped = p.primary === id || p.secondary === id;
       list.appendChild(h('div', {
-        class: `wcard${id === wid ? ' on' : ''}${unlocked ? '' : ' locked'}`,
+        class: `wl-card${id === wid ? ' on' : ''}${unlocked ? '' : ' locked'}`,
         onclick: () => {
           audio.play2d('ui_click', 0.35);
           this.selWeapon = id;
@@ -517,6 +525,25 @@ export class Menu {
     }
     right.append(h('h3', { style: { margin: '6px 0 0' } }, 'Camo'), camos);
 
+    // field kit: grenades, medicine and plates every spawn starts with
+    const kits = h('div', { class: 'kits' });
+    for (const id of KIT_IDS) {
+      const k = KITS[id];
+      kits.appendChild(h('button', {
+        class: `kit${p.kit === id ? ' on' : ''}`,
+        'aria-pressed': String(p.kit === id),
+        onclick: () => {
+          p.kit = id;
+          saveProfile(p);
+          audio.play2d('pouch', 0.6, 1, 'ui');
+          this.show('loadout');
+        },
+      },
+      h('b', {}, k.name), h('span', { class: 'kd' }, k.desc),
+      h('span', { class: 'ki' }, ...(Object.entries(k.items) as [GearId, number][]).map(([g, n]) => h('span', { title: g === 'plate' ? PLATE.name : g in THROWS ? THROWS[g as 'frag'].name : MEDS[g as 'bandage'].name }, icon(itemIcon(g as 'frag')), String(n))))));
+    }
+    list.append(h('h3', { style: { margin: '12px 0 6px' } }, 'Field kit'), kits);
+
     s.append(
       h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('h2', {}, 'Gunsmith'), filter),
       h('div', { class: 'loadout-grid' }, h('div', { class: 'col scroll', style: { minHeight: '0' } }, list), centre, right),
@@ -552,7 +579,7 @@ export class Menu {
     for (const fac of Object.values(FACTIONS)) {
       const rep = p.reputation[fac.id] ?? { level: 1, xp: 0 };
       list.appendChild(h('div', {
-        class: `wcard${fac.id === sel ? ' on' : ''}`,
+        class: `wl-card${fac.id === sel ? ' on' : ''}`,
         onclick: () => {
           p.settings.viewFaction = fac.id;
           saveProfile(p);
@@ -716,7 +743,7 @@ export class Menu {
 
   // ------------------------------------------------------------------ settings
   private settingsScreen(s: HTMLElement): void {
-    const tabs: [string, string][] = [['gameplay', 'Gameplay'], ['controls', 'Controls'], ['graphics', 'Graphics'], ['audio', 'Audio'], ['access', 'Accessibility'], ['data', 'Profile & data'], ['credits', 'Credits']];
+    const tabs: [string, string][] = [['gameplay', 'Gameplay'], ['controls', 'Controls'], ['graphics', 'Graphics'], ['hud', 'HUD'], ['audio', 'Audio'], ['access', 'Accessibility'], ['data', 'Profile & data'], ['credits', 'Credits']];
     const tabEl = h('div', { class: 'settings-tabs' });
     for (const [id, label] of tabs) tabEl.appendChild(h('button', { class: id === this.settingsTab ? 'on' : '', onclick: () => { this.settingsTab = id; this.show('settings'); } }, label));
     const rows = h('div', { class: 'scroll', style: { minHeight: '0' } });
@@ -810,6 +837,9 @@ export function buildSettingsRows(
       rows.appendChild(setRow('Graphics API', 'WebGPU support is planned; this build renders with WebGL2 everywhere.', h('span', { class: 'chip' }, 'WebGL2')));
       break;
     }
+    case 'hud':
+      buildHudRows(rows, st, set);
+      break;
     case 'audio':
       slider('master', 'Master volume', '', 0, 1, 0.01, pct);
       slider('sfx', 'Effects', 'Weapons, footsteps, impacts.', 0, 1, 0.01, pct);
@@ -832,12 +862,6 @@ export function buildSettingsRows(
     case 'access':
       tog('colorblind', 'Colour-blind palette', 'Enemy markers become orange instead of red.');
       buildMotionRows(rows, st, set);
-      slider('hudScale', 'HUD scale', '', 0.75, 1.3, 0.05, pct);
-      {
-        const c = h('input', { type: 'color', value: st.crosshair }) as HTMLInputElement;
-        c.addEventListener('input', () => set('crosshair', c.value));
-        rows.appendChild(setRow('Crosshair colour', '', c));
-      }
       break;
     case 'data':
       rows.appendChild(setRow('Export profile', 'Download your local progress as JSON.', h('button', { class: 'btn small', onclick: () => extra.exportProfile?.() }, 'Export')));
@@ -845,6 +869,35 @@ export function buildSettingsRows(
       rows.appendChild(h('div', { class: 'shop-note', style: { marginTop: '14px' } }, 'Offline progress lives only in this browser (localStorage). Online accounts and cloud saves are planned; see docs/SECURITY.md for the authentication design.'));
       break;
   }
+}
+
+/** HUD: sizes and opacities, map behaviour, hit feedback. */
+function buildHudRows(rows: HTMLElement, st: Settings, set: <K extends keyof Settings>(k: K, v: Settings[K]) => void): void {
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
+  const put = <K extends keyof HudPrefs>(k: K, v: HudPrefs[K]) => set('hud', { ...st.hud, [k]: v });
+  const slide = (label: string, desc: string, min: number, max: number, step: number, get: () => number, on: (v: number) => void) => {
+    const out = h('output', {}, pct(get()));
+    const r = h('input', { type: 'range', min: String(min), max: String(max), step: String(step), value: String(get()), 'aria-label': label }) as HTMLInputElement;
+    r.addEventListener('input', () => {
+      out.textContent = pct(Number(r.value));
+      on(Number(r.value));
+    });
+    rows.appendChild(setRow(label, desc, r, out));
+  };
+  slide('HUD size', 'Everything except the touch buttons, which have their own size.', 0.75, 1.3, 0.05, () => st.hudScale, (v) => set('hudScale', v));
+  const c = h('input', { type: 'color', value: st.crosshair, 'aria-label': 'Crosshair colour' }) as HTMLInputElement;
+  c.addEventListener('input', () => set('crosshair', c.value));
+  rows.appendChild(setRow('Crosshair colour', '', c));
+  rows.appendChild(h('h3', {}, 'Minimap'));
+  slide('Size', '', 0.7, 1.5, 0.05, () => st.hud.mapSize, (v) => put('mapSize', v));
+  slide('Opacity', '', 0.3, 1, 0.05, () => st.hud.mapOpacity, (v) => put('mapOpacity', v));
+  slide('Range', 'How much of the surroundings it shows.', 0.6, 1.8, 0.05, () => st.hud.mapZoom, (v) => put('mapZoom', v));
+  rows.appendChild(setRow('Turns with you', 'Off: north always stays up.', toggle(st.hud.mapRotate, (v) => put('mapRotate', v))));
+  rows.appendChild(setRow('Compass', 'Bearings and objectives above the score.', seg([['auto', 'Large maps'], ['on', 'Always'], ['off', 'Off']], st.hud.compass, (v) => put('compass', v as HudPrefs['compass']))));
+  rows.appendChild(h('h3', {}, 'Hit feedback'));
+  rows.appendChild(setRow('Hit marker', 'Hits, headshots, armour and kills each have their own mark.', seg([['all', 'All hits'], ['kills', 'Kills only'], ['off', 'Off']], st.hud.marker, (v) => put('marker', v as HudPrefs['marker']))));
+  slide('Hit marker sound', '', 0, 1, 0.05, () => st.hud.markerSound, (v) => put('markerSound', v));
+  slide('Damage direction', 'Strength of the arcs that point to whoever hit you.', 0, 1, 0.05, () => st.hud.damage, (v) => put('damage', v));
 }
 
 /** Attributions of the model library. The list is long, so it loads when the page is opened. */

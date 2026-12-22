@@ -85,6 +85,7 @@ export class NetSession implements Session {
   private seq = 0;
   private acc = 0;
   private unused: PlayerInput | null = null;
+  private pings = new Map<string, number>();
   private dropsNet: Drop[] = [];
   private smokesNet: Smoke[] = [];
   private prevLocal: Vec = { x: 0, y: 0, z: 0 };
@@ -338,6 +339,8 @@ export class NetSession implements Session {
       p.stats.deaths = rp.deaths;
       p.stats.assists = rp.assists;
       p.stats.score = rp.score;
+      if (rp.bot) this.pings.delete(rp.id);
+      else this.pings.set(rp.id, rp.ping);
     }
     for (const id of [...this.match.players.keys()]) if (!seen.has(id)) this.match.removePlayer(id);
     if (r.ended && !this.rosterEnded) {
@@ -595,6 +598,9 @@ export class NetSession implements Session {
     this.room.send('loadout', { primary, secondary, loadouts, kit });
   }
 
+  pingOf(id: string): number | null {
+    return this.pings.get(id) ?? null;
+  }
   netInfo(): { ping: number; loss: number; server: string } {
     const expected = 2 * 20;
     const got = this.recvWindow.length;
