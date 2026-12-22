@@ -9,6 +9,7 @@ export * from './factions.js';
 export * from './operations.js';
 export * from './modes.js';
 export * from './medals.js';
+export * from './gear.js';
 export * from './nav.js';
 export * from './bots.js';
 export * from './match.js';

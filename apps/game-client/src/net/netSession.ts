@@ -6,6 +6,11 @@ import {
   getMap,
   getOperation,
   inputButtons,
+  mergeInput,
+  unpackGear,
+  smokeRadius,
+  THROWS,
+  newGear,
   INTERP_DELAY,
   SERVER_TICK,
   Match,
@@ -14,6 +19,9 @@ import {
   type CapturePointState,
   type CollisionWorld,
   type DifficultyId,
+  type Drop,
+  type KitId,
+  type Smoke,
   type GameEvent,
   type KcTag,
   type Loadout,
@@ -33,7 +41,7 @@ import type { Session, Vec } from '../game/session';
 
 const STEP = 1 / SERVER_TICK;
 /** Event types the client predicts for its own player (server copies are dropped). */
-const PREDICTED = new Set(['shot', 'reload', 'empty', 'swap', 'move']);
+const PREDICTED = new Set(['shot', 'reload', 'empty', 'swap', 'move', 'pull', 'use', 'used', 'cancel']);
 
 export interface NetJoin {
   map: string;
@@ -44,11 +52,15 @@ export interface NetJoin {
   loadouts: Record<string, Loadout>;
   difficulty: DifficultyId;
   look?: number;
+  kit?: KitId;
 }
 
 interface Pending {
   seq: number;
   inp: PlayerInput;
+  /** Movement factor of that step (weapon weight, items in use), for the replay. */
+  mult: number;
+  sprint: boolean;
   x: number;
   y: number;
   z: number;
@@ -72,6 +84,9 @@ export class NetSession implements Session {
   private outbox: NetInput[] = [];
   private seq = 0;
   private acc = 0;
+  private unused: PlayerInput | null = null;
+  private dropsNet: Drop[] = [];
+  private smokesNet: Smoke[] = [];
   private prevLocal: Vec = { x: 0, y: 0, z: 0 };
   private clockOffset: number | null = null;
   private rtt = 0;
@@ -104,6 +119,7 @@ export class NetSession implements Session {
         secondary: opts.secondary,
         loadouts: opts.loadouts,
         look: opts.look ?? 0,
+        kit: opts.kit ?? 'assault',
         protocol: PROTOCOL_VERSION,
       }),
       9000,
@@ -136,6 +152,8 @@ export class NetSession implements Session {
     this.difficulty = (w.difficulty as DifficultyId) ?? 'regular';
     this.match = new Match(getMap(w.map), { mapId: w.map, mode: w.mode as ModeId, botDifficulty: this.difficulty, seed: w.seed, scenario });
     this.match.time = w.time;
+    this.match.authority = false;
+    this.dropsNet = w.drops ?? [];
     for (const i of w.destroyed ?? []) {
       const b = this.match.map.boxes[i];
       if (b) {
@@ -215,6 +233,12 @@ export class NetSession implements Session {
   get points(): CapturePointState[] {
     return this.pointsNet;
   }
+  get drops(): readonly Drop[] {
+    return this.dropsNet;
+  }
+  get smokes(): readonly Smoke[] {
+    return this.smokesNet;
+  }
 
   private serverNow(): number {
     return this.clockOffset === null ? this.match.time : performance.now() / 1000 + this.clockOffset;
@@ -224,12 +248,15 @@ export class NetSession implements Session {
     if (this.closed) return;
     const me = this.match.players.get(this.localId);
     this.acc += Math.min(dt, 0.1);
+    input = mergeInput(this.unused, input);
+    this.unused = this.acc >= STEP ? null : input;
+    if (this.smokesNet.length) this.smokesNet = this.smokesNet.filter((s) => smokeRadius(s, this.match.time) > 0);
     let steps = 0;
     let first = true;
     while (this.acc >= STEP && steps < 6) {
       this.acc -= STEP;
       steps++;
-      const ni = encodeInput(++this.seq, input.fwd, input.right, input.yaw, input.pitch, inputButtons({ ...input, reload: input.reload && first }), input.slot);
+      const ni = encodeInput(++this.seq, input.fwd, input.right, input.yaw, input.pitch, inputButtons({ ...input, reload: input.reload && first }), input.slot, input.nade, input.med);
       first = false;
       this.outbox.push(ni);
       const inp = decodeInput(ni);
@@ -238,7 +265,8 @@ export class NetSession implements Session {
         this.prevLocal.y = me.move.pos.y;
         this.prevLocal.z = me.move.pos.z;
         if (me.alive && !this.ended) this.match.stepPlayer(me, inp, STEP);
-        this.pending.push({ seq: ni.s, inp, x: me.move.pos.x, y: me.move.pos.y, z: me.move.pos.z });
+        const busy = this.match.gear.busy(me);
+        this.pending.push({ seq: ni.s, inp, mult: me.weapons[me.current]!.def.moveSpeedMult * this.match.gear.speed(me), sprint: inp.sprint && !inp.fire && !busy, x: me.move.pos.x, y: me.move.pos.y, z: me.move.pos.z });
         if (this.pending.length > 120) this.pending.shift();
       }
       this.match.time += STEP;
@@ -298,6 +326,7 @@ export class NetSession implements Session {
           secondary: rp.secondary,
           loadouts: mine ? this.opts.loadouts : undefined,
           look: rp.look,
+          kit: mine ? this.opts.kit : undefined,
         });
         p.alive = false;
         p.respawnAt = Infinity;
@@ -375,6 +404,18 @@ export class NetSession implements Session {
         me.stats.xp += e.amount;
       } else if (e.t === 'tagTaken' && e.by === this.localId && me) {
         me.stats.confirms++;
+      } else if (e.t === 'boom' && e.k === 'smoke') {
+        this.smokesNet.push({ pid: e.pid, pos: e.pos, start: this.match.time, until: this.match.time + THROWS.smoke.duration! });
+      } else if (e.t === 'flash') {
+        const v = this.match.players.get(e.v);
+        if (v) {
+          v.gear.flashUntil = this.match.time + e.dur;
+          v.gear.flashDur = e.dur;
+        }
+      } else if (e.t === 'drop') {
+        this.dropsNet.push(e.d);
+      } else if (e.t === 'taken') {
+        this.dropsNet = this.dropsNet.filter((d) => d.did !== e.did);
       } else if (e.t === 'end') {
         this.rosterEnded = true;
         this.rosterWinner = e.winner;
@@ -389,6 +430,9 @@ export class NetSession implements Session {
 
   private reconcile(me: PlayerState, np: NetPlayer): void {
     me.hp = np.hp;
+    // own counts are predicted: older snapshots must not bring a thrown grenade back for a moment
+    if (np.gc && this.match.time - me.gear.changedAt > 0.4 + this.rtt / 1000) unpackGear(me, np.gc);
+    else if (np.gc) me.gear.armor = np.gc[np.gc.length - 1] ?? 0;
     if (np.al && !me.alive) {
       // (re)spawn: take the server state wholesale
       me.alive = true;
@@ -397,6 +441,7 @@ export class NetSession implements Session {
       me.yaw = np.yaw;
       me.pitch = 0;
       me.current = 0;
+      me.gear = newGear(me.kit);
       me.equipEnd = this.match.time + 0.35;
       for (const w of me.weapons) {
         w.mag = w.def.magSize;
@@ -437,9 +482,8 @@ export class NetSession implements Session {
     if (!np.mt) me.move.mantle = null;
     if (np.lz !== 2) me.move.zip = null;
     me.move.ladder = np.lz === 1;
-    const speed = me.weapons[me.current]!.def.moveSpeedMult;
     for (const p of this.pending) {
-      stepMovement(me.move, { ...p.inp, sprint: p.inp.sprint && !p.inp.fire }, STEP, this.match.world, speed);
+      stepMovement(me.move, { ...p.inp, sprint: p.sprint }, STEP, this.match.world, p.mult);
       p.x = me.move.pos.x;
       p.y = me.move.pos.y;
       p.z = me.move.pos.z;
@@ -488,6 +532,9 @@ export class NetSession implements Session {
       p.move.onGround = src.gr === 1;
       p.move.mantle = src.mt > 0 ? (p.move.mantle ?? { t: 0, dur: 1, fromX: 0, fromY: 0, fromZ: 0, toX: 0, toY: 0, toZ: 0 } as never) : null;
       p.adsT = src.ads;
+      // what the hands do besides the weapon (for the third-person pose)
+      p.gear.ready = src.gu === 1 ? (p.gear.ready ?? { item: 'frag', since: this.match.time }) : null;
+      p.gear.use = src.gu === 2 || src.gu === 3 ? (p.gear.use ?? { item: src.gu === 3 ? 'plate' : 'bandage', start: this.match.time, end: this.match.time + 2 }) : null;
       if (src.al && !p.alive) {
         p.alive = true;
         p.hp = src.hp;
@@ -543,9 +590,9 @@ export class NetSession implements Session {
     return out;
   }
 
-  setLoadout(primary: string, secondary: string, loadouts: Record<string, Loadout>): void {
-    this.match.setLoadout(this.localId, primary, secondary, loadouts);
-    this.room.send('loadout', { primary, secondary, loadouts });
+  setLoadout(primary: string, secondary: string, loadouts: Record<string, Loadout>, kit?: KitId): void {
+    this.match.setLoadout(this.localId, primary, secondary, loadouts, kit);
+    this.room.send('loadout', { primary, secondary, loadouts, kit });
   }
 
   netInfo(): { ping: number; loss: number; server: string } {

@@ -23,6 +23,7 @@ export const RELEVANCE = {
   hearShot: Infinity,
   hearSuppressed: 15,
   hearMove: 22,
+  seeThrow: 35,
   peek: 0.55,
   lead: 0.25,
 };
@@ -135,6 +136,19 @@ export class RelevanceTracker {
           if (e.id !== viewer.id && (visible.has(e.id) || d < RELEVANCE.hearMove)) out.push(e);
           break;
         }
+        case 'throw': {
+          // a grenade in the air can be seen by anyone near its path
+          const d = Math.hypot(e.o.x - vp.x, e.o.y - vp.y, e.o.z - vp.z);
+          if (e.id === viewer.id || visible.has(e.id) || d < RELEVANCE.seeThrow) out.push(e);
+          break;
+        }
+        case 'flash':
+          if (e.v === viewer.id || e.by === viewer.id || visible.has(e.v)) out.push(e);
+          break;
+        case 'pull':
+        case 'use':
+        case 'used':
+        case 'cancel':
         case 'reload':
         case 'empty':
         case 'swap':

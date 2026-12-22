@@ -6,6 +6,7 @@ import { applyAttachments, damageAt, fireInterval, isSuppressed, WEAPONS, type H
 import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
 import { MEDALS } from './medals.js';
+import { GearSystem, KITS, newGear, type Drop, type GearId, type GearState, type KitId, type MedId, type ThrowId } from './gear.js';
 import { NavGrid, type NavData } from './nav.js';
 import { BotBrain, type DifficultyId } from './bots.js';
 import type { Scenario } from './operations.js';
@@ -15,12 +16,41 @@ export interface PlayerInput extends MoveInput {
   reload: boolean;
   /** Quick melee strike (edge-triggered: a new press strikes once). */
   melee?: boolean;
+  /** Held: a grenade is readied (a frag cooks); letting go throws it. */
+  throwing?: boolean;
+  /** Edge-triggered: use a medical item / put on an armour plate; a second press cancels. */
+  heal?: boolean;
+  equip?: boolean;
+  /** Edge-triggered: pick up the pouch within reach. */
+  take?: boolean;
+  /** Selected grenade (index into THROW_IDS) and medical item (index into MED_IDS, -1 = by the wound). */
+  nade?: number;
+  med?: number;
   /** weapon slot to hold (0 primary, 1 secondary) */
   slot: number;
   seq: number;
 }
 
-export const emptyPlayerInput = (): PlayerInput => ({ ...emptyInput(), fire: false, reload: false, melee: false, slot: 0, seq: 0 });
+export const emptyPlayerInput = (): PlayerInput => ({ ...emptyInput(), fire: false, reload: false, melee: false, throwing: false, heal: false, equip: false, take: false, nade: 0, med: -1, slot: 0, seq: 0 });
+
+/**
+ * Joins an input that no simulation step has used yet with the next one. On screens faster than the
+ * simulation some frames run no step; without this a tap that lasts one such frame would be lost.
+ */
+export function mergeInput(unused: PlayerInput | null, next: PlayerInput): PlayerInput {
+  if (!unused) return next;
+  return {
+    ...next,
+    jump: next.jump || unused.jump,
+    fire: next.fire || unused.fire,
+    reload: next.reload || unused.reload,
+    melee: next.melee || unused.melee,
+    throwing: next.throwing || unused.throwing,
+    heal: next.heal || unused.heal,
+    equip: next.equip || unused.equip,
+    take: next.take || unused.take,
+  };
+}
 
 export interface WeaponState {
   id: string;
@@ -94,6 +124,9 @@ export interface PlayerState {
   /** Earliest time of the next melee strike, and whether melee was held last frame. */
   meleeNext: number;
   meleeHeld: boolean;
+  /** Grenades, medicine, plates and their timers (see gear.ts). */
+  gear: GearState;
+  kit: KitId;
 }
 
 export interface KcTag {
@@ -114,7 +147,8 @@ export interface CapturePointState {
 
 export type GameEvent =
   | { t: 'shot'; id: string; w: string; o: Vec3; e: Vec3[]; imp: Impact[]; sup: boolean }
-  | { t: 'hit'; a: string; v: string; dmg: number; zone: HitZone; hp: number; from: Vec3 }
+  /** `ab`: damage the armour took, `ar`: armour left (both only when armour was hit). */
+  | { t: 'hit'; a: string; v: string; dmg: number; zone: HitZone; hp: number; from: Vec3; ab?: number; ar?: number }
   | { t: 'kill'; k: string; v: string; w: string; hs: boolean; dist: number; assists: string[]; medals: string[]; pos: Vec3 }
   | { t: 'spawn'; id: string }
   | { t: 'reload'; id: string }
@@ -129,6 +163,18 @@ export type GameEvent =
   | { t: 'swap'; id: string; slot: number }
   /** Melee strike; `v` is the player struck, if any. */
   | { t: 'melee'; id: string; v: string }
+  /** Grenade readied, thrown (with its launch state, so clients fly it themselves) and gone off. */
+  | { t: 'pull'; id: string; k: ThrowId }
+  | { t: 'throw'; id: string; pid: number; k: ThrowId; o: Vec3; v: Vec3; fuse: number }
+  | { t: 'boom'; pid: number; k: ThrowId; pos: Vec3; by: string }
+  | { t: 'flash'; v: string; by: string; dur: number }
+  /** Medical item or plate: started, finished, or put away (also a grenade put away). */
+  | { t: 'use'; id: string; item: MedId | 'plate'; dur: number }
+  | { t: 'used'; id: string; item: MedId | 'plate' }
+  | { t: 'cancel'; id: string }
+  /** Pouch of a fallen player: appeared, or gone (`by` empty: it expired). */
+  | { t: 'drop'; d: Drop }
+  | { t: 'taken'; did: number; by: string; item: GearId; n: number }
   /** A destructible map box (index into map.boxes) was destroyed. */
   | { t: 'destroy'; i: number; by: string };
 
@@ -153,6 +199,7 @@ export interface AddPlayerOpts {
   secondary?: string;
   loadouts?: Record<string, Loadout>;
   look?: number;
+  kit?: KitId;
 }
 
 const REGEN_DELAY = 4.5;
@@ -201,6 +248,9 @@ export class Match {
   noises: { pos: Vec3; t: number; id: string; sup: boolean }[] = [];
   scoreLimit: number;
   timeLimit: number;
+  /** False on an online client: health, projectiles and pouches then come from the server only. */
+  authority = true;
+  readonly gear: GearSystem;
   private tagSeq = 1;
   private firstBlood = false;
   private domAccum = 0;
@@ -217,6 +267,7 @@ export class Match {
     this.scoreLimit = cfg.scoreLimit ?? this.mode.scoreLimit;
     this.timeLimit = cfg.timeLimit ?? this.mode.timeLimit;
     this.rand = rng(cfg.seed);
+    this.gear = new GearSystem(this);
     if (this.mode.id === 'dom') this.points = map.capture.map((c) => ({ id: c.id, owner: -1, capTeam: -1, progress: 0, contested: false }));
   }
 
@@ -280,6 +331,8 @@ export class Match {
       recoilP: 0,
       meleeNext: 0,
       meleeHeld: false,
+      gear: newGear(o.kit),
+      kit: o.kit ?? 'assault',
     };
     this.players.set(p.id, p);
     if (p.isBot) this.bots.set(p.id, new BotBrain(p.id, p.difficulty ?? this.cfg.botDifficulty, hashString(p.id) ^ this.cfg.seed));
@@ -307,9 +360,11 @@ export class Match {
     return a.team !== b.team;
   }
 
-  setLoadout(id: string, primary: string, secondary: string, loadouts: Record<string, Loadout>): void {
+  /** New weapons at once; a new kit is handed out at the next spawn. */
+  setLoadout(id: string, primary: string, secondary: string, loadouts: Record<string, Loadout>, kit?: KitId): void {
     const p = this.players.get(id);
     if (!p) return;
+    if (kit && KITS[kit]) p.kit = kit;
     const mk = (wid: string): WeaponState => {
       const base = WEAPONS[wid] ?? WEAPONS.kv7!;
       const def = applyAttachments(base, loadouts[wid] ?? {});
@@ -369,6 +424,7 @@ export class Match {
     p.protectUntil = this.time + 1.6;
     p.damageLog = [];
     p.current = 0;
+    p.gear = newGear(p.kit);
     p.equipEnd = this.time + 0.35;
     for (const w of p.weapons) {
       w.mag = w.def.magSize;
@@ -410,6 +466,7 @@ export class Match {
         this.stepPlayer(p, p.input, dt);
       }
     }
+    this.gear.tick(dt);
     this.tickMode(dt);
     this.recordHistory();
     this.checkEnd();
@@ -420,6 +477,9 @@ export class Match {
     if (!p.alive) return;
     p.yaw = inp.yaw;
     p.pitch = clamp(inp.pitch, -1.45, 1.45);
+    this.gear.step(p, inp, dt);
+    const busy = this.gear.busy(p);
+    if (busy && (inp.fire || inp.ads || inp.reload)) inp = { ...inp, fire: false, ads: false, reload: false };
     const w = p.weapons[p.current]!;
     // weapon swap
     if (inp.slot !== p.current && inp.slot >= 0 && inp.slot < p.weapons.length) {
@@ -432,7 +492,7 @@ export class Match {
     const cw = p.weapons[p.current]!;
     const adsTarget = inp.ads && p.move.stance !== Stance.Slide && !p.move.mantle ? 1 : 0;
     p.adsT = clamp(p.adsT + (adsTarget ? dt / cw.def.adsTime : -dt / (cw.def.adsTime * 0.8)), 0, 1);
-    const ev = stepMovement(p.move, { ...inp, sprint: inp.sprint && !inp.fire }, dt, this.world, cw.def.moveSpeedMult);
+    const ev = stepMovement(p.move, { ...inp, sprint: inp.sprint && !inp.fire && !busy }, dt, this.world, cw.def.moveSpeedMult * this.gear.speed(p));
     if (ev) this.events.push(ev & MoveEvent.Land ? { t: 'move', id: p.id, ev, ls: Math.round(p.move.landSpeed * 10) / 10 } : { t: 'move', id: p.id, ev });
     if (p.move.sprinting) p.sprintEnd = this.time;
 
@@ -641,6 +701,8 @@ export class Match {
   applyDamage(v: PlayerState, a: PlayerState | null, dmg: number, zone: HitZone, weapon: string, dist: number, from: Vec3, pen: boolean, countHit: boolean): boolean {
     if (!v.alive) return false;
     if (a && this.time < v.protectUntil) return false;
+    const ab = this.gear.absorb(v, dmg, zone === 'head');
+    dmg -= ab;
     v.hp -= dmg;
     v.lastDamageTime = this.time;
     if (a) {
@@ -648,7 +710,7 @@ export class Match {
       a.stats.damage += Math.min(dmg, v.hp + dmg);
       if (countHit) this.bots.get(v.id)?.onDamaged(this, v, a);
     }
-    this.events.push({ t: 'hit', a: a?.id ?? '', v: v.id, dmg, zone, hp: Math.max(0, Math.round(v.hp)), from });
+    this.events.push({ t: 'hit', a: a?.id ?? '', v: v.id, dmg, zone, hp: Math.max(0, Math.round(v.hp)), from, ...(ab ? { ab, ar: v.gear.armor } : {}) });
     if (v.hp > 0) return false;
     this.kill(v, a, weapon, zone === 'head', dist, pen);
     return true;
@@ -665,7 +727,7 @@ export class Match {
     const victimBounty = v.bounty;
     v.stats.streak = 0;
     v.bounty = false;
-    v.lastKiller = k?.id ?? null;
+    v.lastKiller = k && k.id !== v.id ? k.id : null;
     if (v.stats.deathsSinceKill >= 3 && !v.secondWind) {
       v.secondWind = true;
       this.awardMedal(v, 'second_wind');
@@ -719,6 +781,7 @@ export class Match {
       else if (victimStreak >= 3) medals.push('buzzkill');
       if (pen) medals.push('wallbang');
       if (weapon === 'p9') medals.push('pistol');
+      if (weapon === 'frag') medals.push('frag_out');
       // avenger: victim recently killed one of k's teammates
       if (this.mode.teams) {
         for (const o of this.players.values()) {
@@ -757,6 +820,7 @@ export class Match {
       }
       if (this.mode.id === 'ffa') k.stats.score += 0;
     }
+    this.gear.drop(v, this.rand());
     if (this.mode.id === 'kc') {
       const tag: KcTag = { id: this.tagSeq++, pos: { x: v.move.pos.x, y: v.move.pos.y + 0.9, z: v.move.pos.z }, team: v.team, victim: v.id, expires: this.time + 30 };
       this.tags.push(tag);
@@ -927,6 +991,11 @@ export class Match {
     if (len < 0.01) return true;
     const hit = this.world.raycast(a, { x: dx / len, y: dy / len, z: dz / len }, len, BoxFlag.SHOOT_THROUGH | BoxFlag.INVISIBLE);
     return !hit;
+  }
+
+  /** Line of sight that smoke clouds block too (what a bot can see). */
+  sight(a: Vec3, b: Vec3): boolean {
+    return this.los(a, b) && !this.gear.blocks(a, b);
   }
 
   aimDir(p: PlayerState): Vec3 {

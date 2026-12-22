@@ -4,7 +4,7 @@ import {
   WEAPONS, damageAt, shotsToKill, ttkMs, applyAttachments,
   getMap, buildCollision, NavGrid, Match, selectScenario, newProfile, applyMatch, refreshChallenges,
   traceShot, rayPlayer, sanitizeInput, PLAYER_RADIUS, STAND_HEIGHT, OPERATIONS, FACTIONS, botName,
-  buyCosmetic, xpForLevel, MODES, MAP_LIST, RelevanceTracker, spawnClearance, SPAWN_MIN_CLEAR, stairEnds, type GameEvent,
+  buyCosmetic, xpForLevel, MODES, MAP_LIST, RelevanceTracker, BTN_MASK, spawnClearance, SPAWN_MIN_CLEAR, stairEnds, type GameEvent,
 } from '@frontline/game-core';
 
 const DT = 1 / 60;
@@ -384,11 +384,11 @@ describe('net protocol', () => {
   it('sanitizes malicious input', () => {
     expect(sanitizeInput(null)).toBeNull();
     expect(sanitizeInput({ s: 1, f: 'x' })).toBeNull();
-    const i = sanitizeInput({ s: 3, f: 999, r: -999, y: 1, p: 99999, b: 255, w: 7 })!;
+    const i = sanitizeInput({ s: 3, f: 999, r: -999, y: 1, p: 99999, b: 0xfffff, w: 7 })!;
     expect(i.f).toBe(100);
     expect(i.r).toBe(-100);
     expect(i.p).toBe(14500);
-    expect(i.b).toBe(63);
+    expect(i.b).toBe(BTN_MASK); // unknown bits are dropped, every real button stays
     expect(i.w).toBe(0);
   });
   it('mode table is complete', () => {

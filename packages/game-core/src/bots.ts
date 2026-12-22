@@ -3,6 +3,7 @@ import { eyeHeight, ladderPush, Stance } from './movement.js';
 import { LinkType } from './nav.js';
 import type { Match, PlayerState } from './match.js';
 import { targetPoints } from './combat.js';
+import { canTake, MED_IDS, nearestDrop, THROW_IDS, THROW_WINDUP, throwArc, THROWS, type ThrowId } from './gear.js';
 
 export type DifficultyId = 'recruit' | 'regular' | 'veteran' | 'elite' | 'specialist';
 
@@ -93,6 +94,10 @@ export class BotBrain {
   private lastPos: Vec3 = { x: 0, y: 0, z: 0 };
   private jumpUntil = 0;
   private aimHead = false;
+  /** Grenade being thrown: view angles to reach, and the earliest release. */
+  private nade: { item: ThrowId; yaw: number; pitch: number; from: number; until: number } | null = null;
+  private nextNade = 0;
+  private nextGear = 0;
   private lookAround = 0;
 
   constructor(readonly id: string, diff: DifficultyId, seed: number) {
@@ -109,6 +114,9 @@ export class BotBrain {
     this.aimYaw = p.yaw;
     this.aimPitch = 0;
     this.repathAt = m.time;
+    this.nade = null;
+    this.nextNade = m.time + 4 + this.rnd() * 8;
+    this.nextGear = m.time + 1;
   }
 
   onDamaged(m: Match, p: PlayerState, attacker: PlayerState): void {
@@ -127,10 +135,17 @@ export class BotBrain {
     inp.sprint = false;
     inp.crouch = false;
     inp.ads = false;
+    inp.throwing = false;
+    inp.heal = false;
+    inp.equip = false;
+    inp.take = false;
     const eye = m.eyePos(p);
+    // blinded by a flash: sees nothing new and forgets who stood where in view
+    const blind = m.time < p.gear.flashUntil - 0.25;
+    if (blind) for (const mem of this.memory.values()) mem.visible = false;
 
     // ---------------- perception
-    if (m.time >= this.nextPerceive) {
+    if (!blind && m.time >= this.nextPerceive) {
       this.nextPerceive = m.time + 0.12 + this.rnd() * 0.08;
       this.perceive(m, p, eye);
     }
@@ -172,6 +187,9 @@ export class BotBrain {
     if (this.state === 'engage' && p.current === 0 && w.reloading && this.d.aggression > 0.6 && tgt && vdist(tgt.move.pos, p.move.pos) < 12) inp.slot = 1;
     if (this.state !== 'engage' && p.current === 1 && !w.reloading) inp.slot = 0;
     if (p.current === 1 && p.weapons[1]!.mag === 0) inp.slot = 0;
+
+    // ---------------- gear: grenades at a last known position, medicine and plates out of the fight
+    this.useGear(m, p, eye, tgt, tMem);
 
     // ---------------- act
     let moveDir: Vec3 | null = null;
@@ -275,10 +293,41 @@ export class BotBrain {
       desiredPitch = clamp(desiredPitch, -0.6, 0.6);
     }
 
+    // a grenade at the feet: get away from it
+    const flee = this.fleeGrenade(m, p, eye);
+    if (flee) {
+      moveDir = flee;
+      if (!tMem?.visible) {
+        desiredYaw = Math.atan2(flee.x, flee.z);
+        desiredPitch = 0;
+        inp.sprint = true;
+      }
+    }
+    if (blind) {
+      inp.fire = false;
+      inp.sprint = false;
+      desiredYaw += Math.sin(m.time * 5) * 0.6;
+    }
+    const n = this.nade;
+    if (n) {
+      desiredYaw = n.yaw;
+      desiredPitch = n.pitch;
+      moveDir = flee;
+      inp.fire = false;
+      inp.ads = false;
+      const onTarget = Math.abs(wrapAngle(this.aimYaw - n.yaw)) + Math.abs(this.aimPitch - n.pitch) < 0.05;
+      inp.throwing = !(m.time >= n.until && (onTarget || m.time > n.until + 0.6));
+      inp.nade = THROW_IDS.indexOf(n.item);
+      if (!inp.throwing || p.gear.count[n.item] <= 0) {
+        this.nade = null;
+        this.nextNade = m.time + 13 + this.rnd() * 14;
+      }
+    }
+
     // ---------------- aim smoothing
-    const speed = this.state === 'engage' ? this.d.aimSpeed : 4.5;
-    this.aimYaw = dampAngle(this.aimYaw, desiredYaw + (this.state === 'engage' ? this.errYaw : 0), speed, dt);
-    this.aimPitch = this.aimPitch + (desiredPitch + (this.state === 'engage' ? this.errPitch : 0) - this.aimPitch) * (1 - Math.exp(-speed * dt));
+    const speed = n ? 9 : this.state === 'engage' ? this.d.aimSpeed : 4.5;
+    this.aimYaw = dampAngle(this.aimYaw, desiredYaw + (this.state === 'engage' && !n ? this.errYaw : 0), speed, dt);
+    this.aimPitch = this.aimPitch + (desiredPitch + (this.state === 'engage' && !n ? this.errPitch : 0) - this.aimPitch) * (1 - Math.exp(-speed * dt));
     inp.yaw = this.aimYaw;
     inp.pitch = clamp(this.aimPitch, -1.3, 1.3);
 
@@ -338,8 +387,9 @@ export class BotBrain {
       let visible = false;
       if (inFov) {
         const { head, chest } = targetPoints(o.move.pos, o.move.height, o.move.stance === Stance.Prone ? o.yaw : null);
-        visible = m.los(eye, chest) || m.los(eye, head);
-        if (visible) this.aimHead = !m.los(eye, chest) || this.rnd() < this.d.headshot;
+        const chestSeen = m.sight(eye, chest);
+        visible = chestSeen || m.sight(eye, head);
+        if (visible) this.aimHead = !chestSeen || this.rnd() < this.d.headshot;
       }
       if (visible) {
         const wasVisible = mem?.visible;
@@ -387,6 +437,66 @@ export class BotBrain {
       this.memory.set(n.id, { pos: { x: n.pos.x + (this.rnd() - 0.5) * err, y: n.pos.y - 1.5, z: n.pos.z + (this.rnd() - 0.5) * err }, t: m.time, visible: false });
     }
     if (m.noises.length) this.lastNoiseT = m.noises[m.noises.length - 1]!.t;
+  }
+
+  /** Decides on grenades, medicine, plates and pouches (twice a second at most). */
+  private useGear(m: Match, p: PlayerState, eye: Vec3, tgt: PlayerState | undefined, mem: Memory | undefined): void {
+    const inp = p.input;
+    inp.med = -1;
+    if (this.nade || p.gear.ready || p.gear.use || m.time < this.nextGear) return;
+    this.nextGear = m.time + 0.4 + this.rnd() * 0.3;
+    if (p.move.ladder || p.move.zip || p.move.mantle) return;
+    const seesEnemy = !!mem?.visible && this.state === 'engage';
+    if (!seesEnemy) {
+      if (p.hp < 70 && MED_IDS.some((id) => p.gear.count[id] > 0)) {
+        inp.heal = true;
+        return;
+      }
+      if (this.d.cover >= 0.6 && this.state === 'roam' && p.gear.armor <= 25 && p.gear.count.plate > 0) {
+        inp.equip = true;
+        return;
+      }
+    }
+    const pouch = m.gear.drops.length ? nearestDrop(m.gear.drops, p) : null;
+    if (pouch && canTake(p, pouch)) inp.take = true;
+    // grenades: at someone who just went out of sight, or smoke to break off a lost fight
+    if (m.time < this.nextNade || !tgt?.alive || !mem || m.gear.thrown.length >= 3) return;
+    const d = vdist(mem.pos, p.move.pos);
+    let item: ThrowId | null = null;
+    let at = mem.pos;
+    if (this.state === 'search' && !mem.visible && m.time - mem.t < 4 && d > 8 && d < 27 && this.rnd() < this.d.aggression * 0.4) {
+      item = p.gear.count.frag > 0 && !(p.gear.count.flash > 0 && this.rnd() < 0.35) ? 'frag' : p.gear.count.flash > 0 ? 'flash' : null;
+    } else if (this.state === 'retreat' && mem.visible && d > 9 && p.gear.count.smoke > 0 && this.d.cover >= 0.6) {
+      item = 'smoke';
+      at = { x: p.move.pos.x + (mem.pos.x - p.move.pos.x) * 0.4, y: p.move.pos.y, z: p.move.pos.z + (mem.pos.z - p.move.pos.z) * 0.4 };
+    }
+    if (!item) return;
+    if (item === 'frag') for (const o of m.players.values()) if (o.id !== p.id && o.alive && !m.isEnemy(p, o) && vdist(o.move.pos, at) < THROWS.frag.radius) return;
+    // low arc that comes down a little short of the spot (it bounces on)
+    const v = THROWS[item].speed, g = 14;
+    const flat = Math.max(1, Math.hypot(at.x - eye.x, at.z - eye.z) - 1.5), dy = at.y - eye.y;
+    const disc = v ** 4 - g * (g * flat * flat + 2 * dy * v * v);
+    if (disc < 0) return;
+    const yaw = yawTo(eye, at), pitch = clamp(0.12 - Math.atan((v * v - Math.sqrt(disc)) / (g * flat)), -1.2, 1.2);
+    const arc = throwArc(m.world, { ...p, yaw, pitch, move: { ...p.move, vel: { x: 0, y: 0, z: 0 } } }, item, 1.6, 1 / 20);
+    const end = arc[arc.length - 1]!;
+    if (vdist2d(end, at) > 6 || (item !== 'smoke' && vdist(end, p.move.pos) < 7)) {
+      this.nextNade = m.time + 2.5; // something is in the way: try again from elsewhere
+      return;
+    }
+    this.nade = { item, yaw, pitch, from: m.time, until: m.time + THROW_WINDUP + 0.1 + (item === 'frag' ? this.rnd() * this.d.cover * 1.6 : 0) };
+  }
+
+  /** Direction away from a live frag close by, or null. */
+  private fleeGrenade(m: Match, p: PlayerState, eye: Vec3): Vec3 | null {
+    if (this.d.cover < 0.25) return null; // recruits do not notice
+    for (const g of m.gear.thrown) {
+      if (g.kind !== 'frag' || g.fuse > 2.6) continue;
+      const dx = p.move.pos.x - g.pos.x, dz = p.move.pos.z - g.pos.z, d = Math.hypot(dx, dz);
+      if (d > 6.5 || Math.abs(g.pos.y - p.move.pos.y) > 3 || !m.los(eye, { x: g.pos.x, y: g.pos.y + 0.15, z: g.pos.z })) continue;
+      return d > 0.05 ? { x: dx / d, y: 0, z: dz / d } : { x: 1, y: 0, z: 0 };
+    }
+    return null;
   }
 
   /** Teammate callout. */

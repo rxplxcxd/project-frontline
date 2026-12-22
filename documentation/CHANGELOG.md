@@ -4,6 +4,17 @@ All dates 2026-12-18 (first development run) unless noted. Newest first.
 
 ## Unreleased
 
+### Gear: grenades, medicine, armour plates, pouches (game-core)
+- `packages/game-core/src/gear.ts`: frag (cooked while held), smoke (blocks what bots see) and
+  flashbang; bandage, first-aid kit, medical kit, energy drink and painkillers; armour plates that
+  take 40 % of body damage; three kits; a pouch where a player falls. All numbers are in tables.
+- Bots throw frags and flashes at a last known position, cover a retreat with smoke, patch
+  themselves up, run from grenades and are blinded by flashes.
+- Online: the server decides about projectiles, health and pouches, the client predicts its own
+  counts and timers. Protocol version 2.
+- Fixed: the server dropped the inputs for prone and melee, so neither worked online.
+- Fixed: a tap that lasted a single frame could be lost on screens faster than 60 Hz.
+
 ### Level flow, finished
 - [MAP_FLOW_AUDIT.md](MAP_FLOW_AUDIT.md): the 11 points per map with before/now numbers and diagrams.
 - Bots walk the island's terrain, roads and shallow water; 17 island routes from the road network;

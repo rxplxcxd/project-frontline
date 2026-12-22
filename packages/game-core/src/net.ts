@@ -3,9 +3,10 @@
  * Transport: Colyseus room messages (msgpack) – state is sent as compact snapshots,
  * not schema patches, so prediction/interpolation stays fully under our control.
  */
-import type { GameEvent, PlayerInput } from './match.js';
+import { GEAR_WIRE, type Drop, type KitId } from './gear.js';
+import type { GameEvent, PlayerInput, PlayerState } from './match.js';
 
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 /** Server simulation rate (Hz); clients predict at the same fixed step. */
 export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
@@ -21,9 +22,12 @@ export interface NetInput {
   p: number; // pitch *10000
   b: number; // button bitmask
   w: number; // weapon slot
+  g?: number; // selected grenade + 4 * (medical item + 1); left out when both are the default
 }
 
-export const Btn = { JUMP: 1, CROUCH: 2, SPRINT: 4, ADS: 8, FIRE: 16, RELOAD: 32, PRONE: 64, MELEE: 128 } as const;
+export const Btn = { JUMP: 1, CROUCH: 2, SPRINT: 4, ADS: 8, FIRE: 16, RELOAD: 32, PRONE: 64, MELEE: 128, THROW: 256, HEAL: 512, EQUIP: 1024, TAKE: 2048 } as const;
+/** Every button bit there is; anything else in an input frame is dropped. */
+export const BTN_MASK = Object.values(Btn).reduce((a, b) => a | b, 0);
 
 /** Per-player snapshot entry. */
 export interface NetPlayer {
@@ -49,6 +53,23 @@ export interface NetPlayer {
   mt: number; // mantle progress (0 = none)
   /** 1 = on a ladder, 2 = riding a zipline (omitted when neither). */
   lz?: 1 | 2;
+  /** What the hands do besides the weapon: 1 grenade readied, 2 medical item, 3 armour plate (omitted when nothing). */
+  gu?: 1 | 2 | 3;
+  /** Only in the owner's copy: item counts in GEAR_WIRE order, then armour. */
+  gc?: number[];
+}
+
+export function gearAction(p: PlayerState): 0 | 1 | 2 | 3 {
+  return p.gear.ready ? 1 : p.gear.use ? (p.gear.use.item === 'plate' ? 3 : 2) : 0;
+}
+
+export function packGear(p: PlayerState): number[] {
+  return [...GEAR_WIRE.map((id) => p.gear.count[id]), Math.round(p.gear.armor)];
+}
+
+export function unpackGear(p: PlayerState, gc: readonly number[]): void {
+  GEAR_WIRE.forEach((id, i) => (p.gear.count[id] = gc[i] ?? 0));
+  p.gear.armor = gc[GEAR_WIRE.length] ?? 0;
 }
 
 export interface NetSnapshot {
@@ -87,6 +108,8 @@ export interface NetWelcome {
   serverName: string;
   /** Destructible boxes already destroyed when this client joined (indices into map.boxes). */
   destroyed?: number[];
+  /** Pouches lying on the map. */
+  drops?: Drop[];
 }
 
 export interface JoinOptions {
@@ -97,11 +120,13 @@ export interface JoinOptions {
   protocol: number;
   token?: string;
   mode?: string;
+  kit?: KitId;
 }
 
 const q = (v: number, s: number) => Math.round(v * s);
-export function encodeInput(seq: number, fwd: number, right: number, yaw: number, pitch: number, buttons: number, slot: number): NetInput {
-  return { s: seq, f: q(fwd, 100), r: q(right, 100), y: q(yaw, 10000), p: q(pitch, 10000), b: buttons, w: slot };
+export function encodeInput(seq: number, fwd: number, right: number, yaw: number, pitch: number, buttons: number, slot: number, nade = 0, med = -1): NetInput {
+  const g = nade + 4 * (med + 1);
+  return { s: seq, f: q(fwd, 100), r: q(right, 100), y: q(yaw, 10000), p: q(pitch, 10000), b: buttons, w: slot, ...(g ? { g } : {}) };
 }
 
 /** Validates and clamps an untrusted input frame. Returns null if malformed. */
@@ -111,14 +136,16 @@ export function sanitizeInput(raw: unknown): NetInput | null {
   const num = (k: string) => (typeof o[k] === 'number' && Number.isFinite(o[k] as number) ? (o[k] as number) : NaN);
   const s = num('s'), f = num('f'), r = num('r'), y = num('y'), p = num('p'), b = num('b'), w = num('w');
   if ([s, f, r, y, p, b, w].some((v) => Number.isNaN(v))) return null;
+  const g = Math.round(num('g')) || 0;
   return {
     s: Math.floor(s),
     f: Math.max(-100, Math.min(100, Math.round(f))),
     r: Math.max(-100, Math.min(100, Math.round(r))),
     y: Math.round(y) % 62832,
     p: Math.max(-14500, Math.min(14500, Math.round(p))),
-    b: Math.round(b) & 63,
+    b: Math.round(b) & BTN_MASK,
     w: w === 1 ? 1 : 0,
+    ...(g > 0 && g < 24 ? { g } : {}),
   };
 }
 
@@ -137,13 +164,19 @@ export function decodeInput(n: NetInput): PlayerInput {
     reload: (n.b & Btn.RELOAD) !== 0,
     prone: (n.b & Btn.PRONE) !== 0,
     melee: (n.b & Btn.MELEE) !== 0,
+    throwing: (n.b & Btn.THROW) !== 0,
+    heal: (n.b & Btn.HEAL) !== 0,
+    equip: (n.b & Btn.EQUIP) !== 0,
+    take: (n.b & Btn.TAKE) !== 0,
+    nade: Math.min(2, (n.g ?? 0) & 3),
+    med: ((n.g ?? 0) >> 2) - 1,
     slot: n.w,
     seq: n.s,
   };
 }
 
-export function inputButtons(i: { jump: boolean; crouch: boolean; sprint: boolean; ads: boolean; fire: boolean; reload: boolean; prone?: boolean; melee?: boolean }): number {
-  return (i.jump ? Btn.JUMP : 0) | (i.crouch ? Btn.CROUCH : 0) | (i.sprint ? Btn.SPRINT : 0) | (i.ads ? Btn.ADS : 0) | (i.fire ? Btn.FIRE : 0) | (i.reload ? Btn.RELOAD : 0) | (i.prone ? Btn.PRONE : 0) | (i.melee ? Btn.MELEE : 0);
+export function inputButtons(i: { jump: boolean; crouch: boolean; sprint: boolean; ads: boolean; fire: boolean; reload: boolean; prone?: boolean; melee?: boolean; throwing?: boolean; heal?: boolean; equip?: boolean; take?: boolean }): number {
+  return (i.jump ? Btn.JUMP : 0) | (i.crouch ? Btn.CROUCH : 0) | (i.sprint ? Btn.SPRINT : 0) | (i.ads ? Btn.ADS : 0) | (i.fire ? Btn.FIRE : 0) | (i.reload ? Btn.RELOAD : 0) | (i.prone ? Btn.PRONE : 0) | (i.melee ? Btn.MELEE : 0) | (i.throwing ? Btn.THROW : 0) | (i.heal ? Btn.HEAL : 0) | (i.equip ? Btn.EQUIP : 0) | (i.take ? Btn.TAKE : 0);
 }
 
 /** Server-side sanitising of a display name. */

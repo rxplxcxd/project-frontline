@@ -34,5 +34,6 @@ export const MEDALS: Record<string, MedalDef> = {
   deny: { id: 'deny', name: 'Kill Denied', desc: 'Collect a friendly tag', xp: 40, tier: 1 },
   capture: { id: 'capture', name: 'Captured', desc: 'Capture a point', xp: 150, tier: 2 },
   defender: { id: 'defender', name: 'Defender', desc: 'Kill an enemy near a point your team holds', xp: 50, tier: 1 },
+  frag_out: { id: 'frag_out', name: 'Frag Out', desc: 'Kill with a grenade', xp: 50, tier: 1 },
   second_wind: { id: 'second_wind', name: 'Second Wind', desc: 'Tough life – your next kill pays double XP', xp: 0, tier: 1 },
 };

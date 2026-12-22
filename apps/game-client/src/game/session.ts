@@ -2,10 +2,15 @@ import {
   botName,
   DIFFICULTY_IDS,
   getMap,
+  KIT_IDS,
   Match,
+  mergeInput,
   MODES,
   selectScenario,
   type CapturePointState,
+  type Drop,
+  type KitId,
+  type Smoke,
   type CollisionWorld,
   type DifficultyId,
   type GameEvent,
@@ -45,6 +50,9 @@ export interface Session {
   readonly winnerId: string | null;
   readonly tags: KcTag[];
   readonly points: CapturePointState[];
+  /** Pouches on the ground and standing smoke clouds. */
+  readonly drops: readonly Drop[];
+  readonly smokes: readonly Smoke[];
   readonly difficulty: DifficultyId;
   update(dt: number, input: PlayerInput): void;
   drainEvents(): GameEvent[];
@@ -54,7 +62,7 @@ export interface Session {
   renderPos(id: string, out: Vec): Vec;
   /** False while the server withholds a player from this client (relevance culling). */
   isVisible(id: string): boolean;
-  setLoadout(primary: string, secondary: string, loadouts: Record<string, Loadout>): void;
+  setLoadout(primary: string, secondary: string, loadouts: Record<string, Loadout>, kit?: KitId): void;
   netInfo(): { ping: number; loss: number; server: string } | null;
   dispose(): void;
 }
@@ -70,6 +78,7 @@ export interface OfflineOptions {
   loadouts: Record<string, Loadout>;
   seed?: number;
   mixedDifficulty?: boolean;
+  kit?: KitId;
   look?: number;
 }
 
@@ -80,6 +89,8 @@ export class LocalSession implements Session {
   readonly match: Match;
   readonly localId = 'local';
   private acc = 0;
+  /** Input of frames that ran no simulation step (screens above 60 Hz). */
+  private unused: PlayerInput | null = null;
   private prev = new Map<string, Vec>();
   readonly difficulty: DifficultyId;
 
@@ -90,7 +101,7 @@ export class LocalSession implements Session {
     this.difficulty = opts.difficulty;
     this.match = new Match(map, { mapId: opts.mapId, mode: opts.mode, botDifficulty: opts.difficulty, seed, scenario });
     const mode = MODES[opts.mode];
-    this.match.addPlayer({ id: this.localId, name: opts.playerName, team: mode.teams ? 0 : undefined, primary: opts.primary, secondary: opts.secondary, loadouts: opts.loadouts, look: opts.look ?? (seed >>> 3) % 3 });
+    this.match.addPlayer({ id: this.localId, name: opts.playerName, team: mode.teams ? 0 : undefined, primary: opts.primary, secondary: opts.secondary, loadouts: opts.loadouts, look: opts.look ?? (seed >>> 3) % 3, kit: opts.kit });
     const nBots = opts.bots >= 0 ? opts.bots : mode.defaultBots;
     const primaries = ['kv7', 'vx9', 'm12', 'lr50', 'sr3', 'kv7', 'vx9'];
     for (let i = 0; i < nBots; i++) {
@@ -103,6 +114,7 @@ export class LocalSession implements Session {
         primary: primaries[(i + (seed & 7)) % primaries.length],
         secondary: 'p9',
         look: i,
+        kit: KIT_IDS[(i + (seed >>> 5)) % KIT_IDS.length],
       });
     }
     for (const p of this.match.players.values()) this.prev.set(p.id, { ...p.move.pos });
@@ -154,8 +166,17 @@ export class LocalSession implements Session {
     return this.match.points;
   }
 
+  get drops(): readonly Drop[] {
+    return this.match.gear.drops;
+  }
+  get smokes(): readonly Smoke[] {
+    return this.match.gear.smokes;
+  }
+
   update(dt: number, input: PlayerInput): void {
     this.acc += Math.min(dt, 0.1);
+    input = mergeInput(this.unused, input);
+    this.unused = this.acc >= STEP ? null : input;
     let steps = 0;
     while (this.acc >= STEP && steps < 6) {
       for (const p of this.match.players.values()) {
@@ -212,8 +233,8 @@ export class LocalSession implements Session {
   ranking(): PlayerState[] {
     return this.match.ranking();
   }
-  setLoadout(primary: string, secondary: string, loadouts: Record<string, Loadout>): void {
-    this.match.setLoadout(this.localId, primary, secondary, loadouts);
+  setLoadout(primary: string, secondary: string, loadouts: Record<string, Loadout>, kit?: KitId): void {
+    this.match.setLoadout(this.localId, primary, secondary, loadouts, kit);
   }
   netInfo(): null {
     return null;

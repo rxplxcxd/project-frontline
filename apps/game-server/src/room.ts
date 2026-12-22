@@ -13,6 +13,10 @@ import {
   PROTOCOL_VERSION,
   RelevanceTracker,
   sanitizeInput,
+  gearAction,
+  packGear,
+  KIT_IDS,
+  type KitId,
   sanitizeName,
   SECONDARY_IDS,
   SERVER_TICK,
@@ -113,9 +117,9 @@ export class FrontlineRoom extends Room {
     this.onMessage('loadout', (client, msg: unknown) => {
       const h = this.humans.get(client.sessionId);
       if (!h || !msg || typeof msg !== 'object') return;
-      const o = msg as { primary?: unknown; secondary?: unknown; loadouts?: unknown };
+      const o = msg as { primary?: unknown; secondary?: unknown; loadouts?: unknown; kit?: unknown };
       const { primary, secondary, loadouts } = validLoadout(o.primary, o.secondary, o.loadouts);
-      this.match.setLoadout(h.id, primary, secondary, loadouts);
+      this.match.setLoadout(h.id, primary, secondary, loadouts, validKit(o.kit));
     });
     this.setSimulationInterval(() => this.step(), 1000 / SERVER_TICK);
   }
@@ -135,7 +139,7 @@ export class FrontlineRoom extends Room {
     if (this.match.ended && this.humans.size === 0) this.newMatch();
     const { primary, secondary, loadouts } = validLoadout(options?.primary, options?.secondary, options?.loadouts);
     const id = client.sessionId;
-    this.match.addPlayer({ id, name: sanitizeName(options?.name), primary, secondary, loadouts, look: Number(options?.look) | 0 });
+    this.match.addPlayer({ id, name: sanitizeName(options?.name), primary, secondary, loadouts, look: Number(options?.look) | 0, kit: validKit(options?.kit) });
     this.humans.set(id, { client, id, queue: [], lastSeq: 0, credits: 10, rtt: 80, lastMsg: Date.now() });
     this.balanceBots();
     this.broadcastRoster();
@@ -164,6 +168,7 @@ export class FrontlineRoom extends Room {
       time: this.match.time,
       serverName: process.env.SERVER_NAME ?? 'FRONTLINE dedicated',
       ...(this.match.destroyed.length ? { destroyed: [...this.match.destroyed] } : {}),
+      ...(this.match.gear.drops.length ? { drops: this.match.gear.drops.map((d) => ({ ...d })) } : {}),
     };
     client.send('welcome', w);
     client.send('roster', this.roster());
@@ -229,7 +234,7 @@ export class FrontlineRoom extends Room {
         this.newMatch();
         for (const h of keep) {
           const old = names.get(h.id);
-          this.match.addPlayer({ id: h.id, name: old?.name ?? 'Operator', primary: old?.weapons[0]?.id, secondary: old?.weapons[1]?.id, loadouts: old ? { [old.weapons[0]!.id]: old.weapons[0]!.loadout, [old.weapons[1]!.id]: old.weapons[1]!.loadout } : {} });
+          this.match.addPlayer({ id: h.id, name: old?.name ?? 'Operator', primary: old?.weapons[0]?.id, secondary: old?.weapons[1]?.id, loadouts: old ? { [old.weapons[0]!.id]: old.weapons[0]!.loadout, [old.weapons[1]!.id]: old.weapons[1]!.loadout } : {}, kit: old?.kit });
           h.queue.length = 0;
           this.sendWelcome(h.client);
         }
@@ -259,7 +264,8 @@ export class FrontlineRoom extends Room {
       if (!viewer) continue;
       const vis = this.relevance.visibleTo(viewer);
       const players: NetPlayer[] = [];
-      for (const [id, np] of all) if (vis.has(id)) players.push(np);
+      // item counts and armour are the owner's business only
+      for (const [id, np] of all) if (vis.has(id)) players.push(id === h.id ? { ...np, gc: packGear(viewer) } : np);
       this.stats.sentPlayers += players.length;
       this.stats.culledPlayers += all.size - players.length;
       const snap: NetSnapshot = { ...base, players, ev: this.relevance.filterEvents(viewer, this.evBuf, vis) };
@@ -329,7 +335,12 @@ function netPlayer(p: PlayerState): NetPlayer {
     gr: p.move.onGround ? 1 : 0,
     mt: p.move.mantle ? r2(p.move.mantle.t / Math.max(0.01, p.move.mantle.dur)) || 0.01 : 0,
     ...(p.move.zip ? { lz: 2 as const } : p.move.ladder ? { lz: 1 as const } : {}),
+    ...(gearAction(p) ? { gu: gearAction(p) as 1 | 2 | 3 } : {}),
   };
+}
+
+function validKit(k: unknown): KitId {
+  return typeof k === 'string' && (KIT_IDS as readonly string[]).includes(k) ? (k as KitId) : 'assault';
 }
 
 /** Never trust a client loadout: unknown weapons/attachments are dropped. */
