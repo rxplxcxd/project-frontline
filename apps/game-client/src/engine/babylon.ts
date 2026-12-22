@@ -58,7 +58,8 @@ export { BallAndSocketConstraint } from '@babylonjs/core/Physics/v2/physicsConst
 export type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 export type { InstancedMesh } from '@babylonjs/core/Meshes/instancedMesh';
 export type { Light } from '@babylonjs/core/Lights/light';
-export type { Material } from '@babylonjs/core/Materials/material';
+export { Material } from '@babylonjs/core/Materials/material';
+export { MeshoptCompression } from '@babylonjs/core/Meshes/Compression/meshoptCompression';
 export type { Node } from '@babylonjs/core/node';
 export type { Bone } from '@babylonjs/core/Bones/bone';
 export type { Skeleton } from '@babylonjs/core/Bones/skeleton';

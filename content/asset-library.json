@@ -5581,6 +5581,90 @@
    ]
   },
   {
+   "id": "polyhaven:blue_metal_plate",
+   "source": "polyhaven",
+   "title": "Blue Metal Plate",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/blue_metal_plate",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 3425332,
+   "downloads": [
+    {
+     "name": "blue_metal_plate_1k.gltf",
+     "bytes": 2814,
+     "sha256": "947c3a617f428b76f10276896adf02661e1d5d4a10b038b3b0db6e1c976a933d"
+    },
+    {
+     "name": "textures/blue_metal_plate_nor_gl_1k.jpg",
+     "bytes": 238025,
+     "sha256": "970f0273c9e2e3b4fc8338bfd58a28c413b70ac4d1734d9dc8a136724bde56e6"
+    },
+    {
+     "name": "textures/blue_metal_plate_arm_1k.jpg",
+     "bytes": 419910,
+     "sha256": "9321b539fe9cf0136ea04c3405b95ae82383f31c258b9c0e37ff8a1e577b637f"
+    },
+    {
+     "name": "blue_metal_plate.bin",
+     "bytes": 2368660,
+     "sha256": "609c12a1ddecdfcd0172958f49aa87227213d161bad272a7ddff76169dbc9d28"
+    },
+    {
+     "name": "textures/blue_metal_plate_diff_1k.jpg",
+     "bytes": 395923,
+     "sha256": "a0162bffce47d4a35613a12af22571b28c18412dc5805cbb69eac343554ef750"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 3425332,
+   "files": [
+    {
+     "path": "blue_metal_plate_1k.gltf",
+     "bytes": 2814,
+     "sha256": "947c3a617f428b76f10276896adf02661e1d5d4a10b038b3b0db6e1c976a933d"
+    },
+    {
+     "path": "textures/blue_metal_plate_arm_1k.jpg",
+     "bytes": 419910,
+     "sha256": "9321b539fe9cf0136ea04c3405b95ae82383f31c258b9c0e37ff8a1e577b637f"
+    },
+    {
+     "path": "textures/blue_metal_plate_diff_1k.jpg",
+     "bytes": 395923,
+     "sha256": "a0162bffce47d4a35613a12af22571b28c18412dc5805cbb69eac343554ef750"
+    },
+    {
+     "path": "textures/blue_metal_plate_nor_gl_1k.jpg",
+     "bytes": 238025,
+     "sha256": "970f0273c9e2e3b4fc8338bfd58a28c413b70ac4d1734d9dc8a136724bde56e6"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2500,
+    2500
+   ],
+   "category": "metal, industrial",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:coast_sand_01",
    "source": "polyhaven",
    "title": "Coast Sand 01",
@@ -6052,6 +6136,100 @@
    "usedAs": "terrain splat layer (diffuse only) on Meridian Island: apps/game-client/public/assets/textures/terrain/"
   },
   {
+   "id": "polyhaven:hessian_230",
+   "source": "polyhaven",
+   "title": "Hessian 230",
+   "author": "colormass, Rico Cilliers",
+   "url": "https://polyhaven.com/a/hessian_230",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 6755622,
+   "downloads": [
+    {
+     "name": "hessian_230_1k.gltf",
+     "bytes": 3987,
+     "sha256": "6bf95a97ef8b21ffb4df4f21f66fd7c398aee4ff16ded908e319f75814db87d2"
+    },
+    {
+     "name": "textures/hessian_230_spec_ior_1k.jpg",
+     "bytes": 1149626,
+     "sha256": "0eaf01541298b43458bf6977366216810348966044bc5ae943de487559146c64"
+    },
+    {
+     "name": "textures/hessian_230_nor_gl_1k.jpg",
+     "bytes": 1030521,
+     "sha256": "6d5a6d23c880dbaae98477ed33dbd5d7c0eeda910a39319aec2d0014892974aa"
+    },
+    {
+     "name": "textures/hessian_230_diff_1k.jpg",
+     "bytes": 1062404,
+     "sha256": "ef9ac1a0129b6d0f44b6d5beb68db7be7a0adf11e09fe52fd2cdc9370b27d4ba"
+    },
+    {
+     "name": "textures/hessian_230_arm_1k.jpg",
+     "bytes": 1139496,
+     "sha256": "963ba03b3583a9dcc3a10181a9042de63aec019ee1a8a89c8be77d33a2f6b691"
+    },
+    {
+     "name": "hessian_230.bin",
+     "bytes": 2369588,
+     "sha256": "3811df8fce5aba48d13c8be0545b9a9f76738ba5c46bfaf5067da7ee8966adf8"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 4
+   },
+   "unpackedBytes": 6755622,
+   "files": [
+    {
+     "path": "hessian_230_1k.gltf",
+     "bytes": 3987,
+     "sha256": "6bf95a97ef8b21ffb4df4f21f66fd7c398aee4ff16ded908e319f75814db87d2"
+    },
+    {
+     "path": "textures/hessian_230_arm_1k.jpg",
+     "bytes": 1139496,
+     "sha256": "963ba03b3583a9dcc3a10181a9042de63aec019ee1a8a89c8be77d33a2f6b691"
+    },
+    {
+     "path": "textures/hessian_230_diff_1k.jpg",
+     "bytes": 1062404,
+     "sha256": "ef9ac1a0129b6d0f44b6d5beb68db7be7a0adf11e09fe52fd2cdc9370b27d4ba"
+    },
+    {
+     "path": "textures/hessian_230_nor_gl_1k.jpg",
+     "bytes": 1030521,
+     "sha256": "6d5a6d23c880dbaae98477ed33dbd5d7c0eeda910a39319aec2d0014892974aa"
+    },
+    {
+     "path": "textures/hessian_230_spec_ior_1k.jpg",
+     "bytes": 1149626,
+     "sha256": "0eaf01541298b43458bf6977366216810348966044bc5ae943de487559146c64"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    268.7538661074732,
+    267.1999931335449
+   ],
+   "category": "fabric, hessian",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:leafy_grass",
    "source": "polyhaven",
    "title": "Leafy Grass",
@@ -6135,6 +6313,90 @@
    "category": "outdoor, floor",
    "status": "integrated",
    "usedAs": "terrain splat layer (diffuse only) on Meridian Island: apps/game-client/public/assets/textures/terrain/"
+  },
+  {
+   "id": "polyhaven:leather_white",
+   "source": "polyhaven",
+   "title": "Leather White",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/leather_white",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4446125,
+   "downloads": [
+    {
+     "name": "leather_white_1k.gltf",
+     "bytes": 2714,
+     "sha256": "8d38576c652831ffddd87a7d58658186c8f2fc6434e37e38ab8b68efe5ef1a1e"
+    },
+    {
+     "name": "textures/leather_white_nor_gl_1k.jpg",
+     "bytes": 670610,
+     "sha256": "51bdac4b76da70dc54c288cffea4ecaf837ebb6ed9264664bf5c9a1fc79aa074"
+    },
+    {
+     "name": "textures/leather_white_diff_1k.jpg",
+     "bytes": 728363,
+     "sha256": "4d916dfe89c9d2b88bf52e0c70c6a9798a5c29c8c2fcb6ba1ab7b7ded9ef3ed5"
+    },
+    {
+     "name": "textures/leather_white_rough_1k.jpg",
+     "bytes": 675426,
+     "sha256": "dbae1aeb5f9a2a46f7fe758f38811beb6a109021848462032d9a3cd63f187a66"
+    },
+    {
+     "name": "leather_white.bin",
+     "bytes": 2369012,
+     "sha256": "93f11fb16588c30f48ad50da6e4432b063b00fbc09c2f26e5914b60aecad3f67"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4446125,
+   "files": [
+    {
+     "path": "leather_white_1k.gltf",
+     "bytes": 2714,
+     "sha256": "8d38576c652831ffddd87a7d58658186c8f2fc6434e37e38ab8b68efe5ef1a1e"
+    },
+    {
+     "path": "textures/leather_white_diff_1k.jpg",
+     "bytes": 728363,
+     "sha256": "4d916dfe89c9d2b88bf52e0c70c6a9798a5c29c8c2fcb6ba1ab7b7ded9ef3ed5"
+    },
+    {
+     "path": "textures/leather_white_nor_gl_1k.jpg",
+     "bytes": 670610,
+     "sha256": "51bdac4b76da70dc54c288cffea4ecaf837ebb6ed9264664bf5c9a1fc79aa074"
+    },
+    {
+     "path": "textures/leather_white_rough_1k.jpg",
+     "bytes": 675426,
+     "sha256": "dbae1aeb5f9a2a46f7fe758f38811beb6a109021848462032d9a3cd63f187a66"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    300.00001192092896,
+    300.00001192092896
+   ],
+   "category": "fabric, leather",
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:metal_plate",
@@ -6235,6 +6497,164 @@
    "reason": "Diamond plate reads well but needs a dedicated 'tread plate' material slot (stairs, flatcar decks)"
   },
   {
+   "id": "polyhaven:metal_plate_02",
+   "source": "polyhaven",
+   "title": "Metal Plate 02",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/metal_plate_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4257106,
+   "downloads": [
+    {
+     "name": "metal_plate_02_1k.gltf",
+     "bytes": 2786,
+     "sha256": "1019f17f67953a46cfd834af51bbbd7fe78adf56fac3a7320cc0c1f5cc1d3b04"
+    },
+    {
+     "name": "textures/metal_plate_02_nor_gl_1k.jpg",
+     "bytes": 183264,
+     "sha256": "58736fbb8aa4fc6690cf8152b174db65caf22a766375b625fb0087e1bc955bc7"
+    },
+    {
+     "name": "textures/metal_plate_02_diff_1k.jpg",
+     "bytes": 625917,
+     "sha256": "6e80877d0e9d5973d96298c6091df7ace906b0a6760afc4f3592e4855f3f1d4c"
+    },
+    {
+     "name": "textures/metal_plate_02_arm_1k.jpg",
+     "bytes": 1075839,
+     "sha256": "e099a8385d53f4a515b7e0ce94f85d88657fcac49c23979474f5394b22dd550b"
+    },
+    {
+     "name": "metal_plate_02.bin",
+     "bytes": 2369300,
+     "sha256": "283f3d86d8e9d9fb0e144723c94f99a9cc9032d14bf646dc497456c8162b4487"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4257106,
+   "files": [
+    {
+     "path": "metal_plate_02_1k.gltf",
+     "bytes": 2786,
+     "sha256": "1019f17f67953a46cfd834af51bbbd7fe78adf56fac3a7320cc0c1f5cc1d3b04"
+    },
+    {
+     "path": "textures/metal_plate_02_arm_1k.jpg",
+     "bytes": 1075839,
+     "sha256": "e099a8385d53f4a515b7e0ce94f85d88657fcac49c23979474f5394b22dd550b"
+    },
+    {
+     "path": "textures/metal_plate_02_diff_1k.jpg",
+     "bytes": 625917,
+     "sha256": "6e80877d0e9d5973d96298c6091df7ace906b0a6760afc4f3592e4855f3f1d4c"
+    },
+    {
+     "path": "textures/metal_plate_02_nor_gl_1k.jpg",
+     "bytes": 183264,
+     "sha256": "58736fbb8aa4fc6690cf8152b174db65caf22a766375b625fb0087e1bc955bc7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "man made, metal",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:oak_veneer_01",
+   "source": "polyhaven",
+   "title": "Oak Veneer 01",
+   "author": "Jenelle van Heerden",
+   "url": "https://polyhaven.com/a/oak_veneer_01",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 3995600,
+   "downloads": [
+    {
+     "name": "oak_veneer_01_1k.gltf",
+     "bytes": 2551,
+     "sha256": "7359a3775018abf3461931a52ad79a6e1a060762299ebafbfb2046fca34b74ab"
+    },
+    {
+     "name": "oak_veneer_01.bin",
+     "bytes": 2368628,
+     "sha256": "f670c46a4e475989bf4719bd6273647c99d9a28b06a04d597649fc3484657546"
+    },
+    {
+     "name": "textures/oak_veneer_01_diff_1k.jpg",
+     "bytes": 641756,
+     "sha256": "c14681f72f59f17bff568cae7a837641443b607b899f0c279cd64a5638f877a7"
+    },
+    {
+     "name": "textures/oak_veneer_01_arm_1k.jpg",
+     "bytes": 982665,
+     "sha256": "8bf4f36a9ba1d5377a2fa5273a2a0763775afe511b50293d71b159d15576cf1e"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 2
+   },
+   "unpackedBytes": 3995600,
+   "files": [
+    {
+     "path": "oak_veneer_01_1k.gltf",
+     "bytes": 2551,
+     "sha256": "7359a3775018abf3461931a52ad79a6e1a060762299ebafbfb2046fca34b74ab"
+    },
+    {
+     "path": "textures/oak_veneer_01_arm_1k.jpg",
+     "bytes": 982665,
+     "sha256": "8bf4f36a9ba1d5377a2fa5273a2a0763775afe511b50293d71b159d15576cf1e"
+    },
+    {
+     "path": "textures/oak_veneer_01_diff_1k.jpg",
+     "bytes": 641756,
+     "sha256": "c14681f72f59f17bff568cae7a837641443b607b899f0c279cd64a5638f877a7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1830.0000429153442,
+    1830.0000429153442
+   ],
+   "category": "wood, raw wood, natural",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:painted_metal_shutter",
    "source": "polyhaven",
    "title": "Painted Metal Shutter",
@@ -6331,6 +6751,90 @@
     }
    ],
    "reason": "Shutter pattern needs its own door/shutter mesh; planned for Meridian Island storefronts"
+  },
+  {
+   "id": "polyhaven:painted_plaster_wall",
+   "source": "polyhaven",
+   "title": "Painted Plaster Wall",
+   "author": "Amal Kumar",
+   "url": "https://polyhaven.com/a/painted_plaster_wall",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4471397,
+   "downloads": [
+    {
+     "name": "painted_plaster_wall_1k.gltf",
+     "bytes": 2845,
+     "sha256": "6e12fc6512192d3030263c8c19d34444b23b15384708622292a94fdd8b06c4e0"
+    },
+    {
+     "name": "painted_plaster_wall.bin",
+     "bytes": 2370260,
+     "sha256": "8742393f59510179e68f2d1163596f31c94d806bd26c9399070230c9383a2f60"
+    },
+    {
+     "name": "textures/painted_plaster_wall_nor_gl_1k.jpg",
+     "bytes": 900461,
+     "sha256": "8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d"
+    },
+    {
+     "name": "textures/painted_plaster_wall_arm_1k.jpg",
+     "bytes": 511105,
+     "sha256": "2f13ed444e3e8f13087bca0890969d30795ed074bcfb11737d1ad6f5f0b53992"
+    },
+    {
+     "name": "textures/painted_plaster_wall_diff_1k.jpg",
+     "bytes": 686726,
+     "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4471397,
+   "files": [
+    {
+     "path": "painted_plaster_wall_1k.gltf",
+     "bytes": 2845,
+     "sha256": "6e12fc6512192d3030263c8c19d34444b23b15384708622292a94fdd8b06c4e0"
+    },
+    {
+     "path": "textures/painted_plaster_wall_arm_1k.jpg",
+     "bytes": 511105,
+     "sha256": "2f13ed444e3e8f13087bca0890969d30795ed074bcfb11737d1ad6f5f0b53992"
+    },
+    {
+     "path": "textures/painted_plaster_wall_diff_1k.jpg",
+     "bytes": 686726,
+     "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c"
+    },
+    {
+     "path": "textures/painted_plaster_wall_nor_gl_1k.jpg",
+     "bytes": 900461,
+     "sha256": "8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "wall, plaster-concrete, outdoor",
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:red_brick_03",
@@ -6636,6 +7140,90 @@
    ]
   },
   {
+   "id": "polyhaven:rusty_metal_04",
+   "source": "polyhaven",
+   "title": "Rusty Metal 04",
+   "author": "Amal Kumar",
+   "url": "https://polyhaven.com/a/rusty_metal_04",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4995214,
+   "downloads": [
+    {
+     "name": "rusty_metal_04_1k.gltf",
+     "bytes": 2789,
+     "sha256": "f047919568377e7ba383f3dff524b8e740e01de5b116540421d5a595203304aa"
+    },
+    {
+     "name": "textures/rusty_metal_04_nor_gl_1k.jpg",
+     "bytes": 896980,
+     "sha256": "9c432bee334e65e73ff0b20676dd3f0efbed3f91d261a13dc03b9c8c1a4f4eec"
+    },
+    {
+     "name": "textures/rusty_metal_04_diff_1k.jpg",
+     "bytes": 938338,
+     "sha256": "37c6757c5b6b2229f61423c7e5013f970e4dafb48070d35f53ed6d08958ed288"
+    },
+    {
+     "name": "textures/rusty_metal_04_arm_1k.jpg",
+     "bytes": 787679,
+     "sha256": "b040e35ed5e885d04b465761782a5d0ebd241175f562821f8fba35a12dccb789"
+    },
+    {
+     "name": "rusty_metal_04.bin",
+     "bytes": 2369428,
+     "sha256": "600d7e135db06b7e343b71b287d004924a249866513a726491985ead13acda5c"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4995214,
+   "files": [
+    {
+     "path": "rusty_metal_04_1k.gltf",
+     "bytes": 2789,
+     "sha256": "f047919568377e7ba383f3dff524b8e740e01de5b116540421d5a595203304aa"
+    },
+    {
+     "path": "textures/rusty_metal_04_arm_1k.jpg",
+     "bytes": 787679,
+     "sha256": "b040e35ed5e885d04b465761782a5d0ebd241175f562821f8fba35a12dccb789"
+    },
+    {
+     "path": "textures/rusty_metal_04_diff_1k.jpg",
+     "bytes": 938338,
+     "sha256": "37c6757c5b6b2229f61423c7e5013f970e4dafb48070d35f53ed6d08958ed288"
+    },
+    {
+     "path": "textures/rusty_metal_04_nor_gl_1k.jpg",
+     "bytes": 896980,
+     "sha256": "9c432bee334e65e73ff0b20676dd3f0efbed3f91d261a13dc03b9c8c1a4f4eec"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "man made, metal",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:weathered_brown_planks",
    "source": "polyhaven",
    "title": "Weathered Brown Planks",
@@ -6735,6 +7323,90 @@
    "usedIn": [
     "apps/game-client/public/assets/textures/crate/"
    ]
+  },
+  {
+   "id": "polyhaven:weathered_pvc_tank",
+   "source": "polyhaven",
+   "title": "Weathered Pvc Tank",
+   "author": "Amal Kumar",
+   "url": "https://polyhaven.com/a/weathered_pvc_tank",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 3756588,
+   "downloads": [
+    {
+     "name": "weathered_pvc_tank_1k.gltf",
+     "bytes": 2834,
+     "sha256": "3370547b2bab5ce8795c29bd5c42b8aaddae666004d838f05679f997fa2b9a5d"
+    },
+    {
+     "name": "textures/weathered_pvc_tank_nor_gl_1k.jpg",
+     "bytes": 487219,
+     "sha256": "c851714fc6fc44cddea2e60e435f1fa71af2752100c07a76c46850b6e6c35154"
+    },
+    {
+     "name": "textures/weathered_pvc_tank_diff_1k.jpg",
+     "bytes": 545780,
+     "sha256": "051406ef9ffca8f4c0170fa70de74e4747f7629d745d36fad840d96b9b2b3b0f"
+    },
+    {
+     "name": "textures/weathered_pvc_tank_arm_1k.jpg",
+     "bytes": 350303,
+     "sha256": "6b358d1fc364418354a978694b5bcf0fd79da8d47079cbc41500d4eca5c964da"
+    },
+    {
+     "name": "weathered_pvc_tank.bin",
+     "bytes": 2370452,
+     "sha256": "e121ed03259297ed2fd099e735237087d3c23aeda6e292d0027b456afc18601f"
+    }
+   ],
+   "counts": {
+    ".jpg": 3,
+    ".bin": 1,
+    ".gltf": 1
+   },
+   "unpackedBytes": 3756588,
+   "files": [
+    {
+     "path": "textures/weathered_pvc_tank_arm_1k.jpg",
+     "bytes": 350303,
+     "sha256": "6b358d1fc364418354a978694b5bcf0fd79da8d47079cbc41500d4eca5c964da"
+    },
+    {
+     "path": "textures/weathered_pvc_tank_diff_1k.jpg",
+     "bytes": 545780,
+     "sha256": "051406ef9ffca8f4c0170fa70de74e4747f7629d745d36fad840d96b9b2b3b0f"
+    },
+    {
+     "path": "textures/weathered_pvc_tank_nor_gl_1k.jpg",
+     "bytes": 487219,
+     "sha256": "c851714fc6fc44cddea2e60e435f1fa71af2752100c07a76c46850b6e6c35154"
+    },
+    {
+     "path": "weathered_pvc_tank_1k.gltf",
+     "bytes": 2834,
+     "sha256": "3370547b2bab5ce8795c29bd5c42b8aaddae666004d838f05679f997fa2b9a5d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    985.4300022125244,
+    985.433042049408
+   ],
+   "category": "man made, dirty",
+   "status": "downloaded"
   },
   {
    "id": "sketchfab:419ed247481e447095305cd99e8f4a63",
@@ -9646,5 +10318,5 @@
    "reason": "CC0 (Readme). Downloaded and checked; the bindings screen uses text key labels for now. Brand logo and PlayStation-shape images are not to be used."
   }
  ],
- "updated": "2026-12-19"
+ "updated": "2026-12-22"
 }

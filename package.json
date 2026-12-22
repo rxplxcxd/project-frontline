@@ -29,6 +29,11 @@
     "test:weaponfx": "node tests/browser/weaponfx.mjs"
   },
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6",
     "typescript": "~5.9.3",
     "vitest": "^4.0.0"
   },
