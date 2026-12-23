@@ -18,6 +18,19 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-23 (0.9.2: a clear view through every sight)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 235 / 235 in 20 files, 19 / 19 |
+| `tests/unit/sights.test.ts` (every weapon x every sight x every muzzle device, three screen formats, three fields of view) | ✅ the window of the sight is free, the mark or post stands on the line of fire, nothing of the weapon is nearer to the eye than the camera can draw |
+| smoke, touch, controls, tracers, brand | ✅ 28 / 28 (478 s), 50 / 50 (446 s), 16 / 16 (369 s), 7 / 7, 11 / 11 |
+| camera, weaponfx, island, audio | ✅ 16 / 16 (389 s), 7 / 7, 20 / 20, 11 / 11 |
+| `node tests/browser/online.mjs` | ✅ 13 / 13, run alone on the machine. A first run while Blender was rendering beside it did not get past joining (30 s limit) |
+| Pictures of all sights at Ultra and at "mobile-balanced", in the hand and in the gunsmith (`tools/look/sights.mjs`) | ✅ looked at; the place of the owner's screenshot was taken again |
+
+Not measured: real phones.
+
 ## Run of 2026-12-23 (0.9.1: harbour behind Dead Freight, draw calls)
 
 | Check | Result |

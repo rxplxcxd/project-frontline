@@ -12,59 +12,138 @@ there must be a test, a measurement or a reproducible manual check, named in the
 terrain and asset defects · P2 visuals · P3 loot and inventory · P4 audio · P5 the
 1,500-asset target. P0 marks hard rules (licences, secrets, costs) that always apply.
 
-## Development phases (directives of 2026-12-21 and 2026-12-22)
+## Development phases (directives of 2026-12-21, 2026-12-22 and 2026-12-23)
 
-The owner asked for five statuses here. **1** not started · **2** in development · **3** technically
-implemented · **4** tested · **5** complete. "Tested" means automated tests and pictures from the
-running game; "complete" means nothing of the requirement is left open.
+Statuses as the owner defined them: **Not started** · **In progress** · **Awaiting verification**
+(implemented, but not yet checked where it matters) · **Verified** (tests, pictures or measurements from the
+running game, nothing left open) · **Blocked** (what is missing stands in the last column). Something that
+works but still has open parts counts as *in progress*.
+
+Order of work: stages A to H of the directive of 2026-12-23 first, then the phases of 2026-12-21
+([ROADMAP.md](ROADMAP.md)). Maps: [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
+
+### Stage A: finish what was begun
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| S1 | A free view through the sights of every weapon with every attachment (message of 2026-12-22) | **Verified** | version 0.9.2: `sights.test.ts` goes through all combinations, pictures with `tools/look/sights.mjs` | – |
+| S2 | Every new requirement in the tracker, nothing dropped | **Verified** | this section, ROADMAP.md, MAP_PRODUCTION_TRACKER.md | – |
+
+### Stage B: stability
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| B1 | The large map loads reliably; crash cause found by measuring, not guessed | **In progress** | loading path read, measuring tool `tools/look/memory.mjs` | measurements, cause, fix |
+| B2 | Loading in parts: streaming, chunks, unloading, detail levels, budgets per platform | **In progress** | furniture is streamed (`libraryRenderer.ts`), far parts are hidden | everything else is built at once |
+| B3 | Loading screen: real progress, errors in plain words, retry, time limits, no early start | **In progress** | briefing card with real steps, returns to the menu on failure | retry, reasons, recovery after a crash |
+| B4 | Tests: first load, spawning, long ways, long sessions, back to the menu, loading again and again | **Not started** | – | all |
+| B5 | The whole display is used, no bar at the bottom of the installed app, safe areas, turning the device | **In progress** | cause found (iOS lays the page out one status bar too short), one measured size for everything (`core/viewport.ts`) | tests, publishing, a look on the owner's iPhone |
+
+### Stage C: weapon handling
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| C1 | Cold: hands tremble slowly more, depending on temperature, time, clothing, inside or outside, weather; recovers in warmth | **Not started** | – | all |
+| C2 | Stress: from fire, hits, near misses, explosions, long fights, low health; fades in safety; apart from exhaustion | **Not started** | – | all |
+| C3 | Under real stress a reload can go wrong for about half a second: rare, visible, audible, fair, configurable, off in competitive play | **Not started** | – | all |
+| C4 | One model of weapon handling for mass, camera, movement, inertia, cold, stress, recoil, breath, aiming, condition | **In progress** | sway, bob, inertia and recoil exist in `viewmodel.ts` as separate springs | one model with settings |
+
+### Stage D: animations
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| A1 | Reloads: hand reaches, grips a real magazine, seats it in the real well, lets go; own for every weapon, tactical and empty differ | **Not started** | the weapon rolls away and the magazine sinks (0.9.2) | all |
+| A2 | Melee strike with the weapon that looks and feels heavy | **Not started** | simple swing today | all |
+| A3 | Armour plate: reach, grab a real plate, bring it to the carrier, insert | **Not started** | – | all |
+| A4 | Bandage wound around the arm in step with the healing; own handling for every medicine | **Not started** | – | all |
+| A5 | First and third person, transitions, interruption, in step online | **In progress** | third-person clips, two-hand grip | upper body actions for others to see |
+
+### Stage E: sound
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| T1 | 500 to 1,000 licensed recordings with source, licence, category, use | **In progress** | 24 packs, 169 clips in the game | several hundred more, catalogue |
+| T2 | Steps by surface and wetness, combinations (puddle on grating is not puddle on concrete) | **Not started** | synthesized steps | all |
+| T3 | Layered gun sounds per weapon, suppressed ones of their own, variation, distance, no machine-gun effect of equal samples | **Not started** | synthesized shots | all |
+| T4 | Direction, distance, occlusion by walls and material, rooms, rays with caching | **In progress** | positions, HRTF, zone reverb | occlusion, propagation |
+| T5 | Echo and reverb of each map's own | **In progress** | reverb per zone | reflections, per map |
+| T6 | Explosions and destruction in layers and variations | **Verified** | recorded clips per material and size, `world-sounds.test.ts`, `test:audio` | – |
+| T7 | Central sound events with profiles, no playback logic scattered | **Not started** | – | all |
+| T8 | No robotic sounds in normal play | **In progress** | world sounds recorded | steps, weapons, reloads, gear, ambience |
+| T9 | Pooling, voice priority, streaming, phones, stress test | **In progress** | voice limits | streaming, stress test |
+
+### Stage F: optics
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| O1 | Close range: red dot, holographic, open and enclosed reflex, pistol optics | **In progress** | red dot, holo, micro reflex with lit marks along the line of fire | more kinds |
+| O2 | 2x, 3x, 4x, combat optics; 1–4x, 1–6x, 1–8x; 4–12x, 6–18x | **In progress** | 3x prism, sniper scope | all variable ones |
+| O3 | Only the picture inside the optic is magnified | **Not started** | the field of view of the whole screen changes | all |
+| O4 | Own eye relief and position for every optic | **Verified** | `sightLine.ts`, `sights.test.ts` | new optics |
+| O5 | Changing magnification in steps and smoothly, on every device | **Not started** | – | all |
+| O6 | Reticles: patterns, colour, brightness, scale | **In progress** | five colours, own drawing per optic | patterns, brightness |
+| O7 | Thermal (white hot, black hot) and night vision (green, white), expensive | **Not started** | – | all |
+| O8 | Flip-to-side magnifiers, hybrid sights | **Not started** | – | all |
+| O9 | Attachment screen: preview, slots, compatibility, magnification, reticle, unlocks, prices, loadouts | **In progress** | gunsmith with preview, slots, locks | the rest |
+
+### Stage G: maps
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| P1 | Ten completely different maps in about four versions each | **In progress** | two arenas and the island playable; concepts for all ten in the tracker | eight maps |
+| P2 | One mechanic of its own per map with a purpose, learnable, decided by the server | **Not started** | concepts | all |
+| P3 | Things to use and discover | **Not started** | concepts | all |
+| P4 | Stronger storm on Blackwater: wind, rain, waves, sound, sight | **In progress** | rain, lightning, waves, fog | gusts, spray, foam, big wave |
+| P5 | Sound identity per map | **Not started** | – | with stage E |
+
+### Stage H: accounts
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| U1 | Google, e-mail and password, registration, login, logout, staying logged in, password recovery, errors | **Not started** | web configuration received | all; the owner has to switch the providers on and allow the domain |
+| U2 | Profile with level, experience, credits, statistics, inventory, loadouts, settings, history in Firestore | **Not started** | local profile exists | all |
+| U3 | Security rules, important changes checked by a trusted side, no secrets in the client | **Not started** | – | all; Cloud Functions would need a paid plan and therefore the owner's consent |
+| U4 | The same identity in matches, sessions and on every device; the game server stays in charge of the match | **Not started** | – | all |
 
 ### Phase 1: universal destruction
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| D1 | One system for all maps, automatic on future maps, no per-map code | **5** | `game-core/src/destruction/`, runs on both arenas and the island without a line of map code | – |
-| D2 | Material profiles: density, weight, hardness, stability, fracture strength, resistance to blast and penetration, elasticity, breaking behaviour, behaviour per weapon | **5** | `materials.ts`, 19 materials; `destruction.test.ts` | – |
-| D3 | Light, medium and heavy materials react differently; concrete never like a fence | **5** | tests per tier (magazine against planks, frag against brick, rocket against concrete) | – |
-| D4 | Breakage per material: shards, splinters, torn metal, loose rope ends, falling trees, cracks, dust, debris | **4** | `engine/wreck/`, `wreck.test.ts`, pictures of every wall kind on three maps | realistic island trees (G3) |
-| D5 | Furniture tips, breaks, is thrown; buildings collapse without support; vehicles become wrecks | **4** | `destruction.test.ts`, pictures | thick steel columns need more than one charge |
-| D6 | Changes play: sight lines, cover, entrances, blocked ways; main routes stay open | **5** | heaps on routes ≤ 0.45 m, bots replan; `destruction.test.ts`, flow test after shelling | – |
-| D7 | Server decides, same for all, late joiners included | **5** | protocol 3, `NetWelcome.broken`, `test:mp` | – |
-| D8 | Performance: pooling, distance rules, limited debris, per profile | **3** | limits per quality profile, panel work in time slices | no measurements on real phones |
-| D9 | Weapons for heavy walls: rocket launcher, grenade launcher, charge | **2** | explosions defined and tested; models in the library | the weapons themselves (next) |
-| D10 | Matching sounds for hits, breakage, debris, blasts | **4** | 169 recorded CC0 clips, `world-sounds.test.ts`, `test:audio` | – |
+| D1 | One system for all maps, automatic on future maps, no per-map code | **Verified** | `game-core/src/destruction/`, runs on both arenas and the island without a line of map code | – |
+| D2 | Material profiles: density, weight, hardness, stability, fracture strength, resistance to blast and penetration, elasticity, breaking behaviour, behaviour per weapon | **Verified** | `materials.ts`, 19 materials; `destruction.test.ts` | – |
+| D3 | Light, medium and heavy materials react differently; concrete never like a fence | **Verified** | tests per tier (magazine against planks, frag against brick, rocket against concrete) | – |
+| D4 | Breakage per material: shards, splinters, torn metal, loose rope ends, falling trees, cracks, dust, debris | **In progress** | `engine/wreck/`, `wreck.test.ts`, pictures of every wall kind on three maps | realistic island trees (G3) |
+| D5 | Furniture tips, breaks, is thrown; buildings collapse without support; vehicles become wrecks | **In progress** | `destruction.test.ts`, pictures | thick steel columns need more than one charge |
+| D6 | Changes play: sight lines, cover, entrances, blocked ways; main routes stay open | **Verified** | heaps on routes ≤ 0.45 m, bots replan; `destruction.test.ts`, flow test after shelling | – |
+| D7 | Server decides, same for all, late joiners included | **Verified** | protocol 3, `NetWelcome.broken`, `test:mp` | – |
+| D8 | Performance: pooling, distance rules, limited debris, per profile | **Awaiting verification** | limits per quality profile, panel work in time slices | measurements on real phones |
+| D9 | Weapons for heavy walls: rocket launcher, grenade launcher, charge | **In progress** | explosions defined and tested; both launchers modelled as drafts; built with stage D, because their reloads need the new hands | the weapons themselves |
+| D10 | Matching sounds for hits, breakage, debris, blasts | **Verified** | 169 recorded CC0 clips, `world-sounds.test.ts`, `test:audio` | – |
 
 ### Phase 2: Battle Royale on Meridian Island
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| E1 | Plane with random course, jump when the player decides, parachute with steering, landing, cutting the chute; touch, keyboard, controller | **1** | aircraft and parachute models accepted | all |
-| E2 | Up to 49 bots that land, loot, choose weapons, search buildings, use cover, heal, use plates, follow the zone, fight each other | **1** | arena bots fight, heal, use plates and grenades; island navigation grid exists | the island part |
-| E3 | Loot and inventory: all weapon classes, attachments, medicine, ammunition, backpacks, gear as visible 3D models; rarities, tables per place | **1** | loot spots on the island, medicine and grenades in the game | all else |
-| E4 | Zone: random circles, phases, timer, warnings, rising damage, minimap and world map, in step for all | **1** | map screen, zone design in the map bible | all |
-| E5 | Whole flow from lobby to result screen with statistics | **1** | – | all |
+| E1 | Plane with random course, jump when the player decides, parachute with steering, landing, cutting the chute; touch, keyboard, controller | **Not started** | aircraft and parachute models accepted | all |
+| E2 | Up to 49 bots that land, loot, choose weapons, search buildings, use cover, heal, use plates, follow the zone, fight each other | **Not started** | arena bots fight, heal, use plates and grenades; island navigation grid exists | the island part |
+| E3 | Loot and inventory: all weapon classes, attachments, medicine, ammunition, backpacks, gear as visible 3D models; rarities, tables per place | **Not started** | loot spots on the island, medicine and grenades in the game | all else |
+| E4 | Zone: random circles, phases, timer, warnings, rising damage, minimap and world map, in step for all | **Not started** | map screen, zone design in the map bible | all |
+| E5 | Whole flow from lobby to result screen with statistics | **Not started** | – | all |
 
 ### Phase 3: more maps, map quality
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| F1 | Deepwater: maritime industrial plant | **1** | listed as planned | all |
-| F2 | High Stakes: own architecture and atmosphere | **1** | listed as planned | all |
-| F3 | Sunfall: own landscape and light | **1** | listed as planned | all |
-| F4 | Cold Storage: cold materials, light, fog, industrial interiors | **1** | listed as planned | all |
-| F5 | Routes, flanks, heights, spawns checked by criteria on every map | **5** (existing maps) | `flow.test.ts`, MAP_FLOW_AUDIT.md | new maps |
-| F6 | Runs on iPhones, weak PCs and strong desktops with scalable profiles | **3** | six profiles | real devices |
+| F1 | Deepwater: maritime industrial plant | **Not started** | concept | all |
+| F2 | High Stakes: own architecture and atmosphere | **Not started** | concept | all |
+| F3 | Sunfall: own landscape and light | **Not started** | concept | all |
+| F4 | Cold Storage: cold materials, light, fog, industrial interiors | **Not started** | concept | all |
+| F5 | Routes, flanks, heights, spawns checked by criteria on every map | **Verified** (existing maps) | `flow.test.ts`, MAP_FLOW_AUDIT.md | new maps |
+| F6 | Runs on iPhones, weak PCs and strong desktops with scalable profiles | **Awaiting verification** | six profiles | real devices |
 
 ### Phase 4: servers
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| H1 | Comparison of free tiers, VPS, game hosting, serverless for 50 players per match with costs, and a concrete proposal | **1** | – | all; nothing is booked without the owner |
+| H1 | Comparison of free tiers, VPS, game hosting, serverless for 50 players per match with costs, and a concrete proposal | **Not started** | – | all; nothing is booked without the owner |
 
 ### Graphics (directive of 2026-12-22)
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| G1 | Interiors: varied light with real sources, enough to play by, enemies recognisable in the dark | **4** (arenas) | baked light and lamps; walk through every place: 0 % of the views too dark, opponents visible in 98.7 to 100 % | island offices between lamps, more variety per room |
-| G2 | Interiors with purpose and character: cables, pipes, plant, furniture, stock, signs, floors and walls | **2** | arenas and 1,409 island rooms furnished from the library | hold and cabins sparse, more individual rooms |
-| G3 | Outdoors: more detail and individual objects | **2** | plant, cables, signs, vehicles, stock on both arenas | far cranes and halls, island facades and trees |
-| G4 | No faulty shadows, occlusion, geometry or materials, black areas explained | **4** (arenas) | four full walks (1,036 views) checked by numbers and by eye, all faults found were fixed (LIGHT_AND_MATERIALS.md) | full walk on the island |
-| G5 | The same quality on all maps, the new look is the minimum standard | **2** | same light, materials and lamps everywhere | island facades, trees, sky; weapons and operators |
-| G6 | Every map walked completely after it is finished, not only screenshots | **4** | `tools/look/walk.mjs`, both arenas in four weathers | island, new maps |
+| G1 | Interiors: varied light with real sources, enough to play by, enemies recognisable in the dark | **In progress** | arenas: baked light and lamps; walk through every place: 0 % of the views too dark, opponents visible in 98.7 to 100 % | island offices between lamps, more variety per room |
+| G2 | Interiors with purpose and character: cables, pipes, plant, furniture, stock, signs, floors and walls | **In progress** | arenas and 1,409 island rooms furnished from the library | hold and cabins sparse, more individual rooms |
+| G3 | Outdoors: more detail and individual objects | **In progress** | plant, cables, signs, vehicles, stock on both arenas | island facades and trees |
+| G4 | No faulty shadows, occlusion, geometry or materials, black areas explained | **In progress** | arenas: four full walks (1,036 views) checked by numbers and by eye, all faults found were fixed (LIGHT_AND_MATERIALS.md) | full walk on the island |
+| G5 | The same quality on all maps, the new look is the minimum standard | **In progress** | same light, materials and lamps everywhere | island facades, trees, sky; weapons and operators |
+| G6 | Every map walked completely after it is finished, not only screenshots | **In progress** | `tools/look/walk.mjs`, both arenas in four weathers | island, new maps |
 
 ---
 

@@ -3,22 +3,15 @@
 1. Read `CLAUDE.md`, `documentation/CURRENT_STATE.md`, `documentation/KNOWN_ISSUES.md`.
 2. `npm install && npm run typecheck && npm test && npm run test:mp` — all must pass before
    changing anything.
-3. The owner's order of work (directives of 2026-12-21 and 2026-12-22) is below. Statuses are kept in
-   [PROJECT_REQUIREMENTS_AUDIT.md](PROJECT_REQUIREMENTS_AUDIT.md), section "Development phases".
+3. The owner's order of work is in [ROADMAP.md](ROADMAP.md) (stages A to I, directive of 2026-12-23), the
+   status of every requirement in [PROJECT_REQUIREMENTS_AUDIT.md](PROJECT_REQUIREMENTS_AUDIT.md), section
+   "Development phases", the maps in [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
-## Order of work
-1. **Phase 1, rest**: rocket launcher, grenade launcher, breaching charge.
-2. **Phase 2, Battle Royale on Meridian Island**, playable alone against up to 49 bots: lobby, plane with
-   a random course, jump, parachute (touch, keyboard, controller), loot and inventory with visible 3D
-   models, zone phases, map, bots that land, loot, fight and follow the zone, result screen.
-3. **Phase 3, maps**: Deepwater (maritime industrial plant), High Stakes (own architecture and mood),
-   Sunfall (own landscape and light), Cold Storage (cold materials, fog, industrial interiors). Each with
-   routes checked by the flow audit and a complete walk through every place (`tools/look/walk.mjs`).
-4. **Phase 4, hosting**: compare free tiers, VPS, game hosting and serverless for 50 players per match,
-   with a concrete proposal. **Book nothing without the owner's approval.**
-5. **Graphics follow-up** (directive of 2026-12-22): lighting and character per room, more detail outside,
-   the same quality on every map, island facades and trees, first-person arms, weapons and operators.
-6. Open points of the audit: Extraction, Prop Hunt, vehicles, recorded weapon and footstep sounds.
+## Next in line
+1. **Stage B**: measure what the island costs in memory (`node tools/look/memory.mjs meridian_island`), find
+   why phones close it, load it in parts, loading screen with retry and recovery after a crash.
+2. **Stage C and D**: one model of weapon handling; real hands and reloads; then both launchers and the charge.
+3. **Stage E to H**: sound, optics, maps, accounts. **Book nothing without the owner's approval.**
 
 Needs the owner: a look at the frame rate and the touch layout on real phones.
 
