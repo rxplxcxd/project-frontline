@@ -62,7 +62,7 @@ export function walk(world: CollisionWorld, nav: NavGrid, from: Vec3, to: Vec3, 
   const raw = a >= 0 && b >= 0 ? nav.findPath(a, b) : null;
   if (!raw && !o.direct) return { ...res, reason: 'no-path' };
   if (!raw) res.direct = true;
-  const path = raw ? nav.smooth(raw) : [];
+  let path = raw ? nav.smooth(raw) : [];
   let navLen = 0;
   for (let i = 1; i < path.length; i++) {
     const p = nav.pos(path[i - 1]!), q = nav.pos(path[i]!);
@@ -132,7 +132,15 @@ export function walk(world: CollisionWorld, nav: NavGrid, from: Vec3, to: Vec3, 
       const moved = Math.hypot(s.pos.x - winPos.x, s.pos.z - winPos.z) + Math.abs(s.pos.y - winPos.y);
       if (moved < SNAG_MOVE && !s.mantle) {
         stall += winT;
-        if (stall >= 0.5 && !res.snags.some((p) => Math.hypot(p.x - s.pos.x, p.z - s.pos.z) < 1.5)) res.snags.push({ ...s.pos });
+        // run past a sharp turn at full speed and now against the corner: plan anew from here, as
+        // bots do. Whoever is still stuck after that is held by the map itself.
+        if (raw && stall < 0.75) {
+          const again = nav.findPath(nav.nearest(s.pos, 4), b);
+          if (again) {
+            path = nav.smooth(again);
+            idx = path[1] !== undefined && nav.clearLine(s.pos, nav.pos(path[1])) ? 1 : 0;
+          }
+        } else if (!res.snags.some((p) => Math.hypot(p.x - s.pos.x, p.z - s.pos.z) < 1.5)) res.snags.push({ ...s.pos });
         if (stall >= 3) return { ...res, reason: 'stuck', time: t, end: { ...s.pos } };
       } else stall = 0;
       winT = 0;

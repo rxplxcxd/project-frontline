@@ -1,9 +1,9 @@
 # Project requirements audit
 
 Status of every requirement from every directive the owner has sent, checked against the code,
-the tests and the running game on 2026-12-19 (commit `0bee958`, version 0.8.0). A file or
-function existing is not enough for COMPLETED: there must be a test, a measurement or a
-reproducible manual check, named in the row.
+the tests and the running game. First written on 2026-12-19 (version 0.8.0), rows changed since then
+were updated on 2026-12-23 (version 0.9.0). A file or function existing is not enough for COMPLETED:
+there must be a test, a measurement or a reproducible manual check, named in the row.
 
 **Status**: ✅ COMPLETED · 🟡 PARTIALLY COMPLETED · ⬜ NOT IMPLEMENTED · ❌ BROKEN ·
 🔍 NEEDS VERIFICATION (built, but not yet checked where it matters, usually on a real phone)
@@ -11,6 +11,62 @@ reproducible manual check, named in the row.
 **Priority** follows the latest directive (Part 14): P1 camera, orientation, collision,
 terrain and asset defects · P2 visuals · P3 loot and inventory · P4 audio · P5 the
 1,500-asset target. P0 marks hard rules (licences, secrets, costs) that always apply.
+
+## Development phases (directives of 2026-12-21 and 2026-12-22)
+
+The owner asked for five statuses here. **1** not started · **2** in development · **3** technically
+implemented · **4** tested · **5** complete. "Tested" means automated tests and pictures from the
+running game; "complete" means nothing of the requirement is left open.
+
+### Phase 1: universal destruction
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| D1 | One system for all maps, automatic on future maps, no per-map code | **5** | `game-core/src/destruction/`, runs on both arenas and the island without a line of map code | – |
+| D2 | Material profiles: density, weight, hardness, stability, fracture strength, resistance to blast and penetration, elasticity, breaking behaviour, behaviour per weapon | **5** | `materials.ts`, 19 materials; `destruction.test.ts` | – |
+| D3 | Light, medium and heavy materials react differently; concrete never like a fence | **5** | tests per tier (magazine against planks, frag against brick, rocket against concrete) | – |
+| D4 | Breakage per material: shards, splinters, torn metal, loose rope ends, falling trees, cracks, dust, debris | **4** | `engine/wreck/`, `wreck.test.ts`, pictures of every wall kind on three maps | realistic island trees (G3) |
+| D5 | Furniture tips, breaks, is thrown; buildings collapse without support; vehicles become wrecks | **4** | `destruction.test.ts`, pictures | thick steel columns need more than one charge |
+| D6 | Changes play: sight lines, cover, entrances, blocked ways; main routes stay open | **5** | heaps on routes ≤ 0.45 m, bots replan; `destruction.test.ts`, flow test after shelling | – |
+| D7 | Server decides, same for all, late joiners included | **5** | protocol 3, `NetWelcome.broken`, `test:mp` | – |
+| D8 | Performance: pooling, distance rules, limited debris, per profile | **3** | limits per quality profile, panel work in time slices | no measurements on real phones |
+| D9 | Weapons for heavy walls: rocket launcher, grenade launcher, charge | **2** | explosions defined and tested; models in the library | the weapons themselves (next) |
+| D10 | Matching sounds for hits, breakage, debris, blasts | **4** | 169 recorded CC0 clips, `world-sounds.test.ts`, `test:audio` | – |
+
+### Phase 2: Battle Royale on Meridian Island
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| E1 | Plane with random course, jump when the player decides, parachute with steering, landing, cutting the chute; touch, keyboard, controller | **1** | aircraft and parachute models accepted | all |
+| E2 | Up to 49 bots that land, loot, choose weapons, search buildings, use cover, heal, use plates, follow the zone, fight each other | **1** | arena bots fight, heal, use plates and grenades; island navigation grid exists | the island part |
+| E3 | Loot and inventory: all weapon classes, attachments, medicine, ammunition, backpacks, gear as visible 3D models; rarities, tables per place | **1** | loot spots on the island, medicine and grenades in the game | all else |
+| E4 | Zone: random circles, phases, timer, warnings, rising damage, minimap and world map, in step for all | **1** | map screen, zone design in the map bible | all |
+| E5 | Whole flow from lobby to result screen with statistics | **1** | – | all |
+
+### Phase 3: more maps, map quality
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| F1 | Deepwater: maritime industrial plant | **1** | listed as planned | all |
+| F2 | High Stakes: own architecture and atmosphere | **1** | listed as planned | all |
+| F3 | Sunfall: own landscape and light | **1** | listed as planned | all |
+| F4 | Cold Storage: cold materials, light, fog, industrial interiors | **1** | listed as planned | all |
+| F5 | Routes, flanks, heights, spawns checked by criteria on every map | **5** (existing maps) | `flow.test.ts`, MAP_FLOW_AUDIT.md | new maps |
+| F6 | Runs on iPhones, weak PCs and strong desktops with scalable profiles | **3** | six profiles | real devices |
+
+### Phase 4: servers
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| H1 | Comparison of free tiers, VPS, game hosting, serverless for 50 players per match with costs, and a concrete proposal | **1** | – | all; nothing is booked without the owner |
+
+### Graphics (directive of 2026-12-22)
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| G1 | Interiors: varied light with real sources, enough to play by, enemies recognisable in the dark | **4** (arenas) | baked light and lamps; walk through every place: 0 % of the views too dark, opponents visible in 98.7 to 100 % | island offices between lamps, more variety per room |
+| G2 | Interiors with purpose and character: cables, pipes, plant, furniture, stock, signs, floors and walls | **2** | arenas and 1,409 island rooms furnished from the library | hold and cabins sparse, more individual rooms |
+| G3 | Outdoors: more detail and individual objects | **2** | plant, cables, signs, vehicles, stock on both arenas | far cranes and halls, island facades and trees |
+| G4 | No faulty shadows, occlusion, geometry or materials, black areas explained | **4** (arenas) | four full walks (1,036 views) checked by numbers and by eye, all faults found were fixed (LIGHT_AND_MATERIALS.md) | full walk on the island |
+| G5 | The same quality on all maps, the new look is the minimum standard | **2** | same light, materials and lamps everywhere | island facades, trees, sky; weapons and operators |
+| G6 | Every map walked completely after it is finished, not only screenshots | **4** | `tools/look/walk.mjs`, both arenas in four weathers | island, new maps |
+
+---
 
 ## What this audit is based on
 
@@ -36,13 +92,13 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 
 | # | Requirement | Status | Evidence | Problems / next step | Verify with | Prio |
 |---|---|---|---|---|---|---|
-| R1 | No paid assets, services, subscriptions, accounts or card requirements | ✅ | `content/ASSET_LICENSES.md`, `content/asset-manifest.json` (101 entries: 47 CC0, 4 CC BY 4.0, 15 project-original procedural, 34 owner brand files, 1 CC0 + original) | none | `npm test` (assets.test.ts checks every file against the manifest) | P0 |
+| R1 | No paid assets, services, subscriptions, accounts or card requirements | ✅ | `content/ASSET_LICENSES.md`, `content/asset-manifest.json` (306 files), `content/assets/ASSET_REGISTRY.json` (1,614 models) | none | `npm test` (assets.test.ts, library.test.ts check every file against the registers) | P0 |
 | R2 | Every asset has a traceable source and verified licence; CC BY credited; no NC / unclear / no-derivatives | ✅ | manifest `source`, `license`, `attribution`; Settings → Credits | Licence pages are read by hand; there is no automatic licence fetch | `npm test` + manual review of new rows | P0 |
 | R3 | No ripped commercial game assets, no real logos, police badges or extremist groups | ✅ | fictional factions (`packages/game-core/src/factions.ts`, 9), procedural decals | none known | manual review | P0 |
 | R4 | No secrets in the repository; never ask for a key to be published | ✅ | no keys in repo; Mixamo not used (needs an Adobe login, see A-ANIM) | none | `git grep -i "api[_-]key\|secret"` | P0 |
 | R5 | No invented test results; untested work is not called done | ✅ | `TEST_REPORT.md` lists command, date and result for every claim | the island BR/Extraction design is documented as design, not as gameplay | this audit | P0 |
 | R6 | Engine never switched silently | ✅ | Babylon.js 9 + Havok (ragdolls, `engine/physics.ts`) + Colyseus | Havok is cosmetic physics (ragdolls, props); movement is the deterministic game-core code | `TECHNICAL_ARCHITECTURE.md` | P0 |
-| R7 | No network restrictions bypassed | ✅ | blocked hosts (kenney.nl 403, itch.io 429) are reported in `ASSET_ACQUISITION_REPORT.md`, not worked around | the owner can download the three Kenney zips by hand | — | P0 |
+| R7 | No network restrictions bypassed | ✅ | blocked hosts are reported in `ASSET_ACQUISITION_REPORT.md`, not worked around; Kenney packs come from the author's own uploads on OpenGameArt | — | — | P0 |
 
 ## 2. Master Development Directive (first message) †
 
@@ -51,7 +107,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | M1 | Browser FPS in TypeScript with Babylon.js, Havok, Colyseus; installable PWA | ✅ | monorepo `packages/game-core`, `apps/game-client`, `apps/game-server`; manifest + service worker | — | `npm run test:browser` 27/27, `npm run test:brand` (Chrome installability) 11/11 | P2 |
 | M2 | Fictional city Port Meridian and 8+ fictional factions | ✅ | 9 factions with lore; operations per map | — | `FACTIONS_AND_OPERATIONS_BIBLE.md` | P2 |
 | M3 | Competitive modes | 🟡 | TDM, FFA, Kill Confirmed, Domination, Training (`modes.ts`) | Prop Hunt, Battle Royale, Extraction not playable (rows C4–C9) | `npm test` (bots fight in TDM/FFA) | P2 |
-| M4 | Online multiplayer, server-authoritative | ✅ | Colyseus room, input validation, lag compensation, relevance culling | one flaky check in `test:mp` (16/17 in 1 of 4 runs), cause not found | `npm run test:mp`, `npm run test:online` 13/13 | P2 |
+| M4 | Online multiplayer, server-authoritative | ✅ | Colyseus room, input validation, lag compensation, relevance culling, entering with the map loaded, reconnecting | no hosted server (phase 4) | `npm run test:mp` 19/19, `npm run test:online` 13/13 | P2 |
 | M5 | Progression, rewards, play stays fun after death | ✅ | XP, levels, challenges, medals, Second Wind, death screen with killer HP and tips | balance not play-tested with people | `npm test` (progression) | P2 |
 | M6 | Blender headless pipeline for own models | ✅ | `blender/generators/*.py`, bpy 5.3.1 in a venv | procedural weapons look blocky up close (see W1) | `python blender/generators/weapons.py` regenerates | P2 |
 | M7 | Documentation, decision log, asset licence database | ✅ | `documentation/`, `content/` | `CURRENT_STATE` / `NEXT_SESSION` are updated at the end of each run | — | P2 |
@@ -64,10 +120,10 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 |---|---|---|---|---|---|---|
 | Q1 | Rendering sharp, no blur, correct resolution on every device | ✅ | adaptive DPR with sharpness floor, FXAA/MSAA per profile, overlay (F3) | — | `test:browser` overlay check | P2 |
 | Q2 | Model quality | 🟡 | CC0 characters (Quaternius UBC), CC BY rifle, CC0 vehicles; procedural pistols/SMG/etc. | procedural weapons and island buildings are boxy (owner screenshots IMG_6459/6460) | screenshots | P2 |
-| Q3 | Materials and textures | 🟡 | CC0 ambientCG/Poly Haven sets for concrete, brick, asphalt, gravel, crate, corrugated, terrain | many surfaces still flat-coloured procedural materials | screenshots | P2 |
+| Q3 | Materials and textures | 🟡 | photo-scanned surfaces with wear and wetness for walls, floors, containers, stairs, roads (`tools/materials/materials.json`) | island facades still flat | screenshots, walks | P2 |
 | Q4 | Geometry and collision match | ✅ | collision profiles, container archetypes, geometry validation, flow audit | — | `npm test` (validate + flow), `tools/map-flow/audit.ts` | P1 |
 | Q5 | Asset import pipeline | ✅ | `tools/asset-manager` (sources, download, checks, previews, manifest) | blocked hosts (R7) | `node tools/asset-manager/am.mjs` | P2 |
-| Q6 | Object placement | 🟡 | containers and props snapped to decks; island vegetation by slope/biome | buildings on the island lack interiors and furniture | flow audit + screenshots | P2 |
+| Q6 | Object placement | ✅ | 36,750 library pieces on the island, 252 on the arenas, placed by recipes and checked against doorways, stairs and loot | — | `library.test.ts`, `navdata.test.ts` | P2 |
 | Q7 | Animation | 🟡 | 14 UAL clips (idle, walk, run, sprint, crouch, jump, fall, land, death, …), blending, aim offsets, ragdoll | no clips for prone crawl, vault, climb, slide; see A-ANIM | `test:island` screenshots, character screenshots in `quality/` | P2 |
 | Q8 | UI, responsive layout | ✅ | mobile menus, safe areas, 44 px targets | — | `test:touch` 42/42, `MOBILE_UI_UX_AUDIT.md` | P2 |
 | Q9 | Mobile performance | 🔍 | six quality profiles, adaptive resolution | measured only under SwiftShader (2–10 FPS, no GPU); no real-phone numbers yet | needs a run on an iPhone and an Android phone | P1 |
@@ -84,10 +140,10 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | V6 | Mobile menus usable, buttons reachable, UI scales | ✅ | — | — | `test:touch` | P2 |
 | V7 | Less generic look, own identity | 🟡 | owner brand, design tokens, faction colours | the 3D world still reads generic in places (island blocks) | screenshots | P2 |
 | V8 | Central asset manager (search, licence, download, extract, check, preview, register, dedupe) | ✅ | `tools/asset-manager` | — | dry run | P5 |
-| V9 | 3DAssets.dev integration | 🟡 | source registered; a few CC0 models taken | most of the catalogue not yet reviewed | `ASSET_ACQUISITION_REPORT.md` | P5 |
-| V10 | Kenney, Quaternius, KayKit, mint.gg, Poly Haven, ambientCG, OpenGameArt | 🟡 | Quaternius, Poly Haven, ambientCG used; KayKit/OpenGameArt partly reviewed | Kenney blocked (403), some itch.io sources rate-limited (429) | same report | P5 |
-| V11 | Asset start list (weapons, vehicles, aircraft, parachutes, loot, environment, characters, UI) | 🟡 | weapons (1 external + procedural), 3 CC0 vehicles (sedan, SUV, van; static), characters, UI icons | no aircraft, parachute or loot models | manifest | P5 |
-| V12 | Large island map with POIs and world streaming | ✅ | Meridian Island 7.8 km², streamed terrain LOD, water, roads, vegetation, map screen | building interiors thin (W3) | `npm run test:island` | P2 |
+| V9 | 3DAssets.dev integration | ✅ | part of the 1,614 models of the library | — | `ASSET_REGISTRY.md` | P5 |
+| V10 | Kenney, Quaternius, KayKit, mint.gg, Poly Haven, ambientCG, OpenGameArt | ✅ | Poly Haven (models, scans, skies), Sketchfab, 3dassets.dev, Quaternius, Kenney (sprites, prompts, interface sounds), OpenGameArt (24 sound packs), mint.gg (aircraft, parachutes accepted) | KayKit's cartoon style does not fit and was left out | `ASSET_ACQUISITION_REPORT.md` | P5 |
+| V11 | Asset start list (weapons, vehicles, aircraft, parachutes, loot, environment, characters, UI) | 🟡 | models for all groups are in the library | weapons, aircraft and parachutes not yet used in the game | registry | P5 |
+| V12 | Large island map with POIs and world streaming | ✅ | Meridian Island 7.8 km², streamed terrain LOD, water, roads, vegetation, map screen, 1,409 furnished rooms | — | `npm run test:island` | P2 |
 | V13 | Battle Royale (lobby, plane, parachute, zone, loot, vehicles, end) | ⬜ | design in `MERIDIAN_ISLAND_MAP_BIBLE.md`; loot spots and zone data on the map | no BR mode, plane, parachute, zone or pickups in the game | — | P3 |
 | V14 | Extraction mode | ⬜ | extraction volumes on the map | no mode | — | P3 |
 
@@ -95,9 +151,9 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 
 | # | Requirement | Status | Evidence | Problems / next step | Verify with | Prio |
 |---|---|---|---|---|---|---|
-| C1 | Exactly 1,500 unique validated 3D assets, each downloaded, inspected, licensed, registered | ⬜ | 101 registered files (about 50 third-party models and texture sets) | far from the target; download blocks (R7) slow the program | manifest count | P5 |
-| C2 | Central asset registry with distribution targets | 🟡 | manifest + licence DB | no per-category targets tracked yet | `assets.test.ts` | P5 |
-| C3 | Automated download / repair pipeline, visual inspection | 🟡 | asset manager, Blender preview renders, wheel validation gate | no automatic Blender repair pass for imported meshes | `npm run validate:wheels` | P5 |
+| C1 | Exactly 1,500 unique validated 3D assets, each downloaded, inspected, licensed, registered | ✅ | 1,614 registered, 1,609 placed in the game | — | `library.test.ts`, `ASSET_REGISTRY.md` | P5 |
+| C2 | Central asset registry with distribution targets | ✅ | `content/assets/ASSET_REGISTRY.json` with categories | — | `assets.test.ts`, `library.test.ts` | P5 |
+| C3 | Automated download / repair pipeline, visual inspection | ✅ | asset manager, `lib_process.py`, `optimize.mjs`, `preview.mjs`, face check `faces.mjs` | — | `ASSET_PIPELINE.md` | P5 |
 | C4 | Prop Hunt mode (teams, rounds, transformation, whistles, decoys, scoring, bots, online) | ⬜ | — | not started | — | P3 |
 | C5 | Integration of new content into all modes | 🟡 | new maps work in TDM/FFA/KC/DOM where sized for it | — | `npm test` | P2 |
 | C6 | BR aircraft and deployment | ⬜ | — | — | — | P3 |
@@ -107,7 +163,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | C10 | Extraction mode | ⬜ | see V14 | — | — | P3 |
 | C11 | Character and animation expansion | 🟡 | see Q7 | — | — | P2 |
 | C12 | Weapons and attachments | 🟡 | 6 weapons, 13 attachments in 6 slots with stat effects (`ATTACHMENTS`) | LPVO, more optics, more weapons missing | `npm test` weapons | P2 |
-| C13 | Natural object placement, destruction and interaction | 🟡 | slope-aware vegetation; destructible boxes with HP and network event (`Match.damageBox`) | only Dead Freight has a destructible; no debris (see I4) | `npm test` | P2 |
+| C13 | Natural object placement, destruction and interaction | ✅ | slope-aware vegetation; everything on every map can be damaged (phase 1 above) | — | `destruction.test.ts` | P2 |
 | C14 | Mobile / browser optimisation | 🔍 | see Q9 | — | real devices | P1 |
 | C15 | Documentation and continuity | ✅ | `CURRENT_STATE`, `NEXT_SESSION`, `CHANGELOG`, `KNOWN_ISSUES` | — | — | P2 |
 
@@ -132,7 +188,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | X2 | Beautiful graphics (lighting, sky, water, post) | 🟡 | storm/dawn/clear variants, water, bloom/SSAO on high profiles | island buildings and props flat | screenshots | P2 |
 | X3 | Environmental storytelling | 🟡 | named zones, decals, ship/yard dressing | island POIs need clutter and story props | screenshots | P2 |
 | X4 | Gameplay innovation | 🟡 | Second Wind, scenario director, medals | — | — | P3 |
-| X5 | Weapon and combat polish | 🟡 | recoil springs, hit markers, tracers, casings, new flash and smoke | impacts per material partly generic | `test:weaponfx`, `test:tracers` | P2 |
+| X5 | Weapon and combat polish | 🟡 | recoil springs, hit markers, tracers, casings, flash and smoke, impacts per material | better weapon models | `test:weaponfx`, `test:tracers` | P2 |
 | X6 | Character presentation | 🟡 | operator screen, faction gear | — | — | P2 |
 | X7 | Audio and immersion | 🟡 | see section 9 | — | — | P4 |
 | X8 | Menus and presentation | ✅ | — | — | `test:browser`, `test:brand` | P2 |
@@ -157,22 +213,22 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | A2 | Camera never rolls or tilts on terrain or edges; horizon straight | ✅ (🔍 on phones) | `game/cameraMotion.ts`: roll only from short-lived motion, springs to 0, clamped 2.6°; terrain feeds height only | measured in software rendering; worth one look on the owner's iPhone | `npm run test:camera` 16/16 (≤ 0.53° while strafing across a 40° slope, 0.000° after stopping, TPP 0°) | P1 |
 | A3 | Proper slope handling, stairs, ramps, curbs, jumping and landing | ✅ | stair steps eased, landing dip by impact speed (fixed: speed was lost between ticks) | rocks and curbs not separately scripted (same code path as stairs) | `test:camera`, `camera-motion.test.ts` | P1 |
 | A4 | Professional FPS camera: sensitivity, smoothing, recoil, sway, ADS | ✅ | sensitivity per device and per sight, ADS transition styles, recoil springs, weapon sway by weight | — | `controls.test.ts`, `test:controls` | P1 |
-| A5 | Realistic, varied, enterable buildings with interiors, stairs, doors, furniture from free packs | 🟡 | island buildings are walkable boxes with stair cores and roof ladders; Blackwater/Dead Freight interiors exist | no furniture, no door objects, no CC0 building packs integrated yet (Kenney blocked) | screenshots | P2 |
+| A5 | Realistic, varied, enterable buildings with interiors, stairs, doors, furniture from free packs | 🟡 | 1,409 furnished rooms, plaster and floors per use, door frames, window reveals, lamps | no moving doors; facades flat | screenshots | P2 |
 | A6 | Better weapon models | 🟡 | see V5 | — | — | P2 |
 | A7 | Realistic optics: red dot, holo, ACOG, LPVO, scopes; glass and reticle aligned to the aim | 🟡 | red dot, holo, Ranger 3× and the sniper scope overlay; sight point drives ADS alignment | no LPVO; reticle/glass alignment not measured per optic | needs a per-optic ADS screenshot test | P2 |
 | A8 | Attachments with real effects | ✅ | `applyAttachments` changes recoil, ADS time, range, suppression | — | `npm test` weapons | P2 |
 | A9 | Better weapon animations | 🟡 | reload, equip, inspect, melee, sprint, slide poses (viewmodel) | no per-weapon authored animations | — | P2 |
 | A10 | Loot across the island, pickup (E, touch button, controller), recognisable models | ⬜ | loot spot data only | needs an item system first | — | P3 |
 | A11 | Inventory (slots, icons, backpack) | ⬜ | — | — | — | P3 |
-| A12 | Muzzle flash per class; smoke, tracers, impacts, casings; scaled by device | ✅ (impacts 🟡) | `engine/muzzleFx.ts`, gun smoke and barrel wisps, tracer lifecycle, casings capped by profile | impact particles exist for metal/concrete/wood/water/glass/blood but decals are one generic hole | `test:weaponfx` 7/7, `test:tracers` 7/7 | P2 |
-| A13 | Audio from CC0 libraries with per-file licence check | ⬜ | all game audio is generated in code (no third-party audio files) | no CC0 recordings integrated yet | manifest | P4 |
+| A12 | Muzzle flash per class; smoke, tracers, impacts, casings; scaled by device | ✅ | `engine/muzzleFx.ts`, `impacts.ts`, `bulletMarks.ts`, `sparks.ts`, tracer lifecycle, casings capped by profile | — | `test:weaponfx` 7/7, `test:tracers` 7/7, pictures per material | P2 |
+| A13 | Audio from CC0 libraries with per-file licence check | 🟡 | hits, breakage, blasts, fire: 24 CC0 packs in one bank; interface sounds | weapons, footsteps, ambience, music still synthesized | `world-sounds.test.ts`, `test:audio` | P4 |
 | A14 | Surface footsteps by movement type | 🟡 | 6 surfaces (metal, grate, wood, concrete, gravel, water), walk/sprint volume, crouch silent, now on the camera's footfalls | no separate sounds per movement type (walk vs sprint vs land per surface) | listening | P4 |
 | A15 | Environmental soundscape, spatial audio with occlusion and reverb | ✅ | ambience beds, HRTF panning, occlusion test, zone reverb | — | `npm run test:audio` | P4 |
 | A16 | Per-weapon audio | ✅ | `audio.shot` per weapon id, suppressed variant | — | `test:audio` | P4 |
 | A17 | Audio settings: master, music, effects, environment, voice, footsteps | 🟡 | master, effects, music, voice | environment and footsteps sliders missing | menu | P4 |
 | A18 | Audio works on iOS Safari | 🔍 | unlock on first touch, rate-matched buffers (fixed 48 kHz bug) | not tested on a real iPhone | owner's device | P4 |
 | A19 | Character animations and blending; FPP/TPP consistency | 🟡 | see Q7 | prone/vault/slide clips missing in TPP | — | P2 |
-| A20 | 1,500 validated assets with exact inventory | ⬜ | see C1 | — | — | P5 |
+| A20 | 1,500 validated assets with exact inventory | ✅ | see C1 | — | — | P5 |
 | A21 | BR and Extraction loot tiers | ⬜ | — | — | — | P3 |
 | A22 | Map routes, environmental storytelling, unified art direction | 🟡 | see L1, X1, X3 | — | — | P2 |
 | A23 | Performance tiers for iPhone Safari and Android Chrome | 🟡 / 🔍 | six profiles incl. two mobile ones | real-device numbers missing | real devices | P1 |
@@ -196,25 +252,21 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | I1 | Camera dynamics from real velocity and movement state: bob synced to footsteps, inertia, landing by impact, always back upright | ✅ | `game/cameraMotion.ts`; footstep sounds on the same footfalls | — | `camera-motion.test.ts` 10/10, `test:camera` 16/16 | P1 |
 | I2 | Weapon handling: sway and inertia by weight, recoil and recovery, per-class handling | 🟡 | `CLASS_WEIGHT` (pistol 0.35 … LMG 1.25) scales sway, settle time and bob; recoil per weapon | no weapon lag on strafing acceleration yet | `test:weaponfx` screenshots | P2 |
 | I3 | Movement transitions: idle … climb, vault, slide, vehicles | 🟡 | simulation has stand/crouch/prone/slide/mantle/ladder/zipline/swim | TPP clips for prone, vault, climb, slide missing; no vehicles | — | P2 |
-| I4 | Destruction framework (glass, wood, metal, ceramic, plastic, concrete) with debris, pooling, lifetime, distance LOD | 🟡 | destructible boxes with HP, collision removed, network event, client hides the mesh | no debris pieces, no material breakup, only one destructible placed | — | P2 |
-| I5 | Material bullet impacts and decals that do not pile up | 🟡 | per-material particle bursts; decals capped per profile (oldest reused) | one generic decal look | `npm test`, screenshots | P2 |
+| I4 | Destruction framework (glass, wood, metal, ceramic, plastic, concrete) with debris, pooling, lifetime, distance LOD | ✅ | phase 1 above, [DESTRUCTION.md](DESTRUCTION.md) | — | `destruction.test.ts`, `wreck.test.ts` | P2 |
+| I5 | Material bullet impacts and decals that do not pile up | ✅ | marks, dust, splinters and sparks per material; oldest marks reused, marks leave with the wall | — | `npm test`, pictures of every wall kind | P2 |
 | I6 | External assets preferred (BlenderKit, Mixamo after licence check) | 🟡 | CC0/CC BY sources used | Mixamo needs an Adobe account login; not used (no accounts may be created) | — | P5 |
 | I7 | Comfort settings and presets Realistic / Balanced / Reduced Motion | ✅ | Settings → Accessibility, migration of old settings | — | scripted settings check (TEST_REPORT 0.8.0) | P1 |
-| I8 | Tests for camera, weapons, destruction and mobile performance | 🟡 | camera ✅, weapons ✅ | destruction and real-device performance tests missing | — | P1 |
+| I8 | Tests for camera, weapons, destruction and mobile performance | 🟡 | camera, weapons, destruction ✅ | performance on real devices missing | — | P1 |
 
 ---
 
 ## Open items in priority order
 
-1. **P1** `MAP_FLOW_AUDIT.md` (L4); island nav links for terrain, stairs and ladders (L2).
-2. **P1** Real-device pass on an iPhone and an Android phone: frame rate, camera, audio unlock
-   (Q9, T8, A18, A23). This needs the owner's devices.
-3. **P2** Destruction framework with material debris (I4), impact decals per material (I5),
-   weapon strafe lag (I2), LPVO and per-optic ADS check (A7).
-4. **P2** Island buildings: interiors, doors, furniture from CC0 packs (A5); TPP clips for
-   prone / vault / slide (A19).
-5. **P3** Item system → loot and pickup → inventory → Battle Royale loop (plane, parachute,
-   zone) → Extraction → Prop Hunt (A10, A11, V13, V14, C4–C9).
-6. **P4** CC0 audio recordings with licence check, footsteps per movement type, environment
-   and footsteps volume sliders (A13, A14, A17).
-7. **P5** Asset program toward 1,500 (C1), once the download blocks are solved.
+The order is the owner's: phases 1 to 4 above, then the graphics follow-up (G2, G3, G5), then the rest:
+
+1. **P1** Real-device pass on an iPhone and an Android phone: frame rate, camera, audio unlock
+   (Q9, T8, A18, A23, D8). This needs the owner's devices.
+2. **P2** Better weapons and first-person arms (V5, A6, A9), LPVO and a check of every sight (A7), weapon lag on
+   strafing (I2), third-person clips for prone, vault, climb, slide (A19), moving doors and facades (A5).
+3. **P3** Extraction (V14, C10), Prop Hunt (C4), vehicles (C9, T5).
+4. **P4** Recorded weapon and footstep sounds, sliders for environment and footsteps (A13, A14, A17), gyro (T6).

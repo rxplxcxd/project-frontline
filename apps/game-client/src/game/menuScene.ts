@@ -26,12 +26,10 @@ export class MenuScene {
     this.key = new PointLight('menuKey', Vector3.Zero(), stage.scene);
     this.key.diffuse = new Color3(1, 0.86, 0.72);
     this.key.specular = new Color3(0.6, 0.55, 0.5);
-    this.key.intensity = 2.6;
     this.key.range = 14;
     this.rim = new PointLight('menuRim', Vector3.Zero(), stage.scene);
     this.rim.diffuse = new Color3(0.55, 0.75, 1);
     this.rim.specular = new Color3(0.7, 0.8, 1);
-    this.rim.intensity = 3.2;
     this.rim.range = 10;
     this.key.setEnabled(false);
     this.rim.setEnabled(false);
@@ -77,6 +75,21 @@ export class MenuScene {
     this.key.setEnabled(true);
     this.rim.setEnabled(true);
     this.lightTargets();
+    this.level = 0;
+  }
+
+  /** Strength of the two lights, following slowly what the place itself gives. */
+  private level = 0;
+  /**
+   * They add what the operators lack and no more: white cloth must not glow in a lit room, and dark
+   * gear must not vanish on a deck at night.
+   */
+  private adjust(dt: number): void {
+    const a = this.stage.atmosphere.ambient(new Vector3(this.hero.x, this.hero.y + 1.3, this.hero.z)), has = a.r * 0.3 + a.g * 0.6 + a.b * 0.1;
+    const want = Math.min(0.55, Math.max(0.12, 0.66 / this.stage.scene.imageProcessingConfiguration.exposure - has));
+    this.level = this.level ? this.level + (want - this.level) * (1 - Math.exp(-dt * 1.5)) : want;
+    this.key.intensity = this.level * 4.4;
+    this.rim.intensity = this.level * 5.4;
   }
 
   setFaction(profile: Profile, factionId: string): void {
@@ -148,6 +161,7 @@ export class MenuScene {
     cam.setTarget(this.camTarget);
     cam.fov = 0.9;
     this.stage.atmosphere.update(dt, cam.position, h.y);
+    this.adjust(dt);
     this.stage.mapRenderer.update(dt, this.stage.atmosphere.lightningFlash, cam.position);
     this.stage.objectives.update(dt);
     this.stage.effects.update(dt);

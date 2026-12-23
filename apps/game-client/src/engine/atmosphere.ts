@@ -2,34 +2,32 @@ import {
   Color3,
   Color4,
   DirectionalLight,
-  DynamicTexture,
   Effect,
-  HemisphericLight,
+  CubeTexture,
+  ColorCurves,
   Mesh,
   MeshBuilder,
-  ParticleSystem,
   RawTexture,
-  ReflectionProbe,
+  PBRMaterial,
   ShaderMaterial,
   ShadowGenerator,
-  StandardMaterial,
   TransformNode,
   Vector3,
   Vector4,
   VertexData,
   type Scene,
-  type Texture,
+  Texture,
   type AbstractMesh,
 } from './babylon';
 import type { MapDef, MapVariant } from '@frontline/game-core';
 import type { QualityProfile } from './quality';
-import { hexRgb } from './textures';
 import type { TerrainRenderer } from './terrainRenderer';
-
-const c3 = (h: string) => {
-  const [r, g, b] = hexRgb(h);
-  return new Color3(r, g, b);
-};
+import { HAZE_RING, hazeAt, hazeGlsl } from './world/haze';
+import { LightAssets } from './world/lightAssets';
+import { skyFor, type SkyInfo } from './world/look';
+import { Rain } from './world/rain';
+import { SWELL } from './world/sea';
+import { refreshWorldLight, worldLight } from './world/worldLight';
 
 Effect.ShadersStore['skyVertexShader'] = `
 precision highp float;
@@ -38,35 +36,35 @@ uniform mat4 worldViewProjection;
 varying vec3 vDir;
 void main(){ vDir = position; gl_Position = worldViewProjection * vec4(position,1.0); gl_Position.z = gl_Position.w * 0.99999; }`;
 
+// a photographed sky: value = (radiance / range)^(1/2.2), 7 degrees below the horizon up to the zenith.
+// The clouds drift by a slow warp along the wind, two takes of it cross-faded.
 Effect.ShadersStore['skyFragmentShader'] = `
 precision highp float;
 varying vec3 vDir;
-uniform vec3 top; uniform vec3 horizon; uniform vec3 sunCol; uniform vec3 sunDir; uniform vec3 fogCol;
-uniform float time; uniform float flash; uniform float clouds; uniform float wind; uniform float fogAmt;
-float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
-float n(vec2 p){ vec2 i=floor(p); vec2 f=fract(p); f=f*f*(3.0-2.0*f);
-  return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
-float fbm(vec2 p){ float s=0.0; float a=0.5; for(int i=0;i<5;i++){ s+=a*n(p); p*=2.03; a*=0.5; } return s; }
+uniform sampler2D pano;
+uniform vec4 info; // range, lowest elevation (rad), drift, time
+${hazeGlsl('haze', 'haze', 'hazeSun', 'vec3')}
+uniform vec3 sunDir; uniform float flash; uniform float hazeBand;
+vec3 shot(vec3 d){
+  float el = asin(clamp(d.y, -1.0, 1.0));
+  vec2 uv = vec2(atan(d.x, d.z) * 0.15915494 + 0.5, clamp((el - info.y) / (1.5707963 - info.y), 0.002, 0.998));
+  vec3 c = textureLod(pano, uv, 0.0).rgb;
+  return pow(c, vec3(2.2)) * info.x;
+}
 void main(){
   vec3 d = normalize(vDir);
-  float y = d.y;
-  vec3 col = mix(horizon, top, pow(clamp(y,0.0,1.0),0.55));
-  if (y < 0.0) col = mix(horizon, fogCol, clamp(-y*6.0,0.0,1.0));
-  float sd = max(dot(d, normalize(sunDir)), 0.0);
-  col += sunCol * (pow(sd, 900.0) * 6.0 + pow(sd, 40.0) * 0.35 + pow(sd, 6.0) * 0.12);
-  if (y > -0.02) {
-    vec2 uv = d.xz / (y + 0.12) * 0.6 + vec2(time*0.012*wind, time*0.004*wind);
-    float c = fbm(uv*1.3);
-    float c2 = fbm(uv*3.1 + c*1.7 + time*0.01);
-    float cov = smoothstep(1.0 - clouds, 1.0 - clouds + 0.35, c*0.7 + c2*0.45);
-    vec3 cloudCol = mix(horizon*0.55, top*1.4 + sunCol*0.15, c2);
-    cloudCol += vec3(0.75,0.8,1.0) * flash * (0.6 + c2);
-    cloudCol += sunCol * pow(sd, 8.0) * 0.6 * (1.0 - c);
-    col = mix(col, cloudCol, cov * smoothstep(-0.02, 0.15, y));
-  }
-  col += vec3(0.6,0.65,0.8) * flash * 0.25;
-  col = mix(col, fogCol, fogAmt * (1.0 - smoothstep(0.0, 0.35, y)));
-  gl_FragColor = vec4(col, 1.0);
+  vec3 col;
+  if (info.z > 0.0 && d.y > 0.0) {
+    float k = info.w * 0.012 * info.z;
+    float a = fract(k), b = fract(k + 0.5);
+    vec3 w = vec3(0.055, 0.0, 0.025) * smoothstep(0.02, 0.5, d.y);
+    // the sun and its glow stay where they are
+    w *= 1.0 - smoothstep(0.86, 0.99, dot(d, sunDir));
+    col = mix(shot(normalize(d + w * (a - 0.5))), shot(normalize(d + w * (b - 0.5))), abs(a * 2.0 - 1.0));
+  } else col = shot(d);
+  col += vec3(0.75, 0.82, 1.0) * flash * (0.35 + dot(col, vec3(0.6)));
+  col = mix(col, hazeAt(d, sunDir), (1.0 - smoothstep(0.0, hazeBand, d.y)) * 0.92);
+  gl_FragColor = vec4(min(col, vec3(40.0)), 1.0);
 }`;
 
 Effect.ShadersStore['waterVertexShader'] = `
@@ -76,7 +74,7 @@ uniform mat4 world; uniform mat4 viewProjection; uniform float time; uniform flo
 varying vec3 vPos; varying float vWave;
 void main(){
   vec4 wp = world * vec4(position,1.0);
-  float w = sin(wp.x*0.11 + time*0.9)*0.5 + sin(wp.z*0.07 + time*0.6 + wp.x*0.03)*0.6 + sin((wp.x+wp.z)*0.21 + time*1.7)*0.18;
+  float w = sin(wp.x*0.11 + time*0.9)*${SWELL.waves[0].toFixed(2)} + sin(wp.z*0.07 + time*0.6 + wp.x*0.03)*${SWELL.waves[1].toFixed(2)} + sin((wp.x+wp.z)*0.21 + time*1.7)*${SWELL.waves[2].toFixed(2)};
   // far away the grid is coarse: flatten the swell there instead of letting it alias
   w *= 1.0 - smoothstep(450.0, 900.0, length(wp.xz - cameraPos.xz));
   wp.y += w * waves;
@@ -87,46 +85,64 @@ void main(){
 Effect.ShadersStore['waterFragmentShader'] = `
 precision highp float;
 varying vec3 vPos; varying float vWave;
-uniform vec3 cameraPos; uniform vec3 deep; uniform vec3 shallow; uniform vec3 sunCol; uniform vec3 sunDir; uniform vec3 fogCol; uniform vec3 skyCol;
-uniform float time; uniform float fogDensity; uniform float flash; uniform float waves; uniform vec4 shipBox;
+uniform vec3 cameraPos; uniform vec3 deep; uniform vec3 shallow; uniform vec3 sunCol; uniform vec3 sunDir; uniform vec3 amb;
+${hazeGlsl('haze', 'haze', 'hazeSun', 'vec3')}
+uniform float time; uniform float fogDensity; uniform float hazeHeight; uniform float flash; uniform float waves; uniform vec4 shipBox; uniform float envLevel;
 uniform sampler2D normalSampler; uniform samplerCube envSampler;
 uniform sampler2D depthSampler; uniform vec4 depthRect; uniform float depthOn; uniform vec3 lagoon;
+#ifdef DRY
+uniform vec4 dry;
+#endif
 void main(){
+#ifdef DRY
+  // a storm swell reaches higher than the floor of a ship's hold
+  if (all(greaterThan(vPos.xz, dry.xy)) && all(lessThan(vPos.xz, dry.zw))) discard;
+#endif
+  float dist = length(cameraPos - vPos);
   vec2 uv1 = vPos.xz * 0.045 + vec2(time*0.012, time*0.008);
   vec2 uv2 = vPos.xz * 0.11 + vec2(-time*0.02, time*0.015);
+  vec2 uv3 = vPos.xz * 0.013 + vec2(time*0.004, -time*0.003);
   vec3 n1 = texture2D(normalSampler, uv1).xyz*2.0-1.0;
   vec3 n2 = texture2D(normalSampler, uv2).xyz*2.0-1.0;
-  vec3 nrm = normalize(vec3(n1.x+n2.x, 2.4 / (0.6 + waves), n1.y+n2.y));
-  vec3 v = normalize(cameraPos - vPos);
-  float fres = 0.04 + 0.96 * pow(1.0 - max(dot(nrm, v), 0.0), 5.0);
-  vec3 r = reflect(-v, nrm); r.y = abs(r.y);
-  vec3 env = textureCube(envSampler, r).rgb;
-  vec3 col = mix(deep, shallow, clamp(vWave*0.3+0.4, 0.0, 1.0));
-  // terrain maps: water depth from the heightfield tints the shallows and foams the shore
+  vec3 n3 = texture2D(normalSampler, uv3).xyz*2.0-1.0;
+  // far ripples are smaller than a pixel: they turn into roughness instead of glitter
+  float farK = smoothstep(20.0, 420.0, dist);
+  vec2 slope = (n1.xy + n2.xy) * (1.0 - farK * 0.82) + n3.xy * 0.8;
+  vec3 nrm = normalize(vec3(slope.x, 2.6 / (0.55 + waves), slope.y));
+  vec3 v = (cameraPos - vPos) / max(dist, 0.001);
+  float nv = max(dot(nrm, v), 0.0);
+  float fres = 0.02 + 0.98 * pow(1.0 - nv, 5.0) * (1.0 - farK * 0.35 * min(waves, 1.0));
+  vec3 r = reflect(-v, nrm); r.y = abs(r.y) + 0.02;
+  vec3 env = min(textureLod(envSampler, normalize(r), 1.0 + farK * 2.5).rgb * envLevel, vec3(8.0));
+  // light that went into the water and came back out
+  vec3 body = mix(deep, shallow, clamp(vWave*0.3+0.35, 0.0, 1.0)) * amb * 1.6;
   float depth = mix(40.0, texture2D(depthSampler, clamp((vPos.xz - depthRect.xy) / depthRect.zw, 0.0, 1.0)).r * 16.0, depthOn);
   float shallowK = 1.0 - smoothstep(0.3, 9.0, depth);
-  col = mix(col, lagoon, shallowK * 0.7 * depthOn);
-  col = mix(col, env * 0.9 + skyCol*0.1, fres * (1.0 - shallowK * 0.55) * (1.0 - 0.3 * depthOn));
-  vec3 hdir = normalize(normalize(sunDir) + v);
-  col += sunCol * pow(max(dot(nrm, hdir), 0.0), 220.0) * 3.0;
-  col += vec3(0.7,0.75,0.9) * flash * fres * 0.6;
+  body = mix(body, lagoon * amb, shallowK * 0.8 * depthOn);
+  vec3 col = mix(body, env, fres * (1.0 - shallowK * 0.35));
+  vec3 hdir = normalize(sunDir + v);
+  float gl = pow(max(dot(nrm, hdir), 0.0), mix(420.0, 90.0, farK));
+  col += sunCol * gl * mix(3.4, 1.0, farK) * (0.06 + fres);
+  col += vec3(0.7,0.78,0.95) * flash * (fres * 0.7 + 0.03);
   // foam where the hull meets the water
   vec2 q = abs(vPos.xz - shipBox.xy) - shipBox.zw;
   float dShip = length(max(q, 0.0)) + min(max(q.x,q.y),0.0);
   float foamN = texture2D(normalSampler, vPos.xz*0.3 + time*0.05).x;
+  vec3 foamCol = (amb + sunCol * 0.32 * max(sunDir.y, 0.0)) * 0.72;
   float foam = (1.0 - smoothstep(0.0, 3.5, dShip)) * smoothstep(0.35, 0.75, foamN + vWave*0.15);
-  col = mix(col, vec3(0.75,0.8,0.82), foam * 0.6);
+  // white caps in rough weather
+  float caps = smoothstep(0.62, 0.9, texture2D(normalSampler, vPos.xz*0.06 + time*0.02).x + vWave*0.22) * smoothstep(0.55, 0.95, waves) * (1.0 - farK * 0.6);
+  col = mix(col, foamCol, max(foam * 0.6, caps * 0.35));
   // a thin broken line of surf at the waterline, not a white band over the whole shelf
   float surf = (1.0 - smoothstep(0.02, 0.45, depth)) * smoothstep(0.5, 0.85, foamN + 0.2 * sin(time * 1.3 - depth * 9.0) + vWave * 0.15);
-  col = mix(col, vec3(0.82,0.86,0.86), surf * 0.55 * depthOn);
-  float dist = length(cameraPos - vPos);
-  float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
-  col = mix(col, fogCol, clamp(fog, 0.0, 1.0));
-  gl_FragColor = vec4(col, 1.0);
+  col = mix(col, foamCol, surf * 0.6 * depthOn);
+  float h0 = max(cameraPos.y, 0.0) / hazeHeight;
+  float mean = h0 < 0.01 ? 1.0 : (1.0 - exp(-h0)) / h0;
+  float f = 1.0 - exp(-pow(dist * fogDensity * mean, 1.35));
+  gl_FragColor = vec4(mix(col, hazeAt(-v, sunDir), f), 1.0);
 }`;
 
 export class Atmosphere {
-  readonly hemi: HemisphericLight;
   readonly moon: DirectionalLight;
   shadows: ShadowGenerator | null = null;
   private sky: Mesh;
@@ -143,10 +159,16 @@ export class Atmosphere {
   private noDepth: RawTexture | null = null;
   /** Horizon rocking (the ship maps only). */
   private rock = 1;
-  private probe: ReflectionProbe;
+  /** Photographed sky and the light it gives, per weather; the old one stays until the new one is there. */
+  private pano: Texture | null = null;
+  private env: CubeTexture | null = null;
+  private wanted = '';
+  readonly light: LightAssets;
+  /** Numbers of the current sky and its art direction. */
+  info!: SkyInfo;
+  private eye = 1;
   private horizon = new TransformNode('horizon');
-  private rain: ParticleSystem | null = null;
-  private splash: ParticleSystem | null = null;
+  private rain: Rain;
   private time = 0;
   private flash = 0;
   private nextLightning = 6;
@@ -154,9 +176,14 @@ export class Atmosphere {
   onThunder: ((delay: number, power: number) => void) | null = null;
   indoor = false;
 
-  constructor(private scene: Scene, private q: QualityProfile, private map: MapDef, waterNormal: Texture) {
-    this.hemi = new HemisphericLight('hemi', new Vector3(0.1, 1, 0.05), scene);
+  /** `expose` takes how bright the picture is to be. */
+  constructor(private scene: Scene, private q: QualityProfile, private map: MapDef, waterNormal: Texture, private base: string, private readonly expose: (v: number) => void) {
+    this.light = new LightAssets(scene, base);
+    worldLight.shadows = q.shadows > 0;
+    worldLight.lite = q.family === 'mobile' && q.shadows === 0;
     this.moon = new DirectionalLight('moon', new Vector3(-0.4, -1, 0.3), scene);
+    // always the first light in every shader: only the sun is dimmed by the baked shade
+    this.moon.renderPriority = 10;
     this.moon.position = new Vector3(40, 80, -30);
     this.sky = MeshBuilder.CreateSphere('sky', { diameter: 3000, segments: 24, sideOrientation: Mesh.BACKSIDE }, scene);
     this.sky.infiniteDistance = true;
@@ -164,19 +191,14 @@ export class Atmosphere {
     this.sky.parent = this.horizon;
     this.skyMat = new ShaderMaterial('skyMat', scene, { vertex: 'sky', fragment: 'sky' }, {
       attributes: ['position'],
-      uniforms: ['worldViewProjection', 'top', 'horizon', 'sunCol', 'sunDir', 'fogCol', 'time', 'flash', 'clouds', 'wind', 'fogAmt'],
+      uniforms: ['worldViewProjection', 'info', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'sunDir', 'flash', 'hazeBand'],
+      samplers: ['pano'],
     });
     this.skyMat.backFaceCulling = false;
     this.skyMat.disableDepthWrite = true;
     this.sky.material = this.skyMat;
     this.sky.applyFog = false;
-
-    // reflection probe of the sky only – baked once, refreshed on variant change / lightning off
-    this.probe = new ReflectionProbe('envProbe', q.texSize >= 1024 ? 128 : 64, scene, true, true);
-    this.probe.renderList!.push(this.sky);
-    this.probe.refreshRate = 0; // render once
-    this.probe.position = new Vector3(0, 10, 0);
-    scene.environmentTexture = this.probe.cubeTexture;
+    this.sky.setEnabled(false);
 
     {
       const sub = q.waterDetail >= 2 ? 160 : q.waterDetail >= 1 ? 96 : 32;
@@ -188,18 +210,18 @@ export class Atmosphere {
       this.waterMat = this.makeWaterMat('waterMat');
       this.water.material = this.waterMat;
     }
-    this.buildRain();
+    this.rain = new Rain(this.scene, this.q);
     this.applyEnv(map);
   }
 
   private makeWaterMat(name: string): ShaderMaterial {
     const m = new ShaderMaterial(name, this.scene, { vertex: 'water', fragment: 'water' }, {
       attributes: ['position'],
-      uniforms: ['world', 'viewProjection', 'time', 'waves', 'cameraPos', 'deep', 'shallow', 'sunCol', 'sunDir', 'fogCol', 'skyCol', 'fogDensity', 'flash', 'shipBox', 'depthRect', 'depthOn', 'lagoon'],
+      uniforms: ['world', 'viewProjection', 'time', 'waves', 'cameraPos', 'deep', 'shallow', 'sunCol', 'sunDir', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'amb', 'fogDensity', 'hazeHeight', 'envLevel', 'flash', 'shipBox', 'dry', 'depthRect', 'depthOn', 'lagoon'],
       samplers: ['normalSampler', 'envSampler', 'depthSampler'],
     });
     m.setTexture('normalSampler', this.waterNormal);
-    m.setTexture('envSampler', this.probe.cubeTexture);
+    if (this.env) m.setTexture('envSampler', this.env);
     if (!this.noDepth) this.noDepth = RawTexture.CreateLuminanceTexture(new Uint8Array([255]), 1, 1, this.scene);
     m.setTexture('depthSampler', this.noDepth);
     m.setVector4('depthRect', new Vector4(0, 0, 1, 1));
@@ -246,7 +268,7 @@ export class Atmosphere {
     if (tr?.depthTex) {
       if (!this.inlandMat) {
         this.inlandMat = this.makeWaterMat('inlandWaterMat');
-        if (this.variant) this.setVariant(this.variant);
+        if (this.info) this.applySky();
       }
       for (const m of this.waterMats) {
         m.setTexture('depthSampler', tr.depthTex);
@@ -274,21 +296,55 @@ export class Atmosphere {
       this.water.setEnabled(!land && !island);
       this.water.position.y = map.waterY;
       const b = map.bounds;
+      this.waterMat.setDefine('DRY', !!map.dry);
+      if (map.dry) this.waterMat.setVector4('dry', new Vector4(map.dry.x0, map.dry.z0, map.dry.x1, map.dry.z1));
       this.waterMat.setVector4('shipBox', island ? new Vector4(1e6, 0, 1, 1) : new Vector4((b.min.x + b.max.x) / 2 + 3, 0, (b.max.x - b.min.x) / 2 - 6, 12.6));
     }
-    if (land && !this.ground) {
-      const g = MeshBuilder.CreateGround('farGround', { width: 2400, height: 2400, subdivisions: 1 }, this.scene);
-      g.position.y = -0.04;
-      g.isPickable = false;
-      const gm = new StandardMaterial('farGroundMat', this.scene);
-      gm.diffuseColor = new Color3(0.27, 0.25, 0.22);
-      gm.specularColor = Color3.Black();
-      g.material = gm;
-      g.receiveShadows = true;
-      this.ground = g;
+    if (land) {
+      this.ground?.dispose(false, true);
+      this.ground = this.farGround(map);
     }
     this.ground?.setEnabled(land);
     this.land = land;
+  }
+
+  /**
+   * Plain ground from the edge of the map's own floor to the horizon. It leaves the map itself free:
+   * a plane a few centimetres under the whole floor shows through it wherever depth is too coarse.
+   */
+  private farGround(map: MapDef): Mesh {
+    let x0 = 0, x1 = 0, z0 = 0, z1 = 0;
+    for (const b of map.boxes)
+      if (!b.noCollide && !b.far && Math.abs(b.max.y) < 0.06 && (b.max.x - b.min.x) * (b.max.z - b.min.z) > 100) (x0 = Math.min(x0, b.min.x)), (x1 = Math.max(x1, b.max.x)), (z0 = Math.min(z0, b.min.z)), (z1 = Math.max(z1, b.max.z));
+    const pos: number[] = [], idx: number[] = [], nor: number[] = [], n = 8, out = [-1, 8, 30, 100, 320, 1200];
+    for (const d of out)
+      for (let side = 0; side < 4; side++)
+        for (let i = 0; i < n; i++) {
+          const t = i / n, [a, b, c, e] = [x0 - d, x1 + d, z0 - d, z1 + d];
+          const [x, z] = side === 0 ? [a + (b - a) * t, c] : side === 1 ? [b, c + (e - c) * t] : side === 2 ? [b - (b - a) * t, e] : [a, e - (e - c) * t];
+          pos.push(x!, -0.02, z!);
+          nor.push(0, 1, 0);
+        }
+    const ring = n * 4;
+    for (let k = 0; k < out.length - 1; k++)
+      for (let i = 0; i < ring; i++) {
+        const a = k * ring + i, b = k * ring + ((i + 1) % ring);
+        idx.push(a, b, b + ring, a, b + ring, a + ring);
+      }
+    const g = new Mesh('farGround', this.scene), v = new VertexData();
+    v.positions = pos;
+    v.normals = nor;
+    v.indices = idx;
+    v.applyToMesh(g);
+    g.isPickable = false;
+    const gm = new PBRMaterial('farGroundMat', this.scene);
+    gm.albedoColor = new Color3(0.14, 0.115, 0.088);
+    gm.metallic = 0;
+    gm.roughness = 0.95;
+    gm.backFaceCulling = false;
+    g.material = gm;
+    g.receiveShadows = true;
+    return g;
   }
 
   /** Shadow box: around the ship on Blackwater, following the camera on a terrain map. */
@@ -320,74 +376,6 @@ export class Atmosphere {
     }
   }
 
-  private buildRain(): void {
-    const q = this.q;
-    const tex = new DynamicTexture('rainTex', { width: 16, height: 128 }, this.scene, false);
-    const ctx = tex.getContext() as CanvasRenderingContext2D;
-    const g = ctx.createLinearGradient(0, 0, 0, 128);
-    g.addColorStop(0, 'rgba(255,255,255,0)');
-    g.addColorStop(0.7, 'rgba(220,235,255,0.55)');
-    g.addColorStop(1, 'rgba(255,255,255,0.9)');
-    ctx.fillStyle = g;
-    ctx.fillRect(6, 0, 4, 128);
-    tex.hasAlpha = true;
-    tex.update();
-    const ps = new ParticleSystem('rain', q.rain, this.scene);
-    ps.particleTexture = tex;
-    ps.emitter = new Vector3(0, 20, 0);
-    ps.minEmitBox = new Vector3(-22, 0, -22);
-    ps.maxEmitBox = new Vector3(22, 6, 22);
-    ps.color1 = new Color4(0.75, 0.82, 0.9, 0.35);
-    ps.color2 = new Color4(0.6, 0.7, 0.8, 0.22);
-    ps.colorDead = new Color4(0.6, 0.7, 0.8, 0);
-    ps.minSize = 0.03;
-    ps.maxSize = 0.045;
-    ps.minScaleY = 14;
-    ps.maxScaleY = 20;
-    ps.minLifeTime = 0.9;
-    ps.maxLifeTime = 1.1;
-    ps.emitRate = q.rain * 0.9;
-    ps.direction1 = new Vector3(-2, -24, -1);
-    ps.direction2 = new Vector3(-1, -26, 1);
-    ps.minEmitPower = 1;
-    ps.maxEmitPower = 1;
-    ps.billboardMode = ParticleSystem.BILLBOARDMODE_STRETCHED;
-    ps.blendMode = ParticleSystem.BLENDMODE_ADD;
-    ps.updateSpeed = 1 / 60;
-    this.rain = ps;
-    if (q.splashes) {
-      const st = new DynamicTexture('splashTex', { width: 32, height: 32 }, this.scene, false);
-      const c = st.getContext() as CanvasRenderingContext2D;
-      const rg = c.createRadialGradient(16, 16, 0, 16, 16, 16);
-      rg.addColorStop(0, 'rgba(255,255,255,0.8)');
-      rg.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = rg;
-      c.fillRect(0, 0, 32, 32);
-      st.hasAlpha = true;
-      st.update();
-      const sp = new ParticleSystem('splash', 600, this.scene);
-      sp.particleTexture = st;
-      sp.emitter = new Vector3(0, 0, 0);
-      sp.minEmitBox = new Vector3(-9, 0.02, -9);
-      sp.maxEmitBox = new Vector3(9, 0.02, 9);
-      sp.color1 = new Color4(0.8, 0.85, 0.9, 0.16);
-      sp.color2 = new Color4(0.7, 0.75, 0.8, 0.1);
-      sp.colorDead = new Color4(0.7, 0.75, 0.8, 0);
-      sp.minSize = 0.015;
-      sp.maxSize = 0.05;
-      sp.minLifeTime = 0.12;
-      sp.maxLifeTime = 0.22;
-      sp.emitRate = 700;
-      sp.direction1 = new Vector3(-0.3, 1, -0.3);
-      sp.direction2 = new Vector3(0.3, 1.6, 0.3);
-      sp.minEmitPower = 0.4;
-      sp.maxEmitPower = 0.9;
-      sp.gravity = new Vector3(0, -9, 0);
-      sp.blendMode = ParticleSystem.BLENDMODE_ADD;
-      this.splash = sp;
-    }
-  }
-
   enableShadows(casters: () => Mesh[]): void {
     if (!this.q.shadows) return;
     const sg = new ShadowGenerator(this.q.shadows, this.moon);
@@ -395,7 +383,8 @@ export class Atmosphere {
     sg.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
     sg.bias = 0.0008;
     sg.normalBias = 0.02;
-    sg.darkness = 0.15;
+    // the shade's own light is baked: a shadow takes all of the sun away
+    sg.darkness = 0;
     this.moon.shadowMinZ = 1;
     this.moon.shadowMaxZ = 260;
     this.moon.autoUpdateExtends = false;
@@ -435,59 +424,138 @@ export class Atmosphere {
     if (add.length) sm.renderList.push(...add);
   };
 
-  setVariant(v: MapVariant): void {
+  /**
+   * Changes the weather. The picture switches when sky and baked light have arrived; resolves then.
+   */
+  async setVariant(v: MapVariant): Promise<void> {
     this.variant = v;
-    const s = this.scene;
-    s.fogColor = c3(v.fog.color);
-    s.fogDensity = v.fog.density;
-    s.clearColor = Color4.FromColor3(c3(v.fog.color));
-    s.imageProcessingConfiguration.exposure = v.exposure;
-    this.hemi.intensity = v.ambient;
-    // readable ambient: night maps stay moody, but silhouettes and floors never go black
-    this.hemi.diffuse = c3(v.sky.horizon).scale(2.2).add(new Color3(0.2, 0.22, 0.26));
-    this.hemi.groundColor = c3(v.fog.color).scale(1.1).add(new Color3(0.06, 0.06, 0.07));
-    this.hemi.specular = new Color3(0.1, 0.1, 0.12);
-    const md = v.moon.dir;
-    this.moon.direction = new Vector3(md.x, md.y, md.z).normalize();
-    this.moon.position = this.moon.direction.scale(-120);
-    this.moon.diffuse = c3(v.moon.color);
-    this.moon.intensity = v.moon.intensity;
-    this.moon.specular = c3(v.moon.color);
-    const sm = this.skyMat;
-    sm.setColor3('top', c3(v.sky.top));
-    sm.setColor3('horizon', c3(v.sky.horizon));
-    sm.setColor3('sunCol', c3(v.sky.sun));
-    sm.setColor3('fogCol', c3(v.fog.color));
-    sm.setVector3('sunDir', this.moon.direction.scale(-1));
-    sm.setFloat('clouds', v.clouds ?? (v.rain > 0 ? 0.9 : v.id === 'overcast_day' ? 0.8 : v.id === 'fog_dawn' ? 0.55 : 0.35));
-    sm.setFloat('wind', v.wind);
-    sm.setFloat('fogAmt', Math.min(1, v.fog.density * 35));
+    const info = skyFor(this.map.id, v.id);
+    this.rain.set(v.rain, v.wind);
+    this.nextLightning = 4 + Math.random() * 6;
+    if (this.wanted === info.id && this.info) return;
+    this.wanted = info.id;
+    const dir = `${this.base}assets/sky/${info.id}`;
+    const [pano, env] = await Promise.all([
+      new Promise<Texture | null>((res) => {
+        const t: Texture = new Texture(`${dir}${this.q.texSize >= 1024 ? '' : '_s'}.webp`, this.scene, true, true, Texture.BILINEAR_SAMPLINGMODE, () => res(t), () => (console.warn('[sky] picture unavailable', info.id), res(null)));
+        t.gammaSpace = false;
+        t.wrapU = Texture.WRAP_ADDRESSMODE;
+        t.wrapV = Texture.CLAMP_ADDRESSMODE;
+      }),
+      new Promise<CubeTexture | null>((res) => {
+        const t: CubeTexture = new CubeTexture(`${dir}.env`, this.scene, { prefiltered: true, forcedExtension: '.env', createPolynomials: true, onLoad: () => res(t), onError: () => (console.warn('[sky] light unavailable', info.id), res(null)) });
+        t.gammaSpace = false;
+      }),
+      this.light.ensureNoise(),
+      this.light.use(info, this.map),
+    ]);
+    if (this.wanted !== info.id) {
+      pano?.dispose();
+      env?.dispose();
+      return;
+    }
+    const old = [this.pano, this.env];
+    this.pano = pano;
+    this.env = env;
+    this.info = info;
+    this.applySky();
+    for (const t of old) t?.dispose();
+  }
+
+  /** Hands the current sky to every shader. */
+  private applySky(): void {
+    const s = this.scene, i = this.info, L = i.look, w = worldLight, v = this.variant;
+    // what the direction of the sun has on top of the rest of the horizon
+    const there = hazeAt(i.ring, i.sunFrom[0], i.sunFrom[2]);
+    const glow = there.map((h, k) => Math.max(0, Math.min(i.hazeSun[k]!, i.haze[k]! * 14) - h) * L.glow) as [number, number, number];
+    const ring = i.ring.map((c) => new Color3(...c));
+    const mist = (m: ShaderMaterial) => {
+      m.setColor3('haze', ring[0]!);
+      HAZE_RING.forEach((k, j) => m.setColor3(`haze${k}`, ring[j + 1]!));
+      m.setColor3('hazeSun', new Color3(...glow));
+    };
+    w.ring = i.ring;
+    w.hazeSun = glow;
+    w.density = L.haze;
+    w.hazeHeight = L.hazeHeight;
+    w.sunDir = i.sunFrom;
+    w.rain = v.rain;
+    const wet = v.rain > 0 ? 0.55 + 0.45 * v.rain : v.id === 'fog_dawn' ? 0.42 : 0;
+    const changed = w.wet > 0 !== wet > 0;
+    w.wet = wet;
+    if (changed) refreshWorldLight(s);
+    // anything without the shared haze (particles, additive sprites) uses the engine's fog
+    s.fogColor = new Color3(...i.haze);
+    s.fogDensity = L.haze * 0.8;
+    s.clearColor = new Color4(...i.haze, 1);
+    const ip = s.imageProcessingConfiguration;
+    ip.contrast = L.contrast;
+    const cc = new ColorCurves();
+    cc.globalSaturation = L.saturation;
+    if (L.shadows) (cc.shadowsHue = L.shadows.hue), (cc.shadowsDensity = L.shadows.density);
+    if (L.highlights) (cc.highlightsHue = L.highlights.hue), (cc.highlightsDensity = L.highlights.density);
+    ip.colorCurves = cc;
+    ip.colorCurvesEnabled = true;
+    const top = Math.max(...i.sun);
+    this.moon.direction = new Vector3(-i.sunFrom[0], -i.sunFrom[1], -i.sunFrom[2]);
+    if (!this.map.terrain) this.moon.position = this.moon.direction.scale(-120);
+    this.moon.diffuse = new Color3(i.sun[0] / top, i.sun[1] / top, i.sun[2] / top);
+    this.moon.specular = this.moon.diffuse.clone();
+    // the engine divides direct light by pi
+    this.moon.intensity = top * Math.PI * L.sun;
+    if (this.env) {
+      this.env.level = 1 / i.level;
+      s.environmentTexture = this.env;
+    }
+    const sm = this.skyMat, sun = new Vector3(...i.sunFrom);
+    this.sky.setEnabled(!!this.pano);
+    if (this.pano) sm.setTexture('pano', this.pano);
+    mist(sm);
+    sm.setVector3('sunDir', sun);
+    sm.setFloat('hazeBand', Math.min(0.22, 0.03 + L.haze * 9));
     sm.setFloat('flash', 0);
     for (const wm of this.waterMats) {
-      const fog = c3(v.fog.color);
-      wm.setColor3('deep', c3(v.sky.top).scale(0.25).add(new Color3(0.01, 0.03, 0.04)));
-      wm.setColor3('shallow', c3(v.sky.horizon).scale(0.35).add(new Color3(0.0, 0.04, 0.05)));
-      wm.setColor3('sunCol', c3(v.sky.sun).scale(v.moon.intensity * 0.8));
-      wm.setVector3('sunDir', this.moon.direction.scale(-1));
-      wm.setColor3('fogCol', fog);
-      wm.setColor3('skyCol', c3(v.sky.horizon));
-      wm.setFloat('fogDensity', v.fog.density);
+      if (this.env) wm.setTexture('envSampler', this.env);
+      wm.setFloat('envLevel', 1 / i.level);
+      wm.setColor3('deep', new Color3(...L.water.deep));
+      wm.setColor3('shallow', new Color3(...L.water.shallow));
+      wm.setColor3('sunCol', new Color3(...i.sun).scale(L.sun));
+      wm.setVector3('sunDir', sun);
+      mist(wm);
+      wm.setColor3('amb', new Color3(...i.ambient));
+      wm.setFloat('fogDensity', L.haze);
+      wm.setFloat('hazeHeight', L.hazeHeight);
       wm.setFloat('waves', wm === this.inlandMat ? v.waves * 0.08 : v.waves);
-      wm.setColor3('lagoon', c3(v.sky.horizon).scale(0.22).add(new Color3(0.02, 0.2, 0.2)));
+      wm.setColor3('lagoon', new Color3(0.07, 0.24, 0.23));
     }
-    if (this.rain) {
-      if (v.rain > 0) {
-        this.rain.emitRate = this.q.rain * v.rain;
-        this.rain.start();
-        this.splash?.start();
-      } else {
-        this.rain.stop();
-        this.splash?.stop();
-      }
-    }
-    this.probe.refreshRate = 0;
-    this.probe.cubeTexture.resetRefreshCounter();
-    this.nextLightning = 4 + Math.random() * 6;
+    this.setEye(1);
+  }
+
+  private setEye(k: number): void {
+    this.eye = k;
+    this.expose((this.info?.look.exposure ?? 1) * k);
+  }
+
+  /** The eye is already used to the place (spawn, cut to another camera). */
+  settleEye(at: Vector3): void {
+    this.adaptEye(60, at);
+  }
+
+  /** The eye opens in dark rooms and closes again outside, within the weather's limits. */
+  private adaptEye(dt: number, at: Vector3): void {
+    const v = this.light.mean(at.x, at.y, at.z), L = this.info?.look;
+    if (!v || !L) return;
+    const [r, g, b] = v;
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const want = Math.min(L.adapt, Math.max(0.92, Math.pow(0.5 / (lum + 0.02), 0.42)));
+    const k = this.eye + (want - this.eye) * (1 - Math.exp(-dt * (want > this.eye ? 1.4 : 2.6)));
+    if (Math.abs(k - this.eye) > 1e-4) this.setEye(k);
+  }
+
+  /** Light that reaches a place, as a number (open ground = about 1). */
+  ambient(p: Vector3): Color3 {
+    const v = this.light.mean(p.x, p.y, p.z);
+    return v ? new Color3(...v) : new Color3(...(this.info?.ambient ?? [0.8, 0.85, 0.9])).scale(0.7);
   }
 
   update(dt: number, camPos: Vector3, groundY: number): void {
@@ -495,10 +563,13 @@ export class Atmosphere {
     const v = this.variant;
     // horizon rocking (the ship is static for fair collision; the world moves around it)
     const w = v?.waves ?? 0.5;
-    this.horizon.rotation.z = Math.sin(this.time * 0.31) * 0.012 * w * this.rock;
-    this.horizon.rotation.x = Math.sin(this.time * 0.19 + 1.3) * 0.007 * w * this.rock;
-    this.horizon.position.y = Math.sin(this.time * 0.43) * 0.25 * w * this.rock;
-    this.skyMat.setFloat('time', this.time);
+    this.horizon.rotation.z = Math.sin(this.time * 0.31) * SWELL.pitch * w * this.rock;
+    this.horizon.rotation.x = Math.sin(this.time * 0.19 + 1.3) * SWELL.roll * w * this.rock;
+    this.horizon.position.y = Math.sin(this.time * 0.43) * SWELL.heave * w * this.rock;
+    worldLight.time = this.time;
+    worldLight.eye = [camPos.x, camPos.y, camPos.z];
+    this.skyMat.setVector4('info', new Vector4(this.info?.range ?? 1, ((this.info?.low ?? -7) * Math.PI) / 180, this.info?.look.drift ?? 0, this.time));
+    this.adaptEye(dt, camPos);
     for (const wm of this.waterMats) {
       wm.setFloat('time', this.time);
       wm.setVector3('cameraPos', camPos);
@@ -531,20 +602,9 @@ export class Atmosphere {
       this.flash = Math.max(0, this.flash - dt * (this.flash > 0.5 ? 3 : 1.6));
       const f = this.flash * (0.7 + Math.random() * 0.3);
       this.skyMat.setFloat('flash', f);
-      this.hemi.intensity = (v?.ambient ?? 0.3) + f * 1.8;
+      worldLight.flash = f * 2.2;
     }
-    // rain follows the camera; hidden indoors
-    if (this.rain && v && v.rain > 0) {
-      const e = this.rain.emitter as Vector3;
-      e.set(camPos.x + 2, camPos.y + 12, camPos.z);
-      const on = !this.indoor;
-      this.rain.emitRate = on ? this.q.rain * v.rain : 0;
-      if (this.splash) {
-        const se = this.splash.emitter as Vector3;
-        se.set(camPos.x, groundY, camPos.z);
-        this.splash.emitRate = on && groundY > -100 ? 700 * v.rain : 0;
-      }
-    }
+    if (this.scene.activeCamera) this.rain.update(dt, this.scene.activeCamera);
   }
 
   get lightningFlash(): number {

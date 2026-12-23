@@ -3,6 +3,11 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+import { getMap } from '../../packages/game-core/src/index.js';
+import { LIGHT_MAPS, layoutKey, layoutStamp, lightLayout } from '../../apps/game-client/src/engine/world/layout.js';
+import light from '../../apps/game-client/src/content/light.json';
+import skies from '../../apps/game-client/src/content/skies.json';
 import { ISLAND_LIBRARY } from '../../packages/game-core/src/maps/data/islandLibrary.js';
 
 // The asset license database must cover every shipped model and texture, byte for byte
@@ -42,6 +47,26 @@ interface LibEntry extends Entry {
   aiGenerated: boolean;
 }
 const registry = JSON.parse(readFileSync(join(ROOT, 'content/assets/ASSET_REGISTRY.json'), 'utf8')) as { totals: { accepted: number; integrated: number }; assets: LibEntry[]; rejected: { id: string; reason: string }[] };
+
+describe('baked light', () => {
+  // a light picture is laid out for the exact surfaces of a map: after a change to the map it has to be baked again
+  it.each(Object.keys(LIGHT_MAPS))('%s: every weather was baked for the map as it is now', (id) => {
+    const map = getMap(id);
+    const f = join(ASSETS, 'light', `${id}.faces.gz`);
+    let bits: Uint8Array | undefined;
+    if (existsSync(f)) {
+      const b = gunzipSync(readFileSync(f));
+      expect(b.readUInt32LE(0), 'face table').toBe(layoutStamp(map));
+      bits = b.subarray(4);
+    }
+    const key = layoutKey(lightLayout(map, LIGHT_MAPS[id]!, bits));
+    for (const [sky, s] of Object.entries(skies)) {
+      if (s.map !== id) continue;
+      expect((light as Record<string, { key?: number }>)[sky]?.key, `${sky} (run tools/light/export.ts, bake.py and pack.py)`).toBe(key);
+      expect(statSync(join(ASSETS, 'light', `${sky}_l.webp`)).size, `${sky}_l.webp`).toBeGreaterThan(20000);
+    }
+  });
+});
 
 describe('asset manifest', () => {
   const byPath = new Map<string, Entry>([...manifest.assets, ...registry.assets].map((a) => [a.path, a]));

@@ -7,5 +7,5 @@
     "noUnusedLocals": false,
     "noUncheckedIndexedAccess": false
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "dev/**/*.ts"]
 }

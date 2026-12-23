@@ -62,6 +62,10 @@ def main():
             mask = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255
             med = np.median(L[mask > 0.9])
             grey = np.clip(L / med * 0.4, 0, 1)
+            # what shows through where the paint is gone: rust in the pits, dull steel on the scrapes,
+            # whatever colour the scanned thing had underneath
+            r = smooth(L, 0.03, 0.2)[..., None]
+            a = L[..., None] * (np.array([1.75, 0.83, 0.45], np.float32) * (1 - r) + np.array([1.08, 0.99, 0.87], np.float32) * r)
             a = grey[..., None] * mask[..., None] + a * (1 - mask[..., None])
             o[..., 0] = mask
             means[name] = {'paint': True, 'mask': round(float(mask.mean()), 3), 'rest': [round(float(v), 4) for v in ((a * (1 - mask[..., None])).sum((0, 1)) / max(1e-3, (1 - mask).sum()))]}

@@ -3,6 +3,7 @@ import { buildDeadFreight } from './deadFreight.js';
 import { buildMeridianIsland } from './meridianIsland.js';
 import { buildCollision, type MapDef } from './types.js';
 import { BoxFlag, type CollisionWorld } from '../world.js';
+import { addPropSolids } from '../destruction/structure.js';
 
 export interface MapInfo {
   id: string;
@@ -45,6 +46,7 @@ export function getMap(id: string): MapDef {
   if (!m) {
     const info = MAP_LIST.find((x) => x.id === id && x.available) ?? MAP_LIST[0]!;
     m = info.build!();
+    addPropSolids(m);
     orientSpawns(m);
     cache.set(info.id, m);
   }

@@ -18,6 +18,7 @@ import {
   stepMovement,
   type CapturePointState,
   type CollisionWorld,
+  type Destruction,
   type DifficultyId,
   type Drop,
   type KitId,
@@ -107,8 +108,11 @@ export class NetSession implements Session {
   private closed = false;
   private lastSnapAt = 0;
   onDisconnect: ((reason: string) => void) | null = null;
+  /** The line broke (false) or is back again (true). The library tries to reconnect by itself. */
+  onLine: ((up: boolean) => void) | null = null;
 
-  static async connect(url: string, opts: NetJoin): Promise<NetSession> {
+  /** `load` builds the map the server plays; the player enters the match only after that. */
+  static async connect(url: string, opts: NetJoin, load: (map: string, operation: string, team: number) => Promise<void>): Promise<NetSession> {
     const client = new Client(url);
     const room = await withTimeout(
       client.joinOrCreate('frontline', {
@@ -126,6 +130,26 @@ export class NetSession implements Session {
       9000,
       'Server did not answer',
     );
+    // first the map: the server sends no snapshots and spawns nobody until this device is 'ready'
+    let gone = false;
+    room.onLeave(() => (gone = true));
+    const skip = room.onMessage('roster', () => {});
+    try {
+      const where = await withTimeout(
+        new Promise<{ map: string; operation: string; team: number }>((res) => {
+          room.onMessage('where', res);
+          room.send('where', {});
+        }),
+        6000,
+        'No answer from the match',
+      );
+      await load(where.map, where.operation, where.team);
+      if (gone) throw new Error('Connection to server lost');
+    } catch (e) {
+      if (!gone) void room.leave(true).catch(() => undefined);
+      throw e;
+    }
+    skip();
     const early: { type: string; msg: unknown }[] = [];
     const offSnap = room.onMessage('snap', (m: unknown) => early.push({ type: 'snap', msg: m }));
     const offRoster = room.onMessage('roster', (m: unknown) => early.push({ type: 'roster', msg: m }));
@@ -155,20 +179,24 @@ export class NetSession implements Session {
     this.match.time = w.time;
     this.match.authority = false;
     this.dropsNet = w.drops ?? [];
-    for (const i of w.destroyed ?? []) {
-      const b = this.match.map.boxes[i];
-      if (b) {
-        this.match.world.disable(b);
-        this.match.destroyed.push(i);
-      }
-    }
+    if (w.broken) this.match.destruction.load(w.broken);
     this.localId = w.you;
     this.serverName = w.serverName;
     room.onMessage('snap', (m: NetSnapshot) => this.onSnap(m));
     room.onMessage('roster', (m: NetRoster) => this.onRoster(m));
-    room.onMessage('welcome', () => {
-      /* server restarted the match: this session ends; the client returns to the menu */
-      this.rosterEnded = true;
+    room.onMessage('welcome', (m: NetWelcome) => {
+      // the same match after a broken line: what happened meanwhile; a new match ends this session
+      if (m.seed !== w.seed) this.rosterEnded = true;
+      else {
+        if (m.broken) this.match.destruction.load(m.broken);
+        this.dropsNet = m.drops ?? [];
+      }
+    });
+    room.onDrop(() => this.onLine?.(false));
+    room.onReconnect(() => {
+      this.clockOffset = null;
+      room.send('ready', {});
+      this.onLine?.(true);
     });
     room.onMessage('pong', (t: number) => {
       if (typeof t !== 'number' || !Number.isFinite(t)) return;
@@ -196,8 +224,8 @@ export class NetSession implements Session {
   get scenario(): Scenario {
     return this.match.cfg.scenario;
   }
-  get destroyed(): readonly number[] {
-    return this.match.destroyed;
+  get destruction(): Destruction {
+    return this.match.destruction;
   }
   get world(): CollisionWorld {
     return this.match.world;
@@ -407,6 +435,8 @@ export class NetSession implements Session {
         me.stats.xp += e.amount;
       } else if (e.t === 'tagTaken' && e.by === this.localId && me) {
         me.stats.confirms++;
+      } else if (e.t === 'break' || e.t === 'moved' || e.t === 'rubble') {
+        this.match.destruction.apply(e);
       } else if (e.t === 'boom' && e.k === 'smoke') {
         this.smokesNet.push({ pid: e.pid, pos: e.pos, start: this.match.time, until: this.match.time + THROWS.smoke.duration! });
       } else if (e.t === 'flash') {

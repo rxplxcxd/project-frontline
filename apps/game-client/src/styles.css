@@ -233,7 +233,8 @@ select option { background: #111923; }
 .reduce-motion * { animation-duration: .01s !important; transition-duration: .01s !important; }
 
 /* map switch card */
-.deploying { position: absolute; inset: 0; z-index: 45; display: grid; place-content: end start; justify-items: start; gap: 6px; padding: 0 calc(5vw + var(--safe-r)) calc(6vh + 12px + var(--safe-b)) calc(5vw + var(--safe-l)); background: linear-gradient(0deg, rgba(6, 8, 10, .97), rgba(6, 8, 10, .8) 60%, rgba(6, 8, 10, .9)); animation: fadein .25s; }
+.deploying { position: absolute; inset: 0; z-index: 45; display: grid; place-content: end start; justify-items: start; gap: 6px; padding: 0 calc(5vw + var(--safe-r)) calc(6vh + 12px + var(--safe-b)) calc(5vw + var(--safe-l)); background: linear-gradient(0deg, rgba(6, 8, 10, .97), rgba(6, 8, 10, .8) 60%, rgba(6, 8, 10, .9)); animation: fadein .25s; transition: opacity .28s; }
+.deploying.gone { opacity: 0; pointer-events: none; }
 .deploying b { font-size: clamp(30px, 6vw, 72px); line-height: 1; font-weight: 700; }
 .deploying b::before { content: ''; display: inline-block; width: .16em; height: .72em; margin-right: .3em; background: var(--accent); transform: skewX(var(--h-slant)); }
 .deploying .deploy-mark { position: absolute; right: calc(5vw + var(--safe-r)); top: calc(6vh + var(--safe-t)); width: min(240px, 34vw); height: auto; aspect-ratio: 640 / 119; }

@@ -1,4 +1,6 @@
 import { BoxFlag } from '../world.js';
+import { DEAD_FREIGHT_LIBRARY } from './data/arenaLibrary.js';
+import { addLibrarySolids } from './library.js';
 import { MapBuilder, type ContainerColor, type MapDef, type VisualMat } from './types.js';
 
 /**
@@ -15,13 +17,20 @@ import { MapBuilder, type ContainerColor, type MapDef, type VisualMat } from './
  *  - West yard (team 0): yard office, water tower. East yard (team 1): fuel depot, crew huts.
  * Domination: A Water Tower · B Level Crossing · C Fuel Depot.
  */
-export function buildDeadFreight(): MapDef {
+/** `bare` leaves the library's models out (for the tool that places them, tools/world/dress.ts). */
+export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
   const m = new MapBuilder();
   const BAL = 0.15; // ballast top = shed floor
   const PEN = BoxFlag.PENETRABLE;
   const FENCE = BoxFlag.INVISIBLE | BoxFlag.NO_WALK | BoxFlag.SHOOT_THROUGH;
   const VIS = { noCollide: true } as const;
   const T1 = -5, T2 = 1.5, T3 = 8, T4 = 19.5, T5 = 25.5;
+  /** Cover with a model that fills it: the box stops bullets, the model is what shows. `turn` in quarter circles. */
+  const fitted = (prop: string, x: number, y: number, z: number, sx: number, sy: number, sz: number, turn = 0) => {
+    const [w, d] = turn % 2 ? [sz, sx] : [sx, sz];
+    m.cover(x, y + sy / 2, z, w, sy, d, 'invisible', 'metal');
+    m.prop(prop, x, y, z, (turn * Math.PI) / 2);
+  };
   const XF = 56, ZF = 30; // fence lines
 
   // ------------------------------------------------------------------ ground, ballast, track
@@ -172,16 +181,13 @@ export function buildDeadFreight(): MapDef {
   // flatcar with wheel sets on road 4 (vaultable cover), workshop clutter
   flatcar(9, 19, T4, { crates: [11.5, 16.5] });
   for (const [x, z, s] of [[-19, 16.4, 1.2], [-19, 17.6, 1.0], [-20.4, 16.5, 1.2], [19.6, 23, 1.2], [-11, 22.6, 1.0], [14, 28, 1.2], [-17.5, 28.3, 1.0]] as const) m.cbox(x, BAL + s / 2, z, s, s, s, 'crate', 'wood', PEN);
-  m.cbox(-6, BAL + 0.45, 16.1, 3.0, 0.9, 0.9, 'steel_dark', 'metal', PEN); // workbench
   // armourer's clutter on the workbench (3dassets.dev CC0)
-  m.prop('gun_case', -6.6, BAL + 0.9, 16.15, 0.12);
-  m.prop('ammo_can', -5.2, BAL + 0.9, 16.0, 0.4);
-  m.prop('ammo_box', -4.85, BAL + 0.9, 16.25, -0.3);
-  m.prop('helmet', -7.2, BAL + 0.9, 15.95, 1.1);
+  m.prop('gun_case', -6.9, BAL + 0.955, 15.66, 0.12);
+  m.prop('ammo_can', -5.4, BAL + 0.955, 15.6, 0.4);
+  m.prop('ammo_box', -4.7, BAL + 0.955, 15.7, -0.3);
+  m.prop('helmet', -7.6, BAL + 0.955, 15.6, 1.1);
   m.prop('plate_carrier', -16.2, BAL, 28.9, 0.5);
   m.prop('backpack', -12.4, BAL, 22.5, -0.8);
-  m.cbox(8, BAL + 0.45, 16.1, 2.4, 0.9, 0.9, 'steel_dark', 'metal', PEN);
-  m.cbox(-20.6, BAL + 1.1, 22.5, 0.9, 2.2, 1.6, 'steel_yellow', 'metal'); // compressor
 
   // ------------------------------------------------------------------ south lane: signal box
   const BX0 = -1, BX1 = 5, BZ0 = -14, BZ1 = -10, UP = 3.6;
@@ -212,7 +218,7 @@ export function buildDeadFreight(): MapDef {
   m.ladder(BX1 + 0.1, -12.1, UP, UP + 3.25, '-x', 0.6);
   // zipline from the water tower down onto the signal box roof (rides both ways)
   m.zipline({ x: -39.5, y: 15.2, z: 13.5 }, { x: 1.5, y: UP + 3.25 + 2.15, z: -12 });
-  m.cbox(2, UP + 0.45, -13.45, 4.2, 0.9, 0.6, 'steel_dark', 'metal', PEN); // lever frame
+  fitted('lever_frame', 2, UP, -13.45, 4.2, 0.9, 0.6);
   // outside stair along the south wall to a landing at the east door
   m.stairs(-2.4, -14.9, 0, UP, '+x', 1.6, 6.7, 'grate', 'grate');
   m.box(4.3, UP - 0.2, -15.7, 6.8, UP, BZ0 - 0.125, 'grate', 'grate');
@@ -233,7 +239,6 @@ export function buildDeadFreight(): MapDef {
   for (const x of [-30, -20, -10, 0, 10]) m.cbox(x, (DK + 5.2) / 2, -21.4, 0.35, 5.2 - DK, 0.35, 'steel_yellow', 'metal');
   for (const [x, z, s] of [[-28, -19, 1.2], [-27, -18.4, 1.0], [-16, -20.6, 1.2], [-16, -20.6, 1.2], [-6, -18.4, 1.2], [6, -20.4, 1.2], [7.1, -20.5, 1.0], [12, -18.3, 1.2]] as const) m.cbox(x, DK + s / 2, z, s, s, s, 'crate', 'wood', PEN);
   m.cbox(-16, DK + 1.8, -20.6, 1.2, 1.2, 1.2, 'crate', 'wood', PEN);
-  m.cbox(-22, DK + 0.5, -18.6, 2.4, 1.0, 1.2, 'steel_dark', 'metal', PEN); // baggage cart
   m.zone('Loading Dock', -38, -0.2, -22, 20, 5.2, -16.2, 'outdoor', false);
   // warehouse at dock height, roller doors onto the platform
   const WX0 = -34, WX1 = -4, WZ0 = -29.8, WZ1 = -22;
@@ -246,26 +251,27 @@ export function buildDeadFreight(): MapDef {
   m.stairs(-36.4, -26.3, 0, DK, '+x', 1.4, 2.2, 'concrete', 'concrete');
   // racking (steel frames with crates) and a forklift
   for (const [x0, x1] of [[-31, -22], [-18, -9]] as const) {
-    m.box(x0, DK, -27.6, x1, DK + 0.1, -26.4, 'steel_yellow', 'metal', 0, VIS);
-    m.box(x0, DK + 1.6, -27.6, x1, DK + 1.7, -26.4, 'steel_yellow', 'metal');
-    for (let x = x0; x <= x1 + 0.01; x += (x1 - x0) / 3) m.box(x - 0.06, DK, -27.6, x + 0.06, DK + 3.2, -26.4, 'steel_yellow', 'metal');
+    m.box(x0, DK + 1.58, -27.6, x1, DK + 1.67, -26.4, 'invisible', 'metal');
+    m.box(x0, DK + 3.0, -27.6, x1, DK + 3.12, -26.4, 'invisible', 'metal');
+    for (let x = x0; x <= x1 + 0.01; x += (x1 - x0) / 3) m.box(x - 0.05, DK, -27.6, x + 0.05, DK + 3.2, -26.4, 'invisible', 'metal', BoxFlag.SHOOT_THROUGH); // open lattice
+    for (let x = x0 + (x1 - x0) / 6; x < x1; x += (x1 - x0) / 3) m.prop('rack_bay', x, DK, -27, 0);
     for (let x = x0 + 1.5; x < x1; x += 3) m.cbox(x, DK + 0.55, -27, 1.6, 1.1, 1.1, 'crate', 'wood', PEN);
   }
-  m.cbox(-10.5, DK + 1.0, -23.8, 1.2, 2.0, 2.4, 'steel_yellow', 'metal', PEN); // forklift, clear of the rack aisle and the doors
   m.zone('Warehouse', WX0, -0.2, WZ0, WX1, 6.5, WZ1, 'hall', true);
   // truck lot: trailer, tractor unit, container stack
   m.box(-4, 0, -30, 36, 0.03, -22.5, 'asphalt', 'asphalt');
-  m.box(2, 0.0, -27.25, 15, 4.0, -24.75, 'wagon_alt', 'metal', PEN);
-  m.box(15.2, 0.0, -27.1, 18.6, 3.2, -24.9, 'steel_yellow', 'metal');
-  m.box(18.6, 1.6, -26.9, 18.66, 2.7, -25.1, 'glass', 'glass', 0, VIS);
+  m.box(2, 1.15, -27.25, 13.5, 4.0, -24.75, 'wagon_alt', 'metal', PEN);
+  m.box(2.1, 0.03, -27.2, 13.4, 1.15, -24.8, 'invisible', 'metal', BoxFlag.SHOOT_THROUGH); // nobody crawls under it, bullets do
+  m.box(2.95, 0.03, -27.2, 6.75, 1.05, -24.8, 'invisible', 'metal', PEN); // wheels
+  m.prop('road_trailer', 7.75, 0.03, -26, 0);
   // parked vehicles (3dassets.dev CC0 models via blender/importers/ext_props.py): low cover in the lot
   m.prop('van', -2.6, 0.03, -26.3, Math.PI / 2);
-  m.box(-3.78, 0.03, -28.95, -1.42, 2.36, -23.65, 'invisible', 'metal', PEN);
+  m.box(-3.78, 0.03, -28.95, -1.42, 2.36, -23.65, 'invisible', 'metal', PEN, { prop: m.props.length - 1 });
   m.prop('car_sedan', 0.45, 0.03, -26.1, Math.PI / 2);
-  m.box(-0.52, 0.03, -28.6, 1.42, 0.98, -23.6, 'invisible', 'metal', PEN);
-  m.box(-0.42, 0.98, -27.3, 1.32, 1.52, -24.6, 'invisible', 'metal', PEN);
+  m.box(-0.52, 0.03, -28.6, 1.42, 0.98, -23.6, 'invisible', 'metal', PEN, { prop: m.props.length - 1 });
+  m.box(-0.42, 0.98, -27.3, 1.32, 1.52, -24.6, 'invisible', 'metal', PEN, { prop: m.props.length - 1 });
   m.prop('car_suv', 34.0, 0.03, -26.3, -Math.PI / 2);
-  m.box(32.95, 0.03, -28.75, 35.05, 1.85, -23.85, 'invisible', 'metal', PEN);
+  m.box(32.95, 0.03, -28.75, 35.05, 1.85, -23.85, 'invisible', 'metal', PEN, { prop: m.props.length - 1 });
   // 'room' archetype: doors open toward the tractor, blind end at the SUV: a dead-end hide
   m.container(26, 0, -26.4, 12.19, 'teal', 0.03, { brand: 4, room: true });
   m.container(23, 1, -26.4, 6.06, 'grey', 0.03, { brand: 3 });
@@ -280,8 +286,6 @@ export function buildDeadFreight(): MapDef {
   m.wallZ(OZ0, OZ1, OX1, 0.25, 0, 3.2, 'brick', [{ a: -19.6, b: -18.4 }, { a: -17.2, b: -15.8, y0: 1.1, y1: 2.2 }], 'concrete');
   m.wallZ(OZ0, OZ1, -48, 0.15, 0.2, 3.2, 'wall_inner', [{ a: -20, b: -18.8 }], 'concrete', PEN);
   m.box(OX0 - 0.3, 3.2, OZ0 - 0.3, OX1 + 0.3, 3.45, OZ1 + 0.3, 'corrugated', 'metal');
-  m.cbox(-50.4, 0.6, -20.6, 1.8, 0.8, 0.8, 'steel_dark', 'metal', PEN);
-  m.cbox(-45.4, 0.6, -20.8, 1.6, 0.8, 0.8, 'steel_dark', 'metal', PEN);
   m.zone('Yard Office', OX0, -0.1, OZ0, OX1, 3.2, OZ1, 'room', true);
   // water tower (A)
   for (const [dx, dz] of [[-1.8, -1.8], [1.8, -1.8], [-1.8, 1.8], [1.8, 1.8]] as const) m.cbox(-40 + dx, 4, 14 + dz, 0.35, 8, 0.35, 'invisible', 'metal');
@@ -309,7 +313,6 @@ export function buildDeadFreight(): MapDef {
     m.box(40, 0, z - 1.4, 48, 3.3, z + 1.4, 'invisible', 'metal');
     m.prop('fueltank', 44, 0, z, 0);
   }
-  m.cbox(39.5, 0.75, -13.75, 0.9, 1.5, 0.9, 'steel_dark', 'metal'); // pump
   m.ladder(48, -11, 0, 3.3, '-x', 0.6); // up onto the north fuel tank
   m.zone('Fuel Depot', 38, -0.2, -20, 50, 6, -8, 'outdoor', false);
   // pump house against the east fence
@@ -317,6 +320,7 @@ export function buildDeadFreight(): MapDef {
   m.wallZ(-18, -13, 52, 0.25, 0, 2.8, 'brick', [{ a: -16.2, b: -15 }], 'concrete');
   m.wallX(52, 55.8, -18, 0.25, 0, 2.8, 'brick', [], 'concrete');
   m.wallX(52, 55.8, -13, 0.25, 0, 2.8, 'brick', [{ a: 53.2, b: 54.8, y0: 1.1, y1: 2.0 }], 'concrete');
+  fitted('pump', 54.3, 0.15, -14.1, 2.2, 1.2, 1.4);
   m.box(51.7, 2.8, -18.3, 56, 3.0, -12.7, 'corrugated', 'metal');
   m.zone('Pump House', 52, -0.1, -18, 55.8, 2.8, -13, 'room', true);
   // crew hut (east) and foreman's cabin (west): portable cabins on blocks, door toward the centre;
@@ -332,7 +336,6 @@ export function buildDeadFreight(): MapDef {
     m.wallZ(12, 16.4, xa, 0.12, 0.45, 3.0, 'wagon_alt', [{ a: 13.6, b: 14.7 }], 'metal', PEN);
     m.wallZ(12, 16.4, xb, 0.12, 0.45, 3.0, 'wagon_alt', [], 'metal', PEN);
     m.box(x0 - 0.2, 3.0, 11.8, x1 + 0.2, 3.15, 16.6, 'steel_dark', 'metal');
-    m.cbox(s * (at + 4.5), 0.85, 15.6, 1.6, 0.8, 0.8, 'steel_dark', 'metal', PEN);
     m.zone(name, x0, 0.3, 12, x1, 3, 16.4, 'room', true);
   };
   cabin(1, 'Crew Hut', 44);
@@ -363,7 +366,6 @@ export function buildDeadFreight(): MapDef {
     // a brake van under repair on the middle road: cover inside, and it closes the T2 sight line
     boxcar(Math.min(s * 49.2, s * 55.4), Math.max(s * 49.2, s * 55.4), T2, paint);
     // waist-high cover between the roads: a parts rack and a cable drum, both against walls
-    m.cover(s * 54.6, 0.6, -6.3, 1.6, 1.2, 1.2, 'steel_dark', 'metal', PEN);
     m.cover(s * 54.6, 0.55, 9.3, 1.4, 1.1, 1.4, 'crate', 'wood', PEN);
     m.zone(name, x0, -0.2, SZ0, x1, SHED_H, SZ1, 'hall', true);
   };
@@ -379,21 +381,23 @@ export function buildDeadFreight(): MapDef {
   // (the north pair and the relay cabinets stand against the engine shed wall, out of the apron)
   const towers: [number, number, number][] = [[-24, -9.6, 1], [24, -9.6, -1], [-28, 14.1, 1], [28, 14.1, -1]];
   for (const [x, z] of towers) {
-    m.cover(x, 7.5, z, 0.5, 15, 0.5, 'steel_dark', 'metal');
+    m.cover(x, 7.8, z, 0.44, 14.4, 0.44, 'invisible', 'metal');
+    m.prop('light_mast', x, 0, z, 0);
     m.cover(x, 0.3, z, 1.2, 0.6, 1.2, 'concrete', 'concrete');
   }
-  m.cover(-20, 0.5, 14.4, 0.6, 1.0, 0.6, 'steel_dark', 'metal'); // relay cabinets
-  m.cover(20, 0.5, -8.6, 0.6, 1.0, 0.6, 'steel_dark', 'metal');
-  m.cover(-12, 0.6, -8.4, 1.6, 1.2, 0.8, 'steel_dark', 'metal');
-  m.cover(12, 0.6, 14.3, 1.6, 1.2, 0.8, 'steel_dark', 'metal');
+  fitted('relay_small', -20, 0, 14.4, 0.6, 1.0, 0.6, 2);
+  fitted('relay_small', 20, 0, -8.6, 0.6, 1.0, 0.6);
+  fitted('relay_cabinet', -12, 0, -8.4, 1.6, 1.2, 0.8);
+  fitted('relay_cabinet', 12, 0, 14.3, 1.6, 1.2, 0.8, 2);
   for (const [x, z, rot] of [[-36, -7.3, 0], [36, 10.3, Math.PI], [-36, 10.3, 0], [36, -7.3, Math.PI], [-20, 3.6, 0], [20, -0.6, Math.PI]] as const) m.prop('signal', x, 0, z, rot);
 
   // ------------------------------------------------------------------ boundary fence (+ invisible walls)
   const fenceLine = (x0: number, z0: number, x1: number, z1: number) => {
     m.box(x0, 0, z0, x1, 2.6, z1, 'chainlink', 'metal', 0, VIS);
-    const len = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
+    // posts along the fence, not across its thickness as well
+    const along = Math.abs(x1 - x0) > Math.abs(z1 - z0), len = along ? Math.abs(x1 - x0) : Math.abs(z1 - z0);
     for (let t = 0; t <= len; t += 3) {
-      const px = x0 === x1 ? x0 : Math.min(x0, x1) + t, pz = z0 === z1 ? z0 : Math.min(z0, z1) + t;
+      const px = along ? Math.min(x0, x1) + t : (x0 + x1) / 2, pz = along ? (z0 + z1) / 2 : Math.min(z0, z1) + t;
       m.cbox(px, 1.35, pz, 0.08, 2.7, 0.08, 'steel_dark', 'metal', 0, VIS);
     }
   };
@@ -450,10 +454,16 @@ export function buildDeadFreight(): MapDef {
   m.light({ kind: 'point', pos: { x: 2, y: 2.9, z: -12.6 }, color: cool, intensity: 0.55, range: 6, fixture: 'bulkhead', flicker: true });
   for (const x of [-26, -14]) m.light({ kind: 'point', pos: { x, y: 5.6, z: -26 }, color: warm, intensity: 0.8, range: 12, fixture: 'hanging' });
   for (const x of [-24, -4, 12]) m.light({ kind: 'point', pos: { x, y: 4.9, z: -19.4 }, color: sodium, intensity: 0.6, range: 10, fixture: 'none' });
-  m.light({ kind: 'point', pos: { x: -48, y: 2.8, z: -18.5 }, color: cool, intensity: 0.6, range: 8, fixture: 'bulkhead' });
+  m.light({ kind: 'point', pos: { x: -47.84, y: 2.75, z: -18.5 }, color: cool, intensity: 0.6, range: 8, fixture: 'bulkhead' });
   for (const x of [47, -48]) m.light({ kind: 'point', pos: { x, y: 2.7, z: 14.2 }, color: warm, intensity: 0.55, range: 7, fixture: 'bulkhead' });
   for (const s of [1, -1]) for (const z of [-1.75, 4.75]) m.light({ kind: 'point', pos: { x: s * 52, y: SHED_H - 0.7, z }, color: warm, intensity: 0.7, range: 11, fixture: 'hanging' });
   m.light({ kind: 'point', pos: { x: 54, y: 2.4, z: -15.5 }, color: cool, intensity: 0.45, range: 6, fixture: 'bulkhead' });
+  // shed roof lamps beside the gallery, dock and warehouse tubes, a work lamp in every boxcar
+  const tube = '#e9f3ec';
+  for (const [x, z] of [[-18.5, 15.5], [11.5, 16.5], [-11.5, 27.5], [16.5, 25.5], [3.5, 27.5]] as const) m.light({ kind: 'point', pos: { x, y: 8.1, z }, color: warm, intensity: 1, range: 15, fixture: 'hanging' });
+  for (const [x, y, z] of [[-12.5, 5.24, -18.5], [3.5, 5.24, -21.5], [-6.5, 6.54, -25.5], [-20, 6.54, -26.5], [-32.5, 6.54, -26.5]] as const) m.light({ kind: 'point', pos: { x, y, z }, color: tube, intensity: 0.8, range: 12, fixture: 'tube' });
+  for (const [x, z] of [[-49.5, -19.5], [-45.5, -19.5]] as const) m.light({ kind: 'point', pos: { x, y: 3.22, z }, color: tube, intensity: 0.5, range: 8, fixture: 'tube', along: 'z' });
+  for (const [x, z] of [[-23.5, 8.5], [-8.5, 8.5], [11.5, 8.5], [25, 7.5]] as const) m.light({ kind: 'point', pos: { x, y: 3.7, z }, color: warm, intensity: 0.5, range: 9, fixture: 'bulkhead' });
   for (const [x, z] of [[-36, -7.3], [36, 10.3], [-36, 10.3], [36, -7.3]] as const) m.light({ kind: 'point', pos: { x, y: 4.2, z }, color: red, intensity: 0.4, range: 4, fixture: 'none' });
 
   // ------------------------------------------------------------------ spawns
@@ -504,6 +514,9 @@ export function buildDeadFreight(): MapDef {
   m.route('tower', 'Water tower', 'tertiary', 'the long exposed ladder to the highest perch (zipline down to the signal box)', [[-43.7, 0, 15], [-40, 12.6, 14]]);
   m.route('tank', 'Fuel tank', 'tertiary', 'ladder onto the north fuel tank at C', [[49, 0, -11], [44, 3.3, -11]]);
 
+  // furniture and machinery of the model library (tools/world/dress.ts): collision here, the client draws it
+  if (!o.bare) addLibrarySolids(m, DEAD_FREIGHT_LIBRARY);
+
   return {
     id: 'dead_freight',
     name: 'DEAD FREIGHT',
@@ -512,6 +525,7 @@ export function buildDeadFreight(): MapDef {
     lore: 'Meridian South is where Port Meridian\'s containers meet the rails. Tonight a consist was hijacked between shifts; at first light the yard is fog, diesel and long sightlines — with a boxcar, a pit or a signal box for every one of them.',
     env: 'land',
     showcase: { pos: { x: 30, y: 0, z: 22.5 }, yaw: Math.PI / 2 }, // the shed's east doors behind the squad
+    ...(o.bare ? {} : { library: DEAD_FREIGHT_LIBRARY }),
     boxes: m.boxes,
     containers: m.containers,
     props: m.props,

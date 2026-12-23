@@ -22,9 +22,13 @@ import {
   type Scene,
   type Skeleton,
 } from './babylon';
+import { worldPlugin } from './world/worldLight';
+import { carryLight, worldLight } from './world/worldLight';
 import { FACTIONS, hashString, PRONE_BOXES, rng, type FactionDef } from '@frontline/game-core';
-import type { Templates, WeaponTemplate } from './assets';
+import { tintCopies, type Templates, type WeaponTemplate } from './assets';
 import { GEAR_MODEL } from './gearFx';
+import { limitLights } from './lightLimit';
+import { unseen } from './unseen';
 import type { HoldState } from './viewmodel';
 import { accumulateClip, type SkinClip, type SkinnedSource } from './skinning';
 
@@ -98,6 +102,13 @@ function lookVariants(f: FactionDef, look: number): Set<string> {
   if (r() < 0.35) s.add('elbowpad');
   if (f.kind === 'police' || f.kind === 'federal' || f.kind === 'private') s.add('holster');
   return s;
+}
+
+/** Cloth and helmets on duty are not as white as the colour on paper: nothing is brighter than used paint. */
+function worn(hex: string): Color3 {
+  const c = Color3.FromHexString(hex).toLinearSpace(), top = Math.max(c.r, c.g, c.b);
+  if (top > 0.4) c.scaleInPlace((0.4 + (top - 0.4) * 0.4) / top);
+  return c.toGammaSpace();
 }
 
 function slotColors(f: FactionDef, look: number): Record<string, string> {
@@ -224,7 +235,12 @@ export class CharacterFactory {
   /** debug: barrel direction measured in the calibration pose */
   readonly calBarrel: Vector3;
 
-  constructor(private scene: Scene, tpl: Templates) {
+  /** The weapons others carry: meshes only their copies are seen of. Asked for only after the first-person view has made its own of them. */
+  get sources(): Mesh[] {
+    return [...this.tpl.weapons.values()].flatMap((t) => [...t.body, ...t.bolt, ...t.mag].map((p) => tintCopies(p.mesh)));
+  }
+
+  constructor(private scene: Scene, private tpl: Templates) {
     const src = tpl.skinned;
     this.src = src;
     this.detail = fabricDetail(scene);
@@ -289,7 +305,7 @@ export class CharacterFactory {
     const colors = slotColors(f, look);
     const data = new Uint8Array(PAL_W * 4);
     PAL_SLOTS.forEach((slot, i) => {
-      const c = Color3.FromHexString(colors[slot] ?? '#808080');
+      const c = worn(colors[slot] ?? '#808080');
       data.set([Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255), 255], i * 4);
     });
     const palette = new RawTexture(data, PAL_W, 1, Constants.TEXTUREFORMAT_RGBA, this.scene, false, false, Texture.NEAREST_SAMPLINGMODE);
@@ -487,24 +503,25 @@ export class CharacterRig {
     });
     this.fk();
 
-    this.skinMat = (src.skinMat?.clone(`skin_${id}`) as PBRMaterial | null) ?? new PBRMaterial(`skin_${id}`, scene);
-    this.skinMat.usePhysicalLightFalloff = false;
-    this.skinMat.maxSimultaneousLights = 4;
-    this.skinMat.environmentIntensity = 0.6;
-    this.skinMat.metallic = 0;
-    this.skinMat.roughness = 0.6;
-    const km = new PBRMaterial(`kit_${id}`, scene);
-    km.metallic = 0;
-    km.roughness = 0.82;
-    km.usePhysicalLightFalloff = false;
-    km.maxSimultaneousLights = 4;
-    km.environmentIntensity = 0.6;
-    km.detailMap.texture = factory.detail;
-    km.detailMap.isEnabled = true;
-    km.detailMap.diffuseBlendLevel = 0.35;
-    km.detailMap.bumpLevel = 0.45;
-    km.detailMap.roughnessBlendLevel = 0.3;
-    this.kitMat = km;
+    [this.skinMat, this.kitMat] = unseen(scene, () => {
+      const skin = (src.skinMat?.clone(`skin_${id}`) as PBRMaterial | null) ?? new PBRMaterial(`skin_${id}`, scene), kit = new PBRMaterial(`kit_${id}`, scene);
+      skin.metallic = kit.metallic = 0;
+      skin.roughness = 0.6;
+      kit.roughness = 0.82;
+      kit.detailMap.texture = factory.detail;
+      kit.detailMap.isEnabled = true;
+      kit.detailMap.diffuseBlendLevel = 0.35;
+      kit.detailMap.bumpLevel = 0.45;
+      kit.detailMap.roughnessBlendLevel = 0.3;
+      for (const m of [skin, kit]) {
+        m.usePhysicalLightFalloff = false;
+        limitLights(m, 4);
+        // an opponent in the darkest corner is still a shape one can see
+        const w = worldPlugin(m);
+        if (w) w.lift = 1.9;
+      }
+      return [skin, kit];
+    });
 
     this.body = this.attach(src.meshes.get('body')!, `${id}_body`, this.skinMat);
     this.weaponRoot = new TransformNode(`${id}_weapon`, scene);
@@ -557,11 +574,7 @@ export class CharacterRig {
     this.magNode = new TransformNode(`${this.id}_mag`, this.scene);
     this.magNode.parent = this.weaponRoot;
     const add = (part: { mesh: Mesh; mat: string }, parent: TransformNode) => {
-      if (!part.mesh.instancedBuffers?.color) {
-        part.mesh.registerInstancedBuffer('color', 4);
-        part.mesh.instancedBuffers.color = new Color4(1, 1, 1, 1);
-      }
-      const inst = part.mesh.createInstance(`${this.id}_w_${part.mat}`);
+      const inst = tintCopies(part.mesh).createInstance(`${this.id}_w_${part.mat}`);
       inst.parent = parent;
       inst.position.setAll(0);
       inst.instancedBuffers.color = this.color;
@@ -572,6 +585,15 @@ export class CharacterRig {
     for (const part of t.bolt) add(part, this.weaponRoot);
     for (const part of t.mag) add(part, this.magNode);
   }
+
+  /** The gun takes the light of the place its owner is at (terrain maps). */
+  private lightGun(): void {
+    if (!worldLight.place || !this.weaponParts.length) return;
+    const p = this.root.getAbsolutePosition();
+    worldLight.place.at(p.x, p.y + 1.1, p.z, this.gunLight);
+    for (const i of this.weaponParts) carryLight(i, 0, 0, 0, this.gunLight);
+  }
+  private gunLight = new Float32Array(8);
 
   private weaponShown(): boolean {
     return this.visible && !this.ragdoll && this.deathW < 0.3;
@@ -597,6 +619,7 @@ export class CharacterRig {
     this.skinMat.albedoColor.set(k(probe.r) * this.skinTint.r, k(probe.g) * this.skinTint.g, k(probe.b) * this.skinTint.b);
     this.kitMat.emissiveColor.set(f * 0.55, f * 0.08, f * 0.05);
     this.skinMat.emissiveColor.copyFrom(this.kitMat.emissiveColor);
+    this.lightGun();
   }
 
   get headPos(): Vector3 {
@@ -1204,6 +1227,12 @@ export class CharacterRig {
 
   land(speed: number): void {
     this.landKick = Math.min(1, speed / 12);
+  }
+
+  /** The studio lights of the menu pass it by. */
+  unlit(): this {
+    for (const m of [this.body, this.kit]) if (m) this.factory.live.delete(m);
+    return this;
   }
 
   dispose(): void {

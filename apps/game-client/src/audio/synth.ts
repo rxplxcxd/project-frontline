@@ -1,6 +1,7 @@
 /**
- * Procedural sound synthesis. Every sound in the game is generated here at boot –
- * there are no recorded/downloaded samples, so there is nothing to license.
+ * Procedural sound synthesis, generated at boot: weapons, steps, handling, ambience and music, and
+ * stand-ins for the recorded sounds (interface: audio.ts loadSamples; world: worldSounds.ts) until
+ * those are decoded.
  */
 import type { WeaponSound } from '@frontline/game-core';
 

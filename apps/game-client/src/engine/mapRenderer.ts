@@ -5,31 +5,43 @@ import {
   DynamicTexture,
   Mesh,
   MeshBuilder,
+  PBRMaterial,
   PointLight,
   Quaternion,
+  RawTexture,
   SpotLight,
   StandardMaterial,
+  Texture,
   TransformNode,
   Vector3,
+  Vector4,
+  VertexBuffer,
   VertexData,
   type InstancedMesh,
   type Light,
   type Scene,
 } from './babylon';
-import { BoxFlag, CONTAINER_H, CONTAINER_W, type CollisionWorld, type ContainerPlacement, type Face, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
-import { HIDDEN_Y, linColor, type BakedPart, type Templates } from './assets';
-import { LibraryRenderer } from './libraryRenderer';
+import { BoxFlag, CONTAINER_H, CONTAINER_W, PROP_BODIES, type Aabb, type CollisionWorld, type ContainerPlacement, type Face, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
+import { HIDDEN_Y, linColor, tintCopies, type BakedPart, type Templates } from './assets';
+import { LibraryRenderer, type PieceSurface } from './libraryRenderer';
+import { Char } from './wreck/char';
+import { layOver } from './layers';
+import { limitLights } from './lightLimit';
 import type { MaterialLibrary } from './materials';
 import type { QualityProfile } from './quality';
 import { TerrainRenderer, VEGETATION } from './terrainRenderer';
 import { renderIslandMap } from './islandMap';
+import { SLIM, newChunk, pushFace, uploadChunk, type Chunk, type FaceSkin } from './world/boxMesh';
+import { FACES, LIGHT_MAPS, SolidGrid, bareSpan, containerKind, faceBits, faceHidden, faceSize, freeEdges, lightLayout, type FaceSlot, type LightLayout } from './world/layout';
+import { SIDE_OF, TINTED } from './world/materialTable';
+import { skinContainer, skinProp } from './world/containerSkin';
+import { RoomLampRenderer, lampMaterials, lampModel } from './world/lampModels';
+import { RoofMap } from './world/roof';
+import { carryLight, worldLight } from './world/worldLight';
 
 const CHUNK = 16;
 /** Large maps chunk their boxes on a 2D grid of this size instead (for culling). */
 const BIG_CHUNK = 128;
-
-/** Interior surfaces painted in the box's own colour. */
-const TINTED = new Set(['plaster', 'floor_lino', 'floor_carpet']);
 
 const CONTAINER_COLORS: Record<string, string> = {
   red: '#8e2b22',
@@ -45,48 +57,48 @@ const CONTAINER_COLORS: Record<string, string> = {
 /** Fictional shipping lines only – no real-world brands. */
 export const BRANDS = ['HALCYON', 'ORELIA LINE', 'TIDEWRIGHT', 'NORVANE', 'SALTGATE', 'KORVIN BULK', 'ALDERSEA', 'MERIDIAN FREIGHT'];
 
-interface Chunk {
-  key: string;
-  vis: string;
-  pos: number[];
-  nrm: number[];
-  uv: number[];
-  col: number[];
-  idx: number[];
-  min: Vector3;
-  max: Vector3;
-}
+const WHITE = new Color3(1, 1, 1);
 
-export interface DynamicProp {
+/** A prop that can be thrown or broken (PROP_BODIES in game-core/destruction). */
+export interface LooseProp {
   type: string;
   node: TransformNode;
-  parts: InstancedMesh[];
-  half: Vector3;
-  mass: number;
+  insts: InstancedMesh[];
+  scale: number;
+  /** What stands there after the fire (vehicles). */
+  burnt: Mesh[];
 }
 
-const PROP_PHYS: Record<string, { half: [number, number, number]; cy: number; mass: number }> = {
-  barrel: { half: [0.3, 0.44, 0.3], cy: 0.44, mass: 30 },
-  bottle: { half: [0.04, 0.14, 0.04], cy: 0.14, mass: 0.6 },
-  cup: { half: [0.045, 0.045, 0.045], cy: 0.045, mass: 0.3 },
-  chair: { half: [0.22, 0.45, 0.22], cy: 0.45, mass: 6 },
-  monitor: { half: [0.26, 0.24, 0.08], cy: 0.24, mass: 4 },
-  smallcrate: { half: [0.32, 0.3, 0.32], cy: 0.3, mass: 14 },
-  extinguisher: { half: [0.08, 0.31, 0.08], cy: 0.31, mass: 6 },
-  toolbox: { half: [0.25, 0.14, 0.11], cy: 0.14, mass: 5 },
-  gascyl: { half: [0.11, 0.72, 0.11], cy: 0.72, mass: 40 },
-};
+/** A lamp on a wall, ceiling or post. */
+export interface Fixture {
+  meshes: { setEnabled(on: boolean): void }[];
+  pos: Vector3;
+  /** Floor its post stands on; undefined: it hangs on a wall or ceiling. */
+  floor?: number;
+  gone: boolean;
+}
+
+/** A cable between two posts. */
+export interface Cable {
+  tube: Mesh;
+  path: Vector3[];
+}
 
 export class MapRenderer {
   readonly root = new TransformNode('map');
   readonly chunks: Mesh[] = [];
   readonly lights: Light[] = [];
-  readonly dynamicProps: DynamicProp[] = [];
-  private probeCache = new Map<number, Color3>();
+  /** By index in MapDef.props, MapDef.volumes. */
+  readonly loose = new Map<number, LooseProp>();
+  readonly cables = new Map<number, Cable>();
+  readonly fixtures: Fixture[] = [];
   private flicker: { light: Light; base: number; t: number }[] = [];
-  private lamps: { light: Light; base: number }[] = [];
+  /** Where every surface sits in the map's baked light picture (arenas). */
+  private layout: LightLayout | null = null;
+  private solid!: SolidGrid;
   /** Fake volumetric beams; only visible when the sky is dark enough to justify them. */
-  private beams: { mesh: Mesh; mat: StandardMaterial; base: Color3 }[] = [];
+  private beams: { mesh: Mesh; mat: StandardMaterial; base: Color3; lamp: Fixture }[] = [];
+  private darkness = 1;
   /** Resources not parented to root (decal sources, generated materials/textures). */
   private owned: { dispose(): void }[] = [];
   /** Ground, water, roads and vegetation of a terrain map (Meridian Island). */
@@ -103,10 +115,19 @@ export class MapRenderer {
     private mats: MaterialLibrary,
     private tpl: Templates,
     private q: QualityProfile,
-    private world: CollisionWorld,
+    /** The solid map as it was built. */
+    readonly base: CollisionWorld,
+    /** What every box face is, if worked out beforehand (world/lightAssets.ts, loadFaceBits). */
+    private bits?: Uint8Array,
   ) {}
 
   build(): void {
+    const lm = LIGHT_MAPS[this.map.id];
+    this.solid = new SolidGrid(this.map.boxes, this.map.containers);
+    if (lm) this.bits ??= faceBits(this.map, this.solid);
+    this.layout = lm ? lightLayout(this.map, lm, this.bits) : null;
+    for (let i = 0, n = this.map.boxes.length * 6, at = n; this.bits && i < n; i++) if (this.bits[i]! & 64) (this.partAt.set(i, at), (at += 4));
+    if (!this.map.terrain) this.buildRoof();
     if (this.map.terrain) {
       this.terrain = new TerrainRenderer(this.scene, this.map, this.mats, this.tpl, this.q);
       this.terrain.build();
@@ -116,13 +137,68 @@ export class MapRenderer {
     this.buildContainers();
     this.buildProps();
     this.buildCables();
+    this.buildNosings();
     this.buildLights();
-    if (this.map.library?.items.length) this.library = new LibraryRenderer(this.scene, this.mats.base, this.map, this.map.library, this.q, (p, r) => this.sampleLight(p, r));
+    if (this.map.library?.items.length) this.library = new LibraryRenderer(this.scene, this.mats.base, this.map, this.map.library, this.q);
+    if (this.terrain && this.map.rooms?.length) {
+      this.lamps = new RoomLampRenderer(this.scene, this.map);
+      for (const c of this.lamps.cells) this.culled.push({ ...c, far: this.q.family === 'mobile' ? 60 : 100 });
+    }
   }
+  private lamps: RoomLampRenderer | null = null;
+
+  /** What keeps the rain off which floor (wet weather on the arenas). */
+  private buildRoof(): void {
+    const r = new RoofMap(this.map);
+    const t = RawTexture.CreateRTexture(r.data, r.width, r.height, this.scene, false, false, Texture.BILINEAR_SAMPLINGMODE, Constants.TEXTURETYPE_UNSIGNED_BYTE);
+    // whole heights for the drops, which must not end in the air above the ground
+    const top = RawTexture.CreateRTexture(r.top, r.width, r.height, this.scene, false, false, Texture.NEAREST_SAMPLINGMODE, Constants.TEXTURETYPE_FLOAT);
+    for (const x of [t, top]) x.wrapU = x.wrapV = Texture.CLAMP_ADDRESSMODE;
+    this.roof = { map: r, pictures: [[t, r.data], [top, r.top]], stale: false };
+    worldLight.roof = t;
+    worldLight.roofTop = top;
+    worldLight.roofRect = r.rect;
+    worldLight.roofSpan = [r.low, r.span];
+    this.owned.push({
+      dispose: () => {
+        t.dispose();
+        top.dispose();
+        if (worldLight.roof === t) worldLight.roof = worldLight.roofTop = null;
+      },
+    });
+  }
+
+  private roof: { map: RoofMap; pictures: [RawTexture, ArrayBufferView][]; stale: boolean } | null = null;
+
+  /** Something broke or fell in `a`: rain reaches other places now. */
+  unroof(a: Aabb, world: CollisionWorld): void {
+    if (!this.roof) return;
+    this.roof.map.refit(world, a);
+    this.roof.stale = true;
+  }
+
+  /** Hands changed roofs to the shaders. */
+  private syncRoof(): void {
+    if (!this.roof?.stale) return;
+    this.roof.stale = false;
+    for (const [t, data] of this.roof.pictures) t.update(data);
+  }
+
+  /** The baked light has changed: whatever carries its own copy takes the new one. */
+  relight(): void {
+    this.library?.relight();
+    this.lamps?.relight();
+    if (!worldLight.place) return;
+    for (const { node, insts } of this.standing) {
+      const p = node.getAbsolutePosition();
+      for (const i of insts) carryLight(i, p.x, p.y + 1, p.z);
+    }
+  }
+  private standing: { node: TransformNode; insts: InstancedMesh[] }[] = [];
 
   /** Zipline cables (slight sag) with a pulley block at each anchor. */
   private buildCables(): void {
-    for (const v of this.map.volumes ?? []) {
+    for (const [n, v] of (this.map.volumes ?? []).entries()) {
       if (v.kind !== 'zipline' || !v.a || !v.b) continue;
       const a = new Vector3(v.a.x, v.a.y, v.a.z), b = new Vector3(v.b.x, v.b.y, v.b.z);
       const len = Vector3.Distance(a, b);
@@ -138,6 +214,7 @@ export class MapRenderer {
       tube.parent = this.root;
       tube.isPickable = false;
       tube.freezeWorldMatrix();
+      this.cables.set(n, { tube, path });
       for (const p of [a, b]) {
         const block = MeshBuilder.CreateBox('pulley', { width: 0.3, height: 0.4, depth: 0.3 }, this.scene);
         block.position.copyFrom(p);
@@ -149,44 +226,118 @@ export class MapRenderer {
     }
   }
 
+  /** Yellow edges on the steps of steel stairs: they show the foot where to go, also in the dark. */
+  private buildNosings(): void {
+    const mats = this.mats, scale = 1 / mats.metres('steel_yellow'), apart = !!this.map.terrain;
+    let pos: number[] = [], nrm: number[] = [], uv: number[] = [], idx: number[] = [];
+    const quad = (a: number[], b: number[], c: number[], d: number[], n: [number, number, number], o: Vector3) => {
+      const at = pos.length / 3;
+      for (const p of [a, b, c, d]) {
+        pos.push(p[0]! - o.x, p[1]! - o.y, p[2]! - o.z);
+        nrm.push(...n);
+        if (n[1]) uv.push(p[0]! * scale, p[2]! * scale);
+        else uv.push((n[0] ? p[2]! : p[0]!) * scale, p[1]! * scale);
+      }
+      const e = new Vector3(b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!), f = new Vector3(c[0]! - a[0]!, c[1]! - a[1]!, c[2]! - a[2]!);
+      const front = Vector3.Dot(Vector3.Cross(e, f), new Vector3(...n)) < 0;
+      idx.push(...(front ? [at, at + 1, at + 2, at, at + 2, at + 3] : [at, at + 2, at + 1, at, at + 3, at + 2]));
+    };
+    const close = (o: Vector3) => {
+      if (!idx.length) return;
+      const m = new Mesh('nosing', this.scene), d = new VertexData();
+      Object.assign(d, { positions: pos, normals: nrm, uvs: uv, indices: idx });
+      d.applyToMesh(m, false);
+      m.material = mats.get('steel_yellow');
+      m.position.copyFrom(o);
+      m.parent = this.root;
+      m.isPickable = false;
+      m.receiveShadows = !!this.q.shadows;
+      m.freezeWorldMatrix();
+      pos = [], nrm = [], uv = [], idx = [];
+    };
+    for (const s of this.map.stairs ?? []) {
+      if (s.vis !== 'grate' && s.vis !== 'steel_dark' && s.vis !== 'steel_yellow') continue;
+      const rise = s.y1 - s.y0, n = Math.max(2, Math.round(Math.abs(rise) / 0.24)), run = s.run / n, w = s.width / 2 - 0.07;
+      const dx = s.dir === '+x' ? 1 : s.dir === '-x' ? -1 : 0, dz = s.dir === '+z' ? 1 : s.dir === '-z' ? -1 : 0, up = rise > 0 ? 1 : -1;
+      const o = apart ? new Vector3(s.x + (dx * s.run) / 2, (s.y0 + s.y1) / 2 + 0.3, s.z + (dz * s.run) / 2) : Vector3.Zero();
+      for (let i = 0; i < n; i++) {
+        const top = s.y0 + (rise / n) * (i + 1);
+        if (Math.abs(top - Math.min(s.y0, s.y1)) < 0.02) continue; // that step is the floor
+        // the edge lies on the lower side of the step; it wraps around it
+        const e = run * (up > 0 ? i : i + 1), a0 = e - up * 0.016, a1 = e + up * 0.042, y1 = top + 0.004, y0 = top - 0.05;
+        const p = (a: number, side: number, y: number) => [s.x + dx * a + dz * side, y, s.z + dz * a + dx * side];
+        quad(p(a0, -w, y1), p(a0, w, y1), p(a1, w, y1), p(a1, -w, y1), [0, 1, 0], o);
+        quad(p(a0, -w, y0), p(a0, w, y0), p(a0, w, y1), p(a0, -w, y1), [-dx * up, 0, -dz * up], o);
+      }
+      if (apart) close(o);
+    }
+    close(Vector3.Zero());
+  }
+
   // ------------------------------------------------------------------ static geometry
+  /** Mesh and corner positions of every chunk; where each face of each box sits in them. */
+  private parts: { mesh: Mesh; pos: Float32Array }[] = [];
+  private faceAt = new Int32Array(0);
+  /** Faces whose upright edges are free in part: where in `bits` it says from where to where. */
+  private readonly partAt = new Map<number, number>();
+  private faceFirst = new Int32Array(0);
+  private faceLen = new Uint16Array(0);
+  /** Corners of faces that are out of the picture, for putting them back. */
+  private readonly hidden = new Map<number, Float32Array>();
+
   private buildBoxes(): void {
-    const chunks = new Map<string, Chunk>();
-    const big = !!this.map.terrain;
-    const chunkFor = (key: string, vis: string): Chunk => {
+    const list: Chunk[] = [], chunks = new Map<string, number>();
+    const big = !!this.map.terrain, n = this.map.boxes.length;
+    this.faceAt = new Int32Array(n * 6).fill(-1);
+    this.faceFirst = new Int32Array(n * 6);
+    this.faceLen = new Uint16Array(n * 6);
+    const chunkFor = (key: string, vis: string): number => {
       let c = chunks.get(key);
-      if (!c) {
-        c = { key, vis, pos: [], nrm: [], uv: [], col: [], idx: [], min: new Vector3(1e9, 1e9, 1e9), max: new Vector3(-1e9, -1e9, -1e9) };
-        chunks.set(key, c);
+      if (c === undefined) {
+        chunks.set(key, (c = list.length));
+        list.push(newChunk(key, vis));
       }
       return c;
     };
     this.map.boxes.forEach((b, i) => {
       if (b.vis === 'invisible') return;
+      const boards = this.boarded(b);
       const cx = Math.floor((b.min.x + b.max.x) / 2 / CHUNK);
       const below = b.far ? 'f' : b.max.y <= 0.3 && b.min.y < -1.5 ? 'h' : 'u';
-      const vis = b.vis;
       // large maps: 2D cells, and big parts (walls, towers, decks) apart from small ones so the
       // small ones can be dropped first with distance
       const cell = big
         ? `${Math.floor((b.min.x + b.max.x) / 2 / BIG_CHUNK)}_${Math.floor((b.min.z + b.max.z) / 2 / BIG_CHUNK)}${b.finish ? 'S' : Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 14 || b.max.y - b.min.y > 9 ? 'L' : 'S'}`
         : String(cx);
-      // destructible boxes get a mesh of their own so they can disappear
-      const key = (v: string) => (b.flags & BoxFlag.DESTRUCTIBLE ? `${v}|d${i}|u` : `${v}|${cell}|${below}`);
-      this.pushBox(chunkFor(key(vis), vis), b, b.faces);
-      // faces in another material: interiors are only seen from close by, so they go with the
-      // small parts and drop out sooner
-      if (b.faces) for (const v of new Set(Object.values(b.faces))) this.pushBox(chunkFor(big ? `${v}|${cell.slice(0, -1)}S|${below}` : key(v), v), b, b.faces, v);
+      const mine = this.layout?.faces.get(i);
+      for (let k = 0; k < 6; k++) {
+        const f = FACES[k]!;
+        // faces inside other solids are never seen
+        if (this.layout) {
+          if (!mine?.has(f)) continue;
+        } else {
+          const [w, h] = faceSize(b, f);
+          if (w <= 1e-4 || h <= 1e-4 || faceHidden(this.solid, b, i, f, w, h)) continue;
+        }
+        const skin = this.faceSkin(i, k);
+        // faces in another material: interiors are only seen from close by, so they go with the
+        // small parts and drop out sooner
+        const at = chunkFor(b.faces?.[f] && big ? `${skin.vis}|${cell.slice(0, -1)}S|${below}` : `${skin.vis}|${cell}|${below}`, skin.vis);
+        const c = list[at]!, first = c.pos.length / 3;
+        if (boards && f !== '-y') this.pushBoards(c, b, f, skin.w, skin.h, skin.meta % 1000, skin.slot ?? undefined);
+        else {
+          const slim = f[1] !== 'y' && skin.w < SLIM && skin.h > 0.6 && !b.far;
+          const [t0, t1] = slim ? bareSpan(this.solid, b, i, f, skin.w, skin.h) : [0, skin.h];
+          pushFace(c, skin, this.layout, 0, t0, skin.w, t1);
+        }
+        this.faceAt[i * 6 + k] = at;
+        this.faceFirst[i * 6 + k] = first;
+        this.faceLen[i * 6 + k] = c.pos.length / 3 - first;
+      }
     });
-    for (const c of chunks.values()) {
+    for (const c of list) {
       const m = new Mesh('chunk_' + c.key, this.scene);
-      const vd = new VertexData();
-      vd.positions = c.pos;
-      vd.normals = c.nrm;
-      vd.uvs = c.uv;
-      vd.colors = c.col;
-      vd.indices = c.idx;
-      vd.applyToMesh(m, false);
+      this.parts.push({ mesh: m, pos: uploadChunk(this.scene, m, c, !!this.layout, true, true) });
       m.material = this.mats.get(c.vis);
       m.parent = this.root;
       m.isPickable = false;
@@ -194,79 +345,199 @@ export class MapRenderer {
       m.receiveShadows = !far;
       m.freezeWorldMatrix();
       m.metadata = { min: c.min, max: c.max, vis: c.vis, far };
-      if (c.vis === 'glass') m.alphaIndex = 10;
+      if (c.vis === 'glass') {
+        m.alphaIndex = 10;
+        // arenas: single panes to look and shoot through; the island: glass fronts of closed towers
+        this.mats.get('glass').alpha = this.map.terrain ? 1 : 0.32;
+      }
       this.chunks.push(m);
-      if (big && !c.key.includes('|d')) {
+      if (big) {
         const large = /L\|/.test(c.key);
         this.culled.push({ mesh: m, min: c.min, max: c.max, far: large ? 1900 : Math.max(320, this.q.viewDistance * 1.5) });
       }
-      const d = /\|d(\d+)\|/.exec(c.key);
-      if (d) this.destructibles.set(Number(d[1]), m);
     }
   }
 
-  /** Meshes of destructible boxes by map box index. */
-  private destructibles = new Map<number, Mesh>();
-
-  /** Hides a destroyed box (idempotent). */
-  destroyBox(i: number): void {
-    const m = this.destructibles.get(i);
-    if (m) m.setEnabled(false);
+  /** Wooden crates get real boards on the arenas. */
+  private boarded(b: MapBox): boolean {
+    return !this.map.terrain && b.vis === 'crate' && Math.min(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) > 0.5;
   }
 
-  /** Adds a box to a chunk: all faces but the `lined` ones, or (with `only`) just those lined in that material. */
-  private pushBox(c: Chunk, b: MapBox, lined?: MapBox['faces'], only?: string): void {
-    const x0 = b.min.x, y0 = b.min.y, z0 = b.min.z, x1 = b.max.x, y1 = b.max.y, z1 = b.max.z;
-    c.min.minimizeInPlaceFromFloats(x0, y0, z0);
-    c.max.maximizeInPlaceFromFloats(x1, y1, z1);
-    const s = (b.uv ?? 1) / this.mats.metres(c.vis);
-    const tint = b.tint && TINTED.has(c.vis) ? linColor(b.tint) : null;
-    // paint reflects more light into a room than the outside walls the lighting is tuned for, and
-    // ceilings live off what the floor sends back
-    const bright = tint && c.vis === 'plaster' ? 1.45 : 1;
-    const under = tint && c.vis === 'plaster' ? 1.5 : 0.55;
-    const show = (f: Face) => (only ? lined![f] === only : !lined?.[f]);
-    const h = y1 - y0;
-    // fake AO: darker at the base of tall surfaces and in the hold
-    const holdK = y1 < -1 ? 0.82 : 1;
-    // plaster: none, a wall is cut into pieces at its windows and each would get its own gradient
-    const aoBottom = (b.tint && c.vis === 'plaster' ? 1 : h > 0.6 ? 0.62 : 0.85) * holdK;
-    const aoTop = holdK;
-    const face = (verts: number[][], n: number[], uvs: number[][], cols: number[]) => {
-      const base = c.pos.length / 3;
-      for (let i = 0; i < 4; i++) {
-        c.pos.push(verts[i]![0]!, verts[i]![1]!, verts[i]![2]!);
-        c.nrm.push(n[0]!, n[1]!, n[2]!);
-        c.uv.push(uvs[i]![0]!, uvs[i]![1]!);
-        const k = cols[i]!;
-        if (tint) c.col.push(k * tint.r * bright, k * tint.g * bright, k * tint.b * bright, 1);
-        else c.col.push(k, k, k, 1);
-      }
-      // Winding that makes the outward side the front face under Babylon's left-handed default.
-      // The previous order culled every outward face, so all map boxes rendered inside-out.
-      c.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+  /** The light picture this map's surfaces are laid out in. */
+  get light(): LightLayout | null {
+    return this.layout;
+  }
+
+  /** True when the face was in sight as the map was built. */
+  faceSeen(i: number, k: number): boolean {
+    return this.faceAt[i * 6 + k]! >= 0;
+  }
+
+  /** How a face of a box is dressed. Faces that were never in sight have no place in the light picture. */
+  faceSkin(i: number, k: number): FaceSkin {
+    const b = this.map.boxes[i]!, f = FACES[k]!, [w, h] = faceSize(b, f);
+    const slot = this.layout?.faces.get(i)?.get(f) ?? null, up = f === '+y' || f === '-y', own = b.faces?.[f] ?? b.vis;
+    const vis = (up ? undefined : SIDE_OF[own]) ?? own;
+    const seed = b.seed ?? Math.floor((Math.abs(Math.sin(b.min.x * 12.9898 + b.min.y * 41.3 + b.min.z * 78.233) * 43758.5453) % 1) * 990);
+    const inside = this.bits ? this.bits[i * 6 + k]! & 32 : 0;
+    const bits = slot ? slot.edges + (inside ? 16 : 0) : this.layout ? 0 : freeEdges(this.solid, b, i, f, w, h, true);
+    const part = this.partAt.get(i * 6 + k);
+    let rows: FaceSkin['rows'];
+    if (part !== undefined) {
+      const p = this.bits!.subarray(part, part + 4), cuts = [...new Set([0, ...p, 255])].sort((x, y) => x - y);
+      rows = cuts.slice(1).map((z, n) => {
+        const a = cuts[n]!, mid = (a + z) / 2;
+        return { t0: (a / 255) * h, t1: z === 255 ? h : (z / 255) * h, meta: ((bits & 28) + (mid > p[0]! && mid < p[1]! ? 1 : 0) + (mid > p[2]! && mid < p[3]! ? 2 : 0)) * 1000 + seed };
+      });
+    }
+    return {
+      rows,
+      b, f, vis, w, h, slot,
+      scale: (b.uv ?? 1) / this.mats.metres(vis),
+      tint: b.tint && TINTED.has(vis) ? linColor(b.tint) : null,
+      // without a light picture the corners still get a little shade: at the foot of walls, under ceilings
+      low: this.layout || (b.tint && vis === 'plaster') ? 1 : f === '-y' ? 0.75 : !up && h > 0.6 ? 0.72 : 0.9,
+      foot: this.footing(b, f),
+      meta: bits * 1000 + seed,
     };
-    // +Y top
-    if (show('+y')) face([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], [0, 1, 0], [[x0 * s, z0 * s], [x0 * s, z1 * s], [x1 * s, z1 * s], [x1 * s, z0 * s]], [aoTop, aoTop, aoTop, aoTop]);
-    // -Y bottom
-    if (show('-y') && (y0 > -6.95 || h < 0.5)) face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], [[x0 * s, z0 * s], [x1 * s, z0 * s], [x1 * s, z1 * s], [x0 * s, z1 * s]], [under, under, under, under]);
-    // +X
-    if (show('+x')) face([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], [1, 0, 0], [[z0 * s, y0 * s], [z0 * s, y1 * s], [z1 * s, y1 * s], [z1 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
-    // -X
-    if (show('-x')) face([[x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [x0, y0, z0]], [-1, 0, 0], [[z1 * s, y0 * s], [z1 * s, y1 * s], [z0 * s, y1 * s], [z0 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
-    // +Z
-    if (show('+z')) face([[x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [x0, y0, z1]], [0, 0, 1], [[x1 * s, y0 * s], [x1 * s, y1 * s], [x0 * s, y1 * s], [x0 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
-    // -Z
-    if (show('-z')) face([[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], [0, 0, -1], [[x0 * s, y0 * s], [x0 * s, y1 * s], [x1 * s, y1 * s], [x1 * s, y0 * s]], [aoBottom, aoTop, aoTop, aoBottom]);
+  }
+
+  /** Takes a box out of the picture (it is broken or lies somewhere else) or puts it back. */
+  showBox(i: number, on: boolean): void {
+    for (let k = 0; k < 6; k++) {
+      const at = this.faceAt[i * 6 + k]!, was = this.hidden.get(i * 6 + k);
+      if (at < 0 || on !== !!was) continue;
+      const { mesh, pos } = this.parts[at]!, first = this.faceFirst[i * 6 + k]! * 3, n = this.faceLen[i * 6 + k]! * 3;
+      if (was) {
+        pos.set(was, first);
+        this.hidden.delete(i * 6 + k);
+      } else {
+        this.hidden.set(i * 6 + k, pos.slice(first, first + n));
+        for (let j = first; j < first + n; j += 3) pos.copyWithin(j, first, first + 3);
+      }
+      const vb = mesh.getVertexBuffer(VertexBuffer.PositionKind)!;
+      vb.updateDirectly(pos.subarray(first, first + n), first);
+      // the copy Babylon falls back to after a lost graphics context
+      (vb as unknown as { _buffer: { _data: Float32Array } })._buffer._data = pos;
+    }
+  }
+
+  /** All boxes back in the picture (between matches). */
+  showAll(): void {
+    for (const k of [...this.hidden.keys()]) this.showBox(Math.floor(k / 6), true);
+    if (this.roof?.map.restore()) this.roof.stale = true;
+  }
+
+  /** A box as a mesh of its own around its middle, for crates that are thrown about. */
+  loneBox(i: number): Mesh {
+    const b = this.map.boxes[i]!, mid = new Vector3((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2), c = this.loneChunk(i, mid);
+    const m = new Mesh('lone_' + i, this.scene);
+    uploadChunk(this.scene, m, c, false);
+    m.material = this.mats.get(c.vis);
+    m.isPickable = false;
+    m.receiveShadows = true;
+    m.position.copyFrom(mid);
+    m.parent = this.root;
+    return m;
+  }
+
+  /** The surface of a box around its foot, for breaking it into parts. */
+  boxSurface(i: number): PieceSurface {
+    const b = this.map.boxes[i]!, c = this.loneChunk(i, new Vector3((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2)), n = c.pos.length / 3, col = new Float32Array(n * 4).fill(1);
+    for (let k = 0; k < n; k++) for (let j = 0; j < 3; j++) col[k * 4 + j] = c.col[k * 3 + j]!;
+    return { material: this.mats.get(c.vis), geo: { pos: Float32Array.from(c.pos), nrm: Float32Array.from(c.nrm), uv: Float32Array.from(c.uv), col, idx: c.idx } };
+  }
+
+  private loneChunk(i: number, mid: Vector3): Chunk {
+    const b = this.map.boxes[i]!, c = newChunk('lone', this.faceSkin(i, 0).vis);
+    for (let k = 0; k < 6; k++) {
+      const skin = this.faceSkin(i, k);
+      if (this.boarded(b)) this.pushBoards(c, b, skin.f, skin.w, skin.h, skin.meta % 1000, undefined);
+      else pushFace(c, skin, null);
+    }
+    for (let j = 0; j < c.pos.length; j += 3) (c.pos[j]! -= mid.x), (c.pos[j + 1]! -= mid.y), (c.pos[j + 2]! -= mid.z);
+    return c;
+  }
+
+  /** Height of a face's lower edge above the floor in front of it (dirt gathers there). */
+  private footing(b: MapBox, f: Face): number {
+    if (f === '+y' || f === '-y') return 0;
+    const o = 0.12;
+    const x = f === '+x' ? b.max.x + o : f === '-x' ? b.min.x - o : (b.min.x + b.max.x) / 2, z = f === '+z' ? b.max.z + o : f === '-z' ? b.min.z - o : (b.min.z + b.max.z) / 2;
+    const ground = this.base.groundHeight(x, z, b.min.y + 0.05, 14, 0.05);
+    return ground === null || !Number.isFinite(ground) ? 12 : Math.max(0, b.min.y - ground);
+  }
+
+  /**
+   * One side of a wooden crate: planks set back behind a frame of boards, with a brace across.
+   * The boards end where the box ends, so what one sees is what one bumps into.
+   */
+  private pushBoards(c: Chunk, b: MapBox, f: Face, w: number, h: number, seed: number, slot: FaceSlot | undefined): void {
+    c.min.minimizeInPlaceFromFloats(b.min.x, b.min.y, b.min.z);
+    c.max.maximizeInPlaceFromFloats(b.max.x, b.max.y, b.max.z);
+    const up = f === '+y' || f === '-y', sx = f === '+x' || f === '-x', L = this.layout, m = this.mats.metres('crate'), foot = up ? 0 : this.footing(b, f);
+    const sign = f[0] === '+' ? 1 : -1, deep = up ? 0.012 : 0.028, B = Math.min(0.11, w * 0.14, h * 0.14), PLANK = 1 / 13;
+    let r = seed + f.charCodeAt(1) * 31 + (sign > 0 ? 7 : 0);
+    const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+    const q = (v: number) => Math.max(-32768, Math.min(32767, Math.round(v * 200)));
+    // a place on the side: a along, t up, d behind the front
+    const at = (a: number, t: number, d: number) => {
+      const o = -d * sign;
+      if (up) c.pos.push(b.min.x + a, (sign > 0 ? b.max.y : b.min.y) + o, b.min.z + t);
+      else if (sx) c.pos.push((sign > 0 ? b.max.x : b.min.x) + o, b.min.y + t, b.min.z + a);
+      else c.pos.push(b.min.x + a, b.min.y + t, (sign > 0 ? b.max.z : b.min.z) + o);
+    };
+    type P = [number, number, number];
+    const quad = (p: P[], n: P, uv: [number, number][], edge: [number, number], tone: number, free: number) => {
+      const base = c.pos.length / 3;
+      p.forEach(([a, t, d], i) => {
+        at(a, t, d);
+        c.nrm.push(...n);
+        c.uv.push(...uv[i]!);
+        c.col.push(tone, tone, tone);
+        const e = i === 0 || i === 1 ? 0 : edge[0], g = i === 0 || i === 3 ? 0 : edge[1];
+        c.edge.push(q(e), q(edge[0] - e), q(g), q(edge[1] - g));
+        c.face.push(q(foot + (up ? 0 : t)), free * 1000 + seed);
+        if (L) c.lm.push(slot ? (slot.x + (Math.min(w, Math.max(0, a)) / w) * slot.pw) / L.width : 0, slot ? (slot.y + (Math.min(h, Math.max(0, t)) / h) * slot.ph) / L.height : 0);
+      });
+      // front side by the normal, whichever way the corners run
+      const v = (i: number, k: number) => c.pos[(base + i) * 3 + k]! - c.pos[base * 3 + k]!;
+      const x = v(1, 1) * v(2, 2) - v(1, 2) * v(2, 1), y = v(1, 2) * v(2, 0) - v(1, 0) * v(2, 2), z = v(1, 0) * v(2, 1) - v(1, 1) * v(2, 0);
+      if (x * n[0] + y * n[1] + z * n[2] < 0) c.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      else c.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+    };
+    const out: P = [sx ? sign : 0, up ? sign : 0, !up && !sx ? sign : 0];
+    const dirA: P = sx ? [0, 0, 1] : [1, 0, 0], dirT: P = up ? [0, 0, 1] : [0, 1, 0];
+    const k0 = rnd();
+    quad([[0, 0, deep], [0, h, deep], [w, h, deep], [w, 0, deep]], out, [[k0, 0], [k0, h / m], [k0 + w / m, h / m], [k0 + w / m, 0]], [w, h], 0.82 + rnd() * 0.12, 0);
+    /** A board from p to s, `half` wide to each side, its grain along it; `sides`: which long edges show. */
+    const board = (p: [number, number], s: [number, number], half: number, front: number, sides = 3) => {
+      const len = Math.hypot(s[0] - p[0], s[1] - p[1]), dx = (s[0] - p[0]) / len, dy = (s[1] - p[1]) / len, nx = -dy * half, ny = dx * half;
+      const u = rnd() * 3, v = Math.floor(rnd() * 13) * PLANK + PLANK * 0.1, tone = 0.86 + rnd() * 0.26, vv = v + PLANK * 0.8;
+      quad([[p[0] - nx, p[1] - ny, front], [p[0] + nx, p[1] + ny, front], [s[0] + nx, s[1] + ny, front], [s[0] - nx, s[1] - ny, front]], out, [[u, v], [u, vv], [u + len / m, vv], [u + len / m, v]], [len, half * 2], tone, 15);
+      for (const e of [1, 2]) {
+        if (!(sides & e)) continue;
+        const g = e === 1 ? 1 : -1, N: P = [0, 0, 0];
+        for (let i = 0; i < 3; i++) N[i] = (dirA[i]! * -dy + dirT[i]! * dx) * g;
+        quad([[p[0] + nx * g, p[1] + ny * g, front], [p[0] + nx * g, p[1] + ny * g, deep], [s[0] + nx * g, s[1] + ny * g, deep], [s[0] + nx * g, s[1] + ny * g, front]], N, [[u, v], [u, v + 0.015], [u + len / m, v + 0.015], [u + len / m, v]], [len, deep], tone * 0.8, 0);
+      }
+    };
+    const H = B / 2;
+    if (!up) {
+      const mid = w > 1.7 ? [w / 2] : [];
+      const xs = [B, ...mid.flatMap((x) => [x - H, x + H]), w - B];
+      for (let i = 0; i < xs.length; i += 2) board([xs[i]!, B], [xs[i + 1]!, h - B], H * 0.9, 0.008);
+      for (const x of mid) board([x, B], [x, h - B], H, 0.002);
+    } else if (w > 1.7) board([w / 2, B], [w / 2, h - B], H, 0.002);
+    board([0, H], [w, H], H, 0, 1);
+    board([0, h - H], [w, h - H], H, 0, 2);
+    board([H, B], [H, h - B], H, 0, 2);
+    board([w - H, B], [w - H, h - B], H, 0, 1);
   }
 
   // ------------------------------------------------------------------ instancing helpers
   private prepSource(part: BakedPart, materialOverride?: StandardMaterial | null): Mesh {
-    const m = part.mesh;
-    if (!m.instancedBuffers?.color) {
-      m.registerInstancedBuffer('color', 4);
-      m.instancedBuffers.color = new Color4(1, 1, 1, 1);
-    }
+    const m = tintCopies(part.mesh);
     if (materialOverride) m.material = materialOverride;
     m.receiveShadows = true;
     return m;
@@ -285,42 +556,51 @@ export class MapRenderer {
   // ------------------------------------------------------------------ containers
   private buildContainers(): void {
     const decals = this.makeBrandDecals();
-    const cmat = this.mats.containerMat;
-    for (const kind of ['c20', 'c40', 'c20_open', 'c40_open', 'c20_room', 'c40_room']) {
+    // paint, frame, floor and gaskets in the map's own materials, lit by the light picture
+    const skin: Record<string, string> = { container: 'container', container_frame: 'container', wood: 'crate', dark: 'steel_dark' };
+    for (const kind of ['c20', 'c40', 'c20_open', 'c40_open', 'c20_room', 'c40_room'])
       for (const p of this.tpl.props.get(kind) ?? []) {
-        if (p.mat === 'container' || p.mat === 'container_frame') p.mesh.material = cmat;
+        const vis = skin[p.mat] ?? 'steel_dark';
+        p.mesh.material = this.mats.get(vis);
+        skinContainer(p.mesh, kind, this.mats.metres(vis), this.layout);
+        if (!p.mesh.instancedBuffers?.lmtile) {
+          p.mesh.registerInstancedBuffer('lmtile', 4);
+          p.mesh.instancedBuffers.lmtile = new Vector4(0, 0, 0, 0);
+        }
       }
-    }
+    let ci = -1;
     for (const c of this.map.containers) {
+      ci++;
       const long = c.length > 8;
-      const kind = `${long ? 'c40' : 'c20'}${c.kind === 'tunnel' || c.open ? '_open' : c.kind === 'room' ? '_room' : ''}`;
+      const kind = containerKind(c);
       const parts = this.tpl.props.get(kind);
       if (!parts) continue;
       const node = new TransformNode('cont', this.scene);
       node.parent = this.root;
       node.position.set(c.x, c.y, c.z);
       node.rotation.y = c.flip ? Math.PI : 0;
-      const probe = this.sampleLight(new Vector3(c.x, c.y + 1.3, c.z), 2.2);
       const paint = linColor(CONTAINER_COLORS[c.color] ?? '#777777');
-      const painted = new Color4(paint.r * probe.r * 1.4, paint.g * probe.g * 1.4, paint.b * probe.b * 1.4, 1);
-      const plain = new Color4(probe.r, probe.g, probe.b, 1);
+      const painted = new Color4(paint.r, paint.g, paint.b, 1), frame = new Color4(paint.r * 0.75, paint.g * 0.75, paint.b * 0.75, 1), plain = new Color4(1, 1, 1, 1);
+      const at = this.layout?.containers[ci], seed = Math.floor((Math.abs(Math.sin(c.x * 3.7 + c.z * 9.1 + c.y) * 917.3) % 1) * 990);
+      const tile = new Vector4(at ? at.x / this.layout!.width : 0, at ? at.y / this.layout!.height : 0, seed, 0);
       for (const p of parts) {
-        const col = p.mat === 'container' ? painted : p.mat === 'container_frame' ? new Color4(painted.r * 0.8, painted.g * 0.8, painted.b * 0.8, 1) : plain;
-        this.instance(p, node, col);
+        const inst = this.instance(p, node, p.mat === 'container' ? painted : p.mat === 'container_frame' ? frame : plain);
+        inst.instancedBuffers.lmtile = tile;
+        if (p.mat === 'container') this.containerCasters.push(inst);
       }
       // brand decal on each long side that is actually exposed. Containers in a row touch, so a
       // decal on a covered side sits 1.5 cm inside the neighbour and shows through its walls when
-      // that neighbour is an open tunnel container.
+      // that neighbour is an open tunnel container. A turned container has its sides swapped.
       const dec = decals[c.brand % decals.length]!;
       for (const side of [-1, 1]) {
-        if (sideCovered(this.map.containers, c, side)) continue;
+        if (sideCovered(this.map.containers, c, c.flip ? -side : side)) continue;
         const d = dec.createInstance('brand');
         d.parent = node;
         d.position.set(0, CONTAINER_H * 0.58, side * (CONTAINER_W / 2 + 0.045));
         d.rotation.y = side > 0 ? Math.PI : 0;
         const w = long ? 6.2 : 3.4;
         d.scaling.set(w, w * 0.25, 1);
-        d.instancedBuffers.color = new Color4(probe.r, probe.g, probe.b, 1);
+        d.instancedBuffers.color = new Color4(1, 1, 1, 1);
       }
       node.freezeWorldMatrix();
     }
@@ -333,7 +613,8 @@ export class MapRenderer {
       const dt = new DynamicTexture('brand_' + i, { width: W, height: H }, this.scene, true);
       const ctx = dt.getContext() as CanvasRenderingContext2D;
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(238,238,232,0.92)';
+      // weathered white paint: no brighter than a white container, or it glows under a deck lamp
+      ctx.fillStyle = 'rgba(212,213,208,0.94)';
       ctx.font = `bold ${i % 2 ? 132 : 148}px Arial Narrow, Arial, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -348,13 +629,17 @@ export class MapRenderer {
       ctx.globalAlpha = 1;
       dt.hasAlpha = true;
       dt.update();
-      const m = new StandardMaterial('brandMat' + i, this.scene);
-      m.diffuseTexture = dt;
-      m.useAlphaFromDiffuseTexture = true;
-      m.specularColor = new Color3(0.05, 0.05, 0.05);
+      const m = new PBRMaterial('brandMat' + i, this.scene);
+      m.albedoTexture = dt;
+      m.useAlphaFromAlbedoTexture = true;
+      m.transparencyMode = PBRMaterial.PBRMATERIAL_ALPHABLEND;
+      m.metallic = 0;
+      m.roughness = 0.6;
+      // clear parts of the film add no shine of their own
+      m.useRadianceOverAlpha = m.useSpecularOverAlpha = false;
       m.backFaceCulling = true;
-      m.zOffset = -2;
-      m.maxSimultaneousLights = 2;
+      layOver(m, 8);
+      limitLights(m, 2);
       const plane = MeshBuilder.CreatePlane('brandPlane' + i, { size: 1 }, this.scene);
       plane.material = m;
       this.owned.push(plane, m, dt);
@@ -369,7 +654,7 @@ export class MapRenderer {
 
   // ------------------------------------------------------------------ props
   private buildProps(): void {
-    for (const p of this.map.props) {
+    for (const [n, p] of this.map.props.entries()) {
       if (this.terrain && VEGETATION.has(p.type)) continue; // thin instances, see TerrainRenderer
       const parts = this.tpl.props.get(p.type);
       if (!parts) continue;
@@ -377,63 +662,80 @@ export class MapRenderer {
       node.position.set(p.pos.x, p.pos.y, p.pos.z);
       node.rotation.y = p.rotY;
       if (p.scale) node.scaling.setAll(p.scale);
-      const probe = this.sampleLight(new Vector3(p.pos.x, p.pos.y + 0.6, p.pos.z), 1.2);
-      const col = new Color4(probe.r, probe.g, probe.b, 1);
+      const col = new Color4(1, 1, 1, 1);
+      for (const part of parts) if (!part.mesh.material?.getActiveTextures().length || part.mesh.material.name.startsWith('m_prop_')) skinProp(part.mesh, part.mat, this.mats);
       const insts = parts.map((part) => this.instance(part, node, col));
-      const phys = PROP_PHYS[p.type];
-      if (p.dynamic && phys && this.q.physicsProps) {
-        // physics body node: origin at shape centre; visual offset down
-        const body = new TransformNode('dyn_' + p.type, this.scene);
-        body.position.set(p.pos.x, p.pos.y + phys.cy + 0.01, p.pos.z);
-        body.rotationQuaternion = Quaternion.RotationYawPitchRoll(p.rotY, 0, 0);
-        node.parent = body;
-        node.position.set(0, -phys.cy, 0);
-        node.rotation.y = 0;
-        this.dynamicProps.push({ type: p.type, node: body, parts: insts, half: new Vector3(...phys.half), mass: phys.mass });
-      } else {
-        node.parent = this.root;
-        node.freezeWorldMatrix();
-      }
+      node.parent = this.root;
+      node.freezeWorldMatrix();
+      if (!this.terrain) this.propCasters.push(...insts);
+      else this.standing.push({ node, insts });
+      if (!PROP_BODIES[p.type]) continue;
+      this.loose.set(n, { type: p.type, node, insts, scale: p.scale ?? 1, burnt: [] });
+      // the black of a wreck is mixed now and not in the middle of the explosion
+      if (PROP_BODIES[p.type]!.wreck) for (const i of insts) this.char.of(i.sourceMesh.material!);
     }
   }
+
+  private readonly char = new Char();
+  /** A vehicle among the props after the fire, or as good as new. */
+  burnProp(n: number, on: boolean): void {
+    const p = this.loose.get(n);
+    if (!p || on === p.burnt.length > 0) return;
+    for (const i of p.insts) i.setEnabled(!on);
+    for (const m of p.burnt) m.dispose(false, false);
+    p.burnt = !on ? [] : p.insts.map((i) => {
+      const m = i.sourceMesh.clone('burnt', p.node, true);
+      m.material = this.char.of(i.sourceMesh.material!);
+      m.position.setAll(0);
+      m.rotationQuaternion = null;
+      m.rotation.setAll(0);
+      m.scaling.setAll(1);
+      m.receiveShadows = this.q.shadows > 0;
+      m.setEnabled(true);
+      m.freezeWorldMatrix();
+      return m;
+    });
+  }
+
+  /** Names of the materials of a prop's parts, in the order of `propSurfaces`. */
+  propParts(type: string): string[] {
+    return (this.tpl.props.get(type) ?? []).map((p) => p.mat);
+  }
+
+  /** The surfaces of a prop's model, for breaking it into parts. `of`: one of its kind, for its own colours. */
+  propSurfaces(type: string, of?: readonly InstancedMesh[]): PieceSurface[] {
+    return (this.tpl.props.get(type) ?? []).map(({ mesh: m }, part) => {
+      const f = (k: string) => {
+        const d = m.getVerticesData(k);
+        return d ? new Float32Array(d) : null;
+      };
+      // drawn as instances they carry one colour each, otherwise one per corner
+      const n = m.getTotalVertices(), tint = m.instancedBuffers?.color as Color4 | undefined, own = tint ? null : f(VertexBuffer.ColorKind), col = new Float32Array(n * 4).fill(1), w = own ? own.length / n : 0;
+      if (tint) {
+        const c = (of?.[part]?.instancedBuffers.color as Color4 | undefined) ?? tint;
+        for (let i = 0; i < n; i++) (col[i * 4] = c.r), (col[i * 4 + 1] = c.g), (col[i * 4 + 2] = c.b);
+      }
+      if (own) for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) col[i * 4 + j] = own[i * w + j]!;
+      return { material: m.material!, geo: { pos: f(VertexBuffer.PositionKind)!, nrm: f(VertexBuffer.NormalKind) ?? new Float32Array(n * 3), uv: f(VertexBuffer.UVKind), col, idx: m.getIndices() ?? Array.from({ length: n }, (_, i) => i) } };
+    });
+  }
+
+  private propCasters: InstancedMesh[] = [];
+  private containerCasters: InstancedMesh[] = [];
 
   // ------------------------------------------------------------------ lights
   private buildLights(): void {
     const q = this.q;
     const fixtureMap: Record<string, string> = { flood: 'fx_flood', bulkhead: 'fx_bulkhead', hanging: 'fx_hanging', nav: 'fx_nav' };
-    const assign = new Map<Mesh, { l: Light; score: number }[]>();
     for (const ld of this.map.lights) {
       const pos = new Vector3(ld.pos.x, ld.pos.y, ld.pos.z);
-      let light: Light;
-      if (ld.kind === 'spot' && ld.dir) {
-        const s = new SpotLight('l', pos, new Vector3(ld.dir.x, ld.dir.y, ld.dir.z).normalize(), ld.angle ?? 1, 2, this.scene);
-        light = s;
-      } else {
-        light = new PointLight('l', pos, this.scene);
-      }
-      light.diffuse = Color3.FromHexString(ld.color);
-      light.specular = light.diffuse.scale(0.6);
-      light.intensity = ld.intensity * 1.6;
-      light.range = ld.range;
-      light.falloffType = 0;
-      this.lights.push(light);
-      if (ld.flicker) this.flicker.push({ light, base: light.intensity, t: Math.random() * 10 });
-      // which chunks does it reach
-      for (const ch of this.chunks) {
-        const md = ch.metadata as { min: Vector3; max: Vector3; far: boolean };
-        if (md.far) continue;
-        const cx = Math.max(md.min.x, Math.min(pos.x, md.max.x));
-        const cy = Math.max(md.min.y, Math.min(pos.y, md.max.y));
-        const cz = Math.max(md.min.z, Math.min(pos.z, md.max.z));
-        const d = Math.hypot(cx - pos.x, cy - pos.y, cz - pos.z);
-        if (d > ld.range) continue;
-        if (!assign.has(ch)) assign.set(ch, []);
-        assign.get(ch)!.push({ l: light, score: ld.intensity * (1 - d / ld.range) });
-      }
+      // steady lamps are baked; only a flickering one is worked out while playing
+      if (ld.flicker) this.flickerLamp(ld, pos);
       // fixture mesh
-      const fx = ld.fixture && ld.fixture !== 'none' ? this.tpl.props.get(fixtureMap[ld.fixture]!) : null;
+      if (ld.fixture === 'tube') this.tubeLamp(ld, pos);
+      const fx = ld.fixture && fixtureMap[ld.fixture] ? this.tpl.props.get(fixtureMap[ld.fixture]!) : null;
       if (fx) {
-        const node = new TransformNode('fx', this.scene);
+        const node = new TransformNode('fx', this.scene), own: Fixture['meshes'] = [];
         node.parent = this.root;
         node.position.copyFrom(pos);
         if (ld.dir) {
@@ -444,23 +746,97 @@ export class MapRenderer {
         const lc = Color3.FromHexString(ld.color);
         for (const part of fx) {
           const isLamp = part.mat === 'lamp' || part.mat === 'lampcool';
-          this.instance(part, node, isLamp ? new Color4(lc.r * 1.2, lc.g * 1.2, lc.b * 1.2, 1) : new Color4(0.6, 0.6, 0.6, 1));
+          own.push(this.instance(part, node, isLamp ? new Color4(lc.r * 1.2, lc.g * 1.2, lc.b * 1.2, 1) : new Color4(0.6, 0.6, 0.6, 1)));
         }
         node.freezeWorldMatrix();
-        if (ld.fixture === 'flood' && ld.dir && q.texSize >= 512) this.makeBeam(pos, new Vector3(ld.dir.x, ld.dir.y, ld.dir.z), ld.angle ?? 1, ld.range, lc);
+        const post = ld.fixture === 'bulkhead' || ld.fixture === 'nav' ? this.lampPost(pos) : null;
+        if (post) own.push(post);
+        const lamp: Fixture = { meshes: own, pos, gone: false, ...(post ? { floor: post.position.y - post.scaling.y / 2 } : {}) };
+        this.fixtures.push(lamp);
+        if (ld.fixture === 'flood' && ld.dir && q.texSize >= 512) this.makeBeam(pos, new Vector3(ld.dir.x, ld.dir.y, ld.dir.z), ld.angle ?? 1, ld.range, lc, lamp);
       }
-      this.lamps.push({ light, base: light.intensity });
     }
-    // keep the strongest N lights per chunk
-    for (const [ch, list] of assign) {
-      list.sort((a, b) => b.score - a.score);
-      for (const { l } of list.slice(0, q.maxLights)) l.includedOnlyMeshes.push(ch);
+  }
+
+  /** A lamp with no wall or ceiling to sit on gets a post of its own down to the floor. */
+  private lampPost(p: Vector3): InstancedMesh | null {
+    let floor = -Infinity;
+    for (const b of this.map.boxes) {
+      if ((b.vis === 'invisible' && b.role === 'deco') || b.flags & BoxFlag.INVISIBLE) continue;
+      const near = 0.45, x = p.x > b.min.x - near && p.x < b.max.x + near, z = p.z > b.min.z - near && p.z < b.max.z + near;
+      if (!x || !z) continue;
+      if (p.y > b.min.y - near && p.y < b.max.y + near) return null;
+      if (p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z && b.max.y < p.y) floor = Math.max(floor, b.max.y);
     }
-    for (const l of this.lights) if (l.includedOnlyMeshes.length === 0) l.setEnabled(false);
+    if (this.map.terrain) floor = Math.max(floor, this.map.terrain.heightAt(p.x, p.z));
+    if (floor === -Infinity || p.y - floor > 9) return null;
+    if (!this.postSrc) {
+      this.postSrc = MeshBuilder.CreateCylinder('lampPost', { height: 1, diameter: 0.09, tessellation: 10 }, this.scene);
+      skinProp(this.postSrc, 'steel', this.mats);
+      this.postSrc.registerInstancedBuffer('color', 4);
+      this.postSrc.instancedBuffers.color = new Color4(1, 1, 1, 1);
+      this.postSrc.position.y = HIDDEN_Y;
+      this.postSrc.isPickable = false;
+      this.owned.push(this.postSrc);
+    }
+    const i = this.postSrc.createInstance('lampPost');
+    i.parent = this.root;
+    i.instancedBuffers.color = new Color4(0.6, 0.6, 0.6, 1);
+    i.scaling.y = p.y - floor - 0.05;
+    i.position.set(p.x, floor + i.scaling.y / 2, p.z);
+    i.isPickable = false;
+    i.freezeWorldMatrix();
+    return i;
+  }
+  private postSrc: Mesh | null = null;
+
+  private tubeSrc: Mesh[] = [];
+  /** A fluorescent batten (arenas; the rooms of terrain maps have a renderer of their own). */
+  private tubeLamp(ld: LightDef, pos: Vector3): void {
+    if (!this.tubeSrc.length) {
+      const g = lampModel(this.scene, 'tube'), mats = lampMaterials(this.scene);
+      mats.body.albedoColor = new Color3(0.62, 0.63, 0.6);
+      mats.glow.albedoColor = new Color3(3.4, 3.6, 3.4);
+      this.owned.push(g.body, g.glow, mats.body, mats.glow);
+      for (const k of ['body', 'glow'] as const) {
+        g[k].material = mats[k];
+        g[k].position.y = HIDDEN_Y;
+        g[k].isPickable = false;
+        this.tubeSrc.push(g[k]);
+      }
+    }
+    const lamp: Fixture = { meshes: [], pos, gone: false };
+    this.fixtures.push(lamp);
+    for (const src of this.tubeSrc) {
+      const i = src.createInstance('tube');
+      lamp.meshes.push(i);
+      i.parent = this.root;
+      i.position.copyFrom(pos);
+      if (ld.along === 'z') i.rotation.y = Math.PI / 2;
+      i.isPickable = false;
+      i.freezeWorldMatrix();
+    }
+  }
+
+  private flickerLamp(ld: LightDef, pos: Vector3): void {
+    const light: Light = ld.kind === 'spot' && ld.dir ? new SpotLight('l', pos, new Vector3(ld.dir.x, ld.dir.y, ld.dir.z).normalize(), ld.angle ?? 1, 2, this.scene) : new PointLight('l', pos, this.scene);
+    light.diffuse = linColor(ld.color);
+    light.specular = light.diffuse;
+    light.falloffType = 1; // inverse square, like the baked ones
+    light.range = ld.range * 1.5;
+    this.lights.push(light);
+    this.flicker.push({ light, base: ld.intensity * 0.35 * 4 * Math.PI, t: Math.random() * 10 });
+    for (const ch of this.chunks) {
+      const md = ch.metadata as { min: Vector3; max: Vector3; far: boolean };
+      if (md.far) continue;
+      const cx = Math.max(md.min.x, Math.min(pos.x, md.max.x)), cy = Math.max(md.min.y, Math.min(pos.y, md.max.y)), cz = Math.max(md.min.z, Math.min(pos.z, md.max.z));
+      if (Math.hypot(cx - pos.x, cy - pos.y, cz - pos.z) < ld.range) light.includedOnlyMeshes.push(ch);
+    }
+    if (!light.includedOnlyMeshes.length) light.setEnabled(false);
   }
 
   /** Fake volumetric beam: additive cone with a soft vertical gradient. */
-  private makeBeam(pos: Vector3, dir: Vector3, angle: number, range: number, color: Color3): void {
+  private makeBeam(pos: Vector3, dir: Vector3, angle: number, range: number, color: Color3, lamp: Fixture): void {
     const len = Math.min(range * 0.55, 22);
     const r = Math.tan(angle * 0.45) * len;
     const cone = MeshBuilder.CreateCylinder('beam', { height: len, diameterTop: 0.35, diameterBottom: r * 2, tessellation: 24, cap: Mesh.NO_CAP }, this.scene);
@@ -497,52 +873,54 @@ export class MapRenderer {
     q.set(c.x, c.y, c.z, 1 + Vector3.Dot(from, d)).normalize();
     cone.rotationQuaternion = q;
     cone.parent = this.root;
-    this.beams.push({ mesh: cone, mat: m, base: m.emissiveColor.clone() });
+    this.beams.push({ mesh: cone, mat: m, base: m.emissiveColor.clone(), lamp });
   }
 
   /** Scales the fake beams with how dark the sky is (0 = full daylight, 1 = night). */
   setDarkness(k: number): void {
+    this.darkness = k;
     for (const b of this.beams) {
-      b.mesh.setEnabled(k > 0.02);
+      b.mesh.setEnabled(k > 0.02 && !b.lamp.gone);
       b.mat.emissiveColor.copyFrom(b.base).scaleInPlace(k);
     }
   }
 
-  /** Approximate local lighting for instanced/dynamic objects (cached per 1 m cell). */
-  sampleLight(p: Vector3, radius = 0): Color3 {
-    const key = (Math.round(p.x) + 512) * 1048576 + (Math.round(p.y * 2) + 256) * 2048 + (Math.round(p.z) + 1024);
-    const hit = this.probeCache.get(key);
-    if (hit) return hit;
-    const base = 0.55;
-    const c = new Color3(base, base, base * 1.04);
-    for (const ld of this.map.lights) {
-      const dx = ld.pos.x - p.x, dy = ld.pos.y - p.y, dz = ld.pos.z - p.z;
-      const d = Math.hypot(dx, dy, dz);
-      if (d > ld.range + radius) continue;
-      let k = Math.max(0, 1 - Math.max(0, d - radius) / ld.range) * ld.intensity;
-      if (ld.kind === 'spot' && ld.dir) {
-        const dl = Math.hypot(ld.dir.x, ld.dir.y, ld.dir.z);
-        const cos = -(dx * ld.dir.x + dy * ld.dir.y + dz * ld.dir.z) / (d * dl + 1e-6);
-        const lim = Math.cos((ld.angle ?? 1) / 2);
-        k *= Math.max(0, Math.min(1, (cos - lim) / 0.15));
-      }
-      if (k <= 0.01) continue;
-      // occlusion test (light shouldn't leak through bulkheads)
-      if (d > 1.2) {
-        const hitT = this.world.raycast({ x: p.x, y: p.y, z: p.z }, { x: dx / d, y: dy / d, z: dz / d }, d - 0.6, 2 | 1);
-        if (hitT) k *= 0.15;
-      }
-      const lc = Color3.FromHexString(ld.color);
-      c.r += lc.r * k * 1.4;
-      c.g += lc.g * k * 1.4;
-      c.b += lc.b * k * 1.4;
+  /** Lamps in an area that nothing carries any more go out and come down. Returns where they hung. */
+  dropLamps(a: Aabb, w: CollisionWorld): Vector3[] {
+    const out: Vector3[] = [], E = 1.2;
+    for (const f of this.fixtures) {
+      const p = f.pos;
+      if (f.gone || p.x < a.min.x - E || p.x > a.max.x + E || p.y < a.min.y - E || p.y > a.max.y + 9 || p.z < a.min.z - E || p.z > a.max.z + E) continue;
+      const near = 0.5, held = f.floor !== undefined ? (w.groundHeight(p.x, p.z, p.y, 10) ?? -1e9) > f.floor - 0.3 : w.query(p.x - near, p.y - near, p.z - near, p.x + near, p.y + near, p.z + near).some((b) => !(b.flags & 2));
+      if (held) continue;
+      f.gone = true;
+      for (const m of f.meshes) m.setEnabled(false);
+      out.push(p);
     }
-    c.r = Math.min(c.r, 2.6);
-    c.g = Math.min(c.g, 2.6);
-    c.b = Math.min(c.b, 2.6);
-    this.probeCache.set(key, c);
-    return c;
+    if (out.length) this.setDarkness(this.darkness);
+    return this.lamps ? [...out, ...this.lamps.drop(a, w)] : out;
   }
+
+  /** Every lamp back on its hook (between matches). */
+  hangLamps(): void {
+    for (const f of this.fixtures)
+      if (f.gone) {
+        f.gone = false;
+        for (const m of f.meshes) m.setEnabled(true);
+      }
+    this.setDarkness(this.darkness);
+    this.lamps?.hang();
+  }
+
+  /** Tint for models at a place: none, the light probes in the shader do that now (world/worldLight.ts). */
+  sampleLight(p: Vector3, radius = 0): Color3 {
+    void p;
+    void radius;
+    return WHITE;
+  }
+
+  /** Brightness of the lamps in this weather, relative to its sky. */
+  lampGain = 1;
 
   /** Large maps: hides box chunks beyond their distance (re-checked every few metres). */
   private cull(cam: Vector3): void {
@@ -556,6 +934,7 @@ export class MapRenderer {
   }
 
   update(dt: number, flash: number, cam?: Vector3): void {
+    this.syncRoof();
     if (cam) {
       this.terrain?.update(dt, cam);
       this.cull(cam);
@@ -564,16 +943,17 @@ export class MapRenderer {
     for (const f of this.flicker) {
       f.t += dt;
       const on = Math.sin(f.t * 13) + Math.sin(f.t * 7.3) + Math.sin(f.t * 2.1) > -1.4;
-      f.light.intensity = on ? f.base * (0.85 + Math.random() * 0.15) : f.base * 0.08;
+      f.light.intensity = this.lampGain * (on ? f.base * (0.85 + Math.random() * 0.15) : f.base * 0.08);
     }
     void flash;
   }
 
   shadowCasters(): Mesh[] {
-    return this.chunks.filter((c) => {
+    const walls = this.chunks.filter((c) => {
       const md = c.metadata as { vis: string; far: boolean };
       return md.vis !== 'glass' && md.vis !== 'grate' && md.vis !== 'chainlink' && !md.far;
     });
+    return [...walls, ...(this.propCasters as unknown as Mesh[]), ...(this.containerCasters as unknown as Mesh[])];
   }
 
   /** Removes everything this map built (shared materials and prop templates stay). */
@@ -582,19 +962,25 @@ export class MapRenderer {
     this.terrain = null;
     this.library?.dispose();
     this.library = null;
+    this.lamps?.dispose();
+    this.lamps = null;
+    this.standing.length = 0;
     this.culled.length = 0;
     for (const l of this.lights) l.dispose();
-    for (const dp of this.dynamicProps) dp.node.dispose();
     this.root.dispose();
     for (const o of this.owned) o.dispose();
     this.owned.length = 0;
     this.lights.length = 0;
     this.chunks.length = 0;
-    this.dynamicProps.length = 0;
+    this.loose.clear();
+    this.cables.clear();
+    this.fixtures.length = 0;
+    this.char.dispose();
     this.flicker.length = 0;
-    this.lamps.length = 0;
     this.beams.length = 0;
-    this.probeCache.clear();
+    this.parts.length = 0;
+    this.hidden.clear();
+    this.propCasters.length = this.containerCasters.length = this.tubeSrc.length = 0;
   }
 }
 

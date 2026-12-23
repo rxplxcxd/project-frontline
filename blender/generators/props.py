@@ -13,6 +13,8 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib"))
 import fl  # noqa: E402
+sys.path.insert(0, os.path.dirname(__file__))
+import arena_props  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "apps", "game-client", "public", "assets", "props")
 CH, CW = 2.59, 2.44
@@ -252,24 +254,148 @@ def lifeboat(m):
     return r
 
 
+def beam(name, a, b, r, material, parent, verts=6):
+    """Round bar between two points."""
+    from mathutils import Vector
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    o = fl.cyl(name, r, d.length, (a + b) / 2, material, axis="Z", verts=verts, parent=parent)
+    o.rotation_mode = "QUATERNION"
+    o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d)
+    return o
+
+
+def crane_base(m):
+    """Fixed part of the ship's deck crane, standing on a 3 x 3 x 2.7 m machine room (a map box):
+    its door, louvres and hazard band, the round pedestal with its caged ladder and the slewing ring."""
+    r = root("crane_base")
+    H = 1.5
+    for k, (x, y) in enumerate(((-H, -H), (H, -H), (H, H), (-H, H))):
+        fl.box(f"corner{k}", (0.16, 0.16, 2.7), (x * 0.965, y * 0.965, 1.35), m["yellow"], bevel=0.015, parent=r)
+    for side in range(4):
+        c, n = math.cos(side * math.pi / 2), math.sin(side * math.pi / 2)
+        at = lambda x, y, z: (x * c - y * n, x * n + y * c, z)  # noqa: E731
+        rz = (0, 0, side * math.pi / 2)
+        fl.box(f"kick{side}", (2.8, 0.03, 0.12), at(0, -H - 0.01, 0.06), m["dark"], parent=r, rot=rz)
+        for i in range(11):
+            fl.box(f"haz{side}_{i}", (0.254, 0.012, 0.2), at(-1.27 + i * 0.254, -H - 0.006, 0.24), m["dark" if i % 2 else "yellow"], parent=r, rot=rz)
+        fl.box(f"cap{side}", (3.04, 0.06, 0.09), at(0, -H - 0.01, 2.66), m["yellow"], bevel=0.01, parent=r, rot=rz)
+    # watertight door
+    fl.box("door", (0.86, 0.05, 1.86), (-0.55, -H - 0.025, 1.25), m["steel"], bevel=0.02, parent=r)
+    fl.box("frame", (1.0, 0.03, 2.0), (-0.55, -H - 0.012, 1.25), m["dark"], bevel=0.012, parent=r)
+    fl.torus("wheel", 0.12, 0.014, (-0.55, -H - 0.11, 1.25), m["dark"], parent=r, rot=(math.pi / 2, 0, 0), seg=18, mseg=6)
+    fl.cyl("hub", 0.025, 0.09, (-0.55, -H - 0.08, 1.25), m["dark"], axis="Y", verts=8, parent=r)
+    for z in (0.55, 1.25, 1.95):
+        fl.cyl(f"hinge{z}", 0.022, 0.13, (-1.0, -H - 0.045, z), m["dark"], axis="Z", verts=8, parent=r)
+    # louvres on the two flanks, a switch cabinet and its conduit
+    for sx in (-1, 1):
+        fl.box(f"lframe{sx}", (0.04, 1.3, 0.8), (sx * (H + 0.01), 0.3, 1.8), m["dark"], bevel=0.01, parent=r)
+        for i in range(7):
+            fl.box(f"lv{sx}{i}", (0.05, 1.2, 0.07), (sx * (H + 0.03), 0.3, 1.5 + i * 0.1), m["steel"], parent=r, rot=(0, sx * 0.6, 0))
+    fl.box("cabinet", (0.6, 0.16, 0.8), (0.75, -H - 0.08, 1.5), m["steel"], bevel=0.015, parent=r)
+    fl.box("sign", (0.3, 0.01, 0.2), (0.75, -H - 0.165, 1.6), m["yellow"], parent=r)
+    fl.cyl("conduit", 0.03, 1.0, (0.62, -H - 0.05, 2.3), m["dark"], axis="Z", verts=8, parent=r)
+    # pedestal
+    fl.cyl("column", 1.28, 6.0, (0, 0, 5.7), m["yellow"], axis="Z", verts=32, parent=r)
+    for z, q, hh in ((2.76, 1.44, 0.1), (5.6, 1.33, 0.08), (8.62, 1.5, 0.14)):
+        fl.cyl(f"flange{z}", q, hh, (0, 0, z), m["yellow"], axis="Z", verts=32, parent=r, bevel=0.015)
+    for i in range(20):
+        a = i * math.pi / 10
+        for z in (2.83, 8.52):
+            fl.cyl(f"bolt{i}_{z}", 0.028, 0.05, (math.cos(a) * 1.38, math.sin(a) * 1.38, z), m["dark"], axis="Z", verts=6, parent=r, smooth=False)
+    for i in range(8):
+        a = i * math.pi / 4 + 0.39
+        fl.box(f"gusset{i}", (0.22, 0.03, 0.42), (math.cos(a) * 1.36, math.sin(a) * 1.36, 3.0), m["yellow"], parent=r, rot=(0, 0, a))
+    fl.cyl("ring", 1.62, 0.3, (0, 0, 8.84), m["dark"], axis="Z", verts=36, parent=r, bevel=0.03)
+    # ladder with its hoops
+    for y in (-0.21, 0.21):
+        fl.cyl(f"stile{y}", 0.022, 5.8, (1.46, y, 5.7), m["steel"], axis="Z", verts=6, parent=r)
+    for i in range(19):
+        fl.cyl(f"rung{i}", 0.014, 0.42, (1.46, 0, 2.95 + i * 0.3), m["steel"], axis="Y", verts=6, parent=r)
+    for i in range(5):
+        z = 4.9 + i * 0.85
+        P = [(1.46 + 0.62 * math.sin(t), 0.35 * math.cos(t)) for t in [k * math.pi / 6 for k in range(7)]]
+        for k in range(6):
+            beam(f"hoop{i}{k}", (P[k][0], P[k][1], z), (P[k + 1][0], P[k + 1][1], z), 0.012, m["steel"], r, 5)
+    for k in (1, 3, 5):
+        t = k * math.pi / 6
+        fl.cyl(f"strap{k}", 0.01, 3.5, (1.46 + 0.62 * math.sin(t), 0.35 * math.cos(t), 6.6), m["steel"], axis="Z", verts=5, parent=r)
+    return r
+
+
 def crane_jib(m):
-    """Boom pivot at origin, extending along Blender -Y (Babylon +Z), raised 24°."""
+    """Slewing part: machine house, driver's cab, A-frame and a lattice boom raised 24 degrees.
+    Origin on the slewing axis at the height of the boom's foot; the boom runs along -Y (game: +Z)."""
+    from mathutils import Matrix, Vector
     r = root("crane_jib")
-    L = 21.0
-    a = math.radians(24)
-    boom = fl.empty("boom", (0, 0, 0), r, rot=(-a, 0, 0))  # rotate about X so -Y end goes up
-    # lattice-ish box boom tapering
-    fl.box("chord", (0.9, L, 0.9), (0, -L / 2, 0), m["yellow"], parent=boom, taper=None)
-    for i in range(12):
-        y = -0.8 - i * (L - 1.6) / 11
-        fl.box(f"brace{i}", (1.0, 0.1, 1.0), (0, y, 0), m["dark"], parent=boom)
-    fl.box("head", (0.6, 0.8, 0.8), (0, -L - 0.2, 0), m["yellow"], bevel=0.05, parent=boom)
-    fl.cyl("sheave", 0.35, 0.3, (0, -L - 0.4, -0.1), m["dark"], axis="X", verts=12, parent=boom)
-    # hook cable hanging (in world vertical, approximate)
-    tip_y = -math.cos(a) * (L + 0.4)
-    tip_z = math.sin(a) * (L + 0.4) - 0.1
-    fl.cyl("cable", 0.02, 8.0, (0, tip_y, tip_z - 4.0), m["dark"], axis="Z", verts=5, parent=r)
-    fl.box("hook", (0.4, 0.4, 0.6), (0, tip_y, tip_z - 8.3), m["yellow"], bevel=0.05, parent=r)
+    y0 = m["yellow"]
+    fl.box("deck", (3.3, 4.4, 0.16), (0, 0.5, -1.72), m["dark"], bevel=0.02, parent=r)
+    fl.box("house", (2.0, 3.1, 1.9), (0.6, 0.75, -0.69), y0, bevel=0.07, segments=2, parent=r)
+    fl.box("roof", (2.14, 3.24, 0.07), (0.6, 0.75, 0.29), m["steel"], bevel=0.02, parent=r)
+    for i in range(6):
+        fl.box(f"rib{i}", (0.03, 0.05, 1.7), (1.61, -0.5 + i * 0.5, -0.7), y0, parent=r)
+        fl.box(f"slat{i}", (1.2, 0.04, 0.08), (0.6, 2.32, -1.1 + i * 0.13), m["dark"], parent=r, rot=(0.6, 0, 0))
+    fl.box("weight", (3.1, 0.75, 1.25), (0, 2.95, -1.0), m["dark"], bevel=0.05, segments=2, parent=r)
+    fl.cyl("exhaust", 0.07, 0.8, (1.2, 1.9, 0.7), m["rust"], axis="Z", verts=12, parent=r)
+    fl.cyl("cowl", 0.1, 0.12, (1.2, 1.9, 1.1), m["rust"], axis="Z", verts=12, parent=r)
+    # cab: corner posts, glass all round
+    cx, cy, cz, w, d, hh = -1.12, -0.85, -0.68, 1.15, 1.7, 1.9
+    fl.box("cabfloor", (w, d, 0.5), (cx, cy, cz - hh / 2 + 0.25), y0, bevel=0.03, parent=r)
+    fl.box("cabroof", (w + 0.12, d + 0.2, 0.12), (cx, cy - 0.04, cz + hh / 2 - 0.06), y0, bevel=0.03, parent=r)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            fl.box(f"post{sx}{sy}", (0.07, 0.07, hh - 0.5), (cx + sx * (w / 2 - 0.035), cy + sy * (d / 2 - 0.035), cz + 0.2), y0, parent=r)
+        fl.box(f"sglass{sx}", (0.015, d - 0.14, 1.26), (cx + sx * (w / 2 - 0.03), cy, cz + 0.19), m["glass"], parent=r)
+    fl.box("fglass", (w - 0.14, 0.015, 1.26), (cx, cy - d / 2 + 0.03, cz + 0.19), m["glass"], parent=r)
+    fl.box("seat", (0.42, 0.45, 0.7), (cx, cy + 0.35, cz - 0.1), m["dark"], bevel=0.05, parent=r)
+    for x in (-0.48, 1.66):
+        fl.cyl(f"rail{x}", 0.018, 3.1, (x, 0.75, 1.2), m["steel"], axis="Y", verts=6, parent=r)
+        for k in range(4):
+            fl.cyl(f"stan{x}{k}", 0.018, 0.9, (x, -0.75 + k * 1.0, 0.76), m["steel"], axis="Z", verts=6, parent=r)
+    # A-frame that carries the topping wires
+    apex = Vector((0.35, 1.4, 3.1))
+    for x in (-0.45, 1.15):
+        beam(f"fa{x}", (x, -0.75, 0.2), apex, 0.07, y0, r, 8)
+        beam(f"fb{x}", (x, 2.2, 0.2), apex, 0.07, y0, r, 8)
+    fl.cyl("apex", 0.22, 0.5, apex, m["dark"], axis="X", verts=16, parent=r)
+    # lattice boom
+    L, a, bays = 21.0, math.radians(24), 15
+    foot = Vector((0.35, -0.95, -0.35))
+    turn = Matrix.Rotation(-a, 4, "X")
+    P = lambda x, t, z: foot + turn @ Vector((x, -t, z))  # noqa: E731
+    half = lambda t: 0.2 + 0.32 * min(1.0, t / 2.5) * (1.0 - 0.55 * max(0.0, (t - 12) / 9))  # noqa: E731
+    ts = [i * L / bays for i in range(bays + 1)]
+    for i in range(bays):
+        t0, t1 = ts[i], ts[i + 1]
+        h0, h1 = half(t0), half(t1)
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                beam(f"ch{i}{sx}{sz}", P(sx * h0, t0, sz * h0), P(sx * h1, t1, sz * h1), 0.05, y0, r, 7)
+            k = 1 if i % 2 else -1
+            beam(f"ds{i}{sx}", P(sx * h0, t0, k * h0), P(sx * h1, t1, -k * h1), 0.026, y0, r, 5)
+            beam(f"dt{i}{sx}", P(k * h0, t0, sx * h0), P(-k * h1, t1, sx * h1), 0.026, y0, r, 5)
+        for sz in (-1, 1):
+            beam(f"cr{i}{sz}", P(-h1, t1, sz * h1), P(h1, t1, sz * h1), 0.026, y0, r, 5)
+    for sx in (-1, 1):
+        fl.box(f"lug{sx}", (0.08, 0.5, 0.5), foot + Vector((sx * 0.24, 0.1, -0.1)), m["dark"], bevel=0.02, parent=r)
+    tip = P(0, L + 0.3, 0)
+    fl.cyl("sheave", 0.34, 0.12, tip, m["dark"], axis="X", verts=20, parent=r)
+    for sx in (-1, 1):
+        fl.box(f"cheek{sx}", (0.03, 0.9, 0.5), tip + Vector((sx * 0.14, 0.15, 0)), y0, bevel=0.05, parent=r, rot=(-a, 0, 0))
+        beam(f"top{sx}", apex + Vector((sx * 0.18, 0, 0.15)), P(sx * 0.12, L - 0.4, 0.3), 0.014, m["dark"], r, 5)
+    beam("hoist", apex + Vector((0, 0, 0.1)), P(0, L, 0.34), 0.012, m["dark"], r, 5)
+    # hook block on its falls
+    drop = 8.0
+    for sx in (-0.06, 0.06):
+        beam(f"fall{sx}", tip + Vector((sx, -0.32, 0)), tip + Vector((sx, -0.32, -drop)), 0.012, m["dark"], r, 5)
+    h = tip + Vector((0, -0.32, -drop - 0.3))
+    fl.box("block", (0.24, 0.36, 0.6), h, y0, bevel=0.06, segments=2, parent=r)
+    fl.cyl("bsheave", 0.2, 0.26, h + Vector((0, 0, 0.1)), m["dark"], axis="X", verts=16, parent=r)
+    fl.cyl("shank", 0.035, 0.25, h + Vector((0, 0, -0.4)), m["dark"], axis="Z", verts=8, parent=r)
+    for k in range(7):
+        t0, t1 = -0.5 + k * 0.62, -0.5 + (k + 1) * 0.62
+        q = lambda t: h + Vector((0, 0.13 * math.cos(t), -0.63 - 0.13 * math.sin(t)))  # noqa: E731
+        beam(f"hook{k}", q(t0), q(t1), 0.036 - 0.003 * k, m["dark"], r, 8)
     return r
 
 
@@ -513,11 +639,11 @@ def build():
         lambda: container("c20_room", 6.06, m, room=True), lambda: container("c40_room", 12.19, m, room=True),
         lambda: barrel(m), lambda: bottle(m), lambda: cup(m), lambda: chair(m), lambda: monitor(m), lambda: lifebuoy(m),
         lambda: smallcrate(m), lambda: extinguisher(m), lambda: toolbox(m), lambda: rope(m), lambda: gascyl(m),
-        lambda: lifeboat(m), lambda: crane_jib(m), lambda: bollard(m), lambda: dogtag(m), lambda: beacon(m),
+        lambda: lifeboat(m), lambda: crane_base(m), lambda: crane_jib(m), lambda: bollard(m), lambda: dogtag(m), lambda: beacon(m),
         lambda: fixture_flood(m), lambda: fixture_bulkhead(m), lambda: fixture_hanging(m), lambda: fixture_nav(m),
         lambda: bogie(m), lambda: tankcar(m), lambda: loco(m), lambda: watertower(m), lambda: fueltank(m),
         lambda: signal(m), lambda: buffer(m),
-    ]
+    ] + arena_props.builders(m)
     report = []
     for b in builders:
         r = b()

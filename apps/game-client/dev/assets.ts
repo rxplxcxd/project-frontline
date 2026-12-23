@@ -2,7 +2,9 @@
  * Renders library models with the game's own loader and materials. Driven by
  * tools/asset-manager/preview.mjs (contact sheets, load check of every file).
  */
-import { Color3, Color4, Constants, DirectionalLight, DynamicTexture, Engine, FreeCamera, HemisphericLight, ImageProcessingConfiguration, Mesh, MeshBuilder, ReflectionProbe, Scene, StandardMaterial, Vector3, VertexBuffer, Viewport } from '../src/engine/babylon';
+import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
+import { ReflectionProbe } from '@babylonjs/core/Probes/reflectionProbe';
+import { Color3, Color4, Constants, DirectionalLight, DynamicTexture, Engine, FreeCamera, ImageProcessingConfiguration, Mesh, MeshBuilder, Scene, StandardMaterial, Vector3, VertexBuffer, Viewport } from '../src/engine/babylon';
 import { LibLoader, LibMaterials } from '../src/engine/libAssets';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;

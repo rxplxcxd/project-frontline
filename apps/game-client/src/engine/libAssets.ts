@@ -19,9 +19,13 @@ import {
   Texture,
   VertexBuffer,
   type AbstractMesh,
+  type MaterialDefines,
   type Scene,
 } from './babylon';
+import { layOver } from './layers';
+import { lightsOn, limitLights } from './lightLimit';
 import type { QualityProfile } from './quality';
+import { bakeOwn } from './winding';
 
 export type LibClass =
   | 'metal' | 'darkmetal' | 'chrome' | 'paint' | 'plastic' | 'rubber' | 'wood' | 'fabric' | 'leather'
@@ -85,12 +89,18 @@ class PackedSurfacePlugin extends MaterialPluginBase {
     return 'PackedSurfacePlugin';
   }
 
+  /** An opaque material leaves the fourth colour channel out (it reads as 1): here it is needed. */
+  override prepareDefines(defines: MaterialDefines, _scene: Scene, mesh: AbstractMesh): void {
+    if (mesh.isVerticesDataPresent(VertexBuffer.ColorKind)) defines['VERTEXALPHA'] = true;
+  }
+
   override getCustomCode(type: string): { [k: string]: string } | null {
     if (type !== 'fragment') return null;
     return {
       CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS: `metallicRoughness.r = vColor.a >= 0.5 && vColor.a < 0.99 ? 1.0 : 0.0;
 metallicRoughness.g = clamp((vColor.a >= 0.5 ? vColor.a - 0.5 : vColor.a) / 0.48, 0.05, 1.0);`,
-      CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION: `if (vColor.a >= 0.99) { finalEmissive = vColor.rgb * 1.6; }`,
+      CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION: `if (vColor.a >= 0.99) { finalEmissive = vColor.rgb * 1.6; }
+alpha = 1.0;`,
     };
   }
 }
@@ -124,6 +134,8 @@ export class LibMaterials {
       if (l.bump) {
         m.bumpTexture = this.tex(l.tex + '_n', false, metres);
         m.bumpTexture.level = l.bump;
+        // these pictures are not turned over when they are loaded (glTF corners count v downwards)
+        m.invertNormalMapX = true;
       }
       m.metallicTexture = this.tex(l.tex + '_m', false, metres);
       m.useRoughnessFromMetallicTextureGreen = true;
@@ -157,6 +169,8 @@ export class LibMaterials {
     m.metallic = 0;
     m.roughness = 0.7;
     m.backFaceCulling = true;
+    // the fourth colour channel reaches the shader (see merge()), yet nothing is see-through
+    m.transparencyMode = Material.MATERIAL_OPAQUE;
     new PackedSurfacePlugin(m);
     this.tune(m);
     return (this.farMat = m);
@@ -172,15 +186,14 @@ export class LibMaterials {
     m.transparencyMode = Material.MATERIAL_ALPHABLEND;
     m.disableDepthWrite = true;
     m.backFaceCulling = false;
-    m.zOffset = -1.5;
+    layOver(m, 6);
     return (this.shade = m);
   }
 
   /** Light handling every library material shares with the rest of the map. */
   tune(m: PBRMaterial): void {
     m.usePhysicalLightFalloff = false;
-    m.maxSimultaneousLights = this.q.maxLights + 2;
-    m.environmentIntensity = 0.9;
+    limitLights(m, lightsOn(this.q));
   }
 
   dispose(): void {
@@ -363,7 +376,8 @@ export class LibLoader {
       const d = m.getVerticesData(k); // converts quantised data to floats
       if (d) m.setVerticesData(k, new Float32Array(d), false);
     }
-    m.bakeCurrentTransformIntoVertices();
+    bakeOwn(m, m.computeWorldMatrix(true).clone());
+    m.resetLocalMatrix(true);
   }
 
   /** Forgets a model and frees its geometry and textures; it loads again when needed. */

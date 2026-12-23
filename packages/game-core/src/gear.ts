@@ -11,6 +11,7 @@ import type { GameEvent, Match, PlayerInput, PlayerState } from './match.js';
 import { clamp, dirFromYawPitch, type Vec3 } from './math.js';
 import { eyeHeight, Stance } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
+import { BLASTS, type BlastId } from './destruction/materials.js';
 
 export type ThrowId = 'frag' | 'smoke' | 'flash';
 export type MedId = 'bandage' | 'firstaid' | 'medkit' | 'drink' | 'pills';
@@ -41,6 +42,24 @@ export const THROWS: Record<ThrowId, ThrowDef> = {
   frag: { id: 'frag', name: 'Frag grenade', short: 'FRAG', desc: 'Hold to cook, release to throw. Lethal within 3 m.', fuse: 3.6, cook: true, speed: 21, radius: 7.5, damage: { near: 150, far: 18, full: 2.2 } },
   smoke: { id: 'smoke', name: 'Smoke grenade', short: 'SMOKE', desc: 'A dense cloud that blocks sight for 13 seconds, bots included.', fuse: 1.4, cook: false, speed: 18, radius: 4.6, duration: 13 },
   flash: { id: 'flash', name: 'Flashbang', short: 'FLASH', desc: 'Blinds everyone who looks at it. Turn away before it goes off.', fuse: 1.5, cook: false, speed: 20, radius: 15, duration: 3.4 },
+};
+
+/** What an explosion does to people: damage at the centre (within `full` metres) and at the edge. */
+export interface Harm {
+  near: number;
+  far: number;
+  full: number;
+  radius: number;
+}
+export const HARM: Record<BlastId, Harm> = {
+  frag: { ...THROWS.frag.damage!, radius: THROWS.frag.radius },
+  grenade40: { near: 118, far: 16, full: 1.6, radius: 6 },
+  rocket: { near: 190, far: 22, full: 2.2, radius: 7.5 },
+  charge: { near: 170, far: 20, full: 1.8, radius: 5.5 },
+  barrel: { near: 130, far: 16, full: 1.8, radius: 6.5 },
+  cylinder: { near: 105, far: 12, full: 1.4, radius: 5 },
+  tank: { near: 220, far: 30, full: 3.5, radius: 11 },
+  vehicle: { near: 150, far: 18, full: 2.4, radius: 7 },
 };
 
 export interface MedDef {
@@ -443,11 +462,11 @@ export class GearSystem {
       return;
     }
     if (pr.kind === 'frag') {
-      for (const b of m.world.query(at.x - 4, at.y - 4, at.z - 4, at.x + 4, at.y + 4, at.z + 4, [])) {
-        if (!(b.flags & BoxFlag.DESTRUCTIBLE)) continue;
-        const d = Math.hypot(at.x - clamp(at.x, b.min.x, b.max.x), at.y - clamp(at.y, b.min.y, b.max.y), at.z - clamp(at.z, b.min.z, b.max.z));
-        if (d < 4) m.damageBox(b, 160 * (1 - d / 5), pr.by);
-      }
+      // people first: whoever loses their cover in this blast still had it when it went off
+      this.harm(at, 'frag', pr.by);
+      m.destruction.blast(at, BLASTS.frag, pr.by);
+      m.dropRiders();
+      return;
     }
     for (const v of [...m.players.values()]) {
       if (!v.alive) continue;
@@ -455,30 +474,38 @@ export class GearSystem {
       if (!self && by && !m.isEnemy(by, v)) continue; // no friendly fire
       const eye = m.eyePos(v);
       const d = Math.hypot(v.move.pos.x - at.x, v.move.pos.y + v.move.height * 0.5 - at.y, v.move.pos.z - at.z);
-      if (d > def.radius) continue;
-      if (pr.kind === 'flash') {
-        if (!m.los(at, eye) || this.blocks(at, eye)) continue;
-        const dir = dirFromYawPitch(v.yaw, v.pitch);
-        const ex = at.x - eye.x, ey = at.y - eye.y, ez = at.z - eye.z, el = Math.hypot(ex, ey, ez) || 1;
-        const facing = (dir.x * ex + dir.y * ey + dir.z * ez) / el; // 1 looking at it, −1 away
-        const look = facing > 0.5 ? 1 : facing > -0.1 ? 0.55 : 0.2;
-        const dur = def.duration! * look * (1 - (d / def.radius) * 0.6);
-        if (dur < 0.35) continue;
-        v.gear.flashUntil = Math.max(v.gear.flashUntil, m.time + dur);
-        v.gear.flashDur = dur;
-        m.events.push({ t: 'flash', v: v.id, by: pr.by, dur: Math.round(dur * 100) / 100 });
-        continue;
-      }
-      // frag: how much of the body the blast reaches
-      const pos = v.move.pos;
+      if (d > def.radius || !m.los(at, eye) || this.blocks(at, eye)) continue;
+      const dir = dirFromYawPitch(v.yaw, v.pitch);
+      const ex = at.x - eye.x, ey = at.y - eye.y, ez = at.z - eye.z, el = Math.hypot(ex, ey, ez) || 1;
+      const facing = (dir.x * ex + dir.y * ey + dir.z * ez) / el; // 1 looking at it, −1 away
+      const look = facing > 0.5 ? 1 : facing > -0.1 ? 0.55 : 0.2;
+      const dur = def.duration! * look * (1 - (d / def.radius) * 0.6);
+      if (dur < 0.35) continue;
+      v.gear.flashUntil = Math.max(v.gear.flashUntil, m.time + dur);
+      v.gear.flashDur = dur;
+      m.events.push({ t: 'flash', v: v.id, by: pr.by, dur: Math.round(dur * 100) / 100 });
+    }
+  }
+
+  /** What an explosion does to everybody within its radius who is not behind something solid. */
+  harm(at: Vec3, kind: BlastId, byId: string): void {
+    const m = this.m, h = HARM[kind], by = m.players.get(byId) ?? null;
+    for (const v of [...m.players.values()]) {
+      if (!v.alive) continue;
+      const self = v.id === byId;
+      if (!self && by && !m.isEnemy(by, v)) continue; // no friendly fire
+      const pos = v.move.pos, eye = m.eyePos(v);
+      const d = Math.hypot(pos.x - at.x, pos.y + v.move.height * 0.5 - at.y, pos.z - at.z);
+      if (d > h.radius) continue;
+      // how much of the body the blast reaches
       let seen = 0;
       if (m.los(at, { x: pos.x, y: pos.y + v.move.height * 0.6, z: pos.z })) seen += 0.6;
       if (m.los(at, eye)) seen += 0.25;
       if (m.los(at, { x: pos.x, y: pos.y + 0.25, z: pos.z })) seen += 0.15;
       if (seen <= 0) continue;
-      const k = clamp((d - def.damage!.full) / (def.radius - def.damage!.full), 0, 1);
-      const dmg = Math.round((def.damage!.near + (def.damage!.far - def.damage!.near) * Math.sqrt(k)) * (0.35 + 0.65 * seen) * (self ? 0.7 : 1) * (v.move.stance === Stance.Prone && d > 2 ? 0.7 : 1));
-      m.applyDamage(v, by ?? v, dmg, 'torso', 'frag', by ? Math.hypot(by.move.pos.x - pos.x, by.move.pos.z - pos.z) : d, at, false, !self);
+      const k = clamp((d - h.full) / (h.radius - h.full), 0, 1);
+      const dmg = Math.round((h.near + (h.far - h.near) * Math.sqrt(k)) * (0.35 + 0.65 * seen) * (self ? 0.7 : 1) * (v.move.stance === Stance.Prone && d > 2 ? 0.7 : 1));
+      m.applyDamage(v, by ?? v, dmg, 'torso', kind, by ? Math.hypot(by.move.pos.x - pos.x, by.move.pos.z - pos.z) : d, at, false, !self);
     }
   }
 

@@ -1,0 +1,29 @@
+{
+ "bw_storm": {
+  "lamps": 3.4
+ },
+ "bw_dawn": {
+  "lamps": 3.0
+ },
+ "bw_dusk": {
+  "lamps": 2.6
+ },
+ "bw_day": {
+  "lamps": 2.2
+ },
+ "df_dawn": {
+  "lamps": 2.4
+ },
+ "df_day": {
+  "lamps": 2.6
+ },
+ "df_dusk": {
+  "lamps": 2.8
+ },
+ "mi_day": {
+  "lamps": 1.3
+ },
+ "mi_dusk": {
+  "lamps": 1.6
+ }
+}

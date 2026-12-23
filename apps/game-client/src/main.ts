@@ -1,10 +1,10 @@
 import './styles.css';
-import { availableMapId, FACTIONS, MAP_LIST, selectScenario, type Profile } from '@frontline/game-core';
+import { availableMapId, FACTIONS, getMap, getOperation, MAP_LIST, selectScenario, type OperationDef, type Profile } from '@frontline/game-core';
 import { audio } from './audio/audio';
 import { loadProfile, loadSettings, saveSettings, type Settings } from './core/store';
 import { autoQuality, QUALITY } from './engine/quality';
 import { Stage } from './engine/stage';
-import { Game, type MatchSummary } from './game/game';
+import { Game, weatherFor, type MatchSummary } from './game/game';
 import { Input } from './game/input';
 import { MenuScene } from './game/menuScene';
 import { prepareNav } from './game/navLoader';
@@ -37,6 +37,11 @@ let pause: PauseMenu | null = null;
 let endScreen: EndScreen | null = null;
 let lastRequest: PlayRequest | null = null;
 let booted = false;
+/** The briefing card, from the click on Play until the match can be seen. */
+let card: HTMLElement | null = null;
+/** Behind the card nothing is drawn: the picture stands still and all the time goes into loading. */
+let still = false;
+let starting = false;
 let renderOverlay: RenderOverlay | null = null;
 
 applyBodySettings(settings);
@@ -68,6 +73,8 @@ async function boot(): Promise<void> {
   if (!gl) throw new Error('WebGL2 is not available.');
   await stage.boot(canvas, settings, import.meta.env.BASE_URL, progress, availableMapId(settings.map, true));
   audio.sampleBase = import.meta.env.BASE_URL;
+  // phones keep the sounds of the world in memory at two thirds of the size; above 16 kHz there is little in them
+  if (stage.renderer.quality.family === 'mobile') audio.world.rate = 32000;
   input = new Input(canvas, settings);
   const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window || settings.inputProfile === 'touch';
   if (touch) {
@@ -116,6 +123,7 @@ async function boot(): Promise<void> {
 
   const engine = stage.renderer.engine;
   engine.runRenderLoop(() => {
+    if (still) return;
     const dtMs = engine.getDeltaTime();
     const dt = Math.min(0.1, dtMs / 1000);
     try {
@@ -134,7 +142,8 @@ async function boot(): Promise<void> {
   setTimeout(() => bootEl.remove(), 800);
   // the map behind the menu is the one most likely played next
   void prepareNav(stage.map.id);
-  (window as unknown as { __frontline: unknown }).__frontline = { stage, get game() { return game; }, get profile() { return profile; }, get menuScene() { return menuScene; }, settings, startMatch };
+  // tools and tests see the match from the moment the player does
+  (window as unknown as { __frontline: unknown }).__frontline = { stage, get game() { return card ? null : game; }, get profile() { return profile; }, get menuScene() { return menuScene; }, settings, startMatch, leaveMatch, audio };
 }
 
 function openMenu(): void {
@@ -152,9 +161,22 @@ function openMenu(): void {
 }
 
 async function startMatch(r: PlayRequest): Promise<void> {
+  // Enter on a button that still has the focus must not start a second match behind the card
+  if (starting) return;
+  starting = true;
+  try {
+    await enterMatch(r);
+  } finally {
+    starting = false;
+  }
+}
+
+async function enterMatch(r: PlayRequest): Promise<void> {
   lastRequest = r;
   endScreen?.dispose();
   endScreen = null;
+  // while the click that started it still counts: browsers give the mouse away only then
+  if (!input.touchActive) input.requestLock();
   let session: Session;
   if (r.online) {
     toast('Connecting…');
@@ -170,15 +192,18 @@ async function startMatch(r: PlayRequest): Promise<void> {
         difficulty: r.difficulty,
         look: Number(profile.settings[`look.${selectScenario(availableMapId(r.map), r.mode).teamFactions[0]}`] ?? 0) | 0,
         map: availableMapId(r.map),
+      }, async (map, operation, team) => {
+        const { spawns } = getMap(map), mine = spawns.filter((s) => s.team === team), near = mine.length ? mine : spawns.slice(0, 1), mean = (k: 'x' | 'y' | 'z') => near.reduce((n, s) => n + s.pos[k], 0) / near.length;
+        await deployTo(map, getOperation(operation), { x: mean('x'), y: mean('y'), z: mean('z') });
       });
+      ns.onLine = (up) => toast(up ? 'Connection restored' : 'Connection interrupted. Reconnecting…');
       ns.onDisconnect = (reason) => {
         toast(reason);
         if (game?.session === ns) leaveMatch();
       };
       session = ns;
     } catch (e) {
-      toast(`Could not join: ${e instanceof Error ? e.message : String(e)}`);
-      return;
+      return stayInMenu('Could not join', e);
     }
   } else {
     const mapId = availableMapId(r.map, true);
@@ -198,10 +223,17 @@ async function startMatch(r: PlayRequest): Promise<void> {
       look: Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0,
     });
   }
-  if (session.map.id !== stage.map.id) await deployTo(session.map.id, session.scenario.operation.codename);
+  if (session.kind === 'offline') {
+    try {
+      await deployTo(session.map.id, session.scenario.operation, session.players.get(session.localId)!.move.pos);
+    } catch (e) {
+      return stayInMenu('Could not start the match', e);
+    }
+  }
   menu?.hide();
   menuScene.leave();
   game = new Game(stage, session, settings, profile, input, ui);
+  raiseCard();
   if (input.touchActive) input.setTouchVisible(true);
   else input.requestLock();
   game.onPause = (p) => {
@@ -222,9 +254,35 @@ async function startMatch(r: PlayRequest): Promise<void> {
   game.onEnd = (summary) => finishMatch(summary);
 }
 
-/** Map switch with a short briefing card over the menu while geometry and materials build. */
-async function deployTo(mapId: string, codename: string): Promise<void> {
-  const info = MAP_LIST.find((m) => m.id === mapId);
+/** The match did not come about: the briefing card goes at once, the menu stands as before. */
+function stayInMenu(what: string, e: unknown): void {
+  console.warn(`${what}:`, e);
+  still = false;
+  card?.remove();
+  card = null;
+  input.exitLock();
+  if (!menuScene.active) menuScene.enter(profile, settings.mode);
+  toast(`${what}: ${e instanceof Error ? e.message : String(e)}`);
+}
+
+/** The match stands: its first two pictures (the weapon in the hand, the HUD) are still drawn behind the card, then it goes. */
+function raiseCard(): void {
+  still = false;
+  const drawn = stage.scene.onAfterRenderObservable;
+  let left = 2;
+  const o = drawn.add(() => {
+    if (--left > 0) return;
+    drawn.remove(o);
+    const el = card;
+    card = null;
+    el?.classList.add('gone');
+    setTimeout(() => el?.remove(), 300);
+  });
+}
+
+/** A briefing card over the menu while the map is built, the first place furnished and every shader made ready. It stays until `raiseCard` or `stayInMenu`. */
+async function deployTo(mapId: string, operation: OperationDef | undefined, at: { x: number; y: number; z: number }): Promise<void> {
+  const info = MAP_LIST.find((m) => m.id === mapId), since = performance.now();
   const bar = document.createElement('i');
   const label = document.createElement('div');
   label.className = 'dl';
@@ -233,7 +291,7 @@ async function deployTo(mapId: string, codename: string): Promise<void> {
   const title = document.createElement('b');
   title.textContent = titleCase(info?.name ?? mapId);
   const sub = document.createElement('span');
-  sub.textContent = `${titleCase(codename)} · ${info?.subtitle ?? ''}`;
+  sub.textContent = `${titleCase(operation?.codename ?? '')} · ${info?.subtitle ?? ''}`;
   const track = document.createElement('div');
   track.className = 'bar';
   track.appendChild(bar);
@@ -243,16 +301,19 @@ async function deployTo(mapId: string, codename: string): Promise<void> {
   mark.alt = 'FRONTLINE';
   el.append(mark, title, sub, track, label);
   ui.appendChild(el);
+  card = el;
+  const show = (f: number, l: string) => {
+    bar.style.width = `${Math.round(f * 100)}%`;
+    label.textContent = l;
+  };
   await new Promise((r) => requestAnimationFrame(() => r(null)));
-  try {
-    await stage.loadMap(mapId, (f, l) => {
-      bar.style.width = `${Math.round(f * 100)}%`;
-      label.textContent = l;
-    });
-    menuScene.enter(profile, settings.mode);
-  } finally {
-    el.remove();
-  }
+  still = true;
+  // its studio lights would ask for other shaders than the match does
+  menuScene.leave();
+  await stage.loadMap(mapId, (f, l) => show(f * 0.9, l));
+  await stage.settle(weatherFor(operation, mapId), at, show);
+  // a card that only flashes up is worse than none
+  await new Promise((r) => setTimeout(r, Math.max(0, 700 - (performance.now() - since))));
 }
 
 function teardownGame(): void {

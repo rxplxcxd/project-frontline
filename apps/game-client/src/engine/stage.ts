@@ -1,21 +1,27 @@
-import { Color3, PhysicsBody, PhysicsMotionType, PhysicsShapeBox, Quaternion, Vector3, type HavokPlugin } from './babylon';
-import { buildCollision, getMap, type CollisionWorld, type MapDef, type Drop, type MapVariantId, type Smoke } from '@frontline/game-core';
+import { Color3, Vector3, type HavokPlugin } from './babylon';
+import { buildCollision, FACTIONS, getMap, type CollisionWorld, type Destruction, type MapDef, type Drop, type MapVariant, type MapVariantId, type Smoke } from '@frontline/game-core';
 import type { Settings } from '../core/store';
 import { loadTemplates, type Templates } from './assets';
 import { Atmosphere } from './atmosphere';
-import { CharacterFactory } from './characters';
+import { CharacterFactory, CharacterRig } from './characters';
 import { Blasts } from './blasts';
 import { Debris } from './debris';
 import { Effects, ObjectiveVisuals } from './effects';
 import { GearFx } from './gearFx';
+import { Impacts } from './impacts';
 import { PuffSystem } from './puffs';
 import { MapRenderer } from './mapRenderer';
 import { MaterialLibrary, texFromSet } from './materials';
+import { holdLightLimits } from './lightLimit';
 import { initPhysics, StaticWorld } from './physics';
 import { Renderer } from './renderer';
 import { camoTexture, generate, type TexSet } from './textures';
 import { COSMETICS } from '@frontline/game-core';
+import { Sparks } from './sparks';
 import { Viewmodel } from './viewmodel';
+import { loadFaceBits } from './world/lightAssets';
+import { DestructionView } from './wreck/view';
+import { installWorldLight } from './world/worldLight';
 
 export type Progress = (f: number, label: string) => void;
 
@@ -33,14 +39,22 @@ export class Stage {
   /** Smoke, dust and fire sprites; loose pieces; explosions; grenades, clouds and pouches. */
   puffs!: PuffSystem;
   debris!: Debris;
+  sparks!: Sparks;
+  /** Bullet marks and what a surface gives off when it is hit. */
+  impacts!: Impacts;
   blasts!: Blasts;
   gearFx!: GearFx;
+  /** Holes, ruins and debris (packages/game-core/src/destruction). */
+  wreck!: DestructionView;
   objectives!: ObjectiveVisuals;
   factory!: CharacterFactory;
   viewmodel!: Viewmodel;
   variant: MapVariantId = 'storm_night';
-  private propBodies: { body: PhysicsBody }[] = [];
-  /** Collision for ragdolls and loose props. */
+  /** The weather the map stands in the light of. */
+  private lit: MapVariant | null = null;
+  /** Stands in for all opponents, unseen: a shader is thrown away with the last figure that uses it, so one always stays. */
+  private stand: CharacterRig | null = null;
+  /** Collision for ragdolls. */
   staticWorld: StaticWorld | null = null;
 
   async boot(canvas: HTMLCanvasElement, settings: Settings, base: string, progress: Progress, mapId = 'blackwater'): Promise<void> {
@@ -48,6 +62,8 @@ export class Stage {
     this.renderer = new Renderer(canvas, settings);
     const scene = this.renderer.scene;
     const q = this.renderer.quality;
+    installWorldLight();
+    holdLightLimits(scene);
     scene.blockMaterialDirtyMechanism = true;
     progress(0.05, 'Starting physics');
     const physP = q.physicsProps || q.ragdolls ? initPhysics(scene) : Promise.resolve(null);
@@ -64,37 +80,35 @@ export class Stage {
     await nextFrame();
     this.map = first;
     this.world = buildCollision(this.map);
-    this.mapRenderer = new MapRenderer(scene, this.map, this.mats, tpl, q, this.world);
+    this.mapRenderer = new MapRenderer(scene, this.map, this.mats, tpl, q, this.world, await loadFaceBits(base, first));
     this.mapRenderer.build();
     progress(0.84, 'Weather systems');
     await nextFrame();
     const water = generate('water_normal', q.texSize >= 1024 ? 512 : 256);
     const waterTex = texFromSet(scene, water, 'water', 4).normal;
-    this.atmosphere = new Atmosphere(scene, q, this.map, waterTex);
+    this.atmosphere = new Atmosphere(scene, q, this.map, waterTex, base, (v) => this.renderer.expose(v));
     this.atmosphere.useTerrain(this.mapRenderer.terrain);
     this.renderer.setMinFar(this.map.terrain ? 3400 : 0);
-    this.setVariant(defaultVariant(this.map));
+    await this.setVariant(defaultVariant(this.map));
     this.atmosphere.enableShadows(() => this.mapRenderer.shadowCasters());
     if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
-    this.effects = new Effects(scene, q, this.world);
     this.puffs = new PuffSystem(scene, base, q.particles < 8 ? 150 : q.particles < 12 ? 240 : 340);
-    this.debris = new Debris(scene, this.world, q.particles < 8 ? 36 : 80);
-    this.blasts = new Blasts(scene, base, q, this.world, this.puffs, this.debris);
+    this.puffs.place = (x, y, z) => this.atmosphere.light.share(x, y, z);
+    this.effects = new Effects(scene, q, this.world, this.puffs);
+    this.debris = new Debris(scene, this.world, q.particles < 8 ? 36 : 90, (vis) => this.mats.get(vis));
+    this.sparks = new Sparks(scene, this.world, q.particles < 8 ? 70 : q.particles < 12 ? 140 : 220);
+    this.blasts = new Blasts(scene, base, q, this.world, this.puffs, this.debris, this.sparks);
     this.gearFx = new GearFx(scene, tpl.props, q, this.world, this.puffs, this.blasts, (p) => this.sampleLight(p));
-    this.blasts.onPush = (p, r, k) => this.pushAway(p, r, k);
+    this.wreck = this.wreckage();
     this.syncSmokeLight();
     this.objectives = new ObjectiveVisuals(scene, tpl.props.get('dogtag'), tpl.props.get('beacon'));
     this.factory = new CharacterFactory(scene, tpl);
     // viewmodel clones the weapon templates before any instanced buffers get registered
     this.viewmodel = new Viewmodel(scene, this.renderer.camera, tpl);
-    progress(0.9, 'Physics props');
-    if (phys) {
-      this.buildPhysics();
-      this.effects.onPropHit = (p, dir, force) => this.pushProps(p, dir, force * 6);
-    }
+    if (phys) this.staticWorld = new StaticWorld(scene, this.map, this.world);
     scene.blockMaterialDirtyMechanism = false;
     progress(0.95, 'Compiling shaders');
-    await scene.whenReadyAsync();
+    await this.warm();
     progress(1, 'Ready');
   }
 
@@ -109,101 +123,140 @@ export class Stage {
     progress(0.05, 'Painting materials');
     await this.mats.ensure(visualsOf(map), (f) => progress(0.05 + f * 0.55, 'Painting materials'));
     if (map.terrain) await this.mats.ensureTerrain();
+    const bits = await loadFaceBits(this.mats.base, map);
     progress(0.65, `Building ${map.name}`);
     scene.blockMaterialDirtyMechanism = true;
-    for (const pb of this.propBodies) pb.body.dispose();
-    this.propBodies = [];
     this.staticWorld?.dispose();
     this.staticWorld = null;
+    this.wreck.dispose();
+    this.impacts.dispose();
     this.mapRenderer.dispose();
+    this.lit = null;
     this.effects.reset();
     this.objectives.clear();
     this.map = map;
     this.world = buildCollision(map);
-    this.mapRenderer = new MapRenderer(scene, map, this.mats, this.tpl, this.renderer.quality, this.world);
+    this.mapRenderer = new MapRenderer(scene, map, this.mats, this.tpl, this.renderer.quality, this.world, bits);
     this.mapRenderer.build();
     this.effects.setWorld(this.world);
     this.puffs.clear();
     this.debris.setWorld(this.world);
+    this.sparks.setWorld(this.world);
     this.blasts.setWorld(this.world);
     this.gearFx.setWorld(this.world);
+    this.wreck = this.wreckage();
     this.atmosphere.setMap(map, () => this.mapRenderer.shadowCasters());
     if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
     this.atmosphere.useTerrain(this.mapRenderer.terrain);
     this.renderer.setMinFar(map.terrain ? 3400 : 0);
-    this.setVariant(defaultVariant(map));
-    if (this.physics) this.buildPhysics();
+    await this.setVariant(defaultVariant(map));
+    if (this.physics) this.staticWorld = new StaticWorld(scene, map, this.world);
     scene.blockMaterialDirtyMechanism = false;
     progress(0.85, 'Compiling shaders');
-    await scene.whenReadyAsync();
+    await this.warm();
     progress(1, 'Ready');
     return true;
   }
 
-  private buildPhysics(): void {
-    const scene = this.scene;
-    this.staticWorld = new StaticWorld(scene, this.map);
-    for (const dp of this.mapRenderer.dynamicProps) {
-      const body = new PhysicsBody(dp.node, PhysicsMotionType.DYNAMIC, true, scene);
-      const shape = new PhysicsShapeBox(Vector3.Zero(), Quaternion.Identity(), dp.half.scale(2), scene);
-      shape.material = { friction: 0.6, restitution: 0.2 };
-      body.shape = shape;
-      body.setMassProperties({ mass: dp.mass });
-      body.setLinearDamping(0.2);
-      body.setAngularDamping(0.3);
-      this.propBodies.push({ body });
+  /**
+   * Builds every shader the match will need, so that nothing stalls the first shot or the first
+   * explosion: also those of things that are drawn as copies and have none yet, and of an opponent.
+   */
+  private async warm(): Promise<void> {
+    if (!this.stand) {
+      this.stand = new CharacterRig(this.scene, this.factory, this.tpl, 'stand');
+      this.stand.setLook(Object.keys(FACTIONS)[0]!, 0);
+      this.stand.unlit().setVisible(false);
+    }
+    const copied = [this.effects, this.blasts, this.objectives, this.factory].flatMap((x) => x.sources), waiting = () => copied.filter((m) => !m.isReady(true, true)).length > 0;
+    waiting();
+    const end = performance.now() + 20000, pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    // one surface that never gets ready must not keep anybody out of the match
+    await Promise.race([this.scene.whenReadyAsync(), pause(20000)]);
+    while (waiting() && performance.now() < end) await pause(16);
+    if (performance.now() >= end) console.warn('[stage] not every shader was ready in time');
+  }
+
+  /** The last step before a match, behind its briefing card: the weather, what stands around the first place, and the shaders all of that needs. */
+  async settle(variant: MapVariantId, at: { x: number; y: number; z: number }, progress: Progress = () => {}): Promise<void> {
+    progress(0.9, 'Weather');
+    await this.setVariant(variant);
+    await this.mapRenderer.library?.prime(new Vector3(at.x, at.y + 1.6, at.z), 9000, (f) => progress(0.9 + f * 0.07, 'Furnishing'));
+    progress(0.97, 'Compiling shaders');
+    await this.warm();
+    await this.lookAround(at);
+    progress(1, 'Ready');
+  }
+
+  /** Draws the first place once in every direction. A graphics card puts off much of its work until a thing is drawn for the first time: textures, buffers, the last shaders. */
+  private async lookAround(at: { x: number; y: number; z: number }): Promise<void> {
+    const cam = this.renderer.camera, eye = new Vector3(at.x, at.y + 1.62, at.z);
+    this.atmosphere.settleEye(eye);
+    for (let i = 0; i < 4; i++) {
+      cam.position.copyFrom(eye);
+      cam.rotation.set(0, (i * Math.PI) / 2, 0);
+      this.mapRenderer.update(0, 0, eye);
+      this.atmosphere.update(0, eye, at.y);
+      this.scene.render();
+      await new Promise((r) => setTimeout(r));
     }
   }
 
-  setVariant(id: MapVariantId): void {
+  private wreckage(): DestructionView {
+    const { scene, map, mats, debris, puffs, blasts, sparks, mapRenderer: renderer } = this, q = this.renderer.quality;
+    const impacts = (this.impacts = new Impacts(scene, mats.base, q, this.world, map.boxes, puffs, debris, sparks));
+    return new DestructionView({ scene, map, mats, renderer, impacts, sparks, debris, puffs, blasts, q, casters: this.atmosphere.changeCasters, solid: (a) => this.staticWorld?.changed(a) });
+  }
+
+  /** A match begins: what can break in it is drawn from its own state. */
+  beginMatch(d: Destruction): void {
+    for (const x of [this.effects, this.debris, this.sparks, this.impacts, this.blasts, this.gearFx]) x.setWorld(d.world);
+    this.staticWorld?.setWorld(d.world);
+    this.wreck.begin(d);
+  }
+
+  /** Changes the weather; resolves when its sky and light are loaded and on. */
+  async setVariant(id: MapVariantId): Promise<void> {
     const v = this.map.variants[id] ?? this.map.variants[defaultVariant(this.map)]!;
     this.variant = v.id;
-    this.atmosphere.setVariant(v);
-    this.mapRenderer.setDarkness(skyDarkness(v.sky.top));
-    this.mats.setWetness(v.rain > 0 ? 1 : v.id === 'fog_dawn' ? 0.45 : 0);
+    await this.atmosphere.setVariant(v);
+    // the menu, the briefing card and the match all ask for it: once is enough
+    if (this.variant !== v.id || this.lit === v) return;
+    this.lit = v;
+    this.mapRenderer.relight();
+    this.wreck?.relight();
+    const dark = skyDarkness(v.sky.top);
+    this.mapRenderer.setDarkness(dark);
+    this.mapRenderer.lampGain = 0.7 + dark * 1.9;
     this.syncSmokeLight();
-  }
-
-  /** Bullet/explosion push on loose props. */
-  pushProps(p: Vector3, dir: Vector3, impulse: number): void {
-    for (const pb of this.propBodies) {
-      const n = pb.body.transformNode;
-      const d = Vector3.Distance(n.getAbsolutePosition(), p);
-      if (d > 0.9) continue;
-      pb.body.applyImpulse(dir.normalizeToNew().scale(impulse * (1 - d / 0.9)), p);
-    }
-  }
-
-  /** An explosion throws loose props outwards and up. */
-  private pushAway(p: Vector3, radius: number, impulse: number): void {
-    for (const pb of this.propBodies) {
-      const at = pb.body.transformNode.getAbsolutePosition();
-      const d = Vector3.Distance(at, p);
-      if (d > radius) continue;
-      const dir = at.subtract(p).add(new Vector3(0, 0.6, 0)).normalize();
-      pb.body.applyImpulse(dir.scale(impulse * (1 - d / radius)), at.add(new Vector3((Math.random() - 0.5) * 0.2, 0.1, (Math.random() - 0.5) * 0.2)));
-    }
   }
 
   /** Smoke is lit by the same sun and sky as the map. */
   syncSmokeLight(): void {
     if (!this.puffs) return;
-    const { moon, hemi } = this.atmosphere;
-    const k = hemi.intensity;
-    this.puffs.light(moon.direction, moon.diffuse.scale(moon.intensity * 0.55), hemi.diffuse.scale(k * 0.8), hemi.groundColor.scale(k * 0.7));
+    const { moon, info } = this.atmosphere;
+    if (!info) return;
+    const sky = new Color3(...info.ambient), ground = new Color3(...info.haze).scale(0.45);
+    this.puffs.light(moon.direction, new Color3(...info.sun).scale(0.8), sky.scale(0.75), ground);
   }
 
   /** Effects that live beside the match: grenades, clouds, pouches, debris, smoke. */
   updateFx(dt: number, time: number, drops: readonly Drop[], smokes: readonly Smoke[]): void {
     const cam = this.renderer.camera;
+    this.wreck.update(dt, cam.globalPosition);
     this.gearFx.update(dt, time, drops, smokes, cam.globalPosition);
     this.blasts.update(dt);
     this.debris.update(dt);
+    this.sparks.update(dt, cam);
+    this.impacts.update(cam.globalPosition);
     this.puffs.update(dt, cam);
   }
 
   /** Between matches. */
   resetFx(): void {
+    this.wreck.end();
+    for (const x of [this.effects, this.debris, this.sparks, this.impacts, this.blasts, this.gearFx]) x.setWorld(this.world);
+    this.staticWorld?.setWorld(this.world);
     this.effects.reset();
     this.gearFx.clear();
     this.blasts.clear();

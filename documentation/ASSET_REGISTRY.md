@@ -34,7 +34,7 @@ counted here.
 |---|---:|---:|---:|---:|
 | Poly Haven | 482 | 5 | 1 | 84.3 MB |
 | Sketchfab | 174 | 10 | 216 | 43.5 MB |
-| 3dassets.dev | 958 | 5 | 0 | 92.7 MB |
+| 3dassets.dev | 958 | 5 | 0 | 92.9 MB |
 
 ## Fields
 | Field | Meaning |

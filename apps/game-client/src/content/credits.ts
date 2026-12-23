@@ -2,6 +2,8 @@
  * Third-party asset credits shown in Settings → Credits. Required by CC BY 4.0 and kept in sync
  * with content/ASSET_LICENSES.md and content/asset-manifest.json (same commit as the asset).
  */
+import SCANS from './scans.json';
+
 export interface Credit {
   title: string;
   author: string;
@@ -10,6 +12,16 @@ export interface Credit {
   use: string;
   changes: string;
 }
+
+/** Scans, photographs and recordings (all CC0), listed by tools/visual-manifest.mjs. */
+const SCANNED: Credit[] = SCANS.map((s) => ({
+  title: s.title,
+  author: s.author,
+  license: 'CC0 1.0',
+  url: s.url,
+  use: s.kind === 'sky' ? 'Sky and daylight' : s.kind === 'sound' ? 'Sounds of hits, breakage, blasts and fire' : 'Surfaces of ships, buildings, ground and furniture',
+  changes: s.kind === 'sky' ? 'Turned to the map, sun taken out, light and picture packed separately.' : s.kind === 'sound' ? 'Cut, layered, filtered and levelled into one file.' : 'Resized, levelled in brightness, maps packed; colour and wear come from the material.',
+}));
 
 export const CREDITS: Credit[] = [
   {
@@ -35,62 +47,6 @@ export const CREDITS: Credit[] = [
     url: 'https://quaternius.itch.io/universal-animation-library',
     use: 'Idle, walk, jog, sprint, crouch, jump, death and hand-pose clips',
     changes: '14 of 43 clips kept; aiming, weapon grip, backpedal and lean are layered on in code (IK).',
-  },
-  {
-    title: 'Concrete Floor 02',
-    author: 'Rob Tuytel (Poly Haven)',
-    license: 'CC0 1.0',
-    url: 'https://polyhaven.com/a/concrete_floor_02',
-    use: 'Concrete surfaces and the mineral detail map',
-    changes: 'Resized to 1024/512 px, roughness/AO/metal packed into one map, tinted in the material.',
-  },
-  {
-    title: 'Red Brick 03',
-    author: 'Rob Tuytel (Poly Haven)',
-    license: 'CC0 1.0',
-    url: 'https://polyhaven.com/a/red_brick_03',
-    use: 'Brick walls on Dead Freight',
-    changes: 'Resized to 1024/512 px, roughness/AO/metal packed into one map, tinted in the material.',
-  },
-  {
-    title: 'Corrugated Iron 02',
-    author: 'Jenelle van Heerden, Sergej Majboroda (Poly Haven)',
-    license: 'CC0 1.0',
-    url: 'https://polyhaven.com/a/corrugated_iron_02',
-    use: 'Corrugated roofs and sheds',
-    changes: 'Resized to 1024/512 px, roughness/AO/metal packed into one map, tinted in the material.',
-  },
-  {
-    title: 'Asphalt 02',
-    author: 'Rob Tuytel (Poly Haven)',
-    license: 'CC0 1.0',
-    url: 'https://polyhaven.com/a/asphalt_02',
-    use: 'Road surfaces',
-    changes: 'Resized to 1024/512 px, roughness/AO/metal packed into one map, tinted in the material.',
-  },
-  {
-    title: 'Rocks Ground 02',
-    author: 'Rob Tuytel (Poly Haven)',
-    license: 'CC0 1.0',
-    url: 'https://polyhaven.com/a/rocks_ground_02',
-    use: 'Yard ground',
-    changes: 'Resized to 1024/512 px, roughness/AO/metal packed into one map, tinted in the material.',
-  },
-  {
-    title: 'Weathered Brown Planks',
-    author: 'Dimitrios Savva, Rico Cilliers (Poly Haven)',
-    license: 'CC0 1.0',
-    url: 'https://polyhaven.com/a/weathered_brown_planks',
-    use: 'Crates and wooden trim',
-    changes: 'Resized to 1024/512 px, roughness/AO/metal packed into one map, tinted in the material.',
-  },
-  {
-    title: 'Rusty Metal 02',
-    author: 'Rob Tuytel (Poly Haven)',
-    license: 'CC0 1.0',
-    url: 'https://polyhaven.com/a/rusty_metal_02',
-    use: 'Close-up detail on painted steel (hulls, decks, wagons)',
-    changes: 'Resized to 1024/512 px, roughness/AO/metal packed into one map, tinted in the material.',
   },
   {
     title: 'Vehicle Collection HD; FPS Guns and Shooting Range (selected models)',
@@ -185,6 +141,7 @@ export const CREDITS: Credit[] = [
     use: 'Explosions and smoke clouds',
     changes: 'Six sprites resized and packed into one atlas.',
   },
+  ...SCANNED,
 ];
 
 export const LICENSE_URL: Record<Credit['license'], string> = {

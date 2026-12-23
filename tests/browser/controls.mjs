@@ -42,7 +42,10 @@ page.on('console', (m) => {
 });
 const shot = (name) => page.screenshot({ path: join(out, `${name}.jpg`), type: 'jpeg', quality: 82 });
 const g = (fn, arg) => page.evaluate(fn, arg);
-const waitT = (fn, arg, ms = 3000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true).catch(() => false);
+// software rendering draws about one frame a second: waiting ends when the thing happens, and gives up late
+const waitT = (fn, arg, ms = 3000) => page.waitForFunction(fn, arg, { timeout: Math.max(ms, 15000) }).then(() => true).catch(() => false);
+/** Lets the game draw (and so take in what is pressed) so many times. */
+const frames = (n) => g((n) => new Promise((ok) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : ok(null)); requestAnimationFrame(f); }), n);
 const stored = () => g(() => JSON.parse(localStorage.getItem('frontline.settings.v1') || '{}'));
 
 // a standard-mapping gamepad the page sees through navigator.getGamepads()
@@ -110,8 +113,8 @@ try {
   await sleep(400);
   await page.click('.mode-card:has-text("Bot Training")');
   await page.click('.play-cta .btn.primary');
-  await page.waitForFunction(() => !!window.__frontline.game?.me?.alive, null, { timeout: 90000 });
-  await sleep(1500);
+  await page.waitForFunction(() => !!window.__frontline.game?.me?.alive, null, { timeout: 180000 });
+  await frames(2);
   await g(() => { window.__frontline.game.input.locked = true; });
   const time = () => g(() => window.__frontline.game.session.time);
   // rebound melee key
@@ -122,12 +125,12 @@ try {
   await page.keyboard.press('KeyZ');
   const prone = await waitT(() => window.__frontline.game.me.move.stance === 3, null, 1500);
   await page.keyboard.down('KeyW');
-  await sleep(1200);
+  await frames(4);
   await page.keyboard.up('KeyW');
   await page.keyboard.press('KeyZ');
   const up = await waitT(() => window.__frontline.game.me.move.stance === 0, null, 1500);
   check('Z goes prone and back up', prone && up, JSON.stringify({ prone, up }));
-  await sleep(400);
+  await frames(2);
   await page.keyboard.press('KeyI');
   const insp = await waitT(() => window.__frontline.game.inspectT > 0, null, 1000);
   check('I inspects the weapon', insp, '');
@@ -135,7 +138,7 @@ try {
   await waitT(() => !window.__frontline.game.me.weapons[window.__frontline.game.me.current].reloading, null, 6000);
   const s0 = await g(() => window.__frontline.game.me.stats.shots);
   await page.dispatchEvent('canvas', 'mousedown', { button: 0 });
-  await sleep(700);
+  await frames(4);
   const kbmFire = await g(() => ({ adsT: window.__frontline.game.me.adsT, shots: window.__frontline.game.me.stats.shots }));
   await page.mouse.up();
   await g(() => window.dispatchEvent(new MouseEvent('mouseup', { button: 0 })));
@@ -180,7 +183,7 @@ try {
   await waitT(() => !window.__frontline.game.me.weapons[window.__frontline.game.me.current].reloading, null, 6000);
   const p0 = await g(() => window.__frontline.game.me.stats.shots);
   await g(() => window.__setPad(7, true)); // RT
-  await sleep(700);
+  await frames(4);
   const padFire = await g(() => ({ input: document.documentElement.dataset.input, adsT: window.__frontline.game.me.adsT, shots: window.__frontline.game.me.stats.shots }));
   await g(() => window.__setPad(7, false));
   check('controller: RT fires from the hip (aim stays on its own trigger)', padFire.input === 'gamepad' && padFire.shots > p0 && padFire.adsT < 0.1, JSON.stringify(padFire));
@@ -188,9 +191,9 @@ try {
   const padAds = await waitT(() => window.__frontline.game.me.adsT > 0.8, null, 1500);
   await g(() => window.__setPad(6, false));
   check('controller: LT aims', padAds, '');
-  await sleep(300);
-  await g(() => window.__setPad(13, true)); // D-pad down: prone (held a few frames: headless runs at a few fps)
-  await sleep(500);
+  await frames(2);
+  await g(() => window.__setPad(13, true)); // D-pad down: prone
+  await frames(3);
   await g(() => window.__setPad(13, false));
   const padProne = await waitT(() => window.__frontline.game.me.move.stance === 3, null, 1500);
   check('controller: D-pad down goes prone', padProne, '');

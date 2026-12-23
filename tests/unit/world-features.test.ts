@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BoxFlag, buildCollision, COLLISION_PROFILES, COLLISION_PROFILE_IDS, createMoveState, emptyInput, getMap, MAP_LIST, MapBuilder, Match, MoveEvent, stepMovement,
+  BoxFlag, buildCollision, COLLISION_PROFILES, COLLISION_PROFILE_IDS, createMoveState, emptyInput, getMap, MAP_LIST, MapBuilder, Match, MoveEvent, NavGrid, stepMovement,
   traceShot, validateMap, type MapDef, type MoveInput,
 } from '../../packages/game-core/src/index';
+import { swellTop } from '../../apps/game-client/src/engine/world/sea';
 
 const STEP = 1 / 60;
 const playable = MAP_LIST.filter((m) => m.available);
@@ -35,6 +36,24 @@ describe('map geometry validation', () => {
       expect(r.errors.map((e) => e.msg)).toEqual([]);
       // the island has ~10x the boxes of an arena map
       expect(r.stats.zFightPairs).toBeLessThanOrEqual(info.large ? 100 : 40);
+    });
+  }
+
+  for (const info of playable) {
+    const map = getMap(info.id);
+    if (map.env === 'land' || map.env === 'island') continue;
+    it(`${info.id}: no wave reaches a floor people walk on`, () => {
+      const nav = new NavGrid(buildCollision(map), map), waves = Math.max(...Object.values(map.variants).map((v) => v!.waves)), d = map.dry;
+      let low = 0;
+      const wet: string[] = [];
+      for (let i = 0; i < nav.px.length; i++) {
+        const x = nav.px[i]!, y = nav.py[i]!, z = nav.pz[i]!;
+        if (y > map.waterY + swellTop(waves, x, z)) continue;
+        low++;
+        if (!d || x < d.x0 + 0.5 || x > d.x1 - 0.5 || z < d.z0 + 0.5 || z > d.z1 - 0.5) wet.push([x, y, z].map((v) => v.toFixed(1)).join(' '));
+      }
+      expect(wet.slice(0, 5)).toEqual([]);
+      if (d) expect(low).toBeGreaterThan(0); // the hold really lies that low
     });
   }
 
@@ -99,21 +118,34 @@ describe('ladders, ziplines, destructibles (Dead Freight)', () => {
     expect(s.pos.y).toBeGreaterThan(6.8); // on the roof
   });
 
-  it('shooting a crate destroys it; bullets and players then pass', () => {
+  it('a crate shot to pieces lets bullets and people pass; the next match has it whole again', () => {
     const match = new Match(df, { mapId: 'dead_freight', mode: 'tdm', botDifficulty: 'regular', seed: 1, scenario: { operation: { id: 'x' } as never, teamFactions: ['a', 'b'] } as never });
-    const idx = df.boxes.findIndex((b) => b.flags & BoxFlag.DESTRUCTIBLE);
-    const crate = df.boxes[idx]!;
-    const o = { x: crate.min.x - 3, y: 0.6, z: (crate.min.z + crate.max.z) / 2 };
-    const before = traceShot(match.world, o, { x: 1, y: 0, z: 0 }, 10, [], 'p', 0);
-    expect(before.struck).toContain(crate);
-    for (let i = 0; i < 20 && !match.destroyed.length; i++) match.damageBox(crate, 30, 'p');
-    expect(match.destroyed).toEqual([idx]);
-    expect(match.drainEvents().some((e) => e.t === 'destroy' && e.i === idx)).toBe(true);
-    const after = traceShot(match.world, o, { x: 1, y: 0, z: 0 }, 10, [], 'p', 0);
-    expect(after.struck).not.toContain(crate);
+    const D = match.destruction, W = match.world;
+    // a crate on the ground that one can stand in front of
+    const aim = (c: (typeof df.boxes)[number]) => ({ o: { x: c.min.x - 2.5, y: c.min.y + 0.6, z: (c.min.z + c.max.z) / 2 }, d: { x: 1, y: 0, z: 0 } });
+    const idx = df.boxes.findIndex((c, i) => {
+      const t = D.plan.thing(i);
+      return t?.kind === 'object' && t.mat === 'wood' && c.min.y < 0.3 && W.raycast(aim(c).o, aim(c).d, 4, 2)?.box === c && !W.overlaps(c.min.x - 2.9, c.min.y + 0.1, c.min.z, c.min.x - 0.1, c.max.y, c.max.z);
+    });
+    expect(idx).toBeGreaterThan(0);
+    const crate = df.boxes[idx]!, { o, d } = aim(crate);
+    let shots = 0;
+    while (!D.isGone(idx) && shots < 200) {
+      const tr = traceShot(W, o, d, 10, [], 'p', 0.55);
+      expect(tr.struck.some((s) => s.box === crate)).toBe(true);
+      D.begin();
+      D.shot(o, d, tr.dist, tr.struck, tr.passed, 27, 0.55);
+      D.end('shot', o, d, 'p');
+      shots++;
+    }
+    // about a magazine: neither at the first hit nor never
+    expect(shots).toBeGreaterThan(4);
+    expect(shots).toBeLessThan(46);
+    expect(match.drainEvents().some((e) => e.t === 'break' && e.i === idx)).toBe(true);
+    expect(traceShot(W, o, d, 10, [], 'p', 0.55).struck.some((s) => s.box === crate)).toBe(false);
+    expect(W.isDisabled(crate)).toBe(true);
     // the cached map definition is untouched: a new match sees the crate again
-    const fresh = buildCollision(df);
-    expect(fresh.isDisabled(crate)).toBe(false);
+    expect(buildCollision(df).isDisabled(crate)).toBe(false);
   });
 });
 

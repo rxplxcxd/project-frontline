@@ -12,7 +12,9 @@ import { FrontlineRoom } from './room.js';
  */
 const port = Number(process.env.PORT ?? 2567);
 const http = createServer();
-const transport = new WebSocketTransport({ server: http });
+// A browser that builds the map or its shaders reads nothing for some seconds, pings included:
+// a line counts as dead after 20 to 24 seconds, not after 6 to 9 (the default).
+const transport = new WebSocketTransport({ server: http, pingInterval: 4000, pingMaxRetries: 5 });
 const server = new Server({ transport });
 server.define('frontline', FrontlineRoom).filterBy(['mode', 'map']);
 transport.getExpressApp().get('/health', (_req: unknown, res: { set(k: string, v: string): void; json(v: unknown): void }) => {

@@ -108,10 +108,19 @@ describe('grenades', () => {
     expect(self.a.hp).toBeLessThan(100);
   });
 
-  it('breaks destructible boxes', () => {
+  it('breaks a crate it lies near; from further off the damage adds up', () => {
     const { m, run } = duel();
-    lay(m, 'frag', 'a', -2.5, 7);
-    expect(run(3).some((e) => e.t === 'destroy')).toBe(true);
+    const at = (z: number) => {
+      lay(m, 'frag', 'a', -2.5, z);
+      return run(30).some((e) => e.t === 'break' && e.i === 1);
+    };
+    expect(at(2)).toBe(false);
+    expect(m.destruction.states.get(1)).toBeUndefined();
+    expect(at(5.5)).toBe(false);
+    expect(at(5.5)).toBe(true);
+    const near = duel();
+    lay(near.m, 'frag', 'a', -2.5, 7);
+    expect(near.run(30).some((e) => e.t === 'break' && e.i === 1)).toBe(true);
   });
 
   it('smoke blocks what bots see, not bullets, and clears again', () => {
@@ -265,23 +274,27 @@ describe('input and network', () => {
 describe('bots', () => {
   it('throw grenades, patch themselves up and keep the match running', () => {
     const map = getMap('blackwater');
-    const m = new Match(map, { mapId: 'blackwater', mode: 'tdm', botDifficulty: 'veteran', seed: 11, scenario: selectScenario('blackwater', 'tdm', 1), scoreLimit: 0 });
-    for (let i = 0; i < 10; i++) m.addPlayer({ id: 'b' + i, name: 'b' + i, isBot: true, difficulty: 'veteran' });
     const n: Record<string, number> = {};
     let suicides = 0;
-    for (let i = 0; i < 60 * 100; i++) {
-      m.step(DT);
-      for (const e of m.drainEvents()) {
-        n[e.t] = (n[e.t] ?? 0) + 1;
-        if (e.t === 'kill' && e.w === 'frag') n[e.k === e.v ? 'self' : 'fragKill'] = (n[e.k === e.v ? 'self' : 'fragKill'] ?? 0) + 1;
-        if (e.t === 'kill' && e.k === e.v) suicides++;
+    // a bot throws about once in 200 s, and one match alone swings between 2 and 11 throws (24 seeds
+    // measured): three matches together say whether they do it at all
+    for (const seed of [11, 12, 13]) {
+      const m = new Match(map, { mapId: 'blackwater', mode: 'tdm', botDifficulty: 'veteran', seed, scenario: selectScenario('blackwater', 'tdm', 1), scoreLimit: 0 });
+      for (let i = 0; i < 10; i++) m.addPlayer({ id: 'b' + i, name: 'b' + i, isBot: true, difficulty: 'veteran' });
+      for (let i = 0; i < 60 * 100; i++) {
+        m.step(DT);
+        for (const e of m.drainEvents()) {
+          n[e.t] = (n[e.t] ?? 0) + 1;
+          if (e.t === 'kill' && e.w === 'frag') n[e.k === e.v ? 'self' : 'fragKill'] = (n[e.k === e.v ? 'self' : 'fragKill'] ?? 0) + 1;
+          if (e.t === 'kill' && e.k === e.v) suicides++;
+        }
       }
     }
-    console.log('bot gear in 100 s', JSON.stringify(n));
-    expect(n.throw ?? 0).toBeGreaterThan(5);
-    expect(n.used ?? 0).toBeGreaterThan(3);
-    expect(n.boom ?? 0).toBeGreaterThan(5);
-    expect(n.kill ?? 0).toBeGreaterThan(10);
+    console.log('bot gear in 3 x 100 s', JSON.stringify(n));
+    expect(n.throw ?? 0).toBeGreaterThan(8);
+    expect(n.used ?? 0).toBeGreaterThan(9);
+    expect(n.boom ?? 0).toBeGreaterThan(8);
+    expect(n.kill ?? 0).toBeGreaterThan(30);
     expect(suicides).toBeLessThanOrEqual(Math.max(1, (n.kill ?? 0) * 0.06));
   });
 });

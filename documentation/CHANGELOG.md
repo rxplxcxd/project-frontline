@@ -2,7 +2,63 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
-## Unreleased
+## 0.9.0 — A world that breaks, new light and materials, new HUD (2026-12-23)
+
+### Destruction, on every map
+- One system in game-core for everything a map consists of: walls, floors, windows, railings, posts,
+  furniture, crates, vehicles, trees, ropes and ziplines. 19 materials with density, hardness, strength,
+  thickness, toughness, armour, elasticity, span and bearing capacity; 8 kinds of explosion. No list of
+  breakable things and no code per map. See [DESTRUCTION.md](DESTRUCTION.md).
+- Glass, thin boards, ropes and wire give way to small arms and the knife; sheet metal, doors and
+  vehicles need many hits or an explosion; brick, concrete and steel only answer to heavy explosives.
+- Breaking looks like the material: shards, splinters, torn sheet, crumbling masonry with the wall's
+  thickness and bricks showing, loose rope ends, felled trees, burnt-out vehicles, chains of barrels.
+  What loses its support falls. Heaps of debris stay, are solid and low enough to climb.
+- Bullet marks, dust, splinters, sparks and ricochets per material, on a picture atlas of their own.
+- The server decides, clients apply the same events. Who joins later sees the same ruins. Protocol 3.
+- Bots know at once which way has opened or closed.
+- Kills by fuel drums, gas cylinders, tanks, vehicles and falling debris count for whoever set them off,
+  and have their own name, icon and tip. Two new medals: Fire Hazard and House Down.
+
+### Light, sky and materials
+- Every map and weather has its own photographed sky and light baked for that map: light through
+  windows, colour thrown by walls, dark corners, lamps with a real reach. See
+  [LIGHT_AND_MATERIALS.md](LIGHT_AND_MATERIALS.md).
+- New surfaces from photo scans (CC0) with a wear layer: chipped edges, rust runs, grime at the foot of
+  walls, wet ground in rain. Container walls are real corrugated sheet with their own lettering, stairs
+  have treads and yellow edges, brick has joints.
+- Rooms have lamps with a housing where light comes from. Crew quarters, stores and offices were lit and
+  furnished from the asset library; decks, yard and quay got plant, cables, signs, stock and vehicles.
+- Fog, haze, rain that stops under a roof, bloom and exposure belong to the weather.
+
+### Sound of the world
+- 169 recorded sounds in 50 kinds (CC0, sources in `apps/game-client/public/audio/world/SOURCE.md`):
+  hits, breakage, landings, explosions near and far, fire. Weapons, steps and music are still synthesized.
+
+### Online
+- A player enters the match when the map is loaded, not while the device still builds it. A slow device
+  is no longer thrown out for not answering during those seconds.
+- A broken connection is mended by itself within 20 seconds: same player, same place, and what broke
+  meanwhile is broken.
+
+### Smooth from the first second
+- All shaders are ready and the first place is furnished when the briefing card goes. Before, the first
+  explosion could stop the picture for half a second, and furniture popped up after the start.
+- Going indoors or outdoors no longer costs frames: while the eye adapts, the script's share of a frame
+  is down to about a quarter. Phones count only the lights their profile allows, and about a tenth
+  fewer shaders are built at all.
+- Models come apart two to five times faster.
+
+### Fixed
+- Models: 46 from the library and 65 of 294 parts of our own were inside out; relief of walls inverted.
+- The sea rose through the floor of the cargo hold in a storm. Rain fell inside the crew quarters.
+- Black ceilings below steel decks, black rectangles under tables, black office carpet, light seams
+  between wall parts and above doors, a fence that vanished at a distance, a leftover model copy in the
+  corner of the picture, white glowing operators, lamps without a mount.
+- Centre lines were missing on all island roads, railway sleepers lay lengthwise.
+- Vehicles: the area that takes damage lay across the body.
+- Death screen: a fall showed the name of the weapon in the hand, one's own grenade showed oneself as
+  the killer.
 
 ### New combat HUD, touch controls and menu
 - One interface for the whole game (see [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and `documentation/hud/`):

@@ -1,5 +1,5 @@
 {
- "bytes": 1361044,
+ "bytes": 4962368,
  "assets": [
   {
    "asset": "p_c20",
@@ -74,8 +74,12 @@
    "tris": 620
   },
   {
+   "asset": "p_crane_base",
+   "tris": 7332
+  },
+  {
    "asset": "p_crane_jib",
-   "tris": 304
+   "tris": 4728
   },
   {
    "asset": "p_bollard",
@@ -132,6 +136,74 @@
   {
    "asset": "p_buffer",
    "tris": 332
+  },
+  {
+   "asset": "p_bridge_console",
+   "tris": 1852
+  },
+  {
+   "asset": "p_bridge_console_b",
+   "tris": 3524
+  },
+  {
+   "asset": "p_helm",
+   "tris": 2020
+  },
+  {
+   "asset": "p_chart_table",
+   "tris": 3936
+  },
+  {
+   "asset": "p_winch",
+   "tris": 6556
+  },
+  {
+   "asset": "p_winch_large",
+   "tris": 7492
+  },
+  {
+   "asset": "p_windlass",
+   "tris": 8604
+  },
+  {
+   "asset": "p_pump",
+   "tris": 4936
+  },
+  {
+   "asset": "p_vent_house",
+   "tris": 1576
+  },
+  {
+   "asset": "p_mast_radar",
+   "tris": 2296
+  },
+  {
+   "asset": "p_mast_fore",
+   "tris": 1496
+  },
+  {
+   "asset": "p_lever_frame",
+   "tris": 4964
+  },
+  {
+   "asset": "p_rack_bay",
+   "tris": 924
+  },
+  {
+   "asset": "p_road_trailer",
+   "tris": 7240
+  },
+  {
+   "asset": "p_relay_cabinet",
+   "tris": 576
+  },
+  {
+   "asset": "p_relay_small",
+   "tris": 400
+  },
+  {
+   "asset": "p_light_mast",
+   "tris": 1696
   }
  ]
 }

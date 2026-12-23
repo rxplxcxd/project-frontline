@@ -1,3 +1,4 @@
+import type { CollisionWorld } from '@frontline/game-core';
 import { Color3, Constants, Effect, Mesh, ShaderMaterial, Texture, Vector3, VertexData, type Camera, type Scene } from './babylon';
 
 /**
@@ -9,7 +10,7 @@ import { Color3, Constants, Effect, Mesh, ShaderMaterial, Texture, Vector3, Vert
  * along its own structure instead of fading it flat, and thins it out near the ground and near the
  * eye, so no sprite ends in a hard line. Atlas: assets/fx/puffs.webp (tools/fx/atlas.py).
  */
-export const CELL = { billow: 0, cloud: 1, lumps: 2, wisp: 3, ragged: 4, fire: 8, blast: 10, dirt: 12, clods: 13, star: 14, glow: 15 } as const;
+export const CELL = { billow: 0, cloud: 1, lumps: 2, wisp: 3, ragged: 4, flame: 6, fire: 8, blast: 10, dirt: 12, clods: 13, star: 14, glow: 15 } as const;
 
 export interface Puff {
   x: number; y: number; z: number;
@@ -18,6 +19,7 @@ export interface Puff {
   t: number; life: number;
   /** Diameter at birth and at the end (m). */
   s0: number; s1: number;
+  /** Turn (rad); add MIRROR to show the picture the other way round, FLAT to lay it down. */
   rot: number; spin: number;
   cell: number;
   r: number; g: number; b: number; a: number;
@@ -27,8 +29,8 @@ export interface Puff {
   add: number;
   /** Share of the sun (0 indoors) and of the surrounding light (0 = glows by itself). */
   sun: number; lit: number;
-  /** Height of the ground below. */
-  ground: number;
+  /** Height of the ground below and of the ceiling above. */
+  ground: number; ceil: number;
   /** Air drag (1/s) and lift (m/s²). */
   drag: number; rise: number;
   /** Fade-in time (s). */
@@ -39,6 +41,10 @@ export interface Puff {
   erode: number;
 }
 
+/** Added to a sprite's turn: left and right change places. */
+export const MIRROR = 100;
+/** Added to a sprite's turn: it lies on the ground (the glow of a fire around it). `sun` and `ceil` then hold how much the ground rises towards +x and +z. */
+export const FLAT = 200;
 const FLOATS = 16;
 
 Effect.ShadersStore['puffVertexShader'] = `
@@ -46,10 +52,10 @@ precision highp float;
 attribute vec3 position;
 attribute vec4 world0; attribute vec4 world1; attribute vec4 world2; attribute vec4 world3;
 uniform mat4 view; uniform mat4 projection;
-varying vec2 vUv; varying vec2 vRel; varying vec4 vCol; varying vec4 vMisc; varying vec3 vWorld; varying vec4 vDepth;
+varying vec2 vUv; varying vec2 vRel; varying vec4 vCol; varying vec4 vMisc; varying vec3 vWorld; varying vec4 vDepth; varying float vCeil;
 void main(){
   vec2 q = position.xy * 2.0;
-  float c = cos(world1.x), s = sin(world1.x);
+  float kind = floor((world1.x + 50.0) / 100.0), turned = mod(kind, 2.0), flat_ = step(1.5, kind), turn = world1.x - kind * 100.0, c = cos(turn), s = sin(turn);
   vec2 r = vec2(c*q.x - s*q.y, s*q.x + c*q.y);
   vec4 vp = view * vec4(world0.xyz, 1.0);
   // light spills over the ground and walls around it: glowing sprites stand a little nearer to the eye
@@ -59,28 +65,38 @@ void main(){
   vec3 right = vec3(view[0][0], view[1][0], view[2][0]);
   vec3 up = vec3(view[0][1], view[1][1], view[2][1]);
   vWorld = world0.xyz + (right*r.x + up*r.y) * world0.w * 0.5;
-  float cell = floor(world1.z + 0.5);
+  // the picture's number, and behind the point its share of the surrounding light
+  float cell = floor(world1.z), lit = (world1.z - cell) * 2.0;
   float cx = mod(cell, 4.0), cy = floor(cell / 4.0);
-  vUv = vec2((cx + 0.5 + q.x*0.496) * 0.25, 1.0 - (cy + 0.5 - q.y*0.496) * 0.25);
-  vRel = r; vCol = world2; vMisc = world3;
+  vUv = vec2((cx + 0.5 + q.x*(0.496 - turned*0.992)) * 0.25, 1.0 - (cy + 0.5 - q.y*0.496) * 0.25);
+  vRel = r; vCol = world2; vMisc = vec4(world3.xyz, lit); vCeil = world3.w;
+  if (flat_ > 0.5) {
+    vec2 d = r * world0.w * 0.5;
+    vp = view * vec4(world0.x + d.x, world0.y + d.x * world3.y + d.y * world3.w, world0.z + d.y, 1.0);
+    vMisc.y = 0.0; vCeil = 1e4;
+  }
   vDepth = vec4(world1.y, world1.w, vp.z, world0.w);
   gl_Position = projection * vp;
 }`;
 
 Effect.ShadersStore['puffFragmentShader'] = `
 precision highp float;
-varying vec2 vUv; varying vec2 vRel; varying vec4 vCol; varying vec4 vMisc; varying vec3 vWorld; varying vec4 vDepth;
+varying vec2 vUv; varying vec2 vRel; varying vec4 vCol; varying vec4 vMisc; varying vec3 vWorld; varying vec4 vDepth; varying float vCeil;
 uniform sampler2D atlas; uniform mat4 view;
 uniform vec3 sunDir; uniform vec3 sunCol; uniform vec3 sky; uniform vec3 bounce; uniform vec3 fogCol; uniform float fogDensity;
 void main(){
   vec3 t = texture2D(atlas, vUv).rgb;
   float e = vMisc.z;
   float body = t.g * (0.55 + 0.45 * t.r);
-  float cov = smoothstep(e, e + 0.32, body) * (1.0 - e * 0.35);
+  // thick smoke has an outline, thin dust only its wisps
+  float cov = smoothstep(e, e + mix(1.0, 0.32, smoothstep(0.1, 0.72, vCol.a)), body) * (1.0 - e * 0.35);
   // light has no edge to eat away: it keeps the soft falloff of the picture
   cov = mix(cov, body * body, vDepth.y);
   float a = cov * vCol.a;
-  a *= smoothstep(0.0, 0.12 + vDepth.w * 0.22, vWorld.y - vDepth.x + 0.05);
+  // where it meets the ground; what glows would show even the last trace of itself as a line
+  float gr = smoothstep(0.0, 0.12 + vDepth.w * 0.22, vWorld.y - vDepth.x + 0.03);
+  a *= mix(gr, gr * gr, min(1.0, vMisc.x));
+  a *= smoothstep(0.0, 0.1 + vDepth.w * 0.2, vCeil - vWorld.y + 0.03);
   a *= smoothstep(0.12, 0.35 + min(vDepth.w, 1.6) * 0.45, vDepth.z);
   if (a < 0.004) discard;
   vec3 right = vec3(view[0][0], view[1][0], view[2][0]);
@@ -93,9 +109,11 @@ void main(){
   float rim = pow(clamp(dot(fwd, -sunDir), 0.0, 1.0), 4.0) * (1.0 - t.b) * 0.9;
   vec3 light = mix(bounce, sky, n.y*0.5 + 0.5) * (0.7 + 0.45*t.r) + sunCol * (sn*sn*(0.45 + 0.75*t.r) + rim) * vMisc.y;
   vec3 col = vCol.rgb * mix(vec3(0.8 + 0.4*t.r), light, vMisc.w);
-  float h = vMisc.x * (0.25 + 1.0*t.r) * (0.5 + 0.5*t.b);
+  // a fireball cools from its hollows outward: soot shows between the parts that still burn
+  float hot = t.r * t.r * (3.0 - 2.0 * t.r);
+  float h = vMisc.x * (0.1 + 1.15*hot) * (0.5 + 0.5*t.b);
   vec3 fire = vec3(1.0, 0.24, 0.04)*smoothstep(0.05, 0.55, h)*1.3 + vec3(1.0, 0.5, 0.13)*smoothstep(0.4, 1.0, h)*2.2 + vec3(1.0, 0.86, 0.62)*smoothstep(0.85, 1.7, h)*4.0;
-  col = mix(col, fire, clamp(vMisc.x*1.4, 0.0, 1.0));
+  col = mix(col + fire * 0.3, fire, clamp(h*2.4 + vDepth.y, 0.0, 1.0));
   float d = vDepth.z * fogDensity;
   float f = exp(-d*d);
   col = col*f + fogCol*(1.0 - f)*(1.0 - vDepth.y);
@@ -109,6 +127,8 @@ export class PuffSystem {
   private list: Puff[] = [];
   private order: { p: Puff; d: number }[] = [];
   private sun = new Vector3(0, -1, 0);
+  /** Light of a place as a share of open air (set by the stage). */
+  place: ((x: number, y: number, z: number) => readonly [number, number, number]) | null = null;
 
   constructor(private scene: Scene, base: string, readonly cap: number) {
     this.mat = new ShaderMaterial('puffMat', scene, { vertex: 'puff', fragment: 'puff' }, {
@@ -137,7 +157,8 @@ export class PuffSystem {
     // the sixteen numbers of a sprite travel in the slots of the instance matrix
     this.data = new Float32Array(cap * FLOATS);
     this.mesh.thinInstanceSetBuffer('matrix', this.data, FLOATS, false);
-    this.mesh.thinInstanceCount = 0;
+    // one empty instance: the shader for instances is built while the map loads
+    this.mesh.thinInstanceCount = 1;
     this.mesh.setEnabled(false);
     this.light(new Vector3(-0.4, -0.8, 0.4), new Color3(1, 0.95, 0.85), new Color3(0.5, 0.55, 0.6), new Color3(0.3, 0.3, 0.3));
   }
@@ -155,11 +176,24 @@ export class PuffSystem {
     return this.list.length;
   }
 
-  add(o: Partial<Puff> & { x: number; y: number; z: number; life: number; s0: number }): Puff {
+  /** Whether the sun reaches a place: 1 or 0. */
+  sunOn(p: { x: number; y: number; z: number }, w: CollisionWorld): number {
+    if (this.sun.y > -0.02) return 0;
+    return w.raycast(p, { x: -this.sun.x, y: -this.sun.y, z: -this.sun.z }, 90, 3) ? 0 : 1;
+  }
+
+  /** `at`: where its light is taken from, when it starts too close to a wall to be lit like the air. */
+  add(o: Partial<Puff> & { x: number; y: number; z: number; life: number; s0: number }, at: { x: number; y: number; z: number } = o): Puff {
     const p: Puff = {
       vx: 0, vy: 0, vz: 0, t: 0, s1: o.s0, rot: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.6, cell: CELL.billow, r: 0.6, g: 0.6, b: 0.58, a: 0.7,
-      heat: 0, cool: 3, add: 0, sun: 1, lit: 1, ground: -1e4, drag: 2, rise: 0, soft: 0.05, held: false, erode: 0, ...o,
+      heat: 0, cool: 3, add: 0, sun: 1, lit: 1, ground: -1e4, ceil: 1e4, drag: 2, rise: 0, soft: 0.05, held: false, erode: 0, ...o,
     };
+    if (this.place && p.lit > 0) {
+      const k = this.place(at.x, at.y, at.z);
+      p.r *= 1 + (k[0] - 1) * p.lit;
+      p.g *= 1 + (k[1] - 1) * p.lit;
+      p.b *= 1 + (k[2] - 1) * p.lit;
+    }
     // full: the oldest free sprite makes room
     if (this.list.length >= this.cap) {
       const i = this.list.findIndex((q) => !q.held);
@@ -168,6 +202,18 @@ export class PuffSystem {
     }
     this.list.push(p);
     return p;
+  }
+
+  /** Like `add`, but it stops at walls and spreads under ceilings instead of passing through them. */
+  send(o: Partial<Puff> & { x: number; y: number; z: number; life: number; s0: number }, w: CollisionWorld, at: { x: number; y: number; z: number } = o): Puff {
+    const k = o.drag ?? 2, vx = o.vx ?? 0, vy = o.vy ?? 0, vz = o.vz ?? 0, len = Math.hypot(vx, vy, vz) / k, r = (o.s1 ?? o.s0) * 0.3;
+    let f = 1;
+    if (len > 0.2) {
+      const h = w.raycast({ x: o.x, y: o.y, z: o.z }, { x: vx / k / len, y: vy / k / len, z: vz / k / len }, len + r, 2);
+      if (h) f = Math.min(1, Math.max(0.06, (h.t - r) / len));
+    }
+    const up = w.raycast({ x: o.x + (vx / k) * f, y: o.y + (vy / k) * f, z: o.z + (vz / k) * f }, { x: 0, y: 1, z: 0 }, 9, 2);
+    return this.add({ ...o, vx: vx * f, vy: vy * f, vz: vz * f, ceil: up ? up.point.y : 1e4 }, at);
   }
 
   remove(p: Puff): void {
@@ -219,7 +265,7 @@ export class PuffSystem {
       a[o + 3] = p.held ? p.s0 : p.s0 + (p.s1 - p.s0) * (1 - (1 - k) ** 2.6);
       a[o + 4] = p.rot;
       a[o + 5] = p.ground;
-      a[o + 6] = p.cell;
+      a[o + 6] = p.cell + Math.min(1, p.lit) * 0.499;
       a[o + 7] = p.add;
       a[o + 8] = p.r;
       a[o + 9] = p.g;
@@ -228,7 +274,7 @@ export class PuffSystem {
       a[o + 12] = p.heat > 0 ? p.heat * Math.exp(-p.cool * Math.max(0, p.t)) : 0;
       a[o + 13] = p.sun;
       a[o + 14] = p.erode;
-      a[o + 15] = p.lit;
+      a[o + 15] = p.ceil;
       o += FLOATS;
     }
     this.mat.setColor3('fogCol', this.scene.fogColor);

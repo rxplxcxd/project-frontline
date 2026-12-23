@@ -73,6 +73,8 @@ export interface RayHit {
 }
 
 const CELL = 4;
+/** Stands in `CollisionWorld.boxes` where a box was taken out: too small and far away to matter. */
+const GONE: Box = { min: { x: 0, y: -1e9, z: 0 }, max: { x: 0, y: -1e9, z: 0 }, mat: 'metal', flags: 64 };
 
 /**
  * Stand-in boxes for terrain hits (one per surface), so code that reads `hit.box.mat` or
@@ -104,10 +106,12 @@ export class CollisionWorld {
   private grid = new Map<number, number[]>();
   private stamp: Uint32Array = new Uint32Array(0);
   private stampId = 1;
+  /** Places in `boxes` whose box was taken out. */
+  private free: number[] = [];
 
   add(box: Box): Box {
-    const idx = this.boxes.length;
-    this.boxes.push(box);
+    const idx = this.free.pop() ?? this.boxes.length;
+    this.boxes[idx] = box;
     const x0 = Math.floor(box.min.x / CELL), x1 = Math.floor(box.max.x / CELL);
     const z0 = Math.floor(box.min.z / CELL), z1 = Math.floor(box.max.z / CELL);
     for (let x = x0; x <= x1; x++)
@@ -123,6 +127,12 @@ export class CollisionWorld {
   addVolume(v: Volume): Volume {
     this.volumes.push(v);
     return v;
+  }
+
+  /** Takes a volume out (a cable that was shot through). */
+  removeVolume(v: Volume): void {
+    const i = this.volumes.indexOf(v);
+    if (i >= 0) this.volumes.splice(i, 1);
   }
 
   /** First volume of a kind overlapping a player-sized column at (x, y..y+h, z). */
@@ -142,7 +152,33 @@ export class CollisionWorld {
 
   /** Marks a box destroyed: from now on nothing collides with it or hits it. */
   disable(box: Box): void {
+    if (this.off.has(box)) return;
     this.off.add(box);
+    this.unlist(box);
+  }
+
+  /** Takes out a box that was added while playing (what is left of a broken wall, a heap of rubble). */
+  take(box: Box): void {
+    const i = this.unlist(box);
+    if (i < 0) return;
+    this.boxes[i] = GONE;
+    this.free.push(i);
+  }
+
+  /** Removes a box from the squares it lies in, so searches no longer meet it. Returns its place, or -1. */
+  private unlist(box: Box): number {
+    let at = -1;
+    const x0 = Math.floor(box.min.x / CELL), x1 = Math.floor(box.max.x / CELL), z0 = Math.floor(box.min.z / CELL), z1 = Math.floor(box.max.z / CELL);
+    for (let x = x0; x <= x1; x++)
+      for (let z = z0; z <= z1; z++) {
+        const arr = this.grid.get(key(x, z));
+        if (!arr) continue;
+        const k = at < 0 ? arr.findIndex((i) => this.boxes[i] === box) : arr.indexOf(at);
+        if (k < 0) continue;
+        at = arr[k]!;
+        arr.splice(k, 1);
+      }
+    return at;
   }
 
   isDisabled(box: Box): boolean {
@@ -199,8 +235,11 @@ export class CollisionWorld {
   /**
    * Ray cast using a DDA walk through the XZ grid and slab tests per box.
    * @param skipFlags boxes having any of these flags are ignored.
+   * @param passed collects the shoot-through boxes (glass, railings) in front of the hit.
+   * @param refine asked for every box in the way that would be hit first: null = the ray misses what the box
+   *   stands for, undefined = the box is what it looks like. For pictures only; the rules of the game use the boxes.
    */
-  raycast(origin: Vec3, dir: Vec3, maxDist: number, skipFlags = 0): RayHit | null {
+  raycast(origin: Vec3, dir: Vec3, maxDist: number, skipFlags = 0, passed?: { t: number; box: Box }[], refine?: Refine): RayHit | null {
     let best: RayHit | null = null;
     let bestT = maxDist;
     const s = this.nextStamp();
@@ -225,8 +264,18 @@ export class CollisionWorld {
           if (this.stamp[i] === s) continue;
           this.stamp[i] = s;
           const b = this.boxes[i]!;
-          if (b.flags & (skipFlags | BoxFlag.DISABLED) || (this.off.size && this.off.has(b))) continue;
-          const r = raySlab(origin, dir, b.min, b.max, bestT);
+          if (b.flags & (skipFlags | BoxFlag.DISABLED) || (this.off.size && this.off.has(b))) {
+            if (passed && b.flags & BoxFlag.SHOOT_THROUGH && !(b.flags & (BoxFlag.DISABLED | BoxFlag.INVISIBLE)) && !this.off.has(b)) {
+              const r = raySlab(origin, dir, b.min, b.max, bestT);
+              if (r) passed.push({ t: r.t, box: b });
+            }
+            continue;
+          }
+          let r = raySlab(origin, dir, b.min, b.max, bestT);
+          if (r && refine) {
+            const exact = refine(b, origin, dir, bestT);
+            if (exact !== undefined) r = exact;
+          }
           if (r && r.t < bestT) {
             bestT = r.t;
             best = { t: r.t, normal: r.n, point: { x: origin.x + dir.x * r.t, y: origin.y + dir.y * r.t, z: origin.z + dir.z * r.t }, box: b };
@@ -257,8 +306,13 @@ export class CollisionWorld {
     }
     if (this.terrain) {
       const th = this.terrain.raycast(origin, dir, bestT);
-      if (th && th.t < bestT) best = { t: th.t, normal: th.normal, point: th.point, box: terrainBox(this.terrain.matAt(th.point.x, th.point.z)) };
+      if (th && th.t < bestT) {
+        best = { t: th.t, normal: th.normal, point: th.point, box: terrainBox(this.terrain.matAt(th.point.x, th.point.z)) };
+        bestT = th.t;
+      }
     }
+    // squares are visited out of order: drop what lies behind the hit
+    if (passed) for (let i = passed.length - 1; i >= 0; i--) if (passed[i]!.t > bestT) passed.splice(i, 1);
     return best;
   }
 
@@ -282,6 +336,9 @@ export class CollisionWorld {
     return this.terrain ? this.terrain.floorAt(x, z) : -Infinity;
   }
 }
+
+/** Where a ray really meets what a box stands for, see CollisionWorld.raycast. */
+export type Refine = (box: Box, origin: Vec3, dir: Vec3, maxDist: number) => { t: number; n: Vec3 } | null | undefined;
 
 const tmpBoxes: Box[] = [];
 

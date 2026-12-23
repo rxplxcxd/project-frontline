@@ -15,10 +15,11 @@ import {
 } from './babylon';
 import HavokPhysics from '@babylonjs/havok';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
-import type { MapDef } from '@frontline/game-core';
+import { isTerrain, type Aabb, type Box, type CollisionWorld, type MapDef } from '@frontline/game-core';
 
 /**
- * Havok is used for cosmetic physics only (ragdolls, loose props, casings).
+ * Havok is used for cosmetic physics only (ragdolls). What breaks and flies about is worked out by
+ * the shared destruction system and shown by engine/wreck.
  * Gameplay movement/hit detection stays in the deterministic shared simulation so
  * client, server and bots agree exactly.
  */
@@ -36,81 +37,88 @@ export async function initPhysics(scene: Scene): Promise<HavokPlugin | null> {
   }
 }
 
-/** Side of a physics cell on large maps and how far cells reach around the camera. */
+/** Side of a physics cell, and how far cells reach around the camera: on the island, on an arena. */
 const CELL = 32;
-const REACH = 40;
+const REACH = [40, 95] as const;
 /** Boxes handed to Havok per frame while a cell is being built. */
 const PER_FRAME = 140;
+/** A cell is built anew this long after the last change in it (ms). */
+const REST = 600;
 
 interface Cell {
   body: PhysicsBody | null;
   shapes: PhysicsShape[];
   container: PhysicsShapeContainer | null;
-  todo: number[];
+  todo: Box[];
   x: number;
   z: number;
+  /** When something in it last broke; 0: up to date. */
+  stale: number;
 }
 
 /**
- * What loose props and ragdolls land on: the map's collision boxes and, on terrain maps, the
- * ground. Small maps are one body. Large ones are built in cells around the camera, because
- * Havok's compound shapes get very slow to assemble beyond some ten thousand boxes and nobody
- * sees a ragdoll half an island away.
+ * What ragdolls land on: the solid parts of the running match, holes and heaps of debris included,
+ * and on terrain maps the ground. Built in cells around the camera, because Havok's compound shapes
+ * get very slow to assemble beyond some ten thousand boxes and nobody sees a ragdoll half an island
+ * away. A cell in which something broke is built again and swapped in.
  */
 export class StaticWorld {
-  private index = new Map<string, number[]>();
-  private live = new Map<string, Cell>();
-  private readonly tiled: boolean;
+  private readonly live = new Map<string, Cell>();
+  private job: Cell | null = null;
+  private readonly reach: number;
 
-  constructor(private scene: Scene, private map: MapDef) {
-    this.tiled = !!map.terrain;
-    if (!this.tiled) {
-      const c: Cell = { body: null, shapes: [], container: null, todo: map.boxes.map((_, i) => i), x: 0, z: 0 };
-      this.live.set('all', c);
-      this.fill(c, Infinity);
-      return;
-    }
-    map.boxes.forEach((b, i) => {
-      if (b.noCollide) return;
-      for (let x = Math.floor(b.min.x / CELL); x <= Math.floor(b.max.x / CELL); x++)
-        for (let z = Math.floor(b.min.z / CELL); z <= Math.floor(b.max.z / CELL); z++) {
-          const k = `${x},${z}`, l = this.index.get(k);
-          if (l) l.push(i);
-          else this.index.set(k, [i]);
-        }
-    });
+  constructor(private scene: Scene, private map: MapDef, private world: CollisionWorld) {
+    this.reach = REACH[map.terrain ? 0 : 1];
+  }
+
+  /** The match's own world. */
+  setWorld(w: CollisionWorld): void {
+    if (w === this.world) return;
+    this.world = w;
+    for (const c of this.live.values()) c.stale = 1;
+    if (this.job) this.job.stale = 1;
+  }
+
+  /** Something solid changed here. */
+  changed(a: Aabb): void {
+    const now = performance.now();
+    for (const c of this.job ? [...this.live.values(), this.job] : this.live.values()) if (a.min.x < (c.x + 1) * CELL && a.max.x > c.x * CELL && a.min.z < (c.z + 1) * CELL && a.max.z > c.z * CELL) c.stale = now;
   }
 
   /** True where a body would find ground to land on. */
   ready(x: number, z: number): boolean {
-    return !this.tiled || !!this.live.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`)?.body;
+    return !!this.live.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`)?.body;
   }
 
   update(cam: Vector3): void {
-    if (!this.tiled) return;
-    let open: Cell | null = null;
-    for (const [k, c] of this.live) {
-      const d = this.away(c, cam);
-      if (d > REACH * 1.6) {
-        this.free(c);
-        this.live.delete(k);
-      } else if (!c.body && (!open || d < this.away(open, cam))) open = c;
-    }
-    if (open) {
-      this.fill(open, PER_FRAME);
+    if (this.job) {
+      const c = this.job, k = `${c.x},${c.z}`;
+      this.fill(c, PER_FRAME);
+      if (!c.body) return;
+      const old = this.live.get(k);
+      if (old) this.free(old);
+      this.live.set(k, c);
+      this.job = null;
       return;
     }
-    let best: Cell | null = null, bd = REACH;
-    for (let x = Math.floor((cam.x - REACH) / CELL); x <= Math.floor((cam.x + REACH) / CELL); x++)
-      for (let z = Math.floor((cam.z - REACH) / CELL); z <= Math.floor((cam.z + REACH) / CELL); z++) {
-        const k = `${x},${z}`;
-        if (this.live.has(k)) continue;
-        const c: Cell = { body: null, shapes: [], container: null, todo: [], x, z }, d = this.away(c, cam);
+    const now = performance.now(), R = this.reach;
+    let best: Cell | null = null, bd = R;
+    for (const [k, c] of this.live) {
+      const d = this.away(c, cam);
+      if (d > R * 1.6) {
+        this.free(c);
+        this.live.delete(k);
+      } else if (c.stale && now - c.stale > REST && d < bd) (bd = d), (best = c);
+    }
+    for (let x = Math.floor((cam.x - R) / CELL); x <= Math.floor((cam.x + R) / CELL); x++)
+      for (let z = Math.floor((cam.z - R) / CELL); z <= Math.floor((cam.z + R) / CELL); z++) {
+        if (this.live.has(`${x},${z}`)) continue;
+        const c: Cell = { body: null, shapes: [], container: null, todo: [], x, z, stale: 0 }, d = this.away(c, cam);
         if (d < bd) (bd = d), (best = c);
       }
     if (!best) return;
-    best.todo = [...(this.index.get(`${best.x},${best.z}`) ?? [])];
-    this.live.set(`${best.x},${best.z}`, best);
+    const { x, z } = best;
+    this.job = { body: null, shapes: [], container: null, todo: this.world.query(x * CELL, -500, z * CELL, (x + 1) * CELL, 2000, (z + 1) * CELL, []), x, z, stale: 0 };
   }
 
   private away(c: Cell, p: Vector3): number {
@@ -126,22 +134,20 @@ export class StaticWorld {
       box.addChild(s);
       c.shapes.push(s);
     };
-    const x0 = this.tiled ? c.x * CELL : -Infinity, z0 = this.tiled ? c.z * CELL : -Infinity, x1 = x0 + CELL, z1 = z0 + CELL;
+    const x0 = c.x * CELL, z0 = c.z * CELL, x1 = x0 + CELL, z1 = z0 + CELL;
     for (let n = 0; n < count && c.todo.length; n++) {
-      const b = map.boxes[c.todo.pop()!]!;
-      if (b.noCollide) continue;
+      const b = c.todo.pop()!;
+      if (isTerrain(b)) continue;
       // cut at the cell's edges, so no box is handed over twice
-      const ax = this.tiled ? Math.max(b.min.x, x0) : b.min.x, bx = this.tiled ? Math.min(b.max.x, x1) : b.max.x;
-      const az = this.tiled ? Math.max(b.min.z, z0) : b.min.z, bz = this.tiled ? Math.min(b.max.z, z1) : b.max.z;
+      const ax = Math.max(b.min.x, x0), bx = Math.min(b.max.x, x1), az = Math.max(b.min.z, z0), bz = Math.min(b.max.z, z1);
       const ext = new Vector3(bx - ax, b.max.y - b.min.y, bz - az);
       if (ext.x < 0.02 || ext.y < 0.02 || ext.z < 0.02) continue;
       add(new PhysicsShapeBox(new Vector3((ax + bx) / 2, (b.min.y + b.max.y) / 2, (az + bz) / 2), Quaternion.Identity(), ext, scene));
     }
     if (c.todo.length) return;
-    if (this.tiled) add(this.ground(x0, z0));
+    if (map.terrain) add(this.ground(x0, z0));
     // sea floor catcher so nothing falls forever
-    const mx = this.tiled ? x0 + CELL / 2 : 0, mz = this.tiled ? z0 + CELL / 2 : 0, w = this.tiled ? CELL : 600;
-    add(new PhysicsShapeBox(new Vector3(mx, map.waterY - 3, mz), Quaternion.Identity(), new Vector3(w, 1, w), scene));
+    add(new PhysicsShapeBox(new Vector3(x0 + CELL / 2, map.waterY - 3, z0 + CELL / 2), Quaternion.Identity(), new Vector3(CELL, 1, CELL), scene));
     c.body = new PhysicsBody(new TransformNode('staticWorld', scene), PhysicsMotionType.STATIC, false, scene);
     c.body.shape = box;
   }
@@ -173,7 +179,8 @@ export class StaticWorld {
 
   dispose(): void {
     for (const c of this.live.values()) this.free(c);
+    if (this.job) this.free(this.job);
+    this.job = null;
     this.live.clear();
-    this.index.clear();
   }
 }

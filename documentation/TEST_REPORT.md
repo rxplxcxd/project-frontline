@@ -1,4 +1,4 @@
-# Test Report — 2026-12-22 (earlier runs from 2026-12-18 below)
+# Test Report — 2026-12-23 (earlier runs from 2026-12-18 below)
 
 Environment: Linux container, 4 vCPU, 15 GB RAM, **no GPU**; Node 22.23, npm 10.9;
 Chromium (Playwright 1.63) with SwiftShader software WebGL2. All results below come from
@@ -17,6 +17,88 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
+
+## Run of 2026-12-22 / 23 (0.9.0: destruction, new light and materials, sounds, joining a match)
+Run on the final state of the release, each browser test alone on the machine.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | ✅ pass |
+| `npm test` | ✅ 229 / 229 in 19 files (new: destruction 26, broken walls and models 16, world sounds 10, causes of death and medals 2, foot shade, sea and stairs in `world-features`) |
+| `npm run test:mp` (protocol 3) | ✅ 19 / 19 (new: a player enters the match only once the map is loaded; a broken line is mended, back after about 0.2 s with the same player in the same place) |
+| `node tests/browser/smoke.mjs` | ✅ 27 / 27 (292 s) |
+| `node tests/browser/online.mjs` | ✅ 13 / 13 (207 s) |
+| `node tests/browser/touch.mjs` | ✅ 50 / 50 (455 s) |
+| `node tests/browser/controls.mjs` | ✅ 16 / 16 (164 s) |
+| `node tests/browser/audio.mjs` | ✅ 11 / 11 (62 s) |
+| `node tests/browser/camera.mjs` | ✅ 16 / 16 (310 s) |
+| `node tests/browser/island.mjs` | ✅ 20 / 20 (186 s) |
+| `node tests/browser/tracers.mjs`, `weaponfx.mjs`, `brand.mjs` | ✅ 7 / 7, 7 / 7, 11 / 11 |
+| `npx tsx tools/map-flow/audit.ts` (routes, stairs, ladders, 8 bots for 90 s) | ✅ no errors and no warnings on all three maps; one bot stuck once on Dead Freight |
+
+### Destruction
+| Check | Result |
+|---|---|
+| 11 kinds of walls and panes, broken by the simulation and drawn by the client | ✅ open where the simulation says so and closed everywhere else, no loose corners, both sides drawn |
+| Server and client, and somebody who joins later, after heavy shelling (both arenas and a town on the island) | ✅ the same walls, holes and heaps; under 60 kB for the late joiner |
+| 90 explosions per arena, then every route from every spawn to every main place | ✅ all still open; bots keep moving (none walled in within 30 s) |
+| Force against material | ✅ bullets do not open brick or concrete, a hand grenade opens light walls only, a launcher grenade opens brick, two rockets open 30 cm of concrete, only charges fell steel |
+
+### Every place of both arenas (`tools/look/walk.mjs`)
+A figure is put on every walkable place about 9.5 m apart, four pictures are taken there and one of an
+opponent in the darkest direction. A view fails with more than 30 % of it black or burnt out or 55 %
+of it one flat colour; an opponent fails below a contrast of 7 (of 255).
+
+| Map and weather | Views | Too black | Burnt out | Flat | Opponent not visible |
+|---|---|---|---|---|---|
+| Blackwater, storm at night | 291 | 0 % | 0 % | 0 % | 0 % |
+| Blackwater, clear dusk | 291 | 0 % | 0 % | 0 % | 1.3 % |
+| Dead Freight, clear dusk | 227 | 0 % | 0 % | 0 % | 0 % |
+| Dead Freight, overcast day | 227 | 0 % | 0 % | 0 % | 0 % |
+| Meridian Island, overcast day (sample: 56 places, 60 m apart) | 216 | 0.5 % (one view: a brick wall in the shade right behind an iron gate) | 0 % | 0 % | 0 % |
+
+The first walks found real mistakes, all fixed since: furniture and 65 of 294 own prop parts drawn
+inside out, 46 library models with faces turned the wrong way, wall relief upside down, rain inside the
+crew cabin, the sea rising through the floor of the hold in a storm, lamps without a mount, container
+lettering that shone through the walls of the walk-through containers, light lines above doors.
+
+### Stalls and load (`tools/look/stalls.mjs`, `tools/look/load.mjs`)
+Times are what the script needs for a frame. The picture is drawn in software here, so they say how
+much work there is, not how fast a phone or a PC will be.
+
+| Check | Before | After |
+|---|---|---|
+| Surfaces that had to be built in the middle of a match (rockets, opponents, weapons, grenades, weather, a tour of all places) | 10 during nine rockets alone | none during rockets, opponents, grenades and the change of weather on both arenas; a furniture model that arrives late may still bring one |
+| Longest frame during nine rockets, phone profile | 554 to 565 ms | 100 to 129 ms, three frames above 80 ms |
+| Longest frame when a match begins | 571 ms | 128 ms (Blackwater), 71 ms (Dead Freight) |
+| Frame while the eye gets used to a dark or bright place, phone profile | 57 to 66 ms | 16 to 19 ms |
+| Phone profile, Dead Freight: before the rockets / during / 20 s later | – | 183 / 239 / 199 draw calls, 123,000 / 139,000 / 107,000 triangles |
+| Phone profile, Blackwater: before / during 11 rockets / 20 s later | – | 191 / 303 / 238 draw calls, 276,000 / 313,000 / 274,000 triangles |
+| Desktop profile, Dead Freight: before / during / 20 s later | – | 458 / 648 / 488 draw calls, 405,000 / 485,000 / 400,000 triangles; script 22 / 35 / 24 ms a frame |
+| Taking a model of 11,500 triangles apart | 18 ms | 4 ms, the same pieces |
+
+What was behind it: the loader of the 3D engine raised the light limit of every surface with each model
+it loaded, so that prepared shaders no longer fitted (and phones reckoned with up to eight lights
+instead of what their profile allows); every small change of the exposure made the engine go through
+all surfaces of the map; and shaders were built twice, for models with short and with long index lists.
+
+### Failures on the way
+- `online` first passed 1 of 4 checks: loading blocked the browser for longer than the server waited
+  for a sign of life, so it was thrown out. Players now load the map first and join afterwards, and a
+  broken line reconnects by itself for 20 s.
+- `audio` first passed 10 of 11 (the wall it shot at did not break), `tracers` 6 of 7 (whether a shot
+  draws a tracer is partly chance): both tests now make sure of it.
+- `controls` passed 9 of 16, `tracers` 6 of 7 and `touch` 49 of 50 in later runs. They waited for seconds
+  of real time, in which a slow machine draws one or two pictures and the match hardly moves on. They now
+  wait for a state, for pictures or for match time. Part of it was real: the first three pictures of a
+  match took up to five seconds here, because the map was still being furnished; that is fixed.
+- The unit test for the longest simulation step after heavy shelling failed twice (166 ms, then 92 ms)
+  when four test groups shared the machine. It now counts processor time instead of elapsed time: the
+  fifth most expensive step takes about 30 ms, the limit is 80.
+- Deaths by fuel drums, vehicles and debris were reported as "A long fall". Found by reading the kill
+  feed code, not by a test; `causes.test.ts` now checks that every such cause has a name, tip and icon.
+
+Not tested: real phones, tablets, controllers and graphics cards.
 
 ## Run of 2026-12-22 (new HUD, touch controls, gear, menu)
 | Check | Result |

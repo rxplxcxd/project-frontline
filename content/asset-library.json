@@ -5395,6 +5395,4021 @@
    "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
   },
   {
+   "id": "oga:100-cc0-metal-and-wood-sfx",
+   "source": "oga",
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 1990361,
+   "downloads": [
+    {
+     "name": "100-CC0-wood-metal-SFX.zip",
+     "bytes": 1990361,
+     "sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878"
+    }
+   ],
+   "counts": {
+    ".ogg": 100
+   },
+   "unpackedBytes": 2192988,
+   "files": [
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/door_open_01.ogg",
+     "bytes": 17265,
+     "sha256": "58455b99af8f62b10559607435de0f72b9c798ebe085f49101df3c3d9ec043c7"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/hammer_01.ogg",
+     "bytes": 15402,
+     "sha256": "ebbeac7365b2b4f4eaa6829a3c09e0be46e20950f8322eb5c72a616679d6c482"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/hammer_02.ogg",
+     "bytes": 12076,
+     "sha256": "0e4a3eac2ffd7bd7f3d7dea84df761bd2ef1dbe754199d16f11aa8dd5a668781"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/hammer_03.ogg",
+     "bytes": 12435,
+     "sha256": "98052d53c8a27747fe08cc0a7e0e7ff75a260bd6bea7b6de49968840dccda090"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/hammer_04.ogg",
+     "bytes": 12845,
+     "sha256": "7fd6d4ab5a7fe6e0993b99fe91010271548bd319a50237f16120a431040ae169"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/keys_01.ogg",
+     "bytes": 18061,
+     "sha256": "8bc33b2545a8bd9c1b0e2c47665c6bb9ca981ab972415f66a2d468d0b4921a5a"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/keys_02.ogg",
+     "bytes": 21599,
+     "sha256": "ce802cc346ef49a71fcae75ec2a45bbf8c7a1cfe365d3d5b6755b902ce4b9523"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/keys_03.ogg",
+     "bytes": 20971,
+     "sha256": "7feae62edb5f00bff8f798aca958413a058a3ec3c341677235834903291e6fe4"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/keys_04.ogg",
+     "bytes": 17603,
+     "sha256": "22f7c1475af93208149c1219b1fc7fdfd746a5fed1b95a7fe60b130c0c27ee2d"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/keys_05.ogg",
+     "bytes": 26933,
+     "sha256": "d31aef529ad99479417b4968fa239cf4841f0ae7eba23933b19a476c7c3d2f07"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/keys_06.ogg",
+     "bytes": 30051,
+     "sha256": "9f637b55456930eddaa9432ace31009d37c543b64738fa1ab8452d58b1c82123"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/keys_07.ogg",
+     "bytes": 30494,
+     "sha256": "6c759cbd2dd2d1ea7f11a84d1b40f9e9ac62d49faf260100760e2dc9c77c4a28"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/lock_open_01.ogg",
+     "bytes": 33021,
+     "sha256": "f37728690c9559d32527b55e25102a1acb7beafdfab7ad12e099285d13d29e01"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_close_01.ogg",
+     "bytes": 29099,
+     "sha256": "f504b912782760ff3ec25814db6c27bd2d884a94cda2a94d0ffbec921ab478b6"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_falling_01.ogg",
+     "bytes": 64014,
+     "sha256": "84f68de4298918630f328087486619e4b80892f7655724f9d391af730b37cea0"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_falling_02.ogg",
+     "bytes": 40266,
+     "sha256": "df317939deadccb4c1b4c83f7b18d549cb0b4d46ed996607d703f1a6122fea6f"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_hit_01.ogg",
+     "bytes": 12422,
+     "sha256": "f5fd185fce454947c1d91ce6757e219c4d7c6c139d4aa9d419cd7a79c7f6df3b"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_hit_02.ogg",
+     "bytes": 17378,
+     "sha256": "9074c0828727bd00834cabcaaf5b8cbff2cfad7b45676b95d86c0919e444f8b1"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_hit_03.ogg",
+     "bytes": 17431,
+     "sha256": "9daf6e7e1fc1871acfb063cb25ce050faab559ee6c42fed84bf18a4067f26a4d"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_hit_04.ogg",
+     "bytes": 15532,
+     "sha256": "dfc5ebc2cafcf2670f3937882c5040abe5c8855885c886023592d9a0779dde48"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_hit_05.ogg",
+     "bytes": 13937,
+     "sha256": "04e4d0926afd4bcd7d451884e0a74cea7c9661f56e211aeb8a4ee07bbccf4715"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_open_01.ogg",
+     "bytes": 47159,
+     "sha256": "b68844e779fd0d4234bd2511d91db1c72cbf10fa9bc0bbd49f3be6bdb311eb6d"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_sheet_01.ogg",
+     "bytes": 18428,
+     "sha256": "114002a50404928b5e257d1d188d1da5f197c251868ef37182e9aba15bca7a72"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_sheet_02.ogg",
+     "bytes": 20927,
+     "sha256": "152604697b4a7e36f7b0644bb4ffc9fbb96831c2387313e9e14c732068420606"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_sheet_03.ogg",
+     "bytes": 25381,
+     "sha256": "f7938996a1271dcd4e54e0b3fcbbbaa9960ec93dcc745dd4d0dbd7d300b0a9bc"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_sheet_04.ogg",
+     "bytes": 18350,
+     "sha256": "4c3a2db2940ce846d745fea57407dd8644e60dc15ecc203dee2d02713ebb2fd4"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_sheet_05.ogg",
+     "bytes": 15069,
+     "sha256": "cea32d672ee3bbc4098cdfc9c5984858071b2a8255ff2abd30e4c900822dfd7f"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_sheet_06.ogg",
+     "bytes": 26995,
+     "sha256": "d420000a04be527a1cbd6ddf9f9d4a77e7929c8941364b2dc575c1254204a8c2"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_slam_01.ogg",
+     "bytes": 24256,
+     "sha256": "a335ccf202578bd740f930f0648a4dcbbbce3ebb2519335be023532578f56176"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_spring_01.ogg",
+     "bytes": 30914,
+     "sha256": "bc7d84bf0353ef884c62dc0a9ef29e05864d452ac8509a40e125fb9d7507f98f"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/metal_spring_02.ogg",
+     "bytes": 27119,
+     "sha256": "373fb40c3f895e04623633057160a217005b04816a957094ae3c3d66fe21dca0"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_01.ogg",
+     "bytes": 45207,
+     "sha256": "8f3417358d867d09ca4a7eb103d1662e6091255efcfa18e3789fd7afdcad79b7"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_02.ogg",
+     "bytes": 17054,
+     "sha256": "1dd47726713d8d9e5bc862658866e028f758ee3a07649ec887ceab2b371e5eaf"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_03.ogg",
+     "bytes": 29427,
+     "sha256": "072f97bda14a9926ef01a6e7ef244e7fd0b24d2e58fd22b1a7a21776229f1bcf"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_04.ogg",
+     "bytes": 27244,
+     "sha256": "97fad46cfefc55a1693e1fefa7e6529754b8ec2d678bed36a914a2fd8f7cf808"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_05.ogg",
+     "bytes": 31353,
+     "sha256": "42f012188dec2887d97e2969c6f315c85ba8a9b91dd6115d8a00368d3581ad6d"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_06.ogg",
+     "bytes": 31099,
+     "sha256": "9f6d3a779148408b130a3e8bb2b214b61158afa90331e3570e05240dc426c519"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_07.ogg",
+     "bytes": 40617,
+     "sha256": "0441a1c4c5b4530d932c67b3786b94791bab65830b8b84f3a9eff6ad838ccae2"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_08.ogg",
+     "bytes": 19377,
+     "sha256": "eb874c92e07aa2498a521b1ad95b8711729abaef5457fb9cb0586f42f93b346e"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_09.ogg",
+     "bytes": 32253,
+     "sha256": "e3de74b187495c4b519e6dd9e00312208a69281ffffcde01ed6acc0324b605cf"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_10.ogg",
+     "bytes": 22160,
+     "sha256": "aecbdff15fad7a0c9c3cd9210eb8163df6519cb0508ddbdae27a140ff95d279c"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_11.ogg",
+     "bytes": 26124,
+     "sha256": "54e2662594ff34ae369c31908a9d1c67cf81f1a0efe74a60ae8ebdc0ee996544"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_12.ogg",
+     "bytes": 16028,
+     "sha256": "c6121995566e0f4757e022e3387dcee80e408fd5c8becae9b832741c9cfdf4ff"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_13.ogg",
+     "bytes": 15643,
+     "sha256": "4091e23723f5b3e689d5c87a84ba9f177890dbebffbf2adf10dc2a20aa91d465"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_14.ogg",
+     "bytes": 24441,
+     "sha256": "7afafe15f3fa05ae071faf5eeee8eb43f8fbec6dcf51ef908caf59273c88e532"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_15.ogg",
+     "bytes": 23576,
+     "sha256": "31bc6513d98c0c28b36f17f692d62071b46f17cba44766861b6f76949fe1383c"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_16.ogg",
+     "bytes": 17712,
+     "sha256": "db99816cdc8b8a6d6b86b37af7476a3fb04f1d7341c37be1b1c481eb76cbc7b0"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/misc_17.ogg",
+     "bytes": 15176,
+     "sha256": "56aec918804e02916f0dc0f30a3e7c59163e69098832de2b5aa07ff2d6941626"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_01.ogg",
+     "bytes": 23580,
+     "sha256": "a679ab1a1d3fafcddf408e3f39fa55c23f5725ff84d8c9aff6e04511805616cc"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_02.ogg",
+     "bytes": 19976,
+     "sha256": "f38aa1f822bd1d4ba2fbf7df2a8c12ea27dbca537b81cf9032b8729fe7223822"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_03.ogg",
+     "bytes": 22921,
+     "sha256": "2e3e006dc02d0ddd462b7a961e86712922849862379ac4f9524bff876cac92e3"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_04.ogg",
+     "bytes": 37563,
+     "sha256": "38dff738edb9ad33e35dd65dedd1d3c07e5a04c4613631daa99b0a6a7bf2597b"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_05.ogg",
+     "bytes": 22526,
+     "sha256": "32e51e074cfbf11c1bef75ad827ffd07be6215ced153d6a7eda7954703c193ce"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_06.ogg",
+     "bytes": 23192,
+     "sha256": "a8ca49d4c86d295c983312b8859d4620db4fdf198142f3e6defe71db615c1acd"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_07.ogg",
+     "bytes": 18065,
+     "sha256": "bd0b8f1b7438bf1a2e69cfda7e760ba98ca8dbe37195a1fc8e922fadfc291138"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_08.ogg",
+     "bytes": 20105,
+     "sha256": "7b12fb3f6e7eb4207e76809cc8b875bbd9161b1b340a3f13349023ed127e109d"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_09.ogg",
+     "bytes": 25340,
+     "sha256": "81a2a696eff9980f31e4081470d4ce5de40477f52177aa9c0d7f7f18166a2086"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_10.ogg",
+     "bytes": 23892,
+     "sha256": "0ed377175537e140950a7656012d991910135925c8f2df93d6ed60819e51eedd"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_11.ogg",
+     "bytes": 21243,
+     "sha256": "04a8867b10ef3b694891cd3260747e7970de4eb0dea8db32f7935f24f44482a0"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/tools_12.ogg",
+     "bytes": 20291,
+     "sha256": "27b4bc998d47d4e7c0bc91b1f7bd9529b9be6c0ef7fdc1540f5ecb885cc1774c"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_breaking_01.ogg",
+     "bytes": 28031,
+     "sha256": "83a0e17e536a17897d5915e88c9e70d0be06d0a43bb3a38f44314ada46b06a3e"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_breaking_02.ogg",
+     "bytes": 24126,
+     "sha256": "042e97ceaa551dd3fcccba0e9bdf1e8145133ac4d2ee0b0cbcd0ee698b7cb229"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_close_01.ogg",
+     "bytes": 18325,
+     "sha256": "e4cbbaa6331b42a32cc3a63d643f4849c65c39a45e7c57d568eb1790619af06d"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_close_02.ogg",
+     "bytes": 17485,
+     "sha256": "250275ce07101fa11ee8f371972e67e1024737a2d1d6b23a6772c2935b193f39"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_cracking_01.ogg",
+     "bytes": 11910,
+     "sha256": "ee00fa26ec72a2bd05adc71a4edf6627db2adedc6f0416ef6788c4790c1d2724"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_cracking_02.ogg",
+     "bytes": 15144,
+     "sha256": "128a798ebb92958c9bee5a71c420c3f61f59c241ecaca75f0bbde780bb086abd"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_cracking_03.ogg",
+     "bytes": 14747,
+     "sha256": "9d0a3e8ee99fbf4e83472fcc26a48f834a6ac01c60769b9712e93f1e2a7f3116"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_cracking_04.ogg",
+     "bytes": 13788,
+     "sha256": "9ac6d1ab3bce4a872bbde85fc1dc73f8243c1cfed95b0d135f3632be8b632e38"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_falling_01.ogg",
+     "bytes": 27848,
+     "sha256": "38c5307455f35c3b61e06fbd01cae41f245cd45b12807747bd5830b2ff7448d1"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_falling_02.ogg",
+     "bytes": 23581,
+     "sha256": "b5f8794539fb13d73444d1b955877dbf5e5bf4ad37723dc08e7d3eb1d75273f5"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_falling_03.ogg",
+     "bytes": 22906,
+     "sha256": "e844780ce472459cf1ee90e0cf8f49f05a0e0be5566ada20db42523f67fd0233"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_falling_04.ogg",
+     "bytes": 18374,
+     "sha256": "c0e6c75ce6eac3cd7a05008dff45e65dcd313d7d6706585de06d1948c01f3cf6"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_falling_05.ogg",
+     "bytes": 32966,
+     "sha256": "b3ed00cd0113912a28b65f56488ecf66002ab7f3dba68a675eca81684f9b10d5"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_falling_06.ogg",
+     "bytes": 24754,
+     "sha256": "663880c8e43f0f4fe9f001de8023f93ff874079fa84dde1d68aae0837c07a81f"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_hammer_01.ogg",
+     "bytes": 14174,
+     "sha256": "7af2b82ed659153da6c3dd69024e15bdb3c3c5b101c4086ee2181c1f846fe28a"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_hammer_02.ogg",
+     "bytes": 13316,
+     "sha256": "f3e8812f053d35d5ebbaec39c7d7136ccfcf4ad7b420beded1401c9aaca13625"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_hit_01.ogg",
+     "bytes": 13573,
+     "sha256": "cf3211d80094cd363e8e56906ad42a8baf10f31ef9e197f3f63464a957bade3a"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_hit_02.ogg",
+     "bytes": 16082,
+     "sha256": "533144d0633e756d91a7ee6d3a1f00bed81ad85d221232c5e4812e4fd7b14177"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_hit_03.ogg",
+     "bytes": 16580,
+     "sha256": "0f78a5cbe44d2ee45dfc1709f72af87bcbe5e3a8ad369b52535cfe6dbbd626a6"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_hit_04.ogg",
+     "bytes": 16065,
+     "sha256": "c7723f3c577cc6f46b091233fcb735016c6e15d462b371393baa4d265aef52b6"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_hit_05.ogg",
+     "bytes": 9553,
+     "sha256": "a6e1a4cfb65c4fc46248b3db84666275d466c2434c283028c7f0ce70035e75de"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_hit_06.ogg",
+     "bytes": 13185,
+     "sha256": "6224beb74c930ac6b88358ced7c024b23a50d71acfe565e83cc29ffbe383676e"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_hit_07.ogg",
+     "bytes": 14805,
+     "sha256": "80176bf1f0a503df1b802c758af2c62f72b6c93c586b8071615174fd7b5abfca"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_hit_08.ogg",
+     "bytes": 17512,
+     "sha256": "b91720c949e065eabf8980beefe95bc1ede281224d834838c32a6753f2ad93a1"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_hit_09.ogg",
+     "bytes": 12494,
+     "sha256": "7e90e5834792ea302ef767235b92862045b4075021c73bc2e0ee3f352bc5cdc1"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_misc_01.ogg",
+     "bytes": 20566,
+     "sha256": "29db37359c77f06c20e8c92148dfec69d3c50a174122505cf4d2b9726b14162c"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_misc_02.ogg",
+     "bytes": 16143,
+     "sha256": "458f522d941247ee447978307842c67aec08b421878c16d2d357172c7a579e9a"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_misc_03.ogg",
+     "bytes": 19914,
+     "sha256": "4e875c284377b8809e5b7acf7fa04aae1d8d44ada43d2592ca4e8802b8621bfe"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_misc_04.ogg",
+     "bytes": 20676,
+     "sha256": "75e5b460e59250b542eb315adc39899c624042d5b58dd92eef57c5a53d750bc4"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_misc_05.ogg",
+     "bytes": 13593,
+     "sha256": "b6cd88c1de4d423d8ba69e6b5aea2ab348baaacd5b411fd03a145699a3fb4169"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_misc_06.ogg",
+     "bytes": 19364,
+     "sha256": "b0f0ec852dbb8e108817411089c150bd40c93d326719bd2cf1561e87fded3e20"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_misc_07.ogg",
+     "bytes": 20467,
+     "sha256": "0868c3ad57a72cab43e8904a030156efe9169717d886517341f0abc2942d14eb"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_misc_08.ogg",
+     "bytes": 15825,
+     "sha256": "c2e09d4ee40480defa46d11d63fc80a578fe098985470afa8d2bb3ee1840732e"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_misc_09.ogg",
+     "bytes": 31973,
+     "sha256": "bae89cd81dbfae2feb52718bc8811ec773443ffd80cdc7ea8ec055f130cbb035"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_slam_01.ogg",
+     "bytes": 13534,
+     "sha256": "a6c0789f549c57bf2022d2bc131b5d78b66c2ea9483d7bf2f6d2d5f74302137c"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_slam_02.ogg",
+     "bytes": 23991,
+     "sha256": "73606869502682f640ebc0ab330c66801650a58a363f90c93c7882cd1abb587f"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_slam_03.ogg",
+     "bytes": 20188,
+     "sha256": "fe61f296255b041c3bad6bbde0c7cf1325965b252d03833fe35deebaa7a1bd76"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_slam_04.ogg",
+     "bytes": 17868,
+     "sha256": "a1b97f2f3821eb52ab42852fb4538b7bd0a6f080e1608fba0a813105ba85cace"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_squeak_01.ogg",
+     "bytes": 21785,
+     "sha256": "c6c90e02993b2e044937f344351b417aeff6841aa4cd683f208d85ececf23392"
+    },
+    {
+     "path": "unpacked/100-CC0-wood-metal-SFX/wood_squeak_02.ogg",
+     "bytes": 19159,
+     "sha256": "841793c92034e419afec66538f7cf08f0f36f307aa3a1a5aaf7b664a0a178dee"
+    }
+   ],
+   "models": null,
+   "submitter": "rubberduck",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:100-cc0-sfx",
+   "source": "oga",
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/100-cc0-sfx",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 2921904,
+   "downloads": [
+    {
+     "name": "100-CC0-SFX_0.zip",
+     "bytes": 2921904,
+     "sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706"
+    }
+   ],
+   "counts": {
+    ".ogg": 100
+   },
+   "unpackedBytes": 3197536,
+   "files": [
+    {
+     "path": "unpacked/100-CC0-SFX_0/bell_01.ogg",
+     "bytes": 38999,
+     "sha256": "b29cf8f3885eb2a266a16455227288dd3e004ea0414d2823b1a8677915f862d1"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/bell_02.ogg",
+     "bytes": 18962,
+     "sha256": "ea47ae29d3fe87c82414881084cf5dfa4a0a43c6def7437fcafbc21ffbf3ec72"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/bell_03.ogg",
+     "bytes": 47656,
+     "sha256": "9440896c5ffbc85d045b88953057d12019ddbf052f3694615216d83161a9e2d9"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/dishes_01.ogg",
+     "bytes": 35324,
+     "sha256": "9c37a0fd53d0e0c6349df181973a4c7deab40fc37c27e291dfc54830faa1e42c"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/dishes_02.ogg",
+     "bytes": 28322,
+     "sha256": "e78a817166e589e437b4a0e43d1fe382f290e1dafe8893921192bb8423f58346"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/dishes_03.ogg",
+     "bytes": 33915,
+     "sha256": "f81cb8ecac99890d166f5700d4bd447539c9988f96c481f4dd1cd651f55017e9"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/dishes_04.ogg",
+     "bytes": 27675,
+     "sha256": "d8513896043521f0cecdc624028de7bb56205390cd2e003a2814b01f4dea53fe"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/door_01.ogg",
+     "bytes": 110059,
+     "sha256": "a1a7fd61ccd03dd58151f5429d6447ad80c2f31c3e357c4756609a0c6c945391"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/door_02.ogg",
+     "bytes": 93578,
+     "sha256": "89c12f714e596cd14498896f3afc02f14dea5707ded94472d98b4e71a041b9d3"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/door_close_01.ogg",
+     "bytes": 24225,
+     "sha256": "9c779ae637542e5b9cdfdd62a93e611e116e60205ef68b5b244aaf69fbfaeba8"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/door_close_02.ogg",
+     "bytes": 38319,
+     "sha256": "3f4ce43f7a676d8907258908c90e88caecffd4526fce43e40df6726bf67ed91b"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/door_close_03.ogg",
+     "bytes": 20918,
+     "sha256": "36f3e2337d7e606c431049f12704f42b9f2582a5b9149b7f682fcd2ee42fe4b4"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/door_close_04.ogg",
+     "bytes": 24912,
+     "sha256": "db9247416558f6758aef358342ae5f96eb2be6ad3b9e39a230e7c46174ed733a"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/door_open.ogg",
+     "bytes": 18227,
+     "sha256": "62b42cdf0d8b25ef80c0f3bc815aa65977b78b20225481461ea134798172f59d"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/explosion.ogg",
+     "bytes": 25549,
+     "sha256": "f31e12359b96b5e4d43edbcd533630b32421e55bc0b08aec4520d2ed45cd1a93"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/glass_01.ogg",
+     "bytes": 18701,
+     "sha256": "1a767c588055d9db08b548fbe32e0fb5ef9d998318fda269973e31f2d459c431"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/glass_02.ogg",
+     "bytes": 17502,
+     "sha256": "f93e91479793e618fabd6a1607e3ce6a382a0ccdba09d82cd5e209980feed4d5"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/glass_03.ogg",
+     "bytes": 20324,
+     "sha256": "b35c3ac4cc7d665bed2a37f54fce4528c7a048daf46c1e4db0a371092bf333e8"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/glass_04.ogg",
+     "bytes": 37277,
+     "sha256": "4bd640a2bd50919f78076b4f204a63dabf76915e74e9e6e8457444a40fee737f"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/glass_05.ogg",
+     "bytes": 39108,
+     "sha256": "6eebcedf7d0a084e9c40c3420591acef9c75a678cd03266e2c51e94707c694d9"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/gong_01.ogg",
+     "bytes": 55320,
+     "sha256": "4780a38e91688b59899b3679cf3534b4b75654b45a177af9d9fb681c447f7f9a"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/gong_02.ogg",
+     "bytes": 46301,
+     "sha256": "eb53bd74d92ed2422568ed5770615b177b0a4d281f55959e6aa263d756412524"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/hit_01.ogg",
+     "bytes": 14762,
+     "sha256": "fee785537678a33d150310e8ae75eeaa439b0e1e9aa55aef19651d12013a067f"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/hit_02.ogg",
+     "bytes": 17176,
+     "sha256": "22f2bfcfb8e211ea19b0af0adc1ae7df7bce137a7a159303840f9b95992d5d61"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/hit_03.ogg",
+     "bytes": 20643,
+     "sha256": "c8948294e7885ada74bcab6efb6c60613b74241cc58eacd18e81aa6bd33449b8"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/hit_04.ogg",
+     "bytes": 22089,
+     "sha256": "8b3001d958d87d386b70288075b4025c751798ab0a4b12de7675da79096c51ea"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/key_open_01.ogg",
+     "bytes": 22976,
+     "sha256": "47f5317c0e76cb7e5873e24e9a4a6596e06454b7a278c103b3e07ab902001497"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/key_open_02.ogg",
+     "bytes": 18092,
+     "sha256": "d1bdc1f001837e370902bf332bf3c08eef16bb9356d0c41e8ea1670fca76fa72"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/machine_01.ogg",
+     "bytes": 25914,
+     "sha256": "9b4ee1e0737a99c63b1ada16766f22231484de244a5deb53986e93957634eff6"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/machine_02.ogg",
+     "bytes": 24450,
+     "sha256": "247891c065b1c487571d7edc9759c4c2394649c8a919a4e525346bc9f376603b"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/machine_03.ogg",
+     "bytes": 22359,
+     "sha256": "41534a39fc6187eb696a851ad0cac5495cafc964eb5195050102fe55b02cf377"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_01.ogg",
+     "bytes": 27067,
+     "sha256": "f638423b1c67c9aeb0db9410b968ca1a89de728f3117f1bdd35a4fc7be4130ed"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_02.ogg",
+     "bytes": 15991,
+     "sha256": "545c2d698e72e1a3f0f22407fc0567a1f1041d9dbeff528bef0947284b45fdf2"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_03.ogg",
+     "bytes": 17804,
+     "sha256": "35ec56e5136e7091f36470c3e502e714819c9ff843baff0910b095571459f274"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_04.ogg",
+     "bytes": 33808,
+     "sha256": "e5ac67a63335d849ffbc4a02fa60ceede0747e7854ebc3554c745b2d52f652cd"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_05.ogg",
+     "bytes": 34713,
+     "sha256": "b00d199e024b2d5f336bb3fee7ed2f890770caca739a497cb1bdc517119ea380"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_06.ogg",
+     "bytes": 29683,
+     "sha256": "5409b5a3a21e800b9dbfafe1ab0dfb219a53eca2a0654fa932ff04b4b5d4371b"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_07.ogg",
+     "bytes": 30116,
+     "sha256": "16b6d8272f13ee84b40cb9e0863d412fcbf88e1ce46a5c59691eb53e18ed7d17"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_08.ogg",
+     "bytes": 34506,
+     "sha256": "e563b1e5b137484250d70b800d2dab329dab601532f5aab9eef6db659d128a84"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_09.ogg",
+     "bytes": 29385,
+     "sha256": "0ac29c1f345c41ee6880876ccf4f69c66d1043b11d6c2f20cff49e78ae5d583b"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_10.ogg",
+     "bytes": 31011,
+     "sha256": "b11b6242c609bd61f3286c76ef9e2045f7323fa8d0c771309dd9409a6be59de5"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_11.ogg",
+     "bytes": 18922,
+     "sha256": "8f52c3a878e87ea2abb8f7a9fba90d0ec32034393661ddf87ba2b2b086024195"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/metal_12.ogg",
+     "bytes": 50650,
+     "sha256": "ec09cebdd44a49ab1b744e86b7f881bbfb16a0ebb79e36b9a1ae3bf9a1612366"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/microwave_door_close.ogg",
+     "bytes": 13194,
+     "sha256": "5bd10f6deec1cdf6eff3531370b611454a0c9bba266d9531cbbf7c5fa4970ac0"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/microwave_door_open.ogg",
+     "bytes": 14881,
+     "sha256": "30dab76dc8bbbd770840594ecc826e0e1cc8574ea84c2e3cb2891bf48c54a0b6"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/noise_01.ogg",
+     "bytes": 20473,
+     "sha256": "dd65899a487e2d307f86e7e5602f63b4cc2e2f77e6414b11ca84fca27ffdf10d"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/noise_02.ogg",
+     "bytes": 29861,
+     "sha256": "65c3fc73139f56af481a54082fefb10b671b1881dd5e1ea1ecfdc20b84f7f795"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/other_01.ogg",
+     "bytes": 38052,
+     "sha256": "1b44e4787941ce231234b2dc4f04f42ddd6801f2113bd9f20cdae8cdfdaa48a9"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/other_02.ogg",
+     "bytes": 19097,
+     "sha256": "2b27f4431ab43b131c6a4edb5249c5052e0aeeeec1a9adf465ffa82354992217"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/other_03.ogg",
+     "bytes": 22779,
+     "sha256": "23f9a010799bf9ae34669cb6b3869220dfe935e04922b4a58c1ccf3ded9da2fe"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/other_04.ogg",
+     "bytes": 15800,
+     "sha256": "00590fb76ac21cd50bd7ce6f744713d52bbd3f3ed808b205220ad90ea3d8fe73"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/other_05.ogg",
+     "bytes": 22177,
+     "sha256": "5b5d4b95fb720ee9e10666067299f5ea83e895995b0f2e694b7d3ebfa4ff1f8f"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/other_06.ogg",
+     "bytes": 13086,
+     "sha256": "2468a1635460a2da0ed7b0d91417f787f925b26d900042ce289ebcebad7ec652"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/other_07.ogg",
+     "bytes": 23925,
+     "sha256": "223c0bdc95b3c0317633ce3e924b168c5ceed233e2310b523b0f2f22c6ea8022"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/paper_01.ogg",
+     "bytes": 25529,
+     "sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/paper_02.ogg",
+     "bytes": 27205,
+     "sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/paper_03.ogg",
+     "bytes": 29838,
+     "sha256": "90147dde68b9e2082404f439165bbcb6f7c2364e88e9373d1cd1f7446a37f7b2"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/paper_04.ogg",
+     "bytes": 32322,
+     "sha256": "afae7236bce275fad555922cc8578882eb0c0b5d822be0a9180c9efdadf4a770"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/plop_01.ogg",
+     "bytes": 14327,
+     "sha256": "bd996051cd5de630329ba4b026d52e9452e34a54c40e87e3fbdede68c88ec185"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/plop_02.ogg",
+     "bytes": 17177,
+     "sha256": "b4cbe7e0c49ad1caf2dc02dc218897bdf9b5bce2e5d11b3b87861dd5269c1749"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/pot_01.ogg",
+     "bytes": 16370,
+     "sha256": "5ceca8a2a860e8c8c0e96f74714b4b4f66a562e76353fdbf62bc94868e797778"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/pot_02.ogg",
+     "bytes": 27874,
+     "sha256": "d91aaf0c5f98e8c5380a8c28085d1f77ecdfba0a7307879abd72faaebefa3e94"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/shot_01.ogg",
+     "bytes": 27125,
+     "sha256": "f293bc079a1859ba3d7e7f200c6d4a555543010eb7f5a33f561b064621819014"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/shot_02.ogg",
+     "bytes": 16520,
+     "sha256": "4ff784ce514c3067542316c0071acd7d7cbce305f32525ea9a4e43cb72df3eaf"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/slam_01.ogg",
+     "bytes": 24469,
+     "sha256": "30aad7b563efd45dbd652247c1c45a809a4f0cac3f7ea13e68893104431c5dca"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/slam_02.ogg",
+     "bytes": 28190,
+     "sha256": "a81f7be947b01821b9170df068f0dd4af63fb8ee695b4043cfaf1a31fcf5c929"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/slam_03.ogg",
+     "bytes": 27735,
+     "sha256": "55ffcee85bae3555425a51b828891b6621fe1cbe792bf41e61f66a39b97345f0"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/slam_04.ogg",
+     "bytes": 16551,
+     "sha256": "2bb8a5ddbe612ca930f449c05c60c0f80af023f497e9aef4af1ba5303fca30fd"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/slam_05.ogg",
+     "bytes": 18245,
+     "sha256": "3b796f84c86ee1c2607841831345804f27f1af2537cd1fbefa37d568208e1a1d"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/slam_06.ogg",
+     "bytes": 23331,
+     "sha256": "46852b9233249ea9c146f8f49780ab0cb585d6d509f56f4ab3ca46fd6f8648ed"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/slam_07.ogg",
+     "bytes": 30270,
+     "sha256": "8e263749ef16492768db136acf87ee533d2472a85dda5f8898316d48b6785a94"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/splash_01.ogg",
+     "bytes": 27767,
+     "sha256": "8d48e8da680fbdfd3c885aa2f69d8e83ad16717bae43d178861d7af08d142849"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/splash_02.ogg",
+     "bytes": 29916,
+     "sha256": "e515b7da00b2a268263824dbea9b7bc0c2e972fbd189fe3c02576d2e29af3aa5"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/spring_01.ogg",
+     "bytes": 51221,
+     "sha256": "d672b3d444685f29dab4229c2d09bb5f59e0f31e92ceac8773e24beddf506155"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/spring_02.ogg",
+     "bytes": 68466,
+     "sha256": "024b00be17500bc7d272089f95e4ce615c1bde6c6680926f61ea44a1e425fe58"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/spring_03.ogg",
+     "bytes": 26826,
+     "sha256": "f05277b7af3301cc9eb4d76ab3751235cd60b42205f0763f06036cd90bdbaadf"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/spring_04.ogg",
+     "bytes": 26848,
+     "sha256": "48f679060be3538232d2d18d45c0b38285fffd07b8e21ebc6896d42aa9b53327"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/spring_05.ogg",
+     "bytes": 26386,
+     "sha256": "9fd8a51395a7d95cb1f945318efc60ecf5f331448e931d8837b8ab661274da9a"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/spring_06.ogg",
+     "bytes": 49467,
+     "sha256": "a881b4d439c591a9b7478ce0929325ac93add608f75e11ec9f1aa5934469ee01"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/spring_07.ogg",
+     "bytes": 30243,
+     "sha256": "a53ae8b8aea0d6a08a04633b5c4cdb4d5dbde4933e42cc81e3408aa6db271ef3"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/spring_08.ogg",
+     "bytes": 39074,
+     "sha256": "55d3a9b9de5921f8c541bd2825c37b29d964ebdef9b5bb56e8629278e8145041"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/spring_09.ogg",
+     "bytes": 30182,
+     "sha256": "495efc81b551f214acb47eaa7d6415e2ecc54287f46b1ab7c1015e8465fc9a5b"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/switch_01.ogg",
+     "bytes": 12076,
+     "sha256": "a24004ad0adbc08571324456963533c496bd27cf4808b40cb90833dc06b95792"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/switch_02.ogg",
+     "bytes": 22050,
+     "sha256": "769dca6ccbea5c33cef602cdaa6ab0350b0dc2b093f02eae36f33e2552036f67"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/toilet_01.ogg",
+     "bytes": 291328,
+     "sha256": "502393b0cf4ef7be08eee5955d0c451e42f9b192b181fecd1f28ada0329c2257"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/toilet_02.ogg",
+     "bytes": 168727,
+     "sha256": "9e4a1824ac584bb65ba32406155d37861df7e11b95ef62493246dd2da17f8dbc"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/tools_01.ogg",
+     "bytes": 11411,
+     "sha256": "99cdef7f37b80cdea78681f24fee792a95fad1bb0f2c2b88dc3ae8baf539b0da"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/tools_02.ogg",
+     "bytes": 11987,
+     "sha256": "b8439c5881ea9a6d4f2d373a75d9e95b40b0b8c158a98f6c0fe69f5f3d0932c4"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/tools_03.ogg",
+     "bytes": 13617,
+     "sha256": "dafbd9b2eab999f124fef4e7949cbab1e45660692798c6e5b451ea95f6b9a66d"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/tools_04.ogg",
+     "bytes": 12072,
+     "sha256": "687bc635188854cdf0f82b73c611470992838fbd18ad238c8abdd742906b9a57"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/tools_05.ogg",
+     "bytes": 23180,
+     "sha256": "73d2db751d60c6dad1d4370a99075a9a614d2e1f0bf18279d9de54fd13c6e645"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/weird_01.ogg",
+     "bytes": 13364,
+     "sha256": "30247e4ed2337e087dac92ee59fe39cb5a0f02dd882dd842f7540124f3836f4a"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/weird_02.ogg",
+     "bytes": 39027,
+     "sha256": "4364f075610a6a71fbf2a2f44021b1f1fae8c01bd0e77a3a86ef58eb5211b32a"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/weird_03.ogg",
+     "bytes": 29079,
+     "sha256": "c662c83ae3a61621517f4f300bbf3e992a8343019aa6168c5bda338c8fa341d9"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/weird_04.ogg",
+     "bytes": 45215,
+     "sha256": "b9d68681fbf0a401c28ebe0c959ac778240643a9304349ad514d8df30f60ad95"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/weird_05.ogg",
+     "bytes": 28702,
+     "sha256": "a807134034f960ff929203f2648508c66631410b9a44d6dbee2ae5e41403d0ec"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/wooded_box_open.ogg",
+     "bytes": 20092,
+     "sha256": "f564d93620fa150f6a85f86f26c3dc61ca42b62c887bc833b3af3a564897796f"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/wooden_01.ogg",
+     "bytes": 9357,
+     "sha256": "e7f7b1243ecd6ff3487eee1540de56f38fac606fe6218bdd49a91efc29ae1b9a"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/wooden_02.ogg",
+     "bytes": 19447,
+     "sha256": "a6f6edf91a63c5af9059f70df0ac4e3fcee2c57342dc41dd3a166810365392fd"
+    },
+    {
+     "path": "unpacked/100-CC0-SFX_0/wooden_03.ogg",
+     "bytes": 20716,
+     "sha256": "864c68b8622eaf900f2b9932d2998cc9840dc95b61a148e37550ddb382c92777"
+    }
+   ],
+   "models": null,
+   "submitter": "rubberduck",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:100-cc0-sfx-2",
+   "source": "oga",
+   "title": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/100-cc0-sfx-2",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 2367871,
+   "downloads": [
+    {
+     "name": "sfx_100_v2.zip",
+     "bytes": 2367871,
+     "sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b"
+    }
+   ],
+   "counts": {
+    ".ogg": 100
+   },
+   "unpackedBytes": 2575860,
+   "files": [
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_air_01.ogg",
+     "bytes": 35391,
+     "sha256": "bb292a9fc082557e65199d01abe124459d910519b39c913ecb6c6f2207576d6f"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_air_02.ogg",
+     "bytes": 18127,
+     "sha256": "c2d5d5f73b70c155797c1655bdd1850145a47606803e1d9b6dd9c59d35a6909a"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_air_03.ogg",
+     "bytes": 8034,
+     "sha256": "df32019155c3a8b5fc77244126261695f762ba7018a4fc4c6d9ad201cedeb985"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_door_01.ogg",
+     "bytes": 9219,
+     "sha256": "3fffeef28d3c1662814c33411fe5e76cbb1f74fe58c9ed0cab796c57ca9846b7"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_door_02.ogg",
+     "bytes": 7694,
+     "sha256": "317b5caa1e2800dea1189b73ac2a6e4f92b137da7bfe115c7acc382c3f43da6e"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_door_03.ogg",
+     "bytes": 12603,
+     "sha256": "9776b3858ca41bb6e8363b8195a70ebc70e3404a6c08ead1907177c65ccd04b6"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_door_04.ogg",
+     "bytes": 7096,
+     "sha256": "76d65828142228ea2c25d936971437a77bfad30bf482e3d55d49081a8723590a"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_door_05.ogg",
+     "bytes": 8913,
+     "sha256": "96e51ecf6c493753740ae3ddd260734a079b5f492d087c7e68891ce78289e535"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_footstep_01.ogg",
+     "bytes": 8134,
+     "sha256": "007a96c62d6c335df0d292bdc5cf44fef768b7e2f14378759d03673be6be7ec6"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_footstep_02.ogg",
+     "bytes": 8318,
+     "sha256": "8b478a7245bbe358fcddaa5047f8f4e29c8eca52ff79c25d489b5f378747228c"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_footstep_wet_01.ogg",
+     "bytes": 8079,
+     "sha256": "c2663b62fc7239972c044719b95daec4004976fc9bd0a1678c06170d99a3d408"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_footstep_wet_02.ogg",
+     "bytes": 9330,
+     "sha256": "b2cfbdd75ee970dcb68cc157fec818eda2f5802989b0da684aa67817cb914b52"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_footstep_wet_03.ogg",
+     "bytes": 9029,
+     "sha256": "4d475dd54d72a862cb72fcff4d1970161e619352f500f8b75755a2f5e987513e"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_footstep_wood_01.ogg",
+     "bytes": 7391,
+     "sha256": "52465eeb853a8fa3cd9f4e218dc0b28bdcb3bb52da72f5bece5d47cae2523a20"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_footstep_wood_02.ogg",
+     "bytes": 7801,
+     "sha256": "e6c35ceaabd50775ba222d8c9566e807b876debf066443626a0a4906849982d4"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_footstep_wood_03.ogg",
+     "bytes": 6272,
+     "sha256": "c02fd155ca74ece4e5c9992f1d48c615bc768b0a8c712423d7091bc0f1207d4c"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_footstep_wood_04.ogg",
+     "bytes": 7591,
+     "sha256": "d229d313dc89c5c1d337f2f348d75822695530832fd10469595a3d37c53118ab"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_glass_01.ogg",
+     "bytes": 7727,
+     "sha256": "9c664345b242c2ff06e4d00b0383a03afe1b7bf8a685ec9628fb605a1e43c196"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_glass_02.ogg",
+     "bytes": 10592,
+     "sha256": "27464f1af8eabe2df582d17d12fd9e140e69723d87a4548123cb0ac796aded0b"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_glass_03.ogg",
+     "bytes": 11271,
+     "sha256": "e540ec72e2386a1e98f23047f4f070a8554335f57417deb11514a198382a58fd"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_glass_04.ogg",
+     "bytes": 7040,
+     "sha256": "f639cedb7d6d2383202b37c5a55e0a81c57ab178c19f506b75ca4b3ffb118345"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_glass_05.ogg",
+     "bytes": 12153,
+     "sha256": "5179a026765a6ab37fbeb7f97935aac0b355161f07731e7a39c95b213beb35e8"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_glass_06.ogg",
+     "bytes": 10379,
+     "sha256": "00c27eba112a5d6dda6658a7de104aebea21befa597aa493c134a6f1c7f239a2"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_hit_01.ogg",
+     "bytes": 7903,
+     "sha256": "61b8b2a790e2c8dcf315886933aaefc89a8e4053d81c6869c264e40aa80f8233"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_hit_02.ogg",
+     "bytes": 6766,
+     "sha256": "f75eaee9a0cea0f99e5d173a924c4ac72c865450c494794f9bfe48315461baea"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_hit_03.ogg",
+     "bytes": 6673,
+     "sha256": "f44a40884dd13df80ef6bad1b8ca91a2566daaf9e03c25420ff018e4ba11e632"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_items_01.ogg",
+     "bytes": 13577,
+     "sha256": "828940e6c04c63ea22f15ff47b6722c2b9fde54f148b26935d95a645baf770f4"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_items_02.ogg",
+     "bytes": 12726,
+     "sha256": "fe585eaf85fbbc0f56653174bc374aa9d2143c9dad68154bf9c596f7c1ee62d6"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_lock_open_01.ogg",
+     "bytes": 12434,
+     "sha256": "5147f96254216792e0bf5f32a3589efbc4e4632fbba4737740f336b7bfbf3f55"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_ambient_01.ogg",
+     "bytes": 200436,
+     "sha256": "da300375993cd5b807c497523a05ec8e9ee0912ea3500efd733eb5d4c4614fc6"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_ambient_02.ogg",
+     "bytes": 57688,
+     "sha256": "e0ff913ddca018d6f97f1bb4d5f8e0b5ab913e4421d1e5f7ccbd4ffadd908573"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_ambient_03.ogg",
+     "bytes": 53822,
+     "sha256": "313ed49a7c84406f388aefa6d107f3fb08efda584dfc0f337dfe8900a90f1b85"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_ambient_04.ogg",
+     "bytes": 183679,
+     "sha256": "1a3c6e80fd4f630abc2377f88734dabc58b9d08256426e33f985e0e606a5a0e6"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_construction_site.ogg",
+     "bytes": 170609,
+     "sha256": "2037a4b9825c9e9e9434841c35b7241b6e8718b16925f05fdd9d8ed01269bf80"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_highway.ogg",
+     "bytes": 187109,
+     "sha256": "e20f1110657b69dccc15a23dc16863a9186123818bc1de38209f85cc771c4678"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_machine_01.ogg",
+     "bytes": 83979,
+     "sha256": "18aa96bda8feb81ffa4158545749a4fddbd419124025832d0014bb0ddfaecc8a"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_machine_02.ogg",
+     "bytes": 123685,
+     "sha256": "098f3c6ea71eef9ccd1667f36e9bd8cfd51857603ff56f649ab742dd75d8fe98"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_machine_03.ogg",
+     "bytes": 54177,
+     "sha256": "0508e8b7c73e0492ff58abc2dcae303f5492c1e14b51dc62a74387db1ca13b73"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_machine_04.ogg",
+     "bytes": 66131,
+     "sha256": "a704a39b52999a767e88416fd26cb6d43124b965d4fffd3c37272447bc6382c7"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_water_01.ogg",
+     "bytes": 72644,
+     "sha256": "955a367cf87f150f7868e2ecf5745ef13cec2c78a29304eda27e74f1fea06c57"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_water_02.ogg",
+     "bytes": 104892,
+     "sha256": "32bc3462ebd2376d9b84e8f602969f8c2a475f589adee9804207e19116cda768"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_loop_water_03.ogg",
+     "bytes": 109094,
+     "sha256": "33b123860425a34ce8de43cfa075b0b4ffb7a3cf090be5c21213c9b99f3d2fa3"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_metal_01.ogg",
+     "bytes": 12444,
+     "sha256": "c2e97c7a8e7bca13eb3f711d8a9f58aa7f982c69af43af4ce4a151246a42ebee"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_metal_02.ogg",
+     "bytes": 9891,
+     "sha256": "d33548b1b6d977ecd5b8433c305dd99533232a2aad40d2e0bc5bc90e8549cbd2"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_metal_03.ogg",
+     "bytes": 7971,
+     "sha256": "53eb198a955b61962b6ca88461379236b08d2d0eec5807570339946b10117cab"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_metal_04.ogg",
+     "bytes": 9408,
+     "sha256": "33c7d65086795882b8ffaaa215be3b38695dcca5e2112e5d9e3fe6e67328dae7"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_metal_05.ogg",
+     "bytes": 9663,
+     "sha256": "64e7b8d40642f59c0aa2f925d66ce9333b0cbb20bc010f1496cd89cd7197d247"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_metal_06.ogg",
+     "bytes": 8154,
+     "sha256": "3d989232768f98190fbdcfff80f890f476c4d18d7709c5c907b20439bbf70d5a"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_metal_hit_01.ogg",
+     "bytes": 13340,
+     "sha256": "ad7167446b3d2fe0f5bb9009c4c4c6bca583107d4525549239782a22d84a5db0"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_metal_hit_02.ogg",
+     "bytes": 7136,
+     "sha256": "5ea1f077585fb655220a19bcd5cfaf44d60151652339cdcecc86b1fc3b4fe94d"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_01.ogg",
+     "bytes": 7573,
+     "sha256": "859d7efdd1c4bf11e3c11d47435feff9c829f87682862ec8e656a257bdf4ccbc"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_02.ogg",
+     "bytes": 12974,
+     "sha256": "f402a1771027e3c14c462bc5872798541338ce15fecc344a3ce082c53c9a1a9b"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_03.ogg",
+     "bytes": 14705,
+     "sha256": "d9d34b034e0654ea046c1a9758b2525aaa9c79d470777987bb8c8f74094a3b08"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_04.ogg",
+     "bytes": 9820,
+     "sha256": "d9131ec104e83030f0c3f0501749fcc0def72e29eefce5617d2d3acdad394603"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_05.ogg",
+     "bytes": 9614,
+     "sha256": "72cb1939e193775acb47cadc8347c3ad5f22141e26025bc9dabe9a14cf8880f7"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_06.ogg",
+     "bytes": 9208,
+     "sha256": "5de97b852b56350b6c38c3dc7dde734cd2474842b455206dcb24c2106df19b54"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_07.ogg",
+     "bytes": 6616,
+     "sha256": "ad97042f94345e9fa4af2baac33afadd5a271985f0aab02c14e38d852f00e19a"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_08.ogg",
+     "bytes": 7790,
+     "sha256": "357a5d56167674567f61cbe8440ec6da912f778360564c0982221bc0a22087b2"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_09.ogg",
+     "bytes": 13317,
+     "sha256": "ffc358e93906a7882d58e41cdc4e8f4cc30a167ae1a5d3a571cf273410c6cd05"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_10.ogg",
+     "bytes": 13604,
+     "sha256": "b237673e49405dbe39fd76d9ee75f144108693e3372caa5a355eab7ef30b4f87"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_11.ogg",
+     "bytes": 10324,
+     "sha256": "e622088d887adecdf3ea2c5585c759edac59834a90001038e018340f8644f4e8"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_12.ogg",
+     "bytes": 42078,
+     "sha256": "f0de2422aac5c0c07fcb807a43b576b8de9bc5f0a27e392a78f0be440adbec45"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_13.ogg",
+     "bytes": 13195,
+     "sha256": "055d4c66217240b989cea31b29792e890c1e0c846dbf06a466e5f9cbffe88237"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_14.ogg",
+     "bytes": 7422,
+     "sha256": "5fcbafdf6241c0a69a508cd41d3c043519290c4445d964d3fe9c9d1e0cee9427"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_15.ogg",
+     "bytes": 9847,
+     "sha256": "f28389627f8a10b32fae95ab173a9b1278b4b8882a896dc948d9025e26af51f6"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_16.ogg",
+     "bytes": 13386,
+     "sha256": "e8f5b6e7722d914bef04d834af86c0f6a825cdcb61e50c9b8ab92ae25514363e"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_17.ogg",
+     "bytes": 9442,
+     "sha256": "7552abd789a82c5cd24ae1d116b80c0b8338146068917aa18b727c44cb05cce6"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_18.ogg",
+     "bytes": 10710,
+     "sha256": "27fe46262d64533b23422c396aebef947ba1176eb36759181e0e116edf940c34"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_19.ogg",
+     "bytes": 10320,
+     "sha256": "4e1845008a3fd8f5bff6337b974f661ad987da362bf8b51829c5908961221352"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_20.ogg",
+     "bytes": 8713,
+     "sha256": "8ec989891acb43c3540f75579dbc7c14966a1121adb4337201d291d71c736b5a"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_21.ogg",
+     "bytes": 25440,
+     "sha256": "905192db3279855fd50021b3c14b8f17ba60c5f73332cd124da4aba918202737"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_22.ogg",
+     "bytes": 39657,
+     "sha256": "b2a2c20119f5e045cdcbe8f0f9fdda4d754bc129a9557f9ff6abc2ed84d63e43"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_23.ogg",
+     "bytes": 11568,
+     "sha256": "9608a2f15b974c55cc9b57e2fa39562f6ce26942d2e37975b89ccc02b2b836cf"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_24.ogg",
+     "bytes": 10758,
+     "sha256": "03c688e64ea8af452773b35c5591c9dbb18deec1cc0d63ec19bd7eb0fb77170b"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_25.ogg",
+     "bytes": 15953,
+     "sha256": "a84bb05ad572bf56e5a9ba73f85d3d610773fa07b0d71a251928be729e346bbd"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_26.ogg",
+     "bytes": 8895,
+     "sha256": "ba96e8417c38548ca02a015bcb696667da7c976b742af1b7f8a35d1f3aa98dfa"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_27.ogg",
+     "bytes": 7738,
+     "sha256": "c76cecfd5ba91093fd3bd5d9514ab3f0a8808a3efce02ce2e7c472a92bf6865b"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_28.ogg",
+     "bytes": 39519,
+     "sha256": "58df0970c7531038c3730f5f92fd10986264efc91d17168ce6597647e8f68fa2"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_29.ogg",
+     "bytes": 8602,
+     "sha256": "9b6419b27ad4abae663a12ef7ce77445acd9c6dc57427bf9539ef07a70bb1420"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_30.ogg",
+     "bytes": 7730,
+     "sha256": "40817110d6471c8c87986a76537463c3a3757c6f7bbffe681e0eb3861a08365a"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_31.ogg",
+     "bytes": 6509,
+     "sha256": "82834bcf0943768a6b3057b4fe6b54ba1f9ea51c6899be8f0d7755a909e40a47"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_32.ogg",
+     "bytes": 11772,
+     "sha256": "78be9e46f6ea6e8d993f7acae7a85094f88eefc04ef7427f0e313beaae0fa55d"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_33.ogg",
+     "bytes": 15318,
+     "sha256": "cb7c531c4e04bb4b3fbffef56022a4f9493acf54e9fb6401189499e9e6e87350"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_34.ogg",
+     "bytes": 14383,
+     "sha256": "4d4fe17c6c95115d0af1d307f5c2453d8182ac0cd771c2fccc633e2d78a73879"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_35.ogg",
+     "bytes": 13476,
+     "sha256": "a67d9c58c187df12b710bf53334e44972200d9ae1b25065a67b13634765b499e"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_36.ogg",
+     "bytes": 10178,
+     "sha256": "3d6149605a3037969f4917467558689dcc13fbefa74740afe3a4da1f69af59b4"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_misc_37.ogg",
+     "bytes": 72484,
+     "sha256": "1416274a2b40502b97bf95067c66f0d7d3bf343c684f0ce069fa9f382ffbe64d"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_stones_01.ogg",
+     "bytes": 12669,
+     "sha256": "20d293a892e1fa6330da2569065aa260a822198bddce2b183f8c11642e7deb4d"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_stones_02.ogg",
+     "bytes": 12558,
+     "sha256": "23f8c7335eb656ea759899946ed665712ec41f4572656f421f7f5652bea66279"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_stones_03.ogg",
+     "bytes": 12455,
+     "sha256": "94d7e0978fd90621d2d24e8ea33eefbae2933a434bb14c643cc12ea5175cefa9"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_switch_01.ogg",
+     "bytes": 7740,
+     "sha256": "fa2c8ebd6361394762e9964698a0be2e31ae62dc91510f81c716c0ef8cf5741d"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_switch_02.ogg",
+     "bytes": 7760,
+     "sha256": "4ea2e80d7b9bee89dcb878233ae6bd3a18c1cf960885ec844b3d43dfbf8d700b"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_thunder_01.ogg",
+     "bytes": 51493,
+     "sha256": "8a4f1dee999546b363f989eff92174375eeae7c241dc9beaa0892fb131ef12a9"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_wood_01.ogg",
+     "bytes": 11855,
+     "sha256": "3d2f562125ccc5f4e5b2d547fac204025249acbe4ff31db721a64a639cf58fd6"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_wood_02.ogg",
+     "bytes": 11044,
+     "sha256": "199fd6f6715ea73028163346ac08de5b02cbd304569a6590ae6fc581221a840d"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_wood_03.ogg",
+     "bytes": 12811,
+     "sha256": "57330fbbd91c7ab5356c65f22813988bcf07d363099b5dda0a958ceab443df2c"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_wood_04.ogg",
+     "bytes": 6647,
+     "sha256": "afa88de3d54c12b2a8111149da18de5b0eb2bf315f8c8cf0814e181a36da1d0b"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_wood_hit_01.ogg",
+     "bytes": 7629,
+     "sha256": "84abc80d93011d86f29bc55c10a023265ece0851d0784d1bf07c5990f08daeab"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_wood_hit_02.ogg",
+     "bytes": 8233,
+     "sha256": "7ff0c18fafb7d025addb5d3cb586444842d8281ca9ed265eb2ac7213fa754b8a"
+    },
+    {
+     "path": "unpacked/sfx_100_v2/sfx100v2_wood_hit_03.ogg",
+     "bytes": 8113,
+     "sha256": "268dddd7bee1961ef6ea0ab41972be6eaa45c2449aca6e53dab57ecd04c7de2a"
+    }
+   ],
+   "models": null,
+   "submitter": "rubberduck",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:20-rustles-dry-leaves",
+   "source": "oga",
+   "title": "20 Rustles of dry leaves",
+   "author": "qubodup",
+   "url": "https://opengameart.org/content/20-rustles-dry-leaves",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 10565232,
+   "downloads": [
+    {
+     "name": "qubodup-rustle.7z",
+     "bytes": 10565232,
+     "sha256": "c5d7458085e9b208009388b832184bddc0045482f6fa67a1eb6ea09335bb7a43"
+    }
+   ],
+   "counts": {
+    ".flac": 20
+   },
+   "unpackedBytes": 10431008,
+   "files": [
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle01.flac",
+     "bytes": 636524,
+     "sha256": "9c5da19eb8d37b59890c0be1171c40fe4dd16177e7a97558a156c1036b7bed05"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle02.flac",
+     "bytes": 376473,
+     "sha256": "1e01e752b2165d78482bd91ef8b859541601ae4de6b7cf6178e935cce0036c69"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle03.flac",
+     "bytes": 973713,
+     "sha256": "517bbf429a21d3a0cd39f6f7bf9be1894615091fa07c4926f8cf69bbbfa05366"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle04.flac",
+     "bytes": 950496,
+     "sha256": "ef00c41e4c72f0ae5a96e1c90f9b3b3f53b5612adf60fdf9be367194d6780afa"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle05.flac",
+     "bytes": 377983,
+     "sha256": "b7e85badf26220810e38eb9ae37eedaaeb9d743e1251a757c8faedb2a2d80a30"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle06.flac",
+     "bytes": 610364,
+     "sha256": "46c0feab3ea03f2be11596a1f3badf5113eb126989e9da50f8a687c6f38e807d"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle07.flac",
+     "bytes": 984085,
+     "sha256": "1abaaabe7c2be91e6b111c5fafd1666d7c7f2b4869e03c3779d9c9616a08cbf8"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle08.flac",
+     "bytes": 789099,
+     "sha256": "c9130555f50f85c36c0eb1604bc9a95afde7e8e0853a321737904a048d8e97b7"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle09.flac",
+     "bytes": 260742,
+     "sha256": "efa9b55ed26bc570da99c4348f2f6fbdf4b8be098029581bef27db8a1d0065e3"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle10.flac",
+     "bytes": 187523,
+     "sha256": "7a6d0b9d170e59e571ac7560133a8c860527ab0f045c08b375591b81bcb59b1f"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle11.flac",
+     "bytes": 464357,
+     "sha256": "f742bf8a42804cfcce4a552e501c2479795c808394b0c25cf758aac303969111"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle12.flac",
+     "bytes": 318711,
+     "sha256": "cddcf2912ee7fc6a9bcac783e24e3576c7c2f1fb2d5abe1fc3eb22fd036ddd6b"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle13.flac",
+     "bytes": 753089,
+     "sha256": "c1e4339b2a0b8776c8396d5193fd813ee67badcc51222ffe5064bfa4d1fa3a31"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle14.flac",
+     "bytes": 591340,
+     "sha256": "b1765f73c57a48ef9b127c6771fdac5ec8c539855f6519d8c67a27efd157501f"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle15.flac",
+     "bytes": 362435,
+     "sha256": "95c58bceeb7b6710d4bec45b41972c7a0350c4283f78794d28208b4ca6ca86bd"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle16.flac",
+     "bytes": 359391,
+     "sha256": "1b2eda4fab3ecf3c909abb3f69aaf1f83e667bbff6b26b602ece431092b4008a"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle17.flac",
+     "bytes": 316130,
+     "sha256": "ccb7094917e95098c12965c9a73384ccd3bbf7add2cb949237c8adff80367ad1"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle18.flac",
+     "bytes": 335914,
+     "sha256": "75c7cec7e75c9a413a5f8afddca0fde4f405d3be0d1e900bec6f09d04c5ea664"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle19.flac",
+     "bytes": 386791,
+     "sha256": "4be030530fa15129ce4bfa5f3010dc29289c95bf62a8455c9f7c4b710a864bb3"
+    },
+    {
+     "path": "unpacked/qubodup-rustle/rustle/rustle20.flac",
+     "bytes": 395848,
+     "sha256": "3c141f622a6a2595d507b00af2cd932afa5b33139b256ddfd1ed7fc86eb9d64c"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:25-cc0-bang-firework-sfx",
+   "source": "oga",
+   "title": "25 CC0 bang / firework SFX",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 1390498,
+   "downloads": [
+    {
+     "name": "25-CC0-bang-sfx.zip",
+     "bytes": 1390498,
+     "sha256": "c0c9ecc11e2dc0d190f0cced755569858234b8528286bc83becb6314c663407f"
+    }
+   ],
+   "counts": {
+    ".ogg": 25
+   },
+   "unpackedBytes": 1516874,
+   "files": [
+    {
+     "path": "unpacked/25-CC0-bang-sfx/bang_01.ogg",
+     "bytes": 37156,
+     "sha256": "5f4c32527a74b73c1ba9f5914bb7881f96068f29435be241c4de7c9020e3e638"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/bang_02.ogg",
+     "bytes": 36302,
+     "sha256": "0f0c960888e6ebcb1bc68fa77fa0e52a26b8693b7a420a95ed0d669c486bc4f5"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/bang_03.ogg",
+     "bytes": 25714,
+     "sha256": "b823f53557ca9702f57b3f9e997fc92d5b87da99d464309d14199aabf2d620c4"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/bang_04.ogg",
+     "bytes": 43454,
+     "sha256": "fb3b76187c36e185a331d2250268132dbf2eb490a6c0414d69e3570c72b4f2e6"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/bang_05.ogg",
+     "bytes": 45926,
+     "sha256": "6881ae4a9ca936916322162cbc13dfcf180a35b99e9b84048988161234bfa83c"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/bang_06.ogg",
+     "bytes": 22734,
+     "sha256": "1209d7d44cd333abe089bb0ed8ac684381abfde8e4baad20bd5a0005168fd9ea"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/bang_07.ogg",
+     "bytes": 26825,
+     "sha256": "a16c416e8715aa937d9009c7337a35a21d85bb087ba866e9eed89c1c7862b4f3"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/bang_08.ogg",
+     "bytes": 19546,
+     "sha256": "aaaba1cdaeb9e5e61abf3ebdff09c967b5d451c42b45259e3b00f62575baafea"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/bang_09.ogg",
+     "bytes": 19195,
+     "sha256": "ca0c121adbcbf3d0af366d03ace49a4e018e7157c7f35348c63918fa34afbc46"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/bang_10.ogg",
+     "bytes": 37353,
+     "sha256": "c012d643e9cac159729a1026f6a8f70a6f84be7bdddc18fc8051243f814a17ec"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/cannon_01.ogg",
+     "bytes": 54484,
+     "sha256": "e87ca0ee6b53da1f21cd9086cb75f456495871618fdfed63388bd2208a872596"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/cannon_02.ogg",
+     "bytes": 69097,
+     "sha256": "716392af61b29dabe637c2616091207f390d25357aae3d4c625df5dfea7e961d"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/cannon_03.ogg",
+     "bytes": 38818,
+     "sha256": "c3690a013befc16be1432e6fe62422db71c7b606980ddfe62429e864c5caf1d2"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/cannon_04.ogg",
+     "bytes": 39071,
+     "sha256": "58714ef1d8c73a52cd9358c783de4b961ee96259de112c6493a1028bc60410e8"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/cannon_05.ogg",
+     "bytes": 40160,
+     "sha256": "d0ab7de664533fa115a65dcc877c443fe02e8e6cc96e8051c34fe9ec66474c7b"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/fw_01.ogg",
+     "bytes": 49313,
+     "sha256": "1c8a6053433cd682a65665780ead9dfadc14c9442337e6d54469100bcb743694"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/fw_02.ogg",
+     "bytes": 55648,
+     "sha256": "3f0e772c7608937de3e0d39167e1c7037c047f1891bbcf7f7ab6af21fe87177c"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/fw_03.ogg",
+     "bytes": 51269,
+     "sha256": "2f2c7e9d44d61a5ddcdf7982383229e9b3fa6e0d37651c07030ab7d21baca49c"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/fw_04.ogg",
+     "bytes": 74460,
+     "sha256": "48c5f564ebba962c3f54cd6bc6d4d958c47e9a795aabe8a91643afaa9fdf4c11"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/fw_05.ogg",
+     "bytes": 32455,
+     "sha256": "d513015c404049f5332ea4c3b0d19a764e7c26639949c7d18894635b691f4787"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/fw_06.ogg",
+     "bytes": 39089,
+     "sha256": "3957eaa6bb83b63ee73de9a5d3a17df201dfddedf705eb29cd25a9548a8f02c2"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/fw_loop.ogg",
+     "bytes": 600425,
+     "sha256": "f584e533bbbf236efe49506ab1caaad9269375ce260ee773bbd8f1448c05ea34"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/shot_01.ogg",
+     "bytes": 21380,
+     "sha256": "a846eefebbb08b6f6d31a7728318b8de349ea2971cea148d7afdb41d797fdcfc"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/shot_02.ogg",
+     "bytes": 19919,
+     "sha256": "4b9b62ff7f430d9d257a07efc54be8192c2e01668fe5e2461f217b2f8fe33a77"
+    },
+    {
+     "path": "unpacked/25-CC0-bang-sfx/shot_03.ogg",
+     "bytes": 17081,
+     "sha256": "f3cfbf0af36a717ff9c8f58640f181db7b73266e8263591014d453c4e77c6418"
+    }
+   ],
+   "models": null,
+   "submitter": "rubberduck",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:35-wooden-crackshitsdestructions",
+   "source": "oga",
+   "title": "35 wooden cracks/hits/destructions",
+   "author": "Independent.nu",
+   "url": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 3855318,
+   "downloads": [
+    {
+     "name": "independent_nu_ljudbank-wood_crack_hit_destruction.7z",
+     "bytes": 3855318,
+     "sha256": "2f9723be0147c32ea07db8ef7406229fb8f1a6ce8feabdf0dbf2dc5ee2aacd1a"
+    }
+   ],
+   "counts": {
+    ".flac": 35
+   },
+   "unpackedBytes": 4781765,
+   "files": [
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/crack01.mp3.flac",
+     "bytes": 85261,
+     "sha256": "a25993adc8c2bbfdd80490980d83c27a587f2d3452ee4e5bd784f02c082ec448"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/crack02.mp3.flac",
+     "bytes": 104197,
+     "sha256": "357e4ade8eaeff386d01a68d795d49e6a2e971fb33b9dea203b9e66e9e52b0a1"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/crack03.mp3.flac",
+     "bytes": 128838,
+     "sha256": "7175b9c70b7d25f81d70b5dccd3b584d797ca00a1e3d1da2f671e907daa488cf"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/crack04.mp3.flac",
+     "bytes": 100421,
+     "sha256": "0ec4b2e98141d0c51fc823a8f77cb313b5a4482f16044850b9dc5bc2eaddd5c2"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/crack05.mp3.flac",
+     "bytes": 72701,
+     "sha256": "56ab16c95c28892e056bb557524e5575f3a5000f527368285e0320f4ae10585d"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/crack06.mp3.flac",
+     "bytes": 92853,
+     "sha256": "35fcccacbae84bb459957f5212f34daad7eafba6ef81e89ff112c2452d24b79a"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/crack07.mp3.flac",
+     "bytes": 109155,
+     "sha256": "9efa670daaedf79e101fd3463ea6f585ccc1079dc7e23785947e68886b276a44"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/crack08.mp3.flac",
+     "bytes": 140604,
+     "sha256": "7f4c2055d41463b101047cf20f4926b3c1beaccbf3947ecfb57ba390e81b6b6c"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/crack09.mp3.flac",
+     "bytes": 113232,
+     "sha256": "d68a5cc9c7749da7f5b9bd9112488abec5e287c1bf2d17e2cfa11b820fdb84e6"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/crack10.mp3.flac",
+     "bytes": 121484,
+     "sha256": "c45a9fac2845f27071cb4c3fb6ee186d674caa751355980d37658c6db51c1d68"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood01.mp3.flac",
+     "bytes": 189031,
+     "sha256": "50a270369dfede6bcfa54b992a63b74b409365ea8124e69f8527925ec7f42d32"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood02.mp3.flac",
+     "bytes": 140444,
+     "sha256": "4fa54962e12db2eff7ef292d10216cca62666b528310db6c8e152f37171d0de8"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood03.mp3.flac",
+     "bytes": 116139,
+     "sha256": "11cec5f3cfb9d35a1fe55d2dcc162f50495b6b497c845e723b8e01060e914859"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood04.mp3.flac",
+     "bytes": 170944,
+     "sha256": "5ad763b424e5e32f40784cdc42a88e5e62d3240485e55522e97cc6d12442437e"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood05.mp3.flac",
+     "bytes": 244695,
+     "sha256": "97604fd38ea97315fde1b5edb650f2b51d3b7e4890c56fcc531954eb5db9552f"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood06.mp3.flac",
+     "bytes": 313573,
+     "sha256": "548c493419a19db91eb994580a753465d1b7040862b2cd542b40ec5c8d2c19b9"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood07.mp3.flac",
+     "bytes": 89664,
+     "sha256": "ce311ec245aa8bbbd24739bc15aa1a2fea939581026d14ac13c9cd0b38e12224"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood08.mp3.flac",
+     "bytes": 134056,
+     "sha256": "65908cc98ffe6f791f960afac50705a772b956a89c6d5271a88916e3bfcde6c1"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood09.mp3.flac",
+     "bytes": 182933,
+     "sha256": "808665197cf00a272bd8fb5a70333bfdef53cb79d826d0e5ac1c4d43174f0fa2"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood10.mp3.flac",
+     "bytes": 110513,
+     "sha256": "3d340c769e39c3197d3d3cbb9798f5a268deb5fabc595fd0a0e0cb329c26586b"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood11.mp3.flac",
+     "bytes": 79427,
+     "sha256": "6ce8bf2a30691ebfc0ff0678ba39a799b226f947df68fe65797649140f5eb938"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood12.mp3.flac",
+     "bytes": 80222,
+     "sha256": "3dd7d4763d20801f2668ca14bb9bb4aa89c34f4826ff6a7d5edc1e9bba34537d"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood13.mp3.flac",
+     "bytes": 87526,
+     "sha256": "d3460ee6f2c92f5c46733a9a45ea61d4e360486ea9318574611bea9717d2e1a8"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood14.mp3.flac",
+     "bytes": 49366,
+     "sha256": "ffae48900db232721134b7255a88c71febb1f423264e646ed5cbc9e1c35ef218"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood15.mp3.flac",
+     "bytes": 115494,
+     "sha256": "f67f0104312c37523f153af4a8173f05685005855f15f90173fea814c2048fc0"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood16.mp3.flac",
+     "bytes": 189031,
+     "sha256": "50a270369dfede6bcfa54b992a63b74b409365ea8124e69f8527925ec7f42d32"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood17.mp3.flac",
+     "bytes": 141492,
+     "sha256": "33d85e5a2a14ddcad9b4bf80446f800fcbfa466ce2111b41e423dc8ddc3eedb9"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood18.mp3.flac",
+     "bytes": 116168,
+     "sha256": "72e7e44002face677d04153583d6eca4a9d68702b650054cb114e84db3608801"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood19.mp3.flac",
+     "bytes": 170972,
+     "sha256": "11ce4cf635b05bd43a26d09b194d168d569ea80d3fc92197dd93a27f03105584"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood20.mp3.flac",
+     "bytes": 245171,
+     "sha256": "3074801fe5bb6f0e10915cd291c2acab4f77fe2fc97a944c4b12f57b4bc1dfcd"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood21.mp3.flac",
+     "bytes": 313654,
+     "sha256": "382df5ac9817113de932b808463158f8c479498506129762a14d9c71a7ec5ab1"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood22.mp3.flac",
+     "bytes": 112781,
+     "sha256": "67760ec0312bb5a11f503bd475d9cc28539e88406a51bc828a9343d6c15d1c2a"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood23.mp3.flac",
+     "bytes": 73061,
+     "sha256": "d33c3b52134d589b89ab3c2dc91f6c04fe95c020c6a0a41ec67d865534087beb"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood24.mp3.flac",
+     "bytes": 97069,
+     "sha256": "259bc566a701602d2ca57cdb5963175a54e62feb83bb22ce04c33021e74e7a1a"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood25.mp3.flac",
+     "bytes": 149593,
+     "sha256": "e9d0fbacdda7aa1579874b16fa00b5ff69e8558b2e29bee028cc4b47384dc41f"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:40-cc0-water-splash-slime-sfx",
+   "source": "oga",
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 2259262,
+   "downloads": [
+    {
+     "name": "water-splash-slime-sfx.zip",
+     "bytes": 2259262,
+     "sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba"
+    }
+   ],
+   "counts": {
+    ".ogg": 40
+   },
+   "unpackedBytes": 2445424,
+   "files": [
+    {
+     "path": "unpacked/water-splash-slime-sfx/bubble_01.ogg",
+     "bytes": 30671,
+     "sha256": "1d03d72347019be889280efc6de5ca5ea439d0b24b235e6db87e5bf7583ecb2b"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/bubble_02.ogg",
+     "bytes": 16017,
+     "sha256": "7992a1a4637ea727b177b3edbc086ec280167d67a8fad010bb8fb58893b2e2f2"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/bubble_03.ogg",
+     "bytes": 34871,
+     "sha256": "6189106305ab917f1a260b66a74380ed7d6e5be0fb4f5eba3ac93aeb89d9b7ca"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/loop_bubbles_02.ogg",
+     "bytes": 316960,
+     "sha256": "e1b572a7a0ed264313b1ed3e66c3ee9839bcc04fd0bea913ff68158208623166"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/loop_bubbles_1.ogg",
+     "bytes": 187538,
+     "sha256": "5ae25a9734a05f60e57a1b1db2fa9afaddf972c1a2927c1e743e720fcdaaccfe"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/loop_rain.ogg",
+     "bytes": 290435,
+     "sha256": "4e836ff06b7d88b97c17ec08f43c3678201bee1ec414bcb456252f784a7be4a4"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/loop_water_01.ogg",
+     "bytes": 176039,
+     "sha256": "11ebdc63e0178f4de48167570e51a60a9ce968451ce60ff49a3c1faceabf1e0b"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/loop_water_02.ogg",
+     "bytes": 269372,
+     "sha256": "2a39d9c6d3069e94f15b092f15bcfac7de54ca1bdc7c0b9a02b151bda6f3a29d"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/loop_water_03.ogg",
+     "bytes": 172397,
+     "sha256": "39b165ed0b2eda87e8db6176d8c3f4c7eb791e009d83481a2b4d7483c725d818"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_01.ogg",
+     "bytes": 18630,
+     "sha256": "4273c9510b03c3cc6b2d901fbd20de62ff4f537e4077a368355039c3081099a1"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_02.ogg",
+     "bytes": 21187,
+     "sha256": "a4ba1530c081706cb7ce8a08702c3552437561c33b851fe46e97d3232574320c"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_03.ogg",
+     "bytes": 32308,
+     "sha256": "e78e0702ac671ae098537266cb6f9106d2402ed99b6554b1429327ec603c3dae"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_04.ogg",
+     "bytes": 19374,
+     "sha256": "56f914928bf8f81662a1c4f354ef690600abd5172bb1cf259f55cb38ed7e4a1d"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_05.ogg",
+     "bytes": 21790,
+     "sha256": "6127939fac0319d821e13c54c14b6ccb16544f5ac1c5e4057ea6e75fc308f70f"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_06.ogg",
+     "bytes": 24107,
+     "sha256": "4b01dbfa60ed6d134680023fe61911f91a04e0739c991d45338b004c4f230b6d"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_07.ogg",
+     "bytes": 22392,
+     "sha256": "c9b1cfeaed0b9d65a04a67cac302861bd6ee750a054b55f0a6b9ac4ddb0ada36"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_08.ogg",
+     "bytes": 29924,
+     "sha256": "d658b872438737d4bfd0b3b7c1b325f94a4467796266e02ff6f79cf8f3001666"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_09.ogg",
+     "bytes": 32747,
+     "sha256": "a3e04bf955878cc5316e9c480739504ee6fb2f7a3a94aba8ca4efa1c4b74fb3c"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_10.ogg",
+     "bytes": 27324,
+     "sha256": "162ef7a48c3088c117bdd5c07d7eac76b790bd06412d85c1d5907ece86dafec1"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_11.ogg",
+     "bytes": 21546,
+     "sha256": "949f2d48602ac23a2697626b574a5bc782cb2e4f0e03931d0ae57455c73eaabe"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_12.ogg",
+     "bytes": 13644,
+     "sha256": "de5437b5ad2af49f6914679011bb212934986c1e13e9a4c9cf45537490f66f6e"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_13.ogg",
+     "bytes": 28613,
+     "sha256": "d6e64612d1b539971ef9ea0ba8c803841b71a144d5e04491d7019be10087a931"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_14.ogg",
+     "bytes": 20054,
+     "sha256": "37215c6a71c3f97c87c6e687346dd4c1542276c9d22eb1c0488ba1e15ea93b79"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_15.ogg",
+     "bytes": 23204,
+     "sha256": "5e1581251516ed8e0e86f013cac317cfd574ffd5740e82798f5c4561915e8294"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/slime_16.ogg",
+     "bytes": 19115,
+     "sha256": "9f50f3732420288170866ad29afb46bccfc1eae5f7474937f02d4ed6ada69725"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_01.ogg",
+     "bytes": 64822,
+     "sha256": "156f4df0fa1a552d1c4e451284a55000417ea871954dc4b5e0d4302a49e228a8"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_02.ogg",
+     "bytes": 37895,
+     "sha256": "eab0bb4bc01386528ba1e6244c6fd8940ee8d3c91ddb9e9cfea186e8560e04de"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_03.ogg",
+     "bytes": 32013,
+     "sha256": "ae2cff9a47934ece590dda45ff18acf89c5c98cb5497ce71c50b3a315b225a94"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_04.ogg",
+     "bytes": 46571,
+     "sha256": "58dddea3843b89e9504e6f174ea49cd061b1002bb6ae8a94f358409fabb8340a"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_05.ogg",
+     "bytes": 49582,
+     "sha256": "7aeaf4ac236629cf71042f56592ffc50e36f552df12c8442600839ce10156ca3"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_06.ogg",
+     "bytes": 25975,
+     "sha256": "3581e5bee7307cbe6be17715714029259685ba283cb3423938378506b386afb4"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_07.ogg",
+     "bytes": 62804,
+     "sha256": "307e6ea8d4ed122d1f54377437194daf4c2d6103d3a04dd9128c3d7a342d46b8"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_08.ogg",
+     "bytes": 36747,
+     "sha256": "fd4c9c8fbfe4ac7348644918a73b1d004b037bac3ef24a1303549b705624828a"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_09.ogg",
+     "bytes": 14795,
+     "sha256": "123f78e6bef82b5dfb24f0a93f759b309bd12b21d05905ab401756fc588a31dc"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_10.ogg",
+     "bytes": 18959,
+     "sha256": "69ec352dc6c0ea4691435e692063f903c98e5292579ba71297d4fbdb51c33649"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_11.ogg",
+     "bytes": 56216,
+     "sha256": "408bd00463f8aba63b470c424b90672c71e8b8596d2cbc23b0d467752b18199a"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_12.ogg",
+     "bytes": 36732,
+     "sha256": "59d425f60046afd9c4ea15e85037bcc4e4a0172b5d267852ab1b0571d06d5604"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_13.ogg",
+     "bytes": 38631,
+     "sha256": "10bf42f906ea0366c2091405b7d355e74a496b1fe1c4bd40d8965d703c0db2d7"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_14.ogg",
+     "bytes": 27752,
+     "sha256": "018984c8e03488b65d4c2dd6e08a9c2115b395ded80cf7209f893e7e664c5d0e"
+    },
+    {
+     "path": "unpacked/water-splash-slime-sfx/splash_15.ogg",
+     "bytes": 25671,
+     "sha256": "9b0ef483f0d8939199c10ecf26d952fda92637cb7e1f323decb9388a07a79b03"
+    }
+   ],
+   "models": null,
+   "submitter": "rubberduck",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:5-break-crunch-impacts",
+   "source": "oga",
+   "title": "5 break, crunch impacts",
+   "author": "Independent.nu",
+   "url": "https://opengameart.org/content/5-break-crunch-impacts",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 308828,
+   "downloads": [
+    {
+     "name": "independent_nu_ljudbank-break_crunch_impact.7z",
+     "bytes": 308828,
+     "sha256": "354f0eabcc1a32ab2077b13fd90677c01e9918164f6673c0523b30c755b655fb"
+    }
+   ],
+   "counts": {
+    ".flac": 5
+   },
+   "unpackedBytes": 349374,
+   "files": [
+    {
+     "path": "unpacked/independent_nu_ljudbank-break_crunch_impact/impcrunch/impactcrunch01.mp3.flac",
+     "bytes": 64083,
+     "sha256": "61425b18d41687bbb3d245416bf763fdf69a5907f15236e01493ad7ea01909eb"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-break_crunch_impact/impcrunch/impactcrunch02.mp3.flac",
+     "bytes": 76718,
+     "sha256": "aad8f01d79d8cdf07cbe4691fee305d63271dc0bf6abc881349dde4669bfaef9"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-break_crunch_impact/impcrunch/impactcrunch03.mp3.flac",
+     "bytes": 69948,
+     "sha256": "ecbe1d2f3e2347ef2ce8b251f7972f50d764e5156f92a01e6085d261f7f15ee6"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-break_crunch_impact/impcrunch/impactcrunch04.mp3.flac",
+     "bytes": 64271,
+     "sha256": "effbbbf7876b3fc9f73c3df89cf20bc72932ad4e1f7e8644319a6572fd563581"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-break_crunch_impact/impcrunch/impactcrunch05.mp3.flac",
+     "bytes": 74354,
+     "sha256": "adc15673d1767a9ca3e73268e2950653722e620dcbe08c6b9582279b9a069cf3"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:50-rpg-sound-effects",
+   "source": "oga",
+   "title": "50 RPG sound effects",
+   "author": "Kenney",
+   "url": "https://opengameart.org/content/50-rpg-sound-effects",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "Credit \"Kenney.nl\" or \"www.kenney.nl\", this is not mandatory.",
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 690952,
+   "downloads": [
+    {
+     "name": "RPGsounds_Kenney.zip",
+     "bytes": 690952,
+     "sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231"
+    }
+   ],
+   "counts": {
+    ".ogg": 51,
+    ".sfk": 51,
+    ".txt": 1
+   },
+   "unpackedBytes": 769284,
+   "files": [
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/beltHandle1.ogg",
+     "bytes": 10820,
+     "sha256": "2ef665bd8b65dbe669f4560be38a6d8f04a162e618b15a49e3e71b58e558aab0"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/beltHandle2.ogg",
+     "bytes": 15410,
+     "sha256": "f3b692d5c83263c25bce779805b212dbab515d18a603c695fc6a1e8650cf5366"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/bookClose.ogg",
+     "bytes": 9292,
+     "sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/bookFlip1.ogg",
+     "bytes": 18248,
+     "sha256": "fa81ac2fedc8c641661b87e349630a36c9800e795e0c800e029214efdbe26a7d"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/bookFlip2.ogg",
+     "bytes": 12393,
+     "sha256": "3409042acbfaebc24c1a6327dc073e36f9250841712e96c5040da566a97df73c"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/bookFlip3.ogg",
+     "bytes": 9077,
+     "sha256": "c85db5dceb3f1df073e960630277eaa88a5afda0477c1ddd68dad707621767be"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/bookOpen.ogg",
+     "bytes": 8273,
+     "sha256": "953390534377222bee89ac8cd9e60a58fdc037c71a4d7c18c43cd647c7f34ba8"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/bookPlace1.ogg",
+     "bytes": 9901,
+     "sha256": "26f3ce60fbde85b678b0ad7f6624d80535fe540d88232ad1e38e47a96662d977"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/bookPlace2.ogg",
+     "bytes": 11185,
+     "sha256": "831874e8fd142d4d0a03ff009f1f83966338a7878c0f6f38c613ae5b80dd731e"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/bookPlace3.ogg",
+     "bytes": 9570,
+     "sha256": "b1afa711e1cabfe5b2c56e20e20e0f9d82142d067727447fa992ddc43dbdb06e"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/chop.ogg",
+     "bytes": 9370,
+     "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/cloth1.ogg",
+     "bytes": 16508,
+     "sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/cloth2.ogg",
+     "bytes": 11787,
+     "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/cloth3.ogg",
+     "bytes": 12432,
+     "sha256": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/cloth4.ogg",
+     "bytes": 11043,
+     "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/clothBelt.ogg",
+     "bytes": 21491,
+     "sha256": "f29560a2aea95bbfeb643e1e8f56ec2b6f7e32f32ce4e140645a36db81de3253"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/clothBelt2.ogg",
+     "bytes": 20013,
+     "sha256": "d545b1d9f20e6188140aaf551a96f1e82fe0d15f7ca066fac8b065e1231e0038"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/creak1.ogg",
+     "bytes": 15761,
+     "sha256": "8a346186fd297254248cab8e8117060a52a5cf2a84f603153a762108550ea95e"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/creak2.ogg",
+     "bytes": 19012,
+     "sha256": "8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/creak3.ogg",
+     "bytes": 10408,
+     "sha256": "f9638787f95004b9d2d06f8eff8e99d4e594c21b51947daf562856fbcec905d1"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/doorClose_1.ogg",
+     "bytes": 18564,
+     "sha256": "834d29c60a8a8bfb50b158cdb6b7dfa8f02812a408a1ee9703d038dfab0b1aeb"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/doorClose_2.ogg",
+     "bytes": 17598,
+     "sha256": "4aa4fe79836c53cd6d0cb0b22ddc33b9901429463ae1bb75131f072683f63f21"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/doorClose_3.ogg",
+     "bytes": 20889,
+     "sha256": "d0a2540e5e1639bc2fbeef34e76f28e9f9cb8a151736a0ac4c13859994328d0e"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/doorClose_4.ogg",
+     "bytes": 16902,
+     "sha256": "fd21c0e7a9d0317375d2561590f0770dd3380ee35507d064862cb44d6f71595b"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/doorOpen_1.ogg",
+     "bytes": 22848,
+     "sha256": "4ab93bab96522d8eb109ff96dc57cb6765deb02448fe14c10472084be5bb2a0b"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/doorOpen_2.ogg",
+     "bytes": 30280,
+     "sha256": "68962fb0458c9bac59dec3adefa9849703c7c89d34712de03dd0075d095e79e9"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/drawKnife1.ogg",
+     "bytes": 11134,
+     "sha256": "276403e72c3b71c47bc24db3083970c23f8e5551ffa78f436f83483c56f3f0bb"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/drawKnife2.ogg",
+     "bytes": 12395,
+     "sha256": "d5df6a4130cbb016f97b4883769a418917b9629cb4c21717030b186e0c73281a"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/drawKnife3.ogg",
+     "bytes": 12726,
+     "sha256": "a11ae62fb1a628425769d11a9de394980ad8909c31f4c9a4316f226963e21caf"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/dropLeather.ogg",
+     "bytes": 11695,
+     "sha256": "097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/footstep00.ogg",
+     "bytes": 9475,
+     "sha256": "6fe61ef1fc3bcf0e253bf2eb64759db6cb69e2fe452f4d88cc597ecf78a3d601"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/footstep01.ogg",
+     "bytes": 9900,
+     "sha256": "313472dba31fd0c855376069fa368bb5a198c27251cc8398ef464578b7047a4c"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/footstep02.ogg",
+     "bytes": 9528,
+     "sha256": "2d9575b7dead6e1217ca113991fc5229e9b6d998ea0726ebbb277e7398ab888f"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/footstep03.ogg",
+     "bytes": 10559,
+     "sha256": "a86756b9af9f370455ab47844239bb07fd1bee7a113068c91f0fcd9b72703fae"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/footstep04.ogg",
+     "bytes": 11303,
+     "sha256": "fd264d72a7cd622b82abde202f4ed09fa7de95d34c36473ee938ce66cdf39830"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/footstep05.ogg",
+     "bytes": 10288,
+     "sha256": "817957e1f95d97fd36870064c41673895575cde17bccb245f50364c86ed10198"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/footstep06.ogg",
+     "bytes": 9885,
+     "sha256": "6cabfe7ae95d227a84066c6e17014ac31cc7c89b14ef51d7877e98352d4a64fb"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/footstep07.ogg",
+     "bytes": 10264,
+     "sha256": "42924cdbf998d5b3db180a339fd74afc94c570d594a536687e337ef1bdfdb346"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/footstep08.ogg",
+     "bytes": 9242,
+     "sha256": "668f14dc1254d0d0f33025e9c7dbcdf2c2f00462ed0e07fb8f099c1d711c1337"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/footstep09.ogg",
+     "bytes": 9356,
+     "sha256": "9324ebb9b2c5bcd078dcb523c6518d38a9f34081069d511602c2efb14ce06ce2"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/handleCoins.ogg",
+     "bytes": 25394,
+     "sha256": "8a91f969e932df709df80ee124d86a51389eed9b67f22e5e716bc2bbf60d8dab"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/handleCoins2.ogg",
+     "bytes": 13094,
+     "sha256": "4b857968d64f9ac9336a10ffac6694d7547e1f01566ad6857b30bc8db3ee6c32"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/handleSmallLeather.ogg",
+     "bytes": 10492,
+     "sha256": "ae3cbf695aa0a8b98b5a80a835be5a3ccbd5446a24db2235cd4c3cd6fc92ed96"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/handleSmallLeather2.ogg",
+     "bytes": 10028,
+     "sha256": "a66f6db5918ad016c28a9f2768f127a7f39b5fa04481e5a3b4e78ebe2a1c282d"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/knifeSlice.ogg",
+     "bytes": 15532,
+     "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/knifeSlice2.ogg",
+     "bytes": 15099,
+     "sha256": "6c2064d0ef988d1ec3d56868e823ea8823a5cac00f2742560052633529407def"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/metalClick.ogg",
+     "bytes": 13615,
+     "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/metalLatch.ogg",
+     "bytes": 10208,
+     "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/metalPot1.ogg",
+     "bytes": 31619,
+     "sha256": "159def979e8e386c2c539f5e99cc30a080eb2dcb6c911fa2e4ccc0785b2522fd"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/metalPot2.ogg",
+     "bytes": 22471,
+     "sha256": "8e1f820d217d380fde10e969d109db34303e3f4d11c3951926eddef813d04ae2"
+    },
+    {
+     "path": "unpacked/RPGsounds_Kenney/OGG/metalPot3.ogg",
+     "bytes": 23142,
+     "sha256": "d306e5b848f6843332d0ca19f8f7dfe5796aeb56d8273902b085df463273f1dc"
+    }
+   ],
+   "models": null,
+   "submitter": "kenney",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:75-cc0-breaking-falling-hit-sfx",
+   "source": "oga",
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 1624406,
+   "downloads": [
+    {
+     "name": "sfx_breaking_and_falling.zip",
+     "bytes": 1624406,
+     "sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451"
+    }
+   ],
+   "counts": {
+    ".ogg": 75
+   },
+   "unpackedBytes": 1788461,
+   "files": [
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_breaking_01.ogg",
+     "bytes": 48222,
+     "sha256": "a714412c46a3409b0de3f10c681f780f534eb81b4b95522ab1f666ec3cbcf900"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_breaking_02.ogg",
+     "bytes": 21954,
+     "sha256": "ca1807a8008c74472042b8e1cc06ad723e00ff80a603879ebd7c2e5ba08573c4"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_breaking_03.ogg",
+     "bytes": 19730,
+     "sha256": "3ad487a133b2d9641c92f8d7041c23f4e342eb6e5f89cdf35348c2486c25f1f1"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_falling_01.ogg",
+     "bytes": 48286,
+     "sha256": "98dd38f5684f635755645aeb8e2cd2fd04e65913b35588a5e9444c351b56e2c2"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_falling_02.ogg",
+     "bytes": 45614,
+     "sha256": "1d4d3def96f410f5af2681357e0dd198502549dbc82637bfdeafbe59ada7d006"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_falling_03.ogg",
+     "bytes": 39014,
+     "sha256": "6eacbca2aa8fb1f67d953ba40a314abea1ab446d61d4232e8d6d54dc97257c8f"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_falling_04.ogg",
+     "bytes": 49591,
+     "sha256": "e6b64465a5f48147dfa9b0ce1d25b8401799acfced320c167c9438790d436048"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_falling_05.ogg",
+     "bytes": 31488,
+     "sha256": "b27b77d60c971c7064496a124b0aa91087fd602186f63ba31fca2e98949871f6"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_falling_06.ogg",
+     "bytes": 27461,
+     "sha256": "9950100a25a6771513d405be0d37e52a50837e12b2865a6c2a9f9622598736a6"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_falling_07.ogg",
+     "bytes": 44299,
+     "sha256": "9f369662ba8d6877740f443f404ed6f3505923c6bf17b2381548c6914054b5bf"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_breaking_01.ogg",
+     "bytes": 27455,
+     "sha256": "438c45398ee77a40d5cc6ffcc59db0cdc709dc6d0521da5e2896b4afc19fcacb"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_breaking_02.ogg",
+     "bytes": 20727,
+     "sha256": "35dcb1dc69338bad745e1cd56c676d04e4afb6687b9aa6d05ba83a255252747b"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_breaking_03.ogg",
+     "bytes": 31276,
+     "sha256": "065edd6caeb5846fa9cddbaeacbabcdea834e7c42182ff98297f2e49f126cc25"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_breaking_04.ogg",
+     "bytes": 32779,
+     "sha256": "b5038806325fa2f336a70cfb72c643d6eaa6e69df084988d4c63d65a0123000c"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_breaking_05.ogg",
+     "bytes": 21425,
+     "sha256": "9e788240282b05f4fd70414b133ab43f9f0c82e36f4879f7eefc9ed062850574"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_breaking_06.ogg",
+     "bytes": 36433,
+     "sha256": "5dad395c21e85d0750be4b1f9c110aeba366ee5da0dadae8c307497e0a4b4c0d"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_falling_01.ogg",
+     "bytes": 20124,
+     "sha256": "444d1d351eada5c0b8849420dd09fcd95024e28fc7423b3f41effd0df1729337"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_falling_02.ogg",
+     "bytes": 39114,
+     "sha256": "27d1c4f6ded6aab19ce3c573139c65ed756719d6e200ca08bd387d499e27e6e0"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_falling_03.ogg",
+     "bytes": 25853,
+     "sha256": "60311be4cc96c38de5d79377a5506977528f6c5830557ea5454003e558fc53f1"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_falling_04.ogg",
+     "bytes": 29033,
+     "sha256": "09c9e3e4b6b3ca5641a820a8709916f7d8ccc66611ac8c2b12f706409a1c2e29"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_hit_01.ogg",
+     "bytes": 11267,
+     "sha256": "eb32d258cb72a304a3571fb0849f4b89c212cf21f434aad304bfb7eacfe9cb49"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_glass_hit_02.ogg",
+     "bytes": 14091,
+     "sha256": "451e56c4c581305c985ad58ca1e6b15cd7562a5ff1b2a49d66a732fec0ca9a0b"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_01.ogg",
+     "bytes": 28246,
+     "sha256": "56c627582671ee7f7910d87dee7a0a77814143e06b430cd10cd9e674ec1990d5"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_02.ogg",
+     "bytes": 30619,
+     "sha256": "a3bd154c391e65947dcd700dfa64b927676253a2e1d229e63443f0ef5f955474"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_03.ogg",
+     "bytes": 19171,
+     "sha256": "91ef5562417a631bdb306d3c70ec7d33a2d418f5266c1488695a993877af21f9"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_04.ogg",
+     "bytes": 16929,
+     "sha256": "7f91945ce8e8337c9be832d2e2b8c0c411723731e2f160b89801554ea6b7fdb9"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_05.ogg",
+     "bytes": 8330,
+     "sha256": "c3e1a46dcf5dc0c15706f3333bfccd0b8d491aa197bc39274a6b5588b3da1ffd"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_06.ogg",
+     "bytes": 16231,
+     "sha256": "25d4a1eb98a413a15618f5d4ea0dcc3358b7ceae90c609c34c6e56c5ab962c58"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_07.ogg",
+     "bytes": 21880,
+     "sha256": "ef0d78e6079b8e66eeded21564f076ee537b8cfa789b140cb0d9d9e10980e04c"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_08.ogg",
+     "bytes": 19704,
+     "sha256": "646d780521b035ad2f9865bf8f389c5ecaf895e373a0c50918a0bfc26002734e"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_09.ogg",
+     "bytes": 10881,
+     "sha256": "0ba19daecc3ba0329520fb1081ac34c9d05ec0dbc047bdd46c6b792742304150"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_10.ogg",
+     "bytes": 13017,
+     "sha256": "d940e43687f3bfd442a3796184b429add4afe6b5ac2e99a568ad2ce5eeb713b8"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_11.ogg",
+     "bytes": 10651,
+     "sha256": "2afec5267c68aeef3ffc20edd9364f20035b51bb61a0a25e0d4f4ce2eb4b381d"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_12.ogg",
+     "bytes": 24811,
+     "sha256": "ce5718e387153d651b8b54c92fdd281bd67a8136b3fad87d7d3bd2b403267969"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_hit_13.ogg",
+     "bytes": 15630,
+     "sha256": "d22c573c32dd637caf531e0863de54e2b0bb7b0d22e555e16e9950e7e1f2fd2b"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_metal_falling_01.ogg",
+     "bytes": 42021,
+     "sha256": "7071a56807c7ccf3aa4becba09abd08df0f3e1c844b1ce47d6975dcdfe49562d"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_metal_falling_02.ogg",
+     "bytes": 31167,
+     "sha256": "e40e73a05a9b1ae7d45e24aa898bf610b32334dae80a5c00abe3e2ce0f7d207a"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_metal_falling_03.ogg",
+     "bytes": 13766,
+     "sha256": "968284eeb6838bd6f41ec721a763d12eab5130b541f120aa1887008b0b1c73ae"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_metal_falling_04.ogg",
+     "bytes": 14609,
+     "sha256": "bfa1a79f6f7f6f9e811d052fa5b6989ddf272243c98673bc107552caff1ed16a"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_metal_falling_05.ogg",
+     "bytes": 17013,
+     "sha256": "476c97d3a5011977a01e3ed2774d1a879cb009879294a013976eb50d4864cb20"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_metal_hit_01.ogg",
+     "bytes": 11820,
+     "sha256": "fcb2e28730c725b794af2e48c784ca933396cf5792f9e24869ed969ae4d888ed"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_metal_hit_02.ogg",
+     "bytes": 23524,
+     "sha256": "e368991507cfb1ad84743fa64289bd8731acd1b8fa256db1612a30cd0c7d2725"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_metal_hit_03.ogg",
+     "bytes": 16778,
+     "sha256": "9ae472059557118675f843f5a0a16eea20331d1d1ee2a60a1b4757580579f00f"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_metal_hit_04.ogg",
+     "bytes": 13131,
+     "sha256": "9888a711535c4474f8599dbb427f591858ecf1a2fd77d1ed86e4234631d82e92"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_metal_hit_05.ogg",
+     "bytes": 15916,
+     "sha256": "393a4e3c38aa1e3144fcc9972f68f25e38d1852e4793bbd9d0d88a467f319b6b"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_metal_hit_06.ogg",
+     "bytes": 18001,
+     "sha256": "f571aff29262c66954900922cd70d1de25e0acd924c5d71c4536137d3659993b"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_misc_01.ogg",
+     "bytes": 23824,
+     "sha256": "db71b0c607b0490b6269d1e2cac2550799d4895f41b187c0312527f3deab8c24"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_misc_02.ogg",
+     "bytes": 28709,
+     "sha256": "8dbed98283390813efde7c3be859ccc5523bcce130ee50774e6e55fe280e8719"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_misc_03.ogg",
+     "bytes": 22266,
+     "sha256": "955f4015607103faabc6f76c6751873ef971ee8eb18917dd6294d8a73394bffb"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_misc_04.ogg",
+     "bytes": 12814,
+     "sha256": "e55447a96cd60338a7b8b937e7bd2330b13e0de10966360fd9d1a1eb5f8d8691"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_misc_05.ogg",
+     "bytes": 13658,
+     "sha256": "ddfc012bf42c40bfb9cf89f7eb3d662085ede0d06d2a6baccd7bd871c1cc946e"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_misc_06.ogg",
+     "bytes": 41746,
+     "sha256": "d3026063e187e19030960be623221b8bb32d70f60f9f63d8d50aa45e49ef6d2a"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_misc_07.ogg",
+     "bytes": 30071,
+     "sha256": "f5a41f199e25cac839f7500441dba176f705c4fd14c9ce3f851d4e09adc71a90"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_breaking_01.ogg",
+     "bytes": 30092,
+     "sha256": "970cac3139e1530009ca87f8ee0dd800dc4da61917a5e62bdc83d475a9bf4da7"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_breaking_02.ogg",
+     "bytes": 45809,
+     "sha256": "3e06b794511f693b6aaca5eee1d47491bab74d814746a68de6c8bf4eec744ccc"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_breaking_03.ogg",
+     "bytes": 26580,
+     "sha256": "a4f7a3ccebff4e8211b6aa146b8ff708bdea1c4e41115ab3b8a0d0c33094d6ee"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_falling_01.ogg",
+     "bytes": 36250,
+     "sha256": "9e58d2d3302c1bad27267cef6a2b3b47bb636f49f77d8e4b986ac81a26e80d7b"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_falling_02.ogg",
+     "bytes": 18412,
+     "sha256": "c8421825c5e08e4bf4ed290232963aeffcf4e179c28d33a6714c5fb9704f799f"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_falling_03.ogg",
+     "bytes": 40966,
+     "sha256": "16080f9bc90924b0e4ede52922529e30e34e72af32a505b39bdfc5ebcbb9248c"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_falling_04.ogg",
+     "bytes": 15560,
+     "sha256": "a60fb182abebc50819d4794adbed365c940219307b713c3224d93b7f384635e9"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_falling_05.ogg",
+     "bytes": 19534,
+     "sha256": "5ccb5d99ae33341d9f80fe760174182f0d2d98477b8340ee51d3f7de31279693"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_falling_06.ogg",
+     "bytes": 12935,
+     "sha256": "73142e5b167bc8c3660f13e1282926139b52647af0305d0934f7c96aef7d8e75"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_falling_07.ogg",
+     "bytes": 17452,
+     "sha256": "66a659f0082ab3a282804a3ce5c42f096d41706fff1fa24a5328905fe41883fc"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_falling_08.ogg",
+     "bytes": 19708,
+     "sha256": "bb0f1bc082d00921eb08418eb7db4ce20ecadc4b0e4b58421e51f12b9dcbc2cb"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_falling_09.ogg",
+     "bytes": 30700,
+     "sha256": "3a85c1110c4c67837270ad78b8679a8afb48a1bad3ee6351ef4e360f28fa6096"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_rock_hit_01.ogg",
+     "bytes": 7792,
+     "sha256": "a9c0d7e562bdcc7619bb100206305ac2300f9bb7e4533bdfbae46da4289fe994"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_wood_breaking_01.ogg",
+     "bytes": 13577,
+     "sha256": "24e84b95c0fc94a1a5fb9e04edcdabbbfed987e787fcbd9c55c4651ced5c37f8"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_wood_breaking_02.ogg",
+     "bytes": 13262,
+     "sha256": "6ff0b54f0efd9e0c87b6bfb0870b79f2d4328080c70da6824110460fcc1872c2"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_wood_breaking_03.ogg",
+     "bytes": 17119,
+     "sha256": "0d230f703fe558b61e93cbd4d7cc6ebb5b73e752bcdd13f5c4347c013b405ca7"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_wood_breaking_04.ogg",
+     "bytes": 17223,
+     "sha256": "11b697d90021f7e1639bb26c61465aa9bc03838a7b605d917a638dd92ee40ce8"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_wood_falling_01.ogg",
+     "bytes": 33543,
+     "sha256": "36e5d8905268c641c3d391c10f0297b9c46ba30d3b551e24d59eafcf33643a10"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_wood_falling_02.ogg",
+     "bytes": 19812,
+     "sha256": "8f72d144e2cd9058ee8e81ff6f27f936e5d33008b3580d6b6c02d58fa4268a59"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_wood_hit_01.ogg",
+     "bytes": 11603,
+     "sha256": "841caeb101eeaebcb88afed9cd64db0de1b00c7f3b06835daefaabc95b970337"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_wood_hit_02.ogg",
+     "bytes": 13514,
+     "sha256": "16851c45e3d7add9f7ff8fe18d7b43e2d7d368b9bd1260d198127851b17af6d7"
+    },
+    {
+     "path": "unpacked/sfx_breaking_and_falling/bfh1_wood_hit_03.ogg",
+     "bytes": 14848,
+     "sha256": "3b9f304e4de3a54624cfa9e2b2326cfe4c202d3e368dd899e7dacb0d0be78f57"
+    }
+   ],
+   "models": null,
+   "submitter": "rubberduck",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:breaking-rock",
+   "source": "oga",
+   "title": "Breaking Rock",
+   "author": "themightyglider",
+   "url": "https://opengameart.org/content/breaking-rock",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 8852,
+   "downloads": [
+    {
+     "name": "rock_break_0.ogg",
+     "bytes": 8852,
+     "sha256": "b645f35d21194e7855dd4a5405b1e8e6bec070731b92df6abcb202676b8e9f2e"
+    }
+   ],
+   "counts": {
+    ".ogg": 1
+   },
+   "unpackedBytes": 8852,
+   "files": [
+    {
+     "path": "rock_break_0.ogg",
+     "bytes": 8852,
+     "sha256": "b645f35d21194e7855dd4a5405b1e8e6bec070731b92df6abcb202676b8e9f2e"
+    }
+   ],
+   "models": null,
+   "submitter": "themightyglider",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:cave-in",
+   "source": "oga",
+   "title": "Cave In",
+   "author": "StarNinjas",
+   "url": "https://opengameart.org/content/cave-in",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 33161,
+   "downloads": [
+    {
+     "name": "cave_in_-_starninjas_0.ogg",
+     "bytes": 33161,
+     "sha256": "345472d1ebf1517018463b9e314b9d99290881d587e543e7bb08219eb3a007b8"
+    }
+   ],
+   "counts": {
+    ".ogg": 1
+   },
+   "unpackedBytes": 33161,
+   "files": [
+    {
+     "path": "cave_in_-_starninjas_0.ogg",
+     "bytes": 33161,
+     "sha256": "345472d1ebf1517018463b9e314b9d99290881d587e543e7bb08219eb3a007b8"
+    }
+   ],
+   "models": null,
+   "submitter": "starninjas",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:chunky-explosion",
+   "source": "oga",
+   "title": "Chunky Explosion",
+   "author": "Joth",
+   "url": "https://opengameart.org/content/chunky-explosion",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 116422,
+   "downloads": [
+    {
+     "name": "Chunky_Explosion.mp3",
+     "bytes": 116422,
+     "sha256": "4de53bffac187e59d3f5b43096df2f8fcb4160076b65b71a67074947950e025f"
+    }
+   ],
+   "counts": {
+    ".mp3": 1
+   },
+   "unpackedBytes": 116422,
+   "files": [
+    {
+     "path": "Chunky_Explosion.mp3",
+     "bytes": 116422,
+     "sha256": "4de53bffac187e59d3f5b43096df2f8fcb4160076b65b71a67074947950e025f"
+    }
+   ],
+   "models": null,
+   "submitter": "joth",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:different-steps-on-wood-stone-leaves-gravel-and-mud",
+   "source": "oga",
+   "title": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "TinyWorlds",
+   "url": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 77711,
+   "downloads": [
+    {
+     "name": "_kdd_DifferentSteps_0.zip",
+     "bytes": 77711,
+     "sha256": "987d072b7deaa65177e005ddd8185f2351be7c9a76cd7575dea560549c39b33b"
+    }
+   ],
+   "counts": {
+    ".ogg": 8
+   },
+   "unpackedBytes": 90998,
+   "files": [
+    {
+     "path": "unpacked/_kdd_DifferentSteps_0/gravel.ogg",
+     "bytes": 21087,
+     "sha256": "34e6057ec1581b5cb8802e4942952b00b1dac235bfcb0ed8cff0ceb15a3ebbbf"
+    },
+    {
+     "path": "unpacked/_kdd_DifferentSteps_0/leaves01.ogg",
+     "bytes": 11761,
+     "sha256": "93b3bbcd06380eec54335d1869924db6ff2cc6c1cb103502133d78484c5ca836"
+    },
+    {
+     "path": "unpacked/_kdd_DifferentSteps_0/leaves02.ogg",
+     "bytes": 11823,
+     "sha256": "477c35bfd3f740915b24f93cb66364523217692d2749057f9b8be162eb8209f4"
+    },
+    {
+     "path": "unpacked/_kdd_DifferentSteps_0/mud02.ogg",
+     "bytes": 9925,
+     "sha256": "354682c2cb340cd787d892d31beb87c45dda94ca6e8363b16828ab2f1d129b82"
+    },
+    {
+     "path": "unpacked/_kdd_DifferentSteps_0/stone01.ogg",
+     "bytes": 9329,
+     "sha256": "99b04d784eb6b531777a64fb0e319f104eb7cdd6b625c1fac68f511605930a2c"
+    },
+    {
+     "path": "unpacked/_kdd_DifferentSteps_0/wood01.ogg",
+     "bytes": 8569,
+     "sha256": "482d97c5e1e6eb7b239be46f25d093ebebb94cefb56eedb04807b6a5dc68e972"
+    },
+    {
+     "path": "unpacked/_kdd_DifferentSteps_0/wood02.ogg",
+     "bytes": 8672,
+     "sha256": "588bb121bd3db005b4c2a5b55c1cf39b8ec620f820c2123ac1f62748d132dac2"
+    },
+    {
+     "path": "unpacked/_kdd_DifferentSteps_0/wood03.ogg",
+     "bytes": 9832,
+     "sha256": "9b677c284389163f132b94e1323ea713a4c7ac9d5fba849cf7cbf8b53a1627e2"
+    }
+   ],
+   "models": null,
+   "submitter": "tinyworlds",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:dull-explosion",
+   "source": "oga",
+   "title": "Dull explosion",
+   "author": "qubodup",
+   "url": "https://opengameart.org/content/dull-explosion",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 59673,
+   "downloads": [
+    {
+     "name": "explosion_dull.flac",
+     "bytes": 59673,
+     "sha256": "a463ff6b4cc37321f646ddbe9ff326aef244dea33d3951bc2a833a27cc611bf9"
+    }
+   ],
+   "counts": {
+    ".flac": 1
+   },
+   "unpackedBytes": 59673,
+   "files": [
+    {
+     "path": "explosion_dull.flac",
+     "bytes": 59673,
+     "sha256": "a463ff6b4cc37321f646ddbe9ff326aef244dea33d3951bc2a833a27cc611bf9"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:explosion-0",
+   "source": "oga",
+   "title": "Explosion",
+   "author": "TinyWorlds",
+   "url": "https://opengameart.org/content/explosion-0",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 86796,
+   "downloads": [
+    {
+     "name": "explosion.wav",
+     "bytes": 86796,
+     "sha256": "df2594dcef5cf8f8f9b131828224fc47c9e3fdaf677bd9211d1b372dfde47177"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 86796,
+   "files": [
+    {
+     "path": "explosion.wav",
+     "bytes": 86796,
+     "sha256": "df2594dcef5cf8f8f9b131828224fc47c9e3fdaf677bd9211d1b372dfde47177"
+    }
+   ],
+   "models": null,
+   "submitter": "tinyworlds",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:explosion-somewhere-far",
+   "source": "oga",
+   "title": "Explosion somewhere far",
+   "author": "pauliuw",
+   "url": "https://opengameart.org/content/explosion-somewhere-far",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 122304,
+   "downloads": [
+    {
+     "name": "explosion_somewhere_far.mp3",
+     "bytes": 122304,
+     "sha256": "43ad87bd003fb82d1b5b822e4689a6529e61ffe9842b0e9e390ba6fb3a168a9c"
+    }
+   ],
+   "counts": {
+    ".mp3": 1
+   },
+   "unpackedBytes": 122304,
+   "files": [
+    {
+     "path": "explosion_somewhere_far.mp3",
+     "bytes": 122304,
+     "sha256": "43ad87bd003fb82d1b5b822e4689a6529e61ffe9842b0e9e390ba6fb3a168a9c"
+    }
+   ],
+   "models": null,
+   "submitter": "pauliuw",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:fireplace-sound-loop",
+   "source": "oga",
+   "title": "Fireplace Sound loop",
+   "author": "PagDev",
+   "url": "https://opengameart.org/content/fireplace-sound-loop",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 10324410,
+   "downloads": [
+    {
+     "name": "fire.wav",
+     "bytes": 10324410,
+     "sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 10324410,
+   "files": [
+    {
+     "path": "fire.wav",
+     "bytes": 10324410,
+     "sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330"
+    }
+   ],
+   "models": null,
+   "submitter": "pagdev",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:glass-break",
+   "source": "oga",
+   "title": "Glass Break",
+   "author": "Till Behrend",
+   "url": "https://opengameart.org/content/glass-break",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 230924,
+   "downloads": [
+    {
+     "name": "glass_breaking.wav",
+     "bytes": 230924,
+     "sha256": "37d29069c885afe3f7ca639293fa679fb6511a6a1e54316f0e403e4493f502b3"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 230924,
+   "files": [
+    {
+     "path": "glass_breaking.wav",
+     "bytes": 230924,
+     "sha256": "37d29069c885afe3f7ca639293fa679fb6511a6a1e54316f0e403e4493f502b3"
+    }
+   ],
+   "models": null,
+   "submitter": "tinyworlds",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:impact",
+   "source": "oga",
+   "title": "Impact",
+   "author": "qubodup",
+   "url": "https://opengameart.org/content/impact",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "Impact by Iwan 'qubodup' Gabovitch http://opengameart.org/users/qubodup",
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 130980,
+   "downloads": [
+    {
+     "name": "qubodupImpact.7z",
+     "bytes": 130980,
+     "sha256": "98d72b55d6f78a32072439ed4d052fc43fdd80b8b409d18a9bb3150fc2ccd97b"
+    }
+   ],
+   "counts": {
+    ".flac": 5,
+    ".ogg": 5
+   },
+   "unpackedBytes": 147768,
+   "files": [
+    {
+     "path": "unpacked/qubodupImpact/qubodupImpact/qubodupImpactMeat01.flac",
+     "bytes": 26828,
+     "sha256": "366c9a37e90a19980ef8f2dec02bbf964ed02d0b683ee6f5472b354a50e7ee0e"
+    },
+    {
+     "path": "unpacked/qubodupImpact/qubodupImpact/qubodupImpactMeat01.ogg",
+     "bytes": 9939,
+     "sha256": "1a3ef408f784204053bc1606c39bcad9dacce4bfb30f30980d0ba51ef1ca1379"
+    },
+    {
+     "path": "unpacked/qubodupImpact/qubodupImpact/qubodupImpactMeat02.flac",
+     "bytes": 26695,
+     "sha256": "c97ec34ab509cff9c43d8a5a43306e500ba235d9cc3d6be021cbc7b25218b3fe"
+    },
+    {
+     "path": "unpacked/qubodupImpact/qubodupImpact/qubodupImpactMeat02.ogg",
+     "bytes": 9750,
+     "sha256": "44fb337b317e95c32531be17173b5a533e1513a80d5f889b477770a65fbc6b5e"
+    },
+    {
+     "path": "unpacked/qubodupImpact/qubodupImpact/qubodupImpactMetal.flac",
+     "bytes": 18147,
+     "sha256": "ec8711b7779df95b127091cb74142a82d196a398afd7bd6ac68d7dafc8867c03"
+    },
+    {
+     "path": "unpacked/qubodupImpact/qubodupImpact/qubodupImpactMetal.ogg",
+     "bytes": 7518,
+     "sha256": "a76a4dd2ac5bf8df841a9af3c21fc55623900757556a64c2ff9804a70cd46786"
+    },
+    {
+     "path": "unpacked/qubodupImpact/qubodupImpact/qubodupImpactStone.flac",
+     "bytes": 15696,
+     "sha256": "c882a6cff88a297099928a0c46e7146b311342d14319a17eca9c19719d5b237d"
+    },
+    {
+     "path": "unpacked/qubodupImpact/qubodupImpact/qubodupImpactStone.ogg",
+     "bytes": 7854,
+     "sha256": "d4d9026b983bfbe2fb54c6d767777d2ab63fced846d3529212350ced10c9aa9b"
+    },
+    {
+     "path": "unpacked/qubodupImpact/qubodupImpact/qubodupImpactWood.flac",
+     "bytes": 17726,
+     "sha256": "3b312120c5e16c83beb660902dd829f7dfa95a87caec35b5afcff722c6b19a12"
+    },
+    {
+     "path": "unpacked/qubodupImpact/qubodupImpact/qubodupImpactWood.ogg",
+     "bytes": 7615,
+     "sha256": "58aae44cb6edfe78d72a1854c83786fc8084ca87c6603d44905773e812cb101a"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:metal-impact-sounds",
+   "source": "oga",
+   "title": "Metal Impact Sounds",
+   "author": "BMacZero",
+   "url": "https://opengameart.org/content/metal-impact-sounds",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 414004,
+   "downloads": [
+    {
+     "name": "bing1.wav",
+     "bytes": 63532,
+     "sha256": "d14941ce27e6b409e0cd941eaad7201d613070a4c3eb9c3627fec4cf3ae686e4"
+    },
+    {
+     "name": "bong1.wav",
+     "bytes": 186412,
+     "sha256": "a6558d186f2843aefa212d567963b0ad79a6f78614bcf650f519620fc1549a6d"
+    },
+    {
+     "name": "clink1_0.wav",
+     "bytes": 27692,
+     "sha256": "0d439cd2b1f36f501b94c39661e39f91d160affe25c79f77dff7a2cd0ed7eadd"
+    },
+    {
+     "name": "clink2.wav",
+     "bytes": 22572,
+     "sha256": "ecbf5a221f2aff32376b8584eea875d0b7d9963d22f6c16e237f5e7b63f51dc2"
+    },
+    {
+     "name": "clink3.wav",
+     "bytes": 25644,
+     "sha256": "dd07516e51e9092efc36d13668de7d29d096955a437894cedeb5064933e2650f"
+    },
+    {
+     "name": "thud2.wav",
+     "bytes": 51244,
+     "sha256": "5fb5c1b37a95cb6716d0bb529a0b9fe1ae9f3e2228b8f30c5c3dcbb1b570a3af"
+    },
+    {
+     "name": "thud3.wav",
+     "bytes": 36908,
+     "sha256": "3aa636679ffdc9602d27655ca59a7c7342ae137b68e54c61aad0fb3c414506ca"
+    }
+   ],
+   "counts": {
+    ".wav": 7
+   },
+   "unpackedBytes": 414004,
+   "files": [
+    {
+     "path": "bing1.wav",
+     "bytes": 63532,
+     "sha256": "d14941ce27e6b409e0cd941eaad7201d613070a4c3eb9c3627fec4cf3ae686e4"
+    },
+    {
+     "path": "bong1.wav",
+     "bytes": 186412,
+     "sha256": "a6558d186f2843aefa212d567963b0ad79a6f78614bcf650f519620fc1549a6d"
+    },
+    {
+     "path": "clink1_0.wav",
+     "bytes": 27692,
+     "sha256": "0d439cd2b1f36f501b94c39661e39f91d160affe25c79f77dff7a2cd0ed7eadd"
+    },
+    {
+     "path": "clink2.wav",
+     "bytes": 22572,
+     "sha256": "ecbf5a221f2aff32376b8584eea875d0b7d9963d22f6c16e237f5e7b63f51dc2"
+    },
+    {
+     "path": "clink3.wav",
+     "bytes": 25644,
+     "sha256": "dd07516e51e9092efc36d13668de7d29d096955a437894cedeb5064933e2650f"
+    },
+    {
+     "path": "thud2.wav",
+     "bytes": 51244,
+     "sha256": "5fb5c1b37a95cb6716d0bb529a0b9fe1ae9f3e2228b8f30c5c3dcbb1b570a3af"
+    },
+    {
+     "path": "thud3.wav",
+     "bytes": 36908,
+     "sha256": "3aa636679ffdc9602d27655ca59a7c7342ae137b68e54c61aad0fb3c414506ca"
+    }
+   ],
+   "models": null,
+   "submitter": "bmaczero",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:muffled-distant-explosion",
+   "source": "oga",
+   "title": "Muffled Distant Explosion",
+   "author": "NenadSimic",
+   "url": "https://opengameart.org/content/muffled-distant-explosion",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 907518,
+   "downloads": [
+    {
+     "name": "NenadSimic_-_Muffled_Distant_Explosion.wav",
+     "bytes": 907518,
+     "sha256": "13a0bf75af94ec6d332bc71cba489b573466e05c4b17288158b3d683b41de39f"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 907518,
+   "files": [
+    {
+     "path": "NenadSimic_-_Muffled_Distant_Explosion.wav",
+     "bytes": 907518,
+     "sha256": "13a0bf75af94ec6d332bc71cba489b573466e05c4b17288158b3d683b41de39f"
+    }
+   ],
+   "models": null,
+   "submitter": "nenadsimic",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:tree-chop-fall-thud",
+   "source": "oga",
+   "title": "tree chop fall thud",
+   "author": "kheetor",
+   "url": "https://opengameart.org/content/tree-chop-fall-thud",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 194760,
+   "downloads": [
+    {
+     "name": "chop-tree-fall.ogg",
+     "bytes": 194760,
+     "sha256": "21842dd004b46315a5d52be80997773421d8b1d3a0d473ddbcad388efd93b33a"
+    }
+   ],
+   "counts": {
+    ".ogg": 1
+   },
+   "unpackedBytes": 194760,
+   "files": [
+    {
+     "path": "chop-tree-fall.ogg",
+     "bytes": 194760,
+     "sha256": "21842dd004b46315a5d52be80997773421d8b1d3a0d473ddbcad388efd93b33a"
+    }
+   ],
+   "models": null,
+   "submitter": "kheetor",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:wood-and-metal-sound-effects-volume-2",
+   "source": "oga",
+   "title": "Wood and Metal Sound Effects: Volume 2",
+   "author": "Ogrebane",
+   "url": "https://opengameart.org/content/wood-and-metal-sound-effects-volume-2",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 1228961,
+   "downloads": [
+    {
+     "name": "wood_and_metal_vol.2_0.zip",
+     "bytes": 1228961,
+     "sha256": "91fd8fdac3d4f900223b96595e48610a6f3934c05cfa2bf5a4c9030f43a6f985"
+    }
+   ],
+   "counts": {
+    ".aif": 52
+   },
+   "unpackedBytes": 2622844,
+   "files": [
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._metal1.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._metal2.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._metal3.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._metal4.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._metal5.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._metal6.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._metal7.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._metal8.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._metal9.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood1.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood10.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood11.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood12.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood13.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood14.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood15.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood16.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood17.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood2.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood3.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood4.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood5.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood6.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood7.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood8.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/__MACOSX/wood_and_metal_vol.2/._wood9.aif",
+     "bytes": 82,
+     "sha256": "af51f623f6ac4a428971d5b01d86f958ca5a91b01016f5bf6ffc0b7ffa204b5e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/metal1.aif",
+     "bytes": 88902,
+     "sha256": "970b970d73d4233e6cabe4e825f7a210d9223227616ee37374e0169ca602a0ed"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/metal2.aif",
+     "bytes": 88902,
+     "sha256": "d8c88e5263c73223ce319a08c5a1cc45e01477a48dd60ef23cd3fb551008797a"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/metal3.aif",
+     "bytes": 88902,
+     "sha256": "8f6fdd0960671e4215fbfe71a73104d2dc73fc0d4c7f05b706a2c119965a5373"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/metal4.aif",
+     "bytes": 88902,
+     "sha256": "9a55c183217e33ad41046dcfd819ec7588371dbcfeb1720486dfbc9e800ce9da"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/metal5.aif",
+     "bytes": 88902,
+     "sha256": "dc7cc2b8f473baf97d0d0175e3b5062e57e3688c7a32edac3e8fea1e1fa67385"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/metal6.aif",
+     "bytes": 88902,
+     "sha256": "137d9fb69f1e0e6e77534dc5d2511bea1b4207ed91f5ce1ab0308a78b56b0978"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/metal7.aif",
+     "bytes": 88902,
+     "sha256": "41842ad43d2c41bd444a230c5ce3671ee9216a235e163806ca60fa4293da17ee"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/metal8.aif",
+     "bytes": 88902,
+     "sha256": "6f365841f7cec21dec45779d8271d5311cd2233ad856a34f9661747dbb9f8749"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/metal9.aif",
+     "bytes": 88902,
+     "sha256": "7d8f0d5282efa8f98875033a087906d4ccd3c0d02608280c3a796a992dc283a7"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood1.aif",
+     "bytes": 88902,
+     "sha256": "a4d995635e7971c07e0c656213509ff36bf0c66d6ee707217c2974dcb12931a4"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood10.aif",
+     "bytes": 110992,
+     "sha256": "0fb267034f211e89eb36ecff44ae1a90a6f4904e6d225140ff0e3fb1c71d964b"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood11.aif",
+     "bytes": 110992,
+     "sha256": "9b267cd656d531eba45d268aa240bbfb82723ea7f4705af662d42723d721fd88"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood12.aif",
+     "bytes": 110992,
+     "sha256": "32f86add32619fd48c605e439f6165c74aff5f56cfe5116415a8637109a25164"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood13.aif",
+     "bytes": 110992,
+     "sha256": "1c4cab0a4a17c5696ee0acb152caf845f313c51ca1e6169ed6bc90e829f7459e"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood14.aif",
+     "bytes": 110992,
+     "sha256": "8766d0131ea079335bf169e9d3a9bb9161ec75962b69a4aeef78c69c84668a57"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood15.aif",
+     "bytes": 110992,
+     "sha256": "17edd97bf437a72ef6305c239ee3cbabe550504e9db214c8efed25a9dc031f27"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood16.aif",
+     "bytes": 110992,
+     "sha256": "ae4c2d5a531a194aed74065e24371f354f9b792906c43980497a9ff0fd4ba094"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood17.aif",
+     "bytes": 110992,
+     "sha256": "a82f02969cb0ae291a113a45e83540b62148c453829847f7ce6ad6822173c3df"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood2.aif",
+     "bytes": 88902,
+     "sha256": "c412de8b8f45f3709eced16d87e16be9332672239c8c8bfd209c79dcbe1d7907"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood3.aif",
+     "bytes": 88902,
+     "sha256": "9976bc5b8277fa9bdf0c1d73312ba78888cc1c296592cd18f03c18bef1373e4c"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood4.aif",
+     "bytes": 110992,
+     "sha256": "76452277288a61fdc02cde2792d10649545cd86b0026ebb2d11af44ae54aa462"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood5.aif",
+     "bytes": 110992,
+     "sha256": "7c93beb6b75ade4d6eb1e0503d28b43f4d035e5f162c803b4dfe1ea40308f985"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood6.aif",
+     "bytes": 110992,
+     "sha256": "90e3fcdcdc74f0435f0514a769d2d467544c4386a44dc7d5ffee59a0f90dd221"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood7.aif",
+     "bytes": 110992,
+     "sha256": "549cf8562b9ea0019c35e60fb222057323176fe4df224860f352b60c5521abdd"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood8.aif",
+     "bytes": 110992,
+     "sha256": "055f479c5fe9fa5baf4f2ca6c7dac3ab1f97730594f7e5ca5082650150c91862"
+    },
+    {
+     "path": "unpacked/wood_and_metal_vol.2_0/wood_and_metal_vol.2/wood9.aif",
+     "bytes": 110992,
+     "sha256": "51d16b27bc9fdc5e82548f81da44b75d31d32dd60eaf5c7980b796a5ecb08a55"
+    }
+   ],
+   "models": null,
+   "submitter": "ogrebane",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "public/audio/world/bank.mp3"
+   ]
+  },
+  {
    "id": "polyhaven:aerial_rocks_02",
    "source": "polyhaven",
    "title": "Aerial Rocks 02",
@@ -5607,7 +9622,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "natural light, outdoor, nature, low contrast, partly cloudy, sunrise-sunset, skies, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:blue_metal_plate",
@@ -5692,7 +9708,93 @@
     2500
    ],
    "category": "metal, industrial",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/paint_plate/, apps/game-client/public/assets/textures/paint_plate/512/"
+  },
+  {
+   "id": "polyhaven:brick_gravel",
+   "source": "polyhaven",
+   "title": "Brick Gravel",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/brick_gravel",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 5820428,
+   "downloads": [
+    {
+     "name": "brick_gravel_1k.gltf",
+     "bytes": 2782,
+     "sha256": "be6c79116ef8b958ea7fc2195b9b980b12e41aef3bb10249a425383ea1cfac27"
+    },
+    {
+     "name": "textures/brick_gravel_nor_gl_1k.jpg",
+     "bytes": 1402835,
+     "sha256": "0c47d7cc8480820e90c0bc411fcf6b660fb4ca04fbd6e40871c00373a75ecf4f"
+    },
+    {
+     "name": "textures/brick_gravel_diff_1k.jpg",
+     "bytes": 1004459,
+     "sha256": "80deb3023ec0536972fea198a321c3cb86f08ee948008560523a8a499481a16e"
+    },
+    {
+     "name": "textures/brick_gravel_arm_1k.jpg",
+     "bytes": 1040828,
+     "sha256": "6d62a9e90a17215678c3f55a3abcff435a9285b4aedc7cc22e30a1e11e03ea59"
+    },
+    {
+     "name": "brick_gravel.bin",
+     "bytes": 2369524,
+     "sha256": "babfbb68544bcab684d437c97bd1ff6492396370ab899e9b4ee5aedc084515c3"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5820428,
+   "files": [
+    {
+     "path": "brick_gravel_1k.gltf",
+     "bytes": 2782,
+     "sha256": "be6c79116ef8b958ea7fc2195b9b980b12e41aef3bb10249a425383ea1cfac27"
+    },
+    {
+     "path": "textures/brick_gravel_arm_1k.jpg",
+     "bytes": 1040828,
+     "sha256": "6d62a9e90a17215678c3f55a3abcff435a9285b4aedc7cc22e30a1e11e03ea59"
+    },
+    {
+     "path": "textures/brick_gravel_diff_1k.jpg",
+     "bytes": 1004459,
+     "sha256": "80deb3023ec0536972fea198a321c3cb86f08ee948008560523a8a499481a16e"
+    },
+    {
+     "path": "textures/brick_gravel_nor_gl_1k.jpg",
+     "bytes": 1402835,
+     "sha256": "0c47d7cc8480820e90c0bc411fcf6b660fb4ca04fbd6e40871c00373a75ecf4f"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "outdoor, gravel, brick",
+   "status": "rejected",
+   "reason": "Angesehen: passt weder als Bruchfläche noch als Schutt zum Bild"
   },
   {
    "id": "polyhaven:citrus_orchard_road_puresky",
@@ -5721,7 +9823,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, natural light, nature, partly cloudy, sunrise-sunset, skies, low contrast, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:clean_asphalt",
@@ -5805,7 +9908,8 @@
     2099.9999046325684
    ],
    "category": "floor, asphalt",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/asphalt/, apps/game-client/public/assets/textures/asphalt/512/"
   },
   {
    "id": "polyhaven:coast_sand_01",
@@ -5891,6 +9995,95 @@
    "category": "outdoor, terrain, sand, natural, aerial, collection: smugglers_cove, collection: verdant_trail",
    "status": "integrated",
    "usedAs": "terrain splat layer (diffuse only) on Meridian Island: apps/game-client/public/assets/textures/terrain/"
+  },
+  {
+   "id": "polyhaven:concrete_debris",
+   "source": "polyhaven",
+   "title": "Concrete Debris",
+   "author": "Amal Kumar",
+   "url": "https://polyhaven.com/a/concrete_debris",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 5643141,
+   "downloads": [
+    {
+     "name": "concrete_debris_1k.gltf",
+     "bytes": 2805,
+     "sha256": "e3718b9b62ce312fea94ac10ecabc0584154af79b2329701c55c60959e2ce927"
+    },
+    {
+     "name": "textures/concrete_debris_arm_1k.jpg",
+     "bytes": 996477,
+     "sha256": "c1cb50cfa95bc56b71a50a6e745698924405ef4968d615cab415a5317e683e36"
+    },
+    {
+     "name": "concrete_debris.bin",
+     "bytes": 2369300,
+     "sha256": "a34542be139a8ce055768a6e42932b299d2ce279a814275788b470d42212eeb9"
+    },
+    {
+     "name": "textures/concrete_debris_diff_1k.jpg",
+     "bytes": 811730,
+     "sha256": "5d30b24d4e01a784f521f0f78486e41e94bd2397a2743dacec543494852954f9"
+    },
+    {
+     "name": "textures/concrete_debris_nor_gl_1k.jpg",
+     "bytes": 1462829,
+     "sha256": "39cdf70225f4f09780af88b6ab0637c4346f429ae3db2ce900a158041ddfdceb"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5643141,
+   "files": [
+    {
+     "path": "concrete_debris_1k.gltf",
+     "bytes": 2805,
+     "sha256": "e3718b9b62ce312fea94ac10ecabc0584154af79b2329701c55c60959e2ce927"
+    },
+    {
+     "path": "textures/concrete_debris_arm_1k.jpg",
+     "bytes": 996477,
+     "sha256": "c1cb50cfa95bc56b71a50a6e745698924405ef4968d615cab415a5317e683e36"
+    },
+    {
+     "path": "textures/concrete_debris_diff_1k.jpg",
+     "bytes": 811730,
+     "sha256": "5d30b24d4e01a784f521f0f78486e41e94bd2397a2743dacec543494852954f9"
+    },
+    {
+     "path": "textures/concrete_debris_nor_gl_1k.jpg",
+     "bytes": 1462829,
+     "sha256": "39cdf70225f4f09780af88b6ab0637c4346f429ae3db2ce900a158041ddfdceb"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "man made, plaster-concrete, concrete, plaster",
+   "status": "integrated",
+   "reason": "Bruchflächen und Schutthaufen der Zerstörung",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/core_concrete"
+   ],
+   "usedAs": "apps/game-client/public/assets/textures/core_concrete/, apps/game-client/public/assets/textures/core_concrete/512/"
   },
   {
    "id": "polyhaven:concrete_floor_02",
@@ -6076,7 +10269,8 @@
     1999.9996423721313
    ],
    "category": "floor, man made, concrete, plaster-concrete",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/concrete/, apps/game-client/public/assets/textures/concrete/512/"
   },
   {
    "id": "polyhaven:concrete_wall_003",
@@ -6258,7 +10452,8 @@
     2710.0000381469727
    ],
    "category": "outdoor, man made, wall, plaster-concrete, concrete, plaster",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/concrete_wall/, apps/game-client/public/assets/textures/concrete_wall/512/"
   },
   {
    "id": "polyhaven:container_side",
@@ -6342,7 +10537,8 @@
     1939.9999380111694
    ],
    "category": "man made, metal",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/paint_container/, apps/game-client/public/assets/textures/paint_container/512/"
   },
   {
    "id": "polyhaven:corrugated_iron_02",
@@ -6443,7 +10639,8 @@
    "reason": "Scan for the 'corrugated' map material (2.7 m repeat)",
    "usedIn": [
     "apps/game-client/public/assets/textures/corrugated/"
-   ]
+   ],
+   "usedAs": "apps/game-client/public/assets/textures/corrugated/, apps/game-client/public/assets/textures/corrugated/512/"
   },
   {
    "id": "polyhaven:dirty_carpet",
@@ -6560,7 +10757,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, skies, partly cloudy, nature, natural light, low contrast, sunrise-sunset, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:factory_wall",
@@ -6644,7 +10842,8 @@
     3000
    ],
    "category": "metal, outdoor, wall, clean, roofing, man made",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/paint_ribbed/, apps/game-client/public/assets/textures/paint_ribbed/512/"
   },
   {
    "id": "polyhaven:farm_field_puresky",
@@ -6673,7 +10872,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "natural light, outdoor, nature, partly cloudy, low contrast, midday, skies, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:floor_tiles_06",
@@ -6845,7 +11045,8 @@
     3150.0000953674316
    ],
    "category": "outdoor, natural, terrain, rock, collection: pine_forest, collection: verdant_trail",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/gravel/, apps/game-client/public/assets/textures/gravel/512/"
   },
   {
    "id": "polyhaven:forrest_ground_01",
@@ -7014,7 +11215,93 @@
     1000
    ],
    "category": "metal, outdoor, indoor, man made, dirty",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/paint_smooth/, apps/game-client/public/assets/textures/paint_smooth/512/"
+  },
+  {
+   "id": "polyhaven:hacked_concrete",
+   "source": "polyhaven",
+   "title": "Hacked Concrete",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/hacked_concrete",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 4843712,
+   "downloads": [
+    {
+     "name": "hacked_concrete_1k.gltf",
+     "bytes": 2806,
+     "sha256": "d36e03815bcc396c0d469ff6092e7766b084856858a147a2b7204aad2de9b2a3"
+    },
+    {
+     "name": "textures/hacked_concrete_nor_gl_1k.jpg",
+     "bytes": 734129,
+     "sha256": "0fd36a211c829d09bfa454fceaf3a23edd88cdf0644ea2ed04139191108af640"
+    },
+    {
+     "name": "textures/hacked_concrete_diff_1k.jpg",
+     "bytes": 761918,
+     "sha256": "02636270e77f3bc373e46e709878414a87de6c0193ad7cb2a3176c67888e74b2"
+    },
+    {
+     "name": "textures/hacked_concrete_arm_1k.jpg",
+     "bytes": 975079,
+     "sha256": "106da8e997928a58ba7ca58081f65ccc4e636dd818efcc5f6f95241c0d4b8b8b"
+    },
+    {
+     "name": "hacked_concrete.bin",
+     "bytes": 2369780,
+     "sha256": "06cdb7006b0bb25594c267032084b34282e9e7ade6cee82d334474e3e39797ae"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4843712,
+   "files": [
+    {
+     "path": "hacked_concrete_1k.gltf",
+     "bytes": 2806,
+     "sha256": "d36e03815bcc396c0d469ff6092e7766b084856858a147a2b7204aad2de9b2a3"
+    },
+    {
+     "path": "textures/hacked_concrete_arm_1k.jpg",
+     "bytes": 975079,
+     "sha256": "106da8e997928a58ba7ca58081f65ccc4e636dd818efcc5f6f95241c0d4b8b8b"
+    },
+    {
+     "path": "textures/hacked_concrete_diff_1k.jpg",
+     "bytes": 761918,
+     "sha256": "02636270e77f3bc373e46e709878414a87de6c0193ad7cb2a3176c67888e74b2"
+    },
+    {
+     "path": "textures/hacked_concrete_nor_gl_1k.jpg",
+     "bytes": 734129,
+     "sha256": "0fd36a211c829d09bfa454fceaf3a23edd88cdf0644ea2ed04139191108af640"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1500.0001192092896,
+    1500.0001192092896
+   ],
+   "category": "wall, plaster-concrete, man made",
+   "status": "rejected",
+   "reason": "Angesehen: passt weder als Bruchfläche noch als Schutt zum Bild"
   },
   {
    "id": "polyhaven:herringbone_parquet",
@@ -7225,7 +11512,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, skies, nature, natural light, partly cloudy, medium contrast, sunrise-sunset, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:interior_tiles",
@@ -7371,7 +11659,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, skies, nature, natural light, overcast, low contrast, morning-afternoon, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:kloppenheim_01_puresky",
@@ -7400,7 +11689,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, skies, nature, sunrise-sunset, overcast, low contrast, natural light, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:laminate_floor_02",
@@ -7745,7 +12035,8 @@
    "reason": "Interior surface (floor_lino)",
    "usedIn": [
     "apps/game-client/public/assets/textures/floor_lino/"
-   ]
+   ],
+   "usedAs": "apps/game-client/public/assets/textures/floor_lino/, apps/game-client/public/assets/textures/floor_lino/512/"
   },
   {
    "id": "polyhaven:long_white_tiles",
@@ -7918,7 +12209,7 @@
     500
    ],
    "category": "metal, floor, man made, indoor, outdoor, dirty",
-   "status": "deferred",
+   "status": "integrated",
    "preview": "documentation/assets/previews/polyhaven__metal_plate.jpg",
    "previewInfo": [
     {
@@ -7932,7 +12223,8 @@
      "objects": 1
     }
    ],
-   "reason": "Diamond plate reads well but needs a dedicated 'tread plate' material slot (stairs, flatcar decks)"
+   "reason": "Diamond plate reads well but needs a dedicated 'tread plate' material slot (stairs, flatcar decks)",
+   "usedAs": "apps/game-client/public/assets/textures/hatch/, apps/game-client/public/assets/textures/hatch/512/"
   },
   {
    "id": "polyhaven:metal_plate_02",
@@ -8017,7 +12309,8 @@
     2000
    ],
    "category": "man made, metal",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/deck/, apps/game-client/public/assets/textures/deck/512/"
   },
   {
    "id": "polyhaven:oak_veneer_01",
@@ -8175,7 +12468,8 @@
     2000
    ],
    "category": "wood, wall, floor, man made, outdoor, indoor",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/sleeper/, apps/game-client/public/assets/textures/sleeper/512/"
   },
   {
    "id": "polyhaven:overcast_soil_puresky",
@@ -8204,7 +12498,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, skies, natural light, nature, low contrast, overcast, morning-afternoon, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:painted_metal_shutter",
@@ -8475,7 +12770,8 @@
     1999.9996423721313
    ],
    "category": "wall, plaster",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/plaster/, apps/game-client/public/assets/textures/plaster/512/"
   },
   {
    "id": "polyhaven:red_brick_03",
@@ -8660,7 +12956,8 @@
     2500
    ],
    "category": "outdoor, man made, wall, brick",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/brick/, apps/game-client/public/assets/textures/brick/512/"
   },
   {
    "id": "polyhaven:rocks_ground_01",
@@ -8744,7 +13041,8 @@
     2000
    ],
    "category": "terrain, natural, outdoor, rock, collection: verdant_trail",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/ballast/, apps/game-client/public/assets/textures/ballast/512/"
   },
   {
    "id": "polyhaven:rocks_ground_02",
@@ -8875,6 +13173,95 @@
    "dimensionsMm": null,
    "category": "outdoor, natural light, nature, clear, skies, low contrast, sunrise-sunset, pure skies",
    "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:rubble",
+   "source": "polyhaven",
+   "title": "Rubble",
+   "author": "Amal Kumar",
+   "url": "https://polyhaven.com/a/rubble",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-22",
+   "downloadBytes": 5079091,
+   "downloads": [
+    {
+     "name": "rubble_1k.gltf",
+     "bytes": 2734,
+     "sha256": "554050c9f74f5893bd043bce2523c1f47b0e75d3d01a20df3078693a0179210c"
+    },
+    {
+     "name": "textures/rubble_nor_gl_1k.jpg",
+     "bytes": 1124135,
+     "sha256": "e0f1c7d35a3dc994dd0fd3a1e65f469369c5e92172e158ced34e2368d89fccd2"
+    },
+    {
+     "name": "textures/rubble_diff_1k.jpg",
+     "bytes": 781237,
+     "sha256": "a656a0692138c045c9707933cf0551559b316b817e90089abf12b6ba76e5e779"
+    },
+    {
+     "name": "textures/rubble_arm_1k.jpg",
+     "bytes": 801973,
+     "sha256": "0078618edda9950ebd1b1210cbe4b6e07f3dcccb7b3b1e56ccc1eb4b37cba6df"
+    },
+    {
+     "name": "rubble.bin",
+     "bytes": 2369012,
+     "sha256": "acd0a03507eb6d6b58ce2e980777e49b9ade57ecb0ad2369ce7c4b25e98d5bf6"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5079091,
+   "files": [
+    {
+     "path": "rubble_1k.gltf",
+     "bytes": 2734,
+     "sha256": "554050c9f74f5893bd043bce2523c1f47b0e75d3d01a20df3078693a0179210c"
+    },
+    {
+     "path": "textures/rubble_arm_1k.jpg",
+     "bytes": 801973,
+     "sha256": "0078618edda9950ebd1b1210cbe4b6e07f3dcccb7b3b1e56ccc1eb4b37cba6df"
+    },
+    {
+     "path": "textures/rubble_diff_1k.jpg",
+     "bytes": 781237,
+     "sha256": "a656a0692138c045c9707933cf0551559b316b817e90089abf12b6ba76e5e779"
+    },
+    {
+     "path": "textures/rubble_nor_gl_1k.jpg",
+     "bytes": 1124135,
+     "sha256": "e0f1c7d35a3dc994dd0fd3a1e65f469369c5e92172e158ced34e2368d89fccd2"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "floor, dirty, indoor",
+   "status": "integrated",
+   "reason": "Bruchflächen und Schutthaufen der Zerstörung",
+   "usedIn": [
+    "apps/game-client/public/assets/textures/rubble"
+   ],
+   "usedAs": "apps/game-client/public/assets/textures/rubble/, apps/game-client/public/assets/textures/rubble/512/"
   },
   {
    "id": "polyhaven:rusty_metal_02",
@@ -9088,7 +13475,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, skies, nature, sunrise-sunset, partly cloudy, high contrast, natural light, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:weathered_brown_planks",
@@ -9189,7 +13577,8 @@
    "reason": "Scan for the 'crate' wood material (1.8 m repeat)",
    "usedIn": [
     "apps/game-client/public/assets/textures/crate/"
-   ]
+   ],
+   "usedAs": "apps/game-client/public/assets/textures/crate/, apps/game-client/public/assets/textures/crate/512/"
   },
   {
    "id": "polyhaven:weathered_pvc_tank",

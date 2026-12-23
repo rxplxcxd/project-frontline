@@ -5,19 +5,22 @@ import {
   DynamicTexture,
   Mesh,
   MeshBuilder,
-  ParticleSystem,
+  PBRMaterial,
   PointLight,
-  Quaternion,
   StandardMaterial,
   TransformNode,
   Vector3,
   type InstancedMesh,
   type Scene,
 } from './babylon';
-import type { CollisionWorld, Impact } from '@frontline/game-core';
-import { HIDDEN_Y, type BakedPart } from './assets';
+import type { CollisionWorld } from '@frontline/game-core';
+import { HIDDEN_Y, tintCopies, type BakedPart } from './assets';
+import { CELL, type PuffSystem } from './puffs';
 import type { QualityProfile } from './quality';
+import { carryLight } from './world/worldLight';
 import { TRACER_CAP, TRACER_STYLES, tracerSegment, type TracerClass, type TracerStyle } from './tracerLife';
+
+const WHITE = [1, 1, 1] as const;
 
 interface Tracer {
   m: InstancedMesh;
@@ -28,17 +31,6 @@ interface Tracer {
   t: number;
   style: TracerStyle;
   tint: Color4;
-}
-
-interface Puff {
-  m: InstancedMesh;
-  p: Vector3;
-  v: Vector3;
-  t: number;
-  life: number;
-  s0: number;
-  s1: number;
-  a: number;
 }
 
 interface Casing {
@@ -68,26 +60,18 @@ export class Effects {
   private tracers: Tracer[] = [];
   private tracerPool: InstancedMesh[] = [];
   private tracersMade = 0;
-  private decalSrc: Mesh;
-  private decals: InstancedMesh[] = [];
-  private decalIdx = 0;
   private casingSrc: Mesh;
   private casings: Casing[] = [];
   private casingPool: InstancedMesh[] = [];
-  private ps: ParticleSystem[] = [];
-  private smokeSrc: Mesh;
-  private puffs: Puff[] = [];
-  private puffPool: InstancedMesh[] = [];
-  private psIdx = 0;
-  private texSpark: DynamicTexture;
-  private texDust: DynamicTexture;
+  /** When each wisp of gun smoke will have gone. */
+  private wisps: number[] = [];
+  private time = 0;
   readonly flashLight: PointLight;
   private flashT = 0;
   private worldFlashSrc: Mesh;
   private worldFlashes: { m: InstancedMesh; t: number }[] = [];
-  onPropHit: ((p: Vector3, dir: Vector3, force: number) => void) | null = null;
 
-  constructor(private scene: Scene, private q: QualityProfile, private world: CollisionWorld) {
+  constructor(private scene: Scene, private q: QualityProfile, private world: CollisionWorld, private puffs: PuffSystem) {
     // tracers: one unit box, scaled per streak; brightness and fade ride on the instance colour
     const tm = new StandardMaterial('tracerMat', scene);
     tm.emissiveColor = new Color3(1, 0.8, 0.5);
@@ -102,56 +86,18 @@ export class Effects {
     this.tracerSrc.isPickable = false;
     this.tracerSrc.registerInstancedBuffer('color', 4);
     this.tracerSrc.instancedBuffers.color = new Color4(1, 1, 1, 1);
-    // bullet holes
-    const dt = new DynamicTexture('holeTex', { width: 64, height: 64 }, scene, false);
-    const ctx = dt.getContext() as CanvasRenderingContext2D;
-    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(5,5,5,1)');
-    g.addColorStop(0.18, 'rgba(15,12,10,0.95)');
-    g.addColorStop(0.32, 'rgba(60,55,50,0.6)');
-    g.addColorStop(0.55, 'rgba(40,38,35,0.25)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 64);
-    dt.hasAlpha = true;
-    dt.update();
-    const dm = new StandardMaterial('holeMat', scene);
-    dm.diffuseTexture = dt;
-    dm.useAlphaFromDiffuseTexture = true;
-    dm.specularColor = new Color3(0.1, 0.1, 0.1);
-    dm.zOffset = -3;
-    dm.maxSimultaneousLights = 2;
-    this.decalSrc = MeshBuilder.CreatePlane('hole', { size: 0.09 }, scene);
-    this.decalSrc.material = dm;
-    this.decalSrc.position.y = HIDDEN_Y;
-    this.decalSrc.isPickable = false;
     // casings
-    const cm = new StandardMaterial('brass', scene);
-    cm.diffuseColor = new Color3(0.75, 0.55, 0.2);
-    cm.specularColor = new Color3(1, 0.85, 0.5);
-    cm.specularPower = 64;
+    const cm = new PBRMaterial('brass', scene);
+    cm.albedoColor = new Color3(0.78, 0.56, 0.24);
+    cm.metallic = 1;
+    cm.roughness = 0.32;
     this.casingSrc = MeshBuilder.CreateCylinder('casing', { height: 0.04, diameter: 0.011, tessellation: 6 }, scene);
     this.casingSrc.material = cm;
     this.casingSrc.position.y = HIDDEN_Y;
     this.casingSrc.isPickable = false;
-    // particles
-    this.texSpark = radialTex(scene, 'spark', [[0, 'rgba(255,255,255,1)'], [0.3, 'rgba(255,220,150,0.9)'], [1, 'rgba(255,140,40,0)']], 32);
-    this.texDust = radialTex(scene, 'dust', [[0, 'rgba(255,255,255,0.7)'], [0.5, 'rgba(255,255,255,0.25)'], [1, 'rgba(255,255,255,0)']], 64);
-    const nPs = q.particles;
-    for (let i = 0; i < nPs; i++) {
-      const p = new ParticleSystem('fx' + i, 60, scene);
-      p.emitter = new Vector3(0, HIDDEN_Y, 0);
-      p.particleTexture = this.texSpark;
-      p.manualEmitCount = 0;
-      p.minEmitBox = Vector3.Zero();
-      p.maxEmitBox = Vector3.Zero();
-      p.updateSpeed = 1 / 60;
-      p.start();
-      this.ps.push(p);
-    }
     this.flashLight = new PointLight('muzzleLight', new Vector3(0, HIDDEN_Y, 0), scene);
-    this.flashLight.diffuse = new Color3(1, 0.72, 0.4);
-    this.flashLight.specular = new Color3(0.6, 0.45, 0.3);
+    this.flashLight.diffuse = new Color3(1, 0.77, 0.5);
+    this.flashLight.specular = new Color3(0.6, 0.48, 0.34);
     this.flashLight.range = 9;
     this.flashLight.intensity = 0;
     // world muzzle flashes (other players)
@@ -166,57 +112,24 @@ export class Effects {
     this.worldFlashSrc.material = fm;
     this.worldFlashSrc.billboardMode = Mesh.BILLBOARDMODE_ALL;
     this.worldFlashSrc.position.y = HIDDEN_Y;
-    // gun smoke: soft grey billboards, alpha-blended, pooled
-    const sm = new StandardMaterial('gunSmoke', scene);
-    const stex = radialTex(scene, 'gunSmokeTex', [[0, 'rgba(255,255,255,0.6)'], [0.45, 'rgba(255,255,255,0.28)'], [1, 'rgba(255,255,255,0)']], 64);
-    sm.diffuseTexture = stex;
-    sm.opacityTexture = stex;
-    sm.emissiveColor = new Color3(0.62, 0.62, 0.6);
-    sm.disableLighting = true;
-    sm.disableDepthWrite = true;
-    sm.backFaceCulling = false;
-    this.smokeSrc = MeshBuilder.CreatePlane('gunSmokeP', { size: 1 }, scene);
-    this.smokeSrc.material = sm;
-    this.smokeSrc.billboardMode = Mesh.BILLBOARDMODE_ALL;
-    this.smokeSrc.position.y = HIDDEN_Y;
-    this.smokeSrc.isPickable = false;
-    this.smokeSrc.registerInstancedBuffer('color', 4);
-    this.smokeSrc.instancedBuffers.color = new Color4(1, 1, 1, 0);
   }
 
   /**
    * Gun smoke at the muzzle: `amount` ≈ puffs (fractions are random), drifting along `dir`
-   * and rising. The pool is capped by the quality profile; the oldest puff is reused.
+   * and rising, lit like everything else at that place.
    */
   smoke(p: Vector3, dir: Vector3, amount: number): void {
-    const cap = Math.max(8, this.q.particles * 4);
-    let n = Math.floor(amount) + (Math.random() < amount % 1 ? 1 : 0);
-    n = Math.min(n, 4);
+    const r = Math.random, n = Math.min(4, Math.floor(amount) + (r() < amount % 1 ? 1 : 0));
+    if (!n) return;
+    const sun = this.puffs.sunOn(p, this.world);
     for (let i = 0; i < n; i++) {
-      if (this.puffs.length >= cap) this.retirePuff(0);
-      let m = this.puffPool.pop();
-      if (!m) {
-        m = this.smokeSrc.createInstance('puff');
-        m.isPickable = false;
-        m.instancedBuffers.color = new Color4(1, 1, 1, 0);
-      }
-      m.setEnabled(true);
-      const sp = 0.4 + Math.random() * 0.9;
-      const v = new Vector3(dir.x * sp + (Math.random() - 0.5) * 0.25, dir.y * sp + 0.2 + Math.random() * 0.15, dir.z * sp + (Math.random() - 0.5) * 0.25);
-      const q = p.add(dir.scale(0.03 + Math.random() * 0.08));
-      m.position.copyFrom(q);
-      m.rotation.z = Math.random() * Math.PI * 2;
-      this.puffs.push({ m, p: q, v, t: 0, life: 0.7 + Math.random() * 0.8, s0: 0.05 + Math.random() * 0.04, s1: 0.35 + Math.random() * 0.25, a: Math.min(0.55, 0.22 + 0.12 * amount) });
+      const v = 0.6 + r() * 1.3, at = 0.03 + r() * 0.08, life = 0.7 + r() * 0.8;
+      this.puffs.add({
+        x: p.x + dir.x * at, y: p.y + dir.y * at, z: p.z + dir.z * at, vx: dir.x * v + (r() - 0.5) * 0.25, vy: dir.y * v + 0.1 + r() * 0.12, vz: dir.z * v + (r() - 0.5) * 0.25, drag: 2.4, rise: 0.22,
+        life, s0: 0.05 + r() * 0.03, s1: 0.3 + r() * 0.26, cell: r() < 0.6 ? CELL.wisp : CELL.ragged, r: 0.5, g: 0.5, b: 0.49, a: Math.min(0.4, 0.17 + 0.08 * amount), sun, soft: 0.05,
+      });
+      this.wisps.push(this.time + life);
     }
-  }
-
-  private retirePuff(i: number): void {
-    const pf = this.puffs[i]!;
-    pf.m.setEnabled(false);
-    pf.m.position.y = HIDDEN_Y;
-    (pf.m.instancedBuffers.color as Color4).a = 0;
-    this.puffPool.push(pf.m);
-    this.puffs.splice(i, 1);
   }
 
   /**
@@ -255,6 +168,11 @@ export class Effects {
     this.tracers.splice(i, 1);
   }
 
+  /** Meshes only their copies are seen of. */
+  get sources(): Mesh[] {
+    return [this.tracerSrc, this.casingSrc, this.worldFlashSrc];
+  }
+
   /** Live counts for tests and the debug overlay (rendering objects, not just bookkeeping). */
   stats(): { made: number; tracers: number; visibleTracers: number; instances: number; pooled: number; flashes: number; muzzleLight: number; casings: number; smoke: number } {
     const inst = this.tracerSrc.instances;
@@ -267,7 +185,7 @@ export class Effects {
       flashes: this.worldFlashes.length,
       muzzleLight: this.flashLight.intensity,
       casings: this.casings.length,
-      smoke: this.puffs.length,
+      smoke: this.wisps.length,
     };
   }
 
@@ -280,132 +198,12 @@ export class Effects {
     this.worldFlashes.push({ m, t: life });
   }
 
+  /** The flash lights up a dark room; in daylight it hardly shows on the walls. */
   muzzleLight(p: Vector3, power = 1): void {
+    const k = this.puffs.place?.(p.x, p.y, p.z) ?? WHITE, lum = 0.25 * k[0] + 0.65 * k[1] + 0.1 * k[2];
     this.flashLight.position.copyFrom(p);
-    this.flashLight.intensity = 2.2 * power;
+    this.flashLight.intensity = 2.2 * power * Math.min(1, Math.max(0.16, 1.12 - lum * 1.2));
     this.flashT = 0.05;
-  }
-
-  impact(imp: Impact, dir: Vector3, isPlayer = false): void {
-    const p = new Vector3(imp.point.x, imp.point.y, imp.point.z);
-    const n = new Vector3(imp.normal.x, imp.normal.y, imp.normal.z);
-    if (isPlayer) {
-      this.burst(p, n, 'blood');
-      return;
-    }
-    const mat = imp.mat as string;
-    if (mat === 'water') this.burst(p, n, 'water');
-    else if (mat === 'metal' || mat === 'grate') this.burst(p, n, 'spark');
-    else if (mat === 'wood') this.burst(p, n, 'wood');
-    else if (mat === 'glass') this.burst(p, n, 'glass');
-    else this.burst(p, n, 'dust');
-    if (mat !== 'water' && mat !== 'glass' && Math.abs(n.length() - 1) < 0.01) this.decal(p, n);
-    this.onPropHit?.(p, dir, 1);
-  }
-
-  private burst(p: Vector3, n: Vector3, kind: 'spark' | 'dust' | 'wood' | 'water' | 'blood' | 'glass'): void {
-    const ps = this.ps[this.psIdx++ % this.ps.length]!;
-    (ps.emitter as Vector3).copyFrom(p.add(n.scale(0.03)));
-    const nn = n.lengthSquared() > 0 ? n : new Vector3(0, 1, 0);
-    const spread = 0.8;
-    ps.direction1 = nn.add(new Vector3(-spread, -spread * 0.3, -spread));
-    ps.direction2 = nn.add(new Vector3(spread, spread, spread));
-    ps.blendMode = ParticleSystem.BLENDMODE_STANDARD;
-    switch (kind) {
-      case 'spark':
-        ps.particleTexture = this.texSpark;
-        ps.blendMode = ParticleSystem.BLENDMODE_ADD;
-        ps.color1 = new Color4(1, 0.9, 0.6, 1);
-        ps.color2 = new Color4(1, 0.6, 0.2, 1);
-        ps.colorDead = new Color4(1, 0.3, 0, 0);
-        ps.minSize = 0.015;
-        ps.maxSize = 0.04;
-        ps.minLifeTime = 0.12;
-        ps.maxLifeTime = 0.35;
-        ps.minEmitPower = 3;
-        ps.maxEmitPower = 7;
-        ps.gravity = new Vector3(0, -12, 0);
-        ps.manualEmitCount = 14;
-        break;
-      case 'dust':
-      case 'wood':
-        ps.particleTexture = this.texDust;
-        ps.color1 = kind === 'wood' ? new Color4(0.45, 0.33, 0.2, 0.9) : new Color4(0.55, 0.55, 0.52, 0.6);
-        ps.color2 = kind === 'wood' ? new Color4(0.35, 0.25, 0.15, 0.7) : new Color4(0.4, 0.4, 0.4, 0.5);
-        ps.colorDead = new Color4(0.4, 0.4, 0.4, 0);
-        ps.minSize = 0.05;
-        ps.maxSize = 0.18;
-        ps.minLifeTime = 0.3;
-        ps.maxLifeTime = 0.7;
-        ps.minEmitPower = 0.6;
-        ps.maxEmitPower = 2.2;
-        ps.gravity = new Vector3(0, -2, 0);
-        ps.manualEmitCount = 10;
-        break;
-      case 'water':
-        ps.particleTexture = this.texDust;
-        ps.color1 = new Color4(0.8, 0.85, 0.9, 0.8);
-        ps.color2 = new Color4(0.6, 0.7, 0.75, 0.6);
-        ps.colorDead = new Color4(0.6, 0.7, 0.75, 0);
-        ps.minSize = 0.08;
-        ps.maxSize = 0.25;
-        ps.minLifeTime = 0.4;
-        ps.maxLifeTime = 0.8;
-        ps.direction1 = new Vector3(-0.3, 3, -0.3);
-        ps.direction2 = new Vector3(0.3, 5, 0.3);
-        ps.minEmitPower = 1;
-        ps.maxEmitPower = 1.6;
-        ps.gravity = new Vector3(0, -9.8, 0);
-        ps.manualEmitCount = 16;
-        break;
-      case 'glass':
-        ps.particleTexture = this.texSpark;
-        ps.color1 = new Color4(0.8, 0.9, 1, 0.9);
-        ps.color2 = new Color4(0.6, 0.8, 0.9, 0.7);
-        ps.colorDead = new Color4(0.6, 0.8, 0.9, 0);
-        ps.minSize = 0.01;
-        ps.maxSize = 0.03;
-        ps.minLifeTime = 0.3;
-        ps.maxLifeTime = 0.6;
-        ps.minEmitPower = 1;
-        ps.maxEmitPower = 3;
-        ps.gravity = new Vector3(0, -9.8, 0);
-        ps.manualEmitCount = 12;
-        break;
-      case 'blood':
-        ps.particleTexture = this.texDust;
-        ps.color1 = new Color4(0.45, 0.05, 0.04, 0.85);
-        ps.color2 = new Color4(0.3, 0.02, 0.02, 0.7);
-        ps.colorDead = new Color4(0.2, 0.02, 0.02, 0);
-        ps.minSize = 0.06;
-        ps.maxSize = 0.16;
-        ps.minLifeTime = 0.15;
-        ps.maxLifeTime = 0.35;
-        ps.minEmitPower = 0.5;
-        ps.maxEmitPower = 1.5;
-        ps.gravity = new Vector3(0, -4, 0);
-        ps.manualEmitCount = 8;
-        break;
-    }
-  }
-
-  private decal(p: Vector3, n: Vector3): void {
-    if (this.q.decals <= 0) return;
-    let m: InstancedMesh;
-    if (this.decals.length < this.q.decals) {
-      m = this.decalSrc.createInstance('h');
-      m.isPickable = false;
-      this.decals.push(m);
-    } else m = this.decals[this.decalIdx++ % this.decals.length]!;
-    m.setEnabled(true);
-    m.position.copyFrom(p.add(n.scale(0.004)));
-    // plane faces -Z by default; orient its back (+Z) into the surface
-    const z = n.scale(-1);
-    const up = Math.abs(z.y) > 0.9 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0);
-    const x = Vector3.Cross(up, z).normalize();
-    const y = Vector3.Cross(z, x).normalize();
-    m.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(x, y, z);
-    m.scaling.setAll(0.7 + Math.random() * 0.6);
   }
 
   casing(pos: Vector3, dir: Vector3, big = false): void {
@@ -414,6 +212,7 @@ export class Effects {
     if (!m) m = this.casingSrc.createInstance('c');
     m.setEnabled(true);
     m.scaling.setAll(big ? 1.6 : 1);
+    carryLight(m, pos.x, pos.y, pos.z);
     const ground = this.world.groundHeight(pos.x, pos.z, pos.y, 3) ?? pos.y - 1.5;
     this.casings.push({ m, p: pos.clone(), v: dir.scale(2.5 + Math.random()).add(new Vector3(0, 1.2, 0)), rv: new Vector3(Math.random() * 20, Math.random() * 20, Math.random() * 20), t: 0, ground, bounced: false });
   }
@@ -465,22 +264,8 @@ export class Effects {
       c.m.position.copyFrom(c.p);
       c.m.rotation.addInPlace(c.rv.scale(dt));
     }
-    for (let i = this.puffs.length - 1; i >= 0; i--) {
-      const pf = this.puffs[i]!;
-      pf.t += dt;
-      if (pf.t >= pf.life) {
-        this.retirePuff(i);
-        continue;
-      }
-      const k = pf.t / pf.life;
-      pf.v.scaleInPlace(Math.exp(-dt * 2.4));
-      pf.v.y += dt * 0.3;
-      pf.p.addInPlace(pf.v.scale(dt));
-      pf.m.position.copyFrom(pf.p);
-      pf.m.scaling.setAll(pf.s0 + (pf.s1 - pf.s0) * Math.sqrt(k));
-      pf.m.rotation.z += dt * 0.4;
-      (pf.m.instancedBuffers.color as Color4).a = pf.a * Math.min(1, pf.t * 12) * Math.pow(1 - k, 1.6);
-    }
+    this.time += dt;
+    if (this.wisps.length) this.wisps = this.wisps.filter((t) => t > this.time);
     for (let i = this.worldFlashes.length - 1; i >= 0; i--) {
       const f = this.worldFlashes[i]!;
       f.t -= dt;
@@ -505,9 +290,8 @@ export class Effects {
     for (let i = this.tracers.length - 1; i >= 0; i--) this.retireTracer(i);
   }
 
-  /** Between matches: clear bullet holes, tracers, brass and flashes. */
+  /** Between matches: clear tracers, brass and flashes. */
   reset(): void {
-    for (const d of this.decals) d.setEnabled(false);
     this.clearTracers();
     for (const c of this.casings) {
       c.m.setEnabled(false);
@@ -516,10 +300,9 @@ export class Effects {
     this.casings.length = 0;
     for (const f of this.worldFlashes) f.m.dispose();
     this.worldFlashes.length = 0;
-    while (this.puffs.length) this.retirePuff(this.puffs.length - 1);
+    this.wisps.length = 0;
     this.flashT = 0;
     this.flashLight.intensity = 0;
-    for (const p of this.ps) p.stop();
   }
 }
 
@@ -530,12 +313,12 @@ export class ObjectiveVisuals {
   private t = 0;
 
   constructor(private scene: Scene, private tagParts: BakedPart[] | undefined, private beaconParts: BakedPart[] | undefined) {
-    for (const p of [...(tagParts ?? []), ...(beaconParts ?? [])]) {
-      if (!p.mesh.instancedBuffers?.color) {
-        p.mesh.registerInstancedBuffer('color', 4);
-        p.mesh.instancedBuffers.color = new Color4(1, 1, 1, 1);
-      }
-    }
+    for (const p of [...(tagParts ?? []), ...(beaconParts ?? [])]) tintCopies(p.mesh);
+  }
+
+  /** Meshes only their copies are seen of. */
+  get sources(): Mesh[] {
+    return [...(this.tagParts ?? []), ...(this.beaconParts ?? [])].map((p) => p.mesh);
   }
 
   syncTags(list: { id: number; pos: { x: number; y: number; z: number }; team: number }[], colorFor: (team: number) => Color3): void {

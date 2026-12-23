@@ -6,7 +6,7 @@ shows is what the hand holds. Colours and soft contact shading are vertex colour
 two materials (matt and metal), which keeps every item at one or two draw calls.
 
 Run: /home/user/.venv-blender/bin/python blender/generators/gear.py, then
-node tools/quantize-props.mjs apps/game-client/public/assets/props/gear.glb
+node tools/pack-glb.mjs apps/game-client/public/assets/props/gear.glb
 """
 import json
 import math

@@ -1,6 +1,8 @@
 import {
   Color3,
+  Color4,
   LoadAssetContainerAsync,
+  MeshoptCompression,
   Mesh,
   PBRMaterial,
   TransformNode,
@@ -11,7 +13,9 @@ import {
   type Node,
   type Scene,
 } from './babylon';
+import { limitLights } from './lightLimit';
 import { loadSkinned, type SkinnedSource } from './skinning';
+import { bakeOwn } from './winding';
 
 export const HIDDEN_Y = -5000;
 
@@ -56,7 +60,7 @@ function bake(m: Mesh): Mesh {
   m.rotation.setAll(0);
   m.scaling.setAll(1);
   m.makeGeometryUnique();
-  m.bakeTransformIntoVertices(wm);
+  bakeOwn(m, wm);
   m.computeWorldMatrix(true);
   m.refreshBoundingInfo();
   return m;
@@ -67,6 +71,15 @@ function hide(m: Mesh): void {
   m.isPickable = false;
   m.doNotSyncBoundingInfo = true;
   m.receiveShadows = true;
+}
+
+/** Lets every copy of a mesh have a colour of its own. */
+export function tintCopies(m: Mesh): Mesh {
+  if (!m.instancedBuffers?.color) {
+    m.registerInstancedBuffer('color', 4);
+    m.instancedBuffers.color = new Color4(1, 1, 1, 1);
+  }
+  return m;
 }
 
 function meshesUnder(n: Node): Mesh[] {
@@ -103,6 +116,7 @@ function mergeByMaterial(parts: Mesh[], name: string): BakedPart[] {
 }
 
 export async function loadTemplates(scene: Scene, base: string, onProgress: (f: number, label: string) => void): Promise<Templates> {
+  MeshoptCompression.Configuration = { decoder: { url: `${base}vendor/meshopt_decoder.js` } };
   const materials = new Map<string, PBRMaterial>();
   const files = ['weapons/w_kv7', 'weapons/w_vx9', 'weapons/w_m12', 'weapons/w_lr50', 'weapons/w_sr3', 'weapons/w_p9', 'weapons/a_reddot', 'weapons/a_holo', 'weapons/a_ranger', 'weapons/a_comp', 'weapons/a_suppressor', 'weapons/a_flash', 'weapons/a_vgrip', 'weapons/a_agrip', 'weapons/a_laser', 'weapons/a_extmag', 'weapons/a_fastmag', 'weapons/arms', 'props/props', 'props/props_ext', 'props/gear'];
   const skinnedP = loadSkinned(scene, `${base}assets/characters/operator_ubc.glb`);
@@ -110,7 +124,8 @@ export async function loadTemplates(scene: Scene, base: string, onProgress: (f: 
   let done = 0;
   const results = await Promise.all(
     files.map(async (f) => {
-      const c = await LoadAssetContainerAsync(`${base}assets/${f}.glb`, scene);
+      // packing merges equal meshes; as instances they would be left out below and stay in the scene
+      const c = await LoadAssetContainerAsync(`${base}assets/${f}.glb`, scene, { pluginOptions: { gltf: { createInstances: false } } });
       onProgress(++done / (files.length + 1), f.split('/')[1]!);
       return { f, c };
     }),
@@ -120,7 +135,7 @@ export async function loadTemplates(scene: Scene, base: string, onProgress: (f: 
     for (const m of [...c.materials]) {
       if (m instanceof PBRMaterial) {
         m.usePhysicalLightFalloff = false;
-        m.maxSimultaneousLights = 4;
+        limitLights(m, 4);
         const k = matName(m);
         const prev = materials.get(k);
         if (!prev) materials.set(k, m);

@@ -5,8 +5,9 @@
  */
 import { GEAR_WIRE, type Drop, type KitId } from './gear.js';
 import type { GameEvent, PlayerInput, PlayerState } from './match.js';
+import type { BreakState } from './destruction/system.js';
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 /** Server simulation rate (Hz); clients predict at the same fixed step. */
 export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
@@ -106,8 +107,8 @@ export interface NetWelcome {
   difficulty: string;
   time: number;
   serverName: string;
-  /** Destructible boxes already destroyed when this client joined (indices into map.boxes). */
-  destroyed?: number[];
+  /** What of the map is already broken when this client joins. */
+  broken?: BreakState;
   /** Pouches lying on the map. */
   drops?: Drop[];
 }

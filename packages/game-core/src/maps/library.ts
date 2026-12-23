@@ -17,6 +17,13 @@ export interface LibraryData {
   mats: string[];
   /** Longest side of each model in centimetres (how far away it is worth drawing). */
   size: number[];
+  /** Width, height and depth in centimetres by model index and variant. */
+  dims?: number[][][];
+  /**
+   * What each model breaks like: a material of the destruction system, with `!` and a blast for
+   * things that go up ('sheet!tank'); empty for things that never break.
+   */
+  breaks?: string[];
   /** Collision boxes in centimetres by model index and variant. */
   solids: Record<string, number[][][]>;
   /** Seven numbers per piece, see eachPlacement(). */
@@ -56,7 +63,7 @@ const SOFT = new Set(['wood', 'carpet', 'tile']);
 
 /** Adds the collision boxes of the solid pieces. They are invisible: the models are what shows. */
 export function addLibrarySolids(m: MapBuilder, d: LibraryData): void {
-  eachPlacement(d, (p) => {
+  eachPlacement(d, (p, piece) => {
     if (!p.solid) return;
     const boxes = d.solids[p.model]?.[p.variant];
     if (!boxes) return;
@@ -70,7 +77,7 @@ export function addLibrarySolids(m: MapBuilder, d: LibraryData): void {
       const k = square ? 1 : 0.86;
       const ex = (hx * Math.abs(c) + hz * Math.abs(s)) * k, ez = (hx * Math.abs(s) + hz * Math.abs(c)) * k;
       if (ex < 0.015 || ez < 0.015) continue; // thinner than a book: nothing to bump into
-      m.box(x - ex, p.y + b[1]! / 100, z - ez, x + ex, p.y + b[4]! / 100, z + ez, 'invisible', mat, SOFT.has(mat) ? BoxFlag.PENETRABLE : 0, { role: 'deco' });
+      m.box(x - ex, p.y + b[1]! / 100, z - ez, x + ex, p.y + b[4]! / 100, z + ez, 'invisible', mat, SOFT.has(mat) ? BoxFlag.PENETRABLE : 0, { role: 'deco', piece });
     }
   });
 }

@@ -227,4 +227,32 @@ const url = {
   },
 };
 
-export const SOURCES = { polyhaven, ambientcg, sketchfab, '3dassets': threedassets, mint, itch, url };
+/** OpenGameArt: every page states its own licences, which are read from it. Only CC0 pages are taken;
+ *  the author's wish for a credit is kept although CC0 asks for none. */
+const text = (h) => h.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+const oga = {
+  async search(q, { type = 'audio', limit = 24 } = {}) {
+    const kind = { audio: 13, texture: 14, model: 10 }[type] ?? 13;
+    const r = await politeFetch(`https://opengameart.org/art-search-advanced?keys=${encodeURIComponent(q)}&field_art_type_tid%5B%5D=${kind}&field_art_licenses_tid%5B%5D=4&sort_by=count&sort_order=DESC&items_per_page=${limit}`);
+    const seen = new Map([...(await r.text()).matchAll(/<a href="\/content\/([^"]+)">([^<]+)/g)].map((m) => [m[1], text(m[2])]));
+    return [...seen].map(([slug, title]) => ({ id: `oga:${slug}`, title, kind: type, url: `https://opengameart.org/content/${slug}`, license: 'CC0-1.0' }));
+  },
+  async fetch(slug, dir, opt = {}) {
+    const page = `https://opengameart.org/content/${slug}`;
+    const r = await politeFetch(page);
+    if (!r.ok) throw new Error(`${r.status} for ${page}`);
+    const h = await r.text(), field = (n) => text(h.match(new RegExp(`field-name-${n}\\b[\\s\\S]*?<div class="field-items">([\\s\\S]*?)</div></div></div>`))?.[1] ?? '');
+    const licences = [...new Set([...h.matchAll(/license-name.>([^<]+)/g)].map((m) => m[1].trim()))];
+    if (licences.length !== 1 || licences[0] !== 'CC0') throw new Error(`${page}: licence is ${licences.join(', ') || 'not stated'}, only pages under CC0 alone are taken`);
+    const links = [...new Set([...h.matchAll(/href="(https:\/\/opengameart\.org\/sites\/default\/files\/[^"]+\.(?:zip|7z|ogg|wav|mp3|flac))"/g)].map((m) => m[1]))].filter((u) => !/audio_preview|preview\.|_prev[._]/.test(u) && (!opt.only || opt.only.split(',').some((o) => u.includes(o))));
+    if (!links.length) throw new Error(`${page}: no files found`);
+    const files = [];
+    for (const u of links) {
+      const name = decodeURIComponent(u.split('/').pop()).replace(/[^\w.-]+/g, '_');
+      files.push({ name, ...(await download(u, join(dir, name))) });
+    }
+    return { title: text(h.match(/<title>([^|<]+)/)?.[1] ?? slug), author: field('author-submitter').replace(/\s*\(Submitted by.*$/, '') || null, url: page, license: 'CC0-1.0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', attribution: field('field-art-attribution').replace(/^Attribution Instructions:\s*/, '') || null, files, extra: { submitter: h.match(/\/users\/([\w.-]+)"[^>]*>/)?.[1] } };
+  },
+};
+
+export const SOURCES = { polyhaven, ambientcg, sketchfab, '3dassets': threedassets, mint, itch, url, oga };

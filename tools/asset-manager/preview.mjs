@@ -41,7 +41,7 @@ if (todo.length) {
     page = await browser.newPage({ viewport: { width: 480, height: 160 } });
     page.on('pageerror', (e) => console.log('page error:', e.message));
     await page.goto(url);
-    await page.waitForFunction(() => window.ready, null, { timeout: 60000 });
+    await page.waitForFunction(() => window.ready, null, { timeout: 180000 });
   };
   await fresh();
   let i = 0, bad = 0;

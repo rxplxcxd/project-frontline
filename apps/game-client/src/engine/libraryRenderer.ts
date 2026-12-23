@@ -9,10 +9,14 @@
  * a few metres use the light meshes. Building is spread over frames: never more than a few
  * milliseconds at once.
  */
-import { eachPlacement, type LibraryData, type LibraryPiece, type MapDef } from '@frontline/game-core';
-import { Matrix, Mesh, Quaternion, Vector3, VertexBuffer, VertexData, type InstancedMesh, type Scene } from './babylon';
+import { eachPlacement, type LibraryData, type LibraryPiece, type MapDef, type Pose } from '@frontline/game-core';
+import { Matrix, Mesh, Quaternion, TransformNode, Vector3, VertexBuffer, VertexData, type InstancedMesh, type Material, type Scene } from './babylon';
 import { FAR_TINT, LIB_LOOK, LibLoader, LibMaterials, packSurface, type LibClass, type LibModel, type LibPart } from './libAssets';
 import type { QualityProfile } from './quality';
+import { Char } from './wreck/char';
+import { footShade, type FootShade } from './world/footShade';
+import { carryLight, worldLight } from './world/worldLight';
+import type { Light8 } from './world/placeLight';
 
 /** Cells (m): outdoors, and for halls too large to be one group. */
 const CELL = 20;
@@ -30,11 +34,27 @@ const NEAR = [5, 7, 10, 24, 50];
 const OTHER_ROOM = 1.8;
 /** The same seen from outdoors, through windows and doors. */
 const FROM_OUTSIDE = 1.25;
+/** Where corners go that are not to be seen. */
+const HIDDEN_Y = -500;
 /** Large things cast real-time shadows up to here (the shadow map covers about 75 m). */
 const SHADOW_FAR = 80;
 
-interface Piece extends LibraryPiece {
+interface Piece extends Omit<LibraryPiece, 'lay'> {
+  /** How it lies: as it was placed, or as an explosion left it (see Pose in destruction/structure.ts). */
+  lay: Pose['lay'];
+  /** Broken, or on its way through the air. */
   gone?: boolean;
+  /** A burnt-out wreck. */
+  burnt?: boolean;
+}
+
+/** Where a piece's corners sit in a mesh of its group, to take it out without building the rest again. */
+interface Span {
+  mesh: Mesh;
+  pos: Float32Array;
+  of: Piece;
+  from: number;
+  n: number;
 }
 
 interface Group {
@@ -54,10 +74,11 @@ interface Group {
   dist: number;
   meshes: Mesh[];
   instances: InstancedMesh[];
+  spans: Span[];
   dirty: boolean;
 }
 
-interface Geo {
+export interface Geo {
   pos: Float32Array;
   nrm: Float32Array;
   uv: Float32Array | null;
@@ -66,11 +87,17 @@ interface Geo {
 }
 
 interface FlatPart {
+  of: Piece;
   p: Geo;
   m: Matrix;
   /** Fourth colour channel (see packSurface) and brightness, for the shared far material. */
   pack?: number;
   k?: number;
+  /** Light at its foot and its top, and those two heights. */
+  lo: Light8;
+  hi: Light8;
+  y0: number;
+  y1: number;
 }
 
 export interface LibraryStats {
@@ -83,6 +110,35 @@ export interface LibraryStats {
   instances: number;
   failed: number;
   textureMB: number;
+}
+
+const mid: Light8 = new Float32Array(8);
+
+/** A piece on its own, to be moved about: its foot at the origin of the node. */
+export interface PieceCopy {
+  node: TransformNode;
+  meshes: Mesh[];
+}
+
+/** One surface of a model in its own space. */
+export interface PieceSurface {
+  geo: Geo;
+  material: Material;
+}
+
+/**
+ * Many library models are painted in pure white, brighter than anything outside a paint shop and
+ * twice as bright as the maps' own painted steel. Light colours are pulled down to used paint.
+ */
+function agePaint(col: Float32Array): void {
+  for (let i = 0; i < col.length; i += 4) {
+    const top = Math.max(col[i]!, col[i + 1]!, col[i + 2]!);
+    if (top <= 0.45) continue;
+    const k = (0.45 + (Math.min(1, top) - 0.45) * 0.4) / top;
+    col[i]! *= k;
+    col[i + 1]! *= k;
+    col[i + 2]! *= k;
+  }
 }
 
 export class LibraryRenderer {
@@ -106,7 +162,7 @@ export class LibraryRenderer {
   /** Told when large meshes come and go, for the shadow map. */
   onCasters: ((add: Mesh[], remove: Mesh[]) => void) | null = null;
 
-  constructor(private scene: Scene, base: string, private map: MapDef, private data: LibraryData, private q: QualityProfile, private light: (p: Vector3, r: number) => { r: number; g: number; b: number }) {
+  constructor(private scene: Scene, base: string, private map: MapDef, private data: LibraryData, private q: QualityProfile) {
     this.mats = new LibMaterials(scene, base, q);
     const mobile = q.family === 'mobile', small = q.texSize < 1024;
     // pixels per metre a skin can show on this profile
@@ -127,7 +183,7 @@ export class LibraryRenderer {
       let g = groups.get(key);
       if (!g) {
         const far = inside ? c.inside : cls === 4 ? Math.min(c.far, Math.max(190, size * 24)) : c.far;
-        g = { pieces: [], cls, room: p.room, far, casts: false, min: new Vector3(1e9, 1e9, 1e9), max: new Vector3(-1e9, -1e9, -1e9), models: [], state: -1, want: -1, dist: 1e9, meshes: [], instances: [], dirty: false };
+        g = { pieces: [], cls, room: p.room, far, casts: false, min: new Vector3(1e9, 1e9, 1e9), max: new Vector3(-1e9, -1e9, -1e9), models: [], state: -1, want: -1, dist: 1e9, meshes: [], instances: [], spans: [], dirty: false };
         groups.set(key, g);
       }
       g.pieces.push(p);
@@ -210,7 +266,8 @@ export class LibraryRenderer {
     }
   }
 
-  update(dt: number, cam: Vector3): void {
+  update(dt: number, camera: Vector3): void {
+    const cam = this.held ?? camera;
     this.clock += dt;
     const moved = Vector3.DistanceSquared(cam, this.at);
     // after a jump (match start, respawn) everything around is missing at once: hurry for a while
@@ -232,15 +289,37 @@ export class LibraryRenderer {
     }
   }
 
+  /** A crumb of every shared surface, built like the real thing and never shown: its shader is ready before a piece that needs it comes into view. */
+  crumbs(): Mesh[] {
+    const none = new Float32Array(8), p: Geo = { pos: new Float32Array([0, 0, 0, 0.01, 0, 0, 0, 0.01, 0]), nrm: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), uv: new Float32Array(6), col: null, idx: [0, 1, 2] };
+    const one = (cls: LibClass | null) => this.merge(cls, [{ of: { burnt: false } as Piece, p, m: Matrix.Identity(), lo: none, hi: none, y0: 0, y1: 1 }]);
+    const shade = one(null);
+    shade.material = this.mats.shadow();
+    shade.hasVertexAlpha = true;
+    shade.receiveShadows = false;
+    return [...(Object.keys(LIB_LOOK) as LibClass[]).map(one), one(null), shade];
+  }
+
+  /** The surface lamps glow with. */
+  get glow(): Material {
+    return this.mats.get('light');
+  }
+
+  /** The place that is being furnished, wherever the camera is meanwhile. */
+  private held: Vector3 | null = null;
   /** Loads and builds everything around a place at once (behind a loading screen or a fade). */
-  async prime(cam: Vector3, timeout = 20000): Promise<void> {
+  async prime(cam: Vector3, timeout = 20000, progress: (f: number) => void = () => {}): Promise<void> {
     const end = performance.now() + timeout;
+    this.held = cam.clone();
     this.plan(cam);
     this.pump(24);
+    const all = this.queue.length;
     while (!this.disposed && this.queue.length && performance.now() < end) {
       this.work(30);
+      progress(1 - this.queue.length / all);
       await new Promise((r) => setTimeout(r, 15));
     }
+    this.held = null;
   }
 
   private stale = false;
@@ -253,16 +332,15 @@ export class LibraryRenderer {
       let col = f(VertexBuffer.ColorKind);
       const n = m.getTotalVertices();
       if (col && col.length === n * 3) { const c4 = new Float32Array(n * 4).fill(1); for (let i = 0; i < n; i++) (c4[i * 4] = col[i * 3]!), (c4[i * 4 + 1] = col[i * 3 + 1]!), (c4[i * 4 + 2] = col[i * 3 + 2]!); col = c4; }
+      if (col && !/_light$/.test(m.material?.name ?? '')) agePaint(col);
       g = { pos: f(VertexBuffer.PositionKind)!, nrm: f(VertexBuffer.NormalKind) ?? new Float32Array(n * 3), uv: f(VertexBuffer.UVKind), col, idx: m.getIndices() ?? Array.from({ length: n }, (_, i) => i) };
       this.geo.set(m, g);
     }
     return g;
   }
 
-  /** Rotation and position of a piece: laid on its side if so, turned, foot on its spot. */
-  private matrix(p: LibraryPiece, model: LibModel): Matrix {
-    const yaw = Matrix.RotationY((p.rot * Math.PI) / 180), at = Matrix.Translation(p.x, p.y, p.z);
-    if (!p.lay) return yaw.multiply(at);
+  /** Half width, height and half depth of a piece's model. */
+  private extent(p: Piece, model: LibModel): [number, number, number] {
     let w = 0, h = 0, d = 0;
     for (const x of (model.variants[p.variant] ?? model.variants[0]!).lod0) {
       const b = x.mesh.getBoundingInfo().boundingBox;
@@ -270,49 +348,66 @@ export class LibraryRenderer {
       h = Math.max(h, b.maximum.y);
       d = Math.max(d, Math.abs(b.minimum.z), Math.abs(b.maximum.z));
     }
-    const roll = p.lay === 1 ? Matrix.RotationZ(Math.PI / 2).multiply(Matrix.Translation(h / 2, w, 0)) : Matrix.RotationX(-Math.PI / 2).multiply(Matrix.Translation(0, d, h / 2));
+    return [w, h, d];
+  }
+
+  /** Rotation and position of a piece: laid on its side if so, turned, foot on its spot. */
+  private matrix(p: Piece, model: LibModel): Matrix {
+    const yaw = Matrix.RotationY((p.rot * Math.PI) / 180), at = Matrix.Translation(p.x, p.y, p.z);
+    if (!p.lay) return yaw.multiply(at);
+    const [w, h, d] = this.extent(p, model), q = Math.PI / 2;
+    const roll =
+      p.lay === 1 ? Matrix.RotationZ(q).multiply(Matrix.Translation(h / 2, w, 0))
+      : p.lay === 2 ? Matrix.RotationX(-q).multiply(Matrix.Translation(0, d, h / 2))
+      : p.lay === 3 ? Matrix.RotationZ(-q).multiply(Matrix.Translation(-h / 2, w, 0))
+      : Matrix.RotationX(q).multiply(Matrix.Translation(0, d, -h / 2));
     return roll.multiply(yaw).multiply(at);
   }
+
+  /** Light at the foot and the top of a piece (terrain maps), and those two heights. */
+  private lightFor(p: Piece): Pick<FlatPart, 'lo' | 'hi' | 'y0' | 'y1'> {
+    const place = worldLight.place, size = this.data.size[p.model]! / 100, lo: Light8 = new Float32Array(8), hi: Light8 = new Float32Array(8), y0 = p.y + Math.min(0.1, size * 0.1), y1 = p.y + Math.min(3.5, Math.max(0.25, size * 0.7));
+    if (place) for (const [l, y] of [[lo, y0], [hi, y1]] as const) p.room >= 0 ? place.inRoom(p.room, p.x, y, p.z, l) : place.outside(p.x, y, p.z, size, l);
+    return { lo, hi, y0, y1 };
+  }
+
+  private readonly char = new Char();
 
   private build(g: Group, lod: 0 | 1): void {
     const oldMeshes = g.meshes, oldInst = g.instances, was = g.state;
     g.meshes = [];
     g.instances = [];
+    g.spans = [];
     const flat = new Map<LibClass, FlatPart[]>();
-    const c0 = g.pieces[0]!, dim = g.room >= 0 ? 0.9 : 1;
-    const probe = this.map.terrain ? { r: dim, g: dim, b: dim } : this.light(new Vector3(c0.x, c0.y + 1, c0.z), 2);
     for (const p of g.pieces) {
       if (p.gone) continue;
       const model = this.ready.get(p.model);
       if (!model) continue;
       const v = model.variants[p.variant] ?? model.variants[0]!;
       const parts: LibPart[] = lod && v.lod1.length ? v.lod1 : v.lod0;
-      const m = this.matrix(p, model);
+      const m = this.matrix(p, model), light = this.lightFor(p);
       for (const part of parts) {
-        if (part.cls) (flat.get(part.cls) ?? flat.set(part.cls, []).get(part.cls)!).push({ p: this.geometry(part.mesh), m });
-        else {
-          const inst = part.mesh.createInstance(part.mesh.name);
-          const s = new Vector3(), q = new Quaternion(), t = new Vector3();
-          m.decompose(s, q, t);
-          inst.position.copyFrom(t);
-          inst.rotationQuaternion = q;
-          inst.isPickable = false;
-          inst.setEnabled(true);
-          inst.freezeWorldMatrix();
-          inst.doNotSyncBoundingInfo = true;
-          g.instances.push(inst);
-        }
+        if (part.cls) (flat.get(part.cls) ?? flat.set(part.cls, []).get(part.cls)!).push({ of: p, p: this.geometry(part.mesh), m, ...light });
+        else if (p.burnt) {
+          // a wreck is no longer like its brothers: drawn by itself, in black
+          const c = part.mesh.clone('libwreck', null, true) as Mesh;
+          c.material = this.char.of(part.mesh.material!);
+          this.stand(c, m);
+          c.receiveShadows = this.q.shadows > 0;
+          this.lightUp(c, light);
+          g.meshes.push(c);
+        } else g.instances.push(this.stand(part.mesh.createInstance(part.mesh.name), m, p, light));
       }
     }
     if (lod) {
       // some metres away the fine textures no longer show: everything opaque in one draw call
       const solid: FlatPart[] = [];
       for (const [cls, list] of flat) {
-        if (LIB_LOOK[cls].alpha !== undefined || LIB_LOOK[cls].twoSided) g.meshes.push(this.merge(cls, list, probe));
+        if (LIB_LOOK[cls].alpha !== undefined || LIB_LOOK[cls].twoSided) g.meshes.push(this.merge(cls, list, g.spans));
         else for (const x of list) solid.push({ ...x, pack: packSurface(cls), k: LIB_LOOK[cls].tex ? FAR_TINT : 1 });
       }
-      if (solid.length) g.meshes.push(this.merge(null, solid, probe));
-    } else for (const [cls, list] of flat) g.meshes.push(this.merge(cls, list, probe));
+      if (solid.length) g.meshes.push(this.merge(null, solid, g.spans));
+    } else for (const [cls, list] of flat) g.meshes.push(this.merge(cls, list, g.spans));
     const shade = g.cls >= 1 && (!lod || g.dist < 16) ? this.contact(g) : null;
     if (shade) g.meshes.push(shade);
     g.state = lod;
@@ -325,14 +420,44 @@ export class LibraryRenderer {
     for (const i of oldInst) i.dispose();
   }
 
-  private merge(cls: LibClass | null, list: FlatPart[], tint: { r: number; g: number; b: number }): Mesh {
+  /** Puts an instance or a mesh of its own where a piece stands. */
+  private stand<T extends Mesh | InstancedMesh>(i: T, m: Matrix, p?: Piece, light?: Pick<FlatPart, 'lo' | 'hi'>): T {
+    const s = new Vector3(), q = new Quaternion(), t = new Vector3();
+    m.decompose(s, q, t);
+    i.position.copyFrom(t);
+    i.rotationQuaternion = q;
+    i.isPickable = false;
+    i.setEnabled(true);
+    i.freezeWorldMatrix();
+    i.doNotSyncBoundingInfo = true;
+    if (p) i.metadata = p;
+    if (light) {
+      for (let k = 0; k < 8; k++) mid[k] = (light.lo[k]! + light.hi[k]!) / 2;
+      carryLight(i as InstancedMesh, t.x, t.y, t.z, mid);
+    }
+    return i;
+  }
+
+  /** One light for a whole mesh (terrain maps). */
+  private lightUp(m: Mesh, light: Pick<FlatPart, 'lo' | 'hi'>): void {
+    if (!worldLight.place) return;
+    const n = m.getTotalVertices(), e = this.scene.getEngine();
+    for (const [k, o] of [['wlI0', 0], ['wlI1', 4]] as const) {
+      const a = new Uint8Array(n * 4);
+      for (let i = 0; i < a.length; i++) a[i] = Math.min(255, ((light.lo[o + (i & 3)]! + light.hi[o + (i & 3)]!) / 2) * 255);
+      m.setVerticesBuffer(new VertexBuffer(e, a, k, { size: 4, stride: 4, type: VertexBuffer.UNSIGNED_BYTE, normalized: true, useBytes: true }));
+    }
+  }
+
+  private merge(cls: LibClass | null, list: FlatPart[], spans?: Span[]): Mesh {
     let nv = 0, ni = 0;
+    const mine: Omit<Span, 'mesh' | 'pos'>[] = [];
     for (const { p } of list) (nv += p.pos.length / 3), (ni += p.idx.length);
-    const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), col = new Float32Array(nv * 4), idx = new Uint32Array(ni);
+    const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), col = new Float32Array(nv * 4), idx = new Uint32Array(ni), i0 = new Uint8Array(nv * 4), i1 = new Uint8Array(nv * 4);
     let v = 0, i = 0;
-    for (const { p, m, pack = 1, k: bright = 1 } of list) {
-      const tr = tint.r * bright, tg = tint.g * bright, tb = tint.b * bright;
-      const a = m.m, n = p.pos.length / 3;
+    for (const { of, p, m, pack = 1, k = 1, lo, hi, y0, y1 } of list) {
+      const a = m.m, n = p.pos.length / 3, bright = of.burnt ? k * 0.09 : k, soot = of.burnt ? 0.022 : 0;
+      mine.push({ of, from: v, n });
       for (let k = 0; k < n; k++) {
         const x = p.pos[k * 3]!, y = p.pos[k * 3 + 1]!, z = p.pos[k * 3 + 2]!, o = (v + k) * 3;
         pos[o] = x * a[0]! + y * a[4]! + z * a[8]! + a[12]!;
@@ -343,10 +468,15 @@ export class LibraryRenderer {
         nrm[o + 1] = nx * a[1]! + ny * a[5]! + nz * a[9]!;
         nrm[o + 2] = nx * a[2]! + ny * a[6]! + nz * a[10]!;
         const q = (v + k) * 4;
-        col[q] = (p.col ? p.col[k * 4]! : 1) * tr;
-        col[q + 1] = (p.col ? p.col[k * 4 + 1]! : 1) * tg;
-        col[q + 2] = (p.col ? p.col[k * 4 + 2]! : 1) * tb;
+        col[q] = (p.col ? p.col[k * 4]! : 1) * bright + soot * 1.15;
+        col[q + 1] = (p.col ? p.col[k * 4 + 1]! : 1) * bright + soot;
+        col[q + 2] = (p.col ? p.col[k * 4 + 2]! : 1) * bright + soot * 0.9;
         col[q + 3] = pack;
+        const t = Math.min(1, Math.max(0, (pos[o + 1]! - y0) / (y1 - y0)));
+        for (let j = 0; j < 4; j++) {
+          i0[q + j] = (lo[j]! + (hi[j]! - lo[j]!) * t) * 255;
+          i1[q + j] = (lo[4 + j]! + (hi[4 + j]! - lo[4 + j]!) * t) * 255;
+        }
       }
       if (cls && p.uv) uv.set(p.uv, v * 2);
       for (let k = 0; k < p.idx.length; k++) idx[i + k] = p.idx[k]! + v;
@@ -360,7 +490,10 @@ export class LibraryRenderer {
     d.colors = col;
     d.indices = idx;
     const mesh = new Mesh('libmerge_' + (cls ?? 'far'), this.scene);
-    d.applyToMesh(mesh, false);
+    d.applyToMesh(mesh, true);
+    if (spans) for (const x of mine) spans.push({ ...x, mesh, pos });
+    if (worldLight.place)
+      for (const [k, v] of [['wlI0', i0], ['wlI1', i1]] as const) mesh.setVerticesBuffer(new VertexBuffer(this.scene.getEngine(), v, k, { size: 4, stride: 4, type: VertexBuffer.UNSIGNED_BYTE, normalized: true, useBytes: true }));
     mesh.hasVertexAlpha = false;
     mesh.material = cls ? this.mats.get(cls) : this.mats.far();
     mesh.isPickable = false;
@@ -370,65 +503,50 @@ export class LibraryRenderer {
     return mesh;
   }
 
-  private feet = new Map<string, [number, number, number, number]>();
-  /** Footprint of a model variant: x and z limits of what comes down to the floor. */
-  private foot(p: Piece, model: LibModel): [number, number, number, number] {
+  private feet = new Map<string, FootShade | null>();
+  private foot(p: Piece, model: LibModel): FootShade | null {
     const key = `${p.model}_${p.variant}`;
     let f = this.feet.get(key);
-    if (!f) {
-      f = [1e9, 1e9, -1e9, -1e9];
-      for (const x of (model.variants[p.variant] ?? model.variants[0]!).lod0) {
-        const v = this.geometry(x.mesh).pos;
-        for (let i = 0; i < v.length; i += 3) {
-          if (v[i + 1]! > 0.35) continue;
-          f[0] = Math.min(f[0], v[i]!);
-          f[1] = Math.min(f[1], v[i + 2]!);
-          f[2] = Math.max(f[2], v[i]!);
-          f[3] = Math.max(f[3], v[i + 2]!);
-        }
-      }
-      this.feet.set(key, f);
-    }
+    if (f === undefined) this.feet.set(key, (f = footShade((model.variants[p.variant] ?? model.variants[0]!).lod0.map((x) => this.geometry(x.mesh)), this.q.family !== 'mobile')));
     return f;
   }
 
-  /** Soft dark patches where things stand on the floor, so nothing seems to float. */
+  /** Soft shade where things stand on the floor, so nothing seems to float. */
   private contact(g: Group): Mesh | null {
-    const pos: number[] = [], col: number[] = [], idx: number[] = [], nrm: number[] = [];
-    const floor = g.room >= 0 ? this.map.rooms![g.room]!.y : null;
+    const pos: number[] = [], col: number[] = [], idx: number[] = [], nrm: number[] = [], mine: { of: Piece; from: number; n: number }[] = [];
+    const room = g.room >= 0 ? this.map.rooms![g.room]! : null;
     for (const p of g.pieces) {
-      if (p.gone || p.lay || (floor === null ? !p.solid : Math.abs(p.y - floor) > 0.06)) continue;
-      const model = this.ready.get(p.model);
-      if (!model) continue;
-      const [x0, z0, x1, z1] = this.foot(p, model);
-      const w = x1 - x0, d = z1 - z0;
-      if (!(w > 0.12 && d > 0.12)) continue;
-      const soft = Math.min(0.75, 0.16 + Math.min(w, d) * 0.4), inner = Math.min(w, d) * 0.1;
-      const a = (p.rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), base = pos.length / 3;
-      const put = (x: number, z: number, alpha: number) => {
-        pos.push(p.x + x * c + z * s, p.y + 0.014, p.z - x * s + z * c);
+      if (p.gone || p.lay || (room ? Math.abs(p.y - room.y) > 0.06 : !p.solid)) continue;
+      const model = this.ready.get(p.model), f = model && this.foot(p, model);
+      if (!f) continue;
+      const a = (p.rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), base = pos.length / 3, n = f.xs.length;
+      f.zs.forEach((z, iz) => f.xs.forEach((x, ix) => {
+        let wx = p.x + x * c + z * s, wz = p.z - x * s + z * c;
+        // no shade beyond the wall a cupboard stands at
+        if (room) (wx = Math.min(room.x1, Math.max(room.x0, wx))), (wz = Math.min(room.z1, Math.max(room.z0, wz)));
+        pos.push(wx, p.y + 0.014, wz);
         nrm.push(0, 1, 0);
-        col.push(0, 0, 0, alpha);
-      };
-      const ring = (o: number, alpha: number) => { put(x0 - o, z0 - o, alpha); put(x1 + o, z0 - o, alpha); put(x1 + o, z1 + o, alpha); put(x0 - o, z1 + o, alpha); };
-      ring(-inner, 0.72);
-      ring(soft * 0.12, 0.44);
-      ring(soft * 0.42, 0.15);
-      ring(soft, 0);
-      idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
-      for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) {
-        const i = base + r * 4 + k, j = base + r * 4 + ((k + 1) % 4);
-        idx.push(i, j, i + 4, j, j + 4, i + 4);
+        col.push(0, 0, 0, f.a[iz * n + ix]!);
+      }));
+      for (let iz = 0; iz + 1 < f.zs.length; iz++) for (let ix = 0; ix + 1 < n; ix++) {
+        const k = iz * n + ix, q = [k, k + 1, k + n, k + n + 1].map((i) => f.a[i]!);
+        if (Math.max(...q) < 0.02) continue;
+        const i = base + k;
+        // the seam runs between the two corners that are most alike
+        if (Math.abs(q[0]! - q[3]!) < Math.abs(q[1]! - q[2]!)) idx.push(i, i + n + 1, i + 1, i, i + n, i + n + 1);
+        else idx.push(i, i + n, i + 1, i + 1, i + n, i + n + 1);
       }
+      mine.push({ of: p, from: base, n: pos.length / 3 - base });
     }
     if (!idx.length) return null;
-    const v = new VertexData();
-    v.positions = pos;
+    const v = new VertexData(), corners = new Float32Array(pos);
+    v.positions = corners;
     v.normals = nrm;
     v.colors = col;
     v.indices = idx;
     const m = new Mesh('libmerge_shadow', this.scene);
-    v.applyToMesh(m);
+    v.applyToMesh(m, true);
+    for (const x of mine) g.spans.push({ ...x, mesh: m, pos: corners });
     m.hasVertexAlpha = true;
     m.material = this.mats.shadow();
     m.isPickable = false;
@@ -445,6 +563,7 @@ export class LibraryRenderer {
     for (const i of g.instances) i.dispose();
     g.meshes = [];
     g.instances = [];
+    g.spans = [];
     g.state = -1;
     for (const m of g.models) {
       this.users.set(m, this.users.get(m)! - 1);
@@ -471,15 +590,122 @@ export class LibraryRenderer {
     }
   }
 
-  /** Takes single pieces out (destroyed): their groups are drawn again without them. */
-  remove(indices: readonly number[]): void {
-    for (const i of indices) {
-      const g = this.byPiece[i];
-      if (!g) continue;
-      const p = g.pieces.find((x) => x === this.pieceAt(i));
-      if (p) p.gone = true;
-      g.dirty = true;
+  // ------------------------------------------------------------------------------- pieces that move or break
+  /** Where pieces stood before something moved them. */
+  private readonly home = new Map<number, Pick<Piece, 'x' | 'y' | 'z' | 'rot' | 'lay'>>();
+  private readonly touched = new Set<number>();
+
+  /** Takes a piece out of the picture at once, without building its group again. */
+  hide(i: number): void {
+    const p = this.pieceAt(i), g = this.byPiece[i];
+    if (!p || !g || p.gone) return;
+    p.gone = true;
+    this.touched.add(i);
+    for (const s of g.spans) {
+      if (s.of !== p) continue;
+      s.pos.fill(HIDDEN_Y, s.from * 3, (s.from + s.n) * 3);
+      const vb = s.mesh.getVertexBuffer(VertexBuffer.PositionKind)!;
+      vb.updateDirectly(s.pos.subarray(s.from * 3, (s.from + s.n) * 3), s.from * 3);
+      // the copy Babylon falls back to after a lost graphics context
+      (vb as unknown as { _buffer: { _data: Float32Array } })._buffer._data = s.pos;
     }
+    for (const x of g.instances) if (x.metadata === p) x.setEnabled(false);
+  }
+
+  /** Shows a piece in a new place, as a wreck, or as it was built (null). Its group is drawn again within a few frames. */
+  put(i: number, to: Pose | null, burnt = false): void {
+    const p = this.pieceAt(i), g = this.byPiece[i];
+    if (!p || !g) return;
+    this.touched.add(i);
+    if (!this.home.has(i)) this.home.set(i, { x: p.x, y: p.y, z: p.z, rot: p.rot, lay: p.lay });
+    const at = to ?? this.home.get(i)!;
+    p.x = at.x;
+    p.y = at.y;
+    p.z = at.z;
+    p.rot = at.rot;
+    p.lay = at.lay;
+    p.gone = false;
+    p.burnt = burnt;
+    const h = this.data.size[p.model]! / 200;
+    g.min.minimizeInPlaceFromFloats(p.x - h, p.y, p.z - h);
+    g.max.maximizeInPlaceFromFloats(p.x + h, p.y + h * 2, p.z + h);
+    g.dirty = true;
+    this.stale = true;
+  }
+
+  /** Whether a piece's group shows its latest state (or nothing at all). */
+  drawnNow(i: number): boolean {
+    const g = this.byPiece[i];
+    return !g || g.state < 0 || !g.dirty;
+  }
+
+  /** Everything where it was built (between matches). */
+  restoreAll(): void {
+    for (const i of this.touched) this.put(i, null);
+    this.touched.clear();
+    this.home.clear();
+  }
+
+  /** The model of a piece that is in the picture now, in the detail it is drawn with. */
+  private shown(i: number): { p: Piece; parts: LibPart[]; lod: 0 | 1 } | null {
+    const p = this.pieceAt(i), g = this.byPiece[i];
+    if (!p || !g || g.state < 0) return null;
+    const model = this.ready.get(p.model);
+    if (!model) return null;
+    const v = model.variants[p.variant] ?? model.variants[0]!;
+    return g.state && v.lod1.length ? { p, parts: v.lod1, lod: 1 } : { p, parts: v.lod0, lod: 0 };
+  }
+
+  /** A piece on its own, to be moved about. Null if it is not in the picture. */
+  copy(i: number): PieceCopy | null {
+    const s = this.shown(i);
+    if (!s) return null;
+    const { p, parts } = s, light = this.lightFor(p), node = new TransformNode('libcopy', this.scene), meshes: Mesh[] = [], flat = new Map<LibClass, FlatPart[]>();
+    for (const part of parts) {
+      if (part.cls) {
+        (flat.get(part.cls) ?? flat.set(part.cls, []).get(part.cls)!).push({ of: p, p: this.geometry(part.mesh), m: Matrix.Identity(), ...light, y0: light.y0 - p.y, y1: light.y1 - p.y });
+        continue;
+      }
+      const inst = this.stand(part.mesh.createInstance('libcopy'), Matrix.Identity());
+      for (let k = 0; k < 8; k++) mid[k] = (light.lo[k]! + light.hi[k]!) / 2;
+      carryLight(inst, p.x, p.y, p.z, mid);
+      meshes.push(inst as unknown as Mesh);
+    }
+    for (const [cls, list] of flat) meshes.push(this.merge(cls, list));
+    for (const m of meshes) {
+      m.unfreezeWorldMatrix();
+      m.doNotSyncBoundingInfo = false;
+      m.parent = node;
+    }
+    return { node, meshes };
+  }
+
+  /** Name of the model a piece is drawn with now; null if it is not in the picture. */
+  shapeOf(i: number): string | null {
+    const s = this.shown(i);
+    return s && `${s.p.model}_${s.p.variant}_${s.lod}`;
+  }
+
+  /** The surfaces of a piece in its model's own space, for breaking it into parts, and its light. `most`: triangles worth having. */
+  surfaces(i: number, most = Infinity): { key: string; list: PieceSurface[]; lo: Light8; hi: Light8 } | null {
+    const s = this.shown(i);
+    if (!s) return null;
+    const { lo, hi } = this.lightFor(s.p), v = this.ready.get(s.p.model)!.variants[s.p.variant] ?? this.ready.get(s.p.model)!.variants[0]!;
+    const count = s.parts.reduce((n, x) => n + x.mesh.getTotalIndices() / 3, 0), parts = count > most && v.lod1.length ? v.lod1 : s.parts;
+    return { key: `${s.p.model}_${s.p.variant}_${parts === v.lod1 ? 1 : 0}`, lo, hi, list: parts.map((x) => ({ geo: this.geometry(x.mesh), material: x.cls ? this.mats.get(x.cls) : x.mesh.material! })) };
+  }
+
+  /** How far a piece's model reaches: width, height, depth. */
+  size(i: number): [number, number, number] | null {
+    const s = this.shown(i);
+    if (!s) return null;
+    const [w, h, d] = this.extent(s.p, this.ready.get(s.p.model)!);
+    return [w * 2, h, d * 2];
+  }
+
+  /** The weather has changed: every group is drawn again with its new light. */
+  relight(): void {
+    for (const g of this.groups) if (g.state !== -1) g.dirty = true;
     this.stale = true;
   }
 
@@ -518,6 +744,7 @@ export class LibraryRenderer {
     this.disposed = true;
     this.restore.remove();
     for (const g of this.groups) this.clear(g);
+    this.char.dispose();
     this.groups.length = 0;
     this.queue.length = 0;
     this.loader.dispose();

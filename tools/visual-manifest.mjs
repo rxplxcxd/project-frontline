@@ -1,0 +1,81 @@
+/**
+ * Registers the files that tools/materials, tools/sky, tools/light, tools/fx/bullets.py and
+ * tools/audio/bank.py write (scanned surfaces, photographed skies, baked light, bullet marks, the
+ * sounds of the world) in content/asset-manifest.json, with the source and licence of what each one
+ * was made from (content/asset-library.json).
+ *
+ *   node tools/visual-manifest.mjs
+ *
+ * Run it after any of those tools. Entries of files that no longer exist are dropped. It also writes
+ * apps/game-client/src/content/scans.json, from which the game's credits list them.
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const A = 'apps/game-client/public/assets';
+const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const manifest = json('content/asset-manifest.json'), library = json('content/asset-library.json');
+const lib = new Map(library.entries.map((e) => [e.id, e]));
+const files = (d) => (existsSync(d) ? readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? files(join(d, n)) : [join(d, n)])) : []);
+const mine = new Map(), used = new Map(), missing = [];
+
+function add(path, id, type, src, generator) {
+  const buf = readFileSync(path);
+  const e = { id, path, type };
+  if (src) {
+    const l = lib.get(`polyhaven:${src}`);
+    if (!l) return void missing.push(`${path}: polyhaven:${src} is not in content/asset-library.json`);
+    if (l.license !== 'CC0-1.0') throw new Error(`${l.id}: ${l.license}`);
+    Object.assign(e, { origin: 'third-party+derived', generator, license: l.license, author: `${l.author} / Poly Haven`, source: l.url, sourceTitle: l.title, attribution: `"${l.title}" by ${l.author}, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)` });
+    const u = used.get(l.id) ?? used.set(l.id, new Set()).get(l.id);
+    u.add(path.replace(/[^/]+$/, ''));
+  } else Object.assign(e, { origin: 'project-original', generator, license: 'project-original', author: 'PROJECT: FRONTLINE' });
+  mine.set(path, { ...e, sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length });
+}
+
+const materials = json('tools/materials/materials.json');
+for (const [name, m] of Object.entries(materials))
+  for (const f of files(`${A}/textures/${name}`)) add(f, `tex-${f.slice(`${A}/textures/`.length).replace(/\.\w+$/, '').replaceAll('/', '-')}`, 'texture', m.src, 'tools/materials/build.py: levelled brightness, seamless, ORM packed, resized to 1024 and 512 px');
+const noise = `${A}/textures/surface_noise.webp`;
+if (existsSync(noise)) add(noise, 'tex-surface-noise', 'texture', null, 'tools/materials/noise.py');
+for (const [id, s] of Object.entries(json('tools/sky/skies.json')))
+  for (const f of files(`${A}/sky`).filter((f) => new RegExp(`/${id}(_s)?\\.\\w+$`).test(f))) add(f, `sky-${f.split('/').pop().replace('.', '-')}`, 'sky', s.src, 'tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light');
+for (const n of ['bullets', 'bullets_n']) add(`${A}/fx/${n}.webp`, `fx-${n.replace('_', '-')}`, 'texture', null, 'tools/fx/bullets.py');
+for (const f of files(`${A}/light`)) add(f, `light-${f.split('/').pop().replace('.', '-')}`, 'light', null, 'tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise');
+
+{
+  // the sounds of the world: one file layered from many CC0 recordings (tools/audio/bank.py)
+  const path = 'apps/game-client/public/audio/world/bank.mp3', buf = readFileSync(path), from = Object.values(json('tools/audio/sources.json')).map((s) => lib.get(s.id));
+  for (const l of from) if (l?.license !== 'CC0-1.0') throw new Error(`${l?.id}: ${l?.license}`);
+  const by = [...new Set(from.map((l) => l.author))].sort((a, b) => a.localeCompare(b));
+  mine.set(path, {
+    id: 'audio-world-bank', path, type: 'audio', origin: 'third-party+derived', generator: 'tools/audio/bank.py: cut, layered, filtered, levelled by loudness, MP3', license: 'CC0-1.0', author: by.join(', '),
+    source: 'https://opengameart.org', sourceTitle: from.map((l) => l.title).sort().join('; '), attribution: `${from.length} recordings by ${by.join(', ')} (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/world/SOURCE.md`,
+    sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length,
+  });
+}
+
+const before = manifest.assets.length;
+const kept = manifest.assets.filter((e) => !mine.has(e.path) && (!e.path.startsWith('apps/') || existsSync(e.path)));
+manifest.assets = [...kept, ...mine.values()];
+const today = new Date().toISOString().slice(0, 10);
+manifest.updated = today;
+writeFileSync('content/asset-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+
+// what Settings, Credits lists of them: every scan, photograph and recording once
+const scans = new Map();
+for (const e of manifest.assets)
+  if (/\/(textures|sky)\//.test(e.path) && e.source && !scans.has(e.source)) scans.set(e.source, { title: e.sourceTitle, author: e.author.replace(' / Poly Haven', ' (Poly Haven)'), url: e.source, kind: e.path.includes('/sky/') ? 'sky' : 'surface' });
+for (const s of Object.values(json('tools/audio/sources.json'))) {
+  const l = lib.get(s.id);
+  scans.set(l.url, { title: l.title, author: `${l.author} (OpenGameArt)`, url: l.url, kind: 'sound' });
+}
+const order = ['surface', 'sky', 'sound'];
+writeFileSync('apps/game-client/src/content/scans.json', '[\n' + [...scans.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.title.localeCompare(b.title)).map((s) => '  ' + JSON.stringify(s)).join(',\n') + '\n]\n');
+
+for (const [id, where] of used) Object.assign(lib.get(id), { status: 'integrated', usedAs: [...where].sort().join(', ') });
+const raw = readFileSync('content/asset-library.json', 'utf8');
+writeFileSync('content/asset-library.json', JSON.stringify(library, null, /\n {2}"/.test(raw) ? 2 : 1) + '\n');
+console.log(`manifest ${before} -> ${manifest.assets.length} entries, ${mine.size} written by the visual tools, ${used.size} sources marked integrated`);
+if (missing.length) (console.error(missing.join('\n')), process.exit(1));

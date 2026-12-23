@@ -32,6 +32,12 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Lets the match run on for `ms` of its own time: in software rendering a frame takes a second and moves the match by 0.1 s only. */
+const play = async (ms) => {
+  const t0 = Date.now(), clock = () => page.evaluate(() => window.__frontline.game?.session?.time ?? 0), s0 = await clock();
+  do await sleep(Math.min(ms, 250));
+  while (Date.now() - t0 < 25_000 && (Date.now() - t0 < ms || (await clock()) - s0 < ms / 1000));
+};
 
 let preview = null;
 let url = process.env.URL;
@@ -280,7 +286,7 @@ try {
   // look: drag on the right half
   await down(2, W * 0.6, H * 0.35);
   await move(2, W * 0.6 + 140, H * 0.35);
-  await sleep(300);
+  await play(300);
   await up(2);
   const s2 = await state();
   check('drag on the right turns the view', Math.abs(s2.yaw - s1.yaw) > 0.1, `Δyaw ${(s2.yaw - s1.yaw).toFixed(2)} rad`);
@@ -290,7 +296,7 @@ try {
   await down(1, stick.x, stick.y);
   await move(1, stick.x + 50, stick.y - 20);
   await down(3, fire.x, fire.y);
-  await sleep(2500);
+  await play(2500);
   const fireOn = await page.evaluate(() => document.querySelector('.touch .tbtn.fire').classList.contains('press'));
   const s3 = await state();
   await up(3);
@@ -302,11 +308,11 @@ try {
 
   // crouch is a toggle; jump stands back up
   await tapBtn('.touch .tbtn[data-id="crouch"]');
-  await sleep(900);
+  await play(900);
   const s4 = await state();
   check('crouch button toggles crouch', s4.stance !== s0.stance, `stance ${s0.stance} → ${s4.stance}`);
   await tapBtn('.touch .tbtn[data-id="jump"]');
-  await sleep(1200);
+  await play(1200);
   const s5 = await state();
   const crouchLit = await page.evaluate(() => document.querySelector('.touch .tbtn[data-id="crouch"]').classList.contains('on'));
   check('jump clears the crouch toggle', s5.stance === s0.stance && !crouchLit, `stance ${s5.stance}, button lit ${crouchLit}`);
@@ -348,9 +354,9 @@ try {
   const manUp = await waitT(() => window.__frontline.game.me.adsT > 0.85, null, 2000);
   const fz2 = await centre('.touch .tbtn.fire');
   await down(3, fz2.x, fz2.y);
-  await sleep(350);
+  await play(350);
   await up(3);
-  await sleep(600);
+  await play(600);
   const manKept = await g(() => ({ adsT: window.__frontline.game.me.adsT, src: window.__frontline.game.lastAim.source, lit: document.querySelector('.touch .tbtn[data-id="ads"]').classList.contains('on') }));
   await tapBtn('.touch .tbtn[data-id="ads"]');
   const manOff = await waitT(() => window.__frontline.game.me.adsT < 0.25, null, 2000);
@@ -369,7 +375,7 @@ try {
   const pz0 = (await state()).pos;
   await down(1, stick.x, stick.y);
   await move(1, stick.x, stick.y - 50);
-  await sleep(1500);
+  await play(1500);
   await up(1);
   const pz1 = (await state()).pos;
   const crawl = Math.hypot(pz1.x - pz0.x, pz1.z - pz0.z);
@@ -385,7 +391,7 @@ try {
   const fr = await centre('.touch .tbtn[data-id="fire"]');
   const l0 = await state();
   await down(6, fl.x, fl.y);
-  await sleep(900);
+  await play(900);
   const l1 = await state();
   const lOnly = await g(() => [document.querySelector('.touch .tbtn[data-id="fireL"]').classList.contains('press'), document.querySelector('.touch .tbtn[data-id="fire"]').classList.contains('press')]);
   await down(3, fr.x, fr.y); // both down, then the left one lets go: it keeps firing
@@ -400,7 +406,7 @@ try {
   await ready();
   const r0 = await state();
   await down(6, fl.x, fl.y);
-  await sleep(700);
+  await play(700);
   const r1 = await state();
   await up(6);
   const rel = await waitT((n) => window.__frontline.game.me.stats.shots > n, r1.shots, 2500);
@@ -416,17 +422,17 @@ try {
   await shot('t04c-grenade');
   await tapBtn('.touch .tbtn[data-id="cancel"]');
   await up(3);
-  await sleep(900);
+  await play(900);
   const kept = await frags();
   await down(3, nb.x, nb.y);
   await waitT(() => !document.querySelector('.touch .tbtn[data-id="cancel"]').classList.contains('hidden'), null, 3000);
-  await sleep(700);
+  await play(700);
   await up(3);
   const thrown = await waitT(() => window.__frontline.game.me.gear.count.frag === 1, null, 4000);
   check('grenade button: hold readies it, cancel keeps it, letting go throws it', armed && kept === 2 && thrown, JSON.stringify({ armed, kept, thrown, left: await frags() }));
   // medicine: one tap uses one item and heals
   await g(() => { const G = window.__frontline.game; const m = G.me; m.hp = 40; m.gear.count = { ...m.gear.count, bandage: 2, firstaid: 0, medkit: 0, drink: 0, pills: 0 }; });
-  await sleep(300);
+  await play(300);
   await tapBtn('.touch .tbtn[data-id="heal"]');
   const bar = await waitT(() => document.querySelector('.usebar').classList.contains('on') || getComputedStyle(document.querySelector('.usebar')).opacity > 0.3, null, 3000);
   const healed = await waitT(() => window.__frontline.game.me.gear.count.bandage === 1, null, 9000);
@@ -453,7 +459,7 @@ try {
   await down(4, pa.x, pa.y);
   await down(5, pj.x, pj.y);
   await move(2, W * 0.52 + 90, H * 0.4, 5);
-  await sleep(1200);
+  await play(1200);
   const five = await g(() => ({ fingers: document.querySelectorAll('.touch .tbtn.press').length, ads: window.__frontline.game.lastAim.ads }));
   await up(5);
   await up(4);
@@ -531,7 +537,7 @@ try {
   check('closing the scoreboard restores every control', back.includes('fire') && back.includes('jump') && back.includes('stick') && back.length >= 8, back.join(', '));
   const sb2 = await state();
   await down(3, fire.x, fire.y);
-  await sleep(1200);
+  await play(1200);
   await up(3);
   const sb3 = await state();
   check('fire works again after the scoreboard closed', sb3.shots > sb2.shots, `${sb3.shots - sb2.shots} shots`);
@@ -545,7 +551,7 @@ try {
     });
   const v0 = await view();
   await tapBtn('.touch .tbtn[data-id="perspective"]');
-  await sleep(1500);
+  await play(1500);
   const v1 = await view();
   await shot('t08-third-person');
   check('VIEW button switches to third person, camera outside walls', v0.mode === 'fpp' && v1.mode === 'tpp' && v1.back > 0.5 && !v1.w, `${v0.mode} → ${v1.mode}, camera ${v1.back.toFixed(2)} m from the player`);
@@ -553,18 +559,18 @@ try {
   await down(1, stick.x, stick.y);
   await move(1, stick.x, stick.y + 50);
   await down(3, fire.x, fire.y);
-  await sleep(2500);
+  await play(2500);
   await up(3);
   await up(1);
   const tp1 = await state();
   check('third person: walking and firing with two thumbs', Math.hypot(tp1.pos.x - tp0.pos.x, tp1.pos.z - tp0.pos.z) > 0.3 && tp1.shots > tp0.shots, `${Math.hypot(tp1.pos.x - tp0.pos.x, tp1.pos.z - tp0.pos.z).toFixed(2)} m, ${tp1.shots - tp0.shots} shots`);
   const xh = () => page.evaluate(() => ({ ads: window.__frontline.game.me.adsT, op: getComputedStyle(window.__frontline.game.hud.xh).opacity }));
   if ((await xh()).ads < 0.5) await tapBtn('.touch .tbtn[data-id="ads"]');
-  await sleep(1500);
+  await play(1500);
   const xhT = await xh();
   check('third person: crosshair stays while aiming', xhT.ads > 0.6 && xhT.op === '1', `aim ${xhT.ads.toFixed(2)}, opacity ${xhT.op}`);
   await tapBtn('.touch .tbtn[data-id="perspective"]');
-  await sleep(800);
+  await play(800);
   check('VIEW button returns to first person', (await view()).mode === 'fpp');
 
   check('no uncaught page errors', errors.length === 0, errors.slice(0, 3).join(' | '));

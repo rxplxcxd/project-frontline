@@ -11,11 +11,13 @@ export interface SurfaceFx {
   color: Color3;
   /** Share of sparks (metal). */
   sparks: number;
+  /** Loose ground: an explosion throws it up in a cone. */
+  loose?: boolean;
 }
 
 const c = (r: number, g: number, b: number) => new Color3(r, g, b);
 const STONE: SurfaceFx = { dust: c(0.46, 0.44, 0.41), dusty: 1, shape: 'chunk', color: c(0.36, 0.35, 0.33), sparks: 0.15 };
-const EARTH: SurfaceFx = { dust: c(0.3, 0.22, 0.14), dusty: 1.15, shape: 'chunk', color: c(0.13, 0.09, 0.055), sparks: 0 };
+const EARTH: SurfaceFx = { dust: c(0.3, 0.22, 0.14), dusty: 1.15, shape: 'chunk', color: c(0.13, 0.09, 0.055), sparks: 0, loose: true };
 
 const METAL: SurfaceFx = { dust: c(0.3, 0.3, 0.3), dusty: 0.35, shape: 'splinter', color: c(0.25, 0.26, 0.27), sparks: 1 };
 
@@ -29,11 +31,11 @@ const TABLE: Record<SurfaceMaterial, SurfaceFx> = {
   carpet: { dust: c(0.4, 0.37, 0.34), dusty: 0.5, shape: 'splinter', color: c(0.2, 0.16, 0.14), sparks: 0 },
   glass: { dust: c(0.6, 0.66, 0.68), dusty: 0.3, shape: 'shard', color: c(0.62, 0.76, 0.78), sparks: 0 },
   water: { dust: c(0.55, 0.62, 0.66), dusty: 0.6, shape: 'chunk', color: c(0.5, 0.6, 0.65), sparks: 0 },
-  sand: { dust: c(0.58, 0.48, 0.32), dusty: 1.3, shape: 'chunk', color: c(0.42, 0.33, 0.2), sparks: 0 },
+  sand: { dust: c(0.58, 0.48, 0.32), dusty: 1.3, shape: 'chunk', color: c(0.42, 0.33, 0.2), sparks: 0, loose: true },
   grass: EARTH,
   mud: { ...EARTH, dusty: 0.8, color: c(0.09, 0.065, 0.04) },
-  gravel: { dust: c(0.42, 0.39, 0.35), dusty: 1.1, shape: 'chunk', color: c(0.24, 0.22, 0.2), sparks: 0.1 },
-  snow: { dust: c(0.8, 0.83, 0.88), dusty: 1.1, shape: 'chunk', color: c(0.75, 0.78, 0.83), sparks: 0 },
+  gravel: { dust: c(0.42, 0.39, 0.35), dusty: 1.1, shape: 'chunk', color: c(0.24, 0.22, 0.2), sparks: 0.1, loose: true },
+  snow: { dust: c(0.8, 0.83, 0.88), dusty: 1.1, shape: 'chunk', color: c(0.75, 0.78, 0.83), sparks: 0, loose: true },
   rubber: { dust: c(0.12, 0.12, 0.12), dusty: 0.4, shape: 'chunk', color: c(0.02, 0.02, 0.02), sparks: 0 },
 };
 

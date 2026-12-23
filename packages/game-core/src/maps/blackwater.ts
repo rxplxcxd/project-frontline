@@ -1,5 +1,7 @@
 import { BoxFlag } from '../world.js';
-import { CONTAINER_H, CONTAINER_W, MapBuilder, type ContainerColor, type MapDef } from './types.js';
+import { BLACKWATER_LIBRARY } from './data/arenaLibrary.js';
+import { addLibrarySolids } from './library.js';
+import { CONTAINER_H, CONTAINER_W, MapBuilder, type ContainerColor, type Face, type MapBox, type MapDef } from './types.js';
 
 /**
  * BLACKWATER — the container freighter MV Halcyon Star, caught in a storm off Cape Varden.
@@ -18,13 +20,25 @@ import { CONTAINER_H, CONTAINER_W, MapBuilder, type ContainerColor, type MapDef 
  *  - stern superstructure x -72..-54, the Apron x -54..-43.8, bays A–F, the Plaza amidships,
  *    the Fore Deck and the forecastle (team 1) behind its breakwater
  */
-export function buildBlackwater(): MapDef {
+/** `bare` leaves the library's models out (for the tool that places them, tools/world/dress.ts). */
+export function buildBlackwater(o: { bare?: boolean } = {}): MapDef {
   const m = new MapBuilder();
   const DECK = 0;
   const HOLD = -6;
   const SLIP = BoxFlag.SLIPPERY;
   const FENCE = BoxFlag.INVISIBLE | BoxFlag.NO_WALK | BoxFlag.SHOOT_THROUGH;
+  /** The underside of a deck is the ceiling of the room below: painted light, as aboard any ship. */
+  const UNDER: Partial<MapBox> = { faces: { '-y': 'ceiling' } };
+  /** Outer walls are bare plate outside and panelled on the side that faces the rooms. */
+  const LINED = (side: Face): Partial<MapBox> => ({ faces: { [side]: 'wall_inner' } });
   const CR1 = -18.6, CR2 = 23.8; // centres of the two wide cross-aisles (cranes, stairwells)
+
+  /** Cover with a model that fills it: the box stops bullets, the model is what shows. `turn` in quarter circles. */
+  const fitted = (prop: string, x: number, y: number, z: number, sx: number, sy: number, sz: number, turn = 0) => {
+    const [w, d] = turn % 2 ? [sz, sx] : [sx, sz];
+    m.cover(x, y + sy / 2, z, w, sy, d, 'invisible', 'metal');
+    m.prop(prop, x, y, z, (turn * Math.PI) / 2);
+  };
 
   // ------------------------------------------------------------------ hull & deck
   // Stairwells into the hold. S1 sits on the Apron (starboard), S6 on the Fore Deck (port): both
@@ -38,7 +52,7 @@ export function buildBlackwater(): MapDef {
     { x0: CR2 - 1.2, x1: CR2 + 1.2, z0: -7.8, z1: -4.2 }, // S5
     { x0: 55.2, x1: 58.8, z0: 3.8, z1: 6.2 }, // S6
   ];
-  m.slab(-76, 62, -14, 14, DECK - 0.4, DECK, 'deck_wet', 'metal', stairHoles, SLIP);
+  m.slab(-76, 62, -14, 14, DECK - 0.4, DECK, 'deck_wet', 'metal', stairHoles, SLIP, UNDER);
 
   // Bulwarks (solid steel, chest-high cover) + invisible fence above them
   m.box(-76, DECK, 13.75, 62, DECK + 1.1, 14.05, 'hull', 'metal');
@@ -97,9 +111,7 @@ export function buildBlackwater(): MapDef {
   m.wallZ(-3.2, 3.2, -4, 0.25, HOLD, HOLD + 3.2, 'wall_inner', [{ a: -0.9, b: 0.9 }]);
   m.wallZ(-3.2, 3.2, 10, 0.25, HOLD, HOLD + 3.2, 'wall_inner', [{ a: -0.9, b: 0.9 }]);
   m.box(-4, HOLD + 3.2, -3.3, 10, HOLD + 3.45, 3.3, 'ceiling', 'metal');
-  m.cover(0.5, HOLD + 0.6, 0, 2.2, 1.2, 1.4, 'steel_dark', 'metal'); // pump
-  m.cover(6, HOLD + 0.5, -1.9, 1.6, 1.0, 1.0, 'steel_dark', 'metal');
-  m.cover(6, HOLD + 0.5, 2.1, 1.0, 1.0, 1.0, 'pipe', 'metal');
+  fitted('pump', 0.5, HOLD, 0, 2.2, 1.2, 1.4); // the rest of its machinery: tools/world/dress.ts
   m.zone('Cargo Hold', -54, HOLD - 0.5, -10.5, 62, DECK - 0.4, 10.5, 'hall', true);
   m.zone('Pump Room', -4, HOLD - 0.5, -3.2, 10, HOLD + 3.2, 3.2, 'room', true);
 
@@ -113,36 +125,29 @@ export function buildBlackwater(): MapDef {
   m.wallZ(-10, 10, SX1, W, DECK, L1 - 0.3, 'superstructure', [
     { a: -6, b: -4 }, { a: 4, b: 6 },
     { a: -9, b: -7.2, y0: 1.1, y1: 2.3 }, { a: -1.6, b: 1.6, y0: 1.1, y1: 2.3 }, { a: 7.2, b: 9, y0: 1.1, y1: 2.3 },
-  ]);
-  m.wallZ(-10, 10, SX0, W, DECK, ROOF, 'superstructure');
-  m.wallX(SX0, SX1, 10, W, DECK, L1 - 0.3, 'superstructure', [{ a: -60.4, b: -58.4 }]);
-  m.wallX(SX0, SX1, -10, W, DECK, L1 - 0.3, 'superstructure', [{ a: -60.4, b: -58.4 }]);
+  ], 'metal', 0, LINED('-x'));
+  m.wallZ(-10, 10, SX0, W, DECK, ROOF, 'superstructure', [], 'metal', 0, LINED('+x'));
+  m.wallX(SX0, SX1, 10, W, DECK, L1 - 0.3, 'superstructure', [{ a: -60.4, b: -58.4 }], 'metal', 0, LINED('-z'));
+  m.wallX(SX0, SX1, -10, W, DECK, L1 - 0.3, 'superstructure', [{ a: -60.4, b: -58.4 }], 'metal', 0, LINED('+z'));
   m.wallZ(-10, 10, -63, 0.2, DECK, L1 - 0.3, 'wall_inner', [{ a: -1, b: 1 }, { a: 5.8, b: 7.6 }]);
   // windows glass (shoot-through)
   for (const [a, b] of [[-9, -7.2], [-1.6, 1.6], [7.2, 9]] as const) m.box(SX1 - 0.04, 1.1, a, SX1 + 0.04, 2.3, b, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
-  // mess hall furniture, between the door lanes
-  for (const z of [-2.4, 2.4]) m.cover(-58.0, 0.38, z, 2.8, 0.76, 1.0, 'steel_dark', 'metal', BoxFlag.PENETRABLE);
-  m.cover(-61.8, 0.5, -8.5, 2.0, 1.0, 1.4, 'steel_dark', 'metal'); // serving counter
   m.zone('Mess Hall', -63, DECK - 0.1, -10, -54, L1 - 0.3, 10, 'room', true);
   m.zone('Engine Control', -72, DECK - 0.1, -10, -63, L1 - 0.3, 10, 'room', true);
   m.stairs(SCX, -5.6, DECK, L1, '+z', 1.8, 4.6, 'grate', 'grate'); // flight 1
   m.stairs(SCX, 5.6, L1, L2, '-z', 1.8, 4.6, 'grate', 'grate'); // flight 2
-  m.cover(-67.5, 0.9, 2, 2.6, 1.8, 3, 'steel_dark', 'metal'); // engine console block
-  m.cover(-66, 0.6, -8.6, 1.4, 1.2, 1.4, 'steel_yellow', 'metal');
 
   // L1 floor + walls
-  m.slab(SX0, SX1, -10, 10, L1 - 0.3, L1, 'floor_inner', 'carpet', [{ x0: SCX - 1.1, x1: SCX + 1.1, z0: -5.6, z1: -1.0 }]);
-  m.wallZ(-10, 10, SX1, W, L1, L2 - 0.3, 'superstructure', [{ a: -0.9, b: 0.9 }, { a: -8.6, b: -3.2, y0: L1 + 1.0, y1: L1 + 2.3 }, { a: 3.2, b: 8.6, y0: L1 + 1.0, y1: L1 + 2.3 }]);
+  m.slab(SX0, SX1, -10, 10, L1 - 0.3, L1, 'floor_inner', 'carpet', [{ x0: SCX - 1.1, x1: SCX + 1.1, z0: -5.6, z1: -1.0 }], 0, UNDER);
+  m.wallZ(-10, 10, SX1, W, L1, L2 - 0.3, 'superstructure', [{ a: -0.9, b: 0.9 }, { a: -8.6, b: -3.2, y0: L1 + 1.0, y1: L1 + 2.3 }, { a: 3.2, b: 8.6, y0: L1 + 1.0, y1: L1 + 2.3 }], 'metal', 0, LINED('-x'));
   for (const [a, b] of [[-8.6, -3.2], [3.2, 8.6]] as const) m.box(SX1 - 0.04, L1 + 1.0, a, SX1 + 0.04, L1 + 2.3, b, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
-  m.wallX(SX0, SX1, 10, W, L1, L2 - 0.3, 'superstructure', [{ a: -58, b: -56 }]);
-  m.wallX(SX0, SX1, -10, W, L1, L2 - 0.3, 'superstructure', [{ a: -58, b: -56 }]);
+  m.wallX(SX0, SX1, 10, W, L1, L2 - 0.3, 'superstructure', [{ a: -58, b: -56 }], 'metal', 0, LINED('-z'));
+  m.wallX(SX0, SX1, -10, W, L1, L2 - 0.3, 'superstructure', [{ a: -58, b: -56 }], 'metal', 0, LINED('+z'));
   // crew cabins: corridor along x at z -1.3..1.3, open to the stair core at its west end
   m.wallX(-68, SX1, 1.4, 0.15, L1, L2 - 0.3, 'wall_inner', [{ a: -62, b: -60.8 }, { a: -58, b: -56.8 }]);
   m.wallX(-68, SX1, -1.4, 0.15, L1, L2 - 0.3, 'wall_inner', [{ a: -62, b: -60.8 }, { a: -58, b: -56.8 }]);
   m.wallZ(1.4, 10, -60, 0.15, L1, L2 - 0.3, 'wall_inner');
   m.wallZ(-10, -1.4, -60, 0.15, L1, L2 - 0.3, 'wall_inner');
-  m.cover(-65, L1 + 0.3, 7.5, 2.0, 0.6, 1.0, 'crate', 'wood', BoxFlag.PENETRABLE); // bunks
-  m.cover(-65, L1 + 0.3, -7.5, 2.0, 0.6, 1.0, 'crate', 'wood', BoxFlag.PENETRABLE);
   m.zone('Crew Deck', SX0, L1 - 0.1, -10, SX1, L2 - 0.3, 10, 'corridor', true);
   // L1 balconies: front (with a drop gap in the middle), side strips to the side doors, and
   // landings for the two outside stairs that run along the bulwarks down to the Apron
@@ -161,15 +166,16 @@ export function buildBlackwater(): MapDef {
   m.zone('Balcony', -58.6, L1 - 0.1, -13.6, -49.8, L1 + 2.5, 13.6, 'outdoor', false);
 
   // L2 bridge
-  m.slab(SX0, SX1, -10, 10, L2 - 0.3, L2, 'floor_inner', 'tile', [{ x0: SCX - 1.1, x1: SCX + 1.1, z0: 1.0, z1: 5.6 }]);
-  m.wallZ(-10, 10, SX1, W, L2, ROOF - 0.3, 'superstructure', [{ a: -9, b: 9, y0: L2 + 1.05, y1: L2 + 2.7 }]);
+  m.slab(SX0, SX1, -10, 10, L2 - 0.3, L2, 'floor_inner', 'tile', [{ x0: SCX - 1.1, x1: SCX + 1.1, z0: 1.0, z1: 5.6 }], 0, UNDER);
+  m.wallZ(-10, 10, SX1, W, L2, ROOF - 0.3, 'superstructure', [{ a: -9, b: 9, y0: L2 + 1.05, y1: L2 + 2.7 }], 'metal', 0, LINED('-x'));
   m.box(SX1 - 0.04, L2 + 1.05, -9, SX1 + 0.04, L2 + 2.7, 9, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
-  m.wallX(SX0, SX1, 10, W, L2, ROOF - 0.3, 'superstructure', [{ a: -58, b: -56 }, { a: -66, b: -60, y0: L2 + 1.1, y1: L2 + 2.6 }]);
-  m.wallX(SX0, SX1, -10, W, L2, ROOF - 0.3, 'superstructure', [{ a: -58, b: -56 }, { a: -66, b: -60, y0: L2 + 1.1, y1: L2 + 2.6 }]);
+  m.wallX(SX0, SX1, 10, W, L2, ROOF - 0.3, 'superstructure', [{ a: -58, b: -56 }, { a: -66, b: -60, y0: L2 + 1.1, y1: L2 + 2.6 }], 'metal', 0, LINED('-z'));
+  m.wallX(SX0, SX1, -10, W, L2, ROOF - 0.3, 'superstructure', [{ a: -58, b: -56 }, { a: -66, b: -60, y0: L2 + 1.1, y1: L2 + 2.6 }], 'metal', 0, LINED('+z'));
   for (const zs of [10, -10]) m.box(-66, L2 + 1.1, zs - 0.04, -60, L2 + 2.6, zs + 0.04, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
-  m.cover(-56.2, L2 + 0.55, 0, 1.0, 1.1, 10, 'steel_dark', 'metal'); // console
-  m.cover(-60.5, L2 + 0.5, 0, 1.2, 1.0, 1.2, 'steel_dark', 'metal'); // helm
-  m.cover(-65, L2 + 0.45, -6, 2.4, 0.9, 1.4, 'steel_dark', 'metal'); // chart table
+  m.cover(-56.2, L2 + 0.55, 0, 1.0, 1.1, 10, 'invisible', 'metal'); // console, in five parts
+  for (let i = -2; i <= 2; i++) m.prop(i % 2 ? 'bridge_console_b' : 'bridge_console', -56.2, L2, i * 2, -Math.PI / 2);
+  fitted('helm', -60.5, L2, 0, 1.2, 1.0, 1.2, 3);
+  fitted('chart_table', -65, L2, -6, 2.4, 0.9, 1.4);
   m.slab(SX0, SX1, -10, 10, ROOF - 0.3, ROOF, 'ceiling', 'metal');
   // bridge wings
   m.box(-58.4, L2 - 0.3, 10, -55.4, L2, 14, 'grate', 'grate');
@@ -181,19 +187,22 @@ export function buildBlackwater(): MapDef {
   m.box(-71, ROOF, -3, -65, ROOF + 6, 3, 'hull_red', 'metal');
   m.box(-71.2, ROOF + 5.4, -3.2, -64.8, ROOF + 6.2, 3.2, 'steel_dark', 'metal', 0, { noCollide: true });
   // radar mast
-  m.box(-62.2, ROOF, -0.2, -61.8, ROOF + 4, 0.2, 'steel_dark', 'metal', 0, { noCollide: true });
+  m.prop('mast_radar', -62, ROOF, 0, Math.PI / 2);
 
   // stern poop deck
-  m.cover(-74.6, 0.45, 10.8, 1.4, 0.9, 1.4, 'steel_dark', 'metal'); // mooring winches, in the corners
-  m.cover(-74.6, 0.45, -10.8, 1.4, 0.9, 1.4, 'steel_dark', 'metal');
-  m.cbox(-75.4, 0.4, 13.1, 0.6, 0.8, 0.6, 'steel_dark', 'metal', 0, { role: 'deco' }); // bollards
-  m.cbox(-75.4, 0.4, -13.1, 0.6, 0.8, 0.6, 'steel_dark', 'metal', 0, { role: 'deco' });
+  fitted('winch', -74.6, 0, 10.8, 1.4, 0.9, 1.4); // mooring winches, in the corners, ropes to the bollards
+  fitted('winch', -74.6, 0, -10.8, 1.4, 0.9, 1.4, 2);
+  const bitts = (x: number, z: number) => { // a pair of bollards along the bulwark
+    m.cbox(x, 0.32, z, 1.2, 0.64, 0.5, 'invisible', 'metal', 0, { role: 'deco' });
+    m.prop('bollard', x, DECK, z, Math.PI / 2);
+  };
+  bitts(-75.2, 13.3); bitts(-75.2, -13.3);
   m.zone('Stern', -76, -0.1, -14, -72, 6, 14, 'outdoor', false);
 
   // ------------------------------------------------------------------ the Apron (bridge front)
   // Team 0's front yard: 10 m of open deck between the superstructure and the first bay, the
   // Domination A point in the middle, S1 on the starboard side and a winch house to port.
-  m.cover(-48.5, 0.7, 5.4, 2.4, 1.4, 1.6, 'steel_dark', 'metal'); // winch house
+  fitted('winch_large', -48.5, 0, 5.4, 2.4, 1.4, 1.6);
   m.zone('Apron', SX1, -0.1, -14, -43.8, 6, 14, 'outdoor', false);
 
   // ------------------------------------------------------------------ container bays
@@ -246,12 +255,13 @@ export function buildBlackwater(): MapDef {
 
   // cranes on the centre line of the two wide aisles: the centre lane forks around them
   for (const cx of [CR1, CR2]) {
-    m.cover(cx, 4.5, 0, 3.0, 9, 3.0, 'steel_yellow', 'metal');
-    m.cbox(cx, 10.2, 0, 4.2, 2.4, 3.6, 'steel_yellow', 'metal', 0, { noCollide: true }); // cab
-    m.box(cx - 0.5, 10.5, -0.5, cx + 0.5, 11.3, 0.5, 'steel_dark', 'metal', 0, { noCollide: true });
+    m.cover(cx, 1.35, 0, 3.0, 2.7, 3.0, 'steel_yellow', 'metal'); // machine room
+    m.box(cx - 1.12, 2.7, -1.12, cx + 1.12, 9, 1.12, 'invisible', 'metal'); // round pedestal
+    m.box(cx - 1.5, 2.7, -1.5, cx + 1.5, 9, 1.5, 'invisible', 'metal', BoxFlag.SHOOT_THROUGH); // nobody perches beside it
+    m.prop('crane_base', cx, DECK, 0, 0);
     m.hotspots.push({ x: cx + 2.4, y: 0, z: 2.8 }, { x: cx - 2.4, y: 0, z: -2.8 });
   }
-  // crane jibs (visual) – long diagonal booms rendered by the client as props
+  // slewing house, cab and lattice boom (visual)
   m.prop('crane_jib', CR1, 10.8, 0, Math.PI * 0.12);
   m.prop('crane_jib', CR2, 10.8, 0, Math.PI * 1.1);
 
@@ -260,21 +270,16 @@ export function buildBlackwater(): MapDef {
   const HT = DECK + 0.45;
   m.cover(0.2, HT + 0.6, -3.6, 2.4, 1.2, 1.2, 'crate', 'wood', BoxFlag.PENETRABLE);
   m.cover(5.0, HT + 0.6, 3.6, 2.4, 1.2, 1.2, 'crate', 'wood', BoxFlag.PENETRABLE);
-  m.cover(5.6, HT + 0.45, -4.2, 0.9, 0.9, 0.9, 'steel_dark', 'metal');
-  m.cover(-0.4, HT + 0.45, 4.3, 0.9, 0.9, 0.9, 'steel_dark', 'metal');
   m.zone('Plaza', -3.4, -0.1, -10, 8.6, 9, 10, 'outdoor', false);
   m.hotspots.push({ x: 2.6, y: HT, z: 0 });
 
   // ------------------------------------------------------------------ walkways
   // 4 m from container face to bulwark. Cover sits against the bulwark only (1.2 m deep, 2.8 m
   // of lane left) and alternates sides; bollards and pipes are decoration at the edges.
-  const wcover = (x: number, side: number, len: number, h: number) => m.cover(x, h / 2, side * 13.15, len, h, 1.2, 'steel_dark', 'metal');
-  wcover(-36, 1, 2.4, 1.3); wcover(-6, 1, 1.8, 1.1); wcover(22, 1, 2.4, 1.4); wcover(44, 1, 2.0, 1.2);
-  wcover(-22, -1, 2.4, 1.3); wcover(6, -1, 1.8, 1.4); wcover(30, -1, 2.4, 1.1); wcover(50, -1, 2.0, 1.2);
-  for (const x of [-40, -12, 16, 38]) {
-    m.cbox(x, 0.4, 13.2, 0.55, 0.8, 0.55, 'steel_dark', 'metal', 0, { role: 'deco' });
-    m.cbox(x + 4, 0.4, -13.2, 0.55, 0.8, 0.55, 'steel_dark', 'metal', 0, { role: 'deco' });
-  }
+  // The hold's vent housings are part of the ship; pallets, racks and machines between them come
+  // from the model library (tools/world/dress.ts).
+  for (const [x, side] of [[-36, 1], [22, 1], [30, -1]] as const) fitted('vent_house', x, 0, side * 13.12, 2.4, 1.3, 1.2, side > 0 ? 2 : 0);
+  for (const x of [-40, -12, 16, 38]) { bitts(x, 13.4); bitts(x + 4, -13.4); }
   // pipe runs along the container faces (low enough to walk over)
   m.box(-26, DECK, 9.78, -16, DECK + 0.35, 10.2, 'pipe', 'metal', 0, { role: 'deco' });
   m.box(28, DECK, -10.2, 38, DECK + 0.35, -9.78, 'pipe', 'metal', 0, { role: 'deco' });
@@ -285,16 +290,15 @@ export function buildBlackwater(): MapDef {
   // ------------------------------------------------------------------ forecastle (bow)
   const FC = 2.4;
   // solid blocks either side of bosun's store
-  m.box(62, DECK, 6, 76, FC, 14, 'hull', 'metal');
-  m.box(62, DECK, -14, 76, FC, -6, 'hull', 'metal');
-  m.box(70, DECK, -6, 76, FC, 6, 'hull', 'metal');
+  m.box(62, DECK, 6, 76, FC, 14, 'hull', 'metal', 0, LINED('-z'));
+  m.box(62, DECK, -14, 76, FC, -6, 'hull', 'metal', 0, LINED('+z'));
+  m.box(70, DECK, -6, 76, FC, 6, 'hull', 'metal', 0, LINED('-x'));
   m.box(62, DECK - 0.4, -6, 70, DECK, 6, 'deck', 'metal');
   // bosun's store walls/roof
-  m.wallZ(-6, 6, 62.15, W, DECK, FC - 0.3, 'superstructure', [{ a: -4.6, b: -2.8 }, { a: 2.8, b: 4.6 }]);
-  m.box(62, FC - 0.3, -6, 70, FC, 6, 'deck', 'metal');
+  m.wallZ(-6, 6, 62.15, W, DECK, FC - 0.3, 'superstructure', [{ a: -4.6, b: -2.8 }, { a: 2.8, b: 4.6 }], 'metal', 0, LINED('+x'));
+  m.box(62, FC - 0.3, -6, 70, FC, 6, 'deck', 'metal', 0, UNDER);
   m.cover(68.5, 0.6, -3.5, 1.2, 1.2, 1.2, 'crate', 'wood', BoxFlag.PENETRABLE);
   m.cover(68.5, 0.6, 3.2, 1.2, 1.2, 2.4, 'crate', 'wood', BoxFlag.PENETRABLE);
-  m.cover(66, 0.4, 0, 2.2, 0.8, 1.2, 'steel_dark', 'metal');
   m.zone("Bosun's Store", 62, -0.1, -6, 70, FC - 0.3, 6, 'room', true);
   // bow taper
   m.box(76, DECK, -10, 80, FC, 10, 'hull', 'metal');
@@ -337,29 +341,24 @@ export function buildBlackwater(): MapDef {
   m.rail(62, 11.75, 62, 11.8, FC);
   m.rail(62, -11.8, 62, -11.75, FC);
   // bow machinery
-  m.cover(72, FC + 0.6, 3.5, 2.4, 1.2, 1.6, 'steel_dark', 'metal'); // windlass
-  m.cover(72, FC + 0.6, -3.5, 2.4, 1.2, 1.6, 'steel_dark', 'metal');
-  m.cbox(70, FC + 6, 0, 0.6, 12, 0.6, 'steel_yellow', 'metal'); // foremast
-  m.cover(66, FC + 0.5, 9.5, 1.6, 1.0, 1.6, 'steel_yellow', 'metal');
-  m.cover(66, FC + 0.5, -9.5, 1.6, 1.0, 1.6, 'steel_yellow', 'metal');
-  m.cbox(78, FC + 0.4, 0, 0.6, 0.8, 0.6, 'steel_dark', 'metal', 0, { role: 'deco' });
+  fitted('windlass', 72, FC, 3.5, 2.4, 1.2, 1.6, 1); // anchor chains lead to the bow
+  fitted('windlass', 72, FC, -3.5, 2.4, 1.2, 1.6, 1);
+  m.cbox(70, FC + 6, 0, 0.5, 12, 0.5, 'invisible', 'metal');
+  m.prop('mast_fore', 70, FC, 0, Math.PI / 2);
+  m.cbox(78, FC + 0.32, 0, 0.5, 0.64, 1.2, 'invisible', 'metal', 0, { role: 'deco' });
+  m.prop('bollard', 78, FC, 0, 0);
   m.zone('Forecastle', 62, FC - 0.1, -14, 84, FC + 8, 14, 'outdoor', false);
   m.zone('Fore Deck', 55.2, -0.1, -14, 62, 6, 14, 'outdoor', false);
   m.hotspots.push({ x: 68, y: FC, z: 0 }, { x: 59.5, y: 0, z: -6 }, { x: -60, y: 0, z: 0 }, { x: -60, y: L2, z: 0 }, { x: -24, y: HOLD, z: 0 }, { x: 20, y: HOLD, z: 0 }, { x: 44, y: HOLD, z: -4 }, { x: -48, y: 0, z: -1 });
 
   // ------------------------------------------------------------------ props (cosmetic, client physics)
-  for (const [x, z] of [[-52.6, 9.2], [-52.0, 9.7], [11, -12.9], [11.8, -12.5], [47, 13.1], [59.5, -9.5]] as const) m.prop('barrel', x, DECK, z, x * 0.7, true);
-  for (const [x, y, z] of [[-26, HOLD, 4.6], [-25.2, HOLD, 5.0], [12, HOLD, -8], [34, HOLD, 4.5], [-58.8, 0.76, -2.4], [-57.6, 0.76, 2.3], [-57.2, 0.76, -2.6]] as const) {
-    m.prop(y > 0 ? 'bottle' : 'barrel', x, y, z, x, true);
-  }
-  for (const [x, z] of [[-57, -1.5], [-59.2, -3.3], [-57.5, 3.3], [-59.4, 1.5], [-56.6, -3.3]] as const) m.prop('chair', x, DECK, z, x * 1.3, true);
-  for (const [x, z] of [[-58.4, -2.2], [-58.2, 2.6], [-57.4, -2.5]] as const) m.prop('cup', x, 0.76, z, 0, true);
-  for (const [x, y, z] of [[-56.2, L2 + 1.1, -3], [-56.2, L2 + 1.1, 3], [-56.2, L2 + 1.1, 0]] as const) m.prop('monitor', x, y, z, -Math.PI / 2, true);
+  for (const [x, z] of [[-52.6, 9.2], [-52.0, 9.7], [11, -12.9], [11.9, -12.75], [47, 13.1], [59.5, -9.5]] as const) m.prop('barrel', x, DECK, z, x * 0.7, true);
+  for (const [x, y, z] of [[-26, HOLD, 4.6], [-25.2, HOLD, 5.0], [12, HOLD, -8], [34, HOLD, 4.5]] as const) m.prop('barrel', x, y, z, x, true);
   for (const [x, z] of [[-15, 13.6], [15, -13.6], [36, 13.6], [-66, 13.6]] as const) m.prop('lifebuoy', x, 1.1, z, z > 0 ? 0 : Math.PI, false);
   for (const [x, y, z] of [[0.6, HT, 5.2], [3.5, HT, -5.2], [-44.6, 0, 2.1], [49, 0, -2.1], [-10, 0, 2.1], [15, 0, -2.1], [33, 0, 2.1], [-28, 0, -2.1]] as const) m.prop('smallcrate', x, y, z, x * 0.37, true);
-  for (const [x, y, z] of [[-67, 0, -9.3], [66.5, 0, 4.8], [-56.5, L1, 9.2], [63.0, FC, 0]] as const) m.prop('extinguisher', x, y, z, 0, true);
-  m.prop('toolbox', -66.2, 1.2, -8.6, 0.4, true);
-  m.prop('toolbox', 66, 0.8, 0.2, 2.2, true);
+  for (const [x, y, z] of [[-69.4, 0, -9.4], [66.5, 0, 4.8], [-56.5, L1, 9.2], [63.0, FC, 0]] as const) m.prop('extinguisher', x, y, z, 0, true);
+  m.prop('toolbox', -68.6, 0, 3.7, 0.4, true);
+  m.prop('toolbox', 68.7, 0, 0.9, 2.2, true);
   m.prop('rope', 74, FC, 9, 0, false);
   m.prop('rope', -73.8, 0, 2, 0, false);
   m.prop('gascyl', 46.4, 0, 13.2, 0, true);
@@ -387,6 +386,22 @@ export function buildBlackwater(): MapDef {
   m.light({ kind: 'point', pos: { x: -62, y: L1 + 2.7, z: 0 }, color: warm, intensity: 0.6, range: 10, fixture: 'bulkhead' });
   m.light({ kind: 'point', pos: { x: -62, y: L2 + 2.8, z: 0 }, color: '#8fd9ff', intensity: 0.65, range: 12, fixture: 'bulkhead' });
   m.light({ kind: 'point', pos: { x: 66, y: 2.0, z: 0 }, color: warm, intensity: 0.7, range: 8, fixture: 'bulkhead' });
+  // the hold's working light: tubes along the sides, alternating, so that pools of light and dark take turns
+  const tube = '#e6f2ea';
+  [-49.5, -41, -32, -23.5, -14.5, -5.5, 2.5, 12, 20, 27, 35, 43.5, 51, 57.5].forEach((x, i) => m.light({ kind: 'point', pos: { x, y: -0.36, z: i % 2 ? -6.5 : 6.5 }, color: tube, intensity: 0.7, range: 11, fixture: 'tube' }));
+  // the house: mess and engine control below, cabins above, a dim bridge on top
+  for (const s of [1, -1]) {
+    m.light({ kind: 'point', pos: { x: -59.5, y: 3.12, z: s * 6.5 }, color: tube, intensity: 0.65, range: 10, fixture: 'tube', along: 'z' });
+    m.light({ kind: 'point', pos: { x: -67.5, y: 3.12, z: s * 6.5 }, color: tube, intensity: 0.75, range: 10, fixture: 'tube', along: 'z' });
+    m.light({ kind: 'point', pos: { x: -67.5, y: L1 + 3.12, z: s * 5.5 }, color: warm, intensity: 0.8, range: 9, fixture: 'tube', along: 'z' });
+    m.light({ kind: 'point', pos: { x: -56.5, y: L1 + 3.12, z: s * 6 }, color: warm, intensity: 0.7, range: 9, fixture: 'tube', along: 'z' });
+  }
+  // the bosun's store: one over the shelves, one over the bench
+  m.light({ kind: 'point', pos: { x: 65.4, y: 2.07, z: 4.4 }, color: tube, intensity: 0.45, range: 8, fixture: 'tube' });
+  m.light({ kind: 'point', pos: { x: 67, y: 2.07, z: -3.8 }, color: tube, intensity: 0.45, range: 8, fixture: 'tube' });
+  // a lamp of its own over the chess table and over the desk on the crew deck
+  m.light({ kind: 'point', pos: { x: -64.4, y: L1 + 2.35, z: -5.6 }, color: '#ffc27a', intensity: 0.8, range: 9, fixture: 'hanging' });
+  m.light({ kind: 'point', pos: { x: -65, y: L1 + 2.35, z: 5.4 }, color: '#ffc27a', intensity: 0.8, range: 9, fixture: 'hanging' });
   m.light({ kind: 'point', pos: { x: -56.9, y: L2 + 1.6, z: 13.8 }, color: red, intensity: 0.5, range: 5, fixture: 'nav' });
   m.light({ kind: 'point', pos: { x: -56.9, y: L2 + 1.6, z: -13.8 }, color: green, intensity: 0.5, range: 5, fixture: 'nav' });
 
@@ -423,11 +438,15 @@ export function buildBlackwater(): MapDef {
   m.route('bosun', "Bosun's store", 'tertiary', 'through the store under the forecastle', [[60.5, 0, 3.7], [64, 0, 2.2], [60.5, 0, -3.7]]);
   m.route('perches', 'Perches', 'tertiary', 'one-high lookouts on the port-inner row', [[-35, 0, slotZ(5)], [-27.7, TOP1, slotZ(5)], [-35, 0, 8.2], [40, 0, 8.2], [32.9, TOP1, slotZ(5)]]);
 
+  // furniture and machinery of the model library (tools/world/dress.ts): collision here, the client draws it
+  if (!o.bare) addLibrarySolids(m, BLACKWATER_LIBRARY);
+
   return {
     id: 'blackwater',
     name: 'BLACKWATER',
     subtitle: 'MV Halcyon Star · Cape Varden Approach',
     lore: 'A 220-metre container feeder that went dark off Cape Varden. Containers stacked three high, a cargo hold that smells of diesel and rust, and a bridge with a view of everything — if you survive long enough to enjoy it.',
+    ...(o.bare ? {} : { library: BLACKWATER_LIBRARY }),
     boxes: m.boxes,
     containers: m.containers,
     props: m.props,
@@ -443,6 +462,7 @@ export function buildBlackwater(): MapDef {
     bounds: { min: { x: -78, y: -10, z: -16 }, max: { x: 85, y: 20, z: 16 } },
     killY: -12,
     waterY: -7.2,
+    dry: { x0: -76.6, x1: 62, z0: -14.2, z1: 14.2 },
     variants: {
       storm_night: {
         id: 'storm_night', name: 'Storm · Night',

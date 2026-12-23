@@ -62,6 +62,8 @@ const GLYPH: Record<string, () => string> = {
   capture: () => `<path ${L} d="M16.5 35V13"/><path d="M17.5 13.5h16l-4.5 5.75 4.5 5.75h-16z"/>`,
   defender: () => `<path d="M24 11.5l10 3.8V24c0 6.3-4.2 10.3-10 13-5.8-2.7-10-6.7-10-13v-8.7z"/>`,
   frag_out: () => pic('g-frag', 26),
+  fire_hazard: () => pic('c-barrel', 27),
+  house_down: () => pic('c-debris', 27),
   second_wind: () => `<path ${L} d="M12 19h16a4 4 0 1 0-4-4M12 25h21a4.2 4.2 0 1 1-4.2 4.2M12 31h10"/>`,
 };
 

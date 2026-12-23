@@ -14,6 +14,7 @@ import { applyHudPrefs } from '../ui/hud/prefs';
 import { presetSlot, type PresetId } from '../ui/touchLayout';
 import { uiState } from '../ui/uiState';
 import { DeathScreen } from '../ui/deathScreen';
+import { killIcon } from '../ui/hud/feed';
 import { EndScreen } from '../ui/endScreen';
 import { PauseMenu } from '../ui/pause';
 import type { MatchSummary } from '../game/game';
@@ -132,12 +133,15 @@ at.push([80, () => {
 if (scene === 'fight') {
   const victim = { ...rows[7]!, id: 'v', team: 1, name: 'Dockrat' } as PlayerState;
   at.push([260, () => {
-    hud.killfeed(me, victim, 'kv7', true, me.id, 0, true);
-    hud.hitmarker('headkill');
-    hud.killConfirm({ victim: 'Dockrat', headshot: true, chain: 2, weaponIcon: 'w-kv7', dist: 34 });
+    // `by`: killed with something else (barrel, debris, …)
+    const by = q.get('by') ?? 'kv7', shot = by === 'kv7';
+    hud.killfeed(me, victim, by, shot, me.id, 0, true);
+    hud.hitmarker(shot ? 'headkill' : 'kill');
+    hud.killConfirm({ victim: 'Dockrat', headshot: shot, chain: 2, weaponIcon: killIcon(by), dist: 34 });
     hud.xpLine('Elimination', 100);
-    hud.xpLine('Headshot', 50);
-    hud.medal('headshot', 50);
+    if (shot) hud.xpLine('Headshot', 50);
+    if (shot) hud.medal('headshot', 50);
+    else hud.medal(by === 'debris' ? 'house_down' : 'fire_hazard', 100);
     hud.medal('double', 75);
     hud.medal('streak5', 150);
     hud.damageFrom(yaw + 2.3, 34);
@@ -172,7 +176,7 @@ if (scene === 'dead' || scene === 'end' || scene === 'endffa' || scene === 'paus
     me.alive = false;
     const killer = rows.find((p) => p.team === 1)!;
     const d = new DeathScreen(ui);
-    d.show({ killer: q.has('self') ? null : killer, weapon: q.has('self') ? 'frag' : 'lr50', hs: !q.has('self'), dist: 47, dmg: [{ id: killer.id, name: killer.name, dmg: 104, hits: 1 }, { id: 'z', name: 'Dockrat', dmg: 38, hits: 2 }], dealt: { dmg: 62, hits: 3 }, me, profile, matchXp: 1240, weaponXp: { kv7: 310 }, currentWeapon: 'kv7', killerHp: 38, mode: { respawnDelay: 3 } as never, sea: true });
+    d.show({ killer: q.has('self') ? null : killer, weapon: q.get('by') ?? (q.has('self') ? 'frag' : 'lr50'), hs: !q.has('self') && !q.has('by'), dist: 47, dmg: [{ id: killer.id, name: killer.name, dmg: 104, hits: 1 }, { id: 'z', name: 'Dockrat', dmg: 38, hits: 2 }], dealt: { dmg: 62, hits: 3 }, me, profile, matchXp: 1240, weaponXp: { kv7: 310 }, currentWeapon: 'kv7', killerHp: 38, mode: { respawnDelay: 3 } as never, sea: true });
     d.update(0, 1.4);
   } else {
     uiState.set('MATCH_END_SCREEN', true);

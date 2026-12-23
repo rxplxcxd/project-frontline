@@ -76,6 +76,7 @@ export class BotBrain {
   private pathIdx = 0;
   goal: Vec3 | null = null;
   private repathAt = 0;
+  private rerouteAt = 0;
   private nextPerceive = 0;
   private lastNoiseT = 0;
   private aimYaw = 0;
@@ -579,7 +580,16 @@ export class BotBrain {
   private followPath(m: Match, p: PlayerState): Vec3 | null {
     if (!this.path.length || this.pathIdx >= this.path.length) return null;
     const nav = m.nav;
-    const node = this.path[this.pathIdx]!;
+    const node = this.path[this.pathIdx]!, then = this.path[this.pathIdx + 1];
+    // the floor ahead broke away, or a heap of rubble lies there: look for another way
+    if (!nav.alive(node) || (then !== undefined && !nav.alive(then))) {
+      this.path = [];
+      if (this.goal && m.time > this.rerouteAt) {
+        this.rerouteAt = m.time + 0.4;
+        this.setGoal(m, p, this.goal);
+      }
+      return null;
+    }
     const np = nav.pos(node);
     const dx = np.x - p.move.pos.x, dz = np.z - p.move.pos.z;
     const d = Math.hypot(dx, dz);

@@ -23,9 +23,9 @@ describe('nav grid built outside the match', () => {
     provideNav(map.id, null);
     const m = new Match(map, { mapId: map.id, mode: 'tdm', botDifficulty: 'veteran', seed: 5, scenario: selectScenario(map.id, 'tdm', 1) });
     for (let i = 0; i < 4; i++) m.addPlayer({ id: 'b' + i, name: 'b' + i, isBot: true, team: i % 2 });
-    const t0 = performance.now();
+    const t0 = process.cpuUsage();
     for (let i = 0; i < 120; i++) m.step(1 / 60);
-    expect(performance.now() - t0).toBeLessThan(1500);
+    expect(process.cpuUsage(t0).user / 1000).toBeLessThan(1500);
     expect(m.navReady).toBe(false);
     const at = [...m.players.values()].map((p) => ({ ...p.move.pos }));
     provideNav(map.id, new NavGrid(m.world, map).toData());

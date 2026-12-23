@@ -8,14 +8,19 @@
  * match the context rate of 48000 Hz"), which aborted audio start-up: no sound at all. This test
  * starts the game with the AudioContext forced to 44.1 kHz and to 48 kHz and checks that audio
  * comes up, without errors, at that rate. It also checks that this browser really rejects a
- * mismatched impulse response, so a regression would show here.
+ * mismatched impulse response, so a regression would show here. The recorded sounds of the world
+ * must be decoded, every clip must start where the index says whatever the decoder's delay, and a
+ * grenade in a match must be heard.
  */
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const results = [];
+/** Where the clips lie in the sound file, as data for the page. */
+const INDEX = 'data:application/json,' + encodeURIComponent(readFileSync(new URL('../../apps/game-client/src/content/worldSounds.json', import.meta.url), 'utf8'));
 const check = (name, ok, detail = '') => {
   results.push({ name, ok: !!ok, detail: String(detail) });
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
@@ -30,7 +35,7 @@ if (!url) {
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 try {
   for (const rate of [44100, 48000]) {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
     const page = await ctx.newPage();
     const errors = [];
     const warnings = [];
@@ -48,7 +53,8 @@ try {
         }
       };
     }, rate);
-    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.addInitScript(() => localStorage.setItem('frontline.settings.v1', JSON.stringify({ map: 'dead_freight', quality: 'mobile-balanced', adaptive: false })));
+    await page.goto(`${url}?assumeGpu=1`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.menu', { timeout: 300000 });
     if (rate === 48000) {
       const rejects = await page.evaluate(() => {
@@ -73,6 +79,74 @@ try {
       .catch(() => 'timeout');
     const usedRate = await page.evaluate(() => document.documentElement.dataset.audioRate);
     check(`audio starts at ${rate} Hz`, state === 'ready' && usedRate === String(rate), `state=${state} rate=${usedRate}`);
+    // the recordings: decoded, cut in the right places, none of them silent
+    const count = await page.waitForFunction(() => document.documentElement.dataset.worldSounds, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => 'timeout');
+    check(`sounds of the world decoded at ${rate} Hz`, Number(count) > 150, `${count} clips`);
+    if (Number(count) > 0) {
+      const cut = await page.evaluate(async (index) => {
+        const { clips } = await (await fetch(index)).json();
+        const w = window.__frontline.audio.world, b = w.bank, x = b.getChannelData(0), r = b.sampleRate, bad = [];
+        const peak = (t0, t1) => {
+          let m = 0;
+          for (let i = Math.max(0, Math.round(t0 * r)); i < Math.min(x.length, Math.round(t1 * r)); i++) m = Math.max(m, Math.abs(x[i]));
+          return m;
+        };
+        let latest = 0;
+        for (const [k, l] of Object.entries(clips))
+          l.forEach(([a, d], n) => {
+            const t = a + w.skew, top = peak(t, t + d), before = peak(t - 0.03, t - 0.008);
+            let on = 0;
+            while (on < d && peak(t + on, t + on + 0.002) < top * 0.02) on += 0.002;
+            latest = Math.max(latest, on);
+            if (top < 0.02 || before > 0.03 || on > 0.06) bad.push(`${k}_${n} peak ${top.toFixed(2)} before ${before.toFixed(3)} starts ${Math.round(on * 1000)} ms`);
+          });
+        return { skew: Math.round(w.skew * 1e4) / 10, latest: Math.round(latest * 1000), rate: r, bad };
+      }, INDEX);
+      check(`every clip starts where the index says (${rate} Hz)`, cut.bad.length === 0, `decoder delay ${cut.skew} ms, slowest start ${cut.latest} ms ${cut.bad.slice(0, 4).join('; ')}`);
+    }
+    if (rate === 48000) {
+      // a real match: a wall is shot at, a grenade goes off
+      await page.evaluate(() => void window.__frontline.startMatch({ mode: 'tdm', difficulty: 'recruit', bots: 1, mixed: false, map: 'dead_freight' }));
+      await page.waitForFunction(() => window.__frontline.game?.me?.alive && window.__frontline.stage.map.id === 'dead_freight', null, { timeout: 280000 });
+      const heard = await page.evaluate(async () => {
+        const F = window.__frontline, g = F.game, w = F.audio.world, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        // a headless browser has no mouse to hold: the match would pause at once
+        if (g.isPaused) g.setPaused(false);
+        g.setPaused = () => {};
+        const m = g.session.match, D = m.destruction, me = g.me.move.pos;
+        m.applyDamage = () => false;
+        m.kill = () => {};
+        await wait(500);
+        w.played.clear();
+        // grenades in front of the nearest thin walls, until one gives way
+        const near = [];
+        for (let i = 0; i < D.plan.pieceBase; i++) {
+          const t = D.plan.thing(i);
+          if (!t || t.kind !== 'wall' || (t.mat !== 'sheet' && t.mat !== 'plaster' && t.mat !== 'wood')) continue;
+          const c = { x: (t.min.x + t.max.x) / 2, y: (t.min.y + t.max.y) / 2, z: (t.min.z + t.max.z) / 2 };
+          near.push({ i, c, half: (t.thin ? t.max.z - t.min.z : t.max.x - t.min.x) / 2, thin: t.thin, mat: t.mat, d: Math.hypot(c.x - me.x, c.y - me.y, c.z - me.z) });
+        }
+        near.sort((p, q) => p.d - q.d);
+        const broken = () => [...D.states.values()].filter((s) => s.gone || s.mask).length, was = broken();
+        let hit = null, thrown = 0;
+        for (const wall of near.slice(0, 8)) {
+          const side = Math.sign((wall.thin ? me.z - wall.c.z : me.x - wall.c.x) || 1) * (wall.half + 0.35);
+          m.explode('frag', { x: wall.c.x + (wall.thin ? 0 : side), y: wall.c.y, z: wall.c.z + (wall.thin ? side : 0) }, '');
+          thrown++;
+          await wait(400);
+          if (broken() > was) {
+            hit = wall;
+            break;
+          }
+        }
+        for (let i = 0; i < 80 && ![...w.played.keys()].some((k) => k.startsWith('blast')); i++) await wait(100);
+        await wait(3000);
+        return { mat: hit?.mat, d: Math.round(hit?.d ?? 0), broken: broken() - was, thrown, played: [...w.played] };
+      });
+      const kinds = heard.played.map(([k]) => k), list = heard.played.map(([k, n]) => `${k}×${n}`).join(' ');
+      check('a grenade in a match is heard', kinds.some((k) => k.startsWith('blast')), list);
+      check('and so is what it breaks', heard.broken > 0 && kinds.some((k) => /^(metal|wood|plaster|stone|glass|ceramic|plastic|soft|wire)_/.test(k)), `${heard.mat} wall, ${heard.d} m away, grenade ${heard.thrown}, ${heard.broken} things broken: ${list}`);
+    }
     check(`no errors or audio warnings at ${rate} Hz`, errors.length === 0 && warnings.length === 0, [...errors, ...warnings].join(' | ').slice(0, 300));
     await ctx.close();
   }

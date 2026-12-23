@@ -1,4 +1,5 @@
 import { FACTIONS, masteryXpForLevel, THROWS, WEAPONS, xpForLevel, type ModeDef, type PlayerState, type Profile } from '@frontline/game-core';
+import { CAUSES } from './causes';
 import { h, setText } from './dom';
 import { killIcon } from './hud/feed';
 import { icon } from './icons';
@@ -27,7 +28,9 @@ export interface DeathInfo {
 /** What to do differently next time. A death is information, not a punishment. */
 function tipFor(i: DeathInfo): { k: string; m: string } {
   const w = WEAPONS[i.weapon];
-  const lost = i.me.stats.deathsSinceKill;
+  const lost = i.me.stats.deathsSinceKill, cause = CAUSES[i.weapon];
+  // the first time something of the map does it, that is what there is to learn
+  if (cause && (!i.killer || lost < 2)) return cause.tip;
   if (!i.killer) {
     if (i.weapon in THROWS) return { k: 'That one was yours', m: 'A cooked grenade goes off 3.6 seconds after the pin. Watch the bar and let go before it turns red.' };
     return i.sea ? { k: 'Over the side', m: 'Wet steel is slippery. Stay close to the bulwark when you sprint along the edge.' } : { k: 'Long way down', m: 'Look for ladders and ziplines before you jump from a roof.' };
@@ -59,9 +62,9 @@ export class DeathScreen {
   show(i: DeathInfo): void {
     this.visible = true;
     this.delay = Math.max(0.5, i.mode.respawnDelay);
-    const k = i.killer, w = WEAPONS[i.weapon], t = tipFor(i);
+    const k = i.killer, w = WEAPONS[i.weapon], t = tipFor(i), cause = CAUSES[i.weapon];
     const fac = k ? FACTIONS[k.faction] : undefined;
-    const how = w ? w.name : i.weapon in THROWS ? THROWS[i.weapon as 'frag'].name : i.weapon === 'melee' ? 'Knife' : '';
+    const how = w ? w.name : i.weapon in THROWS ? THROWS[i.weapon as 'frag'].name : i.weapon === 'melee' ? 'Knife' : cause && k ? cause.name : '';
     const took = k ? i.dmg.find((d) => d.id === k.id) : undefined;
     const others = i.dmg.filter((d) => d !== took).sort((a, b) => b.dmg - a.dmg).slice(0, 2);
 
@@ -74,9 +77,9 @@ export class DeathScreen {
       h('div', { class: 'd-tip' }, h('b', {}, t.k), h('span', {}, t.m)),
       h('div', { class: 'd-low' },
         h('div', { class: `d-card fr f2${k ? '' : ' solo'}` },
-          h('div', { class: 'd-ic' }, icon(k || i.weapon in THROWS ? killIcon(i.weapon) : 'k-skull')),
+          h('div', { class: 'd-ic' }, icon(killIcon(i.weapon) || 'k-skull')),
           h('div', { class: 'd-who' },
-            h('div', { class: 'n' }, k ? k.name : i.weapon in THROWS ? 'Your own grenade' : i.sea ? 'Lost at sea' : 'A long fall'),
+            h('div', { class: 'n' }, k ? k.name : i.weapon in THROWS ? 'Your own grenade' : cause ? cause.alone : i.sea ? 'Lost at sea' : 'A long fall'),
             h('div', { class: 'h' }, how, k ? h('span', {}, `${Math.round(i.dist)} m`) : null, i.hs ? h('span', { class: 'hs' }, icon('k-headshot'), 'Headshot') : null, fac ? h('span', { class: 'fa' }, fac.short) : null)),
           k ? h('div', { class: 'd-hp' }, h('b', {}, i.killerHp > 0 ? String(i.killerHp) : 'Down'), h('span', {}, i.killerHp > 0 ? 'health left' : 'they fell too'), h('div', { class: 'hpb' }, h('i', { style: { width: pct(i.killerHp / 100) } }))) : null,
           h('div', { class: 'd-ex' },

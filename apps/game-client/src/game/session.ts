@@ -12,6 +12,7 @@ import {
   type KitId,
   type Smoke,
   type CollisionWorld,
+  type Destruction,
   type DifficultyId,
   type GameEvent,
   type KcTag,
@@ -37,8 +38,8 @@ export interface Session {
   readonly mode: ModeDef;
   readonly scenario: Scenario;
   readonly world: CollisionWorld;
-  /** Destructible boxes destroyed so far (indices into map.boxes). */
-  readonly destroyed: readonly number[];
+  /** What of the map is broken, thrown about or in ruins so far. */
+  readonly destruction: Destruction;
   readonly localId: string;
   readonly players: Map<string, PlayerState>;
   readonly time: number;
@@ -119,6 +120,7 @@ export class LocalSession implements Session {
         kit: KIT_IDS[(i + (seed >>> 5)) % KIT_IDS.length],
       });
     }
+    this.match.open();
     for (const p of this.match.players.values()) this.prev.set(p.id, { ...p.move.pos });
   }
 
@@ -131,8 +133,8 @@ export class LocalSession implements Session {
   get scenario(): Scenario {
     return this.match.cfg.scenario;
   }
-  get destroyed(): readonly number[] {
-    return this.match.destroyed;
+  get destruction(): Destruction {
+    return this.match.destruction;
   }
   get world(): CollisionWorld {
     return this.match.world;

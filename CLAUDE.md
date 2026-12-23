@@ -13,12 +13,13 @@ npm install                    # workspaces: packages/game-core, apps/game-clien
 npm run dev                    # client dev server (http://localhost:5173)
 npm run server                 # Colyseus server (ws://localhost:2567, GET /health)
 npm run typecheck              # tsc for core, client and server
-npm test                       # vitest unit tests (game-core simulation, maps, assets; 56)
-npm run test:mp                # real server + two headless protocol clients (17 checks)
+npm test                       # vitest unit tests (game-core simulation, maps, assets, client parts)
+npm run test:mp                # real server + two headless protocol clients
 npm run build                  # production client build (BASE=/repo/ for Pages)
-npm run test:browser           # Playwright smoke test against the build (26 checks)
-npm run test:touch             # emulated phone, real multi-touch (24 checks)
-npm run test:online            # two browser clients on the real server (13 checks)
+npm run test:browser           # Playwright smoke test against the build
+npm run test:touch             # emulated phone, real multi-touch
+npm run test:online            # two browser clients on the real server
+                               # more in tests/browser: controls, tracers, camera, weaponfx, audio, brand, island
 BLENDER_PY=~/.venv-blender/bin/python npm run assets   # regenerate GLBs (bpy 5.3)
 ```
 Browser tests need a prior `cd apps/game-client && BASE=/ npx vite build`.
@@ -53,6 +54,11 @@ See `documentation/TECHNICAL_ARCHITECTURE.md`.
 - Import Babylon only via `apps/game-client/src/engine/babylon.ts` (deep imports). A new Babylon
   feature may need a side-effect import there; verify with `QUALITY=ultra npm run test:browser`.
 - Springs/integrators in the client must be stable at low frame rates (sub-step them).
+- Nothing may build a shader in the middle of a match. Light limits only through `engine/lightLimit.ts`,
+  exposure only through `Renderer.expose`, changes to a material that is not in use yet inside `unseen()`,
+  and a crumb out of sight for everything that can appear later (TECHNICAL_ARCHITECTURE.md, section 4).
+- Everything on a map can break. New walls, props and models need no code for it, only a material
+  (`packages/game-core/src/destruction/materials.ts`); see `documentation/DESTRUCTION.md`.
 - Full-screen UI layers inside `#ui` that are not interactive must set `pointer-events: none`
   on their own class (the `#ui` default has zero specificity on purpose); `npm run test:touch`
   fails if a layer swallows touches or clicks meant for the game.

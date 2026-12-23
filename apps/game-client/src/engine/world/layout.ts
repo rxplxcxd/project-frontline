@@ -4,7 +4,7 @@
  * The same code runs in the game (texture coordinates) and in the exporter for the light bake
  * (tools/light/export.ts), so both agree without storing the layout. No Babylon imports here.
  */
-import { CONTAINER_H, CONTAINER_W, type ContainerPlacement, type Face, type MapBox, type MapDef } from '@frontline/game-core';
+import { CONTAINER_H, CONTAINER_W, type ContainerPlacement, type Face, type MapBox, type MapDef, type RoomDef } from '@frontline/game-core';
 
 export const FACES: Face[] = ['+x', '-x', '+y', '-y', '+z', '-z'];
 
@@ -95,16 +95,20 @@ export class SolidGrid {
     return (x + 2048) * 4194304 + (z + 2048) * 1024 + (y + 512);
   }
   at(x: number, y: number, z: number, except = -1): boolean {
+    return !!this.find(x, y, z, except);
+  }
+  /** The solid thing at a point. */
+  find(x: number, y: number, z: number, except = -1): Pick<MapBox, 'min' | 'max'> | null {
     const s = this.size;
     const l = this.cells.get(this.key(Math.floor(x / s), Math.floor(y / s), Math.floor(z / s)));
-    if (!l) return false;
+    if (!l) return null;
     const n = this.boxes.length;
     for (const i of l) {
       if (i === except) continue;
       const b = i < n ? this.boxes[i]! : this.extra[i - n]!;
-      if (x > b.min.x && x < b.max.x && y > b.min.y && y < b.max.y && z > b.min.z && z < b.max.z) return true;
+      if (x > b.min.x && x < b.max.x && y > b.min.y && y < b.max.y && z > b.min.z && z < b.max.z) return b;
     }
-    return false;
+    return null;
   }
 }
 
@@ -137,24 +141,69 @@ export function faceHidden(g: SolidGrid, b: MapBox, i: number, f: Face, w: numbe
   return true;
 }
 
-/** Which edges of a face are free outer edges (paint wears off there and they catch the light). */
-export function freeEdges(g: SolidGrid, b: MapBox, i: number, f: Face, w: number, h: number): number {
+/**
+ * From where to where a narrow upright face can be seen: the reveal of a door ends under the lintel,
+ * that of a window starts on the sill. Drawn on behind them it would lie with its front edge exactly
+ * in the front of the wall and shine through as a light line.
+ */
+export function bareSpan(g: SolidGrid, b: MapBox, i: number, f: Face, w: number, h: number): [number, number] {
+  let lo = 0, hi = h;
+  const x = f === '+x' || f === '-x';
+  const over = (t: number) => {
+    const o = g.find(...facePoint(b, f, w / 2, t, 0.012), i);
+    return o && (x ? o.min.z < b.min.z + 0.002 && o.max.z > b.max.z - 0.002 : o.min.x < b.min.x + 0.002 && o.max.x > b.max.x - 0.002) ? o : null;
+  };
+  const top = over(h - 0.03), foot = over(0.03);
+  if (top) hi = top.min.y - b.min.y;
+  if (foot) lo = foot.max.y - b.min.y;
+  return hi - lo > 0.05 && lo >= 0 && hi <= h ? [lo, hi] : [0, h];
+}
+
+/**
+ * Which edges of a face are free outer edges (paint wears off there and they catch the light).
+ * 16 and 32: the first and second one is free only in part, like a wall beside a door.
+ */
+export function freeEdges(g: SolidGrid, b: MapBox, i: number, f: Face, w: number, h: number, quick = false): number {
   let bits = 0;
   const o = 0.02;
   const probe = (s: (k: number) => [number, number]) => {
     let free = 0;
-    for (const k of [0.12, 0.5, 0.88]) {
+    for (const k of quick ? [0.5] : [0.12, 0.5, 0.88]) {
       const [a, c] = s(k);
       const p = facePoint(b, f, a, c, -o), q = facePoint(b, f, a, c, o);
       if (!g.at(...p, i) && !g.at(...q, i)) free++;
     }
-    return free >= 2;
+    part = free > 0 && free < 3;
+    return free >= (quick ? 1 : 2);
   };
+  let part = false;
   if (probe((k) => [-o, h * k])) bits |= 1;
+  if (part && !quick) bits |= 16;
   if (probe((k) => [w + o, h * k])) bits |= 2;
+  if (part && !quick) bits |= 32;
   if (probe((k) => [w * k, -o])) bits |= 4;
   if (probe((k) => [w * k, h + o])) bits |= 8;
   return bits;
+}
+
+/** From where to where the two upright edges of a wall face are free, in 255ths of its height. */
+function freeParts(g: SolidGrid, b: MapBox, i: number, f: Face, w: number, h: number, bits: number): [number, number, number, number] {
+  const o = 0.02, n = Math.ceil(h / 0.05), out: [number, number, number, number] = [0, bits & 1 ? 255 : 0, 0, bits & 2 ? 255 : 0];
+  for (const side of [0, 1]) {
+    if (!(bits & (16 << side))) continue;
+    let from = 0, best = 0, at = 0;
+    for (let k = 0; k <= n; k++) {
+      const t = ((k + 0.5) / n) * h, s = side ? w + o : -o;
+      const open = k < n && !g.at(...facePoint(b, f, s, t, -o), i) && !g.at(...facePoint(b, f, s, t, o), i);
+      if (!open) {
+        if (k - from > best) (best = k - from), (at = from);
+        from = k + 1;
+      }
+    }
+    out[side * 2] = Math.round((at / n) * 255);
+    out[side * 2 + 1] = Math.round(((at + best) / n) * 255);
+  }
+  return out;
 }
 
 /** Wall thickness of an open container. */
@@ -189,12 +238,62 @@ function containerBlock(kind: string, dens: number): ContainerBlock {
 export interface LayoutOptions {
   /** Texels per metre on ordinary surfaces. */
   density: number;
+  /** The same for surfaces that face into a room (maps with a room list). */
+  inner?: number;
   width: number;
 }
 
+/**
+ * What a face is: 0 nobody can see it, else 1 + free edges * 2 + 32 when it faces into a room + 64
+ * when its upright edges are free only in part. For each of those four numbers (freeParts) follow
+ * behind the table, in the same order.
+ */
+export function faceBits(map: MapDef, g = new SolidGrid(map.boxes, map.containers)): Uint8Array {
+  const out = new Uint8Array(map.boxes.length * 6), T = map.terrain, parts: number[] = [];
+  const rooms = new Map<number, RoomDef[]>(), cell = 8, key = (x: number, z: number) => (Math.floor(x / cell) + 4096) * 8192 + Math.floor(z / cell) + 4096;
+  for (const r of map.rooms ?? [])
+    for (let x = Math.floor(r.x0 / cell) * cell; x <= r.x1; x += cell)
+      for (let z = Math.floor(r.z0 / cell) * cell; z <= r.z1; z += cell) {
+        const k = key(x, z), l = rooms.get(k);
+        if (l) l.push(r);
+        else rooms.set(k, [r]);
+      }
+  map.boxes.forEach((b, i) => {
+    if (b.vis === 'invisible') return;
+    FACES.forEach((f, n) => {
+      const [w, h] = faceSize(b, f);
+      if (w <= 1e-4 || h <= 1e-4 || faceHidden(g, b, i, f, w, h)) return;
+      if (T) {
+        // below the ground everywhere: nothing to see either
+        let over = false;
+        for (const a of [0, 0.5, 1]) for (const c of [0, 0.5, 1]) {
+          const [x, y, z] = facePoint(b, f, w * a, h * c, 0.02);
+          if (y > T.heightAt(x, z) - 0.05) over = true;
+        }
+        if (!over) return;
+      }
+      const [x, y, z] = facePoint(b, f, w / 2, h / 2, 0.25);
+      const inside = rooms.get(key(x, z))?.some((r) => x > r.x0 - 0.15 && x < r.x1 + 0.15 && z > r.z0 - 0.15 && z < r.z1 + 0.15 && y > r.y - 0.3 && y < r.y + r.h + 0.3);
+      const e = freeEdges(g, b, i, f, w, h), part = e > 15 && f[1] !== 'y';
+      if (part) parts.push(...freeParts(g, b, i, f, w, h, e));
+      out[i * 6 + n] = 1 + (e & 15) * 2 + (inside ? 32 : 0) + (part ? 64 : 0);
+    });
+  });
+  const all = new Uint8Array(out.length + parts.length);
+  all.set(out);
+  all.set(parts, out.length);
+  return all;
+}
+
+/** Fingerprint of the boxes a face table was made for. */
+export function layoutStamp(map: MapDef): number {
+  let h = 2166136261;
+  for (const b of map.boxes) for (const v of [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z]) h = Math.imul(h ^ (Math.round(v * 100) | 0), 16777619);
+  return h >>> 0;
+}
+
 /** Skyline packing, tallest first; deterministic for a given map. */
-export function lightLayout(map: MapDef, o: LayoutOptions): LightLayout {
-  const g = new SolidGrid(map.boxes, map.containers);
+export function lightLayout(map: MapDef, o: LayoutOptions, bits = faceBits(map)): LightLayout {
   const faces = new Map<number, Map<Face, FaceSlot>>();
   type Item = { pw: number; ph: number; put: (x: number, y: number) => void; id: number };
   const items: Item[] = [];
@@ -202,13 +301,15 @@ export function lightLayout(map: MapDef, o: LayoutOptions): LightLayout {
   map.boxes.forEach((b, i) => {
     if (b.vis === 'invisible') return;
     const mine = new Map<Face, FaceSlot>();
-    for (const f of FACES) {
-      const [w, h] = faceSize(b, f);
-      if (w <= 1e-4 || h <= 1e-4 || faceHidden(g, b, i, f, w, h)) continue;
-      const d = b.far ? 0.5 : OPEN_VIS.has(b.vis) ? o.density * 0.5 : o.density;
+    for (let n = 0; n < 6; n++) {
+      const v = bits[i * 6 + n]!;
+      if (!v) continue;
+      const f = FACES[n]!, [w, h] = faceSize(b, f);
+      const base = v & 32 ? (o.inner ?? o.density) : o.density;
+      const d = b.far ? 0.5 : OPEN_VIS.has(b.vis) ? base * 0.5 : base;
       const max = o.width - GUTTER * 2;
       const pw = Math.min(max, Math.max(2, Math.ceil(w * d))), ph = Math.min(max, Math.max(2, Math.ceil(h * d)));
-      const slot: FaceSlot = { box: i, face: f, w, h, x: 0, y: 0, pw, ph, edges: freeEdges(g, b, i, f, w, h) };
+      const slot: FaceSlot = { box: i, face: f, w, h, x: 0, y: 0, pw, ph, edges: (v >> 1) & 15 };
       mine.set(f, slot);
       used += pw * ph;
       items.push({ pw, ph, id: id++, put: (x, y) => ((slot.x = x), (slot.y = y)) });
@@ -262,8 +363,73 @@ export function lightLayout(map: MapDef, o: LayoutOptions): LightLayout {
   return { width: o.width, height: top, faces, blocks, containers, used };
 }
 
+/** Fingerprint of a layout: a light picture baked for another one puts every shade in the wrong place. */
+export function layoutKey(L: LightLayout): number {
+  let h = 2166136261;
+  const add = (v: number) => void (h = Math.imul(h ^ v, 16777619));
+  add(L.width), add(L.height);
+  for (const m of L.faces.values()) for (const s of m.values()) add(s.x), add(s.y), add(s.pw), add(s.ph);
+  for (const c of L.containers) add(c.x), add(c.y);
+  return h >>> 0;
+}
+
 /** Bake settings per map; the picture's height follows from the layout. */
 export const LIGHT_MAPS: Record<string, LayoutOptions> = {
   blackwater: { density: 8, width: 2048 },
   dead_freight: { density: 8, width: 2048 },
+  // the island has two square kilometres of town: rooms get the texels, facades few
+  meridian_island: { density: 1, inner: 2.5, width: 3072 },
 };
+
+/** Light picture of the ground of a terrain map: texels across, the depth follows. */
+export const GROUND_LIGHT = 2048;
+export const groundSize = (t: { nx: number; nz: number }): [number, number] => [GROUND_LIGHT, Math.round((GROUND_LIGHT * (t.nz - 1)) / (t.nx - 1))];
+
+/** Light probes of one room, a layer near the floor and one at head height. */
+export interface RoomGrid {
+  x: number;
+  y: number;
+  z: number;
+  nx: number;
+  nz: number;
+  /** Spacing across and between the layers. */
+  dx: number;
+  dz: number;
+  dy: number;
+  /** First probe in the list; order x, z, layer. */
+  first: number;
+}
+
+export function roomGrids(map: MapDef): { grids: RoomGrid[]; count: number } {
+  let first = 0;
+  const grids = (map.rooms ?? []).map((r) => {
+    const w = r.x1 - r.x0, d = r.z1 - r.z0, s = w * d > 200 ? 4 : 1.8;
+    const nx = Math.max(2, Math.round((w - 0.6) / s) + 1), nz = Math.max(2, Math.round((d - 0.6) / s) + 1);
+    const g = { x: r.x0 + 0.3, y: r.y + 0.45, z: r.z0 + 0.3, nx, nz, dx: (w - 0.6) / (nx - 1), dz: (d - 0.6) / (nz - 1), dy: Math.min(1.5, r.h - 0.8), first };
+    first += nx * nz * 2;
+    return g;
+  });
+  return { grids, count: first };
+}
+
+/** Regular grid of light probes over a map: what characters, weapons and furniture are lit by. */
+export interface ProbeGrid {
+  x: number;
+  y: number;
+  z: number;
+  /** Spacing across and up. */
+  cell: number;
+  cellY: number;
+  nx: number;
+  ny: number;
+  nz: number;
+}
+
+export function probeGrid(map: MapDef): ProbeGrid {
+  const b = map.bounds, cell = 2, cellY = 1.6;
+  const top = Math.min(b.max.y, 18), low = Math.max(b.min.y, map.waterY + 0.2);
+  return {
+    x: b.min.x + 0.55, y: low + 0.5, z: b.min.z + 0.55, cell, cellY,
+    nx: Math.ceil((b.max.x - b.min.x) / cell), ny: Math.max(2, Math.ceil((top - low) / cellY)), nz: Math.ceil((b.max.z - b.min.z) / cell),
+  };
+}

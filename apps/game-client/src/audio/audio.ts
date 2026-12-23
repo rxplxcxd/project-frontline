@@ -1,5 +1,6 @@
 import { WEAPONS, type FactionDef } from '@frontline/game-core';
 import * as S from './synth';
+import { WorldSounds, type Emit, type Voice } from './worldSounds';
 
 type Vec = { x: number; y: number; z: number };
 
@@ -12,7 +13,8 @@ export interface AudioSettings {
 
 /**
  * WebAudio engine: buses, 3D panning, zone reverb, occlusion, ambience beds and a
- * small generative score. All buffers come from synth.ts.
+ * small generative score. Weapons, steps, ambience and music come from synth.ts; hits, breakage,
+ * blasts and fire are recordings (worldSounds.ts), and so are the interface sounds.
  */
 export class AudioEngine {
   ctx: AudioContext | null = null;
@@ -40,6 +42,8 @@ export class AudioEngine {
   private hrtf = true;
   /** Everything in the world passes through this; it closes while the ears ring. */
   private ears!: BiquadFilterNode;
+  /** Hits, breakage, blasts, fire. */
+  readonly world: WorldSounds = new WorldSounds(this);
 
   /** Must be called from a user gesture. */
   async unlock(): Promise<void> {
@@ -103,7 +107,7 @@ export class AudioEngine {
     await new Promise((r) => setTimeout(r, 0));
     this.buildBank();
     this.ready = true;
-    void this.loadSamples();
+    void this.loadSamples().then(() => this.world.load(`${this.sampleBase}audio/world/bank.mp3`));
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
   }
@@ -246,6 +250,11 @@ export class AudioEngine {
     return l[Math.floor(Math.random() * l.length)]!;
   }
 
+  /** Where the listener is. */
+  get ear(): Vec {
+    return this.listener;
+  }
+
   setListener(p: Vec, fwd: Vec, zone: string, indoor: boolean): void {
     this.listener = { x: p.x, y: p.y, z: p.z };
     const ctx = this.ctx;
@@ -332,28 +341,36 @@ export class AudioEngine {
 
   /** Positional one-shot with distance delay, occlusion and distance-based variant. */
   play3d(key: string, pos: Vec, opts: { vol?: number; ref?: number; rate?: number; far?: string; farDist?: number; maxDist?: number } = {}): void {
-    const ctx = this.ctx;
-    if (!ctx || !this.ready) return;
-    const dx = pos.x - this.listener.x, dy = pos.y - this.listener.y, dz = pos.z - this.listener.z;
-    const dist = Math.hypot(dx, dy, dz);
-    if (dist > (opts.maxDist ?? 400)) return;
-    const useFar = opts.far && dist > (opts.farDist ?? 45);
+    if (!this.ctx || !this.ready) return;
+    const l = this.listener, useFar = opts.far && Math.hypot(pos.x - l.x, pos.y - l.y, pos.z - l.z) > (opts.farDist ?? 45);
     const b = this.pick(useFar ? opts.far! : key);
-    if (!b) return;
+    if (b) this.emit(b, pos, opts);
+  }
+
+  /** A sound at a place in the world: panned, dull behind walls, late from far away. */
+  emit(b: AudioBuffer, pos: Vec, opts: Emit = {}): Voice | null {
+    const ctx = this.ctx;
+    if (!ctx || !this.ready) return null;
+    const dist = Math.hypot(pos.x - this.listener.x, pos.y - this.listener.y, pos.z - this.listener.z);
+    if (dist > (opts.maxDist ?? 400)) return null;
     const src = ctx.createBufferSource();
     src.buffer = b;
-    src.playbackRate.value = (opts.rate ?? 1) * (0.97 + Math.random() * 0.06);
+    const rate = opts.loop ? (opts.rate ?? 1) : (opts.rate ?? 1) * (0.97 + Math.random() * 0.06);
+    src.playbackRate.value = rate;
     const panner = ctx.createPanner();
     panner.panningModel = this.hrtf && dist < 30 ? 'HRTF' : 'equalpower';
     panner.distanceModel = 'inverse';
     panner.refDistance = opts.ref ?? 4;
     panner.rolloffFactor = 1;
     panner.maxDistance = 1000;
-    if (panner.positionX) {
-      panner.positionX.value = pos.x;
-      panner.positionY.value = pos.y;
-      panner.positionZ.value = -pos.z;
-    } else (panner as unknown as { setPosition: (x: number, y: number, z: number) => void }).setPosition(pos.x, pos.y, -pos.z);
+    const move = (p: Vec) => {
+      if (panner.positionX) {
+        panner.positionX.value = p.x;
+        panner.positionY.value = p.y;
+        panner.positionZ.value = -p.z;
+      } else (panner as unknown as { setPosition: (x: number, y: number, z: number) => void }).setPosition(p.x, p.y, -p.z);
+    };
+    move(pos);
     const g = ctx.createGain();
     g.gain.value = opts.vol ?? 1;
     let node: AudioNode = src;
@@ -368,8 +385,24 @@ export class AudioEngine {
     node.connect(panner).connect(g).connect(this.sfx);
     const r = this.reverbs.get(this.zone);
     if (r) g.connect(r.send);
-    const delay = dist > 60 ? dist / 343 : 0;
-    src.start(ctx.currentTime + delay);
+    const at = ctx.currentTime + (dist > 60 ? dist / 343 : 0), from = opts.from ?? 0, dur = opts.dur ?? b.duration - from;
+    if (opts.loop) {
+      src.loop = true;
+      src.loopStart = from;
+      src.loopEnd = from + dur;
+      src.start(at, from);
+    } else if (opts.dur === undefined) src.start(at);
+    else src.start(at, from, dur);
+    return {
+      gain: g,
+      end: opts.loop ? Infinity : at + dur / rate,
+      move,
+      stop: (fade = 0.05) => {
+        g.gain.cancelScheduledValues(ctx.currentTime);
+        g.gain.setTargetAtTime(0, ctx.currentTime, fade / 3);
+        src.stop(ctx.currentTime + fade * 1.4);
+      },
+    };
   }
 
   shot(weaponId: string, pos: Vec, local: boolean, suppressed: boolean): void {

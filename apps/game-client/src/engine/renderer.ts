@@ -86,7 +86,7 @@ export class Renderer {
     const ip = scene.imageProcessingConfiguration;
     ip.toneMappingEnabled = true;
     ip.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-    ip.exposure = 1.0;
+    ip.exposure = 1.001;
     ip.contrast = 1.12;
     ip.vignetteEnabled = true;
     ip.vignetteWeight = 1.6;
@@ -142,7 +142,8 @@ export class Renderer {
     p.samples = this.msaa ? 4 : 1;
     p.fxaaEnabled = !this.msaa;
     p.bloomEnabled = q.bloom;
-    p.bloomThreshold = 0.82;
+    // only what is brighter than white paper on the screen glows: lamps, fire, the sun on water
+    p.bloomThreshold = 1.06;
     p.bloomWeight = 0.32;
     p.bloomKernel = 48;
     p.bloomScale = 0.5;
@@ -159,6 +160,7 @@ export class Renderer {
     p.depthOfFieldEnabled = false;
     p.imageProcessingEnabled = true;
     this.pipeline = p;
+    this.expose(this.scene.imageProcessingConfiguration.exposure);
     if (q.ssao) {
       try {
         const s = new SSAO2RenderingPipeline('ssao', this.scene, { ssaoRatio: 0.5, blurRatio: 0.5 }, [this.camera]);
@@ -171,6 +173,20 @@ export class Renderer {
         this.ssao = null;
       }
     }
+  }
+
+  /**
+   * How much light the picture takes in. The number is used once, at the very end and on the finished
+   * picture, but the engine's own setter sends every surface of the map looking for its shader again:
+   * 30 to 50 ms a frame for as long as the eye gets used to a room. So it is written directly.
+   */
+  expose(v: number): void {
+    // exactly 1 is the one value that would need another shader
+    const k = v === 1 ? 1.0001 : v;
+    this.scene.imageProcessingConfiguration._exposure = k;
+    // what glows is measured on the exposed picture
+    const bloom = (this.pipeline as unknown as { bloom?: { _downscale: { _exposure: number } } } | null)?.bloom;
+    if (bloom) bloom._downscale._exposure = k;
   }
 
   setQuality(q: QualityProfile, auto = this.autoProfile): void {

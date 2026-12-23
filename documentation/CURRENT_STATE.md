@@ -1,4 +1,4 @@
-# Current State — 2026-12-22
+# Current State — 2026-12-23
 
 **Playable:** https://rxplxcxd.github.io/project-frontline/ (GitHub Pages, deployed on every
 push to `main`). Offline vs bots works fully in the browser; online needs a running server.
@@ -11,20 +11,21 @@ push to `main`). Offline vs bots works fully in the browser; online needs a runn
 | Maps | Blackwater (container freighter, 4 weather variants), Dead Freight (rail yard), **Meridian Island** (7.8 km² Battle Royale island with furnished interiors: free roam offline, no BR rules yet — see MERIDIAN_ISLAND_MAP_BIBLE.md) |
 | Match | arena maps: TDM, FFA, Kill Confirmed, Domination, Bot Training; 6 weapons, 13 attachments; FPP/TPP; movement incl. slide, mantle and prone; melee; bots in 5 difficulties; medals, streaks, bounty, second wind; radio chatter; death screen; scoreboard; pause; end screen with animated progression |
 | Progression | account level (100), weapon mastery (20), faction reputation, daily/weekly/operation/career challenges, credits, cosmetic shop, medal case, match history; local profile with migration and export |
-| Online | Colyseus server (60 Hz, 20 Hz snapshots, 8 slots with bot fill), client prediction + reconciliation, interpolation, lag compensation, protocol versioning, input rate limits |
-| Rendering | merged map chunks, instancing, procedural PBR textures, weather (rain, fog, lightning, waves), bloom/FXAA/grain/SSAO by quality, ragdolls, physics props, decals, tracers, casings |
-| Audio | synthesized SFX and music at the device's own sample rate (fixed: silent game on 48 kHz devices), 3D positional with HRTF on high quality, zone reverb, weather beds |
-| Assets | Blender-generated GLBs (weapons, attachments, arms, props, operator gear); third-party: KV-7 + 3 attachments from Ace 3D's AR-15 (CC BY 4.0), operator body + animation clips from Quaternius UBC/UAL (CC0), 11 Poly Haven scans incl. 4 terrain layers (CC0), 19 3dassets.dev models incl. 10 nature props (CC0) — see `content/ASSET_LICENSES.md` |
+| Destruction | one server-authoritative system for walls, floors, glass, furniture, vehicles, trees, ropes on every map: 19 materials, 8 kinds of explosion, collapse, debris heaps, chain reactions, wrecks — see DESTRUCTION.md. Weapons that open heavy walls are still missing |
+| Online | Colyseus server (60 Hz, 20 Hz snapshots, 8 slots with bot fill), client prediction + reconciliation, interpolation, lag compensation, protocol versioning (3), input rate limits, entering only with the map loaded, reconnecting for 20 s |
+| Rendering | photographed skies and light baked per map and weather, lamps, photo-scanned PBR surfaces with wear and wetness, merged map chunks, instancing, weather (rain, fog, lightning, waves), bloom/FXAA/grain/SSAO by quality, ragdolls, tracers, casings, bullet marks and sparks per material — see LIGHT_AND_MATERIALS.md |
+| Audio | 169 recorded sounds of the world (hits, breakage, blasts, fire; CC0), weapons, steps, ambience and music synthesized at the device's own sample rate, 3D positional with HRTF on high quality, zone reverb, weather beds |
+| Assets | Blender-generated GLBs (weapons, attachments, arms, props, operator gear); third-party: KV-7 + 3 attachments from Ace 3D's AR-15 (CC BY 4.0), operator body + animation clips from Quaternius UBC/UAL (CC0), photo scans and skies from Poly Haven (CC0), 19 3dassets.dev models incl. 10 nature props (CC0), a library of 1,614 models (CC0 and CC BY), 24 sound packs (CC0) — see `content/ASSET_LICENSES.md` |
 | HUD | one design for HUD, touch controls, screens and menu (DESIGN_SYSTEM.md, pictures in `hud/`): score, minimap, compass, kill feed, health and armour, weapon cards, items, hit feedback, scoreboard, death, results, pause |
 | Gear | frag, smoke and flash grenades, five kinds of medicine, armour plates, three kits, pouches of fallen players; bots use all of it |
 | Controls | touch (two independent fire buttons, Smart Aim-on-Fire, five editable layouts, presets for 2 to 5 fingers, layout editor with test mode), keyboard & mouse and controller rebinding with matching prompts, laptop touchpad profile — see CONTROLS.md |
 | Characters | skinned 65-bone operator, prone pose and crawl, melee strike, clip blending at real movement speed, aim twist, two-hand IK on every weapon, Havok ragdoll on the same skeleton |
-| Tests | 167 unit, 17 multiplayer, 27 browser smoke, 50 touch, 16 controls, 13 online, 5 audio, 20 island, 16 camera, 7 tracer, 7 weapon effect, 11 brand checks (see TEST_REPORT.md) |
+| Tests | 229 unit, 19 multiplayer, 27 browser smoke, 50 touch, 16 controls, 13 online, 11 audio, 20 island, 16 camera, 7 tracer, 7 weapon effect, 11 brand checks; a walk through every place of both arenas with four pictures each (see TEST_REPORT.md) |
 | CI/CD | GitHub Actions: typecheck → unit → multiplayer → build → Pages |
 
 ## What does not exist yet
-See KNOWN_ISSUES.md (hosted server, more maps/modes, destruction tiers 2–3, server-side
-accounts, real-device performance data, bundle splitting).
+See KNOWN_ISSUES.md (hosted server, Battle Royale rules, more maps and modes, explosive weapons,
+server-side accounts, real-device performance data). Order of work: NEXT_SESSION.md.
 
 ## How to verify quickly
 ```bash

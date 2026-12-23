@@ -47,6 +47,8 @@ turns them into a three-tone relief with engraved gaps and traces that to a comp
 | `g-flash` | flash grenade | "Flashbang grenade" by Nikolay Kudrin, CC BY 4.0, https://sketchfab.com/3d-models/flashbang-grenade-2799b0b859c74db6ae8752fdc6bb4c04 |
 | `m-bandage`, `m-medkit`, `m-drink`, `m-pills`, `plate` | medicine and armour plate | modelled in the generator |
 | `m-firstaid` | first-aid case | "First Aid Case", 3dassets.dev, CC0 1.0 |
+| `c-barrel`, `c-vehicle` | fuel drum, burning vehicle (kill feed, death screen, medal) | the game's own props `barrel` and `car_sedan` (`public/assets/props`), flames drawn in the generator |
+| `c-cylinder`, `c-tank`, `c-debris` | gas cylinder, fuel tank, falling debris | modelled in the generator |
 | `vest` | plate carrier | "Tactical Plate Carrier Vest - Game Ready" by Exactly, CC BY 4.0, https://sketchfab.com/3d-models/tactical-plate-carrier-vest-game-ready-3b51e6329dbb4b0aa14e43f12eb6c42a |
 | `a-fire`, `a-aim`, `a-reload` | cartridge, sight picture, magazine | modelled in the generator |
 | `a-melee` | combat knife | "Combat Knife", 3dassets.dev, CC0 1.0 |

@@ -4,6 +4,7 @@ import {
   botName,
   decodeInput,
   DIFFICULTY_IDS,
+  emptyPlayerInput,
   availableMapId,
   getMap,
   INTERP_DELAY,
@@ -42,6 +43,10 @@ const TARGET_PLAYERS = 8;
 const MAX_HUMANS = 8;
 const MAX_QUEUE = 12;
 const RESTART_AFTER_END = 12;
+/** Seconds a player whose connection broke keeps the place (phone changing from Wi-Fi to mobile data). */
+const REJOIN = 20;
+/** Milliseconds without a word before the slot is given away: in the match, and while still loading the map. */
+const IDLE = 60000, LOADING = 180000;
 
 interface Human {
   client: Client;
@@ -52,6 +57,10 @@ interface Human {
   credits: number;
   rtt: number;
   lastMsg: number;
+  /** Has loaded the map: only then the player enters the match and gets snapshots. */
+  on: boolean;
+  /** The connection broke; waiting for this player to come back. */
+  away: boolean;
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -88,7 +97,20 @@ export class FrontlineRoom extends Room {
     this.newMatch();
     void this.setMetadata({ mode: this.modeId, map: this.mapId });
 
-    this.onMessage('ready', (client) => this.sendWelcome(client));
+    // which map to load, before the match concerns the client
+    this.onMessage('where', (client) => client.send('where', { map: this.match.map.id, operation: this.match.cfg.scenario.operation.id, team: this.match.players.get(this.humans.get(client.sessionId)?.id ?? '')?.team ?? -1 }));
+    // the map is loaded (or the client is back after a break): everything it has to know, and into the match
+    this.onMessage('ready', (client) => {
+      const h = this.humans.get(client.sessionId);
+      if (!h) return;
+      h.lastMsg = Date.now();
+      if (!h.on) {
+        h.on = true;
+        const p = this.match.players.get(h.id);
+        if (p) p.respawnAt = this.match.time + 0.2;
+      }
+      this.sendWelcome(client);
+    });
     this.onMessage('in', (client, msg: unknown) => {
       const h = this.humans.get(client.sessionId);
       if (!h) return;
@@ -139,11 +161,33 @@ export class FrontlineRoom extends Room {
     if (this.match.ended && this.humans.size === 0) this.newMatch();
     const { primary, secondary, loadouts } = validLoadout(options?.primary, options?.secondary, options?.loadouts);
     const id = client.sessionId;
-    this.match.addPlayer({ id, name: sanitizeName(options?.name), primary, secondary, loadouts, look: Number(options?.look) | 0, kit: validKit(options?.kit) });
-    this.humans.set(id, { client, id, queue: [], lastSeq: 0, credits: 10, rtt: 80, lastMsg: Date.now() });
+    // nobody stands in the match while their device still builds the map: see 'ready'
+    this.match.addPlayer({ id, name: sanitizeName(options?.name), primary, secondary, loadouts, look: Number(options?.look) | 0, kit: validKit(options?.kit) }).respawnAt = Infinity;
+    this.humans.set(id, { client, id, queue: [], lastSeq: 0, credits: 10, rtt: 80, lastMsg: Date.now(), on: false, away: false });
     this.balanceBots();
     this.broadcastRoster();
     console.log(`[room ${this.roomId}] join ${id} (${this.humans.size} humans)`);
+  }
+
+  /** The line went dead without a goodbye: the place is kept for a while, the player stands still. */
+  override onDrop(client: Client): void {
+    const h = this.humans.get(client.sessionId);
+    if (!h) return;
+    h.away = true;
+    h.queue.length = 0;
+    const p = this.match.players.get(h.id);
+    if (p) p.input = { ...emptyPlayerInput(), yaw: p.yaw, pitch: p.pitch };
+    this.allowReconnection(client, REJOIN);
+    console.log(`[room ${this.roomId}] lost ${h.id}`);
+  }
+
+  override onReconnect(client: Client): void {
+    const h = this.humans.get(client.sessionId);
+    if (!h) return;
+    h.client = client;
+    h.away = false;
+    h.lastMsg = Date.now();
+    console.log(`[room ${this.roomId}] back ${h.id}`);
   }
 
   override onLeave(client: Client): void {
@@ -167,7 +211,7 @@ export class FrontlineRoom extends Room {
       difficulty: this.difficulty,
       time: this.match.time,
       serverName: process.env.SERVER_NAME ?? 'FRONTLINE dedicated',
-      ...(this.match.destroyed.length ? { destroyed: [...this.match.destroyed] } : {}),
+      ...(this.match.destruction.states.size ? { broken: this.match.destruction.snapshot() } : {}),
       ...(this.match.gear.drops.length ? { drops: this.match.gear.drops.map((d) => ({ ...d })) } : {}),
     };
     client.send('welcome', w);
@@ -204,6 +248,8 @@ export class FrontlineRoom extends Room {
       h.credits = Math.min(10, h.credits + 1);
       const p = m.players.get(h.id);
       if (!p) continue;
+      // nobody at the keys: the body still falls and comes to rest
+      if (h.away && p.alive && !m.ended) m.stepPlayer(p, p.input, TICK);
       const n = h.queue.length > 3 ? 2 : 1;
       for (let k = 0; k < n && h.queue.length && h.credits >= 1; k++) {
         const ni = h.queue.shift()!;
@@ -234,17 +280,18 @@ export class FrontlineRoom extends Room {
         this.newMatch();
         for (const h of keep) {
           const old = names.get(h.id);
-          this.match.addPlayer({ id: h.id, name: old?.name ?? 'Operator', primary: old?.weapons[0]?.id, secondary: old?.weapons[1]?.id, loadouts: old ? { [old.weapons[0]!.id]: old.weapons[0]!.loadout, [old.weapons[1]!.id]: old.weapons[1]!.loadout } : {}, kit: old?.kit });
+          const p = this.match.addPlayer({ id: h.id, name: old?.name ?? 'Operator', primary: old?.weapons[0]?.id, secondary: old?.weapons[1]?.id, loadouts: old ? { [old.weapons[0]!.id]: old.weapons[0]!.loadout, [old.weapons[1]!.id]: old.weapons[1]!.loadout } : {}, kit: old?.kit });
           h.queue.length = 0;
-          this.sendWelcome(h.client);
+          if (!h.on) p.respawnAt = Infinity;
+          else if (!h.away) this.sendWelcome(h.client);
         }
         this.balanceBots();
         this.broadcastRoster();
       }
     }
-    // idle humans (no input for 60 s) are removed to free the slot
+    // idle humans are removed to free the slot (those with a broken line leave by themselves)
     const now = Date.now();
-    for (const h of this.humans.values()) if (now - h.lastMsg > 60000) h.client.leave(4000);
+    for (const h of this.humans.values()) if (!h.away && now - h.lastMsg > (h.on ? IDLE : LOADING)) h.client.leave(4000);
   }
 
   /**
@@ -261,7 +308,7 @@ export class FrontlineRoom extends Room {
     const pts = m.mode.id === 'dom' ? m.points.map((p) => ({ ...p, progress: r3(p.progress) })) : undefined;
     for (const h of this.humans.values()) {
       const viewer = m.players.get(h.id);
-      if (!viewer) continue;
+      if (!viewer || !h.on || h.away) continue;
       const vis = this.relevance.visibleTo(viewer);
       const players: NetPlayer[] = [];
       // item counts and armour are the owner's business only

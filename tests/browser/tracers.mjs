@@ -57,24 +57,40 @@ try {
   await page.click('.play-cta .btn.primary');
   await page.waitForFunction(() => window.__frontline.game?.me?.alive, null, { timeout: 240000 });
   await sleep(1500);
-  // hold the trigger for 6 s (reloads included) while the bots fight too
+  // hold the trigger for 1.2 s of the match (software rendering takes about a second for a tenth of
+  // that) while the bots fight too. Not every round is a tracer and none is drawn into a wall right in
+  // front: look down the longest free line, go on a little if chance held them all back
   const fired = await page.evaluate(async () => {
     const g = window.__frontline.game;
+    const eye = { x: g.me.move.pos.x, y: g.me.move.pos.y + 1.5, z: g.me.move.pos.z };
+    let far = 0;
+    for (let i = 0; i < 32; i++) {
+      const a = (i * Math.PI) / 16, d = g.session.world.raycast(eye, { x: Math.sin(a), y: 0, z: Math.cos(a) }, 80, 2)?.t ?? 80;
+      if (d > far) {
+        far = d;
+        g.yaw = a;
+        g.pitch = 0;
+      }
+    }
     const inp = g.input;
     const orig = inp.poll.bind(inp);
     let peak = 0;
     const made0 = window.__frontline.stage.effects.stats().made;
     inp.poll = () => ({ ...orig(), fire: true });
-    const t0 = performance.now();
+    const t0 = performance.now(), s0 = g.session.time;
     let frames = 0, dead = 0;
-    const count = () => { frames++; if (!g.me.alive) dead++; if (performance.now() - t0 < 6000) requestAnimationFrame(count); };
+    const going = () => {
+      const t = g.session.time - s0;
+      return performance.now() - t0 < 90000 && (t < 1.2 || (t < 4 && window.__frontline.stage.effects.stats().made === made0));
+    };
+    const count = () => { frames++; if (!g.me.alive) dead++; if (going()) requestAnimationFrame(count); };
     requestAnimationFrame(count);
-    while (performance.now() - t0 < 6000) {
+    while (going()) {
       peak = Math.max(peak, window.__frontline.stage.effects.stats().tracers);
       await new Promise((r) => setTimeout(r, 50));
     }
     inp.poll = orig;
-    return { shots: g.me.stats.shots, peak, made: window.__frontline.stage.effects.stats().made - made0, frames, deadFrames: dead, deaths: g.me.stats.deaths, mag: g.me.weapons[g.me.current].mag, sim: g.session.time };
+    return { free: Math.round(far), shots: g.me.stats.shots, peak, made: window.__frontline.stage.effects.stats().made - made0, frames, deadFrames: dead, deaths: g.me.stats.deaths, mag: g.me.weapons[g.me.current].mag, sim: g.session.time };
   });
   check('local player fired', fired.shots > 5, JSON.stringify(fired));
   // (software rendering runs at ~2 FPS, so a 50 ms sample rarely catches a streak in flight)

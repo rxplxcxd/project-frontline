@@ -13,6 +13,7 @@ Needs `pip install potracer` (tracing, build time only). Models from the library
 import argparse
 import math
 import os
+import subprocess
 import sys
 import tempfile
 
@@ -45,6 +46,26 @@ def weapon(id_):
 
 def lib(id_):
     return load(f"{STAGE}/{id_}.glb")
+
+
+def prop(name, file="props"):
+    """One model of a props file, without the others."""
+    plain = os.path.join(TMP, file + ".glb")
+    if not os.path.exists(plain):
+        subprocess.run(["node", os.path.join(ROOT, "tools/pack-glb.mjs"), "--unpack", f"{ASSETS}/props/{file}.glb", plain], check=True)
+    objs = load(plain)
+
+    def of(o):
+        while o:
+            if o.name.split(".")[0] in (name, f"p_{name}"):
+                return True
+            o = o.parent
+
+    keep = [o for o in objs if of(o)]
+    for o in objs:
+        if o not in keep:
+            bpy.data.objects.remove(o)
+    return keep
 
 
 def meshes(objs=None):
@@ -493,6 +514,12 @@ def bolt(x, y, s):
     return poly(*[(x + a * s, y + b * s) for a, b in pts])
 
 
+def flame(x, y, s):
+    """A flame with a tongue to the right."""
+    pts = [(0.02, -0.56), (0.12, -0.30), (0.22, -0.18), (0.26, -0.32), (0.40, -0.02), (0.40, 0.24), (0.24, 0.48), (0, 0.56), (-0.24, 0.48), (-0.40, 0.24), (-0.38, 0.0), (-0.20, -0.22), (-0.08, -0.36)]
+    return poly(*[(x + a * s, y + b * s) for a, b in pts])
+
+
 def turn_arrow(x, y, r, t, a0, a1):
     """Circular arrow (reload): ring segment from a0 to a1 degrees, clockwise, arrow head at the end."""
 
@@ -827,6 +854,38 @@ def t_jump(bend, arm):
     bend("lowerarm_r", -46)
 
 
+def b_cylinder():
+    """Gas cylinder: shoulder, valve under its guard."""
+    body = lathe("body", [(0.40, 0.0), (0.46, 0.05), (0.46, 2.05), (0.43, 2.22), (0.33, 2.38), (0.2, 2.47), (0.15, 2.5)])
+    ring = lathe("ring", [(0.2, 2.52), (0.22, 2.54), (0.22, 2.64), (0.2, 2.66)])
+    guard = lathe("guard", [(0.27, 2.7), (0.29, 2.72), (0.29, 3.04), (0.25, 3.1)])
+    band = lathe("band", [(0.465, 1.62), (0.475, 1.63), (0.475, 1.82), (0.465, 1.83)])
+    return [body, ring, guard, band]
+
+
+def b_tank():
+    """Fuel tank on two saddles, seen from the side."""
+    body = lathe("body", [(0.12, -1.36), (0.42, -1.3), (0.62, -1.12), (0.7, -0.9), (0.7, 0.9), (0.62, 1.12), (0.42, 1.3), (0.12, 1.36)], rot=(0, 90, 0), loc=(0, 0, 1.16))
+    o = [body, prim("cylinder", "hatch", loc=(0.35, 0, 1.94), radius=0.2, depth=0.16), prim("cylinder", "vent", loc=(-0.6, 0, 2.0), radius=0.06, depth=0.34)]
+    for x in (-0.8, 0.8):
+        o.append(prim("cube", "saddle", loc=(x, -0.05, 0.36), scale=(0.17, 0.62, 0.36), bevel=0.03))
+        o.append(lathe("strap", [(0.715, -0.06), (0.725, -0.05), (0.725, 0.05), (0.715, 0.06)], rot=(0, 90, 0), loc=(x, 0, 1.16)))
+    o.append(prim("cube", "base", loc=(0, 0, 0.0), scale=(1.2, 0.62, 0.07), bevel=0.03))
+    return o
+
+
+def b_debris():
+    """Bricks and a slab coming down."""
+    o = [prim("cube", f"brick{i}", loc=(x, 0, z), rot=(4, a, 0), scale=(0.44 * k, 0.24 * k, 0.2 * k), bevel=0.035) for i, (x, z, a, k) in enumerate(((-0.72, 2.3, 24, 1), (0.52, 2.62, -38, 0.9), (0.02, 1.62, -14, 1.05), (0.98, 1.62, 58, 0.8), (-0.98, 1.36, -52, 0.8)))]
+    o.append(prim("cube", "slab", loc=(0.1, 0.1, 0.52), rot=(0, 9, 0), scale=(1.22, 0.5, 0.17), bevel=0.04))
+    o.append(prim("cube", "ground", loc=(0, 0, 0.0), scale=(1.42, 0.5, 0.06), bevel=0.02))
+    return o
+
+
+def b_vehicle():
+    return prop("car_sedan", "props_ext")
+
+
 figure = dict(square=True, line=9, crease=-0.4, step=0.05, soft=8)
 
 RECIPES = {
@@ -841,6 +900,12 @@ RECIPES = {
     "m-pills": recipe(b_pills, square=True, line=12, step=0.05, crease=-0.2, cut=cross(0.38, 0.66, 0.2)),
     "plate": recipe(b_plate, square=True, line=15, step=0.012, crease=0.93, cut=shield(0.49, 0.53, 0.34)),
     "vest": model("sf_tactical_plate_carrier_vest_game_r", rot=(0, 0, 180), crease=-0.3, step=0.06),
+    # what else kills on a map (apps/game-client/src/ui/causes.ts)
+    "c-barrel": recipe(lambda: prop("barrel"), square=True, line=13, step=0.03, crease=-0.2, cut=flame(0.5, 0.54, 0.36)),
+    "c-cylinder": recipe(b_cylinder, square=True, line=13, step=0.05, crease=-0.2, cut=flame(0.5, 0.62, 0.24)),
+    "c-tank": recipe(b_tank, square=True, line=12, step=0.05, crease=-0.2, cut=flame(0.5, 0.46, 0.3)),
+    "c-vehicle": recipe(b_vehicle, square=True, inset=0.98, line=9, step=0.03, crease=0.2, add=both(flame(0.36, 0.27, 0.2), flame(0.57, 0.21, 0.32))),
+    "c-debris": recipe(b_debris, square=True, line=12, step=0.05, crease=-0.2),
     "a-fire": recipe(b_cartridge, square=True, line=13, step=0.06, crease=-0.2),
     "a-aim": flat(reticle),
     "a-melee": model("td_combat_knife", rot=(0, 0, 90), lean=-45, line=12, crease=-0.2),

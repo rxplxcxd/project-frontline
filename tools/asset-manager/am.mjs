@@ -8,6 +8,7 @@
 //   node tools/asset-manager/am.mjs fetch mint:<slug>
 //   node tools/asset-manager/am.mjs fetch itch:<user>/<game> --license CC0-1.0 --license-url <url> [--upload name,name]
 //   node tools/asset-manager/am.mjs fetch url:kenney-ui-pack --url <file> --title .. --author .. --license CC0-1.0 --page <url>
+//   node tools/asset-manager/am.mjs fetch oga:<page slug> --kind audio [--only name,name]     (OpenGameArt, CC0 pages only)
 //   node tools/asset-manager/am.mjs preview <id> [--max 12]
 //   node tools/asset-manager/am.mjs set <id> --status accepted|integrated|deferred|rejected --reason ".." [--use path]
 //   node tools/asset-manager/am.mjs list [--status rejected]
@@ -29,7 +30,7 @@ import { SOURCES } from './sources.mjs';
 const BLENDER_PY = process.env.BLENDER_PY ?? [join(process.env.HOME ?? '', '.venv-blender/bin/python'), '/home/user/.venv-blender/bin/python'].find((p) => existsSync(p)) ?? 'python3';
 const MODEL_EXT = new Set(['.glb', '.gltf', '.fbx', '.obj', '.blend']);
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.tga', '.ktx2']);
-const AUDIO_EXT = new Set(['.ogg', '.wav', '.mp3', '.flac']);
+const AUDIO_EXT = new Set(['.ogg', '.wav', '.mp3', '.flac', '.aif', '.aiff']);
 const PREVIEW_DIR = join(ROOT, 'documentation/assets/previews');
 
 function args(argv) {
@@ -65,10 +66,29 @@ print(len(z.infolist()))`;
     const n = execFileSync('python3', ['-I', '-c', py, z, dst], { encoding: 'utf8' }).trim();
     console.log(`  unpacked ${basename(z)}: ${n} entries`);
   }
+  // 7z archives (many sound packs): read with py7zr of the Blender environment, same rule for paths
+  const py7 = `
+import sys, os, py7zr
+src, dst = sys.argv[1], sys.argv[2]
+root = os.path.realpath(dst)
+with py7zr.SevenZipFile(src) as z:
+    names = z.getnames()
+    for n in names:
+        t = os.path.realpath(os.path.join(dst, n))
+        if not (t == root or t.startswith(root + os.sep)):
+            raise SystemExit("refusing path outside target: " + n)
+    z.extractall(dst)
+print(len(names))`;
+  for (const z of walk(dir).filter((p) => p.endsWith('.7z') && !p.includes('/unpacked/'))) {
+    const dst = join(dir, 'unpacked', basename(z, '.7z'));
+    if (existsSync(dst)) continue;
+    mkdirSync(dst, { recursive: true });
+    console.log(`  unpacked ${basename(z)}: ${execFileSync(BLENDER_PY, ['-I', '-c', py7, z, dst], { encoding: 'utf8' }).trim()} entries`);
+  }
 }
 
 function inventory(dir) {
-  const files = walk(dir).filter((p) => !p.includes('/previews/') && !p.endsWith('.zip'));
+  const files = walk(dir).filter((p) => !p.includes('/previews/') && !/\.(zip|7z)$/.test(p));
   const byExt = {};
   let total = 0;
   const kept = [];

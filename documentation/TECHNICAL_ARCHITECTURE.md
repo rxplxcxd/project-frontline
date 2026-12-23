@@ -17,7 +17,9 @@
 packages/game-core     deterministic simulation, data tables, maps-as-code, net protocol
 apps/game-client       Babylon client, UI, audio, input, sessions (offline / online), PWA
 apps/game-server       Colyseus room running the same Match authoritatively
-blender/               generators (weapons, character, props) + shared lib (fl.py)
+blender/               generators (weapons, gear, props) and importers + shared lib (fl.py)
+tools/                 light bake, skies, materials, sound bank, asset manager, map planning,
+                       picture tools (look/), flow audit
 tests/unit             vitest: movement, combat, bots, progression, net encoding
 tests/multiplayer      real server + two protocol clients
 tests/browser          Playwright smoke (offline) and online (two browsers + server)
@@ -43,6 +45,10 @@ content/               asset license database
   the same `PlayerInput` humans do.
 - `NavGrid`: walkable cells generated from the collision world with jump/drop/mantle links;
   A* paths for bots.
+- `NavGrid` is updated in place when something breaks or a heap of debris closes a way.
+- `Destruction` (`src/destruction/`): reads any map into things made of cells, takes shots, blows,
+  collisions and blasts, works out what breaks, falls or is thrown, and emits events. See
+  [DESTRUCTION.md](DESTRUCTION.md).
 - Progression (`progression.ts`) is pure: `applyMatch(profile, summary)` returns the new
   profile; challenges refresh by day/week keys.
 
@@ -50,19 +56,22 @@ content/               asset license database
 ```
 main.ts          boot, menu ↔ match flow, settings application, SW registration
 engine/          renderer (quality profiles, post FX), stage (everything 3D that lives
-                 for the session), mapRenderer (merged chunk meshes, instanced props, water,
-                 lights), atmosphere (sky, fog, rain, lightning, weather variants),
-                 materials + textures (procedural PBR in a worker), characters (instanced
-                 rigs with palette texture + ragdolls), viewmodel (FP arms + weapon,
-                 attachments, camo, inspect), effects (tracers, decals, casings, particles),
-                 physics (Havok props), assets (GLB loading)
+                 for the session), mapRenderer (merged chunk meshes, instanced props, lamps),
+                 world/ (baked light, surfaces, box and terrain meshes, sea, rain, haze),
+                 libraryRenderer (streams the model library around the camera), atmosphere
+                 (sky, fog, rain, lightning, weather variants), materials + textures (photo
+                 scans, procedural in a worker), characters (skinned rigs with palette texture
+                 + ragdolls), viewmodel (FP arms + weapon, attachments, camo, inspect), wreck/
+                 (everything that breaks), impacts, bulletMarks, sparks, blasts, debris, puffs,
+                 effects (tracers, casings, particles), physics (Havok), assets (GLB loading)
 game/            Game (per match: camera, events → feedback, HUD frame), sessions
                  (LocalSession: runs Match; NetSession: predicts + interpolates), input
                  (keyboard/mouse/pointer lock, gamepad, touch), menuScene (3D lobby)
 net/             NetSession
 ui/              menu, hud, pause, death and end screens, dom helpers
 audio/           WebAudio engine (buses, HRTF on high quality, reverb impulses per zone
-                 type) and a procedural synthesizer for every sound
+                 type), recorded sounds of the world (worldSounds), a synthesizer for weapons,
+                 steps, ambience and music
 ```
 Babylon is imported **only** through `engine/babylon.ts` (deep imports of the registering
 modules plus explicit side-effect imports for scene components: shadows, depth/geometry/prepass
@@ -70,6 +79,9 @@ renderers, particles, physics, picking, glTF 2.0 loader). This cut the main chun
 to 3.34 MB; shaders are split into on-demand chunks by Babylon.
 
 Rendering notes:
+- Light: one material plugin (`engine/world/worldLight.ts`) gives every surface, model, weapon and
+  character the light baked for the map and weather, plus wear, wetness and the bevelled look of edges.
+  Outdoor light from a prefiltered photographed sky. See [LIGHT_AND_MATERIALS.md](LIGHT_AND_MATERIALS.md).
 - Map geometry is merged per chunk and material (few draw calls); props and characters are
   thin instances. Babylon's instanced `color` buffer replaces vertex colours, so characters use
   a 16×64 palette texture addressed by UVs; the instance colour carries only light-probe tint
@@ -84,13 +96,28 @@ Rendering notes:
   Performance; phones → Competitive (Apple GPU or ≥ 6 GB / 8 cores) else Performance;
   integrated GPU → Competitive; else High. The governor lowers density only to the floor, then
   steps the Auto profile down. Details and measurements: `QUALITY_AUDIT.md`.
+- **No shader is built in the middle of a match.** Behind the briefing card, before every match,
+  `Stage.settle()` sets the weather, furnishes the first place (`LibraryRenderer.prime`) and waits until
+  every shader is ready (`warm`). Things that are not on the map yet get a crumb out of sight: broken
+  walls, heaps, loose parts, dark lamps, tracers, casings, scorch marks, an opponent, every weapon and
+  item in the hand. Whatever is new and may appear later needs such a crumb too; `tools/look/stalls.mjs`
+  plays a match chapter by chapter and names everything that was forgotten.
+- Four habits of Babylon that cost frames, and what keeps them away. Use these helpers for new code:
+  - loading any model raises the light limit of every material, which asks for other shaders →
+    `limitLights()` in `engine/lightLimit.ts` pins it (never set `maxSimultaneousLights` directly);
+  - changing the exposure or a texture of a material sends every surface of the map looking for its
+    shader → `Renderer.expose()`, and `unseen()` in `engine/unseen.ts` for a material not in use yet;
+  - a shader is thrown away with the last thing that uses it → one unseen figure stays (`Stage.stand`);
+  - the width of a model's index list is part of a shader's name → set to one value in `worldLight.ts`.
 - WebGPU: Babylon supports it, but the client ships WebGL2 only for now (see ADR-002).
 
 ## 5. Networking
 ```
 client                                   server (Colyseus room 'frontline', filterBy mode)
-  'ready' ─────────────────────────────▶ welcome {protocol, you, mode, map, seed,
-                                          operation, teamFactions, difficulty, time}
+  'where' ─────────────────────────────▶ 'where' {map, operation}: the client loads that map
+  'ready' ─────────────────────────────▶ welcome {protocol, you, mode, map, seed, operation,
+                                          teamFactions, difficulty, time, broken, drops};
+                                          only now the player spawns and snapshots flow
   'in' [NetInput×≤8] @ 60 Hz steps ─────▶ queue (≤12), ≤1 input/tick (2 when behind),
                                           input credit budget (refill 1/tick, cap 10)
   ◀───────────────────────────── 'snap' @ 20 Hz {t, acks, players (quantised), events}
@@ -114,9 +141,15 @@ client                                   server (Colyseus room 'frontline', filt
   Positional events are filtered likewise; hit events keep the damage but drop the attacker
   position for third parties. The client hides players it receives no data for and pings
   the minimap at the shot origin instead of a live position.
+- **Destruction** travels as events in the snapshots (`break`, `moved`, `rubble`, `burst`): outcomes, not
+  damage. Every client applies them to the same map and has the same solid world. The welcome message
+  carries everything broken so far.
+- **Broken connections**: a line counts as dead after 20 to 24 s without an answer (a browser that builds
+  shaders does not answer pings). A dropped player keeps the place for 20 s, stands still meanwhile, and
+  gets the current state again after reconnecting (the SDK retries by itself).
 - Server room: 60 Hz `setSimulationInterval`, `TARGET_PLAYERS = 8` (bots fill and leave as
   humans join), protocol version check on join, name sanitising, malformed-message tolerance,
-  idle kick after 60 s, match restart 12 s after the end.
+  idle kick after 60 s (180 s while loading), match restart 12 s after the end.
 
 ## 6. PWA & deployment
 - `manifest.webmanifest` (fullscreen, landscape), icons generated from `icons/icon.svg`.

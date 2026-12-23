@@ -1503,7 +1503,7 @@ export function buildMeridianIsland(o: { bare?: boolean } = {}): MapDef {
         const pine = inWood || y > 34 || z > 450 || kind < 0.25;
         const s = 0.8 + sc * 0.5;
         m.prop(pine ? 'tree_pine' : 'tree_broad', x, y, z, rot * 6.28, false, s);
-        m.box(x - 0.3, y, z - 0.3, x + 0.3, y + 6 * s, z + 0.3, 'invisible', 'wood', BoxFlag.NO_WALK | BoxFlag.PENETRABLE);
+        m.box(x - 0.3, y, z - 0.3, x + 0.3, y + 6 * s, z + 0.3, 'invisible', 'wood', BoxFlag.NO_WALK | BoxFlag.PENETRABLE, { prop: m.props.length - 1 });
       }
     // rocks: on the volcano's flanks, the highlands and the rocky shores
     for (let k = 0; k < 2600; k++) {

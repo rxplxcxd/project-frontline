@@ -18,8 +18,12 @@ import {
   type Material,
   type Scene,
 } from './babylon';
+import { SLEEPER, Sleepers, stripMaterial } from './world/sleepers';
+import { worldPlugin } from './world/worldLight';
 import { TMAT, type Heightfield, type MapDef, type MapFeature, type MapLine, type PropPlacement } from '@frontline/game-core';
 import type { BakedPart, Templates } from './assets';
+import { layOver } from './layers';
+import { limitLights } from './lightLimit';
 import type { MaterialLibrary } from './materials';
 import type { QualityProfile } from './quality';
 import { TerrainSplatPlugin } from './terrainSplat';
@@ -109,6 +113,12 @@ interface Acc {
   idx: number[];
 }
 
+/** The source colours are pastel: leaves go deeper and vary in hue, bark and stone darker. `v`: 0..1 per plant. */
+export function vegTint(mat: string, v: number): [number, number, number, number] {
+  const leafy = mat === 'leaf', k = leafy ? 0.5 + v * 0.28 : mat === 'wood' ? 0.55 + v * 0.2 : 0.75 + v * 0.2;
+  return [k * (leafy ? 0.78 + (1 - v) * 0.22 : 1), k, k * (leafy ? 0.62 + v * 0.12 : mat === 'wood' ? 0.9 : 1), 1];
+}
+
 export class TerrainRenderer {
   readonly root = new TransformNode('terrain');
   readonly t: Heightfield;
@@ -150,8 +160,7 @@ export class TerrainRenderer {
     m.metallic = 0;
     m.roughness = 0.94;
     m.usePhysicalLightFalloff = false;
-    m.maxSimultaneousLights = 2;
-    m.environmentIntensity = 0.55;
+    limitLights(m, 2);
     const tex = mats.terrain;
     if (tex?.detail && q.detailMaps) {
       const d = tex.detail.clone();
@@ -165,6 +174,7 @@ export class TerrainRenderer {
     }
     this.plugin = new TerrainSplatPlugin(m);
     if (tex && tex.layers.length === 4) this.plugin.layers = tex.layers;
+    worldPlugin(m)!.ground = true;
     this.mat = m;
     this.owned.push(m);
   }
@@ -433,7 +443,6 @@ export class TerrainRenderer {
       return a;
     };
     const metres = (vis: string) => this.mats.metres(vis);
-    /** A strip from `a` to `b` (offsets across the line, metres), lifted `lift` above the ground. */
     /** Vertex pairs of a strip are carried into the next tile's mesh so the strip has no gap. */
     type Pair = { acc: Acc; l: number; r: number; v: number[] };
     const emit = (ac: Acc, v: number[]): number => {
@@ -456,20 +465,47 @@ export class TerrainRenderer {
       return { acc: ac, l: base, r: base + 1, v };
     };
     /** A strip from `a` to `b` (offsets across the line, metres), lifted `lift` above the ground. */
-    const strip = (samples: Sample[], mat: string, vis: string | null, a: number, b: number, lift: number, dash?: [number, number]) => {
+    const strip = (samples: Sample[], mat: string, vis: string | null, a: number, b: number, lift: number, turned = false) => {
       const mU = vis ? metres(vis) : 1;
       let prev: Pair | null = null;
       for (const sm of samples) {
-        if (!sm.ok || (dash && sm.s % (dash[0] + dash[1]) >= dash[0])) {
+        if (!sm.ok) {
           prev = null;
           continue;
         }
         const xa = sm.x + sm.nx * a * sm.miter, za = sm.z + sm.nz * a * sm.miter;
         const xb = sm.x + sm.nx * b * sm.miter, zb = sm.z + sm.nz * b * sm.miter;
-        const v = [xa, T.heightAt(xa, za) + lift, za, xb, T.heightAt(xb, zb) + lift, zb, 0, 1, 0, 0, 1, 0, a / mU, sm.s / mU, b / mU, sm.s / mU];
+        const v = [xa, T.heightAt(xa, za) + lift, za, xb, T.heightAt(xb, zb) + lift, zb, 0, 1, 0, 0, 1, 0, ...(turned ? [sm.s / mU, a / mU, sm.s / mU, b / mU] : [a / mU, sm.s / mU, b / mU, sm.s / mU])];
         prev = link(prev, acc(mat, sm.x, sm.z), v, false);
       }
     };
+    /** Goes along a line whose surface is `hw` wide to each side; null where it does not lie on the ground. */
+    const along = (samples: Sample[], hw: number) => {
+      let i = 0;
+      const mid = (p: Sample) => (T.heightAt(p.x + p.nx * hw, p.z + p.nz * hw) + T.heightAt(p.x - p.nx * hw, p.z - p.nz * hw)) / 2;
+      return (s: number): { x: number; y: number; z: number; nx: number; nz: number } | null => {
+        while (i < samples.length - 2 && samples[i + 1]!.s < s) i++;
+        const a = samples[i], b = samples[i + 1];
+        if (!a?.ok || !b?.ok || s > b.s + 1e-4) return null;
+        const t = (s - a.s) / Math.max(1e-6, b.s - a.s), nx = a.nx + (b.nx - a.nx) * t, nz = a.nz + (b.nz - a.nz) * t, l = Math.hypot(nx, nz) || 1;
+        return { x: a.x + (b.x - a.x) * t, y: mid(a) * (1 - t) + mid(b) * t, z: a.z + (b.z - a.z) * t, nx: nx / l, nz: nz / l };
+      };
+    };
+    /** Broken centre line: strokes of three metres, six metres between them. */
+    const dashes = (samples: Sample[], hw: number, lift: number) => {
+      const at = along(samples, hw), end = samples[samples.length - 1]?.s ?? 0;
+      for (let s = 3; s + 3 < end; s += 9) {
+        let prev: Pair | null = null;
+        const first = at(s);
+        if (!first) continue;
+        const ac = acc('paint', first.x, first.z);
+        for (const q of [first, at(s + 1.5), at(s + 3)]) {
+          if (!q) break;
+          prev = link(prev, ac, [q.x - q.nx * 0.08, q.y + lift, q.z - q.nz * 0.08, q.x + q.nx * 0.08, q.y + lift, q.z + q.nz * 0.08, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1], false);
+        }
+      }
+    };
+    const timbers: number[] = [];
     /** A rail: top and both sides of a thin bar along the line. */
     const bar = (samples: Sample[], off: number, w: number, hgt: number, lift: number) => {
       const faces: [number, number, number][] = [[off - w / 2, off + w / 2, 0], [off - w / 2, off - w / 2, -1], [off + w / 2, off + w / 2, 1]];
@@ -485,7 +521,7 @@ export class TerrainRenderer {
           const v = side === 0
             ? [xa, y + hgt, za, xb, y + hgt, zb, 0, 1, 0, 0, 1, 0, 0, sm.s, 1, sm.s]
             : [xa, y, za, xb, y + hgt, zb, sm.nx * side, 0, sm.nz * side, sm.nx * side, 0, sm.nz * side, 0, sm.s, 1, sm.s];
-          prev = link(prev, acc('rail', sm.x, sm.z), v, true);
+          prev = link(prev, acc(side ? 'railside' : 'rail', sm.x, sm.z), v, true);
         }
       }
     };
@@ -495,14 +531,19 @@ export class TerrainRenderer {
       const sm = this.samplesOf(l);
       if (l.kind === 'rail') {
         strip(sm, 'ballast', 'ballast', -2.3, 2.3, 0.05);
-        strip(sm, 'sleeper', 'sleeper', -1.35, 1.35, 0.1);
+        strip(sm, 'sleeper', 'sleeper', -SLEEPER.long / 2, SLEEPER.long / 2, 0.06, true);
+        const at = along(sm, SLEEPER.long / 2), end = sm[sm.length - 1]?.s ?? 0;
+        for (let s = SLEEPER.gap; s < end; s += SLEEPER.gap) {
+          const q = at(s);
+          if (q) timbers.push(q.x, q.y, q.z, q.nx, q.nz);
+        }
         bar(sm, -0.72, 0.08, 0.15, 0.1);
         bar(sm, 0.72, 0.08, 0.15, 0.1);
       } else if (l.kind === 'dirt') {
         strip(sm, 'gravel', 'gravel', -hw + 0.6, hw - 0.6, 0.05);
       } else {
         strip(sm, 'asphalt', 'asphalt', -hw + 0.15, hw - 0.15, 0.06);
-        strip(sm, 'paint', null, -0.08, 0.08, 0.075, [3, 6]);
+        dashes(sm, hw - 0.15, 0.075);
         if (l.kind === 'highway')
           for (const s of [-1, 1]) strip(sm, 'paint', null, s * (hw - 0.75) - 0.08, s * (hw - 0.75) + 0.08, 0.075);
       }
@@ -517,14 +558,24 @@ export class TerrainRenderer {
         p.metallic = 0;
         p.roughness = 0.75;
         p.usePhysicalLightFalloff = false;
-        p.zOffset = -6;
+        layOver(p, 14, 1);
+        m = p;
+      } else if (k === 'railside') {
+        // only the running surface is kept bright by the wheels
+        const p = new PBRMaterial('railSide', this.scene);
+        p.albedoColor = new Color3(0.15, 0.092, 0.058);
+        p.metallic = 0;
+        p.roughness = 0.9;
+        p.usePhysicalLightFalloff = false;
         m = p;
       } else {
-        const src = this.mats.get(k === 'rail' ? 'steel_dark' : k);
+        const src = this.mats.get(k === 'rail' ? 'steel_dark' : k === 'timber' ? 'sleeper' : k);
         const c = src.clone(`road_${k}`);
-        c.zOffset = k === 'rail' ? 0 : k === 'sleeper' ? -4 : -2;
+        if (k !== 'rail' && k !== 'timber') layOver(c, k === 'sleeper' ? 9 : 5, k === 'sleeper' ? 0.8 : 0.6);
+        if (k === 'sleeper' && c instanceof PBRMaterial) this.owned.push(stripMaterial(this.scene, c, metres('sleeper'), this.q.aniso));
         m = c;
       }
+      worldPlugin(m)!.ground = true;
       this.owned.push(m);
       matFor.set(k, m);
       return m;
@@ -542,7 +593,13 @@ export class TerrainRenderer {
       mesh.parent = this.root;
       mesh.isPickable = false;
       mesh.receiveShadows = !!this.q.shadows;
+      if (key.startsWith('sleeper')) mesh.alphaIndex = 1;
       mesh.freezeWorldMatrix();
+    }
+    if (timbers.length) {
+      const s = new Sleepers(this.scene, get('timber'), metres('sleeper'), new Float32Array(timbers), this.q.family === 'mobile' ? 32 : 60, this.root, !!this.q.shadows);
+      this.fx.push(s);
+      this.owned.push(s);
     }
   }
 
@@ -593,17 +650,17 @@ export class TerrainRenderer {
 
   // ---------------------------------------------------------------- vegetation
   private buildVegetation(): void {
-    const buckets = new Map<string, { type: string; bx: number; bz: number; mats: number[]; tint: number[] }>();
+    const buckets = new Map<string, { type: string; bx: number; bz: number; mats: number[]; tint: number[]; of: number[] }>();
     const m = new Matrix();
     const q = new Quaternion();
     const sc = new Vector3();
     const tr = new Vector3();
-    for (const p of this.map.props as PropPlacement[]) {
+    for (const [n, p] of (this.map.props as PropPlacement[]).entries()) {
       if (!VEGETATION.has(p.type) || !this.tpl.props.get(p.type)) continue;
       const bx = Math.floor(p.pos.x / VEG_BUCKET), bz = Math.floor(p.pos.z / VEG_BUCKET);
       const key = `${p.type}|${bx}|${bz}`;
       let b = buckets.get(key);
-      if (!b) buckets.set(key, (b = { type: p.type, bx, bz, mats: [], tint: [] }));
+      if (!b) buckets.set(key, (b = { type: p.type, bx, bz, mats: [], tint: [], of: [] }));
       Quaternion.RotationYawPitchRollToRef(p.rotY, 0, 0, q);
       sc.setAll(p.scale ?? 1);
       tr.set(p.pos.x, p.pos.y, p.pos.z);
@@ -611,25 +668,21 @@ export class TerrainRenderer {
       for (let i = 0; i < 16; i++) b.mats.push(m.m[i]!);
       const v = hash2(Math.round(p.pos.x * 3), Math.round(p.pos.z * 3));
       b.tint.push(v);
+      b.of.push(n);
     }
     for (const b of buckets.values()) {
       const parts = this.tpl.props.get(b.type)!;
       const n = b.tint.length;
-      const mats = new Float32Array(b.mats);
+      const mats = new Float32Array(b.mats), meshes: Mesh[] = [], tree = b.type.startsWith('tree');
+      if (tree) b.of.forEach((p, slot) => this.trees.set(p, { type: b.type, mats, slot, meshes, tint: b.tint[slot]!, was: mats.slice(slot * 16, slot * 16 + 16) }));
       for (const part of parts) {
         const mesh = this.thin(part, `${b.type}_${b.bx}_${b.bz}`);
-        const leafy = part.mat === 'leaf';
+        meshes.push(mesh);
         const cols = new Float32Array(n * 4);
         for (let i = 0; i < n; i++) {
-          const v = b.tint[i]!;
-          // the source colours are pastel: leaves go deeper and vary in hue, bark and stone darker
-          const k = leafy ? 0.5 + v * 0.28 : part.mat === 'wood' ? 0.55 + v * 0.2 : 0.75 + v * 0.2;
-          cols[i * 4] = k * (leafy ? 0.78 + (1 - v) * 0.22 : 1);
-          cols[i * 4 + 1] = k;
-          cols[i * 4 + 2] = k * (leafy ? 0.62 + v * 0.12 : part.mat === 'wood' ? 0.9 : 1);
-          cols[i * 4 + 3] = 1;
+          cols.set(vegTint(part.mat, b.tint[i]!), i * 4);
         }
-        mesh.thinInstanceSetBuffer('matrix', mats, 16, true);
+        mesh.thinInstanceSetBuffer('matrix', mats, 16, !tree);
         mesh.thinInstanceSetBuffer('color', cols, 4, true);
         mesh.thinInstanceRefreshBoundingInfo(false);
         mesh.setEnabled(false);
@@ -637,6 +690,18 @@ export class TerrainRenderer {
         this.veg.push({ mesh, cx: (b.bx + 0.5) * VEG_BUCKET, cz: (b.bz + 0.5) * VEG_BUCKET, far });
       }
     }
+  }
+
+  /** Every tree by its index in MapDef.props. */
+  readonly trees = new Map<number, { type: string; mats: Float32Array; slot: number; meshes: Mesh[]; tint: number; was: Float32Array }>();
+
+  /** Takes a tree out of the wood, or puts it back. */
+  showTree(n: number, on: boolean): void {
+    const t = this.trees.get(n);
+    if (!t) return;
+    const m = on ? t.was : new Float32Array(16);
+    t.mats.set(m, t.slot * 16);
+    for (const mesh of t.meshes) mesh.thinInstancePartialBufferUpdate('matrix', m, t.slot * 16);
   }
 
   private thin(part: BakedPart, name: string): Mesh {

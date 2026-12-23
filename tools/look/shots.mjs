@@ -7,62 +7,39 @@
  * Places come from places.json (x, z, yaw, pitch and the height of the eye; on the island the eye
  * stands on the ground, and `room:<use>[#n]` stands in a corner of such a room). The interface is
  * hidden, the first-person weapon too unless --gun is given. Needs a finished client build.
+ * Several weathers (`--variant a,b`) go one after another in the same page: <place>.jpg for one,
+ * <weather>-<place>.jpg for more.
  */
 import { mkdirSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startPreview } from '../../tests/browser/preview.mjs';
+import { openMap } from './boot.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args.splice(i, 2)[1]; };
 const flag = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 && !!args.splice(i, 1); };
-const quality = opt('quality', 'pc-high'), variant = opt('variant'), only = opt('only')?.split(','), port = +opt('port', 4170), app = opt('app');
+const quality = opt('quality', 'pc-high'), variants = (opt('variant') ?? '').split(','), only = opt('only')?.split(','), port = +opt('port', 4170), app = opt('app');
 const [w, h] = opt('size', '1280x720').split('x').map(Number);
 const gun = flag('gun'), ads = flag('ads'), stats = flag('stats');
 const map = args.shift(), out = resolve(opt('out', `tests/browser/out/shots/${map}`));
-const places = args.length ? Object.fromEntries(args.map((a) => a.split('='))) : JSON.parse(readFileSync(join(here, 'places.json'), 'utf8'))[map];
+// places given on the command line stand alone, or beside the listed ones named with --only
+const own = Object.fromEntries(args.map((a) => a.split('=')));
+const places = args.length && !only ? own : { ...JSON.parse(readFileSync(join(here, 'places.json'), 'utf8'))[map], ...own };
+if (only) only.push(...Object.keys(own));
 mkdirSync(out, { recursive: true });
-const pv = await startPreview(port, app);
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await (await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 })).newPage();
-page.on('pageerror', (e) => console.log('page error:', e.message));
-page.on('console', (m) => /error|warning/.test(m.type()) && !/favicon|GPU stall/.test(m.text()) && console.log('console:', m.text().slice(0, 300)));
-let code = 0;
+const { page, close } = await openMap({ map, variant: variants[0] || undefined, quality, port, app, size: [w, h], gun, ads });
+let code = 0, at = variants[0];
 try {
-  await page.addInitScript(([map, quality]) => {
-    localStorage.setItem('frontline.settings.v1', JSON.stringify({ map, quality, adaptive: false }));
-    localStorage.setItem('frontline.profile.v2', JSON.stringify({ name: 'Look', welcomed: true }));
-  }, [map, quality]);
-  await page.goto(`${pv.url}?assumeGpu=1`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__frontline?.startMatch, null, { timeout: 240000 });
-  await page.evaluate((map) => void window.__frontline.startMatch({ mode: 'tdm', difficulty: 'recruit', bots: 1, mixed: false, map }), map);
-  await page.waitForFunction((map) => window.__frontline.game?.me?.alive && window.__frontline.stage.map.id === map, map, { timeout: 280000 });
-  await page.addStyleTag({ content: '#ui{visibility:hidden!important}' });
-  await page.evaluate(([gun, ads, variant]) => {
-    const F = window.__frontline, g = F.game, s = F.stage, e = s.scene.getEngine();
-    if (variant) s.setVariant(variant);
-    const loops = [...e.activeRenderLoops];
-    window.__run = (on) => loops.forEach((f) => (on ? e.runRenderLoop(f) : e.stopRenderLoop(f)));
-    const poll = g.input.poll.bind(g.input);
-    g.input.poll = (...a) => {
-      const r = poll(...a), v = window.__view, me = g.me;
-      if (v) {
-        me.move.pos.x = v.x; me.move.pos.y = v.y; me.move.pos.z = v.z;
-        me.move.vel.x = me.move.vel.y = me.move.vel.z = 0; me.hp = 100; g.yaw = v.yaw; g.pitch = v.pitch;
-      }
-      for (const p of g.session.match.players.values?.() ?? g.session.match.players) if (p.id !== me.id) p.move.pos.y = -400;
-      return Object.assign(r, { ads });
-    };
-    const m = g.session.match, hurt = m.applyDamage.bind(m);
-    m.applyDamage = (v, ...rest) => (v.id === g.me.id ? false : hurt(v, ...rest));
-    if (!gun) s.scene.onBeforeRenderObservable.add(() => s.viewmodel.root?.setEnabled(false));
-  }, [gun, ads, variant]);
-  for (const [name, v] of Object.entries(places)) {
-    if (only && !only.includes(name)) continue;
+  await page.evaluate(() => {
+    window.__run(false);
+    window.__frontline.stage.scene.getEngine().getDeltaTime = () => 16;
+  });
+  for (const [name, v, weather] of variants.flatMap((w) => Object.entries(places).filter(([n]) => !only || only.includes(n)).map(([n, v]) => [variants.length > 1 ? `${w}-${n}` : n, v, w]))) {
+    if (weather !== at) {
+      at = weather;
+      await page.evaluate((w) => window.__frontline.stage.setVariant(w), weather);
+    }
     const ok = await page.evaluate((v) => {
       const map = window.__frontline.stage.map, eye = 1.62;
       const m = /^room:([^#]+)(?:#(\d+))?$/.exec(v);
@@ -85,25 +62,25 @@ try {
       return true;
     }, v);
     if (!ok) { console.log(name, 'not found'); continue; }
-    const frames = (n) => page.evaluate((n) => { const e = window.__frontline.stage.scene.getEngine(), f = e.frameId; return new Promise((r) => { const t = setInterval(() => { if (e.frameId > f + n) clearInterval(t), r(); }, 40); }); }, n);
-    await page.waitForTimeout(500);
-    await frames(1);
+    // software rendering takes seconds a picture: draw no more of them than it needs
     await page.evaluate(async () => {
       const s = window.__frontline.stage, lib = s.mapRenderer.library;
-      if (!lib) return;
-      window.__run(false); // software rendering is slow: nothing else while the models load
-      await lib.prime(s.scene.activeCamera.globalPosition, 90000);
-      window.__run(true);
+      window.__frame();
+      if (lib) await lib.prime(s.scene.activeCamera.globalPosition, 90000);
+      for (let i = 0; i < 6; i++) {
+        window.__frame();
+        await new Promise((r) => setTimeout(r, 30));
+        if (i && s.scene.isReady()) break;
+      }
+      s.atmosphere.settleEye(s.renderer.camera.globalPosition);
+      window.__frame();
     });
-    await frames(3);
-    await page.evaluate(() => window.__run(false)); // the last frame stays on the screen
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(100);
     await page.screenshot({ path: join(out, `${name}.jpg`), type: 'jpeg', quality: 88, timeout: 90000 });
-    await page.evaluate(() => window.__run(true));
     const info = stats ? await page.evaluate(async () => {
       const s = window.__frontline.stage, e = s.scene.getEngine();
-      const frame = () => new Promise((r) => s.scene.onAfterRenderObservable.addOnce(() => r(e._drawCalls.current)));
-      await frame(); const a = await frame(), b = await frame();
+      const frame = () => (window.__frame(), e._drawCalls.current);
+      frame(); const a = frame(), b = frame();
       return `draws ${b - a}, triangles ${Math.round(s.scene.getActiveIndices() / 3000)}k`;
     }) : '';
     console.log(name, info);
@@ -112,6 +89,5 @@ try {
   console.log('FAILED', e.message);
   code = 1;
 }
-await browser.close();
-pv.stop();
+await close();
 process.exit(code);

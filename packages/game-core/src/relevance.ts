@@ -157,6 +157,11 @@ export class RelevanceTracker {
         case 'xp':
           if (e.id === viewer.id) out.push(e);
           break;
+        case 'break':
+        case 'burst':
+          // everybody has to know what is broken, not who did it
+          out.push(e.by && e.by !== viewer.id && !visible.has(e.by) ? { ...e, by: '' } : e);
+          break;
         default:
           out.push(e);
       }

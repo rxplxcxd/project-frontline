@@ -22,6 +22,8 @@ import {
   zoneAt,
   type GameEvent,
   type GearId,
+  type MapVariantId,
+  type OperationDef,
   type PlayerInput,
   type PlayerState,
   type Profile,
@@ -53,7 +55,12 @@ const CHAINS: Record<string, number> = { double: 2, triple: 3, fury: 4, frenzy: 
 /** A context action: what the prompt says and which simulation input carries it out. */
 type ContextAction = InteractInfo & { input: 'jump' | 'crouch' | 'take' | null };
 
+/** How heavy a bullet is, for the hole it makes (1 = assault rifle). */
+const CALIBRE: Record<string, number> = { PISTOL: 0.8, SMG: 0.82, SHOTGUN: 0.62, AR: 1, LMG: 1.08, DMR: 1.2, SNIPER: 1.5 };
 const MEDAL_BY_NAME = new Map(Object.values(MEDALS).map((m) => [m.name, m.id]));
+
+/** The weather an operation is fought in on a map. */
+export const weatherFor = (o: OperationDef | undefined, map: string): MapVariantId => (o?.map === map ? o.variant : 'storm_night');
 
 export interface MatchSummary {
   session: Session;
@@ -159,8 +166,11 @@ export class Game {
     this.hud = new Hud(uiRoot);
     this.hud.underButton = (x, y) => this.input.underButton(x, y);
     this.stage.gearFx.sound = (key, p, vol, ref, maxDist) => audio.play3d(key, p, { vol, ref, maxDist });
+    this.stage.wreck.fx.onSound = (family, at, size, how) => audio.world.crash(family, at, size, how);
+    this.stage.wreck.fires.onBurn = (id, at, power) => audio.world.burn(id, at, power);
+    audio.world.most = stage.renderer.quality.family === 'mobile' ? 9 : 16;
     this.applyHudSettings();
-    for (const i of session.destroyed) stage.mapRenderer.destroyBox(i);
+    stage.beginMatch(session.destruction);
     // ~6 px per metre at 2x: matches the HUD minimap's zoom on high-DPI screens
     // the island's map is drawn once at ~2.3 m per pixel; the minimap shows 160 m around you
     if (session.map.terrain) {
@@ -173,7 +183,7 @@ export class Game {
     this.death = new DeathScreen(uiRoot);
     this.motion = new CameraMotion(settings.motion);
     this.perspective = session.mode.perspective === 'fpp' ? 'fpp' : settings.perspective;
-    stage.setVariant(session.scenario.operation.map === session.map.id ? session.scenario.operation.variant : 'storm_night');
+    void stage.setVariant(weatherFor(session.scenario.operation, session.map.id));
     stage.objectives.clear();
     if (session.mode.id === 'dom') stage.objectives.setupBeacons(session.map.capture);
     const v = stage.atmosphere.variant;
@@ -365,6 +375,7 @@ export class Game {
     const fwd = cam.getDirection(Vector3.Forward());
     audio.setListener(cam.position, fwd, zone?.reverb ?? 'outdoor', !!zone?.indoor);
     audio.setHum(cam.position.y < -1 ? 0.12 : zone?.indoor ? 0.05 : 0);
+    audio.world.update();
     // footsteps
     this.footsteps();
     // HUD + death screen
@@ -564,6 +575,7 @@ export class Game {
         ev.e.forEach((end, i) => {
           if (i > 2 && def?.class === 'SHOTGUN') return;
           const to = new Vector3(end.x, end.y, end.z);
+          this.stage.wreck.passed(ev.o, end);
           this.stage.effects.tracer(muzzle, to, def?.class ?? 'AR', local);
           // near-miss crack
           if (!local && me?.alive && shooter && s.isEnemy(shooter, me)) {
@@ -576,13 +588,10 @@ export class Game {
             if (Vector3.Distance(closest, eye) < 1.6 && t > 3) audio.play3d('whizz', closest, { vol: 0.8, ref: 2 });
           }
         });
-        const dir = new Vector3(ev.e[0]!.x - ev.o.x, ev.e[0]!.y - ev.o.y, ev.e[0]!.z - ev.o.z).normalize();
+        const cal = CALIBRE[cls] ?? 1;
         ev.imp.forEach((imp, i) => {
-          this.stage.effects.impact(imp, dir);
-          if (i < 2) {
-            const m = imp.mat as string;
-            audio.play3d(m === 'metal' || m === 'grate' ? 'imp_metal' : m === 'water' ? 'imp_water' : 'imp_soft', imp.point, { vol: 0.5, ref: 2, maxDist: 40 });
-          }
+          const hit = this.stage.impacts.bullet(ev.o, imp, cal);
+          if (hit && i < 2) audio.world.strike(hit.sound, hit.at, cal, hit.flat);
         });
         break;
       }
@@ -592,7 +601,8 @@ export class Game {
         if (rig) rig.hitFlash = 1;
         if (victim) {
           const c = { x: victim.move.pos.x, y: victim.move.pos.y + (ev.zone === 'head' ? 1.65 : ev.zone === 'legs' ? 0.6 : 1.2), z: victim.move.pos.z };
-          this.stage.effects.impact({ point: c, normal: norm(ev.from, c), mat: 'metal', pen: false }, Vector3.Zero(), true);
+          const n = norm(ev.from, c);
+          this.stage.impacts.flesh(new Vector3(c.x, c.y, c.z), new Vector3(n.x, n.y, n.z), !!ev.ab);
         }
         if (ev.a === myId && ev.v !== myId) {
           const e = this.dealtLog.get(ev.v) ?? { dmg: 0, hits: 0 };
@@ -627,7 +637,8 @@ export class Game {
         break;
       }
       case 'kill': {
-        const k = ev.k ? s.players.get(ev.k) ?? null : null;
+        // one's own grenade has no killer
+        const k = ev.k && ev.k !== ev.v ? s.players.get(ev.k) ?? null : null;
         const v = s.players.get(ev.v);
         if (!v) break;
         this.hud.killfeed(k, v, ev.w, ev.hs, myId, me?.team ?? 0, s.mode.teams);
@@ -662,7 +673,7 @@ export class Game {
           this.radio(k, 'kill', 0.14);
         }
         if (ev.v === myId) {
-          this.killerId = ev.k || null;
+          this.killerId = k?.id ?? null;
           this.deathInfo = { killer: k, weapon: ev.w, hs: ev.hs, dist: ev.dist };
           this.death.show({
             killer: k,
@@ -696,6 +707,7 @@ export class Game {
           this.pitch = 0;
           this.recoilRecover = 0;
           this.stage.effects.clearTracers();
+          this.stage.atmosphere.settleEye(new Vector3(me.move.pos.x, me.move.pos.y + 1.6, me.move.pos.z));
           this.motion.reset();
           this.barrelHeat = 0;
           this.dmgLog.clear();
@@ -808,16 +820,16 @@ export class Game {
       case 'tagTaken':
         if (ev.by === myId) audio.play2d(ev.confirm ? 'ui_confirm' : 'medal1', 0.6, 1, 'ui');
         break;
-      case 'destroy': {
-        const b = s.map.boxes[ev.i];
-        if (b) {
-          s.world.disable(b);
-          this.stage.mapRenderer.destroyBox(ev.i);
-          const c = { x: (b.min.x + b.max.x) / 2, y: (b.min.y + b.max.y) / 2, z: (b.min.z + b.max.z) / 2 };
-          audio.play3d('imp_soft', c, { vol: 1, ref: 3, maxDist: 50 });
-        }
+      case 'burst':
+        this.stage.wreck.event(ev);
+        this.explosion(ev.pos, ev.k === 'cylinder' || ev.k === 'grenade40' ? 1.05 : ev.k === 'tank' ? 1.9 : 1.4);
         break;
-      }
+      case 'break':
+      case 'crack':
+      case 'moved':
+      case 'rubble':
+        this.stage.wreck.event(ev);
+        break;
       case 'capture': {
         const mine = ev.team === me?.team;
         this.hud.callout(`${ev.point} ${mine ? 'captured' : 'lost'}`, mine ? 'Hold it' : 'Take it back', mine ? 'var(--h-friend)' : 'var(--h-enemy)');
@@ -835,6 +847,18 @@ export class Game {
       default:
         this.onGearEvent(ev);
     }
+  }
+
+  /** What a detonation does to ears and stomach; `size` 1 is a hand grenade. */
+  private explosion(pos: { x: number; y: number; z: number }, size: number): void {
+    const ear = this.stage.renderer.camera.position, d = Math.hypot(pos.x - ear.x, pos.y - ear.y, pos.z - ear.z);
+    audio.world.blast(pos, size);
+    // the pressure is felt: hard close by, a tremble further out; less behind a wall
+    const open = this.session.world.raycast(ear, norm(pos, ear), Math.max(0.1, d - 0.4), 1 | 2) === null;
+    const k = Math.max(0, 1 - d / (26 * size)) ** 1.6 * (open ? 1 : 0.55);
+    this.trauma = Math.min(1, this.trauma + k * 1.1);
+    if (this.me?.alive && d < 9 * size) audio.deafen(1.6 + (1 - d / (9 * size)) * 2.2, (1 - d / (9 * size)) * (open ? 0.9 : 0.4));
+    if (k > 0.25) this.buzz([30, 20, 40]);
   }
 
   // ------------------------------------------------------------------ grenades, medicine, pouches
@@ -866,18 +890,10 @@ export class Game {
       }
       case 'boom': {
         fx.boom(ev.pid, ev.k, ev.pos);
-        const ear = this.stage.renderer.camera.position;
-        const d = Math.hypot(ev.pos.x - ear.x, ev.pos.y - ear.y, ev.pos.z - ear.z);
         if (ev.k === 'smoke') audio.play3d('smoke_hiss', ev.pos, { vol: 0.8, ref: 3, maxDist: 60 });
         else if (ev.k === 'flash') audio.play3d('flashbang', ev.pos, { vol: 1.2, ref: 8, maxDist: 220 });
         else {
-          audio.play3d('frag', ev.pos, { vol: 1.5, ref: 11, far: 'frag_far', farDist: 48, maxDist: 600 });
-          // the pressure is felt: hard close by, a tremble further out; less behind a wall
-          const open = s.world.raycast(ear, norm(ev.pos, ear), Math.max(0.1, d - 0.4), 1 | 2) === null;
-          const k = Math.max(0, 1 - d / 26) ** 1.6 * (open ? 1 : 0.55);
-          this.trauma = Math.min(1, this.trauma + k * 1.1);
-          if (me?.alive && d < 9) audio.deafen(1.6 + (1 - d / 9) * 2.2, (1 - d / 9) * (open ? 0.9 : 0.4));
-          if (k > 0.25) this.buzz([30, 20, 40]);
+          this.explosion(ev.pos, 1);
         }
         break;
       }
@@ -1382,6 +1398,8 @@ export class Game {
 
   dispose(): void {
     uiState.enterMenu();
+    audio.world.clear();
+    this.stage.wreck.fx.onSound = this.stage.wreck.fires.onBurn = null;
     for (const r of this.rigs.values()) r.dispose();
     this.rigs.clear();
     this.hud.el.remove();

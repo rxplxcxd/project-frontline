@@ -18,6 +18,7 @@ import {
 import { ATTACHMENTS, WEAPONS, type GearId, type Loadout, type WeaponDef } from '@frontline/game-core';
 import type { BakedPart, Templates, WeaponTemplate } from './assets';
 import { GEAR_MODEL } from './gearFx';
+import { limitLights } from './lightLimit';
 import type { TexSet } from './textures';
 import { texFromSet } from './materials';
 import { flashFor, type FlashShot, type MuzzleDevice } from './muzzleFx';
@@ -171,7 +172,7 @@ export class Viewmodel {
   private mats = new Map<string, Material>();
   private pristine = new Map<string, Mesh>();
   private camoTex: TexSet | null = null;
-  private laserDot: Mesh | null = null;
+  private laser: Mesh;
   hidden = false;
   private inspecting = false;
   private camoGpu = new Map<TexSet, ReturnType<typeof texFromSet>>();
@@ -210,14 +211,20 @@ export class Viewmodel {
     this.fill.intensity = 0.8;
     this.fill.diffuse = new Color3(1, 0.9, 0.8);
     this.fill.specular = new Color3(0.4, 0.4, 0.4);
-    // pristine copies, made before third-person rigs register instanced buffers on the templates
-    for (const t of [...tpl.weapons.values(), ...tpl.attachments.values()]) {
-      for (const p of [...t.body, ...t.mag, ...t.bolt]) {
-        const c = p.mesh.clone(p.mesh.name + '_pv', null, true, false) as Mesh;
-        c.setEnabled(false);
-        this.pristine.set(p.mesh.name, c);
-      }
+    // pristine copies of everything that comes into the hands, made before third-person rigs register
+    // instanced buffers on the templates. They wear what the real ones will wear and stand in the same
+    // light, so that nothing has to be built when a weapon is drawn for the first time.
+    const guns = [...tpl.weapons.values(), ...tpl.attachments.values()].flatMap((t) => [...t.body, ...t.mag, ...t.bolt]), items = Object.values(GEAR_MODEL).flatMap((n) => tpl.props.get(n) ?? []);
+    for (const p of [...guns, ...items]) {
+      if (this.pristine.has(p.mesh.name)) continue;
+      const c = p.mesh.clone(p.mesh.name + '_pv', null, true, false) as Mesh;
+      c.setEnabled(false);
+      c.material = this.matFor(p.mesh.material);
+      c.receiveShadows = false;
+      if (items.includes(p)) c.hasVertexAlpha = false;
+      this.pristine.set(p.mesh.name, c);
     }
+    this.fill.includedOnlyMeshes = [...this.pristine.values()];
     for (const [side, node] of [['R', this.armR], ['L', this.armL]] as const) {
       for (const p of tpl.arms[side]) this.addClone(p, node);
     }
@@ -301,8 +308,21 @@ export class Viewmodel {
       m.parent = this.flash;
       m.renderingGroupId = 1;
       m.isPickable = false;
+      // stretched anew with every shot: always the same shader
+      m.ignoreNonUniformScaling = true;
     }
     this.flash.setEnabled(false);
+    this.laser = MeshBuilder.CreateBox('laserBeam', { width: 0.004, height: 0.004, depth: 30 }, scene);
+    const lm = new StandardMaterial('laserMat', scene);
+    lm.emissiveColor = new Color3(1, 0.1, 0.05);
+    lm.disableLighting = true;
+    lm.alpha = 0.35;
+    lm.alphaMode = Constants.ALPHA_ADD;
+    this.laser.material = lm;
+    this.laser.parent = this.gun;
+    this.laser.renderingGroupId = 1;
+    this.laser.isPickable = false;
+    this.laser.setEnabled(false);
   }
 
   private matFor(src: Material | null): Material | null {
@@ -311,7 +331,7 @@ export class Viewmodel {
     if (hit) return hit;
     const m = src.clone(src.name + '_vm') as Material;
     if (m instanceof PBRMaterial) {
-      m.maxSimultaneousLights = 4;
+      limitLights(m, 4);
       m.usePhysicalLightFalloff = false;
     }
     this.mats.set(src.name, m);
@@ -361,8 +381,7 @@ export class Viewmodel {
   setWeapon(id: string, loadout: Loadout | undefined, def: WeaponDef): void {
     for (const m of this.meshes) m.dispose();
     this.meshes = [];
-    this.laserDot?.dispose();
-    this.laserDot = null;
+    this.laser.setEnabled(false);
     const t = this.tpl.weapons.get(id) ?? this.tpl.weapons.get(WEAPONS[id]?.model.slice(2) ?? 'kv7')!;
     this.t = t;
     this.def = def;
@@ -388,18 +407,8 @@ export class Viewmodel {
       for (const p of at.body) this.addClone(p, parent, slot === 'magazine' ? mount : off);
       if (slot === 'optic' && at.points.sight) this.sight = mount.add(at.points.sight);
       if (slot === 'laser') {
-        const dot = MeshBuilder.CreateBox('laserBeam', { width: 0.004, height: 0.004, depth: 30 }, this.scene);
-        const lm = new StandardMaterial('laserMat', this.scene);
-        lm.emissiveColor = new Color3(1, 0.1, 0.05);
-        lm.disableLighting = true;
-        lm.alpha = 0.35;
-        lm.alphaMode = Constants.ALPHA_ADD;
-        dot.material = lm;
-        dot.parent = this.gun;
-        dot.position = mount.add(new Vector3(0, 0, 15.05));
-        dot.renderingGroupId = 1;
-        this.meshes.push(dot);
-        this.laserDot = dot;
+        this.laser.position = mount.add(new Vector3(0, 0, 15.05));
+        this.laser.setEnabled(true);
       }
     }
     void optic;

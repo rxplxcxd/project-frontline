@@ -5,6 +5,7 @@ import type { MapVariantId } from '../operations.js';
 import type { Heightfield } from '../terrain.js';
 import type { RoomDef } from './interiors.js';
 import type { LibraryData } from './library.js';
+import type { MaterialId } from '../destruction/materials.js';
 
 /** Visual material keys understood by the client's material library. */
 export type VisualMat =
@@ -58,6 +59,8 @@ export interface MapBox extends Box {
   far?: boolean;
   /** Optional UV scale for textures. */
   uv?: number;
+  /** Where in the stains and tones of its material it lies; boxes with the same number run on into each other. */
+  seed?: number;
   /** Single faces in another material: the plastered inside of a brick wall, the ceiling under a slab. */
   faces?: Partial<Record<Face, VisualMat>>;
   /** Interior finish (partition, floor covering, door frame): only seen from close by, drawn that way. */
@@ -68,6 +71,18 @@ export interface MapBox extends Box {
   profile?: CollisionProfile;
   /** Hit points for destructible boxes. */
   hp?: number;
+  /**
+   * Destruction (destruction/structure.ts) works out by itself what a box is made of and whether it
+   * can break. These two overrule it: a material for a look that says something else, and a part
+   * that must never break.
+   */
+  breaks?: MaterialId;
+  fixed?: boolean;
+  /** Part of a library piece or of a prop (index into the placements or MapDef.props). */
+  piece?: number;
+  prop?: number;
+  /** Own index in MapDef.boxes, filled in by the destruction plan. */
+  idx?: number;
   /**
    * What the object is for, read by the flow audit (documentation/MAP_FLOW_AUDIT.md). Cover is
    * placed on purpose; stairs and rails are added by their builders. Any other small obstacle
@@ -109,6 +124,8 @@ export interface StairDef {
    * (a flight that starts against a wall is entered from the side). Used by the flow audit.
    */
   entry?: { x: number; z: number };
+  /** What the treads look like. */
+  vis?: VisualMat;
 }
 
 export type ContainerColor = 'red' | 'blue' | 'teal' | 'grey' | 'orange' | 'yellow' | 'green' | 'white';
@@ -154,7 +171,9 @@ export interface LightDef {
   angle?: number;
   flicker?: boolean;
   /** visible fixture mesh */
-  fixture?: 'flood' | 'bulkhead' | 'hanging' | 'nav' | 'none';
+  fixture?: 'flood' | 'bulkhead' | 'hanging' | 'tube' | 'nav' | 'none';
+  /** Tubes: turned to run along z instead of x. */
+  along?: 'x' | 'z';
 }
 
 export interface SpawnPoint {
@@ -287,6 +306,8 @@ export interface MapDef {
   bounds: { min: Vec3; max: Vec3 };
   killY: number;
   waterY: number;
+  /** Rooms below the waterline, seen from above: the sea leaves this rectangle out (the inside of a ship's hull). */
+  dry?: { x0: number; x1: number; z0: number; z1: number };
   variants: Partial<Record<MapVariantId, MapVariant>>;
   /** Strategic points bots like to visit. */
   hotspots: Vec3[];
@@ -382,7 +403,9 @@ export class MapBuilder {
    * treads between two steel stringers, solid ones (concrete) are filled down to the floor.
    */
   stairs(x: number, z: number, y0: number, y1: number, dir: '+x' | '-x' | '+z' | '-z', width: number, run: number, vis: VisualMat = 'grate', mat: SurfaceMaterial = 'grate', opts: { under?: 'fill' | 'open'; entry?: { x: number; z: number } } = {}): void {
-    this.stairList.push({ x, z, y0, y1, dir, width, run, ...(opts.entry ? { entry: opts.entry } : {}) });
+    this.stairList.push({ x, z, y0, y1, dir, width, run, vis, ...(opts.entry ? { entry: opts.entry } : {}) });
+    // stains and tone run on over the whole flight instead of starting anew on every step
+    const seed = (this.stairList.length * 137) % 990;
     // The space under a flight is closed by default: an open underside lets players walk in
     // until their head meets the steps and wedges them there (flow audit, Blackwater hold).
     // Open flights get a visible steel skirt, solid ones are filled; what you see is what blocks.
@@ -409,19 +432,19 @@ export class MapBuilder {
       const lo = Math.min(top, bottom), hi = Math.max(top, bottom);
       const by0 = Math.max(lo, top - 0.35);
       // walkable slab; on open stairs it is invisible and bullets pass the grating
-      seg(a0, a1, by0, hi, -hw, hw, open ? 'invisible' : vis, open && vis === 'grate' ? BoxFlag.SHOOT_THROUGH : 0, { uv: 0.5, role: 'stairs' });
+      seg(a0, a1, by0, hi, -hw, hw, open ? 'invisible' : vis, open && vis === 'grate' ? BoxFlag.SHOOT_THROUGH : 0, { uv: 0.5, role: 'stairs', seed });
       if (open) {
         // a tread flush with the lower floor would z-fight with it: the floor is the step
-        if (Math.abs(top - Math.min(y0, y1)) > 0.02) seg(a0 - 0.01, a1 + 0.01, top - 0.045, top, -hw + 0.07, hw - 0.07, vis, 0, { uv: 0.5, noCollide: true });
+        if (Math.abs(top - Math.min(y0, y1)) > 0.02) seg(a0 - 0.01, a1 + 0.01, top - 0.045, top, -hw + 0.07, hw - 0.07, vis, 0, { uv: vis === 'grate' ? 2 : 0.5, noCollide: true, seed });
         for (const sd of [-1, 1]) {
           const s0 = sd < 0 ? -hw : hw - 0.07;
-          seg(a0, a1 + 0.02, top - 0.42, top + 0.03, s0, s0 + 0.07, stringer, 0, { uv: 0.5, noCollide: true });
+          seg(a0, a1 + 0.02, top - 0.42, top + 0.03, s0, s0 + 0.07, stringer, 0, { uv: 0.5, noCollide: true, seed });
         }
         // skirt: between the stringers, from the floor up to the step
-        if (fill && by0 > lo + 0.4) seg(a0, a1, lo, by0 - 0.07, -hw + 0.07, hw - 0.07, 'steel_dark', 0, { uv: 0.5, role: 'stairs' });
+        if (fill && by0 > lo + 0.4) seg(a0, a1, lo, by0 - 0.07, -hw + 0.07, hw - 0.07, 'steel_dark', 0, { uv: 0.5, role: 'stairs', seed });
       } else if (by0 > lo + 0.01) {
         // solid flight: filled under the step (it collides unless the flight is left open)
-        seg(a0, a1, lo, by0, -hw, hw, vis, 0, fill ? { uv: 0.5, role: 'stairs' } : { uv: 0.5, noCollide: true });
+        seg(a0, a1, lo, by0, -hw, hw, vis, 0, fill ? { uv: 0.5, role: 'stairs', seed } : { uv: 0.5, noCollide: true, seed });
       }
     }
   }
@@ -465,6 +488,9 @@ export class MapBuilder {
     this.box(x - hx, y + CONTAINER_H - 0.12, z - hz, x + hx, y + CONTAINER_H, z + hz, 'invisible', 'metal');
     this.box(x - hx, y, z - hz, x + hx, y + CONTAINER_H, z - hz + w, 'invisible', 'metal', BoxFlag.PENETRABLE);
     this.box(x - hx, y, z + hz - w, x + hx, y + CONTAINER_H, z + hz, 'invisible', 'metal', BoxFlag.PENETRABLE);
+    // a small lamp under the roof every six metres: nobody fights in a black box
+    for (let n = Math.max(1, Math.round(length / 6)), i = 0; i < n; i++)
+      this.light({ kind: 'point', pos: { x: x - hx + ((i + 0.5) * length) / n, y: y + CONTAINER_H - 0.24, z }, color: '#ffe3b8', intensity: 0.34, range: 6, fixture: 'bulkhead' });
     if (kind === 'room') {
       // doors face -x in the world (+x when flipped, the model turned 180°); the blind end is
       // opposite. (Blender authors the doors at +X; the glTF import mirrors X into Babylon's

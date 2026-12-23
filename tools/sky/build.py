@@ -9,7 +9,7 @@ Per sky:
   <work>/<id>_ibl.hdr   1024 px panorama without the sun disc and with the map's ground below the
                         horizon, source for the prefiltered light (tools/sky/prefilter.mjs) and for
                         the light bake
-  <out>/skies.json      sun direction, colours of the haze, range and light levels
+  apps/game-client/src/content/skies.json   sun direction, colours of the haze, range and light levels
 Every sky is scaled so that open, level, white ground under it has the radiance `level`; the sun adds
 `sun` times that on a surface facing it.
 """
@@ -46,13 +46,19 @@ def resize(a, w, h):
 
 
 def save_hdr(a, path):
-    h, w = a.shape[:2]
-    im = bpy.data.images.new('x', w, h, float_buffer=True, alpha=False)
-    im.colorspace_settings.name = 'Linear Rec.709'
-    b = np.ones((h, w, 4), np.float32); b[..., :3] = a[::-1]
-    im.pixels.foreach_set(b.ravel())
-    im.filepath_raw = path; im.file_format = 'HDR'; im.save()
-    bpy.data.images.remove(im)
+    """Radiance picture, written by hand: Blender's own export put a display curve on the numbers,
+    which made every sky light the ground too strongly and too evenly."""
+    a = np.maximum(a, 0); h, w = a.shape[:2]; m = a.max(2)
+    e = np.where(m > 1e-32, np.ceil(np.log2(np.maximum(m, 1e-32)) + 1e-6), -128).astype(int)
+    px = np.zeros((h, w, 4), np.uint8)
+    px[..., :3] = np.clip(np.floor(a / np.exp2(e)[..., None] * 256), 0, 255); px[..., 3] = np.where(m > 1e-32, e + 128, 0)
+    out = [b'#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y %d +X %d\n' % (h, w)]
+    for row in px:
+        out.append(bytes([2, 2, w >> 8, w & 255]))
+        for c in range(4):
+            v = row[:, c].tobytes()
+            for i in range(0, w, 128): part = v[i:i + 128]; out.append(bytes([len(part)]) + part)
+    with open(path, 'wb') as f: f.write(b''.join(out))
 
 
 def main():
@@ -60,7 +66,7 @@ def main():
     only = sys.argv[4].split(',') if len(sys.argv) > 4 else None
     table = json.load(open(os.path.join(HERE, 'skies.json')))
     os.makedirs(out, exist_ok=True); os.makedirs(work, exist_ok=True)
-    dst = os.path.join(out, 'skies.json')
+    dst = os.path.join(HERE, '..', '..', 'apps', 'game-client', 'src', 'content', 'skies.json')
     res = json.load(open(dst)) if os.path.exists(dst) else {}
     for sid, s in table.items():
         if only and sid not in only: continue
@@ -127,10 +133,14 @@ def main():
         c = int((yaw / (2 * math.pi) + 0.5) * W) % W
         idx = (np.arange(c - W // 16, c + W // 16)) % W
         hs = band[idx].mean(0)
+        # the same all round as a smooth curve over the compass: mean, sin, cos, sin 2x, cos 2x
+        bl = band @ LUM; soft = band * np.minimum(1, 2.2 * np.median(bl) / np.maximum(bl, 1e-6))[:, None]
+        ph = ((np.arange(W) + 0.5) / W - 0.5) * 2 * np.pi
+        ring = [soft.mean(0)] + [2 * (soft * f(ph)[:, None]).mean(0) for f in (np.sin, np.cos, lambda x: np.sin(2 * x), lambda x: np.cos(2 * x))]
         zen = sky[el > 60].mean((0, 1))
         d = [math.sin(yaw) * math.cos(math.radians(elev)), math.sin(math.radians(elev)), math.cos(yaw) * math.cos(math.radians(elev))]
         r = lambda v: [round(float(x), 4) for x in v]
-        res[sid] = {'map': s['map'], 'variant': s['variant'], 'source': f"polyhaven:{s['src']}", 'range': round(rng, 4), 'low': LOW, 'level': s['level'], 'sun': r(sc * s['sun'] * s['level']), 'sunFrom': r(d), 'haze': r(hz), 'hazeSun': r(hs), 'zenith': r(zen), 'ambient': r(E * g), 'ground': r(ground)}
+        res[sid] = {'map': s['map'], 'variant': s['variant'], 'source': f"polyhaven:{s['src']}", 'range': round(rng, 4), 'low': LOW, 'level': s['level'], 'sun': r(sc * s['sun'] * s['level']), 'sunFrom': r(d), 'haze': r(hz), 'hazeSun': r(hs), 'ring': [r(v) for v in ring], 'zenith': r(zen), 'ambient': r(E * g), 'ground': r(ground)}
         print(sid, 'sun elevation %.1f -> %.1f' % (sun_el, elev), 'range %.2f' % rng, 'haze', r(hz), os.path.getsize(os.path.join(out, f'{sid}.webp')) // 1024, 'KB', flush=True)
         json.dump(res, open(dst, 'w'), indent=1)
 

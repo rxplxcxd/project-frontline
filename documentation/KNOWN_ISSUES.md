@@ -12,8 +12,15 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   to be painted over.
 - 🟠 All weapons except the KV-7 are still procedural primitive meshes.
 - 🟠 First-person arms are primitive.
-- 🟡 Procedural wall/deck textures are low-frequency (cargo-hold walls read as plain blocks).
-- 🟡 A thin line of light at the roof/side join inside open tunnel containers.
+- 🟠 Dead Freight's far cranes, halls and towers beyond the fence are plain boxes; the far cranes look
+  like floating slabs in the haze.
+- 🟠 Meridian Island: facades are flat and nearly windowless from afar, trees are low-poly and clash with
+  the new surfaces, the sky is blotchy, hills turn nearly white in the haze.
+- 🟡 Some own models are still plain (chair, van and the truck at Dead Freight's dock). Blackwater's
+  hold and cabins are readable but sparse.
+- 🟡 Below Blackwater's forecastle the hull has no side plates (only visible from the water).
+- 🟡 Island houses show a bright slit of 10 cm at the top of a hole in a front wall (gap between roof
+  slab and parapet).
 - 🟡 Prop colliders have not been audited against their meshes by script.
 
 ## Performance & platform
@@ -39,7 +46,9 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Relevance culling uses line of sight with a 0.55 m peek margin and 0.25 s velocity lead;
   very fast peeks around thin cover can still pop in a frame late. Unsuppressed gunfire is
   sent map-wide by design (it is audible and pings the minimap).
-- 🟡 Private matches have no invite codes/lobby browser; rooms are matched by mode only.
+- 🟡 Private matches have no invite codes/lobby browser; rooms are matched by mode and map only.
+- 🟡 Players who join later do not see fine cracks and loose bits of earlier destruction (everything
+  solid is the same for all).
 - 🟡 Not yet tested under artificial latency, jitter and packet loss.
 
 ## Content & features
@@ -55,16 +64,18 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   can be driven yet. A car is now about 13.7–15.4k triangles (sedan 10.6k before the new
   wheels); a lower-detail wheel for distant cars is not built yet.
 - 🟠 Modes Search & Destroy, King of the Hill, Capture the Flag not implemented.
-- 🟡 Destruction tiers 2–3 (breakable glass/panels, scripted events) not implemented; tier 1
-  (physics-reactive props) is cosmetic and client-side.
+- 🟠 Destruction works, but the weapons for heavy walls do not exist yet (rocket launcher, grenade
+  launcher, breaching charge). Today only frags, barrels, cylinders, tanks and vehicles explode.
+- 🟡 Pieces over 34 m³ (tank wagons, large rocks, the crane) never break; the 12 jacaranda trees of the
+  model library do not fall; fire does not notice walls between itself and the player.
 - 🟡 The ship's collision is static; ship motion is suggested by horizon/camera rocking only.
 - 🟡 Gyro aiming is not implemented.
-- 🟡 Gear sounds (pins, bounces, blasts, bandages) are synthesized, like the rest of the effects.
+- 🟡 Gear sounds (pins, bounces, bandages) are synthesized.
 - 🟡 Profile import is missing (export exists).
 - 🟡 Character animation is procedural (joint poses), no motion capture; ragdolls need
   quality ≥ Low.
-- 🟡 Audio is fully synthesized: consistent and license-free, but less realistic than recorded
-  foley. CC0 sample libraries are a candidate once network access is granted.
+- 🟡 Weapons, footsteps, ambience and music are synthesized: consistent and licence-free, but less
+  realistic than the recorded sounds of the world next to them.
 
 ## Testing gaps
 - 🟠 Controls are tested in Chromium only: touch with emulated multi-touch (`npm run test:touch`),

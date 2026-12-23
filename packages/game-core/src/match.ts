@@ -1,7 +1,9 @@
 import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
 import { createMoveState, emptyInput, eyeHeight, MoveEvent, PLAYER_RADIUS as PLAYER_R, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
-import { BoxFlag, type Box, type CollisionWorld } from './world.js';
-import { buildCollision, type MapBox, type MapDef, type SpawnPoint } from './maps/types.js';
+import { BoxFlag, type CollisionWorld } from './world.js';
+import { buildCollision, type MapDef, type SpawnPoint } from './maps/types.js';
+import { Destruction, type BreakEvent } from './destruction/system.js';
+import type { BlastId } from './destruction/materials.js';
 import { applyAttachments, damageAt, fireInterval, isSuppressed, WEAPONS, type HitZone, type Loadout, type WeaponDef } from './weapons.js';
 import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
@@ -175,8 +177,8 @@ export type GameEvent =
   /** Pouch of a fallen player: appeared, or gone (`by` empty: it expired). */
   | { t: 'drop'; d: Drop }
   | { t: 'taken'; did: number; by: string; item: GearId; n: number }
-  /** A destructible map box (index into map.boxes) was destroyed. */
-  | { t: 'destroy'; i: number; by: string };
+  /** Something of the map broke, cracked, was thrown over, fell or went up (destruction/system.ts). */
+  | BreakEvent;
 
 export interface MatchConfig {
   mapId: string;
@@ -210,6 +212,8 @@ const HISTORY = 1.0;
 /** Melee: reach from the eye, half-angle of the strike cone, damage (front / from behind), cooldown. */
 export const MELEE = { range: 2.1, cone: 0.95, damage: 55, backstab: 100, cooldown: 0.85, lockout: 0.4 } as const;
 
+const same = (a: Vec3, x: number, y: number, z: number): boolean => a.x === x && a.y === y && a.z === z;
+
 const navCache = new Map<string, NavGrid>();
 /** Maps whose grid is being built elsewhere (null) or has arrived (the data). */
 const navOutside = new Map<string, NavData | null>();
@@ -228,10 +232,8 @@ export const hasNav = (mapId: string): boolean => navCache.has(mapId) || !!navOu
 export class Match {
   readonly map: MapDef;
   readonly world: CollisionWorld;
-  /** Remaining hit points of destructible boxes that have been damaged. */
-  private boxHp = new Map<Box, number>();
-  /** Indices (into map.boxes) of destroyed boxes, for late joiners. */
-  readonly destroyed: number[] = [];
+  /** What of the map is broken, and everything that breaks it. */
+  readonly destruction: Destruction;
   readonly mode: ModeDef;
   readonly cfg: MatchConfig;
   readonly players = new Map<string, PlayerState>();
@@ -248,8 +250,15 @@ export class Match {
   noises: { pos: Vec3; t: number; id: string; sup: boolean }[] = [];
   scoreLimit: number;
   timeLimit: number;
-  /** False on an online client: health, projectiles and pouches then come from the server only. */
-  authority = true;
+  private own = true;
+  /** False on an online client: health, projectiles, pouches and damage to the map then come from the server only. */
+  get authority(): boolean {
+    return this.own;
+  }
+  set authority(v: boolean) {
+    this.own = v;
+    this.destruction.authority = v;
+  }
   readonly gear: GearSystem;
   private tagSeq = 1;
   private firstBlood = false;
@@ -268,15 +277,41 @@ export class Match {
     this.timeLimit = cfg.timeLimit ?? this.mode.timeLimit;
     this.rand = rng(cfg.seed);
     this.gear = new GearSystem(this);
+    const d = (this.destruction = new Destruction(map, this.world));
+    d.emit = (e) => this.events.push(e);
+    d.bodies = {
+      each: (f) => {
+        for (const p of this.players.values()) if (p.alive) f(p.id, p.move.pos, p.move.height);
+      },
+      crush: (id, dmg, by, from) => {
+        const v = this.players.get(id), a = this.players.get(by) ?? null;
+        // like an explosion: no friendly fire
+        if (!v || (a && a !== v && !this.isEnemy(a, v))) return;
+        this.applyDamage(v, a, Math.round(dmg), 'torso', 'debris', a ? Math.hypot(a.move.pos.x - v.move.pos.x, a.move.pos.z - v.move.pos.z) : 0, from, false, false);
+      },
+    };
+    d.onChange = (a, th) => {
+      if (th?.kind !== 'tree') this.navGrid?.touch(a.min, a.max);
+    };
+    d.onBurst = (k, at, by) => {
+      this.noises.push({ pos: at, t: this.time, id: by, sup: false });
+      this.gear.harm({ x: at.x, y: at.y + 0.12, z: at.z }, k, by);
+      this.dropRiders();
+    };
     if (this.mode.id === 'dom') this.points = map.capture.map((c) => ({ id: c.id, owner: -1, capTeam: -1, progress: 0, contested: false }));
   }
 
   get nav(): NavGrid {
     if (!this.navGrid) {
-      const cached = navCache.get(this.map.id);
-      this.navGrid = cached ?? new NavGrid(this.world, this.map, undefined, navOutside.get(this.map.id) ?? undefined);
-      if (!cached) navCache.set(this.map.id, this.navGrid);
-      navOutside.delete(this.map.id);
+      let base = navCache.get(this.map.id);
+      if (!base) {
+        // built from the map as it was before this match broke anything
+        base = new NavGrid(this.destruction.states.size ? buildCollision(this.map) : this.world, this.map, undefined, navOutside.get(this.map.id) ?? undefined);
+        navCache.set(this.map.id, base);
+        navOutside.delete(this.map.id);
+      }
+      const nav = (this.navGrid = base.fork(this.world));
+      this.destruction.eachChange((a) => nav.touch(a.min, a.max));
     }
     return this.navGrid;
   }
@@ -445,6 +480,11 @@ export class Match {
     p.input = input;
   }
 
+  /** Lets in at once whoever is due, before the first step: what stands around them has to be loaded by then. */
+  open(): void {
+    for (const p of this.players.values()) if (!p.alive && this.time >= p.respawnAt) this.spawn(p);
+  }
+
   /** Full fixed step: bots think, every player moves/fires, mode logic runs. */
   step(dt: number, stepHumans = true): void {
     if (this.ended) {
@@ -467,6 +507,8 @@ export class Match {
       }
     }
     this.gear.tick(dt);
+    this.destruction.tick(dt);
+    if (this.own) this.navGrid?.refresh();
     this.tickMode(dt);
     this.recordHistory();
     this.checkEnd();
@@ -492,13 +534,19 @@ export class Match {
     const cw = p.weapons[p.current]!;
     const adsTarget = inp.ads && p.move.stance !== Stance.Slide && !p.move.mantle ? 1 : 0;
     p.adsT = clamp(p.adsT + (adsTarget ? dt / cw.def.adsTime : -dt / (cw.def.adsTime * 0.8)), 0, 1);
+    const vx = p.move.vel.x, vz = p.move.vel.z, before = Math.hypot(vx, vz);
     const ev = stepMovement(p.move, { ...inp, sprint: inp.sprint && !inp.fire && !busy }, dt, this.world, cw.def.moveSpeedMult * this.gear.speed(p));
+    // stopped dead by something light: a pane, a cardboard box, a thin fence
+    if (before > 4.6 && this.own && (p.move.vel.x * vx + p.move.vel.z * vz) / before < before * 0.6 && this.destruction.bump(p.move.pos, p.move.height, vx / before, vz / before, before, p.id)) {
+      p.move.vel.x = vx * 0.85;
+      p.move.vel.z = vz * 0.85;
+    }
     if (ev) this.events.push(ev & MoveEvent.Land ? { t: 'move', id: p.id, ev, ls: Math.round(p.move.landSpeed * 10) / 10 } : { t: 'move', id: p.id, ev });
     if (p.move.sprinting) p.sprintEnd = this.time;
 
     // death by falling overboard
     if (p.move.pos.y < this.map.killY) {
-      this.applyDamage(p, null, 999, 'torso', cw.id, 0, { x: p.move.pos.x, y: p.move.pos.y + 5, z: p.move.pos.z }, false, false);
+      this.applyDamage(p, null, 999, 'torso', 'fall', 0, { x: p.move.pos.x, y: p.move.pos.y + 5, z: p.move.pos.z }, false, false);
       return;
     }
 
@@ -582,7 +630,10 @@ export class Match {
     }
     this.events.push({ t: 'melee', id: p.id, v: best?.id ?? '' });
     this.noises.push({ pos: eye, t: this.time, id: p.id, sup: true });
-    if (!best) return;
+    if (!best) {
+      if (this.own && this.destruction.strike(eye, dirFromYawPitch(p.yaw, p.pitch), MELEE.range, MELEE.damage, p.id)) this.dropRiders();
+      return;
+    }
     // from behind (the victim faces away from the attacker): one strike is enough
     const behind = Math.sin(best.yaw) * fx + Math.cos(best.yaw) * fz > 0.55;
     p.stats.shots++;
@@ -614,12 +665,13 @@ export class Match {
     const seedA = hashString(p.id);
     const kills: string[] = [];
     const dmgByVictim = new Map<string, { dmg: number; zone: HitZone; dist: number; pen: boolean }>();
+    if (this.own) this.destruction.begin();
     for (let k = 0; k < w.def.pellets; k++) {
       const dir = spreadDir(p.yaw, p.pitch, spread, seedA, w.shots + p.stats.shots * 7, k);
       const tr = traceShot(this.world, origin, dir, w.def.range, targets, p.id, w.def.penetration);
       ends.push(tr.end);
       if (k < 3) imps.push(...tr.impacts);
-      for (const b of tr.struck) if (b.flags & BoxFlag.DESTRUCTIBLE) this.damageBox(b, damageAt(w.def, tr.dist, 'torso') * (k === 0 ? 1 : 0.8), p.id);
+      if (this.own) this.destruction.shot(origin, dir, tr.dist, tr.struck, tr.passed, damageAt(w.def, tr.dist, 'torso') * (k === 0 ? 1 : 0.8), w.def.penetration);
       if (tr.hit) {
         const dmg = damageAt(w.def, tr.dist, tr.hit.zone) * tr.damageMult;
         const prev = dmgByVictim.get(tr.hit.id);
@@ -628,6 +680,10 @@ export class Match {
           if (tr.hit.zone === 'head') prev.zone = 'head';
         } else dmgByVictim.set(tr.hit.id, { dmg, zone: tr.hit.zone, dist: tr.dist, pen: tr.damageMult < 1 });
       }
+    }
+    if (this.own) {
+      this.destruction.end('shot', origin, dirFromYawPitch(p.yaw, p.pitch), p.id);
+      this.dropRiders();
     }
     const sup = isSuppressed(w.loadout);
     this.events.push({ t: 'shot', id: p.id, w: w.id, o: origin, e: ends, imp: imps, sup });
@@ -782,6 +838,8 @@ export class Match {
       if (pen) medals.push('wallbang');
       if (weapon === 'p9') medals.push('pistol');
       if (weapon === 'frag') medals.push('frag_out');
+      if (weapon === 'debris') medals.push('house_down');
+      else if (weapon === 'barrel' || weapon === 'cylinder' || weapon === 'tank' || weapon === 'vehicle') medals.push('fire_hazard');
       // avenger: victim recently killed one of k's teammates
       if (this.mode.teams) {
         for (const o of this.players.values()) {
@@ -960,21 +1018,16 @@ export class Match {
     return [...this.players.values()].sort((a, b) => (this.mode.id === 'ffa' ? b.stats.kills - a.stats.kills || b.stats.score - a.stats.score : b.stats.score - a.stats.score));
   }
 
-  /** Applies weapon damage to a destructible box; at zero it stops colliding and an event goes out. */
-  damageBox(b: Box, dmg: number, by: string): void {
-    if (this.world.isDisabled(b)) return;
-    const mb = b as MapBox;
-    const hp = (this.boxHp.get(b) ?? mb.hp ?? 100) - dmg;
-    if (hp > 0) {
-      this.boxHp.set(b, hp);
-      return;
-    }
-    this.boxHp.delete(b);
-    this.world.disable(b);
-    const i = this.map.boxes.indexOf(mb);
-    if (i >= 0) {
-      this.destroyed.push(i);
-      this.events.push({ t: 'destroy', i, by });
+  /** An explosion at a place: what it does to people and to the map. */
+  explode(kind: BlastId, at: Vec3, by: string): void {
+    if (this.own) this.destruction.burst(kind, at, by);
+  }
+
+  /** Whoever hangs on a cable that was shot through falls. */
+  dropRiders(): void {
+    for (const p of this.players.values()) {
+      const z = p.move.zip;
+      if (z && !this.world.volumes.some((v) => v.kind === 'zipline' && v.a && v.b && (same(v.a, z.ax, z.ay, z.az) || same(v.b, z.ax, z.ay, z.az)))) p.move.zip = null;
     }
   }
 

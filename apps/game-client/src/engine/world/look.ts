@@ -1,0 +1,90 @@
+import skyData from '../../content/skies.json';
+import lightData from '../../content/light.json';
+import type { ProbeGrid } from './layout';
+
+/**
+ * The art direction in numbers: one entry per place and weather (documentation/CREATIVE_QUALITY_AUDIT.md).
+ * Light is measured in "open white ground under this sky = 1", so exposure alone decides how dark
+ * a night is, and the same paint looks the same on every map.
+ */
+export interface Look {
+  exposure: number;
+  contrast: number;
+  /** -100..100: colour strength of the whole picture, and hue pushes for shadows and highlights. */
+  saturation: number;
+  shadows?: { hue: number; density: number };
+  highlights?: { hue: number; density: number };
+  /** Haze per metre and the height it thins out over. */
+  haze: number;
+  hazeHeight: number;
+  /** How much of the glow around the sun ends up in the haze. */
+  glow: number;
+  /** Sun strength on top of the sky's own numbers. */
+  sun: number;
+  /** How far the eye adapts in dark rooms (1 = not at all). */
+  adapt: number;
+  /** Clouds move this fast. */
+  drift: number;
+  water: { deep: [number, number, number]; shallow: [number, number, number] };
+}
+
+const SEA = { deep: [0.012, 0.03, 0.036] as [number, number, number], shallow: [0.03, 0.07, 0.075] as [number, number, number] };
+const LAGOON = { deep: [0.008, 0.045, 0.065] as [number, number, number], shallow: [0.03, 0.12, 0.13] as [number, number, number] };
+
+export const LOOKS: Record<string, Look> = {
+  // Blackwater: steel, salt and rain. Cold sky, warm lamps.
+  bw_storm: { exposure: 1.5, contrast: 1.08, saturation: -8, shadows: { hue: 215, density: 26 }, highlights: { hue: 38, density: 14 }, haze: 0.0085, hazeHeight: 60, glow: 0.6, sun: 1, adapt: 1.7, drift: 1, water: SEA },
+  bw_dawn: { exposure: 1.5, contrast: 1.07, saturation: -6, shadows: { hue: 210, density: 20 }, highlights: { hue: 35, density: 18 }, haze: 0.0105, hazeHeight: 26, glow: 0.45, sun: 1, adapt: 2, drift: 0.25, water: SEA },
+  bw_dusk: { exposure: 1.35, contrast: 1.08, saturation: 0, shadows: { hue: 225, density: 26 }, highlights: { hue: 30, density: 20 }, haze: 0.0035, hazeHeight: 40, glow: 0.3, sun: 1, adapt: 2, drift: 0.2, water: SEA },
+  bw_day: { exposure: 1.6, contrast: 1.08, saturation: -8, shadows: { hue: 205, density: 14 }, haze: 0.0042, hazeHeight: 50, glow: 0.7, sun: 1, adapt: 2, drift: 0.5, water: SEA },
+  // Dead Freight: rust, ballast and low sun. Warm dust against blue shade.
+  df_dawn: { exposure: 1.5, contrast: 1.08, saturation: 0, shadows: { hue: 220, density: 18 }, highlights: { hue: 36, density: 22 }, haze: 0.0085, hazeHeight: 18, glow: 0.35, sun: 1, adapt: 2, drift: 0.2, water: SEA },
+  df_day: { exposure: 2.0, contrast: 1.07, saturation: -4, shadows: { hue: 210, density: 10 }, haze: 0.0032, hazeHeight: 45, glow: 0.7, sun: 1, adapt: 2, drift: 0.4, water: SEA },
+  df_dusk: { exposure: 1.65, contrast: 1.08, saturation: 2, shadows: { hue: 230, density: 24 }, highlights: { hue: 28, density: 22 }, haze: 0.0038, hazeHeight: 30, glow: 0.3, sun: 1, adapt: 2, drift: 0.2, water: SEA },
+  // Meridian Island: clear sea air, sunlit slopes, blue distance.
+  mi_day: { exposure: 0.78, contrast: 1.1, saturation: -4, shadows: { hue: 215, density: 14 }, highlights: { hue: 42, density: 10 }, haze: 0.00042, hazeHeight: 170, glow: 0.4, sun: 1, adapt: 1.9, drift: 0.3, water: LAGOON },
+  mi_dusk: { exposure: 0.95, contrast: 1.1, saturation: 0, shadows: { hue: 230, density: 20 }, highlights: { hue: 30, density: 18 }, haze: 0.0006, hazeHeight: 150, glow: 0.3, sun: 1, adapt: 1.9, drift: 0.2, water: LAGOON },
+};
+
+type V3 = [number, number, number];
+
+export interface SkyInfo {
+  id: string;
+  range: number;
+  low: number;
+  level: number;
+  sun: V3;
+  sunFrom: V3;
+  haze: V3;
+  hazeSun: V3;
+  /** Haze over the compass, see world/haze.ts. */
+  ring: V3[];
+  zenith: V3;
+  ambient: V3;
+  ground: V3;
+  look: Look;
+}
+
+export interface LightInfo {
+  range: number;
+  width: number;
+  height: number;
+  probeRange: number;
+  /** Arenas. */
+  grid?: ProbeGrid;
+  /** Terrain maps. */
+  groundRange?: number;
+}
+
+const SKIES = skyData as unknown as Record<string, Omit<SkyInfo, 'id' | 'look'> & { map: string; variant: string }>;
+const LIGHTS = lightData as unknown as Record<string, LightInfo>;
+
+/** Sky of a map's weather, in units of its own open-ground light. */
+export function skyFor(map: string, variant: string): SkyInfo {
+  const all = Object.entries(SKIES).filter(([, s]) => s.map === map);
+  const [id, s] = all.find(([, x]) => x.variant === variant) ?? all[0] ?? Object.entries(SKIES)[0]!;
+  const n = (v: V3): V3 => [v[0] / s.level, v[1] / s.level, v[2] / s.level];
+  return { id, range: s.range / s.level, low: s.low, level: s.level, sunFrom: s.sunFrom, sun: n(s.sun), haze: n(s.haze), hazeSun: n(s.hazeSun), ring: s.ring.map(n), zenith: n(s.zenith), ambient: n(s.ambient), ground: n(s.ground), look: LOOKS[id]! };
+}
+
+export const lightFor = (sky: string): LightInfo | null => LIGHTS[sky] ?? null;

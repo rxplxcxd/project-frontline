@@ -1,0 +1,139 @@
+{
+ "bw_dawn": {
+  "range": 4.362,
+  "width": 2048,
+  "height": 2281,
+  "probeRange": 4.355,
+  "grid": {
+   "x": -77.45,
+   "y": -6.5,
+   "z": -15.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 82,
+   "ny": 16,
+   "nz": 16
+  },
+  "key": 1947571486
+ },
+ "bw_day": {
+  "range": 3.309,
+  "width": 2048,
+  "height": 2281,
+  "probeRange": 3.211,
+  "grid": {
+   "x": -77.45,
+   "y": -6.5,
+   "z": -15.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 82,
+   "ny": 16,
+   "nz": 16
+  },
+  "key": 1947571486
+ },
+ "bw_dusk": {
+  "range": 3.846,
+  "width": 2048,
+  "height": 2281,
+  "probeRange": 3.809,
+  "grid": {
+   "x": -77.45,
+   "y": -6.5,
+   "z": -15.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 82,
+   "ny": 16,
+   "nz": 16
+  },
+  "key": 1947571486
+ },
+ "bw_storm": {
+  "range": 4.873,
+  "width": 2048,
+  "height": 2281,
+  "probeRange": 4.88,
+  "grid": {
+   "x": -77.45,
+   "y": -6.5,
+   "z": -15.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 82,
+   "ny": 16,
+   "nz": 16
+  },
+  "key": 1947571486
+ },
+ "df_dawn": {
+  "range": 6.685,
+  "width": 2048,
+  "height": 1929,
+  "probeRange": 2.035,
+  "grid": {
+   "x": -57.45,
+   "y": -2.5,
+   "z": -31.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 58,
+   "ny": 12,
+   "nz": 32
+  },
+  "key": 620533284
+ },
+ "df_day": {
+  "range": 7.238,
+  "width": 2048,
+  "height": 1929,
+  "probeRange": 2.186,
+  "grid": {
+   "x": -57.45,
+   "y": -2.5,
+   "z": -31.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 58,
+   "ny": 12,
+   "nz": 32
+  },
+  "key": 620533284
+ },
+ "df_dusk": {
+  "range": 7.777,
+  "width": 2048,
+  "height": 1929,
+  "probeRange": 2.354,
+  "grid": {
+   "x": -57.45,
+   "y": -2.5,
+   "z": -31.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 58,
+   "ny": 12,
+   "nz": 32
+  },
+  "key": 620533284
+ },
+ "mi_day": {
+  "range": 7.03,
+  "width": 3072,
+  "height": 2999,
+  "groundRange": 1.738,
+  "probeRange": 2.971,
+  "probes": 45114,
+  "key": 240496966
+ },
+ "mi_dusk": {
+  "range": 8.567,
+  "width": 3072,
+  "height": 2999,
+  "key": 240496966,
+  "groundRange": 1.201,
+  "probeRange": 3.641,
+  "probes": 45114
+ }
+}

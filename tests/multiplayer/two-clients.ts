@@ -6,7 +6,8 @@
  *
  * Checks: matchmaking into one room, welcome/roster, bot fill, authoritative movement
  * from inputs, input acks, cross-client events (shots/hits), speed-hack budget,
- * malformed input rejection, ping/pong, leave + bot refill.
+ * malformed input rejection, ping/pong, entering only with the map loaded, a broken line
+ * that is mended, leave + bot refill.
  */
 import { spawn } from 'node:child_process';
 import { Client, type Room } from '@colyseus/sdk';
@@ -150,6 +151,40 @@ async function main(): Promise<void> {
     await sleep(500);
     const cName = a.roster?.players.find((p) => p.id === c.welcome.you)?.name ?? '';
     check('display names sanitised server-side', !/[<>()]/.test(cName) && cName.length <= 16, JSON.stringify(cName));
+
+    // a device that is still building the map: in the room, but not in the match
+    const slow = await new Client(URL).joinOrCreate('frontline', { mode: 'tdm', name: 'Slow', protocol: PROTOCOL_VERSION });
+    const got: NetSnapshot[] = [];
+    slow.onMessage('snap', (m: NetSnapshot) => got.push(m));
+    slow.onMessage('roster', () => {});
+    slow.onMessage('welcome', () => {});
+    const where = await new Promise<{ map: string }>((res) => {
+      slow.onMessage('where', res);
+      slow.send('where', {});
+    });
+    await sleep(900);
+    const before = got.length;
+    slow.send('ready', {});
+    const alive = () => got[got.length - 1]?.players.find((p) => p.id === slow.sessionId)?.al;
+    for (let i = 0; i < 30 && !alive(); i++) await sleep(100);
+    check('a player enters the match only once the map is loaded', where.map === a.welcome.map && before === 0 && !!alive(), `${where.map}: ${before} snapshots before, ${got.length} after`);
+    await slow.leave(true);
+
+    // the line breaks without a goodbye (phone changing networks): same player, same place
+    const backs: number[] = [];
+    a.room.onReconnect(() => {
+      backs.push(Date.now());
+      a.room.send('ready', {});
+    });
+    const was = me(a)!, score = a.roster?.players.find((p) => p.id === a.welcome.you)?.score ?? 0, broke = Date.now();
+    void a.room.leave(false).catch(() => {});
+    for (let i = 0; i < 80 && !backs.length; i++) await sleep(100);
+    const n0 = a.snaps.length;
+    await sleep(800);
+    a.room.send('in', [encodeInput(++a.seq, 0, 0, was.yaw, 0, 0, 0)]);
+    await sleep(400);
+    const now = me(a), left = b.roster?.players.filter((p) => !p.bot).length ?? 0;
+    check('a broken line is mended: same player, same place', backs.length === 1 && a.snaps.length > n0 + 5 && now?.ack === a.seq && left >= 2 && (b.roster?.players.find((p) => p.id === a.welcome.you)?.score ?? -1) >= score, `back after ${backs.length ? backs[0]! - broke : '–'} ms, ${a.snaps.length - n0} snapshots since, ${left} humans in the room`);
 
     // protocol mismatch is refused
     let refused = false;

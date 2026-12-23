@@ -9,6 +9,7 @@ Counted from the placement files the game loads, not from a plan.
 | Where | Models | Placements |
 |---|---:|---:|
 | meridian_island | 1609 | 36750 |
+| blackwater | 96 | 155 |
 
 ## Accepted, not used yet (5)
 - **Nature and vegetation** (2): ph_coastal_cliff_01, ph_mountainside
