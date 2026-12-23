@@ -8,6 +8,7 @@ import { FrontlineRoom } from './room.js';
  * PROJECT: FRONTLINE dedicated server.
  *   PORT (default 2567)   – WebSocket + matchmaking + /health (with the number of matches and players)
  *   SERVER_NAME           – shown to players
+ *   MATCH_SECONDS         – length of a match, if it is to differ from what the mode says (tests, private servers)
  * Rooms are created per game mode ("frontline" room filtered by mode).
  */
 const port = Number(process.env.PORT ?? 2567);

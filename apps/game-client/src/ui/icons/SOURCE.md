@@ -49,6 +49,7 @@ turns them into a three-tone relief with engraved gaps and traces that to a comp
 | `m-firstaid` | first-aid case | "First Aid Case", 3dassets.dev, CC0 1.0 |
 | `c-barrel`, `c-vehicle` | fuel drum, burning vehicle (kill feed, death screen, medal) | the game's own props `barrel` and `car_sedan` (`public/assets/props`), flames drawn in the generator |
 | `c-cylinder`, `c-tank`, `c-debris` | gas cylinder, fuel tank, falling debris | modelled in the generator |
+| `x-reddot`, `x-holo`, `x-ranger3x`, `x-comp`, `x-flashhider`, `x-suppressor`, `x-longbarrel`, `x-shortbarrel`, `x-vgrip`, `x-agrip`, `x-extmag`, `x-fastmag`, `x-laser` | the attachments (rewards, gunsmith) | the game's own kit and weapon GLBs (`public/assets/weapons`); magazines and barrels modelled in the generator |
 | `vest` | plate carrier | "Tactical Plate Carrier Vest - Game Ready" by Exactly, CC BY 4.0, https://sketchfab.com/3d-models/tactical-plate-carrier-vest-game-ready-3b51e6329dbb4b0aa14e43f12eb6c42a |
 | `a-fire`, `a-aim`, `a-reload` | cartridge, sight picture, magazine | modelled in the generator |
 | `a-melee` | combat knife | "Combat Knife", 3dassets.dev, CC0 1.0 |

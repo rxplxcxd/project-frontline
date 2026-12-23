@@ -1,10 +1,10 @@
 import './styles.css';
-import { availableMapId, FACTIONS, getMap, getOperation, isLargeMap, MAP_LIST, selectScenario, type OperationDef, type Profile } from '@frontline/game-core';
+import { availableMapId, FACTIONS, getMap, getOperation, isLargeMap, MAP_LIST, MODES, selectScenario, type ModeId, type OperationDef, type Profile } from '@frontline/game-core';
 import { audio } from './audio/audio';
 import { diary } from './core/diary';
 import { Cancelled, guard, Loading, STEPS, WAYS, type LoadState, type StepId } from './core/loading';
 import { leaving, startOver } from './core/revive';
-import { loadProfile, loadSettings, saveSettings, type Settings } from './core/store';
+import { lessMotion, loadProfile, loadSettings, saveSettings, type Settings } from './core/store';
 import { watchView } from './core/viewport';
 import { autoQuality, detectDevice, QUALITY } from './engine/quality';
 import { Stage } from './engine/stage';
@@ -16,15 +16,18 @@ import { prepareNav } from './game/navLoader';
 import { LocalSession, type Session } from './game/session';
 import { h, toast, titleCase } from './ui/dom';
 import { applyHudPrefs } from './ui/hud/prefs';
-import { EndScreen } from './ui/endScreen';
 import { copyDetails, fallDialog } from './ui/fallDialog';
 import { LoadingScreen, plainly } from './ui/loadingScreen';
 import { Menu, type PlayRequest } from './ui/menu';
 import { PauseMenu } from './ui/pause';
 import { RenderOverlay } from './ui/renderOverlay';
+import { navDevice } from './ui/focusNav';
+import { playMoment } from './ui/results/moment';
+import { keepReport, makeReport, type MatchReport } from './ui/results/report';
+import { ResultsScreen } from './ui/results/screen';
 
 /**
- * Boot + app state machine: BOOT → MENU ⇄ MATCH → END → MENU.
+ * Boot + app state machine: BOOT → MENU ⇄ MATCH → RESULTS → MENU or the next MATCH.
  * One Babylon scene lives for the whole session; menus are DOM on top of it.
  */
 const canvas = document.getElementById('render') as HTMLCanvasElement;
@@ -41,7 +44,9 @@ let menuScene: MenuScene;
 let menu: Menu | null = null;
 let game: Game | null = null;
 let pause: PauseMenu | null = null;
-let endScreen: EndScreen | null = null;
+let results: ResultsScreen | null = null;
+/** Takes the title of a decided match away again. */
+let moment: (() => void) | null = null;
 let lastRequest: PlayRequest | null = null;
 let booted = false;
 /** The card on the screen from the click on Play until the match can be seen, and what it waits for. */
@@ -180,10 +185,14 @@ async function boot(): Promise<void> {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && game && game.session.kind === 'offline' && !game.isPaused && !game.session.ended) game.setPaused(true);
   });
+  // the page goes while the server's word on a match that is over is still on its way: what this device knows counts
+  window.addEventListener('pagehide', () => {
+    if (game?.session.ended) keepScore();
+  });
 
   const engine = stage.renderer.engine;
   engine.runRenderLoop(() => {
-    if (still) return;
+    if (still || game?.still) return;
     const dtMs = engine.getDeltaTime();
     const dt = Math.min(0.1, dtMs / 1000);
     try {
@@ -247,16 +256,16 @@ function lighter(): (() => void) | null {
   });
 }
 
-/** A match the device or an error cuts short counts as far as it went. */
+/** A match the device or an error cuts short counts as far as it went, one that was over counts whole; what is on the books stays as it is. */
 function keepScore(): void {
-  if (game?.me && !game.session.ended) credit(profile, game.summary());
+  const m = game && (game.session.ended ? game.summary(undefined, true) : game.summary(game.session.mode.id === 'training' ? 'training' : 'cut'));
+  if (m) credit(profile, m);
 }
 
 /** From the click on Play to the match: with a card that shows what happens, and ways out of it. */
 async function enterMatch(r: PlayRequest): Promise<void> {
   lastRequest = r;
-  endScreen?.dispose();
-  endScreen = null;
+  closeResults();
   // while the click that started it still counts: browsers give the mouse away only then
   if (!input.touchActive) input.requestLock();
   const home = stage.map.id;
@@ -293,9 +302,10 @@ async function enterMatch(r: PlayRequest): Promise<void> {
     if (p) {
       input.exitLock();
       if (input.touchActive) input.setTouchVisible(false);
-      pause = new PauseMenu(ui, settings, session.kind === 'online', `${session.mode.name} · ${titleCase(session.scenario.operation.codename)}`, {
+      const training = session.mode.id === 'training';
+      pause = new PauseMenu(ui, settings, training ? 'training' : session.kind, `${session.mode.name} · ${titleCase(session.scenario.operation.codename)}`, {
         resume: () => game?.setPaused(false),
-        leave: () => leaveMatch(),
+        leave: () => (training ? endTraining() : leaveMatch()),
         changed: onSettings,
       });
     } else {
@@ -304,7 +314,7 @@ async function enterMatch(r: PlayRequest): Promise<void> {
       if (input.touchActive) input.setTouchVisible(true);
     }
   };
-  game.onEnd = (summary) => finishMatch(summary);
+  game.onResult = concluded;
 }
 
 /** The card's next wait: the steps to a map, and further ones around them. */
@@ -392,9 +402,13 @@ async function join(r: PlayRequest, url: string): Promise<Session> {
     await l.step('join');
   }, l.signal));
   s.onLine = (up) => toast(up ? 'Connection restored' : 'Connection interrupted. Reconnecting…');
-  s.onDisconnect = (reason) => {
+  s.onDisconnect = (reason, idle) => {
     toast(reason);
-    if (game?.session === s) leaveMatch();
+    if (game?.session !== s || s.ended) return;
+    // whoever was still playing keeps what they had
+    const m = idle ? null : game.summary('cut'), report = m && book(m);
+    if (report?.progress.rewards.length) showResults(report);
+    else leaveMatch();
   };
   l.finish();
   return s;
@@ -418,7 +432,7 @@ async function backToMenu(home: string): Promise<void> {
   card?.lift(false);
   card = null;
   if (menu) menu.el.inert = false;
-  if (!menuScene.active) menuScene.enter(profile, settings.mode);
+  if (!menuScene.active || menuScene.afterMatch) menuScene.enter(profile, settings.mode);
   openMenu();
   diary.doing('menu', stage.map.id);
 }
@@ -456,24 +470,57 @@ function leaveMatch(): void {
   openMenu();
 }
 
-function finishMatch(summary: MatchSummary): void {
+/** On the books and in the drawer; null if it was there already. */
+function book(m: MatchSummary): MatchReport | null {
+  const progress = credit(profile, m), report = progress && makeReport(m, progress, profile);
+  if (report) keepReport(report);
+  return report;
+}
+
+/** It is decided: booked before anything is shown, then its moment, and under the dark at its end the results. */
+function concluded(m: MatchSummary): void {
   diary.calm();
+  const report = book(m);
+  input.exitLock();
+  input.setTouchVisible(false);
+  if (!report) return leaveMatch();
+  navDevice(input.profile === 'gamepad' ? 'pad' : input.profile === 'touch' ? 'touch' : 'mouse', input.prompts.ps);
+  moment = playMoment(ui, canvas, report, lessMotion(settings), () => showResults(report));
+}
+
+/** Training has no end of its own. */
+function endTraining(): void {
+  const m = game?.summary('training'), report = m && book(m);
+  if (report?.progress.rewards.length) showResults(report);
+  else leaveMatch();
+}
+
+function showResults(report: MatchReport): void {
   teardownGame();
-  menuScene.enter(profile, settings.mode);
-  endScreen = new EndScreen(ui, summary, profile, {
-    again: () => {
-      endScreen?.dispose();
-      endScreen = null;
-      if (lastRequest) void startMatch(lastRequest);
-    },
-    menu: () => {
-      endScreen?.dispose();
-      endScreen = null;
+  menuScene.enter(profile, settings.mode, report);
+  const r = lastRequest;
+  results = new ResultsScreen(ui, report, profile, {
+    again: r ? () => void startMatch(r) : undefined,
+    back: () => {
+      closeResults();
+      menuScene.enter(profile, settings.mode);
       audio.setMusic('menu', FACTIONS[selectScenario(stage.map.id, settings.mode).teamFactions[0]] ?? null);
       openMenu();
       menu?.setProfile(profile);
     },
-  });
+    what: !r ? '' : r.online ? 'Next match on this server' : `${MODES[r.mode as ModeId]?.name ?? report.mode.name}, ${titleCase(MAP_LIST.find((m) => m.id === r.map)?.name ?? report.map.name)}`,
+    stand: (s) => menuScene.place(s),
+    wear: () => menu?.setProfile(profile),
+  }, { reduced: lessMotion(settings) });
+  moment?.();
+  moment = null;
+}
+
+function closeResults(): void {
+  results?.dispose();
+  results = null;
+  moment?.();
+  moment = null;
 }
 
 function onSettings(s: Settings, k: keyof Settings): void {

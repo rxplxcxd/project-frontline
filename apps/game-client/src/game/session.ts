@@ -21,6 +21,7 @@ import {
   type ModeDef,
   type ModeId,
   type PlayerInput,
+  type PlayerResult,
   type PlayerState,
   type Scenario,
 } from '@frontline/game-core';
@@ -34,6 +35,8 @@ export interface Vec {
 /** What the renderer/HUD needs from either an offline match or an online connection. */
 export interface Session {
   readonly kind: 'offline' | 'online';
+  /** Names this match for the books: the profile counts it once (see Profile.booked). */
+  readonly id: string;
   readonly map: MapDef;
   readonly mode: ModeDef;
   readonly scenario: Scenario;
@@ -59,6 +62,8 @@ export interface Session {
   drainEvents(): GameEvent[];
   isEnemy(a: PlayerState, b: PlayerState): boolean;
   ranking(): PlayerState[];
+  /** What the match came to for the local player: null while it runs, and online until the server's word is here (`atOnce`: without waiting for it). */
+  result(atOnce?: boolean): PlayerResult | null;
   /** interpolated render position */
   renderPos(id: string, out: Vec): Vec;
   /** False while the server withholds a player from this client (relevance culling). */
@@ -96,10 +101,12 @@ export class LocalSession implements Session {
   private unused: PlayerInput | null = null;
   private prev = new Map<string, Vec>();
   readonly difficulty: DifficultyId;
+  readonly id: string;
 
   constructor(opts: OfflineOptions) {
     const map = getMap(opts.mapId);
     const seed = opts.seed ?? (Math.random() * 1e9) | 0;
+    this.id = `${Date.now().toString(36)}.${((Math.random() * 1e9) | 0).toString(36)}`;
     const scenario = selectScenario(opts.mapId, opts.mode);
     this.difficulty = opts.difficulty;
     this.match = new Match(map, { mapId: opts.mapId, mode: opts.mode, botDifficulty: opts.difficulty, seed, scenario });
@@ -236,6 +243,10 @@ export class LocalSession implements Session {
   }
   ranking(): PlayerState[] {
     return this.match.ranking();
+  }
+
+  result(): PlayerResult | null {
+    return this.match.result(this.localId);
   }
   setLoadout(primary: string, secondary: string, loadouts: Record<string, Loadout>, kit?: KitId): void {
     this.match.setLoadout(this.localId, primary, secondary, loadouts, kit);

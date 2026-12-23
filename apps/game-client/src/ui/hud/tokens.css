@@ -42,6 +42,9 @@
   --fr-hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M7.5.5h16v16l-7 7H.5v-16z' fill='%231b232b' fill-opacity='.8' stroke='%23eef2f5' stroke-opacity='.6'/%3E%3C/svg%3E");
   --fr-go: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M7.5.5h16v16l-7 7H.5v-16z' fill='%23ff7a21' fill-opacity='1' stroke='%23ffa364' stroke-opacity='1'/%3E%3C/svg%3E");
   --fr-go-hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M7.5.5h16v16l-7 7H.5v-16z' fill='%23ff9145' fill-opacity='1' stroke='%23ffd0a8' stroke-opacity='1'/%3E%3C/svg%3E");
+  /* the same two with the focus of keys or a controller on them */
+  --fr-hi-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M8 1h15v15l-7 7H1V8z' fill='%231b232b' fill-opacity='.95' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
+  --fr-go-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M8 1h15v15l-7 7H1V8z' fill='%23ff8a35' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
   --fr-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M7.5.5h16v16l-7 7H.5v-16z' fill='none' stroke='%23d6e0ea' stroke-opacity='.34'/%3E%3C/svg%3E");
 }
 body.cb { --h-enemy: #ffa31a; }
@@ -52,6 +55,10 @@ body.cb { --h-enemy: #ffa31a; }
 .fr { border: 8px solid transparent; border-image: var(--fr) 8 fill / 8px; background: none; }
 .fr.f2 { border-image-source: var(--fr-2); }
 .fr.on { border-image-source: var(--fr-on); }
+
+/* prompts of a menu: keys or controller, whichever was used last; none for mouse and touch */
+.ngs { display: none; } .ngs .ng { display: none; } html:is([data-nav="keys"], [data-nav="mouse"], [data-nav="pad"]) .ngs { display: inline-grid; }
+html:is([data-nav="keys"], [data-nav="mouse"]) .ng.k, html[data-nav="pad"]:not([data-pad="ps"]) .ng.x, html[data-nav="pad"][data-pad="ps"] .ng.p { display: inline-grid; }
 
 /* keycap for keyboard prompts; pad and mouse prompts are SVG at the same height */
 .glyph { display: inline-grid; place-items: center; flex: none; height: 1.6em; color: #f3f6f8; }

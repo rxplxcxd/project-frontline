@@ -13,7 +13,8 @@ game. Rules and tokens: [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md), controls: [CONT
 | 4 finger claw preset | ![](touch-claw.jpg) |
 | Scoreboard | ![](touch-board.jpg) |
 | Death | ![](touch-dead.jpg) |
-| Results | ![](touch-end.jpg) |
+| Results: victory with fourteen rewards | ![](touch-end.jpg) |
+| Results on an upright phone: defeat | ![](touch-end-upright.jpg) |
 | Pause and settings | ![](touch-pause.jpg) |
 | Layout editor | ![](layout-editor.jpg) |
 
@@ -24,7 +25,10 @@ game. Rules and tokens: [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md), controls: [CONT
 | Keyboard and mouse, healing | ![](kbm-heal.jpg) |
 | Free for All scoreboard | ![](kbm-ffa.jpg) |
 | Controller, pick-up prompt | ![](pad-pickup.jpg) |
-| Results | ![](kbm-end.jpg) |
+| The moment of the decision, victory | ![](kbm-moment.jpg) |
+| The moment of the decision, defeat | ![](kbm-moment-loss.jpg) |
+| Results: victory | ![](kbm-end.jpg) |
+| Results: defeat | ![](kbm-end-loss.jpg) |
 
 | Menu | |
 |---|---|

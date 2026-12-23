@@ -29,6 +29,7 @@
     "test:weaponfx": "node tests/browser/weaponfx.mjs",
     "test:viewport": "node tests/browser/viewport.mjs",
     "test:pictures": "node tests/browser/pictures.mjs",
+    "test:results": "node tests/browser/results.mjs",
     "test:loading": "node tests/browser/loading.mjs"
   },
   "devDependencies": {

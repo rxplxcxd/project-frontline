@@ -23,9 +23,11 @@ import {
   type GameEvent,
   type GearId,
   type MapVariantId,
+  type MatchResult,
   type OperationDef,
   type PlayerInput,
   type PlayerState,
+  type PlayerStats,
   type Profile,
 } from '@frontline/game-core';
 import { audio } from '../audio/audio';
@@ -59,18 +61,16 @@ type ContextAction = InteractInfo & { input: 'jump' | 'crouch' | 'take' | null }
 
 /** How heavy a bullet is, for the hole it makes (1 = assault rifle). */
 const CALIBRE: Record<string, number> = { PISTOL: 0.8, SMG: 0.82, SHOTGUN: 0.62, AR: 1, LMG: 1.08, DMR: 1.2, SNIPER: 1.5 };
-const MEDAL_BY_NAME = new Map(Object.values(MEDALS).map((m) => [m.name, m.id]));
-
 /** The weather an operation is fought in on a map. */
 export const weatherFor = (o: OperationDef | undefined, map: string): MapVariantId => (o?.map === map ? o.variant : 'storm_night');
 
+/** What a match came to, for the books and the results screen. */
 export interface MatchSummary {
   session: Session;
   me: PlayerState;
-  won: boolean;
-  draw: boolean;
-  weaponKills: Record<string, number>;
-  weaponXp: Record<string, number>;
+  outcome: MatchResult['outcome'];
+  stats: PlayerStats;
+  place: number;
   duration: number;
 }
 
@@ -105,7 +105,8 @@ export class Game {
   private tppDist = 2.6;
   private paused = false;
   private ended = false;
-  private endTimer = 0;
+  /** How fast the picture runs: when the match is decided the world comes to a stop within a moment. */
+  private pace = 1;
   /** Damage taken and dealt in this life, by player id (death screen). */
   private dmgLog = new Map<string, DamageEntry>();
   private dealtLog = new Map<string, { dmg: number; hits: number }>();
@@ -115,14 +116,10 @@ export class Game {
   private steps = new Map<string, { dist: number; last: { x: number; z: number } }>();
   /** enemy id → until when it shows on the minimap, and where it fired from */
   private loudUntil = new Map<string, { t: number; x: number; z: number }>();
-  private weaponKills: Record<string, number> = {};
-  private weaponXp: Record<string, number> = {};
-  private matchXp = 0;
   private heartbeatT = 0;
   private lastLookDX = 0;
   private lastLookDY = 0;
   private tmp = { x: 0, y: 0, z: 0 };
-  private startTime = performance.now();
   private hadFirstSpawn = false;
   private radioNext = 0;
   private equipStart = 0;
@@ -154,7 +151,8 @@ export class Game {
   private medSel = -1;
   /** Medicine picked from the touch tray: used as soon as the hands are free. */
   private medPick: { i: number; until: number } | null = null;
-  onEnd: ((s: MatchSummary) => void) | null = null;
+  /** Told once, as soon as it is certain what the match came to. */
+  onResult: ((m: MatchSummary) => void) | null = null;
   onPause: ((paused: boolean) => void) | null = null;
 
   constructor(
@@ -236,9 +234,16 @@ export class Game {
     return this.paused;
   }
 
+  /** The match is over, the result is out and the world stands still: there is nothing new to draw. */
+  get still(): boolean {
+    return this.ended && !this.onResult && this.pace <= 0;
+  }
+
   // ------------------------------------------------------------------ main loop
   frame(dtRaw: number): void {
-    const dt = Math.min(0.1, dtRaw);
+    const real = Math.min(0.1, dtRaw);
+    if (this.ended) this.pace = Math.max(0, this.pace - real / 0.8);
+    const dt = Math.max(1e-4, real * this.pace ** 2);
     const s = this.session;
     const btn = this.input.poll();
     let look = this.input.consumeLook();
@@ -342,7 +347,7 @@ export class Game {
           med: gear?.med ?? this.medSel,
         };
     const offlinePause = this.paused && s.kind === 'offline';
-    if (!offlinePause) s.update(dt, inp);
+    if (!offlinePause) s.update(real, inp);
     for (const ev of s.drainEvents()) this.onEvent(ev);
     if (!this.hadFirstSpawn && me?.alive) {
       this.hadFirstSpawn = true;
@@ -384,9 +389,9 @@ export class Game {
     // HUD + death screen
     this.updateHud(dt, zone?.name ?? '', this.boardOpen);
     if (this.hud.bigMapOpen && me) this.hud.drawBigMap(me.move.pos.x, me.move.pos.z, this.yaw);
-    if (me && !me.alive && this.deathInfo) this.death.update(s.time, me.respawnAt);
+    if (me && !me.alive && this.deathInfo && !this.ended) this.death.update(s.time, me.respawnAt);
     // low hp heartbeat
-    if (me?.alive && me.hp < 30) {
+    if (me?.alive && me.hp < 30 && !this.ended) {
       this.heartbeatT -= dt;
       if (this.heartbeatT <= 0) {
         audio.play2d('heartbeat', 0.6);
@@ -396,37 +401,32 @@ export class Game {
     // end of match
     if (s.ended && !this.ended) {
       this.ended = true;
-      this.endTimer = 3.2;
-      const won = s.mode.teams ? s.winner === me?.team : s.winnerId === s.localId;
-      this.hud.callout(won ? 'Victory' : s.winner === -1 && s.mode.teams ? 'Draw' : 'Defeat', s.mode.teams ? `${s.teamScore[me?.team ?? 0]} : ${s.teamScore[1 - (me?.team ?? 0)]}` : '', won ? 'var(--h-gold)' : '');
-      audio.sting(won ? 'win' : 'loss');
       this.input.enabled = false;
       this.boardToggled = false;
+      this.death.hide();
+      this.hud.leave();
       uiState.set('MATCH_END_SCREEN', true);
     }
-    if (this.ended) {
-      this.endTimer -= dt;
-      if (this.endTimer <= 0 && this.onEnd && me) {
-        const cb = this.onEnd;
-        this.onEnd = null;
-        cb(this.summary(me));
+    if (this.ended && this.onResult) {
+      const m = this.summary();
+      if (m) {
+        const told = this.onResult;
+        this.onResult = null;
+        told(m);
       }
     }
     this.stage.renderer.govern(dtRaw * 1000, this.settings.quality === 'auto');
   }
 
-  /** The match so far; one that has not come to its end counts as a draw. */
-  summary(me = this.me!): MatchSummary {
-    const s = this.session;
-    return {
-      session: s,
-      me,
-      won: s.ended && (s.mode.teams ? s.winner === me.team : s.winnerId === s.localId),
-      draw: !s.ended || (s.mode.teams && s.winner === -1),
-      weaponKills: this.weaponKills,
-      weaponXp: this.weaponXp,
-      duration: (performance.now() - this.startTime) / 1000,
-    };
+  /**
+   * What the match came to; null until that is certain (`atOnce`: with what is known). `how`: it
+   * ends without a result, because this was training or because the device or the line gave up.
+   */
+  summary(how?: 'training' | 'cut', atOnce = false): MatchSummary | null {
+    const s = this.session, me = this.me, r = how ? null : s.result(atOnce);
+    if (!me || (!how && !r)) return null;
+    if (r) return { session: s, me, ...r };
+    return { session: s, me, outcome: how!, stats: me.stats, place: s.ranking().indexOf(me) + 1, duration: me.since < 0 ? 0 : s.time - me.since };
   }
 
   /**
@@ -678,7 +678,6 @@ export class Game {
           this.hud.killConfirm({ victim: v.name, headshot: ev.hs, chain, weaponIcon: killIcon(ev.w), dist: ev.dist });
           this.buzz([25, 40, 25]);
           audio.play2d(ev.hs ? 'kill_head' : 'kill', 0.9 * Math.max(0.35, this.settings.hud.markerSound), 1, 'ui');
-          this.weaponKills[ev.w] = (this.weaponKills[ev.w] ?? 0) + 1;
           if (ev.medals.includes('first_blood')) this.hud.callout('First blood', 'The harbour is awake', 'var(--h-accent)');
           if (ev.medals.includes('payback')) this.hud.callout('Payback', `${v.name} won't forget that`, 'var(--h-gold)');
           if (ev.medals.includes('streak5')) this.hud.callout('Bounty on you', 'Every enemy wants your tag now', 'var(--h-accent)');
@@ -700,8 +699,6 @@ export class Game {
             dealt: k ? this.dealtLog.get(k.id) ?? null : null,
             me: v,
             profile: this.profile,
-            matchXp: this.matchXp,
-            weaponXp: this.weaponXp,
             currentWeapon: v.weapons[v.current]?.id ?? 'kv7',
             killerHp: k ? Math.max(0, Math.round(k.hp)) : 0,
             mode: s.mode,
@@ -796,10 +793,7 @@ export class Game {
         break;
       case 'xp':
         if (ev.id === myId) {
-          this.matchXp += ev.amount;
-          const cw = me?.weapons[me.current]?.id;
-          if (cw) this.weaponXp[cw] = (this.weaponXp[cw] ?? 0) + ev.amount;
-          const medal = MEDAL_BY_NAME.get(ev.reason);
+          const medal = ev.medal;
           if (medal) {
             this.hud.medal(medal, ev.amount);
             const tier = MEDALS[medal]?.tier ?? 1;

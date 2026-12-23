@@ -4,7 +4,7 @@
  * not schema patches, so prediction/interpolation stays fully under our control.
  */
 import { GEAR_WIRE, type Drop, type KitId } from './gear.js';
-import type { GameEvent, PlayerInput, PlayerState } from './match.js';
+import type { GameEvent, PlayerInput, PlayerResult, PlayerState } from './match.js';
 import type { BreakState } from './destruction/system.js';
 
 export const PROTOCOL_VERSION = 3;
@@ -84,7 +84,7 @@ export interface NetSnapshot {
 }
 
 export interface NetRoster {
-  players: { id: string; name: string; team: number; bot: boolean; faction: string; look: number; primary: string; secondary: string; kills: number; deaths: number; assists: number; score: number; ping: number }[];
+  players: { id: string; name: string; team: number; bot: boolean; faction: string; look: number; primary: string; secondary: string; kills: number; deaths: number; assists: number; score: number; dmg: number; obj: number; ping: number }[];
   mode: string;
   map: string;
   operation: string;
@@ -93,6 +93,12 @@ export interface NetRoster {
   ended: boolean;
   winner: number;
   winnerId: string | null;
+}
+
+/** What a match came to for one player, as the server kept it: sent when it ends, and again to someone who was cut off then. */
+export interface NetResult extends PlayerResult {
+  /** Names the player's part in this match; the profile books it once. */
+  id: string;
 }
 
 /** Sent once after the client says 'ready' (and again if the server restarts the match). */

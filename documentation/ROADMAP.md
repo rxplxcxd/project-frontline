@@ -11,8 +11,10 @@ without the owner's word.
 | Stage | What | Depends on | State |
 |---|---|---|---|
 | **A** | Finish what was begun: free view through every sight (0.9.2) | – | done |
-| **B** | Stability: the large island loads without crashing, loading in parts, loading screen, the whole display on the iPhone | – | in progress |
-| **C** | Weapon handling: one model for weight, movement, breath, recoil, cold, stress, exhaustion; reloads that go wrong under stress | – | next |
+| **B** | Stability: the large island loads without crashing, loading in parts, loading screen, the whole display on the iPhone | – | done (0.9.3, 0.9.4); the owner's iPhone has the last word |
+| **M1** | Match results: no reward out of sight, one after the other, true sums, victory and defeat with faces of their own, every device ([MENU_AND_RESULTS.md](MENU_AND_RESULTS.md)) | – | done (0.9.5) |
+| **M2** | Main menu as one dark logistics hall from CC0 scans: camera journeys, a place for every category, navigation by touch, keys and controller | M1 | next |
+| **C** | Weapon handling: one model for weight, movement, breath, recoil, cold, stress, exhaustion; reloads that go wrong under stress | – | after M2 |
 | **D** | Animations: real hands, reloads per weapon, melee strike, armour plate, bandage and medicine, grenades; for others to see as well. With it the **rocket launcher, grenade launcher and breaching charge** (rest of phase 1), whose reloads need these hands | C | |
 | **E** | Sound: 500 to 1,000 licensed recordings, events, steps by surface and wetness, layered shots, walls that muffle, rooms that answer, a sound of its own for every map | D (times of the reloads) | |
 | **F** | Optics: magnification only inside the glass, eye relief, variable zoom, thermal and night vision, attachment screen | C | |

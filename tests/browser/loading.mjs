@@ -219,7 +219,13 @@ const during = async (name, brk, told) => {
   void page.evaluate(() => window.__frontline.startMatch({ mode: 'tdm', difficulty: 'regular', bots: 3, mixed: false, map: 'blackwater' }));
   await page.waitForFunction(() => window.__frontline.game?.me, null, { timeout: 240000 });
   await sleep(1500);
-  const before = await page.evaluate(() => window.__frontline.profile.stats?.matches ?? window.__frontline.profile.matches ?? 0);
+  // two kills first: what they brought has to be there after the restart
+  const before = await page.evaluate(() => {
+    const F = window.__frontline, s = F.game.session, p = F.profile, me = s.match.players.get(s.localId);
+    const foes = [...s.match.players.values()].filter((x) => x.team !== me.team && x.alive);
+    for (const v of foes.slice(0, 2)) s.match.kill(v, me, 'kv7', false, 12, false);
+    return { matches: p.stats.matches, history: p.history.length, xp: p.totalXp, kills: me.stats.kills, earned: me.stats.xp };
+  });
   const gone = page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.evaluate(brk);
   await page.waitForSelector('.deploying.over', { timeout: 60000 });
@@ -228,9 +234,11 @@ const during = async (name, brk, told) => {
   await o.shot(`08-${name}`);
   await gone;
   await o.menu();
-  const s = await page.evaluate((D) => ({ why: JSON.parse(localStorage.getItem(D)).restarts.length, matches: window.__frontline.profile.stats?.matches ?? window.__frontline.profile.matches ?? 0, dialog: document.querySelector('.modal')?.textContent ?? '' }), DIARY);
+  const s = await page.evaluate((D) => ({ why: JSON.parse(localStorage.getItem(D)).restarts.length, matches: window.__frontline.profile.stats.matches, history: window.__frontline.profile.history.length, last: window.__frontline.profile.history[0], xp: window.__frontline.profile.totalXp, dialog: document.querySelector('.modal')?.textContent ?? '' }), DIARY);
   check(`${name}: the player is told, and the game starts again by itself`, told.test(text) && s.why === 1 && !s.dialog, text);
-  check(`${name}: the match counts as far as it went`, s.matches === before + 1, `${before} matches before, ${s.matches} after`);
+  // it is in the history with everything it brought, but a win rate does not suffer from it
+  check(`${name}: the match counts as far as it went`, before.kills >= 1 && before.earned > 0 && s.history === before.history + 1 && s.last?.result === 'cut' && s.last.kills >= before.kills && s.xp >= before.xp + before.earned && s.matches === before.matches,
+    `${before.kills} kills and ${before.earned} XP before, then ${JSON.stringify({ result: s.last?.result, kills: s.last?.kills, xp: s.xp - before.xp, counted: s.matches - before.matches })}`);
   await o.close();
 };
 await part('graphics', () => during('graphics-lost', () => window.__frontline.stage.renderer.engine._gl.getExtension('WEBGL_lose_context').loseContext(), /graphics stopped/i));

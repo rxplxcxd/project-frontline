@@ -1,8 +1,8 @@
 import { hashString, rng } from './math.js';
-import { ATTACHMENTS, WEAPONS, type Loadout } from './weapons.js';
+import { ATTACHMENTS, WEAPONS, type AttachmentDef, type Loadout, type WeaponClass } from './weapons.js';
 import { FACTIONS } from './factions.js';
 import { KITS, type KitId } from './gear.js';
-import type { PlayerStats } from './match.js';
+import type { Outcome, PlayerStats } from './match.js';
 import { OPERATIONS } from './operations.js';
 
 /**
@@ -20,6 +20,12 @@ export function xpForLevel(level: number): number {
 }
 export function masteryXpForLevel(level: number): number {
   return Math.round(700 + level * 260);
+}
+/** Where `add` points lead from a level that `xp` of its points are done of; at the last level there is nothing to need. */
+export function climb(level: number, xp: number, add: number, cost = xpForLevel, max = MAX_LEVEL): { level: number; xp: number; need: number } {
+  if (level < max) xp += add;
+  while (level < max && xp >= cost(level)) xp -= cost(level++);
+  return level < max ? { level, xp, need: cost(level) } : { level, xp: 0, need: 0 };
 }
 export function repXpForLevel(level: number): number {
   return Math.round(1200 + level * 400);
@@ -115,7 +121,11 @@ export interface Profile {
   challengeDay: string;
   challengeWeek: string;
   settings: Record<string, unknown>;
-  history: { date: string; mode: string; map: string; result: 'win' | 'loss' | 'draw'; kills: number; deaths: number; xp: number }[];
+  history: { id?: string; date: string; mode: string; map: string; result: 'win' | 'loss' | 'draw' | 'cut'; kills: number; deaths: number; xp: number; assists?: number; score?: number; place?: number; duration?: number }[];
+  /** Best values of a single match. */
+  records: Partial<Record<RecordKey, number>>;
+  /** The last matches that were booked: one that comes in twice (reload, reconnect, crash) counts once. */
+  booked: string[];
   achievements: string[];
   tutorialDone: boolean;
 }
@@ -148,6 +158,8 @@ export function newProfile(name = 'Operator'): Profile {
     challengeWeek: '',
     settings: {},
     history: [],
+    records: {},
+    booked: [],
     achievements: [],
     tutorialDone: false,
   };
@@ -161,6 +173,8 @@ export function migrateProfile(raw: unknown): Profile {
   for (const id of Object.keys(WEAPONS)) p.mastery[id] ??= { level: 1, xp: 0, kills: 0 };
   for (const id of Object.keys(FACTIONS)) p.reputation[id] ??= { level: 1, xp: 0 };
   p.stats = { ...base.stats, ...(p.stats ?? {}) };
+  // what an older save knows of single matches
+  if (!(raw as Partial<Profile>).records) p.records = { ...(p.stats.bestStreak ? { streak: p.stats.bestStreak } : {}), ...(p.stats.longest ? { longest: p.stats.longest } : {}), ...(p.history.length ? { kills: Math.max(...p.history.map((m) => m.kills)) } : {}) };
   p.version = PROFILE_VERSION;
   if (!WEAPONS[p.primary]) p.primary = 'kv7';
   if (!WEAPONS[p.secondary]) p.secondary = 'p9';
@@ -171,6 +185,8 @@ export function migrateProfile(raw: unknown): Profile {
 // ---------------------------------------------------------------- challenges
 interface ChallengeTemplate {
   text: string;
+  /** The same for a single one. */
+  one?: string;
   stat: keyof ChallengeStats;
   min: number;
   max: number;
@@ -181,7 +197,7 @@ interface ChallengeTemplate {
 const DAILY: ChallengeTemplate[] = [
   { text: 'Get {n} kills', stat: 'kills', min: 15, max: 30, reward: 300, xp: 1500 },
   { text: 'Land {n} headshot kills', stat: 'headshots', min: 5, max: 10, reward: 350, xp: 1800 },
-  { text: 'Win {n} matches', stat: 'wins', min: 1, max: 3, reward: 400, xp: 2000 },
+  { text: 'Win {n} matches', one: 'Win a match', stat: 'wins', min: 1, max: 3, reward: 400, xp: 2000 },
   { text: 'Earn {n} medals', stat: 'medals', min: 10, max: 25, reward: 300, xp: 1500 },
   { text: 'Get {n} assists', stat: 'assists', min: 5, max: 12, reward: 250, xp: 1200 },
   { text: 'Get {n} kills with the {w}', stat: 'weaponKills', min: 10, max: 20, reward: 350, xp: 1800, weapon: true },
@@ -209,7 +225,7 @@ function roll(t: ChallengeTemplate, r: () => number, kind: Challenge['kind'], id
   const n = Math.round((t.min + r() * (t.max - t.min)) / (t.max > 100 ? 100 : 1)) * (t.max > 100 ? 100 : 1);
   const wids = Object.keys(WEAPONS);
   const weapon = t.weapon ? wids[Math.floor(r() * wids.length)] : undefined;
-  const text = t.text.replace('{n}', String(n)).replace('{w}', weapon ? WEAPONS[weapon]!.name + ' ' + WEAPONS[weapon]!.nickname : '');
+  const text = (n === 1 && t.one ? t.one : t.text).replace('{n}', String(n)).replace('{w}', weapon ? WEAPONS[weapon]!.name + ' ' + WEAPONS[weapon]!.nickname : '');
   return { id: `${kind}_${key}_${idx}`, text, stat: t.stat, target: n, progress: 0, reward: t.reward, xp: t.xp, kind, done: false, claimed: false, weapon };
 }
 
@@ -251,136 +267,263 @@ export function refreshChallenges(p: Profile, now = new Date()): void {
 
 // ---------------------------------------------------------------- applying a match
 export interface MatchResult {
+  /** Names this player's part in this match. One that is on the books already is not booked again. */
+  id?: string;
   mode: string;
   map: string;
   operation: string;
   faction: string;
-  won: boolean;
-  draw: boolean;
+  /** `training` has no winner; `cut`: the device or an error ended it early. */
+  outcome: Outcome | 'training' | 'cut';
+  /** The player's account of the match, as whoever ran it kept it (this device offline, the server online). */
   stats: PlayerStats;
-  weaponKills: Record<string, number>;
-  weaponXp: Record<string, number>;
+  /** Seconds played. */
   duration: number;
+  /** 1 = first of all. */
+  place?: number;
 }
 
+/** What was earned, in the order it is shown: first the points, then what they led to. */
+export const REWARD_ORDER = ['xp', 'medals', 'challenge', 'credits', 'level', 'mastery', 'attachment', 'weapon', 'camo', 'cosmetic', 'rep'] as const;
+export type RewardKind = (typeof REWARD_ORDER)[number];
+
+/**
+ * One line of the reckoning. `xp` and `credits` are what this line alone adds: over all lines they
+ * make exactly the sums of the report, and those are exactly what the profile gained.
+ */
 export interface Reward {
-  kind: 'level' | 'mastery' | 'rep' | 'challenge' | 'unlock' | 'credits';
+  kind: RewardKind;
   title: string;
   detail: string;
-  amount?: number;
+  xp?: number;
+  credits?: number;
+  weapon?: string;
+  /** Attachment, cosmetic or faction; for experience what it was given for. */
+  item?: string;
+  level?: number;
+  /** 0 a line in the books, 1 a step forward, 2 something new, 3 one of the big ones. */
+  weight: 0 | 1 | 2 | 3;
 }
 
+export type RecordKey = 'score' | 'kills' | 'streak' | 'damage' | 'headshots' | 'longest' | 'assists' | 'objectives';
+
 export interface ProgressReport {
+  outcome: MatchResult['outcome'];
   xpGained: number;
   creditsGained: number;
+  creditsBefore: number;
   levelBefore: number;
   levelAfter: number;
   xpBefore: number;
   xpAfter: number;
   rewards: Reward[];
   challengeUpdates: { text: string; before: number; after: number; target: number; done: boolean }[];
-  mastery: { weapon: string; before: number; after: number; levelBefore: number; levelAfter: number }[];
+  mastery: { weapon: string; gained: number; before: number; after: number; levelBefore: number; levelAfter: number }[];
+  /** Personal bests of a single match that fell, the most remarkable first. */
+  records: { key: RecordKey; value: number; before: number }[];
 }
 
-export function applyMatch(p: Profile, r: MatchResult, now = new Date()): ProgressReport {
+const many = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
+const KIND_OF_CHALLENGE: Record<Challenge['kind'], string> = { daily: 'Daily challenge', weekly: 'Weekly challenge', operation: 'Operation challenge', career: 'Career challenge' };
+const KIND_OF_COSMETIC: Record<Cosmetic['kind'], string> = { camo: 'Camo', card: 'Player card', emblem: 'Emblem', title: 'Title', charm: 'Charm' };
+/** How a class of weapon is called on the screen. */
+export const CLASS_NAMES: Record<WeaponClass, string> = { AR: 'Assault rifle', SMG: 'Submachine gun', SHOTGUN: 'Shotgun', SNIPER: 'Sniper rifle', DMR: 'Marksman rifle', PISTOL: 'Pistol', LMG: 'Machine gun' };
+const BOOKED = 40;
+
+/** Books a match on the profile and says what it brought; null if it is on the books already. */
+export function applyMatch(p: Profile, r: MatchResult, now = new Date()): ProgressReport | null {
+  if (r.id) {
+    if (p.booked.includes(r.id)) return null;
+    p.booked = [r.id, ...p.booked].slice(0, BOOKED);
+  }
   refreshChallenges(p, now);
+  const st = r.stats, won = r.outcome === 'win' || r.outcome === 'podium', training = r.outcome === 'training', cut = r.outcome === 'cut';
   const rewards: Reward[] = [];
-  const levelBefore = p.level, xpBefore = p.xp;
-  let xp = r.stats.xp;
-  let credits = Math.round(150 + r.stats.kills * 12 + (r.won ? 250 : 0) + r.stats.xp * 0.04);
-  // account level
-  const addAccountXp = (amount: number) => {
-    p.xp += amount;
-    p.totalXp += amount;
-    while (p.level < MAX_LEVEL && p.xp >= xpForLevel(p.level)) {
-      p.xp -= xpForLevel(p.level);
-      p.level++;
-      const bonus = 200 + p.level * 20;
-      credits += bonus;
-      rewards.push({ kind: 'level', title: `Level ${p.level}`, detail: `+${bonus} credits`, amount: bonus });
-      for (const w of Object.values(WEAPONS)) if (w.unlockLevel === p.level) rewards.push({ kind: 'unlock', title: `${w.name} ${w.nickname} unlocked`, detail: w.class });
-      for (const c of COSMETICS) if (c.unlock?.level === p.level && !p.owned.includes(c.id)) {
-        p.owned.push(c.id);
-        rewards.push({ kind: 'unlock', title: c.name, detail: `${c.kind} unlocked` });
-      }
-    }
-  };
-  // challenges
+  const levelBefore = p.level, xpBefore = p.xp, creditsBefore = p.credits;
+
+  // ---- what the match itself brought
+  const by = st.xpBy;
+  if (by.combat) rewards.push({ kind: 'xp', item: 'combat', title: 'Combat', detail: [many(st.kills, 'kill'), ...(st.assists ? [many(st.assists, 'assist')] : [])].join(', '), xp: by.combat, weight: 0 });
+  if (by.finish) rewards.push({ kind: 'xp', item: 'finish', title: 'Match finished', detail: 'For staying to the end', xp: by.finish, weight: 0 });
+  if (by.win) rewards.push({ kind: 'xp', item: 'win', title: r.outcome === 'podium' ? 'Podium bonus' : 'Victory bonus', detail: r.outcome === 'podium' && r.place ? `Place ${r.place}` : '', xp: by.win, weight: 0 });
+  const medals = Object.values(st.medals).reduce((a, b) => a + b, 0);
+  if (medals) rewards.push({ kind: 'medals', title: many(medals, 'medal'), detail: '', xp: by.medals, weight: 1 });
+  // a sum from elsewhere that is not explained by its parts still counts
+  const rest = st.xp - (by.combat + by.finish + by.win + (medals ? by.medals : 0));
+  if (rest) rewards.push({ kind: 'xp', title: 'Other', detail: '', xp: rest, weight: 0 });
+
+  // the fixed part is for staying: a match that was cut short brings it by the minute
+  const own = Math.round((training ? st.kills * 6 : 150 * (cut ? Math.min(1, r.duration / 300) : 1) + st.kills * 12 + (won ? 250 : 0)) + st.xp * 0.04);
+  if (own) rewards.push({ kind: 'credits', title: 'Match credits', detail: r.outcome === 'podium' ? 'With the bonus for the podium' : won ? 'With the bonus for winning' : '', credits: own, weight: 0 });
+
+  // ---- challenges
   const cs: ChallengeStats = {
-    kills: r.stats.kills,
-    headshots: r.stats.headshots,
-    wins: r.won ? 1 : 0,
-    matches: 1,
-    longshots: r.stats.medals.longshot ?? 0,
-    slideKills: r.stats.slideKills,
-    medals: Object.values(r.stats.medals).reduce((a, b) => a + b, 0),
-    assists: r.stats.assists,
-    captures: r.stats.captures + r.stats.confirms,
-    confirms: r.stats.confirms,
+    kills: st.kills,
+    headshots: st.headshots,
+    wins: won ? 1 : 0,
+    matches: training || cut ? 0 : 1,
+    longshots: st.medals.longshot ?? 0,
+    slideKills: st.slideKills,
+    medals,
+    assists: st.assists,
+    captures: st.captures + st.confirms,
+    confirms: st.confirms,
     weaponKills: 0,
-    paybacks: r.stats.medals.payback ?? 0,
-    multikills: (r.stats.medals.double ?? 0) + (r.stats.medals.triple ?? 0) + (r.stats.medals.fury ?? 0) + (r.stats.medals.frenzy ?? 0),
-    damage: r.stats.damage,
+    paybacks: st.medals.payback ?? 0,
+    multikills: (st.medals.double ?? 0) + (st.medals.triple ?? 0) + (st.medals.fury ?? 0) + (st.medals.frenzy ?? 0),
+    damage: st.damage,
   };
   const updates: ProgressReport['challengeUpdates'] = [];
   for (const c of p.challenges) {
     if (c.done) continue;
     if (c.kind === 'operation' && c.weapon !== r.operation) continue;
-    let inc = c.stat === 'weaponKills' ? r.weaponKills[c.weapon ?? ''] ?? 0 : cs[c.stat];
+    const inc = c.stat === 'weaponKills' ? st.weaponKills[c.weapon ?? ''] ?? 0 : cs[c.stat];
     if (!inc) continue;
     const before = c.progress;
     c.progress = Math.min(c.target, c.progress + inc);
     if (c.progress >= c.target) {
       c.done = true;
       c.claimed = true;
-      xp += c.xp;
-      credits += c.reward;
-      rewards.push({ kind: 'challenge', title: c.text, detail: `+${c.reward} credits · +${c.xp} XP`, amount: c.reward });
+      rewards.push({ kind: 'challenge', title: c.text, detail: KIND_OF_CHALLENGE[c.kind], xp: c.xp, credits: c.reward, weight: c.kind === 'daily' ? 1 : 2 });
     }
     updates.push({ text: c.text, before, after: c.progress, target: c.target, done: c.done });
-    inc = 0;
   }
-  addAccountXp(xp);
-  // weapon mastery
-  const mastery: ProgressReport['mastery'] = [];
-  for (const [wid, wxp] of Object.entries(r.weaponXp)) {
-    const m = (p.mastery[wid] ??= { level: 1, xp: 0, kills: 0 });
-    const lb = m.level, before = m.xp;
-    m.kills += r.weaponKills[wid] ?? 0;
-    m.xp += wxp;
-    while (m.level < MAX_MASTERY && m.xp >= masteryXpForLevel(m.level)) {
-      m.xp -= masteryXpForLevel(m.level);
-      m.level++;
-      const att = Object.values(ATTACHMENTS).filter((a) => a.mastery === m.level && a.classes.includes(WEAPONS[wid]!.class) && WEAPONS[wid]!.slots.includes(a.slot));
-      for (const a of att) rewards.push({ kind: 'mastery', title: `${WEAPONS[wid]!.name}: ${a.name}`, detail: `${a.slot} unlocked` });
-      const camo = COSMETICS.find((c) => c.kind === 'camo' && c.unlock?.mastery === m.level);
-      if (camo) rewards.push({ kind: 'mastery', title: `${WEAPONS[wid]!.name}: ${camo.name} camo`, detail: 'camo unlocked' });
-      if (!att.length && !camo) rewards.push({ kind: 'mastery', title: `${WEAPONS[wid]!.name} mastery ${m.level}`, detail: 'weapon level up' });
+
+  // ---- account level: every point from above, and what the levels bring
+  const xp = rewards.reduce((n, x) => n + (x.xp ?? 0), 0);
+  p.totalXp += xp;
+  const top = climb(p.level, p.xp, xp);
+  p.xp = top.xp;
+  while (p.level < top.level) {
+    p.level++;
+    rewards.push({ kind: 'level', title: `Level ${p.level}`, detail: p.level === MAX_LEVEL ? 'The highest level' : '', credits: 200 + p.level * 20, level: p.level, weight: p.level % 10 ? 2 : 3 });
+    for (const w of Object.values(WEAPONS)) if (w.unlockLevel === p.level) rewards.push({ kind: 'weapon', title: `${w.name} ${w.nickname}`, detail: CLASS_NAMES[w.class], weapon: w.id, weight: 3 });
+    for (const c of COSMETICS) if (c.unlock?.level === p.level && !p.owned.includes(c.id)) {
+      p.owned.push(c.id);
+      rewards.push({ kind: 'cosmetic', title: c.name, detail: KIND_OF_COSMETIC[c.kind], item: c.id, weight: c.rarity === 'legendary' ? 3 : 2 });
     }
-    mastery.push({ weapon: wid, before, after: m.xp, levelBefore: lb, levelAfter: m.level });
   }
-  // faction reputation
-  const rep = (p.reputation[r.faction] ??= { level: 1, xp: 0 });
-  rep.xp += Math.round(r.stats.xp * 0.6);
+
+  // ---- weapon mastery
+  const mastery: ProgressReport['mastery'] = [];
+  for (const [id, n] of Object.entries(st.weaponKills)) if (WEAPONS[id]) (p.mastery[id] ??= { level: 1, xp: 0, kills: 0 }).kills += n;
+  for (const [wid, gained] of Object.entries(st.weaponXp)) {
+    const w = WEAPONS[wid];
+    if (!w || !gained) continue;
+    const m = (p.mastery[wid] ??= { level: 1, xp: 0, kills: 0 });
+    const lb = m.level, before = m.xp, to = climb(lb, before, gained, masteryXpForLevel, MAX_MASTERY);
+    m.xp = to.xp;
+    while (m.level < to.level) {
+      m.level++;
+      for (const a of unlocksAt(wid, m.level)) rewards.push('slot' in a
+        ? { kind: 'attachment', title: a.name, detail: w.name, weapon: wid, item: a.id, weight: 2 }
+        : { kind: 'camo', title: a.name, detail: w.name, weapon: wid, item: a.id, weight: a.rarity === 'legendary' ? 3 : 2 });
+    }
+    mastery.push({ weapon: wid, gained, before, after: m.xp, levelBefore: lb, levelAfter: m.level });
+    rewards.push({ kind: 'mastery', title: `${w.name} mastery`, detail: '', weapon: wid, level: m.level, weight: m.level > lb ? 1 : 0 });
+  }
+
+  // ---- standing with the faction
+  const f = FACTIONS[r.faction], rep = (p.reputation[r.faction] ??= { level: 1, xp: 0 });
+  rep.xp += Math.round(st.xp * 0.6);
   while (rep.xp >= repXpForLevel(rep.level)) {
     rep.xp -= repXpForLevel(rep.level);
     rep.level++;
-    rewards.push({ kind: 'rep', title: `${FACTIONS[r.faction]?.short ?? r.faction} reputation ${rep.level}`, detail: 'new insignia variant' });
+    rewards.push({ kind: 'rep', title: `Reputation ${rep.level}`, detail: f?.name ?? r.faction, item: r.faction, level: rep.level, weight: 1 });
   }
+
+  const credits = rewards.reduce((n, x) => n + (x.credits ?? 0), 0);
   p.credits += credits;
-  p.stats.kills += r.stats.kills;
-  p.stats.deaths += r.stats.deaths;
-  p.stats.matches++;
-  if (r.won) p.stats.wins++;
-  p.stats.headshots += r.stats.headshots;
-  p.stats.assists += r.stats.assists;
+  for (const [k, v] of Object.entries(st.medals)) p.stats.medals[k] = (p.stats.medals[k] ?? 0) + v;
   p.stats.playTime += r.duration;
-  p.stats.bestStreak = Math.max(p.stats.bestStreak, r.stats.bestStreak);
-  p.stats.longest = Math.max(p.stats.longest, r.stats.longest);
-  for (const [k, v] of Object.entries(r.stats.medals)) p.stats.medals[k] = (p.stats.medals[k] ?? 0) + v;
-  p.history.unshift({ date: now.toISOString(), mode: r.mode, map: r.map, result: r.draw ? 'draw' : r.won ? 'win' : 'loss', kills: r.stats.kills, deaths: r.stats.deaths, xp });
-  p.history = p.history.slice(0, 30);
-  return { xpGained: xp, creditsGained: credits, levelBefore, levelAfter: p.level, xpBefore, xpAfter: p.xp, rewards, challengeUpdates: updates, mastery };
+  const records: ProgressReport['records'] = [];
+  // shooting practice says nothing about a career
+  if (!training) {
+    p.stats.kills += st.kills;
+    p.stats.deaths += st.deaths;
+    // a win rate is not to suffer from a flat battery
+    if (!cut) p.stats.matches++;
+    if (won) p.stats.wins++;
+    p.stats.headshots += st.headshots;
+    p.stats.assists += st.assists;
+    p.stats.bestStreak = Math.max(p.stats.bestStreak, st.bestStreak);
+    p.stats.longest = Math.max(p.stats.longest, st.longest);
+    const best: Record<RecordKey, number> = { score: st.score, kills: st.kills, streak: st.bestStreak, damage: Math.round(st.damage), headshots: st.headshots, longest: Math.round(st.longest), assists: st.assists, objectives: st.captures + st.confirms };
+    for (const key of Object.keys(best) as RecordKey[]) {
+      const value = best[key], before = Math.round(p.records[key] ?? 0);
+      if (value <= before) continue;
+      p.records[key] = value;
+      // the first value there is beats nothing
+      if (before) records.push({ key, value, before });
+    }
+    p.history.unshift({ id: r.id, date: now.toISOString(), mode: r.mode, map: r.map, result: won ? 'win' : cut ? 'cut' : r.outcome === 'loss' ? 'loss' : 'draw', kills: st.kills, deaths: st.deaths, xp, assists: st.assists, score: st.score, place: r.place, duration: Math.round(r.duration) });
+    p.history = p.history.slice(0, 30);
+  }
+  rewards.sort((a, b) => REWARD_ORDER.indexOf(a.kind) - REWARD_ORDER.indexOf(b.kind));
+  return { outcome: r.outcome, xpGained: xp, creditsGained: credits, creditsBefore, levelBefore, levelAfter: p.level, xpBefore, xpAfter: p.xp, rewards, challengeUpdates: updates, mastery, records };
+}
+
+/** What a weapon gets at a level of mastery. */
+export function unlocksAt(weapon: string, level: number): (AttachmentDef | Cosmetic)[] {
+  const w = WEAPONS[weapon];
+  if (!w) return [];
+  return [
+    ...Object.values(ATTACHMENTS).filter((a) => a.mastery === level && a.classes.includes(w.class) && w.slots.includes(a.slot)),
+    ...COSMETICS.filter((c) => c.kind === 'camo' && c.unlock?.mastery === level),
+  ];
+}
+
+/** The next level of mastery at which a weapon gets something, and what. */
+export function nextUnlock(weapon: string, level: number): { level: number; item: AttachmentDef | Cosmetic } | null {
+  for (let l = level + 1; l <= MAX_MASTERY; l++) {
+    const item = unlocksAt(weapon, l)[0];
+    if (item) return { level: l, item };
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- what comes next
+/** Something within reach. `have` of `need` since the last one of its kind; the rest of the way is `need - have`. */
+export interface Goal {
+  kind: 'level' | 'weapon' | 'cosmetic' | 'attachment' | 'camo' | 'challenge';
+  title: string;
+  /** When it comes: "Level 14", "KV-7 mastery 5", "Daily challenge". */
+  at: string;
+  have: number;
+  need: number;
+  unit: 'XP' | 'weapon XP' | '';
+  weapon?: string;
+  item?: string;
+}
+
+const span = (from: number, to: number, cost: (level: number) => number): number => {
+  let n = 0;
+  for (let l = from; l < to; l++) n += cost(l);
+  return n;
+};
+
+/** The next level, the next thing a level brings, the next thing for `weapon`, and the challenge that is nearly done. */
+export function nextGoals(p: Profile, weapon = p.primary): Goal[] {
+  const goals: Goal[] = [];
+  if (p.level < MAX_LEVEL) {
+    goals.push({ kind: 'level', title: `Level ${p.level + 1}`, at: `Level ${p.level}`, have: p.xp, need: xpForLevel(p.level), unit: 'XP' });
+    const steps = [
+      ...Object.values(WEAPONS).map((w) => ({ kind: 'weapon' as const, title: `${w.name} ${w.nickname}`, level: w.unlockLevel, weapon: w.id, item: undefined })),
+      ...COSMETICS.filter((c) => c.unlock?.level).map((c) => ({ kind: 'cosmetic' as const, title: c.name, level: c.unlock!.level!, weapon: undefined, item: c.id })),
+    ].sort((a, b) => a.level - b.level);
+    const next = steps.find((x) => x.level > p.level), last = steps.filter((x) => x.level <= p.level).at(-1)?.level ?? 1;
+    if (next) goals.push({ kind: next.kind, title: next.title, at: `Level ${next.level}`, have: span(last, p.level, xpForLevel) + p.xp, need: span(last, next.level, xpForLevel), unit: 'XP', weapon: next.weapon, item: next.item });
+  }
+  const m = p.mastery[weapon], w = WEAPONS[weapon];
+  if (m && w && m.level < MAX_MASTERY) {
+    const u = nextUnlock(weapon, m.level);
+    let from = m.level;
+    while (from > 1 && !unlocksAt(weapon, from).length) from--;
+    if (u) goals.push({ kind: 'slot' in u.item ? 'attachment' : 'camo', title: u.item.name, at: `${w.name} mastery ${u.level}`, have: span(from, m.level, masteryXpForLevel) + m.xp, need: span(from, u.level, masteryXpForLevel), unit: 'weapon XP', weapon, item: u.item.id });
+  }
+  const c = p.challenges.filter((x) => !x.done && x.progress > 0).sort((a, b) => b.progress / b.target - a.progress / a.target)[0];
+  if (c) goals.push({ kind: 'challenge', title: c.text, at: KIND_OF_CHALLENGE[c.kind], have: c.progress, need: c.target, unit: '' });
+  return goals;
 }
 
 export function isAttachmentUnlocked(p: Profile, weapon: string, attachment: string): boolean {

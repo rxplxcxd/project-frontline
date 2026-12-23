@@ -14,8 +14,11 @@ import {
   INTERP_DELAY,
   SERVER_TICK,
   Match,
+  outcomeOf,
   PROTOCOL_VERSION,
   stepMovement,
+  tallyKill,
+  tallyXp,
   type CapturePointState,
   type CollisionWorld,
   type Destruction,
@@ -31,16 +34,20 @@ import {
   type ModeId,
   type NetInput,
   type NetPlayer,
+  type NetResult,
   type NetRoster,
   type NetSnapshot,
   type NetWelcome,
   type PlayerInput,
+  type PlayerResult,
   type PlayerState,
   type Scenario,
 } from '@frontline/game-core';
 import type { Session, Vec } from '../game/session';
 
 const STEP = 1 / SERVER_TICK;
+/** Seconds to wait for the server's account of a match that is over, before this device's own has to do. */
+const VERDICT = 2.5;
 /** Event types the client predicts for its own player (server copies are dropped). */
 const PREDICTED = new Set(['shot', 'reload', 'empty', 'swap', 'move', 'pull', 'use', 'used', 'cancel']);
 
@@ -77,8 +84,11 @@ interface Pending {
 export class NetSession implements Session {
   readonly kind = 'online' as const;
   readonly match: Match;
+  readonly id: string;
   readonly localId: string;
   readonly difficulty: DifficultyId;
+  private verdict: PlayerResult | null = null;
+  private endedAt = 0;
   private snaps: NetSnapshot[] = [];
   private events: GameEvent[] = [];
   private pending: Pending[] = [];
@@ -107,7 +117,8 @@ export class NetSession implements Session {
   private serverName: string;
   private closed = false;
   private lastSnapAt = 0;
-  onDisconnect: ((reason: string) => void) | null = null;
+  /** The line is gone for good; `idle`: because nobody was playing at this end. */
+  onDisconnect: ((reason: string, idle: boolean) => void) | null = null;
   /** The line broke (false) or is back again (true). The library tries to reconnect by itself. */
   onLine: ((up: boolean) => void) | null = null;
 
@@ -187,7 +198,11 @@ export class NetSession implements Session {
     this.dropsNet = w.drops ?? [];
     if (w.broken) this.match.destruction.load(w.broken);
     this.localId = w.you;
+    this.id = `${room.roomId}.${w.seed}.${w.you}`;
     this.serverName = w.serverName;
+    room.onMessage('result', (r: NetResult) => {
+      if (r.id === this.id) this.verdict = r;
+    });
     room.onMessage('snap', (m: NetSnapshot) => this.onSnap(m));
     room.onMessage('roster', (m: NetRoster) => this.onRoster(m));
     room.onMessage('welcome', (m: NetWelcome) => {
@@ -216,7 +231,7 @@ export class NetSession implements Session {
     });
     room.onLeave((code: number) => {
       this.closed = true;
-      if (!this.rosterEnded) this.onDisconnect?.(code === 4000 ? 'Removed for inactivity' : 'Connection to server lost');
+      if (!this.rosterEnded) this.onDisconnect?.(code === 4000 ? 'Removed for inactivity' : 'Connection to server lost', code === 4000);
     });
   }
 
@@ -254,7 +269,7 @@ export class NetSession implements Session {
     return this.score;
   }
   get ended(): boolean {
-    return this.rosterEnded || this.closed;
+    return this.rosterEnded;
   }
   get winner(): number {
     return this.rosterWinner;
@@ -273,6 +288,17 @@ export class NetSession implements Session {
   }
   get smokes(): readonly Smoke[] {
     return this.smokesNet;
+  }
+
+  /** The server's account; if that never comes (the line broke for good), what this device has seen of the match. */
+  result(atOnce = false): PlayerResult | null {
+    if (this.verdict) return this.verdict;
+    const me = this.match.players.get(this.localId);
+    if (!me || !this.ended) return null;
+    this.endedAt ||= performance.now();
+    if (!atOnce && !this.closed && performance.now() - this.endedAt < VERDICT * 1000) return null;
+    const all = this.ranking(), place = all.indexOf(me) + 1;
+    return { outcome: outcomeOf(this.mode.teams, this.winner, me.team, place, all.length), stats: me.stats, place, duration: me.since < 0 ? 0 : Math.max(0, this.match.time - me.since) };
   }
 
   private serverNow(): number {
@@ -373,6 +399,10 @@ export class NetSession implements Session {
       p.stats.deaths = rp.deaths;
       p.stats.assists = rp.assists;
       p.stats.score = rp.score;
+      if (rp.id !== this.localId) {
+        p.stats.damage = rp.dmg;
+        p.stats.captures = rp.obj;
+      }
       if (rp.bot) this.pings.delete(rp.id);
       else this.pings.set(rp.id, rp.ping);
     }
@@ -418,14 +448,7 @@ export class NetSession implements Session {
           v.respawnAt = this.match.time + this.match.mode.respawnDelay;
           v.lastKiller = e.k || null;
         }
-        const k = this.match.players.get(e.k);
-        if (k && k.id === this.localId) {
-          k.stats.streak++;
-          k.stats.bestStreak = Math.max(k.stats.bestStreak, k.stats.streak);
-          if (e.hs) k.stats.headshots++;
-          k.stats.longest = Math.max(k.stats.longest, e.dist);
-          for (const m of e.medals) k.stats.medals[m] = (k.stats.medals[m] ?? 0) + 1;
-        }
+        if (me && e.k === this.localId && e.v !== e.k) tallyKill(me.stats, e.w, e.hs, e.dist);
         if (v && v.id === this.localId) {
           v.stats.streak = 0;
           v.stats.deathsSinceKill++;
@@ -433,12 +456,11 @@ export class NetSession implements Session {
       } else if (e.t === 'hit') {
         const v = this.match.players.get(e.v);
         if (v) v.hp = e.hp;
-        if (e.a === this.localId && me) {
-          me.stats.hits++;
-          me.stats.damage += e.dmg;
-        }
+        // (that the shot hit is counted where it is predicted)
+        if (e.a === this.localId && me) me.stats.damage += e.dmg;
       } else if (e.t === 'xp' && e.id === this.localId && me) {
-        me.stats.xp += e.amount;
+        tallyXp(me.stats, e.amount, e.src, me.weapons[me.current]?.id);
+        if (e.medal) me.stats.medals[e.medal] = (me.stats.medals[e.medal] ?? 0) + 1;
       } else if (e.t === 'tagTaken' && e.by === this.localId && me) {
         me.stats.confirms++;
       } else if (e.t === 'break' || e.t === 'moved' || e.t === 'rubble') {
@@ -457,6 +479,7 @@ export class NetSession implements Session {
         this.dropsNet = this.dropsNet.filter((d) => d.did !== e.did);
       } else if (e.t === 'end') {
         this.rosterEnded = true;
+        this.endedAt ||= performance.now();
         this.rosterWinner = e.winner;
         this.rosterWinnerId = e.winnerId;
       }
@@ -473,6 +496,7 @@ export class NetSession implements Session {
     if (np.gc && this.match.time - me.gear.changedAt > 0.4 + this.rtt / 1000) unpackGear(me, np.gc);
     else if (np.gc) me.gear.armor = np.gc[np.gc.length - 1] ?? 0;
     if (np.al && !me.alive) {
+      if (me.since < 0) me.since = this.match.time;
       // (re)spawn: take the server state wholesale
       me.alive = true;
       me.move = createMoveState({ x: np.x, y: np.y, z: np.z });

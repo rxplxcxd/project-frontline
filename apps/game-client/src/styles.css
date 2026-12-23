@@ -101,6 +101,9 @@ button { font-family: inherit; }
 .chip.gold { background: rgba(240, 196, 104, .14); color: var(--gold); }
 .chip.ok { background: rgba(111, 220, 140, .14); color: var(--ok); }
 .panel { border: 1px solid transparent; border-image: var(--fr-2) 8 fill / 8px; }
+.coin { display: inline-block; flex: none; width: .72em; height: .86em; background: var(--h-gold); transform: skewX(var(--h-slant)); box-shadow: inset -.16em -.12em 0 rgba(90, 60, 10, .55); }
+.emb { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; color: var(--f2); background: linear-gradient(160deg, color-mix(in srgb, var(--f1) 82%, #fff 8%), color-mix(in srgb, var(--f1) 72%, #000)); clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%); }
+.emb svg { width: 66%; height: 66%; } .emb svg .k { fill: var(--f1); }
 .muted { color: var(--text-dim); }
 .faint { color: var(--text-faint); }
 .bar { height: 5px; background: rgba(214, 224, 234, .13); overflow: hidden; position: relative; transform: skewX(var(--h-slant)); }

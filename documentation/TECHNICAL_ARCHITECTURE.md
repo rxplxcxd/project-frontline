@@ -68,7 +68,8 @@ game/            Game (per match: camera, events → feedback, HUD frame), sessi
                  (LocalSession: runs Match; NetSession: predicts + interpolates), input
                  (keyboard/mouse/pointer lock, gamepad, touch), menuScene (3D lobby)
 net/             NetSession
-ui/              menu, hud, pause, death and end screens, dom helpers
+ui/              menu, hud, pause and death screens, results/ (moment, rewards, report; see
+                 MENU_AND_RESULTS.md), focusNav (arrow keys and controller for every screen), dom helpers
 audio/           WebAudio engine (buses, HRTF on high quality, reverb impulses per zone
                  type), recorded sounds of the world (worldSounds), a synthesizer for weapons,
                  steps, ambience and music

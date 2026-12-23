@@ -616,14 +616,82 @@ export class AudioEngine {
     o.stop(t + 0.2);
   }
 
-  /** Short musical sting for wins/losses/streaks. */
-  sting(kind: 'win' | 'loss' | 'streak'): void {
+  /** Brass: two saws behind a filter that opens with the note. */
+  private horn(midi: number, t: number, dur: number, vol: number, bright: number): void {
+    const ctx = this.ctx!, lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    lp.type = 'lowpass';
+    lp.Q.value = 0.9;
+    lp.frequency.setValueAtTime(260, t);
+    lp.frequency.linearRampToValueAtTime(1700 * bright, t + 0.07);
+    lp.frequency.exponentialRampToValueAtTime(380, t + dur);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.035);
+    g.gain.setValueAtTime(vol, t + dur * 0.45);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+    for (const det of [-7, 7]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = this.freq(midi);
+      o.detune.value = det;
+      o.connect(lp);
+      o.start(t);
+      o.stop(t + dur + 0.05);
+    }
+    lp.connect(g).connect(this.music);
+  }
+  /** A large drum. */
+  private boom(t: number, vol: number): void {
+    const ctx = this.ctx!, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(82, t);
+    o.frequency.exponentialRampToValueAtTime(34, t + 0.35);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + 1.1);
+    o.connect(g).connect(this.music);
+    o.start(t);
+    o.stop(t + 1.15);
+  }
+
+  /** A few bars for how a match ends, in the key of the side: a victory is played out, a defeat sinks, a draw stays open. */
+  sting(kind: 'win' | 'podium' | 'draw' | 'loss' | 'streak'): void {
     if (!this.ctx || !this.ready) return;
-    const t = this.ctx.currentTime + 0.05;
-    const root = this.musicFaction?.music.root ?? 57;
-    const seq = kind === 'win' ? [0, 4, 7, 12, 16] : kind === 'loss' ? [0, -2, -5, -9] : [0, 7, 12];
-    seq.forEach((n, i) => this.pluck(root + n, t + i * 0.12, 0.9, 0.06));
-    if (kind === 'win') [0, 4, 7].forEach((n) => this.pad(root + n - 12, t, 2.4, 0.05));
+    const t = this.ctx.currentTime + 0.05, root = this.musicFaction?.music.root ?? 57;
+    const chord = (at: number, notes: number[], dur: number, bright = 1, vol = 0.05) => notes.forEach((n) => this.horn(root + n, t + at, dur, vol, bright));
+    const under = (at: number, notes: number[], dur: number) => notes.forEach((n) => this.pad(root + n, t + at, dur, 0.045));
+    switch (kind) {
+      case 'streak':
+        [0, 7, 12].forEach((n, i) => this.pluck(root + n, t + i * 0.12, 0.9, 0.06));
+        break;
+      case 'win':
+        this.boom(t, 0.24);
+        chord(0, [-12, 0, 4, 7], 0.42);
+        chord(0.42, [-7, 0, 5, 9], 0.42);
+        chord(0.84, [-5, 2, 7, 11], 0.44);
+        this.boom(t + 1.28, 0.3);
+        chord(1.28, [-12, 4, 7, 12, 16], 2.1, 1.25);
+        under(1.1, [-12, 0, 4, 7], 3);
+        [12, 16, 19, 24].forEach((n, i) => this.pluck(root + n, t + 1.34 + i * 0.09, 1.1, 0.045));
+        break;
+      case 'podium':
+        this.boom(t, 0.2);
+        chord(0, [-5, 2, 7, 11], 0.5);
+        this.boom(t + 0.5, 0.24);
+        chord(0.5, [-12, 4, 7, 12], 1.8);
+        under(0.4, [-12, 0, 4], 2.4);
+        break;
+      case 'draw':
+        this.boom(t, 0.18);
+        chord(0, [-12, 0, 7], 1, 0.7);
+        chord(1, [-12, 2, 7], 1.8, 0.6);
+        under(0, [-12, -5], 2.8);
+        break;
+      case 'loss':
+        this.boom(t, 0.3);
+        chord(0, [-12, 0, 3], 0.85, 0.42);
+        chord(0.8, [-16, -4, 3], 0.85, 0.38);
+        chord(1.6, [-12, -5, 0, 3], 2, 0.34, 0.042);
+        under(0, [-24, -12, -9], 3.4);
+    }
   }
 }
 

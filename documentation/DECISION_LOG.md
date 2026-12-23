@@ -22,3 +22,7 @@ Short entries; architectural decisions get an ADR in `documentation/adr/`.
 | 16 | After lost graphics the page starts anew instead of keeping second copies for a repair | the copies cost 100 MB on exactly the devices that lose graphics; the match's score is kept | dev, 0.9.4 |
 | 17 | A lost connection ends a load with a message | a world with grey surfaces looks broken and cannot be repaired by the player | dev, 0.9.4 |
 | 18 | Copies of a material share the original's pictures (`copyMaterial`) | Babylon copies them and nobody disposes the copies | dev, after a leak of 60 textures per map change |
+| 19 | Rewards are a ledger: every line says what it alone adds, sums are sums of lines | two counts of the same thing had drifted apart in five places | dev, 0.9.5 |
+| 20 | A match is booked the moment it is decided, before anything is shown | a page can go away at any time, on phones it does | dev, 0.9.5 |
+| 21 | Online the server's account of a match counts, not the client's own counting | the directive asks for the authoritative state; the prediction counted hits twice | dev, 0.9.5 |
+| 22 | An interrupted match counts for kills and experience, not for wins and losses; credits by the minute | nobody shall lose what was earned, and nobody a win rate to a flat battery | dev, 0.9.5 |

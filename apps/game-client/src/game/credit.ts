@@ -3,23 +3,23 @@ import { saveProfile } from '../core/store';
 import type { MatchSummary } from './game';
 
 /**
- * Books a match on the profile. Online results count too (cosmetic progression only; see SECURITY.md).
- * Also used for a match the device cut short: what was earned until then stays.
+ * Books a match on the profile; null if it is on the books already. Online results count too
+ * (cosmetic progression only; see SECURITY.md). Also used for a match the device cut short: what
+ * was earned until then stays.
  */
-export function credit(profile: Profile, m: MatchSummary): ProgressReport {
+export function credit(profile: Profile, m: MatchSummary): ProgressReport | null {
   const s = m.session;
   const report = applyMatch(profile, {
+    id: s.id,
     mode: s.mode.id,
     map: s.map.id,
     operation: s.scenario.operation.id,
     faction: m.me.faction,
-    won: m.won,
-    draw: m.draw,
-    stats: m.me.stats,
-    weaponKills: m.weaponKills,
-    weaponXp: m.weaponXp,
+    outcome: m.outcome,
+    stats: m.stats,
     duration: m.duration,
+    place: m.place,
   });
-  saveProfile(profile);
+  if (report) saveProfile(profile);
   return report;
 }

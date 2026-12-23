@@ -47,7 +47,7 @@ export const OPERATIONS: OperationDef[] = [
     briefing: 'Federal agents impounded the Halcyon Star at anchor. At dawn, Dockside crews came back for the account books hidden between the containers.',
     modes: ['tdm', 'ffa', 'kc', 'dom', 'training'],
     weight: 2,
-    challenge: { id: 'op_iron_manifest', text: 'Land 10 headshots in Iron Manifest', target: 10, stat: 'headshots', reward: 600 },
+    challenge: { id: 'op_iron_manifest', text: 'Land 10 headshots', target: 10, stat: 'headshots', reward: 600 },
   },
   {
     id: 'salt_line',
@@ -59,7 +59,7 @@ export const OPERATIONS: OperationDef[] = [
     briefing: 'Two contractors were hired to escort the same vessel. Nobody called legal. At dusk, the rivalry turned live-fire.',
     modes: ['tdm', 'ffa', 'kc', 'dom', 'training'],
     weight: 2,
-    challenge: { id: 'op_salt_line', text: 'Win 2 matches in Salt Line', target: 2, stat: 'wins', reward: 800 },
+    challenge: { id: 'op_salt_line', text: 'Win 2 matches', target: 2, stat: 'wins', reward: 800 },
   },
   {
     id: 'grey_ledger',

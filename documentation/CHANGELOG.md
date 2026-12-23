@@ -2,6 +2,28 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.9.5 — What a match brought (2026-12-23)
+
+- **No reward is out of sight any more.** After a match every reward gets its own line, in order: points, medals,
+  challenges, credits, levels, weapon mastery, attachments, weapons, camos, reputation. The list follows the newest line,
+  can be scrolled at any time, says how much more there is above and below, and "Show all" ends the waiting.
+  Before, long lists were cut off at the edge while their sounds went on.
+- **New results screen** with the player (after a victory with the two best of the squad), what was good, pages for match, scoreboard, weapons and
+  challenges, what is within reach next, and "Equip" right at what is new. For desktop, ultra-wide, tablet and phones both ways,
+  with mouse, finger, keyboard and controller.
+- **Victory and defeat have a moment of their own**, with their own light, colour and music. Skippable.
+- **The sums are right.** Every line says what it alone adds. Fixed: medals without the mode's multiplier, credits counted
+  twice in the display, points from training that were never saved, places two and three without teams called a
+  defeat, bonuses that changed the ranking after the end, points of the end given to the weapon in the hand, hits
+  counted twice online.
+- **Nothing is lost or booked twice.** A match is booked the moment it is decided. A page that goes away, a line
+  that breaks at the end or a server that ends the match early keep what was earned.
+- "Play again" starts the same match at once; online it joins the next one on the same server. Under Career the last ten
+  matches can be read again with everything they brought.
+- Figures of players hold their weapons properly: the fingers close around grip and handguard.
+- New: a picture for every attachment, medal "Second Wind", numbers with separators, "End training" in the pause menu.
+- New test: `npm run test:results`.
+
 ## 0.9.4 — The island fits into a phone (2026-12-23)
 
 - **Meridian Island needs about a third less memory in the page and less than half on the graphics card.** Phones

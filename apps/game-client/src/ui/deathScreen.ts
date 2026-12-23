@@ -1,4 +1,4 @@
-import { FACTIONS, masteryXpForLevel, THROWS, WEAPONS, xpForLevel, type ModeDef, type PlayerState, type Profile } from '@frontline/game-core';
+import { climb, FACTIONS, masteryXpForLevel, MAX_MASTERY, THROWS, WEAPONS, type ModeDef, type PlayerState, type Profile } from '@frontline/game-core';
 import { CAUSES } from './causes';
 import { h, setText } from './dom';
 import { killIcon } from './hud/feed';
@@ -16,8 +16,6 @@ export interface DeathInfo {
   dealt: { dmg: number; hits: number } | null;
   me: PlayerState;
   profile: Profile;
-  matchXp: number;
-  weaponXp: Record<string, number>;
   currentWeapon: string;
   killerHp: number;
   mode: ModeDef;
@@ -68,10 +66,12 @@ export class DeathScreen {
     const took = k ? i.dmg.find((d) => d.id === k.id) : undefined;
     const others = i.dmg.filter((d) => d !== took).sort((a, b) => b.dmg - a.dmg).slice(0, 2);
 
-    const p = i.profile, wid = i.currentWeapon;
-    const need = xpForLevel(p.level), m = p.mastery[wid] ?? { level: 1, xp: 0, kills: 0 }, mNeed = masteryXpForLevel(m.level);
+    // where the match so far has led: it is on the books only when it ends
+    const p = i.profile, wid = i.currentWeapon, m = p.mastery[wid] ?? { level: 1, xp: 0, kills: 0 }, xp = i.me.stats.xp, wxp = i.me.stats.weaponXp[wid] ?? 0;
     const pct = (v: number) => `${Math.min(100, Math.max(0, v * 100)).toFixed(1)}%`;
-    const bar = (base: number, now: number) => h('div', { class: 'xpb' }, h('b', { style: { width: pct(now) } }), h('i', { style: { width: pct(base) } }));
+    const progress = (what: string, level: number, base: number, add: number, now: ReturnType<typeof climb>) => h('div', {},
+      h('span', {}, `${what} ${now.level}`, now.level > level ? h('em', {}, 'Level up') : null), h('span', { class: 'v' }, gained(add)),
+      h('div', { class: 'xpb' }, h('b', { style: { width: pct(now.need ? now.xp / now.need : 1) } }), h('i', { style: { width: pct(now.level > level || !now.need ? 0 : base / now.need) } })));
 
     this.el.replaceChildren(
       h('div', { class: 'd-tip' }, h('b', {}, t.k), h('span', {}, t.m)),
@@ -87,8 +87,8 @@ export class DeathScreen {
             k ? h('span', { class: 'f' }, 'Dealt ', h('b', {}, String(Math.round(i.dealt?.dmg ?? 0))), i.dealt ? ` in ${i.dealt.hits} hit${i.dealt.hits === 1 ? '' : 's'}` : '') : null,
             ...others.map((d) => h('span', { class: 'o' }, `${d.name} `, h('b', {}, String(Math.round(d.dmg))))))),
         h('div', { class: 'd-pro' },
-          h('div', {}, h('span', {}, `Level ${p.level}`), h('span', { class: 'v' }, gained(i.matchXp)), bar(p.xp / need, (p.xp + i.matchXp) / need)),
-          h('div', {}, h('span', {}, `${WEAPONS[wid]?.name ?? wid} mastery ${m.level}`), h('span', { class: 'v' }, gained(i.weaponXp[wid] ?? 0)), bar(m.xp / mNeed, (m.xp + (i.weaponXp[wid] ?? 0)) / mNeed))),
+          progress('Level', p.level, p.xp, xp, climb(p.level, p.xp, xp)),
+          progress(`${WEAPONS[wid]?.name ?? wid} mastery`, m.level, m.xp, wxp, climb(m.level, m.xp, wxp, masteryXpForLevel, MAX_MASTERY))),
         h('div', { class: 'd-re' }, this.label, this.left, h('div', { class: 'reb' }, this.fill))));
     this.el.style.display = '';
   }

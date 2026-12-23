@@ -65,8 +65,8 @@ Online progression is currently applied to the local profile (see SECURITY.md §
   tip — no long kill-cams.
 - "Second wind": after a tough life (several deaths without a kill) the next kill pays double.
 - Comeback / payback / avenger medals turn frustration into a goal.
-- End screen always shows progress and the nearest next unlock, even on a 0-kill loss
-  ("Rough match — XP and credits still count").
+- The results always show what was good, every reward and the nearest next unlock, even on a 0-kill loss; the second
+  and third place without teams are a podium, not a defeat (see MENU_AND_RESULTS.md).
 
 ## 9. Factions & operations ✅ (see FACTIONS_AND_OPERATIONS_BIBLE.md)
 Nine fictional factions; six operations pair two of them on a map+weather variant with a
@@ -75,7 +75,7 @@ briefing. The scenario director rotates the featured operation weekly (`weekSeed
 ## 10. UI/UX ✅
 Main menu (Play, Gunsmith, Operators, Challenges, Armory, Career, Settings) over a live 3D
 lobby scene; HUD (score bar, minimap with zone names, health, ammo, kill feed, medal toasts,
-hit markers, net stats online); pause, death and end screens; first-run welcome with callsign.
+hit markers, net stats online); pause and death screens, results; first-run welcome with callsign.
 Touch controls (stick + buttons, size slider) on touch devices. Accessibility: colour-blind
 team colours, reduced motion, camera shake slider, HUD scale, crosshair colour, toggle ADS/crouch.
 

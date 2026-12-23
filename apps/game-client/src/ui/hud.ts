@@ -207,6 +207,11 @@ export class Hud {
     return this.col;
   }
 
+  /** The match is over: everything on the glass fades. */
+  leave(): void {
+    this.el.classList.add('over');
+  }
+
   setVisible(v: boolean): void {
     this.el.style.display = v ? '' : 'none';
   }

@@ -5,7 +5,7 @@ import './hud/screens.css';
 
 const TABS = [['controls', 'Controls'], ['hud', 'HUD'], ['gameplay', 'Gameplay'], ['audio', 'Audio'], ['access', 'Accessibility']] as const;
 
-/** In-match pause overlay. Offline matches freeze; online matches keep running. */
+/** In-match pause overlay. Offline matches freeze; online matches keep running; training ends here and nowhere else. */
 export class PauseMenu {
   readonly el: HTMLElement;
   private tab: string = 'controls';
@@ -14,7 +14,7 @@ export class PauseMenu {
   constructor(
     private root: HTMLElement,
     private settings: Settings,
-    online: boolean,
+    kind: 'online' | 'offline' | 'training',
     /** Mode and operation, under the title. */
     where: string,
     private actions: { resume: () => void; leave: () => void; changed: (s: Settings, k: keyof Settings) => void },
@@ -33,17 +33,18 @@ export class PauseMenu {
       tabs.appendChild(b);
     }
     this.renderRows();
+    const online = kind === 'online', training = kind === 'training';
     const resume = h('button', { class: 'btn primary', onclick: () => this.actions.resume() }, 'Resume');
     const leave = h('button', {
       class: 'btn',
-      onclick: () => this.root.appendChild(modal('Leave the match?', [h('div', { class: 'muted' }, online ? 'You leave the server. An unfinished match does not count towards your progress.' : 'An unfinished match does not count towards your progress.')], [
+      onclick: () => (training ? this.actions.leave() : this.root.appendChild(modal('Leave the match?', [h('div', { class: 'muted' }, online ? 'You leave the server. An unfinished match does not count towards your progress.' : 'An unfinished match does not count towards your progress.')], [
         ['Stay', () => true],
         ['Leave', () => {
           this.actions.leave();
           return true;
         }, true],
-      ])),
-    }, 'Leave match');
+      ]))),
+    }, training ? 'End training' : 'Leave match');
     this.el = h('div', { class: 'pause' }, h('div', { class: 'p-box' },
       h('div', { class: 'p-side' },
         h('h2', {}, online ? 'Menu' : 'Paused'),

@@ -24,7 +24,7 @@ import {
 } from './babylon';
 import { worldPlugin } from './world/worldLight';
 import { carryLight, worldLight } from './world/worldLight';
-import { FACTIONS, hashString, PRONE_BOXES, rng, type FactionDef } from '@frontline/game-core';
+import { FACTIONS, hashString, PRONE_BOXES, rng, WEAPONS, type FactionDef } from '@frontline/game-core';
 import { tintCopies, type Templates, type WeaponTemplate } from './assets';
 import { copyMaterial } from './copyMaterial';
 import { GEAR_MODEL } from './gearFx';
@@ -231,6 +231,8 @@ export class CharacterFactory {
   readonly handCal: { R: Quaternion; L: Quaternion };
   /** inverse of the left hand's (knuckle direction, palm normal) frame in hand-bone space */
   readonly supportFrame: Quaternion;
+  /** the middle of what the closed hand holds, from the wrist, in hand-bone space */
+  readonly grasp: { R: Vector3; L: Vector3 };
   readonly armLen: { a: number; b: number };
   readonly clips: Record<LocoKey, SkinClip | null>;
   /** debug: barrel direction measured in the calibration pose */
@@ -278,6 +280,16 @@ export class CharacterFactory {
       return Quaternion.Inverse(wf).multiply(W[b[`hand_${side}`]!]!);
     };
     this.handCal = { R: cal('r'), L: cal('l') };
+    // the joints of the curled fingers lie in a ring around whatever is in the hand
+    const held = (side: 'l' | 'r', at: { W: Quaternion[]; WP: Vector3[] }): Vector3 => {
+      const js = ['middle', 'ring'].flatMap((g) => [1, 2, 3].map((k) => b[`${g}_0${k}_${side}`])).filter((i): i is number => i !== undefined), c = Vector3.Zero();
+      for (const i of js) c.addInPlace(at.WP[i]!);
+      const h = b[`hand_${side}`]!;
+      return js.length ? c.scaleInPlace(1 / js.length).subtract(at.WP[h]!).applyRotationQuaternion(Quaternion.Inverse(at.W[h]!)) : c;
+    };
+    const closed = src.restRot.map((q) => q.clone());
+    for (const [i, q] of this.fingers) if (/_l$/.test(src.names[i]!)) closed[i] = q;
+    this.grasp = { R: held('r', { W, WP }), L: held('l', fkStatic(src, closed, src.restPos)) };
     const rest = fkStatic(src, src.restRot, src.restPos);
     const restW = rest.WP;
     {
@@ -403,6 +415,8 @@ export interface RigState {
   swapT: number;
   /** Grenade or item in the hand (see viewmodel.ts HoldState). */
   hold?: HoldState | null;
+  /** 0..1: nothing to shoot at; the weapon is carried low across the body, muzzle to the ground. */
+  carry?: number;
 }
 
 interface RagdollPart {
@@ -924,6 +938,15 @@ export class CharacterRig {
     Quaternion.RotationYawPitchRoll(s.yaw, s.pitch, 0).toRotationMatrix(adsRot);
     const adsA = eye.add(fwd.scale(0.16)).add(Vector3.TransformNormal(sightToGrip, adsRot));
     const anchor = Vector3.Lerp(hip, adsA, s.ads);
+    if (s.carry) {
+      // in front of the vest: stock beside the shoulder, the barrel across the body and down; a pistol with both hands before the belt
+      const k = s.carry, pistol = WEAPONS[t.id]?.class === 'PISTOL', ahead = new Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw));
+      const at = shR.add(ahead.scale(pistol ? 0.3 : 0.29)).addInPlaceFromFloats(0, pistol ? -0.4 : -0.29, 0).addInPlace(right.scale(pistol ? -0.17 : -0.09));
+      Vector3.LerpToRef(anchor, at, k, anchor);
+      wPitch += ((pistol ? 1.0 : 0.52) - wPitch) * k;
+      wYaw -= (pistol ? 0.12 : 1.04) * k;
+      wRoll += (pistol ? 0 : 0.22) * k;
+    }
     if (s.sprinting) {
       wPitch += 0.65;
       wYaw -= 0.55;
@@ -982,14 +1005,16 @@ export class CharacterRig {
       const at = this.holdHand(this.lastHold, shR, fwd, up, right, head);
       const hand = Vector3.Lerp(gripR, at.p, hk);
       const hf = frame(this.toArmDir(at.f), this.toArmDir(at.u), new Quaternion());
-      this.solveArm('r', this.toArm(hand), upA, rightA, Quaternion.Slerp(wFrame, hf, hk).multiply(f.handCal.R));
+      const turn = Quaternion.Slerp(wFrame, hf, hk).multiply(f.handCal.R);
+      this.solveArm('r', this.toArm(hand).subtractInPlace(f.grasp.R.applyRotationQuaternion(turn).scaleInPlace(1 - hk)), upA, rightA, turn);
       // the bone ends at the wrist; the palm is a hand's length further on
       const wrist = this.boneWorld('hand_r');
       const palm = wrist.add(wrist.subtract(this.boneWorld('lowerarm_r')).normalize().scaleInPlace(0.085));
       this.showHeld(this.lastHold, palm, at.f, at.u, hk);
     } else {
       this.showHeld(null);
-      this.solveArm('r', this.toArm(gripR), upA, rightA, wFrame.multiply(f.handCal.R));
+      const turn = wFrame.multiply(f.handCal.R);
+      this.solveArm('r', this.toArm(gripR).subtractInPlace(f.grasp.R.applyRotationQuaternion(turn)), upA, rightA, turn);
     }
     // support hand: handguard on the palm, knuckles forward and to the right, fingers wrapping over
     const wfA = this.toArmDir(Vector3.TransformNormal(Vector3.Forward(), rot));
@@ -997,7 +1022,8 @@ export class CharacterRig {
     const wrA = this.toArmDir(Vector3.TransformNormal(Vector3.Right(), rot));
     const knuckles = wfA.scale(0.72).add(wrA.scale(0.62)).add(wuA.scale(0.1));
     const palm = wuA.scale(0.9).add(wrA.scale(0.35));
-    this.solveArm('l', this.toArm(gripL), upA, rightA, frame(knuckles, palm, new Quaternion()).multiply(f.supportFrame));
+    const turnL = frame(knuckles, palm, new Quaternion()).multiply(f.supportFrame);
+    this.solveArm('l', this.toArm(gripL).subtractInPlace(f.grasp.L.applyRotationQuaternion(turnL)), upA, rightA, turnL);
     for (const [i, q] of f.fingers) this.L[i]!.copyFrom(q);
     this.fk(Math.min(B.hand_l ?? 0, B.hand_r ?? 0));
   }

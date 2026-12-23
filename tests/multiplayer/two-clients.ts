@@ -7,11 +7,12 @@
  * Checks: matchmaking into one room, welcome/roster, bot fill, authoritative movement
  * from inputs, input acks, cross-client events (shots/hits), speed-hack budget,
  * malformed input rejection, ping/pong, entering only with the map loaded, a broken line
- * that is mended, leave + bot refill.
+ * that is mended, leave + bot refill, and on a second server with short matches: the account of
+ * the match that everyone gets at its end, also someone whose line was dead just then.
  */
 import { spawn } from 'node:child_process';
 import { Client, type Room } from '@colyseus/sdk';
-import { Btn, encodeInput, PROTOCOL_VERSION, type NetRoster, type NetSnapshot, type NetWelcome } from '../../packages/game-core/src/index.ts';
+import { applyMatch, Btn, encodeInput, newProfile, PROTOCOL_VERSION, type NetResult, type NetRoster, type NetSnapshot, type NetWelcome } from '../../packages/game-core/src/index.ts';
 
 const PORT = 2599;
 const URL = `ws://127.0.0.1:${PORT}`;
@@ -32,8 +33,8 @@ interface Peer {
   seq: number;
 }
 
-async function join(name: string, extra: Record<string, unknown> = {}): Promise<Peer> {
-  const c = new Client(URL);
+async function join(name: string, extra: Record<string, unknown> = {}, url = URL): Promise<Peer> {
+  const c = new Client(url);
   const room = await c.joinOrCreate('frontline', { mode: 'tdm', name, primary: 'kv7', secondary: 'p9', loadouts: { kv7: { optic: 'reddot', muzzle: 'not-a-real-attachment' } }, protocol: PROTOCOL_VERSION, ...extra });
   const peer = { name, room, roster: null, snaps: [], pong: 0, seq: 0 } as unknown as Peer;
   room.onMessage('snap', (s: NetSnapshot) => peer.snaps.push(s));
@@ -50,19 +51,80 @@ async function join(name: string, extra: Record<string, unknown> = {}): Promise<
   return peer;
 }
 
+/** Starts the real server as its own process and waits until it listens. */
+async function serve(port: number, env: Record<string, string> = {}): Promise<{ stop: () => void; log: () => string }> {
+  const server = spawn(process.execPath, ['--import', 'tsx', 'apps/game-server/src/index.ts'], { env: { ...process.env, PORT: String(port), SERVER_NAME: 'mp-test', ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+  let log = '';
+  server.stdout.on('data', (d) => (log += d));
+  server.stderr.on('data', (d) => (log += d));
+  for (let i = 0; i < 100 && !log.includes('listening'); i++) await sleep(200);
+  return { stop: () => void server.kill('SIGTERM'), log: () => log };
+}
+
+/** A match of 14 seconds: what each player gets at its end, and that it can be booked once only. */
+async function theEnd(): Promise<void> {
+  const url = `ws://127.0.0.1:${PORT + 1}`, server = await serve(PORT + 1, { MATCH_SECONDS: '14' });
+  try {
+    const listen = (p: Peer) => {
+      const got: { r: NetResult; at: number }[] = [], welcomes: { w: NetWelcome; at: number }[] = [];
+      p.room.onMessage('result', (r: NetResult) => got.push({ r, at: Date.now() }));
+      p.room.onMessage('welcome', (w: NetWelcome) => welcomes.push({ w, at: Date.now() }));
+      return { got, welcomes };
+    };
+    const a = await join('Alpha', {}, url), b = await join('Bravo', {}, url), la = listen(a), lb = listen(b);
+    for (let i = 0; i < 40 && !(me(a)?.al && me(b)?.al); i++) await sleep(100);
+    // Bravo's line dies shortly before the end and comes back a while after it
+    const left = () => a.roster?.timeLeft ?? 99;
+    while (left() > 2.5) await sleep(50);
+    let back = 0;
+    Object.assign(b.room.reconnection, { minDelay: 4000, delay: 4000, maxDelay: 4000 });
+    b.room.onReconnect(() => {
+      back = Date.now();
+      b.room.send('ready', {});
+    });
+    void b.room.leave(false).catch(() => {});
+    for (let i = 0; i < 100 && !la.got.length; i++) await sleep(50);
+    const ended = Date.now(), ra = la.got[0]?.r, deaf = lb.got.length;
+    await sleep(300);
+    const row = (id: string) => a.roster?.players.find((p) => p.id === id);
+    const mine = row(a.welcome.you);
+    const agrees = (r: NetResult | undefined, x: typeof mine): boolean => !!r && !!x && r.stats.kills === x.kills && r.stats.deaths === x.deaths && r.stats.score === x.score && Math.round(r.stats.damage) === x.dmg;
+    const by = ra?.stats.xpBy, whole = by ? by.combat + by.medals + by.finish + by.win : -1;
+    check("at the end everyone gets the server's account of the match", la.got.length === 1 && !!a.roster?.ended && agrees(ra, mine) && by!.finish > 0 && whole === ra!.stats.xp && ra!.duration > 5 && ra!.duration <= 15, ra ? `${ra.outcome}, place ${ra.place}, ${ra.stats.xp} XP (${JSON.stringify(by)}), ${ra.duration.toFixed(1)} s` : 'nothing came');
+    const winner = a.roster?.winner ?? -9;
+    check('who won is the same for both sides', !!ra && ra.outcome === (winner < 0 ? 'draw' : winner === mine?.team ? 'win' : 'loss'), `winner ${winner}, team ${mine?.team}, ${ra?.outcome}`);
+    for (let i = 0; i < 160 && !(back && lb.got.length); i++) await sleep(50);
+    const rb = lb.got[0]?.r;
+    check('someone whose line was dead at the end gets it when it is back', deaf === 0 && back > ended && agrees(rb, row(b.welcome.you)) && rb!.id === `${b.room.roomId}.${b.welcome.seed}.${b.welcome.you}`, `back ${back ? ((back - ended) / 1000).toFixed(1) : '–'} s after the end, ${rb ? `${rb.outcome}, ${rb.stats.xp} XP` : 'nothing came'}`);
+
+    // both ask again, as after another break: the same account, and the profile takes it once
+    a.room.send('ready', {});
+    await sleep(400);
+    const p = newProfile('Alpha'), book = (r: NetResult) => applyMatch(p, { id: r.id, mode: 'tdm', map: a.welcome.map, operation: a.welcome.operation, faction: 'pmpd', outcome: r.outcome, stats: r.stats, duration: r.duration, place: r.place });
+    const first = book(la.got[0]!.r), xp = p.totalXp, again = la.got[1] ? book(la.got[1].r) : undefined;
+    check('the same match cannot be booked twice', !!first && la.got.length === 2 && la.got[1]!.r.id === la.got[0]!.r.id && again === null && p.totalXp === xp && xp === first.xpGained, `${xp} XP once`);
+
+    // the next match on the same server is another one
+    const seeds = () => la.welcomes[la.welcomes.length - 1]?.w.seed;
+    for (let i = 0; i < 300 && (seeds() === undefined || seeds() === a.welcome.seed); i++) await sleep(50);
+    check('a new match follows on the same server', seeds() !== undefined && seeds() !== a.welcome.seed && !a.roster?.ended, `${((Date.now() - ended) / 1000).toFixed(1)} s after the end`);
+    await a.room.leave(true);
+    await b.room.leave(true);
+  } finally {
+    server.stop();
+  }
+}
+
 function me(p: Peer) {
   const s = p.snaps[p.snaps.length - 1];
   return s?.players.find((x) => x.id === p.welcome.you);
 }
 
 async function main(): Promise<void> {
-  const server = spawn(process.execPath, ['--import', 'tsx', 'apps/game-server/src/index.ts'], { env: { ...process.env, PORT: String(PORT), SERVER_NAME: 'mp-test' }, stdio: ['ignore', 'pipe', 'pipe'] });
-  let serverLog = '';
-  server.stdout.on('data', (d) => (serverLog += d));
-  server.stderr.on('data', (d) => (serverLog += d));
+  const server = await serve(PORT);
   try {
-    for (let i = 0; i < 100 && !serverLog.includes('listening'); i++) await sleep(200);
-    check('server starts', serverLog.includes('listening'), serverLog.split('\n').find((l) => l.includes('listening')) ?? serverLog.slice(-300));
+    const log = server.log();
+    check('server starts', log.includes('listening'), log.split('\n').find((l) => l.includes('listening')) ?? log.slice(-300));
 
     const a = await join('Alpha');
     const b = await join('Bravo');
@@ -201,10 +263,11 @@ async function main(): Promise<void> {
     const after = a.roster?.players ?? [];
     check('leave: humans removed, bots refill', after.filter((p) => !p.bot).length === 1 && after.length === 8, `humans=${after.filter((p) => !p.bot).length} total=${after.length}`);
     await a.room.leave(true);
+    await theEnd();
   } catch (e) {
     check('unexpected error', false, e instanceof Error ? e.stack ?? e.message : String(e));
   } finally {
-    server.kill('SIGTERM');
+    server.stop();
   }
   const failed = results.filter((r) => !r.ok).length;
   console.log(`\n${results.length - failed}/${results.length} multiplayer checks passed`);

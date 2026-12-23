@@ -1,0 +1,49 @@
+/* The moment a match is decided (moment.ts), over the still picture of it. */
+.moment { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; font-family: var(--hf); font-weight: 600; color: var(--h-text); font-variant-numeric: tabular-nums; }
+.moment > * { grid-area: 1 / 1; }
+.mo-shade, .mo-dark { position: absolute; inset: 0; }
+.mo-dark { background: #07090c; opacity: 0; }
+.mo-box { position: relative; display: grid; justify-items: center; gap: calc(var(--u) * 9); padding: 0 calc(16px + var(--safe-r)) 0 calc(16px + var(--safe-l)); text-align: center; }
+/* the word comes up out of nothing: the room under it is for the tail of the y */
+.mo-out { overflow: hidden; margin-bottom: calc(var(--u) * -14); padding: 0 calc(var(--u) * 20) calc(var(--u) * 14); } .mo-out b { display: block; font-size: calc(var(--u) * 108); line-height: 1; font-weight: 700; white-space: nowrap; }
+.mo-where { font-size: calc(var(--u) * 15); color: rgba(238, 242, 245, .8); }
+.mo-line { display: flex; gap: .7em; margin-top: calc(var(--u) * 5); max-width: 90vw; font-size: calc(var(--u) * 14); color: rgba(238, 242, 245, .86); } .mo-line b { flex: none; color: var(--h-friend); font-weight: 700; }
+.moment .r-score { margin-top: calc(var(--u) * 6); }
+
+/* won: the slash of the name cuts through the picture and opens a dark band behind the word */
+.won .mo-shade { background: linear-gradient(180deg, rgba(14, 9, 5, .2), rgba(14, 9, 5, .55)); animation: mo-in .5s linear both; }
+.won .mo-band { position: absolute; left: -20%; right: -20%; top: 50%; height: calc(var(--u) * 264); margin-top: calc(var(--u) * -132); background: linear-gradient(90deg, rgba(8, 10, 13, .2), rgba(8, 10, 13, .9) 22%, rgba(8, 10, 13, .9) 78%, rgba(8, 10, 13, .2)); animation: mo-band .5s var(--ease) .1s both; }
+.won .mo-band::before, .won .mo-band::after { content: ''; position: absolute; left: 0; right: 0; height: calc(var(--u) * 2); background: linear-gradient(90deg, var(--h-accent) 30%, transparent 82%); transform-origin: 0 50%; animation: mo-edge .9s var(--ease) .3s both; }
+.won .mo-band::before { top: 0; } .won .mo-band::after { bottom: 0; background: linear-gradient(270deg, var(--h-accent) 30%, transparent 82%); transform-origin: 100% 50%; }
+.won .mo-cut { position: absolute; top: -10%; bottom: -10%; left: 0; width: calc(var(--u) * 26); background: var(--h-accent); transform: skewX(var(--h-slant)); animation: mo-cut .62s cubic-bezier(.5, 0, .2, 1) both; }
+.won .mo-out b { color: #fff; animation: mo-rise .5s var(--ease) .32s both; }
+.won .mo-out b::before { content: ''; display: inline-block; width: .15em; height: .72em; margin-right: .2em; background: var(--h-accent); transform: skewX(var(--h-slant)); }
+.won .mo-where { animation: mo-in .3s linear .55s both; } .won .r-score { animation: mo-up .4s var(--ease) .6s both; } .won .mo-line { animation: mo-in .4s linear 1.15s both; }
+@keyframes mo-band { from { transform: scaleY(0); } }
+@keyframes mo-edge { from { transform: scaleX(0); } }
+@keyframes mo-cut { from { transform: translateX(-30vw) skewX(var(--h-slant)); } to { transform: translateX(130vw) skewX(var(--h-slant)); } }
+@keyframes mo-rise { from { transform: translateY(105%); } }
+@keyframes mo-up { from { opacity: 0; transform: translateY(calc(var(--u) * 12)); } }
+@keyframes mo-in { from { opacity: 0; } }
+
+/* lost: the colour goes out of the picture, a line is drawn under it, the word comes slowly */
+.lost .mo-shade, .even .mo-shade { background: linear-gradient(180deg, rgba(7, 10, 14, .5), rgba(7, 10, 14, .74) 45%, rgba(7, 10, 14, .86)); animation: mo-in 1.2s ease-out both; }
+.lost .mo-out b, .even .mo-out b { color: #dfe6ec; font-size: calc(var(--u) * 66); animation: mo-slow 1.1s ease-out .25s both; }
+.lost .mo-out, .even .mo-out { position: relative; margin: 0; padding: 0 .12em calc(var(--u) * 15); }
+.lost .mo-out::after, .even .mo-out::after { content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 3); height: calc(var(--u) * 2.5); background: var(--h-steel); transform: skewX(var(--h-slant)); animation: mo-draw .9s var(--ease) .1s both; }
+.even .mo-out::after { background: linear-gradient(90deg, var(--h-friend) 49%, transparent 49%, transparent 51%, var(--h-enemy) 51%); }
+.lost :is(.mo-where, .r-score), .even :is(.mo-where, .r-score) { animation: mo-in .6s linear .8s both; } .lost .mo-line, .even .mo-line { animation: mo-in .6s linear 1.2s both; }
+@keyframes mo-slow { from { opacity: 0; letter-spacing: .06em; } }
+@keyframes mo-draw { from { transform: skewX(var(--h-slant)) scaleX(0); } }
+
+/* the end of it: dark */
+.moment.out .mo-dark { opacity: 1; transition: opacity .4s linear; }
+
+/* the picture itself: it is not drawn any more, only shown differently */
+#render.mo-still { transform: scale(1.05); transition: transform 3.6s linear, filter 1.4s ease-out; will-change: transform, filter; }
+#render.mo-warm { filter: saturate(1.06) contrast(1.04); } #render.mo-cold { filter: saturate(.22) brightness(.86); }
+
+/* upright phones: the word has to fit across */
+@media (max-aspect-ratio: 1/1) { .mo-out b { font-size: calc(var(--u) * 60) !important; } .mo-line { flex-direction: column; gap: .2em; } .won .mo-band { height: calc(var(--u) * 256); margin-top: calc(var(--u) * -128); } }
+@media (prefers-reduced-motion: reduce) { .moment * { animation-name: mo-in !important; } .won .mo-cut { display: none; } .won .mo-band, .won .mo-shade { opacity: 1; } #render.mo-still { transform: none; transition: filter .3s; } }
+.reduce-motion .moment * { animation-name: mo-in !important; } .reduce-motion .won .mo-cut { display: none; } .reduce-motion #render.mo-still { transform: none; transition: filter .3s; }

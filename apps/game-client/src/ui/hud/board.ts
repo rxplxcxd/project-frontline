@@ -1,6 +1,14 @@
-import { FACTIONS, type PlayerState } from '@frontline/game-core';
+import { FACTIONS, type PlayerState, type PlayerStats } from '@frontline/game-core';
 import { fmtTime, h } from '../dom';
+import { nf } from '../count';
 import { icon } from '../icons';
+
+/** What a line of the standings shows of a player; of a finished match this is all that is left. */
+export interface BoardRow extends Pick<PlayerState, 'id' | 'name' | 'isBot'> {
+  alive?: boolean;
+  bounty?: boolean;
+  stats: Pick<PlayerStats, 'kills' | 'deaths' | 'assists' | 'score' | 'damage'>;
+}
 
 export interface BoardData {
   mode: string;
@@ -24,17 +32,18 @@ function pingEl(ms: number | null, bot: boolean): HTMLElement {
   return h('span', { class: `pg q${q}` }, h('i'), h('i'), h('i'), h('b', {}, String(Math.round(ms))));
 }
 
-export function standings(rows: PlayerState[], d: Pick<BoardData, 'myId' | 'ping'> & { best?: string }, side: 'f' | 'e' | 'n', from = 0): HTMLElement {
-  const t = h('table', {}, h('thead', {}, h('tr', {}, h('th', { class: 'rk' }, '#'), h('th', { class: 'nm' }, 'Player'), h('th', {}, 'K'), h('th', {}, 'D'), h('th', {}, 'A'), h('th', { class: 'sc' }, 'Score'), h('th', { class: 'pi' }, 'Ping'))));
+/** `ping` null: the match is over, and what everyone did in damage says more than their line. */
+export function standings(rows: BoardRow[], d: { myId: string; best?: string; ping: BoardData['ping'] | null }, side: 'f' | 'e' | 'n', from = 0): HTMLElement {
+  const last = d.ping ? h('th', { class: 'pi' }, 'Ping') : h('th', { class: 'dm' }, 'Damage');
+  const t = h('table', {}, h('thead', {}, h('tr', {}, h('th', { class: 'rk' }, '#'), h('th', { class: 'nm' }, 'Player'), h('th', {}, 'K'), h('th', {}, 'D'), h('th', {}, 'A'), ...(d.ping ? [h('th', { class: 'sc' }, 'Score'), last] : [last, h('th', { class: 'sc' }, 'Score')]))));
   const body = h('tbody');
   rows.forEach((p, i) => {
-    const me = p.id === d.myId;
-    body.appendChild(h('tr', { class: (me ? 'me ' : '') + (p.alive ? '' : 'dead ') + side },
+    const me = p.id === d.myId, dead = p.alive === false, sc = h('td', { class: 'sc' }, nf(p.stats.score));
+    body.appendChild(h('tr', { class: (me ? 'me ' : '') + (dead ? 'dead ' : '') + side },
       h('td', { class: 'rk' }, String(from + i + 1)),
-      h('td', { class: 'nm' }, h('span', { class: 'n' }, p.name), d.best === p.id ? icon('trophy', 'ico bst') : null, p.alive ? null : icon('k-skull', 'ico dd'), p.bounty ? h('span', { class: 'bty' }, 'BOUNTY') : null),
+      h('td', { class: 'nm' }, h('span', { class: 'n' }, p.name), d.best === p.id ? icon('trophy', 'ico bst') : null, dead ? icon('k-skull', 'ico dd') : null, p.bounty ? h('span', { class: 'bty' }, 'BOUNTY') : null),
       h('td', {}, String(p.stats.kills)), h('td', {}, String(p.stats.deaths)), h('td', {}, String(p.stats.assists)),
-      h('td', { class: 'sc' }, String(p.stats.score)),
-      h('td', { class: 'pi' }, pingEl(d.ping(p.id), p.isBot))));
+      ...(d.ping ? [sc, h('td', { class: 'pi' }, pingEl(d.ping(p.id), p.isBot))] : [h('td', { class: 'dm' }, nf(p.stats.damage)), sc])));
   });
   t.appendChild(body);
   return t;

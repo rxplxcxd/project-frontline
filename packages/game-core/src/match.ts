@@ -68,6 +68,12 @@ export interface WeaponState {
   triggerHeld: boolean;
 }
 
+/** What experience was given for. */
+export type XpSource = 'combat' | 'medals' | 'finish' | 'win';
+
+/** How a match ended for one player; `podium`: among the first of a match without teams, which counts as a win. */
+export type Outcome = 'win' | 'podium' | 'draw' | 'loss';
+
 export interface PlayerStats {
   kills: number;
   deaths: number;
@@ -86,6 +92,57 @@ export interface PlayerStats {
   xp: number;
   captures: number;
   confirms: number;
+  /** The same experience by what it was given for, and by weapon; the parts add up to `xp`. */
+  xpBy: Record<XpSource, number>;
+  weaponXp: Record<string, number>;
+  /** Kills by cause: a weapon's id, 'frag', 'melee', 'barrel' … */
+  weaponKills: Record<string, number>;
+}
+
+export const newStats = (): PlayerStats => ({
+  kills: 0, deaths: 0, assists: 0, score: 0, streak: 0, bestStreak: 0, headshots: 0, shots: 0, hits: 0, damage: 0, deathsSinceKill: 0, longest: 0, slideKills: 0, medals: {}, xp: 0, captures: 0, confirms: 0,
+  xpBy: { combat: 0, medals: 0, finish: 0, win: 0 }, weaponXp: {}, weaponKills: {},
+});
+
+const add = (m: Record<string, number>, k: string, n: number): void => {
+  m[k] = (m[k] ?? 0) + n;
+};
+
+/** Books experience on the match. What the end of it brings goes to the weapon that did most of the work, not to the one that happens to be in the hand. */
+export function tallyXp(st: PlayerStats, amount: number, src: XpSource, inHand: string | undefined): void {
+  if (!amount) return;
+  st.xp += amount;
+  st.xpBy[src] += amount;
+  const most = Object.entries(st.weaponXp).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const gun = src === 'finish' || src === 'win' ? most ?? inHand : inHand;
+  if (gun) add(st.weaponXp, gun, amount);
+}
+
+export function tallyKill(st: PlayerStats, weapon: string, hs: boolean, dist: number): void {
+  st.streak++;
+  st.bestStreak = Math.max(st.bestStreak, st.streak);
+  if (hs) st.headshots++;
+  st.longest = Math.max(st.longest, dist);
+  add(st.weaponKills, weapon, 1);
+}
+
+/** How many of a match without teams stand on the podium: three, but never more than half of them. */
+export const podium = (players: number): number => Math.max(1, Math.min(3, Math.floor(players / 2)));
+
+/** The result for one player; `place` 1 is the best. */
+export function outcomeOf(teams: boolean, winner: number, team: number, place: number, players: number): Outcome {
+  if (teams) return winner < 0 ? 'draw' : winner === team ? 'win' : 'loss';
+  return place === 1 ? 'win' : place <= podium(players) ? 'podium' : 'loss';
+}
+
+/** What a match came to for one player. */
+export interface PlayerResult {
+  outcome: Outcome;
+  stats: PlayerStats;
+  /** 1 = first of all. */
+  place: number;
+  /** Seconds from the moment the player first stood in the match to its end. */
+  duration: number;
 }
 
 export interface PlayerState {
@@ -129,6 +186,8 @@ export interface PlayerState {
   /** Grenades, medicine, plates and their timers (see gear.ts). */
   gear: GearState;
   kit: KitId;
+  /** Match time at which this player first stood in it; -1 before that. */
+  since: number;
 }
 
 export interface KcTag {
@@ -155,7 +214,8 @@ export type GameEvent =
   | { t: 'spawn'; id: string }
   | { t: 'reload'; id: string }
   | { t: 'empty'; id: string }
-  | { t: 'xp'; id: string; amount: number; reason: string }
+  /** `medal`: which one it was for. */
+  | { t: 'xp'; id: string; amount: number; reason: string; src: XpSource; medal?: string }
   /** `ls`: landing speed (m/s) when `ev` has MoveEvent.Land; later ticks reset the state's own value. */
   | { t: 'move'; id: string; ev: number; ls?: number }
   | { t: 'tag'; tag: KcTag }
@@ -244,6 +304,7 @@ export class Match {
   ended = false;
   winner = -1;
   winnerId: string | null = null;
+  private endedAt = 0;
   tags: KcTag[] = [];
   points: CapturePointState[] = [];
   /** Recent gunshots bots can hear. */
@@ -352,7 +413,7 @@ export class Match {
       equipEnd: 0,
       sprintEnd: -10,
       adsT: 0,
-      stats: { kills: 0, deaths: 0, assists: 0, score: 0, streak: 0, bestStreak: 0, headshots: 0, shots: 0, hits: 0, damage: 0, deathsSinceKill: 0, longest: 0, slideKills: 0, medals: {}, xp: 0, captures: 0, confirms: 0 },
+      stats: newStats(),
       damageLog: [],
       lastDamageTime: -10,
       lastKiller: null,
@@ -368,6 +429,7 @@ export class Match {
       meleeHeld: false,
       gear: newGear(o.kit),
       kit: o.kit ?? 'assault',
+      since: -1,
     };
     this.players.set(p.id, p);
     if (p.isBot) this.bots.set(p.id, new BotBrain(p.id, p.difficulty ?? this.cfg.botDifficulty, hashString(p.id) ^ this.cfg.seed));
@@ -449,6 +511,7 @@ export class Match {
   }
 
   private spawn(p: PlayerState): void {
+    if (p.since < 0) p.since = this.time;
     const s = this.chooseSpawn(p);
     p.move = createMoveState(s.pos);
     p.move.onGround = true;
@@ -792,10 +855,7 @@ export class Match {
     const assists: string[] = [];
     if (k && k.id !== v.id) {
       k.stats.kills++;
-      k.stats.streak++;
-      k.stats.bestStreak = Math.max(k.stats.bestStreak, k.stats.streak);
-      if (hs) k.stats.headshots++;
-      k.stats.longest = Math.max(k.stats.longest, dist);
+      tallyKill(k.stats, weapon, hs, dist);
       if (this.time - k.lastKillTime < MULTI_WINDOW) k.multi++;
       else k.multi = 1;
       k.lastKillTime = this.time;
@@ -887,18 +947,19 @@ export class Match {
     this.events.push({ t: 'kill', k: k?.id ?? '', v: v.id, w: weapon, hs, dist, assists, medals, pos: { ...v.move.pos } });
   }
 
-  grantXp(p: PlayerState, amount: number, reason: string): void {
+  grantXp(p: PlayerState, amount: number, reason: string, src: XpSource = 'combat', medal?: string): void {
     const a = Math.round(amount * this.mode.xpMult);
-    p.stats.xp += a;
-    p.stats.score += a;
-    this.events.push({ t: 'xp', id: p.id, amount: a, reason });
+    tallyXp(p.stats, a, src, p.weapons[p.current]?.id);
+    // the score is what a player did; what the end of the match adds is experience only, so the places stay as they are
+    if (src === 'combat' || src === 'medals') p.stats.score += a;
+    this.events.push({ t: 'xp', id: p.id, amount: a, reason, src, ...(medal ? { medal } : {}) });
   }
 
   awardMedal(p: PlayerState, id: string): void {
     const m = MEDALS[id];
     if (!m) return;
     p.stats.medals[id] = (p.stats.medals[id] ?? 0) + 1;
-    if (m.xp) this.grantXp(p, m.xp, m.name);
+    this.grantXp(p, m.xp, m.name, 'medals', id);
   }
 
   private tickMode(dt: number): void {
@@ -1002,20 +1063,27 @@ export class Match {
     }
     if (reason) {
       this.ended = true;
+      this.endedAt = this.time;
       this.winner = winner;
       this.winnerId = winnerId;
-      // completion + win XP
-      for (const p of this.players.values()) {
-        this.grantXp(p, 250, 'Match Complete');
-        const won = this.mode.teams ? p.team === winner : this.ranking().slice(0, 3).some((r) => r.id === p.id);
-        if (won) this.grantXp(p, 500, this.mode.teams ? 'Victory' : 'Podium');
-      }
+      this.ranking().forEach((p, i, all) => {
+        const how = outcomeOf(this.mode.teams, winner, p.team, i + 1, all.length);
+        this.grantXp(p, 250, 'Match Complete', 'finish');
+        if (how === 'win' || how === 'podium') this.grantXp(p, 500, how === 'win' ? 'Victory' : 'Podium', 'win');
+      });
       this.events.push({ t: 'end', winner, winnerId, reason });
     }
   }
 
   ranking(): PlayerState[] {
     return [...this.players.values()].sort((a, b) => (this.mode.id === 'ffa' ? b.stats.kills - a.stats.kills || b.stats.score - a.stats.score : b.stats.score - a.stats.score));
+  }
+
+  /** What the match came to for one player; null while it runs. */
+  result(id: string): PlayerResult | null {
+    const all = this.ranking(), i = all.findIndex((p) => p.id === id), p = all[i];
+    if (!p || !this.ended) return null;
+    return { outcome: outcomeOf(this.mode.teams, this.winner, p.team, i + 1, all.length), stats: p.stats, place: i + 1, duration: p.since < 0 ? 0 : this.endedAt - p.since };
   }
 
   /** An explosion at a place: what it does to people and to the map. */

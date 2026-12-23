@@ -775,6 +775,87 @@ def b_magazine():
     return mag
 
 
+# ---- what goes onto a weapon
+def fitting(part, file="kit", rot=(0, 0, 90), without=()):
+    """An attachment on its own; the muzzle end points to the right."""
+
+    def build():
+        plain = os.path.join(TMP, file + ".glb")
+        if not os.path.exists(plain):
+            subprocess.run(["node", os.path.join(ROOT, "tools/pack-glb.mjs"), "--unpack", f"{ASSETS}/weapons/{file}.glb", plain], check=True)
+        objs = load(plain)
+        root = next(o for o in objs if o.name.split(".")[0] == f"a_{part}")
+        keep = [root, *root.children_recursive]
+        for o in objs:
+            if o not in keep:
+                bpy.data.objects.remove(o)
+            elif o.type == "MESH" and any(w in o.name for w in without):
+                o.hide_render = True
+        turn(keep, rot)
+        return [o for o in keep if o.type == "MESH"]
+
+    return build
+
+
+def b_mag(kind):
+    """A curved steel magazine with pressed ribs, base plate and the top rounds: `ext` with room for more,
+    `fast` with a loop to pull at."""
+
+    def build():
+        long = kind == "ext"
+        size, w, rad = (3.5 if long else 2.3), 0.98, 5.2  # length along the curve, width, radius of the curve
+
+        def at(u, t):
+            """Spot on the magazine: u across (-0.5..0.5), t down along the curve."""
+            a = t / rad
+            r = rad - u * w
+            return (rad - r * math.cos(a), -r * math.sin(a))
+
+        def strip(name, u0, u1, t0, t1, depth, y, bevel, steps=22):
+            side = [at(u0, t0 + (t1 - t0) * i / steps) for i in range(steps + 1)]
+            other = [at(u1, t0 + (t1 - t0) * i / steps) for i in range(steps + 1)]
+            return slab(name, side + other[::-1], depth, bevel=bevel, loc=(0, y, 0))
+
+        o = [strip("body", -0.5, 0.5, 0, size, 0.44, 0, 0.05), strip("spine", -0.5, -0.34, 0.35, size - 0.05, 0.1, -0.06, 0.03)]
+        n = 6 if long else 4
+        for i in range(n):
+            t = 0.62 + (size - 1.0) * i / (n - 1)
+            o.append(strip(f"rib{i}", -0.2, 0.4, t - 0.065, t + 0.065, 0.12, -0.06, 0.03, 3))
+        o.append(strip("foot", -0.6, 0.6, size + 0.04, size + 0.3, 0.6, -0.08, 0.05, 4))
+        for i, (x, z) in enumerate(((0.0, 0.16), (0.07, 0.42))):
+            o.append(lathe(f"case{i}", [(0.13, 0), (0.15, 0.03), (0.14, 0.5), (0.09, 0.6), (0.09, 0.68)], loc=(x - 0.44, 0.22, z), rot=(0, 82, 0)))
+            o.append(lathe(f"tip{i}", [(0.082, 0.68), (0.08, 0.78), (0.05, 0.92), (0.01, 1.0)], loc=(x - 0.44, 0.22, z), rot=(0, 82, 0)))
+        if not long:
+            x, z = at(0, size + 0.3)
+            r = 0.42
+            bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=0.1, location=(x + 0.05, 0.2, z - r * 0.82), rotation=(math.radians(90), 0, 0))
+            t = bpy.context.object
+            t.data.materials.append(bpy.data.materials.new("loop"))
+            for f in t.data.polygons:
+                f.use_smooth = True
+            o.append(t)
+        turn(o, (0, 12, 0))
+        return o
+
+    return build
+
+
+def b_barrel(length):
+    """A barrel with its gas block and thread, lying down, muzzle to the right."""
+
+    def build():
+        k = length
+        o = [lathe("tube", [(0.17, 0), (0.17, 0.5), (0.13, 0.56), (0.13, k * 0.58), (0.105, k * 0.62), (0.105, k - 0.32)], rot=(0, 90, 0)),
+             lathe("nut", [(0.22, 0.0), (0.24, 0.03), (0.24, 0.3), (0.22, 0.33)], rot=(0, 90, 0)),
+             lathe("thread", [(0.085, k - 0.31), (0.09, k - 0.29), (0.09, k - 0.03), (0.075, k)], rot=(0, 90, 0)),
+             prim("cube", "gas", loc=(k * 0.6, 0, 0.07), scale=(0.2, 0.14, 0.17), bevel=0.03),
+             prim("cylinder", "pipe", loc=(k * 0.3, 0, 0.21), rot=(0, 90, 0), radius=0.035, depth=k * 0.56)]
+        turn(o, (0, -24, 0))
+        return o
+
+    return build
+
+
 # ---- the operator in the poses of the stance buttons
 def b_operator(action, frame, tweak=None, gun_at=None, body=(0, 0, 0), elbows=((-0.1, -0.5, -0.8), (0.0, 0.5, -0.9)), kit=("v_vest_plate", "v_helmet_ballistic", "v_backpack", "v_sleeve_long", "v_kneepad_L", "v_kneepad_R")):
     def build():
@@ -930,6 +1011,20 @@ RECIPES = {
     "c-tank": recipe(b_tank, square=True, line=12, step=0.05, crease=-0.2, cut=flame(0.5, 0.46, 0.3)),
     "c-vehicle": recipe(b_vehicle, square=True, inset=0.98, line=9, step=0.03, crease=0.2, add=both(flame(0.36, 0.27, 0.2), flame(0.57, 0.21, 0.32))),
     "c-debris": recipe(b_debris, square=True, line=12, step=0.05, crease=-0.2),
+    # attachments (results, gunsmith)
+    "x-reddot": recipe(fitting("reddot", rot=(0, 0, 128)), square=True, line=12, crease=0.1, step=0.05),
+    "x-holo": recipe(fitting("holo", rot=(0, 0, 128)), square=True, line=12, crease=0.1, step=0.05),
+    "x-ranger3x": recipe(fitting("ranger"), square=True, line=11, crease=0.0, step=0.04),
+    "x-comp": recipe(fitting("comp", rot=(0, 0, 66)), square=True, line=12, crease=0.0, step=0.05),
+    "x-flashhider": recipe(fitting("flash", rot=(0, 0, 66)), square=True, line=12, crease=0.0, step=0.05),
+    "x-suppressor": recipe(fitting("suppressor", rot=(0, 0, 74)), square=True, line=11, crease=0.0, step=0.05),
+    "x-vgrip": recipe(fitting("vgrip", "a_vgrip", rot=(0, 0, 112)), square=True, line=12, crease=0.0, step=0.05),
+    "x-agrip": recipe(fitting("agrip", "a_agrip", rot=(0, 0, 112)), square=True, line=12, crease=0.0, step=0.05),
+    "x-laser": recipe(fitting("laser", "a_laser", rot=(8, 0, 38), without=("beam",)), square=True, line=12, crease=0.3, step=0.02),
+    "x-longbarrel": recipe(b_barrel(4.4), square=True, line=10, crease=-0.2, step=0.05),
+    "x-shortbarrel": recipe(b_barrel(2.3), square=True, inset=0.8, line=12, crease=-0.2, step=0.05),
+    "x-extmag": recipe(b_mag("ext"), square=True, line=9, crease=0.0, step=0.02, specks=200),
+    "x-fastmag": recipe(b_mag("fast"), square=True, line=9, crease=0.0, step=0.02, specks=200),
     "a-fire": recipe(b_cartridge, square=True, line=13, step=0.06, crease=-0.2),
     "a-aim": flat(reticle),
     "a-melee": model("td_combat_knife", rot=(0, 0, 90), lean=-45, line=12, crease=-0.2),

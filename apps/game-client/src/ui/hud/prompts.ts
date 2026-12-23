@@ -62,3 +62,12 @@ export function promptKey(src: PromptSource): string {
 export function isPlayStation(id: string): boolean {
   return /playstation|dualshock|dualsense|054c/i.test(id);
 }
+
+/** Keys and controller buttons of the menus (`ui/focusNav.ts`): Enter/A, Escape/B, Q and E/shoulder buttons. */
+const NAV = { select: ['Enter', 0], back: ['Escape', 1], prev: ['KeyQ', 4], next: ['KeyE', 5] } as const;
+
+/** The prompt for a button of a menu; the styles show the one for the device used last (`html[data-nav]`). */
+export function navGlyph(what: keyof typeof NAV): HTMLElement {
+  const [key, pad] = NAV[what], g = (el: HTMLElement, cls: string) => (el.classList.add('ng', cls), el);
+  return h('span', { class: 'ngs', 'aria-hidden': 'true' }, g(keyGlyph(key), 'k'), g(padGlyph(pad), 'x'), g(padGlyph(pad, true), 'p'));
+}

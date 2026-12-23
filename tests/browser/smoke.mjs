@@ -148,19 +148,19 @@ try {
   await page.evaluate(() => window.__frontline.game.setPaused(false));
   await sleep(300);
 
-  // force end → end screen + progression persisted
+  // the clock runs out → its moment, the results, everything on the books (more in results.mjs)
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('frontline.profile.v2')).stats.matches);
   await page.evaluate(() => {
     const m = window.__frontline.game.session.match;
     m.timeLimit = m.time + 0.5;
   });
-  // 3.7 s of the match, a tenth of a second per frame at most
-  await page.waitForSelector('.endscreen', { timeout: 240000 });
+  // asked by the page itself: a picture takes long here, and the driver would wait for several of them
+  await page.waitForFunction(() => document.querySelector('.results'), null, { timeout: 240000 });
   await sleep(3500);
-  await shot('13-endscreen');
+  await shot('13-results');
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('frontline.profile.v2')).stats.matches);
-  check('end screen + match recorded in profile', after === before + 1, `${before} → ${after}`);
-  await page.click('.endscreen .btn:has-text("Main menu")');
+  check('results are shown and the match is in the profile', after === before + 1, `${before} → ${after}`);
+  await page.click('.results .btn:has-text("Main menu")');
   await sleep(1000);
   check('back to menu after match', (await page.$('.menu')) !== null);
 

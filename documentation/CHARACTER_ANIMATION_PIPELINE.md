@@ -67,7 +67,8 @@ death: Death01 clip, or Havok ragdoll (all six graphics profiles allow ragdolls)
 | Leg yaw | The clips only run forwards. The lower body turns up to ±1.25 rad toward the movement direction; beyond 112° (90° when already backpedalling) the clip plays in reverse. |
 | Spine aim | Aim pitch and yaw are spread over spine_01..Head with fixed shares (yaw 0.22/0.24/0.30/0.10/0.14, pitch 0.12/0.18/0.30/0.16/0.24). |
 | Weapon | Placed in world space between a hip anchor and an ADS anchor by the aim amount; dips while swapping, kicks back when firing. |
-| Arms | Two-bone IK (upper arm + forearm) onto the weapon's `grip_R` and `grip_L` points; the hands take the grip rotation. |
+| Arms | Two-bone IK (upper arm + forearm) onto the weapon's `grip_R` and `grip_L` points; the hands take the grip rotation. The target is the middle of the closed fingers (`CharacterFactory.grasp`, measured on the hand pose), not the wrist: until 0.9.4 the wrist lay on the grip and the hand stood open in front of it. |
+| Carry | `RigState.carry` 0 to 1: nothing to shoot at. Long guns lie low across the body with the muzzle down, a pistol in both hands before the belt. Used in the menu and the results. |
 | Death | `Death01` blended in, or a Havok ragdoll with an impulse at the hit joint (head or chest). |
 
 Hit names: the game's hit and ragdoll joints (`j_head`, `j_chest`, `j_hand_R`, ...) map to UBC bones

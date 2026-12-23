@@ -8,11 +8,13 @@
    "Development phases", the maps in [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ## Next in line
-1. **Stage B** is published (0.9.3 full screen, 0.9.4 island and loading). If the owner's phone still falls over on the
+1. **Stage M2, the menu hall** (directive of 2026-12-23, design in [MENU_AND_RESULTS.md](MENU_AND_RESULTS.md) part 3): CC0 assets
+   only, light baked, camera journeys, six entries, `ui/focusNav.ts` for the whole menu. The results (M1) are published as 0.9.5.
+2. **Stage B** is published (0.9.3 full screen, 0.9.4 island and loading). If the owner's phone still falls over on the
    island: the crash message names the step; more can be saved at the drawing targets (150 MB at full resolution),
    the collision world (built twice, 4 MB each) and the break plan (16 MB).
-2. **Stage C and D**: one model of weapon handling; real hands and reloads; then both launchers and the charge.
-3. **Stage E to H**: sound, optics, maps, accounts. **Book nothing without the owner's approval.**
+3. **Stage C and D**: one model of weapon handling; real hands and reloads; then both launchers and the charge.
+4. **Stage E to H**: sound, optics, maps, accounts. **Book nothing without the owner's approval.**
 
 Needs the owner: whether the island loads and stays on the iPhone, whether the bar at the bottom of the installed
 app is gone (close the app and open it again after the update), frame rate and touch layout on real phones.
@@ -29,7 +31,7 @@ app is gone (close the app and open it again after the update), frame rate and t
   `npx tsx tools/light/export.ts <map>` and a new bake are due (LIGHT_AND_MATERIALS.md).
 - Pictures of any place, weather and quality: `node tools/look/shots.mjs`; of something breaking:
   `node tools/look/break.mjs`; of every place of a map: `node tools/look/walk.mjs`.
-- HUD pictures without starting a match: `node tools/hud/lab.mjs`; effects: `node tools/fx/lab.mjs`.
+- HUD and results pictures without starting a match: `node tools/hud/lab.mjs` (`scene=end`, `scene=moment`); effects: `node tools/fx/lab.mjs`.
 - No endless CSS animation on hidden elements: it keeps the browser redrawing (cost 25 % of the frames).
 - Browser tests with time limits (controls, tracers, camera) fail when they share the machine. In software
   rendering a frame takes about a second: wait for a state, for frames or for match time, never for seconds.

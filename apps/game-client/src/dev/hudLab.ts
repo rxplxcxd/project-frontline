@@ -6,6 +6,7 @@
  */
 import { newGear, newProfile, WEAPONS, type GearState, type PlayerState, type WeaponState } from '@frontline/game-core';
 import '../styles.css';
+import { audio } from '../audio/audio';
 import { defaultSettings } from '../core/store';
 import { watchView } from '../core/viewport';
 import { Input } from '../game/input';
@@ -16,9 +17,11 @@ import { presetSlot, type PresetId } from '../ui/touchLayout';
 import { uiState } from '../ui/uiState';
 import { DeathScreen } from '../ui/deathScreen';
 import { killIcon } from '../ui/hud/feed';
-import { EndScreen } from '../ui/endScreen';
+import { navDevice } from '../ui/focusNav';
 import { PauseMenu } from '../ui/pause';
-import type { MatchSummary } from '../game/game';
+import { playMoment } from '../ui/results/moment';
+import { ResultsScreen } from '../ui/results/screen';
+import { labReport, type LabMatch } from './labReport';
 
 const q = new URLSearchParams(location.search);
 const scene = q.get('scene') ?? 'calm';
@@ -163,33 +166,53 @@ if (q.get('tray')) at.push([150, () => {
   el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], changedTouches: [t], targetTouches: [t] }));
 }]);
 
-if (scene === 'dead' || scene === 'end' || scene === 'endffa' || scene === 'pause') {
+let results: ResultsScreen | null = null;
+let calls: string[] = [];
+/** Every sound of the interface, and how many rewards were on the table when it came. */
+const heard: { key: string; at: number; rows: number }[] = [];
+const play = audio.play2d.bind(audio);
+audio.play2d = (...a: Parameters<typeof play>) => {
+  heard.push({ key: a[0], at: performance.now(), rows: document.querySelectorAll('.rw-l').length });
+  play(...a);
+};
+if (scene === 'end' || scene === 'moment') {
+  navDevice(device === 'gamepad' ? 'pad' : device === 'touch' ? 'touch' : q.has('keys') ? 'keys' : 'mouse', q.has('ps'));
+  const { report, profile } = labReport({ outcome: (q.get('out') ?? 'win') as LabMatch['outcome'], amount: (q.get('amount') ?? 'some') as LabMatch['amount'], players: Number(q.get('players') ?? 12), teams: !q.has('ffa') });
+  uiState.set('MATCH_END_SCREEN', true);
+  // as at the end of a real match: the controls of the game hear nothing any more
+  input.enabled = false;
+  input.setTouchVisible(false);
+  hud.setVisible(false);
+  const show = () => {
+    results = new ResultsScreen(ui, report, profile, { again: () => calls.push('again'), back: () => calls.push('back'), what: 'Domination, Blackwater' }, { review: q.has('review'), reduced: q.has('still') });
+    if (q.get('tab')) document.querySelector<HTMLElement>(`.r-tabs [data-t="${q.get('tab')}"]`)!.click();
+  };
+  if (scene === 'end') show();
+  else {
+    const away = playMoment(ui, document.getElementById('shot')!, report, q.has('still'), () => {
+      show();
+      away();
+    });
+  }
+  Object.assign(window, { __results: { report, profile, get screen() { return results; }, calls, heard } });
+}
+if (scene === 'dead' || scene === 'pause') {
   const profile = newProfile('IronGull52');
   Object.assign(profile, { level: 11, xp: 900 });
   profile.mastery.kv7 = { level: 4, xp: 220, kills: 61 };
-  Object.assign(me.stats, { kills: 14, deaths: 9, assists: 5, score: 1860, headshots: 4, shots: 312, hits: 97, damage: 1842, bestStreak: 5, longest: 47, xp: 2450, deathsSinceKill: 0, medals: { headshot: 4, double: 2, streak5: 1, longshot: 2, payback: 1, first_blood: 1, capture: 2 } });
+  Object.assign(me.stats, { kills: 14, deaths: 9, assists: 5, score: 1860, headshots: 4, shots: 312, hits: 97, damage: 1842, bestStreak: 5, longest: 47, xp: 1240, weaponXp: { kv7: 310 }, deathsSinceKill: 0, medals: { headshot: 4, double: 2, streak5: 1, longshot: 2, payback: 1, first_blood: 1, capture: 2 } });
   for (const p of rows) p.stats.medals ??= {};
   if (scene === 'pause') {
     uiState.set('PAUSE_MENU_OPEN', true);
     input.setTouchVisible(false);
-    new PauseMenu(ui, st, false, 'Team Deathmatch · Salt Lantern', { resume: () => {}, leave: () => {}, changed: () => {} });
+    new PauseMenu(ui, st, 'offline', 'Team Deathmatch · Salt Lantern', { resume: () => {}, leave: () => {}, changed: () => {} });
   } else if (scene === 'dead') {
     uiState.set('DEATH_SCREEN', true);
     me.alive = false;
     const killer = rows.find((p) => p.team === 1)!;
     const d = new DeathScreen(ui);
-    d.show({ killer: q.has('self') ? null : killer, weapon: q.get('by') ?? (q.has('self') ? 'frag' : 'lr50'), hs: !q.has('self') && !q.has('by'), dist: 47, dmg: [{ id: killer.id, name: killer.name, dmg: 104, hits: 1 }, { id: 'z', name: 'Dockrat', dmg: 38, hits: 2 }], dealt: { dmg: 62, hits: 3 }, me, profile, matchXp: 1240, weaponXp: { kv7: 310 }, currentWeapon: 'kv7', killerHp: 38, mode: { respawnDelay: 3 } as never, sea: true });
+    d.show({ killer: q.has('self') ? null : killer, weapon: q.get('by') ?? (q.has('self') ? 'frag' : 'lr50'), hs: !q.has('self') && !q.has('by'), dist: 47, dmg: [{ id: killer.id, name: killer.name, dmg: 104, hits: 1 }, { id: 'z', name: 'Dockrat', dmg: 38, hits: 2 }], dealt: { dmg: 62, hits: 3 }, me, profile, currentWeapon: 'kv7', killerHp: 38, mode: { respawnDelay: 3 } as never, sea: true });
     d.update(0, 1.4);
-  } else {
-    uiState.set('MATCH_END_SCREEN', true);
-    input.setTouchVisible(false);
-    hud.setVisible(false);
-    rows.sort((a, b) => b.stats.score - a.stats.score);
-    const teams = scene === 'end';
-    new EndScreen(ui, {
-      session: { mode: { id: teams ? 'tdm' : 'ffa', name: teams ? 'Team Deathmatch' : 'Free for All', teams }, map: { id: 'blackwater' }, scenario: { operation: { id: 'salt_lantern', codename: 'Salt Lantern' }, teamFactions: ['pmpd', 'aegis'] }, ranking: () => rows, teamScore: [75, 68], winner: 0 },
-      me, won: !q.has('lost'), draw: false, weaponKills: { kv7: 11, p9: 3 }, weaponXp: { kv7: 880, p9: 190 }, duration: 512,
-    } as unknown as MatchSummary, profile, { again: () => {}, menu: () => {} });
   }
 }
 

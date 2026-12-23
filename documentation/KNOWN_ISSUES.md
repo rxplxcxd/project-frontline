@@ -6,7 +6,7 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟠 Third-person operators are skinned (Quaternius UBC + UAL, CC0), but the free UAL has no
   strafe, backpedal, rifle or reload clips: backpedal is the jog clip in reverse, strafing turns
   the legs up to 72°, aiming and reloading are IK poses on top of the clips.
-- 🟡 The support hand is open-fingered on very short weapons (VX-9) seen from the side.
+- 🟡 A small bar (a leg of the bipod?) floats beside the LR-50 when it is carried low (menu, results).
 - 🟠 Many library weapons, optics and a few household props carry small engraved real brand names
   (for example on scopes and silencers). They are part of the CC BY and CC0 originals and still have
   to be painted over.

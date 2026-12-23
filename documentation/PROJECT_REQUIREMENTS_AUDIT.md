@@ -2,7 +2,7 @@
 
 Status of every requirement from every directive the owner has sent, checked against the code,
 the tests and the running game. First written on 2026-12-19 (version 0.8.0), rows changed since then
-were updated on 2026-12-23 (version 0.9.2). A file or function existing is not enough for COMPLETED:
+were updated on 2026-12-23 (version 0.9.5). A file or function existing is not enough for COMPLETED:
 there must be a test, a measurement or a reproducible manual check, named in the row.
 
 **Status**: ✅ COMPLETED · 🟡 PARTIALLY COMPLETED · ⬜ NOT IMPLEMENTED · ❌ BROKEN ·
@@ -19,7 +19,7 @@ Statuses as the owner defined them: **Not started** · **In progress** · **Awai
 running game, nothing left open) · **Blocked** (what is missing stands in the last column). Something that
 works but still has open parts counts as *in progress*.
 
-Order of work: stages A to H of the directive of 2026-12-23 first, then the phases of 2026-12-21
+Order of work: stages A to H of the directive of 2026-12-23 first, with the menu and the results (stage M) before stage C, then the phases of 2026-12-21
 ([ROADMAP.md](ROADMAP.md)). Maps: [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ### Stage A: finish what was begun
@@ -36,6 +36,37 @@ Order of work: stages A to H of the directive of 2026-12-23 first, then the phas
 | B3 | Loading screen: real progress, errors in plain words, retry, time limits, no early start | **Verified** | real steps with counted progress, plan and briefing of the map, cancel at any time, hint after 12 s and failure after 90 s without a sign of life, plain reasons, "Try again", help after a crash; `tests/browser/loading.mjs` | – |
 | B4 | Tests: first load, spawning, long ways, long sessions, back to the menu, loading again and again | **Verified** | `loading.mjs` (called off at nine steps, broken line, crash, lost graphics), `memory.mjs --rounds 9` and `--walk` with 13 places, `pictures.mjs`, unit tests for prepared files | real phones |
 | B5 | The whole display is used, no bar at the bottom of the installed app, safe areas, turning the device | **Awaiting verification** | version 0.9.3: cause found (iOS lays the page out one status bar too short), one measured size for everything (`core/viewport.ts`), `viewport.test.ts`, `tests/browser/viewport.mjs` | a look on the owner's iPhone |
+
+### Stage M: main menu and match results
+Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](MENU_AND_RESULTS.md).
+
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| R1 | Rewards are never cut off: scrolling list, height by content, hints where it goes on, every device | **Verified** | 0.9.5: `results.mjs` measures every line on 15 screens, up to 59 rewards; before, lines beyond the edge were heard and never seen | – |
+| R2 | One after the other in the given order; the list follows, can be taken over, skipped and read again; no forced waiting | **Verified** | `REWARD_ORDER`, 9 s at most, "Show all", Career → Recent matches; `results.mjs` parts lines, skip, hand | – |
+| R3 | Categories; only big unlocks get a big entrance; counters, bar, level-up, pictures of what is new | **Verified** | `Reward.weight`; pictures of every attachment from its own model | – |
+| R4 | True to the authoritative state: no invented or double rewards, sums that agree, no contradictory next level | **Verified** | ledger in `progression.ts`, booked once by match id; 120 random matches in `results.test.ts`; server's account online in `test:mp` | rewards decided by a server need accounts (stage H) |
+| R5 | Victory: moment, title, mode, map, duration, team result, player and squad on show, light, sound | **Verified** | `moment.ts`, pictures of real matches in `tests/browser/out/results-game-*.jpg` | – |
+| R6 | Defeat: serious, motivating, never a punishment, everything earned is shown, own light, colour and sound | **Verified** | same screen, `data-out="lost"`, `highlights()` | – |
+| R7 | Statistics with a clear order and details to open; what was good (best of the match, records, most assists …) | **Verified** | pages Match, Weapons, Challenges; `highlights` in `results.test.ts` | – |
+| R8 | Scoreboard for any number of players, own line marked, best player | **Verified** | pictures and test with 50 players | – |
+| R9 | "Play again" and "Main menu" always in reach; honest when no match can be found | **Verified** | `results.mjs`; online it joins the next match of the same server or says why not | – |
+| R10a | Save the match | **Verified** | the last ten are kept by themselves and can be read again | – |
+| R10b | Report a player | **Blocked** | – | needs accounts and a hosted server |
+| R11 | Desktop, phone upright and sideways, tablet, ultra-wide, safe areas; keyboard, finger, controller | **Awaiting verification** | all emulated in `results.mjs` | the owner's iPhone, a real controller |
+| H1 | One large, dark, realistic logistics hall from CC0 scans, with practical lights, haze, dust, small movements, sound | **Not started** | – | all |
+| H2 | Own menu camera near the ceiling with a very small hover; journeys through the same hall, no cuts | **Not started** | design in MENU_AND_RESULTS.md | all |
+| H3 | Start page with six entries: Play, Operators, Weapons, Shop, Profile, Settings; everything else below them | **Not started** | – | all |
+| H4 | A place of its own for each: operations, operator platform, workbench, shop, lockers, control room | **Not started** | – | all |
+| H5 | Play: groups of modes, only what can be played, map as a later step with cards | **Not started** | – | all |
+| H6 | Operators: platform, inspection, outfits and gear visible on the figure, preview animations | **In progress** | figure with looks and uniforms; since 0.9.5 the hands close around the weapon | the rest |
+| H7 | Weapons: bench, rotate, zoom, attachments, compatibility, changes of the numbers, real models | **In progress** | gunsmith with preview, slots, locks | bench, zoom, details |
+| H8 | Shop: free, credits, premium, owned, locked clearly told apart; nothing misleading | **In progress** | shop for credits only | the place, states, charms that can be seen |
+| H9 | Profile: identity, level, statistics, history, medals, mastery, unlocks, without clutter | **In progress** | Career; old results can be opened | the place, challenges |
+| H10 | Settings with everything they can do today, in the control room | **In progress** | settings work | the place |
+| H11 | Hover, focus, selected, disabled, loading; keyboard, touch, controller everywhere | **In progress** | `focusNav.ts`, used by the results | the menu |
+| H12 | CC0 assets through the whole pipeline, no duplicates, one art direction | **Not started** | – | all |
+| H13 | Performance: hall stays loaded, detail levels, lighter version for weak devices; load time, memory, transitions measured | **Not started** | – | all |
 
 ### Stage C: weapon handling
 | # | Requirement | Status | Evidence | Open |

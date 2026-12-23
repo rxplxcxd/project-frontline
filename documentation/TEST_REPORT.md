@@ -18,6 +18,20 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-23 (0.9.5: results that show everything)
+Browser tests on the build that was published, one after the other, each alone on the machine.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 280 / 280 in 25 files (new: `results.test.ts`, 16 checks: 120 random matches whose sums, levels and unlocks have to agree), 24 / 24 (new: five checks for the end of an online match) |
+| `npm run test:results` (new) | ✅ 91 / 91 (225 s): 15 screens from 375 x 667 to 2560 x 1080 with none to 59 rewards, every line measured frame by frame; skipping, scrolling by hand, turning the phone, keyboard, controller, finger; two victories and a defeat in the built game, one of them with a page that goes away right after the end. **On its first run it found that A, B and the shoulder buttons of a controller did nothing on the results**, lines too fast to be read, a list that never followed again after scrolling, and buttons of 36 px on touch screens; all fixed |
+| smoke, touch, controls | ✅ 28 / 28, 51 / 51, 16 / 16 |
+| camera, tracers, weaponfx, brand, island | ✅ 19 / 19, 7 / 7, 7 / 7, 11 / 11, 20 / 20 |
+| online, audio, viewport, pictures, loading | ✅ 14 / 14, 11 / 11, 7 / 7, 29 / 29, 29 / 29. Two of the loading checks failed at first: they still expected a match that the device cuts short to count as a played one. Since 0.9.5 it stands in the history as cut short, with everything it brought, and leaves the win rate alone. The checks now look at exactly that, with two kills before the break, and pass on the same build |
+
+Not measured: a real iPhone, a real controller (the test plays one through the browser's own interface), the frame
+rate of the results on a graphics card.
+
 ## Run of 2026-12-23 (0.9.4: the island fits into a phone)
 Browser tests on the production build that was published, one after the other, each alone on the machine.
 

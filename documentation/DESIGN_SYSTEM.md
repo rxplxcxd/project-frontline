@@ -46,7 +46,7 @@ Where the brand appears:
 
 One look for everything drawn over the game. Tokens: `apps/game-client/src/ui/hud/tokens.css`.
 Styles: `ui/hud/hud.css` (combat HUD), `ui/hud/touch.css` (buttons), `ui/hud/screens.css` (death,
-results, pause, dialogs, toasts), `ui/menu.css` (main menu), `src/styles.css` (shared controls,
+pause, scoreboard, dialogs, toasts), `ui/results/*.css` (moment, results), `ui/menu.css` (main menu), `src/styles.css` (shared controls,
 layout editor). Pictures of every state: `documentation/hud/`.
 
 What makes it FRONTLINE without the logo:
@@ -93,11 +93,20 @@ capitals. Numbers use tabular figures. Hierarchy comes from size, weight and dim
 | cooldown, reload | the ring fills clockwise |
 | unavailable (no grenades, nothing to heal) | 38 % opacity |
 | context (use, cancel) | chip that exists only while it applies |
+| focus (keys, controller) | light frame, only while one of them is in use (`ui/focusNav.ts`); prompts follow the device used last |
 
 ### Timing
 `--t-press` 70 ms, `--t-fast` 120 ms, `--t-mid` 200 ms, `--t-slow` 420 ms, one easing (`--ease`).
 Things that inform (hit marker, damage arc) appear at once and fade; nothing slides across the
 crosshair. "Reduced motion" keeps the information and drops the movement.
+
+### Rewards and outcomes
+- A line in the books is a line: icon, words, number. Only what is new gets a picture and a frame in the colour of its
+  rarity, and only a weapon, a tenth level or a legendary camo gets the light that runs across it.
+- Numbers run after their goal and are there before the next line comes. Steel in a bar is what was there before, orange
+  what the match added.
+- Victory: orange slash, open picture. Defeat: steel slash, the picture without its colour. The layout and every number
+  stay the same; a defeat hides nothing and scolds nobody.
 
 ## Overlay and UI states
 `apps/game-client/src/ui/uiState.ts` holds the overlay state that decides which gameplay controls

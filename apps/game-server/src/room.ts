@@ -30,6 +30,7 @@ import {
   type ModeId,
   type NetInput,
   type NetPlayer,
+  type NetResult,
   type NetRoster,
   type NetSnapshot,
   type NetWelcome,
@@ -43,6 +44,8 @@ const TARGET_PLAYERS = 8;
 const MAX_HUMANS = 8;
 const MAX_QUEUE = 12;
 const RESTART_AFTER_END = 12;
+/** Length of a match in seconds, if it is to differ from what the mode says. */
+const MATCH_SECONDS = Number(process.env.MATCH_SECONDS) || 0;
 /** Seconds a player whose connection broke keeps the place (phone changing from Wi-Fi to mobile data). */
 const REJOIN = 20;
 /** Milliseconds without a word before the slot is given away: in the match, and while still loading the map. */
@@ -61,6 +64,8 @@ interface Human {
   on: boolean;
   /** The connection broke; waiting for this player to come back. */
   away: boolean;
+  /** What the last match that ended came to for this player. */
+  result: NetResult | null;
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -109,6 +114,8 @@ export class FrontlineRoom extends Room {
         const p = this.match.players.get(h.id);
         if (p) p.respawnAt = this.match.time + 0.2;
       }
+      // the line may have been dead when the match ended: before anything of a new one
+      if (h.result) client.send('result', h.result);
       this.sendWelcome(client);
     });
     this.onMessage('in', (client, msg: unknown) => {
@@ -149,7 +156,7 @@ export class FrontlineRoom extends Room {
   private newMatch(): void {
     this.seed = (Math.random() * 1e9) | 0;
     const scenario = selectScenario(this.mapId, this.modeId);
-    this.match = new Match(getMap(this.mapId), { mapId: this.mapId, mode: this.modeId, botDifficulty: this.difficulty, seed: this.seed, scenario, lagCompensation: true });
+    this.match = new Match(getMap(this.mapId), { mapId: this.mapId, mode: this.modeId, botDifficulty: this.difficulty, seed: this.seed, scenario, lagCompensation: true, ...(MATCH_SECONDS > 0 ? { timeLimit: MATCH_SECONDS } : {}) });
     this.relevance = new RelevanceTracker(this.match);
     this.endedAt = -1;
     this.evBuf = [];
@@ -163,7 +170,7 @@ export class FrontlineRoom extends Room {
     const id = client.sessionId;
     // nobody stands in the match while their device still builds the map: see 'ready'
     this.match.addPlayer({ id, name: sanitizeName(options?.name), primary, secondary, loadouts, look: Number(options?.look) | 0, kit: validKit(options?.kit) }).respawnAt = Infinity;
-    this.humans.set(id, { client, id, queue: [], lastSeq: 0, credits: 10, rtt: 80, lastMsg: Date.now(), on: false, away: false });
+    this.humans.set(id, { client, id, queue: [], lastSeq: 0, credits: 10, rtt: 80, lastMsg: Date.now(), on: false, away: false, result: null });
     this.balanceBots();
     this.broadcastRoster();
     console.log(`[room ${this.roomId}] join ${id} (${this.humans.size} humans)`);
@@ -273,6 +280,12 @@ export class FrontlineRoom extends Room {
       if (this.endedAt < 0) {
         this.endedAt = m.time;
         this.broadcastRoster();
+        for (const h of this.humans.values()) {
+          const r = h.on ? m.result(h.id) : null;
+          if (!r) continue;
+          h.result = { ...r, id: `${this.roomId}.${this.seed}.${h.id}` };
+          if (!h.away) h.client.send('result', h.result);
+        }
       } else if (m.time - this.endedAt > RESTART_AFTER_END) {
         // fresh match for whoever stayed
         const keep = [...this.humans.values()];
@@ -340,6 +353,8 @@ export class FrontlineRoom extends Room {
         deaths: p.stats.deaths,
         assists: p.stats.assists,
         score: p.stats.score,
+        dmg: Math.round(p.stats.damage),
+        obj: p.stats.captures + p.stats.confirms,
         ping: this.humans.get(p.id)?.rtt ?? 0,
       })),
       mode: this.modeId,

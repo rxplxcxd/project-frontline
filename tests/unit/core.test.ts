@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CollisionWorld, makeBox, createMoveState, stepMovement, emptyInput, Stance, MoveEvent,
   WEAPONS, damageAt, shotsToKill, ttkMs, applyAttachments,
-  getMap, buildCollision, NavGrid, Match, selectScenario, newProfile, applyMatch, refreshChallenges,
+  getMap, buildCollision, NavGrid, Match, selectScenario, newProfile, newStats, applyMatch, refreshChallenges,
   traceShot, rayPlayer, sanitizeInput, PLAYER_RADIUS, STAND_HEIGHT, OPERATIONS, FACTIONS, botName,
   buyCosmetic, xpForLevel, MODES, MAP_LIST, RelevanceTracker, BTN_MASK, spawnClearance, SPAWN_MIN_CLEAR, stairEnds, type GameEvent,
 } from '@frontline/game-core';
@@ -362,10 +362,9 @@ describe('progression', () => {
     refreshChallenges(p, new Date('2026-12-18'));
     expect(p.challenges.filter((c) => c.kind === 'daily').length).toBe(3);
     const report = applyMatch(p, {
-      mode: 'tdm', map: 'blackwater', operation: 'low_tide', faction: 'mis', won: true, draw: false, duration: 600,
-      stats: { kills: 20, deaths: 5, assists: 4, score: 4000, streak: 0, bestStreak: 6, headshots: 6, shots: 300, hits: 120, damage: 2600, deathsSinceKill: 0, longest: 45, slideKills: 2, medals: { headshot: 6, double: 2 }, xp: 4000, captures: 0, confirms: 0 },
-      weaponKills: { kv7: 20 }, weaponXp: { kv7: 3000 },
-    }, new Date('2026-12-18'));
+      mode: 'tdm', map: 'blackwater', operation: 'low_tide', faction: 'mis', outcome: 'win', duration: 600,
+      stats: { ...newStats(), kills: 20, deaths: 5, assists: 4, score: 4000, bestStreak: 6, headshots: 6, shots: 300, hits: 120, damage: 2600, longest: 45, slideKills: 2, medals: { headshot: 6, double: 2 }, xp: 4000, xpBy: { combat: 2650, medals: 600, finish: 250, win: 500 }, weaponKills: { kv7: 20 }, weaponXp: { kv7: 3000 } },
+    }, new Date('2026-12-18'))!;
     expect(report.levelAfter).toBeGreaterThan(1);
     expect(p.credits).toBeGreaterThan(500);
     expect(p.mastery.kv7!.level).toBeGreaterThan(1);
@@ -451,7 +450,7 @@ describe('network relevance (anti-ESP)', () => {
       { t: 'shot', id: 'B', w: 'kv7', o: origin, e: [], imp: [], sup: false },
       { t: 'reload', id: 'B' },
       { t: 'hit', a: 'B', v: 'C', dmg: 20, zone: 'torso', hp: 80, from: origin },
-      { t: 'xp', id: 'B', amount: 50, reason: 'x' },
+      { t: 'xp', id: 'B', amount: 50, reason: 'x', src: 'combat' },
     ] as GameEvent[], vis);
     expect(ev.filter((e) => e.t === 'shot').length).toBe(1); // only the loud one
     expect(ev.some((e) => e.t === 'reload' || e.t === 'xp')).toBe(false);

@@ -152,14 +152,17 @@ export const DEFAULT_SETTINGS: Settings = {
   graphicsApi: 'webgl2',
 };
 
-function safeGet(key: string): string | null {
+/** Fewer and calmer movements: chosen here, or in the device's own settings. */
+export const lessMotion = (s: { reduceMotion: boolean }): boolean => s.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function safeGet(key: string): string | null {
   try {
     return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
-function safeSet(key: string, v: string): void {
+export function safeSet(key: string, v: string): void {
   try {
     localStorage.setItem(key, v);
   } catch {
