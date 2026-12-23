@@ -4,7 +4,7 @@ import { ShaderStore } from '../babylon';
  * One way to read relief pictures, however they are stored: plain (x y z), as BC5 (x y, nothing in blue) or as
  * ASTC (x in the colour, y in alpha, see blocks.ts). Only the last kind has an alpha below one.
  */
-const READ = `vec3 flRelief(vec4 t){
+export const READ = `vec3 flRelief(vec4 t){
 bool two=t.a<0.998; if(!two&&t.b>0.002) return t.xyz;
 vec2 n=vec2(t.x,two?t.a:t.y); vec2 v=n*2.0-1.0;
 return vec3(n,sqrt(max(0.0,1.0-dot(v,v)))*0.5+0.5);

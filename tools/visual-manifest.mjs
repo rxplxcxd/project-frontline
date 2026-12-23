@@ -2,7 +2,7 @@
  * Registers the files that tools/materials, tools/sky, tools/light, tools/fx/bullets.py,
  * tools/audio/bank.py, tools/look/cards.mjs and tools/nav/build.ts write (scanned surfaces,
  * photographed skies, baked light, bullet marks, the sounds of the world, map pictures, bots' ways) in content/asset-manifest.json, with the source and licence of what each one
- * was made from (content/asset-library.json).
+ * was made from (content/asset-library.json). The same for the hall of the main menu (blender/hall).
  *
  *   node tools/visual-manifest.mjs
  *
@@ -58,6 +58,23 @@ for (const f of files(`${A}/light`)) add(f, `light-${f.split('/').pop().replace(
   });
 }
 
+// the hall of the main menu: scanned surfaces, models packed together, and what was drawn and lit for it
+const models = Object.values(json('blender/hall/sources.json'));
+for (const m of models) if (m.license !== 'CC0-1.0') throw new Error(`${m.title}: ${m.license}`);
+const byWhom = [...new Set(models.map((m) => m.author))].sort((a, b) => a.localeCompare(b)), scan = { floor: 'painted_concrete_02', wall: 'concrete_layers_02', wood: 'wood_table_worn' };
+for (const f of files(`${A}/hall`)) {
+  const id = `hall-${f.slice(`${A}/hall/`.length).replace(/\.webp$/, '').replaceAll(/[/._]/g, '-')}`, part = f.split('/').pop().split(/[_.]/)[0];
+  if (scan[part]) add(f, id, 'texture', scan[part], 'blender/hall/export.py: toned, ORM packed, 1024 and 512 px');
+  else if (part === 'things' || f.endsWith('hall.bin')) {
+    const buf = readFileSync(f);
+    mine.set(f, {
+      id, path: f, type: part === 'things' ? 'texture' : 'model', origin: 'third-party+derived', generator: 'blender/hall: slim.mjs, export.py, pack.mjs; the building itself is project-original (structure.py)', license: 'CC0-1.0', author: byWhom.join(', '),
+      source: 'blender/hall/sources.json', sourceTitle: models.map((m) => m.title).sort().join('; '), attribution: `${models.length} CC0 models by ${byWhom.join(', ')} (attribution optional, given as courtesy); each with its page in blender/hall/sources.json`,
+      aiGenerated: 'partly: the models from mint.gg', sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length,
+    });
+  } else add(f, id, f.endsWith('.env') ? 'sky' : 'texture', null, 'blender/hall: drawn and baked with Blender Cycles for the hall of the main menu');
+}
+
 const before = manifest.assets.length;
 const kept = manifest.assets.filter((e) => !mine.has(e.path) && (!e.path.startsWith('apps/') || existsSync(e.path)));
 manifest.assets = [...kept, ...mine.values()];
@@ -68,12 +85,13 @@ writeFileSync('content/asset-manifest.json', JSON.stringify(manifest, null, 2) +
 // what Settings, Credits lists of them: every scan, photograph and recording once
 const scans = new Map();
 for (const e of manifest.assets)
-  if (/\/(textures|sky)\//.test(e.path) && e.source && !scans.has(e.source)) scans.set(e.source, { title: e.sourceTitle, author: e.author.replace(' / Poly Haven', ' (Poly Haven)'), url: e.source, kind: e.path.includes('/sky/') ? 'sky' : 'surface' });
+  if (/\/(textures|sky|hall)\//.test(e.path) && e.source?.startsWith('http') && !scans.has(e.source)) scans.set(e.source, { title: e.sourceTitle, author: e.author.replace(' / Poly Haven', ' (Poly Haven)'), url: e.source, kind: e.path.includes('/sky/') ? 'sky' : 'surface' });
 for (const s of Object.values(json('tools/audio/sources.json'))) {
   const l = lib.get(s.id);
   scans.set(l.url, { title: l.title, author: `${l.author} (OpenGameArt)`, url: l.url, kind: 'sound' });
 }
-const order = ['surface', 'sky', 'sound'];
+for (const m of models) scans.set(m.url, { title: m.title, author: m.aiGenerated ? `${m.author}, AI-generated` : `${m.author} (Poly Haven)`, url: m.url, kind: 'model' });
+const order = ['surface', 'sky', 'sound', 'model'];
 writeFileSync('apps/game-client/src/content/scans.json', '[\n' + [...scans.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.title.localeCompare(b.title)).map((s) => '  ' + JSON.stringify(s)).join(',\n') + '\n]\n');
 
 for (const [id, where] of used) Object.assign(lib.get(id), { status: 'integrated', usedAs: [...where].sort().join(', ') });

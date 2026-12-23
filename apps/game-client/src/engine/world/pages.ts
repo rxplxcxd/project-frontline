@@ -103,14 +103,14 @@ function quadList(e: AbstractEngine): DataBuffer {
 }
 
 /** Sends corners to the graphics memory; no second copy stays behind. */
-function send(e: AbstractEngine, data: ArrayBufferView): Buffer {
+export function send(e: AbstractEngine, data: ArrayBufferView): Buffer {
   const b = new Buffer(e, data as Float32Array, false, 0, false, false, true);
   b._data = null;
   return b;
 }
 
 /** A geometry whose corners lie in `b`. The engine is told the bounds instead of working them out. */
-function geometryOn(scene: Scene, b: Buffer, layout: Layout, corners: number, min: Vector3, max: Vector3, own = false): Geometry {
+export function geometryOn(scene: Scene, b: Buffer, layout: Layout, corners: number, min: Vector3, max: Vector3, own = false): Geometry {
   const e = scene.getEngine(), g = new Geometry(Geometry.RandomId(), scene);
   g.useBoundingInfoFromGeometry = true;
   inner(g)._boundingInfo = new BoundingInfo(min, max);

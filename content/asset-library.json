@@ -5041,6 +5041,52 @@
    "reason": "itch.io free-download flow returned 'invalid key'; same pack taken from the author's GitHub (github:nieobie/game-icon-pack)"
   },
   {
+   "id": "mint:army-cargo-truck",
+   "source": "mint",
+   "title": "Army Cargo Truck",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/army-cargo-truck",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2020220,
+   "downloads": [
+    {
+     "name": "army-cargo-truck.glb",
+     "bytes": 2020220,
+     "sha256": "629cf023d02ce360361744d3b33e1ab37286a56a10b9ed64823ee74ffe2be196"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2020220,
+   "files": [
+    {
+     "path": "army-cargo-truck.glb",
+     "bytes": 2020220,
+     "sha256": "629cf023d02ce360361744d3b33e1ab37286a56a10b9ed64823ee74ffe2be196"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19680,
+    "trianglesMedian": 19680,
+    "trianglesMax": 19680,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A six-wheeled military cargo truck painted in flat olive green, with a long hood, slatted front grille, heavy bumper and a canvas tarp stretched over the rear cargo bed. Wooden side rails and a fuel can are visible beneath the cover, and the paint shows light wear. It works as a game vehicle, convoy scene dressing or a prop for military dioramas and animation.",
+   "genre": "Cars and road vehicles",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
    "id": "mint:attack-helicopter",
    "source": "mint",
    "title": "Attack Helicopter",
@@ -5098,6 +5144,190 @@
     }
    ],
    "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
+  },
+  {
+   "id": "mint:black-balaclava-mask",
+   "source": "mint",
+   "title": "Black Balaclava Mask",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/black-balaclava-mask",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1976880,
+   "downloads": [
+    {
+     "name": "black-balaclava-mask.glb",
+     "bytes": 1976880,
+     "sha256": "dd11b67cff9dd95785fde35d44b8ccee91ff121f265591b533195cf8499d34ec"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1976880,
+   "files": [
+    {
+     "path": "black-balaclava-mask.glb",
+     "bytes": 1976880,
+     "sha256": "dd11b67cff9dd95785fde35d44b8ccee91ff121f265591b533195cf8499d34ec"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18892,
+    "trianglesMedian": 18892,
+    "trianglesMax": 18892,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A black knitted balaclava shown on a pale head form, covering the head, neck and lower face with a single oval opening for the eyes. The fabric has a fine ribbed knit texture and the shape is smooth and realistic. Useful for winter clothing renders, tactical or stealth characters, costume fitting and product mockups.",
+   "genre": "Clothing, shoes and accessories",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:black-combat-boots",
+   "source": "mint",
+   "title": "Black Combat Boots",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/black-combat-boots",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1622344,
+   "downloads": [
+    {
+     "name": "black-combat-boots.glb",
+     "bytes": 1622344,
+     "sha256": "a941ec5b6956122dde982c299580be552502fb26a5d01f707c4245950a554a70"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1622344,
+   "files": [
+    {
+     "path": "black-combat-boots.glb",
+     "bytes": 1622344,
+     "sha256": "a941ec5b6956122dde982c299580be552502fb26a5d01f707c4245950a554a70"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18906,
+    "trianglesMedian": 18906,
+    "trianglesMax": 18906,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Pair of black lace-up combat boots with a padded collar, metal eyelets, thin laces and thick lugged rubber soles. The leather has a matte, slightly scuffed finish in realistic style. Suitable for character outfits, military or urban scenes, product mockups and game clothing assets.",
+   "genre": "Clothing, shoes and accessories",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:black-tactical-vest",
+   "source": "mint",
+   "title": "Black Tactical Vest",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/black-tactical-vest",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1714216,
+   "downloads": [
+    {
+     "name": "black-tactical-vest.glb",
+     "bytes": 1714216,
+     "sha256": "9a540d8f2b28d453d34ce16a89fa540abb2999204239782044fc492066a667ea"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1714216,
+   "files": [
+    {
+     "path": "black-tactical-vest.glb",
+     "bytes": 1714216,
+     "sha256": "9a540d8f2b28d453d34ce16a89fa540abb2999204239782044fc492066a667ea"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18962,
+    "trianglesMedian": 18962,
+    "trianglesMax": 18962,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A plate-carrier style tactical vest in dark gray fabric, with padded shoulder straps, three buckled magazine pouches on the chest and horizontal webbing rows across the front panel. Side cummerbund straps close with plastic buckles. It works as a game equipment prop, a character clothing layer, a military costume reference or an AR try-on item.",
+   "genre": "Clothing, shoes and accessories",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:blue-steel-barrel",
+   "source": "mint",
+   "title": "Blue Steel Barrel",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/blue-steel-barrel",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": false,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 302852,
+   "downloads": [
+    {
+     "name": "blue-steel-barrel.glb",
+     "bytes": 302852,
+     "sha256": "17453d00acb4adae0e07ac9d8a1a30537093bebbf435da3c0e54840536bb83a2"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 302852,
+   "files": [
+    {
+     "path": "blue-steel-barrel.glb",
+     "bytes": 302852,
+     "sha256": "17453d00acb4adae0e07ac9d8a1a30537093bebbf435da3c0e54840536bb83a2"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1473,
+    "trianglesMedian": 1473,
+    "trianglesMax": 1473,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A blue painted steel drum with two rolling hoops around the body and a sealed lid. Scratches and small chips show bare metal through the paint. It is about 93 cm tall, for warehouses, docks, garages, factory yards and industrial game levels.",
+   "genre": "Construction and industrial",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
   },
   {
    "id": "mint:cargo-transport-plane",
@@ -5159,6 +5389,1478 @@
    "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
   },
   {
+   "id": "mint:coiled-hemp-rope",
+   "source": "mint",
+   "title": "Coiled Hemp Rope",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/coiled-hemp-rope",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2997996,
+   "downloads": [
+    {
+     "name": "coiled-hemp-rope.glb",
+     "bytes": 2997996,
+     "sha256": "a3fdc1ee2d948d67dc00531f6cb382be6c020c960054ce2f2266f7bedbd3b03e"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2997996,
+   "files": [
+    {
+     "path": "coiled-hemp-rope.glb",
+     "bytes": 2997996,
+     "sha256": "a3fdc1ee2d948d67dc00531f6cb382be6c020c960054ce2f2266f7bedbd3b03e"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19562,
+    "trianglesMedian": 19562,
+    "trianglesMax": 19562,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A thick coil of tan hemp rope wound in about seven stacked layers, with a visible twisted strand pattern. The loose end sits on top and ends in a frayed knotted tip. The finish is soft and fibrous. Good for camping, nautical, and farm scenes, adventure game props, and still-life setups.",
+   "genre": "Camping and survival gear",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:concrete-jersey-barrier",
+   "source": "mint",
+   "title": "Concrete Jersey Barrier",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/concrete-jersey-barrier",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1657452,
+   "downloads": [
+    {
+     "name": "concrete-jersey-barrier.glb",
+     "bytes": 1657452,
+     "sha256": "6faa32d1edb6369ed3276fd955aa2ddfdc01373c111e5f1184a2887b188b17cb"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1657452,
+   "files": [
+    {
+     "path": "concrete-jersey-barrier.glb",
+     "bytes": 1657452,
+     "sha256": "6faa32d1edb6369ed3276fd955aa2ddfdc01373c111e5f1184a2887b188b17cb"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19118,
+    "trianglesMedian": 19118,
+    "trianglesMax": 19118,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A light gray concrete road barrier with the typical Jersey profile: a wide sloped base that narrows to a flat-topped wall. Two drainage notches are cut into the bottom edge and the surface has a plain matte concrete finish. Useful for road works, checkpoints, racing tracks and urban scene dressing.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:conveyor-belt",
+   "source": "mint",
+   "title": "Conveyor Belt",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/conveyor-belt",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2543300,
+   "downloads": [
+    {
+     "name": "conveyor-belt.glb",
+     "bytes": 2543300,
+     "sha256": "3d98d66b3c9498aa66e96228cda4933ab1d2bd90b53092d85c6dba0472df4f58"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2543300,
+   "files": [
+    {
+     "path": "conveyor-belt.glb",
+     "bytes": 2543300,
+     "sha256": "3d98d66b3c9498aa66e96228cda4933ab1d2bd90b53092d85c6dba0472df4f58"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19904,
+    "trianglesMedian": 19904,
+    "trianglesMax": 19904,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A realistic industrial conveyor belt on a dark steel frame with riveted side beams and four round-footed legs. A black belt runs along the top with a few pale bags or boxes on it, and a yellow electric motor sits at one end. Useful for factory scenes, logistics animations, game props and warehouse mockups.",
+   "genre": "Construction and industrial",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:cork-bulletin-board",
+   "source": "mint",
+   "title": "Cork Bulletin Board",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/cork-bulletin-board",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1967092,
+   "downloads": [
+    {
+     "name": "cork-bulletin-board.glb",
+     "bytes": 1967092,
+     "sha256": "2531f3af42b8bca46897654357b7872f494e6ab1ec1ceba7920f2b1ff278ac26"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1967092,
+   "files": [
+    {
+     "path": "cork-bulletin-board.glb",
+     "bytes": 1967092,
+     "sha256": "2531f3af42b8bca46897654357b7872f494e6ab1ec1ceba7920f2b1ff278ac26"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19306,
+    "trianglesMedian": 19306,
+    "trianglesMax": 19306,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A rectangular cork bulletin board framed in light natural wood, with a textured tan cork surface. Two cream sticky notes are held by yellow and green push pins, while loose red, blue, and green pins dot the upper area. Good for classroom, office, and home-study scenes, detective or planning set dressing, and school-themed animation backgrounds.",
+   "genre": "Office and school supplies",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:data-center-server-rack",
+   "source": "mint",
+   "title": "Data Center Server Rack",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/data-center-server-rack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1388072,
+   "downloads": [
+    {
+     "name": "data-center-server-rack.glb",
+     "bytes": 1388072,
+     "sha256": "1dda7408b3ca2a833a6a02b8695072415b040f2fc79c7744786331c45021c015"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1388072,
+   "files": [
+    {
+     "path": "data-center-server-rack.glb",
+     "bytes": 1388072,
+     "sha256": "1dda7408b3ca2a833a6a02b8695072415b040f2fc79c7744786331c45021c015"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19192,
+    "trianglesMedian": 19192,
+    "trianglesMax": 19192,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A tall matte black server cabinet with a perforated mesh front door, behind which rows of green status lights glow from stacked units. Red and blue cables loop down both sides of the interior, and the plain side panels keep the silhouette clean and boxy. Useful as scene dressing for data center, office or sci-fi interiors, tech explainer animations and game levels.",
+   "genre": "Electronics and gadgets",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:desktop-computer-monitor",
+   "source": "mint",
+   "title": "Desktop Computer Monitor",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/desktop-computer-monitor",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1156864,
+   "downloads": [
+    {
+     "name": "desktop-computer-monitor.glb",
+     "bytes": 1156864,
+     "sha256": "0e75757c18d34aaff96fdf02d3824a6563bfc5665bcbe6e71607a45e0eaabaae"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1156864,
+   "files": [
+    {
+     "path": "desktop-computer-monitor.glb",
+     "bytes": 1156864,
+     "sha256": "0e75757c18d34aaff96fdf02d3824a6563bfc5665bcbe6e71607a45e0eaabaae"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18888,
+    "trianglesMedian": 18888,
+    "trianglesMax": 18888,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A flat-panel computer monitor in light gray-blue with thin bezels and a glossy blank screen. It sits on a cylindrical height-adjustable stand fixed to a flat rectangular base. Fits office desks, workstation setups, interior visualizations, and screen mockups.",
+   "genre": "Electronics and gadgets",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:digital-multimeter",
+   "source": "mint",
+   "title": "Digital Multimeter",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/digital-multimeter",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1472004,
+   "downloads": [
+    {
+     "name": "digital-multimeter.glb",
+     "bytes": 1472004,
+     "sha256": "5ba7d75f5413bce49febfb1455f1199b6b0fe8a9fd30a74c47e58ba7ef390d4c"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1472004,
+   "files": [
+    {
+     "path": "digital-multimeter.glb",
+     "bytes": 1472004,
+     "sha256": "5ba7d75f5413bce49febfb1455f1199b6b0fe8a9fd30a74c47e58ba7ef390d4c"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19048,
+    "trianglesMedian": 19048,
+    "trianglesMax": 19048,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A handheld digital multimeter with a bright yellow body, black rubber side bumpers, a dark rectangular display and a large black rotary selector dial surrounded by small markings. Red and black test leads plug into the input jacks at the bottom, ending in probe tips. Good for electronics workbench scenes, electrical training material, repair tutorials and tech product mockups.",
+   "genre": "Hand and power tools",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:engine-hoist-crane",
+   "source": "mint",
+   "title": "Engine Hoist Crane",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/engine-hoist-crane",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1947420,
+   "downloads": [
+    {
+     "name": "engine-hoist-crane.glb",
+     "bytes": 1947420,
+     "sha256": "2e558a02c6e40ab8912a535dec25f70025b4eb53aa684c0c5ad883dec705a2e7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1947420,
+   "files": [
+    {
+     "path": "engine-hoist-crane.glb",
+     "bytes": 1947420,
+     "sha256": "2e558a02c6e40ab8912a535dec25f70025b4eb53aa684c0c5ad883dec705a2e7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19286,
+    "trianglesMedian": 19286,
+    "trianglesMax": 19286,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A red engine hoist with a U-shaped base on four small caster wheels, an upright mast and a horizontal boom. A gray chain and hook hang from the boom end, and a silver hydraulic cylinder with a black-handled pump lever is mounted on the mast. Use it in garage and workshop scenes, mechanic games or equipment training visuals.",
+   "genre": "Cars and road vehicles",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:fire-extinguisher",
+   "source": "mint",
+   "title": "Fire Extinguisher",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/fire-extinguisher",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1218656,
+   "downloads": [
+    {
+     "name": "fire-extinguisher.glb",
+     "bytes": 1218656,
+     "sha256": "54be58197e827f6db3a68c089ab8b769837535b2d6ee1d367b5070358fe4767b"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1218656,
+   "files": [
+    {
+     "path": "fire-extinguisher.glb",
+     "bytes": 1218656,
+     "sha256": "54be58197e827f6db3a68c089ab8b769837535b2d6ee1d367b5070358fe4767b"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18880,
+    "trianglesMedian": 18880,
+    "trianglesMax": 18880,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Glossy red paint covers the tall cylinder of this realistic fire extinguisher, which rests in a black rubber base cup. A silver squeeze handle and lever sit on top, and a curved black hose runs down the side with a metal ferrule near its end. Useful for office and building interiors, safety training scenes, games and AR walkthroughs.",
+   "genre": "Bathroom and household items",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:fixed-blade-survival-knife",
+   "source": "mint",
+   "title": "Fixed Blade Survival Knife",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/fixed-blade-survival-knife",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1531276,
+   "downloads": [
+    {
+     "name": "fixed-blade-survival-knife.glb",
+     "bytes": 1531276,
+     "sha256": "7bce5760eaa636b3c2107a5a26efab8d78bcf7e30a66f971ce856beeac1b8d1b"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1531276,
+   "files": [
+    {
+     "path": "fixed-blade-survival-knife.glb",
+     "bytes": 1531276,
+     "sha256": "7bce5760eaa636b3c2107a5a26efab8d78bcf7e30a66f971ce856beeac1b8d1b"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19320,
+    "trianglesMedian": 19320,
+    "trianglesMax": 19320,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Long and straight, this fixed-blade knife has a satin gray steel blade with a clipped point and fuller groove, a short metal guard and a black handle with finger grooves and visible rivets. A black cord lanyard with a metal bead hangs from the pommel. Good for survival and hunting game props, camping scenes, inventory icons and weapon close-ups.",
+   "genre": "Camping and survival gear",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:flat-screen-tv",
+   "source": "mint",
+   "title": "Flat Screen TV",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/flat-screen-tv",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1223476,
+   "downloads": [
+    {
+     "name": "flat-screen-tv.glb",
+     "bytes": 1223476,
+     "sha256": "d3c4340cbe90a44ef7a94d10d5104dd574519198f2996f7bfcce9c9e4731ee0a"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1223476,
+   "files": [
+    {
+     "path": "flat-screen-tv.glb",
+     "bytes": 1223476,
+     "sha256": "d3c4340cbe90a44ef7a94d10d5104dd574519198f2996f7bfcce9c9e4731ee0a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19570,
+    "trianglesMedian": 19570,
+    "trianglesMax": 19570,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Seen mostly from behind, this slim flat screen television has a dark gray back panel with a small rectangular mount plate. It rests on a light silver stand with a central post and wide splayed feet. Use it for living room interiors, office scenes, electronics mockups, and home staging renders.",
+   "genre": "Electronics and gadgets",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:forklift",
+   "source": "mint",
+   "title": "Forklift",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/forklift",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1902920,
+   "downloads": [
+    {
+     "name": "forklift.glb",
+     "bytes": 1902920,
+     "sha256": "fab77d65ceebd344b0b4b022af0d474216084ac02069319e9b4d79e98e150ad1"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1902920,
+   "files": [
+    {
+     "path": "forklift.glb",
+     "bytes": 1902920,
+     "sha256": "fab77d65ceebd344b0b4b022af0d474216084ac02069319e9b4d79e98e150ad1"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19964,
+    "trianglesMedian": 19964,
+    "trianglesMax": 19964,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "An orange counterbalance forklift with a tall lifting mast, a load backrest, and two flat gray forks extended at the front. The open cab has an overhead guard, a black seat, a steering wheel, and side mirrors, riding on black tires with orange hubs. Fits warehouse and factory scenes, logistics simulations, construction game props, and industrial visualizations.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:gold-trophy-cup",
+   "source": "mint",
+   "title": "Gold Trophy Cup",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/gold-trophy-cup",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1268216,
+   "downloads": [
+    {
+     "name": "gold-trophy-cup.glb",
+     "bytes": 1268216,
+     "sha256": "c83f0ec80d1f38202f57f2a68f953761bbe6496118977aa7893512c102998623"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1268216,
+   "files": [
+    {
+     "path": "gold-trophy-cup.glb",
+     "bytes": 1268216,
+     "sha256": "c83f0ec80d1f38202f57f2a68f953761bbe6496118977aa7893512c102998623"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19774,
+    "trianglesMedian": 19774,
+    "trianglesMax": 19774,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Classic two-handled trophy cup with a deep, smooth gold bowl, slender angular handles, and a ringed stem flaring into a rounded foot. It stands on a stepped dark wood base fitted with a blank gold nameplate on the front. A natural fit for award ceremony scenes, sports game rewards, achievement screens, and product or event mockups.",
+   "genre": "Sports equipment",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:green-metal-rack",
+   "source": "mint",
+   "title": "Green Metal Shelving Rack",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/green-metal-rack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": false,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 476340,
+   "downloads": [
+    {
+     "name": "green-metal-rack.glb",
+     "bytes": 476340,
+     "sha256": "e433efd26a883113878e98376daba20b5a445024fc6083824221b02db09bcdb6"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 476340,
+   "files": [
+    {
+     "path": "green-metal-rack.glb",
+     "bytes": 476340,
+     "sha256": "e433efd26a883113878e98376daba20b5a445024fc6083824221b02db09bcdb6"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 6372,
+    "trianglesMedian": 6372,
+    "trianglesMax": 6372,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A freestanding metal shelving rack with a green painted frame and four gray steel shelves. Dust, scratches, rust spots and faint written marks cover the shelves, and the frame paint is chipped. It is about 1.9 m tall, 92 cm wide and 60 cm deep, for garages, workshops, storerooms and basements.",
+   "genre": "Furniture",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:gym-duffel-bag",
+   "source": "mint",
+   "title": "Gym Duffel Bag",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/gym-duffel-bag",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1733908,
+   "downloads": [
+    {
+     "name": "gym-duffel-bag.glb",
+     "bytes": 1733908,
+     "sha256": "ab06fd56bfe9129e7117535102b32b83cc9765c2497db6582d10760a6de32d35"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1733908,
+   "files": [
+    {
+     "path": "gym-duffel-bag.glb",
+     "bytes": 1733908,
+     "sha256": "ab06fd56bfe9129e7117535102b32b83cc9765c2497db6582d10760a6de32d35"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18436,
+    "trianglesMedian": 18436,
+    "trianglesMax": 18436,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A barrel-shaped duffel bag in dark charcoal fabric with two carry handles joined over the top and an adjustable shoulder strap draped across the front. The end panel is light gray with a zipped pocket, and a zip runs along the top. Works as scene dressing for locker rooms, gyms, airports and bedrooms, or as a character accessory.",
+   "genre": "Sports equipment",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:hard-cooler-box",
+   "source": "mint",
+   "title": "Hard Cooler Box",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/hard-cooler-box",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1238976,
+   "downloads": [
+    {
+     "name": "hard-cooler-box.glb",
+     "bytes": 1238976,
+     "sha256": "cdeea4d08de02b1d155417757b96652a2d8221e9836f1737f20b51aa8112c257"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1238976,
+   "files": [
+    {
+     "path": "hard-cooler-box.glb",
+     "bytes": 1238976,
+     "sha256": "cdeea4d08de02b1d155417757b96652a2d8221e9836f1737f20b51aa8112c257"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19008,
+    "trianglesMedian": 19008,
+    "trianglesMax": 19008,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Rectangular hard-sided cooler with a blue molded body and a thick white lid that has a recessed grip along the front edge. Two rubber-style latches hold the lid closed, and molded handles are set into the ends. Works as a camping or picnic prop, beach and tailgate scene dressing, outdoor gear product mockups, and game environment clutter.",
+   "genre": "Camping and survival gear",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:heavy-steel-chain",
+   "source": "mint",
+   "title": "Heavy Steel Chain",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/heavy-steel-chain",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2231384,
+   "downloads": [
+    {
+     "name": "heavy-steel-chain.glb",
+     "bytes": 2231384,
+     "sha256": "caa297a0bfebcc7ff2807ca38b2d74cfd6e053296b5d2bc56210777722d8b871"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2231384,
+   "files": [
+    {
+     "path": "heavy-steel-chain.glb",
+     "bytes": 2231384,
+     "sha256": "caa297a0bfebcc7ff2807ca38b2d74cfd6e053296b5d2bc56210777722d8b871"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18798,
+    "trianglesMedian": 18798,
+    "trianglesMax": 18798,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A short length of heavy chain with five oval links in glossy gray steel, laid out in a horizontal line and interlocked. The metal shows small highlights and slightly uneven surfaces. Works as an industrial prop, for dungeon or harbor scenes, hardware mockups, and rigging or hanging details in animation.",
+   "genre": "Construction and industrial",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:hydraulic-press",
+   "source": "mint",
+   "title": "Hydraulic Press",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/hydraulic-press",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2383840,
+   "downloads": [
+    {
+     "name": "hydraulic-press.glb",
+     "bytes": 2383840,
+     "sha256": "3520f8dfd22bb48fc54eeacbdba0b3693645eee50b213b7298a9c11551a5f783"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2383840,
+   "files": [
+    {
+     "path": "hydraulic-press.glb",
+     "bytes": 2383840,
+     "sha256": "3520f8dfd22bb48fc54eeacbdba0b3693645eee50b213b7298a9c11551a5f783"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19298,
+    "trianglesMedian": 19298,
+    "trianglesMax": 19298,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A red hydraulic workshop press with a tall steel frame, thick uprights and cross beams, a silver cylinder above a round grey pressing plate, and a flat grey bed below. A dark electric pump motor with a pressure gauge and thin hoses is mounted on the side. Useful as a factory or garage prop, industrial scene dressing, game environments and mechanical teaching examples.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:industrial-gas-cylinder",
+   "source": "mint",
+   "title": "Industrial Gas Cylinder",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/industrial-gas-cylinder",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1665248,
+   "downloads": [
+    {
+     "name": "industrial-gas-cylinder.glb",
+     "bytes": 1665248,
+     "sha256": "99c8b4c5081159dcbc96d7c79009d89e2b25470f731ae8c20398aff33a3cf85e"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1665248,
+   "files": [
+    {
+     "path": "industrial-gas-cylinder.glb",
+     "bytes": 1665248,
+     "sha256": "99c8b4c5081159dcbc96d7c79009d89e2b25470f731ae8c20398aff33a3cf85e"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19654,
+    "trianglesMedian": 19654,
+    "trianglesMax": 19654,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Tall and narrow, this gas cylinder has a worn green painted body with rust-coloured bands, a black domed shoulder and a brass valve fitted with a handwheel and small pressure gauge. A ring foot sits at the base. Use it for workshops, factories, welding bays, laboratories and hazard props in games.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:industrial-metal-warehouse",
+   "source": "mint",
+   "title": "Industrial Metal Warehouse",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/industrial-metal-warehouse",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2486944,
+   "downloads": [
+    {
+     "name": "industrial-metal-warehouse.glb",
+     "bytes": 2486944,
+     "sha256": "0a0570a5310c02b26bf926d7d904e1241e2fa9dee645770ddacdca178e6960f4"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2486944,
+   "files": [
+    {
+     "path": "industrial-metal-warehouse.glb",
+     "bytes": 2486944,
+     "sha256": "0a0570a5310c02b26bf926d7d904e1241e2fa9dee645770ddacdca178e6960f4"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19362,
+    "trianglesMedian": 19362,
+    "trianglesMax": 19362,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Single-story warehouse clad in pale corrugated metal, with a shallow pitched roof, three roll-up bay doors, personnel doors, small side windows, downpipes and a concrete loading ramp. Rust streaks mark the walls and roof. It suits industrial districts, ports, logistics yards and city-building scenes.",
+   "genre": "Buildings and architecture",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:industrial-steel-shelving",
+   "source": "mint",
+   "title": "Industrial Steel Bookshelf",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/industrial-steel-shelving",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": false,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 288972,
+   "downloads": [
+    {
+     "name": "industrial-steel-shelving.glb",
+     "bytes": 288972,
+     "sha256": "432f03b4ff5513ed6a7466e3507e59f945d265a887981514ffea64c2048b4256"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 288972,
+   "files": [
+    {
+     "path": "industrial-steel-shelving.glb",
+     "bytes": 288972,
+     "sha256": "432f03b4ff5513ed6a7466e3507e59f945d265a887981514ffea64c2048b4256"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 4348,
+    "trianglesMedian": 4348,
+    "trianglesMax": 4348,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Tall five-tier open industrial bookcase pairing a matte-black tubular steel frame with warm natural wood shelves.",
+   "genre": "Furniture",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:industrial-warning-beacon",
+   "source": "mint",
+   "title": "Industrial Warning Beacon",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/industrial-warning-beacon",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": false,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 13704,
+   "downloads": [
+    {
+     "name": "industrial-warning-beacon.glb",
+     "bytes": 13704,
+     "sha256": "f720eaddb635aa6aa1f7d1e783cdc0274bad2906d479b748d37c3313df172ca6"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 13704,
+   "files": [
+    {
+     "path": "industrial-warning-beacon.glb",
+     "bytes": 13704,
+     "sha256": "f720eaddb635aa6aa1f7d1e783cdc0274bad2906d479b748d37c3313df172ca6"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 154,
+    "trianglesMedian": 154,
+    "trianglesMax": 154,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Low-poly gray steel factory safety post topped with a glowing orange industrial warning beacon dome.",
+   "genre": "Construction and industrial",
+   "status": "rejected",
+   "reason": "shape breaks down close up"
+  },
+  {
+   "id": "mint:jackhammer",
+   "source": "mint",
+   "title": "Jackhammer",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/jackhammer",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2296384,
+   "downloads": [
+    {
+     "name": "jackhammer.glb",
+     "bytes": 2296384,
+     "sha256": "56f85fc3a83ce7b7ecb540042a3ddcb3dab76735a766e2b2ba9d238ea3e2dc10"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2296384,
+   "files": [
+    {
+     "path": "jackhammer.glb",
+     "bytes": 2296384,
+     "sha256": "56f85fc3a83ce7b7ecb540042a3ddcb3dab76735a766e2b2ba9d238ea3e2dc10"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18912,
+    "trianglesMedian": 18912,
+    "trianglesMax": 18912,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A pneumatic jackhammer with a gray metal body, a T-shaped handle with black grips and a long dark chisel bit ending in a pale point. A black hose loop and a red button sit on the side, and the metal looks slightly worn. Use it for road works, construction sites, demolition scenes and industrial game props.",
+   "genre": "Construction and industrial",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:leather-work-gloves",
+   "source": "mint",
+   "title": "Leather Work Gloves",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/leather-work-gloves",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1558652,
+   "downloads": [
+    {
+     "name": "leather-work-gloves.glb",
+     "bytes": 1558652,
+     "sha256": "49ae5465fbee6ddd2eb47332a636d2451a31a1d6bbdb5f96d4d1cad4661ef924"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1558652,
+   "files": [
+    {
+     "path": "leather-work-gloves.glb",
+     "bytes": 1558652,
+     "sha256": "49ae5465fbee6ddd2eb47332a636d2451a31a1d6bbdb5f96d4d1cad4661ef924"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19172,
+    "trianglesMedian": 19172,
+    "trianglesMax": 19172,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Pair of tan leather work gloves with padded fingers, stitched seams and a quilted panel on the palm side. Gathered elastic cuffs and trimmed wrist edges give a worn, practical look in a single warm leather tone. Useful for workshop and construction scenes, character equipment, product mockups and safety or gardening visuals.",
+   "genre": "Clothing, shoes and accessories",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:lumber-stack",
+   "source": "mint",
+   "title": "Lumber Stack",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/lumber-stack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1895824,
+   "downloads": [
+    {
+     "name": "lumber-stack.glb",
+     "bytes": 1895824,
+     "sha256": "5e785f32d3c865f881cf9e7da80ec5c79eca384baa6b1a396d60b574ad5ded3d"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1895824,
+   "files": [
+    {
+     "path": "lumber-stack.glb",
+     "bytes": 1895824,
+     "sha256": "5e785f32d3c865f881cf9e7da80ec5c79eca384baa6b1a396d60b574ad5ded3d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19010,
+    "trianglesMedian": 19010,
+    "trianglesMax": 19010,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A bundle of light pine boards stacked four layers high and bound with two dark metal straps. The planks show clear wood grain and clean cut ends. Useful for construction sites, lumber yards, workshops, warehouse scenes and industrial set dressing.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:male-display-mannequin",
+   "source": "mint",
+   "title": "Male Display Mannequin",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/male-display-mannequin",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1333336,
+   "downloads": [
+    {
+     "name": "male-display-mannequin.glb",
+     "bytes": 1333336,
+     "sha256": "741dd97f97a889356bf2aead9ffd4c36326dda031761ada7e5e6df96163e05e4"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1333336,
+   "files": [
+    {
+     "path": "male-display-mannequin.glb",
+     "bytes": 1333336,
+     "sha256": "741dd97f97a889356bf2aead9ffd4c36326dda031761ada7e5e6df96163e05e4"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19006,
+    "trianglesMedian": 19006,
+    "trianglesMax": 19006,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Faceless white male mannequin standing upright on a round flat base, with a smooth egg-shaped head, defined chest and abdomen, arms hanging at the sides, and simple unarticulated hands and feet. The finish is matte and uniformly pale. Good for clothing store scenes, pose reference, texture and clothing mockups, and generic placeholder figures.",
+   "genre": "Generic characters, robots and creatures",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:mechanical-keyboard",
+   "source": "mint",
+   "title": "Mechanical Keyboard",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/mechanical-keyboard",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2031548,
+   "downloads": [
+    {
+     "name": "mechanical-keyboard.glb",
+     "bytes": 2031548,
+     "sha256": "741b1d61f7f57a405cb35e944649be8a3d228ed0f4588f37a475131bbccb2ced"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2031548,
+   "files": [
+    {
+     "path": "mechanical-keyboard.glb",
+     "bytes": 2031548,
+     "sha256": "741b1d61f7f57a405cb35e944649be8a3d228ed0f4588f37a475131bbccb2ced"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18916,
+    "trianglesMedian": 18916,
+    "trianglesMax": 18916,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Compact keyboard with a gray rounded case, cream alphanumeric keycaps, dark gray modifier keys, and a single red accent key in the corner. A coiled black cable runs from the back edge, and the layout includes a separate numpad cluster. Good for desk setups, gaming room and office scenes, tech product mockups, or streaming background renders.",
+   "genre": "Electronics and gadgets",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:metal-filing-cabinet",
+   "source": "mint",
+   "title": "Metal Filing Cabinet",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/metal-filing-cabinet",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1359252,
+   "downloads": [
+    {
+     "name": "metal-filing-cabinet.glb",
+     "bytes": 1359252,
+     "sha256": "58601bfcacc1e8a46729b49b4b2d4760bacd877543c8e4d0454d4f586f6f9878"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1359252,
+   "files": [
+    {
+     "path": "metal-filing-cabinet.glb",
+     "bytes": 1359252,
+     "sha256": "58601bfcacc1e8a46729b49b4b2d4760bacd877543c8e4d0454d4f586f6f9878"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19688,
+    "trianglesMedian": 19688,
+    "trianglesMax": 19688,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Three stacked drawers make up this upright office filing cabinet, painted a dull blue-grey with scuffs and chipped edges showing bare metal. Each drawer has a bar pull and a label holder, and a round lock sits at the top corner. Suitable for office interiors, archive rooms, detective scenes and other game or animation environments.",
+   "genre": "Furniture",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:metal-folding-chair",
+   "source": "mint",
+   "title": "Metal Folding Chair",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/metal-folding-chair",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1404616,
+   "downloads": [
+    {
+     "name": "metal-folding-chair.glb",
+     "bytes": 1404616,
+     "sha256": "25c26acbdd897d82bec63f5ee746898ac5be70e96fb6c26ae73ded3d8b4bdab4"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1404616,
+   "files": [
+    {
+     "path": "metal-folding-chair.glb",
+     "bytes": 1404616,
+     "sha256": "25c26acbdd897d82bec63f5ee746898ac5be70e96fb6c26ae73ded3d8b4bdab4"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19850,
+    "trianglesMedian": 19850,
+    "trianglesMax": 19850,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "This folding chair is made of silver-gray tubular steel with a curved sheet-metal backrest and a flat metal seat. Crossed legs with lower braces end in black rubber feet. It is a common prop for event halls, classrooms, garages and backstage scenes, and works well when duplicated in rows.",
+   "genre": "Furniture",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:metal-lathe-machine",
+   "source": "mint",
+   "title": "Metal Lathe Machine",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/metal-lathe-machine",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2078340,
+   "downloads": [
+    {
+     "name": "metal-lathe-machine.glb",
+     "bytes": 2078340,
+     "sha256": "f1db12f16e41ef955cc05c6d97fb8f9b3a88f619a275fac0922dfb2546f0595e"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2078340,
+   "files": [
+    {
+     "path": "metal-lathe-machine.glb",
+     "bytes": 2078340,
+     "sha256": "f1db12f16e41ef955cc05c6d97fb8f9b3a88f619a275fac0922dfb2546f0595e"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19166,
+    "trianglesMedian": 19166,
+    "trianglesMax": 19166,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A green metal lathe with a headstock on the left, a sliding carriage with a crossfeed handwheel, and a tailstock on the right. A dark chip tray sits under the bed, and the machine stands on two boxy pedestal legs with light gray rails. Fits workshop scenes, machining tutorials, game props and industrial set dressing.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:metal-prefab-garage",
+   "source": "mint",
+   "title": "Metal Prefab Garage",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/metal-prefab-garage",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2239144,
+   "downloads": [
+    {
+     "name": "metal-prefab-garage.glb",
+     "bytes": 2239144,
+     "sha256": "03432036c88d307296c759dac6ace60c8bc0b605e7b23a1a5acb7371ecf20d39"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2239144,
+   "files": [
+    {
+     "path": "metal-prefab-garage.glb",
+     "bytes": 2239144,
+     "sha256": "03432036c88d307296c759dac6ace60c8bc0b605e7b23a1a5acb7371ecf20d39"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19984,
+    "trianglesMedian": 19984,
+    "trianglesMax": 19984,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A realistic prefab steel garage with dark gray horizontally ribbed wall panels, white corner trim and a light corrugated gable roof. The front holds a large white roll-up door beside a plain white walk-in door, all set on a thin concrete base. Works for rural property scenes, industrial yards, farm or workshop settings, game environments and backyard building mockups.",
+   "genre": "Buildings and architecture",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:metal-school-locker",
+   "source": "mint",
+   "title": "Metal School Locker",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/metal-school-locker",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1302624,
+   "downloads": [
+    {
+     "name": "metal-school-locker.glb",
+     "bytes": 1302624,
+     "sha256": "3868f5aad7a96e2d8a8759c11e57132f12ec31b760136cd5be5dad93c1cb9b98"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1302624,
+   "files": [
+    {
+     "path": "metal-school-locker.glb",
+     "bytes": 1302624,
+     "sha256": "3868f5aad7a96e2d8a8759c11e57132f12ec31b760136cd5be5dad93c1cb9b98"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18742,
+    "trianglesMedian": 18742,
+    "trianglesMax": 18742,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A single blue metal school locker with a sloped top, vented door panels at top and bottom, and a recessed silver latch with a name plate. Light scuffs and worn edges give the painted steel a used, realistic finish. Useful for school hallway scenes, gym locker rooms, and interior set dressing in games or animation.",
+   "genre": "Office and school supplies",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
    "id": "mint:military-cargo-plane",
    "source": "mint",
    "title": "Military Cargo Plane",
@@ -5216,6 +6918,190 @@
     }
    ],
    "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
+  },
+  {
+   "id": "mint:military-cargo-truck",
+   "source": "mint",
+   "title": "Military Cargo Truck",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/military-cargo-truck",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1721648,
+   "downloads": [
+    {
+     "name": "military-cargo-truck.glb",
+     "bytes": 1721648,
+     "sha256": "4f31a4b0b00e206e04c40476779d9802429db6888512772abd534c633e715829"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1721648,
+   "files": [
+    {
+     "path": "military-cargo-truck.glb",
+     "bytes": 1721648,
+     "sha256": "4f31a4b0b00e206e04c40476779d9802429db6888512772abd534c633e715829"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19152,
+    "trianglesMedian": 19152,
+    "trianglesMax": 19152,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Olive green six-wheeled army truck with a rounded cab, dark windows, a barred front grille and a heavy flat bumper. The cargo bed has slatted side panels under a faded canvas cover, and a spare tire sits behind the cab. The model is realistic with slightly soft detailing, suited to game convoys, military scene dressing and animation backgrounds.",
+   "genre": "Cars and road vehicles",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:military-combat-helmet",
+   "source": "mint",
+   "title": "Military Combat Helmet",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/military-combat-helmet",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1500520,
+   "downloads": [
+    {
+     "name": "military-combat-helmet.glb",
+     "bytes": 1500520,
+     "sha256": "8e58037bfff89c31050d8ba650353f60050bbb674c595781af330b2947b62d7c"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1500520,
+   "files": [
+    {
+     "path": "military-combat-helmet.glb",
+     "bytes": 1500520,
+     "sha256": "8e58037bfff89c31050d8ba650353f60050bbb674c595781af330b2947b62d7c"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19566,
+    "trianglesMedian": 19566,
+    "trianglesMax": 19566,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Olive green combat helmet with a black front mounting plate, side accessory rails, a hook-and-loop patch on top and black chin straps hanging below. Matte finish with a realistic look. Useful as a game prop, soldier character equipment, military scene dressing and product mockups.",
+   "genre": "Clothing, shoes and accessories",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:military-gas-mask",
+   "source": "mint",
+   "title": "Military Gas Mask",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/military-gas-mask",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1471624,
+   "downloads": [
+    {
+     "name": "military-gas-mask.glb",
+     "bytes": 1471624,
+     "sha256": "92e131c70d8b46caeab53bfaf05fa736acd52f3faf979e9ac4b78719b45b0ad7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1471624,
+   "files": [
+    {
+     "path": "military-gas-mask.glb",
+     "bytes": 1471624,
+     "sha256": "92e131c70d8b46caeab53bfaf05fa736acd52f3faf979e9ac4b78719b45b0ad7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19460,
+    "trianglesMedian": 19460,
+    "trianglesMax": 19460,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A realistic military gas mask in matte dark gray rubber, with two large rounded eye lenses, a front filter port with vent slots, a side valve, a threaded connector below, and adjustable black head straps with buckles. Fits war and post-apocalyptic games, character gear, prop displays, and costume or concept visualization.",
+   "genre": "Clothing, shoes and accessories",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:military-tactical-backpack",
+   "source": "mint",
+   "title": "Military Tactical Backpack",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/military-tactical-backpack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1824408,
+   "downloads": [
+    {
+     "name": "military-tactical-backpack.glb",
+     "bytes": 1824408,
+     "sha256": "70d02251f3783e763ebca90dca03733c740e5c5dfe2c7b68db8924d1d571c181"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1824408,
+   "files": [
+    {
+     "path": "military-tactical-backpack.glb",
+     "bytes": 1824408,
+     "sha256": "70d02251f3783e763ebca90dca03733c740e5c5dfe2c7b68db8924d1d571c181"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19170,
+    "trianglesMedian": 19170,
+    "trianglesMax": 19170,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A realistic olive-green tactical backpack with two stacked front pouches covered in horizontal webbing loops. Gray buckles and zipper pulls sit on the sides and top, and a padded shoulder strap and top carry handle are visible. The fabric has a soft, slightly worn look. Useful as a game loot item, character gear, or outdoor equipment mockup.",
+   "genre": "Clothing, shoes and accessories",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
   },
   {
    "id": "mint:military-transport-helicopter",
@@ -5277,6 +7163,558 @@
    "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
   },
   {
+   "id": "mint:military-utility-4x4",
+   "source": "mint",
+   "title": "Military Utility 4x4",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/military-utility-4x4",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2275384,
+   "downloads": [
+    {
+     "name": "military-utility-4x4.glb",
+     "bytes": 2275384,
+     "sha256": "78de04abb51ede3190f6fd49f04da1f8e118238ac1a73e7c391a27fa5d16ef4f"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2275384,
+   "files": [
+    {
+     "path": "military-utility-4x4.glb",
+     "bytes": 2275384,
+     "sha256": "78de04abb51ede3190f6fd49f04da1f8e118238ac1a73e7c391a27fa5d16ef4f"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19980,
+    "trianglesMedian": 19980,
+    "trianglesMax": 19980,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "An armored four-wheel-drive utility vehicle in desert tan, with an angular body, mesh front grille, tinted windows, side steps and a roof-mounted light bar. A machine gun on a small turret and a dish-shaped antenna sit on top, above chunky off-road tires with tan wheels. It can serve as a game vehicle, a military scene prop or background dressing in animation.",
+   "genre": "Cars and road vehicles",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:office-desk-chair",
+   "source": "mint",
+   "title": "Office Desk Chair",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/office-desk-chair",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1397540,
+   "downloads": [
+    {
+     "name": "office-desk-chair.glb",
+     "bytes": 1397540,
+     "sha256": "6e84b2a8843ccfb8ced0bde1d8af4535cbbf1ef511eb17dca00b3907863abfdd"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1397540,
+   "files": [
+    {
+     "path": "office-desk-chair.glb",
+     "bytes": 1397540,
+     "sha256": "6e84b2a8843ccfb8ced0bde1d8af4535cbbf1ef511eb17dca00b3907863abfdd"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19374,
+    "trianglesMedian": 19374,
+    "trianglesMax": 19374,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A gaming-style office chair upholstered in dark gray, with a tall contoured backrest, horizontally padded lumbar sections, and a built-in headrest. It has T-shaped armrests and sits on a five-star base with casters. Good for home office and workspace interiors, gaming room setups, and furniture product mockups.",
+   "genre": "Furniture",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:office-desk-phone",
+   "source": "mint",
+   "title": "Office Desk Phone",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/office-desk-phone",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1344776,
+   "downloads": [
+    {
+     "name": "office-desk-phone.glb",
+     "bytes": 1344776,
+     "sha256": "2d67e91dc84f3db0e5573028cfabe173f88f734ab29838c92b3dcdd42fe3af86"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1344776,
+   "files": [
+    {
+     "path": "office-desk-phone.glb",
+     "bytes": 1344776,
+     "sha256": "2d67e91dc84f3db0e5573028cfabe173f88f734ab29838c92b3dcdd42fe3af86"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19174,
+    "trianglesMedian": 19174,
+    "trianglesMax": 19174,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A gray office desk phone with a corded handset resting on the left side, a coiled cable, and an angled body holding a small blue-tinted display. The keypad uses rounded buttons with a few smaller function keys below. Fits office and reception desk scenes, call center environments, game props, and workplace product mockups.",
+   "genre": "Electronics and gadgets",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:office-water-cooler",
+   "source": "mint",
+   "title": "Office Water Cooler",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/office-water-cooler",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1244480,
+   "downloads": [
+    {
+     "name": "office-water-cooler.glb",
+     "bytes": 1244480,
+     "sha256": "37937428cdf057eb8d7f53f0c8abe5cd669ae214ee871c1b8ac943e5d1f40517"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1244480,
+   "files": [
+    {
+     "path": "office-water-cooler.glb",
+     "bytes": 1244480,
+     "sha256": "37937428cdf057eb8d7f53f0c8abe5cd669ae214ee871c1b8ac943e5d1f40517"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19182,
+    "trianglesMedian": 19182,
+    "trianglesMax": 19182,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A freestanding office water cooler with a tall white rectangular cabinet and a recessed dispensing alcove with a drip tray. On top sits a translucent blue water jug with ribbed bands, and a thin gray power cord trails from the back. Useful as office, break-room, and waiting-area set dressing, workplace game environments, and architectural visualization interiors.",
+   "genre": "Office and school supplies",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:old-crt-computer-monitor",
+   "source": "mint",
+   "title": "Old CRT Computer Monitor",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/old-crt-computer-monitor",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1208940,
+   "downloads": [
+    {
+     "name": "old-crt-computer-monitor.glb",
+     "bytes": 1208940,
+     "sha256": "8c8c61799b08caf328327277b6f6008d964677196fe8ec84490274cfa0da316e"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1208940,
+   "files": [
+    {
+     "path": "old-crt-computer-monitor.glb",
+     "bytes": 1208940,
+     "sha256": "8c8c61799b08caf328327277b6f6008d964677196fe8ec84490274cfa0da316e"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18762,
+    "trianglesMedian": 18762,
+    "trianglesMax": 18762,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A beige CRT computer monitor with a dark curved glass screen, a bank of small gray buttons and an indicator light below it, and a round black swivel base. A short cable trails from the back, and the deep rear housing is visible. Fits retro office scenes, game desks, nostalgia props, and computer history lessons.",
+   "genre": "Electronics and gadgets",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:open-laptop-computer",
+   "source": "mint",
+   "title": "Open Laptop Computer",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/open-laptop-computer",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1337956,
+   "downloads": [
+    {
+     "name": "open-laptop-computer.glb",
+     "bytes": 1337956,
+     "sha256": "5f07871be1149aa284a532fe18c1516257b4396fc1d878bc9d7d966e22dc7e33"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1337956,
+   "files": [
+    {
+     "path": "open-laptop-computer.glb",
+     "bytes": 1337956,
+     "sha256": "5f07871be1149aa284a532fe18c1516257b4396fc1d878bc9d7d966e22dc7e33"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18510,
+    "trianglesMedian": 18510,
+    "trianglesMax": 18510,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Shown open at a comfortable angle, this thin laptop has a silver aluminum body, a black keyboard, a wide trackpad and a dark screen with slim bezels. Side ports are visible along the base edge. Fits office and home desk scenes, product mockups with a custom screen image, tech presentations and interior visualizations.",
+   "genre": "Electronics and gadgets",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:orange-traffic-cone",
+   "source": "mint",
+   "title": "Orange Traffic Cone",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/orange-traffic-cone",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1135600,
+   "downloads": [
+    {
+     "name": "orange-traffic-cone.glb",
+     "bytes": 1135600,
+     "sha256": "fde633ee2d3307dc1d2a6da5cd2e0f02d63861e59adf6eededd1ae85d5882188"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1135600,
+   "files": [
+    {
+     "path": "orange-traffic-cone.glb",
+     "bytes": 1135600,
+     "sha256": "fde633ee2d3307dc1d2a6da5cd2e0f02d63861e59adf6eededd1ae85d5882188"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19368,
+    "trianglesMedian": 19368,
+    "trianglesMax": 19368,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Here is a standard orange traffic cone with two white reflective bands and a square black rubber base. The surfaces show light scuffs and dirt for a used, realistic look. Place it in road work scenes, parking lots, construction sites, or driving games, and its simple solid form also suits 3D printing.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:overhead-crane-hoist",
+   "source": "mint",
+   "title": "Overhead Crane Hoist",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/overhead-crane-hoist",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": false,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1562584,
+   "downloads": [
+    {
+     "name": "overhead-crane-hoist.glb",
+     "bytes": 1562584,
+     "sha256": "c0e05207ba2d77f226153522e072ffe847ca0c747b254839acba5c1f9541c5a7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1562584,
+   "files": [
+    {
+     "path": "overhead-crane-hoist.glb",
+     "bytes": 1562584,
+     "sha256": "c0e05207ba2d77f226153522e072ffe847ca0c747b254839acba5c1f9541c5a7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19433,
+    "trianglesMedian": 19433,
+    "trianglesMax": 19433,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A gray steel overhead crane with a long arched beam, wheel assemblies at each end resting on short rail sections, and a hoist trolley carrying a cable drum, pulleys and a hook. Grime, wear and some rust show on the metal and wheels. It is about 12.5 m long and 5.1 m tall, for factories, warehouses, shipyards and industrial game levels.",
+   "genre": "Construction and industrial",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:pallet-jack",
+   "source": "mint",
+   "title": "Pallet Jack",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/pallet-jack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1467016,
+   "downloads": [
+    {
+     "name": "pallet-jack.glb",
+     "bytes": 1467016,
+     "sha256": "ff01b2723188091473609f424052cf566685b463b9cfa41f75ea80377bf71a6b"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1467016,
+   "files": [
+    {
+     "path": "pallet-jack.glb",
+     "bytes": 1467016,
+     "sha256": "ff01b2723188091473609f424052cf566685b463b9cfa41f75ea80377bf71a6b"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19064,
+    "trianglesMedian": 19064,
+    "trianglesMax": 19064,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A manual pallet jack with a red body, two long forks with grey rollers at the tips, a tapered central housing with a small white label, and a black looped handle on a vertical shaft. The finish is lightly worn and realistic. A good prop for warehouse and logistics scenes, factory simulations, game environments and training visualisations.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:plain-cardboard-box",
+   "source": "mint",
+   "title": "Plain Cardboard Box",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/plain-cardboard-box",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 958808,
+   "downloads": [
+    {
+     "name": "plain-cardboard-box.glb",
+     "bytes": 958808,
+     "sha256": "474ddfd85579058cc9c4767a35c35c02db85ee8d35cd4c696cb52b6f3956ff09"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 958808,
+   "files": [
+    {
+     "path": "plain-cardboard-box.glb",
+     "bytes": 958808,
+     "sha256": "474ddfd85579058cc9c4767a35c35c02db85ee8d35cd4c696cb52b6f3956ff09"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19612,
+    "trianglesMedian": 19612,
+    "trianglesMax": 19612,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Closed brown corrugated cardboard box with a nearly cubic shape and a strip of lighter packing tape running across the top seam. Corners show slight scuffs and wear, while the sides stay plain and unprinted. Commonly used for warehouse shelves, moving-day scenes, delivery and shipping visuals, and as a stackable physics prop in games.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:portable-light-tower",
+   "source": "mint",
+   "title": "Portable Light Tower",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/portable-light-tower",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2177016,
+   "downloads": [
+    {
+     "name": "portable-light-tower.glb",
+     "bytes": 2177016,
+     "sha256": "2d6fd1c8f19e61890c3254ee31987733c7a5f17174902146746b8449a3891a5d"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2177016,
+   "files": [
+    {
+     "path": "portable-light-tower.glb",
+     "bytes": 2177016,
+     "sha256": "2d6fd1c8f19e61890c3254ee31987733c7a5f17174902146746b8449a3891a5d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18874,
+    "trianglesMedian": 18874,
+    "trianglesMax": 18874,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Portable light tower built on a dark gray tandem-axle trailer with a tow hitch and jack stand. A weathered yellow generator housing with a black louvered vent supports a dark telescoping mast topped by four rectangular white LED floodlights. The paint shows light wear and dirt. Useful for construction sites, road works, night event scenes and industrial game environments.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:raised-relief-world-map",
+   "source": "mint",
+   "title": "Raised Relief World Map",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/raised-relief-world-map",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1694320,
+   "downloads": [
+    {
+     "name": "raised-relief-world-map.glb",
+     "bytes": 1694320,
+     "sha256": "d797931c554ac78f8f3af651599035d988a7bf9507198cac83c568eb71742e6c"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1694320,
+   "files": [
+    {
+     "path": "raised-relief-world-map.glb",
+     "bytes": 1694320,
+     "sha256": "d797931c554ac78f8f3af651599035d988a7bf9507198cac83c568eb71742e6c"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19570,
+    "trianglesMedian": 19570,
+    "trianglesMax": 19570,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A framed world map in a brown wooden frame, showing blue oceans, green and tan continents and white polar ice caps. The surface looks slightly raised for terrain relief, though the painted texture is soft and blurry. It works as a wall decoration for classrooms, offices, study rooms and geography teaching scenes.",
+   "genre": "Office and school supplies",
+   "status": "rejected",
+   "reason": "map of the real world, the game has its own"
+  },
+  {
    "id": "mint:ram-air-skydiving-parachute",
    "source": "mint",
    "title": "Ram-Air Skydiving Parachute",
@@ -5336,6 +7774,98 @@
    "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
   },
   {
+   "id": "mint:rolling-tool-cart",
+   "source": "mint",
+   "title": "Rolling Tool Cart",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/rolling-tool-cart",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": false,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 981200,
+   "downloads": [
+    {
+     "name": "rolling-tool-cart.glb",
+     "bytes": 981200,
+     "sha256": "ae085370e97325140900468e8bcb8e487be5b016c194196817ba639ba82e6b55"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 981200,
+   "files": [
+    {
+     "path": "rolling-tool-cart.glb",
+     "bytes": 981200,
+     "sha256": "ae085370e97325140900468e8bcb8e487be5b016c194196817ba639ba82e6b55"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19500,
+    "trianglesMedian": 19500,
+    "trianglesMax": 19500,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Weathered green steel two-tier workshop rolling tool cart with twin front drawers, tubular push handle, and four swivel casters.",
+   "genre": "Hand and power tools",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:rolling-whiteboard",
+   "source": "mint",
+   "title": "Rolling Whiteboard",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/rolling-whiteboard",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1531080,
+   "downloads": [
+    {
+     "name": "rolling-whiteboard.glb",
+     "bytes": 1531080,
+     "sha256": "c30c32180e32cfa550a81e4a68cfdbc20f4ee80f21d46f07c08fa7e0ae782ab8"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1531080,
+   "files": [
+    {
+     "path": "rolling-whiteboard.glb",
+     "bytes": 1531080,
+     "sha256": "c30c32180e32cfa550a81e4a68cfdbc20f4ee80f21d46f07c08fa7e0ae782ab8"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19528,
+    "trianglesMedian": 19528,
+    "trianglesMax": 19528,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "This mobile whiteboard has a blank white writing surface in a thin aluminum frame with gray corner caps and a marker tray along the bottom edge. The board is mounted between two gray metal uprights on a wide H-shaped base with four caster wheels. Suitable for classroom and office scenes, meeting-room set dressing, training videos, and presentation mockups.",
+   "genre": "Office and school supplies",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
    "id": "mint:round-parachute",
    "source": "mint",
    "title": "Round Parachute",
@@ -5393,6 +7923,650 @@
     }
    ],
    "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
+  },
+  {
+   "id": "mint:stacked-tire-pile",
+   "source": "mint",
+   "title": "Stacked Tire Pile",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/stacked-tire-pile",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2066080,
+   "downloads": [
+    {
+     "name": "stacked-tire-pile.glb",
+     "bytes": 2066080,
+     "sha256": "35b3da3607e51d783bafdde890114eace27657684de60c72ba335e6982a6bc02"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2066080,
+   "files": [
+    {
+     "path": "stacked-tire-pile.glb",
+     "bytes": 2066080,
+     "sha256": "35b3da3607e51d783bafdde890114eace27657684de60c72ba335e6982a6bc02"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19048,
+    "trianglesMedian": 19048,
+    "trianglesMax": 19048,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Five worn car tires sit in a neat vertical stack, each with dark charcoal rubber and a blocky, slightly faded tread pattern. The top tire shows its open center, and the surfaces carry a dusty, used look. Good as scene dressing for garages, race tracks, junkyards and workshop environments in games or animation.",
+   "genre": "Cars and road vehicles",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:steel-combination-safe",
+   "source": "mint",
+   "title": "Steel Combination Safe",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/steel-combination-safe",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1485900,
+   "downloads": [
+    {
+     "name": "steel-combination-safe.glb",
+     "bytes": 1485900,
+     "sha256": "8bdee72aa776ab850fd9db8567a57ff2ef0fd413e952b02ae687e45250950c47"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1485900,
+   "files": [
+    {
+     "path": "steel-combination-safe.glb",
+     "bytes": 1485900,
+     "sha256": "8bdee72aa776ab850fd9db8567a57ff2ef0fd413e952b02ae687e45250950c47"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19606,
+    "trianglesMedian": 19606,
+    "trianglesMax": 19606,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A heavy dark-gray steel safe with a rectangular body, a recessed front door, three exposed hinges and short square feet. The door carries a round dial with engraved markings above a four-spoke metal handle with ribbed tips. Worn edge highlights give it a realistic finish. Good for heist or office scenes, game props, interiors and security-themed visuals.",
+   "genre": "Office and school supplies",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:steel-scaffolding-section",
+   "source": "mint",
+   "title": "Steel Scaffolding Section",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/steel-scaffolding-section",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2888304,
+   "downloads": [
+    {
+     "name": "steel-scaffolding-section.glb",
+     "bytes": 2888304,
+     "sha256": "15486738cf5293c258d5eeaae2263c7a1bc3329f98d64f8ba6a04ecdf41b6215"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2888304,
+   "files": [
+    {
+     "path": "steel-scaffolding-section.glb",
+     "bytes": 2888304,
+     "sha256": "15486738cf5293c258d5eeaae2263c7a1bc3329f98d64f8ba6a04ecdf41b6215"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19476,
+    "trianglesMedian": 19476,
+    "trianglesMax": 19476,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A freestanding scaffolding tower made of blue-grey steel tubes with diagonal cross braces on each side. Two platforms of light wooden boards sit at mid height and near the top, and the corner posts end in coupling pins. Use it on construction sites, building renovation scenes, industrial levels and stage or event setups.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:survival-walkie-talkie",
+   "source": "mint",
+   "title": "Low-Poly Portable Radio",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/survival-walkie-talkie",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": false,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 27512,
+   "downloads": [
+    {
+     "name": "survival-walkie-talkie.glb",
+     "bytes": 27512,
+     "sha256": "f2d0b84ba885b37c6b09dbf373994690593ed186760ad09b4d350739c3c131cf"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 27512,
+   "files": [
+    {
+     "path": "survival-walkie-talkie.glb",
+     "bytes": 27512,
+     "sha256": "f2d0b84ba885b37c6b09dbf373994690593ed186760ad09b4d350739c3c131cf"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 481,
+    "trianglesMedian": 481,
+    "trianglesMax": 481,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Retro charcoal-gray low-poly survival field radio featuring dual speaker grilles, top carry handle, tuning knobs, and whip antenna.",
+   "genre": "Electronics and gadgets",
+   "status": "rejected",
+   "reason": "shape breaks down close up"
+  },
+  {
+   "id": "mint:v8-engine-block",
+   "source": "mint",
+   "title": "V8 Engine Block",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/v8-engine-block",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2088120,
+   "downloads": [
+    {
+     "name": "v8-engine-block.glb",
+     "bytes": 2088120,
+     "sha256": "e7be50626173afc3d6580b38ff0c7b709946e6bdbea50f961863c7e151fc9c63"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2088120,
+   "files": [
+    {
+     "path": "v8-engine-block.glb",
+     "bytes": 2088120,
+     "sha256": "e7be50626173afc3d6580b38ff0c7b709946e6bdbea50f961863c7e151fc9c63"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18718,
+    "trianglesMedian": 18718,
+    "trianglesMax": 18718,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Two angled cylinder banks with smooth pale valve covers form the V shape of this engine, topped by a rectangular open air scoop. Glossy off-white pulleys and accessories sit on the front against a dark block, with curved exhaust headers on the side and a round dark display base underneath. Good for garage scenes, car builds and showroom props.",
+   "genre": "Cars and road vehicles",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:vintage-army-4x4",
+   "source": "mint",
+   "title": "Vintage Army 4x4",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/vintage-army-4x4",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1792912,
+   "downloads": [
+    {
+     "name": "vintage-army-4x4.glb",
+     "bytes": 1792912,
+     "sha256": "b04b3e33026c4fa6205a330c3d24cfeb12ba8c8e7a9cff8ef9cbc1aa96637670"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1792912,
+   "files": [
+    {
+     "path": "vintage-army-4x4.glb",
+     "bytes": 1792912,
+     "sha256": "b04b3e33026c4fa6205a330c3d24cfeb12ba8c8e7a9cff8ef9cbc1aa96637670"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18930,
+    "trianglesMedian": 18930,
+    "trianglesMax": 18930,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "An open-top military utility vehicle painted flat olive green, with a slotted front grille, round headlights, a flat fold-down two-pane windshield, and a spare tire mounted at the rear. It has chunky black tires on green steel wheels, a wide front bumper, and simple bench seats. Fits war-era game levels, dioramas, historical animation, and background traffic in military scenes.",
+   "genre": "Cars and road vehicles",
+   "status": "rejected",
+   "reason": "looks like a real vehicle brand"
+  },
+  {
+   "id": "mint:walkie-talkie",
+   "source": "mint",
+   "title": "Walkie-Talkie",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/walkie-talkie",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1474588,
+   "downloads": [
+    {
+     "name": "walkie-talkie.glb",
+     "bytes": 1474588,
+     "sha256": "0ec754ca4f09505e783ef3e1fe74def49e67bfa46ac8c2ddeafd895c5dd584a1"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1474588,
+   "files": [
+    {
+     "path": "walkie-talkie.glb",
+     "bytes": 1474588,
+     "sha256": "0ec754ca4f09505e783ef3e1fe74def49e67bfa46ac8c2ddeafd895c5dd584a1"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19682,
+    "trianglesMedian": 19682,
+    "trianglesMax": 19682,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Rugged and bright yellow with black rubber trim, this handheld walkie-talkie has a tall flexible antenna, two control knobs on top and a large round speaker grille. Below sit a red button, a small screen reading CH 16 and a numeric keypad, with a belt clip on the side. Fits emergency and outdoor scenes, security or rescue game props and product mockups.",
+   "genre": "Electronics and gadgets",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:wall-cctv-camera",
+   "source": "mint",
+   "title": "Wall CCTV Camera",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/wall-cctv-camera",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": false,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 545108,
+   "downloads": [
+    {
+     "name": "wall-cctv-camera.glb",
+     "bytes": 545108,
+     "sha256": "b92d087eea9572003c7a68ff5e6df157c33a2e54d36fe65664a7c0a576b4aa8d"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 545108,
+   "files": [
+    {
+     "path": "wall-cctv-camera.glb",
+     "bytes": 545108,
+     "sha256": "b92d087eea9572003c7a68ff5e6df157c33a2e54d36fe65664a7c0a576b4aa8d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 13571,
+    "trianglesMedian": 13571,
+    "trianglesMax": 13571,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A wall-mounted security camera with a box-shaped white metal housing, a sun hood over the top and a round dark lens window at the front, held on an angled white wall bracket. Light grime and scuffs mark the housing. The file is about 55 cm long and 29 cm tall, for building exteriors, parking garages, warehouses, prisons and surveillance scenes.",
+   "genre": "Electronics and gadgets",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:warehouse-pallet-rack",
+   "source": "mint",
+   "title": "Warehouse Pallet Rack",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/warehouse-pallet-rack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2291884,
+   "downloads": [
+    {
+     "name": "warehouse-pallet-rack.glb",
+     "bytes": 2291884,
+     "sha256": "cd4ac209fcf8688d8df54a5beee3833655ec962589ac3dac6ddc6addbd01b2ef"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2291884,
+   "files": [
+    {
+     "path": "warehouse-pallet-rack.glb",
+     "bytes": 2291884,
+     "sha256": "cd4ac209fcf8688d8df54a5beee3833655ec962589ac3dac6ddc6addbd01b2ef"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19222,
+    "trianglesMedian": 19222,
+    "trianglesMax": 19222,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A three-level warehouse pallet rack with blue uprights, orange load beams and thin diagonal bracing. Each shelf carries a wooden pallet stacked with cardboard boxes in several sizes, rendered in a clean realistic style. Useful as scene dressing for warehouses and logistics hubs, as a game environment prop, or in training and visualization scenes.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:weapon-rack",
+   "source": "mint",
+   "title": "Wooden Weapon Rack",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/weapon-rack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": false,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 17316,
+   "downloads": [
+    {
+     "name": "weapon-rack.glb",
+     "bytes": 17316,
+     "sha256": "aa94131d6c5dde42e046d845cde8af5bb5384a2dca778036a8f30aa1935e4391"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 17316,
+   "files": [
+    {
+     "path": "weapon-rack.glb",
+     "bytes": 17316,
+     "sha256": "aa94131d6c5dde42e046d845cde8af5bb5384a2dca778036a8f30aa1935e4391"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 212,
+    "trianglesMedian": 212,
+    "trianglesMax": 212,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Low-poly arena wooden stand rack with notched crossbars designed to display medieval swords and polearms.",
+   "genre": "Medieval and fantasy props and weapons",
+   "status": "rejected",
+   "reason": "shape breaks down close up"
+  },
+  {
+   "id": "mint:wooden-cable-spool",
+   "source": "mint",
+   "title": "Wooden Cable Spool",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/wooden-cable-spool",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2002264,
+   "downloads": [
+    {
+     "name": "wooden-cable-spool.glb",
+     "bytes": 2002264,
+     "sha256": "9960cc4380fd671e2b85032343bd20a83596cf83feea10c388b547fdbd94e912"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2002264,
+   "files": [
+    {
+     "path": "wooden-cable-spool.glb",
+     "bytes": 2002264,
+     "sha256": "9960cc4380fd671e2b85032343bd20a83596cf83feea10c388b547fdbd94e912"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18972,
+    "trianglesMedian": 18972,
+    "trianglesMax": 18972,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Two round, weathered gray wooden flanges hold a drum wound with black cable in this industrial cable spool. The flange faces show plank seams, rusty bolts and rust-colored metal brackets, and a few loose loops of cable hang at the bottom. Suits construction sites, warehouses, docks and post-apocalyptic game environments as scene dressing.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:wooden-shipping-pallet",
+   "source": "mint",
+   "title": "Wooden Shipping Pallet",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/wooden-shipping-pallet",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 2014128,
+   "downloads": [
+    {
+     "name": "wooden-shipping-pallet.glb",
+     "bytes": 2014128,
+     "sha256": "9f59e8596da0dadaeb78eedd7febe4e9d4363637477bc0cc6f6faabf65f1d353"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2014128,
+   "files": [
+    {
+     "path": "wooden-shipping-pallet.glb",
+     "bytes": 2014128,
+     "sha256": "9f59e8596da0dadaeb78eedd7febe4e9d4363637477bc0cc6f6faabf65f1d353"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19380,
+    "trianglesMedian": 19380,
+    "trianglesMax": 19380,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Standard shipping pallet in light pine, with spaced top deck boards, visible nail heads, chunky corner and center blocks and bottom runners. The wood grain is clear and the edges are slightly rounded. It can be stacked or scattered in warehouses, loading docks, back alleys and industrial game levels.",
+   "genre": "Street and city props",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:wooden-workbench",
+   "source": "mint",
+   "title": "Wooden Workbench",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/wooden-workbench",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1834512,
+   "downloads": [
+    {
+     "name": "wooden-workbench.glb",
+     "bytes": 1834512,
+     "sha256": "5e51adf7ae41f9bfbae77de8db98e517064713b6699dbe497bfd827026b12719"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1834512,
+   "files": [
+    {
+     "path": "wooden-workbench.glb",
+     "bytes": 1834512,
+     "sha256": "5e51adf7ae41f9bfbae77de8db98e517064713b6699dbe497bfd827026b12719"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19244,
+    "trianglesMedian": 19244,
+    "trianglesMax": 19244,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A sturdy wooden workbench with a thick slab top, a slatted lower shelf and a pegboard backboard holding a hammer, two wrenches and red-handled pliers. A dark metal vise is mounted on the front left corner. The warm orange wood shows light grain and scuffs. Handy as garage or workshop scene dressing, a game interior prop and a backdrop for tool product mockups.",
+   "genre": "Hand and power tools",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:yellow-hard-hat",
+   "source": "mint",
+   "title": "Yellow Hard Hat",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/yellow-hard-hat",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 1003572,
+   "downloads": [
+    {
+     "name": "yellow-hard-hat.glb",
+     "bytes": 1003572,
+     "sha256": "bbf4980b3fe54d27b2df778c0a2e6a4b45c3cb01c6f211b9a043a604d72fb6a9"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1003572,
+   "files": [
+    {
+     "path": "yellow-hard-hat.glb",
+     "bytes": 1003572,
+     "sha256": "bbf4980b3fe54d27b2df778c0a2e6a4b45c3cb01c6f211b9a043a604d72fb6a9"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18710,
+    "trianglesMedian": 18710,
+    "trianglesMax": 18710,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A glossy yellow safety helmet with a raised center ridge running over the crown and a short brim all around. Small molded slots sit along the base of the shell. Handy as a construction site prop, character accessory, safety training visual, or a solid shape for 3D printing.",
+   "genre": "Construction and industrial",
+   "status": "integrated",
+   "usedAs": "menu hall (blender/hall)"
   },
   {
    "id": "oga:100-cc0-metal-and-wood-sfx",
@@ -10273,6 +13447,91 @@
    "usedAs": "apps/game-client/public/assets/textures/concrete/, apps/game-client/public/assets/textures/concrete/512/"
   },
   {
+   "id": "polyhaven:concrete_layers_02",
+   "source": "polyhaven",
+   "title": "Concrete Layers 02",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/concrete_layers_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 4215983,
+   "downloads": [
+    {
+     "name": "concrete_layers_02_1k.gltf",
+     "bytes": 2828,
+     "sha256": "637a8bf9a273726389f7c96e9af7a7aa0036c177824d98cb8c24e76f14f985f8"
+    },
+    {
+     "name": "textures/concrete_layers_02_arm_1k.jpg",
+     "bytes": 509499,
+     "sha256": "ceb9ecc305b5d8da143b239aec678d0671fa0cd46d008913fd3ba9105edca7e6"
+    },
+    {
+     "name": "textures/concrete_layers_02_nor_gl_1k.jpg",
+     "bytes": 734532,
+     "sha256": "ee35d817b5fa26f824479ef9d3a5ab308f4f33846c7d62d6583457dc900c6049"
+    },
+    {
+     "name": "textures/concrete_layers_02_diff_1k.jpg",
+     "bytes": 598800,
+     "sha256": "cca314fbb793e3928111912f1d6d4d79edf4420402e56019d70fec0bdc2efca5"
+    },
+    {
+     "name": "concrete_layers_02.bin",
+     "bytes": 2370324,
+     "sha256": "24bbecbf29bf82b55edac72d23c094655e6abd15307e87b54e0733fbe720ef9c"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4215983,
+   "files": [
+    {
+     "path": "concrete_layers_02_1k.gltf",
+     "bytes": 2828,
+     "sha256": "637a8bf9a273726389f7c96e9af7a7aa0036c177824d98cb8c24e76f14f985f8"
+    },
+    {
+     "path": "textures/concrete_layers_02_arm_1k.jpg",
+     "bytes": 509499,
+     "sha256": "ceb9ecc305b5d8da143b239aec678d0671fa0cd46d008913fd3ba9105edca7e6"
+    },
+    {
+     "path": "textures/concrete_layers_02_diff_1k.jpg",
+     "bytes": 598800,
+     "sha256": "cca314fbb793e3928111912f1d6d4d79edf4420402e56019d70fec0bdc2efca5"
+    },
+    {
+     "path": "textures/concrete_layers_02_nor_gl_1k.jpg",
+     "bytes": 734532,
+     "sha256": "ee35d817b5fa26f824479ef9d3a5ab308f4f33846c7d62d6583457dc900c6049"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "man made, concrete, plaster-concrete",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/hall/, apps/game-client/public/assets/hall/half/"
+  },
+  {
    "id": "polyhaven:concrete_wall_003",
    "source": "polyhaven",
    "title": "Concrete Wall 003",
@@ -10729,6 +13988,91 @@
    "usedIn": [
     "apps/game-client/public/assets/textures/floor_carpet/"
    ]
+  },
+  {
+   "id": "polyhaven:dirty_concrete",
+   "source": "polyhaven",
+   "title": "Dirty Concrete",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/dirty_concrete",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 3666319,
+   "downloads": [
+    {
+     "name": "dirty_concrete_1k.gltf",
+     "bytes": 2717,
+     "sha256": "d26afc9ffeb54e72e031a92759b8b144a2c654c372b2897d0597cd23741b6728"
+    },
+    {
+     "name": "dirty_concrete.bin",
+     "bytes": 2370196,
+     "sha256": "85c4e6827e879096712dc04d0fd68a79ac1b93359d74eaf54ea4db0e2bd31854"
+    },
+    {
+     "name": "textures/dirty_concrete_rough_1k.jpg",
+     "bytes": 276785,
+     "sha256": "abda4fa5656cc36bc4ee492ca3a27cbdc5b01bbd90e2081134f885b44857eafe"
+    },
+    {
+     "name": "textures/dirty_concrete_diff_1k.jpg",
+     "bytes": 666452,
+     "sha256": "322c588a5e883c27743c9555833ca3c4e95fbb20796a81559bb082a94569ce2c"
+    },
+    {
+     "name": "textures/dirty_concrete_nor_gl_1k.jpg",
+     "bytes": 350169,
+     "sha256": "9a22ecfaa7e84544790bb908e1b9cba7da69a4aebb62d992465a2f67348a865a"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 3666319,
+   "files": [
+    {
+     "path": "dirty_concrete_1k.gltf",
+     "bytes": 2717,
+     "sha256": "d26afc9ffeb54e72e031a92759b8b144a2c654c372b2897d0597cd23741b6728"
+    },
+    {
+     "path": "textures/dirty_concrete_diff_1k.jpg",
+     "bytes": 666452,
+     "sha256": "322c588a5e883c27743c9555833ca3c4e95fbb20796a81559bb082a94569ce2c"
+    },
+    {
+     "path": "textures/dirty_concrete_nor_gl_1k.jpg",
+     "bytes": 350169,
+     "sha256": "9a22ecfaa7e84544790bb908e1b9cba7da69a4aebb62d992465a2f67348a865a"
+    },
+    {
+     "path": "textures/dirty_concrete_rough_1k.jpg",
+     "bytes": 276785,
+     "sha256": "abda4fa5656cc36bc4ee492ca3a27cbdc5b01bbd90e2081134f885b44857eafe"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    3000,
+    3000
+   ],
+   "category": "concrete, outdoor, floor, man made, sand, dirty, plaster-concrete",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; the painted steel and concrete chosen there fit better"
   },
   {
    "id": "polyhaven:drackenstein_quarry_puresky",
@@ -12502,6 +15846,91 @@
    "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
+   "id": "polyhaven:painted_concrete_02",
+   "source": "polyhaven",
+   "title": "Painted Concrete 02",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/painted_concrete_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 4221531,
+   "downloads": [
+    {
+     "name": "painted_concrete_02_1k.gltf",
+     "bytes": 2838,
+     "sha256": "9f1ce702dfa5ceb674030836ae7b9705414435dc2745be77a8b8fe29889f776b"
+    },
+    {
+     "name": "textures/painted_concrete_02_nor_gl_1k.jpg",
+     "bytes": 714481,
+     "sha256": "2125b30b6f99b454056d8419dd7eb5956ae555c3f79b18becfc8ea9f657fffb5"
+    },
+    {
+     "name": "painted_concrete_02.bin",
+     "bytes": 2370388,
+     "sha256": "303ffd291d47e19d33b4c86247f2c9fd66224d773202ae4816d7c59c291ca8af"
+    },
+    {
+     "name": "textures/painted_concrete_02_diff_1k.jpg",
+     "bytes": 464745,
+     "sha256": "0f033e1befb147e75140b9af8ce48eaf07cb5d3650c5efe669704aae17c34f18"
+    },
+    {
+     "name": "textures/painted_concrete_02_arm_1k.jpg",
+     "bytes": 669079,
+     "sha256": "89a9c4b23d7a5ce3414a879ef8a634de7c01b73addf8b8f8c1d8aba7ca923ad9"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4221531,
+   "files": [
+    {
+     "path": "painted_concrete_02_1k.gltf",
+     "bytes": 2838,
+     "sha256": "9f1ce702dfa5ceb674030836ae7b9705414435dc2745be77a8b8fe29889f776b"
+    },
+    {
+     "path": "textures/painted_concrete_02_arm_1k.jpg",
+     "bytes": 669079,
+     "sha256": "89a9c4b23d7a5ce3414a879ef8a634de7c01b73addf8b8f8c1d8aba7ca923ad9"
+    },
+    {
+     "path": "textures/painted_concrete_02_diff_1k.jpg",
+     "bytes": 464745,
+     "sha256": "0f033e1befb147e75140b9af8ce48eaf07cb5d3650c5efe669704aae17c34f18"
+    },
+    {
+     "path": "textures/painted_concrete_02_nor_gl_1k.jpg",
+     "bytes": 714481,
+     "sha256": "2125b30b6f99b454056d8419dd7eb5956ae555c3f79b18becfc8ea9f657fffb5"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    4000,
+    4000
+   ],
+   "category": "floor, man made, concrete, plaster-concrete",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/hall/, apps/game-client/public/assets/hall/half/"
+  },
+  {
    "id": "polyhaven:painted_metal_shutter",
    "source": "polyhaven",
    "title": "Painted Metal Shutter",
@@ -13663,6 +17092,176 @@
    ],
    "category": "man made, dirty",
    "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:wood_table_worn",
+   "source": "polyhaven",
+   "title": "Wood Table Worn",
+   "author": "Dimitrios Savva, Rico Cilliers",
+   "url": "https://polyhaven.com/a/wood_table_worn",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 4536810,
+   "downloads": [
+    {
+     "name": "wood_table_worn_1k.gltf",
+     "bytes": 2726,
+     "sha256": "329f57b568b194234ea79aa407ed50938b32e79c54d31a6e107e79956017af59"
+    },
+    {
+     "name": "textures/wood_table_worn_nor_gl_1k.jpg",
+     "bytes": 747433,
+     "sha256": "0d494f3fe08320a05f0f966a7a3ca3c4cd6e3f7cde5b176b9bc167b5593fd00d"
+    },
+    {
+     "name": "textures/wood_table_worn_diff_1k.jpg",
+     "bytes": 761543,
+     "sha256": "092ab3465a6a24b24d092ea86865f332c3bd239b8eb2fd664b70357082031a3f"
+    },
+    {
+     "name": "textures/wood_table_worn_rough_1k.jpg",
+     "bytes": 655232,
+     "sha256": "ebc4a15d7d3495ee1b67ba18f67bffcefac3f93881d1394fa3e22a25f9fe5c72"
+    },
+    {
+     "name": "wood_table_worn.bin",
+     "bytes": 2369876,
+     "sha256": "e8599aa11635fe79959ba1a1034485fa73ffac7f101aefd2653c08b0d805834d"
+    }
+   ],
+   "counts": {
+    ".jpg": 3,
+    ".bin": 1,
+    ".gltf": 1
+   },
+   "unpackedBytes": 4536810,
+   "files": [
+    {
+     "path": "textures/wood_table_worn_diff_1k.jpg",
+     "bytes": 761543,
+     "sha256": "092ab3465a6a24b24d092ea86865f332c3bd239b8eb2fd664b70357082031a3f"
+    },
+    {
+     "path": "textures/wood_table_worn_nor_gl_1k.jpg",
+     "bytes": 747433,
+     "sha256": "0d494f3fe08320a05f0f966a7a3ca3c4cd6e3f7cde5b176b9bc167b5593fd00d"
+    },
+    {
+     "path": "textures/wood_table_worn_rough_1k.jpg",
+     "bytes": 655232,
+     "sha256": "ebc4a15d7d3495ee1b67ba18f67bffcefac3f93881d1394fa3e22a25f9fe5c72"
+    },
+    {
+     "path": "wood_table_worn_1k.gltf",
+     "bytes": 2726,
+     "sha256": "329f57b568b194234ea79aa407ed50938b32e79c54d31a6e107e79956017af59"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    549.9999523162842,
+    550.0000715255737
+   ],
+   "category": "man made, wood, dirty, raw wood",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/hall/, apps/game-client/public/assets/hall/half/"
+  },
+  {
+   "id": "polyhaven:worn_shutter",
+   "source": "polyhaven",
+   "title": "Worn Shutter",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/worn_shutter",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-23",
+   "downloadBytes": 4100349,
+   "downloads": [
+    {
+     "name": "worn_shutter_1k.gltf",
+     "bytes": 2781,
+     "sha256": "40f17f7b6c353406b84b972f44b327f6521ea126303930f22e2c22f61be39df3"
+    },
+    {
+     "name": "textures/worn_shutter_nor_gl_1k.jpg",
+     "bytes": 717669,
+     "sha256": "924e3948a4f654322ddb595b9abca4b0b491d70fd69453f479c108d5ac815c93"
+    },
+    {
+     "name": "textures/worn_shutter_diff_1k.jpg",
+     "bytes": 560285,
+     "sha256": "1e1a84c4f2ce5d005c9c3e8860d23370e2ad6dcc4040cd972803ad700e516a08"
+    },
+    {
+     "name": "textures/worn_shutter_arm_1k.jpg",
+     "bytes": 445738,
+     "sha256": "daeb8be23cd97a39d3b2bf11e6b57ccab7b5e1fbd65672472a8b93c8fe3e3fdd"
+    },
+    {
+     "name": "worn_shutter.bin",
+     "bytes": 2373876,
+     "sha256": "d28451ccde77c0e5a5453b2ac5ff114a8ca3f19f4d8a30aea994d088be0877fe"
+    }
+   ],
+   "counts": {
+    ".jpg": 3,
+    ".bin": 1,
+    ".gltf": 1
+   },
+   "unpackedBytes": 4100349,
+   "files": [
+    {
+     "path": "textures/worn_shutter_arm_1k.jpg",
+     "bytes": 445738,
+     "sha256": "daeb8be23cd97a39d3b2bf11e6b57ccab7b5e1fbd65672472a8b93c8fe3e3fdd"
+    },
+    {
+     "path": "textures/worn_shutter_diff_1k.jpg",
+     "bytes": 560285,
+     "sha256": "1e1a84c4f2ce5d005c9c3e8860d23370e2ad6dcc4040cd972803ad700e516a08"
+    },
+    {
+     "path": "textures/worn_shutter_nor_gl_1k.jpg",
+     "bytes": 717669,
+     "sha256": "924e3948a4f654322ddb595b9abca4b0b491d70fd69453f479c108d5ac815c93"
+    },
+    {
+     "path": "worn_shutter_1k.gltf",
+     "bytes": 2781,
+     "sha256": "40f17f7b6c353406b84b972f44b327f6521ea126303930f22e2c22f61be39df3"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1370.0000047683716,
+    1370.0000047683716
+   ],
+   "category": "man made, metal",
+   "status": "deferred",
+   "reason": "fetched for the menu hall; the painted steel and concrete chosen there fit better"
   },
   {
    "id": "sketchfab:419ed247481e447095305cd99e8f4a63",
@@ -16574,5 +20173,5 @@
    "reason": "CC0 (Readme). Downloaded and checked; the bindings screen uses text key labels for now. Brand logo and PlayStation-shape images are not to be used."
   }
  ],
- "updated": "2026-12-22"
+ "updated": "2026-12-23"
 }

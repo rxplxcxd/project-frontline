@@ -1,0 +1,946 @@
+{
+ "truck": {
+  "src": "mint:military-cargo-truck",
+  "fit": [
+   "l",
+   6.9
+  ],
+  "tris": 8500,
+  "px": 1024,
+  "tone": [
+   0.55,
+   0.62
+  ]
+ },
+ "car": {
+  "src": "mint:military-utility-4x4",
+  "fit": [
+   "l",
+   4.9
+  ],
+  "tris": 7500,
+  "px": 1024,
+  "tone": [
+   0.6,
+   0.5
+  ]
+ },
+ "forklift": {
+  "src": "mint:forklift",
+  "fit": [
+   "l",
+   3.35
+  ],
+  "tris": 7000,
+  "px": 1024,
+  "tone": [
+   0.8,
+   0.62
+  ]
+ },
+ "palletjack": {
+  "src": "mint:pallet-jack",
+  "fit": [
+   "h",
+   1.22
+  ],
+  "tris": 1900,
+  "px": 512,
+  "tone": [
+   0.7,
+   0.5
+  ]
+ },
+ "covered": {
+  "src": "ph:covered_car",
+  "tris": 2800,
+  "px": 512
+ },
+ "rack": {
+  "src": "mint:warehouse-pallet-rack",
+  "fit": [
+   "h",
+   4.1
+  ],
+  "tris": 3400,
+  "px": 1024,
+  "tone": [
+   0.6,
+   0.5
+  ]
+ },
+ "pallet": {
+  "src": "mint:wooden-shipping-pallet",
+  "fit": [
+   "l",
+   1.2
+  ],
+  "tris": 420,
+  "px": 512,
+  "tone": [
+   0.55,
+   0.5
+  ]
+ },
+ "box_a": {
+  "src": "mint:plain-cardboard-box",
+  "fit": [
+   "l",
+   0.52
+  ],
+  "tris": 260,
+  "px": 512,
+  "tone": [
+   0.6,
+   0.42
+  ]
+ },
+ "box_b": {
+  "src": "ph:cardboard_box_01",
+  "tris": 320,
+  "px": 512,
+  "tone": [
+   0.75,
+   0.6
+  ]
+ },
+ "bin_a": {
+  "src": "ph:plastic_crate_01",
+  "tris": 700,
+  "px": 256,
+  "tone": [
+   0.3,
+   0.5
+  ]
+ },
+ "bin_b": {
+  "src": "ph:plastic_crate_02",
+  "tris": 760,
+  "px": 256,
+  "tone": [
+   0.3,
+   0.45
+  ]
+ },
+ "bin_c": {
+  "src": "ph:plastic_crate_03",
+  "tris": 760,
+  "px": 256,
+  "tone": [
+   0.3,
+   0.5
+  ]
+ },
+ "tub": {
+  "src": "ph:industrial_pastic_container",
+  "tris": 620,
+  "px": 512,
+  "tone": [
+   0.35,
+   0.5
+  ]
+ },
+ "chest_a": {
+  "src": "ph:old_military_crate",
+  "tris": 1200,
+  "px": 512,
+  "parts": [
+   "_lid_a",
+   "_loop_a",
+   "_latch_a",
+   "crate_a"
+  ],
+  "tone": [
+   0.75,
+   0.7
+  ]
+ },
+ "chest_open": {
+  "src": "ph:old_military_crate",
+  "tris": 1700,
+  "px": 512,
+  "parts": [
+   "_lid_b",
+   "_cloth_b",
+   "_latch_b",
+   "crate_b"
+  ],
+  "tone": [
+   0.75,
+   0.7
+  ]
+ },
+ "chest_long": {
+  "src": "ph:wooden_military_crate",
+  "tris": 1300,
+  "px": 512,
+  "tone": [
+   0.6,
+   0.62
+  ]
+ },
+ "crate_a": {
+  "src": "ph:wooden_crate_01",
+  "tris": 620,
+  "px": 512,
+  "tone": [
+   0.55,
+   0.6
+  ]
+ },
+ "crate_b": {
+  "src": "ph:wooden_crate_02",
+  "tris": 520,
+  "px": 512,
+  "tone": [
+   0.55,
+   0.6
+  ]
+ },
+ "drum_a": {
+  "src": "ph:barrel_03",
+  "tris": 480,
+  "px": 512,
+  "tone": [
+   0.7,
+   0.65
+  ]
+ },
+ "drum_b": {
+  "src": "ph:Barrel_01",
+  "tris": 520,
+  "px": 256,
+  "tone": [
+   0.7,
+   0.65
+  ]
+ },
+ "drum_c": {
+  "src": "ph:Barrel_02",
+  "tris": 520,
+  "px": 256,
+  "tone": [
+   0.7,
+   0.65
+  ]
+ },
+ "can": {
+  "src": "ph:metal_jerrycan_green",
+  "tris": 700,
+  "px": 256
+ },
+ "can_b": {
+  "src": "ph:metal_jerrycan",
+  "tris": 700,
+  "px": 256
+ },
+ "ammo": {
+  "src": "ph:ammo_box",
+  "tris": 640,
+  "px": 512
+ },
+ "tyres": {
+  "src": "mint:stacked-tire-pile",
+  "fit": [
+   "h",
+   1.15
+  ],
+  "tris": 1900,
+  "px": 512,
+  "tone": [
+   0.5,
+   0.7
+  ]
+ },
+ "lumber": {
+  "src": "mint:lumber-stack",
+  "fit": [
+   "l",
+   3.0
+  ],
+  "tris": 700,
+  "px": 512,
+  "tone": [
+   0.7,
+   0.6
+  ]
+ },
+ "spool": {
+  "src": "mint:wooden-cable-spool",
+  "fit": [
+   "h",
+   1.15
+  ],
+  "tris": 1300,
+  "px": 512
+ },
+ "scaffold": {
+  "src": "mint:steel-scaffolding-section",
+  "fit": [
+   "h",
+   4.2
+  ],
+  "tris": 1900,
+  "px": 512
+ },
+ "gas": {
+  "src": "mint:industrial-gas-cylinder",
+  "fit": [
+   "h",
+   1.5
+  ],
+  "tris": 700,
+  "px": 256,
+  "tone": [
+   0.6,
+   0.6
+  ]
+ },
+ "cone": {
+  "src": "mint:orange-traffic-cone",
+  "fit": [
+   "h",
+   0.72
+  ],
+  "tris": 300,
+  "px": 256,
+  "tone": [
+   0.85,
+   0.65
+  ]
+ },
+ "barrier": {
+  "src": "mint:concrete-jersey-barrier",
+  "fit": [
+   "l",
+   2.6
+  ],
+  "tris": 320,
+  "px": 256,
+  "tone": [
+   0.6,
+   0.55
+  ]
+ },
+ "floods": {
+  "src": "mint:portable-light-tower",
+  "fit": [
+   "h",
+   4.6
+  ],
+  "tris": 2400,
+  "px": 512,
+  "tone": [
+   0.8,
+   0.7
+  ]
+ },
+ "cart": {
+  "src": "ph:industrial_storage_cart",
+  "tris": 1800,
+  "px": 512
+ },
+ "handtruck": {
+  "src": "ph:hand_truck",
+  "tris": 1500,
+  "px": 256
+ },
+ "generator": {
+  "src": "ph:portable_generator",
+  "tris": 2600,
+  "px": 512
+ },
+ "compressor": {
+  "src": "ph:old_military_compressor",
+  "tris": 3000,
+  "px": 512
+ },
+ "cooler": {
+  "src": "mint:hard-cooler-box",
+  "fit": [
+   "l",
+   0.66
+  ],
+  "tris": 900,
+  "px": 256,
+  "tone": [
+   0.45,
+   0.5
+  ]
+ },
+ "vice": {
+  "src": "ph:bench_vice_01",
+  "tris": 2200,
+  "px": 512
+ },
+ "toolchest": {
+  "src": "ph:metal_tool_chest",
+  "tris": 3600,
+  "px": 1024,
+  "tone": [
+   0.75,
+   0.6
+  ]
+ },
+ "toolcart": {
+  "src": "ph:tool_cart",
+  "tris": 4200,
+  "px": 1024
+ },
+ "toolbox": {
+  "src": "ph:metal_toolbox",
+  "tris": 2800,
+  "px": 512
+ },
+ "drillpress": {
+  "src": "ph:drill_press_01",
+  "tris": 5000,
+  "px": 1024
+ },
+ "lathe": {
+  "src": "mint:metal-lathe-machine",
+  "fit": [
+   "l",
+   2.15
+  ],
+  "tris": 6000,
+  "px": 1024,
+  "tone": [
+   0.42,
+   0.62
+  ]
+ },
+ "press": {
+  "src": "mint:hydraulic-press",
+  "fit": [
+   "h",
+   1.85
+  ],
+  "tris": 3800,
+  "px": 512,
+  "tone": [
+   0.6,
+   0.42
+  ]
+ },
+ "stool_a": {
+  "src": "ph:metal_stool_01",
+  "tris": 1300,
+  "px": 512
+ },
+ "stool_b": {
+  "src": "ph:metal_stool_02",
+  "tris": 1100,
+  "px": 512
+ },
+ "pliers": {
+  "src": "ph:pliers",
+  "tris": 900,
+  "px": 128
+ },
+ "driver_a": {
+  "src": "ph:screwdriver",
+  "tris": 500,
+  "px": 128
+ },
+ "hammer": {
+  "src": "ph:cross_pein_hammer",
+  "tris": 700,
+  "px": 128
+ },
+ "sledge": {
+  "src": "ph:sledgehammer_01",
+  "tris": 700,
+  "px": 128
+ },
+ "hacksaw": {
+  "src": "ph:rusted_hacksaw",
+  "tris": 1100,
+  "px": 256
+ },
+ "handsaw": {
+  "src": "ph:handsaw_wood",
+  "tris": 700,
+  "px": 256
+ },
+ "cutters": {
+  "src": "ph:bolt_cutters_01",
+  "tris": 900,
+  "px": 256
+ },
+ "tape": {
+  "src": "ph:measuring_tape_01",
+  "tris": 900,
+  "px": 128
+ },
+ "oil": {
+  "src": "ph:oil_tin",
+  "tris": 900,
+  "px": 256
+ },
+ "spray": {
+  "src": "ph:lubricant_spray",
+  "tris": 1100,
+  "px": 256
+ },
+ "cans": {
+  "src": "ph:spray_paint_bottles",
+  "tris": 1200,
+  "px": 256
+ },
+ "meter": {
+  "src": "mint:digital-multimeter",
+  "fit": [
+   "h",
+   0.2
+  ],
+  "tris": 1100,
+  "px": 256,
+  "tone": [
+   0.8,
+   0.8
+  ]
+ },
+ "torch": {
+  "src": "ph:propane_torch",
+  "tris": 1200,
+  "px": 256
+ },
+ "gloves": {
+  "src": "mint:leather-work-gloves",
+  "fit": [
+   "h",
+   0.27
+  ],
+  "tris": 1100,
+  "px": 256,
+  "tone": [
+   0.6,
+   0.45
+  ]
+ },
+ "hardhat": {
+  "src": "mint:yellow-hard-hat",
+  "fit": [
+   "l",
+   0.31
+  ],
+  "tris": 1100,
+  "px": 256,
+  "tone": [
+   0.8,
+   0.6
+  ]
+ },
+ "drill": {
+  "src": "ph:Drill_01",
+  "tris": 2200,
+  "px": 512,
+  "tone": [
+   0.7,
+   0.6
+  ]
+ },
+ "radio": {
+  "src": "ph:vintage_radio_transceiver",
+  "tris": 5000,
+  "px": 1024,
+  "tone": [
+   0.7,
+   0.62
+  ]
+ },
+ "laptop": {
+  "src": "ph:classic_laptop",
+  "tris": 3200,
+  "px": 1024,
+  "tone": [
+   0.5,
+   0.45
+  ]
+ },
+ "binoculars": {
+  "src": "ph:binoculars",
+  "tris": 2000,
+  "px": 256
+ },
+ "clipboard": {
+  "src": "ph:clipboard",
+  "tris": 1500,
+  "px": 256
+ },
+ "pens": {
+  "src": "ph:stationery_supplies",
+  "tris": 900,
+  "px": 128
+ },
+ "phone": {
+  "src": "mint:office-desk-phone",
+  "fit": [
+   "l",
+   0.24
+  ],
+  "tris": 1800,
+  "px": 256
+ },
+ "walkie": {
+  "src": "mint:walkie-talkie",
+  "fit": [
+   "h",
+   0.25
+  ],
+  "tris": 1000,
+  "px": 256,
+  "tone": [
+   0.35,
+   0.4
+  ]
+ },
+ "desk": {
+  "src": "ph:metal_office_desk",
+  "tris": 1500,
+  "px": 1024
+ },
+ "chair": {
+  "src": "mint:office-desk-chair",
+  "fit": [
+   "h",
+   1.18
+  ],
+  "tris": 2400,
+  "px": 512,
+  "tone": [
+   0.5,
+   0.5
+  ]
+ },
+ "whiteboard": {
+  "src": "mint:rolling-whiteboard",
+  "fit": [
+   "h",
+   1.95
+  ],
+  "tris": 1500,
+  "px": 512,
+  "tone": [
+   0.6,
+   0.8
+  ]
+ },
+ "server": {
+  "src": "mint:data-center-server-rack",
+  "fit": [
+   "h",
+   2.05
+  ],
+  "tris": 1300,
+  "px": 1024
+ },
+ "monitor": {
+  "src": "mint:desktop-computer-monitor",
+  "fit": [
+   "l",
+   0.58
+  ],
+  "tris": 700,
+  "px": 256
+ },
+ "keyboard": {
+  "src": "mint:mechanical-keyboard",
+  "fit": [
+   "l",
+   0.44
+  ],
+  "tris": 1500,
+  "px": 256,
+  "tone": [
+   0.4,
+   0.5
+  ]
+ },
+ "folding": {
+  "src": "mint:metal-folding-chair",
+  "fit": [
+   "h",
+   0.8
+  ],
+  "tris": 1200,
+  "px": 256
+ },
+ "cabinet": {
+  "src": "mint:metal-filing-cabinet",
+  "fit": [
+   "h",
+   1.05
+  ],
+  "tris": 800,
+  "px": 512,
+  "tone": [
+   0.5,
+   0.6
+  ]
+ },
+ "safe": {
+  "src": "mint:steel-combination-safe",
+  "fit": [
+   "h",
+   1.25
+  ],
+  "tris": 2000,
+  "px": 512
+ },
+ "binder": {
+  "src": "ph:binder_notebook",
+  "tris": 1500,
+  "px": 256,
+  "parts": [
+   "_closed"
+  ]
+ },
+ "locker": {
+  "src": "mint:metal-school-locker",
+  "fit": [
+   "h",
+   1.95
+  ],
+  "tris": 620,
+  "px": 512,
+  "tone": [
+   0.35,
+   0.42
+  ]
+ },
+ "cork": {
+  "src": "mint:cork-bulletin-board",
+  "fit": [
+   "l",
+   1.35
+  ],
+  "tris": 900,
+  "px": 512,
+  "tone": [
+   0.75,
+   0.6
+  ]
+ },
+ "trophy": {
+  "src": "mint:gold-trophy-cup",
+  "fit": [
+   "h",
+   0.42
+  ],
+  "tris": 2000,
+  "px": 512,
+  "tone": [
+   0.8,
+   0.8
+  ]
+ },
+ "duffel": {
+  "src": "mint:gym-duffel-bag",
+  "fit": [
+   "l",
+   0.66
+  ],
+  "tris": 1700,
+  "px": 512
+ },
+ "boots": {
+  "src": "mint:black-combat-boots",
+  "fit": [
+   "h",
+   0.29
+  ],
+  "tris": 1300,
+  "px": 512
+ },
+ "water": {
+  "src": "mint:office-water-cooler",
+  "fit": [
+   "h",
+   1.3
+  ],
+  "tris": 1200,
+  "px": 256,
+  "tone": [
+   0.4,
+   0.45
+  ]
+ },
+ "backpack": {
+  "src": "mint:military-tactical-backpack",
+  "fit": [
+   "h",
+   0.55
+  ],
+  "tris": 2000,
+  "px": 512,
+  "tone": [
+   0.55,
+   0.55
+  ]
+ },
+ "helmet": {
+  "src": "mint:military-combat-helmet",
+  "fit": [
+   "h",
+   0.27
+  ],
+  "tris": 1500,
+  "px": 512,
+  "tone": [
+   0.6,
+   0.6
+  ]
+ },
+ "vest": {
+  "src": "mint:black-tactical-vest",
+  "fit": [
+   "h",
+   0.66
+  ],
+  "tris": 2800,
+  "px": 512
+ },
+ "gasmask": {
+  "src": "mint:military-gas-mask",
+  "fit": [
+   "h",
+   0.29
+  ],
+  "tris": 2000,
+  "px": 512
+ },
+ "balaclava": {
+  "src": "mint:black-balaclava-mask",
+  "fit": [
+   "h",
+   0.3
+  ],
+  "tris": 1000,
+  "px": 256
+ },
+ "knife": {
+  "src": "mint:fixed-blade-survival-knife",
+  "fit": [
+   "h",
+   0.3
+  ],
+  "tris": 1300,
+  "px": 256
+ },
+ "rope": {
+  "src": "mint:coiled-hemp-rope",
+  "fit": [
+   "l",
+   0.42
+  ],
+  "tris": 2000,
+  "px": 256,
+  "tone": [
+   0.8,
+   0.6
+  ]
+ },
+ "extinguisher": {
+  "src": "ph:korean_fire_extinguisher_01",
+  "tris": 950,
+  "px": 256
+ },
+ "powerbox": {
+  "src": "ph:power_box_01",
+  "tris": 1100,
+  "px": 512,
+  "parts": [
+   "_box"
+  ]
+ },
+ "utility_a": {
+  "src": "ph:utility_box_01",
+  "tris": 800,
+  "px": 256
+ },
+ "utility_b": {
+  "src": "ph:utility_box_02",
+  "tris": 900,
+  "px": 256
+ },
+ "camera": {
+  "src": "ph:security_camera_01",
+  "tris": 1300,
+  "px": 256
+ },
+ "clock": {
+  "src": "ph:wall_clock",
+  "tris": 1200,
+  "px": 256
+ },
+ "alarm": {
+  "src": "ph:fire_alarm",
+  "tris": 900,
+  "px": 128
+ },
+ "medical": {
+  "src": "ph:medical_box",
+  "tris": 1500,
+  "px": 256
+ },
+ "wrench_a": {
+  "src": "ph:combination_wrench",
+  "tris": 700,
+  "px": 128,
+  "tone": [
+   0.8,
+   0.8
+  ]
+ },
+ "wrench_b": {
+  "src": "ph:adjustable_wrench",
+  "tris": 900,
+  "px": 128
+ },
+ "wrench_c": {
+  "src": "ph:pipe_wrench",
+  "tris": 1000,
+  "px": 256
+ },
+ "ratchet": {
+  "src": "ph:ratchet_wrench",
+  "tris": 900,
+  "px": 128
+ },
+ "driver_b": {
+  "src": "ph:flathead_screwdriver",
+  "tris": 500,
+  "px": 128
+ },
+ "tongs": {
+  "src": "ph:tongue_groove_pliers",
+  "tris": 900,
+  "px": 128
+ },
+ "bucket": {
+  "src": "ph:metal_trash_can",
+  "tris": 900,
+  "px": 256,
+  "parts": [
+   "metal_trash_can",
+   "metal_trash_can_handle_left",
+   "metal_trash_can_handle_right"
+  ],
+  "fit": [
+   "h",
+   0.62
+  ]
+ },
+ "broom": {
+  "src": "ph:plastic_broom",
+  "tris": 900,
+  "px": 256
+ },
+ "lamp": {
+  "src": "ph:desk_lamp_arm_01",
+  "tris": 2400,
+  "px": 512
+ }
+}
