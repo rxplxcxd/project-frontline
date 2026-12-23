@@ -1,34 +1,43 @@
-import { getMap, hasNav, provideNav, type NavData } from '@frontline/game-core';
+import { getMap, hasNav, provideNav, unpackNav, type NavData } from '@frontline/game-core';
+import { getUnpacked } from '../core/files';
 
 const running = new Map<string, Promise<void>>();
 
 /**
- * Starts the navigation build of a large map in a worker (small maps take milliseconds and build
- * on first use). Safe to call often. If the worker cannot run, the grid is built on the main
- * thread as before.
+ * The bots' ways through a large map. They ship with the game, worked out beforehand (tools/nav);
+ * should the file be missing or belong to another version of the map, a worker does the work.
+ * Small maps take a moment and build theirs on first use. Safe to call often; resolves when the
+ * bots can walk.
  */
 export function prepareNav(mapId: string): Promise<void> {
-  if (hasNav(mapId) || !getMap(mapId).terrain) return Promise.resolve();
+  const map = getMap(mapId);
+  if (hasNav(mapId) || !map.terrain) return Promise.resolve();
   let p = running.get(mapId);
   if (!p) {
-    p = new Promise<void>((done) => {
-      const end = (data?: NavData) => {
+    provideNav(mapId, null);
+    p = getUnpacked(`${import.meta.env.BASE_URL}assets/nav/${mapId}.nav.gz`)
+      .then((file) => unpackNav(file, map) ?? Promise.reject(new Error('made for another version of the map')))
+      .catch((e) => (console.warn('[nav] no file, working it out:', e), build(mapId)))
+      .then((data) => {
         provideNav(mapId, data);
         running.delete(mapId);
-        done();
-      };
-      try {
-        const w = new Worker(new URL('./navWorker.ts', import.meta.url), { type: 'module' });
-        provideNav(mapId, null);
-        w.onmessage = (e: MessageEvent<NavData>) => (w.terminate(), end(e.data));
-        w.onerror = (e) => (console.warn('[nav] worker failed, building on the main thread:', e.message), w.terminate(), end());
-        w.postMessage(mapId);
-      } catch (e) {
-        console.warn('[nav] no worker:', e);
-        end();
-      }
-    });
+      });
     running.set(mapId, p);
   }
   return p;
+}
+
+/** Undefined when no worker can do it: the grid is then built where it is needed first. */
+function build(mapId: string): Promise<NavData | undefined> {
+  return new Promise((done) => {
+    try {
+      const w = new Worker(new URL('./navWorker.ts', import.meta.url), { type: 'module' });
+      w.onmessage = (e: MessageEvent<NavData>) => (w.terminate(), done(e.data));
+      w.onerror = (e) => (console.warn('[nav] worker failed, building on the main thread:', e.message), w.terminate(), done(undefined));
+      w.postMessage(mapId);
+    } catch (e) {
+      console.warn('[nav] no worker:', e);
+      done(undefined);
+    }
+  });
 }

@@ -3,28 +3,153 @@
  * place in the light picture, its dirt and wear. Whole boxes (mapRenderer.ts) and what is left of
  * broken ones (wreck/) go through the same code, so a wall looks the same before and after.
  */
-import { Vector3, VertexBuffer, type Mesh, type Scene } from '../babylon';
+import { Vector3, type Mesh } from '../babylon';
 import type { Face, MapBox } from '@frontline/game-core';
 import type { FaceSlot, LightLayout } from './layout';
+import { Layout, dress } from './pages';
 
-export interface Chunk {
-  key: string;
-  vis: string;
-  pos: number[];
-  nrm: number[];
-  uv: number[];
-  col: number[];
-  /** Place in the light picture. */
-  lm: number[];
-  /** Distances to the face's four edges in half centimetres; height above the floor, edge bits and seed. */
-  edge: number[];
-  face: number[];
-  idx: number[];
-  min: Vector3;
-  max: Vector3;
+/**
+ * A corner of a wall: 48 bytes. `lmuv`: its place in the light picture. `edge`: distances to the
+ * face's four edges in half centimetres. `face`: height above the floor, edge bits and seed.
+ */
+export const SKIN = new Layout(['position', 'f32', 3], ['normal', 'byte', 3], ['uv', 'f32', 2], ['color', 'ubyte', 4], ['edge', 'int16', 4], ['face', 'int16', 2], ['lmuv', 'f32', 2]);
+/** The same without a place in the light picture, and without dirt and wear as well. */
+const UNLIT = SKIN.without('lmuv'), PLAIN = SKIN.without('edge', 'face', 'lmuv');
+/** Only place, direction and picture. */
+export const BARE = SKIN.without('color', 'edge', 'face', 'lmuv');
+const WIDE = SKIN.stride;
+
+/** Places and directions of corners: coordinate k of corner i. */
+export interface Corners {
+  readonly n: number;
+  pos(i: number, k: number): number;
+  nrm(i: number, k: number): number;
 }
 
-export const newChunk = (key: string, vis: string): Chunk => ({ key, vis, pos: [], nrm: [], uv: [], col: [], lm: [], edge: [], face: [], idx: [], min: new Vector3(1e9, 1e9, 1e9), max: new Vector3(-1e9, -1e9, -1e9) });
+/** Corners of faces, all values of a corner side by side as they go to the graphics memory. */
+export class Chunk implements Corners {
+  /** Corners so far. */
+  n = 0;
+  readonly min = new Vector3(1e9, 1e9, 1e9);
+  readonly max = new Vector3(-1e9, -1e9, -1e9);
+  /** Null: nothing but rectangles, four corners each in the order 0 1 2, 0 2 3. */
+  readonly idx: number[] | null;
+  private f!: Float32Array;
+  private i8!: Int8Array;
+  private u8!: Uint8Array;
+  private i16!: Int16Array;
+
+  constructor(readonly key: string, readonly vis: string, quads = false) {
+    this.idx = quads ? null : [];
+    this.view(new ArrayBuffer(64 * WIDE));
+  }
+
+  private view(b: ArrayBuffer): void {
+    this.f = new Float32Array(b);
+    this.i8 = new Int8Array(b);
+    this.u8 = new Uint8Array(b);
+    this.i16 = new Int16Array(b);
+  }
+
+  /** Place, direction, place in the material's picture, colour. */
+  corner(x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number, r: number, g: number, b: number): void {
+    let i = this.n * WIDE;
+    if (i === this.u8.length) {
+      const old = this.u8;
+      this.view(new ArrayBuffer(old.length * 2));
+      this.u8.set(old);
+    }
+    const { min, max, f, i8, u8 } = this;
+    this.n++;
+    if (x < min.x) min.x = x;
+    if (y < min.y) min.y = y;
+    if (z < min.z) min.z = z;
+    if (x > max.x) max.x = x;
+    if (y > max.y) max.y = y;
+    if (z > max.z) max.z = z;
+    const k = i / 4;
+    f[k] = x;
+    f[k + 1] = y;
+    f[k + 2] = z;
+    f[k + 4] = u;
+    f[k + 5] = v;
+    i += 12;
+    i8[i] = Math.round(nx * 127);
+    i8[i + 1] = Math.round(ny * 127);
+    i8[i + 2] = Math.round(nz * 127);
+    i += 12;
+    u8[i] = Math.min(255, Math.round(r * 255));
+    u8[i + 1] = Math.min(255, Math.round(g * 255));
+    u8[i + 2] = Math.min(255, Math.round(b * 255));
+    u8[i + 3] = 255;
+  }
+
+  /** Dirt and wear of the corner just added. */
+  wear(e0: number, e1: number, e2: number, e3: number, foot: number, meta: number): void {
+    const { i16 } = this, i = ((this.n - 1) * WIDE + 28) / 2;
+    i16[i] = half(e0);
+    i16[i + 1] = half(e1);
+    i16[i + 2] = half(e2);
+    i16[i + 3] = half(e3);
+    i16[i + 4] = half(foot);
+    i16[i + 5] = meta;
+  }
+
+  /** Place of the corner just added in the light picture. */
+  light(u: number, v: number): void {
+    const i = ((this.n - 1) * WIDE + 40) / 4;
+    this.f[i] = u;
+    this.f[i + 1] = v;
+  }
+
+  /** The last four corners are a rectangle. */
+  quad(): void {
+    if (!this.idx) return;
+    const a = this.n - 4;
+    this.idx.push(a, a + 1, a + 2, a, a + 2, a + 3);
+  }
+
+  /** Coordinate k of corner i. */
+  pos(i: number, k: number): number {
+    return this.f[i * 12 + k]!;
+  }
+  nrm(i: number, k: number): number {
+    return this.i8[i * WIDE + 12 + k]! / 127;
+  }
+  uv(i: number, k: number): number {
+    return this.f[i * 12 + 4 + k]!;
+  }
+  col(i: number, k: number): number {
+    return this.u8[i * WIDE + 24 + k]! / 255;
+  }
+
+  move(x: number, y: number, z: number): void {
+    const d = [x, y, z] as const;
+    for (let i = 0; i < this.n; i++) for (let k = 0; k < 3; k++) this.f[i * 12 + k]! += d[k]!;
+    this.min.addInPlaceFromFloats(x, y, z);
+    this.max.addInPlaceFromFloats(x, y, z);
+  }
+
+  /** Every triangle's corners. */
+  list(): number[] {
+    if (this.idx) return this.idx;
+    const out: number[] = [];
+    for (let a = 0; a < this.n; a += 4) out.push(a, a + 1, a + 2, a, a + 2, a + 3);
+    return out;
+  }
+
+  get bytes(): Uint8Array {
+    return this.u8.subarray(0, this.n * WIDE);
+  }
+
+  /** Starts over, with the memory it has. */
+  clear(): void {
+    this.n = 0;
+    this.min.setAll(1e9);
+    this.max.setAll(-1e9);
+    if (this.idx) this.idx.length = 0;
+  }
+}
 
 /** Everything about a face that is the same for all its points. */
 export interface FaceSkin {
@@ -70,17 +195,10 @@ export function skinVertex(c: Chunk, k: FaceSkin, L: LightLayout | null, x: numb
   const { b, f, w, h, scale, tint, slot } = k;
   const up = f === '+y' || f === '-y', sx = f === '+x' || f === '-x';
   const a = sx ? z - b.min.z : x - b.min.x, t = up ? z - b.min.z : y - b.min.y;
-  if (at) c.pos.push(at[0]!, at[1]!, at[2]!);
-  else c.pos.push(x, y, z);
-  c.nrm.push(n[0]!, n[1]!, n[2]!);
-  if (up) c.uv.push(x * scale, z * scale);
-  else c.uv.push((sx ? z : x) * scale, y * scale);
   const s = shade * (up ? k.low : k.low + (1 - k.low) * Math.min(1, Math.max(0, t / h)));
-  if (tint) c.col.push(s * tint.r, s * tint.g, s * tint.b);
-  else c.col.push(s, s, s);
-  c.edge.push(half(a), half(w - a), half(t), half(h - t));
-  c.face.push(half(k.foot + (up ? 0 : t)), k.meta);
-  if (L) c.lm.push(slot ? (slot.x + (Math.min(w, Math.max(0, a)) / w) * slot.pw) / L.width : 0, slot ? (slot.y + (Math.min(h, Math.max(0, t)) / h) * slot.ph) / L.height : 0);
+  c.corner(at ? at[0]! : x, at ? at[1]! : y, at ? at[2]! : z, n[0]!, n[1]!, n[2]!, (sx ? z : x) * scale, (up ? z : y) * scale, tint ? s * tint.r : s, tint ? s * tint.g : s, tint ? s * tint.b : s);
+  c.wear(a, w - a, t, h - t, k.foot + (up ? 0 : t), k.meta);
+  if (L && slot) c.light((slot.x + (Math.min(w, Math.max(0, a)) / w) * slot.pw) / L.width, (slot.y + (Math.min(h, Math.max(0, t)) / h) * slot.ph) / L.height);
 }
 
 /** A whole face of a box, or a rectangle of it: from (s0, t0) to (s1, t1), in metres from its low corner. */
@@ -92,7 +210,7 @@ export function pushFace(c: Chunk, k: FaceSkin, L: LightLayout | null, s0 = 0, t
     }
     return;
   }
-  const { b, f } = k, base = c.pos.length / 3, free = Math.floor(k.meta / 1000);
+  const { b, f } = k, free = Math.floor(k.meta / 1000);
   if (k.w > SLIM) {
     if (s0 === 0 && !(free & 1)) s0 = -LAP;
     if (s1 === k.w && !(free & 2)) s1 += LAP;
@@ -101,11 +219,11 @@ export function pushFace(c: Chunk, k: FaceSkin, L: LightLayout | null, s0 = 0, t
     if (t0 === 0 && !(free & 4)) t0 = -LAP;
     if (t1 === k.h && !(free & 8)) t1 += LAP;
   }
-  c.min.minimizeInPlaceFromFloats(b.min.x, b.min.y, b.min.z);
-  c.max.maximizeInPlaceFromFloats(b.max.x, b.max.y, b.max.z);
-  // corners (s, t): low-low, low-high, high-high, high-low
-  for (let i = 0; i < 4; i++) {
-    const s = i > 1 ? s1 : s0, t = i === 1 || i === 2 ? t1 : t0;
+  // corners (s, t): low-low, low-high, high-high, high-low; the other way round where the outward
+  // side would not be the front under Babylon's left-handed default
+  const turn = f === '+x' || f === '+y' || f === '-z';
+  for (let n = 0; n < 4; n++) {
+    const i = turn ? (4 - n) & 3 : n, s = i > 1 ? s1 : s0, t = i === 1 || i === 2 ? t1 : t0;
     switch (f) {
       case '+x': skinVertex(c, k, L, b.max.x, b.min.y + t, b.min.z + s); break;
       case '-x': skinVertex(c, k, L, b.min.x, b.min.y + t, b.min.z + s); break;
@@ -115,36 +233,14 @@ export function pushFace(c: Chunk, k: FaceSkin, L: LightLayout | null, s0 = 0, t
       default: skinVertex(c, k, L, b.min.x + s, b.min.y + t, b.min.z);
     }
   }
-  // winding that makes the outward side the front face under Babylon's left-handed default
-  if (f === '+z' || f === '-x' || f === '-y') c.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
-  else c.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+  c.quad();
 }
 
-/**
- * Packed vertex data: 36 bytes a corner (44 with a place in the light picture). `skin` false: a
- * plain surface without dirt, wear and light picture (the inside of broken things).
- */
-export function uploadChunk(scene: Scene, m: Mesh, c: Chunk, lit: boolean, skin = true, updatable = false): Float32Array {
-  const e = scene.getEngine(), n = c.pos.length / 3;
-  const nrm = new Int8Array(n * 4), col = new Uint8Array(n * 4);
-  for (let i = 0; i < n; i++) {
-    for (let k = 0; k < 3; k++) {
-      nrm[i * 4 + k] = c.nrm[i * 3 + k]! * 127;
-      col[i * 4 + k] = Math.min(255, Math.round(c.col[i * 3 + k]! * 255));
-    }
-    col[i * 4 + 3] = 255;
-  }
-  const pos = new Float32Array(c.pos);
-  m.setVerticesData(VertexBuffer.PositionKind, pos, updatable, 3);
-  m.setVerticesBuffer(new VertexBuffer(e, nrm, VertexBuffer.NormalKind, { size: 3, stride: 4, type: VertexBuffer.BYTE, normalized: true, useBytes: true }));
-  m.setVerticesData(VertexBuffer.UVKind, new Float32Array(c.uv), false, 2);
-  m.setVerticesBuffer(new VertexBuffer(e, col, VertexBuffer.ColorKind, { size: 4, stride: 4, type: VertexBuffer.UNSIGNED_BYTE, normalized: true, useBytes: true }));
-  if (skin) {
-    m.setVerticesBuffer(new VertexBuffer(e, new Int16Array(c.edge), 'edge', { size: 4, stride: 8, type: VertexBuffer.SHORT, normalized: false, useBytes: true }));
-    m.setVerticesBuffer(new VertexBuffer(e, new Int16Array(c.face), 'face', { size: 2, stride: 4, type: VertexBuffer.SHORT, normalized: false, useBytes: true }));
-    if (lit) m.setVerticesBuffer(new VertexBuffer(e, new Float32Array(c.lm), 'lmuv', { size: 2 }));
-  }
-  m.setIndices(n > 65535 ? new Uint32Array(c.idx) : new Uint16Array(c.idx), n, false);
+/** `skin` false: a plain surface without dirt, wear and light picture (the inside of broken things). */
+export const layoutFor = (lit: boolean, skin = true): Layout => (skin ? (lit ? SKIN : UNLIT) : PLAIN);
+
+/** A mesh of its own for a chunk. */
+export function uploadChunk(m: Mesh, c: Chunk, lit: boolean, skin = true): void {
+  dress(m, layoutFor(lit, skin), c.bytes, c.n, c.min, c.max, c.idx);
   m.hasVertexAlpha = false;
-  return pos;
 }

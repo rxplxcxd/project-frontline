@@ -7,6 +7,7 @@ import { raySlab, type Aabb, type Box, type CollisionWorld, type Impact, type Ma
 import { Color3, Vector3, type Scene } from './babylon';
 import { BulletMarks, type MarkKind } from './bulletMarks';
 import type { Debris, DebrisShape } from './debris';
+import type { FxPictures } from './fxPictures';
 import { CELL, type PuffSystem } from './puffs';
 import type { QualityProfile } from './quality';
 import type { Sparks } from './sparks';
@@ -99,8 +100,8 @@ export class Impacts {
   private readonly few: number;
   private readonly cam = new Vector3();
 
-  constructor(scene: Scene, base: string, q: QualityProfile, private world: CollisionWorld, private readonly boxes: readonly MapBox[], private readonly puffs: PuffSystem, private readonly debris: Debris, private readonly sparks: Sparks) {
-    this.marks = new BulletMarks(scene, base, q.decals);
+  constructor(scene: Scene, fx: FxPictures, q: QualityProfile, private world: CollisionWorld, private readonly boxes: readonly MapBox[], private readonly puffs: PuffSystem, private readonly debris: Debris, private readonly sparks: Sparks) {
+    this.marks = new BulletMarks(scene, fx, q.decals);
     this.few = q.particles < 8 ? 0.45 : q.particles < 12 ? 0.8 : 1;
   }
 

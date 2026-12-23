@@ -1,7 +1,6 @@
 import {
   Color3,
   Color4,
-  LoadAssetContainerAsync,
   Matrix,
   MeshoptCompression,
   Mesh,
@@ -14,6 +13,7 @@ import {
   type Node,
   type Scene,
 } from './babylon';
+import { loadModel } from './models';
 import { limitLights } from './lightLimit';
 import { IRONS } from './sightLine';
 import { loadSkinned, type SkinnedSource } from './skinning';
@@ -245,7 +245,7 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
   const results = await Promise.all(
     files.map(async (f) => {
       // packing merges equal meshes; as instances they would be left out below and stay in the scene
-      const c = await LoadAssetContainerAsync(`${base}assets/${f}.glb`, scene, { pluginOptions: { gltf: { createInstances: false } } });
+      const c = await loadModel(`${base}assets/${f}.glb`, scene, false);
       onProgress(++done / (files.length + 1), f.split('/')[1]!);
       return { f, c };
     }),

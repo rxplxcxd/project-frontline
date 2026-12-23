@@ -9,23 +9,27 @@
  */
 import {
   Color3,
-  GLTFLoader,
-  LoadAssetContainerAsync,
   Material,
   MaterialPluginBase,
   Mesh,
   MeshoptCompression,
   PBRMaterial,
   Texture,
+  Vector3,
   VertexBuffer,
   type AbstractMesh,
   type MaterialDefines,
   type Scene,
 } from './babylon';
+import { FileLost } from '../core/files';
 import { layOver } from './layers';
 import { lightsOn, limitLights } from './lightLimit';
+import type { Kind } from './pictures/blocks';
+import { sideOf } from './pictures/gltf';
+import { loadModel } from './models';
+import { pictures } from './pictures/pictures';
 import type { QualityProfile } from './quality';
-import { bakeOwn } from './winding';
+import { Layout, boundsOf, dress, weave } from './world/pages';
 
 export type LibClass =
   | 'metal' | 'darkmetal' | 'chrome' | 'paint' | 'plastic' | 'rubber' | 'wood' | 'fabric' | 'leather'
@@ -111,8 +115,9 @@ export class LibMaterials {
 
   constructor(private scene: Scene, private base: string, private q: Pick<QualityProfile, 'aniso' | 'maxLights'>) {}
 
-  private tex(name: string, gamma: boolean, metres: number): Texture {
-    const t = new Texture(`${this.base}assets/textures/lib/${name}.webp`, this.scene, false, false, Texture.TRILINEAR_SAMPLINGMODE);
+  private tex(name: string, kind: Kind, gamma: boolean, metres: number): Texture {
+    const { texture: t, ready } = pictures.load(this.scene, `${this.base}assets/textures/lib/${name}.webp`, kind, { flip: false });
+    ready.catch((e) => console.warn('[lib]', e));
     t.gammaSpace = gamma;
     t.wrapU = t.wrapV = Texture.WRAP_ADDRESSMODE;
     t.anisotropicFilteringLevel = this.q.aniso;
@@ -130,14 +135,14 @@ export class LibMaterials {
     m.metallic = l.metallic;
     if (l.tex) {
       const metres = l.metres ?? 1;
-      m.albedoTexture = this.tex(l.tex + '_a', true, metres);
+      m.albedoTexture = this.tex(l.tex + '_a', 'colour', true, metres);
       if (l.bump) {
-        m.bumpTexture = this.tex(l.tex + '_n', false, metres);
+        m.bumpTexture = this.tex(l.tex + '_n', 'normal', false, metres);
         m.bumpTexture.level = l.bump;
         // these pictures are not turned over when they are loaded (glTF corners count v downwards)
         m.invertNormalMapX = true;
       }
-      m.metallicTexture = this.tex(l.tex + '_m', false, metres);
+      m.metallicTexture = this.tex(l.tex + '_m', 'colour', false, metres);
       m.useRoughnessFromMetallicTextureGreen = true;
       m.useRoughnessFromMetallicTextureAlpha = false;
       m.useMetallnessFromMetallicTextureBlue = true;
@@ -205,11 +210,66 @@ export class LibMaterials {
   }
 }
 
-/** One drawable part of a library model: geometry template plus its material. */
+/** A corner of a library model: 28 bytes. */
+export const MODEL = new Layout(['position', 'f32', 3], ['normal', 'byte', 3], ['uv', 'f32', 2], ['color', 'ubyte', 4]);
+const BARE = MODEL.without('color');
+
+/** The corners of one surface of a model in its own space, all values side by side. */
+export class Shape {
+  readonly f32: Float32Array;
+  readonly i8: Int8Array;
+  readonly u8: Uint8Array;
+  /** `painted`: the corners have colours. */
+  constructor(bytes: ArrayBuffer, readonly n: number, readonly idx: Uint16Array | Uint32Array, readonly painted: boolean, readonly min: Vector3, readonly max: Vector3) {
+    this.f32 = new Float32Array(bytes);
+    this.i8 = new Int8Array(bytes);
+    this.u8 = new Uint8Array(bytes);
+  }
+
+  /** The same as separate lists of numbers, for taking the model apart. */
+  spread(): Geo {
+    const { n, f32, i8, u8, idx, painted } = this, pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), uv = new Float32Array(n * 2), col = painted ? new Float32Array(n * 4) : null;
+    for (let i = 0; i < n; i++) {
+      const w = i * 7;
+      for (let k = 0; k < 3; k++) (pos[i * 3 + k] = f32[w + k]!), (nrm[i * 3 + k] = i8[w * 4 + 12 + k]! / 127);
+      uv[i * 2] = f32[w + 4]!;
+      uv[i * 2 + 1] = f32[w + 5]!;
+      if (col) for (let k = 0; k < 4; k++) col[i * 4 + k] = u8[w * 4 + 24 + k]! / 255;
+    }
+    return { pos, nrm, uv, col, idx };
+  }
+}
+
+export interface Geo {
+  pos: Float32Array;
+  nrm: Float32Array;
+  uv: Float32Array | null;
+  col: Float32Array | null;
+  idx: Uint32Array | Uint16Array | Int32Array | number[];
+}
+
+/**
+ * Many library models are painted in pure white, brighter than anything outside a paint shop and
+ * twice as bright as the maps' own painted steel. Light colours are pulled down to used paint.
+ */
+function agePaint(col: Float32Array): void {
+  for (let i = 0; i < col.length; i += 4) {
+    const top = Math.max(col[i]!, col[i + 1]!, col[i + 2]!);
+    if (top <= 0.45) continue;
+    const k = (0.45 + (Math.min(1, top) - 0.45) * 0.4) / top;
+    col[i]! *= k;
+    col[i + 1]! *= k;
+    col[i + 2]! *= k;
+  }
+}
+
+/** One drawable part of a library model. */
 export interface LibPart {
-  mesh: Mesh;
+  shape: Shape;
   /** Shared class of flat models, null for textured ones. */
   cls: LibClass | null;
+  /** What copies of a textured model are made from. Flat ones are only ever drawn merged and have none. */
+  mesh: Mesh | null;
 }
 
 export interface LibVariant {
@@ -226,6 +286,8 @@ export interface LibModel {
   triangles: number;
   /** Texture memory in bytes. */
   texels: number;
+  /** Memory of its corners in bytes (those of textured models lie on the graphics card as well). */
+  corners: number;
 }
 
 const HIDDEN = -5000;
@@ -239,52 +301,18 @@ export interface LibLoaderOptions {
   texSide?: (id: string) => number;
 }
 
-/** Width and height from a WebP file's header. */
-function webpSize(b: Uint8Array): [number, number] | null {
-  const tag = String.fromCharCode(b[12]!, b[13]!, b[14]!, b[15]!);
-  if (tag === 'VP8X') return [1 + b[24]! + (b[25]! << 8) + (b[26]! << 16), 1 + b[27]! + (b[28]! << 8) + (b[29]! << 16)];
-  if (tag === 'VP8 ') return [(b[26]! | (b[27]! << 8)) & 0x3fff, (b[28]! | (b[29]! << 8)) & 0x3fff];
-  if (tag === 'VP8L') return [1 + (b[21]! | ((b[22]! & 0x3f) << 8)), 1 + ((b[22]! >> 6) | (b[23]! << 2) | ((b[24]! & 0x0f) << 10))];
-  return null;
-}
-
-/** Texture limits by library file name, read by the hook below. */
-const sideOf = new Map<string, number>();
-let hooked = false;
-/**
- * Library textures are decoded off the main thread and shrunk on the way in where a profile has
- * no use for all their pixels: Babylon takes the finished bitmap instead of the file.
- */
-function hookImages(): void {
-  if (hooked || typeof createImageBitmap === 'undefined') return;
-  hooked = true;
-  type Loader = { _fileName: string; loadImageAsync(context: string, image: { _data?: Promise<unknown>; mimeType?: string }): Promise<ArrayBufferView | ImageBitmap> };
-  const proto = GLTFLoader.prototype as unknown as Loader;
-  const plain = proto.loadImageAsync;
-  proto.loadImageAsync = async function (this: Loader, context, image) {
-    const data = (await plain.call(this, context, image)) as ArrayBufferView;
-    const max = sideOf.get(this._fileName.split('?')[0]!.split('/').pop()!);
-    if (!max || image.mimeType !== 'image/webp') return data;
-    const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength), size = webpSize(bytes);
-    if (!size) return data;
-    const k = Math.min(1, max / Math.max(...size));
-    const opt: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
-    if (k < 1) Object.assign(opt, { resizeWidth: Math.max(4, Math.round(size[0] * k)), resizeHeight: Math.max(4, Math.round(size[1] * k)), resizeQuality: 'medium' });
-    return createImageBitmap(new Blob([bytes as BlobPart], { type: 'image/webp' }), opt).catch(() => data);
-  };
-}
-
 /** Loads models once and keeps them as hidden templates. */
 export class LibLoader {
   private models = new Map<string, Promise<LibModel | null>>();
+  /** Models that will never come: no such file, or one that cannot be read. */
   readonly failed = new Set<string>();
 
   constructor(private scene: Scene, private base: string, readonly mats: LibMaterials, private q: Pick<QualityProfile, 'aniso'>, private opt: LibLoaderOptions = {}) {
     // the decoder ships with the game instead of coming from Babylon's CDN
-    hookImages();
     MeshoptCompression.Configuration = { decoder: { url: `${base}vendor/meshopt_decoder.js` } };
   }
 
+  /** Null when the file did not arrive (then it is worth asking again) or is no good (`failed`). */
   load(id: string): Promise<LibModel | null> {
     let p = this.models.get(id);
     if (!p) this.models.set(id, (p = this.fetch(id)));
@@ -295,37 +323,29 @@ export class LibLoader {
     try {
       const h = this.opt.hash?.get(id);
       if (this.opt.texSide) sideOf.set(`${id}.glb`, this.opt.texSide(id));
-      const c = await LoadAssetContainerAsync(`${this.base}assets/lib/${id}.glb${h ? `?h=${h}` : ''}`, this.scene, { pluginExtension: '.glb' });
-      const out: LibModel = { id, variants: [], triangles: 0, texels: 0 };
+      const c = await loadModel(`${this.base}assets/lib/${id}.glb${h ? `?h=${h}` : ''}`, this.scene);
+      const out: LibModel = { id, variants: [], triangles: 0, texels: 0, corners: 0 };
       const own = new Set<Material>();
       for (const am of [...c.meshes]) {
         if (!(am instanceof Mesh) || !am.getTotalVertices()) continue;
-        const [index, lod1] = this.slot(am, id);
-        this.bake(am);
-        const mat = am.material;
-        const cls = mat?.name.startsWith('lib_') ? (mat.name.slice(4).split('.')[0] as LibClass) : null;
-        if (cls && LIB_LOOK[cls]) {
-          am.material = this.mats.get(cls);
+        const [index, lod1] = this.slot(am, id), mat = am.material;
+        const cls = mat?.name.startsWith('lib_') && LIB_LOOK[mat.name.slice(4).split('.')[0] as LibClass] ? (mat.name.slice(4).split('.')[0] as LibClass) : null;
+        const shape = shapeOf(am, cls !== null && cls !== 'light');
+        const v = (out.variants[index] ??= { lod0: [], lod1: [] });
+        (lod1 ? v.lod1 : v.lod0).push({ shape, cls, mesh: cls ? null : this.template(am, id, shape) });
+        if (!lod1) out.triangles += shape.idx.length / 3;
+        out.corners += (shape.u8.byteLength + shape.idx.byteLength) * (cls ? 1 : 2);
+        if (cls) {
+          c.meshes.splice(c.meshes.indexOf(am), 1);
+          am.dispose(true, false);
         } else if (mat instanceof PBRMaterial) {
           own.add(mat);
           this.mats.tune(mat);
           for (const t of mat.getActiveTextures()) t.anisotropicFilteringLevel = Math.min(4, this.q.aniso);
         }
-        // four-channel vertex colours (baked occlusion) make the glTF loader treat a mesh as
-        // see-through: no depth writes, far sides drawn over near ones
-        am.hasVertexAlpha = false;
-        am.name = `lib_${id}`;
-        am.isPickable = false;
-        am.parent = null;
-        am.position.y = HIDDEN;
-        am.setEnabled(false);
-        this.scene.addMesh(am);
-        const v = (out.variants[index] ??= { lod0: [], lod1: [] });
-        (lod1 ? v.lod1 : v.lod0).push({ mesh: am, cls: cls && LIB_LOOK[cls] ? cls : null });
-        if (!lod1) out.triangles += (am.getTotalIndices() || am.getTotalVertices()) / 3;
       }
       let size = 0;
-      for (const v of out.variants) for (const p of v?.lod0 ?? []) size = Math.max(size, p.mesh.getBoundingInfo().boundingSphere.radius * 2);
+      for (const v of out.variants) for (const p of v?.lod0 ?? []) size = Math.max(size, Vector3.Distance(p.shape.min, p.shape.max));
       for (const m of own) {
         const pbr = m as PBRMaterial;
         if (size < (this.opt.plainBelow ?? 0)) {
@@ -337,15 +357,7 @@ export class LibLoader {
             pbr.roughness = 0.7;
           }
         }
-        for (const t of pbr.getActiveTextures()) {
-          const d = t.getSize(), it = t.getInternalTexture() as unknown as { _buffer?: { close?: () => void } | null } | null;
-          out.texels += d.width * d.height * 5.4;
-          // the pixels are on the GPU now
-          if (it?._buffer?.close) {
-            it._buffer.close();
-            it._buffer = null;
-          }
-        }
+        for (const t of pbr.getActiveTextures()) out.texels += pictures.sizeOf(t);
       }
       for (const m of c.materials) if (own.has(m)) this.scene.addMaterial(m);
       for (const m of [...c.materials]) if (!own.has(m)) m.dispose(false, false);
@@ -354,7 +366,9 @@ export class LibLoader {
       if (!out.variants.length) throw new Error('no meshes');
       return out;
     } catch (e) {
-      this.failed.add(id);
+      // the line broke: whoever asks again later gets another try
+      if (e instanceof FileLost && !e.final) this.models.delete(id);
+      else this.failed.add(id);
       console.warn(`[lib] ${id}: ${(e as Error).message}`);
       return null;
     }
@@ -369,15 +383,19 @@ export class LibLoader {
     return [0, false];
   }
 
-  /** World transform (quantisation scale, handedness) into plain float vertices. */
-  private bake(m: Mesh): void {
-    m.computeWorldMatrix(true);
-    for (const k of [VertexBuffer.PositionKind, VertexBuffer.NormalKind, VertexBuffer.UVKind]) {
-      const d = m.getVerticesData(k); // converts quantised data to floats
-      if (d) m.setVerticesData(k, new Float32Array(d), false);
-    }
-    bakeOwn(m, m.computeWorldMatrix(true).clone());
+  /** The mesh of a textured model, out of sight: what stands on the map are copies of it. */
+  private template(m: Mesh, id: string, s: Shape): Mesh {
+    m.parent = null;
     m.resetLocalMatrix(true);
+    dress(m, BARE, s.u8, s.n, s.min, s.max, s.idx);
+    m.sideOrientation = Material.CounterClockWiseSideOrientation;
+    m.hasVertexAlpha = false;
+    m.name = `lib_${id}`;
+    m.isPickable = false;
+    m.position.y = HIDDEN;
+    m.setEnabled(false);
+    this.scene.addMesh(m);
+    return m;
   }
 
   /** Forgets a model and frees its geometry and textures; it loads again when needed. */
@@ -385,12 +403,45 @@ export class LibLoader {
     const p = this.models.get(id);
     if (!p) return;
     this.models.delete(id);
-    void p.then((m) => m && m.variants.forEach((v) => [...v.lod0, ...v.lod1].forEach((x) => x.mesh.dispose(false, x.cls === null))));
+    void p.then(free);
   }
 
   dispose(): void {
-    for (const p of this.models.values()) void p.then((m) => m && m.variants.forEach((v) => [...v.lod0, ...v.lod1].forEach((x) => x.mesh.dispose(false, x.cls === null))));
+    for (const p of this.models.values()) void p.then(free);
     this.models.clear();
     this.mats.dispose();
   }
+}
+
+const free = (m: LibModel | null): void => m?.variants.forEach((v) => [...v.lod0, ...v.lod1].forEach((x) => x.mesh?.dispose(false, true)));
+
+/**
+ * Takes a loaded mesh apart into plain corners: its place in the file (scale of the packed numbers,
+ * handedness) is worked in, and its triangles run the engine's way round (see winding.ts).
+ */
+function shapeOf(m: Mesh, aged: boolean): Shape {
+  const w = m.computeWorldMatrix(true), a = w.m, n = m.getTotalVertices(), f = (k: string) => m.getVerticesData(k), P = f(VertexBuffer.PositionKind)!, N = f(VertexBuffer.NormalKind), C = f(VertexBuffer.ColorKind);
+  const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), wide = C ? C.length / n : 0, col = C ? new Float32Array(n * 4).fill(1) : null;
+  for (let i = 0; i < n * 3; i += 3) {
+    const x = P[i]!, y = P[i + 1]!, z = P[i + 2]!;
+    for (let k = 0; k < 3; k++) pos[i + k] = x * a[k]! + y * a[4 + k]! + z * a[8 + k]! + a[12 + k]!;
+    if (!N) continue;
+    const nx = N[i]!, ny = N[i + 1]!, nz = N[i + 2]!;
+    for (let k = 0; k < 3; k++) nrm[i + k] = nx * a[k]! + ny * a[4 + k]! + nz * a[8 + k]!;
+    const l = Math.hypot(nrm[i]!, nrm[i + 1]!, nrm[i + 2]!) || 1;
+    for (let k = 0; k < 3; k++) nrm[i + k]! /= l;
+  }
+  if (col) {
+    for (let i = 0; i < n; i++) for (let k = 0; k < Math.min(4, wide); k++) col[i * 4 + k] = C![i * wide + k]!;
+    if (aged) agePaint(col);
+  }
+  const list = m.getIndices(), count = list ? list.length : n, idx = n > 65532 ? new Uint32Array(count) : new Uint16Array(count);
+  for (let i = 0; i < count; i++) idx[i] = list ? list[i]! : i;
+  if (w.determinant() < 0 !== (m.sideOrientation !== Material.CounterClockWiseSideOrientation))
+    for (let t = 0; t + 2 < count; t += 3) {
+      const x = idx[t + 1]!;
+      idx[t + 1] = idx[t + 2]!;
+      idx[t + 2] = x;
+    }
+  return new Shape(weave(MODEL, n, { position: pos, normal: nrm, uv: f(VertexBuffer.UVKind) ?? new Float32Array(n * 2), color: col ?? new Float32Array(n * 4).fill(1) }).buffer as ArrayBuffer, n, idx, !!col, ...boundsOf(pos, n));
 }

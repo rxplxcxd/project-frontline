@@ -2,12 +2,10 @@ import {
   Color3,
   Color4,
   DynamicTexture,
-  Matrix,
   Mesh,
   MeshBuilder,
   PBRMaterial,
   ParticleSystem,
-  Quaternion,
   RawTexture,
   StandardMaterial,
   Texture,
@@ -21,9 +19,12 @@ import {
 import { SLEEPER, Sleepers, stripMaterial } from './world/sleepers';
 import { worldPlugin } from './world/worldLight';
 import { TMAT, type Heightfield, type MapDef, type MapFeature, type MapLine, type PropPlacement } from '@frontline/game-core';
-import type { BakedPart, Templates } from './assets';
+import type { Templates } from './assets';
+import { copyMaterial } from './copyMaterial';
 import { layOver } from './layers';
 import { mapMesh } from './mapMesh';
+import type { Pace } from '../core/pace';
+import { Layout, PLACES, Pages, Pool, boundsOf, crowd, dress, weave, type Slot } from './world/pages';
 import { limitLights } from './lightLimit';
 import type { MaterialLibrary } from './materials';
 import type { QualityProfile } from './quality';
@@ -48,6 +49,13 @@ const DEEP = 2.6;
 const VEG_BUCKET = 160;
 /** Props this renderer draws (MapRenderer skips them). */
 export const VEGETATION = new Set(['tree_pine', 'tree_broad', 'tree_dead', 'rock', 'rock_small', 'rock_shore', 'bush', 'grass_clump', 'log', 'stump']);
+
+/** A corner of the ground: 36 bytes. */
+const GROUND = new Layout(['position', 'f32', 3], ['normal', 'byte', 3], ['uv', 'f32', 2], ['color', 'ushort', 4], ['splat', 'ubyte', 4]);
+/** A corner of a road or a rail, and of still water, which has no picture of its own. */
+const ROAD = new Layout(['position', 'f32', 3], ['normal', 'byte', 3], ['uv', 'f32', 2]), WATER = ROAD.without('uv');
+/** Colour of a plant. */
+const TINT = new Layout(['instanceColor', 'ubyte', 4]);
 
 type RGB = [number, number, number];
 const srgb = (hex: string): RGB => {
@@ -120,6 +128,14 @@ export function vegTint(mat: string, v: number): [number, number, number, number
   return [k * (leafy ? 0.78 + (1 - v) * 0.22 : 1), k, k * (leafy ? 0.62 + v * 0.12 : mat === 'wood' ? 0.9 : 1), 1];
 }
 
+/** Every plant has a shade of its own, always the same. */
+const tintAt = (p: PropPlacement): number => hash2(Math.round(p.pos.x * 3), Math.round(p.pos.z * 3));
+/** Writes where a plant stands into a list of matrices. */
+function stand(p: PropPlacement, to: Float32Array, at: number): void {
+  const k = p.scale ?? 1, c = Math.cos(p.rotY) * k, s = Math.sin(p.rotY) * k;
+  to.set([c, 0, -s, 0, 0, k, 0, 0, s, 0, c, 0, p.pos.x, p.pos.y, p.pos.z, 1], at);
+}
+
 export class TerrainRenderer {
   readonly root = new TransformNode('terrain');
   readonly t: Heightfield;
@@ -140,6 +156,10 @@ export class TerrainRenderer {
   private r0: number;
   private r1: number;
   private vegDist: number;
+  /** Corners of the coarse ground, of roads and of still water. */
+  private pages: Pages[] = [];
+  /** Where the plants stand and their colours. */
+  private pool: Pool;
 
   constructor(
     private scene: Scene,
@@ -149,6 +169,7 @@ export class TerrainRenderer {
     private q: QualityProfile,
   ) {
     this.t = map.terrain!;
+    this.pool = new Pool(scene);
     const T = this.t;
     const mobile = q.family === 'mobile';
     this.r0 = mobile ? 190 : q.viewDistance >= 420 ? 330 : 260;
@@ -180,7 +201,7 @@ export class TerrainRenderer {
     this.owned.push(m);
   }
 
-  build(): void {
+  async build(pace: Pace): Promise<void> {
     const T = this.t;
     const ncx = Math.ceil((T.nx - 1) / CH), ncz = Math.ceil((T.nz - 1) / CH);
     for (let cz = 0; cz < ncz; cz++)
@@ -205,12 +226,27 @@ export class TerrainRenderer {
         });
       }
     // the coarsest level everywhere up front; finer levels stream in around the camera
-    for (const c of this.chunks) c.lods[2] = this.buildLod(c, 2);
+    const ground = this.page(GROUND);
+    for (const [i, c] of this.chunks.entries()) {
+      c.lods[2] = this.buildLod(c, 2, ground);
+      if (pace.due) await pace.pause(0.15 + (i / this.chunks.length) * 0.1);
+    }
+    ground.close();
     this.buildDepth();
     this.buildWater();
+    await pace.pause(0.27);
     this.buildRoads();
+    await pace.pause(0.34);
     this.buildVegetation();
+    this.pool.close();
+    await pace.pause(0.38);
     this.buildFeatures();
+  }
+
+  private page(layout: Layout): Pages {
+    const p = new Pages(this.scene, layout, false);
+    this.pages.push(p);
+    return p;
   }
 
   // ---------------------------------------------------------------- ground
@@ -280,7 +316,8 @@ export class TerrainRenderer {
     spl[k * 4 + 3] = s3;
   }
 
-  private buildLod(c: TChunk, lod: number): Mesh | false {
+  /** `into`: shares a buffer with others (levels that stay). */
+  private buildLod(c: TChunk, lod: number, into?: Pages): Mesh | false {
     const T = this.t, cell = T.cell;
     const step = LOD_STEP[lod]!, drop = LOD_DROP[lod]!;
     const nI = Math.ceil(c.ci / step), nJ = Math.ceil(c.cj / step);
@@ -351,14 +388,9 @@ export class TerrainRenderer {
     edge(colm(0));
     edge(colm(vx - 1));
     const mesh = mapMesh(`terrain_${c.i0}_${c.j0}_${lod}`, this.scene);
-    const vd = new VertexData();
-    vd.positions = pos;
-    vd.normals = nrm;
-    vd.uvs = uv;
-    vd.colors = col;
-    vd.indices = idx;
-    vd.applyToMesh(mesh, false);
-    mesh.setVerticesData('splat', spl, false, 4);
+    const data = weave(GROUND, nv, { position: pos, normal: nrm, uv, color: col, splat: spl }), [min, max] = boundsOf(pos, nv);
+    if (into) into.put(mesh, data, nv, min, max, idx);
+    else dress(mesh, GROUND, data, nv, min, max, idx);
     mesh.hasVertexAlpha = false;
     mesh.material = this.mat;
     mesh.parent = this.root;
@@ -388,6 +420,7 @@ export class TerrainRenderer {
   private buildWater(): void {
     const T = this.t;
     if (!T.w) return;
+    const pages = this.page(WATER);
     const ncx = Math.ceil((T.nx - 1) / CH), ncz = Math.ceil((T.nz - 1) / CH);
     for (let cz = 0; cz < ncz; cz++)
       for (let cx = 0; cx < ncx; cx++) {
@@ -418,19 +451,15 @@ export class TerrainRenderer {
             idx.push(a, d, c, a, b, d);
           }
         if (!idx.length) continue;
-        const m = mapMesh(`inlandWater_${cx}_${cz}`, this.scene);
-        const vd = new VertexData();
-        vd.positions = pos;
-        vd.indices = idx;
-        const nrm: number[] = [];
+        const m = mapMesh(`inlandWater_${cx}_${cz}`, this.scene), n = pos.length / 3, nrm: number[] = [];
         VertexData.ComputeNormals(pos, idx, nrm);
-        vd.normals = nrm;
-        vd.applyToMesh(m, false);
+        pages.put(m, weave(WATER, n, { position: pos, normal: nrm }), n, ...boundsOf(pos, n), idx);
         m.parent = this.root;
         m.isPickable = false;
         m.freezeWorldMatrix();
         this.water.push(m);
       }
+    pages.close();
   }
 
   // ---------------------------------------------------------------- roads and rail
@@ -571,7 +600,7 @@ export class TerrainRenderer {
         m = p;
       } else {
         const src = this.mats.get(k === 'rail' ? 'steel_dark' : k === 'timber' ? 'sleeper' : k);
-        const c = src.clone(`road_${k}`);
+        const c = copyMaterial(src, `road_${k}`);
         if (k !== 'rail' && k !== 'timber') layOver(c, k === 'sleeper' ? 9 : 5, k === 'sleeper' ? 0.8 : 0.6);
         if (k === 'sleeper' && c instanceof PBRMaterial) this.owned.push(stripMaterial(this.scene, c, metres('sleeper'), this.q.aniso));
         m = c;
@@ -581,15 +610,11 @@ export class TerrainRenderer {
       matFor.set(k, m);
       return m;
     };
+    const pages = this.page(ROAD);
     for (const [key, a] of accs) {
       if (!a.idx.length) continue;
-      const mesh = mapMesh('road_' + key, this.scene);
-      const vd = new VertexData();
-      vd.positions = a.pos;
-      vd.normals = a.nrm;
-      vd.uvs = a.uv;
-      vd.indices = a.idx;
-      vd.applyToMesh(mesh, false);
+      const mesh = mapMesh('road_' + key, this.scene), n = a.pos.length / 3;
+      pages.put(mesh, weave(ROAD, n, { position: a.pos, normal: a.nrm, uv: a.uv }), n, ...boundsOf(a.pos, n), a.idx);
       mesh.material = get(key.split('|')[0]!);
       mesh.parent = this.root;
       mesh.isPickable = false;
@@ -597,6 +622,7 @@ export class TerrainRenderer {
       if (key.startsWith('sleeper')) mesh.alphaIndex = 1;
       mesh.freezeWorldMatrix();
     }
+    pages.close();
     if (timbers.length) {
       const s = new Sleepers(this.scene, get('timber'), metres('sleeper'), new Float32Array(timbers), this.q.family === 'mobile' ? 32 : 60, this.root, !!this.q.shadows);
       this.fx.push(s);
@@ -651,71 +677,48 @@ export class TerrainRenderer {
 
   // ---------------------------------------------------------------- vegetation
   private buildVegetation(): void {
-    const buckets = new Map<string, { type: string; bx: number; bz: number; mats: number[]; tint: number[]; of: number[] }>();
-    const m = new Matrix();
-    const q = new Quaternion();
-    const sc = new Vector3();
-    const tr = new Vector3();
+    const buckets = new Map<string, { type: string; bx: number; bz: number; of: number[] }>();
     for (const [n, p] of (this.map.props as PropPlacement[]).entries()) {
       if (!VEGETATION.has(p.type) || !this.tpl.props.get(p.type)) continue;
-      const bx = Math.floor(p.pos.x / VEG_BUCKET), bz = Math.floor(p.pos.z / VEG_BUCKET);
-      const key = `${p.type}|${bx}|${bz}`;
+      const bx = Math.floor(p.pos.x / VEG_BUCKET), bz = Math.floor(p.pos.z / VEG_BUCKET), key = `${p.type}|${bx}|${bz}`;
       let b = buckets.get(key);
-      if (!b) buckets.set(key, (b = { type: p.type, bx, bz, mats: [], tint: [], of: [] }));
-      Quaternion.RotationYawPitchRollToRef(p.rotY, 0, 0, q);
-      sc.setAll(p.scale ?? 1);
-      tr.set(p.pos.x, p.pos.y, p.pos.z);
-      Matrix.ComposeToRef(sc, q, tr, m);
-      for (let i = 0; i < 16; i++) b.mats.push(m.m[i]!);
-      const v = hash2(Math.round(p.pos.x * 3), Math.round(p.pos.z * 3));
-      b.tint.push(v);
+      if (!b) buckets.set(key, (b = { type: p.type, bx, bz, of: [] }));
       b.of.push(n);
     }
     for (const b of buckets.values()) {
-      const parts = this.tpl.props.get(b.type)!;
-      const n = b.tint.length;
-      const mats = new Float32Array(b.mats), meshes: Mesh[] = [], tree = b.type.startsWith('tree');
-      if (tree) b.of.forEach((p, slot) => this.trees.set(p, { type: b.type, mats, slot, meshes, tint: b.tint[slot]!, was: mats.slice(slot * 16, slot * 16 + 16) }));
-      for (const part of parts) {
-        const mesh = this.thin(part, `${b.type}_${b.bx}_${b.bz}`);
-        meshes.push(mesh);
-        const cols = new Float32Array(n * 4);
-        for (let i = 0; i < n; i++) {
-          cols.set(vegTint(part.mat, b.tint[i]!), i * 4);
+      const n = b.of.length, mats = new Float32Array(n * 16), tints = b.of.map((i) => tintAt(this.map.props[i]!)), tree = b.type.startsWith('tree');
+      b.of.forEach((p, i) => stand(this.map.props[p]!, mats, i * 16));
+      const places = this.pool.add(mats);
+      if (tree) b.of.forEach((p, at) => this.trees.set(p, { type: b.type, tint: tints[at]!, places, at }));
+      const min = new Vector3(), max = new Vector3();
+      for (const part of this.tpl.props.get(b.type)!) {
+        const box = part.mesh.getBoundingInfo(), r = Math.hypot(Math.max(-box.minimum.x, box.maximum.x), Math.max(-box.minimum.z, box.maximum.z));
+        min.setAll(1e9);
+        max.setAll(-1e9);
+        for (const i of b.of) {
+          const { pos: p, scale: k = 1 } = this.map.props[i]!;
+          min.minimizeInPlaceFromFloats(p.x - r * k, p.y + box.minimum.y * k, p.z - r * k);
+          max.maximizeInPlaceFromFloats(p.x + r * k, p.y + box.maximum.y * k, p.z + r * k);
         }
-        mesh.thinInstanceSetBuffer('matrix', mats, 16, !tree);
-        mesh.thinInstanceSetBuffer('color', cols, 4, true);
-        mesh.thinInstanceRefreshBoundingInfo(false);
+        const mesh = crowd(`${b.type}_${b.bx}_${b.bz}`, part.mesh, n, [[places, PLACES], [this.pool.add(weave(TINT, n, { instanceColor: tints.flatMap((v) => vegTint(part.mat, v)) })), TINT]], min, max);
+        mesh.material = part.mesh.material;
+        mesh.parent = this.root;
+        mesh.receiveShadows = !!this.q.shadows;
         mesh.setEnabled(false);
-        const far = b.type.startsWith('tree') ? this.vegDist : this.vegDist * 0.6;
-        this.veg.push({ mesh, cx: (b.bx + 0.5) * VEG_BUCKET, cz: (b.bz + 0.5) * VEG_BUCKET, far });
+        this.veg.push({ mesh, cx: (b.bx + 0.5) * VEG_BUCKET, cz: (b.bz + 0.5) * VEG_BUCKET, far: tree ? this.vegDist : this.vegDist * 0.6 });
       }
     }
   }
 
   /** Every tree by its index in MapDef.props. */
-  readonly trees = new Map<number, { type: string; mats: Float32Array; slot: number; meshes: Mesh[]; tint: number; was: Float32Array }>();
+  readonly trees = new Map<number, { type: string; tint: number; places: Slot; at: number }>();
 
   /** Takes a tree out of the wood, or puts it back. */
   showTree(n: number, on: boolean): void {
-    const t = this.trees.get(n);
+    const t = this.trees.get(n), m = new Float32Array(16);
     if (!t) return;
-    const m = on ? t.was : new Float32Array(16);
-    t.mats.set(m, t.slot * 16);
-    for (const mesh of t.meshes) mesh.thinInstancePartialBufferUpdate('matrix', m, t.slot * 16);
-  }
-
-  private thin(part: BakedPart, name: string): Mesh {
-    const mesh = mapMesh(name, this.scene);
-    // Own vertex data per bucket: Babylon keeps the thin-instance matrix buffers on the geometry,
-    // so buckets sharing the template's geometry would all draw with the last bucket's matrices.
-    VertexData.ExtractFromMesh(part.mesh).applyToMesh(mesh);
-    mesh.material = part.mesh.material;
-    mesh.parent = this.root;
-    mesh.isPickable = false;
-    mesh.receiveShadows = !!this.q.shadows;
-    mesh.alwaysSelectAsActiveMesh = false;
-    return mesh;
+    if (on) stand(this.map.props[n]!, m, 0);
+    this.pool.write(t.places, t.at * 64, m);
   }
 
   // ---------------------------------------------------------------- effects
@@ -966,6 +969,10 @@ export class TerrainRenderer {
 
   dispose(): void {
     this.root.dispose();
+    for (const p of this.pages) p.dispose();
+    this.pages.length = 0;
+    this.pool.dispose();
+    this.trees.clear();
     for (const o of this.owned) o.dispose();
     this.owned.length = 0;
     this.chunks.length = 0;

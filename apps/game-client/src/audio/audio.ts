@@ -1,4 +1,5 @@
 import { WEAPONS, type FactionDef } from '@frontline/game-core';
+import { getBytes } from '../core/files';
 import * as S from './synth';
 import { WorldSounds, type Emit, type Voice } from './worldSounds';
 
@@ -231,9 +232,7 @@ export class AudioEngine {
     let loaded = 0;
     await Promise.all(Object.entries(files).map(async ([key, f]) => {
       try {
-        const r = await fetch(`${this.sampleBase}audio/ui/${f}.wav`);
-        if (!r.ok) return;
-        const b = await ctx.decodeAudioData(await r.arrayBuffer());
+        const b = await ctx.decodeAudioData((await getBytes(`${this.sampleBase}audio/ui/${f}.wav`)).buffer);
         this.buffers.set(key, [b]);
         loaded++;
       } catch {

@@ -176,7 +176,7 @@ export class Game {
     // ~6 px per metre at 2x: matches the HUD minimap's zoom on high-DPI screens
     // the island's map is drawn once at ~2.3 m per pixel; the minimap shows 160 m around you
     if (session.map.terrain) {
-      const img = renderMinimap(session.map, 1720);
+      const img = stage.plan ?? renderMinimap(session.map, 1720);
       this.hud.setMinimap(img, 160);
       this.hud.setBigMap(img, session.map.name, (ctx, X, Z, px) => drawLabels(ctx, session.map, X, Z, px * 1.7));
       input.showMapButton(true);
@@ -409,11 +409,24 @@ export class Game {
       if (this.endTimer <= 0 && this.onEnd && me) {
         const cb = this.onEnd;
         this.onEnd = null;
-        const won = s.mode.teams ? s.winner === me.team : s.winnerId === s.localId;
-        cb({ session: s, me, won, draw: s.mode.teams && s.winner === -1, weaponKills: this.weaponKills, weaponXp: this.weaponXp, duration: (performance.now() - this.startTime) / 1000 });
+        cb(this.summary(me));
       }
     }
     this.stage.renderer.govern(dtRaw * 1000, this.settings.quality === 'auto');
+  }
+
+  /** The match so far; one that has not come to its end counts as a draw. */
+  summary(me = this.me!): MatchSummary {
+    const s = this.session;
+    return {
+      session: s,
+      me,
+      won: s.ended && (s.mode.teams ? s.winner === me.team : s.winnerId === s.localId),
+      draw: !s.ended || (s.mode.teams && s.winner === -1),
+      weaponKills: this.weaponKills,
+      weaponXp: this.weaponXp,
+      duration: (performance.now() - this.startTime) / 1000,
+    };
   }
 
   /**

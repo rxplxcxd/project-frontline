@@ -8,9 +8,15 @@ export class TexPool {
   private seq = 1;
   private pending = new Map<number, (t: TexSet) => void>();
 
-  constructor(count = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1))) {
+  private started = false;
+
+  constructor(private count = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1))) {}
+
+  /** With the first picture: most maps have nothing left to paint. */
+  private start(): void {
+    this.started = true;
     try {
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < this.count; i++) {
         const w = new Worker(new URL('./texWorker.ts', import.meta.url), { type: 'module' });
         w.onmessage = (e: MessageEvent<{ id: number; tex: TexSet }>) => {
           const cb = this.pending.get(e.data.id);
@@ -25,6 +31,7 @@ export class TexPool {
   }
 
   get(name: string, size: number, camo?: Record<string, string | number>): Promise<TexSet> {
+    if (!this.started) this.start();
     if (!this.workers.length) return Promise.resolve(camo ? camoTexture(camo, size) : generate(name, size));
     const id = this.seq++;
     return new Promise((res) => {

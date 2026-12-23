@@ -7,7 +7,8 @@
  * Starts apps/game-server on :2598 and `vite preview` on :4181 (production build).
  * Checks: both join the same room, see each other, movement replicates to the other
  * client, prediction agrees with the server, firing works through the server, ping is
- * measured, and leaving removes the player for the other client.
+ * measured, leaving removes the player for the other client, and calling a join off gives the
+ * place back.
  * Software WebGL (SwiftShader) runs at single-digit FPS here: this tests function,
  * not feel.
  */
@@ -16,7 +17,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startPreview } from './preview.mjs';
+import { quietMouse, startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -51,6 +52,7 @@ const errors = [];
 async function client(name) {
   const ctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
   const page = await ctx.newPage();
+  await quietMouse(page);
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
   page.on('console', (m) => {
     if (m.type() === 'error' && !/favicon|GPU stall/.test(m.text())) errors.push(`${name}: ${m.text()}`);
@@ -170,6 +172,29 @@ try {
     gone = !sb.names.includes('Alpha');
   }
   check('other client sees the player leave', gone, `Bravo now sees ${sb.count} players`);
+
+  // Alpha sets out again and thinks better of it while the map is still being made ready (held up here,
+  // since it stands already): the server must not keep the place for somebody who is not coming
+  const seats = async () => (await (await fetch('http://127.0.0.1:2598/health')).json()).players;
+  const reach = async (n, ms) => {
+    for (let t = 0; t < ms; t += 100, await sleep(100)) if ((await seats()) === n) return true;
+    return false;
+  };
+  const alone = await reach(1, 5000);
+  await a.evaluate((ws) => {
+    const F = window.__frontline, make = F.stage.prepare.bind(F.stage);
+    F.stage.prepare = async (map, sky, at, l) => {
+      await l.until(new Promise((ok) => setTimeout(ok, 60000)));
+      return make(map, sky, at, l);
+    };
+    void F.startMatch({ mode: 'tdm', difficulty: 'regular', bots: 6, mixed: false, online: ws });
+  }, WS);
+  const taken = await reach(2, 30000);
+  await a.click('.deploying .ways button:has-text("Cancel")');
+  const free = await reach(1, 10000);
+  await a.waitForFunction(() => !document.querySelector('.deploying') && getComputedStyle(document.querySelector('.menu')).display !== 'none', null, { timeout: 30000 }).catch(() => {});
+  const home = await a.evaluate(() => !document.querySelector('.deploying') && !document.querySelector('.menu').inert && !window.__frontline.game);
+  check('called off while joining: the place on the server is free again', alone && taken && free && home, JSON.stringify({ alone, taken, free, home }));
   check('no uncaught page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } catch (e) {
   check('online test ran to completion', false, e instanceof Error ? e.message : String(e));

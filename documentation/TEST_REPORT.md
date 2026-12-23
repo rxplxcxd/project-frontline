@@ -18,6 +18,38 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-23 (0.9.4: the island fits into a phone)
+Browser tests on the production build that was published, one after the other, each alone on the machine.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 264 / 264 in 24 files (new: the squeezed pictures are read back and compared, the shipped navigation file fits the map, the map plans belong to the maps as they are), 19 / 19 |
+| `npm run test:loading` (new) | ✅ 29 / 29: called off at nine steps without leaving anything behind, Escape, a broken line and "Try again", a start that fails, what the game says after a fall, lighter graphics, lost graphics, an error in the picture loop |
+| `npm run test:pictures` (new: ASTC and BC pictures drawn by the graphics card and compared with the originals) | ✅ 29 / 29: baked light 44 to 48 dB, sky 52 to 63 dB |
+| camera | ✅ 19 / 19 (new: the horizon after a near blast, with and without reduced motion, and after coming back to life). **The same test fails on 0.9.3: the picture stayed tilted by 51 degrees** |
+| online | ✅ 14 / 14 (new: a join that is called off gives its place on the server back) |
+| smoke, touch, controls, tracers, brand | ✅ 28 / 28, 51 / 51, 16 / 16, 7 / 7, 11 / 11 |
+| weaponfx, island, audio, viewport | ✅ 7 / 7, 20 / 20, 11 / 11, 7 / 7 |
+| 24 places on three maps and five kinds of destruction, 0.9.3 against 0.9.4 (`tools/look/shots.mjs`, `break.mjs`) | ✅ look the same; lettering on containers is fuller than before |
+| The navigation grid, the stamps of the maps and the places of the lamps in Safari's JavaScript engine (JavaScriptCore) and in Chromium's | ✅ identical, so the shipped files fit there too |
+
+Memory of the island, measured on an emulated touch phone with the graphics an iPhone gets (`mobile-high`,
+`node tools/look/memory.mjs meridian_island --quality mobile-high`). Process = the page's own process, where
+iOS draws its line; the graphics memory lies in another process there.
+
+| | 0.9.3 | 0.9.4 |
+|---|---|---|
+| Process, highest value | 1,494 MB | 951 to 1,023 MB |
+| Process in the first match | 1,090 MB | 673 to 718 MB |
+| Process after nine matches in a row | not measured | 838 MB (718, 776, 796, 808, 815, 822, 824, 813, 838) |
+| Process on a walk over thirteen places | not measured | 679 to 764 MB |
+| Textures | 777 MB | 208 to 252 MB |
+| Graphics memory, highest value | 941 MB | 331 to 380 MB |
+
+Not measured: a real iPhone. Neither the limit iOS sets nor the size of the drawing targets at a phone's full
+resolution (estimated at 140 to 160 MB) is in these numbers. Also not run: the stall finder on Blackwater and on
+the island.
+
 ## Run of 2026-12-23 (0.9.3: the whole display on the iPhone)
 
 | Check | Result |

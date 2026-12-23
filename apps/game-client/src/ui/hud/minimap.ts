@@ -1,12 +1,5 @@
+import type { MapImage } from '../../engine/islandMap';
 import { h } from '../dom';
-
-export interface MapImage {
-  canvas: HTMLCanvasElement;
-  /** px per metre, and the world position of the image's first pixel. */
-  scale: number;
-  ox: number;
-  oz: number;
-}
 
 export type BlipKind = 'friend' | 'enemy' | 'self' | 'obj' | 'tag' | 'drop' | 'ping' | 'vehicle' | 'nade';
 

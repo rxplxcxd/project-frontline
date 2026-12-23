@@ -8,6 +8,7 @@
  * the same at once, within a fixed number of voices.
  */
 import BANK from '../content/worldSounds.json';
+import { getBytes } from '../core/files';
 
 type Vec = { x: number; y: number; z: number };
 
@@ -125,9 +126,7 @@ export class WorldSounds {
     if (!ctx || this.loading || this.bank) return;
     this.loading = true;
     try {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const data = await r.arrayBuffer();
+      const data = (await getBytes(url)).buffer;
       let b: AudioBuffer | null = null;
       if (this.rate)
         try {

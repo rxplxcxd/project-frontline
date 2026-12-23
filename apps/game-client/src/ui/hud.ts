@@ -10,7 +10,8 @@ import { ammoState, ItemFace, WeaponCard, type ItemInfo, type WeaponInfo } from 
 import { Compass, type CompassMark } from './hud/compass';
 import { KillFeed, killIcon, Rewards, type KillInfo } from './hud/feed';
 import { HitFeedback, type HitKind } from './hud/hits';
-import { Minimap, type HudColors, type MapImage, type MinimapBlip } from './hud/minimap';
+import type { MapImage } from '../engine/islandMap';
+import { Minimap, type HudColors, type MinimapBlip } from './hud/minimap';
 import { scopeView } from './hud/scope';
 import { actionGlyph, promptKey, type PromptSource } from './hud/prompts';
 import { TopBar, type PointState } from './hud/topbar';

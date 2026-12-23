@@ -35,3 +35,20 @@ export async function startPreview(port, appDir = join(root, 'apps/game-client')
   if (exited) throw new Error(`vite preview on ${port} exited during start`);
   return { url, proc, stop: () => proc.kill('SIGTERM') };
 }
+
+/**
+ * Catching the mouse, played by the page itself. In a headless browser the real capture floods the
+ * page with mouse moves, a million objects within seconds: maps take five times as long to load and
+ * no measurement of time or memory means anything. For the game it looks the same.
+ */
+export const quietMouse = (page) =>
+  page.addInitScript(() => {
+    let held = null;
+    const change = (e) => {
+      held = e;
+      document.dispatchEvent(new Event('pointerlockchange'));
+    };
+    Object.defineProperty(Document.prototype, 'pointerLockElement', { configurable: true, get: () => held });
+    Element.prototype.requestPointerLock = async function () { change(this); };
+    Document.prototype.exitPointerLock = () => { if (held) change(null); };
+  });

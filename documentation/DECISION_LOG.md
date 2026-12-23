@@ -18,3 +18,7 @@ Short entries; architectural decisions get an ADR in `documentation/adr/`.
 | 12 | RTT = median of last 5 samples | one long frame must not skew lag compensation | dev, after online test |
 | 13 | Documentation in English | matches code/UI language; summaries to the owner in German | dev |
 | 14 | No dedicated server hosting yet | any always-on host may need an account/payment → owner decision | dev, per directive |
+| 15 | Pictures are squeezed in the player's browser (ASTC/BC7), not shipped as KTX2 | WebP is 5 to 8 times smaller to download; encoding takes 10 to 35 ms each in workers and checks itself on the graphics card | dev, 0.9.4 |
+| 16 | After lost graphics the page starts anew instead of keeping second copies for a repair | the copies cost 100 MB on exactly the devices that lose graphics; the match's score is kept | dev, 0.9.4 |
+| 17 | A lost connection ends a load with a message | a world with grey surfaces looks broken and cannot be repaired by the player | dev, 0.9.4 |
+| 18 | Copies of a material share the original's pictures (`copyMaterial`) | Babylon copies them and nobody disposes the copies | dev, after a leak of 60 textures per map change |

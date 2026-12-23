@@ -14,6 +14,7 @@ export * from './destruction/materials.js';
 export * from './destruction/structure.js';
 export * from './destruction/system.js';
 export * from './nav.js';
+export * from './navFile.js';
 export * from './bots.js';
 export * from './match.js';
 export * from './progression.js';

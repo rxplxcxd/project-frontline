@@ -1,5 +1,8 @@
-import { Color3, Constants, PBRMaterial, RawTexture, Texture, type Scene } from './babylon';
+import { Color3, Constants, PBRMaterial, RawTexture, Texture, type BaseTexture, type Material, type Scene } from './babylon';
+import { FileLost } from '../core/files';
 import { lightsOn, limitLights } from './lightLimit';
+import type { Kind } from './pictures/blocks';
+import { pictures } from './pictures/pictures';
 import type { QualityProfile } from './quality';
 import { TexPool } from './texPool';
 import type { TexSet } from './textures';
@@ -20,15 +23,26 @@ const OLD_SCANS = new Set(['floor_wood', 'floor_parquet', 'floor_tile', 'floor_c
 /** Materials every map needs (fallbacks, shared props). */
 const CORE_MATS = ['steel_dark', 'steel_yellow', 'container', 'crate', 'rubber', ...BREAK_MATS, ...Object.keys(SURFACES).filter((k) => k.startsWith('prop_'))];
 
-function loadTex(scene: Scene, url: string, gamma: boolean, aniso: number): Promise<Texture> {
-  return new Promise((res, rej) => {
-    const t: Texture = new Texture(url, scene, false, true, Texture.TRILINEAR_SAMPLINGMODE, () => res(t), (msg) => {
-      t.dispose();
-      rej(new Error(`${url}: ${msg ?? 'load failed'}`));
-    });
-    t.gammaSpace = gamma;
-    t.wrapU = t.wrapV = Texture.WRAP_ADDRESSMODE;
-    t.anisotropicFilteringLevel = aniso;
+/** The line broke: without these pictures the world would stand there grey, so it is better to say so and try again. */
+const onTheWay = (e: unknown): boolean => e instanceof FileLost && !e.final;
+
+/** All of them or none: when one fails, the others are thrown away. */
+function together<T extends Texture[]>(all: Promise<Texture>[]): Promise<T> {
+  const p = Promise.all(all) as Promise<T>;
+  p.catch(() => {
+    for (const x of all) x.then((t) => t.dispose(), () => {});
+  });
+  return p;
+}
+
+function loadTex(scene: Scene, url: string, kind: Kind | null, gamma: boolean, aniso: number): Promise<Texture> {
+  const { texture: t, ready } = pictures.load(scene, url, kind);
+  t.gammaSpace = gamma;
+  t.wrapU = t.wrapV = Texture.WRAP_ADDRESSMODE;
+  t.anisotropicFilteringLevel = aniso;
+  return ready.catch((e) => {
+    t.dispose();
+    throw e;
   });
 }
 
@@ -52,8 +66,20 @@ export function reliefUp(m: PBRMaterial): void {
   m.invertNormalMapX = m.invertNormalMapY = true;
 }
 
-export function pbrFromSet(scene: Scene, set: TexSet, name: string, q: QualityProfile, opts: { alpha?: 'wire' | 'blend'; bump?: number } = {}): PBRMaterial {
-  const t = texFromSet(scene, set, name, q.aniso);
+/** Hands painted pictures over to be squeezed: the pixels are gone from this thread afterwards. */
+async function squeezeSet(scene: Scene, set: TexSet, name: string, aniso: number, alpha: boolean): Promise<{ albedo: Texture; normal: Texture; orm: Texture }> {
+  const mk = (px: Uint8Array, kind: Kind, gamma: boolean, n: string) => {
+    const { texture: t, ready } = pictures.paint(scene, name + n, px, set.size, set.size, kind);
+    t.gammaSpace = gamma;
+    t.wrapU = t.wrapV = Texture.WRAP_ADDRESSMODE;
+    t.anisotropicFilteringLevel = aniso;
+    return ready;
+  };
+  const [albedo, normal, orm] = await Promise.all([mk(set.albedo, alpha ? 'alpha' : 'colour', true, '_a'), mk(set.normal, 'normal', false, '_n'), mk(set.orm, 'colour', false, '_orm')]);
+  return { albedo, normal, orm };
+}
+
+export function pbrFromSet(scene: Scene, t: { albedo: Texture; normal: Texture; orm: Texture }, name: string, q: QualityProfile, opts: { alpha?: 'wire' | 'blend'; bump?: number } = {}): PBRMaterial {
   const m = new PBRMaterial(name, scene);
   m.albedoTexture = t.albedo;
   m.bumpTexture = t.normal;
@@ -93,7 +119,6 @@ export class MaterialLibrary {
   readonly scanned = new Set<string>();
   /** Several materials share one scan (all painted steel does): each picture is loaded once. */
   private scans = new Map<string, Promise<[Texture, Texture, Texture]>>();
-  private detailTex = new Map<string, Promise<Texture | null>>();
   /** Island ground: the four photo layers of the splat material and the mineral detail map. */
   terrain: { layers: Texture[]; detail: Texture | null } | null = null;
 
@@ -113,8 +138,10 @@ export class MaterialLibrary {
     if (!p) {
       const dir = `${this.base}assets/textures/${tex}/${this.q.texSize >= 1024 ? '' : '512/'}`, a = this.q.aniso;
       const albedo = OLD_SCANS.has(tex) ? 'albedo.jpg' : 'albedo.webp';
-      p = Promise.all([loadTex(this.scene, dir + albedo, true, a), loadTex(this.scene, dir + 'normal.jpg', false, a), loadTex(this.scene, dir + 'orm.jpg', false, a)]);
+      p = together<[Texture, Texture, Texture]>([loadTex(this.scene, dir + albedo, 'colour', true, a), loadTex(this.scene, dir + 'normal.jpg', 'normal', false, a), loadTex(this.scene, dir + 'orm.jpg', 'colour', false, a)]);
       this.scans.set(tex, p);
+      // the next time it is worth asking again
+      p.catch(() => this.scans.delete(tex));
     }
     return p;
   }
@@ -147,6 +174,7 @@ export class MaterialLibrary {
       this.scanned.add(n);
       return m;
     } catch (e) {
+      if (onTheWay(e)) throw e;
       console.warn('[materials] scan unavailable, using procedural', n, e);
       return null;
     }
@@ -165,67 +193,101 @@ export class MaterialLibrary {
     return m;
   }
 
-  private detail(kind: 'metal' | 'mineral'): Promise<Texture | null> {
-    let p = this.detailTex.get(kind);
-    if (!p) {
-      p = loadTex(this.scene, `${this.base}assets/textures/detail_${kind}.png`, false, this.q.aniso).catch((e) => {
-        console.warn('[materials] detail map unavailable', kind, e);
-        return null;
-      });
-      this.detailTex.set(kind, p);
-    }
-    return p;
-  }
-
   /**
    * Loads the island's ground layers (CC0 Poly Haven scans, see content/asset-library.json):
    * grass, rock, sand, forest ground. Without them the ground keeps its vertex colours.
    */
-  async ensureTerrain(): Promise<void> {
-    if (this.terrain) return;
-    const dir = `${this.base}assets/textures/terrain/${this.q.texSize >= 1024 ? '' : '512/'}`;
-    let layers: Texture[] = [];
-    try {
-      layers = await Promise.all(['grass', 'rock', 'sand', 'ground'].map((n) => loadTex(this.scene, `${dir}${n}.jpg`, true, Math.max(this.q.aniso, 4))));
-    } catch (e) {
+  ensureTerrain(): Promise<void> {
+    return (this.ground ??= this.loadTerrain().catch((e) => {
+      this.ground = null;
+      throw e;
+    }));
+  }
+  private ground: Promise<void> | null = null;
+
+  private async loadTerrain(): Promise<void> {
+    const dir = `${this.base}assets/textures/`, near = `${dir}terrain/${this.q.texSize >= 1024 ? '' : '512/'}`;
+    const layers = await together(['grass', 'rock', 'sand', 'ground'].map((n) => loadTex(this.scene, `${near}${n}.jpg`, 'colour', true, Math.max(this.q.aniso, 4)))).catch((e) => {
+      if (onTheWay(e)) throw e;
       console.warn('[materials] terrain layers unavailable, plain ground colours', e);
-    }
-    const detail = this.q.detailMaps ? await this.detail('mineral') : null;
+      return [] as Texture[];
+    });
+    // four channels that have nothing to do with each other: left as they are
+    const detail = this.q.detailMaps
+      ? await loadTex(this.scene, `${dir}detail_mineral.png`, null, false, this.q.aniso).catch((e) => {
+          if (!onTheWay(e)) return console.warn('[materials] detail map unavailable', e), null;
+          for (const t of layers) t.dispose();
+          throw e;
+        })
+      : null;
     this.terrain = { layers, detail };
   }
 
-  /** Paints the materials a map uses (plus the core set); later maps add theirs via ensure(). */
-  async init(needed: Iterable<string>, onProgress: (f: number) => void): Promise<void> {
-    await this.ensure(needed, onProgress);
-    this.containerMat = this.mats.get('container')!;
+  /** The names of all materials a map needs: its own, those of its sides and the core set. */
+  private wanted(needed: Iterable<string>): Set<string> {
+    const all = [...CORE_MATS, ...needed];
+    return new Set([...all, ...all.flatMap((n) => SIDE_OF[n] ?? [])].filter((n) => n !== 'invisible'));
   }
 
-  async ensure(needed: Iterable<string>, onProgress: (f: number) => void = () => {}): Promise<void> {
-    const all = [...CORE_MATS, ...needed];
-    const names = [...new Set([...all, ...all.flatMap((n) => SIDE_OF[n] ?? [])])].filter((n) => n !== 'invisible' && !this.mats.has(n));
-    if (!names.length) return;
-    const pool = new TexPool();
-    let done = 0;
+  /** Materials on their way. */
+  private coming = new Map<string, Promise<void>>();
+
+  /** Loads what a map uses (plus the core set) and is not there yet; `told`: so many of so many. */
+  async ensure(needed: Iterable<string>, told: (n: number, of: number) => void = () => {}): Promise<void> {
+    const names = [...this.wanted(needed)];
+    let pool: TexPool | null = null, done = 0;
+    const make = async (n: string) => {
+      let m = await this.scan(n);
+      if (!m) {
+        const paint = () => (pool ??= new TexPool()).get(STAND_IN[n] ?? n, n === 'rubber' ? Math.min(256, this.q.texSize) : this.q.texSize), id = 'm_' + n, a = this.q.aniso;
+        const alpha = n === 'grate' || n === 'chainlink' ? 'wire' : n === 'glass' ? 'blend' : undefined;
+        const plain = async () => texFromSet(this.scene, await paint(), id, a);
+        const t = pictures.family ? await squeezeSet(this.scene, await paint(), id, a, !!alpha).catch(plain) : await plain();
+        m = pbrFromSet(this.scene, t, id, this.q, { alpha, bump: n === 'glass' ? 0.2 : 0.8 });
+        if (n === 'glass') {
+          m.metallic = 0.2;
+          m.alpha = 1;
+        }
+      }
+      this.mats.set(n, m);
+    };
     try {
       await Promise.all(
         names.map(async (n) => {
-          let m = await this.scan(n);
-          if (!m) {
-            const set = await pool.get(STAND_IN[n] ?? n, n === 'rubber' ? Math.min(256, this.q.texSize) : this.q.texSize);
-            const alpha = n === 'grate' || n === 'chainlink' ? 'wire' : n === 'glass' ? 'blend' : undefined;
-            m = pbrFromSet(this.scene, set, 'm_' + n, this.q, { alpha, bump: n === 'glass' ? 0.2 : 0.8 });
-            if (n === 'glass') {
-              m.metallic = 0.2;
-              m.alpha = 1;
-            }
+          if (!this.mats.has(n)) {
+            let p = this.coming.get(n);
+            if (!p) this.coming.set(n, (p = make(n).finally(() => this.coming.delete(n))));
+            await p;
           }
-          this.mats.set(n, m);
-          onProgress(++done / names.length);
+          told(++done, names.length);
         }),
       );
     } finally {
-      pool.dispose();
+      // called off or broken in the middle, some are still being painted: whoever waits for them next would wait for ever
+      void Promise.allSettled([...this.coming.values()]).then(() => (pool as TexPool | null)?.dispose());
     }
+    this.containerMat = this.mats.get('container')!;
+  }
+
+  /** Frees the materials and pictures the next map has no use for, unless something still shows them. */
+  async release(needed: Iterable<string>, terrain: boolean): Promise<void> {
+    const stay = this.wanted(needed), used = new Set<Material | null>(this.scene.meshes.map((m) => m.material)), own: BaseTexture[] = [];
+    await Promise.allSettled(this.coming.values());
+    for (const [n, m] of this.mats) {
+      if (stay.has(n) || used.has(m)) continue;
+      own.push(...m.getActiveTextures());
+      this.mats.delete(n);
+      this.scanned.delete(n);
+      m.dispose(false, false);
+    }
+    if (!terrain && this.ground) {
+      await this.ground.catch(() => {});
+      if (this.terrain) own.push(...this.terrain.layers, ...(this.terrain.detail ? [this.terrain.detail] : []));
+      this.ground = this.terrain = null;
+    }
+    const shown = new Set<BaseTexture>(this.scene.materials.flatMap((m) => m.getActiveTextures()));
+    for (const t of new Set(own)) if (!shown.has(t)) t.dispose();
+    for (const [tex, p] of [...this.scans]) if ((await p.catch(() => null))?.every((t) => !shown.has(t)) ?? true) this.scans.delete(tex);
   }
 
   get(vis: string): PBRMaterial {

@@ -1,5 +1,6 @@
 import type { CollisionWorld } from '@frontline/game-core';
-import { Color3, Constants, Effect, Mesh, ShaderMaterial, Texture, Vector3, VertexData, type Camera, type Scene } from './babylon';
+import { Color3, Constants, Effect, Mesh, ShaderMaterial, Vector3, VertexData, type Camera, type Scene } from './babylon';
+import type { FxPictures } from './fxPictures';
 
 /**
  * Smoke, dust, fire and thrown dirt as camera-facing sprites in one draw call.
@@ -130,7 +131,7 @@ export class PuffSystem {
   /** Light of a place as a share of open air (set by the stage). */
   place: ((x: number, y: number, z: number) => readonly [number, number, number]) | null = null;
 
-  constructor(private scene: Scene, base: string, readonly cap: number) {
+  constructor(private scene: Scene, fx: FxPictures, readonly cap: number) {
     this.mat = new ShaderMaterial('puffMat', scene, { vertex: 'puff', fragment: 'puff' }, {
       attributes: ['position'],
       uniforms: ['view', 'projection', 'sunDir', 'sunCol', 'sky', 'bounce', 'fogCol', 'fogDensity'],
@@ -140,9 +141,7 @@ export class PuffSystem {
     this.mat.alphaMode = Constants.ALPHA_PREMULTIPLIED;
     this.mat.backFaceCulling = false;
     this.mat.disableDepthWrite = true;
-    const tex = new Texture(`${base}assets/fx/puffs.webp`, scene, false, true, Texture.TRILINEAR_SAMPLINGMODE);
-    tex.wrapU = tex.wrapV = Texture.CLAMP_ADDRESSMODE;
-    this.mat.setTexture('atlas', tex);
+    this.mat.setTexture('atlas', fx.puffs);
     this.mesh = new Mesh('puffs', scene);
     const v = new VertexData();
     v.positions = [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0];

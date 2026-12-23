@@ -1,7 +1,7 @@
 /**
- * Registers the files that tools/materials, tools/sky, tools/light, tools/fx/bullets.py and
- * tools/audio/bank.py write (scanned surfaces, photographed skies, baked light, bullet marks, the
- * sounds of the world) in content/asset-manifest.json, with the source and licence of what each one
+ * Registers the files that tools/materials, tools/sky, tools/light, tools/fx/bullets.py,
+ * tools/audio/bank.py, tools/look/cards.mjs and tools/nav/build.ts write (scanned surfaces,
+ * photographed skies, baked light, bullet marks, the sounds of the world, map pictures, bots' ways) in content/asset-manifest.json, with the source and licence of what each one
  * was made from (content/asset-library.json).
  *
  *   node tools/visual-manifest.mjs
@@ -42,6 +42,8 @@ if (existsSync(noise)) add(noise, 'tex-surface-noise', 'texture', null, 'tools/m
 for (const [id, s] of Object.entries(json('tools/sky/skies.json')))
   for (const f of files(`${A}/sky`).filter((f) => new RegExp(`/${id}(_s)?\\.\\w+$`).test(f))) add(f, `sky-${f.split('/').pop().replace('.', '-')}`, 'sky', s.src, 'tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light');
 for (const n of ['bullets', 'bullets_n']) add(`${A}/fx/${n}.webp`, `fx-${n.replace('_', '-')}`, 'texture', null, 'tools/fx/bullets.py');
+for (const f of files(`${A}/maps`)) add(f, `map-${f.split('/').pop().replace(/\.webp$/, '').replaceAll(/[._]/g, '-')}`, 'texture', null, 'tools/look/cards.mjs: drawn from the map');
+for (const f of files(`${A}/nav`)) add(f, `nav-${f.split('/').pop().split('.')[0].replaceAll('_', '-')}`, 'navigation', null, 'tools/nav/build.ts: worked out from the map');
 for (const f of files(`${A}/light`)) add(f, `light-${f.split('/').pop().replace('.', '-')}`, 'light', null, 'tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise');
 
 {

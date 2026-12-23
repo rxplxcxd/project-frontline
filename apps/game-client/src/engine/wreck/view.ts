@@ -17,7 +17,8 @@ import type { MaterialLibrary } from '../materials';
 import type { PuffSystem } from '../puffs';
 import type { QualityProfile } from '../quality';
 import type { Sparks } from '../sparks';
-import { newChunk, uploadChunk, type Chunk } from '../world/boxMesh';
+import { Chunk, uploadChunk, type Corners } from '../world/boxMesh';
+import { LIGHT, attach } from '../world/pages';
 import { SIDE_OF } from '../world/materialTable';
 import { worldLight } from '../world/worldLight';
 import { Fires } from './fires';
@@ -355,10 +356,10 @@ export class DestructionView {
   private meshes(bag: Bag, at?: Vector3): Mesh[] {
     const { scene, renderer, mats, q } = this.o, out: Mesh[] = [];
     for (const [key, c] of bag.chunks) {
-      if (!c.idx.length) continue;
+      if (!c.idx!.length) continue;
       const kind = key.slice(0, key.indexOf('|')), lit = kind === 'lit' && !!renderer.light && !at, m = mapMesh('wreck_' + key, scene);
-      if (at) for (let i = 0; i < c.pos.length; i += 3) (c.pos[i]! -= at.x), (c.pos[i + 1]! -= at.y), (c.pos[i + 2]! -= at.z);
-      uploadChunk(scene, m, c, lit, kind !== 'core');
+      if (at) c.move(-at.x, -at.y, -at.z);
+      uploadChunk(m, c, lit, kind !== 'core');
       if (!lit && worldLight.place && !at) this.light(m, c, kind === 'core');
       m.material = mats.get(c.vis);
       m.parent = renderer.root;
@@ -374,11 +375,11 @@ export class DestructionView {
 
   private readonly lights = new Map<number, Float32Array>();
   /** Terrain maps: every corner takes the light a hand's breadth in front of it. Broken faces lie inside a wall, where there is none: they take it from the brighter side. */
-  private light(m: Mesh, c: Pick<Chunk, 'pos' | 'nrm'>, core = false): void {
-    const place = worldLight.place!, n = c.pos.length / 3, a = new Uint8Array(n * 4), b = new Uint8Array(n * 4), e = this.o.scene.getEngine();
+  private light(m: Mesh, c: Corners, core = false): void {
+    const place = worldLight.place!, { n } = c, out = new Uint8Array(n * LIGHT.stride);
     if (this.lights.size > 4000) this.lights.clear();
     for (let i = 0; i < n; i++) {
-      const x = c.pos[i * 3]! + c.nrm[i * 3]! * 0.35, y = c.pos[i * 3 + 1]! + c.nrm[i * 3 + 1]! * 0.35, z = c.pos[i * 3 + 2]! + c.nrm[i * 3 + 2]! * 0.35;
+      const x = c.pos(i, 0) + c.nrm(i, 0) * 0.35, y = c.pos(i, 1) + c.nrm(i, 1) * 0.35, z = c.pos(i, 2) + c.nrm(i, 2) * 0.35;
       const k = (Math.round(x * 1.5) & 4095) * 16777216 + (Math.round(z * 1.5) & 4095) * 4096 + (Math.round(y * 1.5) & 4095) + (core ? 137438953472 : 0);
       let l = this.lights.get(k);
       if (!l) {
@@ -390,9 +391,9 @@ export class DestructionView {
           }
         this.lights.set(k, l);
       }
-      for (let j = 0; j < 4; j++) (a[i * 4 + j] = Math.min(255, l[j]! * 255)), (b[i * 4 + j] = Math.min(255, l[4 + j]! * 255));
+      for (let j = 0; j < 8; j++) out[i * 8 + j] = Math.min(255, l[j]! * 255);
     }
-    for (const [k, v] of [['wlI0', a], ['wlI1', b]] as const) m.setVerticesBuffer(new VertexBuffer(e, v, k, { size: 4, stride: 4, type: VertexBuffer.UNSIGNED_BYTE, normalized: true, useBytes: true }));
+    attach(m, LIGHT, out);
   }
 
   /** The weather has changed: parts that carry their own light take the new one. */
@@ -589,19 +590,11 @@ export class DestructionView {
       if (of === 'sheet' || of === 'steel') sheets.add(b.vis);
     }
     const make = (kind: string, vis: string, still = true, lit = false) => {
-      const c = newChunk(`${kind}|${vis}`, vis);
-      for (const [x, y] of [[0, 0], [0.01, 0], [0, 0.01]] as const) {
-        c.pos.push(x, HIDDEN_Y + y, 0);
-        c.nrm.push(0, 0, 1);
-        c.uv.push(x, y);
-        c.col.push(1, 1, 1);
-        c.edge.push(0, 0, 0, 0);
-        c.face.push(0, 0);
-        c.lm.push(0, 0);
-      }
-      c.idx.push(0, 1, 2);
+      const c = new Chunk(`${kind}|${vis}`, vis);
+      for (const [x, y] of [[0, 0], [0.01, 0], [0, 0.01]] as const) c.corner(x, HIDDEN_Y + y, 0, 0, 0, 1, x, y, 1, 1, 1);
+      c.idx!.push(0, 1, 2);
       const m = new Mesh('prime', scene);
-      uploadChunk(scene, m, c, lit, kind !== 'core');
+      uploadChunk(m, c, lit, kind !== 'core');
       if (worldLight.place && still) this.light(m, c);
       m.material = mats.get(vis);
       m.isPickable = false;

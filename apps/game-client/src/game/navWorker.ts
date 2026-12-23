@@ -4,7 +4,7 @@ import { NavGrid, buildCollision, getMap } from '@frontline/game-core';
 
 self.onmessage = (e: MessageEvent<string>) => {
   const map = getMap(e.data);
-  const data = new NavGrid(buildCollision(map), map).toData();
+  const { data } = new NavGrid(buildCollision(map), map);
   const buffers = [...new Set(Object.values(data).filter((v) => ArrayBuffer.isView(v)).map((v) => (v as Uint8Array).buffer as ArrayBuffer))];
   (self as unknown as DedicatedWorkerGlobalScope).postMessage(data, buffers);
 };

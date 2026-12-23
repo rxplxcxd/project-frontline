@@ -111,8 +111,11 @@ export class NetSession implements Session {
   /** The line broke (false) or is back again (true). The library tries to reconnect by itself. */
   onLine: ((up: boolean) => void) | null = null;
 
-  /** `load` builds the map the server plays; the player enters the match only after that. */
-  static async connect(url: string, opts: NetJoin, load: (map: string, operation: string, team: number) => Promise<void>): Promise<NetSession> {
+  /**
+   * `load` builds the map the server plays; the player enters the match only after that. When it is
+   * called off on the way (`signal`), or anything goes wrong, the seat is given back.
+   */
+  static async connect(url: string, opts: NetJoin, load: (map: string, operation: string, team: number) => Promise<void>, signal?: AbortSignal): Promise<NetSession> {
     const client = new Client(url);
     const room = await withTimeout(
       client.joinOrCreate('frontline', {
@@ -135,6 +138,7 @@ export class NetSession implements Session {
     room.onLeave(() => (gone = true));
     const skip = room.onMessage('roster', () => {});
     try {
+      signal?.throwIfAborted();
       const where = await withTimeout(
         new Promise<{ map: string; operation: string; team: number }>((res) => {
           room.onMessage('where', res);
@@ -145,28 +149,30 @@ export class NetSession implements Session {
       );
       await load(where.map, where.operation, where.team);
       if (gone) throw new Error('Connection to server lost');
+      signal?.throwIfAborted();
+      skip();
+      const early: { type: string; msg: unknown }[] = [];
+      const offSnap = room.onMessage('snap', (m: unknown) => early.push({ type: 'snap', msg: m }));
+      const offRoster = room.onMessage('roster', (m: unknown) => early.push({ type: 'roster', msg: m }));
+      const welcome = await withTimeout(
+        new Promise<NetWelcome>((res) => {
+          room.onMessage('welcome', (w: NetWelcome) => res(w));
+          room.send('ready', {});
+        }),
+        6000,
+        'No welcome from server',
+      );
+      signal?.throwIfAborted();
+      offSnap();
+      offRoster();
+      const s = new NetSession(room, welcome, opts);
+      for (const e of early) if (e.type === 'roster') s.onRoster(e.msg as NetRoster);
+      for (const e of early) if (e.type === 'snap') s.onSnap(e.msg as NetSnapshot);
+      return s;
     } catch (e) {
       if (!gone) void room.leave(true).catch(() => undefined);
       throw e;
     }
-    skip();
-    const early: { type: string; msg: unknown }[] = [];
-    const offSnap = room.onMessage('snap', (m: unknown) => early.push({ type: 'snap', msg: m }));
-    const offRoster = room.onMessage('roster', (m: unknown) => early.push({ type: 'roster', msg: m }));
-    const welcome = await withTimeout(
-      new Promise<NetWelcome>((res) => {
-        room.onMessage('welcome', (w: NetWelcome) => res(w));
-        room.send('ready', {});
-      }),
-      6000,
-      'No welcome from server',
-    );
-    offSnap();
-    offRoster();
-    const s = new NetSession(room, welcome, opts);
-    for (const e of early) if (e.type === 'roster') s.onRoster(e.msg as NetRoster);
-    for (const e of early) if (e.type === 'snap') s.onSnap(e.msg as NetSnapshot);
-    return s;
   }
 
   private constructor(private room: Room, w: NetWelcome, private opts: NetJoin) {

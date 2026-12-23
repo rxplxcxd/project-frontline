@@ -2,6 +2,7 @@
  * Effects lab: explosions, smoke, hands and poses on a real map at fixed moments (dev only,
  * pictures by tools/fx/lab.mjs). Time is stepped by hand, so a picture shows exactly t seconds.
  */
+import { Loading, WAYS } from '../core/loading';
 import { WEAPONS, type GearId, type Smoke } from '@frontline/game-core';
 import '../styles.css';
 import { defaultSettings } from '../core/store';
@@ -107,7 +108,7 @@ async function shot(s: Shot): Promise<void> {
 }
 
 async function boot(): Promise<void> {
-  await stage.boot(document.getElementById('render') as HTMLCanvasElement, st, import.meta.env.BASE_URL, (_, l) => (document.title = l), q.get('map') ?? 'blackwater');
+  await stage.boot(document.getElementById('render') as HTMLCanvasElement, st, import.meta.env.BASE_URL, new Loading(WAYS.start, (s) => (document.title = s.label)), { map: q.get('map') ?? 'blackwater' });
   if (q.get('variant')) stage.setVariant(q.get('variant') as never);
   render(3);
   (window as unknown as { __fx: unknown }).__fx = { stage, shot, render };

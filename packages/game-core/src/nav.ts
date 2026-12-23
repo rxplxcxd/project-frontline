@@ -30,15 +30,19 @@ const MAX_DEPTH = 6;
 const tmpQ: Box[] = [], colQ: Box[] = [];
 const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
 
-/** A finished grid without its world: NavGrid.toData() writes it, the constructor takes it back. */
+/** A finished grid without its world: NavGrid.data hands it out, the constructor takes it back (navFile.ts keeps it in a file). */
 export interface NavData {
-  px: Float64Array;
-  py: Float64Array;
-  pz: Float64Array;
-  nodeIz: Int32Array;
+  px: Float32Array;
+  py: Float32Array | Float64Array;
+  pz: Float32Array;
+  nodeIz: Int16Array;
   adjStart: Int32Array;
-  adjTo: Int32Array;
-  adjType: Uint8Array;
+  /**
+   * Links, two bytes each: how many nodes further on the other one is (13 bits, signed) and the
+   * kind of link (3 bits). Kind 7: the other node is too far off for that; its number then fills
+   * these 13 bits and those of the next entry, which also has the kind.
+   */
+  links: Int16Array;
   colStart: Int32Array;
   coarse: Int32Array;
   gridCount: number;
@@ -46,26 +50,36 @@ export interface NavData {
   cnz: number;
 }
 
+type Numbers = Float32Array | Float64Array | Int16Array | Int32Array | Uint8Array;
+/** The same numbers in an array of another length. */
+function sized<T extends Numbers>(a: T, n: number): T {
+  if (n <= a.length) return a.slice(0, n) as T;
+  const b = new (a.constructor as new (n: number) => T)(n);
+  b.set(a);
+  return b;
+}
+const FAR = 7;
+
 export class NavGrid {
   readonly cell: number;
   readonly x0: number;
   readonly z0: number;
   readonly nx: number;
   readonly nz: number;
-  readonly px: number[] = [];
-  readonly py: number[] = [];
-  readonly pz: number[] = [];
-  /** Links of node i: adjTo / adjType from adjStart[i] to adjStart[i + 1]. */
+  /** Where the nodes are; the arrays may be longer than there are nodes. */
+  px: NavData['px'] = new Float32Array(4096);
+  py: NavData['py'] = new Float64Array(4096);
+  pz: NavData['pz'] = new Float32Array(4096);
+  /** Links of node i: links[adjStart[i]] up to links[adjStart[i + 1]], see NavData. */
   private adjStart: Int32Array = new Int32Array(1);
-  private adjTo: Int32Array = new Int32Array(0);
-  private adjType: Uint8Array = new Uint8Array(0);
+  private to: Int16Array = new Int16Array(0);
   /**
    * Grid nodes come first and are sorted by column (ix), then iz, then height (top first):
    * colStart[ix] is the first node of a column, nodeIz the row of each. Open-terrain nodes
    * (index >= gridCount) follow and are found through `coarse`.
    */
   private colStart: Int32Array;
-  private nodeIz: number[] = [];
+  private nodeIz: NavData['nodeIz'] = new Int16Array(4096);
   private gridCount = 0;
   private coarse: Int32Array = new Int32Array(0);
   private cnx = 0;
@@ -74,9 +88,9 @@ export class NavGrid {
   private s0 = 0;
   private s1 = 0;
   private sl: number[] | null = null;
-  // ---- changes while playing (only in a fork): the shared arrays stay as they were built
-  /** Nodes in use; the arrays of a fork are longer. */
+  /** Nodes in use. */
   private count = 0;
+  // ---- changes while playing (only in a fork): the shared arrays stay as they were built
   /** Per node: 1 = its links are in `relinked`, 2 = gone. Null: nothing changed yet. */
   private flag: Uint8Array | null = null;
   private relinked: Map<number, { to: number[]; type: number[] }> | null = null;
@@ -89,8 +103,8 @@ export class NavGrid {
   // A* scratch, reused between searches (a fresh set of arrays per search was 5 MB on the island)
   private gCost: Float32Array = new Float32Array(0);
   private came: Int32Array = new Int32Array(0);
+  /** Twice the number of the search that reached a node last, one more once it is settled. */
   private seen: Uint32Array = new Uint32Array(0);
-  private done: Uint32Array = new Uint32Array(0);
   private searchId = 0;
 
   /** Clearance radius a node and a link need (fine grids can afford the full player width). */
@@ -106,46 +120,45 @@ export class NavGrid {
     this.colStart = data?.colStart ?? new Int32Array(this.nx + 1);
     if (data) this.restore(data);
     else this.build(map);
-    this.count = this.px.length;
   }
 
   /** The same grid for another match: shares everything until something of the map breaks there. */
   fork(world: CollisionWorld): NavGrid {
-    return new NavGrid(world, this.map, this.cell, this.toData(true));
+    return new NavGrid(world, this.map, this.cell, this.data);
   }
 
-  /** Everything the build computed, as transferable arrays (built in a worker, used elsewhere). */
-  toData(share = false): NavData {
-    const f = (a: ArrayLike<number>) => (share && a instanceof Float64Array ? a : Float64Array.from(a));
-    if (share && !(this.px instanceof Float64Array)) {
-      // from now on the typed copies are the ones everybody shares
-      const w = this as unknown as { px: ArrayLike<number>; py: ArrayLike<number>; pz: ArrayLike<number>; nodeIz: ArrayLike<number> };
-      w.px = f(this.px);
-      w.py = f(this.py);
-      w.pz = f(this.pz);
-      w.nodeIz = Int32Array.from(this.nodeIz);
-    }
-    return {
-      px: f(this.px), py: f(this.py), pz: f(this.pz),
-      nodeIz: share && (this.nodeIz as unknown) instanceof Int32Array ? (this.nodeIz as unknown as Int32Array) : Int32Array.from(this.nodeIz), adjStart: this.adjStart, adjTo: this.adjTo, adjType: this.adjType,
-      colStart: this.colStart, coarse: this.coarse, gridCount: this.gridCount, cnx: this.cnx, cnz: this.cnz,
-    };
+  /** Everything the build computed (built in a worker or kept in a file, used elsewhere). */
+  get data(): NavData {
+    const { px, py, pz, nodeIz, adjStart, to: links, colStart, coarse, gridCount, cnx, cnz } = this;
+    return { px, py, pz, nodeIz, adjStart, links, colStart, coarse, gridCount, cnx, cnz };
   }
 
   private restore(d: NavData): void {
-    // typed arrays read like the plain ones; only build() grows them
-    const w = this as unknown as { px: ArrayLike<number>; py: ArrayLike<number>; pz: ArrayLike<number>; nodeIz: ArrayLike<number> };
-    w.px = d.px;
-    w.py = d.py;
-    w.pz = d.pz;
-    w.nodeIz = d.nodeIz;
+    this.px = d.px;
+    this.py = d.py;
+    this.pz = d.pz;
+    this.nodeIz = d.nodeIz;
     this.adjStart = d.adjStart;
-    this.adjTo = d.adjTo;
-    this.adjType = d.adjType;
+    this.to = d.links;
     this.coarse = d.coarse;
     this.gridCount = d.gridCount;
     this.cnx = d.cnx;
     this.cnz = d.cnz;
+    this.count = d.adjStart.length - 1;
+  }
+
+  /** A new node while the grid is built. */
+  private add(x: number, y: number, z: number): number {
+    const n = this.count;
+    if (n >= this.px.length) {
+      this.px = sized(this.px, n * 2);
+      this.py = sized(this.py, n * 2);
+      this.pz = sized(this.pz, n * 2);
+    }
+    this.px[n] = x;
+    this.py[n] = y;
+    this.pz[n] = z;
+    return this.count++;
   }
 
   /** Finds the nodes of a grid cell; the range is left in s0..s1. False when it has none. */
@@ -223,46 +236,61 @@ export class NavGrid {
     const terrain = w.terrain;
     const mask = terrain ? this.builtMask() : null;
     for (let ix = 0; ix < this.nx; ix++) {
-      this.colStart[ix] = this.px.length;
+      this.colStart[ix] = this.count;
       for (let iz = 0; iz < this.nz; iz++) {
         if (mask && !mask[ix * this.nz + iz]) continue;
         const x = this.x0 + (ix + 0.5) * this.cell;
         const z = this.z0 + (iz + 0.5) * this.cell;
         for (const h of this.floors(x, z)) {
-          this.px.push(x);
-          this.py.push(h);
-          this.pz.push(z);
-          this.nodeIz.push(iz);
+          const n = this.add(x, h, z);
+          if (n >= this.nodeIz.length) this.nodeIz = sized(this.nodeIz, n * 2);
+          this.nodeIz[n] = iz;
         }
       }
     }
-    this.colStart[this.nx] = this.gridCount = this.px.length;
-    // links that do not come from the grid neighbourhood, by node (ladders, open terrain)
-    const extra = new Map<number, { n: number; t: LinkType }[]>();
+    this.colStart[this.nx] = this.gridCount = this.count;
+    // links that do not come from the grid neighbourhood (ladders, open terrain): from, to, kind.
+    // On the island there are a million of them: as small objects they took a quarter of a gigabyte
+    let more = new Int32Array(6144), m = 0;
     const link = (a: number, b: number, t: LinkType) => {
-      let l = extra.get(a);
-      if (!l) extra.set(a, (l = []));
-      l.push({ n: b, t });
+      if (m + 3 > more.length) more = sized(more, more.length * 2);
+      more[m++] = a;
+      more[m++] = b;
+      more[m++] = t;
     };
     if (terrain) this.buildTerrain(mask!, link);
     this.linkLadders(link);
     if (this.cell > 0.6) for (const st of map.stairs ?? []) this.linkStairs(stairEnds(st), link);
-    const to: number[] = [], types: number[] = [];
-    const add = (n: number, t: LinkType) => {
-      to.push(n);
-      types.push(t);
+    // in the order of the nodes they start from
+    const n = this.count, first = new Int32Array(n + 1), order = new Int32Array(m / 3);
+    for (let k = 0; k < m; k += 3) first[more[k]! + 1]!++;
+    for (let i = 0; i < n; i++) first[i + 1]! += first[i]!;
+    const next = first.slice();
+    for (let k = 0; k < m; k += 3) order[next[more[k]!]!++] = k;
+    let e = 0, from = 0;
+    this.to = new Int16Array(n * 9);
+    const add = (b: number, t: LinkType) => {
+      if (e + 2 > this.to.length) this.to = sized(this.to, Math.ceil(this.to.length * 1.5) + 64);
+      const d = b - from;
+      if (d >= -4096 && d < 4096) this.to[e++] = (d << 3) | t;
+      else {
+        this.to[e++] = (b << 3) | FAR;
+        this.to[e++] = ((b >> 13) << 3) | t;
+      }
     };
-    this.adjStart = new Int32Array(this.px.length + 1);
+    this.adjStart = new Int32Array(n + 1);
     // edges
-    for (let i = 0; i < this.px.length; i++) {
-      this.adjStart[i] = to.length;
-      const more = extra.get(i);
-      if (more) for (const l of more) add(l.n, l.t);
+    for (let i = from = 0; i < n; from = ++i) {
+      this.adjStart[i] = e;
+      for (let k = first[i]!; k < first[i + 1]!; k++) add(more[order[k]! + 1]!, more[order[k]! + 2]!);
       if (i < this.gridCount) this.links(i, Math.floor((this.px[i]! - this.x0) / this.cell), this.nodeIz[i]!, add);
     }
-    this.adjStart[this.px.length] = to.length;
-    this.adjTo = Int32Array.from(to);
-    this.adjType = Uint8Array.from(types);
+    this.adjStart[n] = e;
+    this.to = sized(this.to, e);
+    this.px = sized(this.px, n);
+    this.py = sized(this.py, n);
+    this.pz = sized(this.pz, n);
+    this.nodeIz = sized(this.nodeIz, this.gridCount);
   }
 
   /** Walk, jump and drop links of a grid node to the nodes around it. */
@@ -387,10 +415,7 @@ export class NavGrid {
 
   /** Adds a node at an exact spot, linked to the nodes a player can walk to from there. */
   private anchor(p: Vec3, link: (a: number, b: number, t: LinkType) => void): number {
-    const id = this.px.length;
-    this.px.push(p.x);
-    this.py.push(p.y);
-    this.pz.push(p.z);
+    const id = this.add(p.x, p.y, p.z);
     const [cx, cz] = this.cellOf(p.x, p.z);
     const near: { n: number; d: number }[] = [];
     for (let dx = -1; dx <= 1; dx++)
@@ -427,10 +452,7 @@ export class NavGrid {
           if (terrain.heightAt(x, z) < terrain.waterAt(x, z) - MAX_DEPTH) continue;
           const g = terrain.floorAt(x, z);
           if (w.overlaps(x - 0.5, g + 0.05, z - 0.5, x + 0.5, g + 1.78, z + 0.5)) continue;
-          this.coarse[cx * this.cnz + cz] = this.px.length;
-          this.px.push(x);
-          this.py.push(g);
-          this.pz.push(z);
+          this.coarse[cx * this.cnz + cz] = this.add(x, g, z);
           break;
         }
       }
@@ -557,15 +579,10 @@ export class NavGrid {
   }
 
   private grow(n: number): void {
-    const w = this as unknown as { px: Float64Array; py: Float64Array; pz: Float64Array };
-    for (const k of ['px', 'py', 'pz'] as const) {
-      const a = new Float64Array(n);
-      a.set((w[k] as unknown as Float64Array).subarray(0, this.count));
-      w[k] = a;
-    }
-    const f = new Uint8Array(n);
-    f.set(this.flag!.subarray(0, this.count));
-    this.flag = f;
+    this.px = sized(this.px, n);
+    this.py = sized(this.py, n);
+    this.pz = sized(this.pz, n);
+    this.flag = sized(this.flag!, n);
   }
 
   private nodesOf(ix: number, iz: number): number[] {
@@ -590,7 +607,7 @@ export class NavGrid {
       if (k >= 0) {
         const n = free[k]!;
         free.splice(k, 1);
-        if (this.py[n] !== h) {
+        if (Math.abs(this.py[n]! - h) > 0.002) {
           this.py[n] = h;
           changed = true;
         }
@@ -641,7 +658,15 @@ export class NavGrid {
   private eachLink(i: number, f: (n: number, t: LinkType) => void): void {
     const own = this.flag && this.flag[i]! & 1 ? this.relinked!.get(i) : undefined;
     if (own) for (let k = 0; k < own.to.length; k++) f(own.to[k]!, own.type[k]!);
-    else if (i + 1 < this.adjStart.length) for (let k = this.adjStart[i]!, e = this.adjStart[i + 1]!; k < e; k++) f(this.adjTo[k]!, this.adjType[k]!);
+    else if (i + 1 < this.adjStart.length)
+      for (let k = this.adjStart[i]!, e = this.adjStart[i + 1]!; k < e; k++) {
+        const v = this.to[k]!;
+        if ((v & 7) !== FAR) f(i + (v >> 3), v & 7);
+        else {
+          const u = this.to[++k]!;
+          f(((v >> 3) & 0x1fff) | (((u >> 3) & 0x1fff) << 13), u & 7);
+        }
+      }
   }
 
   pos(i: number): Vec3 {
@@ -693,15 +718,14 @@ export class NavGrid {
   findPath(start: number, goal: number, maxIter = this.coarse.length ? 250000 : 60000): number[] | null {
     if (start < 0 || goal < 0) return null;
     if (start === goal) return [start];
-    const n = this.px.length, flag = this.flag;
+    const n = this.px.length, flag = this.flag, to = this.to;
     if (this.gCost.length < n) {
       this.gCost = new Float32Array(n);
       this.came = new Int32Array(n);
       this.seen = new Uint32Array(n);
-      this.done = new Uint32Array(n);
     }
-    const id = ++this.searchId;
-    const g = this.gCost, came = this.came, seen = this.seen, done = this.done;
+    const id = ++this.searchId * 2, settled = id + 1;
+    const g = this.gCost, came = this.came, seen = this.seen;
     const heap = new MinHeap();
     const gx = this.px[goal]!, gy = this.py[goal]!, gz = this.pz[goal]!;
     // across open country a slightly greedy search is as good and expands far fewer nodes
@@ -719,13 +743,23 @@ export class NavGrid {
         for (let c = goal; c !== -1; c = came[c]!) path.push(c);
         return path.reverse();
       }
-      if (done[cur] === id) continue;
-      done[cur] = id;
+      if (seen[cur] === settled) continue;
+      seen[cur] = settled;
       const own = flag && flag[cur]! & 1 ? this.relinked!.get(cur)! : null;
       for (let k = own ? 0 : this.adjStart[cur]!, e = own ? own.to.length : this.adjStart[cur + 1]!; k < e; k++) {
-        const nn = own ? own.to[k]! : this.adjTo[k]!;
-        if (done[nn] === id || (flag && flag[nn]! & 2)) continue;
-        const t = own ? own.type[k]! : this.adjType[k]!;
+        let nn: number, t: number;
+        if (own) (nn = own.to[k]!), (t = own.type[k]!);
+        else {
+          const v = to[k]!;
+          t = v & 7;
+          if (t !== FAR) nn = cur + (v >> 3);
+          else {
+            const u = to[++k]!;
+            nn = ((v >> 3) & 0x1fff) | (((u >> 3) & 0x1fff) << 13);
+            t = u & 7;
+          }
+        }
+        if (seen[nn] === settled || (flag && flag[nn]! & 2)) continue;
         const step = Math.hypot(this.px[nn]! - this.px[cur]!, this.pz[nn]! - this.pz[cur]!) + Math.abs(this.py[nn]! - this.py[cur]!) * 0.5;
         const cost = step * (t === LinkType.Jump ? 2.5 : t === LinkType.Swim ? 3 : t === LinkType.Drop ? 1.3 : t === LinkType.Ladder ? 1.6 : 1);
         const ng = g[cur]! + cost;
@@ -746,8 +780,11 @@ export class NavGrid {
       const own = this.relinked!.get(a)!, k = own.to.indexOf(b);
       return k < 0 ? LinkType.Walk : (own.type[k] as LinkType);
     }
-    for (let k = this.adjStart[a]!, e = this.adjStart[a + 1]!; k < e; k++) if (this.adjTo[k] === b) return this.adjType[k] as LinkType;
-    return LinkType.Walk;
+    let kind = -1;
+    this.eachLink(a, (n, t) => {
+      if (n === b && kind < 0) kind = t;
+    });
+    return kind < 0 ? LinkType.Walk : (kind as LinkType);
   }
 
   /** Remove intermediate waypoints where a straight walk is possible. */

@@ -11,45 +11,9 @@ import { Camera, MeshoptCompression, Scene, Vector3 } from '../../apps/game-clie
 
 export const PUBLIC = join(fileURLToPath(new URL('../../apps/game-client/public/', import.meta.url)), '/');
 
-/** Reads from the disk what the browser would fetch. */
-class DiskRequest {
-  static readonly DONE = 4;
-  readyState = 0;
-  status = 0;
-  statusText = '';
-  responseType = '';
-  response: ArrayBuffer | string | null = null;
-  responseText = '';
-  responseURL = '';
-  timeout = 0;
-  private url = '';
-  private on: [string, (e: unknown) => void][] = [];
-  addEventListener(t: string, f: (e: unknown) => void): void {
-    this.on.push([t, f]);
-  }
-  removeEventListener(t: string, f: (e: unknown) => void): void {
-    this.on = this.on.filter(([a, b]) => a !== t || b !== f);
-  }
-  setRequestHeader(): void {}
-  getResponseHeader(): string | null {
-    return null;
-  }
-  abort(): void {}
-  open(_m: string, url: string): void {
-    this.url = this.responseURL = url;
-    this.readyState = 1;
-  }
-  send(): void {
-    setTimeout(() => {
-      const b = readFileSync(this.url);
-      this.response = this.responseType === 'arraybuffer' ? (b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer) : b.toString();
-      if (this.responseType !== 'arraybuffer') this.responseText = b.toString();
-      this.status = 200;
-      this.readyState = 4;
-      for (const t of ['readystatechange', 'loadend']) for (const [a, f] of [...this.on]) if (a === t) f({});
-    });
-  }
-}
+/** Files of the game come from the disk. */
+const online = globalThis.fetch;
+const disk: typeof fetch = async (url, o) => (typeof url === 'string' && url.startsWith(PUBLIC) ? new Response(readFileSync(url)) : online(url, o));
 
 /** A canvas nobody looks at. */
 class BlankCanvas {
@@ -62,7 +26,7 @@ class BlankCanvas {
 
 export async function headlessScene(width: number, height: number): Promise<{ scene: Scene; camera: Camera; resize: (w: number, h: number) => void }> {
   const g = globalThis as Record<string, unknown>;
-  g.XMLHttpRequest ??= DiskRequest;
+  g.fetch = disk;
   g.OffscreenCanvas ??= BlankCanvas;
   await MeshoptDecoder.ready;
   Object.defineProperty(MeshoptCompression, 'Default', {

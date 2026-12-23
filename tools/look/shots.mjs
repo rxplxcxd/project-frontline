@@ -2,7 +2,8 @@
  * Pictures of fixed places on every map, for judging the look by eye and comparing before and after.
  *
  *   node tools/look/shots.mjs <map> [--out dir] [--quality pc-high] [--variant id] [--size 1280x720]
- *                             [--port 4170] [--gun] [--only a,b] [--ads] [name=x,z,yaw,pitch[,eyeY]] …
+ *                             [--port 4170] [--gun] [--only a,b] [--ads] [--pics off|astc|bc]
+ *                             [name=x,z,yaw,pitch[,eyeY]] …
  *
  * Places come from places.json (x, z, yaw, pitch and the height of the eye; on the island the eye
  * stands on the ground, and `room:<use>[#n]` stands in a corner of such a room). The interface is
@@ -19,7 +20,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args.splice(i, 2)[1]; };
 const flag = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 && !!args.splice(i, 1); };
-const quality = opt('quality', 'pc-high'), variants = (opt('variant') ?? '').split(','), only = opt('only')?.split(','), port = +opt('port', 4170), app = opt('app');
+const quality = opt('quality', 'pc-high'), variants = (opt('variant') ?? '').split(','), only = opt('only')?.split(','), port = +opt('port', 4170), app = opt('app'), pics = opt('pics');
 const [w, h] = opt('size', '1280x720').split('x').map(Number);
 const gun = flag('gun'), ads = flag('ads'), stats = flag('stats');
 const map = args.shift(), out = resolve(opt('out', `tests/browser/out/shots/${map}`));
@@ -28,7 +29,7 @@ const own = Object.fromEntries(args.map((a) => a.split('=')));
 const places = args.length && !only ? own : { ...JSON.parse(readFileSync(join(here, 'places.json'), 'utf8'))[map], ...own };
 if (only) only.push(...Object.keys(own));
 mkdirSync(out, { recursive: true });
-const { page, close } = await openMap({ map, variant: variants[0] || undefined, quality, port, app, size: [w, h], gun, ads });
+const { page, close } = await openMap({ map, variant: variants[0] || undefined, quality, port, app, size: [w, h], gun, ads, pics });
 let code = 0, at = variants[0];
 try {
   await page.evaluate(() => {

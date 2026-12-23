@@ -20,6 +20,8 @@ import {
   type AbstractMesh,
 } from './babylon';
 import type { MapDef, MapVariant } from '@frontline/game-core';
+import { FileLost } from '../core/files';
+import { pictures } from './pictures/pictures';
 import type { QualityProfile } from './quality';
 import type { TerrainRenderer } from './terrainRenderer';
 import { HAZE_RING, hazeAt, hazeGlsl } from './world/haze';
@@ -178,7 +180,7 @@ export class Atmosphere {
 
   /** `expose` takes how bright the picture is to be. */
   constructor(private scene: Scene, private q: QualityProfile, private map: MapDef, waterNormal: Texture, private base: string, private readonly expose: (v: number) => void) {
-    this.light = new LightAssets(scene, base);
+    this.light = new LightAssets(scene, base, q.family === 'mobile');
     worldLight.shadows = q.shadows > 0;
     worldLight.lite = q.family === 'mobile' && q.shadows === 0;
     this.moon = new DirectionalLight('moon', new Vector3(-0.4, -1, 0.3), scene);
@@ -426,32 +428,51 @@ export class Atmosphere {
 
   /**
    * Changes the weather. The picture switches when sky and baked light have arrived; resolves then.
+   * Fails when the line breaks: the sky that was there stays.
    */
-  async setVariant(v: MapVariant): Promise<void> {
+  setVariant(v: MapVariant): Promise<void> {
     this.variant = v;
     const info = skyFor(this.map.id, v.id);
     this.rain.set(v.rain, v.wind);
     this.nextLightning = 4 + Math.random() * 6;
-    if (this.wanted === info.id && this.info) return;
-    this.wanted = info.id;
-    const dir = `${this.base}assets/sky/${info.id}`;
-    const [pano, env] = await Promise.all([
-      new Promise<Texture | null>((res) => {
-        const t: Texture = new Texture(`${dir}${this.q.texSize >= 1024 ? '' : '_s'}.webp`, this.scene, true, true, Texture.BILINEAR_SAMPLINGMODE, () => res(t), () => (console.warn('[sky] picture unavailable', info.id), res(null)));
+    // asked for twice: both wait for the same pictures
+    if (this.wanted !== info.id) {
+      this.wanted = info.id;
+      this.coming = this.fetchSky(info).catch((e) => {
+        // asked for once more, it is fetched once more
+        if (this.wanted === info.id) this.wanted = '';
+        throw e;
+      });
+    }
+    return this.coming;
+  }
+  private coming: Promise<void> = Promise.resolve();
+
+  private async fetchSky(info: SkyInfo): Promise<void> {
+    const dir = `${this.base}assets/sky/${info.id}`, url = `${dir}${this.q.texSize >= 1024 ? '' : '_s'}.webp`;
+    const all = await Promise.allSettled([
+      (async () => {
+        const { texture: t, ready } = pictures.load(this.scene, url, this.q.family === 'mobile' ? 'colour' : null, { exact: true });
         t.gammaSpace = false;
         t.wrapU = Texture.WRAP_ADDRESSMODE;
         t.wrapV = Texture.CLAMP_ADDRESSMODE;
-      }),
-      new Promise<CubeTexture | null>((res) => {
-        const t: CubeTexture = new CubeTexture(`${dir}.env`, this.scene, { prefiltered: true, forcedExtension: '.env', createPolynomials: true, onLoad: () => res(t), onError: () => (console.warn('[sky] light unavailable', info.id), res(null)) });
+        return ready.catch((e) => {
+          t.dispose();
+          throw e;
+        });
+      })(),
+      new Promise<CubeTexture>((res, rej) => {
+        const t: CubeTexture = new CubeTexture(`${dir}.env`, this.scene, { prefiltered: true, forcedExtension: '.env', createPolynomials: true, onLoad: () => res(t), onError: (m) => (t.dispose(), rej(new FileLost(`${dir}.env`, m ?? 'load failed', false))) });
         t.gammaSpace = false;
       }),
-      this.light.ensureNoise(),
       this.light.use(info, this.map),
-    ]);
-    if (this.wanted !== info.id) {
+      this.light.ensureNoise(),
+    ] as const);
+    const [pano, env] = all.map((r) => (r.status === 'fulfilled' ? r.value : null)) as [Texture | null, CubeTexture | null], failed = all.find((r) => r.status === 'rejected');
+    if (failed || this.wanted !== info.id) {
       pano?.dispose();
       env?.dispose();
+      if (failed && this.wanted === info.id) throw failed.reason;
       return;
     }
     const old = [this.pano, this.env];
@@ -460,6 +481,16 @@ export class Atmosphere {
     this.info = info;
     this.applySky();
     for (const t of old) t?.dispose();
+  }
+
+  /** Lets go of the sky and its light before others are loaded: two of them at once are 150 MB. Nothing may be drawn until `setVariant` is through. */
+  free(): void {
+    this.wanted = '';
+    this.scene.environmentTexture = null;
+    for (const t of [this.pano, this.env]) t?.dispose();
+    for (const m of [this.skyMat, ...this.waterMats]) for (const k of ['pano', 'envSampler']) m.removeTexture(k);
+    this.pano = this.env = null;
+    this.light.free();
   }
 
   /** Hands the current sky to every shader. */

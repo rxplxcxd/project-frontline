@@ -111,6 +111,31 @@ Rendering notes:
   - the width of a model's index list is part of a shader's name → set to one value in `worldLight.ts`.
 - WebGPU: Babylon supports it, but the client ships WebGL2 only for now (see ADR-002).
 
+### How a map gets onto the screen without filling the memory
+A phone closes a page that takes too much, without a word. What the large map needs is therefore held down at
+every step (measured with `tools/look/memory.mjs`, targets in section 7):
+- **Pictures lie squeezed on the graphics card** (`engine/pictures/`): workers fetch, unpack and encode them to
+  ASTC 4x4 (phones, Apple) or BC7/BC5 (other computers), four times smaller than plain ones, with every smaller
+  size. At the start the encoder checks its own work on the graphics card and is switched off if anything is
+  wrong; `?pics=off|astc|bc` forces a kind. Baked light keeps every texel in place (`exact`).
+- **Shared buffers** (`engine/world/pages.ts`): walls, terrain and furniture live in a few large buffers instead of
+  26,000 small ones; corners are packed into 16 to 28 bytes.
+- **No second copy in the page.** What is on the graphics card is not kept in JavaScript as well. If the browser
+  takes the graphics away, the page starts anew (`core/revive.ts`, at most twice in ten minutes) and says so.
+- **Worked out beforehand:** the ways of the bots (`assets/nav`, `tools/nav/build.ts`), the map pictures of the
+  menu (`assets/maps`, `tools/look/cards.mjs`), the light's layout. A stamp in each file says for which state of the
+  map it was made; unit tests fail when a map has moved on.
+- **Built in slices** (`core/pace.ts`): long loops hand the thread back, so that the clean-up can run and the card
+  moves on; a load can be called off at every step.
+- **Furniture is streamed** around the camera (`libraryRenderer.ts`) within a budget of 60, 90, 220 or 600 MB by
+  quality; phones get smaller pictures for small pieces.
+- **Every file is asked for up to three times** (`core/files.ts`). What stays away ends the load with a plain
+  message, "Try again" and "Back to menu". It never ends in a grey world.
+- **A diary** (`core/diary.ts`) remembers the last step across a crash: the next start names it and offers lighter
+  graphics or a small map.
+- A copy of a material shares the pictures of the original (`engine/copyMaterial.ts`): Babylon's `clone()` copies
+  every texture, and nobody throws those copies away.
+
 ## 5. Networking
 ```
 client                                   server (Colyseus room 'frontline', filterBy mode)
@@ -166,5 +191,19 @@ client                                   server (Colyseus room 'frontline', filt
 | Performance | 60 FPS on phones and old iGPUs | < 150 | < 250k | no shadows, FXAA, sharpen |
 | Competitive | 60–120 FPS on 2020+ iGPU / recent phones | < 350 | < 1M | 1k shadows, MSAA, no bloom |
 | High/Ultra | 120+ FPS on discrete GPU | < 500 | < 2M | 2–4k shadows, SSAO on Ultra |
+
+Memory, the large map with the profile `mobile-high`, counted by `tools/look/memory.mjs`:
+
+| What | Target | Measured (0.9.4) | 0.9.3 |
+|---|---|---|---|
+| The page's process, worst moment | <= 1,200 MB | 951 to 1,023 MB | 1,494 MB |
+| The page's process while playing, first match | <= 750 MB | 673 to 718 MB | 1,090 MB |
+| ... after nine matches in a row | <= 900 MB | 838 MB | not measured |
+| Textures | <= 250 MB (`mobile-balanced`: 200) | 208 to 252 MB (129) | 777 MB |
+| Graphics memory, worst moment | <= 400 MB | 331 to 380 MB | 941 MB |
+
+Not in these numbers: the pictures being drawn themselves at a phone's full resolution, about 150 MB. Real phones
+cannot be measured from here.
+
 Measured so far only under SwiftShader (no GPU in the build environment): 5–12 FPS at Performance,
 1280×720 (software rendering uses its own 0.35 MP budget). Real-hardware numbers are an open item in KNOWN_ISSUES.md.

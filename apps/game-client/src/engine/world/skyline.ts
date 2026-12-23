@@ -9,7 +9,7 @@ import type { Templates } from '../assets';
 import { limitLights } from '../lightLimit';
 import { mapMesh } from '../mapMesh';
 import type { MaterialLibrary } from '../materials';
-import { newChunk, uploadChunk, type Chunk } from './boxMesh';
+import { Chunk, uploadChunk } from './boxMesh';
 import { SURFACES } from './materialTable';
 
 /** Surface by material name of the models; what is not listed is painted steel. */
@@ -59,26 +59,23 @@ export function buildSkyline(scene: Scene, map: MapDef, tpl: Templates, mats: Ma
     for (const part of tpl.props.get(p.type) ?? []) {
       const vis = SURFACE[part.mat] ?? 'far_smooth', key = `${vis}|${side}`, flat = colourOf(part.mat, part.mesh.material as PBRMaterial | null, vis);
       let c = cells.get(key);
-      if (!c) cells.set(key, (c = newChunk(key, vis)));
-      const base = c.pos.length / 3, metres = vis.startsWith('far_') ? mats.metres(vis) : 1, shift = (n * 0.37) % 1;
+      if (!c) cells.set(key, (c = new Chunk(key, vis)));
+      const base = c.n, metres = vis.startsWith('far_') ? mats.metres(vis) : 1, shift = (n * 0.37) % 1;
       const pos = part.mesh.getVerticesData(VertexBuffer.PositionKind)!, nrm = part.mesh.getVerticesData(VertexBuffer.NormalKind)!;
       for (let i = 0; i < pos.length; i += 3) {
         const x = p.pos.x + (pos[i]! * cos + pos[i + 2]! * sin) * k, y = p.pos.y + pos[i + 1]! * k, z = p.pos.z + (pos[i + 2]! * cos - pos[i]! * sin) * k;
         const nx = nrm[i]! * cos + nrm[i + 2]! * sin, ny = nrm[i + 1]!, nz = nrm[i + 2]! * cos - nrm[i]! * sin;
-        c.pos.push(x, y, z);
-        c.nrm.push(nx, ny, nz);
         const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz), up = ay > ax && ay > az;
-        c.uv.push(shift + (up || az >= ax ? x : z) / metres, (up ? z : y) / metres);
-        c.col.push(flat.r, flat.g, flat.b);
+        c.corner(x, y, z, nx, ny, nz, shift + (up || az >= ax ? x : z) / metres, (up ? z : y) / metres, flat.r, flat.g, flat.b);
       }
-      for (const i of part.mesh.getIndices()!) c.idx.push(base + i);
+      for (const i of part.mesh.getIndices()!) c.idx!.push(base + i);
     }
   });
   if (!cells.size) return [];
   const own = farMaterials(scene);
   const out = [...cells.values()].map((c) => {
     const m = mapMesh('far_' + c.key, scene);
-    uploadChunk(scene, m, c, false, false);
+    uploadChunk(m, c, false, false);
     m.material = own[c.vis] ?? mats.get(c.vis);
     m.parent = root;
     m.isPickable = false;

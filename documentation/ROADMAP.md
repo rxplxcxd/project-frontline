@@ -66,7 +66,7 @@ or set up without the owner's approval.** After that: `wss://` address, region t
 
 ### Technical
 - Measurements on real phones and weak PCs, profiles tuned to them.
-- Smaller first download: menu apart from match code, compressed textures (KTX2).
+- Smaller first download: menu apart from match code. (Compressed textures are done since 0.9.4: squeezed in the browser, see DECISION_LOG 15.)
 - Network tests with delay and loss, tuning of the interpolation delay.
 - Automated controller test; import of an exported profile.
 

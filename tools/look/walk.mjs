@@ -39,7 +39,7 @@ try {
       const i = nav.nearest({ x: s.pos.x, y: s.pos.y + 0.3, z: s.pos.z });
       if (i >= 0 && !seen[i]) (seen[i] = 1), queue.push(i);
     }
-    for (let q = 0; q < queue.length; q++) for (let k = nav.adjStart[queue[q]]; k < nav.adjStart[queue[q] + 1]; k++) if (!seen[nav.adjTo[k]]) (seen[nav.adjTo[k]] = 1), queue.push(nav.adjTo[k]);
+    for (let q = 0; q < queue.length; q++) nav.eachLink(queue[q], (j) => { if (!seen[j]) (seen[j] = 1), queue.push(j); });
     // spread out: every place at least `step` from the others (floors count twice)
     const cell = new Map(), pick = [], key = (x, y, z) => `${Math.floor(x / step)}_${Math.floor((y * 2) / step)}_${Math.floor(z / step)}`;
     // a fixed shuffle, so that a second walk visits the same places

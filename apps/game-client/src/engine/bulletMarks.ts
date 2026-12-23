@@ -4,7 +4,8 @@
  * assets/fx/bullets.webp (tools/fx/bullets.py) in the colour of what is under the surface.
  */
 import type { Aabb } from '@frontline/game-core';
-import { Mesh, PBRMaterial, Texture, Vector3, VertexBuffer, type Scene } from './babylon';
+import { Mesh, PBRMaterial, Vector3, VertexBuffer, type Scene } from './babylon';
+import type { FxPictures } from './fxPictures';
 import { layOver } from './layers';
 import { limitLights } from './lightLimit';
 import { reliefUp } from './materials';
@@ -34,18 +35,12 @@ export class BulletMarks {
   private lo = Infinity;
   private hi = -1;
 
-  constructor(scene: Scene, base: string, readonly cap: number) {
+  constructor(scene: Scene, fx: FxPictures, readonly cap: number) {
     const m = (this.mat = new PBRMaterial('bulletMat', scene));
-    const tex = (name: string) => {
-      const t = new Texture(`${base}assets/fx/${name}.webp`, scene, false, true, Texture.TRILINEAR_SAMPLINGMODE);
-      t.wrapU = t.wrapV = Texture.CLAMP_ADDRESSMODE;
-      t.anisotropicFilteringLevel = 4;
-      return t;
-    };
-    m.albedoTexture = tex('bullets');
+    m.albedoTexture = fx.bullets;
     m.albedoTexture.hasAlpha = true;
     m.useAlphaFromAlbedoTexture = true;
-    m.bumpTexture = tex('bullets_n');
+    m.bumpTexture = fx.bulletRelief;
     reliefUp(m);
     m.transparencyMode = PBRMaterial.PBRMATERIAL_ALPHABLEND;
     m.metallic = 0;
@@ -167,7 +162,7 @@ export class BulletMarks {
 
   dispose(): void {
     this.mesh.dispose(false, false);
-    this.mat.dispose(false, true);
+    this.mat.dispose(false, false);
   }
 }
 const LIGHT = new Float32Array(8);

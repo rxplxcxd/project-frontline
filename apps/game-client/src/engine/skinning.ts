@@ -1,4 +1,5 @@
-import { LoadAssetContainerAsync, Quaternion, Vector3, type Mesh, type PBRMaterial, type Scene, type Skeleton, type TransformNode } from './babylon';
+import { Quaternion, Vector3, type Mesh, type PBRMaterial, type Scene, type Skeleton, type TransformNode } from './babylon';
+import { loadModel } from './models';
 
 /**
  * Loader for the skinned operator (operator_ubc.glb: Quaternius Universal Base Character body,
@@ -58,7 +59,7 @@ function trs(n: TransformNode): NodeTRS {
 }
 
 export async function loadSkinned(scene: Scene, url: string): Promise<SkinnedSource> {
-  const c = await LoadAssetContainerAsync(url, scene);
+  const c = await loadModel(url, scene);
   const sk = c.skeletons[0];
   if (!sk) throw new Error('operator_ubc: no skeleton');
   const bones = sk.bones;

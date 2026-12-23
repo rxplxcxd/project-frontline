@@ -47,7 +47,8 @@ export class MenuScene {
     this.active = true;
     const map = this.stage.map;
     const sc = selectScenario(map.id, modeId);
-    this.stage.setVariant(sc.operation.map === map.id ? sc.operation.variant : 'fog_dawn');
+    // without a connection the sky that is there has to do
+    this.stage.setVariant(sc.operation.map === map.id ? sc.operation.variant : 'fog_dawn').catch((e) => console.warn('[menu]', e));
     const show = map.showcase?.pos ?? { x: -60, y: 0, z: 0 };
     this.hero.set(show.x, show.y, show.z);
     this.camPos.setAll(0);

@@ -23,7 +23,9 @@ export { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 export { Mesh } from '@babylonjs/core/Meshes/mesh';
 export { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
 export { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
-export { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
+export { Buffer, VertexBuffer } from '@babylonjs/core/Buffers/buffer';
+export type { DataBuffer } from '@babylonjs/core/Buffers/dataBuffer';
+export { Geometry } from '@babylonjs/core/Meshes/geometry';
 export { BoundingInfo } from '@babylonjs/core/Culling/boundingInfo';
 export { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 export { PointLight } from '@babylonjs/core/Lights/pointLight';
@@ -36,6 +38,9 @@ export { ColorCurves } from '@babylonjs/core/Materials/colorCurves';
 export { RegisterMaterialPlugin, UnregisterMaterialPlugin } from '@babylonjs/core/Materials/materialPluginManager';
 export { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 export { Texture } from '@babylonjs/core/Materials/Textures/texture';
+export type { InternalTexture } from '@babylonjs/core/Materials/Textures/internalTexture';
+export { registerTextureLoader } from '@babylonjs/core/Materials/Textures/Loaders/textureLoaderManager';
+export { ShaderStore } from '@babylonjs/core/Engines/shaderStore';
 export { Effect } from '@babylonjs/core/Materials/effect';
 export { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 export { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
@@ -43,7 +48,7 @@ export { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
 export { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase';
 export type { MaterialDefines } from '@babylonjs/core/Materials/materialDefines';
 export type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer';
-export type { SubMesh } from '@babylonjs/core/Meshes/subMesh';
+export { SubMesh } from '@babylonjs/core/Meshes/subMesh';
 export type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 export { ImageProcessingConfiguration } from '@babylonjs/core/Materials/imageProcessingConfiguration';
 export { ParticleSystem } from '@babylonjs/core/Particles/particleSystem';
@@ -52,6 +57,7 @@ export { SSAO2RenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipe
 export { SceneInstrumentation } from '@babylonjs/core/Instrumentation/sceneInstrumentation';
 export type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture';
 export { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
+export type { AssetContainer } from '@babylonjs/core/assetContainer';
 export { HavokPlugin } from '@babylonjs/core/Physics/v2/Plugins/havokPlugin';
 export { PhysicsBody } from '@babylonjs/core/Physics/v2/physicsBody';
 export { PhysicsMotionType } from '@babylonjs/core/Physics/v2/IPhysicsEnginePlugin';
@@ -84,6 +90,9 @@ import '@babylonjs/core/Engines/Extensions/engine.cubeTexture';
 import '@babylonjs/core/Engines/Extensions/engine.rawTexture';
 import '@babylonjs/core/Materials/Textures/baseTexture.polynomial'; // sky light as spherical harmonics
 import '@babylonjs/core/Materials/Textures/Loaders/envTextureLoader';
+// loaded with the game, so that pictures/normals.ts can change them before the first shader is built
+import '@babylonjs/core/Shaders/ShadersInclude/bumpFragment';
+import '@babylonjs/core/Shaders/ShadersInclude/bumpFragmentFunctions';
 // glTF 2.0 loader (registers the .glb plugin with the scene loader)
 import '@babylonjs/loaders/glTF/2.0';
 export { GLTFLoader } from '@babylonjs/loaders/glTF/2.0/glTFLoader';

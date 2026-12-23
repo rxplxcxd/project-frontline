@@ -29,10 +29,13 @@ import { layOver } from './layers';
 import { mapMesh } from './mapMesh';
 import { limitLights } from './lightLimit';
 import type { MaterialLibrary } from './materials';
+import { pictures } from './pictures/pictures';
 import type { QualityProfile } from './quality';
 import { TerrainRenderer, VEGETATION } from './terrainRenderer';
-import { renderIslandMap } from './islandMap';
-import { SLIM, newChunk, pushFace, uploadChunk, type Chunk, type FaceSkin } from './world/boxMesh';
+import { renderIslandMap, type MapImage } from './islandMap';
+import { BARE, Chunk, SKIN, SLIM, layoutFor, pushFace, uploadChunk, type FaceSkin } from './world/boxMesh';
+import { Pages, zeros } from './world/pages';
+import { Pace } from '../core/pace';
 import { FACES, LIGHT_MAPS, SolidGrid, bareSpan, containerKind, faceBits, faceHidden, faceSize, freeEdges, lightLayout, type FaceSlot, type LightLayout } from './world/layout';
 import { SIDE_OF, TINTED } from './world/materialTable';
 import { skinContainer, skinProp } from './world/containerSkin';
@@ -123,7 +126,8 @@ export class MapRenderer {
     private bits?: Uint8Array,
   ) {}
 
-  build(): void {
+  /** `pace`: long maps are built in many short stretches. */
+  async build(pace = new Pace()): Promise<void> {
     const lm = LIGHT_MAPS[this.map.id];
     this.solid = new SolidGrid(this.map.boxes, this.map.containers);
     if (lm) this.bits ??= faceBits(this.map, this.solid);
@@ -131,11 +135,14 @@ export class MapRenderer {
     for (let i = 0, n = this.map.boxes.length * 6, at = n; this.bits && i < n; i++) if (this.bits[i]! & 64) (this.partAt.set(i, at), (at += 4));
     if (!this.map.terrain) this.buildRoof();
     if (this.map.terrain) {
+      await pace.pause(0.15);
       this.terrain = new TerrainRenderer(this.scene, this.map, this.mats, this.tpl, this.q);
-      this.terrain.build();
       this.terrain.root.parent = this.root;
+      await this.terrain.build(pace);
     }
-    this.buildBoxes();
+    await pace.pause(0.4);
+    await this.buildBoxes(pace);
+    await pace.pause(0.85);
     this.buildContainers();
     this.buildProps();
     buildSkyline(this.scene, this.map, this.tpl, this.mats, this.root);
@@ -231,134 +238,145 @@ export class MapRenderer {
 
   /** Yellow edges on the steps of steel stairs: they show the foot where to go, also in the dark. */
   private buildNosings(): void {
-    const mats = this.mats, scale = 1 / mats.metres('steel_yellow'), apart = !!this.map.terrain;
-    let pos: number[] = [], nrm: number[] = [], uv: number[] = [], idx: number[] = [];
-    const quad = (a: number[], b: number[], c: number[], d: number[], n: [number, number, number], o: Vector3) => {
-      const at = pos.length / 3;
-      for (const p of [a, b, c, d]) {
-        pos.push(p[0]! - o.x, p[1]! - o.y, p[2]! - o.z);
-        nrm.push(...n);
-        if (n[1]) uv.push(p[0]! * scale, p[2]! * scale);
-        else uv.push((n[0] ? p[2]! : p[0]!) * scale, p[1]! * scale);
+    const mats = this.mats, scale = 1 / mats.metres('steel_yellow'), apart = !!this.map.terrain, c = new Chunk('nosing', 'steel_yellow', true), pages = new Pages(this.scene, BARE, true, 16384);
+    this.owned.push(pages);
+    type P = [number, number, number];
+    const quad = (p: [P, P, P, P], n: P) => {
+      const [a, b, d] = [p[0], p[1], p[2]], e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]] as const, f = [d[0] - a[0], d[1] - a[1], d[2] - a[2]] as const;
+      const front = (e[1] * f[2] - e[2] * f[1]) * n[0] + (e[2] * f[0] - e[0] * f[2]) * n[1] + (e[0] * f[1] - e[1] * f[0]) * n[2] < 0;
+      for (let k = 0; k < 4; k++) {
+        const [x, y, z] = p[front ? k : (4 - k) & 3]!;
+        c.corner(x, y, z, n[0], n[1], n[2], (n[1] || !n[0] ? x : z) * scale, (n[1] ? z : y) * scale, 1, 1, 1);
       }
-      const e = new Vector3(b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!), f = new Vector3(c[0]! - a[0]!, c[1]! - a[1]!, c[2]! - a[2]!);
-      const front = Vector3.Dot(Vector3.Cross(e, f), new Vector3(...n)) < 0;
-      idx.push(...(front ? [at, at + 1, at + 2, at, at + 2, at + 3] : [at, at + 2, at + 1, at, at + 3, at + 2]));
+      c.quad();
     };
-    const close = (o: Vector3) => {
-      if (!idx.length) return;
-      const m = mapMesh('nosing', this.scene), d = new VertexData();
-      Object.assign(d, { positions: pos, normals: nrm, uvs: uv, indices: idx });
-      d.applyToMesh(m, false);
+    // large maps: every flight by itself, so that only the ones in view are drawn
+    const close = () => {
+      if (!c.n) return;
+      const m = mapMesh('nosing', this.scene);
       m.material = mats.get('steel_yellow');
-      m.position.copyFrom(o);
       m.parent = this.root;
       m.isPickable = false;
       m.receiveShadows = !!this.q.shadows;
       m.freezeWorldMatrix();
-      pos = [], nrm = [], uv = [], idx = [];
+      pages.put(m, c.bytes, c.n, c.min, c.max);
+      c.clear();
     };
     for (const s of this.map.stairs ?? []) {
       if (s.vis !== 'grate' && s.vis !== 'steel_dark' && s.vis !== 'steel_yellow') continue;
       const rise = s.y1 - s.y0, n = Math.max(2, Math.round(Math.abs(rise) / 0.24)), run = s.run / n, w = s.width / 2 - 0.07;
       const dx = s.dir === '+x' ? 1 : s.dir === '-x' ? -1 : 0, dz = s.dir === '+z' ? 1 : s.dir === '-z' ? -1 : 0, up = rise > 0 ? 1 : -1;
-      const o = apart ? new Vector3(s.x + (dx * s.run) / 2, (s.y0 + s.y1) / 2 + 0.3, s.z + (dz * s.run) / 2) : Vector3.Zero();
       for (let i = 0; i < n; i++) {
         const top = s.y0 + (rise / n) * (i + 1);
         if (Math.abs(top - Math.min(s.y0, s.y1)) < 0.02) continue; // that step is the floor
         // the edge lies on the lower side of the step; it wraps around it
         const e = run * (up > 0 ? i : i + 1), a0 = e - up * 0.016, a1 = e + up * 0.042, y1 = top + 0.004, y0 = top - 0.05;
-        const p = (a: number, side: number, y: number) => [s.x + dx * a + dz * side, y, s.z + dz * a + dx * side];
-        quad(p(a0, -w, y1), p(a0, w, y1), p(a1, w, y1), p(a1, -w, y1), [0, 1, 0], o);
-        quad(p(a0, -w, y0), p(a0, w, y0), p(a0, w, y1), p(a0, -w, y1), [-dx * up, 0, -dz * up], o);
+        const p = (a: number, side: number, y: number): P => [s.x + dx * a + dz * side, y, s.z + dz * a + dx * side];
+        quad([p(a0, -w, y1), p(a0, w, y1), p(a1, w, y1), p(a1, -w, y1)], [0, 1, 0]);
+        quad([p(a0, -w, y0), p(a0, w, y0), p(a0, w, y1), p(a0, -w, y1)], [-dx * up, 0, -dz * up]);
       }
-      if (apart) close(o);
+      if (apart) close();
     }
-    close(Vector3.Zero());
+    close();
+    pages.close();
   }
 
   // ------------------------------------------------------------------ static geometry
-  /** Mesh and corner positions of every chunk; where each face of each box sits in them. */
-  private parts: { mesh: Mesh; pos: Float32Array }[] = [];
+  /** The corners of all boxes. */
+  private pages: Pages | null = null;
+  /** Where the corners of each face of each box begin: page x 65,536 + corner; -1 for faces nobody sees. */
   private faceAt = new Int32Array(0);
+  private faceLen = new Uint16Array(0);
   /** Faces whose upright edges are free in part: where in `bits` it says from where to where. */
   private readonly partAt = new Map<number, number>();
-  private faceFirst = new Int32Array(0);
-  private faceLen = new Uint16Array(0);
-  /** Corners of faces that are out of the picture, for putting them back. */
-  private readonly hidden = new Map<number, Float32Array>();
+  /** Faces that are out of the picture. */
+  private readonly hidden = new Set<number>();
 
-  private buildBoxes(): void {
-    const list: Chunk[] = [], chunks = new Map<string, number>();
-    const big = !!this.map.terrain, n = this.map.boxes.length;
+  private async buildBoxes(pace: Pace): Promise<void> {
+    const { boxes } = this.map, n = boxes.length, big = !!this.map.terrain, pages = (this.pages = new Pages(this.scene, layoutFor(!!this.layout), true));
     this.faceAt = new Int32Array(n * 6).fill(-1);
-    this.faceFirst = new Int32Array(n * 6);
     this.faceLen = new Uint16Array(n * 6);
-    const chunkFor = (key: string, vis: string): number => {
-      let c = chunks.get(key);
-      if (c === undefined) {
-        chunks.set(key, (c = list.length));
-        list.push(newChunk(key, vis));
-      }
-      return c;
-    };
-    this.map.boxes.forEach((b, i) => {
+    // one stretch of land after the other, so that only its corners are in memory twice
+    const cells = new Map<string, number[]>();
+    boxes.forEach((b, i) => {
       if (b.vis === 'invisible') return;
-      const boards = this.boarded(b);
-      const cx = Math.floor((b.min.x + b.max.x) / 2 / CHUNK);
-      const below = b.far ? 'f' : b.max.y <= 0.3 && b.min.y < -1.5 ? 'h' : 'u';
-      // large maps: 2D cells, and big parts (walls, towers, decks) apart from small ones so the
-      // small ones can be dropped first with distance
-      const cell = big
-        ? `${Math.floor((b.min.x + b.max.x) / 2 / BIG_CHUNK)}_${Math.floor((b.min.z + b.max.z) / 2 / BIG_CHUNK)}${b.finish ? 'S' : Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 14 || b.max.y - b.min.y > 9 ? 'L' : 'S'}`
-        : String(cx);
-      const mine = this.layout?.faces.get(i);
-      for (let k = 0; k < 6; k++) {
-        const f = FACES[k]!;
-        // faces inside other solids are never seen
-        if (this.layout) {
-          if (!mine?.has(f)) continue;
-        } else {
-          const [w, h] = faceSize(b, f);
-          if (w <= 1e-4 || h <= 1e-4 || faceHidden(this.solid, b, i, f, w, h)) continue;
-        }
-        const skin = this.faceSkin(i, k);
-        // faces in another material: interiors are only seen from close by, so they go with the
-        // small parts and drop out sooner
-        const at = chunkFor(b.faces?.[f] && big ? `${skin.vis}|${cell.slice(0, -1)}S|${below}` : `${skin.vis}|${cell}|${below}`, skin.vis);
-        const c = list[at]!, first = c.pos.length / 3;
-        if (boards && f !== '-y') this.pushBoards(c, b, f, skin.w, skin.h, skin.meta % 1000, skin.slot ?? undefined);
-        else {
-          const slim = f[1] !== 'y' && skin.w < SLIM && skin.h > 0.6 && !b.far;
-          const [t0, t1] = slim ? bareSpan(this.solid, b, i, f, skin.w, skin.h) : [0, skin.h];
-          pushFace(c, skin, this.layout, 0, t0, skin.w, t1);
-        }
-        this.faceAt[i * 6 + k] = at;
-        this.faceFirst[i * 6 + k] = first;
-        this.faceLen[i * 6 + k] = c.pos.length / 3 - first;
-      }
+      const key = big ? `${Math.floor((b.min.x + b.max.x) / 2 / BIG_CHUNK)}_${Math.floor((b.min.z + b.max.z) / 2 / BIG_CHUNK)}` : '', l = cells.get(key);
+      if (l) l.push(i);
+      else cells.set(key, [i]);
     });
-    for (const c of list) {
-      const m = mapMesh('chunk_' + c.key, this.scene);
-      this.parts.push({ mesh: m, pos: uploadChunk(this.scene, m, c, !!this.layout, true, true) });
-      m.material = this.mats.get(c.vis);
-      m.parent = this.root;
-      m.isPickable = false;
-      const far = c.key.endsWith('|f');
-      m.receiveShadows = !far;
-      m.freezeWorldMatrix();
-      m.metadata = { min: c.min, max: c.max, vis: c.vis, far };
-      if (c.vis === 'glass') {
-        m.alphaIndex = 10;
-        // arenas: single panes to look and shoot through; the island: glass fronts of closed towers
-        this.mats.get('glass').alpha = this.map.terrain ? 1 : 0.32;
+    let count = 0;
+    for (const [cell, list] of cells) {
+      const chunks = new Map<string, { c: Chunk; faces: number[] }>();
+      for (const i of list) {
+        this.dressBox(i, cell, chunks);
+        if (!(++count & 31) && pace.due) await pace.pause(0.4 + (count / n) * 0.45);
       }
-      this.chunks.push(m);
-      if (big) {
-        const large = /L\|/.test(c.key);
-        this.culled.push({ mesh: m, min: c.min, max: c.max, far: large ? 1900 : Math.max(320, this.q.viewDistance * 1.5) });
+      for (const { c, faces } of chunks.values()) {
+        const m = this.chunkMesh(c, big), at = pages.put(m, c.bytes, c.n, c.min, c.max);
+        for (let k = 0; k < faces.length; k += 2) this.faceAt[faces[k]!] = at.page * 65536 + at.first + faces[k + 1]!;
       }
     }
+    pages.close();
+  }
+
+  /** The faces of a box that can be seen, each into the mesh of its material. */
+  private dressBox(i: number, place: string, chunks: Map<string, { c: Chunk; faces: number[] }>): void {
+    const b = this.map.boxes[i]!, big = !!this.map.terrain, mine = this.layout?.faces.get(i);
+    const below = b.far ? 'f' : b.max.y <= 0.3 && b.min.y < -1.5 ? 'h' : 'u';
+    // large maps: 2D cells, and big parts (walls, towers, decks) apart from small ones so the
+    // small ones can be dropped first with distance
+    const cell = big ? place + (b.finish ? 'S' : Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 14 || b.max.y - b.min.y > 9 ? 'L' : 'S') : String(Math.floor((b.min.x + b.max.x) / 2 / CHUNK));
+    for (let k = 0; k < 6; k++) {
+      const f = FACES[k]!;
+      // faces inside other solids are never seen
+      if (this.layout) {
+        if (!mine?.has(f)) continue;
+      } else {
+        const [w, h] = faceSize(b, f);
+        if (w <= 1e-4 || h <= 1e-4 || faceHidden(this.solid, b, i, f, w, h)) continue;
+      }
+      const skin = this.faceSkin(i, k);
+      // faces in another material: interiors are only seen from close by, so they go with the
+      // small parts and drop out sooner
+      const key = b.faces?.[f] && big ? `${skin.vis}|${place}S|${below}` : `${skin.vis}|${cell}|${below}`;
+      let to = chunks.get(key);
+      if (!to) chunks.set(key, (to = { c: new Chunk(key, skin.vis, true), faces: [] }));
+      const first = to.c.n;
+      this.face(to.c, i, k, skin);
+      to.faces.push(i * 6 + k, first);
+      this.faceLen[i * 6 + k] = to.c.n - first;
+    }
+  }
+
+  /** A face as it was built: boards on crates, of a reveal the part one sees. */
+  private face(c: Chunk, i: number, k: number, skin: FaceSkin): void {
+    const b = this.map.boxes[i]!, f = FACES[k]!;
+    if (f !== '-y' && this.boarded(b)) {
+      this.pushBoards(c, b, f, skin.w, skin.h, skin.meta % 1000, skin.slot ?? undefined);
+      return;
+    }
+    const slim = f[1] !== 'y' && skin.w < SLIM && skin.h > 0.6 && !b.far;
+    const [t0, t1] = slim ? bareSpan(this.solid, b, i, f, skin.w, skin.h) : [0, skin.h];
+    pushFace(c, skin, this.layout, 0, t0, skin.w, t1);
+  }
+
+  private chunkMesh(c: Chunk, big: boolean): Mesh {
+    const m = mapMesh('chunk_' + c.key, this.scene), far = c.key.endsWith('|f'), min = c.min.clone(), max = c.max.clone();
+    m.material = this.mats.get(c.vis);
+    m.hasVertexAlpha = false;
+    m.parent = this.root;
+    m.isPickable = false;
+    m.receiveShadows = !far;
+    m.freezeWorldMatrix();
+    m.metadata = { min, max, vis: c.vis, far };
+    if (c.vis === 'glass') {
+      m.alphaIndex = 10;
+      // arenas: single panes to look and shoot through; the island: glass fronts of closed towers
+      this.mats.get('glass').alpha = this.map.terrain ? 1 : 0.32;
+    }
+    this.chunks.push(m);
+    if (big) this.culled.push({ mesh: m, min, max, far: /L\|/.test(c.key) ? 1900 : Math.max(320, this.q.viewDistance * 1.5) });
+    return m;
   }
 
   /** Wooden crates get real boards on the arenas. */
@@ -408,26 +426,25 @@ export class MapRenderer {
   /** Takes a box out of the picture (it is broken or lies somewhere else) or puts it back. */
   showBox(i: number, on: boolean): void {
     for (let k = 0; k < 6; k++) {
-      const at = this.faceAt[i * 6 + k]!, was = this.hidden.get(i * 6 + k);
-      if (at < 0 || on !== !!was) continue;
-      const { mesh, pos } = this.parts[at]!, first = this.faceFirst[i * 6 + k]! * 3, n = this.faceLen[i * 6 + k]! * 3;
-      if (was) {
-        pos.set(was, first);
-        this.hidden.delete(i * 6 + k);
+      const id = i * 6 + k, at = this.faceAt[id]!;
+      if (at < 0 || on !== this.hidden.has(id)) continue;
+      if (on) {
+        this.hidden.delete(id);
+        this.spare.clear();
+        this.face(this.spare, i, k, this.faceSkin(i, k));
+        this.pages!.write(at >> 16, at & 65535, this.spare.bytes);
       } else {
-        this.hidden.set(i * 6 + k, pos.slice(first, first + n));
-        for (let j = first; j < first + n; j += 3) pos.copyWithin(j, first, first + 3);
+        this.hidden.add(id);
+        // all corners on one point
+        this.pages!.write(at >> 16, at & 65535, zeros(this.faceLen[id]! * SKIN.stride));
       }
-      const vb = mesh.getVertexBuffer(VertexBuffer.PositionKind)!;
-      vb.updateDirectly(pos.subarray(first, first + n), first);
-      // the copy Babylon falls back to after a lost graphics context
-      (vb as unknown as { _buffer: { _data: Float32Array } })._buffer._data = pos;
     }
   }
+  private readonly spare = new Chunk('', '', true);
 
   /** All boxes back in the picture (between matches). */
   showAll(): void {
-    for (const k of [...this.hidden.keys()]) this.showBox(Math.floor(k / 6), true);
+    for (const k of [...this.hidden]) this.showBox(Math.floor(k / 6), true);
     if (this.roof?.map.restore()) this.roof.stale = true;
   }
 
@@ -435,7 +452,7 @@ export class MapRenderer {
   loneBox(i: number): Mesh {
     const b = this.map.boxes[i]!, mid = new Vector3((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2), c = this.loneChunk(i, mid);
     const m = mapMesh('lone_' + i, this.scene);
-    uploadChunk(this.scene, m, c, false);
+    uploadChunk(m, c, false);
     m.material = this.mats.get(c.vis);
     m.isPickable = false;
     m.receiveShadows = true;
@@ -446,19 +463,24 @@ export class MapRenderer {
 
   /** The surface of a box around its foot, for breaking it into parts. */
   boxSurface(i: number): PieceSurface {
-    const b = this.map.boxes[i]!, c = this.loneChunk(i, new Vector3((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2)), n = c.pos.length / 3, col = new Float32Array(n * 4).fill(1);
-    for (let k = 0; k < n; k++) for (let j = 0; j < 3; j++) col[k * 4 + j] = c.col[k * 3 + j]!;
-    return { material: this.mats.get(c.vis), geo: { pos: Float32Array.from(c.pos), nrm: Float32Array.from(c.nrm), uv: Float32Array.from(c.uv), col, idx: c.idx } };
+    const b = this.map.boxes[i]!, c = this.loneChunk(i, new Vector3((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2)), { n } = c;
+    const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), uv = new Float32Array(n * 2), col = new Float32Array(n * 4).fill(1);
+    for (let i = 0; i < n; i++) {
+      for (let k = 0; k < 3; k++) (pos[i * 3 + k] = c.pos(i, k)), (nrm[i * 3 + k] = c.nrm(i, k)), (col[i * 4 + k] = c.col(i, k));
+      uv[i * 2] = c.uv(i, 0);
+      uv[i * 2 + 1] = c.uv(i, 1);
+    }
+    return { material: this.mats.get(c.vis), geo: { pos, nrm, uv, col, idx: c.list() } };
   }
 
   private loneChunk(i: number, mid: Vector3): Chunk {
-    const b = this.map.boxes[i]!, c = newChunk('lone', this.faceSkin(i, 0).vis);
+    const b = this.map.boxes[i]!, c = new Chunk('lone', this.faceSkin(i, 0).vis, true);
     for (let k = 0; k < 6; k++) {
       const skin = this.faceSkin(i, k);
       if (this.boarded(b)) this.pushBoards(c, b, skin.f, skin.w, skin.h, skin.meta % 1000, undefined);
       else pushFace(c, skin, null);
     }
-    for (let j = 0; j < c.pos.length; j += 3) (c.pos[j]! -= mid.x), (c.pos[j + 1]! -= mid.y), (c.pos[j + 2]! -= mid.z);
+    c.move(-mid.x, -mid.y, -mid.z);
     return c;
   }
 
@@ -476,38 +498,28 @@ export class MapRenderer {
    * The boards end where the box ends, so what one sees is what one bumps into.
    */
   private pushBoards(c: Chunk, b: MapBox, f: Face, w: number, h: number, seed: number, slot: FaceSlot | undefined): void {
-    c.min.minimizeInPlaceFromFloats(b.min.x, b.min.y, b.min.z);
-    c.max.maximizeInPlaceFromFloats(b.max.x, b.max.y, b.max.z);
     const up = f === '+y' || f === '-y', sx = f === '+x' || f === '-x', L = this.layout, m = this.mats.metres('crate'), foot = up ? 0 : this.footing(b, f);
     const sign = f[0] === '+' ? 1 : -1, deep = up ? 0.012 : 0.028, B = Math.min(0.11, w * 0.14, h * 0.14), PLANK = 1 / 13;
     let r = seed + f.charCodeAt(1) * 31 + (sign > 0 ? 7 : 0);
     const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
-    const q = (v: number) => Math.max(-32768, Math.min(32767, Math.round(v * 200)));
-    // a place on the side: a along, t up, d behind the front
-    const at = (a: number, t: number, d: number) => {
-      const o = -d * sign;
-      if (up) c.pos.push(b.min.x + a, (sign > 0 ? b.max.y : b.min.y) + o, b.min.z + t);
-      else if (sx) c.pos.push((sign > 0 ? b.max.x : b.min.x) + o, b.min.y + t, b.min.z + a);
-      else c.pos.push(b.min.x + a, b.min.y + t, (sign > 0 ? b.max.z : b.min.z) + o);
-    };
     type P = [number, number, number];
+    // a place on the side: a along, t up, d behind the front
+    const at = ([a, t, d]: P): P => {
+      const o = -d * sign;
+      if (up) return [b.min.x + a, (sign > 0 ? b.max.y : b.min.y) + o, b.min.z + t];
+      return sx ? [(sign > 0 ? b.max.x : b.min.x) + o, b.min.y + t, b.min.z + a] : [b.min.x + a, b.min.y + t, (sign > 0 ? b.max.z : b.min.z) + o];
+    };
     const quad = (p: P[], n: P, uv: [number, number][], edge: [number, number], tone: number, free: number) => {
-      const base = c.pos.length / 3;
-      p.forEach(([a, t, d], i) => {
-        at(a, t, d);
-        c.nrm.push(...n);
-        c.uv.push(...uv[i]!);
-        c.col.push(tone, tone, tone);
-        const e = i === 0 || i === 1 ? 0 : edge[0], g = i === 0 || i === 3 ? 0 : edge[1];
-        c.edge.push(q(e), q(edge[0] - e), q(g), q(edge[1] - g));
-        c.face.push(q(foot + (up ? 0 : t)), free * 1000 + seed);
-        if (L) c.lm.push(slot ? (slot.x + (Math.min(w, Math.max(0, a)) / w) * slot.pw) / L.width : 0, slot ? (slot.y + (Math.min(h, Math.max(0, t)) / h) * slot.ph) / L.height : 0);
-      });
       // front side by the normal, whichever way the corners run
-      const v = (i: number, k: number) => c.pos[(base + i) * 3 + k]! - c.pos[base * 3 + k]!;
-      const x = v(1, 1) * v(2, 2) - v(1, 2) * v(2, 1), y = v(1, 2) * v(2, 0) - v(1, 0) * v(2, 2), z = v(1, 0) * v(2, 1) - v(1, 1) * v(2, 0);
-      if (x * n[0] + y * n[1] + z * n[2] < 0) c.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
-      else c.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+      const o = p.map(at), v = (i: number, k: number) => o[i]![k]! - o[0]![k]!;
+      const x = v(1, 1) * v(2, 2) - v(1, 2) * v(2, 1), y = v(1, 2) * v(2, 0) - v(1, 0) * v(2, 2), z = v(1, 0) * v(2, 1) - v(1, 1) * v(2, 0), front = x * n[0] + y * n[1] + z * n[2] < 0;
+      for (let k = 0; k < 4; k++) {
+        const i = front ? k : (4 - k) & 3, [a, t] = p[i]!, w3 = o[i]!, e = i === 0 || i === 1 ? 0 : edge[0], g = i === 0 || i === 3 ? 0 : edge[1];
+        c.corner(w3[0], w3[1], w3[2], n[0], n[1], n[2], uv[i]![0], uv[i]![1], tone, tone, tone);
+        c.wear(e, edge[0] - e, g, edge[1] - g, foot + (up ? 0 : t), free * 1000 + seed);
+        if (L && slot) c.light((slot.x + (Math.min(w, Math.max(0, a)) / w) * slot.pw) / L.width, (slot.y + (Math.min(h, Math.max(0, t)) / h) * slot.ph) / L.height);
+      }
+      c.quad();
     };
     const out: P = [sx ? sign : 0, up ? sign : 0, !up && !sx ? sign : 0];
     const dirA: P = sx ? [0, 0, 1] : [1, 0, 0], dirT: P = up ? [0, 0, 1] : [0, 1, 0];
@@ -613,25 +625,21 @@ export class MapRenderer {
     const W = 1024, H = 256;
     const out: Mesh[] = [];
     BRANDS.forEach((name, i) => {
-      const dt = new DynamicTexture('brand_' + i, { width: W, height: H }, this.scene, true);
-      const ctx = dt.getContext() as CanvasRenderingContext2D;
-      ctx.clearRect(0, 0, W, H);
-      // weathered white paint: no brighter than a white container, or it glows under a deck lamp
-      ctx.fillStyle = 'rgba(212,213,208,0.94)';
-      ctx.font = `bold ${i % 2 ? 132 : 148}px Arial Narrow, Arial, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(name, W / 2, H / 2 + 6);
-      // weathering: punch random holes in the paint
-      ctx.globalCompositeOperation = 'destination-out';
-      for (let k = 0; k < 900; k++) {
-        ctx.globalAlpha = Math.random() * 0.5;
-        ctx.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 7, 1 + Math.random() * 4);
-      }
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
+      const dt = pictures.draw(this.scene, 'brand_' + i, W, H, 'alpha', (ctx) => {
+        // weathered white paint: no brighter than a white container, or it glows under a deck lamp
+        ctx.fillStyle = 'rgba(212,213,208,0.94)';
+        ctx.font = `bold ${i % 2 ? 132 : 148}px Arial Narrow, Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(name, W / 2, H / 2 + 6);
+        // weathering: punch random holes in the paint
+        ctx.globalCompositeOperation = 'destination-out';
+        for (let k = 0; k < 900; k++) {
+          ctx.globalAlpha = Math.random() * 0.5;
+          ctx.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 7, 1 + Math.random() * 4);
+        }
+      });
       dt.hasAlpha = true;
-      dt.update();
       const m = new PBRMaterial('brandMat' + i, this.scene);
       m.albedoTexture = dt;
       m.useAlphaFromAlbedoTexture = true;
@@ -981,14 +989,15 @@ export class MapRenderer {
     this.char.dispose();
     this.flicker.length = 0;
     this.beams.length = 0;
-    this.parts.length = 0;
+    this.pages?.dispose();
+    this.pages = null;
     this.hidden.clear();
     this.propCasters.length = this.containerCasters.length = this.tubeSrc.length = 0;
   }
 }
 
 /** Top-down minimap image of the map (heights as brightness). */
-export function renderMinimap(map: MapDef, px = 512): { canvas: HTMLCanvasElement; scale: number; ox: number; oz: number } {
+export function renderMinimap(map: MapDef, px = 512): MapImage & { canvas: HTMLCanvasElement } {
   if (map.terrain) return renderIslandMap(map, px);
   const b = map.bounds;
   const w = b.max.x - b.min.x, d = b.max.z - b.min.z;

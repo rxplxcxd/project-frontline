@@ -26,6 +26,7 @@ import { worldPlugin } from './world/worldLight';
 import { carryLight, worldLight } from './world/worldLight';
 import { FACTIONS, hashString, PRONE_BOXES, rng, type FactionDef } from '@frontline/game-core';
 import { tintCopies, type Templates, type WeaponTemplate } from './assets';
+import { copyMaterial } from './copyMaterial';
 import { GEAR_MODEL } from './gearFx';
 import { limitLights } from './lightLimit';
 import { unseen } from './unseen';
@@ -507,7 +508,7 @@ export class CharacterRig {
     this.fk();
 
     [this.skinMat, this.kitMat] = unseen(scene, () => {
-      const skin = (src.skinMat?.clone(`skin_${id}`) as PBRMaterial | null) ?? new PBRMaterial(`skin_${id}`, scene), kit = new PBRMaterial(`kit_${id}`, scene);
+      const skin = (src.skinMat && copyMaterial(src.skinMat, `skin_${id}`)) ?? new PBRMaterial(`skin_${id}`, scene), kit = new PBRMaterial(`kit_${id}`, scene);
       skin.metallic = kit.metallic = 0;
       skin.roughness = 0.6;
       kit.roughness = 0.82;

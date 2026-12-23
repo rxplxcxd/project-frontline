@@ -1,7 +1,8 @@
-import { Color3, Constants, MeshBuilder, PBRMaterial, PointLight, Quaternion, Texture, Vector3, type InstancedMesh, type Mesh, type Scene } from './babylon';
+import { Color3, Constants, MeshBuilder, PBRMaterial, PointLight, Quaternion, Vector3, type InstancedMesh, type Mesh, type Scene } from './babylon';
 import type { CollisionWorld, MapBox, Refine } from '@frontline/game-core';
 import { HIDDEN_Y } from './assets';
 import type { Debris } from './debris';
+import type { FxPictures } from './fxPictures';
 import { layOver } from './layers';
 import { limitLights } from './lightLimit';
 import { CELL, FLAT, type PuffSystem } from './puffs';
@@ -35,12 +36,13 @@ export class Blasts {
   private scorches: InstancedMesh[] = [];
   private scorchIdx = 0;
 
-  constructor(scene: Scene, base: string, private q: QualityProfile, private world: CollisionWorld, private puffs: PuffSystem, private debris: Debris, private sparks: Sparks) {
+  constructor(scene: Scene, fx: FxPictures, private q: QualityProfile, private world: CollisionWorld, private puffs: PuffSystem, private debris: Debris, private sparks: Sparks) {
     this.light = new PointLight('blastLight', new Vector3(0, HIDDEN_Y, 0), scene);
     this.light.range = 26;
     this.light.intensity = 0;
     const m = new PBRMaterial('scorchMat', scene);
-    const t = new Texture(`${base}assets/fx/puffs.webp`, scene, false, true, Texture.TRILINEAR_SAMPLINGMODE);
+    // the same picture, seen through a window of its own
+    const t = fx.puffs.clone();
     // the star cell of the atlas; its brightness is how deep the burn is
     t.uScale = t.vScale = 0.25;
     t.uOffset = (CELL.star % 4) * 0.25;

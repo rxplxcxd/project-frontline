@@ -1,32 +1,38 @@
 import { Constants, Texture, Vector3, type Scene } from '../babylon';
 import type { MapDef } from '@frontline/game-core';
+import { FileLost, getFile, getUnpacked } from '../../core/files';
+import { pictures } from '../pictures/pictures';
 import { LIGHT_MAPS, layoutStamp } from './layout';
 import { PlaceLight } from './placeLight';
 import { lightFor, type SkyInfo } from './look';
 import { ProbeVolume, refreshWorldLight, worldLight } from './worldLight';
 
-/** `one`: a grey picture, kept as a single channel (a quarter of the memory). */
-const loadTexture = (scene: Scene, url: string, mips: boolean, one = false): Promise<Texture> =>
-  new Promise((res, rej) => {
-    const t: Texture = new Texture(url, scene, !mips, true, mips ? Texture.TRILINEAR_SAMPLINGMODE : Texture.BILINEAR_SAMPLINGMODE, () => res(t), (m) => {
-      t.dispose();
-      rej(new Error(`${url}: ${m ?? 'load failed'}`));
-    }, null, false, one ? Constants.TEXTUREFORMAT_R : undefined);
-    t.gammaSpace = false;
-    t.wrapU = t.wrapV = Texture.CLAMP_ADDRESSMODE;
+/**
+ * `small`: in a quarter of the memory; grey ones as a single channel, the others squeezed.
+ * `exact`: no texel may move, the walls' places in it are fixed.
+ */
+const loadTexture = async (scene: Scene, url: string, how: { exact?: boolean; small?: 'grey' | 'squeezed' } = {}): Promise<Texture> => {
+  const { texture: t, ready } = pictures.load(scene, url, how.small === 'squeezed' ? 'colour' : null, { exact: how.exact, format: how.small === 'grey' ? Constants.TEXTUREFORMAT_R : undefined });
+  t.gammaSpace = false;
+  t.wrapU = t.wrapV = Texture.CLAMP_ADDRESSMODE;
+  return ready.catch((e) => {
+    t.dispose();
+    throw e;
   });
+};
 
 async function pixels(url: string, width?: number): Promise<ImageData> {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url}: ${r.status}`);
-  const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const bmp = await createImageBitmap(await getFile(url), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const cv = document.createElement('canvas');
   cv.width = width ?? bmp.width;
   cv.height = Math.round((bmp.height * cv.width) / bmp.width);
   const ctx = cv.getContext('2d', { willReadFrequently: true })!;
   ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
   bmp.close();
-  return ctx.getImageData(0, 0, cv.width, cv.height);
+  const px = ctx.getImageData(0, 0, cv.width, cv.height);
+  // phones give the memory of a canvas back late, and only allow so much in all
+  cv.width = cv.height = 0;
+  return px;
 }
 
 /** Loads and swaps the baked light of a map's weather. */
@@ -37,11 +43,12 @@ export class LightAssets {
   private open: readonly number[] = [1, 1, 1];
   private noise: Promise<void> | null = null;
 
-  constructor(private scene: Scene, private base: string) {}
+  /** `sparing`: colours squeezed into blocks (phones). */
+  constructor(private scene: Scene, private base: string, private sparing: boolean) {}
 
   /** The shared noise picture (wear, dirt, puddles). */
   ensureNoise(): Promise<void> {
-    return (this.noise ??= loadTexture(this.scene, `${this.base}assets/textures/surface_noise.webp`, true)
+    return (this.noise ??= loadTexture(this.scene, `${this.base}assets/textures/surface_noise.webp`)
       .then((t) => {
         t.wrapU = t.wrapV = Texture.WRAP_ADDRESSMODE;
         t.anisotropicFilteringLevel = 2;
@@ -50,22 +57,26 @@ export class LightAssets {
       .catch((e) => console.warn('[light] surface noise unavailable, plain surfaces', e)));
   }
 
-  /** Resolves once the light of this sky is on; without a bake for it the sky lights everything evenly. */
+  /**
+   * Resolves once the light of this sky is on; without a bake for it the sky lights everything evenly.
+   * Fails, and leaves everything as it was, when the line breaks.
+   */
   async use(sky: SkyInfo, map: MapDef): Promise<void> {
     if (sky.id === this.current) return;
     this.current = sky.id;
     const info = lightFor(sky.id), T = map.terrain, w = worldLight;
     const dir = `${this.base}assets/light/${sky.id}`;
     const tex: (Texture | null)[] = [null, null, null, null];
+    const jobs: Promise<void>[] = [];
     let probes: ProbeVolume | null = null, place: PlaceLight | null = null;
     if (info) {
       try {
-        const load = (i: number, name: string, mips: boolean, one = false) => loadTexture(this.scene, `${dir}_${name}.webp`, mips, one).then((t) => void (tex[i] = t));
+        const load = (i: number, name: string, exact: boolean, grey = false) => loadTexture(this.scene, `${dir}_${name}.webp`, { exact, small: grey ? 'grey' : this.sparing ? 'squeezed' : undefined }).then((t) => void (tex[i] = t));
         // the sun's reach: for weak GPUs without shadow maps, and on terrain maps for the distance
-        const jobs: Promise<void>[] = [load(0, 'l', false)];
-        if (T || !w.shadows) jobs.push(load(1, 's', false, true));
+        jobs.push(load(0, 'l', true));
+        if (T || !w.shadows) jobs.push(load(1, 's', true, true));
         if (T) {
-          jobs.push(load(2, 'g', true), load(3, 'gs', true, true));
+          jobs.push(load(2, 'g', false), load(3, 'gs', false, true));
           const [r, g, gs] = await Promise.all([pixels(`${dir}_r.webp`), pixels(`${dir}_g.webp`, 1024), pixels(`${dir}_gs.webp`, 1024), ...jobs]);
           place = new PlaceLight(map, r, g, gs, { probe: info.probeRange, ground: info.groundRange ?? 1 }, sky.ambient);
         } else {
@@ -73,9 +84,15 @@ export class LightAssets {
           probes = new ProbeVolume(info.grid!, p.data, 4, p.width, info.probeRange);
         }
       } catch (e) {
-        console.warn('[light] baked light unavailable, sky light only', sky.id, e);
+        // the others may still be on their way
+        await Promise.allSettled(jobs);
         for (const t of tex) t?.dispose();
         tex.fill(null);
+        if (e instanceof FileLost && !e.final) {
+          if (this.current === sky.id) this.current = '';
+          throw e;
+        }
+        console.warn('[light] baked light unavailable, sky light only', sky.id, e);
       }
     }
     // a newer request overtook this one
@@ -87,6 +104,7 @@ export class LightAssets {
     this.probes = probes;
     this.open = sky.ambient;
     w.map = tex[0]!;
+    w.fit = pictures.fitOf(w.map);
     w.mapSun = tex[1]!;
     w.ground = tex[2]!;
     w.groundSun = tex[3]!;
@@ -99,6 +117,15 @@ export class LightAssets {
     w.grid = info?.grid ?? null;
     refreshWorldLight(this.scene);
     for (const t of old) t?.dispose();
+  }
+
+  /** Lets go of the light in use; the next `use` brings the new one. Nothing may be drawn in between. */
+  free(): void {
+    const w = worldLight;
+    for (const t of [w.map, w.mapSun, w.ground, w.groundSun, w.vol]) t?.dispose();
+    w.map = w.mapSun = w.ground = w.groundSun = w.vol = w.place = null;
+    this.probes = null;
+    this.current = '';
   }
 
   /** Mean light at a place, or null while nothing is baked. */
@@ -125,10 +152,7 @@ const AT = new Vector3();
 export async function loadFaceBits(base: string, map: MapDef): Promise<Uint8Array | undefined> {
   if (!map.terrain || !LIGHT_MAPS[map.id]) return undefined;
   try {
-    const r = await fetch(`${base}assets/light/${map.id}.faces.gz`);
-    if (!r.ok) throw new Error(String(r.status));
-    let b = new Uint8Array(await r.arrayBuffer());
-    if (b[0] === 0x1f && b[1] === 0x8b) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const b = await getUnpacked(`${base}assets/light/${map.id}.faces.gz`);
     if (new DataView(b.buffer).getUint32(0, true) !== layoutStamp(map)) throw new Error('made for another version of the map');
     return b.subarray(4);
   } catch (e) {

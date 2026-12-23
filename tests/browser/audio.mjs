@@ -14,7 +14,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { startPreview } from './preview.mjs';
+import { quietMouse, startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -37,6 +37,7 @@ try {
   for (const rate of [44100, 48000]) {
     const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
     const page = await ctx.newPage();
+    await quietMouse(page);
     const errors = [];
     const warnings = [];
     page.on('pageerror', (e) => errors.push(e.message));

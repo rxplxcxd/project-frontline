@@ -4,8 +4,9 @@
  */
 import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
 import { ReflectionProbe } from '@babylonjs/core/Probes/reflectionProbe';
-import { Color3, Color4, Constants, DirectionalLight, DynamicTexture, Engine, FreeCamera, ImageProcessingConfiguration, Mesh, MeshBuilder, Scene, StandardMaterial, Vector3, VertexBuffer, Viewport } from '../src/engine/babylon';
-import { LibLoader, LibMaterials } from '../src/engine/libAssets';
+import { Color3, Color4, Constants, DirectionalLight, DynamicTexture, Engine, FreeCamera, ImageProcessingConfiguration, Mesh, MeshBuilder, Scene, StandardMaterial, Vector3, Viewport } from '../src/engine/babylon';
+import { LibLoader, LibMaterials, MODEL, type LibPart } from '../src/engine/libAssets';
+import { dress } from '../src/engine/world/pages';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, antialias: true }, false);
@@ -40,7 +41,16 @@ hemi.groundColor = new Color3(0.35, 0.33, 0.3);
 const sun = new DirectionalLight('s', new Vector3(-0.5, -1, 0.65), scene);
 sun.intensity = 1.9;
 
-const loader = new LibLoader(scene, import.meta.env.BASE_URL, new LibMaterials(scene, import.meta.env.BASE_URL, { aniso: 4, maxLights: 2 }), { aniso: 4 });
+const mats = new LibMaterials(scene, import.meta.env.BASE_URL, { aniso: 4, maxLights: 2 }), loader = new LibLoader(scene, import.meta.env.BASE_URL, mats, { aniso: 4 });
+/** A part as a mesh of its own: flat models have none in the game, where they are only drawn merged. */
+function meshOf({ mesh, shape: s, cls }: LibPart): Mesh {
+  if (mesh) return mesh;
+  const m = new Mesh('flat', scene);
+  dress(m, s.painted ? MODEL : MODEL.without('color'), s.u8, s.n, s.min, s.max, s.idx);
+  m.hasVertexAlpha = false;
+  m.material = mats.get(cls!);
+  return m;
+}
 const VIEWS: [number, number][] = [[-0.65, 0.42], [2.3, 0.3], [0, 1.15]];
 const cams = VIEWS.map((_, i) => {
   const c = new FreeCamera('c' + i, Vector3.Zero(), scene);
@@ -63,25 +73,22 @@ async function show(id: string, lod = 0): Promise<{ png: string; tris: number; d
   if (m.variants.length > 1)
     for (const v of m.variants) {
       let lo = 1e9, hi = -1e9;
-      for (const p of v.lod0) {
-        p.mesh.refreshBoundingInfo();
-        const b = p.mesh.getBoundingInfo().boundingBox;
-        lo = Math.min(lo, b.minimum.x);
-        hi = Math.max(hi, b.maximum.x);
+      for (const { shape } of v.lod0) {
+        lo = Math.min(lo, shape.min.x);
+        hi = Math.max(hi, shape.max.x);
       }
       for (const p of [...v.lod0, ...v.lod1]) offs.set(p, at - lo);
       at += (hi - lo) * 1.08;
     }
   const min = new Vector3(1e9, 1e9, 1e9), max = new Vector3(-1e9, -1e9, -1e9);
-  for (const p of parts) {
-    p.mesh.setEnabled(true);
-    p.mesh.position.set(offs.get(p) ?? 0, 0, 0);
-    p.mesh.computeWorldMatrix(true);
-    p.mesh.refreshBoundingInfo();
-    const b = p.mesh.getBoundingInfo().boundingBox;
-    min.minimizeInPlace(b.minimumWorld);
-    max.maximizeInPlace(b.maximumWorld);
-  }
+  const shown = parts.map((p) => {
+    const mesh = meshOf(p), x = offs.get(p) ?? 0;
+    mesh.setEnabled(true);
+    mesh.position.set(x, 0, 0);
+    min.minimizeInPlaceFromFloats(p.shape.min.x + x, p.shape.min.y, p.shape.min.z);
+    max.maximizeInPlaceFromFloats(p.shape.max.x + x, p.shape.max.y, p.shape.max.z);
+    return mesh;
+  });
   const c = min.add(max).scale(0.5), r = Math.max(0.01, max.subtract(min).length() / 2);
   VIEWS.forEach(([yaw, pitch], i) => {
     const d = (r / Math.sin(0.25)) * 0.86;
@@ -94,17 +101,17 @@ async function show(id: string, lod = 0): Promise<{ png: string; tris: number; d
   scene.render();
   scene.render();
   const png = canvas.toDataURL('image/jpeg', 0.9);
-  for (const p of parts) p.mesh.setEnabled(false);
-  // models are looked at once: free the textures again
-  for (const v of m.variants) for (const p of [...v.lod0, ...v.lod1]) p.mesh.dispose(false, p.cls === null);
+  // models are looked at once: free them and their textures again
+  parts.forEach((p, i) => p.cls && shown[i]!.dispose());
+  loader.unload(id);
   return { png, tris: Math.round(m.triangles), draws: parts.length, dims: [max.x - min.x, max.y - min.y, max.z - min.z].map((v) => +v.toFixed(3)) };
 }
 /** Triangles whose winding agrees with their normals, per part (tools/debug/lib-winding.mjs). */
 async function winding(id: string): Promise<string[]> {
   const m = await loader.load(id);
   if (!m) return ['did not load'];
-  return m.variants.flatMap((v) => v.lod0).map(({ mesh, cls }) => {
-    const P = mesh.getVerticesData(VertexBuffer.PositionKind)!, N = mesh.getVerticesData(VertexBuffer.NormalKind)!, I = mesh.getIndices()!;
+  return m.variants.flatMap((v) => v.lod0).map(({ mesh, cls, shape }) => {
+    const { pos: P, nrm: N, idx: I } = shape.spread();
     let agree = 0, against = 0;
     for (let i = 0; i < I.length; i += 3) {
       const [a, b, c] = [I[i]! * 3, I[i + 1]! * 3, I[i + 2]! * 3] as [number, number, number];
@@ -113,7 +120,7 @@ async function winding(id: string): Promise<string[]> {
       if (Vector3.Dot(g, at(N, a).add(at(N, b)).add(at(N, c))) > 0) agree++;
       else against++;
     }
-    return `${cls ?? 'own'}: mesh side ${mesh.sideOrientation}, material side ${mesh.material?.sideOrientation}, culling ${mesh.material?.backFaceCulling}, winding along normal ${agree}, against ${against}`;
+    return `${cls ?? 'own'}: mesh side ${mesh?.sideOrientation}, material side ${mesh?.material?.sideOrientation}, culling ${mesh?.material?.backFaceCulling}, winding along normal ${agree}, against ${against}`;
   });
 }
 

@@ -8,19 +8,23 @@
    "Development phases", the maps in [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ## Next in line
-1. **Stage B**: the full screen on the iPhone is published (0.9.3). The island: squeezed textures (ASTC / BC7) are
-   being built in, then what the page holds while loading has to shrink (`node tools/look/memory.mjs
-   meridian_island`), then loading screen with retry and recovery after a crash.
+1. **Stage B** is published (0.9.3 full screen, 0.9.4 island and loading). If the owner's phone still falls over on the
+   island: the crash message names the step; more can be saved at the drawing targets (150 MB at full resolution),
+   the collision world (built twice, 4 MB each) and the break plan (16 MB).
 2. **Stage C and D**: one model of weapon handling; real hands and reloads; then both launchers and the charge.
 3. **Stage E to H**: sound, optics, maps, accounts. **Book nothing without the owner's approval.**
 
-Needs the owner: a look at the frame rate and the touch layout on real phones, and whether the bar at the bottom
-of the installed iPhone app is gone (close the app and open it again after the update).
+Needs the owner: whether the island loads and stays on the iPhone, whether the bar at the bottom of the installed
+app is gone (close the app and open it again after the update), frame rate and touch layout on real phones.
 
 ## Gotchas
 - After any run of `tools/materials`, `tools/sky`, `tools/light`, `tools/fx/bullets.py` or
   `tools/audio/bank.py`: `node tools/visual-manifest.mjs`, after other changed assets
   `node tools/manifest-sync.mjs`. Otherwise `assets.test.ts` fails.
+- After any change to a map: `node tools/look/cards.mjs <map>` (menu picture) and, if something solid of the island
+  changed, `npx tsx tools/nav/build.ts`, then `node tools/visual-manifest.mjs`. Unit tests name what is due.
+- Never `material.clone()`: use `copyMaterial()`. Load pictures through `pictures.load` / `loadTexture`, files
+  through `getFile` and models through `loadModel`, so that they are squeezed and asked for again.
 - Light is baked per map. Adding or removing a visible box changes the layout key; then
   `npx tsx tools/light/export.ts <map>` and a new bake are due (LIGHT_AND_MATERIALS.md).
 - Pictures of any place, weather and quality: `node tools/look/shots.mjs`; of something breaking:

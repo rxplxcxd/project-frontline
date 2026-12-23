@@ -3,10 +3,11 @@
  * the wall or pane they are in, so nothing hangs in the air when the part beside them has gone.
  */
 import { PLANE, type Thing } from '@frontline/game-core';
-import { DynamicTexture, Material, Mesh, PBRMaterial, Texture, Vector3, VertexData, type Scene } from '../babylon';
+import { Material, Mesh, PBRMaterial, Texture, Vector3, VertexData, type Scene } from '../babylon';
 import { layOver } from '../layers';
 import { limitLights } from '../lightLimit';
-import type { Chunk } from '../world/boxMesh';
+import { pictures } from '../pictures/pictures';
+import type { Corners } from '../world/boxMesh';
 import { rnd, type Soup } from './panel';
 import { frameOf } from './shell';
 
@@ -24,9 +25,15 @@ export type MarkKind = 'glass' | 'stone';
 
 const S = 1024;
 /** Four pictures: two of glass (rays from the hole, joined by broken rings), two of stone (a branching net with chips along it). */
-function crackAtlas(scene: Scene): DynamicTexture {
-  const t = new DynamicTexture('cracks', { width: S, height: S }, scene, true), g = t.getContext() as CanvasRenderingContext2D, H = S / 2;
-  g.clearRect(0, 0, S, S);
+function crackAtlas(scene: Scene): Texture {
+  const t = pictures.draw(scene, 'cracks', S, S, 'alpha', cracks);
+  t.hasAlpha = true;
+  t.wrapU = t.wrapV = Texture.CLAMP_ADDRESSMODE;
+  t.anisotropicFilteringLevel = 4;
+  return t;
+}
+function cracks(g: CanvasRenderingContext2D): void {
+  const H = S / 2;
   g.lineCap = g.lineJoin = 'round';
   for (let pic = 0; pic < 4; pic++) {
     const glass = pic < 2, mx = (pic & 1) * H + H / 2, my = (pic >> 1) * H + H / 2, m = H / 2;
@@ -103,12 +110,6 @@ function crackAtlas(scene: Scene): DynamicTexture {
     }
     g.restore();
   }
-  g.globalAlpha = 1;
-  t.hasAlpha = true;
-  t.update();
-  t.wrapU = t.wrapV = Texture.CLAMP_ADDRESSMODE;
-  t.anisotropicFilteringLevel = 4;
-  return t;
 }
 
 interface Shown {
@@ -122,10 +123,10 @@ type P5 = [x: number, y: number, u: number, v: number, w: number];
 export class Marks {
   private readonly all = new Map<number, Shown>();
   private mat: PBRMaterial | null = null;
-  private atlas: DynamicTexture | null = null;
+  private atlas: Texture | null = null;
 
   /** `cap`: parts with marks; `light` gives the vertices their light (terrain maps). */
-  constructor(private readonly scene: Scene, private readonly cap: number, private readonly root: Mesh['parent'], private readonly light: ((m: Mesh, c: Pick<Chunk, 'pos' | 'nrm'>) => void) | null) {}
+  constructor(private readonly scene: Scene, private readonly cap: number, private readonly root: Mesh['parent'], private readonly light: ((m: Mesh, c: Corners) => void) | null) {}
 
   /** Built while the map loads, not at the first shot. */
   prime(): Mesh {
@@ -228,7 +229,7 @@ export class Marks {
     v.uvs = uv;
     v.indices = idx;
     v.applyToMesh(m);
-    this.light?.(m, { pos, nrm: nor });
+    this.light?.(m, { n: pos.length / 3, pos: (i, k) => pos[i * 3 + k]!, nrm: (i, k) => nor[i * 3 + k]! });
     m.material = this.material();
     m.parent = this.root;
     m.isPickable = false;

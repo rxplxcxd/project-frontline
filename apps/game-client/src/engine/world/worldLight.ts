@@ -62,6 +62,8 @@ export const worldLight = {
   /** Whether the sun is drawn with shadow maps; otherwise the baked reach of the sun is used. */
   shadows: true,
   map: null as Texture | null,
+  /** Which part of `map` is the picture (pictures.ts, fitOf). */
+  fit: [1, 1] as [number, number],
   mapSun: null as Texture | null,
   mapRange: 4,
   vol: null as RawTexture3D | null,
@@ -90,7 +92,7 @@ export const worldLight = {
   lite: false,
 };
 
-const UNIFORMS = ['wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1'];
+const UNIFORMS = ['wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1', 'wlFit'];
 
 export interface SurfaceParams {
   spec: SurfaceSpec;
@@ -229,7 +231,10 @@ export class WorldPlugin extends MaterialPluginBase {
       e.setFloat4('wlVol2', 1 / g.nx, 1 / g.ny, 1 / (g.nz * 6), 0);
       e.setTexture('wlVol', w.vol);
     }
-    if (w.map) e.setTexture('wlMap', w.map);
+    if (w.map) {
+      e.setTexture('wlMap', w.map);
+      e.setFloat4('wlFit', w.fit[0], w.fit[1], 0, 0);
+    }
     if (w.mapSun) e.setTexture('wlMapSun', w.mapSun);
     if (w.noise) e.setTexture('wlNoise', w.noise);
     if (w.roof && w.wet > 0) {
@@ -342,7 +347,7 @@ float wlLum(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}
 varying vec4 vLm;
 #endif
 #ifdef WL_MAP
-uniform sampler2D wlMap;
+uniform sampler2D wlMap; uniform vec4 wlFit;
 #ifdef WL_MAPSUN
 uniform sampler2D wlMapSun;
 #endif
@@ -512,7 +517,7 @@ wlNg=wlG;
 #elif defined(WL_VOL)
   open=smoothstep(0.4,0.8,wlLum(wlCube(wlCell(vPositionW+vec3(0.0,0.6,0.0)),vec3(0.0,1.0,0.0)).rgb));
 #elif defined(WL_MAP)
-  { vec3 oc=texture2D(wlMap,vLm.xy).rgb; open=smoothstep(0.35,0.7,wlLum(oc*oc*oc)*wlSun.w); }
+  { vec3 oc=texture2D(wlMap,vLm.xy*wlFit.xy).rgb; open=smoothstep(0.35,0.7,wlLum(oc*oc*oc)*wlSun.w); }
 #ifdef WL_PLACE
   open*=wlOut;
 #endif
@@ -536,7 +541,7 @@ wlP=wlCell(vPositionW+wlG*0.55);
 { vec3 u=wlSide(wlP,2.0).rgb; wlOpen=mix(0.05,1.0,smoothstep(0.02,0.5,wlLum(u*u*u)*wlVol0.w)); }
 #endif
 #ifdef WL_MAP
-{ vec3 c=texture2D(wlMap,vLm.xy).rgb; wlAmb=c*c*c*wlSun.w; }
+{ vec3 c=texture2D(wlMap,vLm.xy*wlFit.xy).rgb; wlAmb=c*c*c*wlSun.w; }
 #ifdef WL_MAPSUN
 wlShade=texture2D(wlMapSun,vLm.xy).r;
 #ifdef WL_PLACE

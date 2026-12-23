@@ -2,6 +2,27 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.9.4 — The island fits into a phone (2026-12-23)
+
+- **Meridian Island needs about a third less memory in the page and less than half on the graphics card.** Phones
+  close a page that takes too much; that is the likely reason why the island crashed or never finished loading.
+  Measured as a phone: worst moment 1,494 -> about 1,000 MB, while playing 1,090 -> about 700 MB, textures
+  777 -> 230 MB. Pictures are squeezed for the graphics card while loading, walls, terrain and furniture share
+  large buffers, second copies are gone, and what can be worked out beforehand comes as a file. Looks the same;
+  lettering on containers is clearer.
+- **New loading screen:** plan and briefing of the map, real progress, "Cancel" at any moment (button, Escape).
+- **Trouble is said in plain words.** Files are asked for three times. If the connection breaks, there is a message with
+  "Try again" and "Back to menu" instead of a grey world. After a crash the game says at which step it happened
+  and offers lighter graphics or a small map. If the browser takes the graphics away (often after switching
+  apps on an iPhone), the game starts again by itself and keeps the match's score.
+- **Leak closed:** every change of map left copies of road, uniform and weapon textures behind.
+- **The horizon no longer stays tilted.** After an explosion next to a player who looked up or down, turning on the
+  spot showed the world up to 51 degrees askew until the next step, and for the rest of the match with
+  "Reduced" camera motion.
+- Menu on an upright phone is no longer cut off at the right; the island's picture fills its frame.
+- New tests: `npm run test:loading`, `npm run test:pictures`, unit tests for squeezed pictures, prepared
+  ways and map pictures.
+
 ## 0.9.3 — The whole display (2026-12-23)
 
 - **No dark bar at the bottom of the installed iPhone app.** iOS lays an app started from the home screen in

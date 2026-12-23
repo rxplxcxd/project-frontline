@@ -6,7 +6,8 @@ push to `main`). Offline vs bots works fully in the browser; online needs a runn
 ## What works today
 | Area | State |
 |---|---|
-| Boot & PWA | WebGL2 check, progress screen, installable PWA (manifest, icons, versioned service worker) that fills the whole display, ~4–5 s to menu in software rendering |
+| Boot & PWA | WebGL2 check, installable PWA (manifest, icons, versioned service worker) that fills the whole display; loading card with plan, briefing, real progress, cancel, plain messages, "Try again", help after a crash, restart after lost graphics |
+| Memory | the island as a phone: about 1.0 GB at the worst moment, 0.7 GB while playing, 230 MB of textures (budgets in TECHNICAL_ARCHITECTURE.md section 7) |
 | Menu | 3D lobby scene; Play (featured operation, modes, difficulty, bot count, mixed difficulty, online dialog), Gunsmith (weapons, stats, mastery, attachments with locks, camos, live 3D inspect), Operators (9 factions, lore, looks I–III, reputation), Challenges, Armory (credit shop, cosmetics only), Career (stats, medals, history), Settings (gameplay, controls, graphics, audio, accessibility, data) |
 | Maps | Blackwater (container freighter, 4 weather variants), Dead Freight (rail yard in a harbour, with cranes, halls and a city behind its fence), **Meridian Island** (7.8 km² Battle Royale island with furnished interiors: free roam offline, no BR rules yet — see MERIDIAN_ISLAND_MAP_BIBLE.md) |
 | Match | arena maps: TDM, FFA, Kill Confirmed, Domination, Bot Training; 6 weapons, 13 attachments; FPP/TPP; movement incl. slide, mantle and prone; melee; bots in 5 difficulties; medals, streaks, bounty, second wind; radio chatter; death screen; scoreboard; pause; end screen with animated progression |
@@ -21,7 +22,7 @@ push to `main`). Offline vs bots works fully in the browser; online needs a runn
 | Controls | touch (two independent fire buttons, Smart Aim-on-Fire, five editable layouts, presets for 2 to 5 fingers, layout editor with test mode), keyboard & mouse and controller rebinding with matching prompts, laptop touchpad profile — see CONTROLS.md |
 | Aiming | every weapon with every sight and muzzle device gives a free, centred view of the target (checked by a test over all combinations, three screen formats, three fields of view); lit marks along the line of fire in four colours; sniper scope with ranging marks |
 | Characters | skinned 65-bone operator, prone pose and crawl, melee strike, clip blending at real movement speed, aim twist, two-hand IK on every weapon, Havok ragdoll on the same skeleton |
-| Tests | 239 unit, 19 multiplayer, 28 browser smoke, 51 touch, 16 controls, 13 online, 11 audio, 20 island, 16 camera, 7 tracer, 7 weapon effect, 7 full screen, 11 brand checks; a walk through every place of both arenas with four pictures each (see TEST_REPORT.md) |
+| Tests | 264 unit, 19 multiplayer, 28 browser smoke, 51 touch, 16 controls, 14 online, 11 audio, 20 island, 19 camera, 7 tracer, 7 weapon effect, 7 full screen, 29 picture, 29 loading, 11 brand checks; a walk through every place of both arenas with four pictures each (see TEST_REPORT.md) |
 | CI/CD | GitHub Actions: typecheck → unit → multiplayer → build → Pages |
 
 ## What does not exist yet

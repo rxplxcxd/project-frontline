@@ -3,10 +3,10 @@
  * player unhurt and everybody else out of the way, so that tools can look around freely.
  * `window.__view` = {x, y, z, yaw, pitch} holds the player there; `window.__btn` = {fire: true, …}
  * presses buttons; `window.__run(on)` starts and stops drawing. `loaded(page)` is called when the
- * game has loaded, before the match begins.
+ * game has loaded, before the match begins. `pics` = off, astc or bc: how pictures lie on the graphics card.
  */
 import { createRequire } from 'node:module';
-import { startPreview } from '../../tests/browser/preview.mjs';
+import { quietMouse, startPreview } from '../../tests/browser/preview.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 
@@ -71,7 +71,7 @@ export async function again(page, { map, ...o }) {
   await page.evaluate(() => window.__run(false));
 }
 
-export async function openMap({ map, variant, quality = 'pc-high', port = 4170, app, size = [1280, 720], gun = false, ads = false, loaded = null }) {
+export async function openMap({ map, variant, quality = 'pc-high', port = 4170, app, size = [1280, 720], gun = false, ads = false, pics, loaded = null }) {
   const pv = await startPreview(port, app);
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const close = async () => {
@@ -80,13 +80,14 @@ export async function openMap({ map, variant, quality = 'pc-high', port = 4170, 
   };
   try {
     const page = await (await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 1 })).newPage();
+    await quietMouse(page);
     page.on('pageerror', (e) => console.log('page error:', e.message));
     page.on('console', (m) => /error|warning/.test(m.type()) && !/favicon|GPU stall/.test(m.text()) && console.log('console:', m.text().slice(0, 300)));
     await page.addInitScript(([map, quality]) => {
       localStorage.setItem('frontline.settings.v1', JSON.stringify({ map, quality, adaptive: false }));
       localStorage.setItem('frontline.profile.v2', JSON.stringify({ name: 'Look', tutorialDone: true }));
     }, [map, quality]);
-    await page.goto(`${pv.url}?assumeGpu=1`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${pv.url}?assumeGpu=1${pics ? `&pics=${pics}` : ''}`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__frontline?.startMatch, null, { timeout: 240000 });
     if (loaded) await loaded(page);
     await page.evaluate((map) => void window.__frontline.startMatch({ mode: 'tdm', difficulty: 'recruit', bots: 1, mixed: false, map }), map);

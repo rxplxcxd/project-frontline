@@ -30,8 +30,11 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   1.83 MB). Shaders load on demand. Further splitting (menu vs. match code, lazy post-processing)
   could cut the first load again. Havok WASM (2 MB) is fetched only when physics props/ragdolls
   are enabled (quality ≥ Low).
-- 🟠 **Meridian Island is too large for some phones.** Measured with the phone profile: 3.0 to 3.9 GB in the
-  page's process while loading, 1.3 to 1.5 GB after that, about 730 MB of textures. A phone may close the page.
+- 🟠 **Meridian Island on real phones is not proven yet.** With the phone profile it now takes 0.95 to 1.02 GB at the
+  worst moment and about 0.7 GB while playing (0.9.3: 1.49 and 1.09 GB), graphics memory 0.35 instead of 0.94 GB.
+  How much a certain iPhone allows is not published; the owner has to try it. If the page still falls over, the
+  next start names the step and offers lighter graphics. (An earlier note here spoke of 3 to 3.9 GB. That was the
+  test browser choking on mouse movements, not the game.)
 - 🟡 The full height of the installed iPhone app is tested with an emulated phone only; whether iOS paints the
   last 59 px has to be seen on a real one.
 - 🟡 WebGPU is not shipped. A hidden `graphicsApi` setting exists; the renderer is WebGL2 only.

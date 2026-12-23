@@ -8,7 +8,6 @@ import {
   DIFFICULTIES,
   DIFFICULTY_IDS,
   FACTIONS,
-  getMap,
   isAttachmentUnlocked,
   isCosmeticOwned,
   isWeaponUnlocked,
@@ -42,8 +41,6 @@ import { resetProfile, saveProfile, saveSettings, type HudPrefs, type QualityId,
 import { QUALITY, QUALITY_IDS } from '../engine/quality';
 import { MOTION_KEYS, MOTION_PRESETS, matchPreset, type MotionPreset, type MotionPrefs } from '../game/cameraMotion';
 import { buildControlsRows } from './controlsSettings';
-import { renderMinimap } from '../engine/mapRenderer';
-import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
 import type { MenuScene } from '../game/menuScene';
 import { clear, h, titleCase, toast } from './dom';
@@ -254,37 +251,10 @@ export class Menu {
       h('div', { class: 'play-cta' }, play, online, matchMedia('(pointer: coarse)').matches ? null : h('span', { class: 'fine' }, h('span', { class: 'kbd' }, 'Enter'))));
 
     const mapInfo = MAP_LIST.find((m) => m.id === this.mapId)!;
-    const mapDef = getMap(this.mapId);
-    // rasterised at the screen's pixel density (was 1x and looked soft on phones)
-    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
-    const mm = renderMinimap(mapDef, Math.round(512 * dpr));
-    const thumb = h('div', { class: 'thumb' });
-    const tc = document.createElement('canvas');
-    const TW = 520, TH = 150;
-    tc.width = Math.round(TW * dpr);
-    tc.height = Math.round(TH * dpr);
-    const ctx = tc.getContext('2d')!;
-    ctx.scale(dpr, dpr);
-    ctx.imageSmoothingQuality = 'high';
-    // minimaps are long along x (bow / west yard on the left): draw as-is, centred
-    const sc2 = Math.min((TW - 24) / mm.canvas.width, (TH - 20) / mm.canvas.height);
-    const dw = mm.canvas.width * sc2, dh = mm.canvas.height * sc2, dx = (TW - dw) / 2, dy = (TH - dh) / 2;
-    if (mapDef.terrain) {
-      // terrain maps read north-up, like the printed map: objectives marked, only the city named
-      ctx.save();
-      ctx.translate(0, dy * 2 + dh);
-      ctx.scale(1, -1);
-      ctx.drawImage(mm.canvas, dx, dy, dw, dh);
-      ctx.restore();
-      const k = sc2 * mm.scale;
-      const marked = { ...mapDef, pois: (mapDef.pois ?? []).filter((p) => p.objective || p.kind === 'city') };
-      drawLabels(ctx, marked, (x) => dx + (x - mm.ox) * k, (z) => dy + dh - (z - mm.oz) * k, 300, (p) => p.kind === 'city');
-    } else ctx.drawImage(mm.canvas, dx, dy, dw, dh);
-    thumb.appendChild(tc);
-    const variant = mapDef.variants[op.variant];
+    const thumb = h('div', { class: `thumb${mapInfo.large ? ' wide' : ''}` }, h('img', { src: `${import.meta.env.BASE_URL}assets/maps/${this.mapId}.webp`, alt: `Plan of ${titleCase(mapInfo.name)}`, width: '520', height: '150', draggable: 'false' }));
     const mapCard = h('div', { class: 'map-card' }, thumb, h('div', { class: 'info' },
-      h('div', { class: 'row' }, h('b', {}, titleCase(mapInfo.name)), h('span', { class: 'fine' }, variant?.name ?? op.variant)),
-      h('div', { class: 'fine' }, mapInfo.blurb ?? mapDef.lore)));
+      h('div', { class: 'row' }, h('b', {}, titleCase(mapInfo.name)), h('span', { class: 'fine' }, mapInfo.weathers?.[op.variant] ?? '')),
+      h('div', { class: 'fine' }, mapInfo.blurb ?? '')));
     const more = h('div', { class: 'map-pick' }, ...MAP_LIST.map((m) => m.available
       ? h('button', {
         class: `pick map-chip${m.id === this.mapId ? ' on' : ''}`,

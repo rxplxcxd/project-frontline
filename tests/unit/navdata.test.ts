@@ -6,7 +6,7 @@ describe('nav grid built outside the match', () => {
     const map = getMap('dead_freight');
     const world = buildCollision(map);
     const a = new NavGrid(world, map);
-    const b = new NavGrid(world, map, undefined, structuredClone(a.toData()));
+    const b = new NavGrid(world, map, undefined, structuredClone(a.data));
     const s = map.spawns.filter((p) => p.team === 0), t = map.spawns.filter((p) => p.team === 1);
     for (let i = 0; i < Math.min(s.length, t.length); i++) {
       const pa = a.findPath(a.nearest(s[i]!.pos), a.nearest(t[i]!.pos));
@@ -28,7 +28,7 @@ describe('nav grid built outside the match', () => {
     expect(process.cpuUsage(t0).user / 1000).toBeLessThan(1500);
     expect(m.navReady).toBe(false);
     const at = [...m.players.values()].map((p) => ({ ...p.move.pos }));
-    provideNav(map.id, new NavGrid(m.world, map).toData());
+    provideNav(map.id, new NavGrid(m.world, map).data);
     expect(m.navReady).toBe(true);
     for (let i = 0; i < 600; i++) m.step(1 / 60);
     const moved = [...m.players.values()].filter((p, i) => Math.hypot(p.move.pos.x - at[i]!.x, p.move.pos.z - at[i]!.z) > 5);

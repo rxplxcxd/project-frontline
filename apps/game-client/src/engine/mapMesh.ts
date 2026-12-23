@@ -10,3 +10,13 @@ export function mapMesh(name: string, scene: Scene): Mesh {
   m.cullingStrategy = Mesh.CULLINGSTRATEGY_STANDARD;
   return m;
 }
+
+/**
+ * Lets go of the second copy of a mesh's corners. The engine keeps one in ordinary memory next to the
+ * one in graphics memory, to rebuild it after a lost graphics context (we start again instead, see
+ * core/revive.ts) and for reading it back. Not for meshes whose corners are read or changed later.
+ */
+export function settle<T extends Mesh>(m: T): T {
+  m.geometry?.clearCachedData();
+  return m;
+}

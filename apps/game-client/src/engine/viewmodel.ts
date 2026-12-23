@@ -17,6 +17,7 @@ import {
 } from './babylon';
 import { ATTACHMENTS, WEAPONS, type GearId, type Loadout, type WeaponDef } from '@frontline/game-core';
 import type { BakedPart, Templates, WeaponTemplate } from './assets';
+import { copyMaterial } from './copyMaterial';
 import { GEAR_MODEL } from './gearFx';
 import { limitLights } from './lightLimit';
 import { SightGlass } from './optics';
@@ -333,7 +334,7 @@ export class Viewmodel {
     if (!src) return null;
     const hit = this.mats.get(src.name);
     if (hit) return hit;
-    const m = src.clone(src.name + '_vm') as Material;
+    const m = copyMaterial(src, src.name + '_vm');
     if (m instanceof PBRMaterial) {
       limitLights(m, 4);
       m.usePhysicalLightFalloff = false;

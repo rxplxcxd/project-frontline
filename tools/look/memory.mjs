@@ -109,7 +109,10 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const report = [];
 let lost = false;
 try {
-  const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +opt('dpr', 1) })).newPage();
+  // a phone has no mouse to catch: in a hidden browser a caught mouse reports movements without end, and a million of them wait to be cleaned up
+  const phone = quality.startsWith('mobile');
+  const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +opt('dpr', 1), hasTouch: phone, isMobile: phone })).newPage();
+  if (!phone) await page.addInitScript(() => { Element.prototype.requestPointerLock = () => Promise.reject(new Error('no mouse here')); });
   page.on('pageerror', (e) => console.log('page error:', e.message));
   page.on('crash', () => { lost = true; console.log('THE PAGE CRASHED'); });
   page.on('console', (m) => /error|warning/.test(m.type()) && !/favicon|GPU stall/.test(m.text()) && console.log('console:', m.text().slice(0, 240)));

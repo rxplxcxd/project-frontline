@@ -5,7 +5,7 @@
  */
 import { PLANE, type Aabb, type Box, type BreakPlan, type CollisionWorld, type MapBox, type MapDef, type PartBox, type Thing, type ThingState } from '@frontline/game-core';
 import type { MapRenderer } from '../mapRenderer';
-import { newChunk, pushFace, skinVertex, type Chunk, type FaceSkin } from '../world/boxMesh';
+import { Chunk, pushFace, skinVertex, type FaceSkin } from '../world/boxMesh';
 import { brokenLook, repeatOf } from './looks';
 import { breakPanel, rnd, rod, Soup, type PanelGeo } from './panel';
 
@@ -18,7 +18,7 @@ export class Bag {
   at(kind: PartKind, vis: string): Chunk {
     const k = `${kind}|${vis}`;
     let c = this.chunks.get(k);
-    if (!c) this.chunks.set(k, (c = newChunk(k, vis)));
+    if (!c) this.chunks.set(k, (c = new Chunk(k, vis)));
     return c;
   }
 }
@@ -59,7 +59,7 @@ export class Shell {
   /** Adds panel geometry. With a skin the picture comes from the place at depth `w` (null: from where the corner is). */
   private pour(s: Soup, c: Chunk, f: Frame, skin: FaceSkin | null, w: number | null): void {
     if (!s.corners) return;
-    const base = c.pos.length / 3, L = this.r.light, [iu, iv, iw] = f.i, p: V3 = [0, 0, 0], n: V3 = [0, 0, 0], a: V3 = [0, 0, 0], m = 1 / repeatOf(c.vis);
+    const base = c.n, L = this.r.light, [iu, iv, iw] = f.i, p: V3 = [0, 0, 0], n: V3 = [0, 0, 0], a: V3 = [0, 0, 0], m = 1 / repeatOf(c.vis);
     for (let i = 0; i < s.corners; i++) {
       p[iu] = f.o[iu] + s.pos[i * 3]!;
       p[iv] = f.o[iv] + s.pos[i * 3 + 1]!;
@@ -75,23 +75,16 @@ export class Shell {
           a[iw] = f.o[iw] + w;
         } else (a[0] = p[0]), (a[1] = p[1]), (a[2] = p[2]);
         skinVertex(c, skin, L, a[0], a[1], a[2], k, p, n);
-      } else {
-        c.pos.push(p[0], p[1], p[2]);
-        c.nrm.push(n[0], n[1], n[2]);
-        c.uv.push(s.at[i * 2]! * m, s.at[i * 2 + 1]! * m);
-        c.col.push(k, k, k);
-      }
-      c.min.minimizeInPlaceFromFloats(p[0], p[1], p[2]);
-      c.max.maximizeInPlaceFromFloats(p[0], p[1], p[2]);
+      } else c.corner(p[0], p[1], p[2], n[0], n[1], n[2], s.at[i * 2]! * m, s.at[i * 2 + 1]! * m, k, k, k);
     }
     // the side the normals point to is the front
-    const P = c.pos, N = c.nrm;
+    const e = (a: number, b: number, k: number) => c.pos(b, k) - c.pos(a, k);
     for (let t = 0; t < s.idx.length; t += 3) {
-      const i = (base + s.idx[t]!) * 3, j = (base + s.idx[t + 1]!) * 3, k = (base + s.idx[t + 2]!) * 3;
-      const ax = P[j]! - P[i]!, ay = P[j + 1]! - P[i + 1]!, az = P[j + 2]! - P[i + 2]!, bx = P[k]! - P[i]!, by = P[k + 1]! - P[i + 1]!, bz = P[k + 2]! - P[i + 2]!;
-      const d = (ay * bz - az * by) * (N[i]! + N[j]! + N[k]!) + (az * bx - ax * bz) * (N[i + 1]! + N[j + 1]! + N[k + 1]!) + (ax * by - ay * bx) * (N[i + 2]! + N[j + 2]! + N[k + 2]!);
-      if (d < 0) c.idx.push(i / 3, j / 3, k / 3);
-      else c.idx.push(i / 3, k / 3, j / 3);
+      const i = base + s.idx[t]!, j = base + s.idx[t + 1]!, k = base + s.idx[t + 2]!;
+      const ax = e(i, j, 0), ay = e(i, j, 1), az = e(i, j, 2), bx = e(i, k, 0), by = e(i, k, 1), bz = e(i, k, 2), look = (q: number) => c.nrm(i, q) + c.nrm(j, q) + c.nrm(k, q);
+      const d = (ay * bz - az * by) * look(0) + (az * bx - ax * bz) * look(1) + (ax * by - ay * bx) * look(2);
+      if (d < 0) c.idx!.push(i, j, k);
+      else c.idx!.push(i, k, j);
     }
   }
 

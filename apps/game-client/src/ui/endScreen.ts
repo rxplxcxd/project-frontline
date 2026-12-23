@@ -1,6 +1,6 @@
-import { applyMatch, FACTIONS, MEDALS, WEAPONS, xpForLevel, masteryXpForLevel, type PlayerState, type Profile, type ProgressReport, type Reward } from '@frontline/game-core';
+import { FACTIONS, MEDALS, WEAPONS, xpForLevel, masteryXpForLevel, type PlayerState, type Profile, type ProgressReport, type Reward } from '@frontline/game-core';
 import { audio } from '../audio/audio';
-import { saveProfile } from '../core/store';
+import { credit } from '../game/credit';
 import type { MatchSummary } from '../game/game';
 import { fmtTime, h, titleCase } from './dom';
 import { standings } from './hud/board';
@@ -31,20 +31,7 @@ export class EndScreen {
     private actions: { again: () => void; menu: () => void },
   ) {
     const s = summary.session, me = summary.me;
-    // Online results also feed the local profile (cosmetic progression only; see SECURITY.md).
-    const r = this.report = applyMatch(profile, {
-      mode: s.mode.id,
-      map: s.map.id,
-      operation: s.scenario.operation.id,
-      faction: me.faction,
-      won: summary.won,
-      draw: summary.draw,
-      stats: me.stats,
-      weaponKills: summary.weaponKills,
-      weaponXp: summary.weaponXp,
-      duration: summary.duration,
-    });
-    saveProfile(profile);
+    const r = this.report = credit(profile, summary);
 
     const ranking = s.ranking();
     const place = ranking.findIndex((p) => p.id === me.id) + 1;

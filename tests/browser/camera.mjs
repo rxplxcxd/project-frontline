@@ -1,6 +1,7 @@
 /**
  * Camera stability test on Meridian Island: walks, sprints and strafes up and down steep
- * slopes, climbs a staircase, drops off a ledge and slides. Every rendered frame records the
+ * slopes, climbs a staircase, drops off a ledge and slides; looks around on the spot after a blast
+ * and after coming back to life. Every rendered frame records the
  * camera's roll and the horizon tilt, read from the view's world-space right vector (so it
  * measures what is on screen, whatever Euler convention the code uses).
  *
@@ -10,7 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startPreview } from './preview.mjs';
+import { quietMouse, startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -30,12 +31,13 @@ const MOVE_TILT = 0.013;
 let preview = null;
 let url = process.env.URL;
 if (!url) {
-  preview = await startPreview(4187);
+  preview = await startPreview(4187, process.env.APP);
   url = preview.url;
 }
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
+await quietMouse(page);
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const shot = (name) => page.screenshot({ path: join(out, `camera-${name}.jpg`), type: 'jpeg', quality: 84 });
@@ -140,6 +142,34 @@ try {
   await sleep(2000);
   const preset = await page.evaluate(() => window.__frontline.game.settings.motionPreset);
   check('runs with the Realistic camera preset (strongest motion)', preset === 'realistic', preset);
+
+  // 0. on the spot, before the first step (and with reduced motion, where the roll is zero for good): the roll does not
+  // change any more once the blast is over, so a tilt it leaves behind stays
+  const still = { headBob: 0, moveSway: 0, landing: 0.2, inertia: 0, weaponSway: 0.35, shake: 0.2 };
+  for (const [name, motion] of [['before the first step', null], ['with reduced motion', still]]) {
+    await page.evaluate((motion) => {
+      const g = window.__frontline.game;
+      if (motion) (window.__motion = g.settings.motion), (g.settings.motion = motion), g.motion.reset();
+      g.pitch = 0.9;
+      g.trauma = 1;
+    }, motion);
+    await drive({}, 1500);
+    await page.evaluate(() => (window.__frontline.game.pitch = 0));
+    const after = await drive({}, 2500, 1.6);
+    check(`looking around after a blast ${name}: the horizon is level`, after.maxTilt < 1e-3, fmt(after));
+  }
+  const back = await page.evaluate(async () => {
+    const g = window.__frontline.game, m = g.session.match, until = async (f) => { for (let i = 0; i < 1200 && !f(); i++) await new Promise((r) => setTimeout(r, 50)); return f(); };
+    g.pitch = 0.6;
+    m.kill(g.me, null, 'frag', false, 0, false);
+    const died = !g.me.alive;
+    await until(() => m.time > g.me.deathTime + 1.6);
+    g.me.respawnAt = Math.min(g.me.respawnAt, m.time + 0.2);
+    return { died, alive: await until(() => g.me.alive) };
+  });
+  const fresh = await drive({}, 2500, 1.6);
+  check('looking around after coming back to life: the horizon is level', back.died && back.alive && fresh.maxTilt < 1e-3, `${JSON.stringify(back)}, ${fmt(fresh)}`);
+  await page.evaluate(() => (window.__frontline.game.settings.motion = window.__motion));
 
   // 1. steep ground: find the steepest walkable spot near the volcano rim
   const slope = await page.evaluate(() => {

@@ -3600,6 +3600,61 @@
       "bytes": 54814
     },
     {
+      "id": "map-blackwater",
+      "path": "apps/game-client/public/assets/maps/blackwater.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "7f6b468abe234a8448b06d9ddd78086fc48aa5bb5e6ea5cfdde4123a54ec5d68",
+      "bytes": 7932
+    },
+    {
+      "id": "map-dead-freight",
+      "path": "apps/game-client/public/assets/maps/dead_freight.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "4049fa787ec9b2d42f6136ea46e672357d15996a62275574734a60887f762818",
+      "bytes": 3952
+    },
+    {
+      "id": "map-meridian-island-plan",
+      "path": "apps/game-client/public/assets/maps/meridian_island.plan.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "3d5ef953842bf9607694075604d54c5bc16b0dd5a2ca2739cd46858ecdf5d7c4",
+      "bytes": 129030
+    },
+    {
+      "id": "map-meridian-island",
+      "path": "apps/game-client/public/assets/maps/meridian_island.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "58dddf3581088817d7fa6a0612ddd7f9efe4d0c3b298efe42000efb9f6d28c7f",
+      "bytes": 27784
+    },
+    {
+      "id": "nav-meridian-island",
+      "path": "apps/game-client/public/assets/nav/meridian_island.nav.gz",
+      "type": "navigation",
+      "origin": "project-original",
+      "generator": "tools/nav/build.ts: worked out from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "2e7df27eb65da8584775197d01d985b0af9088c6396659237a3ec21ad50590c9",
+      "bytes": 1202461
+    },
+    {
       "id": "light-bw_dawn_l-webp",
       "path": "apps/game-client/public/assets/light/bw_dawn_l.webp",
       "type": "light",

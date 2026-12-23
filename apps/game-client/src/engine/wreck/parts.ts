@@ -5,7 +5,8 @@
  */
 import type { CollisionWorld, Refine } from '@frontline/game-core';
 import { Mesh, PBRMaterial, Quaternion, Vector3, VertexBuffer, VertexData, type Material, type Scene } from '../babylon';
-import type { Geo, PieceSurface } from '../libraryRenderer';
+import type { Geo } from '../libAssets';
+import type { PieceSurface } from '../libraryRenderer';
 import { fly, type Flyer } from './fly';
 import { rnd } from './panel';
 

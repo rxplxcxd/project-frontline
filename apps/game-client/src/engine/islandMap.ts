@@ -1,4 +1,5 @@
 import { TMAT, type MapDef, type MapLine, type Poi } from '@frontline/game-core';
+import { getFile } from '../core/files';
 
 /** Flat map colours per terrain material (sRGB), in the style of an operational map. */
 const MAP_COL: [number, number, number][] = [];
@@ -28,7 +29,7 @@ const ROAD_STYLE: Record<string, { fill: string; casing: string; min: number; da
 };
 
 export interface MapImage {
-  canvas: HTMLCanvasElement;
+  canvas: HTMLCanvasElement | ImageBitmap;
   /** Pixels per metre. */
   scale: number;
   /** World x, z of the canvas origin (row = (z - oz) * scale, so north is down). */
@@ -41,9 +42,9 @@ export interface MapImage {
  * depth, buildings, roads and rail (place names: drawLabels). Same layout as the arena
  * minimaps (canvas y grows with world z) so the HUD can use it unchanged.
  */
-export function renderIslandMap(map: MapDef, px: number): MapImage {
+export function renderIslandMap(map: MapDef, px: number): MapImage & { canvas: HTMLCanvasElement } {
   const T = map.terrain!;
-  const sizeX = (T.nx - 1) * T.cell, sizeZ = (T.nz - 1) * T.cell;
+  const [sizeX, sizeZ] = size(map);
   const scale = px / Math.max(sizeX, sizeZ);
   const W = Math.ceil(sizeX * scale), H = Math.ceil(sizeZ * scale);
   const cv = document.createElement('canvas');
@@ -149,6 +150,19 @@ export function renderIslandMap(map: MapDef, px: number): MapImage {
   ctx.setLineDash([]);
 
   return { canvas: cv, scale, ox: T.x0, oz: T.z0 };
+}
+
+const size = ({ terrain: T }: MapDef): [number, number] => [(T!.nx - 1) * T!.cell, (T!.nz - 1) * T!.cell];
+
+/** The same from the file that ships with the game (tools/look/cards.mjs): drawing it takes a phone seconds. */
+export async function loadIslandMap(map: MapDef, base: string): Promise<MapImage> {
+  try {
+    const canvas = await createImageBitmap(await getFile(`${base}assets/maps/${map.id}.plan.webp`));
+    return { canvas, scale: Math.max(canvas.width, canvas.height) / Math.max(...size(map)), ox: map.terrain!.x0, oz: map.terrain!.z0 };
+  } catch (e) {
+    console.warn('[map] drawn here:', e);
+    return renderIslandMap(map, 1720);
+  }
 }
 
 /** Place names and objective markers, for a canvas the caller has already oriented north-up. */

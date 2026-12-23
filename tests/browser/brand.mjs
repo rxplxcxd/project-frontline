@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startPreview } from './preview.mjs';
+import { quietMouse, startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
@@ -41,6 +41,7 @@ const imgs = (page, sel) =>
 try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage();
+  await quietMouse(page);
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await sleep(300);
@@ -116,6 +117,7 @@ try {
   // phone (landscape)
   const phone = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 844, height: 390 } });
   const pp = await phone.newPage();
+  await quietMouse(pp);
   pp.on('pageerror', (e) => errors.push(e.message));
   await pp.goto(url, { waitUntil: 'domcontentloaded' });
   await sleep(300);

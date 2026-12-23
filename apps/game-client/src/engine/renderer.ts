@@ -3,6 +3,7 @@ import {
   Color3,
   Color4,
   DefaultRenderingPipeline,
+  Effect,
   Engine,
   FreeCamera,
   ImageProcessingConfiguration,
@@ -12,6 +13,8 @@ import {
 } from './babylon';
 import type { Settings } from '../core/store';
 import { onView, view } from '../core/viewport';
+import { hookModels } from './pictures/gltf';
+import { pictures } from './pictures/pictures';
 import { autoQuality, detectDevice, QUALITY, resolveDensity, type Density, type DeviceInfo, type QualityProfile } from './quality';
 
 export interface RenderStats {
@@ -33,6 +36,23 @@ export interface RenderStats {
   aniso: number;
 }
 
+/**
+ * A finished program keeps its two shaders, and those keep their text, until they are taken off it:
+ * the engine only marks them for deletion. On the large map that is 60 MB of text nobody reads again.
+ */
+function shedShaders(gl: WebGL2RenderingContext): void {
+  const attach = gl.attachShader.bind(gl), drop = gl.deleteShader.bind(gl), home = new WeakMap<WebGLShader, WebGLProgram>();
+  gl.attachShader = (p, s) => {
+    home.set(s, p);
+    attach(p, s);
+  };
+  gl.deleteShader = (s) => {
+    const p = s && home.get(s);
+    if (p) gl.detachShader(p, s!);
+    drop(s);
+  };
+}
+
 export class Renderer {
   readonly engine: Engine;
   readonly scene: Scene;
@@ -52,7 +72,10 @@ export class Renderer {
   autoProfile = false;
   onQualityChange: ((q: QualityProfile) => void) | null = null;
 
-  constructor(readonly canvas: HTMLCanvasElement, settings: Settings) {
+  /** `easy`: one step below the graphics that were chosen. */
+  constructor(readonly canvas: HTMLCanvasElement, settings: Settings, easy = false) {
+    // shader sources are only needed until they are compiled; kept, they take 80 MB on the large map
+    Effect.AutomaticallyClearCodeCache = true;
     this.engine = new Engine(canvas, false, {
       stencil: true,
       powerPreference: 'high-performance',
@@ -62,12 +85,19 @@ export class Renderer {
       // AA happens on the post-process target (MSAA or FXAA), so the backbuffer needs none.
       antialias: false,
       failIfMajorPerformanceCaveat: false,
+      // the engine would keep a second copy of every buffer and picture to build them again after the
+      // phone has taken the graphics memory away; the game starts over instead (main.ts)
+      doNotHandleContextLost: true,
     }, false);
     const gl = (this.engine as unknown as { _gl: WebGL2RenderingContext })._gl;
+    shedShaders(gl);
     this.device = detectDevice(gl);
+    pictures.start(gl);
+    hookModels();
     this.autoProfile = settings.quality === 'auto';
     const qid = settings.quality === 'auto' ? autoQuality(this.device) : settings.quality;
     this.quality = QUALITY[qid] ?? QUALITY['pc-performance'];
+    if (easy && this.quality.fallback) this.quality = QUALITY[this.quality.fallback];
     this.userScale = settings.renderScale;
     this.applyScaling(true);
     this.engine.enableOfflineSupport = false;
@@ -96,6 +126,9 @@ export class Renderer {
 
     const cam = new FreeCamera('cam', new Vector3(0, 8, -30), scene);
     cam.inputs.clear();
+    // otherwise the engine only learns which way is up when the roll changes: a blast while looking down, and the
+    // horizon stayed tilted for whoever then turned on the spot
+    cam.updateUpVectorFromRotation = true;
     cam.minZ = 0.04;
     cam.maxZ = this.quality.viewDistance + 800;
     cam.fovMode = Camera.FOVMODE_HORIZONTAL_FIXED;
