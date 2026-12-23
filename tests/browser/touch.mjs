@@ -95,6 +95,29 @@ const state = () =>
     return { pos: { ...me.move.pos }, yaw: me.yaw, stance: me.move.stance, shots: me.stats.shots, mag: w.mag, reloading: w.reloading, alive: me.alive, paused: g.isPaused };
   });
 
+/**
+ * Puts the player where nothing stands in the way, `ahead` metres in front and 4 behind: the start points are
+ * drawn by lot, and some of them face a wall.
+ */
+const openPlace = (ahead = 14) =>
+  page.evaluate((ahead) => {
+    const G = window.__frontline.game, W = G.session.world, p = G.me.move.pos, v = G.me.move.vel;
+    const free = (x, y, z) => !W.overlaps(x - 0.6, y + 0.15, z - 0.6, x + 0.6, y + 1.9, z + 0.6) && W.overlaps(x - 0.2, y - 0.25, z - 0.2, x + 0.2, y - 0.02, z + 0.2);
+    for (const { pos: s } of G.session.map.spawns)
+      for (let k = 0; k < 16; k++) {
+        const yaw = (k * Math.PI) / 8, dx = Math.sin(yaw), dz = Math.cos(yaw);
+        let ok = true;
+        for (let d = -4; ok && d <= ahead; d += 0.5) ok = free(s.x + dx * d, s.y, s.z + dz * d);
+        if (!ok) continue;
+        Object.assign(p, { x: s.x, y: s.y + 0.02, z: s.z });
+        v.x = v.y = v.z = 0;
+        G.yaw = yaw;
+        G.pitch = 0;
+        return true;
+      }
+    return false;
+  }, ahead);
+
 try {
   const t0 = Date.now();
   await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -271,6 +294,8 @@ try {
   check('rotate hint only while the phone is upright', portraitHint && !landscapeHint, JSON.stringify({ portraitHint, landscapeHint }));
 
   // move stick: put a thumb down on the left half and push up
+  check('the map has a place with room to walk', await openPlace());
+  await play(300);
   const s0 = await state();
   const stick = { x: W * 0.18, y: H * 0.72 };
   await down(1, stick.x, stick.y);
@@ -370,20 +395,23 @@ try {
   check('weapon cards show the weapon, its name, fire mode and ammo, and switch weapons', pills.length === 2 && pills[0].on && !pills[1].on && pills.every((x) => x.pic && /\d/.test(x.t)) && /KV-7/.test(pills[0].t) && /AUTO/i.test(pills[0].t) && sw2 && sw1, JSON.stringify(pills));
   // prone: toggle down, crawl, toggle up
   await waitT(() => window.__frontline.game.me.alive, null, 8000);
+  await openPlace();
   await tapBtn('.touch .tbtn[data-id="prone"]');
   const proneOn = await waitT(() => window.__frontline.game.me.move.stance === 3, null, 2000);
-  const pz0 = (await state()).pos;
+  const crawled = () => g(() => ({ ...window.__frontline.game.me.move.pos, t: window.__frontline.game.session.time }));
+  const pz0 = await crawled();
   await down(1, stick.x, stick.y);
   await move(1, stick.x, stick.y - 50);
   await play(1500);
+  const pz1 = await crawled();
   await up(1);
-  const pz1 = (await state()).pos;
-  const crawl = Math.hypot(pz1.x - pz0.x, pz1.z - pz0.z);
+  // metres per second of the match
+  const crawl = Math.hypot(pz1.x - pz0.x, pz1.z - pz0.z) / (pz1.t - pz0.t);
   const proneLit = await g(() => document.querySelector('.touch .tbtn[data-id="prone"]').classList.contains('on'));
   await shot('t04b-prone');
   await tapBtn('.touch .tbtn[data-id="prone"]');
   const proneOff = await waitT(() => window.__frontline.game.me.move.stance === 0, null, 2000);
-  check('prone button: lie down, crawl slowly, stand back up', proneOn && proneLit && crawl > 0.3 && crawl < 2.5 && proneOff, JSON.stringify({ proneOn, proneLit, crawl: crawl.toFixed(2), proneOff }));
+  check('prone button: lie down, crawl slowly, stand back up', proneOn && proneLit && crawl > 0.4 && crawl < 1.8 && proneOff, JSON.stringify({ proneOn, proneLit, crawl: crawl.toFixed(2), proneOff }));
   // left fire button: fires on its own, together with the right one, and with its own mode
   const ready = () => waitT(() => { const m = window.__frontline.game.me; return m.alive && !m.weapons[m.current].reloading && m.weapons[m.current].mag > 5; }, null, 9000);
   await ready();
@@ -448,6 +476,7 @@ try {
   check('context (USE) button hidden when nothing to use is near', ctxHidden === true, String(ctxHidden));
   // five fingers at once: move, look, fire, aim and jump
   await waitT(() => window.__frontline.game.me.alive && !window.__frontline.game.me.weapons[window.__frontline.game.me.current].reloading, null, 8000);
+  await openPlace();
   const f0 = await state();
   const pf = await centre('.touch .tbtn.fire');
   const pa = await centre('.touch .tbtn[data-id="ads"]');
@@ -549,6 +578,8 @@ try {
       const g = window.__frontline.game, c = window.__frontline.stage.renderer.camera, p = g.me.move.pos;
       return { mode: g.perspective, back: Math.hypot(c.position.x - p.x, c.position.z - p.z), w: g.session.world.overlaps(c.position.x - 0.05, c.position.y - 0.05, c.position.z - 0.05, c.position.x + 0.05, c.position.y + 0.05, c.position.z + 0.05) };
     });
+  await openPlace();
+  await play(300);
   const v0 = await view();
   await tapBtn('.touch .tbtn[data-id="perspective"]');
   await play(1500);

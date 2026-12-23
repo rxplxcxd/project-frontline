@@ -1,7 +1,7 @@
 import { audio } from '../audio/audio';
 import type { Settings } from '../core/store';
+import { onView, view } from '../core/viewport';
 import { STICK_DEFAULT } from '../game/controls';
-import { readInsets } from '../game/input';
 import { h } from './dom';
 import { Hud } from './hud';
 import { sampleHud } from './hud/sample';
@@ -145,7 +145,7 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
   const close = () => {
     overlay.remove();
     document.documentElement.classList.remove('te-open');
-    removeEventListener('resize', onResize);
+    offView();
     onClose?.();
   };
   // one compact bar on top; the inspector and the "more" card float on the half of the screen
@@ -246,10 +246,10 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
   }
 
   // ------------------------------------------------------------------ geometry
-  let ins: Insets = readInsets();
+  let ins: Insets = view.ins;
   let rects = new Map<string, BtnRect>();
-  const vw = () => innerWidth;
-  const vh = () => innerHeight;
+  const vw = () => view.w;
+  const vh = () => view.h;
 
   function hitButton(x: number, y: number): string | null {
     for (const [id, r] of rects) {
@@ -566,11 +566,10 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
     return el;
   }
 
-  const onResize = () => {
-    ins = readInsets();
+  const offView = onView(() => {
+    ins = view.ins;
     layout();
-  };
-  addEventListener('resize', onResize);
+  });
   overlay.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (testing) setTesting(false);

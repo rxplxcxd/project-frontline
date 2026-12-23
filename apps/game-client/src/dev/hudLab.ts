@@ -7,6 +7,7 @@
 import { newGear, newProfile, WEAPONS, type GearState, type PlayerState, type WeaponState } from '@frontline/game-core';
 import '../styles.css';
 import { defaultSettings } from '../core/store';
+import { watchView } from '../core/viewport';
 import { Input } from '../game/input';
 import { Hud, itemIcon, type HudFrame } from '../ui/hud';
 import { weaponInfo } from '../ui/hud/cards';
@@ -32,6 +33,7 @@ st.touchLabels = q.has('labels');
 if (q.get('preset')) st.touchLayouts[0] = presetSlot(q.get('preset') as PresetId, 'x');
 document.documentElement.style.setProperty('--hud-scale', String(st.hudScale));
 document.body.classList.toggle('cb', q.has('cb'));
+watchView();
 
 const NAMES = ['Mara Voss', 'T. Okafor', 'Reyes', 'Lindqvist', 'Hale', 'IronGull52', 'Dockrat', 'Sable', 'Kowalczyk', 'Vane', 'N. Petrov', 'Quill'];
 let seed = 7;

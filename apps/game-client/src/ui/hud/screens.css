@@ -105,7 +105,7 @@ html[data-ui="DEATH_SCREEN"] .hud :is(.bl, .br, .compass, .mid, .radio, .ctx-pro
 .toast.gold { border-image-source: var(--fr-on); }
 @keyframes toast { from { opacity: 0; transform: translateY(-10px); } }
 .modal-back { position: absolute; inset: 0; display: grid; place-items: center; z-index: 40; background: rgba(4, 6, 8, .68); animation: d-in .15s; }
-.modal { width: min(520px, 92vw); max-height: 94vh; overflow: hidden auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; border-image-source: var(--fr-solid); animation: e-box .2s var(--ease); }
+.modal { width: min(520px, 92vw); max-height: calc(var(--vh, 1vh) * 94); overflow: hidden auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; border-image-source: var(--fr-solid); animation: e-box .2s var(--ease); }
 .modal h3 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0; text-transform: none; } .modal h3::before { content: ''; display: inline-block; width: 5px; height: .72em; margin-right: 10px; background: var(--h-accent); transform: skewX(var(--h-slant)); }
 
 @media (max-height: 520px) { .p-act { grid-template-columns: 1fr 1fr; } .p-act .btn { padding: 0 4px; } }

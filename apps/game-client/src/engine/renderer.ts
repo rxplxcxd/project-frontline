@@ -11,6 +11,7 @@ import {
   Vector3,
 } from './babylon';
 import type { Settings } from '../core/store';
+import { onView, view } from '../core/viewport';
 import { autoQuality, detectDevice, QUALITY, resolveDensity, type Density, type DeviceInfo, type QualityProfile } from './quality';
 
 export interface RenderStats {
@@ -105,15 +106,15 @@ export class Renderer {
     scene.setRenderingAutoClearDepthStencil(1, true, true, false);
     this.buildPipeline();
     // CSS size changes (rotation, address bar, split view) change the ideal density.
-    window.addEventListener('resize', () => this.applyScaling(true));
+    onView(() => this.applyScaling(true));
   }
 
   /** Re-resolves the target density for the current CSS size and DPR and applies it. */
   applyScaling(resetCurrent = false): void {
     const c = this.canvas;
     this.density = resolveDensity(this.quality, {
-      cssWidth: c.clientWidth || window.innerWidth,
-      cssHeight: c.clientHeight || window.innerHeight,
+      cssWidth: c.clientWidth || view.w,
+      cssHeight: c.clientHeight || view.h,
       dpr: window.devicePixelRatio || 1,
       software: this.device.software,
       userScale: this.userScale,
@@ -248,13 +249,13 @@ export class Renderer {
     const c = this.canvas;
     const dpr = window.devicePixelRatio || 1;
     const renderW = e.getRenderWidth();
-    const cssW = c.clientWidth || window.innerWidth;
+    const cssW = c.clientWidth || view.w;
     return {
       api: e.isWebGPU ? 'WebGPU' : `WebGL${e.webGLVersion}`,
       gpu: this.device.renderer,
       profile: this.quality.label + (this.autoProfile ? ' (auto)' : ''),
       cssW,
-      cssH: c.clientHeight || window.innerHeight,
+      cssH: c.clientHeight || view.h,
       renderW,
       renderH: e.getRenderHeight(),
       dpr,

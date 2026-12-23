@@ -8,12 +8,14 @@
    "Development phases", the maps in [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ## Next in line
-1. **Stage B**: measure what the island costs in memory (`node tools/look/memory.mjs meridian_island`), find
-   why phones close it, load it in parts, loading screen with retry and recovery after a crash.
+1. **Stage B**: the full screen on the iPhone is published (0.9.3). The island: squeezed textures (ASTC / BC7) are
+   being built in, then what the page holds while loading has to shrink (`node tools/look/memory.mjs
+   meridian_island`), then loading screen with retry and recovery after a crash.
 2. **Stage C and D**: one model of weapon handling; real hands and reloads; then both launchers and the charge.
 3. **Stage E to H**: sound, optics, maps, accounts. **Book nothing without the owner's approval.**
 
-Needs the owner: a look at the frame rate and the touch layout on real phones.
+Needs the owner: a look at the frame rate and the touch layout on real phones, and whether the bar at the bottom
+of the installed iPhone app is gone (close the app and open it again after the update).
 
 ## Gotchas
 - After any run of `tools/materials`, `tools/sky`, `tools/light`, `tools/fx/bullets.py` or

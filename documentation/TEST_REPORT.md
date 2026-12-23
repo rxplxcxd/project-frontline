@@ -18,6 +18,23 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-23 (0.9.3: the whole display on the iPhone)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 239 / 239 in 21 files, 19 / 19 |
+| `node tests/browser/viewport.mjs` (new: a home-screen app that is given 371 of 430 points, turned, with a keyboard, in the browser, on a desktop) | ✅ 7 / 7: the game, the menu and every layer reach the lower edge; buttons lie where they are touched; nothing changes in a browser tab |
+| smoke, touch, controls | ✅ 28 / 28 (424 s), 51 / 51, 16 / 16 |
+| tracers, weaponfx, brand, island, audio | ✅ 7 / 7, 7 / 7, 11 / 11, 20 / 20, 11 / 11 |
+| camera, online | ✅ 16 / 16 (355 s), 13 / 13 (359 s), each alone on the machine. Before that both had failed while memory measurements ran beside them (camera 15 / 16: no picture fell into the slide; online: joining took longer than the 30 s limit) |
+| Menu and HUD pictures at 932 x 430, 667 x 375 and 1600 x 900 | ✅ looked at |
+
+Two tests judged by seconds what depends on the match's own clock, which runs slower than real time below
+10 pictures a second: smoke now walks until the match has moved on 1.2 s, touch judges crawling by its speed.
+
+Not measured: a real iPhone. The size iOS reports to an installed app was taken from the owner's screenshot
+(371 of 430 points) and from WebKit's bug reports 336512 and 313800.
+
 ## Run of 2026-12-23 (0.9.2: a clear view through every sight)
 
 | Check | Result |

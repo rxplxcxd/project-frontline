@@ -1,5 +1,6 @@
 import { CARRY, MED_IDS, MEDS, THROW_IDS, THROWS, type GearId } from '@frontline/game-core';
 import type { Settings } from '../core/store';
+import { onView, view } from '../core/viewport';
 import { activeSlot, buildFace, buttonRect, TOUCH_BUTTONS, type ButtonFace, type TouchButtonDef, type TouchLayoutSlot } from '../ui/touchLayout';
 import { h } from '../ui/dom';
 import { itemIcon, type HudItems, type WeaponInfo } from '../ui/hud';
@@ -405,10 +406,10 @@ export class Input {
       el.appendChild(b);
     });
     const r = anchor.getBoundingClientRect();
-    el.style.bottom = `${innerHeight - r.top + 6}px`;
-    const ins = readInsets();
+    el.style.bottom = `${view.h - r.top + 6}px`;
+    const ins = view.ins;
     const mid = r.left + r.width / 2;
-    el.style.left = `${Math.max(ins.l + 6, Math.min(innerWidth - ins.r - 164, mid - 79))}px`;
+    el.style.left = `${Math.max(ins.l + 6, Math.min(view.w - ins.r - 164, mid - 79))}px`;
     this.touchUi?.appendChild(el);
     this.tray = el;
     this.trayFor = kind;
@@ -455,8 +456,7 @@ export class Input {
     this.knobEl = knob;
     this.lockEl = lock;
     this.placeStick();
-    const ins = readInsets();
-    const vw = innerWidth, vh = innerHeight;
+    const ins = view.ins, vw = view.w, vh = view.h;
     for (const def of TOUCH_BUTTONS) {
       const c = this.slot.btn[def.id];
       if (!c?.on) continue;
@@ -578,28 +578,30 @@ export class Input {
   private canvasTouchBound = false;
   private bindCanvasTouch(): void {
     this.canvasTouchBound = true;
+    // turned round, or the browser found out late how big the screen is
+    onView(() => this.relayoutTouch());
     const area = this.canvas;
     area.addEventListener('touchstart', (e) => {
       this.noteTouch();
       if (!this.enabled || !this.touchActive) return;
       if (this.tray) this.closeTray();
       const s = this.slot?.stick;
-      const ins = readInsets();
+      const ins = view.ins;
       for (const t of Array.from(e.changedTouches)) {
         let grab = false;
         if (this.stickId === null && s) {
-          if (s.mode === 'fixed') grab = Math.hypot(t.clientX - (s.x + ins.l), t.clientY - (innerHeight - ins.b - s.y)) < s.size * 0.75;
-          else grab = t.clientX < innerWidth * 0.42;
+          if (s.mode === 'fixed') grab = Math.hypot(t.clientX - (s.x + ins.l), t.clientY - (view.h - ins.b - s.y)) < s.size * 0.75;
+          else grab = t.clientX < view.w * 0.42;
         }
         if (grab && s) {
           this.stickId = t.identifier;
           this.sprintLocked = false;
-          if (s.mode === 'fixed') this.stickStart = { x: s.x + ins.l, y: innerHeight - ins.b - s.y };
+          if (s.mode === 'fixed') this.stickStart = { x: s.x + ins.l, y: view.h - ins.b - s.y };
           else {
             this.stickStart = { x: t.clientX, y: t.clientY };
             const el = this.stickEl!;
             el.style.left = `${t.clientX - s.size / 2}px`;
-            el.style.bottom = `${innerHeight - t.clientY - s.size / 2}px`;
+            el.style.bottom = `${view.h - t.clientY - s.size / 2}px`;
           }
           this.stickEl?.classList.add('active');
           this.updateStick(t.clientX, t.clientY);
@@ -913,20 +915,4 @@ export class Input {
     this.sprintLocked = false;
     this.touchUi?.querySelectorAll('.tbtn.on').forEach((el) => el.classList.remove('on'));
   }
-}
-
-let insetProbe: HTMLElement | null = null;
-/**
- * Safe-area insets (notch, Dynamic Island, rounded corners, home indicator) in CSS px. Custom
- * properties are not resolved by getComputedStyle, so a hidden element padded by them is measured.
- */
-export function readInsets(): { t: number; r: number; b: number; l: number } {
-  if (!insetProbe) {
-    insetProbe = document.createElement('div');
-    insetProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);';
-    document.body.appendChild(insetProbe);
-  }
-  const cs = getComputedStyle(insetProbe);
-  const v = (n: string) => parseFloat(n) || 0;
-  return { t: v(cs.paddingTop), r: v(cs.paddingRight), b: v(cs.paddingBottom), l: v(cs.paddingLeft) };
 }

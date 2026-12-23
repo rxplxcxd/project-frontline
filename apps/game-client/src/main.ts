@@ -2,6 +2,7 @@ import './styles.css';
 import { availableMapId, FACTIONS, getMap, getOperation, MAP_LIST, selectScenario, type OperationDef, type Profile } from '@frontline/game-core';
 import { audio } from './audio/audio';
 import { loadProfile, loadSettings, saveSettings, type Settings } from './core/store';
+import { watchView } from './core/viewport';
 import { autoQuality, QUALITY } from './engine/quality';
 import { Stage } from './engine/stage';
 import { Game, weatherFor, type MatchSummary } from './game/game';
@@ -44,6 +45,7 @@ let still = false;
 let starting = false;
 let renderOverlay: RenderOverlay | null = null;
 
+watchView();
 applyBodySettings(settings);
 
 function progress(f: number, label: string): void {

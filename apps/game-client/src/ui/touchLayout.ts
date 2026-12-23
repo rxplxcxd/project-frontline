@@ -1,8 +1,11 @@
+import type { Insets } from '../core/viewport';
 import type { Settings } from '../core/store';
 import { STICK_DEFAULT, type StickConf } from '../game/controls';
 import { h } from './dom';
 import { icon } from './icons';
 import { ItemFace, WeaponCard } from './hud/cards';
+
+export type { Insets };
 
 /**
  * Touch control layout. One table of buttons with default places, five saved layouts with
@@ -228,12 +231,6 @@ export function activeSlot(st: Pick<Settings, 'touchLayouts' | 'touchSlot'>): To
   return slots[clamp(st.touchSlot | 0, 0, LAYOUT_SLOTS - 1)]!;
 }
 
-export interface Insets {
-  t: number;
-  r: number;
-  b: number;
-  l: number;
-}
 export const NO_INSETS: Insets = { t: 0, r: 0, b: 0, l: 0 };
 
 /** Screen rectangle of a button (CSS px from the top-left corner). */

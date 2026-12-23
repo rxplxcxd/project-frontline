@@ -45,16 +45,23 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
+  /* one hundredth of the picture; core/viewport.ts writes the measured size (an iPhone app from the home screen is told a wrong one) */
+  --vw: 1vw;
+  --vh: 1vh;
+  --vmin: 1vmin;
 }
 body.cb { --friend: #4aa8ff; --enemy: #ffa31a; }
 * { box-sizing: border-box; }
 html, body {
-  margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+  margin: 0; height: var(--app-h, 100%); overflow: hidden; background: #000; color: var(--text);
   font-family: var(--font); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
   touch-action: none; overscroll-behavior: none;
 }
-#render { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
-#ui { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+/* the whole screen, also where `fixed; inset: 0` ends too early */
+#render, #ui, .boot, .touch-editor { position: absolute; left: 0; top: 0; width: var(--app-w, 100%); height: var(--app-h, 100%); }
+@media (display-mode: standalone), (display-mode: fullscreen) { html, body, #render, #ui, .boot { height: var(--app-h, 100vh); } }
+#render { display: block; outline: none; touch-action: none; }
+#ui { pointer-events: none; z-index: 2; }
 /* zero-specificity default so overlays (.hud, .touch, .toasts ...) can opt out with a plain class rule */
 :where(#ui > *) { pointer-events: auto; }
 #ui .passthru { pointer-events: none; }
@@ -62,7 +69,7 @@ button { font-family: inherit; }
 .h-cond { text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; font-stretch: condensed; }
 
 /* ------------------------------------------------------------------ boot */
-.boot { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, #16222f 0%, #070a0e 70%); transition: opacity .6s; }
+.boot { z-index: 50; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, #16222f 0%, #070a0e 70%); transition: opacity .6s; }
 .boot.hide { opacity: 0; pointer-events: none; }
 .boot-inner { width: min(560px, 86vw); text-align: center; }
 .boot-banner { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 427; margin: 0 auto -4px; }
@@ -71,7 +78,7 @@ button { font-family: inherit; }
 .boot-bar { height: 4px; background: rgba(214, 224, 234, .13); overflow: hidden; transform: skewX(var(--h-slant)); }
 .boot-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
 .boot-status { margin-top: 12px; font-size: 12px; color: var(--text-dim); min-height: 1.4em; }
-.boot-error { color: var(--danger); white-space: pre-wrap; text-align: left; font-family: var(--mono); font-size: 11px; max-height: 40vh; overflow: auto; }
+.boot-error { color: var(--danger); white-space: pre-wrap; text-align: left; font-family: var(--mono); font-size: 11px; max-height: calc(var(--vh) * 40); overflow: auto; }
 
 /* ------------------------------------------------------------------ generic widgets */
 .btn { appearance: none; border: 1px solid transparent; border-image: var(--fr) 8 fill / 8px; background: none; color: var(--text); padding: 10px 18px;  font-size: 14px; font-weight: 600; letter-spacing: .01em;  cursor: pointer; transition: background .15s, border-color .15s, transform .08s, box-shadow .15s; }
@@ -159,7 +166,7 @@ select option { background: #111923; }
 .click-to-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px 22px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
 
 /* touch layout editor: the real HUD and buttons over the game (ui/hud/*.css); here only its own tools */
-.touch-editor { position: fixed; inset: 0; z-index: 60; background: rgba(4,7,10,.12); touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+.touch-editor { z-index: 60; background: rgba(4,7,10,.12); touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
 .touch-editor.te-scene { background: #10151b url('/ui/scene.webp') center / cover no-repeat; }
 .te-open #ui > *:not(.touch-editor) { visibility: hidden; }
 .touch-editor .te-stage { position: absolute; inset: 0; pointer-events: auto; }
@@ -192,7 +199,7 @@ select option { background: #111923; }
 .touch-editor .te-name, .touch-editor .te-preset { height: 44px; min-width: 0; padding: 0 8px; border: 1px solid var(--h-line); background: rgba(4, 6, 8, .5); color: var(--h-text); font: 600 14px var(--hf); }
 .touch-editor .te-preset { width: 112px; }
 .touch-editor .te-preset option { background: #10161e; }
-.touch-editor .te-card { position: absolute; top: calc(92px + var(--safe-t)); width: 252px; max-height: calc(100vh - 100px - var(--safe-t) - var(--safe-b)); overflow: auto; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 10px; border: 1px solid transparent; border-image: var(--fr-solid) 8 fill / 8px; z-index: 5; touch-action: pan-y; animation: fadein .15s; }
+.touch-editor .te-card { position: absolute; top: calc(92px + var(--safe-t)); width: 252px; max-height: calc(var(--vh) * 100 - 100px - var(--safe-t) - var(--safe-b)); overflow: auto; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 10px; border: 1px solid transparent; border-image: var(--fr-solid) 8 fill / 8px; z-index: 5; touch-action: pan-y; animation: fadein .15s; }
 .touch-editor .te-cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .touch-editor .te-x { all: unset; cursor: pointer; width: 36px; height: 36px; display: grid; place-items: center; color: var(--h-dim); }
 .touch-editor .te-selname { display: inline-flex; gap: 6px; align-items: center; font: 700 16px var(--hf); color: #ffb27c; }
@@ -233,11 +240,11 @@ select option { background: #111923; }
 .reduce-motion * { animation-duration: .01s !important; transition-duration: .01s !important; }
 
 /* map switch card */
-.deploying { position: absolute; inset: 0; z-index: 45; display: grid; place-content: end start; justify-items: start; gap: 6px; padding: 0 calc(5vw + var(--safe-r)) calc(6vh + 12px + var(--safe-b)) calc(5vw + var(--safe-l)); background: linear-gradient(0deg, rgba(6, 8, 10, .97), rgba(6, 8, 10, .8) 60%, rgba(6, 8, 10, .9)); animation: fadein .25s; transition: opacity .28s; }
+.deploying { position: absolute; inset: 0; z-index: 45; display: grid; place-content: end start; justify-items: start; gap: 6px; padding: 0 calc(5vw + var(--safe-r)) calc(var(--vh) * 6 + 12px + var(--safe-b)) calc(5vw + var(--safe-l)); background: linear-gradient(0deg, rgba(6, 8, 10, .97), rgba(6, 8, 10, .8) 60%, rgba(6, 8, 10, .9)); animation: fadein .25s; transition: opacity .28s; }
 .deploying.gone { opacity: 0; pointer-events: none; }
 .deploying b { font-size: clamp(30px, 6vw, 72px); line-height: 1; font-weight: 700; }
 .deploying b::before { content: ''; display: inline-block; width: .16em; height: .72em; margin-right: .3em; background: var(--accent); transform: skewX(var(--h-slant)); }
-.deploying .deploy-mark { position: absolute; right: calc(5vw + var(--safe-r)); top: calc(6vh + var(--safe-t)); width: min(240px, 34vw); height: auto; aspect-ratio: 640 / 119; }
+.deploying .deploy-mark { position: absolute; right: calc(5vw + var(--safe-r)); top: calc(var(--vh) * 6 + var(--safe-t)); width: min(240px, 34vw); height: auto; aspect-ratio: 640 / 119; }
 .deploying span { color: var(--h-dim); font-size: clamp(14px, 1.3vw, 19px); }
 .deploying .bar { width: min(560px, 80vw); height: 4px; margin-top: 12px; }
 .deploying .bar i { transition: width .2s; }

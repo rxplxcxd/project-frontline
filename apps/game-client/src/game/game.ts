@@ -30,6 +30,7 @@ import {
 } from '@frontline/game-core';
 import { audio } from '../audio/audio';
 import type { Settings } from '../core/store';
+import { view } from '../core/viewport';
 import { CharacterRig, type JointName } from '../engine/characters';
 import { renderMinimap } from '../engine/mapRenderer';
 import { drawLabels } from '../engine/islandMap';
@@ -1244,7 +1245,7 @@ export class Game {
     const blips: MinimapBlip[] = [];
     const eng = this.stage.renderer.engine;
     const vw = eng.getRenderWidth(), vh = eng.getRenderHeight();
-    const sx = window.innerWidth / vw, sy = window.innerHeight / vh;
+    const sx = view.w / vw, sy = view.h / vh;
     const transform = cam.getTransformationMatrix();
     const vp = new Viewport(0, 0, vw, vh);
     const project = (p: Vector3): { x: number; y: number } | null => {

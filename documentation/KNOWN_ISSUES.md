@@ -30,6 +30,10 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   1.83 MB). Shaders load on demand. Further splitting (menu vs. match code, lazy post-processing)
   could cut the first load again. Havok WASM (2 MB) is fetched only when physics props/ragdolls
   are enabled (quality ≥ Low).
+- 🟠 **Meridian Island is too large for some phones.** Measured with the phone profile: 3.0 to 3.9 GB in the
+  page's process while loading, 1.3 to 1.5 GB after that, about 730 MB of textures. A phone may close the page.
+- 🟡 The full height of the installed iPhone app is tested with an emulated phone only; whether iOS paints the
+  last 59 px has to be seen on a real one.
 - 🟡 WebGPU is not shipped. A hidden `graphicsApi` setting exists; the renderer is WebGL2 only.
 - 🟡 Below 10 FPS the client simulates at most 6 steps per frame, so a very slow device runs
   its own player in slow motion (consistent with the server, never faster).

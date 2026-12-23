@@ -2,6 +2,16 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.9.3 — The whole display (2026-12-23)
+
+- **No dark bar at the bottom of the installed iPhone app.** iOS lays an app started from the home screen in
+  landscape out one status bar (54 to 62 px) too short. Picture, HUD, touch buttons and menus now take their size
+  from one measured place (`core/viewport.ts`), which gives the full height in exactly this case and changes
+  nothing in a browser, on Android, on an iPad window or on a computer. Turning the device, the keyboard and
+  coming back to the app are followed.
+- New browser test with an emulated iPhone app (`npm run test:viewport`), new unit test for the sizes.
+- `tools/look/memory.mjs`: memory of a map (page, graphics card, by kind) from the menu to the match and back.
+
 ## 0.9.2 — A clear view through every sight (2026-12-23)
 
 - **Aiming works with every weapon and every attachment.** Behind a red dot the folded iron sight stood in the

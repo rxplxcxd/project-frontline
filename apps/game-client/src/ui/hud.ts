@@ -1,6 +1,7 @@
 import { MEDS, PLATE, THROWS, WEAPONS, type GearUse, type PlayerState, type ThrowId, type WeaponState } from '@frontline/game-core';
 import './hud/tokens.css';
 import './hud/hud.css';
+import { view } from '../core/viewport';
 import { clear, h, setText } from './dom';
 import { icon } from './icons';
 import { BigMap } from './hud/bigmap';
@@ -286,7 +287,7 @@ export class Hud {
     const alive = !!me?.alive;
     this.readColors(dt);
     // crosshair
-    const gap = Math.max(3, (Math.tan(f.spread) / Math.tan(f.fov / 2)) * (window.innerWidth / 2));
+    const gap = Math.max(3, (Math.tan(f.spread) / Math.tan(f.fov / 2)) * (view.w / 2));
     const hands = !!me?.gear?.use || !!me?.gear?.ready;
     const xhVis = f.ads < 0.6 && !f.sprinting && alive && !me?.gear?.use;
     this.xh.style.opacity = xhVis ? '1' : '0';

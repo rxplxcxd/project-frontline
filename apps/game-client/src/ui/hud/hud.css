@@ -1,7 +1,7 @@
 /* Combat HUD. Sizes are written for an 844 x 390 phone and scaled by --u, so every part keeps its
  * proportions from a small phone to a 4K monitor. Tokens: tokens.css. */
 :root {
-  --u: calc(max(clamp(.88px, .1185vw, 1px), min(.148vh, .11vw, 2.2px)) * var(--hud-scale, 1));
+  --u: calc(max(clamp(.88px, var(--vw, 1vw) * .1185, 1px), min(var(--vh, 1vh) * .148, var(--vw, 1vw) * .11, 2.2px)) * var(--hud-scale, 1));
 }
 .hud {
   position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
@@ -23,9 +23,9 @@
 .hud .whiteout { opacity: 0; background: #f7f9fb; }
 .hud .scope {
   position: absolute; inset: 0; opacity: 0; transition: opacity .08s;
-  background: radial-gradient(circle at center, transparent 0, transparent 38vmin, rgba(0, 0, 0, .3) 41vmin, rgba(0, 0, 0, .78) 42.6vmin, rgba(0, 0, 0, .97) 43.4vmin);
+  background: radial-gradient(circle at center, transparent 0, transparent calc(var(--vmin, 1vmin) * 38), rgba(0, 0, 0, .3) calc(var(--vmin, 1vmin) * 41), rgba(0, 0, 0, .78) calc(var(--vmin, 1vmin) * 42.6), rgba(0, 0, 0, .97) calc(var(--vmin, 1vmin) * 43.4));
 }
-.hud .scope svg { position: absolute; left: 50%; top: 50%; width: 87vmin; height: 87vmin; margin: -43.5vmin; }
+.hud .scope svg { position: absolute; left: 50%; top: 50%; width: calc(var(--vmin, 1vmin) * 87); height: calc(var(--vmin, 1vmin) * 87); margin: calc(var(--vmin, 1vmin) * -43.5); }
 .hud .scope path { fill: none; stroke: rgba(4, 5, 6, .94); stroke-width: 1.3px; vector-effect: non-scaling-stroke; }
 .hud .scope path.e { stroke: rgba(255, 255, 255, .26); stroke-width: 3.1px; }
 .hud .scope path.p { stroke-width: 1.9; vector-effect: none; }

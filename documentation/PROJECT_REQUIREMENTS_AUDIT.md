@@ -31,11 +31,11 @@ Order of work: stages A to H of the directive of 2026-12-23 first, then the phas
 ### Stage B: stability
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| B1 | The large map loads reliably; crash cause found by measuring, not guessed | **In progress** | loading path read, measuring tool `tools/look/memory.mjs` | measurements, cause, fix |
+| B1 | The large map loads reliably; crash cause found by measuring, not guessed | **In progress** | measured with `tools/look/memory.mjs`: 3 to 3.9 GB while loading, 1.3 to 1.5 GB after it, 730 MB of textures | fix, measuring again, the owner's phone |
 | B2 | Loading in parts: streaming, chunks, unloading, detail levels, budgets per platform | **In progress** | furniture is streamed (`libraryRenderer.ts`), far parts are hidden | everything else is built at once |
 | B3 | Loading screen: real progress, errors in plain words, retry, time limits, no early start | **In progress** | briefing card with real steps, returns to the menu on failure | retry, reasons, recovery after a crash |
 | B4 | Tests: first load, spawning, long ways, long sessions, back to the menu, loading again and again | **Not started** | – | all |
-| B5 | The whole display is used, no bar at the bottom of the installed app, safe areas, turning the device | **In progress** | cause found (iOS lays the page out one status bar too short), one measured size for everything (`core/viewport.ts`) | tests, publishing, a look on the owner's iPhone |
+| B5 | The whole display is used, no bar at the bottom of the installed app, safe areas, turning the device | **Awaiting verification** | version 0.9.3: cause found (iOS lays the page out one status bar too short), one measured size for everything (`core/viewport.ts`), `viewport.test.ts`, `tests/browser/viewport.mjs` | a look on the owner's iPhone |
 
 ### Stage C: weapon handling
 | # | Requirement | Status | Evidence | Open |

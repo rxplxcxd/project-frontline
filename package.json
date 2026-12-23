@@ -26,7 +26,8 @@
     "test:tracers": "node tests/browser/tracers.mjs",
     "test:brand": "node tests/browser/brand.mjs",
     "test:camera": "node tests/browser/camera.mjs",
-    "test:weaponfx": "node tests/browser/weaponfx.mjs"
+    "test:weaponfx": "node tests/browser/weaponfx.mjs",
+    "test:viewport": "node tests/browser/viewport.mjs"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

@@ -105,8 +105,9 @@ try {
   await shot('10-match-spawn');
 
   // input: walk forward + fire (keyboard works without pointer lock; mouse fire needs lock, so use the session input path)
+  // by the clock of the match: in software rendering a frame can take a second
   await page.keyboard.down('KeyW');
-  await sleep(4000);
+  await page.waitForFunction((t) => window.__frontline.game.session.time > t, (await page.evaluate(() => window.__frontline.game.session.time)) + 1.2, { timeout: 90000 });
   await page.keyboard.up('KeyW');
   const m1 = await page.evaluate(() => ({ ...window.__frontline.game.me.move.pos }));
   const walked = Math.hypot(m1.x - m0.pos.x, m1.z - m0.pos.z);
@@ -152,7 +153,8 @@ try {
     const m = window.__frontline.game.session.match;
     m.timeLimit = m.time + 0.5;
   });
-  await page.waitForSelector('.endscreen', { timeout: 60000 });
+  // 3.7 s of the match, a tenth of a second per frame at most
+  await page.waitForSelector('.endscreen', { timeout: 240000 });
   await sleep(3500);
   await shot('13-endscreen');
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('frontline.profile.v2')).stats.matches);
