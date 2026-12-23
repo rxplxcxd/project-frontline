@@ -10,6 +10,7 @@ export function applyHudPrefs(st: Settings, hud?: Hud | null): void {
   css.setProperty('--mm-op', String(p.mapOpacity));
   css.setProperty('--dmg-op', String(p.damage));
   css.setProperty('--xh-color', st.crosshair);
+  css.setProperty('--reticle', st.reticle);
   if (!hud) return;
   hud.minimap.prefs = { rotate: p.mapRotate, zoom: p.mapZoom };
   hud.hits.prefs = { marker: p.marker };

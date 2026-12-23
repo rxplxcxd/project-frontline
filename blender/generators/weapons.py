@@ -1,7 +1,9 @@
 """
 Weapon + attachment generator. Every weapon is modelled from parametric parts:
-receiver, barrel, handguard, stock, grip, magazine, sights. Outputs one GLB per weapon
-and per attachment into apps/game-client/public/assets/weapons/.
+receiver, barrel, handguard, stock, grip, magazine. Outputs one GLB per weapon and per grip,
+laser and magazine into apps/game-client/public/assets/weapons/. Sights and muzzle devices are
+in blender/generators/kit.py; the weapons only say where these stand. `tip` is the muzzle device a weapon
+comes with, taken off when another one is mounted.
 
 Run: python blender/generators/weapons.py   (uses the bpy module)
 """
@@ -29,31 +31,20 @@ def materials(accent="#3a3d36"):
     }
 
 
-def rail(name, y0, y1, z, m, parent, width=0.022):
-    """Picatinny-style rail with teeth."""
-    parts = [fl.box(name + "_base", (width, abs(y1 - y0), 0.008), (0, (y0 + y1) / 2, z), m["metal"], bevel=0.001, parent=parent)]
+def rail(name, y0, y1, z, m, parent, width=0.022, base=0.008, tooth=0.005):
+    """Picatinny-style rail with teeth; `z` is the middle of its base."""
+    parts = [fl.box(name + "_base", (width, abs(y1 - y0), base), (0, (y0 + y1) / 2, z), m["metal"], bevel=0.001, parent=parent)]
     n = int(abs(y1 - y0) / 0.01)
     for i in range(n):
         y = min(y0, y1) + 0.005 + i * 0.01
-        parts.append(fl.box(f"{name}_t{i}", (width + 0.004, 0.005, 0.005), (0, y, z + 0.006), m["metal"], parent=parent))
+        parts.append(fl.box(f"{name}_t{i}", (width + 0.004, 0.005, tooth), (0, y, z + base / 2 + tooth / 2 - 0.0005), m["metal"], parent=parent))
     return fl.join(parts, name)
 
 
-def iron_sights(m, parent, z, rear_y, front_y):
-    rs = fl.join([
-        fl.box("rs_base", (0.024, 0.018, 0.012), (0, rear_y, z + 0.006), m["metal"], bevel=0.002, parent=parent),
-        fl.box("rs_ear_l", (0.004, 0.01, 0.018), (0.008, rear_y, z + 0.02), m["metal"], parent=parent),
-        fl.box("rs_ear_r", (0.004, 0.01, 0.018), (-0.008, rear_y, z + 0.02), m["metal"], parent=parent),
-    ], "rear_sight")
-    fs = fl.join([
-        fl.box("fs_base", (0.02, 0.016, 0.014), (0, front_y, z + 0.007), m["metal"], bevel=0.002, parent=parent),
-        fl.box("fs_post", (0.003, 0.004, 0.016), (0, front_y, z + 0.022), m["metal"], parent=parent),
-        fl.box("fs_wing_l", (0.003, 0.012, 0.02), (0.009, front_y, z + 0.02), m["metal"], parent=parent),
-        fl.box("fs_wing_r", (0.003, 0.012, 0.02), (-0.009, front_y, z + 0.02), m["metal"], parent=parent),
-    ], "front_sight")
-    fl.empty("sight", (0, rear_y + 0.02, z + 0.027), parent)
-    fl.empty("sight_front", (0, front_y, z + 0.027), parent)
-    return rs, fs
+def iron_mounts(parent, rear, front):
+    """Where the weapon's own sights stand: (y, z) of their feet. The sights are parts of the kit; both feet have to put them on one level."""
+    fl.empty("iron_rear", (0, *rear), parent)
+    fl.empty("iron_front", (0, *front), parent)
 
 
 def magazine(name, m, parent, loc, length, depth=0.06, width=0.026, curve=0.0, mat_key="body"):
@@ -71,7 +62,7 @@ def magazine(name, m, parent, loc, length, depth=0.06, width=0.026, curve=0.0, m
 
 # Built from licensed source models by blender/importers/*.py instead (see blender/vendor/*/SOURCE.md).
 # Set FRONTLINE_PROCEDURAL_ALL=1 to regenerate the old procedural stand-ins anyway.
-VENDOR_BUILT = set() if os.environ.get("FRONTLINE_PROCEDURAL_ALL") else {"w_kv7", "a_ranger", "a_vgrip", "a_suppressor"}
+VENDOR_BUILT = set() if os.environ.get("FRONTLINE_PROCEDURAL_ALL") else {"w_kv7", "a_vgrip"}
 
 
 def finish(root, name, extras):
@@ -108,7 +99,7 @@ def kv7():
     # barrel + gas block + muzzle device
     fl.cyl("barrel", 0.0085, 0.26, (0, -0.52, 0.015), m["metal"], parent=root)
     fl.box("gasblock", (0.02, 0.022, 0.024), (0, -0.42, 0.02), m["metal"], bevel=0.003, parent=root)
-    fl.cyl("muzzle_dev", 0.012, 0.055, (0, -0.665, 0.015), m["metal"], verts=8, parent=root)
+    fl.cyl("tip", 0.012, 0.055, (0, -0.665, 0.015), m["metal"], verts=8, parent=root)
     fl.empty("muzzle", (0, -0.695, 0.015), root)
     fl.empty("muzzle_mount", (0, -0.65, 0.015), root)
     # stock: buffer tube + adjustable stock
@@ -125,7 +116,7 @@ def kv7():
     # magazine (separate node for reload)
     mag = magazine("mag", m, root, (0, -0.045, -0.06), 0.15, depth=0.062, curve=0.28, mat_key="body")
     mag.name = "mag"
-    iron_sights(m, root, 0.045, 0.1, -0.36)
+    iron_mounts(root, (0.1, 0.049), (-0.36, 0.049))
     fl.empty("optic_mount", (0, 0.0, 0.049), root)
     fl.empty("under_mount", (0, -0.27, -0.016), root)
     fl.empty("laser_mount", (-0.024, -0.3, 0.012), root)
@@ -142,7 +133,7 @@ def vx9():
     root = fl.empty("w_vx9")
     fl.box("receiver", (0.042, 0.28, 0.06), (0, -0.02, 0.005), m["body"], bevel=0.008, segments=2, parent=root)
     fl.box("upper_top", (0.036, 0.26, 0.014), (0, -0.02, 0.042), m["metal"], bevel=0.003, parent=root)
-    rail("top_rail", 0.09, -0.12, 0.052, m, root)
+    rail("top_rail", 0.09, -0.15, 0.052, m, root)
     fl.box("shroud", (0.046, 0.12, 0.05), (0, -0.2, 0.008), m["accent"], bevel=0.008, parent=root)
     for i in range(4):
         fl.box(f"vent_{i}", (0.048, 0.012, 0.006), (0, -0.16 - i * 0.025, 0.026), m["metal"], parent=root)
@@ -161,7 +152,7 @@ def vx9():
     bolt.name = "bolt"
     mag = magazine("mag", m, root, (0, -0.07, -0.025), 0.17, depth=0.032, width=0.024, curve=0.08, mat_key="metal")
     mag.name = "mag"
-    iron_sights(m, root, 0.058, 0.08, -0.13)
+    iron_mounts(root, (0.076, 0.06), (-0.137, 0.06))
     fl.empty("optic_mount", (0, -0.01, 0.06), root)
     fl.empty("under_mount", (0, -0.2, -0.018), root)
     fl.empty("laser_mount", (-0.026, -0.2, 0.0), root)
@@ -182,7 +173,7 @@ def m12():
     fl.box("vent_rib", (0.008, 0.48, 0.006), (0, -0.35, 0.033), m["metal"], parent=root)
     pump = fl.box("bolt", (0.05, 0.16, 0.045), (0, -0.22, -0.012), m["accent"], bevel=0.01, segments=2, parent=root)
     for i in range(6):
-        fl.box(f"pump_ridge_{i}", (0.054, 0.008, 0.035), (0, -0.16 - i * 0.022, -0.012), m["rubber"], parent=pump)
+        fl.box(f"pump_ridge_{i}", (0.054, 0.008, 0.035), (0, 0.06 - i * 0.022, 0), m["rubber"], parent=pump)
     pump.name = "bolt"
     fl.box("stock", (0.042, 0.3, 0.08), (0, 0.26, -0.03), m["accent"], bevel=0.01, segments=2, parent=root, rot=(-0.12, 0, 0), taper=(1, 0.6))
     fl.box("buttpad", (0.045, 0.02, 0.13), (0, 0.41, -0.06), m["rubber"], bevel=0.006, parent=root)
@@ -192,13 +183,12 @@ def m12():
     fl.box("shell_port", (0.003, 0.06, 0.03), (-0.0205, 0.0, 0.005), m["detail"], parent=root)
     mag = fl.box("mag", (0.02, 0.02, 0.02), (0, -0.0, -0.04), m["metal"], parent=root)  # loading gate (shell insert anim)
     mag.name = "mag"
-    fl.box("bead", (0.004, 0.004, 0.006), (0, -0.59, 0.039), m["detail"], parent=root)
-    fl.box("rear_notch", (0.02, 0.012, 0.01), (0, 0.08, 0.037), m["metal"], parent=root)
-    fl.empty("sight", (0, 0.1, 0.046), root)
-    fl.empty("sight_front", (0, -0.59, 0.046), root)
+    # a short rail for optics: low enough to look over it with the ghost ring
+    rail("top_rail", 0.03, -0.075, 0.0338, m, root, base=0.003, tooth=0.0032)
+    iron_mounts(root, (0.07, 0.0325), (-0.578, 0.036))
     fl.empty("muzzle", (0, -0.6, 0.018), root)
     fl.empty("muzzle_mount", (0, -0.595, 0.018), root)
-    fl.empty("optic_mount", (0, 0.0, 0.034), root)
+    fl.empty("optic_mount", (0, -0.022, 0.038), root)
     fl.empty("laser_mount", (-0.03, -0.22, -0.01), root)
     fl.empty("grip_R", (0, 0.11, -0.045), root)
     fl.empty("grip_L", (0, -0.22, -0.02), root)
@@ -216,7 +206,7 @@ def sr3():
     fl.box("handguard", (0.05, 0.38, 0.056), (0, -0.3, 0.012), m["accent"], bevel=0.008, segments=2, parent=root)
     rail("top_rail", 0.14, -0.46, 0.044, m, root)
     fl.cyl("barrel", 0.0105, 0.34, (0, -0.64, 0.015), m["metal"], parent=root)
-    fl.cyl("muzzle_dev", 0.016, 0.07, (0, -0.83, 0.015), m["metal"], verts=8, parent=root)
+    fl.cyl("tip", 0.016, 0.07, (0, -0.83, 0.015), m["metal"], verts=8, parent=root)
     fl.empty("muzzle", (0, -0.87, 0.015), root)
     fl.empty("muzzle_mount", (0, -0.81, 0.015), root)
     fl.box("stock", (0.044, 0.26, 0.09), (0, 0.27, -0.02), m["accent"], bevel=0.01, segments=2, parent=root, taper=(1, 0.7))
@@ -229,7 +219,7 @@ def sr3():
     mag = magazine("mag", m, root, (0, -0.045, -0.06), 0.1, depth=0.07, width=0.03, curve=0.05, mat_key="metal")
     mag.name = "mag"
     fl.box("bipod_fold", (0.03, 0.12, 0.016), (0, -0.4, -0.025), m["metal"], bevel=0.003, parent=root)
-    iron_sights(m, root, 0.048, 0.11, -0.44)
+    iron_mounts(root, (0.11, 0.052), (-0.44, 0.052))
     fl.empty("optic_mount", (0, 0.0, 0.052), root)
     fl.empty("under_mount", (0, -0.3, -0.016), root)
     fl.empty("grip_R", (0, 0.1, -0.08), root)
@@ -246,11 +236,10 @@ def lr50():
     fl.box("chassis", (0.05, 0.5, 0.06), (0, -0.05, -0.012), m["accent"], bevel=0.01, segments=2, parent=root)
     fl.cyl("action", 0.02, 0.22, (0, 0.02, 0.02), m["metal"], parent=root)
     fl.cyl("barrel", 0.013, 0.62, (0, -0.58, 0.02), m["metal"], r2=0.011, parent=root)
-    fl.cyl("brake", 0.02, 0.08, (0, -0.92, 0.02), m["metal"], verts=8, parent=root)
-    for i in range(3):
-        fl.box(f"brake_port_{i}", (0.045, 0.01, 0.008), (0, -0.9 - i * 0.02, 0.02), m["metal"], parent=root)
+    fl.join([fl.cyl("brake", 0.02, 0.08, (0, -0.92, 0.02), m["metal"], verts=8, parent=root)]
+            + [fl.box(f"brake_port_{i}", (0.045, 0.01, 0.008), (0, -0.9 - i * 0.02, 0.02), m["metal"], parent=root) for i in range(3)], "tip")
     fl.empty("muzzle", (0, -0.965, 0.02), root)
-    fl.empty("muzzle_mount", (0, -0.9, 0.02), root)
+    fl.empty("muzzle_mount", (0, -0.885, 0.02), root)
     bolt = fl.join([
         fl.cyl("bolt_body", 0.008, 0.06, (-0.024, 0.07, 0.03), m["detail"], axis="X", parent=root),
         fl.sphere("bolt_knob", 0.012, (-0.05, 0.07, 0.03), m["detail"], parent=root),
@@ -263,24 +252,13 @@ def lr50():
     fl.box("trigger_guard", (0.006, 0.06, 0.004), (0, 0.11, -0.05), m["metal"], parent=root)
     mag = fl.box("mag", (0.032, 0.07, 0.06), (0, -0.04, -0.065), m["metal"], bevel=0.004, parent=root)
     mag.name = "mag"
-    # integrated scope
-    scope = fl.empty("scope", (0, 0, 0), root)
-    fl.cyl("scope_tube", 0.016, 0.3, (0, -0.02, 0.085), m["metal"], parent=scope)
-    fl.cyl("scope_obj", 0.026, 0.09, (0, -0.2, 0.085), m["metal"], r2=0.018, parent=scope)
-    fl.cyl("scope_eye", 0.021, 0.07, (0, 0.15, 0.085), m["metal"], r2=0.017, parent=scope)
-    fl.cyl("scope_turret_top", 0.012, 0.025, (0, -0.02, 0.11), m["detail"], axis="Z", parent=scope)
-    fl.cyl("scope_turret_side", 0.012, 0.025, (-0.025, -0.02, 0.085), m["detail"], axis="X", parent=scope)
-    fl.cyl("lens_front", 0.023, 0.003, (0, -0.246, 0.085), m["glass"], parent=scope)
-    fl.box("ring_f", (0.038, 0.014, 0.05), (0, -0.09, 0.06), m["metal"], bevel=0.003, parent=scope)
-    fl.box("ring_r", (0.038, 0.014, 0.05), (0, 0.07, 0.06), m["metal"], bevel=0.003, parent=scope)
-    fl.empty("sight", (0, 0.2, 0.085), root)
-    fl.empty("sight_front", (0, -0.24, 0.085), root)
+    # its scope is a part of the kit
+    fl.empty("iron_rear", (0, 0.0, 0.04), root)
     fl.box("bipod_l", (0.01, 0.2, 0.01), (0.02, -0.45, -0.05), m["metal"], parent=root, rot=(0.1, 0, 0))
     fl.box("bipod_r", (0.01, 0.2, 0.01), (-0.02, -0.45, -0.05), m["metal"], parent=root, rot=(0.1, 0, 0))
     fl.empty("grip_R", (0, 0.17, -0.07), root)
     fl.empty("grip_L", (0, -0.25, -0.03), root)
     fl.empty("eject", (-0.03, 0.04, 0.03), root)
-    fl.empty("optic_mount", (0, 0.0, 0.06), root)
     finish(root, "w_lr50", {"class": "SNIPER"})
 
 
@@ -291,7 +269,7 @@ def p9():
     root = fl.empty("w_p9")
     slide = fl.box("bolt", (0.028, 0.19, 0.032), (0, -0.04, 0.02), m["metal"], bevel=0.004, segments=2, parent=root)
     for i in range(6):
-        fl.box(f"serration_{i}", (0.03, 0.003, 0.02), (0, 0.035 - i * 0.006, 0.022), m["detail"], parent=slide)
+        fl.box(f"serration_{i}", (0.0288, 0.003, 0.02), (0, 0.075 - i * 0.006, 0.002), m["detail"], parent=slide)
     slide.name = "bolt"
     fl.box("frame", (0.026, 0.17, 0.022), (0, -0.04, -0.008), m["body"], bevel=0.004, parent=root)
     fl.box("grip", (0.03, 0.05, 0.11), (0, 0.035, -0.068), m["body"], bevel=0.008, segments=2, parent=root, rot=(0.28, 0, 0))
@@ -302,18 +280,10 @@ def p9():
     fl.cyl("barrel_tip", 0.006, 0.012, (0, -0.135, 0.022), m["detail"], parent=root)
     mag = fl.box("mag", (0.024, 0.04, 0.02), (0, 0.04, -0.125), m["metal"], bevel=0.002, parent=root, rot=(0.28, 0, 0))
     mag.name = "mag"
-    # rear sight with a notch: the front post sits in the gap, its top on the sight line
-    fl.box("rear_sight_base", (0.022, 0.008, 0.004), (0, 0.045, 0.038), m["metal"], parent=root)
-    for side in (-1, 1):
-        fl.box(f"rear_sight_{'l' if side < 0 else 'r'}", (0.008, 0.008, 0.006), (side * 0.0075, 0.045, 0.041), m["metal"], parent=root)
-    fl.box("front_sight", (0.0035, 0.006, 0.007), (0, -0.125, 0.039), m["metal"], parent=root)
-    dot = fl.mat("wpn_sightdot", "#ffb347", rough=0.4, emission="#ff9a2e", emission_strength=2.5)
-    fl.cyl("front_sight_dot", 0.0011, 0.001, (0, -0.1217, 0.0405), dot, parent=root)
-    fl.empty("sight", (0, 0.06, 0.0425), root)
-    fl.empty("sight_front", (0, -0.125, 0.0425), root)
+    iron_mounts(root, (0.045, 0.036), (-0.122, 0.036))
     fl.empty("muzzle", (0, -0.142, 0.022), root)
     fl.empty("muzzle_mount", (0, -0.14, 0.022), root)
-    fl.empty("optic_mount", (0, 0.0, 0.036), root)
+    fl.empty("optic_mount", (0, -0.004, 0.036), root)
     fl.empty("laser_mount", (0, -0.09, -0.024), root)
     fl.empty("grip_R", (0, 0.04, -0.06), root)
     fl.empty("grip_L", (0, 0.03, -0.08), root)
@@ -326,54 +296,6 @@ def attachments():
     def start(name):
         fl.reset()
         return materials(), fl.empty(name)
-
-    m, r = start("a_reddot")
-    fl.box("base", (0.026, 0.05, 0.012), (0, 0, 0.006), m["metal"], bevel=0.002, parent=r)
-    fl.cyl("tube", 0.017, 0.045, (0, 0, 0.032), m["body"], parent=r)
-    fl.cyl("lens", 0.014, 0.002, (0, -0.02, 0.032), m["glass"], parent=r)
-    fl.sphere("dot", 0.0012, (0, 0.0, 0.032), m["glow"], parent=r)
-    fl.empty("sight", (0, 0.06, 0.032), r)
-    finish(r, "a_reddot", {"sightHeight": 0.032})
-
-    m, r = start("a_holo")
-    fl.box("base", (0.03, 0.07, 0.014), (0, 0, 0.007), m["body"], bevel=0.003, parent=r)
-    fl.box("hood_l", (0.004, 0.05, 0.035), (0.016, -0.005, 0.03), m["body"], bevel=0.002, parent=r)
-    fl.box("hood_r", (0.004, 0.05, 0.035), (-0.016, -0.005, 0.03), m["body"], bevel=0.002, parent=r)
-    fl.box("hood_t", (0.036, 0.05, 0.004), (0, -0.005, 0.049), m["body"], bevel=0.002, parent=r)
-    fl.box("window", (0.028, 0.002, 0.03), (0, -0.025, 0.032), m["glass"], parent=r)
-    fl.torus("ring", 0.004, 0.0004, (0, -0.0, 0.032), m["glow"], parent=r, rot=(math.pi / 2, 0, 0), seg=16, mseg=4)
-    fl.empty("sight", (0, 0.06, 0.032), r)
-    finish(r, "a_holo", {"sightHeight": 0.032})
-
-    m, r = start("a_ranger")
-    fl.box("base", (0.026, 0.06, 0.014), (0, 0, 0.007), m["metal"], bevel=0.002, parent=r)
-    fl.cyl("tube", 0.016, 0.13, (0, 0, 0.04), m["body"], parent=r)
-    fl.cyl("obj", 0.021, 0.04, (0, -0.08, 0.04), m["body"], r2=0.016, parent=r)
-    fl.cyl("eye", 0.019, 0.035, (0, 0.08, 0.04), m["body"], r2=0.016, parent=r)
-    fl.cyl("lens", 0.019, 0.002, (0, -0.1, 0.04), m["glass"], parent=r)
-    fl.empty("sight", (0, 0.11, 0.04), r)
-    finish(r, "a_ranger", {"sightHeight": 0.04})
-
-    m, r = start("a_comp")
-    fl.cyl("body", 0.014, 0.06, (0, -0.03, 0), m["metal"], verts=8, parent=r)
-    for i in range(3):
-        fl.box(f"port_{i}", (0.03, 0.006, 0.006), (0, -0.015 - i * 0.015, 0.008), m["detail"], parent=r)
-    fl.empty("muzzle", (0, -0.062, 0), r)
-    finish(r, "a_comp", {"length": 0.06})
-
-    m, r = start("a_suppressor")
-    fl.cyl("can", 0.02, 0.17, (0, -0.085, 0), m["body"], verts=20, bevel=0.004, parent=r)
-    fl.cyl("cap", 0.016, 0.01, (0, -0.172, 0), m["metal"], parent=r)
-    fl.empty("muzzle", (0, -0.18, 0), r)
-    finish(r, "a_suppressor", {"length": 0.17})
-
-    m, r = start("a_flash")
-    fl.cyl("body", 0.012, 0.05, (0, -0.025, 0), m["metal"], verts=10, parent=r)
-    for i in range(4):
-        a = i * math.pi / 2
-        fl.box(f"slot_{i}", (0.003, 0.03, 0.003), (math.cos(a) * 0.012, -0.035, math.sin(a) * 0.012), m["detail"], parent=r)
-    fl.empty("muzzle", (0, -0.052, 0), r)
-    finish(r, "a_flash", {"length": 0.05})
 
     m, r = start("a_vgrip")
     fl.box("clamp", (0.026, 0.04, 0.012), (0, 0, -0.006), m["metal"], bevel=0.002, parent=r)
@@ -390,13 +312,6 @@ def attachments():
     fl.cyl("lens", 0.005, 0.004, (0, -0.026, 0.004), m["glow"], parent=r)
     fl.empty("beam", (0, -0.03, 0.004), r)
     finish(r, "a_laser", {})
-
-    for name, length in (("a_extmag", 0.22), ("a_fastmag", 0.15)):
-        m, r = start(name)
-        mag = magazine("mag", m, r, (0, 0, 0), length, depth=0.062, curve=0.28)
-        if name == "a_fastmag":
-            fl.box("pull_tab", (0.012, 0.02, 0.03), (0, -0.04, -length - 0.02), m["rubber"], parent=r)
-        finish(r, name, {"length": length})
 
 
 # ------------------------------------------------------------------ first person arms

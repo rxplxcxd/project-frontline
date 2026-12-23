@@ -2,7 +2,7 @@
 
 Status of every requirement from every directive the owner has sent, checked against the code,
 the tests and the running game. First written on 2026-12-19 (version 0.8.0), rows changed since then
-were updated on 2026-12-23 (version 0.9.1). A file or function existing is not enough for COMPLETED:
+were updated on 2026-12-23 (version 0.9.2). A file or function existing is not enough for COMPLETED:
 there must be a test, a measurement or a reproducible manual check, named in the row.
 
 **Status**: ✅ COMPLETED · 🟡 PARTIALLY COMPLETED · ⬜ NOT IMPLEMENTED · ❌ BROKEN ·
@@ -215,7 +215,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | A4 | Professional FPS camera: sensitivity, smoothing, recoil, sway, ADS | ✅ | sensitivity per device and per sight, ADS transition styles, recoil springs, weapon sway by weight | — | `controls.test.ts`, `test:controls` | P1 |
 | A5 | Realistic, varied, enterable buildings with interiors, stairs, doors, furniture from free packs | 🟡 | 1,409 furnished rooms, plaster and floors per use, door frames, window reveals, lamps | no moving doors; facades flat | screenshots | P2 |
 | A6 | Better weapon models | 🟡 | see V5 | — | — | P2 |
-| A7 | Realistic optics: red dot, holo, ACOG, LPVO, scopes; glass and reticle aligned to the aim | 🟡 | red dot, holo, Ranger 3× and the sniper scope overlay; sight point drives ADS alignment | no LPVO; reticle/glass alignment not measured per optic | needs a per-optic ADS screenshot test | P2 |
+| A7 | Realistic optics: red dot, holo, ACOG, LPVO, scopes; glass and reticle aligned to the aim | 🟡 | red dot, holo, Ranger 3x with see-through glass, lit marks along the line of fire, scope with ranging marks; the view through every sight is free with every attachment | no LPVO; optics cannot be zoomed | `sights.test.ts` (all combinations), pictures with `tools/look/sights.mjs` | P2 |
 | A8 | Attachments with real effects | ✅ | `applyAttachments` changes recoil, ADS time, range, suppression | — | `npm test` weapons | P2 |
 | A9 | Better weapon animations | 🟡 | reload, equip, inspect, melee, sprint, slide poses (viewmodel) | no per-weapon authored animations | — | P2 |
 | A10 | Loot across the island, pickup (E, touch button, controller), recognisable models | ⬜ | loot spot data only | needs an item system first | — | P3 |

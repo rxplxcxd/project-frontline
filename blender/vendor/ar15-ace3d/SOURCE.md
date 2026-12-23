@@ -12,7 +12,9 @@
 
 **Attribution (required, shown in-game under Credits):**
 "AR-15 3D Model – Game-Ready Rifle Asset" by Ace 3D, licensed under CC BY 4.0. Modified: rescaled to
-real dimensions, split into rifle / scope / vertical grip / suppressor, added rear sight and flash hider,
-re-anchored for the Frontline weapon system (blender/importers/ar15.py).
+real dimensions, taken apart into rifle and vertical grip; scope, suppressor and front sight block of the
+original are not used; rail pieces, barrel end and flash hider of our own added; re-anchored for the Frontline
+weapon system (blender/importers/ar15.py). Iron sights, optics and muzzle devices are our own models
+(blender/generators/kit.py).
 
 In game the rifle is the fictional **KV-7 Kestrel**; no real manufacturer or model name is used.

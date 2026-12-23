@@ -46,6 +46,8 @@ export interface Settings {
   perspective: 'fpp' | 'tpp';
   colorblind: boolean;
   crosshair: string;
+  /** Colour of the lit mark in optics and scopes. */
+  reticle: string;
   hudScale: number;
   /** Calmer menus and transitions (CSS); switching it on also picks the 'reduced' camera preset. */
   reduceMotion: boolean;
@@ -117,6 +119,7 @@ export const DEFAULT_SETTINGS: Settings = {
   perspective: 'fpp',
   colorblind: false,
   crosshair: '#ffffff',
+  reticle: '#ff3b30',
   hudScale: 1,
   reduceMotion: false,
   motionPreset: 'balanced',

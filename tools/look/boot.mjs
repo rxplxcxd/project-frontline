@@ -84,7 +84,7 @@ export async function openMap({ map, variant, quality = 'pc-high', port = 4170, 
     page.on('console', (m) => /error|warning/.test(m.type()) && !/favicon|GPU stall/.test(m.text()) && console.log('console:', m.text().slice(0, 300)));
     await page.addInitScript(([map, quality]) => {
       localStorage.setItem('frontline.settings.v1', JSON.stringify({ map, quality, adaptive: false }));
-      localStorage.setItem('frontline.profile.v2', JSON.stringify({ name: 'Look', welcomed: true }));
+      localStorage.setItem('frontline.profile.v2', JSON.stringify({ name: 'Look', tutorialDone: true }));
     }, [map, quality]);
     await page.goto(`${pv.url}?assumeGpu=1`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__frontline?.startMatch, null, { timeout: 240000 });

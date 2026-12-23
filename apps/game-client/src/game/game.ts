@@ -46,6 +46,7 @@ import type { Buttons, Input } from './input';
 import { AimController, aimPolicy, StanceController, type AdsSpeed } from './controls';
 import type { Session } from './session';
 import { CameraMotion, strideFor } from './cameraMotion';
+import { halfHeight } from '../engine/sightLine';
 import type { HoldState } from '../engine/viewmodel';
 import { coolBarrel, flashFor, FLASH_STYLES, type FlashClass, type MuzzleDevice } from '../engine/muzzleFx';
 
@@ -206,6 +207,7 @@ export class Game {
   /** Settings → HUD (also while the match runs). */
   applyHudSettings(): void {
     applyHudPrefs(this.settings, this.hud);
+    this.stage.viewmodel.glass.setInk(this.settings.reticle);
   }
 
   get me(): PlayerState | null {
@@ -1133,6 +1135,7 @@ export class Game {
           dt,
           mantle: !!me.move.mantle,
           hold: this.holdOf(me),
+          tan: halfHeight(hipFov, w.def.adsZoom, this.stage.scene.getEngine().getRenderWidth(), this.stage.scene.getEngine().getRenderHeight()),
         },
         this.stage.sampleLight(eye),
       );

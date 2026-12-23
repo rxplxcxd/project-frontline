@@ -304,7 +304,7 @@ def descendants(obj):
     return out
 
 
-def consolidate(root, keep=("mag", "bolt", "scope")):
+def consolidate(root, keep=("mag", "bolt", "tip")):
     """Merge static meshes under root by material to cut draw calls.
     Nodes named in `keep` stay separate (with their own subtree merged into them)."""
     kept = [o for o in descendants(root) if o.name.split(".")[0] in keep]

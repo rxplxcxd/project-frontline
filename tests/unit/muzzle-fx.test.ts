@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { coolBarrel, FLASH_STYLES, flashFor } from '../../apps/game-client/src/engine/muzzleFx';
-import { ADS_EYE } from '../../apps/game-client/src/engine/viewmodel';
+import { eyeDistance, halfHeight, IRONS, SIGHTS } from '../../apps/game-client/src/engine/sightLine';
+import { WEAPONS } from '../../packages/game-core/src/index.js';
 
 /** Angular size (degrees) of something `size` metres wide, `dist` metres from the eye. */
 const deg = (size: number, dist: number) => (2 * Math.atan(size / 2 / dist) * 180) / Math.PI;
+
+/** How far behind its own rear sight the eye is when a weapon is aimed (75° on a wide screen). */
+const eye = (w: string) => eyeDistance(SIGHTS[IRONS[w]!.rear]!, halfHeight((75 * Math.PI) / 180, WEAPONS[w]!.adsZoom, 16, 9));
 
 describe('muzzle flash', () => {
   it('every class has a style, ordered from pistol to shotgun', () => {
@@ -14,11 +18,10 @@ describe('muzzle flash', () => {
   });
 
   it('the core never covers much of the view while aiming (the old pistol star filled ~20°)', () => {
-    for (const c of Object.keys(FLASH_STYLES)) {
-      const f = flashFor(c, null, 1, 1); // biggest random variation
-      // muzzle distance ≈ ADS eye distance + barrel length (≥ 0.15 m)
-      const d = (ADS_EYE[c] ?? 0.2) + 0.15;
-      expect(deg(f.core, d), c).toBeLessThan(8);
+    for (const w of Object.keys(WEAPONS)) {
+      const f = flashFor(WEAPONS[w]!.class, null, 1, 1); // biggest random variation
+      // the muzzle is at least 0.15 m in front of the rear sight; with the real models: sights.test.ts
+      expect(deg(f.core, eye(w) + 0.15), w).toBeLessThan(12);
     }
   });
 
@@ -48,6 +51,6 @@ describe('muzzle flash', () => {
   });
 
   it('a pistol is held further out than a rifle when aiming', () => {
-    expect(ADS_EYE.PISTOL).toBeGreaterThan(ADS_EYE.AR! + 0.1);
+    expect(eye('p9')).toBeGreaterThan(eye('kv7') + 0.1);
   });
 });

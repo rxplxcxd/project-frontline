@@ -50,61 +50,6 @@
       "bytes": 9092
     },
     {
-      "id": "a_comp",
-      "path": "apps/game-client/public/assets/weapons/a_comp.glb",
-      "type": "model/gltf-binary",
-      "origin": "procedural",
-      "generator": "blender/generators/weapons.py",
-      "license": "project-original",
-      "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "77b9c82e2a616bdfee7d1e97062d0036223a5e7298f5c3ec8a329353410a652f",
-      "bytes": 6812
-    },
-    {
-      "id": "a_extmag",
-      "path": "apps/game-client/public/assets/weapons/a_extmag.glb",
-      "type": "model/gltf-binary",
-      "origin": "procedural",
-      "generator": "blender/generators/weapons.py",
-      "license": "project-original",
-      "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "2cd8e45940bc31652766695264e262974a5cf36d56ed16f1bdf4fcf0dec411ff",
-      "bytes": 25716
-    },
-    {
-      "id": "a_fastmag",
-      "path": "apps/game-client/public/assets/weapons/a_fastmag.glb",
-      "type": "model/gltf-binary",
-      "origin": "procedural",
-      "generator": "blender/generators/weapons.py",
-      "license": "project-original",
-      "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "52a12e7d29b2c1be16147e8e69a73122f035e4163537e1dda3bb2afda0f5037c",
-      "bytes": 27628
-    },
-    {
-      "id": "a_flash",
-      "path": "apps/game-client/public/assets/weapons/a_flash.glb",
-      "type": "model/gltf-binary",
-      "origin": "procedural",
-      "generator": "blender/generators/weapons.py",
-      "license": "project-original",
-      "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "e1a07beac927132d0d87619d5a3ee82e3311d33cf4287b2ba41d46e2bd14709c",
-      "bytes": 7700
-    },
-    {
-      "id": "a_holo",
-      "path": "apps/game-client/public/assets/weapons/a_holo.glb",
-      "type": "model/gltf-binary",
-      "origin": "procedural",
-      "generator": "blender/generators/weapons.py",
-      "license": "project-original",
-      "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "94070ae0e4f8c98f178488030939cf074dcb814a7fa8bb05dbf73844850eaa1b",
-      "bytes": 20364
-    },
-    {
       "id": "a_laser",
       "path": "apps/game-client/public/assets/weapons/a_laser.glb",
       "type": "model/gltf-binary",
@@ -116,47 +61,6 @@
       "bytes": 8532
     },
     {
-      "id": "a_ranger",
-      "path": "apps/game-client/public/assets/weapons/a_ranger.glb",
-      "type": "model/gltf-binary",
-      "origin": "third-party-modified",
-      "generator": "blender/importers/ar15.py",
-      "license": "CC-BY-4.0",
-      "author": "Ace 3D (Sketchfab: D.Acee)",
-      "sha256": "410a47dc74fffb99c04d0af764c30d05c6fe5ea6772e5876074425da3d3283e6",
-      "bytes": 377260,
-      "source": "https://sketchfab.com/3d-models/ar-15-3d-model-game-ready-rifle-asset-4b6a99c4b3fb4c6fa551f78d9cfce5d8",
-      "sourceFile": "blender/vendor/ar15-ace3d/ar15_sketchfab.glb",
-      "sourceSha256": "c88e3e851fdd7c10ff3d0e67e0b14274fc48486b0cf186205654f9e62639b393",
-      "attribution": "\"AR-15 3D Model – Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
-    },
-    {
-      "id": "a_reddot",
-      "path": "apps/game-client/public/assets/weapons/a_reddot.glb",
-      "type": "model/gltf-binary",
-      "origin": "procedural",
-      "generator": "blender/generators/weapons.py",
-      "license": "project-original",
-      "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "2273e0e51d8b94cb7db76f16fc7fc56747a33b38f5c09bb4cb89636e52e7ef46",
-      "bytes": 21108
-    },
-    {
-      "id": "a_suppressor",
-      "path": "apps/game-client/public/assets/weapons/a_suppressor.glb",
-      "type": "model/gltf-binary",
-      "origin": "third-party-modified",
-      "generator": "blender/importers/ar15.py",
-      "license": "CC-BY-4.0",
-      "author": "Ace 3D (Sketchfab: D.Acee)",
-      "sha256": "9768086d934ff8a5054d21c5252c60b9ea059355ba523f3ef2e6f2854d0cfd0e",
-      "bytes": 335652,
-      "source": "https://sketchfab.com/3d-models/ar-15-3d-model-game-ready-rifle-asset-4b6a99c4b3fb4c6fa551f78d9cfce5d8",
-      "sourceFile": "blender/vendor/ar15-ace3d/ar15_sketchfab.glb",
-      "sourceSha256": "c88e3e851fdd7c10ff3d0e67e0b14274fc48486b0cf186205654f9e62639b393",
-      "attribution": "\"AR-15 3D Model – Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
-    },
-    {
       "id": "a_vgrip",
       "path": "apps/game-client/public/assets/weapons/a_vgrip.glb",
       "type": "model/gltf-binary",
@@ -164,12 +68,12 @@
       "generator": "blender/importers/ar15.py",
       "license": "CC-BY-4.0",
       "author": "Ace 3D (Sketchfab: D.Acee)",
-      "sha256": "292abb7ee3492007ab882f3f6697f510838d909f00810066480a130b2a9caa68",
-      "bytes": 336292,
+      "sha256": "8d6d7b170ecad540b8d7d4287bc976f9837998209cf223b8ff707f44dc227484",
+      "bytes": 344436,
       "source": "https://sketchfab.com/3d-models/ar-15-3d-model-game-ready-rifle-asset-4b6a99c4b3fb4c6fa551f78d9cfce5d8",
       "sourceFile": "blender/vendor/ar15-ace3d/ar15_sketchfab.glb",
       "sourceSha256": "c88e3e851fdd7c10ff3d0e67e0b14274fc48486b0cf186205654f9e62639b393",
-      "attribution": "\"AR-15 3D Model – Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
+      "attribution": "\"AR-15 3D Model – Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, taken apart into rifle and vertical grip, scope, suppressor and front sight removed, rail and flash hider added)"
     },
     {
       "id": "arms",
@@ -183,6 +87,17 @@
       "bytes": 85008
     },
     {
+      "id": "kit",
+      "path": "apps/game-client/public/assets/weapons/kit.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural",
+      "generator": "blender/generators/kit.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE contributors",
+      "sha256": "ca3fe724d39b51485945ee0be5367e1b1b505f8691841175a7005f361003d933",
+      "bytes": 814888
+    },
+    {
       "id": "w_kv7",
       "path": "apps/game-client/public/assets/weapons/w_kv7.glb",
       "type": "model/gltf-binary",
@@ -190,12 +105,12 @@
       "generator": "blender/importers/ar15.py",
       "license": "CC-BY-4.0",
       "author": "Ace 3D (Sketchfab: D.Acee)",
-      "sha256": "a62531f2670ba48ee67501d1c29affe4df55918c76eeef6b426305e9d100b937",
-      "bytes": 1167772,
+      "sha256": "7c66fba80fa984440c3fdc978b77933af0698ae36f77b755230dd900ab5bf4cf",
+      "bytes": 1196112,
       "source": "https://sketchfab.com/3d-models/ar-15-3d-model-game-ready-rifle-asset-4b6a99c4b3fb4c6fa551f78d9cfce5d8",
       "sourceFile": "blender/vendor/ar15-ace3d/ar15_sketchfab.glb",
       "sourceSha256": "c88e3e851fdd7c10ff3d0e67e0b14274fc48486b0cf186205654f9e62639b393",
-      "attribution": "\"AR-15 3D Model – Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, split into rifle/scope/grip/suppressor, rear sight and flash hider added)"
+      "attribution": "\"AR-15 3D Model – Game-Ready Rifle Asset\" by Ace 3D, CC BY 4.0, modified (rescaled, taken apart into rifle and vertical grip, scope, suppressor and front sight removed, rail and flash hider added)"
     },
     {
       "id": "w_lr50",
@@ -205,8 +120,8 @@
       "generator": "blender/generators/weapons.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "84d14ef8606a10300d8754a3e64fc1028ab64f7682b52f4a1d5c57c353cefb23",
-      "bytes": 82960
+      "sha256": "36a6c74187411274a4fb840ca6b5c58e3ec1c660e5a642f0ae68f52507fdb2fa",
+      "bytes": 59132
     },
     {
       "id": "w_m12",
@@ -216,8 +131,8 @@
       "generator": "blender/generators/weapons.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "cafdffbecf738e27a1f484e2adef7954ce391fcc4cb30de627abc91e126af2c6",
-      "bytes": 49184
+      "sha256": "6f24cb2f83a53269ff0f5561a6e5056a829deb7bbe5ccf66a11f6c5b27320893",
+      "bytes": 59276
     },
     {
       "id": "w_p9",
@@ -227,8 +142,8 @@
       "generator": "blender/generators/weapons.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "c86bcf9dd337784c13ee5a730c499fccf975991c1d338d41a170c8c039ebb284",
-      "bytes": 50504
+      "sha256": "bba940571cae107722cc0b3d479284b2ae98cd9523168d61cd8e7c8efe974167",
+      "bytes": 42452
     },
     {
       "id": "w_sr3",
@@ -238,8 +153,8 @@
       "generator": "blender/generators/weapons.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "d03ef26b5eade934b02cf0279ca39fb893c518cd16871f28be8cc984cc4331e6",
-      "bytes": 141476
+      "sha256": "b208842739de50212ea236c4c084ce37a8b2f158da3757483f9ada772f5d89e7",
+      "bytes": 131516
     },
     {
       "id": "w_vx9",
@@ -249,8 +164,8 @@
       "generator": "blender/generators/weapons.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "247672db05978b5171db94970668dceebeeb3035a06596617c8a54ad0fb8e305",
-      "bytes": 103256
+      "sha256": "131ee42ed54fa68d42217ac79fdbb3672ad38edc7132d7b313180a8769717d9c",
+      "bytes": 95032
     },
     {
       "id": "tex-detail-metal",

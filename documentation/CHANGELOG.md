@@ -2,6 +2,21 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.9.2 — A clear view through every sight (2026-12-23)
+
+- **Aiming works with every weapon and every attachment.** Behind a red dot the folded iron sight stood in the
+  way, muzzle devices and the rear of some weapons covered the target, and the sights slid apart while turning.
+  All sights, optics and muzzle devices are new models (`blender/generators/kit.py`), the eye sits at the right
+  distance for each of them on every screen format, and nothing of the weapon can appear inside a window.
+- Lit marks lie on the line of fire like in a real collimated sight, instead of being painted on the glass.
+  Their colour can be chosen: red, green, amber or cyan (Settings → HUD).
+- Iron sights: ring and post for KV-7, VX-9 and SR-3, ghost ring for the M-12, notch with three dots for the P9.
+- The Ranger 3x is a scope with a real tube and view; the sniper scope shows a larger circle and has ranging marks.
+- Extended and quick magazines lengthen the weapon's own magazine instead of hanging loose below it.
+- Other players carry the sights and muzzle devices they have mounted; weapon icons show the new sights; long
+  weapons fit into the gunsmith's picture.
+- New test over all combinations in three screen formats and three fields of view.
+
 ## 0.9.1 — A harbour behind the fence, half the drawing work (2026-12-23)
 
 - Dead Freight stands in a harbour now: six container cranes, 17 halls with loading docks and offices,

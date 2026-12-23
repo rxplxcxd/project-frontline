@@ -1,0 +1,577 @@
+"""
+The weapon kit: every sight and muzzle device that can be fitted to our weapons, and the iron sights they
+wear without an optic. Own designs, one shared 1024 px texture set (blender/lib/smart.py), one file.
+
+What they are built for is the picture they give when aiming: thin frames, wide windows, nothing in front
+of the glass, a front post that ends exactly on the line of sight. apps/game-client/src/engine/sightLine.ts
+puts the eye behind them; tests/unit/sights.test.ts looks through every one of them on every weapon.
+
+Run: /home/user/.venv-blender/bin/python blender/generators/kit.py, then
+node tools/pack-glb.mjs --textures apps/game-client/public/assets/weapons/kit.glb
+(PREVIEW=<dir> also renders pictures, SIZE=512 bakes a quick draft)
+
+Every part is a node `a_<name>` with its foot at the origin (the top of a rail, or the rear end of a muzzle
+device on the axis of the bore), forward -Y, up +Z. Below it: one body mesh, `lens` (the pane one
+looks through), lit marks, and the empty `sight` in the middle of the opening.
+"""
+import json
+import math
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib"))
+import bpy  # noqa: E402
+import bmesh  # noqa: E402
+from mathutils import Matrix  # noqa: E402
+import fl  # noqa: E402
+import smart  # noqa: E402
+from smart import cut, plate, rev  # noqa: E402
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "apps", "game-client", "public", "assets", "weapons")
+TMP = tempfile.mkdtemp(prefix="kit_")
+SIZE = int(os.environ.get("SIZE", "1024"))
+RAD = math.radians
+STEP = 0.6  # the parts stand this far apart while they are baked
+
+# height of the line of sight above the foot of each iron sight (m); the client reads it from the `sight` empties
+FLIP = 0.029
+GHOST = 0.0205
+BEAD = 0.017
+NOTCH = 0.0095
+
+PARTS = []
+F = {}
+
+
+def finishes(where):
+    """Finishes of the family: hard-coated aluminium, blackened steel, moulded plastic, rubber, bare screws."""
+    S = smart.Set("kit", SIZE)
+
+    def label(name, text, part, at, size, side="+x", beyond=0.0, colour="#b9bcbd"):
+        return dict(image=smart.stencil(os.path.join(TMP, name + ".png"), text, size=(512, max(48, int(512 * size[1] / size[0])))), at=at, size=size, side=side, beyond=beyond,
+                    flip=1 if side == "+x" else -1, colour=colour, origin=(where[part] * STEP, 0, 0))
+
+    marks = [
+        label("holo", "HALO", "holo", (0.0165, 0.0165), (0.020, 0.0058), beyond=0.0165),
+        label("ranger", "RANGER  3x", "ranger", (-0.003, 0.0445), (0.030, 0.0058), beyond=0.0178),
+        label("reflex", "PINPOINT", "reddot", (-0.0058, 0.0165), (0.0200, 0.0046), beyond=0.0146),
+        dict(image=smart.stencil(os.path.join(TMP, "hush.png"), "HUSH-9", size=(512, 128)), at=(-0.054, -90), size=(0.0320, 0.0080), round=0.019, flip=-1, colour="#b9bcbd", origin=(where["suppressor"] * STEP, 0, 0)),
+        dict(image=smart.stencil(os.path.join(TMP, "hush2.png"), "HUSH-9", size=(512, 128)), at=(-0.054, 90), size=(0.0320, 0.0080), round=0.019, flip=1, colour="#b9bcbd", origin=(where["suppressor"] * STEP, 0, 0)),
+    ]
+    small = dict(ao=0.010, fine=2.6)
+    F.update(
+        coat=S.finish("coat", "#1c1d1f", 0.50, 0.35, bare="#8e9195", bare_rough=0.33, wear=0.55, dirt=0.4, dust=0.05, bump=0.22, edge=0.0006, scratch=0.32, marks=marks, **small),
+        steel=S.finish("steel", "#232427", 0.38, 0.85, bare="#9b9ea2", bare_rough=0.28, wear=0.5, dirt=0.45, dust=0.04, bump=0.2, edge=0.0005, scratch=0.4, marks=marks, **small),
+        poly=S.finish("poly", "#161718", 0.72, 0.0, wear=0.3, dirt=0.5, dust=0.14, grain=0.09, bump=0.55, edge=0.0007, scratch=0.25, **small),
+        rubber=S.finish("rubber", "#0f0f10", 0.92, 0.0, wear=0.12, dirt=0.3, dust=0.16, grain=0.08, bump=0.4, edge=0.0008, scratch=0.0, **small),
+        screw=S.finish("screw", "#54575b", 0.33, 1.0, wear=0.4, dirt=0.75, dust=0.05, bump=0.15, edge=0.0004, scratch=0.5, **small),
+        dark=S.finish("dark", "#060606", 0.95, 0.0, wear=0.0, dirt=0.0, dust=0.0, bump=0.1, edge=0.0003, scratch=0.0, **small),
+    )
+    return S
+
+
+# ---------------------------------------------------------------------- shapes
+def rrect(w, h, r, n=6):
+    """Outline of a rounded rectangle around the origin."""
+    r = max(1e-5, min(r, w / 2 - 1e-5, h / 2 - 1e-5))
+    out = []
+    for cx, cy, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180), (w / 2 - r, -h / 2 + r, 270)):
+        for i in range(n + 1):
+            a = RAD(a0 + 90 * i / n)
+            out.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
+    return out
+
+
+def circle(r, n=48):
+    return [(math.cos(2 * math.pi * i / n) * r, math.sin(2 * math.pi * i / n) * r) for i in range(n)]
+
+
+def hollow(name, rings, z, material, parent, smooth=40):
+    """A closed band through rings [(outline in x/z, y), ...]; the last joins the first: frames, rings, tubes."""
+    bm = bmesh.new()
+    lp = [[bm.verts.new((p[0], y, z + p[1])) for p in o] for o, y in rings]
+    for a, b in zip(lp, lp[1:] + lp[:1]):
+        for i in range(len(a)):
+            j = (i + 1) % len(a)
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    o = bpy.data.objects.new(name, me)
+    me.materials.append(material)
+    bpy.context.scene.collection.objects.link(o)
+    o.parent = parent
+    fl._auto_smooth(o, smooth)
+    return o
+
+
+def frame(name, w, h, r, wall, y0, y1, z, material, parent, c=0.0005, ro=None):
+    """The frame of a window w x h, `wall` thick, from y0 (front) to y1 (rear), edges broken by c."""
+    ro = r + wall if ro is None else ro
+
+    def o(d):
+        return rrect(w + 2 * wall - 2 * d, h + 2 * wall - 2 * d, ro - d)
+
+    def i(d):
+        return rrect(w + 2 * d, h + 2 * d, r + d)
+    return hollow(name, [(o(0), y0 + c), (o(0), y1 - c), (o(c), y1), (i(c), y1), (i(0), y1 - c), (i(0), y0 + c), (i(c), y0), (o(c), y0)], z, material, parent)
+
+
+def ring(name, r, wall, y0, y1, z, material, parent, c=0.00035, n=56):
+    return hollow(name, [(circle(r + wall, n), y0 + c), (circle(r + wall, n), y1 - c), (circle(r + wall - c, n), y1), (circle(r + c, n), y1), (circle(r, n), y1 - c), (circle(r, n), y0 + c), (circle(r + c, n), y0), (circle(r + wall - c, n), y0)], z, material, parent)
+
+
+def turned(name, prof, z, material, parent, seg=48):
+    """A tube turned on a lathe: closed profile [(y, r), ...]."""
+    return hollow(name, [(circle(r, seg), y) for y, r in prof], z, material, parent, 35)
+
+
+def slab(name, outline, y0, y1, material, parent, bevel=0.0006, z=0.0):
+    """Outline in x/z, drawn out along y."""
+    return plate(name, outline, y1 - y0, (0, (y0 + y1) / 2, z), material, parent, bevel, "XZ")
+
+
+def side(name, outline, width, material, parent, bevel=0.0008, x=0.0):
+    """Outline seen from the side (y/z), `width` across."""
+    return plate(name, outline, width, (x, 0, 0), material, parent, bevel, "YZ")
+
+
+def lens(name, outline, y, z, parent, material):
+    """What one looks through: a flat pane; texture coordinates 0..1 from edge to edge, right and up for the eye behind it."""
+    hw, hh = max(p[0] for p in outline), max(p[1] for p in outline)
+    me = bpy.data.meshes.new(name)
+    n = len(outline)
+    me.from_pydata([(0, 0, 0)] + [(p[0], 0, p[1]) for p in outline], [], [(0, 1 + (i + 1) % n, 1 + i) for i in range(n)])
+    uv = me.uv_layers.new(name="UVMap")
+    for lo in me.loops:
+        v = me.vertices[lo.vertex_index].co
+        uv.data[lo.index].uv = (0.5 - 0.5 * v.x / hw, 0.5 + 0.5 * v.z / hh)
+    o = bpy.data.objects.new(name, me)
+    me.materials.append(material)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = (0, y, z)
+    o.parent = parent
+    return o
+
+
+def dot(name, r, at, material, parent, n=14):
+    """A lit dot facing the eye."""
+    o = fl.cyl(name, r, 0.0003, at, material, parent=parent, verts=n)
+    return o
+
+
+def knob(name, r, depth, at, axis, material, parent, ribs=18, cap=0.0006):
+    """A small wheel with a milled rim."""
+    seg = ribs * 4
+    return rev(name, [(-depth / 2, r - cap), (-depth / 2 + cap, r), (depth / 2 - cap, r), (depth / 2, r - cap)], at, material, seg, parent, axis, shape=lambda a: 1 - 0.045 * (math.cos(a * ribs) > 0.1))
+
+
+def screw(name, r, at, axis, parent, sgn=1, depth=0.0016):
+    """Cap screw with a hexagon socket."""
+    h = rev(name, [(-depth / 2, r - 0.0003), (-depth / 2 + 0.0003, r), (depth / 2 - 0.0004, r), (depth / 2, r - 0.0004)], at, F["screw"], 20, parent, axis)
+    off = {"X": (sgn * depth * 0.5, 0, 0), "Y": (0, sgn * depth * 0.5, 0), "Z": (0, 0, sgn * depth * 0.5)}[axis]
+    s = fl.cyl(name + "_s", r * 0.52, 0.0003, tuple(a + b for a, b in zip(at, off)), F["dark"], axis=axis, verts=6, parent=parent, smooth=False)
+    return [h, s]
+
+
+def clamp(parent, y0, y1, h, material=None, screws=1, thumb=False):
+    """Foot that grips a rail: jaws on both sides, screws on the right."""
+    o = [(-0.0118, -0.0030), (-0.0136, -0.0006), (-0.0136, 0.0014), (-0.0116, 0.0042), (-0.0106, h), (0.0106, h), (0.0116, 0.0042), (0.0136, 0.0014), (0.0136, -0.0006), (0.0118, -0.0030)]
+    out = [slab("foot", o, y0, y1, material or F["coat"], parent, 0.0005)]
+    for i in range(screws):
+        y = (y0 + y1) / 2 + (i - (screws - 1) / 2) * (y1 - y0) * 0.56
+        if thumb:
+            out.append(knob(f"nut{i}", 0.0062, 0.0058, (-0.0162, y, 0.0006), "X", F["steel"], parent, 14))
+        else:
+            out += screw(f"bolt{i}", 0.0029, (-0.0142, y, 0.0004), "X", parent, -1, 0.0022)
+    return out
+
+
+# ---------------------------------------------------------------------- parts
+def part(name):
+    r = fl.empty("a_" + name)
+    PARTS.append(r)
+    return r
+
+
+def reflex(name, z, low=False):
+    """Open reflex sight: one thin window over a flat housing. `low`: on a pistol slide, without the riser."""
+    r = part(name)
+    w, h, y0, y1 = (0.0300, 0.0232, -0.0190, -0.0105) if low else (0.0312, 0.0252, -0.0190, -0.0098)
+    lo = z - h / 2 - 0.0022
+    frame("window", w, h, 0.0052, 0.0021, y0, y1, z, F["coat"], r)
+    # the housing starts below the glass and falls away towards the eye
+    base = 0.0 if low else 0.0118
+    side("housing", [(y0 + 0.0002, base), (0.0225, base), (0.0225, lo - (0.0030 if low else 0.0062)), (0.0170, lo - (0.0012 if low else 0.0024)), (-0.0065, lo + 0.0014), (y0 + 0.0002, lo + 0.0014)], w + 0.0010, F["coat"], r, 0.0011)
+    # cheeks brace the frame
+    for sx in (-1, 1):
+        side(f"cheek{sx}", [(y1 - 0.0010, lo), (0.0035, lo), (y1 - 0.0010, lo + 0.0125)], 0.0020, F["coat"], r, 0.0004, sx * (w / 2 + 0.0002))
+    if not low:
+        side("riser", [(-0.0170, 0.0062), (0.0190, 0.0062), (0.0165, 0.0124), (-0.0150, 0.0124)], 0.0205, F["coat"], r, 0.0010)
+        clamp(r, -0.0185, 0.0205, 0.0072, screws=2)
+    # emitter under a small hood, battery cap on the right, buttons on the left, screws
+    ye, ze = 0.0085, lo - 0.0004
+    fl.box("emitter", (0.0085, 0.0072, 0.0026), (0, ye, ze + 0.0004), F["coat"], 0.0005, r)
+    fl.box("emitter_eye", (0.0046, 0.0008, 0.0012), (0, ye - 0.0036, ze + 0.0009), F["dark"], 0, r)
+    zs = (base + lo) / 2 + (0.0004 if low else 0.0010)
+    rb = 0.0034 if low else 0.0050
+    rev("battery", [(-0.0008, rb), (0.0004, rb), (0.0009, rb - 0.0005)], (-(w / 2 + 0.0010), 0.0040, zs), F["steel"], 28, r, "X")
+    fl.box("coin", (0.0004, rb * 1.3, 0.0009), (-(w / 2 + 0.0019), 0.0040, zs), F["dark"], 0, r)
+    for i, y in enumerate((0.0090, 0.0162)):
+        fl.box(f"button{i}", (0.0016, 0.0056, 0.0034), (w / 2 + 0.0008, y, zs), F["rubber"], 0.0007, r, segments=2)
+    for sx in (-1, 1):
+        screw(f"cap{sx}", 0.0015, (sx * (w / 2 - 0.0032), 0.0185, lo - (0.0022 if low else 0.0042)), "Z", r, 1, 0.0014)
+    lens("lens", rrect(w + 0.0008, h + 0.0008, 0.0056), (y0 + y1) / 2 - 0.0008, z, r, F["lens"])
+    fl.empty("sight", (0, (y0 + y1) / 2 - 0.0008, z), r)
+
+
+def holo():
+    """Wide window under a strong hood."""
+    r = part("holo")
+    z, w, h, y0, y1 = 0.0425, 0.0364, 0.0272, -0.0350, 0.0020
+    frame("hood", w, h, 0.0036, 0.0024, y0, y1, z, F["coat"], r, 0.0006, ro=0.0076)
+    # ribs over the roof
+    for i in range(3):
+        fl.box(f"rib{i}", (0.0200, 0.0024, 0.0010), (0, -0.0270 + i * 0.0080, z + h / 2 + 0.0026), F["coat"], 0.0003, r)
+    lo = z - h / 2 - 0.0024
+    side("body", [(y0 - 0.0012, 0.0066), (0.0390, 0.0066), (0.0405, 0.0085), (0.0405, 0.0205), (0.0362, lo + 0.0004), (0.0060, lo + 0.0012), (y0 - 0.0012, lo + 0.0012)], 0.0338, F["coat"], r, 0.0013)
+    clamp(r, -0.0290, 0.0270, 0.0072, screws=0)
+    # lever of the quick mount, battery tube across the front
+    side("lever", [(-0.0150, -0.0010), (0.0160, -0.0010), (0.0205, 0.0035), (0.0160, 0.0062), (-0.0150, 0.0062)], 0.0030, F["steel"], r, 0.0006, -0.0150)
+    screw("pivot", 0.0030, (-0.0168, -0.0100, 0.0026), "X", r, -1, 0.0018)
+    fl.cyl("battery", 0.0084, 0.0330, (0, y0 - 0.0030, 0.0152), F["coat"], axis="X", verts=28, parent=r, bevel=0.0008)
+    knob("battery_cap", 0.0082, 0.0052, (-0.0188, y0 - 0.0030, 0.0152), "X", F["steel"], r, 16)
+    fl.box("battery_coin", (0.0004, 0.0100, 0.0011), (-0.0216, y0 - 0.0030, 0.0152), F["dark"], 0, r)
+    # two buttons where the thumb finds them
+    for sx in (-1, 1):
+        fl.box(f"button{sx}", (0.0096, 0.0018, 0.0058), (sx * 0.0078, 0.0411, 0.0150), F["rubber"], 0.0008, r, segments=2)
+        side(f"wing{sx}", [(-0.0320, lo + 0.0006), (0.0120, lo + 0.0006), (0.0010, lo + 0.0105), (-0.0320, lo + 0.0105)], 0.0016, F["coat"], r, 0.0004, sx * (w / 2 + 0.0030))
+        for y in (-0.0260, 0.0300):
+            screw(f"fix{sx}{y}", 0.0017, (sx * 0.0172, y, 0.0115), "X", r, sx, 0.0012)
+    yl = y1 - 0.0068
+    lens("lens", rrect(w + 0.0008, h + 0.0008, 0.0040), yl, z, r, F["lens"])
+    fl.empty("sight", (0, yl, z), r)
+
+
+def ranger():
+    """Compact 3x prism scope with a wide, soft eyepiece."""
+    r = part("ranger")
+    z = 0.0425
+    turned("tube", [(-0.0622, 0.0200), (-0.0606, 0.0215), (-0.0470, 0.0215), (-0.0438, 0.0192), (-0.0290, 0.0188), (-0.0270, 0.0178), (0.0215, 0.0174), (0.0300, 0.0174), (0.0306, 0.0184), (0.0440, 0.0184), (0.0440, 0.0161), (-0.0560, 0.0176), (-0.0622, 0.0180)], z, F["coat"], r)
+    # prism housing: a block with broken corners, a cover plate held by four screws
+    b, q = 0.0186, 0.0118
+    slab("prism", [(-b, -q), (-b, q), (-q, b), (q, b), (b, q), (b, -q), (q, -b), (-q, -b)], -0.0290, 0.0225, F["coat"], r, 0.0010, z)
+    fl.box("cover", (0.0012, 0.0400, 0.0165), (0.0184, -0.0032, z), F["coat"], 0.0005, r)
+    for y in (-0.0205, 0.0140):
+        for dz in (-0.0060, 0.0060):
+            screw(f"cov{y}{dz}", 0.0012, (0.0192, y, z + dz), "X", r, 1, 0.0010)
+    # focus ring and eyecup
+    rev("focus", [(0.0310, 0.0186), (0.0318, 0.0196), (0.0424, 0.0196), (0.0432, 0.0186)], (0, 0, z), F["steel"], 96, r, "Y", (False, False), lambda a: 1 - 0.03 * (math.cos(a * 24) > 0.1))
+    turned("eyecup", [(0.0428, 0.0180), (0.0450, 0.0196), (0.0575, 0.0200), (0.0596, 0.0192), (0.0600, 0.0180), (0.0588, 0.0166), (0.0545, 0.0159), (0.0428, 0.0159)], z, F["rubber"], r)
+    # elevation on top, windage on the right, both capped
+    for nm, at, ax in (("up", (0, -0.0032, z + b + 0.0008), "Z"), ("wind", (-(b + 0.0008), -0.0032, z), "X")):
+        d = 1 if ax == "Z" else -1
+        rev(nm + "_foot", [(-0.0010, 0.0090), (0.0012, 0.0090), (0.0018, 0.0084)], at, F["coat"], 32, r, ax) if d > 0 else rev(nm + "_foot", [(-0.0018, 0.0084), (-0.0012, 0.0090), (0.0010, 0.0090)], at, F["coat"], 32, r, ax)
+        cap = tuple(a + (d * 0.0055 if "XYZ"[i] == ax else 0) for i, a in enumerate(at))
+        knob(nm + "_cap", 0.0078, 0.0078, cap, ax, F["steel"], r, 16)
+        screw(nm + "_slot", 0.0036, tuple(a + (d * 0.0044 if "XYZ"[i] == ax else 0) for i, a in enumerate(cap)), ax, r, d, 0.0010)
+    side("mount", [(-0.0290, 0.0062), (0.0270, 0.0062), (0.0270, 0.0105), (0.0205, z - 0.0165), (-0.0230, z - 0.0165), (-0.0290, 0.0105)], 0.0200, F["coat"], r, 0.0010)
+    clamp(r, -0.0310, 0.0290, 0.0072, screws=2, thumb=True)
+    ye = 0.0540
+    lens("lens", circle(0.0162, 56), ye, z, r, F["lens"])
+    f = lens("glass_front", circle(0.0182, 40), -0.0572, z, r, F["glass"])
+    f.data.flip_normals()
+    fl.empty("sight", (0, ye, z), r)
+
+
+def long_scope():
+    """The LR-50's own scope: long tube, large bell, two rings on a rail. It stands 45 mm over the action."""
+    r = part("longscope")
+    z, t = 0.0450, 0.0152
+    turned("tube", [(-0.2520, 0.0262), (-0.2500, 0.0278), (-0.1760, 0.0278), (-0.1700, 0.0270), (-0.1330, t), (0.0860, t), (0.1020, 0.0196), (0.1700, 0.0212), (0.1712, 0.0206), (0.1712, 0.0196), (0.1600, 0.0190), (-0.2440, 0.0252), (-0.2520, 0.0254)], z, F["coat"], r, 56)
+    turned("eyecup", [(0.1560, 0.0214), (0.1580, 0.0224), (0.1770, 0.0226), (0.1785, 0.0212), (0.1770, 0.0194), (0.1560, 0.0194)], z, F["rubber"], r, 56)
+    rev("zoom", [(0.0980, 0.0196), (0.0990, 0.0216), (0.1150, 0.0220), (0.1160, 0.0206)], (0, 0, z), F["steel"], 96, r, "Y", (False, False), lambda a: 1 - 0.03 * (math.cos(a * 24) > 0.1))
+    side("saddle", [(-0.0420, z - 0.0185), (0.0060, z - 0.0185), (0.0060, z + 0.0185), (-0.0420, z + 0.0185)], 0.0370, F["coat"], r, 0.0050)
+    for nm, at, ax, d in (("up", (0, -0.0180, z + 0.0190), "Z", 1), ("wind", (-0.0190, -0.0180, z), "X", -1), ("focus", (0.0190, -0.0180, z), "X", 1)):
+        def off(k):
+            return tuple(a + (d * k if "XYZ"[i] == ax else 0) for i, a in enumerate(at))
+        knob(nm + "_low", 0.0128, 0.0050, off(0.0020), ax, F["coat"], r, 1)
+        knob(nm + "_drum", 0.0118, 0.0120, off(0.0105), ax, F["steel"], r, 16)
+        screw(nm + "_cap", 0.0046, off(0.0170), ax, r, d, 0.0012)
+    # rail on the action, two split rings
+    fl.box("rail", (0.0210, 0.1900, 0.0060), (0, -0.0150, 0.0010), F["coat"], 0.0006, r)
+    for i in range(18):
+        fl.box(f"tooth{i}", (0.0220, 0.0054, 0.0030), (0, -0.1050 + i * 0.0106, 0.0050), F["coat"], 0.0004, r)
+    for i, y in enumerate((-0.0900, 0.0520)):
+        ring(f"ring{i}", t - 0.0002, 0.0034, y - 0.0090, y + 0.0090, z, F["coat"], r, 0.0007, 40)
+        slab(f"post{i}", [(-0.0120, 0.0030), (-0.0136, 0.0060), (-0.0095, 0.0120), (-0.0075, z - t), (0.0075, z - t), (0.0095, 0.0120), (0.0136, 0.0060), (0.0120, 0.0030)], y - 0.0090, y + 0.0090, F["coat"], r, 0.0007)
+        for sx in (-1, 1):
+            fl.box(f"ear{i}{sx}", (0.0060, 0.0180, 0.0070), (sx * (t + 0.0046), y, z), F["coat"], 0.0008, r)
+            for dy in (-0.0050, 0.0050):
+                screw(f"rs{i}{sx}{dy}", 0.0019, (sx * (t + 0.0050), y + dy, z + 0.0042), "Z", r, 1, 0.0016)
+    ye = 0.1700
+    lens("lens", circle(0.0197, 56), ye, z, r, F["lens"])
+    f = lens("glass_front", circle(0.0256, 44), -0.2460, z, r, F["glass"])
+    f.data.flip_normals()
+    fl.empty("sight", (0, ye, z), r)
+
+
+def flip_rear(name, folded):
+    """Rear sight on a rail: a thin ring on a slim arm. Folded it lies flat along the rail."""
+    r = part(name)
+    clamp(r, -0.0125, 0.0125, 0.0080)
+    for sx in (-1, 1):
+        side(f"lug{sx}", [(-0.0055, 0.0072), (0.0055, 0.0072), (0.0048, 0.0128), (0.0020, 0.0148), (-0.0020, 0.0148), (-0.0048, 0.0128)], 0.0026, F["coat"], r, 0.0004, sx * 0.0083)
+    fl.cyl("pin", 0.0016, 0.0205, (0, 0, 0.0115), F["screw"], axis="X", verts=14, parent=r)
+    a = fl.empty("arm", (0, 0, 0.0115), r)
+    H = FLIP - 0.0115
+    slab("leaf", [(-0.0066, -0.0032), (-0.0066, 0.0024), (-0.0046, 0.0068), (-0.0052, H - 0.0082), (0.0052, H - 0.0082), (0.0046, 0.0068), (0.0066, 0.0024), (0.0066, -0.0032)], -0.0018, 0.0018, F["steel"], a, 0.0004)
+    ring("eye", 0.0090, 0.0017, -0.0017, 0.0017, H, F["steel"], a)
+    knob("windage", 0.0040, 0.0050, (-0.0124, 0, 0.0115), "X", F["steel"], r, 12)
+    if folded:
+        a.rotation_euler = (RAD(90), 0, 0)
+    fl.empty("sight", (0, 0, FLIP), r)
+
+
+def flip_front(name, folded):
+    """Front sight on a rail: a slim post with a lit tip between two ears. They are open above it: what is over the post stays free."""
+    r = part(name)
+    clamp(r, -0.0115, 0.0115, 0.0080)
+    for sx in (-1, 1):
+        side(f"lug{sx}", [(-0.0055, 0.0072), (0.0055, 0.0072), (0.0048, 0.0128), (0.0020, 0.0148), (-0.0020, 0.0148), (-0.0048, 0.0128)], 0.0026, F["coat"], r, 0.0004, sx * 0.0083)
+    fl.cyl("pin", 0.0016, 0.0205, (0, 0, 0.0115), F["screw"], axis="X", verts=14, parent=r)
+    a = fl.empty("arm", (0, 0, 0.0115), r)
+    H = FLIP - 0.0115
+    slab("leaf", [(-0.0066, -0.0032), (-0.0066, 0.0026), (-0.0050, 0.0050), (-0.0044, H - 0.0100), (0.0044, H - 0.0100), (0.0050, 0.0050), (0.0066, 0.0026), (0.0066, -0.0032)], -0.0028, 0.0028, F["steel"], a, 0.0005)
+    ears = [(math.cos(RAD(d)) * 0.0118, math.sin(RAD(d)) * 0.0118) for d in range(-208, 29, 6)]
+    slab("guard", ears + [(x * 0.0105 / 0.0118, z * 0.0105 / 0.0118) for x, z in reversed(ears)], -0.0042, 0.0042, F["steel"], a, 0.0003, H)
+    fl.cyl("post_foot", 0.0021, 0.0048, (0, 0, H - 0.0085), F["steel"], axis="Z", verts=14, parent=a)
+    slab("post", [(-0.0014, -0.0068), (-0.0011, -0.0010), (-0.0011, 0.0), (0.0011, 0.0), (0.0011, -0.0010), (0.0014, -0.0068)], -0.0011, 0.0011, F["steel"], a, 0.00015, H)
+    dot("tip", 0.00075, (0, 0.0012, H - 0.0014), F["front"], a)
+    if folded:
+        a.rotation_euler = (RAD(-90), 0, 0)
+    fl.empty("sight", (0, 0, FLIP), r)
+
+
+def ghost_rear(name, folded):
+    """Ghost ring for the shotgun; with an optic on the receiver only its foot stays."""
+    r = part(name)
+    slab("foot", [(-0.0105, -0.0010), (-0.0105, 0.0036), (-0.0090, 0.0052), (0.0090, 0.0052), (0.0105, 0.0036), (0.0105, -0.0010)], -0.0160, 0.0160, F["coat"], r, 0.0006)
+    for y in (-0.0105, 0.0105):
+        screw(f"fix{y}", 0.0019, (0, y, 0.0056), "Z", r, 1, 0.0014)
+    if not folded:
+        slab("leaf", [(-0.0070, 0.0045), (-0.0048, 0.0085), (-0.0046, GHOST - 0.0098), (0.0046, GHOST - 0.0098), (0.0048, 0.0085), (0.0070, 0.0045)], -0.0019, 0.0019, F["steel"], r, 0.0004)
+        ring("eye", 0.0088, 0.0018, -0.0018, 0.0018, GHOST, F["steel"], r)
+        knob("windage", 0.0034, 0.0044, (-0.0092, 0, 0.0072), "X", F["steel"], r, 12)
+    fl.empty("sight", (0, 0, GHOST), r)
+
+
+def bead_front():
+    """Ramp with a blade and a bright bead, for a barrel rib."""
+    r = part("bead_front")
+    side("ramp", [(-0.0200, -0.0006), (0.0180, -0.0006), (0.0180, 0.0020), (0.0044, 0.0092), (0.0044, BEAD), (-0.0012, BEAD), (-0.0200, 0.0020)], 0.0030, F["steel"], r, 0.0003)
+    side("shoe", [(-0.0215, -0.0010), (0.0195, -0.0010), (0.0195, 0.0014), (-0.0215, 0.0014)], 0.0074, F["steel"], r, 0.0005)
+    dot("bead", 0.00125, (0, 0.0045, BEAD - 0.0017), F["front"], r, 18)
+    fl.empty("sight", (0, 0, BEAD), r)
+
+
+def notch_rear():
+    """Pistol rear sight: a wide notch, a dot on each side."""
+    r = part("notch_rear")
+    H, g = NOTCH, 0.0031
+    slab("blade", [(-0.0112, -0.0006), (-0.0112, 0.0072), (-0.0092, H), (-g, H), (-g, H - 0.0052), (g, H - 0.0052), (g, H), (0.0092, H), (0.0112, 0.0072), (0.0112, -0.0006)], -0.0042, 0.0034, F["steel"], r, 0.0003)
+    side("ramp", [(-0.0110, -0.0006), (-0.0030, -0.0006), (-0.0030, 0.0040), (-0.0110, 0.0010)], 0.0190, F["steel"], r, 0.0004)
+    for sx in (-1, 1):
+        dot(f"dot{sx}", 0.00095, (sx * 0.0061, 0.0035, H - 0.0024), F["rear"], r, 18)
+    fl.empty("sight", (0, 0, H), r)
+
+
+def post_front():
+    """Pistol front sight."""
+    r = part("post_front")
+    H = NOTCH
+    side("post", [(-0.0085, -0.0006), (0.0045, -0.0006), (0.0045, H), (0.0004, H), (-0.0085, 0.0024)], 0.0034, F["steel"], r, 0.0002)
+    side("shoe", [(-0.0095, -0.0006), (0.0055, -0.0006), (0.0055, 0.0012), (-0.0095, 0.0012)], 0.0070, F["steel"], r, 0.0004)
+    dot("dot", 0.00115, (0, 0.0046, H - 0.0024), F["front"], r, 18)
+    fl.empty("sight", (0, 0, H), r)
+
+
+def suppressor():
+    """Straight can, slim enough to stay under every line of sight."""
+    r = part("suppressor")
+    R = 0.0188
+
+    def flats(a):
+        return 1 - 0.035 * (math.cos(a * 12) > 0.2)
+    rev("collar", [(0.0030, 0.0112), (0.0018, 0.0128), (-0.0130, 0.0128), (-0.0140, 0.0136)], (0, 0, 0), F["steel"], 72, r, "Y", (True, False), flats)
+    p = [(-0.0138, 0.0120), (-0.0140, 0.0142), (-0.0190, 0.0182), (-0.0204, R)]
+    for y in (-0.0290, -0.1430):
+        p += [(y, R), (y - 0.0005, R - 0.0008), (y - 0.0022, R - 0.0008), (y - 0.0027, R)]
+    p += [(-0.1600, R), (-0.1625, R - 0.0014), (-0.1680, R - 0.0024), (-0.1690, R - 0.0036), (-0.1690, 0.0072), (-0.1674, 0.0062), (-0.1580, 0.0058)]
+    rev("can", p, (0, 0, 0), F["steel"], 56, r)
+    fl.cyl("bore", 0.0058, 0.0006, (0, -0.1584, 0), F["dark"], parent=r, verts=20)
+    for i in range(6):
+        a = RAD(60 * i + 30)
+        fl.cyl(f"pin{i}", 0.0014, 0.0006, (math.cos(a) * 0.0112, -0.1690, math.sin(a) * 0.0112), F["dark"], parent=r, verts=10)
+    fl.empty("muzzle", (0, -0.1720, 0), r)
+
+
+def compensator():
+    """Square block with ports to both sides and up."""
+    r = part("comp")
+    q = 0.0124
+    b = slab("body", [(-q, -q + 0.004), (-q, q - 0.004), (-q + 0.004, q), (q - 0.004, q), (q, q - 0.004), (q, -q + 0.004), (q - 0.004, -q), (-q + 0.004, -q)], -0.0600, -0.0040, F["steel"], r, 0.0007)
+    tools = [fl.cyl("t_bore", 0.0068, 0.0560, (0, -0.0400, 0), F["dark"], verts=24)]
+    for i in range(3):
+        tools.append(fl.box(f"t_port{i}", (0.0400, 0.0072, 0.0118), (0, -0.0185 - i * 0.0132, 0.0010), F["dark"], 0.0012, rot=(0, 0, 0)))
+        tools.append(fl.cyl(f"t_top{i}", 0.0019, 0.0200, (0, -0.0185 - i * 0.0132, 0.0110), F["dark"], axis="Z", verts=14))
+    cut(b, tools)
+    rev("nut", [(0.0020, 0.0106), (0.0008, 0.0120), (-0.0036, 0.0120), (-0.0048, 0.0112)], (0, 0, 0), F["steel"], 60, r, shape=lambda a: 1 - 0.04 * (math.cos(a * 10) > 0.1))
+    fl.empty("muzzle", (0, -0.0620, 0), r)
+
+
+def flash_hider():
+    """Four open prongs."""
+    r = part("flash")
+    b = turned("body", [(0.0010, 0.0104), (-0.0002, 0.0114), (-0.0110, 0.0114), (-0.0118, 0.0106), (-0.0148, 0.0106), (-0.0156, 0.0114), (-0.0500, 0.0108), (-0.0510, 0.0100), (-0.0510, 0.0082), (-0.0180, 0.0064), (0.0010, 0.0064)], 0, F["steel"], r, 48)
+    tools = []
+    for i in range(2):
+        tools.append(fl.box(f"t{i}", (0.0052, 0.0440, 0.0400), (0, -0.0420, 0), F["dark"], 0.0, rot=(0, RAD(45 + 90 * i), 0)))
+    cut(b, tools)
+    fl.cyl("bore", 0.0066, 0.0006, (0, -0.0180, 0), F["dark"], parent=r, verts=20)
+    fl.empty("muzzle", (0, -0.0530, 0), r)
+
+
+def pull_loop():
+    """Rubber loop under a magazine: a finger through it and the magazine is out. Its foot is the underside of the magazine."""
+    r = part("pull")
+    slab("shoe", rrect(0.0250, 0.0066, 0.0020), -0.0110, 0.0110, F["rubber"], r, 0.0008, z=-0.0020)
+    hollow("loop", [(rrect(0.0200 - 2 * d, 0.0250 - 2 * d, 0.0085 - d), y) for y, d in ((-0.0056, 0), (0.0056, 0), (0.0064, 0.0008))] + [(rrect(0.0132 + 2 * d, 0.0182 + 2 * d, 0.0055 + d), y) for y, d in ((0.0064, 0.0008), (0.0056, 0), (-0.0056, 0), (-0.0064, 0.0008))] + [(rrect(0.0184, 0.0234, 0.0077), -0.0064)], -0.0160, F["rubber"], r)
+
+
+BUILD = [
+    ("reddot", lambda: reflex("reddot", 0.0400)), ("reddot_low", lambda: reflex("reddot_low", 0.0188, True)), ("holo", holo), ("ranger", ranger), ("longscope", long_scope),
+    ("flip_rear", lambda: flip_rear("flip_rear", False)), ("flip_rear_dn", lambda: flip_rear("flip_rear_dn", True)),
+    ("flip_front", lambda: flip_front("flip_front", False)), ("flip_front_dn", lambda: flip_front("flip_front_dn", True)),
+    ("ghost_rear", lambda: ghost_rear("ghost_rear", False)), ("ghost_rear_dn", lambda: ghost_rear("ghost_rear_dn", True)), ("bead_front", bead_front),
+    ("notch_rear", notch_rear), ("post_front", post_front), ("suppressor", suppressor), ("comp", compensator), ("flash", flash_hider), ("pull", pull_loop),
+]
+# share of the picture per part: what is looked at from a hand's breadth away gets the most
+WEIGHT = {"reddot": 1.5, "reddot_low": 1.4, "holo": 1.35, "ranger": 1.25, "longscope": 0.62, "flip_rear": 1.7, "flip_front": 1.3, "flip_rear_dn": 0.8, "flip_front_dn": 0.8, "ghost_rear": 1.7, "ghost_rear_dn": 0.8,
+          "bead_front": 1.1, "notch_rear": 1.7, "post_front": 1.4, "suppressor": 0.8, "comp": 1.0, "flash": 1.0, "pull": 0.7}
+
+
+def settle(root):
+    """Applies all transforms below a part and joins what gets baked into one mesh; glass and lit marks stay their own."""
+    ms = [o for o in fl.descendants(root) if o.type == "MESH"]
+    bpy.context.view_layer.update()
+    for o in ms:
+        w = o.matrix_world.copy()
+        for md in list(o.modifiers):
+            pass
+        fl.apply_mods(o)
+        if o.data.users > 1:
+            o.data = o.data.copy()
+        o.parent = None
+        o.data.transform(w)
+        o.matrix_world = Matrix.Identity(4)
+    for e in [o for o in fl.descendants(root) if o.type == "EMPTY" and o.name.split(".")[0] == "arm"]:
+        bpy.data.objects.remove(e)
+    baked = [o for o in ms if o.data.materials[0].name.startswith("fin_")]
+    rest = {}
+    for o in ms:
+        if o not in baked:
+            rest.setdefault(o.data.materials[0].name if o.name.split(".")[0] != "lens" else "lens", []).append(o)
+    body = fl.join(baked, root.name[2:] + "_body")
+    out = [body]
+    for k, l in rest.items():
+        out.append(fl.join(l, "lens" if k == "lens" else root.name[2:] + "_" + k.replace("mat_", "")))
+    for o in out:
+        o.parent = root
+    return body
+
+
+def main():
+    fl.reset()
+    where = {n: i for i, (n, _) in enumerate(BUILD)}
+    S = finishes(where)
+    F.update(
+        glass=fl.mat("wpn_glass", "#141c2b", rough=0.04, metal=0.3, alpha=0.8),
+        lens=fl.mat("lens", "#20303a", rough=0.05, alpha=0.2),
+        front=fl.mat("wpn_sightdot", "#ffb347", rough=0.4, emission="#ff9a2e", emission_strength=2.5),
+        rear=fl.mat("wpn_sightdot2", "#d6ffe2", rough=0.4, emission="#9dffc0", emission_strength=0.9),
+    )
+    bodies = []
+    for n, f in BUILD:
+        f()
+        bodies.append(settle(PARTS[-1]))
+    for i, r in enumerate(PARTS):
+        r.location.x = i * STEP
+    bpy.context.view_layer.update()
+    # the bake works on applied transforms: the parts are moved for it, and back
+    for i, b in enumerate(bodies):
+        b.data.transform(Matrix.Translation((i * STEP, 0, 0)))
+        b.parent = None
+        b.matrix_world = Matrix.Identity(4)
+    S.bake(bodies, samples=int(os.environ.get("SAMPLES", "20")), weights={b.name: WEIGHT[n] for b, (n, _) in zip(bodies, BUILD)}, margin=0.0022)
+    for i, (b, r) in enumerate(zip(bodies, PARTS)):
+        b.data.transform(Matrix.Translation((-i * STEP, 0, 0)))
+        b.parent = r
+        r.location.x = 0
+    bpy.context.view_layer.update()
+    rep = [{"asset": r.name, "tris": fl.tri_count([o for o in fl.descendants(r)])} for r in PARTS]
+    size = fl.export_glb(os.path.join(OUT, "kit.glb"), {"parts": [r.name for r in PARTS]})
+    with open(os.path.join(OUT, "_report_kit.json"), "w") as fh:
+        json.dump(rep, fh, indent=1)
+    print(f"  kit.glb: {sum(r['tris'] for r in rep)} tris, {size // 1024} KB", " ".join(f"{r['asset'][2:]}:{r['tris']}" for r in rep))
+    if os.environ.get("PREVIEW"):
+        preview(os.environ["PREVIEW"])
+
+
+def preview(folder):
+    """Every part from three sides: from behind, from the front, and through its own opening."""
+    sc = bpy.context.scene
+    w = bpy.data.worlds.new("w")
+    sc.world = w
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs[0].default_value = (.42, .46, .52, 1)
+    li = bpy.data.lights.new("l", "AREA")
+    li.energy, li.size = 1.6, 0.25
+    lo = bpy.data.objects.new("l", li)
+    sc.collection.objects.link(lo)
+    cam = bpy.data.objects.new("c", bpy.data.cameras.new("c"))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    cam.data.clip_start = 0.002
+    sc.cycles.samples, sc.cycles.use_denoising = 20, True
+    sc.render.resolution_x, sc.render.resolution_y = 460, 340
+    sc.view_settings.view_transform = "Standard"
+    only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
+    from mathutils import Vector
+    for r in PARTS:
+        n = r.name[2:]
+        for q in PARTS:
+            for o in fl.descendants(q):
+                o.hide_render = q is not r
+        if only and n not in only:
+            continue
+        vs = [o.matrix_world @ v.co for o in fl.descendants(r) if o.type == "MESH" for v in o.data.vertices]
+        lo_, hi = Vector([min(v[i] for v in vs) for i in range(3)]), Vector([max(v[i] for v in vs) for i in range(3)])
+        mid, rad = (lo_ + hi) / 2, (hi - lo_).length / 2
+        for k, d in (("rear", Vector((-0.75, 1.0, 0.55))), ("front", Vector((0.8, -1.0, 0.45)))):
+            p = mid + d.normalized() * rad * 3.3
+            cam.location = p
+            cam.rotation_euler = (mid - p).to_track_quat("-Z", "Y").to_euler()
+            cam.data.lens = 50
+            lo.location = p + Vector((0.12, 0.05, 0.3))
+            lo.rotation_euler = (mid - lo.location).to_track_quat("-Z", "Y").to_euler()
+            sc.render.filepath = os.path.join(folder, f"{n}_{k}.png")
+            bpy.ops.render.render(write_still=True)
+
+
+if __name__ == "__main__":
+    main()

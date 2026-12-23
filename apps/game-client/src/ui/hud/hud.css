@@ -21,12 +21,17 @@
 }
 .hud .flash { opacity: 0; background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(255, 58, 40, .5)); }
 .hud .whiteout { opacity: 0; background: #f7f9fb; }
-.hud .scope { position: absolute; inset: 0; opacity: 0; transition: opacity .08s; background: radial-gradient(circle at center, transparent 0, transparent 34vmin, rgba(0, 0, 0, .96) 34.4vmin); }
-.hud .scope::before, .hud .scope::after { content: ''; position: absolute; background: rgba(0, 0, 0, .9); }
-.hud .scope::before { left: 0; right: 0; top: 50%; height: 1px; }
-.hud .scope::after { top: 0; bottom: 0; left: 50%; width: 1px; }
-.hud .scope .dot { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: #ff3b30; border-radius: 50%; box-shadow: 0 0 6px #ff3b30; }
-.hud .scope .mil { position: absolute; left: 50%; top: 50%; width: 30vmin; height: 30vmin; margin: -15vmin; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .35); }
+.hud .scope {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .08s;
+  background: radial-gradient(circle at center, transparent 0, transparent 38vmin, rgba(0, 0, 0, .3) 41vmin, rgba(0, 0, 0, .78) 42.6vmin, rgba(0, 0, 0, .97) 43.4vmin);
+}
+.hud .scope svg { position: absolute; left: 50%; top: 50%; width: 87vmin; height: 87vmin; margin: -43.5vmin; }
+.hud .scope path { fill: none; stroke: rgba(4, 5, 6, .94); stroke-width: 1.3px; vector-effect: non-scaling-stroke; }
+.hud .scope path.e { stroke: rgba(255, 255, 255, .26); stroke-width: 3.1px; }
+.hud .scope path.p { stroke-width: 1.9; vector-effect: none; }
+.hud .scope path.e.p { stroke-width: 2.6; }
+.hud .scope .d { fill: var(--reticle, #ff3b30); }
+.hud .scope .g { fill: var(--reticle, #ff3b30); opacity: .28; }
 
 /* ---------------------------------------------------------------- centre */
 .hud .mid { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }

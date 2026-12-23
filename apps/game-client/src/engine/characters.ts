@@ -237,7 +237,10 @@ export class CharacterFactory {
 
   /** The weapons others carry: meshes only their copies are seen of. Asked for only after the first-person view has made its own of them. */
   get sources(): Mesh[] {
-    return [...this.tpl.weapons.values()].flatMap((t) => [...t.body, ...t.bolt, ...t.mag].map((p) => tintCopies(p.mesh)));
+    const ts = [...this.tpl.weapons.values()];
+    // from across a yard nobody sees another one's sights
+    for (const p of ts.flatMap((t) => t.irons)) if (!p.mesh.hasLODLevels) p.mesh.addLODLevel(24, null);
+    return ts.flatMap((t) => [...t.body, ...t.bolt, ...t.mag, ...t.tip, ...t.irons].map((p) => tintCopies(p.mesh)));
   }
 
   constructor(private scene: Scene, private tpl: Templates) {
@@ -582,7 +585,7 @@ export class CharacterRig {
       this.weaponParts.push(inst);
     };
     for (const part of t.body) add(part, this.weaponRoot);
-    for (const part of t.bolt) add(part, this.weaponRoot);
+    for (const part of [...t.bolt, ...t.tip, ...t.irons]) add(part, this.weaponRoot);
     for (const part of t.mag) add(part, this.magNode);
   }
 

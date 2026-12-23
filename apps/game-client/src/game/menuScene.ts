@@ -194,7 +194,8 @@ export class MenuScene {
       this.spin += dt * 0.35;
       this.stage.viewmodel.setHidden(false);
       const wide = window.innerWidth / Math.max(1, window.innerHeight);
-      const off = new Vector3(wide > 1.2 ? 0.21 : 0, wide > 1.2 ? 0.12 : 0.2, 2.6);
+      // a long weapon stands further away, so that it fits between the lists
+      const off = new Vector3(wide > 1.2 ? 0.16 : 0, wide > 1.2 ? 0.12 : 0.2, Math.max(2.6, 2.05 * (this.stage.viewmodel.reach + 0.4)));
       this.stage.viewmodel.inspect(dt, Math.PI / 2 + Math.sin(this.spin) * 0.6 + 0.15, off, 0.06 + Math.sin(this.spin * 0.7) * 0.05);
     }
   }

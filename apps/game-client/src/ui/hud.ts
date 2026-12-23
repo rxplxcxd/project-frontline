@@ -10,6 +10,7 @@ import { Compass, type CompassMark } from './hud/compass';
 import { KillFeed, killIcon, Rewards, type KillInfo } from './hud/feed';
 import { HitFeedback, type HitKind } from './hud/hits';
 import { Minimap, type HudColors, type MapImage, type MinimapBlip } from './hud/minimap';
+import { scopeView } from './hud/scope';
 import { actionGlyph, promptKey, type PromptSource } from './hud/prompts';
 import { TopBar, type PointState } from './hud/topbar';
 import { Vitals } from './hud/vitals';
@@ -142,7 +143,7 @@ export class Hud {
   constructor(root: HTMLElement) {
     this.xhParts = ['t', 'b', 'l', 'r', 'd'].map((c) => h('i', { class: c }));
     this.xh = h('div', { class: 'xh' }, ...this.xhParts);
-    this.scope = h('div', { class: 'scope' }, h('div', { class: 'mil' }), h('div', { class: 'dot' }));
+    this.scope = scopeView();
     const ns = 'http://www.w3.org/2000/svg';
     this.ring = document.createElementNS(ns, 'svg');
     this.ring.setAttribute('viewBox', '0 0 46 46');

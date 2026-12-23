@@ -7,8 +7,6 @@
    [PROJECT_REQUIREMENTS_AUDIT.md](PROJECT_REQUIREMENTS_AUDIT.md), section "Development phases".
 
 ## Order of work
-0. **In progress, asked for by the owner on 2026-12-23**: a clear sight picture for every weapon with every
-   attachment (new sights and muzzle devices from `blender/generators/kit.py`).
 1. **Phase 1, rest**: rocket launcher, grenade launcher, breaching charge.
 2. **Phase 2, Battle Royale on Meridian Island**, playable alone against up to 49 bots: lobby, plane with
    a random course, jump, parachute (touch, keyboard, controller), loot and inventory with visible 3D

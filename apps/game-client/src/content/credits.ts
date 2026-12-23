@@ -29,8 +29,8 @@ export const CREDITS: Credit[] = [
     author: 'Ace 3D',
     license: 'CC BY 4.0',
     url: 'https://sketchfab.com/3d-models/ar-15-3d-model-game-ready-rifle-asset-4b6a99c4b3fb4c6fa551f78d9cfce5d8',
-    use: 'KV-7 Kestrel rifle, 4× Ranger scope, vertical grip and suppressor',
-    changes: 'Rescaled to real dimensions, split into rifle and attachments, rear sight and flash hider added, re-anchored.',
+    use: 'KV-7 Kestrel rifle and vertical grip',
+    changes: 'Rescaled to real dimensions, grip taken off as an attachment, scope, suppressor and front sight removed, rail and flash hider of our own added, re-anchored.',
   },
   {
     title: 'Universal Base Characters (Standard)',

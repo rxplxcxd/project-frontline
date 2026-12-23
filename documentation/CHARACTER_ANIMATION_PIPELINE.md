@@ -13,7 +13,7 @@ built, how the game drives it per frame, and what is still open.
 | Animation clips | Quaternius **Universal Animation Library** (Standard, free edition), 43 clips on the same skeleton | CC0 1.0 | `blender/vendor/quaternius-ual/UAL1_Standard.glb` |
 | Clothing shells, gear, faction looks | our scripts (`blender/importers/operator_ubc.py`, gear from `blender/generators/character.py`) | project-original | |
 | First-person arms | `blender/generators/` (procedural, `arms.glb`) | project-original | |
-| Weapons and attachments | 5 procedural weapons + 8 attachments; KV-7 and 3 attachments cut from "AR-15 3D Model" by Ace 3D | project-original / CC BY 4.0 (credited in Settings → Credits) | `blender/generators/weapons.py`, `blender/importers/ar15.py` |
+| Weapons and attachments | 5 procedural weapons, 2 attachments and the kit of sights, optics and muzzle devices; KV-7 and vertical grip from "AR-15 3D Model" by Ace 3D | project-original / CC BY 4.0 (credited in Settings → Credits) | `blender/generators/weapons.py`, `blender/generators/kit.py`, `blender/importers/ar15.py` |
 
 Paid editions (UBC Source, UAL Pro/Source) were not downloaded. Every package hash is in its
 `SOURCE.md`; the license register is `content/ASSET_LICENSES.md`.
@@ -83,13 +83,32 @@ attachments on them and the rigs put the hands on them.
 
 | Socket | Used for |
 |---|---|
-| `optic_mount` | sights and scopes (red dot, holo, Ranger 4×) |
-| `muzzle_mount` | compensator, suppressor, flash hider; the muzzle flash moves 0.12 m forward when something is mounted |
+| `optic_mount` | red dot, holo and Ranger 3x; the LR-50 carries its scope there from the start |
+| `iron_rear`, `iron_front` | folding, ghost ring and notched iron sights (`IRONS` in `engine/sightLine.ts` says which weapon wears which). An optic replaces them |
+| `muzzle_mount` | compensator, suppressor, flash hider. Every device brings its own `muzzle` point, where flash and tracer start; a weapon's own `tip` is hidden under it |
 | `under_mount` | vertical / angled grip; the left hand moves to it |
 | `laser_mount` | laser module |
-| `mag` (node) | magazine, swapped for extended/fast mags, animated on reload |
+| `mag` (node), `mag_end` | magazine, animated on reload; extended and quick magazines lengthen the weapon's own one at `mag_end` |
 | `grip_R`, `grip_L` | right and left hand targets (viewmodel and third-person IK) |
-| `muzzle`, `eject`, `sight`, `sight_front` | muzzle flash and tracer start, shell ejection, iron-sight line |
+| `muzzle`, `eject`, `sight` | muzzle flash and tracer start, shell ejection, the point the eye looks through |
+
+### Sight picture
+
+Sights, optics and muzzle devices are one kit with one texture set (`blender/generators/kit.py` →
+`assets/weapons/kit.glb`). Three rules keep the target visible with any combination:
+
+1. **The eye sits where the glass has the right size.** `SIGHTS` (`engine/sightLine.ts`) gives every sight a
+   share of the picture's height; `eyeDistance` turns that and the field of view into the distance from the
+   eye. The raised weapon turns around the eye, not around the hand, so sway, recoil and quick turns move
+   the picture as a whole and never pull front and rear sight apart.
+2. **The window is kept free.** `SightGlass` (`engine/optics.ts`) first draws an invisible pane into the depth
+   buffer: no part of the weapon can appear inside the glass, whatever is mounted in front of it.
+3. **The lit mark has no place on the glass.** It is drawn by viewing direction, along the barrel, like a real
+   collimated sight: it always shows where the bullet goes. Its colour is a setting (Settings → HUD).
+
+`tests/unit/sights.test.ts` draws every weapon with every optic and muzzle device from the player's eye in three
+screen formats and at three fields of view and fails if anything covers the window or the space above the front
+post. Pictures from the running game: `node tools/look/sights.mjs`.
 
 Convention in Blender: forward −Y, up +Z, optic rail at the origin; the glTF export converts to the
 game's axes. New weapons from external packs need these empties added by an importer, as

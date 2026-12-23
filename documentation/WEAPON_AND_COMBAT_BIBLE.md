@@ -58,7 +58,12 @@ VX-9 0.35, P9 0.3, M-12 0.2.
 | fastmag | Quickdraw Mag | magazine | 14 | reload ×0.82 |
 Slots per weapon: KV-7/VX-9 all six; SR-3 no laser; M-12 optic/muzzle/barrel/laser;
 LR-50 muzzle/barrel/magazine (fixed scope); P9 optic/muzzle/magazine/laser.
-Every attachment is a separate Blender-generated mesh mounted at named sockets on the weapon.
+Attachments are separate meshes mounted at named sockets on the weapon; barrels have no model of their own yet.
+
+**What the player sees while aiming** (CHARACTER_ANIMATION_PIPELINE.md, "Sight picture"): KV-7, VX-9 and SR-3
+have a ring and a post that fold away, the M-12 a ghost ring, the P9 a notch with three dots; an optic takes
+their place. The window of an optic is always free of weapon parts, its lit mark lies on the line of fire, and
+its colour can be chosen (red, green, amber, cyan). The LR-50 fills the picture with its scope once raised.
 
 ## 6. Hit registration & fairness
 - The server is authoritative. Shots are traced from the shooter's **eye**, never from the

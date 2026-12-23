@@ -11,7 +11,8 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   (for example on scopes and silencers). They are part of the CC BY and CC0 originals and still have
   to be painted over.
 - 🟠 All weapons except the KV-7 are still procedural primitive meshes.
-- 🟠 First-person arms are primitive.
+- 🟠 First-person arms are primitive. During a reload the weapon hides the magazine and the hand.
+- 🟡 Long and short barrels change the numbers but not the model.
 - 🟡 Between Dead Freight's warehouse and the city behind it lies bare gravel (seen from the water tower).
 - 🟠 Meridian Island: facades are flat and nearly windowless from afar, trees are low-poly and clash with
   the new surfaces, the sky is blotchy, hills turn nearly white in the haze.

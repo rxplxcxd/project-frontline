@@ -12,7 +12,7 @@ if ! "$PY" -c "import bpy" 2>/dev/null; then
 fi
 # (generators/character.py is no longer built on its own: its gear parts are fitted onto the
 #  Quaternius body by importers/operator_ubc.py, which imports it as a library)
-for gen in weapons props; do
+for gen in weapons kit gear props; do
   echo "== $gen"
   "$PY" "blender/generators/$gen.py" 2>&1 | grep -v -E "Draco|meshopt|INFO|^\s*$" || true
 done
@@ -21,6 +21,10 @@ for imp in blender/importers/*.py; do
   echo "== $(basename "$imp")"
   "$PY" "$imp" 2>&1 | grep -v -E "Draco|meshopt|MeshOptimizer|INFO|WARNING|^\s*$" || true
 done
+# smaller files for the web (meshopt; the kit's baked surfaces as WebP)
+for f in props/props props/gear; do node tools/pack-glb.mjs "apps/game-client/public/assets/$f.glb"; done
+node tools/pack-glb.mjs --textures apps/game-client/public/assets/weapons/kit.glb
+node tools/manifest-sync.mjs
 # every vehicle must pass the wheel check before it ships (renders: npm run validate:wheels)
 echo "== wheel validation"
 "$PY" -I blender/tools/validate_wheels.py --no-render 2>&1 | grep -v -E "Draco|meshopt|MeshOptimizer|INFO|WARNING|^\s*$"

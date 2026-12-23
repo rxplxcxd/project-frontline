@@ -2,6 +2,7 @@ import {
   Color3,
   Color4,
   LoadAssetContainerAsync,
+  Matrix,
   MeshoptCompression,
   Mesh,
   PBRMaterial,
@@ -14,6 +15,7 @@ import {
   type Scene,
 } from './babylon';
 import { limitLights } from './lightLimit';
+import { IRONS } from './sightLine';
 import { loadSkinned, type SkinnedSource } from './skinning';
 import { bakeOwn } from './winding';
 
@@ -29,7 +31,17 @@ export interface WeaponTemplate {
   id: string;
   body: BakedPart[];
   mag: BakedPart[];
+  /** Its magazine drawn out, for more rounds. */
+  longMag: BakedPart[];
   bolt: BakedPart[];
+  /** The muzzle device it comes with; taken off when another one is mounted. */
+  tip: BakedPart[];
+  /** Weapons: their own sights as they stand without an optic … */
+  irons: BakedPart[];
+  /** … and with one: folded down, where they can be. */
+  folded: BakedPart[];
+  /** The pane one looks through: an optic's, or that of the scope a weapon always wears. */
+  lens: BakedPart | null;
   points: Record<string, Vector3>;
 }
 
@@ -119,11 +131,115 @@ function mergeByMaterial(parts: Mesh[], name: string): BakedPart[] {
   return out;
 }
 
-export async function loadTemplates(scene: Scene, base: string, onProgress: (f: number, label: string) => void): Promise<Templates> {
-  MeshoptCompression.Configuration = { decoder: { url: `${base}vendor/meshopt_decoder.js` } };
+/** Takes a weapon or an attachment apart: what moves on its own, what one looks through, the points things are held and mounted by. */
+function weaponTemplate(assetRoot: Node, name: string): WeaponTemplate {
+  const points: Record<string, Vector3> = {};
+  for (const d of assetRoot.getDescendants(false)) {
+    if (!(d instanceof Mesh) || d.getTotalVertices() === 0) {
+      const nm = cleanName(d.name);
+      if (!nm.startsWith('w_') && !nm.startsWith('a_') && nm !== 'mag' && nm !== 'bolt' && nm !== 'tip') points[nm] = absPos(d);
+    }
+  }
+  const group = (n: Node | null): Mesh[] => (!n ? [] : n instanceof Mesh && n.getTotalVertices() > 0 ? [n, ...meshesUnder(n)] : meshesUnder(n));
+  const magNode = findNode(assetRoot, 'mag'), mag = group(magNode), bolt = group(findNode(assetRoot, 'bolt')), tip = group(findNode(assetRoot, 'tip'));
+  // before the meshes are taken off their nodes: the magazine may be a mesh itself
+  if (magNode) points.mag = absPos(magNode);
+  const all = meshesUnder(assetRoot), special = new Set<AbstractMesh>([...mag, ...bolt, ...tip]);
+  const lens = all.filter((m) => matName(m.material) === 'lens'), body = all.filter((m) => !special.has(m) && !lens.includes(m));
+  all.forEach(bake);
+  return {
+    id: name.slice(2),
+    body: mergeByMaterial(body, name),
+    mag: mergeByMaterial(mag, name + '_mag'),
+    bolt: mergeByMaterial(bolt, name + '_bolt'),
+    tip: mergeByMaterial(tip, name + '_tip'),
+    longMag: [],
+    irons: [],
+    folded: [],
+    lens: mergeByMaterial(lens, name)[0] ?? null,
+    points,
+  };
+}
+
+/** Copies parts of the kit on to the places where they stand on a weapon. */
+function mounted(list: { part: WeaponTemplate; at: Vector3 }[], name: string): BakedPart[] {
+  return mergeByMaterial(
+    list.flatMap(({ part, at }) => part.body.map(({ mesh }) => {
+      const m = mesh.clone(mesh.name, null, true, false) as Mesh;
+      m.makeGeometryUnique();
+      m.position.setAll(0);
+      m.bakeTransformIntoVertices(Matrix.Translation(at.x, at.y, at.z));
+      return m;
+    })),
+    name,
+  );
+}
+
+/** Longer magazines are the weapon's own with a longer middle; `mag_end` is where a loop to pull at goes. */
+function fitMagazines(tpl: Templates): void {
+  for (const t of tpl.weapons.values()) {
+    const all = t.mag.map((p) => p.mesh.getVerticesData(VertexBuffer.PositionKind)!);
+    let top = -Infinity, low = Infinity;
+    for (const v of all) for (let i = 1; i < v.length; i += 3) (top = Math.max(top, v[i]!)), (low = Math.min(low, v[i]!));
+    const L = top - low;
+    if (!(L > 0)) continue;
+    // the middle of a slice between two depths (0 top, 1 bottom)
+    const slice = (a: number, b: number): Vector3 => {
+      const lo = new Vector3(9, 9, 9), hi = new Vector3(-9, -9, -9), v3 = new Vector3();
+      for (const v of all) for (let i = 0; i < v.length; i += 3) {
+        const d = (top - v[i + 1]!) / L;
+        if (d < a || d > b) continue;
+        v3.set(v[i]!, v[i + 1]!, v[i + 2]!);
+        lo.minimizeInPlace(v3);
+        hi.maximizeInPlace(v3);
+      }
+      return lo.addInPlace(hi).scaleInPlace(0.5);
+    };
+    const end = slice(0.9, 1), way = end.subtract(slice(0.3, 0.7)), more = Math.max(0.34 * L, 0.022);
+    // short box magazines go straight down
+    if (L < 0.08) way.set(0, -1, 0);
+    way.normalize().scaleInPlace(more);
+    t.points.mag_end = new Vector3(end.x, low, end.z);
+    t.longMag = t.mag.map((p) => {
+      const m = p.mesh.clone(`${p.mesh.name}_long`, null, true, false) as Mesh;
+      m.makeGeometryUnique();
+      const v = Float32Array.from(m.getVerticesData(VertexBuffer.PositionKind)!);
+      for (let i = 0; i < v.length; i += 3) {
+        const k = Math.max(0, Math.min(1, ((top - v[i + 1]!) / L - 0.35) / 0.45));
+        v[i] = v[i]! + way.x * k;
+        v[i + 1] = v[i + 1]! + way.y * k;
+        v[i + 2] = v[i + 2]! + way.z * k;
+      }
+      m.setVerticesData(VertexBuffer.PositionKind, v, false, 3);
+      hide(m);
+      return { mesh: m, mat: p.mat };
+    });
+  }
+}
+
+/** Gives every weapon its own sights, standing and folded, and the point the eye looks through. */
+function fitIrons(tpl: Templates): void {
+  for (const t of tpl.weapons.values()) {
+    const irons = IRONS[t.id], kit = tpl.attachments;
+    if (!irons) continue;
+    const set = [{ name: irons.rear, at: t.points.iron_rear! }, ...(irons.front ? [{ name: irons.front, at: t.points.iron_front! }] : [])];
+    t.irons = mounted(set.map((s) => ({ part: kit.get(s.name)!, at: s.at })), `w_${t.id}_irons`);
+    // what cannot be folded down looks the same with an optic: the same meshes. A slide has room for one of both
+    t.folded = irons.slide ? [] : set.some((s) => kit.has(`${s.name}_dn`)) ? mounted(set.map((s) => ({ part: kit.get(`${s.name}_dn`) ?? kit.get(s.name)!, at: s.at })), `w_${t.id}_folded`) : t.irons;
+    const rear = kit.get(irons.rear)!;
+    t.lens = rear.lens;
+    t.points.sight = set[0]!.at.add(rear.points.sight!);
+    if (set[1]) t.points.sight_front = set[1].at.add(kit.get(set[1].name)!.points.sight!);
+  }
+}
+
+/** Everything that can be in somebody's hands. */
+export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'a_vgrip', 'a_agrip', 'a_laser', 'arms'].map((n) => `weapons/${n}`);
+const PROP_FILES = ['props/props', 'props/props_ext', 'props/gear'];
+
+/** Loads models and takes them apart; the operator is loaded on its own (skinning.ts). */
+export async function loadParts(scene: Scene, base: string, files: string[], onProgress: (f: number, label: string) => void = () => {}): Promise<Templates> {
   const materials = new Map<string, PBRMaterial>();
-  const files = ['weapons/w_kv7', 'weapons/w_vx9', 'weapons/w_m12', 'weapons/w_lr50', 'weapons/w_sr3', 'weapons/w_p9', 'weapons/a_reddot', 'weapons/a_holo', 'weapons/a_ranger', 'weapons/a_comp', 'weapons/a_suppressor', 'weapons/a_flash', 'weapons/a_vgrip', 'weapons/a_agrip', 'weapons/a_laser', 'weapons/a_extmag', 'weapons/a_fastmag', 'weapons/arms', 'props/props', 'props/props_ext', 'props/gear'];
-  const skinnedP = loadSkinned(scene, `${base}assets/characters/operator_ubc.glb`);
   const tpl = { weapons: new Map(), attachments: new Map(), arms: { R: [], L: [] }, props: new Map(), materials } as unknown as Templates;
   let done = 0;
   const results = await Promise.all(
@@ -155,31 +271,14 @@ export async function loadTemplates(scene: Scene, base: string, onProgress: (f: 
     const name = f.split('/')[1]!;
     root.computeWorldMatrix(true);
     if (name.startsWith('w_') || name.startsWith('a_')) {
-      const assetRoot = findNode(root, name) ?? root;
-      const points: Record<string, Vector3> = {};
-      for (const d of assetRoot.getDescendants(false)) {
-        if (!(d instanceof Mesh) || d.getTotalVertices() === 0) {
-          const nm = cleanName(d.name);
-          if (!nm.startsWith('w_') && !nm.startsWith('a_') && nm !== 'mag' && nm !== 'bolt') points[nm] = absPos(d);
-        }
-      }
-      const magNode = findNode(assetRoot, 'mag');
-      const boltNode = findNode(assetRoot, 'bolt');
-      const magMeshes = magNode ? (magNode instanceof Mesh && magNode.getTotalVertices() > 0 ? [magNode, ...meshesUnder(magNode)] : meshesUnder(magNode)) : [];
-      const boltMeshes = boltNode ? (boltNode instanceof Mesh && boltNode.getTotalVertices() > 0 ? [boltNode, ...meshesUnder(boltNode)] : meshesUnder(boltNode)) : [];
-      const special = new Set<AbstractMesh>([...magMeshes, ...boltMeshes]);
-      const bodyMeshes = meshesUnder(assetRoot).filter((m) => !special.has(m));
-      const all = [...bodyMeshes, ...magMeshes, ...boltMeshes];
-      all.forEach(bake);
-      const t: WeaponTemplate = {
-        id: name.slice(2),
-        body: mergeByMaterial(bodyMeshes, name),
-        mag: mergeByMaterial(magMeshes, name + '_mag'),
-        bolt: mergeByMaterial(boltMeshes, name + '_bolt'),
-        points,
-      };
-      if (magNode) t.points.mag = absPos(magNode);
+      const t = weaponTemplate(findNode(root, name) ?? root, name);
       (name.startsWith('w_') ? tpl.weapons : tpl.attachments).set(t.id, t);
+    } else if (name === 'kit') {
+      // sights and muzzle devices, one node each
+      for (const d of root.getDescendants(false).filter((n) => /^a_/.test(n.name) && !(n instanceof Mesh))) {
+        const t = weaponTemplate(d, cleanName(d.name));
+        tpl.attachments.set(t.id, t);
+      }
     } else if (name === 'arms') {
       for (const side of ['R', 'L'] as const) {
         const n = findNode(root, `arm_${side}`);
@@ -201,7 +300,15 @@ export async function loadTemplates(scene: Scene, base: string, onProgress: (f: 
     // drop now-empty transform nodes
     for (const tn of c.transformNodes) if (tn.getChildren().length === 0) tn.dispose();
   }
-  tpl.skinned = await skinnedP;
+  fitIrons(tpl);
+  fitMagazines(tpl);
+  return tpl;
+}
+
+export async function loadTemplates(scene: Scene, base: string, onProgress: (f: number, label: string) => void): Promise<Templates> {
+  MeshoptCompression.Configuration = { decoder: { url: `${base}vendor/meshopt_decoder.js` } };
+  const [tpl, skinned] = await Promise.all([loadParts(scene, base, [...WEAPON_FILES, ...PROP_FILES], onProgress), loadSkinned(scene, `${base}assets/characters/operator_ubc.glb`)]);
+  tpl.skinned = skinned;
   onProgress(1, 'operator');
   return tpl;
 }

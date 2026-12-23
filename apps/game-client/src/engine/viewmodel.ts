@@ -19,6 +19,8 @@ import { ATTACHMENTS, WEAPONS, type GearId, type Loadout, type WeaponDef } from 
 import type { BakedPart, Templates, WeaponTemplate } from './assets';
 import { GEAR_MODEL } from './gearFx';
 import { limitLights } from './lightLimit';
+import { SightGlass } from './optics';
+import { eyeDistance, IRONS, opticPart, SIGHTS, type Sight } from './sightLine';
 import type { TexSet } from './textures';
 import { texFromSet } from './materials';
 import { flashFor, type FlashShot, type MuzzleDevice } from './muzzleFx';
@@ -38,6 +40,8 @@ export interface ViewState {
   mag: number;
   dt: number;
   mantle: boolean;
+  /** Tangent of half the picture's height when fully aimed: sets how far the sights are held from the eye. */
+  tan: number;
   /** Weapon inspect progress 0..1 (0 = not inspecting). */
   inspectT?: number;
   /** Melee strike progress 0..1 (0 = none). */
@@ -120,16 +124,12 @@ function holdPose(h: HoldState): HoldPose {
  * How heavy each class feels in the hands: heavier weapons sway further, settle slower and bob
  * more. Presentation only; handling numbers that affect play live in game-core.
  */
-/**
- * Distance from the eye to the rear sight while aiming (m). Long guns sit against the cheek; a
- * pistol is held out at arm's length, so its slide stays small under the target instead of
- * filling the lower half of the screen.
- */
-export const ADS_EYE: Record<string, number> = { PISTOL: 0.36, SMG: 0.22, SHOTGUN: 0.22, AR: 0.2, DMR: 0.21, LMG: 0.23, SNIPER: 0.25 };
-
 export const CLASS_WEIGHT: Record<string, number> = { PISTOL: 0.35, SMG: 0.55, SHOTGUN: 0.8, AR: 0.75, DMR: 0.9, SNIPER: 1.1, LMG: 1.25 };
 
 const HIP = new Vector3(0.14, -0.2, 0.36);
+/** Turning, walking and firing move aimed sights by no more than this (rad). */
+const AIM_SWAY = 0.0075;
+const still = (v: number): number => AIM_SWAY * Math.tanh(v / AIM_SWAY);
 
 /** First-person weapon + arms, rendered in its own rendering group so it never clips. */
 export class Viewmodel {
@@ -142,7 +142,10 @@ export class Viewmodel {
   private armL: TransformNode;
   private def: WeaponDef | null = null;
   private t: WeaponTemplate | null = null;
+  /** The middle of the opening one looks through, and how it is to be held. */
   private sight = new Vector3(0, 0, 0);
+  private look: Sight = SIGHTS.flip_rear!;
+  readonly glass: SightGlass;
   private gripR = new Vector3();
   private gripL = new Vector3();
   private muzzle = new Vector3();
@@ -214,12 +217,13 @@ export class Viewmodel {
     // pristine copies of everything that comes into the hands, made before third-person rigs register
     // instanced buffers on the templates. They wear what the real ones will wear and stand in the same
     // light, so that nothing has to be built when a weapon is drawn for the first time.
-    const guns = [...tpl.weapons.values(), ...tpl.attachments.values()].flatMap((t) => [...t.body, ...t.mag, ...t.bolt]), items = Object.values(GEAR_MODEL).flatMap((n) => tpl.props.get(n) ?? []);
+    this.glass = new SightGlass(scene);
+    const guns = [...tpl.weapons.values(), ...tpl.attachments.values()].flatMap((t) => [...t.body, ...t.mag, ...t.longMag, ...t.bolt, ...t.tip, ...t.irons, ...t.folded, ...(t.lens ? [t.lens] : [])]), items = Object.values(GEAR_MODEL).flatMap((n) => tpl.props.get(n) ?? []);
     for (const p of [...guns, ...items]) {
       if (this.pristine.has(p.mesh.name)) continue;
       const c = p.mesh.clone(p.mesh.name + '_pv', null, true, false) as Mesh;
       c.setEnabled(false);
-      c.material = this.matFor(p.mesh.material);
+      c.material = p.mat === 'lens' ? this.glass.blank : this.matFor(p.mesh.material);
       c.receiveShadows = false;
       if (items.includes(p)) c.hasVertexAlpha = false;
       this.pristine.set(p.mesh.name, c);
@@ -385,39 +389,39 @@ export class Viewmodel {
     const t = this.tpl.weapons.get(id) ?? this.tpl.weapons.get(WEAPONS[id]?.model.slice(2) ?? 'kv7')!;
     this.t = t;
     this.def = def;
+    const model = (slot: 'optic' | 'muzzle' | 'underbarrel' | 'laser' | 'magazine') => ATTACHMENTS[loadout?.[slot] ?? '']?.model.slice(2) ?? '';
+    const part = (name: string, mount: Vector3 | undefined) => (mount ? this.tpl.attachments.get(name) : undefined);
     for (const p of t.body) this.addClone(p, this.gun);
-    let magReplaced = false;
-    const optic = loadout?.optic ? ATTACHMENTS[loadout.optic] : undefined;
-    this.sight = (t.points.sight ?? new Vector3(0, 0.06, 0.1)).clone();
-    for (const slot of ['optic', 'muzzle', 'underbarrel', 'laser', 'magazine'] as const) {
-      const aid = loadout?.[slot];
-      if (!aid) continue;
-      const a = ATTACHMENTS[aid];
-      if (!a) continue;
-      const at = this.tpl.attachments.get(a.model.slice(2));
-      if (!at) continue;
-      const mount = slot === 'optic' ? t.points.optic_mount : slot === 'muzzle' ? t.points.muzzle_mount : slot === 'underbarrel' ? t.points.under_mount : slot === 'laser' ? t.points.laser_mount : t.points.mag;
-      if (!mount) continue;
-      const parent = slot === 'magazine' ? this.magNode : this.gun;
-      const off = slot === 'magazine' ? Vector3.Zero() : mount;
-      if (slot === 'magazine') {
-        this.magNode.position.setAll(0);
-        magReplaced = true;
-      }
-      for (const p of at.body) this.addClone(p, parent, slot === 'magazine' ? mount : off);
-      if (slot === 'optic' && at.points.sight) this.sight = mount.add(at.points.sight);
-      if (slot === 'laser') {
-        this.laser.position = mount.add(new Vector3(0, 0, 15.05));
-        this.laser.setEnabled(true);
-      }
-    }
-    void optic;
-    if (!magReplaced) for (const p of t.mag) this.addClone(p, this.magNode);
     for (const p of t.bolt) this.addClone(p, this.boltNode);
+    this.magNode.position.setAll(0);
+    for (const p of model('magazine') === 'extmag' ? t.longMag : t.mag) this.addClone(p, this.magNode);
+    // a magazine to be drawn quickly has a loop to pull at
+    if (model('magazine') === 'fastmag') for (const p of part('pull', t.points.mag_end)?.body ?? []) this.addClone(p, this.magNode, t.points.mag_end);
+    for (const slot of ['underbarrel', 'laser'] as const) {
+      const at = slot === 'laser' ? t.points.laser_mount : t.points.under_mount;
+      for (const p of part(model(slot), at)?.body ?? []) this.addClone(p, this.gun, at);
+    }
+    if (model('laser') && t.points.laser_mount) {
+      this.laser.position = t.points.laser_mount.add(new Vector3(0, 0, 15.05));
+      this.laser.setEnabled(true);
+    }
+    // the sights: an optic, or the weapon's own. On a pistol both travel with the slide
+    const irons = IRONS[t.id], holder = irons?.slide ? this.boltNode : this.gun;
+    const name = opticPart(model('optic'), def.class), optic = part(name, t.points.optic_mount);
+    for (const p of optic ? t.folded : t.irons) this.addClone(p, holder);
+    for (const p of optic?.body ?? []) this.addClone(p, holder, t.points.optic_mount);
+    const foot = (optic ? t.points.optic_mount : t.points.iron_rear) ?? Vector3.Zero(), lens = optic ? optic.lens : t.lens;
+    this.look = SIGHTS[optic ? name : irons?.rear ?? ''] ?? SIGHTS.flip_rear!;
+    this.sight = optic?.points.sight ? foot.add(optic.points.sight) : (t.points.sight ?? new Vector3(0, 0.06, 0.1)).clone();
+    if (lens) this.glass.fit(this.pristine.get(lens.mesh.name) ?? lens.mesh, this.look, holder, foot);
+    else this.glass.remove();
+    // the muzzle: its own device, or another in its place
+    const device = part(model('muzzle'), t.points.muzzle_mount);
+    for (const p of device ? device.body : t.tip) this.addClone(p, this.gun, device ? t.points.muzzle_mount : undefined);
     this.gripR = (t.points.grip_R ?? Vector3.Zero()).clone();
     this.gripL = (t.points.grip_L ?? new Vector3(0, -0.02, 0.25)).clone();
     if (loadout?.underbarrel && t.points.under_mount) this.gripL = t.points.under_mount.add(new Vector3(0, -0.06, 0));
-    this.muzzle = (loadout?.muzzle && t.points.muzzle_mount ? t.points.muzzle_mount.add(new Vector3(0, 0, 0.12)) : t.points.muzzle ?? new Vector3(0, 0, 0.6)).clone();
+    this.muzzle = device?.points.muzzle ? t.points.muzzle_mount!.add(device.points.muzzle) : (t.points.muzzle ?? new Vector3(0, 0, 0.6)).clone();
     this.eject = (t.points.eject ?? new Vector3(0.03, 0.03, 0.05)).clone();
     this.flash.position.copyFrom(this.muzzle);
     const dev = loadout?.muzzle;
@@ -448,8 +452,27 @@ export class Viewmodel {
     this.fill.range = 6;
     this.fill.intensity = 3.2;
     this.fill.diffuse.set(1, 0.92, 0.82);
+    this.throughGlass(0, new Color3(0.8, 0.86, 0.95));
     void dt;
   }
+
+  /** How far the muzzle stands out in front (m). */
+  get reach(): number {
+    return this.muzzle.z;
+  }
+
+  /** What is in the glass: `aim` 0 seen from outside, 1 with the eye behind it. */
+  private throughGlass(aim: number, sky: Color3): void {
+    if (!this.glass.fitted) return;
+    const q = this.gun.rotationQuaternion!;
+    this.toEye.copyFrom(this.sight);
+    if (this.glass.on === this.boltNode) this.toEye.addInPlace(this.boltNode.position);
+    this.toEye.rotateByQuaternionToRef(q, this.toEye).addInPlace(this.gun.position);
+    Vector3.Forward().rotateByQuaternionToRef(q, this.bore);
+    this.glass.update(aim, this.bore, this.toEye, sky, this.scene.imageProcessingConfiguration.exposure);
+  }
+  private toEye = new Vector3();
+  private bore = new Vector3();
 
   endInspect(): void {
     if (!this.inspecting) return;
@@ -548,17 +571,21 @@ export class Viewmodel {
     const bobY = -Math.abs(Math.cos(this.phase)) * 0.013 * bobA;
     this.sprintBlend += ((s.sprinting && !s.reloading ? 1 : 0) - this.sprintBlend) * Math.min(1, dt * 9);
     this.slideBlend += ((s.stance === 2 ? 1 : 0) - this.slideBlend) * Math.min(1, dt * 8);
-    // ads alignment: put the sight on the view axis
-    const adsPos = new Vector3(-this.sight.x, -this.sight.y, (ADS_EYE[d.class] ?? 0.2) - this.sight.z);
     const hipPos = HIP.subtract(this.gripR);
-    const e = s.ads * s.ads * (3 - 2 * s.ads);
-    const pos = Vector3.Lerp(hipPos, adsPos, e);
-    pos.x += bobX + this.swayX * 0.5;
-    pos.y += bobY + this.swayY * 0.5 - this.landDip * 0.05;
-    pos.z -= this.kick * 0.012 * (1 - s.ads * 0.4);
-    let pitch = -this.kick * 0.012 * (1 - s.ads * 0.5) + this.swayY * 1.6 + this.landDip * 0.08;
-    let yaw = this.swayX * 1.6;
-    let roll = this.kickRoll + this.swayX * 2 + Math.sin(this.phase * 0.5) * 0.02 * bobA;
+    const e = s.ads * s.ads * (3 - 2 * s.ads), loose = 1 - e;
+    // at the hip the weapon shifts and turns in the hands. Aimed, it moves as one with the eye: it turns
+    // around the eye, by a little, so that rear sight, front sight and target stay in line
+    const aimYaw = still(this.swayX * 1.1 + bobX * 1.8), aimPitch = still(-this.swayY * 1.1 - bobY * 1.8 + this.landDip * 0.02 - this.kick * 0.006), aimRoll = this.kickRoll * 0.4 + this.swayX * 0.6;
+    this.aimed.set(-this.sight.x, -this.sight.y, eyeDistance(this.look, s.tan) - this.sight.z);
+    this.aimed.rotateByQuaternionToRef(Quaternion.RotationYawPitchRollToRef(aimYaw, aimPitch, aimRoll, this.turn), this.aimed);
+    this.aimed.z -= this.kick * 0.007;
+    hipPos.x += bobX + this.swayX * 0.5;
+    hipPos.y += bobY + this.swayY * 0.5 - this.landDip * 0.05;
+    hipPos.z -= this.kick * 0.012;
+    const pos = Vector3.Lerp(hipPos, this.aimed, e);
+    let pitch = (-this.kick * 0.012 + this.swayY * 1.6 + this.landDip * 0.08) * loose + aimPitch * e;
+    let yaw = this.swayX * 1.6 * loose + aimYaw * e;
+    let roll = (this.kickRoll + this.swayX * 2 + Math.sin(this.phase * 0.5) * 0.02 * bobA) * loose + aimRoll * e;
     // sprint pose
     const sp = this.sprintBlend * (1 - s.ads);
     pitch += sp * 0.32;
@@ -634,6 +661,11 @@ export class Viewmodel {
     if (this.boltT > 0) this.boltT = Math.max(0, this.boltT - dt * (d.class === 'SNIPER' ? 1.4 : 2.4));
     const boltBack = s.mag === 0 && !s.reloading ? 1 : Math.sin(Math.min(1, (1 - this.boltT) * 1.0) * Math.PI) * (this.boltT > 0 ? 1 : 0);
     this.boltNode.position.z = -0.07 * boltBack;
+    // anything the hands do besides aiming takes the eye off the sights
+    const busy = Math.max(sp, dip, s.equipT, s.reloading ? Math.sin(Math.min(1, s.reloadT) * Math.PI) * 3 : 0, s.mantle || (s.inspectT ?? 0) > 0 || (s.meleeT ?? 0) > 0 ? 1 : 0);
+    this.throughGlass(e * (1 - Math.min(1, busy)), fillColor);
+    // seen along the beam it is a bright line across the target
+    this.laser.visibility = loose;
     // arms: hands at grips, forearms toward fixed elbow anchors behind the gun
     const leftTarget = magDrop > 0.05 && this.t.points.mag ? Vector3.Lerp(this.gripL, this.t.points.mag.add(new Vector3(0, -0.28 * magDrop, -0.06 * magDrop)), Math.min(1, magDrop * 1.5)) : d.perShellReload && s.reloading ? this.gripL.add(new Vector3(0, -0.06, -0.1 * Math.sin(s.reloadT * Math.PI * 6))) : this.gripL;
     if (this.holdK > 0.5 && this.lastHold) this.placeHold(this.lastHold, smooth(0.5, 1, this.holdK));
@@ -655,6 +687,8 @@ export class Viewmodel {
   }
 
   hiddenFlash = false;
+  private aimed = new Vector3();
+  private turn = new Quaternion();
 
   /** Item and hands in view space; `k` 0..1 brings them up from below. */
   private placeHold(h: HoldState, k: number): void {

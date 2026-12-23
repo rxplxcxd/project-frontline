@@ -843,6 +843,7 @@ function buildHudRows(rows: HTMLElement, st: Settings, set: <K extends keyof Set
   const c = h('input', { type: 'color', value: st.crosshair, 'aria-label': 'Crosshair colour' }) as HTMLInputElement;
   c.addEventListener('input', () => set('crosshair', c.value));
   rows.appendChild(setRow('Crosshair colour', '', c));
+  rows.appendChild(setRow('Sight colour', 'The lit mark in optics and scopes.', seg([['#ff3b30', 'Red'], ['#48ff62', 'Green'], ['#ffb224', 'Amber'], ['#3fdcff', 'Cyan']], st.reticle, (v) => set('reticle', v))));
   rows.appendChild(h('h3', {}, 'Minimap'));
   slide('Size', '', 0.7, 1.5, 0.05, () => st.hud.mapSize, (v) => put('mapSize', v));
   slide('Opacity', '', 0.3, 1, 0.05, () => st.hud.mapOpacity, (v) => put('mapOpacity', v));

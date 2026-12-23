@@ -1,15 +1,15 @@
 """
 Imports the CC BY 4.0 "AR-15 3D Model – Game-Ready Rifle Asset" (Ace 3D, Sketchfab) and turns it into
-the KV-7 Kestrel weapon template plus three gunsmith attachments.
+the KV-7 Kestrel weapon template plus one gunsmith attachment.
 
   * rescales to real dimensions (~0.84 m stock to muzzle) and reorients to the Frontline weapon
     convention (forward -Y, up +Z, optic rail at the origin)
-  * splits the single body mesh by region into rifle / scope (a_ranger) / vertical grip (a_vgrip) /
-    suppressor (a_suppressor) so the gunsmith can add and remove them
-  * adds a folding rear sight and an A2-style flash hider (own geometry) so the bare rifle has iron
-    sights and a muzzle
-  * writes the anchor empties the client uses: optic_mount, under_mount, laser_mount, muzzle_mount,
-    muzzle, grip_R, grip_L, eject, sight, sight_front, and the separate `mag` node for reloads
+  * takes the single body mesh apart into its connected pieces: the vertical grip becomes a_vgrip; the
+    scope with its mount, the suppressor and the tall front sight block are left out, because sights
+    and muzzle devices of all weapons come from blender/generators/kit.py
+  * adds a barrel and a slotted flash hider (own geometry) so the bare rifle has a muzzle
+  * writes the anchor empties the client uses: optic_mount, iron_rear, iron_front, under_mount,
+    laser_mount, muzzle_mount, muzzle, grip_R, grip_L, eject, and the separate `mag` node for reloads
 
 Run: python blender/importers/ar15.py   (bpy module; see blender/README.md)
 Source + license: blender/vendor/ar15-ace3d/SOURCE.md
@@ -26,6 +26,7 @@ import mathutils
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import fl  # noqa: E402
+import smart  # noqa: E402
 
 SRC = os.path.join(HERE, "..", "vendor", "ar15-ace3d", "ar15_sketchfab.glb")
 OUT = os.path.join(HERE, "..", "..", "apps", "game-client", "public", "assets", "weapons")
@@ -49,34 +50,61 @@ def to_weapon_space(obj):
     obj.matrix_world = mathutils.Matrix.Identity(4)
 
 
-def split_regions(body):
-    """Moves faces of `body` into new objects by face-centroid region (source coords)."""
-    regions = {
-        "scope": lambda c: -0.225 <= c.x <= 0.135 and c.z > 0.1045,
-        "vgrip": lambda c: 0.09 <= c.x <= 0.215 and c.z < -0.02,
-        "suppressor": lambda c: c.x > 0.437,
-    }
+def take_apart(body):
+    """Sorts the connected pieces of `body` (source coords): the grip becomes an object of its own, what the kit replaces is dropped."""
+    def kind(mn, mx):
+        if mn.x > 0.43:
+            return "suppressor"
+        if 0.355 < mn.x and mx.z > 0.11:
+            return "front sight"
+        if mn.x > -0.235 and mx.x < 0.14 and (mx.z > 0.1045 or (mn.z > 0.09 and mx.x - mn.x < 0.01)):
+            return "scope"  # with the two cross pins of its mount
+        if 0.12 < mn.x and mx.x < 0.215 and mn.z < -0.1:
+            return "vgrip"
+        return "rifle"
+
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    # the source splits its vertices along hard edges: pieces are found by place, not by index
+    key = {}
+    for v in bm.verts:
+        key.setdefault((round(v.co.x, 5), round(v.co.y, 5), round(v.co.z, 5)), []).append(v)
+    same = {v: l for l in key.values() for v in l}
+    left, of, count = set(bm.faces), {}, {}
+    while left:
+        f = left.pop()
+        stack, piece = [f], [f]
+        while stack:
+            for v in stack.pop().verts:
+                for w in same[v]:
+                    for g in w.link_faces:
+                        if g in left:
+                            left.remove(g)
+                            stack.append(g)
+                            piece.append(g)
+        co = [v.co for g in piece for v in g.verts]
+        k = kind(mathutils.Vector(map(min, *co)), mathutils.Vector(map(max, *co)))
+        count[k] = count.get(k, 0) + len(piece)
+        for g in piece:
+            of[g] = k
+    print("  pieces (faces):", ", ".join(f"{k} {n}" for k, n in sorted(count.items())))
     out = {}
-    for name, test in regions.items():
-        bm = bmesh.new()
-        bm.from_mesh(body.data)
-        sel = [f for f in bm.faces if test(f.calc_center_median())]
-        keep = [f for f in bm.faces if not test(f.calc_center_median())]
-        # new mesh with only the region
-        bm_r = bm.copy()
-        bmesh.ops.delete(bm_r, geom=[f for f in bm_r.faces if not test(f.calc_center_median())], context="FACES")
+    for name in ("rifle", "vgrip"):
+        c = bm.copy()
+        c.faces.ensure_lookup_table()
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(c, geom=[c.faces[f.index] for f in bm.faces if of[f] != name], context="FACES")
         me = bpy.data.meshes.new(name)
-        bm_r.to_mesh(me)
+        c.to_mesh(me)
+        c.free()
         for mat in body.data.materials:
             me.materials.append(mat)
-        obj = bpy.data.objects.new(name, me)
-        bpy.context.scene.collection.objects.link(obj)
-        out[name] = obj
-        bmesh.ops.delete(bm, geom=sel, context="FACES")
-        bm.to_mesh(body.data)
-        bm.free()
-        bm_r.free()
-        print(f"  region {name}: {len(sel)} faces (body keeps {len(keep)})")
+        if name == "rifle":
+            body.data = me
+        else:
+            out[name] = bpy.data.objects.new(name, me)
+            bpy.context.scene.collection.objects.link(out[name])
+    bm.free()
     return out
 
 
@@ -142,7 +170,7 @@ def main():
     body = next(o for o in meshes if o.name.startswith("Main_body"))
     trigger = next(o for o in meshes if o.name.startswith("Trigger"))
     mag = next(o for o in meshes if o.name.startswith("Magazine"))
-    parts = split_regions(body)
+    parts = take_apart(body)
 
     for o in [body, trigger, mag, *parts.values()]:
         to_weapon_space(o)
@@ -163,39 +191,26 @@ def main():
     mag.name = "mag"
     mag.parent = root
 
-    # flash hider + barrel stub at the cut where the suppressor was
+    # the rail goes on where the scope's mount was
+    for i in range(14):
+        fl.box(f"rail_{i}", (0.0212, 0.0052, 0.0048), (0, -0.0705 + i * 0.01, 0.0474), metal, 0.0005, root)
+    # barrel in front of the gas block, and a flash hider with open slots
     mm = T(0.438, z=BORE_Z)
     mz = T(0.53, z=BORE_Z)
-    fl.cyl("barrel_stub", 0.0095, 0.03, (0, mm.y + 0.012, mm.z), metal, axis="Y", verts=12, parent=root)
-    hider_len = mm.y - mz.y
-    fl.cyl("flash_hider", 0.0112, hider_len, (0, (mm.y + mz.y) / 2, mm.z), metal, axis="Y", verts=14, parent=root)
-    for i in range(3):
-        a = math.pi / 2 + (i - 1) * 0.9
-        fl.box(f"hider_slot_{i}", (0.0035, hider_len * 0.6, 0.0035), (math.cos(a) * 0.0108, mz.y + hider_len * 0.38, mm.z + math.sin(a) * 0.0108), fl.mat("wpn_detail", "#6c6e70", rough=0.3, metal=0.9), parent=root)
+    fl.cyl("barrel_stub", 0.0088, 0.034, (0, mm.y + 0.013, mm.z), metal, axis="Y", verts=20, parent=root)
+    cage = smart.rev("tip", [(mm.y + 0.0015, 0.0094), (mm.y, 0.0108), (mm.y - 0.009, 0.0108), (mm.y - 0.0098, 0.0100), (mm.y - 0.0142, 0.0100), (mm.y - 0.0150, 0.0112), (mz.y + 0.0012, 0.0112), (mz.y, 0.0102), (mz.y, 0.0062), (mz.y + 0.045, 0.0058)], (0, 0, mm.z), metal, 32, root)
+    slots = []
+    for i in range(5):
+        a = (i - 2) * 0.86
+        slots.append(fl.box(f"slot_{i}", (0.0036, 0.031, 0.012), (math.sin(a) * 0.0105, mz.y + 0.0285, mm.z + math.cos(a) * 0.0105), metal, 0.0012, rot=(0, a, 0)))
+    smart.cut(cage, slots)
 
-    # folding rear sight (own geometry) on the rear of the upper rail
-    rs = T(-0.20, z=0.104)
-    ap = T(-0.20, z=0.140)  # aperture centre: level with the front sight post tip
-    # thin ghost-ring: 9 mm hole in a 3 mm frame, so the sight picture stays open when aiming
-    hole = 0.0045
-    rim = 0.003
-    half_w = hole + rim
-    y = rs.y
-    fl.box("rs_base", (0.024, 0.02, 0.01), (0, y, rs.z + 0.005), metal, bevel=0.0015, parent=root)
-    plate_lo, plate_hi = rs.z + 0.008, ap.z + hole + rim
-    fl.box("rs_bot", (2 * half_w, 0.003, (ap.z - hole) - plate_lo), (0, y, (plate_lo + ap.z - hole) / 2), metal, parent=root)
-    fl.box("rs_top", (2 * half_w, 0.003, rim), (0, y, ap.z + hole + rim / 2), metal, parent=root)
-    for sx in (1, -1):
-        fl.box(f"rs_side_{sx}", (rim, 0.003, 2 * hole), (sx * (hole + rim / 2), y, ap.z), metal, parent=root)
-        fl.box(f"rs_ear_{sx}", (0.0025, 0.012, plate_hi - plate_lo - 0.004), (sx * (half_w + 0.003), y, (plate_lo + plate_hi - 0.004) / 2), metal, bevel=0.0008, parent=root)
-
-    sc_mn, sc_mx = bounds(parts["scope"])
     vg_mn, vg_mx = bounds(parts["vgrip"])
-    su_mn, su_mx = bounds(parts["suppressor"])
-    optic_mount = mathutils.Vector(((sc_mn.x + sc_mx.x) / 2, (sc_mn.y + sc_mx.y) / 2, sc_mn.z))
     under_mount = mathutils.Vector(((vg_mn.x + vg_mx.x) / 2, (vg_mn.y + vg_mx.y) / 2, vg_mx.z))
     points = {
-        "optic_mount": optic_mount,
+        "optic_mount": mathutils.Vector((0, 0, RAIL_Z)),
+        "iron_rear": T(-0.20, z=P0.z),
+        "iron_front": T(0.342, z=P0.z),
         "under_mount": under_mount,
         "laser_mount": T(0.30, y=0.0025 - 0.035, z=0.06),
         "muzzle_mount": mm,
@@ -203,8 +218,6 @@ def main():
         "grip_R": T(-0.25, z=-0.075),
         "grip_L": T(0.22, z=0.011),
         "eject": T(-0.08, y=-0.03, z=0.075),
-        "sight": mathutils.Vector((0, ap.y + 0.075, ap.z)),  # ~7.5 cm eye relief behind the peep
-        "sight_front": T(0.425, z=0.140),
     }
     for k, v in points.items():
         fl.empty(k, tuple(v), root)
@@ -227,16 +240,7 @@ def main():
             o.hide_set(True)
         return out
 
-    # scope: eye point 3 cm behind the eyepiece on the tube axis
-    sc = parts["scope"]
-    rear = [v.co for v in sc.data.vertices if v.co.y > sc_mx.y - 0.012]
-    axis_z = sum(c.z for c in rear) / len(rear)
-    axis_x = sum(c.x for c in rear) / len(rear)
-    report.append(attachment("a_ranger", sc, optic_mount, {"sight": mathutils.Vector((axis_x - optic_mount.x, sc_mx.y - optic_mount.y + 0.03, axis_z - optic_mount.z))}, {"sightHeight": axis_z - optic_mount.z}))
     report.append(attachment("a_vgrip", parts["vgrip"], under_mount, {}, {}))
-    su = parts["suppressor"]
-    su_origin = mathutils.Vector((0, su_mx.y, mm.z))
-    report.append(attachment("a_suppressor", su, su_origin, {"muzzle": mathutils.Vector((0, su_mn.y - su_origin.y - 0.005, 0))}, {"length": su_mx.y - su_mn.y}))
 
     with open(REPORT_PATH, "w") as f:
         json.dump(report, f, indent=1)

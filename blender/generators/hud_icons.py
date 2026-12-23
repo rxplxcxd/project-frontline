@@ -40,8 +40,32 @@ def load(path):
     return [o for o in bpy.data.objects if o not in before]
 
 
+# which sights a weapon wears without an optic: the same table as IRONS in apps/game-client/src/engine/sightLine.ts
+IRONS = {
+    "kv7": ("flip_rear", "flip_front"), "vx9": ("flip_rear", "flip_front"), "sr3": ("flip_rear", "flip_front"),
+    "m12": ("ghost_rear", "bead_front"), "p9": ("notch_rear", "post_front"), "lr50": ("longscope", None),
+}
+
+
 def weapon(id_):
-    return load(f"{ASSETS}/weapons/w_{id_}.glb")
+    """A weapon with its own sights, the way the game puts it together."""
+    objs = load(f"{ASSETS}/weapons/w_{id_}.glb")
+    plain = os.path.join(TMP, "kit.glb")
+    if not os.path.exists(plain):
+        subprocess.run(["node", os.path.join(ROOT, "tools/pack-glb.mjs"), "--unpack", f"{ASSETS}/weapons/kit.glb", plain], check=True)
+    kit = load(plain)
+    keep = []
+    for part, mount in zip(IRONS[id_], ("iron_rear", "iron_front")):
+        root = next((o for o in kit if part and o.name.split(".")[0] == f"a_{part}"), None)
+        at = next((o for o in objs if o.type == "EMPTY" and o.name.split(".")[0] == mount), None)
+        if root and at:
+            bpy.context.view_layer.update()
+            root.matrix_world = Matrix.Translation(at.matrix_world.translation - root.matrix_world.translation) @ root.matrix_world
+            keep += [root, *root.children_recursive]
+    for o in kit:
+        if o not in keep:
+            bpy.data.objects.remove(o)
+    return objs + [o for o in keep if o.type == "MESH"]
 
 
 def lib(id_):
