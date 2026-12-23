@@ -2,7 +2,7 @@
 
 Status of every requirement from every directive the owner has sent, checked against the code,
 the tests and the running game. First written on 2026-12-19 (version 0.8.0), rows changed since then
-were updated on 2026-12-23 (version 0.9.0). A file or function existing is not enough for COMPLETED:
+were updated on 2026-12-23 (version 0.9.1). A file or function existing is not enough for COMPLETED:
 there must be a test, a measurement or a reproducible manual check, named in the row.
 
 **Status**: ✅ COMPLETED · 🟡 PARTIALLY COMPLETED · ⬜ NOT IMPLEMENTED · ❌ BROKEN ·

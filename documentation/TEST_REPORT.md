@@ -18,6 +18,20 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-23 (0.9.1: harbour behind Dead Freight, draw calls)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 229 / 229, 19 / 19 |
+| `node tests/browser/smoke.mjs` | ✅ 28 / 28 (new: only what is in view is drawn: no hidden model among the drawn ones) |
+| touch, controls, audio, camera, tracers, brand | ✅ 50 / 50, 16 / 16, 11 / 11, 16 / 16, 7 / 7, 11 / 11 |
+| island, weaponfx, online | ✅ 20 / 20, 7 / 7, 13 / 13 (run before the last change to how hidden models are put away, which the other seven include) |
+| Draw calls at the same places, 0.9.0 -> 0.9.1 (`mobile-balanced`) | Dead Freight 498 / 508 / 496 -> 276 / 259 / 263 at its first three starting points; island city 682 -> 338, office 852 -> 494; eight pictures compared, identical |
+| Longest single frame, Dead Freight (`tools/look/stalls.mjs`, software rendering, 240x136) | match 72 ms, weather 23, weapons 73, opponent 40, explosions 170, walk through all places 127; no shader is built during a match except the instanced variants of five library models. One frame of 407 ms while using gear, cause unknown |
+| Pictures of the new skyline, ten views in three kinds of weather | ✅ looked at, no gaps, no floating parts |
+
+Not measured: Blackwater and island with the stall finder, real phones.
+
 ## Run of 2026-12-22 / 23 (0.9.0: destruction, new light and materials, sounds, joining a match)
 Run on the final state of the release, each browser test alone on the machine.
 

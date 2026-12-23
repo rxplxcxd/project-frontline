@@ -66,11 +66,15 @@ function bake(m: Mesh): Mesh {
   return m;
 }
 
+/** Puts a model that is only ever drawn as copies out of sight. */
 function hide(m: Mesh): void {
   m.position.y = HIDDEN_Y;
   m.isPickable = false;
-  m.doNotSyncBoundingInfo = true;
   m.receiveShadows = true;
+  // its bounds have to go along, also when its geometry is changed later (so no doNotSyncBoundingInfo
+  // here): left where the model was built, in the middle of the map, every one of these would count as
+  // in view and cost a draw call of its own
+  m.computeWorldMatrix(true);
 }
 
 /** Lets every copy of a mesh have a colour of its own. */

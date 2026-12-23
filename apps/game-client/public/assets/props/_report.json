@@ -1,5 +1,5 @@
 {
- "bytes": 4962368,
+ "bytes": 5667520,
  "assets": [
   {
    "asset": "p_c20",
@@ -204,6 +204,38 @@
   {
    "asset": "p_light_mast",
    "tris": 1696
+  },
+  {
+   "asset": "p_far_crane",
+   "tris": 1908
+  },
+  {
+   "asset": "p_far_crane_up",
+   "tris": 1896
+  },
+  {
+   "asset": "p_far_hall_a",
+   "tris": 1700
+  },
+  {
+   "asset": "p_far_hall_b",
+   "tris": 1324
+  },
+  {
+   "asset": "p_far_block_a",
+   "tris": 712
+  },
+  {
+   "asset": "p_far_block_b",
+   "tris": 1408
+  },
+  {
+   "asset": "p_far_block_c",
+   "tris": 460
+  },
+  {
+   "asset": "p_far_flats",
+   "tris": 1088
   }
  ]
 }

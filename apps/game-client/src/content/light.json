@@ -68,10 +68,10 @@
   "key": 1947571486
  },
  "df_dawn": {
-  "range": 6.685,
+  "range": 6.637,
   "width": 2048,
-  "height": 1929,
-  "probeRange": 2.035,
+  "height": 1927,
+  "probeRange": 2.018,
   "grid": {
    "x": -57.45,
    "y": -2.5,
@@ -82,13 +82,13 @@
    "ny": 12,
    "nz": 32
   },
-  "key": 620533284
+  "key": 1220641063
  },
  "df_day": {
-  "range": 7.238,
+  "range": 7.175,
   "width": 2048,
-  "height": 1929,
-  "probeRange": 2.186,
+  "height": 1927,
+  "probeRange": 2.184,
   "grid": {
    "x": -57.45,
    "y": -2.5,
@@ -99,13 +99,13 @@
    "ny": 12,
    "nz": 32
   },
-  "key": 620533284
+  "key": 1220641063
  },
  "df_dusk": {
-  "range": 7.777,
+  "range": 7.709,
   "width": 2048,
-  "height": 1929,
-  "probeRange": 2.354,
+  "height": 1927,
+  "probeRange": 2.351,
   "grid": {
    "x": -57.45,
    "y": -2.5,
@@ -116,7 +116,7 @@
    "ny": 12,
    "nz": 32
   },
-  "key": 620533284
+  "key": 1220641063
  },
  "mi_day": {
   "range": 7.03,

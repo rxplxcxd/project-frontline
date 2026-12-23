@@ -26,6 +26,7 @@ import { HIDDEN_Y, linColor, tintCopies, type BakedPart, type Templates } from '
 import { LibraryRenderer, type PieceSurface } from './libraryRenderer';
 import { Char } from './wreck/char';
 import { layOver } from './layers';
+import { mapMesh } from './mapMesh';
 import { limitLights } from './lightLimit';
 import type { MaterialLibrary } from './materials';
 import type { QualityProfile } from './quality';
@@ -37,6 +38,7 @@ import { SIDE_OF, TINTED } from './world/materialTable';
 import { skinContainer, skinProp } from './world/containerSkin';
 import { RoomLampRenderer, lampMaterials, lampModel } from './world/lampModels';
 import { RoofMap } from './world/roof';
+import { buildSkyline, isFar } from './world/skyline';
 import { carryLight, worldLight } from './world/worldLight';
 
 const CHUNK = 16;
@@ -136,6 +138,7 @@ export class MapRenderer {
     this.buildBoxes();
     this.buildContainers();
     this.buildProps();
+    buildSkyline(this.scene, this.map, this.tpl, this.mats, this.root);
     this.buildCables();
     this.buildNosings();
     this.buildLights();
@@ -244,7 +247,7 @@ export class MapRenderer {
     };
     const close = (o: Vector3) => {
       if (!idx.length) return;
-      const m = new Mesh('nosing', this.scene), d = new VertexData();
+      const m = mapMesh('nosing', this.scene), d = new VertexData();
       Object.assign(d, { positions: pos, normals: nrm, uvs: uv, indices: idx });
       d.applyToMesh(m, false);
       m.material = mats.get('steel_yellow');
@@ -336,7 +339,7 @@ export class MapRenderer {
       }
     });
     for (const c of list) {
-      const m = new Mesh('chunk_' + c.key, this.scene);
+      const m = mapMesh('chunk_' + c.key, this.scene);
       this.parts.push({ mesh: m, pos: uploadChunk(this.scene, m, c, !!this.layout, true, true) });
       m.material = this.mats.get(c.vis);
       m.parent = this.root;
@@ -431,7 +434,7 @@ export class MapRenderer {
   /** A box as a mesh of its own around its middle, for crates that are thrown about. */
   loneBox(i: number): Mesh {
     const b = this.map.boxes[i]!, mid = new Vector3((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2), c = this.loneChunk(i, mid);
-    const m = new Mesh('lone_' + i, this.scene);
+    const m = mapMesh('lone_' + i, this.scene);
     uploadChunk(this.scene, m, c, false);
     m.material = this.mats.get(c.vis);
     m.isPickable = false;
@@ -655,7 +658,7 @@ export class MapRenderer {
   // ------------------------------------------------------------------ props
   private buildProps(): void {
     for (const [n, p] of this.map.props.entries()) {
-      if (this.terrain && VEGETATION.has(p.type)) continue; // thin instances, see TerrainRenderer
+      if ((this.terrain && VEGETATION.has(p.type)) || isFar(p.type)) continue; // thin instances, see TerrainRenderer; buildSkyline
       const parts = this.tpl.props.get(p.type);
       if (!parts) continue;
       const node = new TransformNode('prop_' + p.type, this.scene);

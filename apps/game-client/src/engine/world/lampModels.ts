@@ -1,5 +1,6 @@
 import { Color3, Matrix, Mesh, MeshBuilder, PBRMaterial, Quaternion, Vector3, VertexData, type Scene } from '../babylon';
 import type { Aabb, CollisionWorld, MapDef } from '@frontline/game-core';
+import { mapMesh } from '../mapMesh';
 import { hexLin, worldLight } from './worldLight';
 import { roomLamps, type RoomLamp } from './lamps';
 
@@ -97,7 +98,7 @@ export class RoomLampRenderer {
       const h: RoomLampRenderer['hung'][number] = { lamps, mat, meshes: [], min, max };
       this.hung.push(h);
       for (const [part, col] of [['body', body], ['glow', glow]] as const) {
-        const mesh = new Mesh(`roomlamp_${part}`, scene);
+        const mesh = mapMesh(`roomlamp_${part}`, scene);
         v[part].applyToMesh(mesh);
         mesh.material = mats[part];
         mesh.isPickable = false;

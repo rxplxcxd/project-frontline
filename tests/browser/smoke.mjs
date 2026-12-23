@@ -176,6 +176,14 @@ try {
     return { map: g.session.map.id, stage: window.__frontline.stage.map.id, players: g.session.players.size, y: g.me.move.pos.y };
   });
   check('Dead Freight deploys and spawns players', df.map === 'dead_freight' && df.stage === 'dead_freight' && df.players >= 6 && df.y > -1, JSON.stringify(df));
+  // the models everything is copied from lie far below the map and must not be sent to the graphics card,
+  // and neither must whole rows of the map behind one's back
+  const seen = await page.evaluate(() => {
+    const s = window.__frontline.stage.scene, l = s.getActiveMeshes().data.slice(0, s.getActiveMeshes().length).filter((m) => m.getTotalVertices() > 0);
+    const far = s.meshes.filter((m) => m.name.startsWith('far_') && m.name.includes('|'));
+    return { active: l.length, templates: l.filter((m) => !m.sourceMesh && m.getAbsolutePosition().y < -400).map((m) => m.name).slice(0, 5), horizon: far.filter((m) => l.includes(m)).length, of: far.length };
+  });
+  check('only what is in view is drawn', seen.templates.length === 0 && seen.of >= 15 && seen.horizon < seen.of, JSON.stringify(seen));
   await shot('13-dead-freight');
   // render debug overlay (F3): real resolution numbers on screen
   await page.keyboard.press('F3');

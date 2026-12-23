@@ -8,7 +8,7 @@ push to `main`). Offline vs bots works fully in the browser; online needs a runn
 |---|---|
 | Boot & PWA | WebGL2 check, progress screen, installable PWA (manifest, icons, versioned service worker), ~4–5 s to menu in software rendering |
 | Menu | 3D lobby scene; Play (featured operation, modes, difficulty, bot count, mixed difficulty, online dialog), Gunsmith (weapons, stats, mastery, attachments with locks, camos, live 3D inspect), Operators (9 factions, lore, looks I–III, reputation), Challenges, Armory (credit shop, cosmetics only), Career (stats, medals, history), Settings (gameplay, controls, graphics, audio, accessibility, data) |
-| Maps | Blackwater (container freighter, 4 weather variants), Dead Freight (rail yard), **Meridian Island** (7.8 km² Battle Royale island with furnished interiors: free roam offline, no BR rules yet — see MERIDIAN_ISLAND_MAP_BIBLE.md) |
+| Maps | Blackwater (container freighter, 4 weather variants), Dead Freight (rail yard in a harbour, with cranes, halls and a city behind its fence), **Meridian Island** (7.8 km² Battle Royale island with furnished interiors: free roam offline, no BR rules yet — see MERIDIAN_ISLAND_MAP_BIBLE.md) |
 | Match | arena maps: TDM, FFA, Kill Confirmed, Domination, Bot Training; 6 weapons, 13 attachments; FPP/TPP; movement incl. slide, mantle and prone; melee; bots in 5 difficulties; medals, streaks, bounty, second wind; radio chatter; death screen; scoreboard; pause; end screen with animated progression |
 | Progression | account level (100), weapon mastery (20), faction reputation, daily/weekly/operation/career challenges, credits, cosmetic shop, medal case, match history; local profile with migration and export |
 | Destruction | one server-authoritative system for walls, floors, glass, furniture, vehicles, trees, ropes on every map: 19 materials, 8 kinds of explosion, collapse, debris heaps, chain reactions, wrecks — see DESTRUCTION.md. Weapons that open heavy walls are still missing |
@@ -20,7 +20,7 @@ push to `main`). Offline vs bots works fully in the browser; online needs a runn
 | Gear | frag, smoke and flash grenades, five kinds of medicine, armour plates, three kits, pouches of fallen players; bots use all of it |
 | Controls | touch (two independent fire buttons, Smart Aim-on-Fire, five editable layouts, presets for 2 to 5 fingers, layout editor with test mode), keyboard & mouse and controller rebinding with matching prompts, laptop touchpad profile — see CONTROLS.md |
 | Characters | skinned 65-bone operator, prone pose and crawl, melee strike, clip blending at real movement speed, aim twist, two-hand IK on every weapon, Havok ragdoll on the same skeleton |
-| Tests | 229 unit, 19 multiplayer, 27 browser smoke, 50 touch, 16 controls, 13 online, 11 audio, 20 island, 16 camera, 7 tracer, 7 weapon effect, 11 brand checks; a walk through every place of both arenas with four pictures each (see TEST_REPORT.md) |
+| Tests | 229 unit, 19 multiplayer, 28 browser smoke, 50 touch, 16 controls, 13 online, 11 audio, 20 island, 16 camera, 7 tracer, 7 weapon effect, 11 brand checks; a walk through every place of both arenas with four pictures each (see TEST_REPORT.md) |
 | CI/CD | GitHub Actions: typecheck → unit → multiplayer → build → Pages |
 
 ## What does not exist yet

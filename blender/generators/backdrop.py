@@ -1,10 +1,14 @@
 """
-What stands beyond the fence: the harbour's container cranes and the halls of the freight district.
-Nobody gets there, so there is no collision; the shapes have to hold up at 15 to 150 metres.
+What stands beyond the fence: the harbour's container cranes, the halls of the freight district and
+the city behind them. Nobody gets there, so there is no collision; the shapes have to hold up at 15
+to 150 metres.
 
 Built into props.glb by props.py. Front is -Y (game: +Z): the boom of a crane, the doors of a hall.
+The game merges all of it into a few meshes (engine/world/skyline.ts), so a material here only says
+which surface and which colour; more of them cost nothing.
 """
 import math
+import random
 
 import bmesh
 
@@ -118,7 +122,7 @@ def crane(m, name, raised):
 def door(m, r, i, x, y, w=4.2, h=4.6):
     """Roller door with its frame, guide posts and a number plate's lamp."""
     fl.box(f"df{i}", (w + 0.5, 0.22, h + 0.35), (x, y, (h + 0.35) / 2), m["dark"], parent=r)
-    fl.box(f"dl{i}", (w, 0.26, h), (x, y - 0.02, h / 2), m["white"], parent=r)
+    fl.box(f"dl{i}", (w, 0.26, h), (x, y - 0.02, h / 2), m["leaf"], parent=r)
     for k in range(9):
         fl.box(f"dg{i}{k}", (w, 0.05, 0.05), (x, y - 0.14, 0.45 + k * h / 9.6), m["dark"], parent=r)
     for sx in (-1, 1):
@@ -159,7 +163,6 @@ def hall_gable(m):
     for i, x in enumerate((-7.6, 0.0, 7.6)):
         door(m, r, i, x, -d / 2 - 0.05)
     windows(m, r, "f", -w / 2 + 1, w / 2 - 1, -d / 2 - 0.03, h - 0.95, 11)
-    windows(m, r, "b", -w / 2 + 1, w / 2 - 1, d / 2 + 0.03, h - 0.95, 11, side=1)
     fl.box("pd", (1.0, 0.18, 2.1), (3.9, -d / 2 - 0.05, 1.05), m["blue"], parent=r)
     for sx in (-1, 1):  # louvre in each gable, a flue on one side
         fl.box(f"lou{sx}", (0.12, 2.0, 0.9), (sx * (w / 2 + 0.02), 0, h + 0.35), m["dark"], parent=r)
@@ -181,7 +184,7 @@ def hall_dock(m):
     for i in range(n):
         x = x0 + 1.1 + i * 4.1
         fl.box(f"seal{i}", (3.3, 0.5, 3.4), (x, -d / 2 - 0.2, 1.15 + 1.7), m["rubber"], parent=r)
-        fl.box(f"leaf{i}", (2.6, 0.56, 2.9), (x, -d / 2 - 0.2, 1.15 + 1.45), m["white"], parent=r)
+        fl.box(f"leaf{i}", (2.6, 0.56, 2.9), (x, -d / 2 - 0.2, 1.15 + 1.45), m["leaf"], parent=r)
         for k in range(5):
             fl.box(f"lg{i}{k}", (2.6, 0.05, 0.05), (x, -d / 2 - 0.49, 1.6 + k * 0.55), m["dark"], parent=r)
         fl.box(f"buf{i}a", (0.3, 0.25, 0.6), (x - 1.2, -d / 2 - 2.1, 0.8), m["rubber"], parent=r)
@@ -190,12 +193,11 @@ def hall_dock(m):
     fl.box("canopy", (16.6, 3.0, 0.22), (x0 + 7.3, -d / 2 - 1.5, 5.25), m["sheet"], parent=r)
     # offices
     ox = w / 2 - 3.9
-    fl.box("office", (7.6, 0.5, h - 1.4), (ox, -d / 2 - 0.2, 0.2 + (h - 1.4) / 2), m["white"], parent=r)
+    fl.box("office", (7.6, 0.5, h - 1.4), (ox, -d / 2 - 0.2, 0.2 + (h - 1.4) / 2), m["render"], parent=r)
     for z in (2.0, 5.4):
         windows(m, r, f"o{z}", ox - 3.4, ox + 3.4, -d / 2 - 0.46, z, 4, 1.3, 1.5)
     fl.box("entry", (1.8, 0.62, 2.4), (ox - 2.9, -d / 2 - 0.2, 1.2), m["pane"], parent=r)
     fl.box("porch", (2.8, 1.5, 0.16), (ox - 2.9, -d / 2 - 1.0, 2.75), m["dark"], parent=r)
-    windows(m, r, "b", -w / 2 + 1, w / 2 - 1, d / 2 + 0.03, h - 1.4, 9, 2.0, 0.9, side=1)
     # roof plant
     for i, (x, y, sx, sz) in enumerate(((-7, 2, 3.4, 1.5), (0.5, -1.5, 2.2, 1.9), (7.5, 2.5, 4.2, 1.3))):
         fl.box(f"ac{i}", (sx, 2.0, sz), (x, y, h + 0.35 + sz / 2), m["white"], parent=r)
@@ -209,18 +211,107 @@ def hall_dock(m):
     return r
 
 
+# --------------------------------------------------------------------------- the city
+
+def block(m, name, w, d, floors, fh, wall, bays=(5, 4), pier=0.7, band=1.15, sill=0.25, fins=False, crown=0, seed=1):
+    """A tower: a dark glass core, a slab around it at every floor, piers between the windows, some
+    windows lit, plant and a mast on the roof. `crown`: this many floors on top are set back."""
+    r, rnd = root(name), random.Random(seed)
+    base, top = floors - crown, floors * fh
+    lobby = 1.3 * fh
+
+    def body(w, d, z0, n, tag):
+        h = n * fh
+        fl.box(f"core{tag}", (w - 2 * sill, d - 2 * sill, h), (0, 0, z0 + h / 2), m["pane"], parent=r)
+        for i in range(n + 1):
+            fl.box(f"sl{tag}{i}", (w, d, band), (0, 0, z0 + i * fh + (band / 2 if i == 0 else 0)), m[wall], parent=r)
+        # piers on the front and on both flanks (nobody sees the back)
+        out = 0.35 if fins else 0.06
+        t = sill + out
+        for i in range(bays[0] + 1):
+            fl.box(f"pf{tag}{i}", (pier, t, h), (-w / 2 + pier / 2 + i * (w - pier) / bays[0], -d / 2 - out + t / 2, z0 + h / 2), m[wall], parent=r)
+        for i in range(bays[1] + 1):
+            for sx in (-1, 1):
+                fl.box(f"ps{tag}{i}{sx}", (t, pier, h), (sx * (w / 2 + out - t / 2), -d / 2 + pier / 2 + i * (d - pier) / bays[1], z0 + h / 2), m[wall], parent=r)
+        fl.box(f"back{tag}", (w, sill, h), (0, d / 2 - sill / 2, z0 + h / 2), m[wall], parent=r)
+        # lit windows on the side that looks at the map and on both flanks
+        for i in range(n):
+            for j in range(bays[0]):
+                if rnd.random() < 0.09:
+                    a = -w / 2 + pier / 2 + (j + 0.5) * (w - pier) / bays[0]
+                    fl.box(f"lw{tag}{i}{j}", ((w - pier) / bays[0] - pier, 0.05, fh - band), (a, -d / 2 + sill - 0.01, z0 + i * fh + fh / 2), m["lit"], parent=r)
+            for j in range(bays[1]):
+                for sx in (-1, 1):
+                    if rnd.random() < 0.06:
+                        a = -d / 2 + pier / 2 + (j + 0.5) * (d - pier) / bays[1]
+                        fl.box(f"ls{tag}{i}{j}{sx}", (0.05, (d - pier) / bays[1] - pier, fh - band), (sx * (w / 2 - sill + 0.01), a, z0 + i * fh + fh / 2), m["lit"], parent=r)
+
+    fl.box("lobby", (w - 0.8, d - 0.8, lobby), (0, 0, lobby / 2), m["wallc"], parent=r)
+    body(w, d, lobby, base, "a")
+    z = lobby + base * fh
+    if crown:
+        body(w * 0.68, d * 0.72, z, crown, "b")
+        z += crown * fh
+        w, d = w * 0.68, d * 0.72
+    fl.box("para", (w + 0.3, d + 0.3, 1.5), (0, 0, z + 0.5), m[wall], parent=r)
+    # plant on the roof
+    fl.box("lift", (w * 0.3, d * 0.42, 3.4), (-w * 0.14, d * 0.08, z + 2.6), m["wallc"], parent=r)
+    for i in range(3):
+        fl.box(f"ac{i}", (2.0, 1.5, 1.3), (w * (0.12 + 0.13 * i), -d * 0.2 + (i % 2) * d * 0.3, z + 1.9), m["sheet"], parent=r)
+    fl.cyl("mast", 0.09, 7.5, (-w * 0.14, d * 0.08, z + 7.8), m["dark"], axis="Z", verts=6, parent=r)
+    fl.sphere("bcn", 0.3, (-w * 0.14, d * 0.08, z + 11.6), m["redlamp"], segs=8, rings=6, parent=r)
+    return r
+
+
+def flats(m, name, w, d, floors, fh, seed=1):
+    """Housing slab: balconies along the front between cross walls, small windows at the ends."""
+    r, rnd = root(name), random.Random(seed)
+    h = floors * fh
+    fl.box("core", (w, d, h), (0, 0, h / 2), m["render"], parent=r)
+    k = 6
+    for i in range(k):
+        x = -w / 2 + (i + 0.5) * w / k
+        fl.box(f"rec{i}", (w / k - 0.9, 0.1, h - 1.2), (x, -d / 2 - 0.03, h / 2), m["pane"], parent=r)
+    for i in range(floors + 1):
+        fl.box(f"bal{i}", (w - 0.2, 1.5, 0.22), (0, -d / 2 - 0.7, i * fh + 0.1), m["wallc"], parent=r)
+        if i < floors:
+            fl.box(f"par{i}", (w - 0.3, 0.1, 0.95), (0, -d / 2 - 1.4, i * fh + 0.62), m["cladb"] if i % 2 else m["render"], parent=r)
+            for j in range(k):
+                if rnd.random() < 0.12:
+                    x = -w / 2 + (j + 0.5) * w / k
+                    fl.box(f"lw{i}{j}", (w / k - 1.3, 0.06, fh - 1.3), (x, -d / 2 - 0.09, i * fh + 1.75), m["lit"], parent=r)
+            for sx in (-1, 1):
+                fl.box(f"sw{i}{sx}", (0.08, 1.2, 1.2), (sx * (w / 2 + 0.01), 0, i * fh + 1.6), m["pane"], parent=r)
+    for i in range(k + 1):
+        fl.box(f"cw{i}", (0.24, 1.45, h), (-w / 2 + 0.12 + i * (w - 0.24) / k, -d / 2 - 0.7, h / 2), m["render"], parent=r)
+    fl.box("roof", (w + 0.5, d + 0.5, 0.9), (0, 0, h + 0.3), m["wallc"], parent=r)
+    for x in (-w * 0.28, w * 0.28):
+        fl.box(f"stair{x}", (4.2, 4.2, 2.9), (x, 1.0, h + 2.0), m["render"], parent=r)
+        fl.cyl(f"aer{x}", 0.05, 4.5, (x, 1.0, h + 5.6), m["dark"], axis="Z", verts=5, parent=r)
+    return r
+
+
 def materials(m):
     m.update({
         "crane": fl.mat("crane", "#4f6b7d", rough=0.5, metal=0.2),
         "pane": fl.mat("pane", "#141b20", rough=0.12, metal=0.0),
-        "clad": fl.mat("clad", "#8b8f8e", rough=0.6, metal=0.3),
-        "cladb": fl.mat("cladb", "#7a6f5c", rough=0.6, metal=0.2),
+        "clad": fl.mat("clad", "#757a7a", rough=0.6, metal=0.3),
+        "cladb": fl.mat("cladb", "#6c6352", rough=0.6, metal=0.2),
         "sheet": fl.mat("sheet", "#5d6466", rough=0.6, metal=0.3),
-        "wallc": fl.mat("wallc", "#7d7a74", rough=0.9),
+        "wallc": fl.mat("wallc", "#6e6b66", rough=0.9),
+        "render": fl.mat("render", "#8d877b", rough=0.9),
+        "stone": fl.mat("stone", "#7a7166", rough=0.9),
+        "slate": fl.mat("slate", "#535b60", rough=0.7),
+        "leaf": fl.mat("leaf", "#767d80", rough=0.5, metal=0.2),
+        "lit": fl.mat("lit", "#ffe2b0", rough=0.5, emission="#ffbf78", emission_strength=0.42),
     })
     return m
 
 
 def builders(m):
     materials(m)
-    return [lambda: crane(m, "far_crane", False), lambda: crane(m, "far_crane_up", True), lambda: hall_gable(m), lambda: hall_dock(m)]
+    return [lambda: crane(m, "far_crane", False), lambda: crane(m, "far_crane_up", True), lambda: hall_gable(m), lambda: hall_dock(m),
+            lambda: block(m, "far_block_a", 21, 14, 12, 3.3, "stone", bays=(6, 4), seed=3),
+            lambda: block(m, "far_block_b", 17, 17, 18, 3.4, "slate", bays=(7, 7), pier=0.42, band=0.7, fins=True, crown=4, seed=5),
+            lambda: block(m, "far_block_c", 31, 13, 7, 3.6, "render", bays=(4, 2), pier=0.9, band=1.5, seed=8),
+            lambda: flats(m, "far_flats", 27, 11, 14, 2.95, seed=11)]

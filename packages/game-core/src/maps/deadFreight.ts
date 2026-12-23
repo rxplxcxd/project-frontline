@@ -412,23 +412,24 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
 
   // ------------------------------------------------------------------ distant Port Meridian (visual only)
   const far = { noCollide: true, far: true } as const;
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let x = -220; x < 220; x += 14 + rnd() * 10) {
-    const h = 14 + rnd() * 52 + (Math.abs(x) < 70 ? 20 : 0);
-    const z = 95 + rnd() * 60;
-    const w = 10 + rnd() * 12;
-    m.box(x, 0, z, x + w, h, z + 8 + rnd() * 10, rnd() > 0.5 ? 'concrete' : 'superstructure', 'concrete', 0, far);
-  }
-  for (let x = -160; x < 160; x += 22 + rnd() * 12) m.box(x, 0, -58 - rnd() * 10, x + 16 + rnd() * 8, 7 + rnd() * 6, -44, 'corrugated', 'metal', 0, far);
-  for (const x of [-120, -70, -20, 40, 95]) {
-    // harbour gantry cranes to the south
-    m.box(x - 6, 0, -96, x - 5, 38, -95, 'steel_yellow', 'metal', 0, far);
-    m.box(x + 5, 0, -96, x + 6, 38, -95, 'steel_yellow', 'metal', 0, far);
-    m.box(x - 6, 0, -82, x - 5, 38, -81, 'steel_yellow', 'metal', 0, far);
-    m.box(x + 5, 0, -82, x + 6, 38, -81, 'steel_yellow', 'metal', 0, far);
-    m.box(x - 7, 36, -100, x + 7, 40, -55, 'steel_yellow', 'metal', 0, far);
-  }
+  const KERB = 0.08;
+  // a road along the south fence, gravel on the other sides
+  m.box(-210, -0.3, -112, 210, KERB, -40.3, 'asphalt', 'concrete', 0, far);
+  m.box(-210, -0.3, -40.3, 210, 0.14, -40, 'concrete', 'concrete', 0, far);
+  for (let x = -150; x < 150; x += 9) m.box(x, KERB, -43.06, x + 3.5, KERB + 0.012, -42.94, 'superstructure', 'concrete', 0, far);
+  m.box(-210, -0.3, 40, 210, 0, 175, 'gravel', 'gravel', 0, far);
+  for (const s of [-1, 1]) m.box(s < 0 ? -210 : 66, -0.3, -40, s < 0 ? -66 : 210, 0, 40, 'gravel', 'gravel', 0, far);
+  // the freight district around the yard, doors towards it (props: visual only)
+  for (const [x, kind, back] of [[-142, 'a', 0], [-113, 'b', 2], [-82, 'a', 1], [-52, 'b', 0], [-22, 'a', 2], [8, 'b', 1], [38, 'a', 0], [67, 'b', 2], [96, 'a', 1], [126, 'b', 0], [155, 'a', 2]] as const) m.prop(`far_hall_${kind}`, x, KERB, -53.5 - back, 0);
+  for (const [z, kind, back] of [[-26, 'a', 0], [4, 'b', 3], [33, 'a', 1]] as const) m.prop(`far_hall_${kind}`, -86 - back, 0, z, Math.PI / 2);
+  for (const [z, kind, back] of [[-24, 'b', 2], [7, 'a', 0], [35, 'b', 4]] as const) m.prop(`far_hall_${kind}`, 86 + back, 0, z, -Math.PI / 2);
+  // behind the road the quay: ship-to-shore cranes, some with the boom folded up
+  for (const [x, up] of [[-128, 0], [-84, 1], [-30, 0], [28, 0], [74, 1], [124, 0]] as const) m.prop(up ? 'far_crane_up' : 'far_crane', x, 0, -92, Math.PI);
+  // north of the tracks the city: housing and offices first, the towers behind
+  for (const [x, z, kind, k] of [
+    [-168, 96, 'far_flats', 1], [-128, 88, 'far_block_c', 1], [-92, 98, 'far_flats', 1.05], [-54, 86, 'far_block_c', 0.95], [-18, 97, 'far_block_a', 0.9], [16, 88, 'far_flats', 0.92], [54, 95, 'far_block_c', 1.05], [92, 87, 'far_flats', 1], [130, 98, 'far_block_a', 1], [168, 90, 'far_block_c', 1],
+    [-146, 138, 'far_block_a', 1.15], [-104, 146, 'far_block_b', 1], [-66, 136, 'far_block_a', 1.25], [-32, 148, 'far_block_b', 1.2], [4, 140, 'far_block_b', 0.92], [38, 150, 'far_block_a', 1.4], [74, 138, 'far_block_b', 1.12], [112, 148, 'far_block_a', 1.2], [150, 140, 'far_block_b', 0.95],
+  ] as const) m.prop(kind, x, 0, z, Math.PI, false, k);
 
   // ------------------------------------------------------------------ props (cosmetic)
   for (const [x, z] of [[-33, -9.2], [-32.4, -9.6], [41, -6.8], [36.6, -20.6], [-12.4, 16.3], [18.6, 16.3], [3, -23.2], [-38, -24.5]] as const) m.prop('barrel', x, z > 15 ? BAL : 0, z, x * 0.7, true);

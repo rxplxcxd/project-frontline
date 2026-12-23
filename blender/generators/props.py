@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib"))
 import fl  # noqa: E402
 sys.path.insert(0, os.path.dirname(__file__))
 import arena_props  # noqa: E402
+import backdrop  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "apps", "game-client", "public", "assets", "props")
 CH, CW = 2.59, 2.44
@@ -643,7 +644,7 @@ def build():
         lambda: fixture_flood(m), lambda: fixture_bulkhead(m), lambda: fixture_hanging(m), lambda: fixture_nav(m),
         lambda: bogie(m), lambda: tankcar(m), lambda: loco(m), lambda: watertower(m), lambda: fueltank(m),
         lambda: signal(m), lambda: buffer(m),
-    ] + arena_props.builders(m)
+    ] + arena_props.builders(m) + backdrop.builders(m)
     report = []
     for b in builders:
         r = b()

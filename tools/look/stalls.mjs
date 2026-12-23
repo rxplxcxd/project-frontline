@@ -16,7 +16,7 @@ const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : arg
 const quality = opt('quality', 'mobile-balanced'), variant = opt('variant'), port = +opt('port', 4170), app = opt('app'), only = opt('only')?.split(',');
 const diff = args.includes('--diff') && !!args.splice(args.indexOf('--diff'), 1);
 const size = opt('size', '480x270').split('x').map(Number), [map] = args;
-const places = JSON.parse(readFileSync(new URL('./places.json', import.meta.url), 'utf8'))[map] ?? {};
+const places = Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL('./places.json', import.meta.url), 'utf8'))[map] ?? {}).filter(([, v]) => !v.startsWith('room:')).map(([n, v]) => [n, v.split(',').map(Number)]));
 const { page, close } = await openMap({ map, variant, quality, port, app, size, gun: true, loaded: watchShaders });
 const CHAPTERS = {
   match: async () => { await step(20); },

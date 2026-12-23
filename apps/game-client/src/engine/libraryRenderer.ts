@@ -12,6 +12,7 @@
 import { eachPlacement, type LibraryData, type LibraryPiece, type MapDef, type Pose } from '@frontline/game-core';
 import { Matrix, Mesh, Quaternion, TransformNode, Vector3, VertexBuffer, VertexData, type InstancedMesh, type Material, type Scene } from './babylon';
 import { FAR_TINT, LIB_LOOK, LibLoader, LibMaterials, packSurface, type LibClass, type LibModel, type LibPart } from './libAssets';
+import { mapMesh } from './mapMesh';
 import type { QualityProfile } from './quality';
 import { Char } from './wreck/char';
 import { footShade, type FootShade } from './world/footShade';
@@ -489,7 +490,7 @@ export class LibraryRenderer {
     if (cls) d.uvs = uv;
     d.colors = col;
     d.indices = idx;
-    const mesh = new Mesh('libmerge_' + (cls ?? 'far'), this.scene);
+    const mesh = mapMesh('libmerge_' + (cls ?? 'far'), this.scene);
     d.applyToMesh(mesh, true);
     if (spans) for (const x of mine) spans.push({ ...x, mesh, pos });
     if (worldLight.place)
@@ -544,7 +545,7 @@ export class LibraryRenderer {
     v.normals = nrm;
     v.colors = col;
     v.indices = idx;
-    const m = new Mesh('libmerge_shadow', this.scene);
+    const m = mapMesh('libmerge_shadow', this.scene);
     v.applyToMesh(m, true);
     for (const x of mine) g.spans.push({ ...x, mesh: m, pos: corners });
     m.hasVertexAlpha = true;

@@ -2,6 +2,18 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.9.1 — A harbour behind the fence, half the drawing work (2026-12-23)
+
+- Dead Freight stands in a harbour now: six container cranes, 17 halls with loading docks and offices,
+  a road with kerb and markings, and a city of 19 buildings with lit windows (own Blender models,
+  `blender/generators/backdrop.py`) instead of plain grey boxes. The light of the map was baked again.
+- **About half the draw calls on every map.** The hidden models everything is copied from were sent to
+  the graphics card whenever the middle of a map was in view, and long rows of walls counted as visible
+  behind one's back. Measured at the same places: Dead Freight 500 -> 260, the island's city 680 -> 340,
+  an office there 850 -> 490, with identical pictures. This helps phones and laptops most.
+- Northstar's uniforms were nearly white and glowed in dark halls, which made that side an easier target.
+  They are grey now.
+
 ## 0.9.0 — A world that breaks, new light and materials, new HUD (2026-12-23)
 
 ### Destruction, on every map

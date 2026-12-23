@@ -86,6 +86,11 @@ export const SURFACES: Record<string, SurfaceSpec> = {
   prop_loco: { tex: 'paint_plate', metres: 3, paint: '#36587a', wet: 0.5 },
   prop_rust: { tex: 'paint_ribbed', metres: 2.4, paint: '#6b3a26', wet: 0.5 },
   prop_wood: { tex: 'crate', metres: 1.8, wet: 0.5 },
+  // what stands beyond the fence (world/skyline.ts): the colour comes from the vertices, `tone` evens
+  // out how dark the scan under it is
+  far_smooth: { tex: 'paint_plate', metres: 5, paint: '#888888', colour: true, tone: [2.5, 2.5, 2.5], wet: 0.4 },
+  far_ribbed: { tex: 'paint_ribbed', metres: 3.4, paint: '#888888', colour: true, tone: [2.9, 2.9, 2.95], wet: 0.5 },
+  far_stone: { tex: 'concrete_wall', metres: 5, tone: [3.5, 3.7, 4.2], wet: 0.6 },
   // interiors
   plaster: { tex: 'plaster', metres: 2.6, tone: [2, 2, 2], grime: 0.18, macro: 0.2, bevel: 0.012 },
   floor_wood: { tex: 'floor_wood', metres: 1.7, tone: [1, 0.98, 0.94], macro: 0.25 },

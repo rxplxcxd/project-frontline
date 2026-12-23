@@ -11,6 +11,7 @@ import { Mesh, Vector3, VertexBuffer, type Scene } from '../babylon';
 import type { Blasts } from '../blasts';
 import type { Debris } from '../debris';
 import type { Impacts } from '../impacts';
+import { mapMesh } from '../mapMesh';
 import type { MapRenderer } from '../mapRenderer';
 import type { MaterialLibrary } from '../materials';
 import type { PuffSystem } from '../puffs';
@@ -355,7 +356,7 @@ export class DestructionView {
     const { scene, renderer, mats, q } = this.o, out: Mesh[] = [];
     for (const [key, c] of bag.chunks) {
       if (!c.idx.length) continue;
-      const kind = key.slice(0, key.indexOf('|')), lit = kind === 'lit' && !!renderer.light && !at, m = new Mesh('wreck_' + key, scene);
+      const kind = key.slice(0, key.indexOf('|')), lit = kind === 'lit' && !!renderer.light && !at, m = mapMesh('wreck_' + key, scene);
       if (at) for (let i = 0; i < c.pos.length; i += 3) (c.pos[i]! -= at.x), (c.pos[i + 1]! -= at.y), (c.pos[i + 2]! -= at.z);
       uploadChunk(scene, m, c, lit, kind !== 'core');
       if (!lit && worldLight.place && !at) this.light(m, c, kind === 'core');

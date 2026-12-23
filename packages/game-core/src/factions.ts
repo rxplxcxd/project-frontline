@@ -187,7 +187,7 @@ export const FACTIONS: Record<string, FactionDef> = {
     kind: 'private',
     motto: 'True north. Every time.',
     lore: 'Smaller and hungrier than Atlas, Northstar wins contracts by underbidding and overperforming. Cold-weather specialists, cool heads, and a scoreboard in their break room that only tracks one rival.',
-    colors: { primary: '#d8dde3', secondary: '#24303c', accent: '#4aa3ff', cloth: '#c9cfd6', vest: '#5a6672', pants: '#4b5662', helmet: '#e0e4e8', skinTones: ['#d2a283', '#6f4630', '#ebc4a6', '#55372a'] },
+    colors: { primary: '#d8dde3', secondary: '#24303c', accent: '#4aa3ff', cloth: '#7f8a95', vest: '#4a5560', pants: '#434d58', helmet: '#98a2ac', skinTones: ['#d2a283', '#6f4630', '#ebc4a6', '#55372a'] },
     gear: { helmet: ['ballistic', 'beanie'], top: 'jacket', vest: 'plate', mask: true, reflective: false },
     emblem: { shape: 'compass', glyph: 'N' },
     voice: { pitch: 1.03, rate: 1.0, radio: 'clean', callsign: 'Polar' },

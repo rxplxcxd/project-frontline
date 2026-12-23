@@ -12,8 +12,7 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   to be painted over.
 - 🟠 All weapons except the KV-7 are still procedural primitive meshes.
 - 🟠 First-person arms are primitive.
-- 🟠 Dead Freight's far cranes, halls and towers beyond the fence are plain boxes; the far cranes look
-  like floating slabs in the haze.
+- 🟡 Between Dead Freight's warehouse and the city behind it lies bare gravel (seen from the water tower).
 - 🟠 Meridian Island: facades are flat and nearly windowless from afar, trees are low-poly and clash with
   the new surfaces, the sky is blotchy, hills turn nearly white in the haze.
 - 🟡 Some own models are still plain (chair, van and the truck at Dead Freight's dock). Blackwater's
@@ -36,6 +35,8 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Pointer lock can be refused right after joining a server (the click's user activation
   expired during the connect); the game then shows "Click the game to take control of the
   mouse" and the next click locks.
+- 🟡 About 150 of the 260 draw calls of an arena are single props with up to a dozen materials each (a
+  car alone has twelve). Colours in the vertices would bring that down to one or two per prop.
 - 🟡 Displayed ping includes main-thread frame time (measured in the page). Accurate at
   normal frame rates; inflated under software rendering.
 

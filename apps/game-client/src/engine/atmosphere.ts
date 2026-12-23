@@ -315,7 +315,7 @@ export class Atmosphere {
   private farGround(map: MapDef): Mesh {
     let x0 = 0, x1 = 0, z0 = 0, z1 = 0;
     for (const b of map.boxes)
-      if (!b.noCollide && !b.far && Math.abs(b.max.y) < 0.06 && (b.max.x - b.min.x) * (b.max.z - b.min.z) > 100) (x0 = Math.min(x0, b.min.x)), (x1 = Math.max(x1, b.max.x)), (z0 = Math.min(z0, b.min.z)), (z1 = Math.max(z1, b.max.z));
+      if ((b.far || !b.noCollide) && Math.abs(b.max.y) < 0.16 && (b.max.x - b.min.x) * (b.max.z - b.min.z) > 100) (x0 = Math.min(x0, b.min.x)), (x1 = Math.max(x1, b.max.x)), (z0 = Math.min(z0, b.min.z)), (z1 = Math.max(z1, b.max.z));
     const pos: number[] = [], idx: number[] = [], nor: number[] = [], n = 8, out = [-1, 8, 30, 100, 320, 1200];
     for (const d of out)
       for (let side = 0; side < 4; side++)

@@ -23,6 +23,7 @@ import { worldPlugin } from './world/worldLight';
 import { TMAT, type Heightfield, type MapDef, type MapFeature, type MapLine, type PropPlacement } from '@frontline/game-core';
 import type { BakedPart, Templates } from './assets';
 import { layOver } from './layers';
+import { mapMesh } from './mapMesh';
 import { limitLights } from './lightLimit';
 import type { MaterialLibrary } from './materials';
 import type { QualityProfile } from './quality';
@@ -349,7 +350,7 @@ export class TerrainRenderer {
     edge(row(vz - 1));
     edge(colm(0));
     edge(colm(vx - 1));
-    const mesh = new Mesh(`terrain_${c.i0}_${c.j0}_${lod}`, this.scene);
+    const mesh = mapMesh(`terrain_${c.i0}_${c.j0}_${lod}`, this.scene);
     const vd = new VertexData();
     vd.positions = pos;
     vd.normals = nrm;
@@ -417,7 +418,7 @@ export class TerrainRenderer {
             idx.push(a, d, c, a, b, d);
           }
         if (!idx.length) continue;
-        const m = new Mesh(`inlandWater_${cx}_${cz}`, this.scene);
+        const m = mapMesh(`inlandWater_${cx}_${cz}`, this.scene);
         const vd = new VertexData();
         vd.positions = pos;
         vd.indices = idx;
@@ -582,7 +583,7 @@ export class TerrainRenderer {
     };
     for (const [key, a] of accs) {
       if (!a.idx.length) continue;
-      const mesh = new Mesh('road_' + key, this.scene);
+      const mesh = mapMesh('road_' + key, this.scene);
       const vd = new VertexData();
       vd.positions = a.pos;
       vd.normals = a.nrm;
@@ -705,7 +706,7 @@ export class TerrainRenderer {
   }
 
   private thin(part: BakedPart, name: string): Mesh {
-    const mesh = new Mesh(name, this.scene);
+    const mesh = mapMesh(name, this.scene);
     // Own vertex data per bucket: Babylon keeps the thin-instance matrix buffers on the geometry,
     // so buckets sharing the template's geometry would all draw with the last bucket's matrices.
     VertexData.ExtractFromMesh(part.mesh).applyToMesh(mesh);

@@ -20,6 +20,7 @@ import { COSMETICS } from '@frontline/game-core';
 import { Sparks } from './sparks';
 import { Viewmodel } from './viewmodel';
 import { loadFaceBits } from './world/lightAssets';
+import { FAR_SURFACES, isFar } from './world/skyline';
 import { DestructionView } from './wreck/view';
 import { installWorldLight } from './world/worldLight';
 
@@ -291,7 +292,7 @@ export class Stage {
 function visualsOf(map: MapDef): string[] {
   // terrain maps also lay roads and rail on the ground with these
   const ground = map.terrain ? ['asphalt', 'gravel', 'ballast', 'sleeper', 'steel_dark'] : [];
-  return [...new Set([...map.boxes.flatMap((b) => (b.faces ? [b.vis, ...Object.values(b.faces)] : [b.vis])), ...ground])];
+  return [...new Set([...map.boxes.flatMap((b) => (b.faces ? [b.vis, ...Object.values(b.faces)] : [b.vis])), ...ground, ...(map.props.some((p) => isFar(p.type)) ? FAR_SURFACES : [])])];
 }
 
 /** The map's signature weather: Blackwater's storm, otherwise the first variant listed. */

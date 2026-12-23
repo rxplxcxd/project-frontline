@@ -144,6 +144,8 @@ export class WorldPlugin extends MaterialPluginBase {
     const has = (k: string) => m.isVerticesDataPresent?.(k) ?? false;
     const map = !!w.map && has('lmuv');
     const surf = !!this.surface && has('edge') && !!w.noise;
+    // what stands beyond the fence lies outside the probes: under the open sky (world/skyline.ts)
+    const vol = !!w.vol && !(m.metadata as { openSky?: boolean } | null)?.openSky;
     // how wide the numbers in a model's index list are changes nothing in its shader (WebGPU aside), but
     // it is part of the shader's name, so nearly everything would be built twice
     d['VERTEX_PULLING_INDEX_BUFFER_32BITS'] = false;
@@ -158,9 +160,9 @@ export class WorldPlugin extends MaterialPluginBase {
     // trees stand under the open sky, they need nothing of their own
     d['WL_OBJ'] = place && !map && !inst && !this.ground && !m.hasThinInstances && !(this._material as PBRMaterial).unlit;
     d['WL_FAR'] = place && w.shadows && mesh.receiveShadows;
-    d['WL_VOL'] = !!w.vol;
+    d['WL_VOL'] = vol;
     // whatever the shadow maps do not cover (first-person weapon, weak GPUs) asks the probes for the sun
-    d['WL_VOLSUN'] = !!w.vol && !map && (!w.shadows || !mesh.receiveShadows);
+    d['WL_VOLSUN'] = vol && !map && (!w.shadows || !mesh.receiveShadows);
     d['WL_SURF'] = surf;
     d['WL_PANEL'] = surf && !!this.surface!.spec.panel;
     d['WL_PAINT'] = !!this.surface?.paint;
