@@ -12,15 +12,50 @@ there must be a test, a measurement or a reproducible manual check, named in the
 terrain and asset defects · P2 visuals · P3 loot and inventory · P4 audio · P5 the
 1,500-asset target. P0 marks hard rules (licences, secrets, costs) that always apply.
 
-## Development phases (directives of 2026-12-21, 2026-12-22 and 2026-12-23)
+## Development phases (directives of 2026-12-21, 2026-12-22, 2026-12-23 and 2026-12-24)
 
 Statuses as the owner defined them: **Not started** · **In progress** · **Awaiting verification**
 (implemented, but not yet checked where it matters) · **Verified** (tests, pictures or measurements from the
 running game, nothing left open) · **Blocked** (what is missing stands in the last column). Something that
 works but still has open parts counts as *in progress*.
 
-Order of work: stages A to H of the directive of 2026-12-23 first, with the menu and the results (stage M) before stage C, then the phases of 2026-12-21
-([ROADMAP.md](ROADMAP.md)). Maps: [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
+Order of work since the owner's directive "core gameplay first" of 2026-12-24: **P0** core functions, **P1** maps, modes and
+platforms, **P2** weapons, operators, progression, **P3** cosmetics and seasons. The list with numbers K, V, I and S, what runs
+and what depends on what stands in [ROADMAP.md](ROADMAP.md); maps in [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
+
+| Section below | Priority | Roadmap |
+|---|---|---|
+| Stage B, M: stability, menu, results | P0/P1 | K16, K17, V26, V27 |
+| Stage C: weapon handling | **P0** | K2, K3 |
+| Stage D: animations | **P0** | K4 to K8 |
+| Stage E: sound | **P0** | K11 to K13 |
+| Stage F: optics | **P0** | K14, K15 |
+| Stage G, phase 3: maps | **P1** | V3 to V11, more versions S10 |
+| Stage H: accounts | **P1** | V23, V24 |
+| Phase 1: destruction | done, launchers P2 | I1 |
+| Phase 2: Battle Royale | **P1** | V12 to V16 |
+| Phase 4: servers | **P1** | V22 |
+| Graphics | **P1** | V29 to V31 |
+| Operators, arsenal, customisation, economy | P2 | I2 to I8 |
+| Seasons, finishes, charms, things that swing | P3 | S1 to S11 |
+
+### Core gameplay first (directive of 2026-12-24, second)
+
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| CG1 | Everything so far secured, nothing thrown away, a point to come back to | **Verified** | version 0.12.0 and the Christmas work (models with checked hashes, scripts, pictures, notes) are commits on `main` | – |
+| CG2 | Tasks sorted by what a complete game needs, P0 to P3, dependencies, running work marked, nothing dropped | **Verified** | ROADMAP.md with the table "Where the earlier stages went" | – |
+| CG3 | Weapons with characters of their own, convincing handling | **In progress** | rows C1 to C4 | K2, K3 |
+| CG4 | Bots: cover, flanks, working together, believable | **In progress** | five difficulties, gear, navigation | K10 |
+| CG5 | Hits, damage and rules one can rely on | **In progress** | tests of zones, sights, lag compensation | K9: every weapon against its numbers |
+| CG6 | Classic multiplayer with working matches | **In progress** | five modes, authoritative server, 24 checks | hosted server (V22), K16, V28 |
+| CG7 | Extraction: loot, stash, exits, whole course | **Not started** | – | V17, V18 |
+| CG8 | Prop Hunt: hiding and seeking that work | **Not started** | – | V19 |
+| CG9 | Search and Destroy, King of the Hill, Capture the Flag | **Not started** | – | V1, V2 |
+| CG10 | Zombies: enemies, waves, survival | **Not started** | – | plan first, V20, V21 |
+| CG11 | Reliable saving | **In progress** | versioned profile, export, matches booked once | V25 |
+| CG12 | About thirty weapons, each different, with models, attachments, movements of their own | **In progress** | six | I2 to I5 |
+| CG13 | Christmas and all other cosmetics are kept for later | **Verified** | `content/season/xmas/README.md`, rows SE, CA, MO | S1 to S11 |
 
 ### Stage A: finish what was begun
 | # | Requirement | Status | Evidence | Open |
@@ -59,7 +94,7 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 | H3 | Start page with six entries: Play, Operators, Weapons, Shop, Profile, Settings; everything else below them | **Verified** | six signs on the load beam of the crane, nothing else; `menu.mjs` | – |
 | H4 | A place of its own for each: operations, operator platform, workbench, shop, lockers, control room | **Verified** | places in MENU_AND_RESULTS.md, pictures `tests/browser/out/menu-*.jpg` | – |
 | H5 | Play: groups of modes, only what can be played, map as a later step with cards | **Verified** | quick play, large scale, training; the plan of the chosen map lies on the table, its photo hangs behind; `menu.mjs` starts a match from there | competitive, special operations and Battle Royale appear when they can be played |
-| H6 | Operators: platform, inspection, outfits and gear visible on the figure, preview animations | **In progress** | platform, turning, coming up to the face, four stances, outfits of nine sides, own weapon with its camo | headgear, masks, vests chosen one by one; the figure itself is too plain beside the hall (next) |
+| H6 | Operators: platform, inspection, outfits and gear visible on the figure, preview animations | **Implemented – awaiting verification** | 27 people with portraits, names and jobs; platform, turning, coming up to the face, four stances with recorded movements, own weapon with its camo | headgear, masks, vests chosen one by one; the owner's look at it |
 | H7 | Weapons: bench, rotate, zoom, attachments, compatibility, changes of the numbers, real models | **Verified** | bench, turning, tilting, coming closer to a part, attachments tried on by pointing, changes of every number, camos on all six weapons, saved at once; six new models, barrels and grips one can see (0.11.0); `menu.mjs` part guns | – |
 | H8 | Shop: free, credits, premium, owned, locked clearly told apart; nothing misleading | **Verified** | owned, affordable, too expensive, earned by playing; confirmed before buying; no real money, no random boxes; charms are out until they hang on a weapon; the player's own weapon lies on the counter in the camo that is looked at (0.11.0); `menu.mjs` part shop | – |
 | H9 | Profile: identity, level, statistics, history, medals, mastery, unlocks, without clutter | **Verified** | five pages; every past match opens with its full reward list; `menu.mjs` part profile | – |
@@ -173,10 +208,90 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 | G2 | Interiors with purpose and character: cables, pipes, plant, furniture, stock, signs, floors and walls | **In progress** | arenas and 1,409 island rooms furnished from the library | hold and cabins sparse, more individual rooms |
 | G3 | Outdoors: more detail and individual objects | **In progress** | plant, cables, signs, vehicles, stock on both arenas | island facades and trees |
 | G4 | No faulty shadows, occlusion, geometry or materials, black areas explained | **In progress** | arenas: four full walks (1,036 views) checked by numbers and by eye, all faults found were fixed (LIGHT_AND_MATERIALS.md) | full walk on the island |
-| G5 | The same quality on all maps, the new look is the minimum standard | **In progress** | same light, materials and lamps everywhere | island facades, trees, sky; weapons and operators |
+| G5 | The same quality on all maps, the new look is the minimum standard | **In progress** | same light, materials and lamps everywhere; weapons (0.11.0) and people (0.12.0) at the level of the maps | island facades, trees, sky; first-person hands |
 | G6 | Every map walked completely after it is finished, not only screenshots | **In progress** | `tools/look/walk.mjs`, both arenas in four weathers | island, new maps |
 
 ---
+
+### Operators, seasons, arsenal, customisation, economy (directive of 2026-12-24)
+The owner's own addition to it: with some camouflages stay **as close as possible to the designs the community loves**, and still
+find something of our own, so that no licence is touched. Order: the third roadmap table in [ROADMAP.md](ROADMAP.md). Three pieces
+of advice in it are binding as well: no operator is stronger for costing more; rather 30 outstanding weapons first than 200
+variants; what was earned in a season stays playable all year.
+
+**Operators**
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| OP1 | People, not uniforms: own look and silhouette, clothing, equipment, visual identity, biography, faction | **In progress** | 27 people with name, job and a line of their own (0.12.0) | biography, equipment of their own, more daring silhouettes |
+| OP2 | Animations and idle behaviour of their own; voice and way of speaking | **Not started** | – | all |
+| OP3 | Specialisations: assault, recon, engineer, medic, support, tactical, demolition, infiltration; each with a passive, a tactical ability and equipment of its own | **Not started** | three kits exist | all |
+| OP4 | Balancing model: same strength for all, never pay to win; examined: own base values, passive or active or by equipment, cooldowns, limits in competitive play, choice before the match, unfair advantages | **Not started** | – | all |
+| OP5 | Ways to get them: some at once, credits, challenges, milestones, seasons, events; rarity never means stronger | **Not started** | all 27 are free today | all |
+| OP6 | Catalogue of 30 to 50 concepts: name, faction, specialisation, look, biography, gameplay, unlock, seasonal or permanent; stylish, serious, mysterious, unusual, humorous, eccentric; accents and materials, not all black, grey or dark blue; built only after a check of idea and technique | **Not started** | – | all |
+
+**Seasons**
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| SE1 | Calendar of events: start and end, settings, time zones, the same season for everybody in a match | **Not started** | – | all |
+| SE2 | North Pole Command: Santa (athletic, normal hit zones, tactical Christmas clothing, real boots and gear, white beard with detailed geometry, hat with a pom-pom that swings, cloth that moves), an elite elf, a winter elf, a heavily equipped security specialist, more | **Not started** | – | all |
+| SE3 | Festive equipment: snowball look for grenades, festive shots and explosions, confetti and tinsel, skins, lights wound round the weapon, snowflakes, emblems, charms; same behaviour, hit zones, timing and readability as the plain ones | **Not started** | – | all |
+| SE4 | Easter Operations: a well-proportioned tactical Easter Bunny on the game's skeleton, operators in Easter-inspired uniforms, skins, egg charms, colourful but believable camouflage, map decorations; no oversized costumes | **Not started** | – | all |
+| SE5 | Heartbreak Division: tactical angels, red, white and gold; halos in their place with a movement of their own, wings that belong to the skeleton, hearts, elegant finishes, emblems | **Not started** | – | all |
+| SE6 | Halloween, New Year, summer, spring, fictional military celebrations, other international holidays: researched and planned; not every event needs a faction | **Not started** | – | all |
+| SE7 | Seasonal people meet every standard of the others: proportions, rig, materials, light, animation, weapons, hit zones, online play, performance | **Not started** | – | all |
+| SE8 | Maps: trees, lights, decorations, snow; eggs and spring; pumpkins and light; never in the way, never cover, no collision, no advantage; loaded and thrown away cheaply, no second copy of the map, light that fits | **Not started** | – | all |
+| SE9 | The logistics hall follows the season as if its staff had decorated their place of work; journeys, navigation, speed and recognisability stay | **In progress** (on hold) | everything placed, pictures of all views, `content/season/xmas/` | light, loader, calendar |
+| SE10 | Shop with the season's collection: operators, skins, charms, stickers, emblems, titles; dates one can read; expired offers handled; no aggressive fear of missing out | **Not started** | – | all |
+| SE11 | What was bought or earned stays, in the inventory and in use, all year | **Not started** | – | all |
+
+**Camouflage**
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| CA1 | Research: which finishes players love in Call of Duty, Call of Duty Mobile and other shooters, and why (colours, texture, material, light, movement, rarity); own designs, close to the loved ones, never copies | **Not started** | – | all |
+| CA2 | Still finishes: military, woodland, desert, arctic, urban, digital, geometric, metallic, carbon, industrial, weathered, tactical, abstract, premium art | **In progress** | ten camos with real textures on all six weapons (0.11.0) | most kinds, much more quality |
+| CA3 | Animated finishes: iridescent by viewing angle, metallic, energy lines, moving patterns, reactive to light or play, seasonal, humorous | **Not started** | – | all |
+| CA4 | Technique: metal, roughness, glow, reflections, colour by angle, animated parameters, variation; every quality profile, cheap, alike on every weapon; never harder to aim or to recognise an opponent | **Not started** | `engine/paint.ts` paints colour and shine on every weapon | the rest |
+| CA5 | Catalogue of at least 100 concepts by rarity and way to get them; the machinery first, then the strongest ones | **Not started** | – | all |
+
+**Arsenal**
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| AR1 | A sensible plan for about 200 weapons in the long run over fifteen classes: assault, battle, submachine, light and heavy machine guns, marksman, sniper, shotguns, pistols, machine pistols, revolvers, carbines, special, launchers, melee | **Not started** | six weapons, two launchers drafted | all |
+| AR2 | Every weapon with a purpose, model, materials, mounts, handling, sound, reload, recoil, numbers of its own, first and third person | **Verified** for six | 0.11.0 | recordings of their own (stage E), reloads (stage D) |
+| AR3 | Today's models are the least quality: grips, rails, magazines, stocks, moving parts, optics, wear | **Verified** for six | 0.11.0 | all to come |
+
+**Customisation**
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| CU1 | Optics: red dot, holographic, reflex, prism, magnified, variable, thermal, night vision, hybrid | see stage F | | |
+| CU2 | Barrels, compensators, muzzle brakes, flash hiders, suppressors, more | **In progress** | two barrels, three muzzle devices | more kinds |
+| CU3 | Vertical and angled grips, hand stops, more foregrips, supports for one weapon | **In progress** | two grips | the rest |
+| CU4 | Magazines: standard, extended, reduced, other shapes, special ammunition where the game allows it | **In progress** | extended, quick | the rest |
+| CU5 | Stocks: fixed, adjustable, other shapes and rear ends | **Not started** | – | all |
+| CU6 | Lasers, torches, rails, mounts, bipods, tactical accessories | **In progress** | laser | the rest |
+| CU7 | Charms, stickers, decals, emblems, markings, decorative parts | **Not started** | two charms owned, not yet on a weapon | all |
+| CU8 | Every change can be seen on the weapon; the bench shows it from every side and every part up close | **Verified** for what exists | 0.10.0, 0.11.0 | new parts |
+
+**Things that swing**
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| MO1 | Charms, hanging parts, chains, loose straps, clothing, pom-pom, cloth, backpacks move by themselves: walking, sprinting, jumping, sliding, turning, handling the weapon | **Not started** | – | all |
+| MO2 | Convincing, not endless; no part through weapon or body; stable at low frame rates, the same everywhere, cheap; worked out on each device, never sent | **Not started** | – | all |
+
+**Economy**
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| EC1 | A model worked out and simulated: credits per match, length, performance, win and loss, daily, weekly, long-term and seasonal rewards, prices, rarity; for casual, regular and dedicated players | **Not started** | – | all |
+| EC2 | New balance: today about ten matches buy nearly the whole shop | **Not started** | – | all |
+| EC3 | Worthwhile ways to spend: operators, finishes, charms, stickers, emblems, titles, seasonal things, collections | **In progress** | camos, cards, titles | the rest |
+| EC4 | Premium currency only as a thought for later: no payments, no payment provider, no paid random boxes, no changed purchases, nothing needed to compete; a separate proposal (law, security, payment, consumer protection, platforms) and the owner's explicit yes come first | **Blocked** | – | the owner's decision after a proposal |
+
+**Research, technique, tests**
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| RE1 | Call of Duty, Call of Duty Mobile, Battlefield, Rainbow Six Siege, Apex Legends and others: operators, designs, arsenal, finishes, customisation, events, shops, progression, rarity, what players say; sources named, opinion kept apart from fact | **Not started** | COMPETITOR_ANALYSIS.md covers the basics | all |
+| TE1 | Existing systems are extended, not doubled; iPhone, desktop, tablet; touch, keyboard, mouse, controller | runs through all | | |
+| TE2 | Tests: hit zones of operators, animations, attachments, finishes, stability of what swings, switching seasons, ownership, simulated economy, online play, performance | **Not started** | hit zones and holds of all people in `people.test.ts` | the rest |
 
 ## What this audit is based on
 
@@ -229,12 +344,12 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | # | Requirement | Status | Evidence | Problems / next step | Verify with | Prio |
 |---|---|---|---|---|---|---|
 | Q1 | Rendering sharp, no blur, correct resolution on every device | ✅ | adaptive DPR with sharpness floor, FXAA/MSAA per profile, overlay (F3) | — | `test:browser` overlay check | P2 |
-| Q2 | Model quality | 🟡 | CC0 characters (Quaternius UBC), CC BY rifle, CC0 vehicles; own weapon models since 0.11.0 | island buildings are boxy (owner screenshots IMG_6459/6460) | screenshots | P2 |
+| Q2 | Model quality | 🟡 | own weapon models (0.11.0), 27 photographed people (0.12.0), CC0 vehicles and furniture | island buildings are boxy (owner screenshots IMG_6459/6460) | screenshots | P2 |
 | Q3 | Materials and textures | 🟡 | photo-scanned surfaces with wear and wetness for walls, floors, containers, stairs, roads (`tools/materials/materials.json`) | island facades still flat | screenshots, walks | P2 |
 | Q4 | Geometry and collision match | ✅ | collision profiles, container archetypes, geometry validation, flow audit | — | `npm test` (validate + flow), `tools/map-flow/audit.ts` | P1 |
 | Q5 | Asset import pipeline | ✅ | `tools/asset-manager` (sources, download, checks, previews, manifest) | blocked hosts (R7) | `node tools/asset-manager/am.mjs` | P2 |
 | Q6 | Object placement | ✅ | 36,750 library pieces on the island, 252 on the arenas, placed by recipes and checked against doorways, stairs and loot | — | `library.test.ts`, `navdata.test.ts` | P2 |
-| Q7 | Animation | 🟡 | 14 UAL clips (idle, walk, run, sprint, crouch, jump, fall, land, death, …), blending, aim offsets, ragdoll | no clips for prone crawl, vault, climb, slide; see A-ANIM | `test:island` screenshots, character screenshots in `quality/` | P2 |
+| Q7 | Animation | 🟡 | recorded standing, walking, running, kneeling for women and men; stance of a shooter, small steps, hands closed round every weapon, aim, ragdoll | no recordings for strafing, vault, climb; reloads and strikes in third person are simple; see A-ANIM | `people.test.ts`, `tools/look/figures.mjs` | P2 |
 | Q8 | UI, responsive layout | ✅ | mobile menus, safe areas, 44 px targets | — | `test:touch` 42/42, `MOBILE_UI_UX_AUDIT.md` | P2 |
 | Q9 | Mobile performance | 🔍 | six quality profiles, adaptive resolution | measured only under SwiftShader (2–10 FPS, no GPU); no real-phone numbers yet | needs a run on an iPhone and an Android phone | P1 |
 
@@ -245,7 +360,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | V1 | Fix blur, low render level, soft textures | ✅ | render-scale floor, anisotropic filtering, texture sizes per profile | — | `QUALITY_AUDIT.md` before/after | P2 |
 | V2 | Containers with missing walls, wrong placement, collision mismatch | ✅ | container archetypes with real walls and doors | — | `npm test` validate | P1 |
 | V3 | Stairs, ladders, transitions work everywhere | ✅ | Blackwater, Dead Freight 0 errors; island stairs 125/125, ladders 92/92 | — | flow audit + `flow.test.ts` | P1 |
-| V4 | Character animations look natural (idle, run, sprint, aim, weapon) | 🟡 | skeletal characters, clip blending, playback-rate matching | upper-body weapon poses are procedural; reload and inspect animations are viewmodel-only | screenshots | P2 |
+| V4 | Character animations look natural (idle, run, sprint, aim, weapon) | 🟡 | motion-captured gaits matched to the ground speed, shooter's stance, fingers on the weapon, eyes and lids | reload, throw, heal and strike in third person (stage D) | `people.test.ts` measures eyes, feet, hands and wrists of all 27 | P2 |
 | V5 | Better first-person weapons | ✅ | six own models with worn edges and moving parts, every attachment and barrel visible, finer pictures for the one in the hands (0.11.0) | arms are still primitive (stage D) | `sights.test.ts`, pictures with `tools/look/sights.mjs` | P2 |
 | V6 | Mobile menus usable, buttons reachable, UI scales | ✅ | — | — | `test:touch` | P2 |
 | V7 | Less generic look, own identity | 🟡 | owner brand, design tokens, faction colours | the 3D world still reads generic in places (island blocks) | screenshots | P2 |
@@ -372,11 +487,6 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 
 ## Open items in priority order
 
-The order is the owner's: phases 1 to 4 above, then the graphics follow-up (G2, G3, G5), then the rest:
-
-1. **P1** Real-device pass on an iPhone and an Android phone: frame rate, camera, audio unlock
-   (Q9, T8, A18, A23, D8). This needs the owner's devices.
-2. **P2** Better weapons and first-person arms (V5, A6, A9), LPVO and a check of every sight (A7), weapon lag on
-   strafing (I2), third-person clips for prone, vault, climb, slide (A19), moving doors and facades (A5).
-3. **P3** Extraction (V14, C10), Prop Hunt (C4), vehicles (C9, T5).
-4. **P4** Recorded weapon and footstep sounds, sliders for environment and footsteps (A13, A14, A17), gyro (T6).
+See the four tables in [ROADMAP.md](ROADMAP.md). Of the older rows in this file: Q9, T8, A18, A23, D8 need the owner's devices (V26,
+V27); V5, A6, A9 → K4 to K7; A7 → K14; I2 → K2; A19 → K8; A5 → V3; V14, C10 → V17, V18; C4 → V19; C9, T5 → I9;
+A13, A14, A17 → K11 to K13; T6 → I10.

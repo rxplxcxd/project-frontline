@@ -3,12 +3,12 @@
  * pictures by tools/fx/lab.mjs). Time is stepped by hand, so a picture shows exactly t seconds.
  */
 import { Loading, WAYS } from '../core/loading';
-import { getMap, WEAPONS, type GearId, type Smoke } from '@frontline/game-core';
+import { crewOf, getMap, WEAPONS, type GearId, type Smoke } from '@frontline/game-core';
 import '../styles.css';
 import { defaultSettings } from '../core/store';
 import { Vector3 } from '../engine/babylon';
 import { fetchMap } from '../game/mapFiles';
-import { CharacterRig } from '../engine/characters';
+import type { CharacterRig } from '../engine/characters';
 import { defaultVariant, Stage } from '../engine/stage';
 import type { HoldState } from '../engine/viewmodel';
 
@@ -68,8 +68,7 @@ async function shot(s: Shot): Promise<void> {
   }) : [];
   if (s.do === 'rig') {
     for (let i = 0; i < 3; i++) {
-      const r = new CharacterRig(stage.scene, stage.factory, stage.tpl, `lab${i}`);
-      r.setLook(['pmpd', 'ironwake', 'pmpd'][i]!, i);
+      const r = stage.factory.figure(`lab${i}`, crewOf('pmpd')[i]!);
       r.setWeapon(s.weapon ?? 'kv7');
       r.setVisible(true);
       rigs.push(r);
@@ -112,7 +111,7 @@ async function boot(): Promise<void> {
   await stage.boot(document.getElementById('render') as HTMLCanvasElement, st, import.meta.env.BASE_URL, new Loading(WAYS.start, (s) => (document.title = s.label)));
   const map = q.get('map') ?? 'blackwater';
   await fetchMap(map);
-  await stage.prepare(map, (q.get('variant') ?? defaultVariant(getMap(map))) as never, null, new Loading(WAYS.first, (s) => (document.title = s.label)));
+  await stage.prepare(map, (q.get('variant') ?? defaultVariant(getMap(map))) as never, null, new Loading(WAYS.first, (s) => (document.title = s.label)), crewOf('pmpd'));
   render(3);
   (window as unknown as { __fx: unknown }).__fx = { stage, shot, render };
 }

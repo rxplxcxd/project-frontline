@@ -106,7 +106,7 @@ const state = (page) => page.evaluate(async () => {
 await part('cancel', async () => {
   const o = await open({ phone: true }), { page } = o;
   const steps = [
-    ['Drawing up the map'], ['Materials', 8], ['Walls and floors', 0, 500], ['Sky and light', 0, 150], ['Furniture', 4], ['Surfaces and shadows', 30], ['First look around', 1], ['Paths for the bots'],
+    ['Drawing up the map'], ['Materials', 8], ['Walls and floors', 0, 500], ['Sky and light', 0, 150], ['Furniture', 4], ['Both teams'], ['Surfaces and shadows', 30], ['First look around', 1], ['Paths for the bots'],
   ];
   let first = null;
   for (const [label, count = 0, later = 0] of steps) {

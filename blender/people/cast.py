@@ -8,7 +8,7 @@ top left; the backs of jackets lie upside down on their pages, so what is sewn o
 import numpy as np
 
 import patches as P
-from cloth import box, camo, clean, key, plain, tint
+from cloth import box, camo, clean, key, plain, rgb, tint
 
 FACTIONS = {
     "pmpd": dict(shape="shield", short="SRD", ground="#16243c", ink="#d8e2f0", rim="#0d1626"),
@@ -129,6 +129,12 @@ def patrol_cap(b, f, print_, word, web):
 NAVY, NAVY_DARK = "#1e293c", "#151c2a"
 
 
+def pane(pg, target, k):
+    """Glass one can see somebody through: a tone of its own, and `k` times as dense as the library has it."""
+    pg.colour[:] = rgb(target)
+    pg.alpha *= k
+
+
 def srd_shield(b, f):
     pg = b.page("body")
     clean(pg, [box(487, 456, 86, 34), box(153, 548, 62, 26), box(877, 546, 62, 26), box(554, 923, 136, 62, 93)])
@@ -151,6 +157,7 @@ def srd_shield(b, f):
     b.stuff("helmet", "shell")
     b.worth("helmet", 0.4, [6, 7, 9, 10, 11, 12, 13, 14])
     b.stuff("opacity", "glass")
+    pane(b.page("opacity"), "#2a3138", 0.4)
     pg.badges = [(P.foil("POLICE", 640), 487, 456, 78, 0), (P.foil("SRD", 340), 153, 546, 44, 0), (P.crest(f, 180, 206), 153, 592, 44, 0), (P.foil("SRD", 340), 877, 545, 44, 0),
                  (P.flag(f, 220, 136), 884, 616, 50, 5), (P.foil("POLICE", 900), 554, 923, 122, 93)]
     sew_all(b)
@@ -464,6 +471,7 @@ def mis_rescue(b, f):
     b.stuff("helmet", "paint", [0])
     b.worth("helmet", 0.35, [2, 3, 4, 5, 6, 7])
     b.stuff("opacity", "glass")
+    pane(b.page("opacity"), "#2b3236", 0.4)
     h.badges = [(P.crest(f, 200, 236), 446, 910, 60, 0)]
     pg.badges = [(P.crest(f, 220, 250), 141, 628, 52, 0), (P.crest(f, 220, 250), 880, 628, 52, 0)]
     if alone:
@@ -653,16 +661,16 @@ def hct_quay(b, f):
 A = dict(body=None, equipment=None, head=None, helmet=None, opacity=None, hat=None)
 OWN_HEAD = dict(body=None, equipment=None, helmet=None, hat=None)  # a body whose head somebody else brings
 LOOKS = {
-    "pmpd": [dict(parts=[("Professions/Police_Female_01", A)], work=srd_shield), dict(parts=[("Professions/Police_Male_02", dict(A, opacity=[]))], work=srd_assault), dict(parts=[("Professions/Police_Male_06", A)], work=srd_detective)],
-    "dockside": [dict(parts=[("Professions/Delivery_Male_01", A)], work=dock_foreman), dict(parts=[("Adults/Female_Adult_04", A)], work=dock_driver, shape=flat_boots), dict(parts=[("Adults/Male_Adult_05", A)], work=dock_clerk)],
+    "pmpd": [dict(parts=[("Professions/Police_Female_01", A)], work=srd_shield, through=["opacity"]), dict(parts=[("Professions/Police_Male_02", dict(A, opacity=[]))], work=srd_assault), dict(parts=[("Professions/Police_Male_06", A)], work=srd_detective)],
+    "dockside": [dict(parts=[("Professions/Delivery_Male_01", A)], work=dock_foreman), dict(parts=[("Adults/Female_Adult_04", A)], work=dock_driver, shape=flat_boots), dict(parts=[("Adults/Male_Adult_05", A)], work=dock_clerk, hair=(0.03, 0.5))],
     "fcig": [dict(parts=[("Professions/Military_Male_01", dict(A, combat_knife=None))], work=fcig_goggles), dict(parts=[("Professions/Military_Male_04", A)], work=fcig_night), dict(parts=[("Professions/Military_Female_01", OWN_HEAD), ("Adults/Female_Adult_11", dict(head={"not": [1, 2, 3, 4, 8, 11, 14]}, opacity={"not": range(18)}))], work=fcig_woman)],
     "aegis": [dict(parts=[("Professions/Police_Male_04", A)], work=aegis_guard), dict(parts=[("Professions/Security_Female_01", A)], work=aegis_patrol), dict(parts=[("Professions/Security_Male_01", A)], work=aegis_senior)],
-    "mis": [dict(parts=[("Professions/Medical_Male_02", OWN_HEAD), ("Adults/Male_Adult_09", dict(head=None, opacity=None))], work=mis_boarding), dict(parts=[("Professions/Fire_Male_05", A)], work=mis_rescue), dict(parts=[("Professions/Fire_Female_03", dict(A, mask=None, flashlight=None))], work=mis_rescue)],
+    "mis": [dict(parts=[("Professions/Medical_Male_02", OWN_HEAD), ("Adults/Male_Adult_09", dict(head=None, opacity=None))], work=mis_boarding, hair=0.016), dict(parts=[("Professions/Fire_Male_05", A)], work=mis_rescue, through=["opacity"]), dict(parts=[("Professions/Fire_Female_03", dict(A, mask=None, flashlight=None))], work=mis_rescue, through=["opacity"])],
     "blackwake": [dict(parts=[("Professions/Construction_Male_02", A)], work=wake_stoker), dict(parts=[("Adults/Male_Adult_18", A)], work=wake_lookout),
                   dict(parts=[("Professions/Gardener_Male_01", OWN_HEAD), ("Adults/Male_Adult_17", dict(head=None))], work=wake_deckhand)],
     "atlas": [dict(parts=[("Professions/Military_Male_03", A)], work=atlas_point), dict(parts=[("Professions/Military_Male_06", A)], work=atlas_scout), dict(parts=[("Professions/Military_Female_02", A)], work=atlas_gunner)],
     "northstar": [dict(parts=[("Professions/Police_Male_02", dict(A, opacity=[]))], work=north_ghost),
                   dict(parts=[("Professions/Military_Male_04", OWN_HEAD), ("Professions/Military_Male_05", dict(head={"not": [1, 2, 3, 4, 7, 9, 10]}))], work=north_ranger),
-                  dict(parts=[("Professions/Security_Female_01", dict(OWN_HEAD, hat=[])), ("Adults/Female_Adult_07", dict(head=None, opacity=None))], work=north_medic)],
-    "hct": [dict(parts=[("Professions/Police_Male_01", A)], work=hct_officer), dict(parts=[("Professions/Police_Male_07", A)], work=hct_inspector), dict(parts=[("Professions/Construction_Female_01", A)], work=hct_quay)],
+                  dict(parts=[("Professions/Security_Female_01", dict(OWN_HEAD, hat=[])), ("Adults/Female_Adult_07", dict(head=None, opacity=None))], work=north_medic, hair=0.02)],
+    "hct": [dict(parts=[("Professions/Police_Male_01", A)], work=hct_officer), dict(parts=[("Professions/Police_Male_07", A)], work=hct_inspector, plain=True), dict(parts=[("Professions/Construction_Female_01", A)], work=hct_quay)],
 }

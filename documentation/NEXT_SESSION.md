@@ -3,18 +3,21 @@
 1. Read `CLAUDE.md`, `documentation/CURRENT_STATE.md`, `documentation/KNOWN_ISSUES.md`.
 2. `npm install && npm run typecheck && npm test && npm run test:mp` — all must pass before
    changing anything.
-3. The owner's order of work is in [ROADMAP.md](ROADMAP.md) (stages A to I, directive of 2026-12-23), the
-   status of every requirement in [PROJECT_REQUIREMENTS_AUDIT.md](PROJECT_REQUIREMENTS_AUDIT.md), section
-   "Development phases", the maps in [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
+3. The owner's order of work is in [ROADMAP.md](ROADMAP.md) (P0 to P3, directive "core gameplay first" of 2026-12-24;
+   ▶ marks what runs), the status of every requirement in
+   [PROJECT_REQUIREMENTS_AUDIT.md](PROJECT_REQUIREMENTS_AUDIT.md), section "Development phases", the maps in
+   [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ## Next in line
-1. **Stage M3, what the hall shows up.** The weapons are done (0.11.0). Next are the people: 27 operators from the photographed
-   figures of Microsoft's Rocketbox library (MIT), with recorded movements (`blender/people/`, `tools/pack-people.mjs`).
-2. **Stage B** is published (0.9.3 full screen, 0.9.4 island and loading). If the owner's phone still falls over on the
-   island: the crash message names the step; more can be saved at the drawing targets (150 MB at full resolution),
-   the collision world (built twice, 4 MB each) and the break plan (16 MB).
-3. **Stage C and D**: one model of weapon handling; real hands and reloads; then both launchers and the charge.
-4. **Stage E to H**: sound, optics, maps, accounts. **Book nothing without the owner's approval.**
+1. **P0, K2 and K3**: one model of weapon handling (weight, inertia, sway, breath, steps, landing, recoil, then exhaustion, stress,
+   cold), a character of its own for every weapon.
+2. **P0, K4 to K8**: real first-person hands (`engine/grip.ts` already closes a hand round any shape), reloads per weapon, strike,
+   plate, bandage; the same for others to see.
+3. **P0, K9 to K16**: hits checked against the numbers, bots, sound, optics, matches without a hitch.
+4. **P1**: rounds and objectives, kit for maps, then maps and modes side by side; accounts; the comparison of servers.
+   **Book nothing without the owner's approval.**
+
+Cosmetics and seasons (P3) rest until then, everything made for them is kept.
 
 Needs the owner: whether the island loads and stays on the iPhone, whether the bar at the bottom of the installed
 app is gone (close the app and open it again after the update), frame rate and touch layout on real phones.
@@ -36,6 +39,9 @@ app is gone (close the app and open it again after the update), frame rate and t
 - `camera.getTransformationMatrix()` belongs to the picture that was drawn last. Whoever places something on the glass
   calls `getViewMatrix(true)` and `getProjectionMatrix(true)` first.
 - HUD and results pictures without starting a match: `node tools/hud/lab.mjs` (`scene=end`, `scene=moment`); effects: `node tools/fx/lab.mjs`.
+- After any change of how the figures stand: `npx tsx tools/look/poses.ts` (the shade in their clothes is baked over those
+  stances) and `python blender/generators/hud_icons.py --only s-stand,…` (the stance icons are traced from them). Figures from
+  close by in the running game: `node tools/look/figures.mjs`; as plain shapes without a browser: `npx tsx tools/look/posed.ts`.
 - No endless CSS animation on hidden elements: it keeps the browser redrawing (cost 25 % of the frames).
 - Browser tests with time limits (controls, tracers, camera) fail when they share the machine. In software
   rendering a frame takes about a second: wait for a state, for frames or for match time, never for seconds.

@@ -58,7 +58,8 @@ What makes it FRONTLINE without the logo:
 3. **Orange means "yours, now".** The selected tab, the weapon in hand, the right fire button, your
    own row on the scoreboard. It is never decoration.
 4. **Things look like things.** Weapons, grenades, medicine and stances are outlines traced from the
-   game's own 3D models (`blender/generators/hud_icons.py`), not symbols.
+   game's own 3D models (`blender/generators/hud_icons.py`), not symbols; the stances show one of the game's people, posed by the
+   game's own code. Whoever is named has a face: portraits (`ui/face.ts`) are photographed from the same figures.
 
 ### Colour
 | Token | Value | Role |

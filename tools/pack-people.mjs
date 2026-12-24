@@ -44,11 +44,13 @@ function ordered(index) {
 }
 
 async function picture(file, role, side) {
-  const im = sharp(file), { channels } = await im.metadata(), quality = QUALITY[role];
+  const im = sharp(file), { channels, width, height } = await im.metadata(), quality = QUALITY[role];
   const small = (i) => i.resize(side, side, { kernel: 'lanczos3' });
   if (channels < 4) return small(im).webp({ quality, effort: 6 }).toBuffer();
-  // hair and glass: what is see-through keeps its colour, or its edges would turn dark at a distance
-  const rgb = await small(sharp(file).removeAlpha()).raw().toBuffer(), a = await small(sharp(file).extractChannel(3)).raw().toBuffer();
+  // hair and glass: what is see-through keeps its colour, or its edges would turn dark at a distance. Two steps: in one, sharp takes
+  // the see-through away only after making the picture smaller, and has multiplied the colour with it by then
+  const whole = await sharp(file).removeAlpha().raw().toBuffer();
+  const rgb = await small(sharp(whole, { raw: { width, height, channels: 3 } })).raw().toBuffer(), a = await small(sharp(file).extractChannel(3)).raw().toBuffer();
   return sharp(rgb, { raw: { width: side, height: side, channels: 3 } }).joinChannel(a, { raw: { width: side, height: side, channels: 1 } }).webp({ quality, alphaQuality: 90, exact: true, effort: 6 }).toBuffer();
 }
 

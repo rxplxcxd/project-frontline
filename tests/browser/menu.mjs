@@ -343,17 +343,24 @@ await part('people', async () => {
   const coat = await ev(() => [...new Set(window.__frontline.hall.ready.rig.weaponParts.map((p) => p.sourceMesh.material?.pluginManager?.getPlugin('WeaponPaint')?.paint?.id).filter(Boolean))].join());
   check('the operator carries the weapon in its camo', coat === 'camo_tiger', coat);
   if (await page.$('[data-tab="crews"]')) await L.tab('crews');
-  const who = () => ev(() => window.__frontline.hall.ready.key);
+  // who stands there: only once their body is there and shown
+  const who = () => ev(() => window.__frontline.hall.ready.rig?.b.key);
   const w0 = await who();
   await L.press('[data-faction="dockside"]');
-  await o.until((w) => window.__frontline.hall.ready.key !== w, w0);
-  check('another side stands on the platform', /^dockside/.test(await who()) && (await o.profile()).settings.viewFaction === 'dockside', await who());
+  await o.until((w) => window.__frontline.hall.ready.rig?.b.key !== w, w0);
+  check('another side stands on the platform', /^dockside_/.test(await who()) && (await o.profile()).settings.viewFaction === 'dockside', await who());
   if (await page.$('[data-tab="look"]')) await L.tab('look');
   const w1 = await who();
-  await L.press('.p-operators .seg button', await ev(() => document.querySelectorAll('.p-operators .seg')[0].querySelectorAll('button')[1].textContent));
-  await o.until((w) => window.__frontline.hall.ready.key !== w, w1);
-  check('another outfit is put on and kept', (await o.profile()).settings['look.dockside'] === 1, await who());
-  const st = await ev(() => { const b = [...document.querySelectorAll('.p-operators .seg')[1].querySelectorAll('button')]; return b.map((x) => x.textContent); });
+  const crew = await ev(async () => {
+    const men = [...document.querySelectorAll('.p-operators .mn-man')], pics = men.map((b) => b.querySelector('.face img'));
+    await Promise.all(pics.map((i) => i.decode().catch(() => {})));
+    return { names: men.map((b) => b.querySelector('b').textContent), faces: pics.map((i) => i.naturalWidth), said: document.querySelector('.p-operators .mn-said').textContent };
+  });
+  check('three people to choose from, each with a name and a portrait', new Set(crew.names).size === 3 && crew.names.every(Boolean) && crew.faces.every((w) => w >= 200) && crew.said.length > 10, JSON.stringify(crew));
+  await L.press('.p-operators .mn-man', crew.names[1]);
+  await o.until((w) => window.__frontline.hall.ready.rig?.b.key !== w, w1);
+  check('somebody else goes in, and the choice is kept', (await o.profile()).settings['look.dockside'] === 1 && (await who()) === 'dockside_1', `${await who()}: "${await ev(() => document.querySelector('.p-operators .mn-said').textContent)}"`);
+  const st = await ev(() => { const b = [...document.querySelectorAll('.p-operators .seg')[0].querySelectorAll('button')]; return b.map((x) => x.textContent); });
   await L.press('.p-operators .seg button', st.at(-1));
   await sleep(600);
   check('and the stance changes', (await ev(() => window.__frontline.hall.ready.stance)) !== 'ease', `${st.join(', ')} → ${await ev(() => window.__frontline.hall.ready.stance)}`);

@@ -35,9 +35,9 @@ def pieces(fig):
     return number, names
 
 
-def openness(fig, rays=40, seed=5):
-    """How much of the outside each triangle sees, 0..1."""
-    bvh = BVHTree.FromPolygons([tuple(p) for p in fig.co], [tuple(int(i) for i in t) for t in fig.tri])
+def openness(fig, rays=40, seed=5, through=()):
+    """How much of the outside each triangle sees, 0..1. `through`: pages one can look through."""
+    bvh = BVHTree.FromPolygons([tuple(p) for p in fig.co], [tuple(int(i) for i in t) for t in fig.tri[~np.isin(fig.page, list(through))]])
     rng = np.random.default_rng(seed)
     z = (np.arange(rays) + 0.5) / rays
     a = np.arange(rays) * math.pi * (3 - math.sqrt(5))

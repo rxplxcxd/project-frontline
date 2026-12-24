@@ -1,11 +1,12 @@
-import { Color3, RawTexture, Texture, Vector3, type Effect, type HavokPlugin } from './babylon';
-import { buildCollision, FACTIONS, getMap, type CollisionWorld, type Destruction, type MapDef, type Drop, type MapVariant, type MapVariantId, type Smoke } from '@frontline/game-core';
+import { Color3, RawTexture, Texture, Vector3, type AbstractMesh, type Effect, type HavokPlugin } from './babylon';
+import { buildCollision, getMap, type CollisionWorld, type Destruction, type MapDef, type Drop, type MapVariant, type MapVariantId, type Smoke } from '@frontline/game-core';
 import type { Loading } from '../core/loading';
 import { Pace } from '../core/pace';
 import type { Settings } from '../core/store';
 import { loadTemplates, type Templates } from './assets';
 import { Atmosphere } from './atmosphere';
 import { CharacterFactory, CharacterRig } from './characters';
+import { ContactShade } from './contactShade';
 import { Blasts } from './blasts';
 import { Debris } from './debris';
 import { Effects, ObjectiveVisuals } from './effects';
@@ -21,6 +22,7 @@ import { holdLightLimits } from './lightLimit';
 import { initPhysics, StaticWorld } from './physics';
 import { Renderer } from './renderer';
 import { Paints, type Paint } from './paint';
+import { metSide, People, type Body } from './people';
 import { generate } from './textures';
 import { COSMETICS } from '@frontline/game-core';
 import { Sparks } from './sparks';
@@ -54,15 +56,19 @@ export class Stage {
   /** Holes, ruins and debris (packages/game-core/src/destruction). */
   wreck!: DestructionView;
   objectives!: ObjectiveVisuals;
+  /** Everybody who can be seen, and the figures that show them. */
+  people!: People;
   factory!: CharacterFactory;
+  /** The dark under everybody's feet. */
+  contact!: ContactShade;
   viewmodel!: Viewmodel;
   /** Sharper pictures for the weapon one looks at from close by. */
   fine!: FinePictures;
   variant: MapVariantId = 'storm_night';
   /** The weather the map stands in the light of. */
   private lit: MapVariant | null = null;
-  /** Stands in for all opponents, unseen: a shader is thrown away with the last figure that uses it, so one always stays. */
-  private stand: CharacterRig | null = null;
+  /** Stand in for everybody in a match, unseen: a shader is thrown away with the last figure that uses it, so these always stay. */
+  private doubles: CharacterRig[] = [];
   /** The large map from above, for the minimap and the map screen. */
   plan: MapImage | null = null;
   /** Collision for ragdolls. */
@@ -88,9 +94,9 @@ export class Stage {
   /**
    * As far as the main menu: engine, weapons, people and the hall. Everything only a match needs comes
    * with the first map. `easy`: one step below the graphics that were chosen (after a start that did not
-   * get through).
+   * get through). `person`: who stands in the hall.
    */
-  async boot(canvas: HTMLCanvasElement, settings: Settings, base: string, load: Loading, o: { easy?: boolean } = {}): Promise<void> {
+  async boot(canvas: HTMLCanvasElement, settings: Settings, base: string, load: Loading, o: { easy?: boolean; person?: string } = {}): Promise<void> {
     await load.step('engine');
     this.renderer = new Renderer(canvas, settings, o.easy);
     const scene = this.renderer.scene, q = this.renderer.quality;
@@ -98,8 +104,13 @@ export class Stage {
     holdLightLimits(scene);
     this.mats = new MaterialLibrary(scene, q, base);
     await load.step('models');
-    this.tpl = await load.until(loadTemplates(scene, base, (f) => load.done(f)));
-    this.factory = new CharacterFactory(scene, this.tpl);
+    const tpl = loadTemplates(scene, base, (f) => load.done(f));
+    this.people = new People(scene, base);
+    // nobody has to be there for the menu to open: whoever does not arrive now is asked for again
+    const person: Promise<Body | null> = o.person ? this.people.want(o.person, q.weaponPics).catch(() => null) : Promise.resolve(null);
+    this.tpl = await load.until(tpl);
+    this.factory = new CharacterFactory(scene, this.tpl, this.people);
+    await load.until(person);
     // viewmodel clones the weapon templates before any instanced buffers get registered
     this.viewmodel = new Viewmodel(scene, this.renderer.camera, this.tpl);
     this.fine = new FinePictures(scene, base, this.tpl.materials, q.weaponPics);
@@ -146,7 +157,9 @@ export class Stage {
       const k = this.ahead();
       this.physics = await load.until(k.physics);
       this.fx = await load.until(k.fx);
-      this.atmosphere.enableShadows(() => this.mapRenderer.shadowCasters());
+      this.atmosphere.enableShadows(this.casters);
+      this.factory.onCasters = this.atmosphere.changeCasters;
+      this.contact = new ContactShade(scene);
       this.puffs = new PuffSystem(scene, this.fx, q.particles < 8 ? 150 : q.particles < 12 ? 240 : 340);
       this.puffs.place = (x, y, z) => this.atmosphere.light.share(x, y, z);
       this.effects = new Effects(scene, q, this.world, this.puffs);
@@ -166,9 +179,12 @@ export class Stage {
    * Makes a place ready to be played or shown: the map, if another one stands (shared models,
    * characters and effects stay), its weather, what stands around the first place (`at`), and every
    * shader all of that needs. When it fails or is called off in the middle, `whole` is false: a map
-   * has to be prepared from the start before anything can be drawn again.
+   * has to be prepared from the start before anything can be drawn again. `crew`: everybody who can
+   * turn up in the match (people.ts); they come in while the map is put up.
    */
-  async prepare(id: string, variant: MapVariantId, at: { x: number; y: number; z: number } | null, load: Loading): Promise<void> {
+  async prepare(id: string, variant: MapVariantId, at: { x: number; y: number; z: number } | null, load: Loading, crew: readonly string[]): Promise<void> {
+    this.people.keep(crew);
+    const side = metSide(this.renderer.quality), coming = crew.map((k) => this.people.want(k, side).catch((e: unknown) => console.warn(`[people] ${k} did not come:`, e)));
     if (this.standing !== id) {
       const map = getMap(id);
       if (this.mapRenderer) await load.step('clear');
@@ -196,9 +212,15 @@ export class Stage {
       await load.step('furniture');
       await this.mapRenderer.library.prime(new Vector3(at.x, at.y + 1.6, at.z), 9000, load.done);
     }
+    await load.step('crew');
+    for (let i = 0; i < coming.length; i++) {
+      await load.until(coming[i]!);
+      load.done(i + 1, coming.length);
+    }
+    if (!this.people.kinds.length) throw new Error('The people for this match could not be loaded.');
     await this.warm(load);
     // so that nothing on the weapon changes before the eyes of whoever holds it; a slow line keeps nobody out
-    await load.until(Promise.race([this.fine.settled(), new Promise<void>((ok) => setTimeout(ok, 3000))]));
+    await load.until(Promise.race([Promise.all([this.fine.settled(), this.people.settled()]), new Promise<void>((ok) => setTimeout(ok, 3000))]));
     if (at) await this.lookAround(at, load);
   }
 
@@ -219,6 +241,7 @@ export class Stage {
       this.debris.clear();
       this.gearFx.clear();
       this.blasts.clear();
+      this.contact.clear();
     }
     this.standing = null;
     this.whole = false;
@@ -230,6 +253,9 @@ export class Stage {
     this.plan = null;
     await this.mats.release(next ? visualsOf(next) : [], !!next?.terrain);
   }
+
+  /** All that throws a shadow in the sun. */
+  private readonly casters = (): AbstractMesh[] => [...this.mapRenderer.shadowCasters(), ...this.factory.casters];
 
   /** Puts a map up: surfaces, walls, ground, sky and light. */
   private async raise(map: MapDef, variant: MapVariantId, load: Loading): Promise<void> {
@@ -252,7 +278,7 @@ export class Stage {
       water.wrapU = water.wrapV = Texture.WRAP_ADDRESSMODE;
       water.anisotropicFilteringLevel = 4;
       this.atmosphere = new Atmosphere(scene, q, map, water, base, (v) => this.renderer.expose(v));
-    } else this.atmosphere.setMap(map, () => this.mapRenderer.shadowCasters());
+    } else this.atmosphere.setMap(map, this.casters);
     this.atmosphere.useTerrain(this.mapRenderer.terrain);
     this.renderer.setMinFar(map.terrain ? 3400 : 0);
     await load.until(this.setVariant(variant));
@@ -260,16 +286,21 @@ export class Stage {
 
   /**
    * Builds every shader the match will need, so that nothing stalls the first shot or the first
-   * explosion: also those of things that are drawn as copies and have none yet, and of an opponent.
+   * explosion: also those of things that are drawn as copies and have none yet, and of people.
    */
   private async warm(load: Loading): Promise<void> {
     await load.step('shaders');
-    if (!this.stand) {
-      this.stand = new CharacterRig(this.scene, this.factory, this.tpl, 'stand');
-      this.stand.setLook(Object.keys(FACTIONS)[0]!, 0);
-      this.stand.unlit().setVisible(false);
-    }
-    const copied = [this.effects, this.blasts, this.objectives, this.factory].flatMap((x) => x.sources), waiting = () => copied.filter((m) => !m.isReady(true, true)).length > 0;
+    this.factory.learn();
+    // those of the last match go only when the new ones wear the same shaders
+    const last = this.doubles;
+    this.doubles = this.people.kinds.map((b, i) => {
+      const r = new CharacterRig(this.scene, this.factory, this.tpl, `double${i}`, b).unlit();
+      r.setVisible(false);
+      return r;
+    });
+    const copied = [this.effects, this.blasts, this.objectives, this.factory].flatMap((x) => x.sources), sun = this.atmosphere;
+    // every one is asked every time: asking is what sets a shader going
+    const waiting = () => copied.filter((m) => !m.isReady(true, true)).length + this.factory.sources.filter((m) => !sun.castReady(m, true)).length + this.doubles.filter((r) => !sun.castReady(r.caster, false)).length > 0;
     waiting();
     let all = false, end = performance.now() + 20000, had = 0;
     void this.scene.whenReadyAsync().then(() => (all = true));
@@ -286,6 +317,7 @@ export class Stage {
       }
       await new Promise((r) => setTimeout(r, 24));
     }
+    for (const r of last) r.dispose();
   }
 
   /** Draws the first place once in every direction. A graphics card puts off much of its work until a thing is drawn for the first time: textures, buffers, the last shaders. */

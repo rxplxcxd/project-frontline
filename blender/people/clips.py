@@ -6,7 +6,7 @@ How the people move. Two sources, one file for the game:
 * what that library lacks (jumping, falling, the hand round a grip) comes from the Universal Animation Library by Quaternius
   (CC0, blender/vendor/quaternius-ual), made for a mannequin with longer legs: the turns are kept, the legs are bent anew so
   that every foot stands where it stood;
-* two poses neither of them has (sliding on one hip, lying on the front) are bent out of the standing one here.
+* what neither of them has (the stance behind a weapon, sliding on one hip, lying on the front) is bent out of the standing one here.
 
 Then they are fitted to the game: whoever holds a weapon does not swing the shoulders, and a head is where the game counts hits
 on it (packages/game-core/src/combat.ts), also running and crouched.
@@ -50,6 +50,9 @@ CALM = {"spine_01": 0.3, "spine_02": 0.5, "spine_03": 0.65, "clavicle_l": 0.65, 
 AHEAD, CROUCHED, SLIDING = 0.1, 1.09, 0.86
 #: bent forward, a back does so little by little, and the face stays up
 BEND = {"pelvis": 0.42, "spine_01": 0.66, "spine_02": 0.86, "spine_03": 1, "clavicle_l": 1, "clavicle_r": 1, "neck_01": 0.55, "Head": 0.08}
+#: the stance behind a weapon: how far each foot is to the left and ahead of the middle (m), which way it points (degrees to the left); how much lower the hips are (m)
+STANCE = {"l": (0.165, 0.045, 14), "r": (-0.165, -0.135, -12)}
+DIP = 0.03
 TO_GL = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)
 
 
@@ -329,6 +332,24 @@ def rz(a):
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 
 
+def braced(body, idle):
+    """Feet apart, one ahead of the other, the knees a little bent: how somebody stands who may have to shoot at any moment."""
+    out = []
+    for W, p in idle:
+        P, V, goals = body.fk(W, p), dict(W), {}
+        middle = (P["foot_l"] + P["foot_r"]) / 2
+        for s, (left, ahead, out_) in STANCE.items():
+            front = W[f"foot_{s}"] @ body.rest[f"foot_{s}"].T @ np.array([0, 0, 1.0])
+            a = np.radians(out_) - np.arctan2(front[0], front[2])
+            for n in ("thigh", "calf", "foot", "ball"):  # the knee goes where the foot points
+                V[f"{n}_{s}"] = ry(a) @ W[f"{n}_{s}"]
+            goals[s] = np.array([middle[0] + left, P[f"foot_{s}"][1], middle[2] + ahead])
+        q = np.array([middle[0], p[1] - DIP, p[2]])
+        bend_legs(body, V, q, goals)
+        out.append((V, q))
+    return out
+
+
 def lying(body, idle):
     """On the front, as the game tilts it: still upright here. The legs are apart, the toes point back and out."""
     W, p = idle[0]
@@ -466,6 +487,7 @@ def main():
             if n == "air":
                 upright(body, pics, clips["idle"][0])  # the mannequin looks at its feet
             clips[n] = (pics, fps, want, 0)
+        clips["ready"] = (braced(body, clips["idle"][0]), *clips["idle"][1:])
         clips["prone"] = ([lying(body, clips["idle"][0])] * 2, 1, 1, 0)
         W, p, lean = sliding(body, clips["idle"][0])
         clips["slide"] = ([(W, p)] * 2, 1, 1, 0)
@@ -480,7 +502,7 @@ def main():
             low = min(min(body.fk(W, p)[f"ball_{s}"][1] for s in "lr") for W, p in pics)
             tracks = {}
             for j, q in rot.items():
-                if finger(j) and n != "idle" or j.startswith("lid") or j == "root":
+                if finger(j) and n not in ("idle", "ready") or j.startswith("lid") or j == "root":
                     continue
                 still = finger(j) or np.degrees(2 * np.arccos(np.clip(np.abs(q @ q[0]), 0, 1))).max() < 0.25
                 if still and n not in ("idle",) and np.degrees(2 * np.arccos(min(1, abs(q[0] @ rig.quat(body.rest[body.parent[j]].T @ body.rest[j]))))) < 0.05:

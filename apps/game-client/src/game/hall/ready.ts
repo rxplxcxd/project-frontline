@@ -1,5 +1,7 @@
+import { crewOf, personOf } from '@frontline/game-core';
 import { Vector3, type AbstractMesh, type CubeTexture } from '../../engine/babylon';
 import { CharacterRig, type RigState } from '../../engine/characters';
+import type { Paint } from '../../engine/paint';
 import type { Stage } from '../../engine/stage';
 import { worldPlugin } from '../../engine/world/worldLight';
 import { Shade } from './shade';
@@ -8,12 +10,23 @@ import { Shade } from './shade';
 export type Stance = 'ease' | 'ready' | 'aim' | 'crouch';
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
-/** The operator on the ready platform: the same figure, clothes and movements as in a match. */
+/**
+ * How strong the lamps are and how much of the hall's light is left: a photographer gives people shape with lamps, not with light
+ * from everywhere, and turns them down for snow camouflage and white shirts, which throw back far more of it than navy cloth.
+ */
+const LIGHT: [lamps: number, around: number] = [2, 0.45], BRIGHT: Record<string, [number, number]> = { northstar: [1, 0.38], hct_1: [1.2, 0.4], hct_2: [1.4, 0.42] };
+
+/** The operator on the ready platform: the same people, weapons and movements as in a match. */
 export class Ready {
   private rig: CharacterRig | null = null;
+  /** Whoever comes next stands there unseen until everything they wear can be drawn: nobody appears without hair. */
+  private next: CharacterRig | null = null;
   private readonly wide: Shade;
   private readonly feet: Shade;
-  private key = '';
+  private who = '';
+  private weapon: [id: string, paint: Paint | null] | null = null;
+  private away = false;
+  private gone = false;
   private yaw = 0;
   private yawV = 0;
   private held = false;
@@ -31,28 +44,55 @@ export class Ready {
     this.feet = new Shade(stage.scene, 'readyFeet');
     this.wide.put(at.x, at.y + 0.004, at.z, 1.9, 1.7, 0.5);
     this.feet.put(at.x, at.y + 0.006, at.z, 0.86, 0.62, 0.75);
+    for (const s of [this.wide, this.feet]) s.mesh.setEnabled(false);
   }
 
   get drawn(): AbstractMesh[] {
-    return [...(this.rig?.parts ?? []), this.wide.mesh, this.feet.mesh];
+    return [...(this.rig?.parts ?? []), ...(this.next?.parts ?? []), this.wide.mesh, this.feet.mesh];
+  }
+  /** Whoever was asked for is still on their way. */
+  get coming(): boolean {
+    return !this.away && !!this.who && this.rig?.person !== this.who;
   }
 
   set(faction: string, look: number, weapon: string, camo?: string | null): void {
-    const key = `${faction} ${look} ${weapon} ${camo ?? ''}`, s = this.stage;
+    const s = this.stage, who = personOf(faction, look);
     s.fine.want(weapon);
-    if (key === this.key) return;
-    this.key = key;
-    if (!this.rig) {
-      this.rig = new CharacterRig(s.scene, s.factory, s.tpl, 'ready');
-      for (const m of this.rig.materials) {
+    this.weapon = [weapon, s.camo(camo)];
+    for (const r of [this.rig, this.next]) r?.setWeapon(...this.weapon);
+    if (who !== this.who || this.away) {
+      this.who = who;
+      this.away = false;
+      s.people.want(who, s.renderer.quality.weaponPics).then(() => this.who === who && !this.gone && this.invite(who), (e: unknown) => {
+        if (this.who !== who) return;
+        // the last one stays where they are, and the next click asks once more
+        this.away = true;
+        console.info(`[people] ${who} did not come:`, e);
+      });
+    }
+    this.changed();
+  }
+
+  /** The others of a side: they are the ones most likely looked at next. */
+  ahead(faction: string): void {
+    for (const who of crewOf(faction)) this.stage.people.want(who).catch(() => {});
+  }
+
+  private invite(who: string): void {
+    this.next?.dispose();
+    this.next = null;
+    if (this.rig?.person !== who) {
+      const r = (this.next = this.stage.factory.figure(this.rig?.id === 'ready' ? 'readyNext' : 'ready', who));
+      for (const m of r.materials) {
         m.reflectionTexture = this.env;
+        [m.directIntensity, m.environmentIntensity] = BRIGHT[who] ?? BRIGHT[who.replace(/_\d+$/, '')] ?? LIGHT;
         // here everybody can be seen well enough
         const w = worldPlugin(m);
         if (w) w.lift = 1;
       }
+      r.setWeapon(...this.weapon!);
+      r.setVisible(false);
     }
-    this.rig.setLook(faction, look);
-    this.rig.setWeapon(weapon, s.camo(camo));
     this.changed();
   }
 
@@ -76,6 +116,14 @@ export class Ready {
   }
 
   update(dt: number, eye: Vector3, calm: boolean): void {
+    if (this.next?.parts.every((m) => m.isReady(true))) {
+      this.rig?.dispose();
+      this.rig = this.next;
+      this.next = null;
+      this.rig.setVisible(true);
+      for (const s of [this.wide, this.feet]) s.mesh.setEnabled(true);
+      this.changed();
+    }
     const r = this.rig;
     if (!r) return;
     this.t += dt;
@@ -105,9 +153,10 @@ export class Ready {
       fireKick: 0,
       swapT: 0,
       carry: this.carry,
+      // the eyes find whoever is looking before the head does; over the sights they look where the weapon points
+      look: away > 0.1 || this.ads > 0.4 ? undefined : eye,
     };
     r.update(st, dt);
-    void eye;
   }
 
   /** Where the head is, for coming closer. */
@@ -116,8 +165,9 @@ export class Ready {
   }
 
   dispose(): void {
-    this.rig?.dispose();
-    this.rig = null;
+    this.gone = true;
+    for (const r of [this.rig, this.next]) r?.dispose();
+    this.rig = this.next = null;
     this.wide.dispose();
     this.feet.dispose();
   }

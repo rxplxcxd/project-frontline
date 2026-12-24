@@ -11,6 +11,7 @@ Needs `pip install potracer` (tracing, build time only). Models from the library
 .asset-cache/stage (see documentation/ASSET_PIPELINE.md); licences in apps/game-client/src/ui/icons/SOURCE.md.
 """
 import argparse
+import json
 import math
 import os
 import subprocess
@@ -19,7 +20,7 @@ import tempfile
 
 import bpy
 import numpy as np
-from mathutils import Euler, Matrix, Quaternion, Vector
+from mathutils import Euler, Matrix, Vector
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -858,107 +859,44 @@ def b_barrel(length):
     return build
 
 
-# ---- the operator in the poses of the stance buttons
-def b_operator(action, frame, tweak=None, gun_at=None, body=(0, 0, 0), elbows=((-0.1, -0.5, -0.8), (0.0, 0.5, -0.9)), kit=("v_vest_plate", "v_helmet_ballistic", "v_backpack", "v_sleeve_long", "v_kneepad_L", "v_kneepad_R")):
+# ---- people in the poses of the stance buttons
+def b_person(state, seconds=3.0, weapon="kv7", who="atlas_0", lean=0, above=None):
+    """Somebody of the game as they stand, lie or run in a match: tools/look/posed.ts asks the game's own code. `above`: how far
+    the ground is below them, drawn as a line."""
     def build():
-        objs = load(f"{ASSETS}/characters/operator_ubc.glb")
-        arm = next(o for o in objs if o.type == "ARMATURE")
-        for o in objs:
-            if o.type == "MESH":
-                n = o.name.split(".")[0]
-                o.hide_render = n.startswith("v_") and n not in kit or o.name.startswith("Icosphere")
-                o["part"] = "body"
-        act = next(a for a in bpy.data.actions if a.name.split(".")[0].startswith(action))
-        arm.animation_data.action = act
-        if act.slots:
-            arm.animation_data.action_slot = act.slots[0]
-        for t in arm.animation_data.nla_tracks:
-            t.mute = True
-        lo, hi = act.frame_range
-        bpy.context.scene.frame_set(int(lo + (hi - lo) * frame))
-        pose = {b.name: b.matrix_basis.copy() for b in arm.pose.bones}
-        arm.animation_data_clear()
-        for b in arm.pose.bones:
-            b.matrix_basis = pose[b.name]
-        bpy.context.view_layer.update()
-        turn([arm], (0, 0, 90))
-
-        def bend(bone, deg, axis=(0, 1, 0)):
-            """Turns a bone about a world axis (default: the viewing axis, + = clockwise as seen)."""
-            b = arm.pose.bones[bone]
-            w = arm.matrix_world @ b.matrix
-            p = w.translation.copy()
-            q = Quaternion(Vector(axis), math.radians(deg)).to_matrix().to_4x4()
-            b.matrix = arm.matrix_world.inverted() @ (Matrix.Translation(p) @ q @ Matrix.Translation(-p) @ w)
-            bpy.context.view_layer.update()
-
-        if tweak:
-            tweak(bend, arm)
-        extra = []
-        if gun_at:
-            (x, y, z), ang = gun_at
-            g = weapon("kv7")
-            face_right(g)
-            e = {o.name.split(".")[0]: o for o in g if o.type == "EMPTY"}
-            off = e["grip_R"].matrix_world.translation.copy()
-            turn(g, (0, 0, 0), loc=-off)
-            turn(g, (0, ang, 0))
-            head = arm.matrix_world @ arm.pose.bones["Head"].head
-            turn(g, (0, 0, 0), loc=(head.x + x, head.y + y, head.z + z))
-            for side, target, pole in (("r", "grip_R", elbows[0]), ("l", "grip_L", elbows[1])) if elbows else ():
-                t = bpy.data.objects.new("ik", None)
-                bpy.context.scene.collection.objects.link(t)
-                t.location = e[target].matrix_world.translation + Vector((-0.05, 0, -0.03))
-                c = arm.pose.bones[f"lowerarm_{side}"].constraints.new("IK")
-                c.target, c.chain_count = t, 2
-                pl = bpy.data.objects.new("pole", None)
-                bpy.context.scene.collection.objects.link(pl)
-                pl.location = arm.matrix_world @ arm.pose.bones[f"upperarm_{side}"].head + Vector(pole)
-                c.pole_target, c.pole_angle = pl, math.radians(-90)
-            for o in g:
-                if o.type == "MESH":
-                    o["part"] = "gun"
-            extra = g
-        bpy.context.view_layer.update()
-        if any(body):
-            turn([o for o in objs + extra if o.parent is None], body)
-        return [o for o in objs + extra if o.type == "MESH"]
+        file = os.path.join(TMP, "posed.json")
+        subprocess.run(["npx", "tsx", "tools/look/posed.ts", file, who, weapon, state, str(seconds)], check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
+        with open(file) as f:
+            shapes = json.load(f)
+        out = []
+        for s in shapes:
+            # they face to the right, and it is their right side one sees
+            v = np.array(s["positions"]).reshape(-1, 3)[:, [2, 0, 1]] * (1, -1, 1)
+            t = np.array(s["indices"]).reshape(-1, 3)
+            a, b, c = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
+            if np.einsum("ij,ij->i", np.cross(b, c), a).sum() < 0:
+                t = t[:, ::-1]
+            m = bpy.data.meshes.new(s["name"])
+            m.from_pydata(v.tolist(), [], t.tolist())
+            m.update()
+            for p in m.polygons:
+                p.use_smooth = True
+            o = bpy.data.objects.new(s["name"], m)
+            bpy.context.scene.collection.objects.link(o)
+            # corners on a seam of the texture lie there twice
+            w = o.modifiers.new("weld", "WELD")
+            w.merge_threshold = 0.0002
+            o["part"] = "gun" if s["gun"] else "body"
+            out.append(o)
+        turn(out, (0, lean, 0))
+        if above is not None:
+            low = min((o.matrix_world @ v.co).z for o in out for v in o.data.vertices)
+            line = prim("cube", "ground", loc=(0.05, 0, low - above), scale=(0.42, 0.05, 0.028), bevel=0.01)
+            line["part"] = "ground"
+            out.append(line)
+        return out
 
     return build
-
-
-def t_prone(bend, arm):
-    for b, a in (("spine_01", -10), ("spine_02", -14), ("spine_03", -14), ("neck_01", -20), ("Head", -22)):
-        bend(b, a)
-    # propped on the elbows, hands up at the rifle
-    bend("upperarm_l", -112)
-    bend("lowerarm_l", -62)
-    bend("upperarm_r", -62)
-    bend("lowerarm_r", -112)
-    bend("foot_l", 40)
-    bend("foot_r", 46)
-
-
-def t_slide(bend, arm):
-    bend("pelvis", -38)
-    bend("thigh_l", -58)
-    bend("calf_l", 8)
-    bend("thigh_r", -78)
-    bend("calf_r", 92)
-    bend("spine_02", 14)
-    bend("Head", 24)
-
-
-def t_jump(bend, arm):
-    bend("spine_01", 10)
-    bend("thigh_l", -72)
-    bend("calf_l", 74)
-    bend("thigh_r", 14)
-    bend("calf_r", 42)
-    bend("upperarm_l", -70)
-    bend("lowerarm_l", -34)
-    bend("upperarm_r", 26)
-    bend("lowerarm_r", -46)
 
 
 def b_cylinder():
@@ -1031,12 +969,12 @@ RECIPES = {
     "a-aim": flat(reticle),
     "a-melee": model("td_combat_knife", rot=(0, 0, 90), lean=-45, line=12, crease=-0.2),
     "a-reload": recipe(b_magazine, square=True, inset=0.62, line=15, crease=0.0, step=0.03, add=both(turn_arrow(0.5, 0.5, 0.42, 0.075, -60, 62), turn_arrow(0.5, 0.5, 0.42, 0.075, 120, 242))),
-    "s-stand": recipe(b_operator("Idle_Loop", 0.2, gun_at=((0.22, -0.08, -0.14), 0)), **figure),
-    "s-crouch": recipe(b_operator("Crouch_Idle", 0.2, gun_at=((0.22, -0.08, -0.12), 0)), **figure),
-    "s-prone": recipe(b_operator("Idle_Loop", 0.2, tweak=t_prone, gun_at=((0.14, -0.08, 0.2), -90), elbows=None, body=(0, 90, 0)), **figure),
-    "s-jump": recipe(b_operator("Jump_Loop", 0.5, tweak=t_jump), **figure),
-    "s-sprint": recipe(b_operator("Sprint_Loop", 0.3), **figure),
-    "s-slide": recipe(b_operator("Idle_Loop", 0.2, tweak=t_slide), **figure),
+    "s-stand": recipe(b_person("{ads:1, vel:new V(0, 0, 1.9)}", 2.2), **figure),
+    "s-crouch": recipe(b_person("{stance:1, ads:1}"), **figure),
+    "s-prone": recipe(b_person("{stance:3, ads:1}"), **figure),
+    "s-jump": recipe(b_person("{sprinting:true, vel:new V(0, 0, 7.7)}", 2.06, lean=-8, above=0.3), **figure),
+    "s-sprint": recipe(b_person("{sprinting:true, vel:new V(0, 0, 7.7)}", 2.3, lean=14), **figure),
+    "s-slide": recipe(b_person("{stance:2, vel:new V(0, 0, 8)}"), **figure),
 }
 
 

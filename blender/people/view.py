@@ -161,13 +161,17 @@ class Skin:
         x = np.frombuffer(self.bin, t, a["count"] * k, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, k).astype(float)
         return x / np.iinfo(t).max if a.get("normalized") else x
 
-    def bend(self, rot, pelvis):
+    def bend(self, rot, pelvis, more={}):
+        """Joints as in rot (frame of the parent); more turns some of them about the vertical on top of that."""
         W = []
         for i, x in enumerate(self.nodes):
             m = np.eye(4)
             m[:3, :3] = turn(rot.get(x["name"], x.get("rotation", [0, 0, 0, 1])))
             m[:3, 3] = pelvis if x["name"] == "pelvis" and pelvis is not None else x.get("translation", [0, 0, 0])
             W.append(W[self.parent[i]] @ m if self.parent[i] >= 0 else m)
+            if x["name"] in more:
+                c, s = math.cos(more[x["name"]]), math.sin(more[x["name"]])
+                W[i] = np.block([[np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]) @ W[i][:3, :3], W[i][:3, 3:]], [np.array([[0, 0, 0, 1.0]])]])
         self.world = {n: w for n, w in zip(self.names, W)}
         S = np.array(W) @ self.ibm
         out = {}
@@ -180,6 +184,19 @@ class Skin:
                 used = np.unique(self.array(p["indices"]).astype(int))  # Blender leaves out the corners nobody uses
                 out[mesh["name"]] = ((np.einsum("vij,vj->vi", M[:, :3, :3], co) + M[:, :3, 3])[used], (no / np.maximum(1e-9, np.linalg.norm(no, axis=1, keepdims=True)))[used])
         return out
+
+
+def placed(o, got, by=(0, 0)):
+    """A copy of a part, bent as Skin.bend says, by so much to the side."""
+    co, no = got[o.name.split(".")[0]]
+    m = o.data.copy()
+    assert len(m.vertices) == len(co), (o.name, len(m.vertices), len(co))
+    to = np.stack([co[:, 0], -co[:, 2], co[:, 1]], 1)
+    to[:, :2] += by
+    m.vertices.foreach_set("co", to.astype(np.float32).ravel())
+    m.normals_split_custom_set_from_vertices(np.stack([no[:, 0], -no[:, 2], no[:, 1]], 1).tolist())
+    n = bpy.data.objects.new(o.name, m)
+    bpy.context.scene.collection.objects.link(n)
 
 
 def rows_of_moves(a):
@@ -200,15 +217,7 @@ def rows_of_moves(a):
                 t = i / (a.at if loop else a.at - 1)
                 got = skin.bend(*moves.pose(kind, clip, t))
                 for o in made:
-                    co, no = got[o.name.split(".")[0]]
-                    m = o.data.copy()
-                    assert len(m.vertices) == len(co), (o.name, len(m.vertices), len(co))
-                    to = np.stack([co[:, 0], -co[:, 2], co[:, 1]], 1)
-                    to[:, :2] += side * step * (i - (a.at - 1) / 2)
-                    m.vertices.foreach_set("co", to.astype(np.float32).ravel())
-                    m.normals_split_custom_set_from_vertices(np.stack([no[:, 0], -no[:, 2], no[:, 1]], 1).tolist())
-                    n = bpy.data.objects.new(o.name, m)
-                    sc.collection.objects.link(n)
+                    placed(o, got, side * step * (i - (a.at - 1) / 2))
             for o in made:
                 o.hide_render = True
             bpy.ops.mesh.primitive_plane_add(size=60)

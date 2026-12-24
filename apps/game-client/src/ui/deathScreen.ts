@@ -1,6 +1,7 @@
-import { climb, FACTIONS, masteryXpForLevel, MAX_MASTERY, THROWS, WEAPONS, type ModeDef, type PlayerState, type Profile } from '@frontline/game-core';
+import { climb, FACTIONS, masteryXpForLevel, MAX_MASTERY, personOf, THROWS, WEAPONS, type ModeDef, type PlayerState, type Profile } from '@frontline/game-core';
 import { CAUSES } from './causes';
 import { h, setText } from './dom';
+import { face } from './face';
 import { killIcon } from './hud/feed';
 import { icon } from './icons';
 import './hud/screens.css';
@@ -77,10 +78,10 @@ export class DeathScreen {
       h('div', { class: 'd-tip' }, h('b', {}, t.k), h('span', {}, t.m)),
       h('div', { class: 'd-low' },
         h('div', { class: `d-card fr f2${k ? '' : ' solo'}` },
-          h('div', { class: 'd-ic' }, icon(killIcon(i.weapon) || 'k-skull')),
+          k ? face(personOf(k.faction, k.look)) : h('div', { class: 'd-ic' }, icon(killIcon(i.weapon) || 'k-skull')),
           h('div', { class: 'd-who' },
             h('div', { class: 'n' }, k ? k.name : i.weapon in THROWS ? 'Your own grenade' : cause ? cause.alone : i.sea ? 'Lost at sea' : 'A long fall'),
-            h('div', { class: 'h' }, how, k ? h('span', {}, `${Math.round(i.dist)} m`) : null, i.hs ? h('span', { class: 'hs' }, icon('k-headshot'), 'Headshot') : null, fac ? h('span', { class: 'fa' }, fac.short) : null)),
+            h('div', { class: 'h' }, k ? icon(killIcon(i.weapon) || 'k-skull') : null, how, k ? h('span', {}, `${Math.round(i.dist)} m`) : null, i.hs ? h('span', { class: 'hs' }, icon('k-headshot'), 'Headshot') : null, fac ? h('span', { class: 'fa' }, fac.short) : null)),
           k ? h('div', { class: 'd-hp' }, h('b', {}, i.killerHp > 0 ? String(i.killerHp) : 'Down'), h('span', {}, i.killerHp > 0 ? 'health left' : 'they fell too'), h('div', { class: 'hpb' }, h('i', { style: { width: pct(i.killerHp / 100) } }))) : null,
           h('div', { class: 'd-ex' },
             took ? h('span', {}, 'Took ', h('b', {}, String(Math.round(took.dmg))), ` in ${took.hits} hit${took.hits === 1 ? '' : 's'}`) : null,

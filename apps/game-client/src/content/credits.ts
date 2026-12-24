@@ -7,7 +7,7 @@ import SCANS from './scans.json';
 export interface Credit {
   title: string;
   author: string;
-  license: 'CC BY 4.0' | 'CC BY 3.0' | 'CC0 1.0' | 'OFL 1.1';
+  license: 'CC BY 4.0' | 'CC BY 3.0' | 'CC0 1.0' | 'OFL 1.1' | 'MIT';
   url: string;
   use: string;
   changes: string;
@@ -25,20 +25,20 @@ const SCANNED: Credit[] = SCANS.map((s) => ({
 
 export const CREDITS: Credit[] = [
   {
-    title: 'Universal Base Characters (Standard)',
-    author: 'Quaternius',
-    license: 'CC0 1.0',
-    url: 'https://quaternius.itch.io/universal-base-characters',
-    use: 'Body and skeleton of every operator in third person',
-    changes: 'Clothing shells, boots, gloves, hair and all faction gear modelled on top; covered skin removed; textures resized.',
+    title: 'Microsoft Rocketbox Avatar Library',
+    author: 'Microsoft, Copyright (c) 2020',
+    license: 'MIT',
+    url: 'https://github.com/microsoft/Microsoft-Rocketbox',
+    use: 'The people of the game, and how they stand, walk, run and kneel (motion capture)',
+    changes: 'Clothes dyed, badges and lettering replaced by those of invented sides, heads and head gear recombined, new skeleton and cutting sheets, movements fitted to weapons.',
   },
   {
     title: 'Universal Animation Library (Standard)',
     author: 'Quaternius',
     license: 'CC0 1.0',
     url: 'https://quaternius.itch.io/universal-animation-library',
-    use: 'Idle, walk, jog, sprint, crouch, jump, death and hand-pose clips',
-    changes: '14 of 43 clips kept; aiming, weapon grip, backpedal and lean are layered on in code (IK).',
+    use: 'Jumping, falling and the hand round a grip',
+    changes: 'Three of 43 clips, carried over to the legs of our people.',
   },
   {
     title: 'Vehicle Collection HD; FPS Guns and Shooting Range (selected models)',
@@ -141,4 +141,6 @@ export const LICENSE_URL: Record<Credit['license'], string> = {
   'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/',
   'OFL 1.1': 'https://openfontlicense.org',
   'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+  // the notice and the text have to come with the figures: they lie beside them
+  MIT: `${import.meta.env.BASE_URL}assets/people/LICENSE.txt`,
 };

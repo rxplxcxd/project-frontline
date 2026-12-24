@@ -5,6 +5,10 @@ season, era, theme), so that more than forty combinations come out of them (dire
 the large island for Battle Royale and Extraction. Every map has one mechanic of its own that changes how
 it is played. This page says what each map is, what makes it special, and how far it is.
 
+**Order since 2026-12-24 (core gameplay first):** every one of the ten maps gets one complete, playable version first (P1, V3 to V11
+in [ROADMAP.md](ROADMAP.md)): walkable everywhere, start points, ways and cover for every mode, its mechanic, light, sound,
+performance. The further versions of the table stay planned and follow later (P3, S10).
+
 Statuses: ⬜ not started · 🔶 in progress · 🔷 built, waiting to be verified · ✅ verified · ⛔ blocked.
 "Verified" means checked in the running game, by the tests and by a walk through every place
 (`tools/look/walk.mjs`), not only that it compiles.

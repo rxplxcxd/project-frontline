@@ -107,9 +107,22 @@ describe('asset manifest', () => {
   it('records source and license for every third-party asset', () => {
     for (const e of manifest.assets.filter((a) => a.origin.startsWith('third-party'))) {
       expect(e.source, e.id).toBeTruthy();
-      expect(e.license, e.id).toMatch(/CC0|CC-BY/);
+      expect(e.license, e.id).toMatch(/CC0|CC-BY|MIT/);
       expect(e.attribution, e.id).toBeTruthy();
     }
+  });
+});
+
+describe('the people', () => {
+  // the MIT licence asks for one thing: notice and text travel with every copy
+  it('come with the licence of their library', () => {
+    const text = readFileSync(join(ASSETS, 'people/LICENSE.txt'), 'utf8');
+    expect(text).toContain('Copyright (c) 2020 Microsoft');
+    expect(text).toContain('Permission is hereby granted, free of charge');
+    expect(text).toContain('THE SOFTWARE IS PROVIDED "AS IS"');
+    const theirs = manifest.assets.filter((e) => e.path.includes('/assets/people/'));
+    expect(theirs.length).toBeGreaterThan(200);
+    for (const e of theirs) expect(e.license, e.id).toBe('MIT');
   });
 });
 

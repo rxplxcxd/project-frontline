@@ -62,6 +62,8 @@ export class HallScene {
   private flight: { f: Flight; since: number; told: boolean; cut: boolean } | null = null;
   private pose: Pose = { at: [0, 7.9, -26], yaw: 0, pitch: 6, fov: 60 };
   private readonly shift = { x: 0, y: 0 };
+  /** How much wider the lens is than the place asks for. */
+  private open = 1;
   private rect: Rect | null = null;
   private lean = { x: 0, y: 0, tx: 0, ty: 0 };
   private last = 0;
@@ -213,7 +215,7 @@ export class HallScene {
 
   /** Everything that is drawn here has its shaders. */
   get built(): boolean {
-    return this.list.data.every((m) => m.isReady(true));
+    return !this.ready?.coming && this.list.data.every((m) => m.isReady(true));
   }
   get count(): [number, number] {
     return [this.list.data.filter((m) => m.isReady(true)).length, this.list.length];
@@ -309,8 +311,12 @@ export class HallScene {
     );
     cam.rotation.set((p.pitch + h * 0.1 * Math.sin(t * 0.37 + 0.4) + L.y * 0.42 * h * still) * RAD, (p.yaw + h * 0.14 * Math.sin(t * 0.23) + L.x * 0.75 * h * still) * RAD, 0);
     const aspect = view.w / Math.max(1, view.h), closer = this.station === 'operators' ? this.ready!.near : 1;
-    cam.fov = 2 * Math.atan(Math.tan((across(p.fov, aspect, tall) * RAD) / 2) / closer);
-    this.shiftLens(follow(fl ? 3 : 6), aspect, closer);
+    const half = Math.tan((across(p.fov, aspect, tall) * RAD) / 2), k = follow(fl ? 3 : 6);
+    // upright, somebody stands above the panel from head to foot whatever shape the screen has
+    const all = tall && this.rect && this.station === 'operators' ? (1.02 * aspect) / Math.max(0.2, this.rect.h) / (hall.list.spots.ready[2]! - P.operators!.tall!.at[2]) / half : 1;
+    this.open += (Math.max(1, all) - this.open) * k;
+    cam.fov = 2 * Math.atan((half * this.open) / closer);
+    this.shiftLens(k, aspect, closer);
 
     // ---- lamps and signs
     if (this.intro < 1) this.lampsOn(dt);

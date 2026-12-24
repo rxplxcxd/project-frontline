@@ -1,7 +1,8 @@
 // Pictures of the main menu in the finished client build, on any size of screen, with whatever is pressed before.
 // Usage: node tools/look/menu.mjs --app <dir with dist> --out <dir> [--size 1600x900] [--dpr 1] [--touch] [--q pc-high]
 //        [--port 4310] [--safe t,r,b,l] [--profile '<json>'] [--settings '<json>'] [--fly] step …
-// Steps: go=<place>  tab=<text>  press=<text or .css>  hover=<.css>  key=<Key>  wait=<ms>  eval=<js>  shot=<name>
+// Steps: go=<place>  tab=<text>  press=<text or .css>  hover=<.css>  key=<Key>  wait=<ms>  until=<js>  eval=<js>  shot=<name>
+// until=there waits for whoever was chosen for the platform.
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -48,6 +49,7 @@ try {
     } else if (k === 'hover') await page.evaluate((v) => document.querySelector(v)?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' })), v);
     else if (k === 'key') await page.keyboard.press(v);
     else if (k === 'wait') await page.waitForTimeout(Number(v));
+    else if (k === 'until') await page.waitForFunction(v === 'there' ? '!window.__frontline.hall.ready.coming' : v, null, { timeout: 150000, polling: 200 });
     else if (k === 'eval') console.log(JSON.stringify(await page.evaluate(v)));
     else if (k === 'shot') {
       await page.screenshot({ path: path.join(out, `${v}.png`), timeout: 120000 });

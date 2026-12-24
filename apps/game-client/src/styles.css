@@ -136,6 +136,8 @@ select option { background: #111923; }
 /* ------------------------------------------------------------------ shared parts of menu, pause and settings (the menu itself: ui/menu.css) */
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slidein { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+/* a portrait (ui/face.ts): the figure in front of a dark wall that catches a little light behind the shoulders */
+.face { position: relative; display: block; overflow: hidden; background: radial-gradient(ellipse at 62% 46%, #46525e, #1c232b 72%); } .face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .seg { display: inline-flex; gap: 2px; padding: 2px; background: rgba(214, 224, 234, .07); }
 .seg button { all: unset; cursor: pointer; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--text-dim); text-align: center; }
 .seg button:hover { color: var(--text); background: rgba(214, 224, 234, .07); }

@@ -367,7 +367,7 @@ export class Atmosphere {
   }
 
   /** After Stage.loadMap: re-target ocean/ground and the shadow caster list. */
-  setMap(map: MapDef, casters: () => Mesh[]): void {
+  setMap(map: MapDef, casters: () => AbstractMesh[]): void {
     this.map = map;
     this.applyEnv(map);
     this.shadowFrame();
@@ -378,7 +378,7 @@ export class Atmosphere {
     }
   }
 
-  enableShadows(casters: () => Mesh[]): void {
+  enableShadows(casters: () => AbstractMesh[]): void {
     if (!this.q.shadows) return;
     const sg = new ShadowGenerator(this.q.shadows, this.moon);
     sg.usePercentageCloserFiltering = true;
@@ -407,7 +407,10 @@ export class Atmosphere {
         if (!m.isEnabled()) continue;
         const b = m.getBoundingInfo().boundingSphere;
         Vector3.TransformCoordinatesToRef(b.centerWorld, light, at);
-        if (Math.abs(at.x) < 1 + b.radiusWorld * kx && Math.abs(at.y) < 1 + b.radiusWorld * ky) seen.push(m);
+        if (Math.abs(at.x) >= 1 + b.radiusWorld * kx || Math.abs(at.y) >= 1 + b.radiusWorld * ky) continue;
+        // only what a camera draws gets its joints brought up to date; a shadow falls into the picture also from behind it
+        m.skeleton?.prepare();
+        seen.push(m);
       }
       return seen;
     };
@@ -415,8 +418,19 @@ export class Atmosphere {
     this.shadowFrame();
   }
 
-  /** Large library models come and go with the camera: keeps the shadow map's list in step. */
-  readonly changeCasters = (add: Mesh[], remove: Mesh[]): void => {
+  /** Whether the shadow map can draw this mesh, or copies of it. Asking builds the shader. */
+  castReady(m: Mesh, copies: boolean): boolean {
+    const sg = this.shadows, sm = sg?.getShadowMap();
+    if (!sg || !sm) return true;
+    const e = this.scene.getEngine(), pass = e.currentRenderPassId;
+    e.currentRenderPassId = sm.renderPassId;
+    const ok = m.subMeshes.every((s) => sg.isReady(s, copies, false));
+    e.currentRenderPassId = pass;
+    return ok;
+  }
+
+  /** People, and large library models that come and go with the camera: keeps the shadow map's list in step. */
+  readonly changeCasters = (add: AbstractMesh[], remove: AbstractMesh[]): void => {
     const sm = this.shadows?.getShadowMap();
     if (!sm?.renderList) return;
     if (remove.length) {

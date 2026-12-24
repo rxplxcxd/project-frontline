@@ -29,8 +29,7 @@
 | `generators/guns.py` | `weapons/w_*.glb`, `weapons/fine/` | the six weapons: bevelled parts with sockets (optic, muzzle, barrel, underbarrel, magazine, laser, grips, eject, sight), standard, long and short barrels, moving bolt, trigger and magazine, one mesh with few triangles for others' hands; wear, dirt and engravings baked into colour, normal and occlusion/roughness/metal |
 | `generators/kit.py` | `weapons/kit.glb`, `weapons/fine/` | sights, optics, muzzle devices, vertical and angled grip, laser; baked the same way |
 | `generators/arms.py` | `weapons/arms.glb` | first-person arms with sleeves and gloves |
-| `generators/character.py` | (library, no output of its own) | procedural helmets, vests, masks, glasses, backpacks and pads; imported by `importers/operator_ubc.py`. Run alone it writes a preview to the temp folder |
-| `importers/operator_ubc.py` | `characters/operator_ubc.glb` | Quaternius UBC body (CC0) + 14 UAL clips (CC0) + clothing shells and the gear above fitted to the body; one kit mesh with a 16-slot palette UV, report in `_report_ubc.json` |
+| `people/build.py`, `clips.py`, `portraits.py` (then `tools/pack-people.mjs`) | `people/*.glb`, `people/fine/`, `people/moves.gz`, `people/face/` | the 27 people from the figures of the Microsoft Rocketbox library (MIT): real marks off, own ones on, dyed, one page each, on our skeleton; their recorded movements; their portraits. The originals are not in the repository, see `blender/people/SOURCE.md` and `CHARACTER_ANIMATION_PIPELINE.md` |
 | `generators/props.py` | `props/props.glb` | 20/40 ft containers (closed/open), barrels, crates, chairs, monitors, lifebuoys, extinguishers, toolboxes, bottles, cups … |
 
 ### Current budgets (from the generator reports)
@@ -41,7 +40,8 @@
 | Kit (sights, optics, muzzle devices, grips, laser) | 22 parts | 709 kB |
 | Finer pictures per weapon, fetched for the one in the hands | – | 1,024 px on phones, 2,048 px on PCs |
 | FP arms | 1324 | 85 kB |
-| Operator | 11,664 | 564 kB |
+| People (27) | near 5,900 to 13,900, from afar 2,600 to 4,200 | 159 to 351 kB each with pictures of 512 px; 1,024 and 2,048 px beside them |
+| Their movements | – | 97 kB |
 | Props atlas (18 meshes) | 80–1968 each | 727 kB total |
 Targets: weapon ≤ 30k triangles in the own hands and ≤ 3k in others', operator ≤ 15k, prop ≤ 2k.
 

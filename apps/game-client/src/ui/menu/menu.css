@@ -76,7 +76,7 @@ html:is([data-nav="mouse"], :not([data-nav])) .mn-hint .m, html[data-nav="keys"]
 
 /* rows to choose from */
 .mn-row, .mn-slot, .mn-opt { all: unset; box-sizing: border-box; position: relative; display: grid; grid-template-columns: calc(var(--u) * 34) minmax(0, 1fr) auto; align-items: center; gap: calc(var(--u) * 12); width: 100%; min-height: max(calc(var(--u) * 52), 44px); padding: calc(var(--u) * 6) calc(var(--u) * 10); margin-bottom: 1px; cursor: pointer; background: rgba(214, 224, 234, .055); transition: background .12s; }
-:is(.mn-row, .mn-slot, .mn-opt, .mn-kit, .mn-camo, .mn-good, .mn-hist:is(button)):hover { background: rgba(214, 224, 234, .13); }
+:is(.mn-row, .mn-slot, .mn-opt, .mn-kit, .mn-camo, .mn-good, .mn-man, .mn-hist:is(button)):hover { background: rgba(214, 224, 234, .13); }
 :is(.mn-row, .mn-slot, .mn-opt, .mn-kit)::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--u) * 3.5); background: var(--h-accent); transform: scaleY(0); transition: transform .16s var(--ease); }
 :is(.mn-row, .mn-slot, .mn-opt, .mn-kit).on { background: linear-gradient(90deg, rgba(214, 224, 234, .22), rgba(214, 224, 234, .1)); } :is(.mn-row, .mn-slot, .mn-opt, .mn-kit).on::before { transform: none; }
 :is(.mn-row, .mn-slot, .mn-opt) > .ico { width: 100%; height: calc(var(--u) * 26); color: #e8edf1; }
@@ -84,6 +84,11 @@ html:is([data-nav="mouse"], :not([data-nav])) .mn-hint .m, html[data-nav="keys"]
 .tg { font-size: calc(var(--u) * 12); color: var(--h-dim); white-space: nowrap; } .tg.go { color: #ffb27c; } .locked :is(.ico, .tx, .emb) { opacity: .62; } .locked .lk .ico { opacity: 1; }
 .mn-row.arm { grid-template-columns: calc(var(--u) * 76) minmax(0, 1fr) auto; gap: calc(var(--u) * 10); min-height: max(calc(var(--u) * 58), 48px); } .mn-row.arm > .ico { height: calc(var(--u) * 34); }
 .mn-row.crew { grid-template-columns: calc(var(--u) * 32) minmax(0, 1fr) auto; } .mn-row .emb { width: calc(var(--u) * 32); height: calc(var(--u) * 32); }
+/* the three people of a side: a face, a name, a job, and one sentence about whoever is chosen */
+.mn-men { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 6); } .mn-man { all: unset; box-sizing: border-box; position: relative; display: grid; align-content: start; min-width: 0; padding-bottom: calc(var(--u) * 8); cursor: pointer; background: rgba(214, 224, 234, .055); transition: background .12s; }
+.mn-man::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 3); background: var(--h-accent); transform: scaleX(0); transform-origin: 0 0; transition: transform .16s var(--ease); } .mn-man.on { background: rgba(214, 224, 234, .19); } .mn-man.on::before { transform: none; }
+.mn-man .face { height: calc(var(--u) * 112); margin-bottom: calc(var(--u) * 6); } .mn-man b, .mn-man > span:last-child { overflow: hidden; margin: 0 calc(var(--u) * 7); text-overflow: ellipsis; white-space: nowrap; font-size: calc(var(--u) * 13); line-height: 1.25; } .mn-man > span:last-child { font-size: calc(var(--u) * 11.5); font-weight: 500; color: var(--h-dim); } .mn-man:not(.on) .face img { opacity: .78; } .mn-man:hover .face img { opacity: 1; }
+.mn-p p.mn-said { min-height: 2.84em; margin-top: calc(var(--u) * 9); }
 
 /* ---------------------------------------------------------------- play */
 .mn-op { margin-bottom: calc(var(--u) * 6); font-size: calc(var(--u) * 19); line-height: 1.1; font-weight: 700; } * + .mn-op { margin-top: calc(var(--u) * 14); } h3 + .mn-op { margin-top: 0; }
@@ -180,7 +185,7 @@ html:is([data-nav="mouse"], :not([data-nav])) .mn-hint .m, html[data-nav="keys"]
 
 /* ---------------------------------------------------------------- focus of keys and controller */
 .menu :focus { outline: none; } .menu .btn:focus-visible:not(.nav-on) { border-image-source: var(--fr-2); } .menu .btn.primary:focus-visible:not(.nav-on) { border-image-source: var(--fr-go); }
-.menu :is(.mn-row, .mn-slot, .mn-opt, .mn-kit, .mn-camo, .mn-good, .mn-hist, .mn-strip button, .mn-tabs button, .mn-back, .mn-plate, .seg button, .kchip, a).nav-on { box-shadow: inset 0 0 0 calc(var(--u) * 1.6) #fff; color: #fff; } .menu .seg button.on.nav-on { color: #10151a; box-shadow: inset 0 0 0 calc(var(--u) * 2) var(--h-accent); }
+.menu :is(.mn-row, .mn-slot, .mn-opt, .mn-kit, .mn-camo, .mn-good, .mn-man, .mn-hist, .mn-strip button, .mn-tabs button, .mn-back, .mn-plate, .seg button, .kchip, a).nav-on { box-shadow: inset 0 0 0 calc(var(--u) * 1.6) #fff; color: #fff; } .menu .seg button.on.nav-on { color: #10151a; box-shadow: inset 0 0 0 calc(var(--u) * 2) var(--h-accent); }
 .mn-map.nav-on::after { box-shadow: inset 0 0 0 calc(var(--u) * 2.5) #fff; } .menu .btn.nav-on { border-image-source: var(--fr-hi-on); } .menu .btn.primary.nav-on { border-image-source: var(--fr-go-on); } .menu .toggle.nav-on, .menu input.nav-on { outline: calc(var(--u) * 1.6) solid #fff; outline-offset: 3px; } .mn-scr.nav-on { box-shadow: inset calc(var(--u) * 2) 0 0 #fff; }
 
 /* for a thumb */

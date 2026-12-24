@@ -1,81 +1,119 @@
 # Character and animation pipeline
 
-Status: v1.1 Milestone A. Third-person operators are built from external CC0 packages
-("asset first") and finished by our scripts; first-person arms and weapons are still our own
-Blender generators, with one CC BY rifle. This page says where each part comes from, how it is
-built, how the game drives it per frame, and what is still open.
+Since 0.12.0 the people of the game are 27 individuals, three for each side, with a face, a job and clothes of their own.
+Their bodies and their movements are recordings of real people (Microsoft Rocketbox, MIT), dressed, marked and dyed by our own
+scripts; first-person arms and all weapons are our own models. This page says where each part comes from, how it is built, how
+the game drives it picture by picture, and what is still open.
 
 ## 1. Sources
 
 | Part | Source | License | Where |
 |---|---|---|---|
-| Body + 65-bone skeleton | Quaternius **Universal Base Characters** (Standard, free edition), male body | CC0 1.0 | `blender/vendor/quaternius-ubc/` (+ `SOURCE.md` with package hash) |
-| Animation clips | Quaternius **Universal Animation Library** (Standard, free edition), 43 clips on the same skeleton | CC0 1.0 | `blender/vendor/quaternius-ual/UAL1_Standard.glb` |
-| Clothing shells, gear, faction looks | our scripts (`blender/importers/operator_ubc.py`, gear from `blender/generators/character.py`) | project-original | |
+| Bodies, heads, clothes, pictures | **Microsoft Rocketbox Avatar Library**, 29 of 115 people | MIT, Copyright (c) 2020 Microsoft | not in the repository (gigabytes); `blender/people/SOURCE.md` says how to fetch them |
+| Standing, walking, running, kneeling | recorded movements of the same library; the poses for sliding and lying are worked out from them | MIT | `blender/people/clips.py` names every clip |
+| Falling, dying, the grip of a pistol | Quaternius **Universal Animation Library** (Standard, free edition) | CC0 1.0 | `blender/vendor/quaternius-ual/UAL1_Standard.glb` |
+| Emblems, names, stripes, identity cards, camouflage prints, colours, combinations | our scripts | project-original | `blender/people/patches.py`, `cloth.py`, `cast.py` |
 | First-person arms | `blender/generators/arms.py` (procedural, `arms.glb`) | project-original | |
 | Weapons and attachments | six weapons, and the kit of sights, optics, muzzle devices, grips and laser, all designed for this game | project-original | `blender/generators/guns.py`, `blender/generators/kit.py`, helpers `blender/lib/gun.py`, `blender/lib/smart.py` |
 
-Paid editions (UBC Source, UAL Pro/Source) were not downloaded. Every package hash is in its
-`SOURCE.md`; the license register is `content/ASSET_LICENSES.md`.
+The MIT licence asks for one thing: its notice travels with every copy. It lies beside the figures
+(`apps/game-client/public/assets/people/LICENSE.txt`), inside the file of the movements, and the library is named under
+Settings, Credits. `tests/unit/assets.test.ts` fails if the notice is missing. The license register is
+`content/ASSET_LICENSES.md`.
 
 ## 2. Build (Blender, headless `bpy`)
 
-`python blender/importers/operator_ubc.py` → `apps/game-client/public/assets/characters/operator_ubc.glb`
-(2.2 MB) and `_report_ubc.json`.
+`python blender/people/build.py --out <dir> --size 2048 [person …]` (about a minute each) → one master GLB with pictures of
+2048 px per person; `node tools/pack-people.mjs <dir>` → `apps/game-client/public/assets/people/`.
 
-1. Import the UBC body and the UAL library. Both use the same skeleton, so **no retargeting** is
-   needed for these clips.
-2. Keep 14 of 43 clips: `Idle_Loop, Walk_Loop, Jog_Fwd_Loop, Sprint_Loop, Crouch_Idle_Loop,
-   Crouch_Fwd_Loop, Jump_Start, Jump_Loop, Jump_Land, Death01, Hit_Chest, Hit_Head,
-   Pistol_Idle_Loop, Roll`.
-3. Clothing: shells copied from the body surface by skin-weight region (shirt, sleeves, trousers,
-   boots, gloves), smoothed and pushed out along the normals. They keep the body's skin weights and
-   deform with it; body skin under them is deleted.
-4. Gear: helmets, vests, masks, headsets... from the procedural operator, fitted to this body
-   (`head_fit`, `chest_fit` in the report) and parented to bones. Names `v_<kind>_<style>` let the
-   client switch per faction look.
-5. One shared material for clothes and gear: each kit mesh stores its colour slot in UV2
-   (`u = (slot + 0.5) / 16`, 15 slots: skin, cloth, pants, vest, helmet, glove, boot, accent,
-   reflect, visor, hair, detail, eye, pouch, sclera). The client paints a 16×1 palette per look.
-6. Budget (from the report): 22,414 triangles in total, 15,674 for body and clothes, 6,064 for all
-   gear variants together (a single look shows a fraction of them).
+1. **Off with everything real.** Flags, ranks, unit badges, names, the lettering of police and fire brigades, brands: the cloth
+   beneath is healed from its surroundings.
+2. **On with ours.** Emblems, names and stripes of the nine invented sides, drawn from the shapes the interface uses and sewn
+   on along the folds; cloth dyed in the side's colours; printed camouflage in three tones of our own.
+3. **No face twice.** Heads, helmets and bodies are recombined where two people of the library would have looked alike.
+4. **One page per person.** What nobody can see (cloth under vests, inner sides of pouches) is left out, the rest is laid out
+   anew on one page. Colour and relief are carried over; roughness and metal are worked out from the library's shine maps.
+5. **Onto the game's skeleton** (65 joints, `skeleton.json`, plus eyes and lids). Everybody keeps the proportions they were
+   recorded with and stands with the eyes at 1.63 m, where a head shot has to hit.
+6. **Worn, not hung up** (`worn.py`). The library's people stand with their arms spread, the game's never do. The shade in the
+   folds is therefore the mean of six stances of the game (weapon at the hip, aiming, crouched, running twice, sliding;
+   `poses.json`, written by `tools/look/poses.ts` from the game's own code). Cloth that lies folded away under the arm or in the
+   groin and is drawn out over a hand's breadth in one of them gets the pattern of the cloth beside it, moved there as with a clone
+   stamp and as large as it is there: a dark spot of the print as small as a finger nail used to become a black patch.
+7. **Two bodies.** Close by 5,900 to 13,900 triangles for the body, plus hair, glasses and visors; far away one body of 2,600
+   to 4,200. Both share their corners, so the far one costs nothing but its index list. Glass and hair stay on far away.
+8. **Three sizes of pictures.** 512 px inside the GLB, 1024 and 2048 px beside it. In a match a phone shows the 512 px and a PC
+   the 1024 px; whoever stands on the platform of the menu gets the next finer ones. All are WebP, squeezed into ASTC or BC
+   while loading.
+
+`python blender/people/clips.py` carries the movements over: joint by joint onto the skeleton, cut into loops of one step with
+each foot, calmed in the upper body (which aims in the game), kneeling and running bent so that the head stays where the game
+hits it. There is one set for women and one for men, because their legs differ. The stance of somebody ready to shoot (`ready`:
+feet apart, the left one ahead, knees bent) is worked out from standing. All of it is 97 KB (`moves.gz`).
+
+`python blender/people/portraits.py` photographs everybody for the interface: card on the ready platform, death card.
 
 ## 3. Runtime (client)
 
-Loader: `apps/game-client/src/engine/skinning.ts`. Rig: `apps/game-client/src/engine/characters.ts`.
+| Module | What it does |
+|---|---|
+| `engine/people.ts` | who is there: fetches people, keeps those of the match, lets the others go; somebody of the same side stands in while one is on the way |
+| `engine/moves.ts` | reads and mixes the movements |
+| `engine/characters.ts` | the figure: wears a body, moves it, carries the weapon |
+| `engine/grip.ts` | how a hand closes round what it holds |
+| `engine/contactShade.ts` | the dark under feet and bodies |
 
-- Clips are sampled once at load (30 fps) into flat per-bone arrays. Characters do **not** use
-  Babylon animation groups; each rig blends samples itself, which keeps per-character cost low and
-  leaves room for the layers a shooter needs.
-- Two draw calls per character: skin (head, neck, forearms) and the merged kit mesh.
+- Characters do **not** use Babylon's animation groups: each figure mixes the samples itself, which costs a few hundred small
+  sums and leaves room for the layers a shooter needs.
+- Draw calls: one for the body, one each for hair and glasses where somebody has them; far away one in all. The weapon in one
+  piece beyond the same distance.
+- At most two sides meet in a match, so at most six people are in memory.
 
 ### Animation graph (per frame, in order)
 
 ```
-locomotion blend ─► leg yaw ─► pelvis offsets ─► spine aim ─► weapon placement ─► arm IK ─► finger pose
-  idle/walk/jog/      toward      slide drop,      pitch/yaw    hip ↔ ADS anchor,   two-bone    from
-  sprint/crouch/      movement;   landing dip      spread over  swap dip, recoil    IK to       Pistol_Idle
-  crouch-walk/air     backpedal                    5 bones      kick                grip_R /    hand pose
-                      = reverse                                                     grip_L
-                      playback
-death: Death01 clip, or Havok ragdoll (all six graphics profiles allow ragdolls)
+movements by speed ─► leg yaw ─► spine aim ─► weapon placement ─► arm IK ─► fingers ─► face
+  idle, ready, walk,  toward     pitch/yaw    hip ↔ ADS anchor,   two-bone   round grip    eyes rest on
+  jog, run, kneeling, movement;  spread over  swap dip, recoil    IK to      and handguard something,
+  slide, lying, air   backing =  5 joints,    kick                grip_R /   both closed   lids blink
+                      reverse    cheek to                         grip_L     by engine/
+                      playback   the stock                                   grip.ts
+death: recorded fall, or Havok ragdoll (all six graphics profiles allow ragdolls)
 ```
 
 | Layer | Rule |
 |---|---|
-| Locomotion | Target weights from speed and state: air if not grounded (and not mantling); crouch idle↔walk by speed / 1.2 m/s; sprint when sprinting above 3 m/s; idle below 0.35 m/s; walk↔idle up to 2.2 m/s; jog↔walk above. Weights ease at 10/s and are normalised. Clip rate follows speed against each clip's natural speed (walk 1.7, jog 4.4, sprint 7.0 m/s). |
-| Leg yaw | The clips only run forwards. The lower body turns up to ±1.25 rad toward the movement direction; beyond 112° (90° when already backpedalling) the clip plays in reverse. |
-| Spine aim | Aim pitch and yaw are spread over spine_01..Head with fixed shares (yaw 0.22/0.24/0.30/0.10/0.14, pitch 0.12/0.18/0.30/0.16/0.24). |
-| Weapon | Placed in world space between a hip anchor and an ADS anchor by the aim amount; dips while swapping, kicks back when firing. |
-| Arms | Two-bone IK (upper arm + forearm) onto the weapon's `grip_R` and `grip_L` points; the hands take the grip rotation. The target is the middle of the closed fingers (`CharacterFactory.grasp`, measured on the hand pose), not the wrist: until 0.9.4 the wrist lay on the grip and the hand stood open in front of it. |
+| Movements | From one gait to the next faster one by speed: standing below 0.3 m/s, walk 1.94, jog 2.98 (men) / 3.20 (women), run 5.04 / 5.45 m/s; kneeling still ↔ walking; sliding, lying and falling are poses with a little life. Weights ease at 10/s. All gaits share one clock that runs as fast as the ground asks for, so feet do not skate. |
+| Leg yaw | The movements only run forwards. The lower body turns up to ±1.25 rad toward the direction walked; beyond 112° (90° when already backing away) they run in reverse. |
+| Spine aim | Aim pitch and yaw are spread over spine_01..Head with fixed shares; looking up and down is mostly the neck's work. Aiming down the sights lays the cheek on the stock; whoever runs leans into it. |
+| Balance | **The head stays where the game hits it.** Whoever leans over a weapon or looks down from a deck puts the hips back by as much, the feet stay where they are and the knees make up for it (two-bone IK for both legs). The middle of the head is never more than 15 cm from the middle of the head zone (radius 15.5 cm), at any aim up to 34° up or down and at every speed; it used to be up to 34 cm. Landing bends the knees instead of pushing the feet into the floor. |
+| Stance | Whoever holds a weapon stands the way shooters do: left foot ahead, hips and chest turned away by 24° (12° with a pistol), head turned back to the target. It fades out while carrying, sprinting, sliding and lying. When the aim has turned more than 34° away from the feet, or after a stop, the feet follow in small steps instead of turning on the spot. |
+| Weapon | Placed in world space between a hip anchor and an ADS anchor by the aim amount; the butt sits at the shoulder (its distance from the grip is read from the model), a pistol 40 cm before the eye. Dips while swapping, kicks back when firing. Always at least 26 cm before the chest, so no forearm ends inside the vest. |
+| Arms | Two-bone IK onto the weapon's `grip_R` and `grip_L` points. Half of a hand's turn happens in the forearm, as it does in life; the left hand slides back along the handguard when the arm is too short. |
+| Fingers | Both hands are **laid round the weapon's true shape**: its cross-section at the grip is read from the model in slices of 4 mm, then the palm comes to rest and every finger bends, joint after joint, until it touches. The right index finger lies beside the trigger, the thumb goes round the back; on the pistol the left hand closes over the right one. Learned once per person and weapon while a match loads. |
 | Carry | `RigState.carry` 0 to 1: nothing to shoot at. Long guns lie low across the body with the muzzle down, a pistol in both hands before the belt. Used in the menu and the results. |
-| Death | `Death01` blended in, or a Havok ragdoll with an impulse at the hit joint (head or chest). |
+| Face | Eyes rest on what `RigState.look` names, at most half a right angle to the side; lids close every 1.6 to 6 seconds. Only close by. |
+| Death | The recorded fall blended in, or a Havok ragdoll with an impulse at the hit joint (head or chest). |
 
-Hit names: the game's hit and ragdoll joints (`j_head`, `j_chest`, `j_hand_R`, ...) map to UBC bones
-in `JOINT_BONE`, so game-core hit zones did not change when the body did.
+Hit names: the game's hit and ragdoll joints (`j_head`, `j_chest`, `j_hand_R`, ...) map to the skeleton's joints
+in `JOINT_BONE`, so game-core hit zones did not change when the bodies did.
 
-Exported but not used yet: `Jump_Start`, `Jump_Land`, `Hit_Chest`, `Hit_Head`, `Roll` (planned:
-landing and flinch additives, parachute landing roll for Battle Royale).
+### Light and shadow
+
+- People take the light of the place they are at (`worldLight`), with a floor below which nobody sinks: an opponent in the
+  darkest corner is still a shape one can see.
+- The far body throws the shadow, near or far, together with the weapon in one piece; where the profile has a sun's shadow map
+  the player's own body throws one too, in first person as well.
+- Under feet, knees and bodies lies a soft dark patch on the floor (`contactShade.ts`), one draw call for everybody. It works on
+  every profile, also where there is no shadow map.
+
+### Tests
+
+`tests/unit/people.test.ts` loads all 27 as the game does and measures them: eyes where the game hits a head (standing, walking,
+running, kneeling, sliding), feet on the floor, both hands on every weapon with their fingers round it and none of them inside
+(27 people × 6 weapons), no wrist or arm bent further than one can bend it, in nine stances, and the head inside the zone where
+the game hits it with both feet on the floor, picture by picture in sixteen situations.
+Pictures from the running game: `node tools/look/figures.mjs`; without a browser as plain shapes: `tools/look/posed.ts`.
 
 ## 4. Attachment sockets (weapons)
 
@@ -114,9 +152,8 @@ post. Pictures from the running game: `node tools/look/sights.mjs`.
 Convention in Blender: forward −Y, up +Z, optic rail at the origin; the glTF export converts to the
 game's axes. New weapons from external packs need these empties added by an importer.
 
-Character sockets: gear is parented to UBC bones (`Head`, `spine_03`, `pelvis`, ...) in the build
-script; the weapon is not parented to a hand bone but placed in world space and the hands follow it
-(IK), which keeps first and third person consistent.
+The weapon is not parented to a hand but placed in world space, and the hands follow it (IK), which keeps first and third
+person consistent.
 
 ## 5. Mixamo (terms check)
 
@@ -126,15 +163,14 @@ could not be read: after the host was allowed in the network policy, Adobe's CDN
 `403 Access Denied` to the download client (2026-12-18). Its terms are therefore **not checked**
 in this session, and the block is not worked around. Until they are, no Mixamo file goes into the repository. If the owner
 wants Mixamo clips later: they download them with their own account, we read the FAQ terms first,
-and the clips are retargeted to the UBC skeleton (bone-name map + rest-pose correction in Blender).
+and the clips are carried over to the game's skeleton (`blender/people/clips.py`).
 
 ## 6. Open items
 
-1. First-person arms are still procedural: the UBC arms (sleeve shell + glove) cut at the shoulder
-   would match the third-person look.
-2. No rifle-specific clips in the free UAL edition: aiming poses come from IK; strafing is leg yaw
-   on forward clips. A rifle strafe set would look better at walking speed.
-3. Female body (UBC has one) and more heads for faction variety.
-4. Landing, flinch and roll clips (exported, not used).
-5. Weapon pack from external sources: the 3dassets.dev FPS pack weapons were judged a small step
-   up only (blocky receivers, see `content/ASSET_LICENSES.md`); still looking for better CC0 guns.
+1. First-person arms are still procedural and look poorer than the people around them: real hands, closed round weapon,
+   magazine and plate by `engine/grip.ts`, come with the animation stage (task 65).
+2. No rifle poses among the free recordings: aiming comes from IK, strafing is leg yaw on forward movements. A rifle strafe set
+   would look better at walking speed.
+3. Reloading, throwing, healing and striking in third person are still simple movements of the arms (task 65).
+4. Landing, flinching and rolling clips are at hand in both libraries and not used yet.
+5. Hands are simple when looked at from half a metre: 5 fingers, few corners.

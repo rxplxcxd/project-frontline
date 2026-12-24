@@ -17,7 +17,6 @@ import { loadModel } from './models';
 import { paintable } from './paint';
 import { limitLights } from './lightLimit';
 import { IRONS } from './sightLine';
-import { loadSkinned, type SkinnedSource } from './skinning';
 import { bakeOwn } from './winding';
 
 export const HIDDEN_Y = -5000;
@@ -60,8 +59,6 @@ export interface Templates {
   attachments: Map<string, WeaponTemplate>;
   arms: { R: BakedPart[]; L: BakedPart[] };
   props: Map<string, BakedPart[]>;
-  /** skinned operator (body, clothing, gear, animation clips) */
-  skinned: SkinnedSource;
   materials: Map<string, PBRMaterial>;
 }
 
@@ -355,12 +352,9 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
   return tpl;
 }
 
-export async function loadTemplates(scene: Scene, base: string, onProgress: (f: number, label: string) => void): Promise<Templates> {
+export function loadTemplates(scene: Scene, base: string, onProgress: (f: number, label: string) => void): Promise<Templates> {
   MeshoptCompression.Configuration = { decoder: { url: `${base}vendor/meshopt_decoder.js` } };
-  const [tpl, skinned] = await Promise.all([loadParts(scene, base, [...WEAPON_FILES, ...PROP_FILES], onProgress), loadSkinned(scene, `${base}assets/characters/operator_ubc.glb`)]);
-  tpl.skinned = skinned;
-  onProgress(1, 'operator');
-  return tpl;
+  return loadParts(scene, base, [...WEAPON_FILES, ...PROP_FILES], onProgress);
 }
 
 /** sRGB hex -> linear Color3 */

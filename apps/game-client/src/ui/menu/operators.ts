@@ -1,15 +1,14 @@
-import { FACTIONS, repXpForLevel, selectScenario, type Profile } from '@frontline/game-core';
-import { availableMapId } from '@frontline/game-core';
+import { availableMapId, FACTIONS, PEOPLE, personOf, repXpForLevel, selectScenario, type Profile } from '@frontline/game-core';
 import { audio } from '../../audio/audio';
 import type { Stance } from '../../game/hall/ready';
 import { nf } from '../count';
 import { h, titleCase } from '../dom';
 import { emblem } from '../emblems';
+import { face } from '../face';
 import { seg } from '../widgets';
 import { click, list, meter, tabs, type Page, type Shell, type Turntable } from './page';
 
 type TabId = 'crews' | 'look' | 'about';
-const LOOKS = ['Look 1', 'Look 2', 'Look 3'];
 const STANCES: [Stance, string][] = [['ease', 'At ease'], ['ready', 'Ready'], ['aim', 'Aiming'], ['crouch', 'Kneeling']];
 
 /** Whom the profile shows on the platform: the one looked at last, or the side of this week's operation. */
@@ -22,7 +21,7 @@ export const lookOf = (p: Profile, f: string): number => Number(p.settings[`look
 let last: TabId = 'crews';
 let stance: Stance = 'ease';
 
-/** The ready line: the nine sides, what they wear, and how they stand. */
+/** The ready line: the nine sides, the three people each of them sends, and how they stand. */
 export class OperatorsPage implements Page {
   readonly el = h('div', { class: 'mn-page p-operators' });
   readonly turntable: Turntable;
@@ -31,6 +30,7 @@ export class OperatorsPage implements Page {
   private readonly side = h('section', { class: 'mn-p a-more', 'aria-label': 'Operator' });
   private readonly hold = h('div', { class: 'mn-hold' });
   private bar: ReturnType<typeof tabs<TabId>> | null = null;
+  private soon = 0;
   private readonly week: string[];
 
   constructor(private readonly m: Shell) {
@@ -52,7 +52,7 @@ export class OperatorsPage implements Page {
       this.side.replaceChildren(this.hold);
       this.fill();
     } else {
-      this.bar = tabs<TabId>([['crews', 'Sides'], ['look', 'Look'], ['about', 'About']], last, (t) => {
+      this.bar = tabs<TabId>([['crews', 'Sides'], ['look', 'People'], ['about', 'About']], last, (t) => {
         last = t;
         this.fill();
       });
@@ -69,8 +69,16 @@ export class OperatorsPage implements Page {
     return this.hold.querySelector<HTMLElement>('[data-list]');
   }
 
+  leave(): void {
+    clearTimeout(this.soon);
+  }
+
   private dress(): void {
-    this.m.hall.ready!.set(this.sel, lookOf(this.m.profile, this.sel), this.m.profile.primary, this.m.profile.camos[this.m.profile.primary]);
+    const r = this.m.hall.ready!, side = this.sel;
+    r.set(side, lookOf(this.m.profile, side), this.m.profile.primary, this.m.profile.camos[this.m.profile.primary]);
+    // whoever stays with a side for a moment looks at the other two next
+    clearTimeout(this.soon);
+    this.soon = window.setTimeout(() => r.ahead(side), 1200);
   }
 
   private fill(): void {
@@ -97,14 +105,28 @@ export class OperatorsPage implements Page {
   }
 
   private look(): Node[] {
-    const p = this.m.profile, key = `look.${this.sel}`;
-    return [
-      h('h3', {}, 'Outfit'), seg(LOOKS.map((l, i) => [String(i), l]), String(lookOf(p, this.sel) % LOOKS.length), (v) => {
-        p.settings[key] = Number(v);
+    const p = this.m.profile, key = `look.${this.sel}`, crew = PEOPLE[this.sel]!, line = h('p', { class: 'mn-said' });
+    const men = crew.map((x, i) => h('button', {
+      class: 'mn-man', type: 'button', 'data-look': String(i),
+      onclick: () => {
+        p.settings[key] = i;
         this.m.save();
         audio.play2d('pouch', 0.5, 1, 'ui');
+        mark();
         this.dress();
-      }),
+      },
+    }, face(personOf(this.sel, i)), h('b', {}, x.name), h('span', {}, x.role)));
+    const mark = (): void => {
+      const at = ((lookOf(p, this.sel) % crew.length) + crew.length) % crew.length;
+      men.forEach((b, i) => {
+        b.classList.toggle('on', i === at);
+        b.setAttribute('aria-pressed', String(i === at));
+      });
+      line.textContent = crew[at]!.line;
+    };
+    mark();
+    return [
+      h('h3', {}, 'Who goes in'), h('div', { class: 'mn-men' }, ...men), line,
       h('h3', {}, 'Stance'), seg(STANCES, stance, (v) => {
         stance = this.m.hall.ready!.stance = v as Stance;
       }),

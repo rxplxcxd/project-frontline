@@ -17,8 +17,10 @@ html[data-ui="DEATH_SCREEN"] .hud :is(.bl, .br, .compass, .mid, .radio, .ctx-pro
 .d-tip span { display: block; margin-top: calc(var(--u) * 4); text-wrap: balance; color: rgba(238, 242, 245, .86); line-height: 1.3; }
 .d-low { position: absolute; left: 50%; bottom: calc(var(--u) * 14 + var(--safe-b)); transform: translateX(-50%); width: min(calc(var(--u) * 420), 94vw); animation: d-up .3s var(--ease); }
 @keyframes d-up { from { opacity: 0; transform: translate(-50%, calc(var(--u) * 14)); } }
-.d-card { display: grid; grid-template-columns: calc(var(--u) * 74) 1fr auto; gap: calc(var(--u) * 5) calc(var(--u) * 12); align-items: center; padding: 0 calc(var(--u) * 5); }
+.d-card { display: grid; grid-template-columns: calc(var(--u) * 55) 1fr auto; gap: calc(var(--u) * 5) calc(var(--u) * 12); align-items: center; padding: 0 calc(var(--u) * 5); }
 .d-card.solo { grid-template-columns: calc(var(--u) * 40) 1fr; }
+.d-card > .face { width: calc(var(--u) * 58); height: calc(var(--u) * 66); margin: calc(var(--u) * -3) 0 0 calc(var(--u) * -3); }
+.d-who .h > .ico { width: calc(var(--u) * 38); height: calc(var(--u) * 15); color: #e6ecf1; }
 .d-ic .ico { display: block; height: calc(var(--u) * 34); color: #e6ecf1; }
 .d-who { min-width: 0; }
 .d-who .n { font-size: calc(var(--u) * 19); font-weight: 700; color: var(--h-enemy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

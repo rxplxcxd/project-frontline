@@ -16,6 +16,7 @@ import time
 import bpy  # noqa: F401  (before mathutils)
 import numpy as np
 from PIL import Image
+from scipy.ndimage import gaussian_filter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -24,6 +25,7 @@ import cast  # noqa: E402
 import cloth  # noqa: E402
 import rig  # noqa: E402
 import source  # noqa: E402
+import worn  # noqa: E402
 
 #: how rough a stuff is where its shine is the usual one, how much its shine map changes that, and the least it gets
 STUFF = {
@@ -39,14 +41,14 @@ class Look:
     """One figure on the bench: its pages and pieces, and the tools to work on them."""
 
     def __init__(self, spec, size, draft):
-        self.size, self.draft = size, draft
+        self.size, self.draft, self.spec = size, draft, spec
         figs = []
         for who, take in spec["parts"]:
             f = source.Figure(who)
             if "shape" in spec:
                 spec["shape"](f)
             f.piece, f.names = atlas.pieces(f)
-            f.open = atlas.openness(f, 24 if draft else 48)
+            f.open = atlas.openness(f, 24 if draft else 48, through=spec.get("through", ()))
             keep = np.ones(len(f.tri), bool)
             for i, (p, k) in enumerate(f.names):
                 t = f.piece == i
@@ -136,6 +138,22 @@ class Look:
                 mid = np.median(pg.shine[q]) if q.any() else 0.08
                 pg.rough += (np.clip(base - gain * (pg.shine - mid), least, 0.97) - pg.rough) * a
 
+    def calm(self, knee=0.2, keep=0.55):
+        """
+        Fair skin was photographed with a lamp in front of it: its shine is in the pictures and burns out in the game's own light.
+        What is brighter than skin is in even light comes down; pores, beards, hair and dark skin stay as they are.
+        """
+        for pg in self.pages.values():
+            m = (pg.on([i for i, s in enumerate(pg.stuff) if s == "skin"]) & pg.inside).astype(np.float32)
+            for kind, a in pg.areas:
+                m = np.maximum(m, a * pg.inside) if kind == "skin" else m * (1 - a)
+            if m.max() < 0.5:
+                continue
+            w = gaussian_filter(m, pg.px(4)) + 1e-4
+            y = gaussian_filter(pg.colour @ cloth.LUM * m, pg.px(4)) / w
+            k = np.where(y > knee, (knee + (y - knee) * keep) / np.maximum(y, 1e-4), 1)
+            pg.colour *= (1 + (k - 1) * m)[..., None]
+
     # ------------------------------------------------------------------------------------------------ one mesh, one picture
     def join(self):
         co, tri, nor, uv, page, piece, area, w, o = [], [], [], [], [], [], [], [], 0
@@ -175,6 +193,7 @@ class Look:
 
     def dress(self, out, name):
         t0 = time.time()
+        self.calm()
         j = self.join()
         worth = np.ones(len(j.names))
         for i, (n, p, k) in enumerate(j.names):
@@ -194,7 +213,17 @@ class Look:
         kind = np.array([self.pages[(n, p)].stuff[k] for n, p, k in j.names])
         part = np.where(sheer[j.piece] & (kind[j.piece] == "hair"), 1, np.where(sheer[j.piece] & (kind[j.piece] == "glass"), 2, 0))
         mesh = weld(j, uv, part)
-        ao = shade(mesh, self.size // 2, 8 if self.draft else 48)
+        stances = rig.stances(rig.bones(j.bind))
+        a, shown = worn.occlusion(mesh, stances, self.size // 2, 8 if self.draft else 32, EYES)
+        colour, lined = worn.lining(mesh, colour, a, shown)
+        # (plain cloth looks better drawn out than patched)
+        eased = 0.0
+        if not self.spec.get("plain"):
+            colour, normal, eased = worn.ease(mesh, stances, colour, normal, a)
+        colour = worn.washed(colour)
+        colour, ao, loose = worn.combed(mesh, colour, worn.shade(a, colour), EYES, self.spec.get("hair"))
+        rm[..., 0] = np.where(loose, np.maximum(rm[..., 0], worn.HAIR[1]), rm[..., 0])
+        worn.rooted(mesh, EYES)
         orm = np.stack([ao, rm[..., 0], rm[..., 1]], -1)
         os.makedirs(out, exist_ok=True)
         stem = os.path.join(out, name)
@@ -203,7 +232,7 @@ class Look:
             Image.fromarray(np.uint8(np.clip(im, 0, 1) * 255 + 0.5)).save(f"{stem}_{k}.png", compress_level=1)
         write_glb(f"{stem}.glb", mesh, j.bind)
         print(f"  {name}: {len(mesh['index'][0]) // 3} + {len(mesh['index'][1]) // 3} + {len(mesh['index'][2]) // 3} triangles, {len(mesh['pos'])} corners, "
-              f"{density:.0f} px/m, {carry.cover.astype(bool).mean() * 100:.0f} % of the picture used, {time.time() - t0:.0f} s")
+              f"{density:.0f} px/m, {carry.cover.astype(bool).mean() * 100:.0f} % of the picture used, {lined * 100:.2f} % lined, {eased * 100:.1f} % eased, {time.time() - t0:.0f} s")
         return mesh
 
 
@@ -227,51 +256,6 @@ def weld(j, uv, part):
         "pos": j.co[v[first]].astype(np.float32), "nor": j.nor.reshape(-1, 3)[first].astype(np.float32), "uv": uv.reshape(-1, 2)[first].astype(np.float32),
         "joints": J[v[first]], "weights": W[v[first]], "index": [inv[part == k].reshape(-1) for k in (0, 1, 2)], "names": names,
     }
-
-
-def shade(mesh, size, samples, reach=0.16):
-    """Occlusion inside a hand's breadth, baked with Cycles into the new layout. 0..1, at twice the size asked for."""
-    sc = bpy.context.scene
-    for o in list(bpy.data.objects):
-        bpy.data.objects.remove(o)
-    idx = np.concatenate([mesh["index"][0], mesh["index"][1]]).reshape(-1, 3)
-    me = bpy.data.meshes.new("figure")
-    p = mesh["pos"]
-    me.from_pydata([tuple(v) for v in np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1)], [], [tuple(int(i) for i in t) for t in idx])
-    lay = me.uv_layers.new(name="UVMap")
-    lay.data.foreach_set("uv", mesh["uv"][idx.reshape(-1)].ravel())
-    me.shade_smooth()
-    ob = bpy.data.objects.new("figure", me)
-    sc.collection.objects.link(ob)
-    m = bpy.data.materials.new("ao")
-    m.use_nodes = True
-    nt = m.node_tree
-    nt.nodes.clear()
-    out, em, ao, tex = (nt.nodes.new(k) for k in ("ShaderNodeOutputMaterial", "ShaderNodeEmission", "ShaderNodeAmbientOcclusion", "ShaderNodeTexImage"))
-    ao.inputs["Distance"].default_value = reach
-    ao.samples = 8
-    nt.links.new(ao.outputs["AO"], em.inputs["Color"])
-    nt.links.new(em.outputs[0], out.inputs["Surface"])
-    im = bpy.data.images.new("ao", size, size, float_buffer=True)
-    im.colorspace_settings.name = "Non-Color"
-    tex.image = im
-    nt.nodes.active = tex
-    me.materials.append(m)
-    sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
-    sc.cycles.samples = max(1, samples // 8)
-    sc.cycles.use_denoising = False
-    sc.render.bake.margin = 6
-    bpy.ops.object.select_all(action="DESELECT")
-    ob.select_set(True)
-    bpy.context.view_layer.objects.active = ob
-    bpy.ops.object.bake(type="EMIT")
-    a = np.empty(size * size * 4, np.float32)
-    im.pixels.foreach_get(a)
-    a = a.reshape(size, size, 4)[::-1, :, 0]
-    from scipy.ndimage import gaussian_filter
-    a = gaussian_filter(a, 0.8)
-    return np.asarray(Image.fromarray(a).resize((size * 2, size * 2), Image.BICUBIC))
 
 
 def write_glb(path, mesh, bind):

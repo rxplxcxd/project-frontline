@@ -1,5 +1,5 @@
 import './styles.css';
-import { availableMapId, FACTIONS, getMap, getOperation, isLargeMap, MAP_LIST, MODES, selectScenario, type ModeId, type OperationDef, type Profile } from '@frontline/game-core';
+import { availableMapId, crewOf, FACTIONS, getMap, getOperation, isLargeMap, MAP_LIST, MODES, personOf, selectScenario, type ModeId, type OperationDef, type Profile } from '@frontline/game-core';
 import { audio } from './audio/audio';
 import { diary } from './core/diary';
 import { Cancelled, guard, Loading, STEPS, WAYS, type LoadState, type StepId } from './core/loading';
@@ -143,7 +143,8 @@ async function boot(): Promise<void> {
   diary.doing('start', 'hall');
   const hint = document.getElementById('boot-hint'), stop = guard(start, (t) => hint && (hint.textContent = t));
   try {
-    await stage.boot(canvas, settings, import.meta.env.BASE_URL, start, { easy });
+    const side = shownFaction(profile, settings.map, settings.mode);
+    await stage.boot(canvas, settings, import.meta.env.BASE_URL, start, { easy, person: personOf(side, lookOf(profile, side)) });
     hall = new HallScene(stage);
     hall.calm = lessMotion(settings);
     hall.sound = (what, at) => {
@@ -394,7 +395,7 @@ async function deploy(mapId: string, operation: OperationDef | undefined, at: { 
     stage.camo(profile.camos[w]);
     stage.fine.want(w);
   }
-  await stage.prepare(mapId, weatherFor(operation, mapId), at, l);
+  await stage.prepare(mapId, weatherFor(operation, mapId), at, l, (operation?.factions ?? Object.keys(FACTIONS).slice(0, 2)).flatMap(crewOf));
   diary.timed(mapId + (same ? '+' : ''), l.took);
 }
 

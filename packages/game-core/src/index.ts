@@ -6,6 +6,7 @@ export * from './movement.js';
 export * from './weapons.js';
 export * from './combat.js';
 export * from './factions.js';
+export * from './people.js';
 export * from './operations.js';
 export * from './modes.js';
 export * from './medals.js';

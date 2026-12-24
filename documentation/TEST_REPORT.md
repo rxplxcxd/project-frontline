@@ -18,6 +18,21 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-24, fourth (0.12.0: twenty-seven people)
+All on the build that was published.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 305 / 305 in 28 files (new: `people.test.ts`: every person carries every weapon in every stance with both hands closed round it, wrists that can do that, the head inside the zone that counts as a head up to 34° up and down), 24 / 24 |
+| smoke, results, brand, weaponfx, island | ✅ 28 / 28, 91 / 91, 12 / 12, 7 / 7, 20 / 20 |
+| pictures, audio, viewport | ✅ 29 / 29, 11 / 11, 7 / 7 |
+| touch, controls, tracers, camera | ✅ 52 / 52, 16 / 16, 7 / 7, 19 / 19 |
+| online | first 12 / 13: the test looked for a button and pressed it one picture later, when the page had drawn it anew. It now finds and presses in one go: ✅ 14 / 14 |
+| loading | ✅ all seven parts (the last three in a run of their own, the first one had reached its time limit beside other tests) |
+| menu | ✅ 140 / 140 (new: choosing one of three people) |
+| Stalls on Dead Freight with the new people | no shader is built during the match, longest frame 94 ms (script, software renderer) |
+| By eye | all 27 people aiming with all six weapons, by day and in the storm at night, with the graphics of a PC, of a strong and of a middling phone |
+
 ## Run of 2026-12-24, third (0.11.0: the armoury)
 All parts on one production build. It found two things; both were put right, and the parts they touch were run again on the
 build that was published.

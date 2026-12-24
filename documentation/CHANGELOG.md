@@ -2,6 +2,27 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.12.0 — Twenty-seven people (2026-12-24)
+
+- **The figures are people now.** Each of the nine sides has three, with a face, a name, a job and clothes of their own: the
+  detective in shirt sleeves under a police vest, the bosun in rubber boots, the customs inspector with a yellow tie, the ranger
+  in winter print. The one dressed doll in nine colours is gone. Bodies and faces come from photographed real people (Microsoft
+  Rocketbox, MIT); every real flag, badge, name and brand on them was taken off, ours are sewn on.
+- **They move as people do.** Standing, walking, running and kneeling are recorded movements, one set for women and one for men,
+  matched to the speed over the ground.
+- **They hold their weapons like shooters.** Left foot ahead, stock at the shoulder, cheek on it, both hands closed round the
+  true shape of each of the six weapons, the index finger beside the trigger. Who turns on the spot takes small steps.
+- **Where you see a head is where you hit it.** Whoever aims or looks down from a deck puts the hips back instead of the head
+  forward, so the visible head stays inside the zone that counts as a head shot, up to 34° up or down. With the old figures it could
+  be a foot beside it.
+- **Faces**: eyes that look at something and blink; portraits in the menu, and on the death card of whoever it was.
+- **Menu, Operators**: choose one of three people per side, each with portrait, name, job and a line of their own.
+- **They stand on the ground.** Shade under feet, knees and bodies on every device; where the graphics allow a sun's shadow the
+  player's own body throws one as well.
+- The icons for standing, crouching, lying, jumping, sprinting and sliding show a real person of the game.
+- Lighter from afar: at a distance a person is one mesh with under a third of the triangles.
+- "Both teams" is a step of its own on the loading card; nobody appears in the middle of a match half dressed.
+
 ## 0.11.0 — The armoury (2026-12-24)
 
 - **All six weapons are new**, each designed for its fictional maker and made by our own generator: KV-7, VX-9, M-12, SR-3, LR-50

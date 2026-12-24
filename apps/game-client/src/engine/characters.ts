@@ -4,52 +4,47 @@ import {
   Camera,
   Color3,
   Color4,
-  Constants,
   Matrix,
   Mesh,
-  PBRMaterial,
   PhysicsBody,
   PhysicsMotionType,
   PhysicsShapeBox,
   PhysicsShapeSphere,
   Quaternion,
-  RawTexture,
-  Texture,
   TransformNode,
   Vector3,
-  VertexData,
   type AbstractMesh,
   type Bone,
   type InstancedMesh,
   type Material,
+  type PBRMaterial,
   type Scene,
   type Skeleton,
 } from './babylon';
-import { carryLight, worldLight, worldPlugin } from './world/worldLight';
-import { FACTIONS, hashString, PRONE_BOXES, rng, WEAPONS, type FactionDef } from '@frontline/game-core';
+import { CROUCH_HEIGHT, hashString, PRONE_BOXES, SLIDE_HEIGHT, STAND_HEIGHT, WEAPONS } from '@frontline/game-core';
 import { tintCopies, type Templates, type WeaponTemplate } from './assets';
 import { copyMaterial } from './copyMaterial';
-import { isPaintable, paintWith, type Paint } from './paint';
+import { frame, fromTo, wrapA } from './frames';
 import { GEAR_MODEL } from './gearFx';
+import { closeOn, handguard, otherHand, pistolGrip, type Bar, type Held } from './grip';
 import { limitLights } from './lightLimit';
+import { addMove, LOOPS, STILLS, type Loop, type Still } from './moves';
+import { isPaintable, paintWith, type Paint } from './paint';
+import type { Body, People } from './people';
 import { unseen } from './unseen';
 import type { HoldState } from './viewmodel';
-import { accumulateClip, type SkinClip, type SkinnedSource } from './skinning';
+import { carryLight, worldLight, worldPlugin } from './world/worldLight';
 
 /**
- * Third-person characters: the skinned Quaternius body with Universal Animation Library clips
- * (see skinning.ts), dressed per faction look with project gear.
+ * People as others see them: a figure wears somebody's body (people.ts) and moves it.
  *
- * Per character there are two draw calls: the skin (head, neck, forearms; textured) and one
- * merged "kit" mesh holding the clothing and every gear piece of the look. The kit uses a 16x1
- * palette texture per look (slot colour looked up through UV2) and a procedural fabric detail
- * map on UV1, so faction colours need neither extra materials nor vertex colours.
+ * Pose per picture: movements blended by how fast somebody goes (moves.ts) -> legs turned towards the way walked (they only
+ * run forwards; whoever backs away runs them in reverse) -> aiming spread over the back -> the weapon put into the world ->
+ * both arms bent so that the hands reach its grips -> fingers closed round them. Whoever falls plays the fall that was
+ * recorded, or becomes a ragdoll where the graphics chosen allow it.
  *
- * Pose per frame: blended locomotion clips -> legs turned toward the movement direction (the
- * clips only run forwards; backpedalling plays them in reverse) -> aim pitch/yaw spread through
- * the spine -> weapon placed in world space -> both arms solved onto its grips (two-bone IK) ->
- * fingers in a grip pose. Deaths play the Death01 clip, or a Havok ragdoll on profiles that
- * allow it.
+ * Close by a figure costs one draw call for the body and one each for hair and glasses; further away there is one body with a
+ * third of the triangles. That one also throws the shadow, near or far, together with the weapon in one piece.
  */
 
 /** Names the game uses for hit locations and ragdoll impulses (kept from the procedural rig). */
@@ -76,170 +71,14 @@ const JOINT_BONE: Record<JointName, string> = {
   j_foot_R: 'foot_r',
 };
 
-const LOOKS_PER_FACTION = 3;
-const HAIR = ['#2a1d14', '#4a3222', '#141210', '#7a5a3a', '#3b2a20'];
-
-/** Must match PAL_SLOTS in blender/importers/operator_ubc.py. */
-const PAL_W = 16;
-const PAL_SLOTS = ['skin', 'cloth', 'pants', 'vest', 'helmet', 'glove', 'boot', 'accent', 'reflect', 'visor', 'hair', 'detail', 'eye', 'pouch', 'sclera'] as const;
-
-/** Average colour of the base character's light skin texture (sRGB); tones are relative to it. */
-const SKIN_REF = Color3.FromHexString('#b4876a').toLinearSpace();
-
-function lookVariants(f: FactionDef, look: number): Set<string> {
-  const r = rng(look * 7919 + hashString(f.id));
-  const s = new Set<string>();
-  const helmet = f.gear.helmet[look % f.gear.helmet.length]!;
-  s.add('helmet_' + helmet);
-  s.add('vest_' + f.gear.vest);
-  if (f.gear.mask && r() < 0.75) s.add('mask');
-  if (f.gear.reflective) s.add('reflective');
-  if (r() < 0.3 && helmet !== 'maritime') s.add('glasses');
-  if (r() < 0.45 && helmet !== 'hood' && helmet !== 'beanie') s.add('headset');
-  if (r() < 0.35) s.add('backpack');
-  const top = f.gear.top;
-  if (top === 'uniform' || top === 'polo' || top === 'coverall') s.add('collar');
-  if (top === 'hoodie' && helmet !== 'hood') s.add('hood_down');
-  // polo shirts end at the elbow and show forearm skin; everything else has long sleeves
-  s.add(top === 'polo' ? 'forearms_skin' : 'sleeve_long');
-  if (r() < 0.6) s.add('kneepad');
-  if (r() < 0.35) s.add('elbowpad');
-  if (f.kind === 'police' || f.kind === 'federal' || f.kind === 'private') s.add('holster');
-  return s;
-}
-
-/** Cloth and helmets on duty are not as white as the colour on paper: nothing is brighter than used paint. */
-function worn(hex: string): Color3 {
-  const c = Color3.FromHexString(hex).toLinearSpace(), top = Math.max(c.r, c.g, c.b);
-  if (top > 0.4) c.scaleInPlace((0.4 + (top - 0.4) * 0.4) / top);
-  return c.toGammaSpace();
-}
-
-function slotColors(f: FactionDef, look: number): Record<string, string> {
-  const r = rng(look * 131 + hashString(f.id) * 3);
-  const skin = f.colors.skinTones[Math.floor(r() * f.colors.skinTones.length)]!;
-  return {
-    skin,
-    cloth: f.colors.cloth,
-    pants: f.colors.pants,
-    vest: f.colors.vest,
-    helmet: f.colors.helmet,
-    glove: '#1c1c1c',
-    boot: '#1b1a18',
-    accent: f.colors.accent,
-    reflect: '#d8dfe0',
-    visor: '#10171c',
-    hair: HAIR[Math.floor(r() * HAIR.length)]!,
-    detail: '#151618',
-    eye: '#3a2618',
-    pouch: Color3.FromHexString(f.colors.vest).scale(0.85).toHexString(),
-    sclera: '#d6cfc4',
-  };
-}
-
-/** Tileable woven-fabric detail map (Babylon layout: R albedo, G normal y, B roughness, A normal x). */
-function fabricDetail(scene: Scene): RawTexture {
-  const N = 64;
-  const T = 8; // threads per tile
-  const data = new Uint8Array(N * N * 4);
-  const h = (x: number, y: number) => {
-    const u = (x / N) * T, v = (y / N) * T;
-    const over = (Math.floor(u) + Math.floor(v)) % 2 === 0;
-    const a = Math.sin((u % 1) * Math.PI), b = Math.sin((v % 1) * Math.PI);
-    return over ? a * 0.9 + b * 0.1 : b * 0.9 + a * 0.1;
-  };
-  const r = rng(77);
-  for (let y = 0; y < N; y++)
-    for (let x = 0; x < N; x++) {
-      const c = h(x, y);
-      const dx = h((x + 1) % N, y) - h((x + N - 1) % N, y);
-      const dy = h(x, (y + 1) % N) - h(x, (y + N - 1) % N);
-      const o = (y * N + x) * 4;
-      data[o] = Math.round(255 * (0.5 + (c - 0.5) * 0.16 + (r() - 0.5) * 0.06));
-      data[o + 1] = Math.round(255 * Math.min(1, Math.max(0, 0.5 - dy * 0.9)));
-      data[o + 2] = Math.round(255 * (0.5 + (0.5 - c) * 0.2));
-      data[o + 3] = Math.round(255 * Math.min(1, Math.max(0, 0.5 - dx * 0.9)));
-    }
-  const t = new RawTexture(data, N, N, Constants.TEXTUREFORMAT_RGBA, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
-  t.gammaSpace = false;
-  t.wrapU = Texture.WRAP_ADDRESSMODE;
-  t.wrapV = Texture.WRAP_ADDRESSMODE;
-  t.anisotropicFilteringLevel = 4;
-  // UV1 carries roughly one tile per 7 cm of surface; threads end up ~2 mm wide
-  t.uScale = 4;
-  t.vScale = 4;
-  return t;
-}
-
-export interface LookTemplate {
-  key: string;
-  /** merged clothing + gear of this look (disabled template; rigs clone it, sharing geometry) */
-  kit: Mesh;
-  palette: RawTexture;
-  skinTint: Color3;
-}
-
-// ------------------------------------------------------------------ quaternion helpers
-
-const TMPV = [Vector3.Zero(), Vector3.Zero(), Vector3.Zero(), Vector3.Zero()];
-const TMPQ = [Quaternion.Identity(), Quaternion.Identity(), Quaternion.Identity()];
-const IDQ = Quaternion.Identity();
-
-function fromTo(from: Vector3, to: Vector3, out: Quaternion): Quaternion {
-  const f = TMPV[0]!.copyFrom(from).normalize();
-  const t = TMPV[1]!.copyFrom(to).normalize();
-  const d = Vector3.Dot(f, t);
-  if (d < -0.99999) {
-    const axis = Math.abs(f.x) < 0.9 ? Vector3.Cross(f, Vector3.Right()) : Vector3.Cross(f, Vector3.Up());
-    return Quaternion.RotationAxisToRef(axis.normalize(), Math.PI, out);
-  }
-  const c = Vector3.Cross(f, t);
-  out.set(c.x, c.y, c.z, 1 + d);
-  return out.normalize();
-}
-
-/** Rotation taking +Z to `fwd` and +Y as close as possible to `up`. */
-function frame(fwd: Vector3, up: Vector3, out: Quaternion): Quaternion {
-  const q1 = fromTo(Vector3.Forward(), fwd, TMPQ[0]!);
-  const u1 = Vector3.Up().rotateByQuaternionToRef(q1, TMPV[2]!).clone();
-  const f = fwd.normalizeToNew();
-  const up2 = up.subtract(f.scale(Vector3.Dot(up, f)));
-  if (up2.lengthSquared() < 1e-8) return out.copyFrom(q1);
-  const q2 = fromTo(u1, up2, TMPQ[1]!);
-  return q2.multiplyToRef(q1, out);
-}
-
-const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const V = Vector3.Zero(), Q = Quaternion.Identity(), IDQ = Quaternion.Identity();
+const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 // ------------------------------------------------------------------ factory
 
-/** Locomotion clips and their natural ground speed (m/s) for playback-rate matching. */
-const LOCO = { idle: 'Idle_Loop', walk: 'Walk_Loop', jog: 'Jog_Fwd_Loop', sprint: 'Sprint_Loop', cidle: 'Crouch_Idle_Loop', cwalk: 'Crouch_Fwd_Loop', air: 'Jump_Loop' } as const;
-type LocoKey = keyof typeof LOCO;
-const LOCO_KEYS = Object.keys(LOCO) as LocoKey[];
-const NATURAL: Record<LocoKey, number> = { idle: 0, walk: 1.7, jog: 4.4, sprint: 7.0, cidle: 0, cwalk: 1.7, air: 0 };
-
 export class CharacterFactory {
-  private cache = new Map<string, LookTemplate>();
-  readonly src: SkinnedSource;
-  readonly detail: RawTexture;
-  /** meshes of every live rig (the menu's studio lights target only these) */
+  /** Meshes of every figure there is; the lights on the results shine on these alone. */
   readonly live = new Set<Mesh>();
-  readonly bone: Record<string, number> = {};
-  /** bones some clip translates (their position is written every frame) */
-  readonly posBones: number[] = [];
-  /** grip pose: local rotations of the finger bones (both hands) from the pistol idle clip */
-  readonly fingers: [number, Quaternion][] = [];
-  /** hand orientation relative to the weapon frame (armature space) */
-  readonly handCal: { R: Quaternion; L: Quaternion };
-  /** inverse of the left hand's (knuckle direction, palm normal) frame in hand-bone space */
-  readonly supportFrame: Quaternion;
-  /** the middle of what the closed hand holds, from the wrist, in hand-bone space */
-  readonly grasp: { R: Vector3; L: Vector3 };
-  readonly armLen: { a: number; b: number };
-  readonly clips: Record<LocoKey, SkinClip | null>;
-  /** debug: barrel direction measured in the calibration pose */
-  readonly calBarrel: Vector3;
 
   /** The weapons others carry: meshes only their copies are seen of. Asked for only after the first-person view has made its own of them. */
   get sources(): Mesh[] {
@@ -268,160 +107,85 @@ export class CharacterFactory {
     return c;
   }
 
-  constructor(private scene: Scene, private tpl: Templates) {
-    const src = tpl.skinned;
-    this.src = src;
-    this.detail = fabricDetail(scene);
-    src.names.forEach((n, i) => (this.bone[n] = i));
-    this.clips = {} as Record<LocoKey, SkinClip | null>;
-    for (const k of LOCO_KEYS) this.clips[k] = src.clips.get(LOCO[k]) ?? null;
-    for (let i = 0; i < src.names.length; i++) if ([...src.clips.values()].some((c) => c.pos[i])) this.posBones.push(i);
-    if (!this.posBones.includes(this.bone.pelvis!)) this.posBones.push(this.bone.pelvis!);
-    // calibration from the pistol idle pose: finger curl and hand-to-weapon frames
-    const n = src.names.length;
-    const L = src.restRot.map((q) => q.clone());
-    const P = src.restPos.map((p) => p.clone());
-    const pistol = src.clips.get('Pistol_Idle_Loop');
-    if (pistol) {
-      const acc = new Float32Array(n * 4), pa = new Float32Array(n * 3), pw = new Float32Array(n);
-      accumulateClip(src, pistol, 0, true, 1, acc, pa, pw);
-      for (let i = 0; i < n; i++) L[i]!.set(acc[i * 4]!, acc[i * 4 + 1]!, acc[i * 4 + 2]!, acc[i * 4 + 3]!).normalize();
-    }
-    const { W, WP } = fkStatic(src, L, P);
-    // right hand: the pistol grip of the idle clip (index finger straight along the frame)
-    for (let i = 0; i < n; i++) if (/^(index|middle|ring|pinky|thumb)_\d+_r$/.test(src.names[i]!)) this.fingers.push([i, L[i]!.clone()]);
-    // left hand: fingers curled around a handguard, built from the rest pose
-    for (const [i, q] of supportGrip(src, this.bone)) this.fingers.push([i, q]);
-    const b = this.bone;
-    // barrel direction: along the right index finger, which lies straight beside the trigger guard
-    const i1 = b.index_01_r, i3 = b.index_03_r ?? b.index_02_r;
-    this.calBarrel = i1 !== undefined && i3 !== undefined ? WP[i3]!.subtract(WP[i1]!).normalize() : new Vector3(0, 0, 1);
-    const cal = (side: 'l' | 'r'): Quaternion => {
-      const fwd = side === 'r' ? this.calBarrel : new Vector3(0, 0, 1);
-      const wf = frame(fwd, new Vector3(0, 1, 0), new Quaternion());
-      return Quaternion.Inverse(wf).multiply(W[b[`hand_${side}`]!]!);
-    };
-    this.handCal = { R: cal('r'), L: cal('l') };
-    // the joints of the curled fingers lie in a ring around whatever is in the hand
-    const held = (side: 'l' | 'r', at: { W: Quaternion[]; WP: Vector3[] }): Vector3 => {
-      const js = ['middle', 'ring'].flatMap((g) => [1, 2, 3].map((k) => b[`${g}_0${k}_${side}`])).filter((i): i is number => i !== undefined), c = Vector3.Zero();
-      for (const i of js) c.addInPlace(at.WP[i]!);
-      const h = b[`hand_${side}`]!;
-      return js.length ? c.scaleInPlace(1 / js.length).subtract(at.WP[h]!).applyRotationQuaternion(Quaternion.Inverse(at.W[h]!)) : c;
-    };
-    const closed = src.restRot.map((q) => q.clone());
-    for (const [i, q] of this.fingers) if (/_l$/.test(src.names[i]!)) closed[i] = q;
-    this.grasp = { R: held('r', { W, WP }), L: held('l', fkStatic(src, closed, src.restPos)) };
-    const rest = fkStatic(src, src.restRot, src.restPos);
-    const restW = rest.WP;
-    {
-      const h = b.hand_l!;
-      const along = restW[b.middle_01_l!]!.subtract(restW[h]!);
-      const across = restW[b.index_01_l!]!.subtract(restW[b.pinky_01_l!]!);
-      let palm = Vector3.Cross(along, across).normalize();
-      if (palm.y > 0) palm = palm.scale(-1);
-      const inv = Quaternion.Inverse(rest.W[h]!);
-      this.supportFrame = Quaternion.Inverse(frame(along.applyRotationQuaternion(inv), palm.applyRotationQuaternion(inv), new Quaternion()));
-    }
-    this.armLen = {
-      a: Vector3.Distance(restW[b.upperarm_r!]!, restW[b.lowerarm_r!]!),
-      b: Vector3.Distance(restW[b.lowerarm_r!]!, restW[b.hand_r!]!),
-    };
+  /** Whatever of everybody throws a shadow, and who hears of it when that changes (the sun's shadow map). */
+  readonly casters = new Set<AbstractMesh>();
+  onCasters: (add: AbstractMesh[], remove: AbstractMesh[]) => void = () => {};
+  cast(add: AbstractMesh[], remove: AbstractMesh[]): void {
+    for (const m of add) this.casters.add(m);
+    for (const m of remove) this.casters.delete(m);
+    if (add.length || remove.length) this.onCasters(add, remove);
+  }
+
+  constructor(private readonly scene: Scene, private readonly tpl: Templates, readonly people: People) {}
+
+  /** A figure of this person. While they are on their way somebody else stands in, of the same side if possible. */
+  figure(id: string, person: string): CharacterRig {
+    const b = this.people.get(person) ?? this.people.instead(person);
+    if (!b) throw new Error('There is nobody who could stand here.');
+    const rig = new CharacterRig(this.scene, this, this.tpl, id, b);
+    this.dress(rig, person);
+    return rig;
+  }
+
+  /** Makes a figure into this person, at once or as soon as they are there. */
+  dress(rig: CharacterRig, person: string): void {
+    if (rig.person === person) return;
+    rig.person = person;
+    const b = this.people.get(person);
+    if (b) return rig.wear(b);
+    void this.people.want(person).then((x) => rig.person === person && !rig.gone && rig.wear(x), () => {});
+  }
+
+  /** Lays everybody's hands on every weapon, before the match and not in the middle of it. */
+  learn(): void {
+    for (const b of this.people.all) for (const t of this.tpl.weapons.values()) if (WEAPONS[t.id]) holdOf(b, t);
   }
 
   sourceMeshes(): Mesh[] {
     return [...this.live];
   }
-
-  get(factionId: string, lookRaw: number): LookTemplate {
-    const look = ((lookRaw % LOOKS_PER_FACTION) + LOOKS_PER_FACTION) % LOOKS_PER_FACTION;
-    const key = `${factionId}:${look}`;
-    const hit = this.cache.get(key);
-    if (hit) return hit;
-    const f = FACTIONS[factionId] ?? FACTIONS.pmpd!;
-    const variants = lookVariants(f, look);
-    const colors = slotColors(f, look);
-    const data = new Uint8Array(PAL_W * 4);
-    PAL_SLOTS.forEach((slot, i) => {
-      const c = worn(colors[slot] ?? '#808080');
-      data.set([Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255), 255], i * 4);
-    });
-    const palette = new RawTexture(data, PAL_W, 1, Constants.TEXTUREFORMAT_RGBA, this.scene, false, false, Texture.NEAREST_SAMPLINGMODE);
-    palette.coordinatesIndex = 1;
-    palette.gammaSpace = true; // faction colours are sRGB hex values
-    palette.wrapU = Texture.CLAMP_ADDRESSMODE;
-    palette.wrapV = Texture.CLAMP_ADDRESSMODE;
-    const names = ['kit_base', ...[...this.src.meshes.keys()].filter((n) => n.startsWith('v_') && variants.has(n.slice(2).replace(/_[LR]$/, '')))];
-    const parts = names.map((n) => this.src.meshes.get(n)).filter((m): m is Mesh => !!m);
-    const vds = parts.map((m) => VertexData.ExtractFromMesh(m, true, true));
-    const vd = vds[0]!;
-    if (vds.length > 1) vd.merge(vds.slice(1), true);
-    const kit = new Mesh(`kit_${key}`, this.scene);
-    vd.applyToMesh(kit, false);
-    kit.setEnabled(false);
-    kit.isPickable = false;
-    // skin tone: mostly a brightness change of the (already warm) texture, plus a little of the hue
-    const tone = Color3.FromHexString(colors.skin!).toLinearSpace();
-    const lum = (c: Color3) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
-    const kl = lum(tone) / lum(SKIN_REF);
-    const k = (a: number, ref: number) => Math.min(1.35, Math.max(0.12, kl * Math.pow(a / ref / kl, 0.35)));
-    const lt: LookTemplate = { key, kit, palette, skinTint: new Color3(k(tone.r, SKIN_REF.r), k(tone.g, SKIN_REF.g), k(tone.b, SKIN_REF.b)) };
-    this.cache.set(key, lt);
-    return lt;
-  }
-}
-
-/** Left-hand finger curl (local rotations) for a support grip, from the rest pose. */
-function supportGrip(src: SkinnedSource, bone: Record<string, number>): [number, Quaternion][] {
-  const L = src.restRot.map((q) => q.clone());
-  const P = src.restPos;
-  let { W, WP } = fkStatic(src, L, P);
-  const hand = bone.hand_l!;
-  // palm normal: the hand's "down" side in the rest pose (fingers -> palm across the knuckles)
-  const across = WP[bone.index_01_l!]!.subtract(WP[bone.pinky_01_l!]!);
-  const along = WP[bone.middle_01_l!]!.subtract(WP[hand]!);
-  let palm = Vector3.Cross(along, across).normalize();
-  if (palm.y > 0) palm = palm.scale(-1); // rest pose is a T-pose with the palms facing down
-  const out: [number, Quaternion][] = [];
-  const curl: Record<string, number[]> = { index: [0.75, 1.1, 0.7], middle: [0.85, 1.15, 0.7], ring: [0.9, 1.15, 0.7], pinky: [0.95, 1.1, 0.7], thumb: [0.35, 0.45, 0.4] };
-  for (const [finger, angles] of Object.entries(curl)) {
-    for (let k = 0; k < 3; k++) {
-      const i = bone[`${finger}_0${k + 1}_l`];
-      if (i === undefined) continue;
-      const child = bone[`${finger}_0${k + 2}_l`];
-      const dir = child !== undefined ? WP[child]!.subtract(WP[i]!) : WP[i]!.subtract(WP[src.parent[i]!]!);
-      // thumbs curl across the palm, the other fingers into it
-      const towards = finger === 'thumb' ? palm.add(along.normalizeToNew().scale(0.6)) : palm;
-      const axis = Vector3.Cross(dir, towards).normalize();
-      const d = Quaternion.RotationAxis(axis, angles[k]!);
-      const p = src.parent[i]!;
-      L[i] = Quaternion.Inverse(W[p]!).multiply(d.multiply(W[i]!));
-      ({ W, WP } = fkStatic(src, L, P));
-      out.push([i, L[i]!.clone()]);
-    }
-  }
-  return out;
-}
-
-function fkStatic(src: SkinnedSource, L: Quaternion[], P: Vector3[]): { W: Quaternion[]; WP: Vector3[] } {
-  const W: Quaternion[] = [], WP: Vector3[] = [];
-  for (let i = 0; i < L.length; i++) {
-    const p = src.parent[i]!;
-    if (p < 0) {
-      W.push(L[i]!.clone());
-      WP.push(P[i]!.clone());
-    } else {
-      W.push(W[p]!.multiply(L[i]!));
-      WP.push(WP[p]!.add(P[i]!.applyRotationQuaternion(W[p]!)));
-    }
-  }
-  return { W, WP };
 }
 
 // ---------------------------------------------------------------- rig
 
 /** What of a weapon is fixed to it, as others see it. The magazine moves by itself. */
 const carried = (t: WeaponTemplate) => [...t.body, ...t.barrel, ...t.bolt, ...t.trigger, ...t.charge, ...t.tip, ...t.irons];
+
+/** From the end of the stock to the grip (m), less what of it is in the shoulder. */
+const stocks = new WeakMap<WeaponTemplate, number>();
+function stockOf(t: WeaponTemplate): number {
+  let d = stocks.get(t);
+  if (d === undefined) {
+    let end = 0;
+    for (const { mesh } of t.far.length ? t.far : carried(t)) (mesh.getVerticesData('position') ?? []).forEach((v, i) => i % 3 === 2 && (end = Math.min(end, v)));
+    stocks.set(t, (d = Math.max(0.24, Math.min(0.34, (t.points.grip_R?.z ?? 0) - end + 0.02))));
+  }
+  return d;
+}
+
+/** What the two hands find where a weapon is to be held. */
+const bars = new WeakMap<WeaponTemplate, { l: Bar; r: Bar }>();
+export function barsOf(t: WeaponTemplate): { l: Bar; r: Bar } {
+  let b = bars.get(t);
+  if (!b) {
+    const { grip_L: L = Vector3.Zero(), grip_R: R = Vector3.Zero() } = t.points;
+    // hands are measured on models as they were made: those have their left where the game has its right
+    const shapes = (t.far.length ? t.far : carried(t)).map(({ mesh }) => ({ positions: Float32Array.from(mesh.getVerticesData('position') ?? [], (v, i) => (i % 3 ? v : -v)), indices: mesh.getIndices() ?? [] }));
+    const r = pistolGrip(t.id, R, shapes);
+    bars.set(t, (b = { l: WEAPONS[t.id]?.class === 'PISTOL' ? otherHand(r) : handguard(L.z, shapes, L.y), r }));
+  }
+  return b;
+}
+
+/** This body's hands on this weapon. */
+export function holdOf(b: Body, t: WeaponTemplate): { l: Held; r: Held } {
+  let h = b.holds.get(t.id);
+  if (!h) {
+    const joints = { bone: b.bone, parent: b.parent, ...b.still }, { l, r } = barsOf(t);
+    b.holds.set(t.id, (h = { l: closeOn(joints, l), r: closeOn(joints, r) }));
+  }
+  return h;
+}
 
 export interface RigState {
   pos: Vector3;
@@ -444,6 +208,8 @@ export interface RigState {
   carry?: number;
   /** Which way the body faces, where somebody else turns the figure (it does not step round by itself then). */
   body?: number;
+  /** What the eyes rest on; without it they look where the head does. */
+  look?: Vector3;
 }
 
 interface RagdollPart {
@@ -455,26 +221,39 @@ interface RagdollPart {
   w0: Quaternion;
 }
 
+/** Seconds a blink takes, how far a lid turns, and how far a head tilts to the stock. */
+const BLINK = 0.17, LID = 0.5;
 const SPINE = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'];
 const SPINE_YAW = [0.22, 0.24, 0.3, 0.1, 0.14];
-const SPINE_PITCH = [0.12, 0.18, 0.3, 0.16, 0.24];
+/** Who looks up or down does it mostly with the neck, the weapon follows; lying down it is the chest that arches. */
+const SPINE_PITCH = [0.07, 0.1, 0.17, 0.3, 0.36], SPINE_ARCH = [0.12, 0.18, 0.3, 0.16, 0.24];
+/**
+ * How somebody stands behind a long weapon (radians): half turned away with the left shoulder in front, the back a little bent;
+ * aiming, the head comes forward and over to the stock until the eye is behind the sight.
+ */
+const BLADE = 0.42, BLADE_PISTOL = 0.2, BEND = [0.08, 0.07, 0.05], CHEEK = { neck: 0.2, head: 0.07, ahead: 0.46, back: -0.36, shoulder: 0.24 };
 
 export class CharacterRig {
+  /** Who this is to be (people.ts); until they are there somebody else stands in. */
+  person = '';
+  gone = false;
   private holdK = 0;
   private lastHold: HoldState | null = null;
   private heldNode: TransformNode;
   private held: Mesh[] = [];
   private heldItem = '';
   readonly root: TransformNode;
-  /** glTF root (handedness flip) and armature node; meshes hang from the last one */
+  /** Whose body it wears, and what that brings along: nodes that turn the model into the engine's hand, joints, meshes and materials. */
+  private b!: Body;
   private chain: TransformNode[] = [];
-  private arm: TransformNode;
-  private skeleton: Skeleton;
-  private bones: Bone[];
-  private body: Mesh;
-  private kit: Mesh | null = null;
-  private skinMat: PBRMaterial;
-  private kitMat: PBRMaterial;
+  private arm!: TransformNode;
+  private skeleton!: Skeleton;
+  private bones!: Bone[];
+  private near: { mesh: Mesh; part: Body['near'][number]['part'] }[] = [];
+  private far!: Mesh;
+  private mats: PBRMaterial[] = [];
+  /** Called whenever it has put on another body. */
+  onWear: () => void = () => {};
   private weaponRoot: TransformNode;
   /** The weapon in all its parts, and the same in one piece with few triangles. */
   private weaponNear: InstancedMesh[] = [];
@@ -486,24 +265,31 @@ export class CharacterRig {
   readonly color = new Color4(1, 1, 1, 1);
   hitFlash = 0;
   visible = true;
-  private lastTpl: LookTemplate | null = null;
-  private skinTint = new Color3(1, 1, 1);
+  /** It throws a shadow, also while nobody sees the figure itself (one's own body). */
+  shade = true;
 
-  // pose, armature space
-  private n: number;
-  private L: Quaternion[];
-  private P: Vector3[];
-  private W: Quaternion[];
-  private WP: Vector3[];
-  private acc: Float32Array;
-  private accP: Float32Array;
-  private accW: Float32Array;
+  // pose, in the frame of the model
+  private n = 0;
+  private L: Quaternion[] = [];
+  private P: Vector3[] = [];
+  private W: Quaternion[] = [];
+  private WP: Vector3[] = [];
+  private acc = new Float32Array(0);
+  private accP = new Float32Array(3);
   private armWorld = new Matrix();
   private armInv = new Matrix();
 
   // locomotion
-  private w: Record<LocoKey, number> = { idle: 1, walk: 0, jog: 0, sprint: 0, cidle: 0, cwalk: 0, air: 0 };
+  private w: Record<Loop | Still, number> = { idle: 1, ready: 0, cidle: 0, slide: 0, prone: 0, air: 0, walk: 0, jog: 0, run: 0, cwalk: 0 };
+  /** How far through the two steps of the gait (0..1), and the seconds of everybody's own breathing. */
   private phase = 0;
+  private clock: number;
+  private sprintW = 0;
+  /** How far the figure has gone into the stance behind a weapon, and whether the feet are on their way round. */
+  private bladeW = 0;
+  private stepping = true;
+  /** Seconds until the next blink; below zero the lids are on their way. */
+  private blink = 2;
   private dir = 1;
   private bodyYaw = 0;
   private yawInit = false;
@@ -512,6 +298,8 @@ export class CharacterRig {
   private proneW = 0;
   /** last frame's head position relative to the root, in the body frame (x right, z forward) */
   private headOff = new Vector3();
+  /** how far the hips are shifted (right, up, ahead of the aim) to keep the head in its place */
+  private readonly lean = new Vector3();
   private crawlPhase = 0;
   /** melee strike (remote players), counts down from 1 */
   private strikeT = 0;
@@ -519,71 +307,84 @@ export class CharacterRig {
   private deathW = 0;
   private ragdoll: RagdollPart[] | null = null;
   private ragdollConstraints: BallAndSocketConstraint[] = [];
+  /** the body that arrived in the middle of a fall */
+  private later: Body | null = null;
 
-  constructor(private scene: Scene, private factory: CharacterFactory, private tpl: Templates, readonly id: string) {
-    const src = factory.src;
+  constructor(private scene: Scene, private factory: CharacterFactory, private tpl: Templates, readonly id: string, body: Body) {
     this.root = new TransformNode('rig_' + id, scene);
     this.heldNode = new TransformNode(`${id}_held`, scene);
+    this.weaponRoot = new TransformNode(`${id}_weapon`, scene);
+    this.weaponRoot.rotationQuaternion = Quaternion.Identity();
+    this.clock = (hashString(id) % 997) / 40;
+    this.blink = 1 + (hashString(id) % 31) / 10;
+    this.person = body.key;
+    this.wear(body);
+  }
+
+  /** Puts on somebody's body. Whoever is falling stays who they are until they are up again. */
+  wear(b: Body): void {
+    this.later = this.ragdoll ? b : null;
+    if (b === this.b || this.ragdoll) return;
+    const { scene, id } = this, old = this.b ? { mats: this.mats, meshes: this.meshes, far: this.far, skeleton: this.skeleton, chain: this.chain, body: this.b } : null;
+    this.b = b;
+    this.factory.people.shown(b, 1);
     let parent: TransformNode = this.root;
-    for (const t of src.chain) {
-      const nd = new TransformNode(`${id}_gl${this.chain.length}`, scene);
+    this.chain = b.chain.map((t, i) => {
+      const nd = new TransformNode(`${id}_gl${i}`, scene);
       nd.position.copyFrom(t.pos);
       nd.rotationQuaternion = t.rot.clone();
       nd.scaling.copyFrom(t.scale);
       nd.parent = parent;
-      this.chain.push(nd);
-      parent = nd;
-    }
+      return (parent = nd);
+    });
     this.arm = parent;
-    this.skeleton = src.skeleton.clone(`sk_${id}`, `sk_${id}`);
+    this.skeleton = b.skeleton.clone(`sk_${id}`, `sk_${id}`);
     this.bones = this.skeleton.bones;
-    for (const b of this.bones) b.linkTransformNode(null);
-    this.n = src.names.length;
-    this.L = src.restRot.map((q) => q.clone());
-    this.P = src.restPos.map((p) => p.clone());
+    for (const x of this.bones) x.linkTransformNode(null);
+    this.n = b.names.length;
+    this.L = b.restRot.map((q) => q.clone());
+    this.P = b.restPos.map((p) => p.clone());
     this.W = this.L.map((q) => q.clone());
     this.WP = this.P.map((p) => p.clone());
     this.acc = new Float32Array(this.n * 4);
-    this.accP = new Float32Array(this.n * 3);
-    this.accW = new Float32Array(this.n);
-    this.bones.forEach((b, i) => {
-      b.position = this.P[i]!;
-      b.rotationQuaternion = this.L[i]!;
+    this.bones.forEach((x, i) => {
+      x.position = this.P[i]!;
+      x.rotationQuaternion = this.L[i]!;
     });
     this.fk();
-
-    [this.skinMat, this.kitMat] = unseen(scene, () => {
-      const skin = (src.skinMat && copyMaterial(src.skinMat, `skin_${id}`)) ?? new PBRMaterial(`skin_${id}`, scene), kit = new PBRMaterial(`kit_${id}`, scene);
-      skin.metallic = kit.metallic = 0;
-      skin.roughness = 0.6;
-      kit.roughness = 0.82;
-      kit.detailMap.texture = factory.detail;
-      kit.detailMap.isEnabled = true;
-      kit.detailMap.diffuseBlendLevel = 0.35;
-      kit.detailMap.bumpLevel = 0.45;
-      kit.detailMap.roughnessBlendLevel = 0.3;
-      for (const m of [skin, kit]) {
-        m.usePhysicalLightFalloff = false;
-        limitLights(m, 4);
-        // an opponent in the darkest corner is still a shape one can see
-        const w = worldPlugin(m);
-        if (w) w.lift = 1.9;
-      }
-      return [skin, kit];
-    });
-
-    this.body = this.attach(src.meshes.get('body')!, `${id}_body`, this.skinMat);
-    this.weaponRoot = new TransformNode(`${id}_weapon`, scene);
-    this.weaponRoot.rotationQuaternion = Quaternion.Identity();
+    this.mats = unseen(scene, () => b.materials.map((src) => {
+      const m = copyMaterial(src, `${src.name}_${id}`);
+      m.usePhysicalLightFalloff = false;
+      limitLights(m, 4);
+      // an opponent in the darkest corner is still a shape one can see
+      const w = worldPlugin(m);
+      if (w) w.lift = 1.9;
+      return m;
+    }));
+    const mat = (m: Mesh) => this.mats[b.materials.indexOf(m.material as PBRMaterial)]!;
+    this.near = b.near.map(({ mesh, part }) => ({ mesh: this.attach(mesh, `${id}_${part}`, mat(mesh)), part }));
+    this.far = this.attach(b.far, `${id}_far`, mat(b.far));
+    // only now: what both have in common stays on the graphics card
+    if (old) {
+      this.factory.cast([this.far], [old.far]);
+      for (const m of old.meshes) this.factory.live.delete(m), m.dispose();
+      for (const m of old.mats) m.dispose(false, false);
+      old.skeleton.dispose();
+      old.chain[0]?.dispose();
+      this.factory.people.shown(old.body, -1);
+    } else this.factory.cast([this.far], []);
+    this.show();
+    this.onWear();
   }
 
-  private attach(tplMesh: Mesh, name: string, mat: PBRMaterial): Mesh {
-    const m = tplMesh.clone(name, this.arm, true);
-    m.setEnabled(true);
+  private get meshes(): Mesh[] {
+    return [...this.near.map((x) => x.mesh), this.far];
+  }
+
+  private attach(from: Mesh, name: string, mat: PBRMaterial): Mesh {
+    const m = from.clone(name, this.arm, true);
     m.skeleton = this.skeleton;
     m.material = mat;
-    // same winding convention as the glTF loader gives the body (the merged kit is built in code)
-    m.sideOrientation = this.factory.src.meshes.get('body')!.sideOrientation;
     m.isPickable = false;
     m.receiveShadows = true;
     m.position.setAll(0);
@@ -598,24 +399,11 @@ export class CharacterRig {
     return m;
   }
 
-  setLook(factionId: string, look: number): void {
-    const lt = this.factory.get(factionId, look);
-    if (lt === this.lastTpl) return;
-    this.lastTpl = lt;
-    if (this.kit) {
-      this.factory.live.delete(this.kit);
-      this.kit.dispose();
-    }
-    this.kitMat.albedoTexture = lt.palette;
-    this.skinTint.copyFrom(lt.skinTint);
-    this.kit = this.attach(lt.kit, `${this.id}_kit`, this.kitMat);
-    this.kit.setEnabled(this.visible);
-  }
-
   /** What it carries, and in which camo. */
   setWeapon(id: string, paint: Paint | null = null): void {
     if (this.weapon?.id === id && this.paint === paint) return;
     this.paint = paint;
+    this.factory.cast([], this.weaponFar);
     for (const p of this.weaponParts) p.dispose();
     this.magNode?.dispose();
     this.weaponNear = [];
@@ -635,20 +423,31 @@ export class CharacterRig {
     for (const part of carried(t)) add(part, this.weaponRoot);
     for (const part of t.mag) add(part, this.magNode);
     for (const part of t.far) add(part, this.weaponRoot, this.weaponFar);
-    this.showWeapon();
+    this.factory.cast(this.weaponFar, []);
+    this.show();
   }
 
   private get weaponParts(): InstancedMesh[] {
     return [...this.weaponNear, ...this.weaponFar];
   }
 
-  private showWeapon(): void {
-    const on = this.weaponShown(), far = this.afar && this.weaponFar.length > 0;
-    for (const p of this.weaponNear) p.setEnabled(on && !far);
-    for (const p of this.weaponFar) p.setEnabled(on && far);
+  /**
+   * What is drawn: near or far, and the weapon only in living hands. What throws the shadow is always there; while it is not to
+   * be seen itself no camera draws it (a shadow map draws its own list and does not ask).
+   */
+  private show(): void {
+    const v = this.visible, far = this.afar, armed = this.weaponShown(), farGun = far && this.weaponFar.length > 0;
+    for (const { mesh, part } of this.near) mesh.setEnabled(v && (!far || part !== 'body'));
+    const thrown = (m: AbstractMesh, there: boolean, seen: boolean) => {
+      m.setEnabled(there && (seen || this.shade));
+      m.layerMask = seen ? 0x0fffffff : 0;
+    };
+    thrown(this.far, v || this.shade, v && far);
+    for (const p of this.weaponNear) p.setEnabled(v && armed && !farGun);
+    for (const p of this.weaponFar) thrown(p, armed, v && farGun);
   }
 
-  /** Where the weapon is no longer than a finger on the picture, few triangles do. What a scope brings near counts as near. */
+  /** Where a figure is no taller than a hand on the picture, few triangles do. What a scope brings near counts as near. */
   private judgeDistance(): void {
     const cam = this.scene.activeCamera, e = this.scene.getEngine();
     if (!cam) return;
@@ -666,16 +465,16 @@ export class CharacterRig {
   private gunLight = new Float32Array(8);
 
   private weaponShown(): boolean {
-    return this.visible && !this.ragdoll && this.deathW < 0.3;
+    return (this.visible || this.shade) && !this.ragdoll && this.deathW < 0.3;
   }
 
-  setVisible(v: boolean): void {
-    if (v === this.visible) return;
+  /** Whether it can be seen, and whether it throws a shadow (where there is a sun's shadow map). */
+  setVisible(v: boolean, shade = v): void {
+    if (v === this.visible && shade === this.shade) return;
     this.visible = v;
+    this.shade = shade;
     if (!v) this.heldNode.setEnabled(false);
-    this.body.setEnabled(v);
-    this.kit?.setEnabled(v);
-    this.showWeapon();
+    this.show();
   }
 
   /** Light probe tint (from map lights) plus hit flash. */
@@ -685,20 +484,24 @@ export class CharacterRig {
     this.color.r = k(probe.r) + f * 1.6;
     this.color.g = k(probe.g) + f * 0.4;
     this.color.b = k(probe.b) + f * 0.3;
-    this.kitMat.albedoColor.set(k(probe.r), k(probe.g), k(probe.b));
-    this.skinMat.albedoColor.set(k(probe.r) * this.skinTint.r, k(probe.g) * this.skinTint.g, k(probe.b) * this.skinTint.b);
-    this.kitMat.emissiveColor.set(f * 0.55, f * 0.08, f * 0.05);
-    this.skinMat.emissiveColor.copyFrom(this.kitMat.emissiveColor);
+    for (const m of this.mats) {
+      m.albedoColor.set(k(probe.r), k(probe.g), k(probe.b));
+      m.emissiveColor.set(f * 0.55, f * 0.08, f * 0.05);
+    }
     this.lightGun();
   }
 
   /** Everything that is drawn of this figure. */
   get parts(): AbstractMesh[] {
-    return [this.body, ...(this.kit ? [this.kit] : []), ...this.weaponParts, ...this.held];
+    return [...this.meshes, ...this.weaponParts, ...this.held];
   }
-  /** What it wears and its skin, for a place with a light of its own. */
+  /** The body that throws the shadow. */
+  get caster(): Mesh {
+    return this.far;
+  }
+  /** Skin, clothes, hair and glasses, for a place with a light of its own. */
   get materials(): PBRMaterial[] {
-    return [this.skinMat, this.kitMat];
+    return this.mats;
   }
 
   get headPos(): Vector3 {
@@ -707,16 +510,16 @@ export class CharacterRig {
 
   /** World position of a bone's head (after the last update). */
   boneWorld(name: string): Vector3 {
-    const i = this.factory.bone[name] ?? 0;
+    const i = this.b.bone[name] ?? 0;
     return Vector3.TransformCoordinates(this.WP[i]!, this.armWorld);
   }
 
   // ------------------------------------------------------------ pose helpers
 
   private fk(from = 0): void {
-    const par = this.factory.src.parent;
+    const par = this.b.parent;
     const L = this.L, P = this.P, W = this.W, WP = this.WP;
-    const t = TMPV[3]!;
+    const t = V;
     for (let i = from; i < this.n; i++) {
       const p = par[i]!;
       if (p < 0) {
@@ -736,9 +539,9 @@ export class CharacterRig {
   }
 
   private setWorldRot(i: number, target: Quaternion): void {
-    const p = this.factory.src.parent[i]!;
-    Quaternion.InverseToRef(p < 0 ? IDQ : this.W[p]!, TMPQ[2]!);
-    TMPQ[2]!.multiplyToRef(target, this.L[i]!);
+    const p = this.b.parent[i]!;
+    Quaternion.InverseToRef(p < 0 ? IDQ : this.W[p]!, Q);
+    Q.multiplyToRef(target, this.L[i]!);
     this.L[i]!.normalize();
     this.fk(i);
   }
@@ -760,54 +563,43 @@ export class CharacterRig {
 
   private writeBones(): void {
     for (let i = 0; i < this.n; i++) this.bones[i]!.rotationQuaternion = this.L[i]!;
-    for (const i of this.factory.posBones) this.bones[i]!.position = this.P[i]!;
+    const p = this.b.bone.pelvis!;
+    this.bones[p]!.position = this.P[p]!;
   }
 
-  private sampleBase(dt: number, speed: number): void {
-    const f = this.factory;
-    const n = this.n;
-    this.acc.fill(0);
-    this.accP.fill(0);
-    this.accW.fill(0);
-    // a faint rest pose seeds the hemisphere reference for blending
-    const rest = f.src.restRot;
-    for (let i = 0; i < n; i++) {
-      const q = rest[i]!;
-      const o = i * 4;
-      this.acc[o] = q.x * 1e-4;
-      this.acc[o + 1] = q.y * 1e-4;
-      this.acc[o + 2] = q.z * 1e-4;
-      this.acc[o + 3] = q.w * 1e-4;
+  /** The pose of the movements somebody makes at the moment, each as much as it counts. */
+  private blend(dt: number, speed: number): void {
+    const { rest, bone, build: { moves } } = this.b, { acc, accP, w } = this;
+    // a trace of the resting pose decides which of its two signs a turn is counted with
+    for (let i = 0; i < acc.length; i++) acc[i] = rest[i]! * 1e-4;
+    accP.fill(0);
+    // the loops of the gait share one clock, which runs as fast as the ground under the feet asks for
+    let dur = 0, natural = 0, going = 0, all = 0;
+    for (const k of LOOPS) {
+      dur += w[k] * moves[k].dur;
+      natural += w[k] * moves[k].speed;
+      going += w[k];
     }
-    // loops share one normalised phase, advanced at a rate matched to the ground speed
-    let durW = 0, natW = 0, movW = 0;
-    for (const k of ['walk', 'jog', 'sprint', 'cwalk'] as const) {
-      const c = f.clips[k];
-      if (!c) continue;
-      durW += this.w[k] * c.dur;
-      natW += this.w[k] * NATURAL[k];
-      movW += this.w[k];
+    if (going > 0.01) {
+      this.phase += (this.dir * dt * clamp((speed * going) / Math.max(0.3, natural), 0.45, 1.75) * going) / Math.max(0.1, dur);
+      this.phase -= Math.floor(this.phase);
     }
-    if (movW > 0.01) {
-      const rate = Math.min(1.8, Math.max(0.55, speed / Math.max(0.5, natW / movW)));
-      this.phase += (this.dir * dt * rate) / Math.max(0.2, durW / movW);
-    } else this.phase += dt / 2.0;
-    this.phase -= Math.floor(this.phase);
-    for (const k of LOCO_KEYS) {
-      const wk = this.w[k] * (1 - this.deathW);
-      const c = f.clips[k];
-      if (wk < 0.005 || !c) continue;
-      accumulateClip(f.src, c, this.phase * c.dur, true, wk, this.acc, this.accP, this.accW);
-    }
-    const death = f.src.clips.get('Death01');
-    if (this.deathW > 0.005 && death) accumulateClip(f.src, death, this.deathT, false, this.deathW, this.acc, this.accP, this.accW);
-    for (let i = 0; i < n; i++) {
-      const o = i * 4;
-      this.L[i]!.set(this.acc[o]!, this.acc[o + 1]!, this.acc[o + 2]!, this.acc[o + 3]!).normalize();
-      const pw = this.accW[i]!;
-      if (pw > 0.001) this.P[i]!.set(this.accP[i * 3]! / pw, this.accP[i * 3 + 1]! / pw, this.accP[i * 3 + 2]! / pw);
-      else this.P[i]!.copyFrom(f.src.restPos[i]!);
-    }
+    this.clock += dt;
+    const add = (k: keyof typeof moves, at: number, loop: boolean, x: number) => {
+      if (x < 0.005) return;
+      addMove(moves[k], at, loop, x, rest, acc, accP);
+      all += x;
+    };
+    for (const k of LOOPS) add(k, this.phase, true, w[k] * (1 - this.deathW));
+    for (const k of STILLS) add(k, this.clock / moves[k].dur, true, w[k] * (1 - this.deathW));
+    add('death', this.deathT / moves.death.dur, false, this.deathW);
+    for (let i = 0, o = 0; i < this.n; i++, o += 4) this.L[i]!.set(acc[o]!, acc[o + 1]!, acc[o + 2]!, acc[o + 3]!).normalize();
+    this.P[bone.pelvis!]!.set(accP[0]! / all, accP[1]! / all, accP[2]! / all);
+  }
+
+  /** How far hips and feet are turned away from what is aimed at. */
+  private get bladed(): number {
+    return this.weapon && WEAPONS[this.weapon.id]?.class === 'PISTOL' ? BLADE_PISTOL : BLADE;
   }
 
   /** Plays a melee strike (rifle-butt thrust) on this rig. */
@@ -826,12 +618,12 @@ export class CharacterRig {
       this.followRagdoll();
       return;
     }
-    const B = this.factory.bone;
     const speed = Math.hypot(s.vel.x, s.vel.z);
     const prone = s.alive && s.stance === 3;
     this.proneW += ((prone ? 1 : 0) - this.proneW) * Math.min(1, dt * 7);
     if (this.proneW < 0.002) this.proneW = 0;
-    const moving = s.alive && s.onGround && speed > 0.35 && s.stance !== 2 && !prone;
+    this.bladeW += ((s.alive && !prone && s.stance !== 2 && !s.sprinting && this.weapon ? 1 - (s.carry ?? 0) : 0) - this.bladeW) * Math.min(1, dt * 7);
+    const sliding = s.stance === 2 && speed > 1, moving = s.alive && s.onGround && speed > 0.35 && !prone && (s.stance !== 2 || sliding);
     if (!this.yawInit) {
       this.bodyYaw = s.yaw;
       this.yawInit = true;
@@ -841,14 +633,23 @@ export class CharacterRig {
     let legOffset = 0;
     if (moving) {
       const rel = wrapA(Math.atan2(s.vel.x, s.vel.z) - s.yaw);
-      const back = Math.abs(rel) > ((this.dir < 0 ? 90 : 112) * Math.PI) / 180;
+      const back = !sliding && Math.abs(rel) > ((this.dir < 0 ? 90 : 112) * Math.PI) / 180;
       this.dir = back ? -1 : 1;
       legOffset = Math.max(-1.25, Math.min(1.25, back ? wrapA(rel - Math.PI) : rel));
-    } else if (s.alive) this.dir = 1;
+    } else if (s.alive) {
+      this.dir = 1;
+      // behind a weapon the left foot is in front
+      if (!prone) legOffset = this.bladeW * this.bladed;
+    }
     const dy = wrapA(s.yaw + legOffset - this.bodyYaw);
     // lying down the whole body turns with the aim (there are no legs to step around with)
-    if (s.alive && (moving || prone || Math.abs(dy) > 0.75)) this.bodyYaw += dy * Math.min(1, dt * (moving ? 9 : prone ? 5 : 6));
-    if (s.body !== undefined) this.bodyYaw = s.body;
+    if (s.alive && (moving || prone)) this.bodyYaw += dy * Math.min(1, dt * (moving ? 9 : 5));
+    // somebody who stands turns the back first; from a certain angle on, and after every stop, the feet follow in small steps
+    if (moving) this.stepping = true;
+    else if (!s.alive || prone || !s.onGround || s.stance || s.body !== undefined || Math.abs(dy) < 0.03) this.stepping = false;
+    else if (Math.abs(dy) > 0.6) this.stepping = true;
+    if (s.alive && !moving && !prone && (this.stepping || s.stance)) this.bodyYaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * (1 + 5 * Math.abs(dy)));
+    if (s.body !== undefined) this.bodyYaw = s.body + this.bladeW * this.bladed;
     this.root.rotationQuaternion = null;
     // prone: the body pitches forward about its right axis to lie on its front; the root then slides
     // so the head stays where the prone hitbox has it (just ahead of the player position) and the
@@ -864,30 +665,33 @@ export class CharacterRig {
       this.root.position.y += 0.13 * pw;
     }
 
-    // ---- clip weights
-    const tgt: Record<LocoKey, number> = { idle: 0, walk: 0, jog: 0, sprint: 0, cidle: 0, cwalk: 0, air: 0 };
-    if (!s.onGround && !s.mantle && !prone) tgt.air = 1;
-    else if (prone) tgt.idle = 1; // straight legs, the body tilt does the rest
-    else if (s.stance === 1 || s.stance === 2) {
-      const k = s.stance === 2 ? 0 : Math.min(1, speed / 1.2);
-      tgt.cidle = 1 - k;
-      tgt.cwalk = k;
-    } else if (s.sprinting && speed > 3) tgt.sprint = 1;
-    else if (speed < 0.35) tgt.idle = 1;
-    else if (speed < 2.2) {
-      tgt.walk = Math.min(1, ((speed - 0.35) / 1.85) * 2.5);
-      tgt.idle = 1 - tgt.walk;
-    } else {
-      tgt.jog = Math.min(1, (speed - 2.2) / 2.2);
-      tgt.walk = 1 - tgt.jog;
+    // ---- how much of each movement
+    const m = this.b.build.moves, tgt: Record<Loop | Still, number> = { idle: 0, ready: 0, cidle: 0, slide: 0, prone: 0, air: 0, walk: 0, jog: 0, run: 0, cwalk: 0 };
+    if (prone) tgt.prone = 1;
+    else if (!s.onGround && !s.mantle) tgt.air = 1;
+    else if (s.stance === 2) tgt.slide = 1;
+    else if (s.stance === 1) tgt.cidle = 1 - (tgt.cwalk = clamp((speed - 0.2) / 1, 0, 1));
+    else {
+      // from one gait to the next faster one
+      const steps = [['idle', 0.3], ['walk', 1.2], ['walk', m.walk.speed], ['jog', m.jog.speed], ['run', m.run.speed]] as const;
+      const i = steps.findIndex(([, v]) => speed < v);
+      if (i < 0) tgt.run = 1;
+      else if (i === 0) tgt.idle = 1;
+      else {
+        const [a, va] = steps[i - 1]!, [b, vb] = steps[i]!, k = (speed - va) / (vb - va);
+        tgt[a] += 1 - k;
+        tgt[b] += k;
+      }
     }
+    if (this.stepping && tgt.idle > 0.9) (tgt.walk = 0.45), (tgt.idle = 0.55);
+    // whoever holds a weapon ready does not stand about
+    tgt.ready = tgt.idle * this.bladeW;
+    tgt.idle -= tgt.ready;
     const rate = Math.min(1, dt * 10);
     let sum = 0;
-    for (const k of LOCO_KEYS) {
-      this.w[k] += (tgt[k] - this.w[k]) * rate;
-      sum += this.w[k];
-    }
-    for (const k of LOCO_KEYS) this.w[k] /= Math.max(1e-4, sum);
+    for (const k of [...LOOPS, ...STILLS]) sum += this.w[k] += (tgt[k] - this.w[k]) * rate;
+    for (const k of [...LOOPS, ...STILLS]) this.w[k] /= Math.max(1e-4, sum);
+    this.sprintW += ((s.alive && s.sprinting && speed > 3 ? 1 : 0) - this.sprintW) * Math.min(1, dt * 6);
     if (!s.alive) {
       this.deathT += dt;
       this.deathW = Math.min(1, this.deathW + dt * 8);
@@ -895,23 +699,20 @@ export class CharacterRig {
       this.deathT = 0;
       this.deathW = 0;
     }
-    this.sampleBase(dt, speed);
+    this.blend(dt, this.stepping ? 1.7 : speed);
 
-    // ---- slides sit lower, landings dip (pelvis translation is in the root bone's space)
     this.landKick = Math.max(0, this.landKick - dt * 4);
-    const pel = B.pelvis!;
-    const drop = (s.stance === 2 ? 0.22 : 0) + this.landKick * 0.09;
     this.fk();
-    const pr = this.factory.src.parent[pel]!;
-    if (drop > 0 && pr >= 0) {
-      this.P[pel]!.addInPlace(new Vector3(0, -drop, 0).applyRotationQuaternion(Quaternion.Inverse(this.W[pr]!)));
-      this.fk(pel);
-    }
     this.updateArmMatrix();
     if (pw > 0.01 && s.alive) this.crawl(dt, speed);
-    if (s.alive) this.aimAndArms(s);
+    if (s.alive) {
+      this.turnSpine(s);
+      this.balance(s, dt);
+      this.holdWeapon(s);
+    }
     this.judgeDistance();
-    this.showWeapon();
+    this.show();
+    if (this.visible && !this.afar) this.face(s, dt);
     this.writeBones();
     // where the head ended up, for next frame's prone placement
     const hd = this.boneWorld('Head').subtract(this.root.position);
@@ -919,9 +720,29 @@ export class CharacterRig {
     this.headOff.set(hd.x * fz - hd.z * fx, hd.y, hd.x * fx + hd.z * fz);
   }
 
+  /** Eyes that rest on something, and lids that close now and then. */
+  private face(s: RigState, dt: number): void {
+    const { bone: B, still } = this.b, head = B.Head!;
+    if (s.look && s.alive) {
+      // the way the head faces, and what is to be looked at, both seen by the model; eyes do not turn further than half a right angle
+      const turn = this.W[head]!.multiply(Quaternion.Inverse(still.W[head]!)), ahead = new Vector3(0, 0, 1).applyRotationQuaternion(turn), at = this.toArm(s.look);
+      for (const n of ['eye_l', 'eye_r']) {
+        const i = B[n]!, q = fromTo(ahead, at.subtract(this.WP[i]!), new Quaternion()), a = 2 * Math.acos(Math.min(1, Math.abs(q.w)));
+        this.rotateWorld(i, Quaternion.Slerp(IDQ, q, Math.min(1, 0.6 / Math.max(1e-4, a))));
+      }
+    }
+    this.blink -= dt;
+    if (this.blink < -BLINK) this.blink = 1.6 + Math.random() * 4.4;
+    const shut = s.alive ? (this.blink < 0 ? Math.sin((-this.blink / BLINK) * Math.PI) : 0) : 0.75;
+    if (shut > 0) {
+      const side = this.W[head]!.multiply(Quaternion.Inverse(still.W[head]!));
+      for (const n of ['lid_l', 'lid_r']) this.rotateWorld(B[n]!, Quaternion.RotationAxis(new Vector3(1, 0, 0).applyRotationQuaternion(side), LID * shut));
+    }
+  }
+
   /** Prone crawl: thighs and calves paddle in turn while the body moves. */
   private crawl(dt: number, speed: number): void {
-    const B = this.factory.bone;
+    const B = this.b.bone;
     if (speed > 0.15) this.crawlPhase += dt * (1.2 + speed * 1.6);
     const k = Math.min(1, speed / 0.6) * this.proneW;
     if (k < 0.01) return;
@@ -940,12 +761,49 @@ export class CharacterRig {
     if (B.pelvis !== undefined) this.rotateWorld(B.pelvis, Quaternion.RotationAxis(this.toArmDir(new Vector3(Math.sin(this.bodyYaw), 0, Math.cos(this.bodyYaw))), 0.06 * sw * k));
   }
 
-  private aimAndArms(s: RigState): void {
-    const f = this.factory;
-    const B = f.bone;
-    // ---- aim: yaw (aim vs. body) and pitch, spread over the spine
-    const aimW = new Vector3(Math.sin(s.yaw) * Math.cos(s.pitch), -Math.sin(s.pitch), Math.cos(s.yaw) * Math.cos(s.pitch));
-    let aim = this.toArmDir(aimW);
+  /**
+   * The head stays where the game hits it: whoever leans over a weapon or looks down from a deck puts the hips back, as everybody
+   * does who does not want to fall over. The feet stay where they are, the knees make up for it, also when landing.
+   */
+  private balance(s: RigState, dt: number): void {
+    const { bone: B, still, legs } = this.b, up = 1 - this.proneW, w = this.w, W = this.W, WP = this.WP;
+    // the middle of the head lies a hand's breadth behind the eyes
+    const ahead = new Vector3(0, 0, 0.08).applyRotationQuaternion(W[B.Head!]!.multiply(Quaternion.Inverse(still.W[B.Head!]!)));
+    const mid = Vector3.TransformCoordinates(Vector3.Center(WP[B.eye_l!]!, WP[B.eye_r!]!).subtract(ahead), this.armWorld);
+    const low = w.cidle + w.cwalk, tall = low * CROUCH_HEIGHT + w.slide * SLIDE_HEIGHT + (1 - low - w.slide) * STAND_HEIGHT;
+    const off = s.pos.add(new Vector3(0, tall - 0.17, 0)).subtract(mid), sin = Math.sin(s.yaw), cos = Math.cos(s.yaw);
+    // small differences are life, not leaning
+    const x = off.x * cos - off.z * sin, z = off.x * sin + off.z * cos, far = Math.hypot(x, z), k = far > 0.02 ? Math.min(far - 0.02, 0.26) / far : 0;
+    const feet = legs.map((l) => ({ ...l, at: WP[l.foot]!.clone(), turn: W[l.foot]!.clone(), knee: WP[l.calf]!.subtract(WP[l.thigh]!) }));
+    let y = Math.sign(off.y) * Math.max(0, Math.abs(off.y) - 0.05);
+    const over = Vector3.TransformNormal(new Vector3(off.x * k, 0, off.z * k), this.armInv);
+    for (const l of feet) {
+      const d = WP[l.thigh]!.subtract(l.at), flat = Math.hypot(over.x + d.x, over.z + d.z);
+      y = Math.min(y, Math.sqrt(Math.max(0, ((l.a + l.b) * 0.995) ** 2 - Math.min(flat, l.a + l.b) ** 2)) - d.y);
+    }
+    Vector3.LerpToRef(this.lean, new Vector3(x * k, Math.max(-0.12, y), z * k).scaleInPlace(up), Math.min(1, dt * 5), this.lean);
+    const { x: r, y: h, z: f } = this.lean, dip = 0.11 * this.landKick * up;
+    if (Math.abs(r) + Math.abs(h) + Math.abs(f) + dip < 1e-4) return;
+    const shift = Vector3.TransformNormal(new Vector3(r * cos + f * sin, h - dip, f * cos - r * sin), this.armInv), pel = B.pelvis!;
+    this.P[pel]!.addInPlace(shift.applyRotationQuaternion(Quaternion.Inverse(W[this.b.parent[pel]!]!)));
+    this.fk(pel);
+    const front = this.toArmDir(this.root.getDirection(Vector3.Forward()));
+    for (const l of feet) {
+      // in the air the legs come along
+      const H = WP[l.thigh]!.clone(), to = l.at.add(shift.scale(w.air)).subtractInPlace(H), d = clamp(to.length(), 0.2, (l.a + l.b) * 0.998), dir = to.normalize();
+      const cosA = (l.a * l.a + d * d - l.b * l.b) / (2 * l.a * d), out = l.knee.add(front.scale(0.02));
+      const bend = out.subtractInPlace(dir.scale(Vector3.Dot(out, dir))).normalize();
+      const K = dir.scale(l.a * cosA).addInPlace(bend.scaleInPlace(l.a * Math.sqrt(Math.max(0, 1 - cosA * cosA))));
+      this.rotateWorld(l.thigh, fromTo(WP[l.calf]!.subtract(H), K, new Quaternion()));
+      this.rotateWorld(l.calf, fromTo(WP[l.foot]!.subtract(WP[l.calf]!), H.addInPlace(dir.scale(d)).subtractInPlace(WP[l.calf]!), new Quaternion()));
+      this.setWorldRot(l.foot, l.turn);
+    }
+  }
+
+  /** Back, neck and head turn to what is aimed at. */
+  private turnSpine(s: RigState): void {
+    const { bone: B } = this.b;
+    let aim = this.toArmDir(new Vector3(Math.sin(s.yaw) * Math.cos(s.pitch), -Math.sin(s.pitch), Math.cos(s.yaw) * Math.cos(s.pitch)));
     // the body's front, also when the root lies tilted forward (prone)
     const body = this.toArmDir(this.root.getDirection(Vector3.Forward()));
     const pw = this.proneW;
@@ -965,41 +823,69 @@ export class CharacterRig {
     SPINE.forEach((nm, k) => {
       const i = B[nm];
       if (i === undefined) return;
-      this.rotateWorld(i, Quaternion.Slerp(IDQ, pitchQ, SPINE_PITCH[k]!).multiply(Quaternion.Slerp(IDQ, yawQ, SPINE_YAW[k]!)));
+      this.rotateWorld(i, Quaternion.Slerp(IDQ, pitchQ, SPINE_PITCH[k]! + (SPINE_ARCH[k]! - SPINE_PITCH[k]!) * pw).multiply(Quaternion.Slerp(IDQ, yawQ, SPINE_YAW[k]!)));
     });
+    const t = this.weapon, long = !!t && WEAPONS[t.id]?.class !== 'PISTOL';
+    // who looks down anyway need not bend forward as well
+    const bow = clamp(1 - 0.9 * Math.max(0, s.pitch), 0, 1), bend = this.bladeW * (0.6 + 0.4 * s.ads) * bow;
+    // no further than a back can turn against hips that go the other way
+    const low = Vector3.Cross(new Vector3(0, 1, 0), flat).normalize(), blade = long ? this.bladeW * BLADE * clamp(1 + wrapA(this.bodyYaw - s.yaw) / 1.4, 0.2, 1) : 0;
+    if (blade > 0.01) {
+      const away = fromTo(flat, this.toArmDir(new Vector3(Math.sin(s.yaw + blade), 0, Math.cos(s.yaw + blade))), new Quaternion()), home = Quaternion.Inverse(away);
+      ['spine_01', 'spine_02', 'spine_03'].forEach((nm, k) => this.rotateWorld(B[nm]!, Quaternion.RotationAxis(low, BEND[k]! * bend).multiply(Quaternion.Slerp(IDQ, away, 1 / 3))));
+      this.rotateWorld(B.neck_01!, Quaternion.Slerp(IDQ, home, 0.4));
+      this.rotateWorld(B.Head!, Quaternion.RotationAxis(low, -(BEND[0]! + BEND[1]! + BEND[2]!) * bend).multiply(Quaternion.Slerp(IDQ, home, 0.6)));
+    }
     if (pw > 0.01) {
       // head up to look ahead while lying on the front
       const lift = fromTo(body, new Vector3(0, 1, 0), new Quaternion());
       if (B.neck_01 !== undefined) this.rotateWorld(B.neck_01, Quaternion.Slerp(IDQ, lift, 0.32 * pw));
       if (B.Head !== undefined) this.rotateWorld(B.Head, Quaternion.Slerp(IDQ, lift, 0.22 * pw));
     }
+    // whoever runs for it leans into it, and still looks ahead
+    if (this.sprintW > 0.01) {
+      for (const [nm, k] of [['spine_01', 0.09], ['spine_02', 0.08], ['neck_01', -0.07], ['Head', -0.08]] as const) this.rotateWorld(B[nm]!, Quaternion.RotationAxis(low, k * this.sprintW));
+    }
+    // the head comes forward and the cheek down to the stock
+    if (s.ads > 0 && long) {
+      this.rotateWorld(B.neck_01!, Quaternion.RotationAxis(aim, CHEEK.neck * s.ads).multiply(Quaternion.RotationAxis(low, CHEEK.ahead * bow * s.ads * (1 - pw))));
+      this.rotateWorld(B.Head!, Quaternion.RotationAxis(aim, CHEEK.head * s.ads).multiply(Quaternion.RotationAxis(low, CHEEK.back * bow * s.ads * (1 - pw))));
+      this.rotateWorld(B.clavicle_r!, Quaternion.RotationAxis(flat, -CHEEK.shoulder * s.ads * (1 - pw)));
+    }
     // hit reaction: a short jolt back through the chest
     if (this.hitFlash > 0.01 && B.spine_03 !== undefined) {
-      const axis = Vector3.Cross(new Vector3(0, 1, 0), flat).normalize();
-      this.rotateWorld(B.spine_03, Quaternion.RotationAxis(axis, -0.22 * this.hitFlash));
+      this.rotateWorld(B.spine_03, Quaternion.RotationAxis(low, -0.22 * this.hitFlash));
     }
 
-    // ---- weapon placement (world space)
-    const t = this.weapon;
+  }
+
+  /** Puts the weapon where it belongs (world space), and both hands on it. */
+  private holdWeapon(s: RigState): void {
+    const { bone: B, hands: f } = this.b, t = this.weapon;
     if (!t) return;
+    const long = WEAPONS[t.id]?.class !== 'PISTOL';
     let wPitch = s.pitch;
     let wYaw = s.yaw;
     let wRoll = 0;
-    const fwd = aimW;
+    const fwd = new Vector3(Math.sin(s.yaw) * Math.cos(s.pitch), -Math.sin(s.pitch), Math.cos(s.yaw) * Math.cos(s.pitch));
     const right = new Vector3(Math.cos(s.yaw), 0, -Math.sin(s.yaw));
     const up = Vector3.Cross(fwd, right); // Babylon is left-handed: forward x right = up
     const head = this.boneWorld('Head');
     const shR = this.boneWorld('upperarm_r');
-    // hip fire: pistol grip a hand below and in front of the right shoulder, stock in the pocket
-    const hip = shR.add(fwd.scale(0.24)).add(up.scale(-0.09)).add(right.scale(-0.1));
+    // hip fire: the stock in the shoulder, the grip a hand below it; a pistol in both hands before the breastbone
+    const stock = stockOf(t), hip = shR.add(fwd.scale(long ? stock : 0.36)).add(up.scale(long ? -0.09 : -0.12)).add(right.scale(long ? -0.1 : -0.17));
+    // whoever leans back (sliding) has the chest where the weapon would be: it stays in front of the vest
+    const chest = B.spine_03!, front = Vector3.TransformNormal(new Vector3(0, 0, 1).applyRotationQuaternion(this.W[chest]!.multiply(Quaternion.Inverse(this.b.still.W[chest]!))), this.armWorld).normalize();
+    hip.addInPlace(front.scale(Math.max(0, (long ? 0.26 : 0.34) - Vector3.Dot(hip.subtract(shR), front))));
     // aiming: the sight sits on the line of sight, a little in front of the eye
-    const eye = head.add(up.scale(0.09)).add(fwd.scale(0.09));
+    const eye = Vector3.Lerp(this.boneWorld('eye_l'), this.boneWorld('eye_r'), long ? 1 : 0.5);
     const sightPt = t.points.sight ?? new Vector3(0, 0.06, 0.1);
     const gripPt = t.points.grip_R ?? Vector3.Zero();
     const sightToGrip = gripPt.subtract(sightPt);
     const adsRot = new Matrix();
     Quaternion.RotationYawPitchRoll(s.yaw, s.pitch, 0).toRotationMatrix(adsRot);
-    const adsA = eye.add(fwd.scale(0.16)).add(Vector3.TransformNormal(sightToGrip, adsRot));
+    const adsA = eye.add(fwd.scale(long ? 0.16 : 0.4)).add(Vector3.TransformNormal(sightToGrip, adsRot));
+    if (long) adsA.addInPlace(fwd.scale(Math.max(0, stock - Vector3.Dot(adsA.subtract(shR), fwd))));
     const anchor = Vector3.Lerp(hip, adsA, s.ads);
     if (s.carry) {
       // in front of the vest: stock beside the shoulder, the barrel across the body and down; a pistol with both hands before the belt
@@ -1054,7 +940,6 @@ export class CharacterRig {
       this.magNode.position.set(0, -0.25 * k, -0.05 * k);
     }
     const wm = this.weaponRoot.getWorldMatrix();
-    const gripR = Vector3.TransformCoordinates(gR, wm);
     let gripL = Vector3.TransformCoordinates(t.points.grip_L ?? gR.add(new Vector3(0, 0, 0.25)), wm);
     if (s.reloading && t.points.mag) {
       const k = Math.sin(Math.min(1, s.reloadT * 1.4) * Math.PI);
@@ -1062,32 +947,37 @@ export class CharacterRig {
     }
     // weapon frame in armature space, then both arms onto the grips
     const wFrame = frame(this.toArmDir(Vector3.TransformNormal(Vector3.Forward(), rot)), this.toArmDir(Vector3.TransformNormal(Vector3.Up(), rot)), new Quaternion());
-    const upA = this.toArmDir(up);
-    const rightA = this.toArmDir(right);
+    // elbows point down and out to their own side; whoever shoots down from somewhere lifts the right one, the wrist would not bend that far
+    const upA = this.toArmDir(up), rightA = this.toArmDir(right), steep = clamp(Math.sin(s.pitch), 0, 1) * (1 - (s.carry ?? 0));
+    const elbowR = upA.scale(-1 + 2.2 * steep * s.ads).addInPlace(rightA.scale(0.9)).addInPlace(this.toArmDir(fwd).scale(-1.5 * steep)), elbowL = upA.scale(-1).addInPlace(rightA.scale(-0.7));
+    const held = holdOf(this.b, t), onR = this.toArm(this.weaponRoot.position).addInPlace(held.r.at.applyRotationQuaternion(wFrame)), turnR = wFrame.multiply(held.r.turn);
+    let fingersR = held.r.fingers;
     if (hk > 0.02 && this.lastHold) {
       const at = this.holdHand(this.lastHold, shR, fwd, up, right, head);
-      const hand = Vector3.Lerp(gripR, at.p, hk);
       const hf = frame(this.toArmDir(at.f), this.toArmDir(at.u), new Quaternion());
-      const turn = Quaternion.Slerp(wFrame, hf, hk).multiply(f.handCal.R);
-      this.solveArm('r', this.toArm(hand).subtractInPlace(f.grasp.R.applyRotationQuaternion(turn).scaleInPlace(1 - hk)), upA, rightA, turn);
+      const turn = Quaternion.Slerp(turnR, hf.multiply(f.grip), hk);
+      this.solveArm('r', Vector3.Lerp(onR, this.toArm(at.p), hk), elbowR, turn);
+      // from the grip into a fist round the item
+      fingersR = fingersR.map(([i, q]) => [i, Quaternion.Slerp(q, f.fist.get(i)!, hk)]);
       // the bone ends at the wrist; the palm is a hand's length further on
       const wrist = this.boneWorld('hand_r');
       const palm = wrist.add(wrist.subtract(this.boneWorld('lowerarm_r')).normalize().scaleInPlace(0.085));
       this.showHeld(this.lastHold, palm, at.f, at.u, hk);
     } else {
       this.showHeld(null);
-      const turn = wFrame.multiply(f.handCal.R);
-      this.solveArm('r', this.toArm(gripR).subtractInPlace(f.grasp.R.applyRotationQuaternion(turn)), upA, rightA, turn);
+      this.solveArm('r', onR, elbowR, turnR);
     }
-    // support hand: handguard on the palm, knuckles forward and to the right, fingers wrapping over
-    const wfA = this.toArmDir(Vector3.TransformNormal(Vector3.Forward(), rot));
-    const wuA = this.toArmDir(Vector3.TransformNormal(Vector3.Up(), rot));
-    const wrA = this.toArmDir(Vector3.TransformNormal(Vector3.Right(), rot));
-    const knuckles = wfA.scale(0.72).add(wrA.scale(0.62)).add(wuA.scale(0.1));
-    const palm = wuA.scale(0.9).add(wrA.scale(0.35));
-    const turnL = frame(knuckles, palm, new Quaternion()).multiply(f.supportFrame);
-    this.solveArm('l', this.toArm(gripL).subtractInPlace(f.grasp.L.applyRotationQuaternion(turnL)), upA, rightA, turnL);
-    for (const [i, q] of f.fingers) this.L[i]!.copyFrom(q);
+    // the other hand lies on the weapon the way it fits this very one (grip.ts); reloading it goes to the magazine and back
+    const away = gripL.subtract(Vector3.TransformCoordinates(t.points.grip_L ?? gR.add(new Vector3(0, 0, 0.25)), wm));
+    const onL = this.toArm(this.weaponRoot.position.add(away)).addInPlace(held.l.at.applyRotationQuaternion(wFrame));
+    if (long) {
+      // as far out on the handguard as the arm goes
+      const barrel = this.toArmDir(Vector3.TransformNormal(Vector3.Forward(), rot)), off = onL.subtract(this.WP[B.upperarm_l!]!), arm = (this.b.hands.arm.a + this.b.hands.arm.b) * 0.97, along = Vector3.Dot(off, barrel);
+      const most = Math.sqrt(Math.max(0, arm * arm - (off.lengthSquared() - along * along)));
+      if (along > most) onL.addInPlace(barrel.scale(most - along));
+    }
+    this.solveArm('l', onL, elbowL, wFrame.multiply(held.l.turn));
+    for (const [i, q] of [...fingersR, ...held.l.fingers]) this.L[i]!.copyFrom(q);
     this.fk(Math.min(B.hand_l ?? 0, B.hand_r ?? 0));
   }
 
@@ -1144,13 +1034,13 @@ export class CharacterRig {
     this.heldNode.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(x, Vector3.Cross(f, x).normalize(), f);
   }
 
-  /** Two-bone IK (armature space): upper arm and forearm reach `target`, the hand takes `handRot`. */
-  private solveArm(side: 'l' | 'r', target: Vector3, up: Vector3, right: Vector3, handRot: Quaternion): void {
-    const B = this.factory.bone;
+  /** Two-bone IK (armature space): upper arm and forearm reach `target`, the elbow goes towards `pole`, the hand takes `handRot`. */
+  private solveArm(side: 'l' | 'r', target: Vector3, pole: Vector3, handRot: Quaternion): void {
+    const B = this.b.bone;
     const iu = B[`upperarm_${side}`]!, il = B[`lowerarm_${side}`]!, ih = B[`hand_${side}`]!;
-    const { a, b } = this.factory.armLen;
+    const { a, b } = this.b.hands.arm;
     // shoulder reach: the clavicle swings toward targets beyond the arm's length
-    const ic = this.factory.src.parent[iu]!;
+    const ic = this.b.parent[iu]!;
     const far = Vector3.Distance(this.WP[iu]!, target) - (a + b) * 0.92;
     if (far > 0 && ic >= 0) {
       const C = this.WP[ic]!;
@@ -1163,13 +1053,15 @@ export class CharacterRig {
     const dirT = toT.normalize();
     const cosA = (a * a + d * d - b * b) / (2 * a * d);
     const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
-    // elbows point down and out to their own side (`right` is the character's right)
-    const pole = up.scale(-1).add(right.scale(side === 'r' ? 0.7 : -0.7));
     const perp = pole.subtract(dirT.scale(Vector3.Dot(pole, dirT))).normalize();
     const E = S.add(dirT.scale(a * cosA)).add(perp.scale(a * sinA));
     const T = S.add(dirT.scale(d));
     this.rotateWorld(iu, fromTo(this.WP[il]!.subtract(this.WP[iu]!), E.subtract(S), new Quaternion()));
     this.rotateWorld(il, fromTo(this.WP[ih]!.subtract(this.WP[il]!), T.subtract(this.WP[il]!), new Quaternion()));
+    // what the hand is turned about the length of the arm happens in the whole forearm, not in the wrist alone
+    const len = this.WP[ih]!.subtract(this.WP[il]!).normalize(), q = handRot.multiply(Quaternion.Inverse(this.W[il]!.multiply(this.b.restRot[ih]!)));
+    const turned = wrapA(2 * Math.atan2(q.x * len.x + q.y * len.y + q.z * len.z, q.w));
+    this.rotateWorld(il, Quaternion.RotationAxis(len, turned * 0.5));
     this.setWorldRot(ih, handRot);
   }
 
@@ -1180,7 +1072,7 @@ export class CharacterRig {
     if (this.ragdoll || !this.scene.getPhysicsEngine()) return;
     this.heldNode.setEnabled(false);
     this.holdK = 0;
-    const B = this.factory.bone;
+    const B = this.b.bone;
     this.updateArmMatrix();
     const segs: { bone: string; tip: string | null; w: number; d: number; mass: number; parent: string | null; sphere?: number }[] = [
       { bone: 'pelvis', tip: 'spine_02', w: 0.32, d: 0.22, mass: 12, parent: null },
@@ -1252,7 +1144,7 @@ export class CharacterRig {
     // A proxy's world rotation delta D, brought into armature space. Row vectors: a direction goes
     // arm -> world as v * A, so the armature-space delta is A * D * A^-1 (A carries the yaw and the
     // glTF handedness flip; the conjugation turns it back into a proper rotation).
-    const pel = this.factory.bone.pelvis!;
+    const pel = this.b.bone.pelvis!;
     // the root (and with it the fixed culling box) travels with the pelvis proxy: a body that tumbles
     // a few metres must not leave its bounds and get culled
     const pp = this.ragdoll!.find((p) => p.bone === pel)?.node.position;
@@ -1273,7 +1165,7 @@ export class CharacterRig {
       tmpM.multiplyToRef(Ainv, outM);
       const dq = Quaternion.FromRotationMatrix(outM);
       if (p.bone === pel) {
-        const pr = this.factory.src.parent[pel]!;
+        const pr = this.b.parent[pel]!;
         if (pr >= 0) this.P[pel]!.copyFrom(this.toArm(p.node.position).subtract(this.WP[pr]!).applyRotationQuaternion(Quaternion.Inverse(this.W[pr]!)));
         this.fk(pel);
       }
@@ -1305,17 +1197,18 @@ export class CharacterRig {
       }
       this.ragdoll = null;
     }
-    const src = this.factory.src;
+    if (this.later) this.wear(this.later);
     for (let i = 0; i < this.n; i++) {
-      this.L[i]!.copyFrom(src.restRot[i]!);
-      this.P[i]!.copyFrom(src.restPos[i]!);
+      this.L[i]!.copyFrom(this.b.restRot[i]!);
+      this.P[i]!.copyFrom(this.b.restPos[i]!);
     }
     this.fk();
     this.deathT = 0;
     this.deathW = 0;
     this.landKick = 0;
+    this.lean.setAll(0);
     this.yawInit = false;
-    this.showWeapon();
+    this.show();
   }
 
   land(speed: number): void {
@@ -1324,14 +1217,17 @@ export class CharacterRig {
 
   /** The studio lights of the menu pass it by. */
   unlit(): this {
-    for (const m of [this.body, this.kit]) if (m) this.factory.live.delete(m);
+    for (const m of this.meshes) this.factory.live.delete(m);
     return this;
   }
 
   dispose(): void {
+    if (this.gone) return;
+    this.later = null;
     this.reset();
-    for (const m of [this.body, this.kit]) {
-      if (!m) continue;
+    this.gone = true;
+    this.factory.cast([], [this.far, ...this.weaponFar]);
+    for (const m of this.meshes) {
       this.factory.live.delete(m);
       m.dispose();
     }
@@ -1340,9 +1236,9 @@ export class CharacterRig {
     this.heldNode.dispose();
     this.magNode?.dispose();
     this.weaponRoot.dispose();
-    this.skinMat.dispose();
-    this.kitMat.dispose();
+    for (const m of this.mats) m.dispose(false, false);
     this.skeleton.dispose();
     this.root.dispose();
+    this.factory.people.shown(this.b, -1);
   }
 }

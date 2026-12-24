@@ -14,6 +14,7 @@ export const STEPS = {
   sky: 'Sky and light',
   effects: 'Smoke, fire and debris',
   furniture: 'Furniture',
+  crew: 'Both teams',
   shaders: 'Surfaces and shadows',
   look: 'First look around',
   paths: 'Paths for the bots',
@@ -25,9 +26,9 @@ export type StepId = keyof typeof STEPS;
 export const WAYS = {
   start: ['engine', 'models', 'hall', 'shaders'],
   hall: ['clear', 'hall', 'shaders'],
-  first: ['plan', 'materials', 'walls', 'sky', 'effects', 'furniture', 'shaders', 'look', 'paths'],
-  other: ['plan', 'clear', 'materials', 'walls', 'sky', 'furniture', 'shaders', 'look', 'paths'],
-  same: ['plan', 'sky', 'furniture', 'shaders', 'look', 'paths'],
+  first: ['plan', 'materials', 'walls', 'sky', 'effects', 'furniture', 'crew', 'shaders', 'look', 'paths'],
+  other: ['plan', 'clear', 'materials', 'walls', 'sky', 'furniture', 'crew', 'shaders', 'look', 'paths'],
+  same: ['plan', 'sky', 'furniture', 'crew', 'shaders', 'look', 'paths'],
 } satisfies Record<string, StepId[]>;
 
 /** The player does not want to wait any longer. */
@@ -166,7 +167,7 @@ export class Loading {
 }
 
 /** Seconds on a phone of the middle range, before anything was measured on this one. */
-const GUESS: Record<StepId, number> = { engine: 0.5, models: 3, hall: 3, connect: 0.8, plan: 1, clear: 0.2, materials: 3, walls: 1.5, sky: 2, effects: 1, furniture: 5, shaders: 4, look: 1.5, paths: 0.4, join: 0.4 };
+const GUESS: Record<StepId, number> = { engine: 0.5, models: 3, hall: 3, connect: 0.8, plan: 1, clear: 0.2, materials: 3, walls: 1.5, sky: 2, effects: 1, furniture: 5, crew: 0.5, shaders: 4, look: 1.5, paths: 0.4, join: 0.4 };
 
 /** Seconds without any sign of life until the player is told, and until the wait counts as failed. */
 const HINT = 12, GIVE_UP = 90;

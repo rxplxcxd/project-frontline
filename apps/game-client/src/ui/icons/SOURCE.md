@@ -53,7 +53,7 @@ turns them into a three-tone relief with engraved gaps and traces that to a comp
 | `vest` | plate carrier | "Tactical Plate Carrier Vest - Game Ready" by Exactly, CC BY 4.0, https://sketchfab.com/3d-models/tactical-plate-carrier-vest-game-ready-3b51e6329dbb4b0aa14e43f12eb6c42a |
 | `a-fire`, `a-aim`, `a-reload` | cartridge, sight picture, magazine | modelled in the generator |
 | `a-melee` | combat knife | "Combat Knife", 3dassets.dev, CC0 1.0 |
-| `s-stand`, `s-crouch`, `s-prone`, `s-jump`, `s-sprint`, `s-slide` | operator poses | the game's operator (Quaternius Universal Base Characters, CC0 1.0), posed in the generator |
+| `s-stand`, `s-crouch`, `s-prone`, `s-jump`, `s-sprint`, `s-slide` | operator poses | one of the game's people (built from the Microsoft Rocketbox Avatar Library, MIT, Copyright (c) 2020 Microsoft; `blender/people/SOURCE.md`) with the KV-7, posed by the game's own code (`tools/look/posed.ts`) |
 
 ## game-icons.net (CC BY 3.0, attribution required)
 

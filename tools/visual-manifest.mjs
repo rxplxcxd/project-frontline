@@ -2,8 +2,8 @@
  * Registers the files that tools/materials (surfaces and camos), tools/sky, tools/light, tools/fx/bullets.py,
  * tools/audio/bank.py, tools/look/cards.mjs, tools/look/photos.mjs and tools/nav/build.ts write (scanned surfaces,
  * photographed skies, baked light, bullet marks, the sounds of the world, map pictures, bots' ways) in content/asset-manifest.json, with the source and licence of what each one
- * was made from (content/asset-library.json). The same for the hall of the main menu (blender/hall) and the finer pictures
- * of the weapons (tools/pack-glb.mjs --weapon).
+ * was made from (content/asset-library.json). The same for the hall of the main menu (blender/hall), the finer pictures
+ * of the weapons (tools/pack-glb.mjs --weapon) and the people (blender/people, tools/pack-people.mjs).
  *
  *   node tools/visual-manifest.mjs
  *
@@ -76,6 +76,20 @@ for (const f of files(`${A}/hall`)) {
       aiGenerated: 'partly: the models from mint.gg', sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length,
     });
   } else add(f, id, f.endsWith('.env') ? 'sky' : 'texture', null, 'blender/hall: drawn and baked with Blender Cycles for the hall of the main menu');
+}
+
+// the people of the game: figures and recorded movements of Microsoft Rocketbox, changed; the licence travels with them
+const ROCKETBOX = { origin: 'third-party+derived', license: 'MIT', author: 'Microsoft (Rocketbox Avatar Library)', source: 'https://github.com/microsoft/Microsoft-Rocketbox', sourceTitle: 'Microsoft Rocketbox Avatar Library' };
+if (existsSync(`${A}/people`) && !/Copyright \(c\) 2020 Microsoft[\s\S]*Permission is hereby granted/.test(readFileSync(`${A}/people/LICENSE.txt`, 'utf8'))) throw new Error('people/LICENSE.txt has to carry the notice and the licence');
+for (const f of files(`${A}/people`)) {
+  const name = f.slice(`${A}/people/`.length), buf = readFileSync(f), moves = name === 'moves.gz';
+  if (name === 'LICENSE.txt') continue;
+  mine.set(f, {
+    id: `people-${name.replace(/\.\w+$/, '').replaceAll(/[/_]/g, '-')}`, path: f, type: moves ? 'animation' : name.endsWith('.glb') ? 'model' : 'texture', ...ROCKETBOX,
+    generator: moves ? 'blender/people/clips.py' : name.startsWith('face/') ? 'blender/people/{build,portraits}.py' : 'blender/people/build.py + tools/pack-people.mjs',
+    attribution: `Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT licence (text in people/LICENSE.txt, credited in Settings → Credits). ${moves ? 'Recorded movements carried over to another skeleton; jumping, falling and the grip from the Universal Animation Library by Quaternius (CC0 1.0).' : 'Changed: clothes dyed, badges and lettering replaced by invented ones, heads recombined, new skeleton and cutting sheet.'}`,
+    sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length,
+  });
 }
 
 const before = manifest.assets.length;

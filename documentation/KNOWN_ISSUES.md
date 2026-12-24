@@ -3,15 +3,16 @@
 Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file every session.
 
 ## Visual quality (see `QUALITY_AUDIT.md` for causes and evidence)
-- 🟠 Third-person operators are skinned (Quaternius UBC + UAL, CC0), but the free UAL has no
-  strafe, backpedal, rifle or reload clips: backpedal is the jog clip in reverse, strafing turns
-  the legs up to 72°, aiming and reloading are IK poses on top of the clips.
+- 🟠 The free recordings hold no rifle poses, no strafing and no reloading: going backwards is the forward gait in reverse,
+  going sideways turns the legs up to 72°, aiming and holding are worked out on top. Reloading, throwing, healing and
+  striking in third person are still simple movements of the arms (task 65).
+- 🟡 Hands of the people are simple when looked at from half a metre (few corners); one cuff (Rafi Haddad) opens a small dark
+  gap when the wrist bends far. A strap covers part of the lettering on Tessa Brandt's back.
 - 🟡 The magazine well of the VX-9 has a tiny black notch at one rib, to be seen only on the work bench from very close.
 - 🟠 Many library weapons, optics and a few household props carry small engraved real brand names
   (for example on scopes and silencers). They are part of the CC BY and CC0 originals and still have
   to be painted over.
-- 🟠 The operator's suit is one plain colour; beside the scanned things of the menu hall it looks like plastic, and
-  Northstar's white one is too bright. Headgear, mask, vest and pack cannot be chosen one by one yet.
+- 🟡 Headgear, mask, vest and pack of the people cannot be chosen one by one: each of the 27 is one person with their own clothes.
 - 🟠 First-person arms are primitive. During a reload the weapon hides the magazine and the hand.
 - 🟡 Camos of other players are not shown: the server does not pass them on. Charms hang on no weapon yet and are
   therefore not sold.
@@ -86,8 +87,6 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Gyro aiming is not implemented.
 - 🟡 Gear sounds (pins, bounces, bandages) are synthesized.
 - 🟡 Profile import is missing (export exists).
-- 🟡 Character animation is procedural (joint poses), no motion capture; ragdolls need
-  quality ≥ Low.
 - 🟡 Weapons, footsteps, ambience and music are synthesized: consistent and licence-free, but less
   realistic than the recorded sounds of the world next to them.
 

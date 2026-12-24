@@ -12,6 +12,7 @@ import {
   MoveEvent,
   nearestDrop,
   pickMed,
+  personOf,
   pickThrow,
   PLATE,
   Stance,
@@ -33,7 +34,7 @@ import {
 import { audio } from '../audio/audio';
 import type { Settings } from '../core/store';
 import { view } from '../core/viewport';
-import { CharacterRig, type JointName } from '../engine/characters';
+import type { CharacterRig, JointName } from '../engine/characters';
 import { renderMinimap } from '../engine/mapRenderer';
 import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
@@ -992,20 +993,22 @@ export class Game {
 
   // ------------------------------------------------------------------ characters
   private updateRigs(dt: number): void {
-    const s = this.session;
+    const s = this.session, { contact } = this.stage, eye = this.stage.renderer.camera.position;
     const seen = new Set<string>();
+    contact.begin();
     for (const p of s.players.values()) {
       seen.add(p.id);
       let rig = this.rigs.get(p.id);
       if (!rig) {
-        rig = new CharacterRig(this.stage.scene, this.stage.factory, this.stage.tpl, p.id);
-        rig.setLook(p.faction, p.look);
+        rig = this.stage.factory.figure(p.id, personOf(p.faction, p.look));
         this.rigs.set(p.id, rig);
       }
       const local = p.id === s.localId;
       const showSelf = (!local || this.perspective === 'tpp' || !p.alive) && s.isVisible(p.id);
-      rig.setVisible(showSelf);
-      if (!showSelf) continue;
+      // through one's own eyes there is no body to see, but its shadow goes along where the sun throws any
+      const shade = showSelf || (local && this.stage.renderer.quality.shadows > 0);
+      rig.setVisible(showSelf, shade);
+      if (!shade) continue;
       const w = p.weapons[p.current]!;
       rig.setWeapon(w.id, local ? this.stage.camo(this.profile.camos[w.id]) : null);
       const pos = s.renderPos(p.id, this.tmp);
@@ -1032,7 +1035,9 @@ export class Game {
         dt,
       );
       rig.setTint(this.stage.sampleLight(new Vector3(pos.x, pos.y + 1.2, pos.z)));
+      if (showSelf) contact.add(rig, this.stage.world, eye);
     }
+    contact.end();
     for (const [id, rig] of this.rigs) {
       if (seen.has(id)) continue;
       rig.dispose();
@@ -1413,6 +1418,7 @@ export class Game {
     this.stage.wreck.fx.onSound = this.stage.wreck.fires.onBurn = null;
     for (const r of this.rigs.values()) r.dispose();
     this.rigs.clear();
+    this.stage.contact?.clear();
     this.hud.el.remove();
     this.death.dispose();
     this.stage.objectives.clear();

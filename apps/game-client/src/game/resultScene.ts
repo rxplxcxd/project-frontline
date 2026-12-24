@@ -1,6 +1,7 @@
+import { personOf } from '@frontline/game-core';
 import { Color3, PointLight, Vector3 } from '../engine/babylon';
 import { view } from '../core/viewport';
-import { CharacterRig, type RigState } from '../engine/characters';
+import type { CharacterRig, RigState } from '../engine/characters';
 import type { Stage } from '../engine/stage';
 import { isWin, type MatchReport } from '../ui/results/report';
 import type { Stand } from '../ui/results/screen';
@@ -64,8 +65,10 @@ export class ResultScene {
     if (g !== null && Number.isFinite(g)) this.hero.y = g;
     this.clearRigs();
     this.rigs = cast(match).map((at, i) => {
-      const rig = new CharacterRig(this.stage.scene, this.stage.factory, this.stage.tpl, 'menu' + i);
-      rig.setLook(at.f, at.look);
+      const who = personOf(at.f, at.look), rig = this.stage.factory.figure('menu' + i, who), { weaponPics } = this.stage.renderer.quality;
+      rig.onWear = () => this.lightTargets();
+      // the player stands in front of everybody and is looked at the longest
+      this.stage.people.want(who, i ? Math.min(1024, weaponPics) : weaponPics).catch(() => {});
       rig.setWeapon(at.w, i ? null : this.stage.camo(camos[at.w]));
       this.stage.fine.want(at.w);
       return { rig, at };
@@ -114,6 +117,7 @@ export class ResultScene {
   private clearRigs(): void {
     for (const r of this.rigs) r.rig.dispose();
     this.rigs = [];
+    this.stage.contact?.clear();
   }
 
   update(dt: number): void {
@@ -155,6 +159,8 @@ export class ResultScene {
     this.stage.objectives.update(dt);
     this.stage.effects.update(dt);
     // idle stance, breathing, now and then a glance aside
+    const { contact, world } = this.stage;
+    contact.begin();
     this.rigs.forEach(({ rig: r, at: s }, i) => {
       const pos = new Vector3(h.x + s.dx, h.y, h.z + (s.side ? beside(-s.dx, s.side * Math.min(0.13, at.half * 0.72)) : 0));
       const g = Math.min(1, Math.max(0, (Math.sin(this.t * 0.23 + i * 2.1) - 0.5) / 0.25)), glance = 0.1 * g * g * (3 - 2 * g);
@@ -179,7 +185,9 @@ export class ResultScene {
       };
       r.update(st, dt);
       r.setTint(this.stage.sampleLight(new Vector3(pos.x, pos.y + 1.2, pos.z)));
+      contact.add(r, world, cam.position);
     });
+    contact.end();
   }
 }
 

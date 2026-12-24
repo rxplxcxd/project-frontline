@@ -1,5 +1,5 @@
 """
-Hangs a figure onto the game's own skeleton (65 joints, made by blender/importers/operator_ubc.py) without bending it: the mesh stays in the
+Hangs a figure onto the game's own skeleton (skeleton.json: 65 joints, those of the free Universal Animation Library) without bending it: the mesh stays in the
 pose it was made in, and every joint gets the turn that brings that pose onto the skeleton's own one. So all clips, the aiming
 and the hands on the weapon work for every figure, and each keeps the proportions it was modelled with.
 """
@@ -108,6 +108,47 @@ def rest(b):
         _, pp, PB, PR = b[p]
         out[n] = (p, PB.T @ (pos - pp), quat(PR.T @ R))
     return out
+
+
+def bones(b):
+    """[(name, number of the parent, place, turn, inverse of the binding matrix)] of a figure from bind(), as they go into its file."""
+    pose, names = rest(b), list(b)
+    out = []
+    for n in names:
+        p, t, q = pose[n]
+        m = np.eye(4)
+        m[:3, :3], m[:3, 3] = b[n][2], b[n][1]
+        out.append((n, names.index(p) if p else -1, np.asarray(t, float), np.asarray(q, float), np.linalg.inv(m)))
+    return out
+
+
+def stances(bones):
+    """The stances of the game (poses.json, written by tools/look/poses.ts) for a figure of these proportions: [(name, share, matrices)]."""
+    thigh = np.linalg.norm(next(t for n, _, t, _, _ in bones if n == "calf_l"))
+    kind = min(json.load(open(os.path.join(HERE, "poses.json")))["kinds"], key=lambda k: abs(k["thigh"] - thigh))
+    out, whole = [], sum(p["share"] for p in kind["poses"])
+    for p in kind["poses"]:
+        W, S = [], []
+        for n, up, t, q, inv in bones:
+            m = np.eye(4)
+            m[:3, :3], m[:3, 3] = turned(p["turns"].get(n, q)), p["pelvis"] if n == "pelvis" else t
+            W.append(W[up] @ m if up >= 0 else m)
+            S.append(W[-1] @ inv)
+        out.append((p["name"], p["share"] / whole, np.array(S)))
+    return out
+
+
+def bend(mesh, S):
+    """Where the corners of a mesh are and where they face when its joints have these matrices."""
+    M = np.einsum("vk,vkij->vij", mesh["weights"].astype(float), S[mesh["joints"].astype(int)])
+    no = np.einsum("vij,vj->vi", M[:, :3, :3], mesh["nor"])
+    return np.einsum("vij,vj->vi", M[:, :3, :3], mesh["pos"]) + M[:, :3, 3], no / np.maximum(1e-9, np.linalg.norm(no, axis=1, keepdims=True))
+
+
+def turned(q):
+    """(x, y, z, w) to a rotation matrix."""
+    x, y, z, w = np.asarray(q, float) / np.linalg.norm(q)
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 
 
 def quat(m):

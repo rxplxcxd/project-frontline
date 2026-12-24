@@ -68,12 +68,15 @@ async function client(name) {
   await page.waitForFunction(() => window.__frontline?.hall?.active && document.querySelector('.menu:not([hidden])') && !document.querySelector('#boot:not(.hide)'), null, { timeout: 240000 });
   return page;
 }
-/** Presses a button from inside the page: two pages share one processor here, and Playwright's own click waits for pictures. */
-async function press(page, css, text = '') {
-  const find = ([css, text]) => [...document.querySelectorAll(css)].find((b) => b.textContent.includes(text));
-  await page.waitForFunction(find, [css, text], { timeout: 60000 });
-  await page.evaluate(([css, text]) => [...document.querySelectorAll(css)].find((b) => b.textContent.includes(text)).click(), [css, text]);
-}
+/**
+ * Presses a button from inside the page: two pages share one processor here, and Playwright's own click waits for pictures. Found
+ * and pressed in one go: between two calls the loading screen may have drawn its buttons anew.
+ */
+const press = (page, css, text = '') => page.waitForFunction(([css, text]) => {
+  const b = [...document.querySelectorAll(css)].find((x) => x.textContent.includes(text));
+  b?.click();
+  return !!b;
+}, [css, text], { timeout: 60000 });
 
 const state = (page) =>
   page.evaluate(() => {
@@ -198,9 +201,9 @@ try {
   const alone = await reach(1, 5000);
   await a.evaluate((ws) => {
     const F = window.__frontline, make = F.stage.prepare.bind(F.stage);
-    F.stage.prepare = async (map, sky, at, l) => {
+    F.stage.prepare = async (map, sky, at, l, ...more) => {
       await l.until(new Promise((ok) => setTimeout(ok, 60000)));
-      return make(map, sky, at, l);
+      return make(map, sky, at, l, ...more);
     };
     void F.startMatch({ mode: 'tdm', difficulty: 'regular', bots: 6, mixed: false, online: ws });
   }, WS);
