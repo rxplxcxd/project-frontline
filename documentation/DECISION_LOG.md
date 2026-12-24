@@ -26,3 +26,5 @@ Short entries; architectural decisions get an ADR in `documentation/adr/`.
 | 20 | A match is booked the moment it is decided, before anything is shown | a page can go away at any time, on phones it does | dev, 0.9.5 |
 | 21 | Online the server's account of a match counts, not the client's own counting | the directive asks for the authoritative state; the prediction counted hits twice | dev, 0.9.5 |
 | 22 | An interrupted match counts for kills and experience, not for wins and losses; credits by the minute | nobody shall lose what was earned, and nobody a win rate to a flat battery | dev, 0.9.5 |
+| 23 | The pieces of a large map are a file, not program code; whoever opens the map fetches it first (`fetchMap`) | everybody paid for the island at the first start, also for an arena; `getMap` stays synchronous for the simulation | dev, 0.10.1 |
+| 24 | glTF extensions are registered one by one, and a test compares them with every model shipped | the loader's full index is half a megabyte of code for formats we do not use | dev, 0.10.1 |

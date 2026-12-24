@@ -94,6 +94,19 @@ import '@babylonjs/core/Materials/Textures/Loaders/envTextureLoader';
 // loaded with the game, so that pictures/normals.ts can change them before the first shader is built
 import '@babylonjs/core/Shaders/ShadersInclude/bumpFragment';
 import '@babylonjs/core/Shaders/ShadersInclude/bumpFragmentFunctions';
-// glTF 2.0 loader (registers the .glb plugin with the scene loader)
-import '@babylonjs/loaders/glTF/2.0';
+// glTF 2.0 loader (registers the .glb plugin with the scene loader) with what our files use of it. The index would
+// bring every extension along: behaviour graphs, splats, two audio engines, half a megabyte. tests/unit/assets.test.ts
+// compares this list with the shipped files
+import '@babylonjs/loaders/glTF/2.0/glTFLoaderAnimation';
+import '@babylonjs/loaders/glTF/2.0/pbrMaterialLoadingAdapter';
+import '@babylonjs/loaders/glTF/2.0/Extensions/EXT_meshopt_compression';
+import '@babylonjs/loaders/glTF/2.0/Extensions/EXT_texture_webp';
+import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_mesh_quantization';
+import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_texture_transform';
+import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_materials_clearcoat';
+import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_materials_emissive_strength';
+import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_materials_ior';
+import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_materials_specular';
+import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_materials_transmission';
+import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_materials_unlit';
 export { GLTFLoader } from '@babylonjs/loaders/glTF/2.0/glTFLoader';

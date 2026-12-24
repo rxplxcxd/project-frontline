@@ -36,6 +36,7 @@ try {
   for (const id of maps) {
     const r = await page.evaluate(async (id) => {
       const { getMap, navStamp } = await import('/@id/@frontline/game-core'), { renderMinimap } = await import('/src/engine/mapRenderer.ts');
+      await (await import('/src/game/mapFiles.ts')).fetchMap(id);
       const map = getMap(id), W = 520, H = 150, sharp = 3, mm = renderMinimap(map, 512 * sharp), cv = document.createElement('canvas');
       cv.width = W * sharp;
       cv.height = H * sharp;

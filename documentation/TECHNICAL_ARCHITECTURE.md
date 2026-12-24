@@ -126,6 +126,8 @@ every step (measured with `tools/look/memory.mjs`, targets in section 7):
 - **Worked out beforehand:** the ways of the bots (`assets/nav`, `tools/nav/build.ts`), the map pictures of the
   menu (`assets/maps`, `tools/look/cards.mjs`), the light's layout. A stamp in each file says for which state of the
   map it was made; unit tests fail when a map has moved on.
+- **The placed pieces of the island are a file** (`assets/maps/meridian_island.library.gz`, written by `tools/world/furnish.ts`):
+  `fetchMap(id)` brings it before anybody calls `getMap(id)`; tools and tests get it through `tools/world/given.ts`.
 - **Built in slices** (`core/pace.ts`): long loops hand the thread back, so that the clean-up can run and the card
   moves on; a load can be called off at every step.
 - **Furniture is streamed** around the camera (`libraryRenderer.ts`) within a budget of 60, 90, 220 or 600 MB by

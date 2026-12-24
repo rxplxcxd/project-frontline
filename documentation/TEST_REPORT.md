@@ -18,6 +18,21 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-24, second (0.10.1: a third less to load)
+All on the build that was published.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 289 / 289 in 27 files (new: no model asks for an extension the game does not load), 24 / 24 |
+| Size of the program | 5,446 → 3,680 KB, packed (gzip) 1.62 → 1.06 MB |
+| island, smoke, loading, results | ✅ 20 / 20, 28 / 28, 29 / 29, 91 / 91 |
+| online, touch, controls, tracers, camera | ✅ 14 / 14, 52 / 52, 16 / 16, 7 / 7, 19 / 19 |
+| menu: journeys, operators, gunsmith, shop, into a match and back | ✅ 11 / 11, 7 / 7, 18 / 18, 5 / 5, 6 / 6 (the other parts were last run on 0.10.0; nothing in the menu changed) |
+| not run again: brand, audio, viewport, pictures, weapon effects | last on 0.10.0, all passed |
+
+The published 0.10.0 was played through on its real address with a script: menu, all six places, a match on Dead Freight
+to the end, results, back in the hall, no error (the software renderer needs 34 s to its first quiet picture).
+
 ## Run of 2026-12-24 (0.10.0: the menu is a hall)
 Browser tests on production builds of that day. After the long run only the menu's own code and one model of the hall
 changed (turning by keyboard, the colour of a crate); the menu, touch, weaponfx, online, loading and results were run

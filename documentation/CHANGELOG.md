@@ -2,6 +2,16 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.10.1 — A third less to load (2026-12-24)
+
+- **The program itself is a third smaller**: 1.06 MB packed instead of 1.62 MB, so the first start shows something sooner, most of
+  all on a phone. Nothing is missing:
+  - the 36,750 placed pieces of Meridian Island (furniture, crates, plants) are a file of their own now, fetched when the island is
+    opened and kept by the installed app. Until now everybody loaded them with the program, also for an arena;
+  - of the engine's model loader only the ten extensions our models use are inside. A unit test reads every model we ship and fails
+    as soon as one needs more.
+- Tools that work with the island (light, paths, plan pictures, flow audit) read the same file.
+
 ## 0.10.0 — The hall (2026-12-24)
 
 - **The main menu is a place.** A dark logistics hall with steel roof, crane, racks, lockers, a work bench, a truck, evening

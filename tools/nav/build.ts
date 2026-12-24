@@ -8,6 +8,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { buildCollision, getMap, NavGrid, navStamp, packNav } from '../../packages/game-core/src/index';
+import '../world/given';
 
 const maps = process.argv.slice(2);
 mkdirSync('apps/game-client/public/assets/nav', { recursive: true });

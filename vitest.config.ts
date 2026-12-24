@@ -7,6 +7,8 @@ export default defineConfig({
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],
+    // large maps are furnished from files; the game fetches them, tests get them here
+    setupFiles: ['tools/world/given.ts'],
     testTimeout: 60000,
   },
 });

@@ -43,7 +43,7 @@ for (const [id, s] of Object.entries(json('tools/sky/skies.json')))
   for (const f of files(`${A}/sky`).filter((f) => new RegExp(`/${id}(_s)?\\.\\w+$`).test(f))) add(f, `sky-${f.split('/').pop().replace('.', '-')}`, 'sky', s.src, 'tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light');
 for (const f of files(`${A}/camos`)) add(f, `camo-${f.split('/').pop().replace('.webp', '')}`, 'texture', null, 'tools/materials/camos.py');
 for (const n of ['bullets', 'bullets_n']) add(`${A}/fx/${n}.webp`, `fx-${n.replace('_', '-')}`, 'texture', null, 'tools/fx/bullets.py');
-for (const f of files(`${A}/maps`)) add(f, `map-${f.split('/').pop().replace(/\.webp$/, '').replaceAll(/[._]/g, '-')}`, 'texture', null, f.endsWith('.view.webp') ? 'tools/look/photos.mjs: photographed in the game' : 'tools/look/cards.mjs: drawn from the map');
+for (const f of files(`${A}/maps`)) add(f, `map-${f.split('/').pop().replace(/\.(webp|gz)$/, '').replaceAll(/[._]/g, '-')}`, f.endsWith('.gz') ? 'placements' : 'texture', null, f.endsWith('.gz') ? 'tools/world/furnish.ts: where the pieces of the model library stand' : f.endsWith('.view.webp') ? 'tools/look/photos.mjs: photographed in the game' : 'tools/look/cards.mjs: drawn from the map');
 for (const f of files(`${A}/nav`)) add(f, `nav-${f.split('/').pop().split('.')[0].replaceAll('_', '-')}`, 'navigation', null, 'tools/nav/build.ts: worked out from the map');
 for (const f of files(`${A}/light`)) add(f, `light-${f.split('/').pop().replace('.', '-')}`, 'light', null, 'tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise');
 

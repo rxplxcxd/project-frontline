@@ -4,8 +4,7 @@ import { fbm, hash2, Heightfield, ridged, TMAT, type TerrainData } from '../terr
 import {
   FLOOR_FINISH, FLOOR_USES, PARTITION_DOOR_H, PARTITION_T, paintOf, trimOf, planFloor, SHED_THEMES, usesOf, windowSpans, type FloorFinish, type FloorPlan, type RoomDef,
 } from './interiors.js';
-import { ISLAND_LIBRARY } from './data/islandLibrary.js';
-import { addLibrarySolids } from './library.js';
+import { addLibrarySolids, givenLibrary } from './library.js';
 import { MapBuilder, type ContainerColor, type Face, type LootSpot, type MapBox, type MapDef, type MapFeature, type MapLine, type Poi, type VisualMat } from './types.js';
 
 /**
@@ -1594,7 +1593,8 @@ export function buildMeridianIsland(o: { bare?: boolean } = {}): MapDef {
   m.zone('island', x0, -30, z0, x0 + sx, 400, z0 + sz, 'outdoor', false);
 
   // ---- furniture, vehicles, plant, boats: the model library's pieces (collision only)
-  if (!o.bare) addLibrarySolids(m, ISLAND_LIBRARY);
+  const library = o.bare ? null : givenLibrary('meridian_island');
+  if (library) addLibrarySolids(m, library);
 
   const lines: MapLine[] = [
     ...LINES.map((l, li): MapLine => ({ kind: l.kind, pts: l.pts, width: SPEC[l.kind].hw * 2, prof: P.profiles[li]!.map((v) => Math.round(v * 100) / 100), step: PROFILE_STEP })),
@@ -1626,7 +1626,7 @@ export function buildMeridianIsland(o: { bare?: boolean } = {}): MapDef {
     volumes: m.volumes,
     stairs: m.stairList,
     rooms,
-    ...(o.bare ? {} : { library: ISLAND_LIBRARY }),
+    ...(library ? { library } : {}),
     routes: m.routes,
     capture: m.capture,
     hotspots: m.hotspots,

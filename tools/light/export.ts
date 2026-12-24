@@ -22,6 +22,7 @@ import { NodeIO, type Node as GltfNode } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import { CONTAINER_H, CONTAINER_W, getMap } from '../../packages/game-core/src/index';
+import '../world/given';
 import { CONTAINER_WALL, LIGHT_MAPS, OPEN_VIS, SolidGrid, faceBits, facePoint, groundSize, layoutKey, lightLayout, probeGrid, roomGrids, type ContainerFace } from '../../apps/game-client/src/engine/world/layout';
 import { roomLamps } from '../../apps/game-client/src/engine/world/lamps';
 import { layoutStamp } from '../../apps/game-client/src/engine/world/layout';

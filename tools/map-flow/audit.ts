@@ -10,6 +10,7 @@ import {
   BoxFlag, Match, NavGrid, auditFlow, botName, buildCollision, getMap, selectScenario,
   type FlowReport, type MapDef, type Vec3,
 } from '../../packages/game-core/src/index.js';
+import '../world/given.js';
 
 const args = process.argv.slice(2);
 const opt = (k: string, d: string) => {

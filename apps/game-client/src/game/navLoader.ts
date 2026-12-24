@@ -1,5 +1,6 @@
 import { getMap, hasNav, provideNav, unpackNav, type NavData } from '@frontline/game-core';
 import { getUnpacked } from '../core/files';
+import { fetchMap } from './mapFiles';
 
 const running = new Map<string, Promise<void>>();
 
@@ -9,9 +10,10 @@ const running = new Map<string, Promise<void>>();
  * Small maps take a moment and build theirs on first use. Safe to call often; resolves when the
  * bots can walk.
  */
-export function prepareNav(mapId: string): Promise<void> {
+export async function prepareNav(mapId: string): Promise<void> {
+  await fetchMap(mapId);
   const map = getMap(mapId);
-  if (hasNav(mapId) || !map.terrain) return Promise.resolve();
+  if (hasNav(mapId) || !map.terrain) return;
   let p = running.get(mapId);
   if (!p) {
     provideNav(mapId, null);
@@ -34,7 +36,7 @@ function build(mapId: string): Promise<NavData | undefined> {
       const w = new Worker(new URL('./navWorker.ts', import.meta.url), { type: 'module' });
       w.onmessage = (e: MessageEvent<NavData>) => (w.terminate(), done(e.data));
       w.onerror = (e) => (console.warn('[nav] worker failed, building on the main thread:', e.message), w.terminate(), done(undefined));
-      w.postMessage(mapId);
+      w.postMessage({ id: mapId, library: getMap(mapId).library });
     } catch (e) {
       console.warn('[nav] no worker:', e);
       done(undefined);

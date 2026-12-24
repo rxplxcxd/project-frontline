@@ -7,6 +7,7 @@
  * ones go into the map's light list by hand, where each room gets the lamp that suits it.
  */
 import { buildCollision, getMap } from '../../packages/game-core/src/index';
+import '../world/given';
 import { SolidGrid } from '../../apps/game-client/src/engine/world/layout';
 
 const [id = 'blackwater', gap = '6.5'] = process.argv.slice(2);

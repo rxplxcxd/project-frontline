@@ -13,6 +13,7 @@ import { credit } from './game/credit';
 import { Game, weatherFor, type MatchSummary } from './game/game';
 import { Input } from './game/input';
 import { HallScene } from './game/hall/scene';
+import { fetchMap } from './game/mapFiles';
 import { prepareNav } from './game/navLoader';
 import { ResultScene } from './game/resultScene';
 import { LocalSession, type Session } from './game/session';
@@ -266,7 +267,8 @@ async function boot(): Promise<void> {
   setTimeout(() => {
     if (starting || game) return;
     stage.ahead();
-    if (!thrifty || !isLargeMap(chosen())) void prepareNav(chosen());
+    // what does not arrive now is asked for again by the match
+    if (!thrifty || !isLargeMap(chosen())) prepareNav(chosen()).catch(() => {});
   }, 1500);
   // tools and tests see the match from the moment the player does
   (window as unknown as { __frontline: unknown }).__frontline = { stage, get game() { return card ? null : game; }, get profile() { return profile; }, get menu() { return menu; }, hall, ending, settings, startMatch, leaveMatch, audio };
@@ -406,6 +408,7 @@ async function local(r: PlayRequest): Promise<Session> {
   // the card has to be on the screen before the work begins
   await new Promise((ok) => requestAnimationFrame(ok));
   await l.step('plan');
+  await l.until(fetchMap(mapId));
   const paths = prepareNav(mapId);
   const s = new LocalSession({
     mapId,
@@ -455,6 +458,7 @@ async function join(r: PlayRequest, url: string): Promise<Session> {
     // the server decides where it is played
     briefing(map, getOperation(operation));
     await l.step('plan');
+    await l.until(fetchMap(map));
     const { spawns } = getMap(map), mine = spawns.filter((x) => x.team === team), near = mine.length ? mine : spawns.slice(0, 1), mean = (k: 'x' | 'y' | 'z') => near.reduce((n, x) => n + x.pos[k], 0) / near.length;
     await deploy(map, getOperation(operation), { x: mean('x'), y: mean('y'), z: mean('z') }, l);
     await l.step('join');

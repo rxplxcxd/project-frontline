@@ -14,13 +14,14 @@
  *   documentation/ASSET_INTEGRATION_REPORT.md             where the game really uses what
  *
  * Nothing in here is typed in by hand: an asset is `integrated` only when a placement file under
- * packages/game-core/src/maps/data/*Library.ts or a list in content/assets/usage/ names it. Without the local
+ * packages/game-core/src/maps/data/*Library.ts or public/assets/maps/*.library.gz, or a list in content/assets/usage/ names it. Without the local
  * download cache (.asset-cache) the source fields of the previous registry are kept.
  * --check writes nothing and fails when a shipped file and its entry differ.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { CATEGORIES, categoryOf } from './lib/categories.mjs';
 import { CACHE, ROOT } from './lib/store.mjs';
 
@@ -41,10 +42,13 @@ const use = (id, where, n = 1) => {
   u[where] = (u[where] ?? 0) + n;
   usage.set(id, u);
 };
-const DATA = join(ROOT, 'packages/game-core/src/maps/data');
-for (const f of existsSync(DATA) ? readdirSync(DATA).filter((x) => x.endsWith('Library.ts')) : []) {
-  // written by tools/world/furnish.ts: one JSON text; seven numbers per piece, the model first
-  const d = JSON.parse(/JSON\.parse\(\s*'(.*)'/.exec(readFileSync(join(DATA, f), 'utf8'))[1]);
+const DATA = join(ROOT, 'packages/game-core/src/maps/data'), MAPS = join(ROOT, 'apps/game-client/public/assets/maps');
+// written by tools/world/dress.ts (in the code) and furnish.ts (files of their own): one JSON text each; seven numbers per piece, the model first
+const placed = [
+  ...readdirSync(DATA).filter((x) => x.endsWith('Library.ts')).flatMap((f) => [...readFileSync(join(DATA, f), 'utf8').matchAll(/JSON\.parse\(\s*'(.*)'/g)].map((m) => m[1])),
+  ...readdirSync(MAPS).filter((x) => x.endsWith('.library.gz')).map((f) => gunzipSync(readFileSync(join(MAPS, f))).toString('utf8')),
+];
+for (const d of placed.map((t) => JSON.parse(t))) {
   for (let i = 0; i < d.items.length; i += 7) use(d.ids[d.items[i]], d.map);
 }
 const USE = join(ROOT, 'content/assets/usage');

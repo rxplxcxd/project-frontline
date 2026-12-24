@@ -1,5 +1,6 @@
 import type { SurfaceMaterial } from '../world.js';
 import { BoxFlag } from '../world.js';
+import { ISLAND_LIBRARY } from './data/islandLibrary.js';
 import type { MapBuilder, MapDef } from './types.js';
 
 /**
@@ -28,6 +29,29 @@ export interface LibraryData {
   solids: Record<string, number[][][]>;
   /** Seven numbers per piece, see eachPlacement(). */
   items: number[];
+}
+
+/**
+ * Large maps are furnished from a file of their own (public/assets/maps/<map>.library.gz): the island's is a megabyte,
+ * and only those who go there need it. `layout` and `key` say which file the code was made for.
+ */
+export const LIBRARY_FILES: Record<string, { layout: string; key: string }> = { meridian_island: ISLAND_LIBRARY };
+const given = new Map<string, LibraryData>();
+
+/** Whether this map's file has to be handed over (`provideLibrary`) before the map can be built. */
+export function wantsLibrary(map: string): boolean {
+  return map in LIBRARY_FILES && !given.has(map);
+}
+
+export function provideLibrary(d: LibraryData): void {
+  if (d.layout !== LIBRARY_FILES[d.map]?.layout) throw new Error(`the furniture of ${d.map} was made for another version of the map`);
+  given.set(d.map, d);
+}
+
+export function givenLibrary(map: string): LibraryData {
+  const d = given.get(map);
+  if (!d) throw new Error(`the furniture of ${map} has not been loaded (provideLibrary)`);
+  return d;
 }
 
 export interface LibraryPiece {

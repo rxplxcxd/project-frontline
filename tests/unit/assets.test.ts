@@ -4,11 +4,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
-import { getMap } from '../../packages/game-core/src/index.js';
+import { getMap, givenLibrary } from '../../packages/game-core/src/index.js';
 import { LIGHT_MAPS, layoutKey, layoutStamp, lightLayout } from '../../apps/game-client/src/engine/world/layout.js';
 import light from '../../apps/game-client/src/content/light.json';
 import skies from '../../apps/game-client/src/content/skies.json';
-import { ISLAND_LIBRARY } from '../../packages/game-core/src/maps/data/islandLibrary.js';
 
 // The asset license database must cover every shipped model and texture, byte for byte
 // (ASSET_PIPELINE.md: "Add to asset-manifest.json in the same commit as the file").
@@ -65,6 +64,19 @@ describe('baked light', () => {
       expect((light as Record<string, { key?: number }>)[sky]?.key, `${sky} (run tools/light/export.ts, bake.py and pack.py)`).toBe(key);
       expect(statSync(join(ASSETS, 'light', `${sky}_l.webp`)).size, `${sky}_l.webp`).toBeGreaterThan(20000);
     }
+  });
+});
+
+describe('model files', () => {
+  // engine/babylon.ts loads only the glTF extensions named there: a file with another one would come out wrong, or not at all
+  it('use no glTF extension the game does not load', () => {
+    const loaded = new Set([...readFileSync(join(ROOT, 'apps/game-client/src/engine/babylon.ts'), 'utf8').matchAll(/glTF\/2\.0\/Extensions\/(\w+)/g)].map((m) => m[1]!)), odd: string[] = [];
+    expect(loaded.size).toBeGreaterThan(5);
+    for (const f of walk(ASSETS).filter((p) => p.endsWith('.glb'))) {
+      const b = readFileSync(f), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')) as { extensionsUsed?: string[] };
+      for (const x of j.extensionsUsed ?? []) if (!loaded.has(x)) odd.push(`${relative(ASSETS, f)}: ${x}`);
+    }
+    expect(odd).toEqual([]);
   });
 });
 
@@ -128,10 +140,11 @@ describe('asset registry', () => {
 
   it('places only registered models on the island, under their current file hash', () => {
     const byId = new Map(registry.assets.map((e) => [e.id, e]));
-    ISLAND_LIBRARY.ids.forEach((id, i) => {
+    const island = givenLibrary('meridian_island');
+    island.ids.forEach((id, i) => {
       expect(byId.get(id), id).toBeDefined();
-      expect(byId.get(id)!.sha256.startsWith(ISLAND_LIBRARY.sha[i]!), `${id}: run tools/world/furnish.ts again`).toBe(true);
-      expect(byId.get(id)!.usedIn[ISLAND_LIBRARY.map], id).toBeGreaterThan(0);
+      expect(byId.get(id)!.sha256.startsWith(island.sha[i]!), `${id}: run tools/world/furnish.ts again`).toBe(true);
+      expect(byId.get(id)!.usedIn[island.map], id).toBeGreaterThan(0);
     });
   });
 

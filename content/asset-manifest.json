@@ -3754,6 +3754,17 @@
       "bytes": 3952
     },
     {
+      "id": "map-meridian-island-library",
+      "path": "apps/game-client/public/assets/maps/meridian_island.library.gz",
+      "type": "placements",
+      "origin": "project-original",
+      "generator": "tools/world/furnish.ts: where the pieces of the model library stand",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "e195f81d531ab758933d0da0fce87e6d478173933fefc61556923fdf43a09dfc",
+      "bytes": 341693
+    },
+    {
       "id": "map-meridian-island-plan",
       "path": "apps/game-client/public/assets/maps/meridian_island.plan.webp",
       "type": "texture",

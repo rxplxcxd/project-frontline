@@ -7,6 +7,7 @@ import { getMap, WEAPONS, type GearId, type Smoke } from '@frontline/game-core';
 import '../styles.css';
 import { defaultSettings } from '../core/store';
 import { Vector3 } from '../engine/babylon';
+import { fetchMap } from '../game/mapFiles';
 import { CharacterRig } from '../engine/characters';
 import { defaultVariant, Stage } from '../engine/stage';
 import type { HoldState } from '../engine/viewmodel';
@@ -110,6 +111,7 @@ async function shot(s: Shot): Promise<void> {
 async function boot(): Promise<void> {
   await stage.boot(document.getElementById('render') as HTMLCanvasElement, st, import.meta.env.BASE_URL, new Loading(WAYS.start, (s) => (document.title = s.label)));
   const map = q.get('map') ?? 'blackwater';
+  await fetchMap(map);
   await stage.prepare(map, (q.get('variant') ?? defaultVariant(getMap(map))) as never, null, new Loading(WAYS.first, (s) => (document.title = s.label)));
   render(3);
   (window as unknown as { __fx: unknown }).__fx = { stage, shot, render };
