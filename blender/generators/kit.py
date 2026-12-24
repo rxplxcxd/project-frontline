@@ -1,20 +1,20 @@
 """
-The weapon kit: every sight and muzzle device that can be fitted to our weapons, and the iron sights they
-wear without an optic. Own designs, one shared 1024 px texture set (blender/lib/smart.py), one file.
+The weapon kit: every sight, muzzle device, grip and laser that can be fitted to our weapons, and the iron sights
+they wear without an optic. Own designs, one shared texture set (blender/lib/smart.py), one file.
 
 What they are built for is the picture they give when aiming: thin frames, wide windows, nothing in front
 of the glass, a front post that ends exactly on the line of sight. apps/game-client/src/engine/sightLine.ts
 puts the eye behind them; tests/unit/sights.test.ts looks through every one of them on every weapon.
 
-Run: /home/user/.venv-blender/bin/python blender/generators/kit.py, then
-node tools/pack-glb.mjs --textures apps/game-client/public/assets/weapons/kit.glb
-(PREVIEW=<dir> also renders pictures, SIZE=512 bakes a quick draft)
+Run: SIZE=2048 /home/user/.venv-blender/bin/python blender/generators/kit.py, then
+node tools/pack-glb.mjs --weapon apps/game-client/public/assets/weapons/kit.glb
+(OUT=<dir> writes elsewhere, PREVIEW=<dir> also renders pictures, SIZE=512 SAMPLES=4 bakes a quick draft)
 
 Every part is a node `a_<name>` with its foot at the origin (the top of a rail, or the rear end of a muzzle
 device on the axis of the bore), forward -Y, up +Z. Below it: one body mesh, `lens` (the pane one
-looks through), lit marks, and the empty `sight` in the middle of the opening.
+looks through), lit marks, and the empty `sight` in the middle of the opening. What hangs below a rail or on
+its side has its foot there as well and is turned that way.
 """
-import json
 import math
 import os
 import sys
@@ -25,10 +25,11 @@ import bpy  # noqa: E402
 import bmesh  # noqa: E402
 from mathutils import Matrix  # noqa: E402
 import fl  # noqa: E402
+import gun  # noqa: E402
 import smart  # noqa: E402
 from smart import cut, plate, rev  # noqa: E402
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "..", "apps", "game-client", "public", "assets", "weapons")
+OUT = os.environ.get("OUT") or os.path.join(os.path.dirname(__file__), "..", "..", "apps", "game-client", "public", "assets", "weapons")
 TMP = tempfile.mkdtemp(prefix="kit_")
 SIZE = int(os.environ.get("SIZE", "1024"))
 RAD = math.radians
@@ -56,6 +57,9 @@ def finishes(where):
         label("holo", "HALO", "holo", (0.0165, 0.0165), (0.020, 0.0058), beyond=0.0165),
         label("ranger", "RANGER  3x", "ranger", (-0.003, 0.0445), (0.030, 0.0058), beyond=0.0178),
         label("reflex", "PINPOINT", "reddot", (-0.0058, 0.0165), (0.0200, 0.0046), beyond=0.0146),
+        label("lance", "LANCE-5", "laser", (0.0010, 0.0030), (0.0240, 0.0062), "-x", beyond=-0.0225),
+        label("lance2", "VISIBLE LASER  DO NOT STARE INTO BEAM", "laser", (0.0010, -0.0050), (0.0330, 0.0030), "-x", beyond=-0.0225, colour="#d8a63a"),
+        label("lance3", "LANCE-5", "laser_low", (0.0010, -0.0125), (0.0200, 0.0048), beyond=0.0120),
         dict(image=smart.stencil(os.path.join(TMP, "hush.png"), "HUSH-9", size=(512, 128)), at=(-0.054, -90), size=(0.0320, 0.0080), round=0.019, flip=-1, colour="#b9bcbd", origin=(where["suppressor"] * STEP, 0, 0)),
         dict(image=smart.stencil(os.path.join(TMP, "hush2.png"), "HUSH-9", size=(512, 128)), at=(-0.054, 90), size=(0.0320, 0.0080), round=0.019, flip=1, colour="#b9bcbd", origin=(where["suppressor"] * STEP, 0, 0)),
     ]
@@ -65,6 +69,7 @@ def finishes(where):
         steel=S.finish("steel", "#232427", 0.38, 0.85, bare="#9b9ea2", bare_rough=0.28, wear=0.5, dirt=0.45, dust=0.04, bump=0.2, edge=0.0005, scratch=0.4, marks=marks, **small),
         poly=S.finish("poly", "#161718", 0.72, 0.0, wear=0.3, dirt=0.5, dust=0.14, grain=0.09, bump=0.55, edge=0.0007, scratch=0.25, **small),
         rubber=S.finish("rubber", "#0f0f10", 0.92, 0.0, wear=0.12, dirt=0.3, dust=0.16, grain=0.08, bump=0.4, edge=0.0008, scratch=0.0, **small),
+        hold=S.finish("hold", "#141515", 0.80, 0.0, wear=0.15, dirt=0.4, dust=0.14, grain=0.06, bump=0.3, edge=0.0007, scratch=0.1, stipple=(700, 0.0005), **small),
         screw=S.finish("screw", "#54575b", 0.33, 1.0, wear=0.4, dirt=0.75, dust=0.05, bump=0.15, edge=0.0004, scratch=0.5, **small),
         dark=S.finish("dark", "#060606", 0.95, 0.0, wear=0.0, dirt=0.0, dust=0.0, bump=0.1, edge=0.0003, scratch=0.0, **small),
     )
@@ -453,16 +458,84 @@ def pull_loop():
     hollow("loop", [(rrect(0.0200 - 2 * d, 0.0250 - 2 * d, 0.0085 - d), y) for y, d in ((-0.0056, 0), (0.0056, 0), (0.0064, 0.0008))] + [(rrect(0.0132 + 2 * d, 0.0182 + 2 * d, 0.0055 + d), y) for y, d in ((0.0064, 0.0008), (0.0056, 0), (-0.0056, 0), (-0.0064, 0.0008))] + [(rrect(0.0184, 0.0234, 0.0077), -0.0064)], -0.0160, F["rubber"], r)
 
 
+def turned_over(r, roll):
+    """What hangs from a rail is built standing on it, then turned about the barrel: 180 = below, -90 = on the game's right."""
+    e = fl.empty("arm", (0, 0, 0), r)
+    e.rotation_euler = (0, RAD(roll), 0)
+    return e
+
+
+def under(r, *objs):
+    for o in objs:
+        o.parent = r
+
+
+def vertical_grip():
+    """A short handle: a hand's breadth, a swell for each finger, a cap that screws off."""
+    r = part("vgrip")
+    clamp(turned_over(r, 180), -0.0215, 0.0190, 0.0088, screws=2)
+    g = gun.grip
+    under(r, g("shoulder", (0.0012, -0.0060), (0.0010, -0.0215), [(0.0, 0.0244, 0.0196, 0.0186), (0.35, 0.0262, 0.0190, 0.0182), (0.72, 0.0276, 0.0172, 0.0172), (1.0, 0.0280, 0.0160, 0.0166)], F["poly"], 28, (0.0010, 0.0008), 3.0),
+          g("handle", (0.0010, -0.0205), (-0.0032, -0.0890), [
+              (0.00, 0.0268, 0.0150, 0.0156), (0.10, 0.0276, 0.0152, 0.0160), (0.20, 0.0284, 0.0166, 0.0164), (0.32, 0.0279, 0.0151, 0.0166), (0.45, 0.0286, 0.0168, 0.0168), (0.57, 0.0281, 0.0153, 0.0168), (0.70, 0.0288, 0.0170, 0.0168),
+              (0.84, 0.0283, 0.0156, 0.0166), (0.94, 0.0291, 0.0168, 0.0170), (1.00, 0.0294, 0.0172, 0.0172)], F["hold"], 28, (0, 0.0008), 2.5),
+          g("cap", (-0.0031, -0.0882), (-0.0036, -0.0968), [(0.0, 0.0302, 0.0178, 0.0178), (1.0, 0.0302, 0.0178, 0.0178)], F["coat"], 32, (0.0008, 0.0016), 2.3))
+    fl.box("coin", (0.0150, 0.0016, 0.0006), (0, 0.0036, -0.0968), F["dark"], 0, r)
+
+
+def angled_grip():
+    """A wedge for the palm: the hand lies along it, the thumb over the barrel."""
+    r = part("agrip")
+    clamp(turned_over(r, 180), -0.0400, 0.0360, 0.0072, screws=2)
+    body = [(0.0420, -0.0062, 0.002), (0.0470, -0.0140, 0.004), (0.0385, -0.0395, 0.008), (0.0235, -0.0425, 0.010), (0.0000, -0.0262, 0.018), (-0.0360, -0.0170, 0.012), (-0.0420, -0.0062, 0.003)]
+    hole = [(0.0325, -0.0172, 0.003), (0.0315, -0.0290, 0.005), (0.0225, -0.0310, 0.005), (0.0085, -0.0172, 0.004)]
+    under(r, gun.chamfer(gun.slab("wedge", body, 0.0276, F["hold"], holes=[hole], bevel=0.0042, seg=3), 0.0005, 62),
+          gun.slab("sole", [(0.0425, -0.0050, 0.002), (0.0425, -0.0092, 0.001), (-0.0400, -0.0092, 0.001), (-0.0400, -0.0050, 0.002)], 0.0250, F["poly"], bevel=0.0010, seg=1),
+          gun.pin(-0.0112, 0.0360, F["screw"], 0.0282, 0.0019), gun.pin(-0.0112, -0.0290, F["screw"], 0.0270, 0.0019))
+
+
+def laser(name, roll, low=False):
+    """Aiming laser in a milled housing: two windows in front, wheels to set it, battery cap and socket behind."""
+    r = part(name)
+    e = turned_over(r, roll)
+    w, h, y0, y1 = (0.0268, 0.0200, -0.0250, 0.0200) if low else (0.0300, 0.0244, -0.0330, 0.0270)
+    clamp(e, y0 + 0.0090, y1 - 0.0050, 0.0072, screws=1, thumb=True)
+    c, z = 0.0048, (0.0064 + h) / 2
+    slab("housing", [(-w / 2, 0.0064), (-w / 2, h - c), (-w / 2 + c, h), (w / 2 - c, h), (w / 2, h - c), (w / 2, 0.0064)], y0, y1, F["coat"], e, 0.0011)
+    # the lid, let in; ribs to hold it by
+    fl.box("lid", (w - 2 * c - 0.0008, (y1 - y0) * 0.62, 0.0010), (0, y0 + (y1 - y0) * 0.40, h), F["coat"], 0.0004, e)
+    for s in (-1, 1):
+        for i in range(4):
+            fl.box(f"rib{s}{i}", (0.0010, 0.0016, h * 0.36), (s * w / 2, y1 - 0.0050 - i * 0.0034, z - 0.0008), F["coat"], 0.0003, e)
+    x1, x2 = -w * 0.22, w * 0.25
+    for nm, x, q in (("beamer", x1, 0.0060), ("second", x2, 0.0046)):
+        rev(nm, [(0.0010, q), (-0.0034, q), (-0.0040, q - 0.0006), (-0.0040, q - 0.0016), (-0.0012, q - 0.0020)], (x, y0, z), F["steel"], 28, e)
+        d = fl.cyl(nm + "_glass", q - 0.0021, 0.0004, (x, y0 - 0.0016, z), F["glow"] if nm == "beamer" else F["glass"], parent=e, verts=20)
+        d.name = nm + "_glass"
+    knob("up", 0.0040, 0.0026, (x1, y0 + 0.0080, h + 0.0010), "Z", F["steel"], e, 12)
+    screw("up_slot", 0.0020, (x1, y0 + 0.0080, h + 0.0022), "Z", e, 1, 0.0008)
+    knob("side", 0.0040, 0.0026, (w / 2 + 0.0010, y0 + 0.0080, z), "X", F["steel"], e, 12)
+    screw("side_slot", 0.0020, (w / 2 + 0.0022, y0 + 0.0080, z), "X", e, 1, 0.0008)
+    fl.box("button", (0.0120, 0.0090, 0.0022), (0, y1 - 0.0088, h + 0.0004), F["rubber"], 0.0009, e, segments=2)
+    knob("battery", min(0.0070, h - z - 0.0004), 0.0056, (x2 * 0.7, y1 + 0.0024, z), "Y", F["steel"], e, 16)
+    rev("socket", [(-0.0010, 0.0044), (0.0040, 0.0044), (0.0048, 0.0036), (0.0095, 0.0032), (0.0100, 0.0026)], (x1, y1, z), F["rubber"], 18, e)
+    a = RAD(roll)
+    p = (x1, y0 - 0.0040, z)
+    fl.empty("beam", (p[0] * math.cos(a) + p[2] * math.sin(a), p[1], -p[0] * math.sin(a) + p[2] * math.cos(a)), r)
+
+
 BUILD = [
     ("reddot", lambda: reflex("reddot", 0.0400)), ("reddot_low", lambda: reflex("reddot_low", 0.0188, True)), ("holo", holo), ("ranger", ranger), ("longscope", long_scope),
     ("flip_rear", lambda: flip_rear("flip_rear", False)), ("flip_rear_dn", lambda: flip_rear("flip_rear_dn", True)),
     ("flip_front", lambda: flip_front("flip_front", False)), ("flip_front_dn", lambda: flip_front("flip_front_dn", True)),
     ("ghost_rear", lambda: ghost_rear("ghost_rear", False)), ("ghost_rear_dn", lambda: ghost_rear("ghost_rear_dn", True)), ("bead_front", bead_front),
     ("notch_rear", notch_rear), ("post_front", post_front), ("suppressor", suppressor), ("comp", compensator), ("flash", flash_hider), ("pull", pull_loop),
+    ("vgrip", vertical_grip), ("agrip", angled_grip), ("laser", lambda: laser("laser", -90)), ("laser_low", lambda: laser("laser_low", 180, True)),
 ]
 # share of the picture per part: what is looked at from a hand's breadth away gets the most
 WEIGHT = {"reddot": 1.5, "reddot_low": 1.4, "holo": 1.35, "ranger": 1.25, "longscope": 0.62, "flip_rear": 1.7, "flip_front": 1.3, "flip_rear_dn": 0.8, "flip_front_dn": 0.8, "ghost_rear": 1.7, "ghost_rear_dn": 0.8,
-          "bead_front": 1.1, "notch_rear": 1.7, "post_front": 1.4, "suppressor": 0.8, "comp": 1.0, "flash": 1.0, "pull": 0.7}
+          "bead_front": 1.1, "notch_rear": 1.7, "post_front": 1.4, "suppressor": 0.8, "comp": 1.0, "flash": 1.0, "pull": 0.7,
+          "vgrip": 0.7, "agrip": 0.75, "laser": 0.95, "laser_low": 0.9}
 
 
 def settle(root):
@@ -503,6 +576,7 @@ def main():
         glass=fl.mat("wpn_glass", "#141c2b", rough=0.04, metal=0.3, alpha=0.8),
         lens=fl.mat("lens", "#20303a", rough=0.05, alpha=0.2),
         front=fl.mat("wpn_sightdot", "#ffb347", rough=0.4, emission="#ff9a2e", emission_strength=2.5),
+        glow=fl.mat("wpn_glow", "#ff2b2b", rough=0.5, emission="#ff2b2b", emission_strength=3.0),
         rear=fl.mat("wpn_sightdot2", "#d6ffe2", rough=0.4, emission="#9dffc0", emission_strength=0.9),
     )
     bodies = []
@@ -525,8 +599,6 @@ def main():
     bpy.context.view_layer.update()
     rep = [{"asset": r.name, "tris": fl.tri_count([o for o in fl.descendants(r)])} for r in PARTS]
     size = fl.export_glb(os.path.join(OUT, "kit.glb"), {"parts": [r.name for r in PARTS]})
-    with open(os.path.join(OUT, "_report_kit.json"), "w") as fh:
-        json.dump(rep, fh, indent=1)
     print(f"  kit.glb: {sum(r['tris'] for r in rep)} tris, {size // 1024} KB", " ".join(f"{r['asset'][2:]}:{r['tris']}" for r in rep))
     if os.environ.get("PREVIEW"):
         preview(os.environ["PREVIEW"])

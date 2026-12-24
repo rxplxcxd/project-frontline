@@ -108,16 +108,19 @@ class Graph:
 
 class Set:
     def __init__(self, name, size=1024, solid=False):
-        """solid: the model has real rounded edges; worn places are then found by how thin it is there, not by how its normals turn."""
+        """
+        solid: the model has real rounded edges; worn places are then found by how thin it is there, not by how its normals turn.
+        Parts that touch have to be objects of their own for that (see `apart` in bake).
+        """
         self.name, self.size, self.solid = name, size, solid
         self.fins = {}
 
     # ------------------------------------------------------------------ finishes
     def finish(self, key, colour, rough, metal=0.0, bare=None, bare_rough=0.3, wear=0.5, dirt=0.6, dust=0.12,
-               grain=0.05, bump=0.25, edge=0.0016, scratch=0.5, along=(8, 1, 8), marks=(), ao=0.03, fine=1.0, stipple=None, figure=None):
+               grain=0.05, bump=0.25, edge=0.0016, scratch=0.5, along=None, marks=(), ao=0.03, fine=1.0, stipple=None, figure=None):
         """
         colour/bare: hex; `bare` is what shows where the coating is gone (None: the same stuff, only lighter).
-        along: how scratches run (small number = long in that direction). marks: see _mark(); `engrave` (m) cuts one into the
+        along: how scratches run (small number = long in that direction); without it lengthwise. marks: see _mark(); `engrave` (m) cuts one into the
         surface, `strength` is how much of its colour shows.
         edge, ao: radius of rounded edges and depth of dirty corners (m); fine: how much finer all grain is (small parts: 2-3).
         stipple: a surface made to be held: (cells per metre, height in m[, dict(check=True, box=((x, y, z), (x, y, z)))]); check:
@@ -139,7 +142,7 @@ class Set:
             thin = g.node("ShaderNodeAmbientOcclusion", samples=16, only_local=True, inside=True)
             thin.inputs["Distance"].default_value = edge
             turned = g.mul(g.math("SUBTRACT", 1.0, thin.outputs["AO"]), 0.36)
-        occ = g.node("ShaderNodeAmbientOcclusion", samples=16, only_local=True)
+        occ = g.node("ShaderNodeAmbientOcclusion", samples=16, only_local=not self.solid)
         occ.inputs["Distance"].default_value = ao
         open_ = occ.outputs["AO"]
         n1, n2, n3 = g.noise(at, 34 * fine, 6, 0.62), g.noise(at, 420 * fine, 2, 0.5), g.noise(at, 9 * fine, 3, 0.5)
@@ -147,7 +150,7 @@ class Set:
         rim = g.mul(g.ramp(turned, 0.02, 0.16), g.ramp(open_, 0.45, 0.8))
         gone = g.mul(g.ramp(g.mul(rim, g.lerp(n1, 0.1, 1.7)), 0.42, 0.62), min(1.0, wear * 1.4))
         # scratches: thin lines out of a stretched noise, in patches
-        line = g.math("ABSOLUTE", g.math("SUBTRACT", g.noise(at, (38 if self.solid else 26) * fine, 2, 0.4, stretch=along), 0.5))
+        line = g.math("ABSOLUTE", g.math("SUBTRACT", g.noise(at, (38 if self.solid else 26) * fine, 2, 0.4, stretch=along or ((22, 1, 16) if self.solid else (8, 1, 8))), 0.5))
         scr = g.mul(g.math("SUBTRACT", 1.0, g.ramp(line, *((0.0006, 0.0030) if self.solid else (0.0015, 0.006)))), g.ramp(n3, 0.53, 0.62), scratch)
         # dirt in corners, dust on what faces up
         grime = g.mul(g.math("SUBTRACT", 1.0, g.ramp(open_, 0.35, 0.95)), g.lerp(n1, 0.3, 1.3), dirt)
@@ -380,11 +383,11 @@ class Set:
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.modifier_apply(modifier=md.name)
 
-    def bake(self, objs, samples=24, weights=None, margin=0.0035, names=None, soft=False, faces=None):
+    def bake(self, objs, samples=24, weights=None, margin=0.0035, names=None, soft=False, faces=None, apart=None):
         """
         Bakes the finishes of `objs` into one texture set and gives all of them its material. weights: share of the picture by
         object name, or `faces`: for each face of each object; names: which material a finish becomes, when they shall not all be
-        the same one; soft: see soften().
+        the same one; soft: see soften(); apart: lists of objects that stand together, none of which darkens those of another list.
         """
         sc = bpy.context.scene
         sc.render.engine = "CYCLES"
@@ -409,11 +412,15 @@ class Set:
             for f in self.fins.values():
                 f["img"].image = im
                 f["g"].link(f[kind], f["g"].out.inputs["Surface"])
-            bpy.ops.object.select_all(action="DESELECT")
+            for some in apart or [objs]:
+                bpy.ops.object.select_all(action="DESELECT")
+                for o in objs:
+                    o.hide_render = o not in some
+                    o.select_set(o in some)
+                bpy.context.view_layer.objects.active = some[0]
+                bpy.ops.object.bake(type="NORMAL" if kind == "normal" else "EMIT", margin=0, use_clear=False)
             for o in objs:
-                o.select_set(True)
-            bpy.context.view_layer.objects.active = objs[0]
-            bpy.ops.object.bake(type="NORMAL" if kind == "normal" else "EMIT", margin=0, use_clear=False)
+                o.hide_render = False
             used = self.spread(im)
             im.filepath_raw = os.path.join(tmp, f"{kind}.png")
             im.file_format = "PNG"

@@ -594,7 +594,9 @@ def mark(text, z, y, h, side="left", colour="#c9c6bb", beyond=0.0, bold=True, tr
 
 # ---------------------------------------------------------------------- the weapon
 class Gun:
-    NODES = ("mag", "bolt", "tip", "trigger", "charge", "shell")
+    # the parts the game moves, changes or takes off on their own (engine/assets.ts); all else is "body"
+    NODES = ("mag", "bolt", "tip", "barrel", "trigger", "charge", "shell")
+    FAR = 1900, 0.11  # triangles of the whole weapon in somebody else's hands: that many, or that share of all if it is more
 
     def __init__(self, id, size=1024, samples=20):
         fl.reset()
@@ -626,10 +628,95 @@ class Gun:
         """Where a moving part turns or is held."""
         self.pivots[group] = (x, y, z)
 
+    def barrel(self, a, b, short, long, y):
+        """
+        The "barrel" group can be had shorter and longer: what of it lies between a and b (nothing but plain barrel) gives way, what
+        lies beyond b goes along, with all that stands on it (muzzle device, front sight). short, long: by how much.
+        """
+        for n, z in dict(barrel_a=a, barrel_b=b, barrel_short=b + short, barrel_long=b + long).items():
+            self.point(n, 0, y, z)
+
+    @staticmethod
+    def layers(parts):
+        """
+        Sorts the parts of a group into as few layers as possible in which no two touch, and marks their faces with the layer. Each
+        layer is baked as an object: what is let into something else would make that look thin there, and worn.
+        """
+        box, of = [], []
+        for o in parts:
+            co = [o.matrix_world @ v.co for v in o.data.vertices]
+            box.append(([min(c[i] for c in co) - 0.001 for i in range(3)], [max(c[i] for c in co) + 0.001 for i in range(3)]))
+        for i, (lo, hi) in enumerate(box):
+            taken = {of[j] for j in range(i) if all(box[j][0][k] < hi[k] and box[j][1][k] > lo[k] for k in range(3))}
+            of.append(next(k for k in range(len(parts) + 1) if k not in taken))
+            a = parts[i].data.attributes.new("layer", "INT", "FACE")
+            a.data.foreach_set("value", [of[i]] * len(parts[i].data.polygons))
+
+    @staticmethod
+    def split(o, values):
+        """An object for each layer of a group, each with the values of its faces."""
+        of = [d.value for d in o.data.attributes["layer"].data]
+        out = []
+        for k in sorted(set(of)):
+            c = o.copy()
+            c.data = o.data.copy()
+            c.name = f"{o.name}.layer{k}"
+            bpy.context.scene.collection.objects.link(c)
+            bm = bmesh.new()
+            bm.from_mesh(c.data)
+            bm.faces.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.faces[i] for i, l in enumerate(of) if l != k], context="FACES")
+            bm.to_mesh(c.data)
+            bm.free()
+            out.append((c, [v for v, l in zip(values, of) if l == k]))
+        return out
+
+    def far(self, obs):
+        """The whole weapon once more, with few triangles: small parts left out, the rest made simpler."""
+        parts = []
+        for g, o in obs.items():
+            if g != "trigger":
+                c = o.copy()
+                c.data = o.data.copy()
+                bpy.context.scene.collection.objects.link(c)
+                parts.append(c)
+        one = fl.join(parts, "far")
+        bm = bmesh.new()
+        bm.from_mesh(one.data)
+        left, small = set(bm.verts), []
+        while left:
+            stack = [left.pop()]
+            piece = list(stack)
+            while stack:
+                for e in stack.pop().link_edges:
+                    for v in e.verts:
+                        if v in left:
+                            left.remove(v)
+                            stack.append(v)
+                            piece.append(v)
+            lo, hi = [min(v.co[i] for v in piece) for i in range(3)], [max(v.co[i] for v in piece) for i in range(3)]
+            if math.dist(lo, hi) < 0.016:
+                small += piece
+        bmesh.ops.delete(bm, geom=small, context="VERTS")
+        bm.to_mesh(one.data)
+        bm.free()
+        n = fl.tri_count([one])
+        few = max(self.FAR[0], n * self.FAR[1])
+        if n > few:
+            md = one.modifiers.new("few", "DECIMATE")
+            md.ratio, md.use_collapse_triangulate = few / n, True
+            bpy.context.view_layer.objects.active = one
+            bpy.ops.object.modifier_apply(modifier=md.name)
+        smart.Set.soften(one)
+        one.parent = self.root
+        return one
+
     def build(self, path, draft=False, extras=None):
         if os.environ.get("COUNT"):
             many = sorted(((fl.tri_count([o]), g, o.name) for g, parts in self.parts.items() for o in parts), reverse=True)
             print("  " + ", ".join(f"{g}/{n} {t}" for t, g, n in many[:24]))
+        for parts in self.parts.values():
+            self.layers(parts)
         obs = {g: fl.join(parts, g) for g, parts in self.parts.items()}
         for g, o in obs.items():
             bpy.ops.object.select_all(action="DESELECT")
@@ -648,15 +735,31 @@ class Gun:
                 smart.Set.soften(o)
         else:
             names = {n: f"wpn_{'body' if n in self.paint else 'metal'}_{self.id}" for n in self.S.fins}
-            self.S.bake(list(obs.values()), samples=self.samples, faces={o.name: worth(o) for o in obs.values()}, margin=0.0035 * 1024 / max(1024, self.S.size), names=names, soft=True)
+            cut = {g: self.split(o, worth(o)) for g, o in obs.items()}
+            for o in obs.values():
+                bpy.data.objects.remove(o)
+            all_ = [c for l in cut.values() for c in l]
+            print(f"  w_{self.id}: baked in {len(all_)} layers ({', '.join(f'{g} {len(l)}' for g, l in cut.items() if len(l) > 1)})", flush=True)
+            self.S.bake([o for o, _ in all_], samples=self.samples, faces={o.name: v for o, v in all_}, margin=0.0035 if self.S.size <= 1024 else 0.0026, names=names, soft=True, apart=[[o for o, _ in l] for l in cut.values()])
+            obs = {g: fl.join([o for o, _ in l], g) for g, l in cut.items()}
+        for o in obs.values():
+            o.data.attributes.remove(o.data.attributes["layer"])
+        far = self.far(obs) if "body" in obs and fl.tri_count(obs.values()) > self.FAR[0] * 2 else None
         for g, o in obs.items():
             p = self.pivots.get(g)
             if p:
                 o.data.transform(__import__("mathutils").Matrix.Translation(-B(*p)))
                 o.location = B(*p)
             o.parent = self.root
-        n = fl.tri_count()
+        n = fl.tri_count(obs.values())
         size = fl.export_glb(path, extras or {})
+        if far:
+            print(f"  w_{self.id}: from afar {fl.tri_count([far])} triangles")
+            if os.environ.get("FAR"):  # a look at that version
+                for o in obs.values():
+                    o.hide_render = True
+            else:
+                far.hide_render = True
         print(f"  w_{self.id}: {n} triangles ({', '.join(f'{g} {fl.tri_count([o])}' for g, o in obs.items())}), {size // 1024} KB")
         return obs
 

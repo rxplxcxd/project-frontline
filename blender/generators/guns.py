@@ -1,6 +1,6 @@
 """
-The game's own weapons (all fictional): VX-9, P9 (Corvane Defense), M-12 (Stroud & Vale), SR-3 (Halden Arms),
-LR-50 (Aurland Precision). The KV-7 comes from a CC BY model (blender/importers/ar15.py).
+The game's own weapons (all fictional): KV-7, SR-3 (Halden Arms), VX-9, P9 (Corvane Defense), M-12 (Stroud & Vale),
+LR-50 (Aurland Precision).
 
     /home/user/.venv-blender/bin/python blender/generators/guns.py [vx9 p9 …]
       DRAFT=1            plain materials, no bake: seconds instead of minutes
@@ -91,7 +91,8 @@ def vx9():
     g.put("body", chamfer(hand, 0.0004, 65), rail(0.1620, 0.2800, 0.06, alu))
     for s in (1, -1):
         g.put("body", screw(s * 0.0170, 0.0205, 0.1700, steel, way=s, r=0.0030))
-    g.put("body", turn("barrel", [(0.1560, 0.0125), (0.1800, 0.0125), (0.1815, 0.0112), (0.2350, 0.0105), (0.2360, 0.0088), (0.3180, 0.0078), (0.3190, 0.0064), (0.3215, 0.0064), (0.3222, 0.0086), (0.3232, 0.0095),
+    g.barrel(0.2500, 0.3180, -0.0340, 0.0850, 0.0080)
+    g.put("barrel", turn("barrel", [(0.1560, 0.0125), (0.1800, 0.0125), (0.1815, 0.0112), (0.2350, 0.0105), (0.2360, 0.0088), (0.2500, 0.0080), (0.3180, 0.0078), (0.3190, 0.0064), (0.3215, 0.0064), (0.3222, 0.0086), (0.3232, 0.0095),
                                   (0.3435, 0.0095), (0.3450, 0.0086), (0.3450, 0.0052), (0.3300, 0.0046), (0.3300, 0.0)], steel, 0, 0.0080, 0, seg=24, shape=lambda a, t: 1 - (0.035 * (0.5 - 0.5 * math.cos(a * 16)) if 0.3235 < t < 0.343 else 0)))
     # what fills it above the barrel: the tube of the charging handle
     g.put("body", turn("guide", [(0.1560, 0.0062), (0.2700, 0.0062), (0.2712, 0.0050), (0.2712, 0.0)], steel, 0, 0.0315, 0, seg=14))
@@ -256,14 +257,14 @@ def p9():
 def m12():
     """Pump shotgun of an old maker: milled receiver, walnut, a ribbed fore-end, shells at hand on its side."""
     g = Gun("m12", SIZE, SAMPLES)
-    mill = g.finish("mill", "#2b2d2f", 0.50, 0.88, paint=True, bare="#9ea2a5", wear=0.65, dirt=0.5, dust=0.08, grain=0.05, bump=0.2, marks=[
+    mill = g.finish("mill", "#2b2d2f", 0.50, 0.88, paint=True, bare="#9ea2a5", edge=0.0021, wear=0.65, dirt=0.5, dust=0.08, grain=0.05, bump=0.2, marks=[
         mark("STROUD & VALE", 0.0300, -0.0130, 0.0058, "right", colour="#c2c4c4", engrave=0.0003, strength=0.7),
         mark("M-12   12 GAUGE", 0.0300, -0.0205, 0.0034, "right", colour="#b0b2b2", engrave=0.0002, strength=0.6, bold=False),
         mark("STROUD & VALE", -0.0920, 0.0110, 0.0040, colour="#c2c4c4", engrave=0.0002, strength=0.6),
         mark("SV 11 208", -0.0920, 0.0050, 0.0030, colour="#b0b2b2", engrave=0.0002, strength=0.6, bold=False),
     ])
-    steel = g.finish("steel", "#1c1d1f", 0.34, 0.95, bare="#a5a8ab", wear=0.7, dirt=0.4, dust=0.05, grain=0.04, bump=0.12, along=(9, 1, 9))
-    wood = g.finish("wood", "#5a3620", 0.44, 0.0, paint=True, bare=None, wear=0.45, dirt=0.65, dust=0.10, grain=0.05, bump=0.22, scratch=0.45, along=(9, 1, 9), figure=("#2c180e", (6, 1, 6), 22, 0.85),
+    steel = g.finish("steel", "#1c1d1f", 0.34, 0.95, bare="#a5a8ab", wear=0.7, dirt=0.4, dust=0.05, grain=0.04, bump=0.12, along=(26, 1, 20))
+    wood = g.finish("wood", "#5a3620", 0.44, 0.0, paint=True, bare=None, wear=0.45, dirt=0.65, dust=0.10, grain=0.05, bump=0.22, scratch=0.45, along=(26, 1, 20), figure=("#2c180e", (6, 1, 6), 22, 0.85),
                     stipple=(420, 0.0005, dict(check=True, box=((-0.05, 0.126, -0.062), (0.05, 0.182, -0.006)))))
     raw = g.finish("raw", "#8b8e91", 0.30, 1.0, wear=0.4, dirt=0.45, dust=0.0, grain=0.05, bump=0.1, scratch=0.7, fine=1.6)
     brass = g.finish("brass", "#a8792f", 0.32, 1.0, wear=0.3, dirt=0.45, dust=0.05, grain=0.05, bump=0.06, fine=1.6)
@@ -290,14 +291,15 @@ def m12():
     g.pivot("mag", 0, -0.0400, 0.0)
 
     # ---- barrel, magazine tube, what holds the two together
-    g.put("body", turn("barrel", [(0.0600, 0.0156), (0.0790, 0.0156), (0.0806, 0.0146), (0.0820, 0.0132), (0.1700, 0.0118), (0.5980, 0.0113), (0.6000, 0.0104), (0.6000, 0.0094), (0.5990, 0.0092), (0.5500, 0.0092), (0.5500, 0.0)], steel, 0, bore, 0, seg=28))
+    g.barrel(0.4850, 0.5450, -0.0450, 0.1000, bore)
+    g.put("barrel", turn("barrel", [(0.0600, 0.0156), (0.0790, 0.0156), (0.0806, 0.0146), (0.0820, 0.0132), (0.1700, 0.0118), (0.4850, 0.0114), (0.5450, 0.0113), (0.5980, 0.0113), (0.6000, 0.0104), (0.6000, 0.0094), (0.5990, 0.0092), (0.5500, 0.0092), (0.5500, 0.0)], steel, 0, bore, 0, seg=28))
     g.put("body", turn("tube", [(0.0600, 0.0128), (0.5000, 0.0128), (0.5005, 0.0142), (0.5020, 0.0150), (0.5230, 0.0150), (0.5250, 0.0142), (0.5262, 0.0120), (0.5350, 0.0112), (0.5400, 0.0080), (0.5400, 0.0)], steel, 0, mags, 0, seg=26,
                        shape=lambda a, t: 1 - (0.045 * (0.5 - 0.5 * math.cos(a * 13)) if 0.5030 < t < 0.5225 else 0)))
     ring = lambda y, r, n=20, a0=0: [(r * math.cos(a0 + 2 * math.pi * k / n), y + r * math.sin(a0 + 2 * math.pi * k / n)) for k in range(n)]  # noqa: E731
     g.put("body", slab("clamp", [(-0.0110, -0.0250, 0.006), (0.0110, -0.0250, 0.006), (0.0168, -0.0140, 0.008), (0.0168, 0.0240, 0.010), (0.0090, 0.0345, 0.006), (-0.0090, 0.0345, 0.006), (-0.0168, 0.0240, 0.010), (-0.0168, -0.0140, 0.008)], 0.0180, mill, at=0.4720, plane="front", bevel=0.0014, seg=2))
     g.put("body", side_rail(0.4400, 0.4810, 0.0250, 0.0050, mill), slab("arm", [(0.4420, 0.0000, 0.001), (0.4800, 0.0000, 0.001), (0.4800, 0.0100, 0.001), (0.4420, 0.0100, 0.001)], 0.0080, mill, at=0.0130, bevel=0.0008))
     g.put("body", screw(-0.0166, 0.0050, 0.4720, steel, way=-1, r=0.0036))
-    g.put("body", slab("ramp", [(0.5480, 0.0270, 0), (0.6000, 0.0270, 0), (0.6000, 0.0352, 0.001), (0.5720, 0.0352, 0.003)], 0.0098, steel, bevel=0.0010))
+    g.put("barrel", slab("ramp", [(0.5480, 0.0270, 0), (0.6000, 0.0270, 0), (0.6000, 0.0352, 0.001), (0.5720, 0.0352, 0.003)], 0.0098, steel, bevel=0.0010))
     # sling loop
     g.put("body", wire("loop", [(0, -0.0170, 0.5300), (0.0115, -0.0190, 0.5300), (0.0140, -0.0330, 0.5300), (-0.0140, -0.0330, 0.5300), (-0.0115, -0.0190, 0.5300), (0, -0.0170, 0.5300)], 0.0014, steel, 8, 0.004))
 
@@ -360,19 +362,185 @@ def m12():
     return g
 
 
+def kv7():
+    """The carbine half the coast carries, the SR-3's little sister: graphite metal, earth-brown furniture, a raked handguard with wide windows."""
+    from mathutils import Matrix
+    g = Gun("kv7", SIZE, SAMPLES)
+    coat = g.finish("coat", "#3c4043", 0.52, 0.35, paint=True, bare="#9a9ea2", edge=0.0020, wear=0.65, dirt=0.5, dust=0.10, grain=0.05, bump=0.22, marks=[
+        mark("HALDEN ARMS", 0.0000, -0.0232, 0.0046, colour="#c6c8c6", engrave=0.0003, strength=0.75),
+        mark("KV-7   5.56   AUTO", 0.0000, -0.0298, 0.0031, colour="#b4b7b5", engrave=0.0002, strength=0.65, bold=False),
+        mark("KV-7", 0.0000, -0.0266, 0.0080, "right", colour="#c6c8c6", engrave=0.0003, strength=0.75),
+        mark("HA 24 07731", -0.1330, -0.0180, 0.0028, "right", colour="#b4b7b5", engrave=0.0002, strength=0.6, bold=False),
+    ])
+    poly = g.finish("poly", "#665a48", 0.64, 0.0, paint=True, wear=0.3, dirt=0.6, dust=0.12, grain=0.07, bump=0.32, scratch=0.3)
+    dark = g.finish("dark", "#26282a", 0.62, 0.0, paint=True, wear=0.3, dirt=0.55, dust=0.14, grain=0.07, bump=0.32, scratch=0.3, marks=[mark("30", 0.0110, -0.1660, 0.0062, colour="#b9bbba", strength=0.6)])
+    hold = g.finish("hold", "#574c3c", 0.76, 0.0, wear=0.25, dirt=0.65, dust=0.1, grain=0.05, bump=0.2, scratch=0.1, stipple=(640, 0.0006))
+    steel = g.finish("steel", "#1b1c1e", 0.36, 0.95, bare="#a5a8ab", wear=0.7, dirt=0.4, dust=0.05, grain=0.04, bump=0.12, along=(26, 1, 20), fine=1.4)
+    raw = g.finish("raw", "#7d8184", 0.32, 1.0, wear=0.4, dirt=0.45, dust=0.0, grain=0.05, bump=0.1, scratch=0.7, fine=1.6)
+    brass = g.finish("brass", "#a5762f", 0.30, 1.0, wear=0.3, dirt=0.4, dust=0.0, grain=0.05, bump=0.05, fine=2)
+    rubber = g.finish("rubber", "#171717", 0.86, 0.0, wear=0.2, dirt=0.7, dust=0.22, grain=0.08, bump=0.4, scratch=0.05)
+    red = g.finish("red", "#b3261c", 0.5, 0.0, wear=0.3, dirt=0.3)
+    axis = 0.012
+
+    # ---- upper receiver: flats and shoulders like its sister's, a port with its cover hanging open
+    up = mirror([(0.0096, -0.0105, 0.003), (0.0158, -0.0050, 0.005), (0.0168, 0.0105, 0.006), (0.0158, 0.0240, 0.006), (0.0108, 0.0325, 0.003), (0.0104, 0.0410, 0.0008)])
+    port = [(-0.0560, 0.0012, 0.003), (0.0100, 0.0012, 0.003), (0.0100, 0.0205, 0.003), (-0.0560, 0.0205, 0.005)]
+    upper = tube("upper", [(-0.1650, up), (0.0260, up)], coat, ends=(0.0012, 0.0012))
+    upper = carve(upper, slab("port", port, 0.022, at=0.0202, bevel=0, arc=2),
+                  slab("mill", [(-0.1500, 0.0215, 0.003), (-0.0980, 0.0215, 0.003), (-0.1040, 0.0010, 0.003), (-0.1500, 0.0010, 0.003)], 0.0040, at=-0.0176, bevel=0, arc=2),
+                  slab("mill", [(-0.0890, 0.0215, 0.003), (0.0150, 0.0215, 0.003), (0.0150, 0.0010, 0.003), (-0.0950, 0.0010, 0.003)], 0.0040, at=-0.0176, bevel=0, arc=2),
+                  slab("mill", [(-0.1500, 0.0215, 0.003), (-0.0940, 0.0215, 0.003), (-0.0940, 0.0010, 0.003), (-0.1500, 0.0010, 0.003)], 0.0040, at=0.0176, bevel=0, arc=2))
+    g.put("body", chamfer(upper, 0.0004, 62), rail(-0.1610, 0.0260, 0.0500, coat))
+    g.put("body", slab("cover", [(-0.0540, -0.0132, 0.002), (0.0080, -0.0132, 0.002), (0.0080, -0.0006, 0.002), (-0.0540, -0.0006, 0.002)], 0.0016, steel, at=0.0190, bevel=0.0005, seg=1))
+    g.put("body", turn("hinge", [(-0.0560, 0.0), (-0.0560, 0.0014), (0.0100, 0.0014), (0.0100, 0.0)], steel, 0.0180, 0.0004, 0, "z", 10))
+    g.put("body", slab("bump", [(-0.0790, 0.0045, 0.002), (-0.0590, 0.0062, 0.002), (-0.0590, 0.0215, 0.003), (-0.0680, 0.0225, 0.003)], 0.0104, coat, at=0.0172, bevel=0.0022, seg=2,
+                       shape=lambda z, y, x: (z, y, x - 0.0058 * max(0.0, min(1.0, (-0.0590 - z) / 0.02)))))
+    # bolt carrier in the port, charging handle over the stock
+    car = turn("carrier", [(-0.1600, 0.0), (-0.1600, 0.0104), (-0.1590, 0.0112), (-0.0070, 0.0112), (-0.0060, 0.0104), (-0.0058, 0.0083), (0.0072, 0.0083), (0.0078, 0.0077), (0.0078, 0.0)], raw, 0, axis - 0.0012, 0, seg=24)
+    car = carve(car, slab("cam", [(-0.0420, 0.0112, 0.002), (-0.0190, 0.0112, 0.002), (-0.0190, 0.0158, 0.002), (-0.0420, 0.0158, 0.002)], 0.0060, at=0.0108, bevel=0))
+    g.put("bolt", car, slab("claw", [(-0.0040, 0.0140, 0.0008), (0.0074, 0.0140, 0.0008), (0.0074, 0.0094, 0.0008), (-0.0040, 0.0094, 0.0008)], 0.0018, steel, at=0.0078, bevel=0.0005, seg=1))
+    g.pivot("bolt", 0, axis, -0.0230)
+    tee = [(-0.0165, -0.1920, 0.002), (-0.0165, -0.1800, 0.003), (-0.0070, -0.1740, 0.003), (-0.0060, -0.1630, 0), (0.0060, -0.1630, 0), (0.0070, -0.1740, 0.003), (0.0165, -0.1800, 0.003), (0.0165, -0.1920, 0.002), (0.0080, -0.1890, 0.002), (-0.0080, -0.1890, 0.002)]
+    g.put("charge", slab("handle", [(z, x, r) for x, z, r in tee], 0.0060, steel, at=0.0352, plane="top", bevel=0.0012))
+    g.put("charge", slab("latch", [(-0.1815, -0.0172, 0.001), (-0.1915, -0.0172, 0.001), (-0.1915, -0.0100, 0.001), (-0.1815, -0.0100, 0.001)], 0.0028, raw, at=0.0384, plane="top", bevel=0.0006, seg=1))
+    g.pivot("charge", 0, 0.0352, -0.1840)
+
+    # ---- handguard: hollow, eight-sided, its front leaning back; windows with pointed ends on the sides
+    fore = mirror([(0.0086, -0.0090, 0.003), (0.0172, -0.0012, 0.004), (0.0192, 0.0120, 0.005), (0.0174, 0.0262, 0.004), (0.0112, 0.0345, 0.002), (0.0104, 0.0410, 0.0008)])
+    hollow = mirror([(0.0074, -0.0062, 0.003), (0.0146, 0.0004, 0.004), (0.0165, 0.0120, 0.005), (0.0149, 0.0249, 0.004), (0.0092, 0.0323, 0.002), (0.0080, 0.0380, 0.0008)])
+    rake = lambda x, y, z: (x, y, z + (y - 0.0410) * 0.42 * max(0.0, min(1.0, (z - 0.2620) / 0.026)))  # noqa: E731
+    hand = tube("hand", [(0.0280, fore), (0.2620, fore), (0.2880, fore)], coat, ends=(0.0012, 0.0014), shape=rake)
+
+    def window(z, long, h=0.0112, y=axis):
+        a, b, q = z, z + long, h / 2
+        return [(a, y, 0.0012), (a + q, y + q, 0.0014), (b - q, y + q, 0.0014), (b, y, 0.0012), (b - q, y - q, 0.0014), (a + q, y - q, 0.0014)]
+    side = [slab("window", window(0.0590 + i * 0.0420, 0.0340), 0.03, at=s * 0.0200, bevel=0, arc=2) for i in range(5) for s in (1, -1) if s < 0 or i < 4]
+    high = []
+    for i in range(5):  # slanted holes under the rail, through both shoulders
+        for s in (1, -1):
+            c = slab("hole", rrect(0.0220, 0.0054, 0.0026, 0, 0, 3), 0.018, bevel=0)
+            c.data.transform(Matrix.Translation(gun.B(s * 0.0147, 0.0306, 0.0760 + i * 0.0420)) @ Matrix.Rotation(math.radians(-46 * s), 4, "Y"))
+            high.append(c)
+    low = []
+    for i in range(3):  # and through the lower slopes in front, where a hand does not reach
+        for s in (1, -1):
+            c = slab("slot", rrect(0.0270, 0.0062, 0.0030, 0, 0, 3), 0.018, bevel=0)
+            c.data.transform(Matrix.Translation(gun.B(s * 0.0131, -0.0052, 0.1680 + i * 0.0360)) @ Matrix.Rotation(math.radians(48 * s), 4, "Y"))
+            low.append(c)
+    hand = carve(hand, tube("bore", [(0.0340, hollow), (0.3200, hollow)], ends=(0, 0)), side, high, low)
+    g.put("body", chamfer(hand, 0.0004, 62), rail(0.0300, 0.2860, 0.0500, coat), under_rail(0.1480, 0.2260, -0.0170, coat), side_rail(0.2080, 0.2660, 0.0272, axis, coat))
+    for s in (1, -1):
+        for z in (0.0385, 0.0490):
+            g.put("body", screw(s * 0.0188, axis, z, steel, way=s, r=0.0028))
+    # a polymer shell around its lower half, with grooves for the fingers
+    out = mirror([(0.0096, -0.0117, 0.003), (0.0191, -0.0030, 0.004), (0.0204, 0.0046, 0.0012)])
+    shell = tube("shell", [(0.0420, out), (0.1410, out)], poly, ends=(0.0020, 0.0020), seg=2)
+    grooves = [slab("groove", [(-0.03, -0.03), (0.03, -0.03), (0.03, 0.02), (-0.03, 0.02)], 0.0040, at=0.0560 + i * 0.0118, plane="front", holes=[[(x, y) for x, y in inset_all(out, 0.0012)]], bevel=0) for i in range(7)]
+    core = inset_all(fore, 0.0008)
+    g.put("body", chamfer(carve(shell, tube("core", [(0.0300, core), (0.1600, core)], ends=(0, 0)), grooves), 0.0004, 60))
+
+    # ---- barrel, gas block and its tube behind the windows, a flash hider with five slots
+    g.barrel(0.3050, 0.3600, -0.0380, 0.0900, axis)
+    g.put("barrel", turn("barrel", [(0.0260, 0.0130), (0.0540, 0.0130), (0.0560, 0.0106), (0.1900, 0.0098), (0.2950, 0.0093), (0.2980, 0.0089), (0.3050, 0.0089), (0.3600, 0.0089), (0.3640, 0.0088), (0.3672, 0.0080), (0.3720, 0.0078)], steel, 0, axis, 0, seg=32))
+    g.put("body", slab("gas", [(0.2190, 0.0080, 0.002), (0.2460, 0.0080, 0.002), (0.2460, 0.0280, 0.002), (0.2190, 0.0280, 0.002)], 0.0186, steel, bevel=0.0018), turn("line", [(0.0280, 0.0023), (0.2210, 0.0023)], raw, 0, 0.0250, 0, seg=8))
+    cage = turn("cage", [(0.3640, 0.0088), (0.3650, 0.0104), (0.3722, 0.0110), (0.3738, 0.0098), (0.3790, 0.0098), (0.3806, 0.0110), (0.4356, 0.0110), (0.4370, 0.0101), (0.4370, 0.0074), (0.3860, 0.0066), (0.3860, 0.0)], steel, 0, axis, 0, seg=36)
+    cuts = []
+    for i in range(5):
+        c = slab("slot", [(0.3885, axis - 0.0021, 0.002), (0.4275, axis - 0.0021, 0.002), (0.4275, axis + 0.0021, 0.002), (0.3885, axis + 0.0021, 0.002)], 0.0120, at=0.0110, bevel=0, arc=3)
+        mid = gun.B(0, axis, 0)
+        c.data.transform(Matrix.Translation(mid) @ Matrix.Rotation(math.radians(-60 * i + 30), 4, "Y") @ Matrix.Translation(-mid))
+        cuts.append(c)
+    g.put("tip", chamfer(carve(cage, cuts), 0.0004, 60))
+    g.pivot("tip", 0, axis, 0.4000)
+
+    # ---- lower receiver, magazine well, guard, grip
+    lower = slab("lower", [(-0.1680, -0.0070, 0.002), (0.0320, -0.0070, 0.001), (0.0350, -0.0160, 0.003), (0.0330, -0.0370, 0.003), (-0.0380, -0.0370, 0.004), (-0.0450, -0.0330, 0.004), (-0.1080, -0.0330, 0.004), (-0.1460, -0.0285, 0.010), (-0.1680, -0.0200, 0.004)],
+                 0.0330, coat, bevel=0.0026, seg=3, shape=lambda z, y, x: (z, y, x * (1 - 0.12 * max(0.0, min(1.0, (-0.0100 - y) / 0.03)) * (1 if z < -0.0400 else 0))))
+    well = tube("well", [(-0.0690, rrect(0.0374, 0.0836, 0.006, 0, 0.0012)), (-0.0600, rrect(0.0350, 0.0790, 0.005, 0, 0.0006)), (-0.0250, rrect(0.0340, 0.0762, 0.005, 0, 0.0)), (-0.0190, rrect(0.0310, 0.0732, 0.005, 0, 0.0))], coat, ends=(0.0014, 0.001), axis="y")
+    well = carve(well, tube("mouth", [(-0.0750, rrect(0.0302, 0.0716, 0.004, 0, 0.0008)), (-0.0640, rrect(0.0262, 0.0664, 0.003, 0, 0.0003)), (-0.0280, rrect(0.0258, 0.0658, 0.003, 0, 0.0002))], ends=(0, 0), axis="y"),
+                 [slab("relief", [(-0.0290, -0.0560, 0.003), (0.0290, -0.0560, 0.003), (0.0290, -0.0385, 0.003), (-0.0290, -0.0385, 0.003)], 0.0022, at=s * 0.0180, bevel=0, arc=2) for s in (1, -1)],
+                 [slab("notch", [(-0.0130, y - 0.0011), (0.0130, y - 0.0011), (0.0130, y + 0.0011), (-0.0130, y + 0.0011)], 0.0034, at=0.0396, bevel=0, plane="front") for y in [-0.0300 - i * 0.0062 for i in range(5)]])
+    g.put("body", lower, chamfer(well, 0.0004, 65))
+    g.put("body", slab("guard", [(-0.0360, -0.0315, 0.002), (-0.0360, -0.0545, 0.008), (-0.0480, -0.0622, 0.008), (-0.0960, -0.0622, 0.012), (-0.1160, -0.0480, 0.006), (-0.1180, -0.0315, 0.002)], 0.0136, coat,
+                       holes=[[(-0.0412, -0.0345, 0.003), (-0.0412, -0.0525, 0.007), (-0.0500, -0.0585, 0.006), (-0.0950, -0.0585, 0.010), (-0.1080, -0.0462, 0.006), (-0.1090, -0.0345, 0.003)]], bevel=0.0018, seg=2))
+    trigger(g, -0.0750, -0.0345, steel, 0.0190, 0.0066, 0.0045)
+    g.put("body", grip("grip", (-0.1250, -0.0245), (-0.1630, -0.1290), [
+        (0.00, 0.0288, 0.0205, 0.0350), (0.05, 0.0294, 0.0205, 0.0350), (0.11, 0.0296, 0.0195, 0.0312), (0.18, 0.0292, 0.0182, 0.0264), (0.26, 0.0290, 0.0184, 0.0242), (0.38, 0.0300, 0.0204, 0.0242), (0.50, 0.0308, 0.0216, 0.0256),
+        (0.62, 0.0308, 0.0208, 0.0264), (0.76, 0.0302, 0.0194, 0.0260), (0.88, 0.0300, 0.0202, 0.0252), (0.95, 0.0304, 0.0220, 0.0252)], hold, seg=26, square=2.6))
+    g.put("body", grip("cap", (-0.1607, -0.1227), (-0.1638, -0.1314), [(0.0, 0.0318, 0.0230, 0.0264), (1.0, 0.0318, 0.0234, 0.0264)], dark, seg=26, ends=(0.0008, 0.0014), square=2.8))
+    # ---- controls: selector on both sides with its two marks, a broad paddle for the bolt, the magazine's button behind a fence
+    for s in (1, -1):
+        g.put("body", knob(-0.0985, -0.0185, 0.0056, 0.0034, steel, s, s * 0.0160))
+        g.put("body", slab("select", [(-0.0985, -0.0162, 0.002), (-0.0985, -0.0208, 0.002), (-0.0760, -0.0202, 0.0016), (-0.0760, -0.0168, 0.0016)], 0.0030, steel, at=s * 0.0190, bevel=0.0008))
+        for a, m in ((0, raw), (38, red)):
+            g.put("body", turn("dot", [(s * 0.0158, 0.0011), (s * 0.01700, 0.0011)], m, 0, -0.0185 + 0.0268 * math.sin(math.radians(a)) * 0.5, -0.0985 + 0.0268 * math.cos(math.radians(a)), "x", 10))
+    g.put("body", slab("catch", [(-0.0500, -0.0095, 0.002), (-0.0355, -0.0095, 0.002), (-0.0355, -0.0170, 0.002), (-0.0392, -0.0200, 0.001), (-0.0392, -0.0275, 0.002), (-0.0492, -0.0275, 0.002), (-0.0492, -0.0200, 0.001)], 0.0032, steel, at=-0.0178, bevel=0.0009))
+    for i in range(3):
+        g.put("body", slab("rib", rrect(0.0110, 0.0010, 0.0004, -0.0428, -0.0112 - i * 0.0022, 1), 0.0010, steel, at=-0.0196, bevel=0.0002, seg=1))
+    g.put("body", knob(-0.0465, -0.0265, 0.0047, 0.0036, steel, 1, 0.0158, 10))
+    g.put("body", slab("fence", [(-0.0540, -0.0205, 0.003), (-0.0390, -0.0205, 0.003), (-0.0390, -0.0325, 0.003), (-0.0540, -0.0325, 0.003)], 0.0026, coat, at=0.0164, holes=[[(-0.0520, -0.0213, 0.004), (-0.0406, -0.0213, 0.004), (-0.0406, -0.0317, 0.004), (-0.0520, -0.0317, 0.004)]], bevel=0.0008, seg=1))
+    for z, y, w, r in ((0.0245, -0.0135, 0.0352, 0.0033), (-0.1520, -0.0130, 0.0342, 0.0033), (-0.0750, -0.0240, 0.0322, 0.0019), (-0.0860, -0.0120, 0.0336, 0.0019)):
+        g.put("body", pin(y, z, steel, w, r))
+
+    # ---- magazine: polymer, bent, ribs above and bars below, a round on top
+    R, y0 = 0.38, -0.0600
+
+    def bend(x, y, z):
+        th = max(0.0, y0 - y) / R
+        return (x, y, z) if th <= 0 else (x, y0 - R * math.sin(th) + z * math.sin(th), R * (1 - math.cos(th)) + z * math.cos(th))
+
+    def bent(u, v, n):
+        x, y, z = bend(n, v, u)
+        return z, y, x
+
+    def band(z0_, z1_, a, b, n=7):
+        """An upright strip from height a down to b, with points enough to be bent."""
+        t = [a + (b - a) * k / n for k in range(n + 1)]
+        return [(z0_, y) for y in t] + [(z1_, y) for y in reversed(t)]
+    sec = lambda k=0.0: rrect(0.0232 - k, 0.0624 - k, 0.004, 0, 0, 3)  # noqa: E731
+    m = tube("mag", [(-0.0220, sec(0.003)), (-0.0280, sec()), *[(-0.0600 - i * 0.0120, sec()) for i in range(12)]], dark, ends=(0.001, 0.0006), axis="y", shape=bend)
+    m = carve(m, [slab("rib", band(-0.0180 + i * 0.0150, -0.0120 + i * 0.0150, -0.0820, -0.1330), 0.0024, at=s * 0.0122, bevel=0, shape=bent) for i in range(3) for s in (1, -1)],
+              [slab("bar", rrect(0.0500, 0.0024, 0.0010, 0.0, -0.1450 - i * 0.0068, 1), 0.0022, at=s * 0.0122, bevel=0, shape=bent) for i in (0, 1, 5, 6) for s in (1, -1)])
+    g.put("mag", chamfer(m, 0.0004, 62), tube("foot", [(-0.1900, sec(-0.004)), (-0.1970, sec(-0.0056)), (-0.2030, sec(-0.004))], dark, ends=(0.001, 0.0020), axis="y", shape=bend))
+    g.put("mag", turn("round", [(-0.0290, 0.0), (-0.0290, 0.0047), (-0.0276, 0.0047), (-0.0272, 0.0040), (-0.0262, 0.0040), (-0.0254, 0.0047), (0.0060, 0.0045), (0.0094, 0.0032), (0.0150, 0.0032)], brass, 0.0020, -0.0196, 0, seg=14),
+          turn("bullet", [(0.0146, 0.0029), (0.0200, 0.0027), (0.0252, 0.0017), (0.0290, 0.0004), (0.0290, 0.0)], raw, 0.0020, -0.0196, 0, seg=12))
+    g.pivot("mag", 0, -0.0645, 0.0)
+
+    # ---- stock: tube with its nut, a body that slides on it, two round bays for the cheek, a rubber pad
+    g.put("body", turn("tube", [(-0.3500, 0.0), (-0.3500, 0.0146), (-0.1880, 0.0146), (-0.1868, 0.0160), (-0.1860, 0.0172), (-0.1765, 0.0172), (-0.1750, 0.0160), (-0.1640, 0.0146)], coat, 0, 0.0095, 0, seg=28,
+                       shape=lambda a, t: 1 - (0.07 if -0.1865 < t < -0.1760 and math.cos(a * 8) > 0.55 else 0)))
+    g.put("body", slab("plate", [(-0.1755, 0.0285, 0.003), (-0.1650, 0.0285, 0.001), (-0.1650, -0.0150, 0.001), (-0.1755, -0.0150, 0.003)], 0.0326, steel, bevel=0.0012))
+    g.put("body", wire("loop", [(-0.0150, 0.0040, -0.1700), (-0.0235, 0.0040, -0.1700), (-0.0235, -0.0120, -0.1700), (-0.0150, -0.0120, -0.1700)], 0.0017, steel, 8, 0.004))
+    st = slab("stock", [(-0.2300, 0.0262, 0.006), (-0.3880, 0.0262, 0.004), (-0.3880, -0.0930, 0.004), (-0.3640, -0.0930, 0.007), (-0.3080, -0.0310, 0.018), (-0.2480, -0.0235, 0.010), (-0.2300, -0.0150, 0.006)], 0.0330, poly,
+              holes=[[(-0.3180, -0.0140, 0.005), (-0.3730, -0.0140, 0.004), (-0.3730, -0.0700, 0.005), (-0.3260, -0.0190, 0.006)]], bevel=0.0055, seg=3)
+    g.put("body", chamfer(st, 0.0005, 62))
+    for s in (1, -1):
+        g.put("body", turn("bay", [(-0.3800, 0.0), (-0.3800, 0.0066), (-0.3778, 0.0090), (-0.2430, 0.0090), (-0.2408, 0.0066), (-0.2408, 0.0)], poly, s * 0.0148, 0.0102, 0, "z", 24))
+        g.put("body", turn("socket", [(s * 0.0160, 0.0062), (s * 0.0176, 0.0062), (s * 0.0180, 0.0056), (s * 0.0180, 0.0042), (s * 0.0154, 0.0042), (s * 0.0154, 0.0)], steel, 0, -0.0820, -0.3770, "x", 18))
+    g.put("body", slab("lever", [(-0.2340, -0.0170, 0.002), (-0.2340, -0.0290, 0.003), (-0.2820, -0.0390, 0.003), (-0.2870, -0.0345, 0.002), (-0.2540, -0.0200, 0.003)], 0.0140, dark, bevel=0.0016))
+    pad = rounded([(-0.0162, -0.0960, 0.011), (0.0162, -0.0960, 0.011), (0.0162, 0.0300, 0.011), (-0.0162, 0.0300, 0.011)], 4)
+    pd = tube("pad", [(-0.4040, inset_all(pad, 0.0024)), (-0.4000, pad), (-0.3870, pad)], rubber, ends=(0.0024, 0.0008), seg=3)
+    g.put("body", carve(pd, [slab("cut", [(-0.0180, y - 0.0016), (0.0180, y + 0.0016), (0.0180, y + 0.0040), (-0.0180, y + 0.0008)], 0.0046, at=-0.4040, bevel=0, plane="front") for y in [-0.0850 + i * 0.0090 for i in range(12)]]))
+
+    for n, p in dict(muzzle=(0, 0.012, 0.437), muzzle_mount=(0, 0.012, 0.3672), optic_mount=(0, 0.050, 0.0), under_mount=(0, -0.017, 0.187), laser_mount=(0.0272, 0.012, 0.237), grip_R=(0, -0.078, -0.1440), grip_L=(0, -0.0120, 0.1300),
+                     iron_front=(0, 0.050, 0.2720), iron_rear=(0, 0.050, -0.1380), eject=(0.025, 0.011, -0.023)).items():
+        g.point(n, *p)
+    return g
+
+
 def sr3():
     """Marksman's rifle, the large sister of the KV-7: coated in earth brown, a long slotted handguard, a stock with wheels to set it."""
     g = Gun("sr3", SIZE, SAMPLES)
-    coat = g.finish("coat", "#665a48", 0.56, 0.25, paint=True, bare="#8d9093", wear=0.6, dirt=0.55, dust=0.12, grain=0.06, bump=0.24, marks=[
+    coat = g.finish("coat", "#665a48", 0.56, 0.25, paint=True, bare="#8d9093", edge=0.0018, wear=0.6, dirt=0.55, dust=0.12, grain=0.06, bump=0.24, marks=[
         mark("HALDEN ARMS", 0.0500, -0.0240, 0.0052, colour="#2a2622", engrave=0.0003, strength=0.85),
         mark("SR-3   7.62   SEMI", 0.0500, -0.0315, 0.0034, colour="#2a2622", engrave=0.0002, strength=0.8, bold=False),
         mark("SR-3", 0.0500, -0.0280, 0.0090, "right", colour="#2a2622", engrave=0.0003, strength=0.85),
         mark("HA 30 1177", -0.0900, -0.0200, 0.0030, "right", colour="#2a2622", engrave=0.0002, strength=0.8, bold=False),
     ])
     poly = g.finish("poly", "#6f624e", 0.64, 0.0, paint=True, wear=0.3, dirt=0.6, dust=0.12, grain=0.07, bump=0.32, scratch=0.3)
-    dark = g.finish("dark", "#26282a", 0.62, 0.0, paint=True, wear=0.3, dirt=0.55, dust=0.14, grain=0.07, bump=0.32, scratch=0.3, marks=[mark("20", 0.0600, -0.1560, 0.0070, colour="#b9bbba", strength=0.6)])
+    dark = g.finish("dark", "#26282a", 0.62, 0.0, paint=True, wear=0.3, dirt=0.55, dust=0.14, grain=0.07, bump=0.32, scratch=0.3, marks=[mark("15", 0.0600, -0.1560, 0.0070, colour="#b9bbba", strength=0.6)])
     hold = g.finish("hold", "#5f5443", 0.76, 0.0, wear=0.25, dirt=0.65, dust=0.1, grain=0.05, bump=0.2, scratch=0.1, stipple=(620, 0.0006))
-    steel = g.finish("steel", "#1b1c1e", 0.36, 0.95, bare="#a5a8ab", wear=0.7, dirt=0.4, dust=0.05, grain=0.04, bump=0.12, along=(9, 1, 9), fine=1.4)
+    steel = g.finish("steel", "#1b1c1e", 0.36, 0.95, bare="#a5a8ab", wear=0.7, dirt=0.4, dust=0.05, grain=0.04, bump=0.12, along=(26, 1, 20), fine=1.4)
     raw = g.finish("raw", "#7d8184", 0.32, 1.0, wear=0.4, dirt=0.45, dust=0.0, grain=0.05, bump=0.1, scratch=0.7, fine=1.6)
     brass = g.finish("brass", "#a5762f", 0.30, 1.0, wear=0.3, dirt=0.4, dust=0.0, grain=0.05, bump=0.05, fine=2)
     rubber = g.finish("rubber", "#171717", 0.86, 0.0, wear=0.2, dirt=0.7, dust=0.22, grain=0.08, bump=0.4, scratch=0.05)
@@ -382,8 +550,8 @@ def sr3():
     up = mirror([(0.0100, -0.0120, 0.003), (0.0172, -0.0060, 0.005), (0.0182, 0.0130, 0.006), (0.0172, 0.0270, 0.006), (0.0112, 0.0345, 0.003), (0.0104, 0.0430, 0.0008)])
     port = [(-0.0480, 0.0020, 0.003), (0.0380, 0.0020, 0.003), (0.0380, 0.0235, 0.003), (-0.0480, 0.0235, 0.005)]
     upper = tube("upper", [(-0.1220, up), (0.0880, up)], coat, ends=(0.0012, 0.0012))
-    upper = carve(upper, slab("port", port, 0.022, at=0.0215, bevel=0, arc=2), [slab("mill", [(-0.1050, 0.0245, 0.003), (-0.0620, 0.0245, 0.003), (-0.0620, 0.0010, 0.003), (-0.1050, 0.0010, 0.003)], 0.0026, at=-0.0190, bevel=0, arc=2),
-                                                                                 slab("mill", [(-0.0520, 0.0245, 0.003), (0.0740, 0.0245, 0.003), (0.0740, 0.0010, 0.003), (-0.0520, 0.0010, 0.003)], 0.0026, at=-0.0190, bevel=0, arc=2)])
+    upper = carve(upper, slab("port", port, 0.022, at=0.0215, bevel=0, arc=2), [slab("mill", [(-0.1050, 0.0245, 0.003), (-0.0620, 0.0245, 0.003), (-0.0620, 0.0010, 0.003), (-0.1050, 0.0010, 0.003)], 0.0044, at=-0.0190, bevel=0, arc=2),
+                                                                                 slab("mill", [(-0.0520, 0.0245, 0.003), (0.0740, 0.0245, 0.003), (0.0740, 0.0010, 0.003), (-0.0520, 0.0010, 0.003)], 0.0044, at=-0.0190, bevel=0, arc=2)])
     g.put("body", chamfer(upper, 0.0004, 62), rail(-0.1180, 0.0880, 0.0520, coat))
     g.put("body", slab("inside", rrect(0.1100, 0.0320, 0.002, -0.0050, 0.0110), 0.0060, steel, at=0.0020, bevel=0))
     # cover hanging open below the port, the bump behind it, a plunger to help the bolt home
@@ -421,10 +589,9 @@ def sr3():
         for s in (1, -1):
             g.put("body", screw(s * 0.0202, 0.0150, z, steel, way=s, r=0.0029))
     # barrel with its gas block, seen through the slots
-    g.put("body", turn("barrel", [(0.0880, 0.0150), (0.1160, 0.0150), (0.1180, 0.0128), (0.3600, 0.0112), (0.5600, 0.0104), (0.7950, 0.0096), (0.7960, 0.0088), (0.8000, 0.0088)], steel, 0, axis, 0, seg=24,
-                       shape=lambda a, t: 1 - (0.09 * max(0.0, math.cos(a * 6)) ** 4 if 0.1700 < t < 0.7000 else 0)) if False else
-          turn("barrel", [(0.0880, 0.0150), (0.1160, 0.0150), (0.1180, 0.0128), (0.3600, 0.0112), (0.4950, 0.0106), (0.5000, 0.0106), (0.5040, 0.0106), (0.7450, 0.0100), (0.7490, 0.0100), (0.7950, 0.0096), (0.7970, 0.0088), (0.8100, 0.0088)], steel, 0, axis, 0, seg=36,
-               shape=lambda a, t: 1 - (0.13 * max(0.0, math.cos(a * 6)) ** 3 if 0.5030 < t < 0.7460 else 0)))
+    g.barrel(0.5040, 0.7450, -0.1300, 0.0800, axis)
+    g.put("barrel", turn("barrel", [(0.0880, 0.0150), (0.1160, 0.0150), (0.1180, 0.0128), (0.3600, 0.0112), (0.4950, 0.0106), (0.5000, 0.0106), (0.5040, 0.0106), (0.7450, 0.0100), (0.7490, 0.0100), (0.7950, 0.0096), (0.7970, 0.0088), (0.8100, 0.0088)],
+                         steel, 0, axis, 0, seg=36, shape=lambda a, t: 1 - (0.13 * max(0.0, math.cos(a * 6)) ** 3 if 0.5030 < t < 0.7460 else 0)))
     g.put("body", slab("gas", [(0.3700, 0.0100, 0.002), (0.4000, 0.0100, 0.002), (0.4000, 0.0320, 0.002), (0.3700, 0.0320, 0.002)], 0.0200, steel, bevel=0.0020), turn("line", [(0.0900, 0.0024), (0.3720, 0.0024)], raw, 0, 0.0285, 0, seg=8))
     # muzzle brake: three rooms open to the sides
     br = turn("brake", [(0.7950, 0.0092), (0.7960, 0.0106), (0.8050, 0.0112), (0.8680, 0.0112), (0.8700, 0.0104), (0.8700, 0.0058), (0.8000, 0.0052), (0.8000, 0.0)], steel, 0, axis, 0, seg=28)
@@ -483,7 +650,7 @@ def sr3():
     g.put("body", carve(pd, [slab("cut", [(-0.0190, y), (0.0190, y), (0.0190, y + 0.0026), (-0.0190, y + 0.0026)], 0.0050, at=-0.4200, bevel=0, plane="front") for y in [-0.0860 + i * 0.0092 for i in range(13)]]))
     for y in (-0.0500, 0.0150):
         g.put("body", turn("rod", [(-0.3900, 0.0042), (-0.3700, 0.0042)], steel, 0, y, 0, seg=12))
-    g.put("body", under_rail(-0.3780, -0.3180, -0.0960, dark) if False else slab("foot", [(-0.3780, -0.0990, 0.002), (-0.3580, -0.0990, 0.002), (-0.3580, -0.0930, 0.001), (-0.3780, -0.0930, 0.001)], 0.0200, dark, bevel=0.0012))
+    g.put("body", slab("foot", [(-0.3780, -0.0990, 0.002), (-0.3580, -0.0990, 0.002), (-0.3580, -0.0930, 0.001), (-0.3780, -0.0930, 0.001)], 0.0200, dark, bevel=0.0012))
     for s in (1, -1):
         g.put("body", turn("socket", [(s * 0.0165, 0.0064), (s * 0.0184, 0.0064), (s * 0.0188, 0.0058), (s * 0.0188, 0.0044), (s * 0.0160, 0.0044), (s * 0.0160, 0.0)], steel, 0, -0.0300, -0.2300 + 0.0040, "x", 18))
 
@@ -502,7 +669,7 @@ def lr50():
         mark("AURLAND PRECISION   LR-50", 0.2000, -0.0050, 0.0046, "right", colour="#c5c9c2", engrave=0.0002, strength=0.75),
         mark("AP 0563", 0.0400, -0.0200, 0.0038, "right", colour="#aeb2ab", engrave=0.0002, strength=0.65, bold=False),
     ])
-    steel = g.finish("steel", "#1c1d1f", 0.36, 0.95, bare="#a5a8ab", wear=0.6, dirt=0.4, dust=0.05, grain=0.04, bump=0.12, along=(9, 1, 9))
+    steel = g.finish("steel", "#1c1d1f", 0.36, 0.95, bare="#a5a8ab", wear=0.6, dirt=0.4, dust=0.05, grain=0.04, bump=0.12, along=(26, 1, 20))
     raw = g.finish("raw", "#8f9295", 0.26, 1.0, wear=0.4, dirt=0.35, dust=0.0, grain=0.04, bump=0.08, scratch=0.6, fine=1.4)
     poly = g.finish("poly", "#232527", 0.62, 0.0, paint=True, wear=0.3, dirt=0.55, dust=0.14, grain=0.07, bump=0.32, scratch=0.3)
     hold = g.finish("hold", "#1d1e1f", 0.76, 0.0, wear=0.25, dirt=0.6, dust=0.12, grain=0.05, bump=0.2, scratch=0.1, stipple=(620, 0.0006))
@@ -531,7 +698,8 @@ def lr50():
     g.pivot("bolt", 0, axis, -0.0700)
 
     # ---- barrel: heavy, fluted, a large brake
-    g.put("body", turn("barrel", [(0.1100, 0.0172), (0.1700, 0.0172), (0.1900, 0.0152), (0.2300, 0.0148), (0.2360, 0.0148), (0.8050, 0.0130), (0.8110, 0.0129), (0.8780, 0.0126), (0.8800, 0.0112), (0.8900, 0.0112)], steel, 0, axis, 0, seg=48,
+    g.barrel(0.4500, 0.8000, -0.1600, 0.0900, axis)
+    g.put("barrel", turn("barrel", [(0.1100, 0.0172), (0.1700, 0.0172), (0.1900, 0.0152), (0.2300, 0.0148), (0.2360, 0.0148), (0.4500, 0.0142), (0.8000, 0.0130), (0.8050, 0.0130), (0.8110, 0.0129), (0.8780, 0.0126), (0.8800, 0.0112), (0.8900, 0.0112)], steel, 0, axis, 0, seg=48,
                        shape=lambda a, t: 1 - (0.15 * max(0.0, math.cos(a * 8)) ** 2 if 0.2340 < t < 0.8080 else 0)))
     half = mirror([(0.0120, -0.0165, 0.004), (0.0235, -0.0110, 0.005), (0.0235, 0.0110, 0.005), (0.0120, 0.0165, 0.004)], 3)
     sec = lambda k: move(half, 0, axis, k)  # noqa: E731
@@ -632,6 +800,8 @@ def under_rail(z0, z1, y, mat):
 
 
 VIEWS = {
+    "kv7": {"left": (-1.30, 0.18, 0.13, 0, -0.045, 0.02, 50), "right": (1.30, 0.20, -0.03, 0, -0.045, 0.02, 50), "near": (-0.42, 0.20, -0.24, 0, -0.02, -0.05, 50), "port": (0.38, 0.15, 0.10, 0, -0.01, -0.05, 50),
+            "back": (-0.40, 0.20, -0.78, 0, -0.03, -0.25, 50), "front": (-0.40, 0.18, 0.60, 0, 0, 0.24, 50)},
     "vx9": {"left": (-1.05, 0.16, 0.10, 0, -0.045, 0.01, 50), "right": (1.05, 0.20, -0.05, 0, -0.045, 0.01, 50), "fp": (-0.14, 0.20, -0.36, -0.14, 0.12, 0.6, 24), "near": (-0.42, 0.20, -0.16, 0, 0.0, 0.03, 50),
             "port": (0.34, 0.14, 0.20, 0, 0.0, 0.06, 50), "back": (-0.36, 0.20, -0.62, 0, -0.02, -0.12, 50)},
     "p9": {"left": (-0.42, 0.06, 0.07, 0, -0.040, 0.030, 50), "right": (0.42, 0.10, 0.00, 0, -0.040, 0.030, 50), "back": (-0.16, 0.12, -0.26, 0, -0.01, 0.02, 50), "port": (0.17, 0.14, 0.12, 0, 0.010, 0.04, 50)},
@@ -642,7 +812,7 @@ VIEWS = {
     "lr50": {"left": (-2.2, 0.24, 0.26, 0, -0.030, 0.23, 50), "right": (2.2, 0.26, 0.20, 0, -0.030, 0.23, 50), "near": (-0.50, 0.22, -0.26, 0, -0.03, -0.04, 50), "port": (0.44, 0.20, 0.10, 0, 0, -0.03, 50),
              "back": (-0.46, 0.22, -0.82, 0, -0.03, -0.32, 50), "front": (-0.50, 0.16, 0.98, 0, -0.01, 0.56, 50)},
 }
-GUNS = dict(vx9=vx9, p9=p9, m12=m12, sr3=sr3, lr50=lr50)
+GUNS = dict(kv7=kv7, vx9=vx9, p9=p9, m12=m12, sr3=sr3, lr50=lr50)
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
