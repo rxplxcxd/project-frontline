@@ -38,10 +38,10 @@ export class Ready {
   }
 
   set(faction: string, look: number, weapon: string, camo?: string | null): void {
-    const key = `${faction} ${look} ${weapon} ${camo ?? ''}`;
+    const key = `${faction} ${look} ${weapon} ${camo ?? ''}`, s = this.stage;
+    s.fine.want(weapon);
     if (key === this.key) return;
     this.key = key;
-    const s = this.stage;
     if (!this.rig) {
       this.rig = new CharacterRig(s.scene, s.factory, s.tpl, 'ready');
       for (const m of this.rig.materials) {

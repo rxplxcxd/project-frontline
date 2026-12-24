@@ -18,6 +18,25 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-24, third (0.11.0: the armoury)
+All parts on one production build. It found two things; both were put right, and the parts they touch were run again on the
+build that was published.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 294 / 294 in 27 files (new: every barrel reaches from the handguard to its muzzle device; every start point of every map lets one walk off straight ahead), 24 / 24 |
+| smoke | first 27 / 28: "keyboard movement moves the player — 0.11 m". Not the machine: a table stood in front of that start point, in the published game as well. After the fix ✅ 28 / 28 |
+| results | first 90 / 91: the check read the bar above the list instead of the one below it. After correcting the check ✅ 91 / 91 (twice another check judged the browser: the list stood 21 pixels lower than expected after scrolling up, and stayed there; it now asks whether it stays) |
+| touch, controls, tracers, camera | ✅ 52 / 52, 16 / 16, 7 / 7, 19 / 19 |
+| online, loading, weaponfx, audio | ✅ 14 / 14, 29 / 29, 7 / 7, 11 / 11 |
+| viewport, brand, island, pictures | ✅ 7 / 7, 12 / 12, 20 / 20, 29 / 29 |
+| menu | ✅ 139 / 139 (shop three more: the player's own weapon lies on the counter, with what is mounted, in the camo that is looked at) |
+| Free view through the sights | looked at in pictures: every weapon with its own sights and every optic it takes, muzzle devices and barrels mounted |
+
+One bound was changed: ten bots throw 4.5 grenades in 100 s on average, but a single match swings between 1 and 11 (40
+matches measured, 20 before and 20 after the change of the start points: 4.8 and 4.3, no real difference). Three matches
+together now have to bring more than four, it was more than eight.
+
 ## Run of 2026-12-24, second (0.10.1: a third less to load)
 All on the build that was published.
 

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
-import { COSMETICS } from '@frontline/game-core';
+import { COSMETICS, WEAPONS } from '@frontline/game-core';
 
 const DIR = 'apps/game-client/public/assets/camos/';
 
@@ -12,6 +12,14 @@ describe('camos', () => {
     const all = camos.map((c) => readFileSync(`${DIR}${c.id.replace('camo_', '')}.webp`).toString('base64'));
     expect(camos.length).toBeGreaterThan(9);
     expect(new Set(all).size).toBe(camos.length);
+  });
+
+  it('every weapon has parts that take one, and parts that stay bare metal', () => {
+    for (const id of Object.keys(WEAPONS)) {
+      const b = readFileSync(`apps/game-client/public/assets/weapons/w_${id}.glb`), json = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()) as { materials: { name: string }[] };
+      // engine/paint.ts goes by these names
+      expect(json.materials.map((m) => m.name).sort(), id).toEqual([`mat_wpn_body_${id}`, `mat_wpn_metal_${id}`]);
+    }
   });
 
   it('runs on over its edges without a seam', async () => {

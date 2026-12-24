@@ -12,10 +12,11 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 /** Takes the player by the hand: hidden gun, no harm, everybody else far below the map. */
 function hold(page, { gun = false, ads = false, variant }) {
-  return page.evaluate(([gun, ads, variant]) => {
+  return page.evaluate(async ([gun, ads, variant]) => {
     const F = window.__frontline, g = F.game, s = F.stage, e = s.scene.getEngine();
     if (variant && !s.map.variants[variant]) return Object.keys(s.map.variants);
-    if (variant) s.setVariant(variant);
+    // its sky is there before the first picture
+    if (variant) await s.setVariant(variant);
     const loops = [...e.activeRenderLoops];
     window.__run = (on) => loops.forEach((f) => (on ? e.runRenderLoop(f) : e.stopRenderLoop(f)));
     window.__frame = () => loops.forEach((f) => f());

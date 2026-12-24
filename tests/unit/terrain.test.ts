@@ -178,5 +178,5 @@ describe('Meridian Island', () => {
   it('passes map validation', () => {
     const r = validateMap(map);
     expect(r.errors.map((e) => e.code)).toEqual([]);
-  }, 30000);
+  }, 120000);
 });

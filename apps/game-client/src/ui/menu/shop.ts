@@ -5,7 +5,7 @@ import { nf } from '../count';
 import { h, toast } from '../dom';
 import { icon } from '../icons';
 import { modal } from '../widgets';
-import { list, tabs, type Page, type Shell } from './page';
+import { list, tabs, type Page, type Shell, type Turntable } from './page';
 
 type TabId = 'camo' | 'card' | 'title';
 const TABS: [TabId, string][] = [['camo', 'Camos'], ['card', 'Cards'], ['title', 'Titles']];
@@ -14,7 +14,7 @@ const RARE = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legenda
 let last: TabId = 'camo';
 let chosen = '';
 
-/** The stores: what can be had for credits, what it looks like, and what is earned in other ways. */
+/** The stores: what can be had for credits, what it looks like (camos on the player's own weapon), and what is earned in other ways. */
 export class ShopPage implements Page {
   readonly el = h('div', { class: 'mn-page p-shop' });
   private readonly item = h('section', { class: 'mn-p a-main', 'aria-label': 'Chosen item' });
@@ -22,7 +22,9 @@ export class ShopPage implements Page {
   private readonly bar = tabs(TABS, last, (id) => this.show(id));
 
   constructor(private readonly m: Shell) {
-    this.el.append(this.item, h('div', { class: 'mn-free', 'data-free': '' }), h('section', { class: 'mn-p a-more', 'aria-label': 'Shop' }, h('h2', {}, 'Shop'), this.bar.el, this.hold, h('p', { class: 'mn-small' }, 'Everything here changes looks, never strength. No real money, no random boxes.')));
+    // small pictures, all of them fetched now: a camo that is chosen is on the weapon at once
+    for (const c of COSMETICS) if (c.kind === 'camo') m.stage.camo(c.id);
+    this.el.append(h('div', { class: 'mn-free', 'data-free': '' }), this.item, h('section', { class: 'mn-p a-more', 'aria-label': 'Shop' }, h('h2', {}, 'Shop'), this.bar.el, this.hold, h('p', { class: 'mn-small' }, 'Everything here changes looks, never strength. No real money, no random boxes.')));
     this.bar.pick(last);
   }
 
@@ -34,6 +36,22 @@ export class ShopPage implements Page {
   }
   scroller(): HTMLElement | null {
     return this.hold.querySelector<HTMLElement>('[data-list]');
+  }
+  /** The weapon on the counter, while camos are looked at. */
+  get turntable(): Turntable | undefined {
+    return last === 'camo' ? this.m.hall.counter! : undefined;
+  }
+  leave(): void {
+    // it is put down again in what it really wears
+    this.lay(null);
+  }
+
+  /** The player's primary, in this camo or in its own. */
+  private lay(camo: Cosmetic | null): void {
+    const p = this.m.profile, c = this.m.hall.counter;
+    if (!c) return;
+    c.offered = !!camo;
+    c.set(p.primary, p.loadouts[p.primary], camo?.id ?? p.camos[p.primary]);
   }
 
   private get goods(): Cosmetic[] {
@@ -109,8 +127,10 @@ export class ShopPage implements Page {
       return true;
     }, true]]));
     const free = c.unlock?.mastery ? 'Earned with every weapon on its own, by using it.' : c.unlock?.level ? 'Earned with your level.' : '';
+    this.lay(c.kind === 'camo' ? c : null);
+    this.el.dataset.kind = c.kind;
     this.item.className = `mn-p a-main r-${c.rarity}`;
-    this.item.replaceChildren(this.picture(c, true),
+    this.item.replaceChildren(...(c.kind === 'camo' ? [] : [this.picture(c, true)]),
       h('div', { class: 'mn-name' }, h('b', {}, c.name.replace(/"/g, '')), h('span', {}, `${RARE[c.rarity]}. ${KIND[last]}`)),
       ...(free ? [h('p', { class: 'dim' }, free)] : []),
       h('div', { class: 'mn-go' }, on ? h('button', { class: 'btn', type: 'button', disabled: 'true' }, 'In use')

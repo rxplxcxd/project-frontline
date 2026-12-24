@@ -17,7 +17,7 @@ import {
 } from './babylon';
 import type { GearId, Loadout, WeaponDef } from '@frontline/game-core';
 import { assemble } from './assemble';
-import type { BakedPart, Templates, WeaponTemplate } from './assets';
+import { partsOf, type BakedPart, type Templates, type WeaponTemplate } from './assets';
 import { copyMaterial } from './copyMaterial';
 import { GEAR_MODEL } from './gearFx';
 import { limitLights } from './lightLimit';
@@ -138,6 +138,9 @@ export class Viewmodel {
   private gun: TransformNode;
   private magNode: TransformNode;
   private boltNode: TransformNode;
+  /** Turns about the pin of the trigger. */
+  private triggerNode: TransformNode;
+  private chargeNode: TransformNode;
   private meshes: Mesh[] = [];
   private armR: TransformNode;
   private armL: TransformNode;
@@ -161,6 +164,8 @@ export class Viewmodel {
   private kickV = 0;
   private kickRoll = 0;
   private boltT = 0;
+  /** 1 the finger has just pulled, 0 the trigger is forward again. */
+  private pull = 0;
   private landDip = 0;
   /** Flash at the muzzle: a small core facing the eye and flame jets along the bore. */
   private flash: TransformNode;
@@ -196,6 +201,10 @@ export class Viewmodel {
     this.magNode.parent = this.gun;
     this.boltNode = new TransformNode('vm_bolt', scene);
     this.boltNode.parent = this.gun;
+    this.triggerNode = new TransformNode('vm_trigger', scene);
+    this.triggerNode.parent = this.gun;
+    this.chargeNode = new TransformNode('vm_charge', scene);
+    this.chargeNode.parent = this.gun;
     this.holdNode = new TransformNode('vm_hold', scene);
     this.holdNode.parent = this.root;
     this.holdNode.rotationQuaternion = Quaternion.Identity();
@@ -216,7 +225,7 @@ export class Viewmodel {
     // instanced buffers on the templates. They wear what the real ones will wear and stand in the same
     // light, so that nothing has to be built when a weapon is drawn for the first time.
     this.glass = new SightGlass(scene);
-    const guns = [...tpl.weapons.values(), ...tpl.attachments.values()].flatMap((t) => [...t.body, ...t.mag, ...t.longMag, ...t.bolt, ...t.tip, ...t.irons, ...t.folded, ...(t.lens ? [t.lens] : [])]), items = Object.values(GEAR_MODEL).flatMap((n) => tpl.props.get(n) ?? []);
+    const guns = [...tpl.weapons.values(), ...tpl.attachments.values()].flatMap(partsOf), items = Object.values(GEAR_MODEL).flatMap((n) => tpl.props.get(n) ?? []);
     for (const p of [...guns, ...items]) {
       if (this.pristine.has(p.mesh.name)) continue;
       const c = p.mesh.clone(p.mesh.name + '_pv', null, true, false) as Mesh;
@@ -335,6 +344,8 @@ export class Viewmodel {
     if (m instanceof PBRMaterial) {
       limitLights(m, 4);
       m.usePhysicalLightFalloff = false;
+      // dark metal lives from what is seen in it; so close to the eye it has to show its edges and its wear
+      if (/wpn|kit/.test(src.name)) m.environmentIntensity = 2;
     }
     this.mats.set(src.name, m);
     return m;
@@ -361,17 +372,23 @@ export class Viewmodel {
     for (const m of this.mats.values()) paintWith(m, paint);
   }
 
+  /** Told which weapon is taken up. */
+  onWeapon: (id: string) => void = () => {};
+
   setWeapon(id: string, loadout: Loadout | undefined, def: WeaponDef): void {
+    this.onWeapon(id);
     for (const m of this.meshes) m.dispose();
     this.meshes = [];
     this.laser.setEnabled(false);
-    const a = assemble(this.tpl, id, loadout, def), node = { gun: this.gun, mag: this.magNode, bolt: this.boltNode };
+    const a = assemble(this.tpl, id, loadout, def), node = { gun: this.gun, mag: this.magNode, bolt: this.boltNode, trigger: this.triggerNode, charge: this.chargeNode };
     this.t = a.t;
     this.def = def;
     this.magNode.position.setAll(0);
-    for (const m of a.parts) this.addClone(m.part, node[m.on], m.at);
+    this.triggerNode.position.copyFrom(a.t.points.trigger ?? Vector3.ZeroReadOnly);
+    this.triggerNode.rotation.x = this.pull = 0;
+    for (const m of a.parts) this.addClone(m.part, node[m.on], m.on === 'trigger' ? a.t.points.trigger?.negate() : m.at);
     if (a.laser) {
-      this.laser.position = a.laser.add(new Vector3(0, 0, 15.05));
+      this.laser.position = a.laser.add(new Vector3(0, 0, 15));
       this.laser.setEnabled(true);
     }
     this.look = a.look;
@@ -427,6 +444,7 @@ export class Viewmodel {
     this.flashJets.setEnabled(f.jetL > 0.001);
     this.flashCore.setEnabled(f.core > 0.004);
     if (d.class === 'SNIPER' || d.class === 'SHOTGUN') this.boltT = 1;
+    this.pull = 1;
   }
 
   land(speed: number): void {
@@ -582,6 +600,9 @@ export class Viewmodel {
     if (this.boltT > 0) this.boltT = Math.max(0, this.boltT - dt * (d.class === 'SNIPER' ? 1.4 : 2.4));
     const boltBack = s.mag === 0 && !s.reloading ? 1 : Math.sin(Math.min(1, (1 - this.boltT) * 1.0) * Math.PI) * (this.boltT > 0 ? 1 : 0);
     this.boltNode.position.z = -0.07 * boltBack;
+    // the finger: back at once, forward again within a tenth of a second
+    this.pull = Math.max(0, this.pull - dt / 0.11);
+    this.triggerNode.rotation.x = 0.3 * smooth(0, 0.7, this.pull);
     // anything the hands do besides aiming takes the eye off the sights
     const busy = Math.max(sp, dip, s.equipT, s.reloading ? Math.sin(Math.min(1, s.reloadT) * Math.PI) * 3 : 0, s.mantle || (s.inspectT ?? 0) > 0 || (s.meleeT ?? 0) > 0 ? 1 : 0);
     this.throughGlass(e * (1 - Math.min(1, busy)), fillColor);

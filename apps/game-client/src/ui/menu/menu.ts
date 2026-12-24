@@ -149,9 +149,9 @@ export class Menu implements Shell {
     const p = (this.page = this.build(id));
     this.body.replaceChildren(p.el);
     const free = p.el.querySelector<HTMLElement>('[data-free]');
-    if (free && p.turntable) {
+    if (free && 'turntable' in p) {
       grab(free, () => p.turntable);
-      this.howTo(free);
+      if (p.turntable) this.howTo(free);
     }
     this.layout();
     this.focusFirst();

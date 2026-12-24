@@ -383,6 +383,22 @@ class Set:
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.modifier_apply(modifier=md.name)
 
+    @staticmethod
+    def triangles(o):
+        """
+        Cuts all faces into triangles, once and for all: a face with many corners that is not quite flat was cut in one way for
+        the bake and in another for the file, and lettering across such a cut fell apart. Returns the old face of each new one.
+        """
+        me = o.data
+        me.attributes.new("was", "INT", "FACE").data.foreach_set("value", list(range(len(me.polygons))))
+        md = o.modifiers.new("cut", "TRIANGULATE")
+        md.quad_method, md.ngon_method, md.keep_custom_normals = "BEAUTY", "BEAUTY", True
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.modifier_apply(modifier=md.name)
+        was = [d.value for d in o.data.attributes["was"].data]
+        o.data.attributes.remove(o.data.attributes["was"])
+        return was
+
     def bake(self, objs, samples=24, weights=None, margin=0.0035, names=None, soft=False, faces=None, apart=None):
         """
         Bakes the finishes of `objs` into one texture set and gives all of them its material. weights: share of the picture by
@@ -402,6 +418,9 @@ class Set:
             o.data.uv_layers.new(name="UVMap")
             if soft:
                 self.soften(o)
+                was = self.triangles(o)
+                if faces:
+                    faces[o.name] = [faces[o.name][i] for i in was]
         self.unwrap(objs, margin, weights, faces)
         out = {}
         tmp = tempfile.mkdtemp(prefix="smart_")

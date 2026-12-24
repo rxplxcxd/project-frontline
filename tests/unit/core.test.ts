@@ -4,7 +4,7 @@ import {
   WEAPONS, damageAt, shotsToKill, ttkMs, applyAttachments,
   getMap, buildCollision, NavGrid, Match, selectScenario, newProfile, newStats, applyMatch, refreshChallenges,
   traceShot, rayPlayer, sanitizeInput, PLAYER_RADIUS, STAND_HEIGHT, OPERATIONS, FACTIONS, botName,
-  buyCosmetic, xpForLevel, MODES, MAP_LIST, RelevanceTracker, BTN_MASK, spawnClearance, SPAWN_MIN_CLEAR, stairEnds, type GameEvent,
+  buyCosmetic, xpForLevel, MODES, MAP_LIST, RelevanceTracker, BTN_MASK, spawnClearance, SPAWN_MIN_CLEAR, spawnWalk, SPAWN_MIN_WALK, stairEnds, type GameEvent,
 } from '@frontline/game-core';
 
 const DT = 1 / 60;
@@ -227,6 +227,11 @@ describe('spawn placement', () => {
       const world = buildCollision(map);
       const blocked = map.spawns.filter((s) => spawnClearance(world, s.pos, s.yaw) < SPAWN_MIN_CLEAR);
       expect(blocked.map((s) => `${s.pos.x},${s.pos.y},${s.pos.z}`)).toEqual([]);
+    });
+    it(`${info.id}: every spawn lets one walk off straight ahead`, () => {
+      const map = getMap(info.id), world = buildCollision(map);
+      const stuck = map.spawns.filter((s) => spawnWalk(world, s.pos, s.yaw) < SPAWN_MIN_WALK);
+      expect(stuck.map((s) => `${s.pos.x},${s.pos.y},${s.pos.z}: ${spawnWalk(world, s.pos, s.yaw).toFixed(2)} m`)).toEqual([]);
     });
   }
 });

@@ -24,6 +24,7 @@ import { Paints, type Paint } from './paint';
 import { generate } from './textures';
 import { COSMETICS } from '@frontline/game-core';
 import { Sparks } from './sparks';
+import { FinePictures } from './finePictures';
 import { Viewmodel } from './viewmodel';
 import { loadFaceBits } from './world/lightAssets';
 import { FAR_SURFACES, isFar } from './world/skyline';
@@ -55,6 +56,8 @@ export class Stage {
   objectives!: ObjectiveVisuals;
   factory!: CharacterFactory;
   viewmodel!: Viewmodel;
+  /** Sharper pictures for the weapon one looks at from close by. */
+  fine!: FinePictures;
   variant: MapVariantId = 'storm_night';
   /** The weather the map stands in the light of. */
   private lit: MapVariant | null = null;
@@ -99,6 +102,8 @@ export class Stage {
     this.factory = new CharacterFactory(scene, this.tpl);
     // viewmodel clones the weapon templates before any instanced buffers get registered
     this.viewmodel = new Viewmodel(scene, this.renderer.camera, this.tpl);
+    this.fine = new FinePictures(scene, base, this.tpl.materials, q.weaponPics);
+    this.viewmodel.onWeapon = (id) => this.fine.want(id);
     this.viewmodel.setHidden(true);
     await this.raiseHall(load);
   }
@@ -192,6 +197,8 @@ export class Stage {
       await this.mapRenderer.library.prime(new Vector3(at.x, at.y + 1.6, at.z), 9000, load.done);
     }
     await this.warm(load);
+    // so that nothing on the weapon changes before the eyes of whoever holds it; a slow line keeps nobody out
+    await load.until(Promise.race([this.fine.settled(), new Promise<void>((ok) => setTimeout(ok, 3000))]));
     if (at) await this.lookAround(at, load);
   }
 

@@ -176,7 +176,7 @@ await part('skip', async () => {
   await sleep(700);
   await page.click('.rw-skip');
   await sleep(120);
-  const s = await page.evaluate(() => ({ rows: document.querySelectorAll('.rw-l').length, all: window.__results.report.progress.rewards.length, xp: document.querySelector('.rw-sums b').textContent, want: window.__results.report.progress.xpGained, next: !!document.querySelector('.rw-next'), up: document.querySelector('.rw-bar .rw-more[data-on]')?.textContent, heard: window.__results.heard.length }));
+  const s = await page.evaluate(() => ({ rows: document.querySelectorAll('.rw-l').length, all: window.__results.report.progress.rewards.length, xp: document.querySelector('.rw-sums b').textContent, want: window.__results.report.progress.xpGained, next: !!document.querySelector('.rw-next'), up: document.querySelector('.rw-bar .rw-more.down[data-on]')?.textContent, heard: window.__results.heard.length }));
   check('"Show all" puts everything on the table at once', before < s.rows && s.rows === s.all && s.next && Number(s.xp.replace(/\D/g, '')) === s.want, `${before} -> ${s.rows} of ${s.all}, ${s.xp} XP`);
   check('and the bar below says how much more there is', /\d+ more/.test(s.up ?? ''), s.up);
   await sleep(1500);
@@ -200,7 +200,9 @@ await part('hand', async () => {
   const a = await page.evaluate(() => ({ top: document.querySelector('.rw-list').scrollTop, rows: document.querySelectorAll('.rw-l').length, heard: window.__results.heard.filter((x) => x.rows).length }));
   await page.waitForFunction((k) => document.querySelectorAll('.rw-l').length >= k + 4, a.rows, { timeout: 20000 });
   const b = await page.evaluate(() => ({ top: document.querySelector('.rw-list').scrollTop, rows: document.querySelectorAll('.rw-l').length, heard: window.__results.heard.filter((x) => x.rows).length }));
-  check('whoever scrolls up while it runs is left in peace', a.top <= 2 && b.top <= 2 && b.rows >= a.rows + 4, `${a.rows} -> ${b.rows} lines, list at ${b.top}`);
+  // a last step of its own that falls into the same picture as the wheel is added to the browser's scrolling: then it stands
+  // a few pixels lower, and stays there
+  check('whoever scrolls up while it runs is left in peace', a.top <= 40 && Math.abs(b.top - a.top) <= 2 && b.rows >= a.rows + 4, `${a.rows} -> ${b.rows} lines, list at ${a.top}, then at ${b.top}`);
   check('and hears nothing of lines that are out of sight', b.heard === a.heard, `${b.heard - a.heard} sounds`);
   const says = await page.evaluate(() => [...document.querySelectorAll('.rw-bar > *')].filter((e) => e.getClientRects().length && e.textContent).map((e) => e.textContent));
   check('but is told how many wait below', says.some((t) => /^\d+ more$/.test(t)), says.join(' | '));

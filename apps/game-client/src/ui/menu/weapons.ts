@@ -307,6 +307,7 @@ export class WeaponsPage implements Page {
         this.wear();
       },
     }, pic, h('b', {}, name), h('span', {}, lock ? h('span', { class: 'lk' }, icon('lock'), note) : id === now ? 'On' : note));
+    for (const c of COSMETICS) if (c.kind === 'camo') this.m.stage.camo(c.id);
     return list('', h('div', { class: 'mn-camos' },
       cell(null, 'Factory finish', icon(`w-${this.id}`), 'Always there', false),
       ...COSMETICS.filter((c) => c.kind === 'camo').map((c) => {

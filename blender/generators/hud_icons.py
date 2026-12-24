@@ -47,13 +47,21 @@ IRONS = {
 }
 
 
+def unpacked(file):
+    """One of the game's own models, which are packed; Blender cannot read those."""
+    plain = os.path.join(TMP, os.path.basename(file))
+    if not os.path.exists(plain):
+        subprocess.run(["node", os.path.join(ROOT, "tools/pack-glb.mjs"), "--unpack", f"{ASSETS}/{file}", plain], check=True)
+    return load(plain)
+
+
 def weapon(id_):
     """A weapon with its own sights, the way the game puts it together."""
-    objs = load(f"{ASSETS}/weapons/w_{id_}.glb")
-    plain = os.path.join(TMP, "kit.glb")
-    if not os.path.exists(plain):
-        subprocess.run(["node", os.path.join(ROOT, "tools/pack-glb.mjs"), "--unpack", f"{ASSETS}/weapons/kit.glb", plain], check=True)
-    kit = load(plain)
+    objs = unpacked(f"weapons/w_{id_}.glb")
+    for o in [o for o in objs if o.name.split(".")[0] == "far"]:
+        objs.remove(o)
+        bpy.data.objects.remove(o)
+    kit = unpacked("weapons/kit.glb")
     keep = []
     for part, mount in zip(IRONS[id_], ("iron_rear", "iron_front")):
         root = next((o for o in kit if part and o.name.split(".")[0] == f"a_{part}"), None)
@@ -74,10 +82,7 @@ def lib(id_):
 
 def prop(name, file="props"):
     """One model of a props file, without the others."""
-    plain = os.path.join(TMP, file + ".glb")
-    if not os.path.exists(plain):
-        subprocess.run(["node", os.path.join(ROOT, "tools/pack-glb.mjs"), "--unpack", f"{ASSETS}/props/{file}.glb", plain], check=True)
-    objs = load(plain)
+    objs = unpacked(f"props/{file}.glb")
 
     def of(o):
         while o:
@@ -776,14 +781,11 @@ def b_magazine():
 
 
 # ---- what goes onto a weapon
-def fitting(part, file="kit", rot=(0, 0, 90), without=()):
+def fitting(part, rot=(0, 0, 90), without=()):
     """An attachment on its own; the muzzle end points to the right."""
 
     def build():
-        plain = os.path.join(TMP, file + ".glb")
-        if not os.path.exists(plain):
-            subprocess.run(["node", os.path.join(ROOT, "tools/pack-glb.mjs"), "--unpack", f"{ASSETS}/weapons/{file}.glb", plain], check=True)
-        objs = load(plain)
+        objs = unpacked("weapons/kit.glb")
         root = next(o for o in objs if o.name.split(".")[0] == f"a_{part}")
         keep = [root, *root.children_recursive]
         for o in objs:
@@ -1018,9 +1020,9 @@ RECIPES = {
     "x-comp": recipe(fitting("comp", rot=(0, 0, 66)), square=True, line=12, crease=0.0, step=0.05),
     "x-flashhider": recipe(fitting("flash", rot=(0, 0, 66)), square=True, line=12, crease=0.0, step=0.05),
     "x-suppressor": recipe(fitting("suppressor", rot=(0, 0, 74)), square=True, line=11, crease=0.0, step=0.05),
-    "x-vgrip": recipe(fitting("vgrip", "a_vgrip", rot=(0, 0, 112)), square=True, line=12, crease=0.0, step=0.05),
-    "x-agrip": recipe(fitting("agrip", "a_agrip", rot=(0, 0, 112)), square=True, line=12, crease=0.0, step=0.05),
-    "x-laser": recipe(fitting("laser", "a_laser", rot=(8, 0, 38), without=("beam",)), square=True, line=12, crease=0.3, step=0.02),
+    "x-vgrip": recipe(fitting("vgrip", rot=(0, 0, 112)), square=True, line=12, crease=0.0, step=0.05),
+    "x-agrip": recipe(fitting("agrip", rot=(0, 0, 112)), square=True, line=12, crease=0.0, step=0.05),
+    "x-laser": recipe(fitting("laser", rot=(8, 0, 38), without=("beam",)), square=True, line=12, crease=0.3, step=0.02),
     "x-longbarrel": recipe(b_barrel(4.4), square=True, line=10, crease=-0.2, step=0.05),
     "x-shortbarrel": recipe(b_barrel(2.3), square=True, inset=0.8, line=12, crease=-0.2, step=0.05),
     "x-extmag": recipe(b_mag("ext"), square=True, line=9, crease=0.0, step=0.02, specks=200),

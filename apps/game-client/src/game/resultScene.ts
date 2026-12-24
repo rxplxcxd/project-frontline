@@ -67,6 +67,7 @@ export class ResultScene {
       const rig = new CharacterRig(this.stage.scene, this.stage.factory, this.stage.tpl, 'menu' + i);
       rig.setLook(at.f, at.look);
       rig.setWeapon(at.w, i ? null : this.stage.camo(camos[at.w]));
+      this.stage.fine.want(at.w);
       return { rig, at };
     });
     // a defeat stands in colder light

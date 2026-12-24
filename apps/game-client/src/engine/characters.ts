@@ -1,6 +1,7 @@
 import {
   BallAndSocketConstraint,
   BoundingInfo,
+  Camera,
   Color3,
   Color4,
   Constants,
@@ -242,10 +243,7 @@ export class CharacterFactory {
 
   /** The weapons others carry: meshes only their copies are seen of. Asked for only after the first-person view has made its own of them. */
   get sources(): Mesh[] {
-    const ts = [...this.tpl.weapons.values()];
-    // from across a yard nobody sees another one's sights
-    for (const p of ts.flatMap((t) => t.irons)) if (!p.mesh.hasLODLevels) p.mesh.addLODLevel(24, null);
-    return [...ts.flatMap((t) => [...t.body, ...t.bolt, ...t.mag, ...t.tip, ...t.irons].map((p) => p.mesh)), ...this.painted.values()].map(tintCopies);
+    return [...[...this.tpl.weapons.values()].flatMap((t) => [...carried(t), ...t.mag, ...t.far].map((p) => p.mesh)), ...this.painted.values()].map(tintCopies);
   }
 
   /** Weapons in somebody's camo: meshes of their own, because all copies of a mesh share its material. */
@@ -422,6 +420,9 @@ function fkStatic(src: SkinnedSource, L: Quaternion[], P: Vector3[]): { W: Quate
 
 // ---------------------------------------------------------------- rig
 
+/** What of a weapon is fixed to it, as others see it. The magazine moves by itself. */
+const carried = (t: WeaponTemplate) => [...t.body, ...t.barrel, ...t.bolt, ...t.trigger, ...t.charge, ...t.tip, ...t.irons];
+
 export interface RigState {
   pos: Vector3;
   yaw: number;
@@ -475,7 +476,10 @@ export class CharacterRig {
   private skinMat: PBRMaterial;
   private kitMat: PBRMaterial;
   private weaponRoot: TransformNode;
-  private weaponParts: InstancedMesh[] = [];
+  /** The weapon in all its parts, and the same in one piece with few triangles. */
+  private weaponNear: InstancedMesh[] = [];
+  private weaponFar: InstancedMesh[] = [];
+  private afar = false;
   private magNode: TransformNode | null = null;
   weapon: WeaponTemplate | null = null;
   private paint: Paint | null = null;
@@ -614,28 +618,47 @@ export class CharacterRig {
     this.paint = paint;
     for (const p of this.weaponParts) p.dispose();
     this.magNode?.dispose();
-    this.weaponParts = [];
+    this.weaponNear = [];
+    this.weaponFar = [];
     const t = this.tpl.weapons.get(id);
     this.weapon = t ?? null;
     if (!t) return;
     this.magNode = new TransformNode(`${this.id}_mag`, this.scene);
     this.magNode.parent = this.weaponRoot;
-    const add = (part: { mesh: Mesh; mat: string }, parent: TransformNode) => {
+    const add = (part: { mesh: Mesh; mat: string }, parent: TransformNode, to = this.weaponNear) => {
       const inst = tintCopies(this.factory.partFrom(part.mesh, paint)).createInstance(`${this.id}_w_${part.mat}`);
       inst.parent = parent;
       inst.position.setAll(0);
       inst.instancedBuffers.color = this.color;
-      inst.setEnabled(this.weaponShown());
-      this.weaponParts.push(inst);
+      to.push(inst);
     };
-    for (const part of t.body) add(part, this.weaponRoot);
-    for (const part of [...t.bolt, ...t.tip, ...t.irons]) add(part, this.weaponRoot);
+    for (const part of carried(t)) add(part, this.weaponRoot);
     for (const part of t.mag) add(part, this.magNode);
+    for (const part of t.far) add(part, this.weaponRoot, this.weaponFar);
+    this.showWeapon();
+  }
+
+  private get weaponParts(): InstancedMesh[] {
+    return [...this.weaponNear, ...this.weaponFar];
+  }
+
+  private showWeapon(): void {
+    const on = this.weaponShown(), far = this.afar && this.weaponFar.length > 0;
+    for (const p of this.weaponNear) p.setEnabled(on && !far);
+    for (const p of this.weaponFar) p.setEnabled(on && far);
+  }
+
+  /** Where the weapon is no longer than a finger on the picture, few triangles do. What a scope brings near counts as near. */
+  private judgeDistance(): void {
+    const cam = this.scene.activeCamera, e = this.scene.getEngine();
+    if (!cam) return;
+    const high = Math.tan(cam.fov / 2) * (cam.fovMode === Camera.FOVMODE_HORIZONTAL_FIXED ? e.getRenderHeight() / Math.max(1, e.getRenderWidth()) : 1);
+    this.afar = Vector3.Distance(cam.globalPosition, this.root.position) * high * 2 > (this.afar ? 8 : 9);
   }
 
   /** The gun takes the light of the place its owner is at (terrain maps). */
   private lightGun(): void {
-    if (!worldLight.place || !this.weaponParts.length) return;
+    if (!worldLight.place || !this.weapon) return;
     const p = this.root.getAbsolutePosition();
     worldLight.place.at(p.x, p.y + 1.1, p.z, this.gunLight);
     for (const i of this.weaponParts) carryLight(i, 0, 0, 0, this.gunLight);
@@ -652,7 +675,7 @@ export class CharacterRig {
     if (!v) this.heldNode.setEnabled(false);
     this.body.setEnabled(v);
     this.kit?.setEnabled(v);
-    for (const i of this.weaponParts) i.setEnabled(this.weaponShown());
+    this.showWeapon();
   }
 
   /** Light probe tint (from map lights) plus hit flash. */
@@ -887,7 +910,8 @@ export class CharacterRig {
     this.updateArmMatrix();
     if (pw > 0.01 && s.alive) this.crawl(dt, speed);
     if (s.alive) this.aimAndArms(s);
-    for (const p of this.weaponParts) p.setEnabled(this.weaponShown());
+    this.judgeDistance();
+    this.showWeapon();
     this.writeBones();
     // where the head ended up, for next frame's prone placement
     const hd = this.boneWorld('Head').subtract(this.root.position);
@@ -1291,7 +1315,7 @@ export class CharacterRig {
     this.deathW = 0;
     this.landKick = 0;
     this.yawInit = false;
-    for (const p of this.weaponParts) p.setEnabled(this.weaponShown());
+    this.showWeapon();
   }
 
   land(speed: number): void {

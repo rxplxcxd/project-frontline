@@ -4,11 +4,12 @@ import { Vector3 } from './babylon';
 import type { MuzzleDevice } from './muzzleFx';
 import { IRONS, opticPart, SIGHTS, type Sight } from './sightLine';
 
-/** What a part is fixed to: the weapon itself, its magazine, or what moves with every shot. */
-export type Holder = 'gun' | 'mag' | 'bolt';
+/** What a part is fixed to: the weapon itself, its magazine, what moves with every shot, or what a finger moves. */
+export type Holder = 'gun' | 'mag' | 'bolt' | 'trigger' | 'charge';
 export interface Mounted {
   part: BakedPart;
   on: Holder;
+  /** Where it stands on the weapon, if not where it was built. */
   at?: Vector3;
 }
 /** A weapon with everything that is mounted on it, as a list of parts, and the places that matter. */
@@ -36,32 +37,39 @@ export function assemble(tpl: Templates, id: string, loadout: Loadout | undefine
   const put = (list: readonly BakedPart[], on: Holder, where?: Vector3) => {
     for (const p of list) parts.push({ part: p, on, at: where });
   };
+  // a longer or shorter barrel takes along what stands on it
+  const cut = loadout?.barrel === 'longbarrel' ? t.other.long : loadout?.barrel === 'shortbarrel' ? t.other.short : undefined, by = new Vector3(0, 0, cut?.by ?? 0);
   put(t.body, 'gun');
+  put(cut?.barrel ?? t.barrel, 'gun');
   put(t.bolt, 'bolt');
+  put(t.trigger, 'trigger');
+  put(t.charge, 'charge');
   put(model('magazine') === 'extmag' ? t.longMag : t.mag, 'mag');
   // a magazine to be drawn quickly has a loop to pull at
   if (model('magazine') === 'fastmag') put(part('pull', at.mag_end)?.body ?? [], 'mag', at.mag_end);
   put(part(model('underbarrel'), at.under_mount)?.body ?? [], 'gun', at.under_mount);
-  put(part(model('laser'), at.laser_mount)?.body ?? [], 'gun', at.laser_mount);
+  // pistols carry theirs under the frame, everything else at the side
+  const beam = part(def.class === 'PISTOL' && tpl.attachments.has(`${model('laser')}_low`) ? `${model('laser')}_low` : model('laser'), at.laser_mount);
+  put(beam?.body ?? [], 'gun', at.laser_mount);
   // the sights: an optic, or the weapon's own. On a pistol both travel with the slide
   const irons = IRONS[t.id], holder: Holder = irons?.slide ? 'bolt' : 'gun', name = opticPart(model('optic'), def.class), optic = part(name, at.optic_mount);
-  put(optic ? t.folded : t.irons, holder);
+  put(optic ? (cut ?? t).folded : (cut ?? t).irons, holder);
   put(optic?.body ?? [], holder, at.optic_mount);
   const foot = (optic ? at.optic_mount : at.iron_rear) ?? Vector3.Zero(), lens = optic ? optic.lens : t.lens;
   // the muzzle: its own device, or another in its place
-  const device = part(model('muzzle'), at.muzzle_mount), dev = loadout?.muzzle;
-  put(device ? device.body : t.tip, 'gun', device ? at.muzzle_mount : undefined);
+  const device = part(model('muzzle'), at.muzzle_mount), dev = loadout?.muzzle, mount = (at.muzzle_mount ?? at.muzzle ?? Vector3.Zero()).add(by);
+  put(device ? device.body : t.tip, 'gun', device ? mount : cut ? by : undefined);
   return {
     t,
     parts,
     look: SIGHTS[optic ? name : irons?.rear ?? ''] ?? SIGHTS.flip_rear!,
     sight: optic?.points.sight ? foot.add(optic.points.sight) : (at.sight ?? new Vector3(0, 0.06, 0.1)).clone(),
     lens: lens ? { part: lens, on: holder, at: foot } : null,
-    muzzle: device?.points.muzzle ? at.muzzle_mount!.add(device.points.muzzle) : (at.muzzle ?? new Vector3(0, 0, 0.6)).clone(),
+    muzzle: device?.points.muzzle ? mount.add(device.points.muzzle) : (at.muzzle ?? new Vector3(0, 0, 0.6)).add(by),
     device: dev === 'suppressor' || dev === 'flashhider' || dev === 'comp' ? dev : null,
     eject: (at.eject ?? new Vector3(0.03, 0.03, 0.05)).clone(),
     gripR: (at.grip_R ?? Vector3.Zero()).clone(),
     gripL: loadout?.underbarrel && at.under_mount ? at.under_mount.add(new Vector3(0, -0.06, 0)) : (at.grip_L ?? new Vector3(0, -0.02, 0.25)).clone(),
-    laser: model('laser') && at.laser_mount ? at.laser_mount.clone() : null,
+    laser: beam ? at.laser_mount!.add(beam.points.beam ?? Vector3.Zero()) : null,
   };
 }

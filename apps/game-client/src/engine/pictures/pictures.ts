@@ -95,10 +95,11 @@ class Pictures {
   /**
    * Loads a picture file. The texture can be used at once and fills itself; `ready` tells when. No kind: left as it is.
    * `exact`: no smaller sizes, and no texel is moved (see fitOf). `format`: how one that is left as it is lies on the graphics card.
+   * `srgb`: the graphics card itself turns its colours into light, as it does for the pictures inside models.
    */
-  load(scene: Scene, url: string, kind: Kind | null, o: { flip?: boolean; max?: number; exact?: boolean; format?: number } = {}): { texture: Texture; ready: Promise<Texture> } {
+  load(scene: Scene, url: string, kind: Kind | null, o: { flip?: boolean; max?: number; exact?: boolean; format?: number; srgb?: boolean } = {}): { texture: Texture; ready: Promise<Texture> } {
     const flip = o.flip ?? true;
-    return this.fill(scene, url, kind && (() => this.squeeze(new URL(url, document.baseURI).href, kind, { ...o, flip })), flip, true, !o.exact, o.format);
+    return this.fill(scene, url, kind && (() => this.squeeze(new URL(url, document.baseURI).href, kind, { ...o, flip })), flip, true, !o.exact, o.format, o.srgb);
   }
 
   /** The same for pixels painted by code (first row at the bottom). */
@@ -126,7 +127,7 @@ class Pictures {
     return texture;
   }
 
-  private fill(scene: Scene, url: string, make: (() => Promise<Uint8Array>) | null, flip: boolean, file: boolean, mips: boolean, format?: number): { texture: Texture; ready: Promise<Texture> } {
+  private fill(scene: Scene, url: string, make: (() => Promise<Uint8Array>) | null, flip: boolean, file: boolean, mips: boolean, format?: number, srgb = false): { texture: Texture; ready: Promise<Texture> } {
     let texture!: Texture, local = '';
     const ready = new Promise<Texture>((res, rej) => {
       texture = new Texture(null, scene, {
@@ -134,6 +135,7 @@ class Pictures {
         invertY: flip,
         samplingMode: mips ? Texture.TRILINEAR_SAMPLINGMODE : Texture.BILINEAR_SAMPLINGMODE,
         format,
+        useSRGBBuffer: srgb,
         onLoad: () => {
           forget(texture);
           res(texture);

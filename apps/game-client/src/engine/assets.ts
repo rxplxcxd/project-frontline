@@ -35,12 +35,21 @@ export interface WeaponTemplate {
   /** Its magazine drawn out, for more rounds. */
   longMag: BakedPart[];
   bolt: BakedPart[];
+  /** Turns about `points.trigger`. */
+  trigger: BakedPart[];
+  /** What is pulled to load the first round, where the bolt has no handle of its own. */
+  charge: BakedPart[];
+  barrel: BakedPart[];
   /** The muzzle device it comes with; taken off when another one is mounted. */
   tip: BakedPart[];
   /** Weapons: their own sights as they stand without an optic … */
   irons: BakedPart[];
   /** … and with one: folded down, where they can be. */
   folded: BakedPart[];
+  /** Other barrels: how much longer they are, and what is different with them. */
+  other: Partial<Record<'long' | 'short', { by: number; barrel: BakedPart[]; irons: BakedPart[]; folded: BakedPart[] }>>;
+  /** The whole weapon with few triangles, for whoever sees it in somebody else's hands. */
+  far: BakedPart[];
   /** The pane one looks through: an optic's, or that of the scope a weapon always wears. */
   lens: BakedPart | null;
   points: Record<string, Vector3>;
@@ -55,6 +64,13 @@ export interface Templates {
   skinned: SkinnedSource;
   materials: Map<string, PBRMaterial>;
 }
+
+/** Everything of a weapon or an attachment that can come into the player's hands. */
+export const partsOf = (t: WeaponTemplate): BakedPart[] => [
+  ...t.body, ...t.mag, ...t.longMag, ...t.bolt, ...t.trigger, ...t.charge, ...t.barrel, ...t.tip, ...t.irons, ...t.folded,
+  ...Object.values(t.other).flatMap((o) => [...o.barrel, ...o.irons, ...o.folded]),
+  ...(t.lens ? [t.lens] : []),
+];
 
 function matName(m: Material | null): string {
   return (m?.name ?? 'none').replace(/^mat_/, '').replace(/\.\d+$/, '');
@@ -132,34 +148,30 @@ function mergeByMaterial(parts: Mesh[], name: string): BakedPart[] {
   return out;
 }
 
+/** The parts of a model that are more than its body, by the names of their nodes (blender/lib/gun.py). */
+const GROUPS = ['mag', 'bolt', 'tip', 'barrel', 'trigger', 'charge', 'far'] as const;
+
 /** Takes a weapon or an attachment apart: what moves on its own, what one looks through, the points things are held and mounted by. */
 function weaponTemplate(assetRoot: Node, name: string): WeaponTemplate {
   const points: Record<string, Vector3> = {};
   for (const d of assetRoot.getDescendants(false)) {
     if (!(d instanceof Mesh) || d.getTotalVertices() === 0) {
       const nm = cleanName(d.name);
-      if (!nm.startsWith('w_') && !nm.startsWith('a_') && nm !== 'mag' && nm !== 'bolt' && nm !== 'tip') points[nm] = absPos(d);
+      if (!nm.startsWith('w_') && !nm.startsWith('a_') && !(GROUPS as readonly string[]).includes(nm)) points[nm] = absPos(d);
     }
   }
-  const group = (n: Node | null): Mesh[] => (!n ? [] : n instanceof Mesh && n.getTotalVertices() > 0 ? [n, ...meshesUnder(n)] : meshesUnder(n));
-  const magNode = findNode(assetRoot, 'mag'), mag = group(magNode), bolt = group(findNode(assetRoot, 'bolt')), tip = group(findNode(assetRoot, 'tip'));
-  // before the meshes are taken off their nodes: the magazine may be a mesh itself
-  if (magNode) points.mag = absPos(magNode);
-  const all = meshesUnder(assetRoot), special = new Set<AbstractMesh>([...mag, ...bolt, ...tip]);
-  const lens = all.filter((m) => matName(m.material) === 'lens'), body = all.filter((m) => !special.has(m) && !lens.includes(m));
+  const nodes = GROUPS.map((g) => findNode(assetRoot, g)), special = new Set<AbstractMesh>(), own = {} as Record<(typeof GROUPS)[number], Mesh[]>;
+  GROUPS.forEach((g, i) => {
+    const n = nodes[i]!;
+    own[g] = !n ? [] : n instanceof Mesh && n.getTotalVertices() > 0 ? [n, ...meshesUnder(n)] : meshesUnder(n);
+    for (const m of own[g]) special.add(m);
+    // what turns or is taken hold of. Before the meshes are taken off their nodes: a part may be a mesh itself
+    if (n && (g === 'mag' || g === 'trigger' || g === 'charge')) points[g] = absPos(n);
+  });
+  const all = meshesUnder(assetRoot), lens = all.filter((m) => matName(m.material) === 'lens'), body = all.filter((m) => !special.has(m) && !lens.includes(m));
   all.forEach(bake);
-  return {
-    id: name.slice(2),
-    body: mergeByMaterial(body, name),
-    mag: mergeByMaterial(mag, name + '_mag'),
-    bolt: mergeByMaterial(bolt, name + '_bolt'),
-    tip: mergeByMaterial(tip, name + '_tip'),
-    longMag: [],
-    irons: [],
-    folded: [],
-    lens: mergeByMaterial(lens, name)[0] ?? null,
-    points,
-  };
+  const parts = Object.fromEntries(GROUPS.map((g) => [g, mergeByMaterial(own[g], `${name}_${g}`)])) as Record<(typeof GROUPS)[number], BakedPart[]>;
+  return { id: name.slice(2), body: mergeByMaterial(body, name), ...parts, longMag: [], irons: [], folded: [], other: {}, lens: mergeByMaterial(lens, name)[0] ?? null, points };
 }
 
 /** Copies parts of the kit on to the places where they stand on a weapon. */
@@ -218,15 +230,48 @@ function fitMagazines(tpl: Templates): void {
   }
 }
 
+/**
+ * The same barrel longer and shorter: the plain stretch of it between two marks gives way, all beyond goes along. Marks and
+ * lengths come with the model (blender/lib/gun.py, `barrel`).
+ */
+function fitBarrels(tpl: Templates): void {
+  for (const t of tpl.weapons.values()) {
+    const { barrel_a: a, barrel_b: b, barrel_long, barrel_short } = t.points;
+    if (!a || !b || !t.barrel.length) continue;
+    for (const [kind, to] of [['long', barrel_long], ['short', barrel_short]] as const) {
+      if (!to) continue;
+      const by = to.z - b.z;
+      const barrel = t.barrel.map((p) => {
+        const m = p.mesh.clone(`${p.mesh.name}_${kind}`, null, true, false) as Mesh;
+        m.makeGeometryUnique();
+        const v = Float32Array.from(m.getVerticesData(VertexBuffer.PositionKind)!);
+        for (let i = 2; i < v.length; i += 3) v[i]! += by * Math.max(0, Math.min(1, (v[i]! - a.z) / (b.z - a.z)));
+        m.setVerticesData(VertexBuffer.PositionKind, v, false, 3);
+        hide(m);
+        return { mesh: m, mat: p.mat };
+      });
+      t.other[kind] = { by, barrel, irons: [], folded: [] };
+    }
+  }
+}
+
 /** Gives every weapon its own sights, standing and folded, and the point the eye looks through. */
 function fitIrons(tpl: Templates): void {
   for (const t of tpl.weapons.values()) {
     const irons = IRONS[t.id], kit = tpl.attachments;
     if (!irons) continue;
     const set = [{ name: irons.rear, at: t.points.iron_rear! }, ...(irons.front ? [{ name: irons.front, at: t.points.iron_front! }] : [])];
-    t.irons = mounted(set.map((s) => ({ part: kit.get(s.name)!, at: s.at })), `w_${t.id}_irons`);
+    // what stands on the barrel goes along with a longer one
+    const stands = (kind: string, folded: boolean, by = 0) => mounted(set.map((s, i) => ({ part: (folded ? kit.get(`${s.name}_dn`) : undefined) ?? kit.get(s.name)!, at: i && by ? s.at.add(new Vector3(0, 0, by)) : s.at })), `w_${t.id}_${kind}`);
+    const folds = set.some((s) => kit.has(`${s.name}_dn`));
+    t.irons = stands('irons', false);
     // what cannot be folded down looks the same with an optic: the same meshes. A slide has room for one of both
-    t.folded = irons.slide ? [] : set.some((s) => kit.has(`${s.name}_dn`)) ? mounted(set.map((s) => ({ part: kit.get(`${s.name}_dn`) ?? kit.get(s.name)!, at: s.at })), `w_${t.id}_folded`) : t.irons;
+    t.folded = irons.slide ? [] : folds ? stands('folded', true) : t.irons;
+    const onBarrel = !!irons.front && !!t.points.barrel_b && t.points.iron_front!.z > t.points.barrel_b.z;
+    for (const [kind, o] of Object.entries(t.other)) {
+      o.irons = onBarrel ? stands(`irons_${kind}`, false, o.by) : t.irons;
+      o.folded = !onBarrel ? t.folded : folds ? stands(`folded_${kind}`, true, o.by) : o.irons;
+    }
     const rear = kit.get(irons.rear)!;
     t.lens = rear.lens;
     t.points.sight = set[0]!.at.add(rear.points.sight!);
@@ -235,7 +280,7 @@ function fitIrons(tpl: Templates): void {
 }
 
 /** Everything that can be in somebody's hands. */
-export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'a_vgrip', 'a_agrip', 'a_laser', 'arms'].map((n) => `weapons/${n}`);
+export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'arms'].map((n) => `weapons/${n}`);
 const PROP_FILES = ['props/props', 'props/props_ext', 'props/gear'];
 
 /** Loads models and takes them apart; the operator is loaded on its own (skinning.ts). */
@@ -258,6 +303,8 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
         m.usePhysicalLightFalloff = false;
         limitLights(m, 4);
         paintable(m);
+        // worn edges narrower than a pixel would glitter along their whole length
+        m.enableSpecularAntiAliasing = f.startsWith('weapons/');
         const k = matName(m);
         const prev = materials.get(k);
         if (!prev) materials.set(k, m);
@@ -272,11 +319,11 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
     const root = c.rootNodes[0]!;
     const name = f.split('/')[1]!;
     root.computeWorldMatrix(true);
-    if (name.startsWith('w_') || name.startsWith('a_')) {
+    if (name.startsWith('w_')) {
       const t = weaponTemplate(findNode(root, name) ?? root, name);
-      (name.startsWith('w_') ? tpl.weapons : tpl.attachments).set(t.id, t);
+      tpl.weapons.set(t.id, t);
     } else if (name === 'kit') {
-      // sights and muzzle devices, one node each
+      // sights, muzzle devices, grips and lasers, one node each
       for (const d of root.getDescendants(false).filter((n) => /^a_/.test(n.name) && !(n instanceof Mesh))) {
         const t = weaponTemplate(d, cleanName(d.name));
         tpl.attachments.set(t.id, t);
@@ -302,6 +349,7 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
     // drop now-empty transform nodes
     for (const tn of c.transformNodes) if (tn.getChildren().length === 0) tn.dispose();
   }
+  fitBarrels(tpl);
   fitIrons(tpl);
   fitMagazines(tpl);
   return tpl;

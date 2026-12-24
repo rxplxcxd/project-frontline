@@ -58,7 +58,13 @@ VX-9 0.35, P9 0.3, M-12 0.2.
 | fastmag | Quickdraw Mag | magazine | 14 | reload ×0.82 |
 Slots per weapon: KV-7/VX-9 all six; SR-3 no laser; M-12 optic/muzzle/barrel/laser;
 LR-50 muzzle/barrel/magazine (fixed scope); P9 optic/muzzle/magazine/laser.
-Attachments are separate meshes mounted at named sockets on the weapon; barrels have no model of their own yet.
+Attachments are separate meshes mounted at named sockets on the weapon; long and short barrels come with the weapon, with the
+handguard and front sight that fit them (`fitBarrels`, `fitIrons` in `engine/assets.ts`).
+
+**Looks.** Every weapon was designed for its maker: Halden Arms (KV-7, SR-3) builds angular receivers with milled ribs, Corvane
+Defense (VX-9, P9) polymer and slim lines, Stroud & Vale (M-12) wood and blued steel, Aurland Precision (LR-50) a chassis of
+plates around a heavy barrel. Names, numbers and proof marks on them are part of the fiction. Two materials per weapon,
+`wpn_body_<id>` and `wpn_metal_<id>`: camos lie on the first.
 
 **What the player sees while aiming** (CHARACTER_ANIMATION_PIPELINE.md, "Sight picture"): KV-7, VX-9 and SR-3
 have a ring and a post that fold away, the M-12 a ghost ring, the P9 a notch with three dots; an optic takes

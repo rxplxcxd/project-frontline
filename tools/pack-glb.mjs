@@ -65,7 +65,8 @@ for (const file of files.length ? files : DEFAULT) {
   }
   if (weapon) await fine(doc, file);
   if (textures) await pictures(doc);
-  await doc.transform(dedup(), weld(), prune({ keepAttributes: false, keepLeaves: true }), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 16, quantizeNormal: 10, quantizeTexcoord: 14 }));
+  // two materials with the same pictures may still mean different things: what is painted and what is not
+  await doc.transform(dedup({ keepUniqueNames: true }), weld(), prune({ keepAttributes: false, keepLeaves: true }), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 16, quantizeNormal: 10, quantizeTexcoord: 14 }));
   await io.write(file, doc);
   console.log(`${file}: ${(before / 1024) | 0} -> ${(statSync(file).size / 1024) | 0} KB`);
 }

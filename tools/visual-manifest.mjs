@@ -2,7 +2,8 @@
  * Registers the files that tools/materials (surfaces and camos), tools/sky, tools/light, tools/fx/bullets.py,
  * tools/audio/bank.py, tools/look/cards.mjs, tools/look/photos.mjs and tools/nav/build.ts write (scanned surfaces,
  * photographed skies, baked light, bullet marks, the sounds of the world, map pictures, bots' ways) in content/asset-manifest.json, with the source and licence of what each one
- * was made from (content/asset-library.json). The same for the hall of the main menu (blender/hall).
+ * was made from (content/asset-library.json). The same for the hall of the main menu (blender/hall) and the finer pictures
+ * of the weapons (tools/pack-glb.mjs --weapon).
  *
  *   node tools/visual-manifest.mjs
  *
@@ -43,6 +44,7 @@ for (const [id, s] of Object.entries(json('tools/sky/skies.json')))
   for (const f of files(`${A}/sky`).filter((f) => new RegExp(`/${id}(_s)?\\.\\w+$`).test(f))) add(f, `sky-${f.split('/').pop().replace('.', '-')}`, 'sky', s.src, 'tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light');
 for (const f of files(`${A}/camos`)) add(f, `camo-${f.split('/').pop().replace('.webp', '')}`, 'texture', null, 'tools/materials/camos.py');
 for (const n of ['bullets', 'bullets_n']) add(`${A}/fx/${n}.webp`, `fx-${n.replace('_', '-')}`, 'texture', null, 'tools/fx/bullets.py');
+for (const f of files(`${A}/weapons/fine`)) add(f, `weapon-${f.slice(`${A}/weapons/fine/`.length).replace('.webp', '').replaceAll(/[/_]/g, '-')}`, 'texture', null, `blender/generators/${f.includes('/kit_') ? 'kit' : 'guns'}.py + tools/pack-glb.mjs --weapon`);
 for (const f of files(`${A}/maps`)) add(f, `map-${f.split('/').pop().replace(/\.(webp|gz)$/, '').replaceAll(/[._]/g, '-')}`, f.endsWith('.gz') ? 'placements' : 'texture', null, f.endsWith('.gz') ? 'tools/world/furnish.ts: where the pieces of the model library stand' : f.endsWith('.view.webp') ? 'tools/look/photos.mjs: photographed in the game' : 'tools/look/cards.mjs: drawn from the map');
 for (const f of files(`${A}/nav`)) add(f, `nav-${f.split('/').pop().split('.')[0].replaceAll('_', '-')}`, 'navigation', null, 'tools/nav/build.ts: worked out from the map');
 for (const f of files(`${A}/light`)) add(f, `light-${f.split('/').pop().replace('.', '-')}`, 'light', null, 'tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise');

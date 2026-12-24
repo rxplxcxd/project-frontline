@@ -12,8 +12,8 @@ built, how the game drives it per frame, and what is still open.
 | Body + 65-bone skeleton | Quaternius **Universal Base Characters** (Standard, free edition), male body | CC0 1.0 | `blender/vendor/quaternius-ubc/` (+ `SOURCE.md` with package hash) |
 | Animation clips | Quaternius **Universal Animation Library** (Standard, free edition), 43 clips on the same skeleton | CC0 1.0 | `blender/vendor/quaternius-ual/UAL1_Standard.glb` |
 | Clothing shells, gear, faction looks | our scripts (`blender/importers/operator_ubc.py`, gear from `blender/generators/character.py`) | project-original | |
-| First-person arms | `blender/generators/` (procedural, `arms.glb`) | project-original | |
-| Weapons and attachments | 5 procedural weapons, 2 attachments and the kit of sights, optics and muzzle devices; KV-7 and vertical grip from "AR-15 3D Model" by Ace 3D | project-original / CC BY 4.0 (credited in Settings → Credits) | `blender/generators/weapons.py`, `blender/generators/kit.py`, `blender/importers/ar15.py` |
+| First-person arms | `blender/generators/arms.py` (procedural, `arms.glb`) | project-original | |
+| Weapons and attachments | six weapons, and the kit of sights, optics, muzzle devices, grips and laser, all designed for this game | project-original | `blender/generators/guns.py`, `blender/generators/kit.py`, helpers `blender/lib/gun.py`, `blender/lib/smart.py` |
 
 Paid editions (UBC Source, UAL Pro/Source) were not downloaded. Every package hash is in its
 `SOURCE.md`; the license register is `content/ASSET_LICENSES.md`.
@@ -112,8 +112,7 @@ screen formats and at three fields of view and fails if anything covers the wind
 post. Pictures from the running game: `node tools/look/sights.mjs`.
 
 Convention in Blender: forward −Y, up +Z, optic rail at the origin; the glTF export converts to the
-game's axes. New weapons from external packs need these empties added by an importer, as
-`blender/importers/ar15.py` does for the KV-7.
+game's axes. New weapons from external packs need these empties added by an importer.
 
 Character sockets: gear is parented to UBC bones (`Head`, `spine_03`, `pelvis`, ...) in the build
 script; the weapon is not parented to a hand bone but placed in world space and the hands follow it

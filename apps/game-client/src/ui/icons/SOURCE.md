@@ -42,7 +42,7 @@ turns them into a three-tone relief with engraved gaps and traces that to a comp
 
 | File | Shows | Model |
 |---|---|---|
-| `w-kv7`, `w-vx9`, `w-m12`, `w-lr50`, `w-sr3`, `w-p9` | the six weapons with their iron sights or scope, muzzle to the right | the game's own weapon GLBs and the kit (`public/assets/weapons`). `w-kv7` is based on "AR-15 3D Model – Game-Ready Rifle Asset" by Ace 3D, CC BY 4.0 |
+| `w-kv7`, `w-vx9`, `w-m12`, `w-lr50`, `w-sr3`, `w-p9` | the six weapons with their iron sights or scope, muzzle to the right | the game's own weapon GLBs and the kit (`public/assets/weapons`). |
 | `g-frag`, `g-smoke` | hand grenade, smoke canister | modelled in the generator |
 | `g-flash` | flash grenade | "Flashbang grenade" by Nikolay Kudrin, CC BY 4.0, https://sketchfab.com/3d-models/flashbang-grenade-2799b0b859c74db6ae8752fdc6bb4c04 |
 | `m-bandage`, `m-medkit`, `m-drink`, `m-pills`, `plate` | medicine and armour plate | modelled in the generator |

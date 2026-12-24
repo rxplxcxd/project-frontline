@@ -5,6 +5,7 @@ import { buildCollision, type MapDef } from './types.js';
 import type { MapVariantId } from '../operations.js';
 import { BoxFlag, type CollisionWorld } from '../world.js';
 import { addPropSolids } from '../destruction/structure.js';
+import { createMoveState, emptyInput, stepMovement } from '../movement.js';
 
 export interface MapInfo {
   id: string;
@@ -62,25 +63,33 @@ export function spawnClearance(world: CollisionWorld, pos: { x: number; y: numbe
   return world.raycast(o, { x: Math.sin(yaw), y: 0, z: Math.cos(yaw) }, 60, BoxFlag.INVISIBLE)?.t ?? 60;
 }
 
-/** Minimum open view in front of a fresh spawn. */
-export const SPAWN_MIN_CLEAR = 5;
+/** How far somebody gets who walks straight ahead from there for a second: 5 m in the open, less with a table in the way. */
+export function spawnWalk(world: CollisionWorld, pos: { x: number; y: number; z: number }, yaw: number): number {
+  const s = createMoveState({ ...pos }), ahead = { ...emptyInput(), fwd: 1, yaw };
+  for (let i = 0; i < 60; i++) stepMovement(s, ahead, 1 / 60, world);
+  return Math.hypot(s.pos.x - pos.x, s.pos.z - pos.z);
+}
+
+/** Minimum open view in front of a fresh spawn, and how far one can walk into it at least. */
+export const SPAWN_MIN_CLEAR = 5, SPAWN_MIN_WALK = 3;
 
 /**
- * Turns spawns that would stare at a wall toward the nearest open direction. Map authors set the
- * yaw toward the action; this keeps that intent and only rotates as far as needed (in 11.25°
- * steps), so nobody respawns with a bulkhead filling the screen.
+ * Turns spawns that would stare at a wall, or that have something low right in front of them, toward the nearest open direction.
+ * Map authors set the yaw toward the action; this keeps that intent and only rotates as far as needed (in 11.25° steps), so
+ * nobody respawns with a bulkhead filling the screen or runs into a bench with the first step.
  */
 export function orientSpawns(map: MapDef, world: CollisionWorld = buildCollision(map)): number {
   let changed = 0;
   for (const s of map.spawns) {
-    if (spawnClearance(world, s.pos, s.yaw) >= SPAWN_MIN_CLEAR) continue;
+    if (spawnClearance(world, s.pos, s.yaw) >= SPAWN_MIN_CLEAR && spawnWalk(world, s.pos, s.yaw) >= SPAWN_MIN_WALK) continue;
     let best = s.yaw, bestClear = 0;
     for (let k = 1; k <= 16; k++) {
       for (const sign of [1, -1]) {
         const yaw = s.yaw + sign * k * (Math.PI / 16);
-        const c = spawnClearance(world, s.pos, yaw);
+        // a way out counts for more than any view
+        const view = spawnClearance(world, s.pos, yaw), c = view >= SPAWN_MIN_CLEAR && spawnWalk(world, s.pos, yaw) >= SPAWN_MIN_WALK ? 100 + view : view;
         if (c > bestClear) { bestClear = c; best = yaw; }
-        if (c >= 12) { k = 99; best = yaw; bestClear = c; break; }
+        if (c >= 112) { k = 99; best = yaw; bestClear = c; break; }
       }
     }
     s.yaw = Math.atan2(Math.sin(best), Math.cos(best));

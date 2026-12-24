@@ -28,3 +28,5 @@ Short entries; architectural decisions get an ADR in `documentation/adr/`.
 | 22 | An interrupted match counts for kills and experience, not for wins and losses; credits by the minute | nobody shall lose what was earned, and nobody a win rate to a flat battery | dev, 0.9.5 |
 | 23 | The pieces of a large map are a file, not program code; whoever opens the map fetches it first (`fetchMap`) | everybody paid for the island at the first start, also for an arena; `getMap` stays synchronous for the simulation | dev, 0.10.1 |
 | 24 | glTF extensions are registered one by one, and a test compares them with every model shipped | the loader's full index is half a megabyte of code for formats we do not use | dev, 0.10.1 |
+| 25 | Weapons are own models, not free ones from the net | the free ones carry engraved names of real makers or were made for other styles; six designs of one generator belong together, and every attachment fits every weapon | dev, 0.11.0 |
+| 26 | A weapon's finer pictures are files of their own, fetched for the one in the hands | eight megabytes for all of them in every first download would be wasted on most players | dev, 0.11.0 |

@@ -2,6 +2,25 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.11.0 — The armoury (2026-12-24)
+
+- **All six weapons are new**, each designed for its fictional maker and made by our own generator: KV-7, VX-9, M-12, SR-3, LR-50
+  and P9. 9,000 to 27,600 triangles instead of a few hundred boxes, with bevelled and worn edges, moving triggers, bolts,
+  magazines, screws, serrations, chequering, engraved names and numbers, and pictures of 2,048 pixels baked from the full model.
+  The rifle that came from a free model of another maker is no longer in the game.
+- **Everything one mounts can be seen.** Long and short barrels are longer and shorter, with a gas block, handguard and front
+  sight that fit; vertical grip, angled grip and laser are models of their own.
+- **The shop shows your own weapon.** It lies on the counter with everything that is mounted on it, in the camo one looks at; it can be
+  turned and looked at from close by before anything is paid.
+- **Sharper from close by, lighter from afar**: the weapon in the hands gets its finer pictures when it is taken up (2,048 pixels on
+  a PC, 1,024 on a phone); what somebody carries at a distance is one mesh with a tenth of the triangles.
+- The view through every sight with every attachment was measured anew for the new models: nothing stands in front of it.
+- Pictures of the weapons in HUD, menu and results are traced anew from the new models.
+- Fixed: a weapon was shown without any paint for a moment when another camo was chosen.
+- Fixed: at one start point on Blackwater a table stood 11 cm in front of the player, seven more start points looked at something
+  low within three metres. Everybody can now walk straight ahead from where a match begins; a unit test walks every start point
+  of every map.
+
 ## 0.10.1 — A third less to load (2026-12-24)
 
 - **The program itself is a third smaller**: 1.06 MB packed instead of 1.62 MB, so the first start shows something sooner, most of

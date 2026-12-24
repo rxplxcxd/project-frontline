@@ -25,14 +25,6 @@ const SCANNED: Credit[] = SCANS.map((s) => ({
 
 export const CREDITS: Credit[] = [
   {
-    title: 'AR-15 3D Model – Game-Ready Rifle Asset',
-    author: 'Ace 3D',
-    license: 'CC BY 4.0',
-    url: 'https://sketchfab.com/3d-models/ar-15-3d-model-game-ready-rifle-asset-4b6a99c4b3fb4c6fa551f78d9cfce5d8',
-    use: 'KV-7 Kestrel rifle and vertical grip',
-    changes: 'Rescaled to real dimensions, grip taken off as an attachment, scope, suppressor and front sight removed, rail and flash hider of our own added, re-anchored.',
-  },
-  {
     title: 'Universal Base Characters (Standard)',
     author: 'Quaternius',
     license: 'CC0 1.0',

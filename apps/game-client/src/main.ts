@@ -103,7 +103,7 @@ const menuMusic = (): void => audio.setMusic('menu', FACTIONS[selectScenario(cho
 /** Weapon, operator and plan as the player left them. */
 function dressHall(): void {
   const p = profile;
-  hall.bench?.set(p.primary, p.loadouts[p.primary], p.camos[p.primary]);
+  for (const at of [hall.bench, hall.counter]) at?.set(p.primary, p.loadouts[p.primary], p.camos[p.primary]);
   hall.ready?.set(shownFaction(p, settings.map, settings.mode), lookOf(p, shownFaction(p, settings.map, settings.mode)), p.primary, p.camos[p.primary]);
   hall.plan(chosen(), settings.mode);
 }
@@ -389,8 +389,11 @@ async function deploy(mapId: string, operation: OperationDef | undefined, at: { 
   ending.leave();
   audio.stopAmbience();
   stage.makeRoom();
-  // what the weapons wear is on its way before they are drawn
-  for (const w of [profile.primary, profile.secondary]) stage.camo(profile.camos[w]);
+  // their finer pictures and what they wear are on the way before the weapons are drawn
+  for (const w of [profile.primary, profile.secondary]) {
+    stage.camo(profile.camos[w]);
+    stage.fine.want(w);
+  }
   await stage.prepare(mapId, weatherFor(operation, mapId), at, l);
   diary.timed(mapId + (same ? '+' : ''), l.took);
 }

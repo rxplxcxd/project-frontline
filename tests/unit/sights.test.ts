@@ -13,12 +13,18 @@ import { headlessScene, PUBLIC } from './headless';
  */
 const DEG = Math.PI / 180, NEAR = 0.04, WINDOW = 1;
 
-type Slot = 'optic' | 'muzzle' | 'underbarrel' | 'laser' | 'magazine';
+type Slot = 'optic' | 'muzzle' | 'barrel' | 'underbarrel' | 'laser' | 'magazine';
 const fits = (w: string, slot: Slot): (string | undefined)[] => {
   const d = WEAPONS[w]!;
   return [undefined, ...(d.slots.includes(slot) ? Object.values(ATTACHMENTS).filter((a) => a.slot === slot && a.classes.includes(d.class)).map((a) => a.id) : [])];
 };
 const GUNS = Object.keys(WEAPONS);
+/** What can be at the front end: every muzzle device, and every barrel with nothing and with the longest device on it. */
+const ends = (w: string): { muzzle?: string; barrel?: string }[] => [
+  ...fits(w, 'muzzle').map((muzzle) => ({ muzzle })),
+  ...fits(w, 'barrel').slice(1).flatMap((barrel) => [undefined, 'suppressor'].filter((m) => fits(w, 'muzzle').includes(m)).map((muzzle) => ({ muzzle, barrel }))),
+];
+const named = (e: { muzzle?: string; barrel?: string }): string => [e.barrel, e.muzzle].filter(Boolean).join(' + ');
 
 let scene: Scene, tpl: Templates, vm: Viewmodel, resize: (w: number, h: number) => void;
 
@@ -135,10 +141,10 @@ describe('aiming: what one sees through every sight', () => {
     for (const w of GUNS) for (const optic of fits(w, 'optic')) {
       const part = optic ? opticPart(ATTACHMENTS[optic]!.model.slice(2), WEAPONS[w]!.class) : IRONS[w]!.rear, s = SIGHTS[part]!;
       if (!s.mark) continue;
-      for (const muzzle of fits(w, 'muzzle')) for (const [name, W, H] of muzzle ? SCREENS.slice(0, 1) : SCREENS) for (const fov of muzzle ? [75] : [60, 75, 105]) {
-        const label = `${w} ${optic ?? 'own scope'} ${muzzle ?? ''} ${name} ${fov}°`;
+      for (const end of ends(w)) for (const [name, W, H] of named(end) ? SCREENS.slice(0, 1) : SCREENS) for (const fov of named(end) ? [75] : [60, 75, 105]) {
+        const label = `${w} ${optic ?? 'own scope'} ${named(end)} ${name} ${fov}°`;
         const rest = { underbarrel: fits(w, 'underbarrel')[1], laser: fits(w, 'laser')[1], magazine: fits(w, 'magazine')[1] };
-        const ty = aim(w, { optic, muzzle, ...rest } as Loadout, fov, W, H), tx = (ty * W) / H, pw = 320, ph = Math.round((pw * H) / W);
+        const ty = aim(w, { optic, ...end, ...rest } as Loadout, fov, W, H), tx = (ty * W) / H, pw = 320, ph = Math.round((pw * H) / W);
         const p = look(tx, ty, pw, ph);
         // the glass, as it stands before the eye
         const pane = scene.meshes.find((m) => m.name === 'sightClear' && m.isEnabled())!;
@@ -164,10 +170,10 @@ describe('aiming: what one sees through every sight', () => {
     for (const w of GUNS) {
       const rear = IRONS[w]!, s = SIGHTS[rear.rear]!;
       if (s.mark) continue;
-      for (const muzzle of fits(w, 'muzzle')) for (const [name, W, H] of muzzle ? SCREENS.slice(0, 1) : SCREENS) for (const fov of muzzle ? [75] : [60, 75, 105]) {
-        const label = `${w} irons ${muzzle ?? ''} ${name} ${fov}°`;
+      for (const end of ends(w)) for (const [name, W, H] of named(end) ? SCREENS.slice(0, 1) : SCREENS) for (const fov of named(end) ? [75] : [60, 75, 105]) {
+        const label = `${w} irons ${named(end)} ${name} ${fov}°`;
         const rest = { underbarrel: fits(w, 'underbarrel')[1], laser: fits(w, 'laser')[1], magazine: fits(w, 'magazine')[1] };
-        const ty = aim(w, { muzzle, ...rest } as Loadout, fov, W, H), tx = (ty * W) / H;
+        const ty = aim(w, { ...end, ...rest } as Loadout, fov, W, H), tx = (ty * W) / H;
         // the middle of the picture, three degrees to every side; `wide` is a twentieth of its half height,
         // at most what a head takes up from ten steps away
         const T = Math.tan(3 * DEG), p = look(T, T, 300, 300), deg = (d: number) => Math.tan(d * DEG) / T, wide = Math.min(0.05 * ty, Math.tan(0.85 * DEG)) / T;
@@ -202,10 +208,11 @@ describe('aiming: what one sees through every sight', () => {
 
   it('the flash of a shot stays a small thing below the aim point', () => {
     const report: string[] = [];
-    for (const w of GUNS) for (const optic of fits(w, 'optic')) for (const muzzle of fits(w, 'muzzle')) {
-      aim(w, { optic, muzzle } as Loadout);
+    for (const w of GUNS) for (const optic of fits(w, 'optic')) for (const end of ends(w)) {
+      const { muzzle } = end;
+      aim(w, { optic, ...end } as Loadout);
       const at = scene.getTransformNodeByName('flash')!.computeWorldMatrix(true).getTranslation(), f = flashFor(WEAPONS[w]!.class, (muzzle ?? null) as MuzzleDevice, 1, 1);
-      const size = (2 * Math.atan(f.core / 2 / at.z)) / DEG, below = Math.atan(-at.y / at.z) / DEG, label = `${w} ${optic ?? ''} ${muzzle ?? ''}`;
+      const size = (2 * Math.atan(f.core / 2 / at.z)) / DEG, below = Math.atan(-at.y / at.z) / DEG, label = `${w} ${optic ?? ''} ${named(end)}`;
       if (at.z < 0.25) report.push(`${label}: the muzzle is ${at.z.toFixed(2)} m from the eye`);
       if (size > 8) report.push(`${label}: the flash is ${size.toFixed(1)}° wide`);
       if (below < 1.2) report.push(`${label}: the muzzle is only ${below.toFixed(1)}° below the aim point`);
@@ -235,6 +242,40 @@ describe('aiming: what one sees through every sight', () => {
     }
     expect(report).toEqual([]);
   }, 60000);
+
+  it('a long and a short barrel can be seen, and what is at its end goes along', () => {
+    for (const w of GUNS) {
+      if (!WEAPONS[w]!.slots.includes('barrel')) continue;
+      const at = (loadout: Loadout): { flash: number; barrel: number; end: number; front: number } => {
+        aim(w, loadout, 75, 1280, 720, { ads: 0 }, 1);
+        const gun = scene.getTransformNodeByName('vm_gun')!, back = gun.computeWorldMatrix(true).clone().invert(), reach = { barrel: -9, end: -9, front: -9 };
+        for (const m of drawn()) {
+          const kind = /_barrel/.test(m.name) ? 'barrel' : /_tip|suppressor/.test(m.name) ? 'end' : /irons/.test(m.name) ? 'front' : null;
+          if (!kind) continue;
+          const p = m.getVerticesData(VertexBuffer.PositionKind)!, to = m.computeWorldMatrix(true).multiply(back), v = new Vector3();
+          for (let i = 0; i < p.length; i += 3) {
+            Vector3.TransformCoordinatesFromFloatsToRef(p[i]!, p[i + 1]!, p[i + 2]!, to, v);
+            reach[kind] = Math.max(reach[kind], v.z);
+          }
+        }
+        // some have nothing on their barrel
+        if (reach.end < 0) reach.end = reach.barrel;
+        return { ...reach, flash: Vector3.TransformCoordinates(scene.getTransformNodeByName('flash')!.computeWorldMatrix(true).getTranslation(), back).z };
+      };
+      for (const muzzle of [undefined, 'suppressor']) {
+        const own = at({ muzzle } as Loadout), long = at({ muzzle, barrel: 'longbarrel' } as Loadout), short = at({ muzzle, barrel: 'shortbarrel' } as Loadout), more = long.barrel - own.barrel, less = own.barrel - short.barrel;
+        expect(more, `${w}: longer`).toBeGreaterThan(0.05);
+        expect(less, `${w}: shorter`).toBeGreaterThan(0.03);
+        for (const what of ['flash', 'end'] as const) {
+          expect(long[what] - own[what], `${w} ${muzzle}: ${what} of the long barrel`).toBeCloseTo(more, 3);
+          expect(own[what] - short[what], `${w} ${muzzle}: ${what} of the short barrel`).toBeCloseTo(less, 3);
+        }
+        // the end is where the shot comes out, and only a sight on the barrel moves with it
+        expect(Math.abs(own.flash - own.end), `${w} ${muzzle}: muzzle`).toBeLessThan(0.012);
+        expect(long.front - own.front, `${w}: front sight`).toBeCloseTo(IRONS[w]!.front === 'bead_front' ? more : 0, 3);
+      }
+    }
+  });
 
   it('magazines sit in their weapon, longer ones reach further down, and the hand finds them', () => {
     for (const w of GUNS) {

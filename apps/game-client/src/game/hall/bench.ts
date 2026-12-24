@@ -8,18 +8,28 @@ import type { Stage } from '../../engine/stage';
 import type { Free } from './scene';
 import { Shade } from './shade';
 
-/** The bench and its two forks (blender/hall/structure.py, workshop). */
-const TOP = 0.92, FORKS = { x: 10.96, front: -2.56, rear: -1.84, y: 1.077 };
+/** Where a weapon waits for somebody to come: a top it lies on, on its side, and maybe two forks for those that can stand. */
+export interface Site {
+  name: string;
+  top: number;
+  /** Its middle when it lies there, and which way it points then. */
+  lies: { x: number; z: number; yaw: number };
+  forks?: { x: number; front: number; rear: number; y: number };
+}
+/** The work bench (blender/hall/structure.py, workshop) … */
+export const WORKBENCH: Site = { name: 'bench', top: 0.92, lies: { x: 10.79, z: -2.2, yaw: Math.PI + 0.16 }, forks: { x: 10.96, front: -2.56, rear: -1.84, y: 1.127 } };
+/** … and the counter of the stores (stores), with a glass top. */
+export const COUNTER: Site = { name: 'counter', top: 1.08, lies: { x: -10.02, z: 12.05, yaw: -0.12 } };
 /** How a weapon waits: on the forks, with the front one this far ahead of its middle and these heights of its underside over both, or flat on the wood. */
-const WAITS: Record<string, [ahead: number, front: number, rear: number] | null> = { kv7: [0.36, -0.015, -0.059], m12: [0.41, -0.03, -0.077], sr3: [0.36, -0.033, -0.06], lr50: [0.44, -0.055, -0.055], vx9: null, p9: null };
+const WAITS: Record<string, [ahead: number, front: number, rear: number] | null> = { kv7: [0.335, 0.003, -0.096], m12: [0.42, -0.021, -0.101], sr3: [0.46, -0.007, -0.052], lr50: [0.44, -0.048, -0.016], vx9: null, p9: null };
 /** How far from the eye it is held. */
 const AWAY = 1.62;
 const RAD = Math.PI / 180, clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 /**
- * The weapon on the work bench. It lies there until somebody comes to it; then it is lifted into the light,
- * can be turned with inertia and looked at from close by, slot by slot. Put together by the same rules and
- * from the same parts as the one in the player's hands.
+ * The weapon on the work bench, and the one on the counter of the stores. It lies there until somebody comes to it;
+ * then it is lifted into the light, can be turned with inertia and looked at from close by, slot by slot. Put
+ * together by the same rules and from the same parts as the one in the player's hands.
  */
 export class Bench {
   /** Turns about the middle of the weapon. */
@@ -48,17 +58,19 @@ export class Bench {
   private aim = new Vector3();
   private aimed = 0;
   private t = 0;
+  /** It is lifted when somebody comes; otherwise it stays where it lies. */
+  offered = true;
   /** Its parts have changed: the list of what is drawn is out of date. */
   changed: () => void = () => {};
 
-  constructor(private readonly stage: Stage, private readonly env: CubeTexture) {
+  constructor(private readonly stage: Stage, private readonly env: CubeTexture, private readonly site: Site) {
     const s = stage.scene;
-    this.root = new TransformNode('bench', s);
+    this.root = new TransformNode(site.name, s);
     this.root.rotationQuaternion = Quaternion.Identity();
-    this.gun = new TransformNode('bench_gun', s);
+    this.gun = new TransformNode(`${site.name}_gun`, s);
     this.gun.parent = this.root;
-    this.shade = new Shade(s, 'benchShade');
-    const p = (this.pane = new PBRMaterial('bench_pane', s));
+    this.shade = new Shade(s, `${site.name}Shade`);
+    const p = (this.pane = new PBRMaterial(`${site.name}_pane`, s));
     p.albedoColor = new Color3(0.01, 0.018, 0.022);
     p.metallic = 0;
     p.roughness = 0.03;
@@ -74,11 +86,17 @@ export class Bench {
   get raised(): boolean {
     return this.up > 0.92;
   }
+  /** How far up it is, 0 to 1. */
+  get height(): number {
+    return this.up;
+  }
 
   /** `camo`: which pattern it wears. */
   set(id: string, loadout: Loadout | undefined, camo: string | null | undefined): void {
     const def = WEAPONS[id], look = JSON.stringify([id, loadout ?? {}, camo ?? '']);
-    if (!def || look === this.look) return;
+    if (!def) return;
+    this.stage.fine.want(id);
+    if (look === this.look) return;
     this.look = look;
     if (id !== this.id) {
       // the next one is taken up from the bench
@@ -91,7 +109,7 @@ export class Bench {
     const vm = this.stage.viewmodel, a = (this.a = assemble(this.stage.tpl, id, loadout, def)), old = this.meshes;
     const lo = new Vector3(9, 9, 9), hi = new Vector3(-9, -9, -9);
     this.meshes = [...a.parts, ...(a.lens ? [{ part: a.lens.part, on: a.lens.on, at: a.lens.at }] : [])].map(({ part, at }) => {
-      const src = vm.pristineOf(part), m = src.clone(`${part.mesh.name}_bench`, this.gun, true, false) as Mesh, p = at ?? Vector3.Zero(), b = m.getBoundingInfo().boundingBox;
+      const src = vm.pristineOf(part), m = src.clone(`${part.mesh.name}_${this.site.name}`, this.gun, true, false) as Mesh, p = at ?? Vector3.Zero(), b = m.getBoundingInfo().boundingBox;
       m.position.copyFrom(p);
       m.material = part.mat === 'lens' ? this.pane : this.matFor(part.mesh.material);
       m.renderingGroupId = 0;
@@ -107,8 +125,12 @@ export class Bench {
     lo.addToRef(hi, this.mid).scaleInPlace(0.5);
     hi.subtractToRef(lo, this.half).scaleInPlace(0.5);
     this.gun.position.copyFrom(this.mid).scaleInPlace(-1);
-    const paint = this.stage.camo(camo);
-    for (const m of this.mats.values()) paintWith(m, paint);
+    const paint = this.stage.camo(camo), put = (): void => {
+      for (const m of this.mats.values()) paintWith(m, paint);
+    };
+    // until the picture is there it keeps what it wears
+    if (!paint || paint.picture.isReady()) put();
+    else void paint.arrived.then(() => this.look === look && put());
     this.changed();
   }
 
@@ -116,7 +138,7 @@ export class Bench {
     if (!src) return null;
     let m = this.mats.get(src.name);
     if (!m) {
-      this.mats.set(src.name, (m = copyMaterial(src, `${src.name}_bench`)));
+      this.mats.set(src.name, (m = copyMaterial(src, `${src.name}_${this.site.name}`)));
       if (m instanceof PBRMaterial) {
         limitLights(m, 2);
         m.usePhysicalLightFalloff = false;
@@ -173,7 +195,7 @@ export class Bench {
     switch (slot) {
       case 'optic': return z('optic_mount', 0.02) ?? a.sight;
       case 'muzzle': return a.muzzle.add(new Vector3(0, 0, -0.03));
-      case 'barrel': return Vector3.Lerp(a.gripL, a.muzzle, 0.55).multiplyByFloats(1, 0, 1).add(new Vector3(0, a.muzzle.y, 0));
+      case 'barrel': return new Vector3(0, a.muzzle.y, ((p.barrel_a ?? a.gripL).z + a.muzzle.z) / 2);
       case 'underbarrel': return z('under_mount', -0.02);
       case 'laser': return z('laser_mount');
       case 'magazine': {
@@ -199,12 +221,12 @@ export class Bench {
     return !!WEAPONS[id]?.slots.includes(slot) && Object.values(ATTACHMENTS).some((x) => x.slot === slot && x.classes.includes(WEAPONS[id]!.class));
   }
 
-  /** `there`: 0..1, how close the camera is to the bench; `free`: the part of the picture nothing covers. */
+  /** `there`: 0..1, how close the camera is to the place; `free`: the part of the picture nothing covers. */
   update(dt: number, there: number, cam: FreeCamera, free: Free, calm: boolean): void {
     if (!this.a) return;
     this.t += dt;
     const follow = (k: number) => 1 - Math.exp(-dt * k);
-    this.up += clamp((there > 0.55 ? 1 : 0) - this.up, -dt / 0.7, dt / 0.75);
+    this.up += clamp((there > 0.55 && this.offered ? 1 : 0) - this.up, -dt / 0.7, dt / 0.75);
     if (!this.held) {
       this.yaw += this.yawV * dt;
       this.tilt = clamp(this.tilt + this.tiltV * dt, -1.2, 1.2);
@@ -215,17 +237,16 @@ export class Bench {
     this.aimed += ((this.at ? 1 : 0) - this.aimed) * follow(7);
 
     // ---- where it waits
-    const w = WAITS[this.id], q0 = Quaternion.Identity(), p0 = new Vector3();
+    const { top, lies, forks } = this.site, w = forks && WAITS[this.id], q0 = Quaternion.Identity(), p0 = new Vector3();
     if (w) {
-      const [ahead, front, rear] = w, p = Math.atan2(front - rear, FORKS.rear - FORKS.front), s = Math.sin(p), c = Math.cos(p);
+      const [ahead, front, rear] = w, p = Math.atan2(front - rear, forks.rear - forks.front), s = Math.sin(p), c = Math.cos(p);
       Quaternion.RotationYawPitchRollToRef(Math.PI, p, 0, q0);
-      p0.set(FORKS.x, FORKS.y - front * c + ahead * s, FORKS.front + ahead * c);
+      p0.set(forks.x, forks.y - front * c + ahead * s, forks.front + ahead * c).addInPlace(this.mid.rotateByQuaternionToRef(q0, new Vector3()));
     } else {
       // on its side, the ejection port up
-      Quaternion.RotationYawPitchRollToRef(Math.PI + 0.16, 0, Math.PI / 2, q0);
-      p0.set(FORKS.x - 0.17, TOP + this.half.x - this.mid.x + 0.001, (FORKS.front + FORKS.rear) / 2 + this.mid.z);
+      Quaternion.RotationYawPitchRollToRef(lies.yaw, 0, Math.PI / 2, q0);
+      p0.set(lies.x, top + this.half.x + 0.001, lies.z);
     }
-    p0.addInPlace(this.mid.rotateByQuaternionToRef(q0, new Vector3()));
 
     // ---- where it is held up: in the middle of what is free of the picture, as large as fits there
     const wide = Math.tan(cam.fov / 2), aspect = free.aspect, len = this.half.z * 2, fill = 0.93 * Math.min(1, Math.pow(len / 0.85, 0.3)), f = 2 * AWAY * wide;
@@ -242,8 +263,8 @@ export class Bench {
     r.position.y += Math.sin(k * Math.PI) * 0.07;
     Quaternion.SlerpToRef(q0, q1, k, r.rotationQuaternion!);
     r.scaling.setAll(1 + (scale - 1) * k);
-    const drop = r.position.y - TOP, L = len * (1 + drop * 0.5);
-    this.shade.put(FORKS.x - 0.03, TOP + 0.002, r.position.z, 0.2 + drop * 0.7, L * (w ? 0.95 : 0.8), 0.72 / (1 + drop * 3));
+    const drop = r.position.y - top, L = len * (1 + drop * 0.5);
+    this.shade.put(w ? forks.x - 0.03 : lies.x, top + 0.002, r.position.z, 0.2 + drop * 0.7, L * (w ? 0.95 : 0.8), 0.72 / (1 + drop * 3), w ? 0 : lies.yaw);
   }
 
   dispose(): void {

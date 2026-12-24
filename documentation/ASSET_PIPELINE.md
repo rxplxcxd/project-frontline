@@ -26,7 +26,9 @@
 ### Generators
 | Script | Output (`apps/game-client/public/assets/…`) | Contents |
 |---|---|---|
-| `generators/weapons.py` | `weapons/w_*.glb`, `a_*.glb`, `arms.glb` | 6 weapons with sockets (optic/muzzle/barrel/underbarrel/magazine/laser, grips, eject, sight), 11 attachment meshes, first-person arms with sleeves and gloves |
+| `generators/guns.py` | `weapons/w_*.glb`, `weapons/fine/` | the six weapons: bevelled parts with sockets (optic, muzzle, barrel, underbarrel, magazine, laser, grips, eject, sight), standard, long and short barrels, moving bolt, trigger and magazine, one mesh with few triangles for others' hands; wear, dirt and engravings baked into colour, normal and occlusion/roughness/metal |
+| `generators/kit.py` | `weapons/kit.glb`, `weapons/fine/` | sights, optics, muzzle devices, vertical and angled grip, laser; baked the same way |
+| `generators/arms.py` | `weapons/arms.glb` | first-person arms with sleeves and gloves |
 | `generators/character.py` | (library, no output of its own) | procedural helmets, vests, masks, glasses, backpacks and pads; imported by `importers/operator_ubc.py`. Run alone it writes a preview to the temp folder |
 | `importers/operator_ubc.py` | `characters/operator_ubc.glb` | Quaternius UBC body (CC0) + 14 UAL clips (CC0) + clothing shells and the gear above fitted to the body; one kit mesh with a 16-slot palette UV, report in `_report_ubc.json` |
 | `generators/props.py` | `props/props.glb` | 20/40 ft containers (closed/open), barrels, crates, chairs, monitors, lifebuoys, extinguishers, toolboxes, bottles, cups … |
@@ -34,13 +36,22 @@
 ### Current budgets (from the generator reports)
 | Asset | Triangles | Bytes |
 |---|---|---|
-| KV-7 / SR-3 / LR-50 / VX-9 / M-12 / P9 | 2048 / 1908 / 1420 / 1344 / 624 / 544 | 152 / 141 / 83 / 103 / 49 / 45 kB |
-| Attachments | 64–616 each | 7–28 kB each |
+| KV-7 / SR-3 / VX-9 / LR-50 / M-12 / P9 | 27,577 / 27,258 / 19,903 / 17,809 / 15,590 / 9,036 | 482 / 461 / 377 / 327 / 322 / 233 kB with pictures of 512 px |
+| The same from afar | 2,863 / 2,860 / 1,900 / 1,900 / 1,900 / 1,900 | in the same files |
+| Kit (sights, optics, muzzle devices, grips, laser) | 22 parts | 709 kB |
+| Finer pictures per weapon, fetched for the one in the hands | – | 1,024 px on phones, 2,048 px on PCs |
 | FP arms | 1324 | 85 kB |
 | Operator | 11,664 | 564 kB |
 | Props atlas (18 meshes) | 80–1968 each | 727 kB total |
-Targets: weapon ≤ 4k tris (FP view), operator ≤ 15k, prop ≤ 2k, total initial asset
-download ≤ 3 MB.
+Targets: weapon ≤ 30k triangles in the own hands and ≤ 3k in others', operator ≤ 15k, prop ≤ 2k.
+
+### Weapons, step by step
+`OUT=<dir> SIZE=2048 SAMPLES=12 python blender/generators/guns.py <weapon …>` models, unwraps and bakes (12 to 17 minutes per weapon on
+four cores; `DRAFT=1` for a quick look, `PREVIEW=<dir>` for pictures). Parts are baked in layers of those that do not touch
+each other, so that no edge is worn where another part covers it. Then
+`node tools/pack-glb.mjs --weapon <glb …>` puts pictures of 512 pixels into the model and those of 1,024 and 2,048 beside it
+(`weapons/fine/`), and `node tools/visual-manifest.mjs` and `node tools/manifest-sync.mjs` write down what is there.
+`tests/unit/sights.test.ts` then looks through every sight with every attachment.
 
 ## 3. Runtime-generated content (client)
 - **Textures** (`engine/textures.ts`, worker `texWorker.ts`): value-noise/fbm painters produce

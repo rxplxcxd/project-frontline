@@ -6,15 +6,13 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟠 Third-person operators are skinned (Quaternius UBC + UAL, CC0), but the free UAL has no
   strafe, backpedal, rifle or reload clips: backpedal is the jog clip in reverse, strafing turns
   the legs up to 72°, aiming and reloading are IK poses on top of the clips.
-- 🟡 A small bar (a leg of the bipod?) floats beside the LR-50 when it is carried low (menu, results).
+- 🟡 The magazine well of the VX-9 has a tiny black notch at one rib, to be seen only on the work bench from very close.
 - 🟠 Many library weapons, optics and a few household props carry small engraved real brand names
   (for example on scopes and silencers). They are part of the CC BY and CC0 originals and still have
   to be painted over.
-- 🟠 All weapons except the KV-7 are still procedural primitive meshes. On the work bench of the menu it shows most.
 - 🟠 The operator's suit is one plain colour; beside the scanned things of the menu hall it looks like plastic, and
   Northstar's white one is too bright. Headgear, mask, vest and pack cannot be chosen one by one yet.
 - 🟠 First-person arms are primitive. During a reload the weapon hides the magazine and the hand.
-- 🟡 Long and short barrels change the numbers but not the model.
 - 🟡 Camos of other players are not shown: the server does not pass them on. Charms hang on no weapon yet and are
   therefore not sold.
 - 🟡 Between Dead Freight's warehouse and the city behind it lies bare gravel (seen from the water tower).

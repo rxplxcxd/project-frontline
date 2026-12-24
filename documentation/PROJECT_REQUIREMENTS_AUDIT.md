@@ -60,8 +60,8 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 | H4 | A place of its own for each: operations, operator platform, workbench, shop, lockers, control room | **Verified** | places in MENU_AND_RESULTS.md, pictures `tests/browser/out/menu-*.jpg` | – |
 | H5 | Play: groups of modes, only what can be played, map as a later step with cards | **Verified** | quick play, large scale, training; the plan of the chosen map lies on the table, its photo hangs behind; `menu.mjs` starts a match from there | competitive, special operations and Battle Royale appear when they can be played |
 | H6 | Operators: platform, inspection, outfits and gear visible on the figure, preview animations | **In progress** | platform, turning, coming up to the face, four stances, outfits of nine sides, own weapon with its camo | headgear, masks, vests chosen one by one; the figure itself is too plain beside the hall (next) |
-| H7 | Weapons: bench, rotate, zoom, attachments, compatibility, changes of the numbers, real models | **In progress** | bench, turning, tilting, coming closer to a part, attachments tried on by pointing, changes of every number, camos on all six weapons, saved at once; `menu.mjs` part guns | finer models of five weapons, visible barrels (next) |
-| H8 | Shop: free, credits, premium, owned, locked clearly told apart; nothing misleading | **Verified** | owned, affordable, too expensive, earned by playing; confirmed before buying; no real money, no random boxes; charms are out until they hang on a weapon; `menu.mjs` part shop | the real weapon with the camo on the counter (next) |
+| H7 | Weapons: bench, rotate, zoom, attachments, compatibility, changes of the numbers, real models | **Verified** | bench, turning, tilting, coming closer to a part, attachments tried on by pointing, changes of every number, camos on all six weapons, saved at once; six new models, barrels and grips one can see (0.11.0); `menu.mjs` part guns | – |
+| H8 | Shop: free, credits, premium, owned, locked clearly told apart; nothing misleading | **Verified** | owned, affordable, too expensive, earned by playing; confirmed before buying; no real money, no random boxes; charms are out until they hang on a weapon; the player's own weapon lies on the counter in the camo that is looked at (0.11.0); `menu.mjs` part shop | – |
 | H9 | Profile: identity, level, statistics, history, medals, mastery, unlocks, without clutter | **Verified** | five pages; every past match opens with its full reward list; `menu.mjs` part profile | – |
 | H10 | Settings with everything they can do today, in the control room | **Verified** | every old setting is there, plus credits; `menu.mjs` part settings changes and reloads them | – |
 | H11 | Hover, focus, selected, disabled, loading; keyboard, touch, controller everywhere | **Awaiting verification** | `focusNav.ts` for menu and results; a match is started without a mouse by keyboard and by an emulated controller; targets at least 44 px on touch | a real controller, the owner's iPhone |
@@ -219,7 +219,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | M3 | Competitive modes | 🟡 | TDM, FFA, Kill Confirmed, Domination, Training (`modes.ts`) | Prop Hunt, Battle Royale, Extraction not playable (rows C4–C9) | `npm test` (bots fight in TDM/FFA) | P2 |
 | M4 | Online multiplayer, server-authoritative | ✅ | Colyseus room, input validation, lag compensation, relevance culling, entering with the map loaded, reconnecting | no hosted server (phase 4) | `npm run test:mp` 19/19, `npm run test:online` 13/13 | P2 |
 | M5 | Progression, rewards, play stays fun after death | ✅ | XP, levels, challenges, medals, Second Wind, death screen with killer HP and tips | balance not play-tested with people | `npm test` (progression) | P2 |
-| M6 | Blender headless pipeline for own models | ✅ | `blender/generators/*.py`, bpy 5.3.1 in a venv | procedural weapons look blocky up close (see W1) | `python blender/generators/weapons.py` regenerates | P2 |
+| M6 | Blender headless pipeline for own models | ✅ | `blender/generators/*.py`, bpy 5.3.1 in a venv | — | `python blender/generators/guns.py` regenerates the weapons | P2 |
 | M7 | Documentation, decision log, asset licence database | ✅ | `documentation/`, `content/` | `CURRENT_STATE` / `NEXT_SESSION` are updated at the end of each run | — | P2 |
 | M8 | GitHub Pages via Actions so the owner can play every version | ✅ | `.github/workflows`, last runs green | — | Actions tab | P2 |
 | M9 | Maps: Blackwater, Dead Freight, more planned | 🟡 | 3 playable (Blackwater, Dead Freight, Meridian Island); Deepwater, High Stakes, Sunfall, Cold Storage listed as *planned* in `maps/index.ts` | four maps not built | map list in the menu | P2 |
@@ -229,7 +229,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | # | Requirement | Status | Evidence | Problems / next step | Verify with | Prio |
 |---|---|---|---|---|---|---|
 | Q1 | Rendering sharp, no blur, correct resolution on every device | ✅ | adaptive DPR with sharpness floor, FXAA/MSAA per profile, overlay (F3) | — | `test:browser` overlay check | P2 |
-| Q2 | Model quality | 🟡 | CC0 characters (Quaternius UBC), CC BY rifle, CC0 vehicles; procedural pistols/SMG/etc. | procedural weapons and island buildings are boxy (owner screenshots IMG_6459/6460) | screenshots | P2 |
+| Q2 | Model quality | 🟡 | CC0 characters (Quaternius UBC), CC BY rifle, CC0 vehicles; own weapon models since 0.11.0 | island buildings are boxy (owner screenshots IMG_6459/6460) | screenshots | P2 |
 | Q3 | Materials and textures | 🟡 | photo-scanned surfaces with wear and wetness for walls, floors, containers, stairs, roads (`tools/materials/materials.json`) | island facades still flat | screenshots, walks | P2 |
 | Q4 | Geometry and collision match | ✅ | collision profiles, container archetypes, geometry validation, flow audit | — | `npm test` (validate + flow), `tools/map-flow/audit.ts` | P1 |
 | Q5 | Asset import pipeline | ✅ | `tools/asset-manager` (sources, download, checks, previews, manifest) | blocked hosts (R7) | `node tools/asset-manager/am.mjs` | P2 |
@@ -246,7 +246,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | V2 | Containers with missing walls, wrong placement, collision mismatch | ✅ | container archetypes with real walls and doors | — | `npm test` validate | P1 |
 | V3 | Stairs, ladders, transitions work everywhere | ✅ | Blackwater, Dead Freight 0 errors; island stairs 125/125, ladders 92/92 | — | flow audit + `flow.test.ts` | P1 |
 | V4 | Character animations look natural (idle, run, sprint, aim, weapon) | 🟡 | skeletal characters, clip blending, playback-rate matching | upper-body weapon poses are procedural; reload and inspect animations are viewmodel-only | screenshots | P2 |
-| V5 | Better first-person weapons | 🟡 | CC BY rifle model, attachments, new flash, notched pistol sight | five of six weapons are procedural | `test:weaponfx` screenshots | P2 |
+| V5 | Better first-person weapons | ✅ | six own models with worn edges and moving parts, every attachment and barrel visible, finer pictures for the one in the hands (0.11.0) | arms are still primitive (stage D) | `sights.test.ts`, pictures with `tools/look/sights.mjs` | P2 |
 | V6 | Mobile menus usable, buttons reachable, UI scales | ✅ | — | — | `test:touch` | P2 |
 | V7 | Less generic look, own identity | 🟡 | owner brand, design tokens, faction colours | the 3D world still reads generic in places (island blocks) | screenshots | P2 |
 | V8 | Central asset manager (search, licence, download, extract, check, preview, register, dedupe) | ✅ | `tools/asset-manager` | — | dry run | P5 |
@@ -298,7 +298,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | X2 | Beautiful graphics (lighting, sky, water, post) | 🟡 | storm/dawn/clear variants, water, bloom/SSAO on high profiles | island buildings and props flat | screenshots | P2 |
 | X3 | Environmental storytelling | 🟡 | named zones, decals, ship/yard dressing | island POIs need clutter and story props | screenshots | P2 |
 | X4 | Gameplay innovation | 🟡 | Second Wind, scenario director, medals | — | — | P3 |
-| X5 | Weapon and combat polish | 🟡 | recoil springs, hit markers, tracers, casings, flash and smoke, impacts per material | better weapon models | `test:weaponfx`, `test:tracers` | P2 |
+| X5 | Weapon and combat polish | 🟡 | recoil springs, hit markers, tracers, casings, flash and smoke, impacts per material, new weapon models | strike and reloads (stage D) | `test:weaponfx`, `test:tracers` | P2 |
 | X6 | Character presentation | 🟡 | operator screen, faction gear | — | — | P2 |
 | X7 | Audio and immersion | 🟡 | see section 9 | — | — | P4 |
 | X8 | Menus and presentation | ✅ | the menu hall, results (stage M) | — | `test:menu`, `test:results`, `test:browser`, `test:brand` | P2 |
@@ -324,7 +324,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | A3 | Proper slope handling, stairs, ramps, curbs, jumping and landing | ✅ | stair steps eased, landing dip by impact speed (fixed: speed was lost between ticks) | rocks and curbs not separately scripted (same code path as stairs) | `test:camera`, `camera-motion.test.ts` | P1 |
 | A4 | Professional FPS camera: sensitivity, smoothing, recoil, sway, ADS | ✅ | sensitivity per device and per sight, ADS transition styles, recoil springs, weapon sway by weight | — | `controls.test.ts`, `test:controls` | P1 |
 | A5 | Realistic, varied, enterable buildings with interiors, stairs, doors, furniture from free packs | 🟡 | 1,409 furnished rooms, plaster and floors per use, door frames, window reveals, lamps | no moving doors; facades flat | screenshots | P2 |
-| A6 | Better weapon models | 🟡 | see V5 | — | — | P2 |
+| A6 | Better weapon models | ✅ | see V5 | — | — | P2 |
 | A7 | Realistic optics: red dot, holo, ACOG, LPVO, scopes; glass and reticle aligned to the aim | 🟡 | red dot, holo, Ranger 3x with see-through glass, lit marks along the line of fire, scope with ranging marks; the view through every sight is free with every attachment | no LPVO; optics cannot be zoomed | `sights.test.ts` (all combinations), pictures with `tools/look/sights.mjs` | P2 |
 | A8 | Attachments with real effects | ✅ | `applyAttachments` changes recoil, ADS time, range, suppression | — | `npm test` weapons | P2 |
 | A9 | Better weapon animations | 🟡 | reload, equip, inspect, melee, sprint, slide poses (viewmodel) | no per-weapon authored animations | — | P2 |

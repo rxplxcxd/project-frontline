@@ -4,7 +4,7 @@ import { Color3, Color4, ColorCurves, Matrix, SpotLight, Vector3, type AbstractM
 import { round, type Hall, type StationId } from '../../engine/hall/hall';
 import type { Stage } from '../../engine/stage';
 import { refreshWorldLight, worldLight } from '../../engine/world/worldLight';
-import { Bench } from './bench';
+import { Bench, COUNTER, WORKBENCH } from './bench';
 import { Briefing } from './briefing';
 import { across, Flight, poseOf, type Places, type Pose } from './journey';
 import { Ready } from './ready';
@@ -29,11 +29,11 @@ const NEAR = 0.56;
 /** Bays of the hall with lamps of their own, from the gate to the front. */
 const BAYS = [36, 27, 18, 9, 0, -9, -18, -30];
 /** Places that are about one thing: how far its background steps back, and between which distances from the eye. */
-const FOCUS: Partial<Record<StationId, [dim: number, near: number, far: number]>> = { weapons: [0.55, 2.2, 3.5], operators: [0.35, 5.6, 8.4] };
+const FOCUS: Partial<Record<StationId, [dim: number, near: number, far: number]>> = { weapons: [0.55, 2.2, 3.5], shop: [0.5, 2.2, 3.4], operators: [0.35, 5.6, 8.4] };
 
 /**
- * The main menu's place: one hall, one camera that flies between seven places in it, a weapon on the bench and
- * an operator on the platform. It takes over the scene while it is shown and gives everything back.
+ * The main menu's place: one hall, one camera that flies between seven places in it, a weapon on the bench, one on
+ * the counter of the stores and an operator on the platform. It takes over the scene while it is shown and gives everything back.
  */
 export class HallScene {
   active = false;
@@ -46,6 +46,8 @@ export class HallScene {
   /** Less movement: cuts through the dark, no hovering. */
   calm = false;
   bench: Bench | null = null;
+  /** The same weapon in the stores, in what is being looked at there. */
+  counter: Bench | null = null;
   ready: Ready | null = null;
   /** Drawn frames may be left out: nothing moves but the hover of the camera. */
   get resting(): boolean {
@@ -111,8 +113,9 @@ export class HallScene {
     this.flight = null;
     this.keepShaders();
     this.bench?.dispose();
+    this.counter?.dispose();
     this.ready?.dispose();
-    this.bench = this.ready = null;
+    this.bench = this.counter = this.ready = null;
     for (const l of this.lights) l.dispose();
     this.lights = [];
     this.hall?.setVisible(false);
@@ -161,7 +164,7 @@ export class HallScene {
 
   private build(hall: Hall): void {
     const { stage } = this, s = stage.scene, [weapons, operators] = this.envs as [CubeTexture, CubeTexture], one = stage.renderer.quality.family === 'mobile' && !stage.renderer.quality.shadows;
-    const bench = (this.bench = new Bench(stage, weapons)), ready = (this.ready = new Ready(stage, new Vector3(...hall.list.spots.ready), operators));
+    const bench = (this.bench = new Bench(stage, weapons, WORKBENCH)), counter = (this.counter = new Bench(stage, weapons, COUNTER)), ready = (this.ready = new Ready(stage, new Vector3(...hall.list.spots.ready), operators));
     // the lamps' light is in the air already: these give shape and highlights to what stands in it
     const spot = (name: string, at: [number, number, number], to: [number, number, number], colour: [number, number, number], strength: number, wide: number): SpotLight => {
       const p = new Vector3(...at), l = new SpotLight(name, p, new Vector3(...to).subtract(p).normalize(), wide * RAD, 2, s);
@@ -173,21 +176,23 @@ export class HallScene {
       return l;
     };
     const lamp = [spot('hallLamp', [9, 2.7, -3.3], [10.9, 1.3, -2.2], [1, 0.87, 0.7], 3.5, 100), ...(one ? [] : [spot('hallStrip', [12.6, 2.6, -1], [10.9, 1.25, -2.2], [0.78, 0.9, 1], 3, 100)])];
+    const till = [spot('hallTill', [-6.5, 2.9, 10.7], [-8.2, 1.7, 12], [1, 0.9, 0.76], 3, 100), ...(one ? [] : [spot('hallShelf', [-9.4, 2.9, 13.3], [-8.2, 1.65, 12], [0.8, 0.9, 1], 3, 100)])];
     const crew = [spot('hallKey', [6.9, 4.1, 7.2], [9.1, 1.3, 9.9], [1, 0.88, 0.72], 0.95, 60), ...(one ? [] : [spot('hallRim', [11.7, 3.5, 12.9], [9.1, 1.3, 9.9], [0.74, 0.88, 1], 1.7, 90)])];
     const share = (): void => {
-      const a = bench.drawn, b = ready.drawn;
+      const a = bench.drawn, b = ready.drawn, c = counter.drawn;
       for (const l of lamp) l.includedOnlyMeshes = a;
+      for (const l of till) l.includedOnlyMeshes = c;
       for (const l of crew) l.includedOnlyMeshes = [...b, ...stage.factory.sources];
-      this.list.data = [...hall.meshes, ...a, ...b];
+      this.list.data = [...hall.meshes, ...a, ...b, ...c];
       this.list.length = this.list.data.length;
     };
-    bench.changed = ready.changed = share;
+    bench.changed = ready.changed = counter.changed = share;
     share();
   }
 
   /** Shaders of figures and weapons in this light are thrown away with their last user: one more user, for good. */
   private keepShaders(): void {
-    for (const m of [...(this.bench?.drawn ?? []), ...(this.ready?.drawn ?? [])])
+    for (const m of [...(this.bench?.drawn ?? []), ...(this.counter?.drawn ?? []), ...(this.ready?.drawn ?? [])])
       for (const sub of m.subMeshes ?? []) {
         const e = sub.effect as (Effect & { _refCount: number }) | null;
         if (!e || this.held.has(e)) continue;
@@ -236,6 +241,7 @@ export class HallScene {
     this.rect = null;
     this.over = -1;
     this.bench?.home();
+    this.counter?.home();
     this.ready?.home();
   }
 
@@ -315,8 +321,8 @@ export class HallScene {
     s.hum = 0;
     // the small screens stand behind the panels at the table: what they show would run through the text
     s.screens += ((this.station === 'play' ? 0 : 1) - s.screens) * follow(2.5);
-    const [dim, near, far] = FOCUS[this.station] ?? [0, s.focus[1], s.focus[2]], f = follow(3);
-    s.focus = [s.focus[0] + (dim * there - s.focus[0]) * f, s.focus[1] + (near - s.focus[1]) * f, s.focus[2] + (far - s.focus[2]) * f];
+    const [dim, near, far] = FOCUS[this.station] ?? [0, s.focus[1], s.focus[2]], f = follow(3), shown = this.station === 'shop' && !this.counter!.offered ? 0 : there;
+    s.focus = [s.focus[0] + (dim * shown - s.focus[0]) * f, s.focus[1] + (near - s.focus[1]) * f, s.focus[2] + (far - s.focus[2]) * f];
     for (let i = 0; i < 6; i++) s.hot[i] = this.hot[i]! += ((this.over === i ? 1 : 0) - this.hot[i]!) * follow(this.over === i ? 12 : 5);
     worldLight.eye = [cam.position.x, cam.position.y, cam.position.z];
     worldLight.time = t;
@@ -327,7 +333,9 @@ export class HallScene {
 
     // ---- who and what is shown
     const free: Free = { ...(this.rect ?? (tall ? { x: 0.5, y: 0.3, w: 0.94, h: 0.4 } : { x: 0.5, y: 0.5, w: 0.5, h: 0.7 })), aspect, shiftX: this.shift.x, shiftY: this.shift.y };
-    this.bench!.update(real > 0.25 ? real : dt, this.station === 'weapons' ? there : 0, cam, free, this.calm);
+    const step = real > 0.25 ? real : dt;
+    this.bench!.update(step, this.station === 'weapons' ? there : 0, cam, free, this.calm);
+    this.counter!.update(step, this.station === 'shop' ? there : 0, cam, free, this.calm);
     this.ready!.update(dt, cam.position, this.calm);
   }
 

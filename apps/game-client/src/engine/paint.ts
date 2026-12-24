@@ -9,10 +9,12 @@ export interface Paint {
   picture: Texture;
   /** Repeats per metre, roughness, and how far it is metal: all of it, or only what is bright in it. */
   look: readonly [number, number, number, number];
+  /** Its picture has arrived, or never will. */
+  arrived: Promise<void>;
 }
 
 /** What is painted: receivers, stocks, handguards and magazines. Barrels, bolts, rubber and optics stay as they are. */
-const PAINTED = /ar15_ace|wpn_body|wpn_accent/;
+const PAINTED = /wpn_body/;
 const SPRAYED = [1 / 0.42, 0.55, 0, 0] as const;
 const LOOK: Record<string, Paint['look']> = { metal: [1 / 0.42, 0.3, 1, 0], marble: [1 / 0.42, 0.34, 0, 1], weave: [1 / 0.1, 0.38, 0, 0] };
 
@@ -131,13 +133,13 @@ export class Paints {
     const { texture, ready } = pictures.load(this.scene, `${this.base}assets/camos/${id.replace('camo_', '')}.webp`, 'colour');
     texture.wrapU = texture.wrapV = Texture.WRAP_ADDRESSMODE;
     texture.anisotropicFilteringLevel = 4;
-    const p: Paint = { id, picture: texture, look: LOOK[String(c.params.pattern)] ?? SPRAYED };
-    this.made.set(id, p);
-    ready.catch((e) => {
+    const arrived = ready.then(() => {}, (e) => {
       // the next time somebody wants it, it is asked for again
       console.warn('[paint]', id, e);
       this.made.delete(id);
     });
+    const p: Paint = { id, picture: texture, look: LOOK[String(c.params.pattern)] ?? SPRAYED, arrived };
+    this.made.set(id, p);
     return p;
   }
 }

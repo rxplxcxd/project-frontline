@@ -8,9 +8,8 @@
    "Development phases", the maps in [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ## Next in line
-1. **Stage M3, what the hall shows up**: finer models of VX-9, M-12, SR-3, LR-50 and P9 (all mount points stay where they are, or the
-   sights test fails; materials named `wpn_body` or `wpn_accent` take camos), models for the two barrels, a better operator with
-   headgear, mask, vest and pack chosen one by one, the chosen camo on the real weapon in the shop. The hall (M2) is published as 0.10.0.
+1. **Stage M3, what the hall shows up.** The weapons are done (0.11.0). Next are the people: 27 operators from the photographed
+   figures of Microsoft's Rocketbox library (MIT), with recorded movements (`blender/people/`, `tools/pack-people.mjs`).
 2. **Stage B** is published (0.9.3 full screen, 0.9.4 island and loading). If the owner's phone still falls over on the
    island: the crash message names the step; more can be saved at the drawing targets (150 MB at full resolution),
    the collision world (built twice, 4 MB each) and the break plan (16 MB).

@@ -182,7 +182,8 @@ One picture per pattern (`tools/materials/camos.py`), laid over receivers, stock
 above and from the front (`engine/paint.ts`), so it runs on over every part without an unwrapped picture. Barrels,
 bolts, rubber and optics stay as they are, and worn edges show the metal below. Every weapon material carries the code from the start;
 a camo only changes numbers and a picture, so no shader is built when one is put on. The shop, the list of
-camos and the rewards show the same picture. Other players do not see it yet: the server does not pass it on.
+camos and the rewards show the same picture; on the counter of the shop lies the own weapon, with all that is mounted on it, in the one that is
+looked at. Other players do not see it yet: the server does not pass it on.
 
 ### Making the hall anew
 `blender/hall/`, with the work directory of your choice:
@@ -203,7 +204,7 @@ A place that is reached is drawn every second frame on a phone. A phone gives th
 and loads it again behind a card afterwards; a PC keeps it. Frame rates on real devices: not measured.
 
 ### Tests
-`npm run test:menu` (136 checks, about 25 minutes in the software renderer; `--only=mouse,ways,guns,people,shop,profile,settings,keys,pad,phone,play`):
+`npm run test:menu` (139 checks, about 25 minutes in the software renderer; `--only=mouse,ways,guns,people,shop,profile,settings,keys,pad,phone,play`):
 every place with the mouse, journeys frame by frame with a clock of their own, attachments and camos on every weapon, buying,
 all settings, keyboard and controller without a mouse, four phone and tablet formats with safe areas (nothing cut off, every target
 large enough), a match and back. `tests/unit/journey.test.ts`: speed, turning and change of mind of every journey.
