@@ -12,6 +12,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lobby } from './lobby.mjs';
 import { quietMouse, startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
@@ -67,19 +68,21 @@ try {
   const t0 = Date.now();
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.menu', { timeout: 300000 });
-  check('boots to the menu with the island loaded', true, `${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  check('boots to the menu', true, `${((Date.now() - t0) / 1000).toFixed(1)} s`);
   if (await page.$('.modal input[type=text]')) {
     await page.fill('.modal input[type=text]', 'Island Test');
     await page.click('.modal .btn.primary');
     await sleep(600);
   }
-  const chip = await page.$eval('.map-chip.on', (e) => e.textContent).catch(() => '');
-  check('island chip selected on the play screen', /MERIDIAN ISLAND/i.test(chip ?? ''), chip);
-  const cta = await page.textContent('.play-cta .btn.primary');
-  check('play button offers free roam', /Explore island/i.test(cta ?? ''), cta);
+  const L = lobby(page);
+  await L.go('play');
+  const row = await page.$eval('.mn-row.on', (e) => e.dataset.mode).catch(() => '');
+  check('the island is still chosen from last time', row === 'roam', row);
+  const cta = await page.textContent('.mn-go .btn.primary');
+  check('play button offers free roam', /Explore the island/i.test(cta ?? ''), cta);
   await shot('01-menu');
 
-  await page.click('.play-cta .btn.primary');
+  await L.deploy();
   await page.waitForFunction(() => window.__frontline.game?.me?.alive && window.__frontline.stage.map.id === 'meridian_island', null, { timeout: 300000 });
   const st0 = await page.evaluate(() => {
     const g = window.__frontline.game;

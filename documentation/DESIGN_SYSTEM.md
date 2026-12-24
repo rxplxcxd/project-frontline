@@ -37,7 +37,7 @@ Where the brand appears:
 | Place | Asset |
 |---|---|
 | Boot / splash screen (`index.html`) | transparent banner. It is preloaded and cached by the service worker |
-| Main menu, every screen (lobby, mode and map selection, gunsmith…) | wordmark at the left of the top bar (32 px, 26 px upright, 21 px on a phone held sideways) |
+| Main menu | on the bridge of the crane, as a plate of the hall; on every other page the wordmark at the left of the top bar, which leads back home |
 | Map loading ("deploying") screen | wordmark top right, map name bottom left |
 | Installed app, home screen, tab | icons above. The manifest and HTML metadata are updated |
 | Link previews | `og:image` |
@@ -46,7 +46,7 @@ Where the brand appears:
 
 One look for everything drawn over the game. Tokens: `apps/game-client/src/ui/hud/tokens.css`.
 Styles: `ui/hud/hud.css` (combat HUD), `ui/hud/touch.css` (buttons), `ui/hud/screens.css` (death,
-pause, scoreboard, dialogs, toasts), `ui/results/*.css` (moment, results), `ui/menu.css` (main menu), `src/styles.css` (shared controls,
+pause, scoreboard, dialogs, toasts), `ui/results/*.css` (moment, results), `ui/menu/menu.css` (main menu), `src/styles.css` (shared controls,
 layout editor). Pictures of every state: `documentation/hud/`.
 
 What makes it FRONTLINE without the logo:

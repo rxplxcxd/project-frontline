@@ -136,7 +136,7 @@
   "tris": 620,
   "px": 512,
   "tone": [
-   0.35,
+   0.05,
    0.5
   ]
  },
@@ -575,12 +575,8 @@
   "px": 128
  },
  "phone": {
-  "src": "mint:office-desk-phone",
-  "fit": [
-   "l",
-   0.24
-  ],
-  "tris": 1800,
+  "src": "own:phone",
+  "tris": 460,
   "px": 256
  },
  "walkie": {
@@ -646,17 +642,19 @@
   "px": 256
  },
  "keyboard": {
-  "src": "mint:mechanical-keyboard",
-  "fit": [
-   "l",
-   0.44
-  ],
-  "tris": 1500,
-  "px": 256,
-  "tone": [
-   0.4,
-   0.5
-  ]
+  "src": "own:keyboard",
+  "tris": 960,
+  "px": 256
+ },
+ "mouse": {
+  "src": "own:mouse",
+  "tris": 320,
+  "px": 128
+ },
+ "mug": {
+  "src": "own:mug",
+  "tris": 460,
+  "px": 128
  },
  "folding": {
   "src": "mint:metal-folding-chair",
@@ -813,6 +811,7 @@
  },
  "balaclava": {
   "src": "mint:black-balaclava-mask",
+  "cap": 0.03,
   "fit": [
    "h",
    0.3

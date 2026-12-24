@@ -1,5 +1,5 @@
 /**
- * How much memory a map takes while it loads, while it is played and after leaving it.
+ * How much memory the menu takes, a map while it loads and while it is played, and the menu after it.
  *
  *   node tools/look/memory.mjs meridian_island --quality mobile-high --port 4175 [--app dir] [--size 932x430]
  *     [--dpr 1] [--start blackwater] [--rounds 2] [--walk "x,z x,z …"] [--json file] [--list 25] [--profile]
@@ -221,8 +221,10 @@ try {
   console.log('all numbers in MB');
   let t = Date.now();
   await page.goto(`${pv.url}?assumeGpu=1`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__frontline?.startMatch, null, { timeout: 280000 });
-  await note(`menu on ${start} (${((Date.now() - t) / 1000).toFixed(0)} s)`);
+  /** The menu's hall stands and has been drawn. */
+  const hall = () => page.waitForFunction(() => window.__frontline?.hall?.active && document.querySelector('.menu:not([hidden])') && !document.querySelector('.deploying'), null, { timeout: 280000 }).then(() => new Promise((r) => setTimeout(r, 4000)));
+  await hall();
+  await note(`menu (${((Date.now() - t) / 1000).toFixed(0)} s)`);
   if (opt('list')) await list(+opt('list'));
   for (let r = 0; r < rounds && !lost; r++) {
     if (rest.includes('--profile')) await watch();
@@ -248,8 +250,8 @@ try {
       }, [x, z]);
       await note(`  at ${x}, ${z}`);
     }
-    await page.evaluate(() => window.__frontline.leaveMatch());
-    await new Promise((r) => setTimeout(r, 1500));
+    await page.evaluate(() => void window.__frontline.leaveMatch());
+    await hall();
     await note('back in the menu');
   }
 } catch (e) {

@@ -1,6 +1,8 @@
 /**
  * Pictures of the menu's hall as the game draws it, without the game around it.
- *   node tools/look/hall.mjs --out dir [--size 960x540] [--q pc-high] [--port 5211] [--expose 1.5] [--set "js"] [--part 1..8] [--eval "js whose result is printed"] <view | name=x,y,z,yaw,pitch,fov | view:tall> …
+ * With --scene 1 the way the menu shows it: with the weapon on the bench, the operator and the live camera
+ * (views are then places; "place!js" runs something there first, "place:tall" is an upright picture).
+ *   node tools/look/hall.mjs --out dir [--scene 1] [--size 960x540] [--q pc-high] [--port 5211] [--expose 1.5] [--set "js"] [--part 1..8] [--eval "js whose result is printed"] <view | name=x,y,z,yaw,pitch,fov | view:tall> …
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -15,7 +17,7 @@ mkdirSync(out, { recursive: true });
 const root = path.resolve(import.meta.dirname, '../..');
 const srv = spawn(process.execPath, [path.join(root, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: path.join(root, 'apps/game-client'), stdio: 'ignore' });
 process.on('exit', () => srv.kill());
-const url = `http://127.0.0.1:${port}/hall-lab.html?assumeGpu=1&q=${opt.q ?? 'pc-high'}&expose=${opt.expose ?? 1.5}${opt.pics ? `&pics=${opt.pics}` : ''}`;
+const url = `http://127.0.0.1:${port}/hall-lab.html?assumeGpu=1&q=${opt.q ?? 'pc-high'}&expose=${opt.expose ?? 1.5}${opt.scene ? '&scene=1' : ''}${opt.pics ? `&pics=${opt.pics}` : ''}`;
 for (let i = 0; i < 100; i++) {
   try { if ((await fetch(url)).ok) break; } catch { await new Promise((r) => setTimeout(r, 150)); }
 }
@@ -33,7 +35,21 @@ await page.waitForFunction(() => document.title === 'hall ready', null, { timeou
 console.log(await page.evaluate(() => `loaded in ${(window.__hall.took / 1000).toFixed(1)} s, ${window.__hall.hall.meshes.length} meshes`));
 if (opt.set) await page.evaluate(opt.set);
 if (opt.part) await page.evaluate((n) => (window.__hall.hall.part = n), +opt.part);
-for (const v of views) {
+for (const v of opt.scene ? views : []) {
+  const [head, js] = [v.split('!')[0], v.split('!').slice(1).join('!')], [name, place] = head.includes('=') ? head.split('=') : [head.replace(':', '-'), head], [id, tall] = place.split(':');
+  await page.setViewportSize(tall ? { width: Math.round(h * 0.5), height: h } : { width: w, height: h });
+  const t = await page.evaluate(async ([id, js]) => {
+    const H = window.__hall;
+    H.r.engine.resize();
+    await H.go(id);
+    if (js) await (0, eval)(`(async (H) => { ${js} })`)(H);
+    await H.settle(14);
+    return [H.frame(2), H.draws(), document.getElementById('render').toDataURL('image/png')];
+  }, [id, js]);
+  writeFileSync(path.join(out, `${name}.png`), Buffer.from(t[2].split(',')[1], 'base64'));
+  console.log(name, `${t[0].toFixed(0)} ms a frame, ${t[1]} meshes drawn`);
+}
+for (const v of opt.scene ? [] : views) {
   const [name, at] = v.split('='), [id, tall] = name.split(':');
   if (tall) await page.setViewportSize({ width: Math.round(h * 0.5), height: h });
   else await page.setViewportSize({ width: w, height: h });

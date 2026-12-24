@@ -28,27 +28,22 @@ float lampsAt(vec3 p){
 }`;
 
 const HAZE = `
-uniform highp sampler3D mist; uniform vec4 haze;
+uniform highp sampler3D mist; uniform vec4 haze; uniform vec4 focus;
+/** What a place is about stands in the light; from y to z metres away everything steps back by x. */
+float standing(vec3 p, vec3 eye){ return 1.0 - focus.x * smoothstep(focus.y, focus.z, distance(p, eye)); }
 /** What the dust in the air adds and takes on the way from the eye. */
 vec3 throughAir(vec3 col, vec3 eye, vec3 p){
   vec3 to = p - eye;
-  float d = length(to), keep = exp(-d * haze.x);
+  float d = length(to), keep = exp(-d * haze.x), n = float(STEPS);
   vec3 sum = vec3(0.0);
-#ifdef STEPS
-  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  // each step reads the mean of the air it stands for, so few of them do; the grain only hides their edges
+  float lod = log2(max(d / n * air1.x, 1.0)), j = 0.5 + 0.3 * (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5);
   for (int i = 0; i < STEPS; i++) {
-    float t = (float(i) + j) / float(STEPS);
-    vec3 at = eye + to * t, q = airCell(at);
-    vec3 c = texture(mist, vec3(q.xy * air2.xy, q.z / air1.z)).rgb;
+    float t = (float(i) + j) / n;
+    vec3 at = eye + to * t, q = airCell(at), c = textureLod(mist, vec3(q.xy * air2.xy, q.z / air1.z), lod).rgb;
     sum += c * c * c * air0.w * exp(-d * t * haze.x) * mix(1.0, lampsAt(at), haze.w);
   }
-  sum *= d / float(STEPS);
-#else
-  vec3 q = airCell(eye + to * 0.55);
-  vec3 c = texture(mist, vec3(q.xy * air2.xy, q.z / air1.z)).rgb;
-  sum = c * c * c * air0.w * d * exp(-d * 0.5 * haze.x) * mix(1.0, lampsAt(p), haze.w);
-#endif
-  return col * keep + sum * haze.x * haze.y;
+  return col * keep + sum * (d / n) * haze.x * haze.y;
 }`;
 
 const REFLECT = `
@@ -158,6 +153,14 @@ void main(){
 #ifdef RELIEF
   vec3 o = texture2D(orm, vUV).rgb;
   vec3 m = flRelief(texture2D(nor, vUV)) * 2.0 - 1.0;
+#ifdef TWICE
+  // the same scan again, turned and at another size, takes over in every other patch: no two places have the same scratches
+  vec2 uvB = vec2(vUV.y, -vUV.x) * 0.79 + vec2(0.37, 0.61);
+  float other = smoothstep(0.46, 0.54, wide.b * 0.45 + fine.b * 0.55);
+  vec3 mB = flRelief(texture2D(nor, uvB)) * 2.0 - 1.0;
+  o = mix(o, texture2D(orm, uvB).rgb, other);
+  m = mix(m, vec3(-mB.y, mB.x, mB.z), other);
+#endif
 #ifdef MODEL
   // these pictures stand on their head
   m.y = -m.y;
@@ -171,8 +174,12 @@ void main(){
     // o.r: where the paint still is. A second look at another scale breaks the repeating pattern of chips.
     ao = 1.0;
     vec3 raw = lin(texture2D(col, vUV).rgb);
+#ifdef TWICE
+    raw = mix(raw, lin(texture2D(col, uvB).rgb), other);
+#endif
     float clean = clamp((vC.a - 0.5) * 2.0, 0.0, 1.0), bare = 1.0 - step(0.2, vC.a);
-    float worn = smoothstep(0.38, 0.62, wide.r * 0.6 + fine.g * 0.4);
+    // worn is what stands in the way or gets knocked: a few places, not half of everything
+    float worn = smoothstep(0.5, 0.74, wide.r * 0.6 + fine.g * 0.4);
     float paint = max(max(o.r, 1.0 - worn), clean);
     vec3 coat = raw * vC.rgb * 2.5;
     coat = mix(vC.rgb, coat, mix(0.25, 1.0, worn));
@@ -245,7 +252,7 @@ void main(){
   // bulbs of small lamps
   c += albedo * vKind * 9.0 * on;
 #endif
-  c = throughAir(c, eye, vP);
+  c = throughAir(c * standing(vP, eye), eye, vP);
 #ifdef LAB
   // one part of the sum by itself (hall-lab.html)
   if (look.w > 0.5) c = look.w < 1.5 ? here : look.w < 2.5 ? albedo : look.w < 3.5 ? ratio * 0.5 : look.w < 4.5 ? seen : look.w < 5.5 ? N * 0.5 + 0.5 : look.w < 6.5 ? vec3(ao, rough, metal) : look.w < 7.5 ? vec3(open) : now;
@@ -294,7 +301,48 @@ void main(){
   a = f + 0.05;
   gl_FragColor = vec4(c + vec3(0.01, 0.012, 0.012), a);
 #else
-  gl_FragColor = vec4(throughAir(c, eye, vP), 1.0);
+  gl_FragColor = vec4(throughAir(c * standing(vP, eye), eye, vP), 1.0);
 #endif
 }`;
 Effect.ShadersStore['hallglowVertexShader'] = Effect.ShadersStore['hallVertexShader']!;
+
+/**
+ * Dust: specks that drift about whoever looks, bright where a lamp shines into the air and gone in the dark.
+ * They belong to the hall, not to the eye: every one keeps its place while the camera flies past it.
+ */
+Effect.ShadersStore['halldustVertexShader'] = `
+precision highp float;
+precision highp sampler3D;
+/** Where it is in its box, 0 to 1, and which corner this is. */
+attribute vec3 position; attribute vec2 uv;
+uniform mat4 viewProjection; uniform vec3 eye; uniform vec3 box; uniform vec4 lens; uniform float time;
+varying vec2 vAt; varying vec3 vLight;
+${AIR}
+${LAMPS}
+uniform highp sampler3D mist;
+void main(){
+  vec3 s = position, k = fract(s.yzx * 7.31 + s.zxy * 3.17);
+  vec3 drift = vec3(sin(time * 0.11 + s.y * 43.0) * 0.24 + time * 0.014, sin(time * 0.17 + s.z * 31.0) * 0.12 - time * 0.009, sin(time * 0.09 + s.x * 37.0) * 0.24 + time * 0.02);
+  vec3 p = eye + (fract(s + (drift - eye) / box) - 0.5) * box;
+  vec4 c = viewProjection * vec4(p, 1.0);
+  // the eye is set to about two and a half metres: what floats closer or further off is a soft disc
+  float d = max(c.w, 0.01), own = mix(0.0009, 0.0026, k.x * k.x * k.x), r = max(own + abs(d - 2.5) / max(d, 0.35) * 0.0011, lens.z * d);
+  vec3 q = airCell(p), m = textureLod(mist, vec3(q.xy * air2.xy, q.z / air1.z), 0.0).rgb;
+  // a speck smaller than a pixel is as large as one, and fainter instead; it tumbles, so it glints
+  float seen = (own * own) / (r * r) * smoothstep(0.25, 0.6, d) * (1.0 - smoothstep(0.32, 0.5, d / box.z)) * (0.65 + 0.35 * sin(time * (0.7 + k.y * 1.6) + k.z * 40.0));
+  vLight = m * m * m * air0.w * lampsAt(p) * seen;
+  c.xy += uv * r * lens.xy;
+  gl_Position = c;
+  vAt = uv;
+}`;
+Effect.ShadersStore['halldustFragmentShader'] = `
+precision highp float;
+varying vec2 vAt; varying vec3 vLight;
+uniform float strength;
+void main(){
+  float a = 1.0 - dot(vAt, vAt);
+  if (a <= 0.0) discard;
+  vec3 c = vLight * strength;
+  // no speck outshines a lamp
+  gl_FragColor = vec4(c * a / (1.0 + max(c.r, max(c.g, c.b)) * 3.0), 1.0);
+}`;

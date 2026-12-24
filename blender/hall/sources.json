@@ -143,14 +143,6 @@
   "aiGenerated": true,
   "sha256": "5e785f32d3c865f881cf9e7da80ec5c79eca384baa6b1a396d60b574ad5ded3d"
  },
- "mint:mechanical-keyboard": {
-  "title": "Mechanical Keyboard",
-  "author": "Mint (mint.gg)",
-  "url": "https://mint.gg/free-3d-models/mechanical-keyboard",
-  "license": "CC0-1.0",
-  "aiGenerated": true,
-  "sha256": "741b1d61f7f57a405cb35e944649be8a3d228ed0f4588f37a475131bbccb2ced"
- },
  "mint:metal-filing-cabinet": {
   "title": "Metal Filing Cabinet",
   "author": "Mint (mint.gg)",
@@ -230,14 +222,6 @@
   "license": "CC0-1.0",
   "aiGenerated": true,
   "sha256": "6e84b2a8843ccfb8ced0bde1d8af4535cbbf1ef511eb17dca00b3907863abfdd"
- },
- "mint:office-desk-phone": {
-  "title": "Office Desk Phone",
-  "author": "Mint (mint.gg)",
-  "url": "https://mint.gg/free-3d-models/office-desk-phone",
-  "license": "CC0-1.0",
-  "aiGenerated": true,
-  "sha256": "2d67e91dc84f3db0e5573028cfabe173f88f734ab29838c92b3dcdd42fe3af86"
  },
  "mint:office-water-cooler": {
   "title": "Office Water Cooler",

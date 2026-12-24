@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "policy": "documentation/ASSET_PIPELINE.md",
   "assets": [
     {
@@ -3578,6 +3578,116 @@
       "bytes": 43068
     },
     {
+      "id": "camo-arctic",
+      "path": "apps/game-client/public/assets/camos/arctic.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/materials/camos.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "8fc9d2c4203ee2c19a8ac962241dc4d926a8f0f4ebebcc54070528d5b0baa132",
+      "bytes": 11406
+    },
+    {
+      "id": "camo-carbon",
+      "path": "apps/game-client/public/assets/camos/carbon.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/materials/camos.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "90c223f02ff43ec79f9f0295bfb0c8153d3088b88ab5c47579082f4444d7cc90",
+      "bytes": 13314
+    },
+    {
+      "id": "camo-coral",
+      "path": "apps/game-client/public/assets/camos/coral.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/materials/camos.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "2a0ae9328e0dac117ba41110f3e9255ff523f20a2cae16bb7c173f60735814e1",
+      "bytes": 14450
+    },
+    {
+      "id": "camo-digital",
+      "path": "apps/game-client/public/assets/camos/digital.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/materials/camos.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "405a60ce252bab49404f85dc82fdb52f9d789da23a22af5286a277a014534b73",
+      "bytes": 5820
+    },
+    {
+      "id": "camo-gold",
+      "path": "apps/game-client/public/assets/camos/gold.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/materials/camos.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "9d128073bf5133a7c44bd0fcb0aeed991f1a104c752422e2a1377d79ada53ee2",
+      "bytes": 59996
+    },
+    {
+      "id": "camo-harbor",
+      "path": "apps/game-client/public/assets/camos/harbor.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/materials/camos.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "a081732fd9f7edf71db2b2850453353ab96257354a4ecf212d6e2c8514e20158",
+      "bytes": 13758
+    },
+    {
+      "id": "camo-ledger",
+      "path": "apps/game-client/public/assets/camos/ledger.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/materials/camos.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "e58aec6598b860e2c5dd4bc7fe8c0327363f8d5b907b128a8c7504c141973031",
+      "bytes": 28286
+    },
+    {
+      "id": "camo-rust",
+      "path": "apps/game-client/public/assets/camos/rust.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/materials/camos.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "909eaddb9bbbd52a438344b064f9e709d1a285b25eacf39f9cc7f3d7d8af314a",
+      "bytes": 62864
+    },
+    {
+      "id": "camo-signal",
+      "path": "apps/game-client/public/assets/camos/signal.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/materials/camos.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "3f606befd2f2cf5578bb914c9171516e1410528fdbb903a2c6b725879c6c2f99",
+      "bytes": 13292
+    },
+    {
+      "id": "camo-tiger",
+      "path": "apps/game-client/public/assets/camos/tiger.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/materials/camos.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "fb1f1934e3a488d125e62a40515c658b6b36addb7986f94f0d5a528bc41da9cf",
+      "bytes": 16928
+    },
+    {
       "id": "fx-bullets",
       "path": "apps/game-client/public/assets/fx/bullets.webp",
       "type": "texture",
@@ -3600,6 +3710,17 @@
       "bytes": 54814
     },
     {
+      "id": "map-blackwater-view",
+      "path": "apps/game-client/public/assets/maps/blackwater.view.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/photos.mjs: photographed in the game",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "ce3e3d9e27bd8610e456441d2f571620054c8a97ccf27c8bcbadb2cfa59625d1",
+      "bytes": 41572
+    },
+    {
       "id": "map-blackwater",
       "path": "apps/game-client/public/assets/maps/blackwater.webp",
       "type": "texture",
@@ -3609,6 +3730,17 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "7f6b468abe234a8448b06d9ddd78086fc48aa5bb5e6ea5cfdde4123a54ec5d68",
       "bytes": 7932
+    },
+    {
+      "id": "map-dead-freight-view",
+      "path": "apps/game-client/public/assets/maps/dead_freight.view.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/photos.mjs: photographed in the game",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "8034726620fa2adf436ef032df9ab8b4fb00d9a7e355b0f5459371b8e0b2b1c0",
+      "bytes": 42940
     },
     {
       "id": "map-dead-freight",
@@ -3631,6 +3763,17 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "3d5ef953842bf9607694075604d54c5bc16b0dd5a2ca2739cd46858ecdf5d7c4",
       "bytes": 129030
+    },
+    {
+      "id": "map-meridian-island-view",
+      "path": "apps/game-client/public/assets/maps/meridian_island.view.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/photos.mjs: photographed in the game",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "45590ba87b2b6ce93e947cd08fc0fc711cfc2c1ecf4c0159181cec0187ce5962",
+      "bytes": 40706
     },
     {
       "id": "map-meridian-island",
@@ -4028,8 +4171,8 @@
       "generator": "blender/hall: drawn and baked with Blender Cycles for the hall of the main menu",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "ac4c1c92b3c956c05bbef243843b4995ca37002ed6a5660142e246801dba76d5",
-      "bytes": 136882
+      "sha256": "c7b87b71595c5cf51bae30bff993618ebeefe112d561a8b589867aad230589d6",
+      "bytes": 136964
     },
     {
       "id": "hall-floor-col",
@@ -4124,11 +4267,11 @@
       "license": "CC0-1.0",
       "author": "Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen",
       "source": "blender/hall/sources.json",
-      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Mechanical Keyboard; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Desk Phone; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
-      "attribution": "108 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
+      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
+      "attribution": "106 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
       "aiGenerated": "partly: the models from mint.gg",
-      "sha256": "db8bba3f3ec5cc48fb98794fa404925ecc6994acc8a63c503701b0d4ffd626f4",
-      "bytes": 2706950
+      "sha256": "cfe2b1dc39db87b312f1f5794180cb2549921926eda817cdf2e1b395e95410d0",
+      "bytes": 2676006
     },
     {
       "id": "hall-half-prints",
@@ -4150,11 +4293,11 @@
       "license": "CC0-1.0",
       "author": "Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen",
       "source": "blender/hall/sources.json",
-      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Mechanical Keyboard; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Desk Phone; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
-      "attribution": "108 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
+      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
+      "attribution": "106 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
       "aiGenerated": "partly: the models from mint.gg",
-      "sha256": "5c7c9df4b2d86cfe75ba59fd584c92be336e70c002f24b66a04d8d537207395d",
-      "bytes": 473422
+      "sha256": "bee1405d2b559e2e9f49b1313fffb6de7d1a19e5b5922eaa39f7b576fb5e70b5",
+      "bytes": 470926
     },
     {
       "id": "hall-half-things-nor",
@@ -4165,11 +4308,11 @@
       "license": "CC0-1.0",
       "author": "Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen",
       "source": "blender/hall/sources.json",
-      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Mechanical Keyboard; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Desk Phone; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
-      "attribution": "108 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
+      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
+      "attribution": "106 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
       "aiGenerated": "partly: the models from mint.gg",
-      "sha256": "9e18166d66b445a71f7d3cb17f6304351f6674ce0636591ac229e46d3e4df5e5",
-      "bytes": 99152
+      "sha256": "0798f35d2fa5e445f816417a4c1072216921593de782c9e946ee18aea475b2e8",
+      "bytes": 100452
     },
     {
       "id": "hall-half-things-orm",
@@ -4180,11 +4323,11 @@
       "license": "CC0-1.0",
       "author": "Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen",
       "source": "blender/hall/sources.json",
-      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Mechanical Keyboard; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Desk Phone; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
-      "attribution": "108 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
+      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
+      "attribution": "106 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
       "aiGenerated": "partly: the models from mint.gg",
-      "sha256": "7a95fa0b5802686620bc1cf64a480a1e5aaecf867bc8e32d649b9a5407e18ffe",
-      "bytes": 195238
+      "sha256": "14d4e27a38630900e45740aac29b9a97160fbd5b51152430dbb7d8473475b175",
+      "bytes": 194798
     },
     {
       "id": "hall-half-wall-col",
@@ -4279,11 +4422,11 @@
       "license": "CC0-1.0",
       "author": "Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen",
       "source": "blender/hall/sources.json",
-      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Mechanical Keyboard; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Desk Phone; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
-      "attribution": "108 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
+      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
+      "attribution": "106 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
       "aiGenerated": "partly: the models from mint.gg",
-      "sha256": "68aff8919abbfe9c5de2a72b0f22b513546d9bcdf3b7c55b7ecacc59918a7391",
-      "bytes": 3765159
+      "sha256": "67d369fadf0cd6369f62620ac896d605583c1da97984b2efb0b81097a77abc7c",
+      "bytes": 3713287
     },
     {
       "id": "hall-hall-env",
@@ -4293,8 +4436,8 @@
       "generator": "blender/hall: drawn and baked with Blender Cycles for the hall of the main menu",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "c3e25376b844c55fe8f2a3fb4d2f2ddcda9872ddf0ce02e1aab285dbb167748f",
-      "bytes": 969887
+      "sha256": "4caaf9d9b89f9f274ac82931ba02487c123b98d3b097b082b54c3d8e40f90530",
+      "bytes": 968472
     },
     {
       "id": "hall-light0",
@@ -4304,8 +4447,8 @@
       "generator": "blender/hall: drawn and baked with Blender Cycles for the hall of the main menu",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "9fb639b4f8c92d183cae8307c82c4ab875142b6a1655baa14597123fab882ae5",
-      "bytes": 710430
+      "sha256": "534aae051363b63a77bfe92b9b7616c11315cad79dae8c40037facabe0399d36",
+      "bytes": 709708
     },
     {
       "id": "hall-light1",
@@ -4315,8 +4458,8 @@
       "generator": "blender/hall: drawn and baked with Blender Cycles for the hall of the main menu",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "1e056e8fcd8cbdac10b2590ebc5d003f5b810399a8d177f0b91843653165e38d",
-      "bytes": 892400
+      "sha256": "876a3a8e91ddab2cebd6624516c04a31ee5c3467989e89d1c42a68a816fc6607",
+      "bytes": 887616
     },
     {
       "id": "hall-operators-env",
@@ -4326,8 +4469,8 @@
       "generator": "blender/hall: drawn and baked with Blender Cycles for the hall of the main menu",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "b0a5a15e61b08b666bfeb8495be2c82f40fe792c99b8df78b62dd346fffce7b6",
-      "bytes": 306120
+      "sha256": "8919e812a4b18b1f947135da5623c34fc03173d5a7f078d75f676901e523f6b3",
+      "bytes": 300952
     },
     {
       "id": "hall-prints",
@@ -4349,11 +4492,11 @@
       "license": "CC0-1.0",
       "author": "Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen",
       "source": "blender/hall/sources.json",
-      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Mechanical Keyboard; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Desk Phone; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
-      "attribution": "108 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
+      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
+      "attribution": "106 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
       "aiGenerated": "partly: the models from mint.gg",
-      "sha256": "16e74bc0e1f71d8b46da64b9fd1ffdc352627f9794e622de3ded6fd676266ecc",
-      "bytes": 1390384
+      "sha256": "b7aae3b215c8cd22db7bc5f77fd77526d4dee61e8cb0124227b54a040652c9fb",
+      "bytes": 1391982
     },
     {
       "id": "hall-things-nor",
@@ -4364,11 +4507,11 @@
       "license": "CC0-1.0",
       "author": "Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen",
       "source": "blender/hall/sources.json",
-      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Mechanical Keyboard; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Desk Phone; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
-      "attribution": "108 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
+      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
+      "attribution": "106 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
       "aiGenerated": "partly: the models from mint.gg",
-      "sha256": "af75b4b7773917e5d41d3c57c6ddaf82de8df33c2b0790473275dd090e77f047",
-      "bytes": 341222
+      "sha256": "d8d6cf24414c082e9fab514fdafa278016b24c9ba0841e02905343ea960fe187",
+      "bytes": 358668
     },
     {
       "id": "hall-things-orm",
@@ -4379,11 +4522,11 @@
       "license": "CC0-1.0",
       "author": "Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen",
       "source": "blender/hall/sources.json",
-      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Mechanical Keyboard; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Desk Phone; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
-      "attribution": "108 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
+      "sourceTitle": "Adjustable Wrench; Ammo Box; Barrel 02; Barrel 03; Barrel_01; Bench Vice 01; Binder Notebook; Binoculars; Black Balaclava Mask; Black Combat Boots; Black Tactical Vest; Bolt Cutters 01; Cardboard Box 01; Classic Laptop; Clipboard; Coiled Hemp Rope; Combination Wrench; Concrete Jersey Barrier; Cork Bulletin Board; Covered Car; Cross Pein Hammer; Data Center Server Rack; Desk Lamp Arm 01; Desktop Computer Monitor; Digital Multimeter; Drill 01; Drill Press 01; Fire Alarm; Fixed Blade Survival Knife; Flathead Screwdriver; Forklift; Gold Trophy Cup; Gym Duffel Bag; Hand Truck; Handsaw Wood; Hard Cooler Box; Hydraulic Press; Industrial Gas Cylinder; Industrial Plastic Container; Industrial Storage Cart; Korean Fire Extinguisher 01; Leather Work Gloves; Lubricant Spray; Lumber Stack; Measuring Tape 01; Medical Box; Metal Filing Cabinet; Metal Folding Chair; Metal Jerrycan; Metal Jerrycan Green; Metal Lathe Machine; Metal Office Desk; Metal School Locker; Metal Stool 01; Metal Stool 02; Metal Tool Chest; Metal Toolbox; Metal Trash Can; Military Cargo Truck; Military Combat Helmet; Military Gas Mask; Military Tactical Backpack; Military Utility 4x4; Office Desk Chair; Office Water Cooler; Oil Tin; Old Military Compressor; Old Military Crate; Orange Traffic Cone; Pallet Jack; Pipe Wrench; Plain Cardboard Box; Plastic Broom; Plastic Crate 01; Plastic Crate 02; Plastic Crate 03; Pliers; Portable Generator; Portable Light Tower; Power Box 01; Propane Torch; Ratchet Wrench; Rolling Whiteboard; Rusted Hacksaw; Screwdriver; Security Camera 01; Sledgehammer 01; Spray Paint Bottles; Stacked Tire Pile; Stationery Supplies; Steel Combination Safe; Steel Scaffolding Section; Tongue & Groove Pliers; Tool Cart; Utility Box 01; Utility Box 02; Vintage Radio Transceiver; Walkie-Talkie; Wall Clock; Warehouse Pallet Rack; Wooden Cable Spool; Wooden Crate 01; Wooden Crate 02; Wooden Military Crate; Wooden Shipping Pallet; Yellow Hard Hat",
+      "attribution": "106 CC0 models by Alexander Otterbeck, Yann Kervran, Arrangemonk, BKS, Brian Speight, Dabou Master, DaDrood, DanKit, Derek Wight, Dylan Detwiller, Dylan Guzman, Fabi_G, Fernando Quinn, Galo Benivegna, GurJas Studios, Jack Mavar, James Ray Cock, James Ray Cock, Jurita Burger, Jan W, John Hutcheson, Jorge Camacho, Jule Bielitz, Konrad Szałankiewicz, Kuutti Siitonen, L, Mateusz Sadek, Mint (mint.gg), MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Prabhjinder Singh, ProgrammerOnCoffee, Rahul Chaudhary, Rico Cilliers, Yann Kervran, Savva Zakharov, Sean Buckley, Serhii Khromov, Slinc, Tics, Ulan Cabanilla, UM JOORIN, Viktor, Will Evarts, Yann Kervran, Antanas Kep, Yann Kervran, John Hutcheson, Yann Kervran, Kuutti Siitonen (attribution optional, given as courtesy); each with its page in blender/hall/sources.json",
       "aiGenerated": "partly: the models from mint.gg",
-      "sha256": "4dfd6ddd654c3bbd8ab0cb82af8a95f9802ef73c85355eccbca2f6634a154bc4",
-      "bytes": 583360
+      "sha256": "e68403abc0b9d70e5bbef727a165263f031527c5f33ea0daa74f4fc102049b90",
+      "bytes": 585728
     },
     {
       "id": "hall-wall-col",
@@ -4435,8 +4578,8 @@
       "generator": "blender/hall: drawn and baked with Blender Cycles for the hall of the main menu",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "8642b03bbc7ef3f05984d5ea5bf3a737fe68cc9776d8fbffb09c9fb1e7b89ae6",
-      "bytes": 292940
+      "sha256": "edb90814ee47af30d9bc065917758f29e4a053fcf2128605c608519d9f73d794",
+      "bytes": 293282
     },
     {
       "id": "hall-wood-col",

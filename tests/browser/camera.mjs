@@ -11,6 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lobby } from './lobby.mjs';
 import { quietMouse, startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
@@ -137,7 +138,10 @@ try {
     await page.click('.modal .btn.primary');
     await sleep(600);
   }
-  await page.click('.play-cta .btn.primary');
+  // the island is what was played last: it is chosen already
+  const L = lobby(page);
+  await L.go('play');
+  await L.deploy();
   await page.waitForFunction(() => window.__frontline.game?.me?.alive && window.__frontline.stage.map.id === 'meridian_island', null, { timeout: 300000 });
   await sleep(2000);
   const preset = await page.evaluate(() => window.__frontline.game.settings.motionPreset);

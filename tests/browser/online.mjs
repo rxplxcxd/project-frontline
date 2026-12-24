@@ -46,10 +46,14 @@ for (let i = 0; i < 200; i++) {
   await sleep(200);
 }
 
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+/** A browser for each player, like two devices: in one, both pages share the software renderer and push each other's shaders out of its cache. */
+const browsers = [];
+const start = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errors = [];
 
 async function client(name) {
+  const browser = await start();
+  browsers.push(browser);
   const ctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
   const page = await ctx.newPage();
   await quietMouse(page);
@@ -57,12 +61,18 @@ async function client(name) {
   page.on('console', (m) => {
     if (m.type() === 'error' && !/favicon|GPU stall/.test(m.text())) errors.push(`${name}: ${m.text()}`);
   });
+  await page.addInitScript((name) => {
+    if (!localStorage.getItem('frontline.profile.v2')) localStorage.setItem('frontline.profile.v2', JSON.stringify({ name, tutorialDone: true }));
+  }, name);
   await page.goto(url, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.menu', { timeout: 180000 });
-  await page.fill('.modal input[type=text]', name);
-  await page.click('.modal .btn.primary');
-  await sleep(500);
+  await page.waitForFunction(() => window.__frontline?.hall?.active && document.querySelector('.menu:not([hidden])') && !document.querySelector('#boot:not(.hide)'), null, { timeout: 240000 });
   return page;
+}
+/** Presses a button from inside the page: two pages share one processor here, and Playwright's own click waits for pictures. */
+async function press(page, css, text = '') {
+  const find = ([css, text]) => [...document.querySelectorAll(css)].find((b) => b.textContent.includes(text));
+  await page.waitForFunction(find, [css, text], { timeout: 60000 });
+  await page.evaluate(([css, text]) => [...document.querySelectorAll(css)].find((b) => b.textContent.includes(text)).click(), [css, text]);
 }
 
 const state = (page) =>
@@ -87,9 +97,9 @@ try {
   const b = await client('Bravo');
   const enter = (page) => page.evaluate((ws) => window.__frontline.startMatch({ mode: 'tdm', difficulty: 'regular', bots: 6, mixed: false, online: ws }), WS);
   await enter(a);
-  await a.waitForFunction(() => window.__frontline.game?.session.kind === 'online', null, { timeout: 30000 });
+  await a.waitForFunction(() => window.__frontline.game?.session.kind === 'online', null, { timeout: 240000 });
   await enter(b);
-  await b.waitForFunction(() => window.__frontline.game?.session.kind === 'online', null, { timeout: 30000 });
+  await b.waitForFunction(() => window.__frontline.game?.session.kind === 'online', null, { timeout: 240000 });
   await sleep(7000); // > 5 ping samples after the join hitch
   let sa = await state(a);
   let sb = await state(b);
@@ -135,14 +145,20 @@ try {
     const g = window.__frontline.game;
     const inp = g.input;
     const orig = inp.poll.bind(inp);
-    inp.poll = () => ({ ...orig(), fire: true });
-    await new Promise((r) => setTimeout(r, 2500));
+    let held = 0, dead = 0;
+    inp.poll = () => ({ ...orig(), fire: (held++, true) });
+    // the bots of the other side may have been faster: then after coming back to life
+    const until = performance.now() + 25000, enough = performance.now() + 2500;
+    while (performance.now() < until && (performance.now() < enough || !g.me.stats.shots)) {
+      if (!g.me.alive) dead++;
+      await new Promise((r) => setTimeout(r, 100));
+    }
     inp.poll = orig;
-    return g.me.stats.shots;
+    return { n: g.me.stats.shots, held, dead, paused: g.isPaused, enabled: inp.enabled };
   });
   await sleep(1000);
   const ammoA = await a.evaluate(() => window.__frontline.game.me.weapons[window.__frontline.game.me.current].mag);
-  check('firing online consumes server-confirmed ammo', shots > 0, `${shots} predicted shots, mag now ${ammoA}`);
+  check('firing online consumes server-confirmed ammo', shots.n > 0, `${shots.n} predicted shots, mag now ${ammoA}${shots.n ? '' : ', ' + JSON.stringify(shots)}`);
   await a.screenshot({ path: join(out, 'online-a-firing.jpg'), type: 'jpeg', quality: 80 });
   await b.screenshot({ path: join(out, 'online-b-view.jpg'), type: 'jpeg', quality: 80 });
 
@@ -159,10 +175,9 @@ try {
   // Alpha leaves via the pause menu; Bravo's roster drops Alpha
   await a.evaluate(() => window.__frontline.game.setPaused(true));
   await sleep(500);
-  await a.click('.pause button:has-text("Leave match")');
-  await sleep(300);
-  await a.click('.modal .btn.primary:has-text("Leave")');
-  await a.waitForFunction(() => !window.__frontline.game, null, { timeout: 20000 }).catch(() => {});
+  await press(a, '.pause button', 'Leave match');
+  await press(a, '.modal .btn.primary', 'Leave');
+  await a.waitForFunction(() => !window.__frontline.game, null, { timeout: 60000 }).catch(() => {});
   const aGame = await a.evaluate(() => !!window.__frontline.game);
   check('leaving returns to the menu', !aGame);
   let gone = false;
@@ -190,7 +205,7 @@ try {
     void F.startMatch({ mode: 'tdm', difficulty: 'regular', bots: 6, mixed: false, online: ws });
   }, WS);
   const taken = await reach(2, 30000);
-  await a.click('.deploying .ways button:has-text("Cancel")');
+  await press(a, '.deploying .ways button', 'Cancel');
   const free = await reach(1, 10000);
   await a.waitForFunction(() => !document.querySelector('.deploying') && getComputedStyle(document.querySelector('.menu')).display !== 'none', null, { timeout: 30000 }).catch(() => {});
   const home = await a.evaluate(() => !document.querySelector('.deploying') && !document.querySelector('.menu').inert && !window.__frontline.game);
@@ -200,7 +215,7 @@ try {
   check('online test ran to completion', false, e instanceof Error ? e.message : String(e));
 }
 
-await browser.close();
+await Promise.all(browsers.map((b) => b.close()));
 preview.stop();
 server.kill('SIGTERM');
 writeFileSync(join(out, 'online-report.json'), JSON.stringify({ when: new Date().toISOString(), results, serverLog: serverLog.slice(-2000) }, null, 2));

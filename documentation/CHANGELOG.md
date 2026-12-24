@@ -2,6 +2,29 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.10.0 — The hall (2026-12-24)
+
+- **The main menu is a place.** A dark logistics hall with steel roof, crane, racks, lockers, a work bench, a truck, evening
+  light in the windows and dust under the lamps. The camera hangs under the roof; the logo is bolted to the crane, and six
+  signs hang from its load beam: Play, Operators, Weapons, Shop, Profile, Settings. Nothing else is on the first screen.
+- **No cuts.** The camera travels through the hall to each of the six places and back, in 1.2 to 3 seconds, and changes its mind
+  on the way without a jolt. The hall is loaded once.
+- **Every category has its own place.** Play: planning table and big screen show the chosen map. Operators: the ready platform,
+  with four stances, turning and coming closer up to the face. Weapons: the work bench, where the real weapon hangs in the light
+  with its attachments; pointing at a part tries it on. Shop: the high racks. Profile: the lockers. Settings: the control room
+  above the hall.
+- **Camos can be seen now.** They lie on all six weapons, on the bench, in the hands and on the player's own figure. Before,
+  three of the six weapons showed nothing of them. All ten patterns are drawn anew.
+- **What cannot be played is not offered.** The modes stand in groups; Battle Royale is announced as being built and cannot be
+  chosen. Charms, which nothing draws yet, are out of the shop; what was bought is kept.
+- **Mouse, keyboard, controller and finger** reach everything. Layouts for wide screens, phones held sideways and upright, tablets.
+  Reduced motion turns journeys into a short way through the dark.
+- Everything in the hall is public domain (CC0) or our own: 106 sources, listed in the credits. Models from mint.gg are
+  AI-generated and labelled so.
+- Faster back into the next match: a computer keeps hall and map; a phone gives the hall back before a match and loads it again
+  behind a card.
+- New tests: `npm run test:menu`, `tests/unit/journey.test.ts`, `tests/unit/camos.test.ts`.
+
 ## 0.9.5 — What a match brought (2026-12-23)
 
 - **No reward is out of sight any more.** After a match every reward gets its own line, in order: points, medals,

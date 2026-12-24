@@ -19,6 +19,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lobby } from './lobby.mjs';
 import { startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
@@ -131,18 +132,25 @@ try {
   await shot('t01-menu');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check('menu fits a landscape phone (no sideways scroll)', overflow <= 0, `${overflow}px overflow`);
+  const L = lobby(page, { touch: true });
+  // by what they answer to: a sign reaches a little beyond its board
+  const signs = await page.evaluate(() => [...document.querySelectorAll('.mn-sign')].map((e) => {
+    const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const far = (dx, dy) => { let n = 0; while (n < 400 && e.contains(document.elementFromPoint(x + dx * n, y + dy * n))) n++; return n; };
+    return [far(1, 0) + far(-1, 0) - 1, far(0, 1) + far(0, -1) - 1];
+  }));
+  check('all six signs are on the screen and large enough for a thumb', signs.length === 6 && signs.every(([w, h]) => w >= 44 && h >= 44), signs.map((s) => s.join(' x ')).join(', '));
+  await L.go('play');
   const fold = await page.evaluate(() => {
     const inView = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 40; };
-    const deploy = document.querySelector('.play-cta .btn.primary');
-    const modes = [...document.querySelectorAll('.mode-card')];
-    return { deploy: !!deploy && inView(deploy), modes: modes.filter(inView).length, total: modes.length };
+    const deploy = document.querySelector('.mn-go .btn.primary'), rows = [...document.querySelectorAll('[data-mode]')];
+    return { deploy: !!deploy && inView(deploy), low: Math.min(...rows.map((e) => e.getBoundingClientRect().height)), total: rows.length };
   });
-  check('Deploy button and every mode card visible without scrolling', fold.deploy && fold.modes === fold.total, JSON.stringify(fold));
+  check('at the table: the start button is in view, and every mode is large enough for a thumb', fold.deploy && fold.total === 6 && fold.low >= 44, JSON.stringify(fold));
 
   // layout editor (Settings → Controls → Touch → Edit layout)
-  await page.locator('.menu-nav button:has-text("Settings")').tap();
-  await sleep(500);
-  await page.locator('.settings-tabs button:has-text("Controls")').tap();
+  await L.go('settings');
+  await L.tab('controls');
   await sleep(400);
   await page.locator('.ctl-sections button:has-text("Touch")').tap();
   await sleep(300);
@@ -214,13 +222,10 @@ try {
   check('editor saves move, resize, opacity and visibility in layout 1', saved.slot === 0 && saved.j && Math.abs(saved.j.x - 40) <= 2 && Math.abs(saved.j.y - 108) <= 2 && saved.j.s > 1.05 && Math.abs(saved.j.o - 0.6) < 0.01 && saved.plate === false && saved.rl.x === 184 && saved.rl.y === 98, JSON.stringify(saved));
   check('layout 2 saved from the 4-finger preset (jump moved up for the index finger)', saved.j2 > 150 && jump4 < H / 2, `jump y ${saved.j2}, top ${Math.round(jump4)} px`);
 
-  await page.locator('.menu-nav button:has-text("Play")').tap();
-  await sleep(500);
-  await page.locator('.mode-card:has-text("Team Deathmatch")').tap();
-  await page.locator('.seg button:has-text("Recruit")').tap();
+  await L.choose({ mode: 'tdm', skill: 'Recruit' });
   await shot('t02-play');
-  await page.locator('.play-cta .btn.primary').tap();
-  await page.waitForFunction(() => !!window.__frontline.game?.me?.alive, null, { timeout: 60000 });
+  await L.deploy();
+  await page.waitForFunction(() => !!window.__frontline.game?.me?.alive, null, { timeout: 240000 });
   await sleep(2500);
   // these checks are about the controls: the player takes no damage, so that no bot ends them half way
   await page.evaluate(() => {

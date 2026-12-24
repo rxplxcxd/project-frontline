@@ -1,0 +1,67 @@
+import { ATTACHMENTS, WEAPONS, type Loadout, type WeaponDef } from '@frontline/game-core';
+import type { BakedPart, Templates, WeaponTemplate } from './assets';
+import { Vector3 } from './babylon';
+import type { MuzzleDevice } from './muzzleFx';
+import { IRONS, opticPart, SIGHTS, type Sight } from './sightLine';
+
+/** What a part is fixed to: the weapon itself, its magazine, or what moves with every shot. */
+export type Holder = 'gun' | 'mag' | 'bolt';
+export interface Mounted {
+  part: BakedPart;
+  on: Holder;
+  at?: Vector3;
+}
+/** A weapon with everything that is mounted on it, as a list of parts, and the places that matter. */
+export interface Assembly {
+  t: WeaponTemplate;
+  parts: Mounted[];
+  /** What is aimed with, where the eye looks through it, and its pane if it has one. */
+  look: Sight;
+  sight: Vector3;
+  lens: { part: BakedPart; on: Holder; at: Vector3 } | null;
+  muzzle: Vector3;
+  device: MuzzleDevice;
+  eject: Vector3;
+  gripR: Vector3;
+  gripL: Vector3;
+  /** Where the beam of a laser begins. */
+  laser: Vector3 | null;
+}
+
+/** Puts a weapon together: the one way for the player's hands and for the bench in the menu. */
+export function assemble(tpl: Templates, id: string, loadout: Loadout | undefined, def: WeaponDef): Assembly {
+  const t = tpl.weapons.get(id) ?? tpl.weapons.get(WEAPONS[id]?.model.slice(2) ?? 'kv7')!, at = t.points, parts: Mounted[] = [];
+  const model = (slot: 'optic' | 'muzzle' | 'underbarrel' | 'laser' | 'magazine') => ATTACHMENTS[loadout?.[slot] ?? '']?.model.slice(2) ?? '';
+  const part = (name: string, mount: Vector3 | undefined) => (mount ? tpl.attachments.get(name) : undefined);
+  const put = (list: readonly BakedPart[], on: Holder, where?: Vector3) => {
+    for (const p of list) parts.push({ part: p, on, at: where });
+  };
+  put(t.body, 'gun');
+  put(t.bolt, 'bolt');
+  put(model('magazine') === 'extmag' ? t.longMag : t.mag, 'mag');
+  // a magazine to be drawn quickly has a loop to pull at
+  if (model('magazine') === 'fastmag') put(part('pull', at.mag_end)?.body ?? [], 'mag', at.mag_end);
+  put(part(model('underbarrel'), at.under_mount)?.body ?? [], 'gun', at.under_mount);
+  put(part(model('laser'), at.laser_mount)?.body ?? [], 'gun', at.laser_mount);
+  // the sights: an optic, or the weapon's own. On a pistol both travel with the slide
+  const irons = IRONS[t.id], holder: Holder = irons?.slide ? 'bolt' : 'gun', name = opticPart(model('optic'), def.class), optic = part(name, at.optic_mount);
+  put(optic ? t.folded : t.irons, holder);
+  put(optic?.body ?? [], holder, at.optic_mount);
+  const foot = (optic ? at.optic_mount : at.iron_rear) ?? Vector3.Zero(), lens = optic ? optic.lens : t.lens;
+  // the muzzle: its own device, or another in its place
+  const device = part(model('muzzle'), at.muzzle_mount), dev = loadout?.muzzle;
+  put(device ? device.body : t.tip, 'gun', device ? at.muzzle_mount : undefined);
+  return {
+    t,
+    parts,
+    look: SIGHTS[optic ? name : irons?.rear ?? ''] ?? SIGHTS.flip_rear!,
+    sight: optic?.points.sight ? foot.add(optic.points.sight) : (at.sight ?? new Vector3(0, 0.06, 0.1)).clone(),
+    lens: lens ? { part: lens, on: holder, at: foot } : null,
+    muzzle: device?.points.muzzle ? at.muzzle_mount!.add(device.points.muzzle) : (at.muzzle ?? new Vector3(0, 0, 0.6)).clone(),
+    device: dev === 'suppressor' || dev === 'flashhider' || dev === 'comp' ? dev : null,
+    eject: (at.eject ?? new Vector3(0.03, 0.03, 0.05)).clone(),
+    gripR: (at.grip_R ?? Vector3.Zero()).clone(),
+    gripL: loadout?.underbarrel && at.under_mount ? at.under_mount.add(new Vector3(0, -0.06, 0)) : (at.grip_L ?? new Vector3(0, -0.02, 0.25)).clone(),
+    laser: model('laser') && at.laser_mount ? at.laser_mount.clone() : null,
+  };
+}

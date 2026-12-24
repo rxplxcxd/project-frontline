@@ -1007,7 +1007,7 @@ export class Game {
       rig.setVisible(showSelf);
       if (!showSelf) continue;
       const w = p.weapons[p.current]!;
-      rig.setWeapon(w.id);
+      rig.setWeapon(w.id, local ? this.stage.camo(this.profile.camos[w.id]) : null);
       const pos = s.renderPos(p.id, this.tmp);
       const vpos = new Vector3(pos.x, pos.y, pos.z);
       const reloadDur = w.def.perShellReload ? w.def.perShellReload + 0.25 : w.mag === 0 ? w.def.reloadEmptyTime : w.def.reloadTime;

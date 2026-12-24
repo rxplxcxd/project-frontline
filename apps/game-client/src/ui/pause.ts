@@ -1,6 +1,7 @@
 import { saveSettings, type Settings } from '../core/store';
-import { buildSettingsRows, modal } from './menu';
 import { h } from './dom';
+import { buildSettingsRows } from './settingsRows';
+import { modal } from './widgets';
 import './hud/screens.css';
 
 const TABS = [['controls', 'Controls'], ['hud', 'HUD'], ['gameplay', 'Gameplay'], ['audio', 'Audio'], ['access', 'Accessibility']] as const;

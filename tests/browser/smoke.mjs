@@ -13,6 +13,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lobby } from './lobby.mjs';
 import { quietMouse, startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
@@ -59,35 +60,35 @@ try {
   await page.fill('.modal input[type=text]', 'Smoke Test');
   await page.click('.modal .btn.primary');
   await sleep(800);
-  const name = await page.textContent('.player-chip .nm');
+  const name = await page.textContent('.mn-plate .who b');
   check('callsign saved', name === 'Smoke Test', name);
-  await shot('02-menu-play');
+  const L = lobby(page);
+  await L.ready();
+  await shot('02-menu-home');
 
-  for (const [label, file] of [['Gunsmith', '03-gunsmith'], ['Operators', '04-operators'], ['Challenges', '05-challenges'], ['Armory', '06-armory'], ['Career', '07-career'], ['Settings', '08-settings']]) {
-    await page.click(`.menu-nav button:has-text("${label}")`);
-    await sleep(label === 'Gunsmith' || label === 'Operators' ? 2500 : 700);
-    await shot(file);
-    check(`menu screen: ${label}`, (await page.$('.screen h2')) !== null);
+  // every place of the hall, one after the other along the row at the top (more in menu.mjs)
+  for (const [i, place] of ['play', 'operators', 'weapons', 'shop', 'profile', 'settings'].entries()) {
+    await L.go(place);
+    await sleep(700);
+    await shot(`0${i + 3}-${place}`);
+    check(`place in the hall: ${place}`, (await page.$(`.p-${place} .mn-p`)) !== null);
   }
   // locked attachment must be refused, unlocked weapon selectable
-  await page.click('.menu-nav button:has-text("Gunsmith")');
-  await sleep(1200);
-  await page.click('.att.locked >> nth=0');
+  await L.go('weapons');
+  await L.press('[data-slot="optic"]');
+  await L.press('[data-att="ranger3x"]');
   await sleep(300);
-  const toastTxt = await page.textContent('.toast').catch(() => '');
-  check('locked attachment refused with explanation', /unlocks at|mastery/i.test(toastTxt ?? ''), toastTxt);
-  await page.click('.wl-card:has-text("VX-9")');
+  const toastTxt = await page.evaluate(() => document.querySelector('.toast')?.textContent ?? '');
+  const put = await page.evaluate(() => window.__frontline.profile.loadouts?.kv7?.optic ?? null);
+  check('locked attachment refused with explanation', /mastery/i.test(toastTxt ?? '') && put !== 'ranger3x', toastTxt);
+  await L.press('[data-weapon="vx9"]');
   await sleep(1500);
   const primary = await page.evaluate(() => window.__frontline.profile.primary);
   check('equip unlocked weapon', primary === 'vx9', primary);
 
   // offline match
-  await page.click('.menu-nav button:has-text("Play")');
-  await sleep(500);
-  await page.click('.mode-card:has-text("Team Deathmatch")');
-  await page.click('.seg button:has-text("Recruit")');
-  await page.click('.play-cta .btn.primary');
-  await page.waitForFunction(() => !!window.__frontline.game, null, { timeout: 60000 });
+  await L.play({ mode: 'tdm', skill: 'Recruit' });
+  await page.waitForFunction(() => !!window.__frontline.game, null, { timeout: 240000 });
   // frame-rate independent: the subtitle itself is only on screen for ~3.5 s
   const radio = await page.waitForFunction(() => window.__frontline.game?.hud.lastRadio, null, { timeout: 30000 }).then((h) => h.jsonValue()).catch(() => '');
   check('faction radio line on first spawn', !!radio, radio);
@@ -161,18 +162,14 @@ try {
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('frontline.profile.v2')).stats.matches);
   check('results are shown and the match is in the profile', after === before + 1, `${before} → ${after}`);
   await page.click('.results .btn:has-text("Main menu")');
-  await sleep(1000);
-  check('back to menu after match', (await page.$('.menu')) !== null);
+  await L.ready();
+  check('back in the hall after the match', await page.evaluate(() => window.__frontline.hall.active && !document.querySelector('.results')));
 
-  // second map: pick it on the play screen, deploy, and check the world actually switched
-  await page.click('.menu-nav button:has-text("Play")');
-  await sleep(400);
-  await page.click('.map-chip:has-text("Dead Freight")');
-  await sleep(300);
-  const chipOn = await page.$eval('.map-chip.on', (e) => e.textContent);
+  // second map: pick it at the table, deploy, and check the world actually switched
+  await L.choose({ mode: 'tdm', map: 'dead_freight' });
+  const chipOn = await page.$eval('.mn-map.on', (e) => e.textContent);
   check('map picker selects Dead Freight', /Dead Freight/i.test(chipOn ?? ''), chipOn);
-  await page.click('.mode-card:has-text("Team Deathmatch")');
-  await page.click('.play-cta .btn.primary');
+  await L.deploy();
   await page.waitForFunction(() => window.__frontline.game?.me?.alive && window.__frontline.stage.map.id === 'dead_freight', null, { timeout: 240000 });
   const df = await page.evaluate(() => {
     const g = window.__frontline.game;
@@ -200,8 +197,8 @@ try {
   await page.click('.pause .btn:has-text("Leave match")');
   await sleep(500);
   await page.click('.modal .btn.primary:has-text("Leave")');
-  await page.waitForSelector('.menu', { timeout: 30000 });
-  check('leave match returns to the menu', (await page.$('.menu')) !== null);
+  await L.ready();
+  check('leaving a match leads back into the hall', await page.evaluate(() => window.__frontline.hall.active && !window.__frontline.game));
 
   // perf snapshot (software renderer – informational)
   const perf = await page.evaluate(() => {

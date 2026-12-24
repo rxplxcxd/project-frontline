@@ -53,7 +53,7 @@ and play objectives (tags, capture points). Mixed difficulty spreads ±1 level a
 - **Weapon mastery** 1–20 per weapon: attachments unlock at mastery 2–14, camos at 3/6/10/14/20.
 - **Faction reputation** for the faction you fought as; looks I–III per faction.
 - **Challenges**: daily, weekly, operation and career sets, auto-refreshing.
-- **Credits** from every match; spent in the Armory on camos, cards, titles, charms.
+- **Credits** from every match; spent in the shop on camos, cards and titles.
 - **Medals**: 27 (first blood, multi-kills, streaks, longshot, payback, avenger, comeback,
   survivor, airborne, slide, bounty, wallbang, collateral, objective medals, "second wind").
 - **Bounty**: a 5-streak marks you; ending it pays the hunter.
@@ -73,8 +73,8 @@ Nine fictional factions; six operations pair two of them on a map+weather varian
 briefing. The scenario director rotates the featured operation weekly (`weekSeed`).
 
 ## 10. UI/UX ✅
-Main menu (Play, Gunsmith, Operators, Challenges, Armory, Career, Settings) over a live 3D
-lobby scene; HUD (score bar, minimap with zone names, health, ammo, kill feed, medal toasts,
+Main menu as one logistics hall the camera travels through (Play, Operators, Weapons, Shop, Profile, Settings;
+MENU_AND_RESULTS.md); HUD (score bar, minimap with zone names, health, ammo, kill feed, medal toasts,
 hit markers, net stats online); pause and death screens, results; first-run welcome with callsign.
 Touch controls (stick + buttons, size slider) on touch devices. Accessibility: colour-blind
 team colours, reduced motion, camera shake slider, HUD scale, crosshair colour, toggle ADS/crouch.

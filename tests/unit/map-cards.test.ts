@@ -14,6 +14,8 @@ describe.each(MAP_LIST.filter((m) => m.available))('the menu about $id', (info) 
     expect(stamps[info.id]).toBe(navStamp(map));
     expect(await sharp(file(`${info.id}.webp`)).metadata()).toMatchObject({ width: 1560, height: 450 });
     expect(existsSync(file(`${info.id}.plan.webp`)), 'plan for the map screen').toBe(!!map.terrain);
+    // the photo for the menu's cards and the screen in the hall: node tools/look/photos.mjs
+    expect(await sharp(file(`${info.id}.view.webp`)).metadata()).toMatchObject({ width: 960, height: 540 });
   });
 
   it('it knows every weather by its name', () => {

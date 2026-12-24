@@ -11,6 +11,7 @@ import bpy
 import numpy as np
 from PIL import Image
 
+import fonts
 import geo
 import prints
 import scene
@@ -33,7 +34,7 @@ if __name__ == '__main__':
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     t = time.time()
-    pic = prints.draw(os.path.join(out, 'prints.png'), os.environ['FONTS'], os.path.join(scene.ROOT, 'apps/game-client/public/assets/maps/blackwater.webp'))
+    pic = prints.draw(os.path.join(out, 'prints.png'), fonts.folder(), os.path.join(scene.ROOT, 'apps/game-client/public/assets/maps/blackwater.webp'))
     plan = os.path.join(scene.ROOT, 'apps/game-client/public/assets/maps/blackwater.webp')
     g = structure.build(geo.Geo())
     if os.environ.get('PROPS', '1') != '0' and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'props.py')):

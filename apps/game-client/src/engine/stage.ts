@@ -11,6 +11,7 @@ import { Debris } from './debris';
 import { Effects, ObjectiveVisuals } from './effects';
 import { loadFx, type FxPictures } from './fxPictures';
 import { GearFx } from './gearFx';
+import { Hall } from './hall/hall';
 import { Impacts } from './impacts';
 import { loadIslandMap, type MapImage } from './islandMap';
 import { PuffSystem } from './puffs';
@@ -19,7 +20,8 @@ import { MaterialLibrary } from './materials';
 import { holdLightLimits } from './lightLimit';
 import { initPhysics, StaticWorld } from './physics';
 import { Renderer } from './renderer';
-import { camoTexture, generate, type TexSet } from './textures';
+import { Paints, type Paint } from './paint';
+import { generate } from './textures';
 import { COSMETICS } from '@frontline/game-core';
 import { Sparks } from './sparks';
 import { Viewmodel } from './viewmodel';
@@ -63,7 +65,10 @@ export class Stage {
   /** Collision for ragdolls. */
   staticWorld: StaticWorld | null = null;
 
-  /** The map that stands complete, but perhaps without a sky; null in the middle of putting one up, or after that failed. */
+  /** The hall of the main menu, while it is there. */
+  hall: Hall | null = null;
+
+  /** The map that stands complete, but perhaps without a sky; null before the first one, in the middle of putting one up, or after that failed. */
   private standing: string | null = null;
   /** Whether what stands can be drawn: the map and its sky. */
   whole = false;
@@ -72,46 +77,84 @@ export class Stage {
     return this.standing === id;
   }
 
-  /** `easy`: one step below the graphics that were chosen (after a start that did not get through). */
-  async boot(canvas: HTMLCanvasElement, settings: Settings, base: string, load: Loading, o: { map: string; variant?: MapVariantId; easy?: boolean }): Promise<void> {
+  /** Whether any map stands. */
+  get placed(): boolean {
+    return !!this.standing;
+  }
+
+  /**
+   * As far as the main menu: engine, weapons, people and the hall. Everything only a match needs comes
+   * with the first map. `easy`: one step below the graphics that were chosen (after a start that did not
+   * get through).
+   */
+  async boot(canvas: HTMLCanvasElement, settings: Settings, base: string, load: Loading, o: { easy?: boolean } = {}): Promise<void> {
     await load.step('engine');
     this.renderer = new Renderer(canvas, settings, o.easy);
-    const scene = this.renderer.scene, q = this.renderer.quality, first = getMap(o.map);
+    const scene = this.renderer.scene, q = this.renderer.quality;
     installWorldLight();
     holdLightLimits(scene);
-    scene.blockMaterialDirtyMechanism = true;
-    const physP = q.physicsProps || q.ragdolls ? initPhysics(scene) : Promise.resolve(null);
     this.mats = new MaterialLibrary(scene, q, base);
-    // on their way while the models load; `raise` waits for them
-    this.mats.ensure(visualsOf(first)).catch(() => {});
-    const fx = loadFx(scene, base);
-    fx.catch(() => {});
     await load.step('models');
     this.tpl = await load.until(loadTemplates(scene, base, (f) => load.done(f)));
-    this.physics = await load.until(physP);
-    await this.raise(first, o.variant ?? defaultVariant(first), load);
-    await load.step('effects');
-    this.fx = await load.until(fx);
-    this.atmosphere.enableShadows(() => this.mapRenderer.shadowCasters());
-    if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
-    this.puffs = new PuffSystem(scene, this.fx, q.particles < 8 ? 150 : q.particles < 12 ? 240 : 340);
-    this.puffs.place = (x, y, z) => this.atmosphere.light.share(x, y, z);
-    this.effects = new Effects(scene, q, this.world, this.puffs);
-    this.debris = new Debris(scene, this.world, q.particles < 8 ? 36 : 90, (vis) => this.mats.get(vis));
-    this.sparks = new Sparks(scene, this.world, q.particles < 8 ? 70 : q.particles < 12 ? 140 : 220);
-    this.blasts = new Blasts(scene, this.fx, q, this.world, this.puffs, this.debris, this.sparks);
-    this.gearFx = new GearFx(scene, this.tpl.props, q, this.world, this.puffs, this.blasts, (p) => this.sampleLight(p));
-    this.wreck = this.wreckage();
-    this.syncSmokeLight();
-    this.objectives = new ObjectiveVisuals(scene, this.tpl.props.get('dogtag'), this.tpl.props.get('beacon'));
     this.factory = new CharacterFactory(scene, this.tpl);
     // viewmodel clones the weapon templates before any instanced buffers get registered
     this.viewmodel = new Viewmodel(scene, this.renderer.camera, this.tpl);
-    if (this.physics) this.staticWorld = new StaticWorld(scene, first, this.world);
-    scene.blockMaterialDirtyMechanism = false;
-    this.standing = first.id;
-    this.whole = true;
-    await this.warm(load);
+    this.viewmodel.setHidden(true);
+    await this.raiseHall(load);
+  }
+
+  /** Puts the menu's hall up, if it is not there. A phone has no room for it beside the large map. */
+  async raiseHall(load: Loading): Promise<void> {
+    if (this.hall) return;
+    const { scene } = this, q = this.renderer.quality;
+    if (q.family === 'mobile' && this.map?.terrain && this.standing) {
+      await load.step('clear');
+      await this.strip(null);
+    }
+    await load.step('hall');
+    this.hall = await load.until(Hall.load(scene, this.mats.base, q, load.done));
+  }
+
+  /** A phone gives the hall's room to the match. */
+  makeRoom(): void {
+    if (this.renderer.quality.family !== 'mobile') return;
+    this.hall?.dispose();
+    this.hall = null;
+  }
+
+  /** What every match needs, on its way since the menu was there (or since now). */
+  private kit: { fx: Promise<FxPictures>; physics: Promise<HavokPlugin | null> } | null = null;
+  ahead(): NonNullable<Stage['kit']> {
+    if (!this.kit) {
+      const q = this.renderer.quality, k = (this.kit = { fx: loadFx(this.scene, this.mats.base), physics: q.physicsProps || q.ragdolls ? initPhysics(this.scene) : Promise.resolve(null) });
+      // what fails here is asked for once more by the match that needs it
+      for (const p of [k.fx, k.physics]) p.catch(() => (this.kit = this.fx ? this.kit : null));
+    }
+    return this.kit;
+  }
+
+  /** Smoke, loose pieces, explosions and all else that moves in a match; made with the first map, then moved to each next one. */
+  private async equip(load: Loading): Promise<void> {
+    const { scene, map } = this, q = this.renderer.quality;
+    if (!this.fx) {
+      await load.step('effects');
+      const k = this.ahead();
+      this.physics = await load.until(k.physics);
+      this.fx = await load.until(k.fx);
+      this.atmosphere.enableShadows(() => this.mapRenderer.shadowCasters());
+      this.puffs = new PuffSystem(scene, this.fx, q.particles < 8 ? 150 : q.particles < 12 ? 240 : 340);
+      this.puffs.place = (x, y, z) => this.atmosphere.light.share(x, y, z);
+      this.effects = new Effects(scene, q, this.world, this.puffs);
+      this.debris = new Debris(scene, this.world, q.particles < 8 ? 36 : 90, (vis) => this.mats.get(vis));
+      this.sparks = new Sparks(scene, this.world, q.particles < 8 ? 70 : q.particles < 12 ? 140 : 220);
+      this.blasts = new Blasts(scene, this.fx, q, this.world, this.puffs, this.debris, this.sparks);
+      this.gearFx = new GearFx(scene, this.tpl.props, q, this.world, this.puffs, this.blasts, (p) => this.sampleLight(p));
+      this.objectives = new ObjectiveVisuals(scene, this.tpl.props.get('dogtag'), this.tpl.props.get('beacon'));
+    } else for (const x of [this.effects, this.debris, this.sparks, this.blasts, this.gearFx]) x.setWorld(this.world);
+    if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
+    this.wreck = this.wreckage();
+    this.syncSmokeLight();
+    if (this.physics) this.staticWorld = new StaticWorld(scene, map, this.world);
   }
 
   /**
@@ -123,15 +166,16 @@ export class Stage {
   async prepare(id: string, variant: MapVariantId, at: { x: number; y: number; z: number } | null, load: Loading): Promise<void> {
     if (this.standing !== id) {
       const map = getMap(id);
-      await load.step('clear');
+      if (this.mapRenderer) await load.step('clear');
       await this.strip(map);
-      await this.raise(map, variant, load);
-      for (const x of [this.effects, this.debris, this.sparks, this.blasts, this.gearFx]) x.setWorld(this.world);
-      this.wreck = this.wreckage();
-      if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
-      if (this.physics) this.staticWorld = new StaticWorld(this.scene, map, this.world);
-      this.syncSmokeLight();
-      this.scene.blockMaterialDirtyMechanism = false;
+      this.scene.blockMaterialDirtyMechanism = true;
+      try {
+        await this.raise(map, variant, load);
+        await this.equip(load);
+      } finally {
+        // also when it was called off: the hall comes next, and its materials have to hear of changes
+        this.scene.blockMaterialDirtyMechanism = false;
+      }
       this.standing = id;
     } else {
       if (this.variant !== variant || !this.whole) {
@@ -155,7 +199,7 @@ export class Stage {
    * Takes the old map down before the new one goes up: a phone does not have room for two. What the
    * new one uses too stays.
    */
-  private async strip(next: MapDef): Promise<void> {
+  private async strip(next: MapDef | null): Promise<void> {
     if (this.standing) {
       this.staticWorld?.dispose();
       this.staticWorld = null;
@@ -171,13 +215,13 @@ export class Stage {
     }
     this.standing = null;
     this.whole = false;
-    this.scene.blockMaterialDirtyMechanism = true;
-    this.mapRenderer.dispose();
-    this.atmosphere.free();
+    this.mapRenderer?.dispose();
+    (this as { mapRenderer: MapRenderer | null }).mapRenderer = null;
+    this.atmosphere?.free();
     this.lit = null;
     if (this.plan && 'close' in this.plan.canvas) this.plan.canvas.close();
     this.plan = null;
-    await this.mats.release(visualsOf(next), !!next.terrain);
+    await this.mats.release(next ? visualsOf(next) : [], !!next?.terrain);
   }
 
   /** Puts a map up: surfaces, walls, ground, sky and light. */
@@ -315,18 +359,10 @@ export class Stage {
     this.puffs.clear();
   }
 
-  private camoCache = new Map<string, TexSet>();
-  /** Procedural camo texture set for a cosmetic id (cached). */
-  camo(id: string | undefined | null): TexSet | null {
-    if (!id) return null;
-    let t = this.camoCache.get(id);
-    if (!t) {
-      const c = COSMETICS.find((x) => x.id === id && x.kind === 'camo');
-      if (!c) return null;
-      t = camoTexture(c.params, this.renderer.quality.texSize >= 1024 ? 512 : 256);
-      this.camoCache.set(id, t);
-    }
-    return t;
+  private paints: Paints | null = null;
+  /** What a cosmetic looks like on a weapon. */
+  camo(id: string | undefined | null): Paint | null {
+    return (this.paints ??= new Paints(this.scene, this.mats.base)).get(id);
   }
 
   get scene() {

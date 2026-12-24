@@ -17,16 +17,18 @@ import {
   TransformNode,
   Vector3,
   VertexData,
+  type AbstractMesh,
   type Bone,
   type InstancedMesh,
+  type Material,
   type Scene,
   type Skeleton,
 } from './babylon';
-import { worldPlugin } from './world/worldLight';
-import { carryLight, worldLight } from './world/worldLight';
+import { carryLight, worldLight, worldPlugin } from './world/worldLight';
 import { FACTIONS, hashString, PRONE_BOXES, rng, WEAPONS, type FactionDef } from '@frontline/game-core';
 import { tintCopies, type Templates, type WeaponTemplate } from './assets';
 import { copyMaterial } from './copyMaterial';
+import { isPaintable, paintWith, type Paint } from './paint';
 import { GEAR_MODEL } from './gearFx';
 import { limitLights } from './lightLimit';
 import { unseen } from './unseen';
@@ -243,7 +245,29 @@ export class CharacterFactory {
     const ts = [...this.tpl.weapons.values()];
     // from across a yard nobody sees another one's sights
     for (const p of ts.flatMap((t) => t.irons)) if (!p.mesh.hasLODLevels) p.mesh.addLODLevel(24, null);
-    return ts.flatMap((t) => [...t.body, ...t.bolt, ...t.mag, ...t.tip, ...t.irons].map((p) => tintCopies(p.mesh)));
+    return [...ts.flatMap((t) => [...t.body, ...t.bolt, ...t.mag, ...t.tip, ...t.irons].map((p) => p.mesh)), ...this.painted.values()].map(tintCopies);
+  }
+
+  /** Weapons in somebody's camo: meshes of their own, because all copies of a mesh share its material. */
+  private readonly painted = new Map<string, Mesh>();
+  private readonly coats = new Map<string, Material>();
+  /** The mesh that part of a weapon is copied from for whoever wears this camo on it. */
+  partFrom(mesh: Mesh, paint: Paint | null): Mesh {
+    const src = mesh.material;
+    if (!paint || !src || !isPaintable(src)) return mesh;
+    const key = `${mesh.name} ${paint.id}`, coat = `${src.name} ${paint.id}`;
+    let c = this.painted.get(key);
+    if (!c) {
+      let m = this.coats.get(coat);
+      if (!m) this.coats.set(coat, (m = copyMaterial(src, coat)));
+      paintWith(m, paint);
+      c = mesh.clone(key, null, true, false) as Mesh;
+      // the buffers for copies belong to the mesh they were made for
+      (c as { instancedBuffers?: unknown }).instancedBuffers = undefined;
+      c.material = m;
+      this.painted.set(key, c);
+    }
+    return c;
   }
 
   constructor(private scene: Scene, private tpl: Templates) {
@@ -417,6 +441,8 @@ export interface RigState {
   hold?: HoldState | null;
   /** 0..1: nothing to shoot at; the weapon is carried low across the body, muzzle to the ground. */
   carry?: number;
+  /** Which way the body faces, where somebody else turns the figure (it does not step round by itself then). */
+  body?: number;
 }
 
 interface RagdollPart {
@@ -452,6 +478,7 @@ export class CharacterRig {
   private weaponParts: InstancedMesh[] = [];
   private magNode: TransformNode | null = null;
   weapon: WeaponTemplate | null = null;
+  private paint: Paint | null = null;
   readonly color = new Color4(1, 1, 1, 1);
   hitFlash = 0;
   visible = true;
@@ -581,8 +608,10 @@ export class CharacterRig {
     this.kit.setEnabled(this.visible);
   }
 
-  setWeapon(id: string): void {
-    if (this.weapon?.id === id) return;
+  /** What it carries, and in which camo. */
+  setWeapon(id: string, paint: Paint | null = null): void {
+    if (this.weapon?.id === id && this.paint === paint) return;
+    this.paint = paint;
     for (const p of this.weaponParts) p.dispose();
     this.magNode?.dispose();
     this.weaponParts = [];
@@ -592,7 +621,7 @@ export class CharacterRig {
     this.magNode = new TransformNode(`${this.id}_mag`, this.scene);
     this.magNode.parent = this.weaponRoot;
     const add = (part: { mesh: Mesh; mat: string }, parent: TransformNode) => {
-      const inst = tintCopies(part.mesh).createInstance(`${this.id}_w_${part.mat}`);
+      const inst = tintCopies(this.factory.partFrom(part.mesh, paint)).createInstance(`${this.id}_w_${part.mat}`);
       inst.parent = parent;
       inst.position.setAll(0);
       inst.instancedBuffers.color = this.color;
@@ -638,6 +667,15 @@ export class CharacterRig {
     this.kitMat.emissiveColor.set(f * 0.55, f * 0.08, f * 0.05);
     this.skinMat.emissiveColor.copyFrom(this.kitMat.emissiveColor);
     this.lightGun();
+  }
+
+  /** Everything that is drawn of this figure. */
+  get parts(): AbstractMesh[] {
+    return [this.body, ...(this.kit ? [this.kit] : []), ...this.weaponParts, ...this.held];
+  }
+  /** What it wears and its skin, for a place with a light of its own. */
+  get materials(): PBRMaterial[] {
+    return [this.skinMat, this.kitMat];
   }
 
   get headPos(): Vector3 {
@@ -787,6 +825,7 @@ export class CharacterRig {
     const dy = wrapA(s.yaw + legOffset - this.bodyYaw);
     // lying down the whole body turns with the aim (there are no legs to step around with)
     if (s.alive && (moving || prone || Math.abs(dy) > 0.75)) this.bodyYaw += dy * Math.min(1, dt * (moving ? 9 : prone ? 5 : 6));
+    if (s.body !== undefined) this.bodyYaw = s.body;
     this.root.rotationQuaternion = null;
     // prone: the body pitches forward about its right axis to lie on its front; the root then slides
     // so the head stays where the prone hitbox has it (just ahead of the player position) and the

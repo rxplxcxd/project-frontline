@@ -13,6 +13,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lobby } from './lobby.mjs';
 import { quietMouse, startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
@@ -69,10 +70,11 @@ try {
     await page.click('.modal .btn.primary');
   }
   await sleep(500);
-  await page.click('.menu-nav button:has-text("Settings")');
-  await page.click('.settings-tabs button:has-text("Controls")');
+  const L = lobby(page);
+  await L.go('settings');
+  await L.tab('controls');
   await sleep(300);
-  const general = await page.textContent('.settings-wrap');
+  const general = await page.textContent('.p-settings');
   check('Controls → General names the input in use', /now: Keyboard & mouse/.test(general), general.match(/now: [^)]+/)?.[0] ?? '');
   // Aiming: keyboard profile defaults (Aim-on-Fire off)
   await page.click('.ctl-sections button:has-text("Aiming")');
@@ -106,14 +108,11 @@ try {
   await sleep(200);
   // controller section lists the standard buttons
   await page.click('.ctl-sections button:has-text("Controller")');
-  const padTxt = await page.textContent('.settings-wrap');
+  const padTxt = await page.textContent('.p-settings');
   check('controller bindings listed (aim LT, fire RT)', /Aim down sights\s*LT/.test(padTxt) && /Fire\s*RT/.test(padTxt), '');
 
   // match
-  await page.click('.menu-nav button:has-text("Play")');
-  await sleep(400);
-  await page.click('.mode-card:has-text("Bot Training")');
-  await page.click('.play-cta .btn.primary');
+  await L.play({ mode: 'training' });
   await page.waitForFunction(() => !!window.__frontline.game?.me?.alive, null, { timeout: 180000 });
   await frames(2);
   await g(() => { window.__frontline.game.input.locked = true; });

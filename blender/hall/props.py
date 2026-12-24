@@ -67,14 +67,17 @@ def operations():
     put('walkie', -9.55, -1.97, -170, .905)
     put('walkie', -9.42, -1.95, -196, .905)
     put('pens', -8.75, .02, 20, .904)
+    put('mug', -8.34, -.08, 60, .904)
     for x, z, yaw in ((-7.72, -1.6, -80), (-7.66, -.35, -100), (-9.7, .85, 176), (-10.6, .95, 200)):
         put('stool_b' if x > -8 else 'folding', x, z, yaw)
     # desk with the radio watch, by the wall
     put('desk', -13.1, 3.55, 90)
     put('monitor', -13.3, 3.1, 96, .785)
     put('monitor', -13.3, 3.85, 78, .785)
-    put('keyboard', -12.86, 3.45, 90, .785)
-    put('phone', -12.95, 4.2, 80, .785)
+    put('keyboard', -12.84, 3.45, 91, .785)
+    put('mouse', -12.83, 3.72, 98, .785)
+    put('phone', -12.95, 4.2, 74, .785)
+    put('mug', -12.78, 3.05, 150, .785)
     put('lamp', -13.3, 2.75, 110, .785)
     put('chair', -12.05, 3.5, -76)
     put('whiteboard', -12.6, -5.6, 52)
@@ -117,9 +120,11 @@ def workshop():
     put('spray', 13.62, -4.12, -40, b)
     put('drill', 13.5, -3.35, -30, b)
     put('toolbox', 13.6, -1.05, -84, b)
-    put('hardhat', 13.6, -1.75, -110, b)
+    # nothing bright behind the middle: the weapon is held up in front of it
+    put('hardhat', 13.6, -.5, -110, b)
     put('ammo', 13.62, -2.35, 80, b)
     put('ammo', 13.6, -2.55, 95, b)
+    put('mug', 13.42, -3.78, 20, b)
     # flat tools lie on their back in the model, so they are stood up against the board
     for k, y, z, r, up in (('cutters', 1.98, -4.35, 0, 0), ('hacksaw', 2.36, -3.35, 0, 0), ('hammer', 1.97, -3.42, 0, 0), ('hammer', 1.97, -3.2, 4, 0), ('wrench_c', 1.98, -2.85, 0, 0), ('wrench_b', 2.06, -2.62, 0, 0),
                            ('ratchet', 2.06, -2.42, 0, 0), ('wrench_a', 2.04, -2.22, 0, 1), ('wrench_a', 2.04, -2.05, 0, 1), ('tongs', 2.06, -1.86, 0, 1), ('pliers', 2.08, -1.68, 0, 0), ('driver_a', 2.08, -1.5, 180, 0), ('driver_b', 2.06, -1.4, 180, 0),
@@ -212,6 +217,7 @@ def lockers():
     put('desk', -12.0, 27.75, 180)
     put('lamp', -12.75, 27.85, 165, .785)
     put('laptop', -11.9, 27.75, 186, .785)
+    put('mug', -12.36, 27.62, 30, .785)
     put('trophy', -11.2, 27.95, 180, .785)
     put('trophy', -11.35 + .55, 27.9, 172, 1.05, s=.8)
     put('cabinet', -10.8, 27.95, 180)
@@ -227,9 +233,12 @@ def booth():
     zone('settings')
     f = 3.202
     d = f + .74
-    for x in (7.3, 8.5, 11.0, 12.2):
-        put('keyboard', x, 22.86, 178, d)
-    put('phone', 9.75, 22.85, 170, d)
+    for x, turn in ((7.3, 2), (8.5, -4), (11.0, 1), (12.2, 5)):
+        put('keyboard', x, 22.86, turn, d)
+        put('mouse', x - .27, 22.88, turn * 3, d)
+    put('phone', 9.72, 22.88, -12, d)
+    put('mug', 7.86, 22.68, 40, d)
+    put('mug', 11.66, 22.95, 200, d)
     put('radio', 9.75, 22.52, 0, d)
     put('clipboard', 6.95, 22.95, 160, d)
     put('chair', 7.9, 23.75, 186, f)

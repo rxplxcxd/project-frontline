@@ -15,15 +15,15 @@ import {
   type Material,
   type Scene,
 } from './babylon';
-import { ATTACHMENTS, WEAPONS, type GearId, type Loadout, type WeaponDef } from '@frontline/game-core';
+import type { GearId, Loadout, WeaponDef } from '@frontline/game-core';
+import { assemble } from './assemble';
 import type { BakedPart, Templates, WeaponTemplate } from './assets';
 import { copyMaterial } from './copyMaterial';
 import { GEAR_MODEL } from './gearFx';
 import { limitLights } from './lightLimit';
 import { SightGlass } from './optics';
-import { eyeDistance, IRONS, opticPart, SIGHTS, type Sight } from './sightLine';
-import type { TexSet } from './textures';
-import { texFromSet } from './materials';
+import { eyeDistance, SIGHTS, type Sight } from './sightLine';
+import { paintWith, type Paint } from './paint';
 import { flashFor, type FlashShot, type MuzzleDevice } from './muzzleFx';
 
 export interface ViewState {
@@ -175,11 +175,8 @@ export class Viewmodel {
   readonly fill: PointLight;
   private mats = new Map<string, Material>();
   private pristine = new Map<string, Mesh>();
-  private camoTex: TexSet | null = null;
   private laser: Mesh;
   hidden = false;
-  private inspecting = false;
-  private camoGpu = new Map<TexSet, ReturnType<typeof texFromSet>>();
   private sprintBlend = 0;
   /** 0 = weapon in the hands, 1 = item in the hands (the weapon dips out of view in between). */
   private holdK = 0;
@@ -359,107 +356,40 @@ export class Viewmodel {
     return m;
   }
 
-  setCamo(tex: TexSet | null): void {
-    this.camoTex = tex;
-    const body = [...this.mats.entries()].find(([k]) => k.includes('wpn_body'))?.[1];
-    if (body instanceof PBRMaterial) {
-      if (tex) {
-        let t = this.camoGpu.get(tex);
-        if (!t) {
-          t = texFromSet(this.scene, tex, 'camo', 4);
-          this.camoGpu.set(tex, t);
-        }
-        body.albedoTexture = t.albedo;
-        body.albedoColor = Color3.White();
-        body.metallicTexture = t.orm;
-        body.useRoughnessFromMetallicTextureGreen = true;
-        body.useMetallnessFromMetallicTextureBlue = true;
-        body.metallic = 1;
-        body.roughness = 1;
-      } else {
-        body.albedoTexture = null;
-        body.metallicTexture = null;
-      }
-    }
+  /** The camo of the weapon in the hands. */
+  setCamo(paint: Paint | null): void {
+    for (const m of this.mats.values()) paintWith(m, paint);
   }
 
   setWeapon(id: string, loadout: Loadout | undefined, def: WeaponDef): void {
     for (const m of this.meshes) m.dispose();
     this.meshes = [];
     this.laser.setEnabled(false);
-    const t = this.tpl.weapons.get(id) ?? this.tpl.weapons.get(WEAPONS[id]?.model.slice(2) ?? 'kv7')!;
-    this.t = t;
+    const a = assemble(this.tpl, id, loadout, def), node = { gun: this.gun, mag: this.magNode, bolt: this.boltNode };
+    this.t = a.t;
     this.def = def;
-    const model = (slot: 'optic' | 'muzzle' | 'underbarrel' | 'laser' | 'magazine') => ATTACHMENTS[loadout?.[slot] ?? '']?.model.slice(2) ?? '';
-    const part = (name: string, mount: Vector3 | undefined) => (mount ? this.tpl.attachments.get(name) : undefined);
-    for (const p of t.body) this.addClone(p, this.gun);
-    for (const p of t.bolt) this.addClone(p, this.boltNode);
     this.magNode.position.setAll(0);
-    for (const p of model('magazine') === 'extmag' ? t.longMag : t.mag) this.addClone(p, this.magNode);
-    // a magazine to be drawn quickly has a loop to pull at
-    if (model('magazine') === 'fastmag') for (const p of part('pull', t.points.mag_end)?.body ?? []) this.addClone(p, this.magNode, t.points.mag_end);
-    for (const slot of ['underbarrel', 'laser'] as const) {
-      const at = slot === 'laser' ? t.points.laser_mount : t.points.under_mount;
-      for (const p of part(model(slot), at)?.body ?? []) this.addClone(p, this.gun, at);
-    }
-    if (model('laser') && t.points.laser_mount) {
-      this.laser.position = t.points.laser_mount.add(new Vector3(0, 0, 15.05));
+    for (const m of a.parts) this.addClone(m.part, node[m.on], m.at);
+    if (a.laser) {
+      this.laser.position = a.laser.add(new Vector3(0, 0, 15.05));
       this.laser.setEnabled(true);
     }
-    // the sights: an optic, or the weapon's own. On a pistol both travel with the slide
-    const irons = IRONS[t.id], holder = irons?.slide ? this.boltNode : this.gun;
-    const name = opticPart(model('optic'), def.class), optic = part(name, t.points.optic_mount);
-    for (const p of optic ? t.folded : t.irons) this.addClone(p, holder);
-    for (const p of optic?.body ?? []) this.addClone(p, holder, t.points.optic_mount);
-    const foot = (optic ? t.points.optic_mount : t.points.iron_rear) ?? Vector3.Zero(), lens = optic ? optic.lens : t.lens;
-    this.look = SIGHTS[optic ? name : irons?.rear ?? ''] ?? SIGHTS.flip_rear!;
-    this.sight = optic?.points.sight ? foot.add(optic.points.sight) : (t.points.sight ?? new Vector3(0, 0.06, 0.1)).clone();
-    if (lens) this.glass.fit(this.pristine.get(lens.mesh.name) ?? lens.mesh, this.look, holder, foot);
+    this.look = a.look;
+    this.sight = a.sight;
+    if (a.lens) this.glass.fit(this.pristine.get(a.lens.part.mesh.name) ?? a.lens.part.mesh, a.look, node[a.lens.on], a.lens.at);
     else this.glass.remove();
-    // the muzzle: its own device, or another in its place
-    const device = part(model('muzzle'), t.points.muzzle_mount);
-    for (const p of device ? device.body : t.tip) this.addClone(p, this.gun, device ? t.points.muzzle_mount : undefined);
-    this.gripR = (t.points.grip_R ?? Vector3.Zero()).clone();
-    this.gripL = (t.points.grip_L ?? new Vector3(0, -0.02, 0.25)).clone();
-    if (loadout?.underbarrel && t.points.under_mount) this.gripL = t.points.under_mount.add(new Vector3(0, -0.06, 0));
-    this.muzzle = device?.points.muzzle ? t.points.muzzle_mount!.add(device.points.muzzle) : (t.points.muzzle ?? new Vector3(0, 0, 0.6)).clone();
-    this.eject = (t.points.eject ?? new Vector3(0.03, 0.03, 0.05)).clone();
+    this.gripR = a.gripR;
+    this.gripL = a.gripL;
+    this.muzzle = a.muzzle;
+    this.eject = a.eject;
     this.flash.position.copyFrom(this.muzzle);
-    const dev = loadout?.muzzle;
-    this.muzzleDevice = dev === 'suppressor' || dev === 'flashhider' || dev === 'comp' ? dev : null;
-    if (this.camoTex) this.setCamo(this.camoTex);
+    this.muzzleDevice = a.device;
     this.setHidden(this.hidden);
   }
 
-  /**
-   * Gunsmith/menu showcase: arms hidden, the weapon floats at `offset` (camera space)
-   * and turns slowly around its own centre.
-   */
-  inspect(dt: number, spin: number, offset: Vector3, tilt = 0.1): void {
-    if (!this.t) return;
-    this.inspecting = true;
-    this.armR.setEnabled(false);
-    this.armL.setEnabled(false);
-    this.flash.setEnabled(false);
-    this.flashT = 0;
-    const q = this.gun.rotationQuaternion!;
-    Quaternion.RotationYawPitchRollToRef(spin, tilt, 0, q);
-    const c = new Vector3(0, this.sight.y * 0.5, this.muzzle.z * 0.42);
-    const rc = c.applyRotationQuaternion(q);
-    this.gun.position.copyFrom(offset.subtract(rc));
-    this.magNode.position.setAll(0);
-    this.boltNode.position.setAll(0);
-    this.fill.position.set(offset.x - 0.6, offset.y + 0.7, offset.z - 0.9);
-    this.fill.range = 6;
-    this.fill.intensity = 3.2;
-    this.fill.diffuse.set(1, 0.92, 0.82);
-    this.throughGlass(0, new Color3(0.8, 0.86, 0.95));
-    void dt;
-  }
-
-  /** How far the muzzle stands out in front (m). */
-  get reach(): number {
-    return this.muzzle.z;
+  /** The untouched copy of a part, for whoever shows weapons besides the player's hands. */
+  pristineOf(p: BakedPart): Mesh {
+    return this.pristine.get(p.mesh.name) ?? p.mesh;
   }
 
   /** What is in the glass: `aim` 0 seen from outside, 1 with the eye behind it. */
@@ -474,15 +404,6 @@ export class Viewmodel {
   }
   private toEye = new Vector3();
   private bore = new Vector3();
-
-  endInspect(): void {
-    if (!this.inspecting) return;
-    this.inspecting = false;
-    this.armR.setEnabled(true);
-    this.armL.setEnabled(true);
-    this.fill.position.set(0.2, 0.3, -0.2);
-    this.fill.range = 3;
-  }
 
   setHidden(h: boolean): void {
     this.hidden = h;
@@ -530,7 +451,6 @@ export class Viewmodel {
     const dt = s.dt;
     const d = this.def;
     if (!d || !this.t) return;
-    this.endInspect();
     this.fill.diffuse.copyFrom(fillColor);
     this.adsNow = s.ads;
     this.fill.intensity = 1.1 + (this.flashT > 0 && this.flashShot ? 3 * this.flashShot.light : 0);

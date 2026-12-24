@@ -45,7 +45,8 @@ download ≤ 3 MB.
 ## 3. Runtime-generated content (client)
 - **Textures** (`engine/textures.ts`, worker `texWorker.ts`): value-noise/fbm painters produce
   albedo + normal/roughness sets for steel, deck, rust, grating, concrete, wood, container
-  paints, water and camos at the quality profile's texture size (256–1024).
+  paints and water at the quality profile's texture size (256–1024). Camos are finished pictures since 0.10.0
+  (`tools/materials/camos.py`).
 - **Map geometry**: built from the map's collision boxes (TypeScript), merged per chunk and
   material; containers and props are instanced from the Blender GLBs.
 - **Audio** (`audio/synth.ts`): every sound is synthesized into AudioBuffers at boot —

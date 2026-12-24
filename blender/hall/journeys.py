@@ -57,7 +57,10 @@ def everything(steps=9):
 
 
 def clearance():
-    """How close every journey comes to anything solid: python blender/hall/journeys.py"""
+    """
+    How close every journey comes to anything solid: python blender/hall/journeys.py
+    Ways of another kind (the ones that were broken off, from tools/look/flights.ts): ... journeys.py ways.json
+    """
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import bpy  # noqa: F401  (brings mathutils along)
@@ -85,6 +88,24 @@ def clearance():
     starts = [b for b, _, _ in names]
     import bisect
     bad = 0
+
+    def near(p):
+        r = tree.find_nearest(Vector(p), 3.)
+        if r[3] is None:
+            return 9., None
+        v = int(fa[r[2]][0])
+        return r[3], tag[v // 4] if v < n * 4 else names[bisect.bisect_right(starts, v) - 1][1:]
+
+    if len(sys.argv) > 1:
+        found = []
+        for name, points in json.load(open(sys.argv[1])):
+            d, what, p = min(((*near(p), p) for p in points), key=lambda x: x[0])
+            found.append((d, name, np.round(p, 1).tolist(), what))
+        found.sort(key=lambda x: x[0])
+        for f in found[:25]:
+            print(f'{f[0]:.2f} m  {f[1]}  {f[2]}  {f[3]}')
+        print(len(found), 'ways, too close:', sum(f[0] < .2 for f in found))
+        return
     for tall in (False, True):
         N = list(VIEWS)
         for i, a in enumerate(N):
@@ -92,11 +113,9 @@ def clearance():
                 worst = (9., 0, None, None)
                 for k in range(0, 61):
                     p = journey(a, b, k / 60, tall)[0]
-                    r = tree.find_nearest(Vector(p), 3.)
-                    if r[3] is not None and r[3] < worst[0]:
-                        v = int(fa[r[2]][0])
-                        what = tag[v // 4] if v < n * 4 else names[bisect.bisect_right(starts, v) - 1][1:]
-                        worst = (r[3], k / 60, np.round(p, 1).tolist(), what)
+                    d, what = near(p)
+                    if d < worst[0]:
+                        worst = (d, k / 60, np.round(p, 1).tolist(), what)
                 close = worst[0] < .3
                 bad += close
                 print(f'{a:>10} -> {b:<10}{"tall" if tall else "wide"}  {worst[0]:.2f} m at {worst[1]:.2f} {worst[2]} {worst[3]}{"   <<<" if close else ""}', flush=True)

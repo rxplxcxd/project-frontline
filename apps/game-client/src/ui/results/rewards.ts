@@ -1,12 +1,12 @@
 import { ATTACHMENTS, climb, COSMETICS, FACTIONS, masteryXpForLevel, MAX_MASTERY, MEDALS, PRIMARY_IDS, WEAPONS, type Cosmetic, type Goal, type Profile, type Reward, type RewardKind } from '@frontline/game-core';
 import { audio } from '../../audio/audio';
 import { saveProfile } from '../../core/store';
-import { camoCss, swatchCss } from '../cosmetics';
+import { camoPicture, swatchCss } from '../cosmetics';
 import { nf } from '../count';
 import { h, setText } from '../dom';
 import { emblem } from '../emblems';
 import { medalEl } from '../hud/medals';
-import { icon, ICONS } from '../icons';
+import { icon } from '../icons';
 import { titleFor, type MatchReport } from './report';
 
 /** How long a line has the stage to itself before the next one comes (ms), by its weight. */
@@ -37,22 +37,12 @@ export function edge(l: HTMLElement): number {
   return rest;
 }
 
-/** The weapon in the colours of a camo. */
-function painted(weapon: string, c: Cosmetic): HTMLElement {
-  const el = h('span', { class: 'rw-camo' });
-  el.style.background = camoCss(c);
-  const url = `url("data:image/svg+xml,${encodeURIComponent((ICONS[`w-${weapon}`] ?? '').replace(/opacity="[\d.]+"/g, ''))}")`;
-  el.style.setProperty('-webkit-mask-image', url);
-  el.style.setProperty('mask-image', url);
-  return el;
-}
-
 /** A picture of what is new. */
 function picture(rw: Pick<Reward, 'kind' | 'weapon' | 'item'>): HTMLElement {
   const c = cosmetic(rw.item);
   if (rw.kind === 'attachment') return icon(`x-${rw.item}`);
   if (rw.kind === 'weapon') return icon(`w-${rw.weapon}`);
-  if (rw.kind === 'camo' && c && rw.weapon) return painted(rw.weapon, c);
+  if (rw.kind === 'camo' && c && rw.weapon) return camoPicture(rw.weapon, c);
   if (c?.kind === 'title') return h('span', { class: 'rw-title' }, c.name.replace(/"/g, ''));
   const el = h('span', { class: 'rw-sw' });
   if (c) el.style.background = swatchCss(c);

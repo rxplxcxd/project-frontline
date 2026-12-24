@@ -19,7 +19,7 @@ import {
 } from '../game/controls';
 import { h, toast } from './dom';
 import { icon } from './icons';
-import { seg, setRow, toggle } from './menu';
+import { seg, setRow, toggle } from './widgets';
 import { LAYOUT_SLOTS, normalizeSlots } from './touchLayout';
 import { openTouchEditor } from './touchEditor';
 

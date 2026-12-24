@@ -6627,8 +6627,9 @@
    },
    "description": "Compact keyboard with a gray rounded case, cream alphanumeric keycaps, dark gray modifier keys, and a single red accent key in the corner. A coiled black cable runs from the back edge, and the layout includes a separate numpad cluster. Good for desk setups, gaming room and office scenes, tech product mockups, or streaming background renders.",
    "genre": "Electronics and gadgets",
-   "status": "integrated",
-   "usedAs": "menu hall (blender/hall)"
+   "status": "rejected",
+   "usedAs": "menu hall (blender/hall)",
+   "reason": "crumpled once reduced to the size a desk in the hall allows; replaced by own models (blender/hall/own.py)"
   },
   {
    "id": "mint:metal-filing-cabinet",
@@ -7297,8 +7298,9 @@
    },
    "description": "A gray office desk phone with a corded handset resting on the left side, a coiled cable, and an angled body holding a small blue-tinted display. The keypad uses rounded buttons with a few smaller function keys below. Fits office and reception desk scenes, call center environments, game props, and workplace product mockups.",
    "genre": "Electronics and gadgets",
-   "status": "integrated",
-   "usedAs": "menu hall (blender/hall)"
+   "status": "rejected",
+   "usedAs": "menu hall (blender/hall)",
+   "reason": "crumpled once reduced to the size a desk in the hall allows; replaced by own models (blender/hall/own.py)"
   },
   {
    "id": "mint:office-water-cooler",

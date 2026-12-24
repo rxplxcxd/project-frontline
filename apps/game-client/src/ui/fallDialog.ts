@@ -2,7 +2,7 @@ import { MAP_LIST } from '@frontline/game-core';
 import { diary } from '../core/diary';
 import { STEPS } from '../core/loading';
 import { h, titleCase, toast } from './dom';
-import { modal } from './menu';
+import { modal } from './widgets';
 
 /** Puts a report about this visit and the last one on the clipboard. */
 export function copyDetails(): void {
@@ -29,6 +29,7 @@ export function fallDialog(host: HTMLElement, lighter: (() => void) | null): voi
     start: `while it was starting${at ? ` ("${at}")` : ''}`,
     loading: `while ${map || 'a map'} was loading${at ? ` ("${at}", after ${secs} s)` : ''}`,
     match: `during a match${map ? ` on ${map}` : ''}`,
+    results: 'while the results were shown',
     menu: 'in the menu',
     left: '',
   }[b.doing];

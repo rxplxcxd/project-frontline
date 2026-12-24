@@ -470,7 +470,7 @@ def ready(g):
             g.lathe('steel', [(.1, 0), (.1, .01)], 12, C['black'])
             g.solid('glow', [(.085 * math.cos(a), .085 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 17)[:-1]], .131, .132, col=(1., .87, .7), back=True)
         g.box('steel', (x - .02, 4.3, 7.3), (x + .02, 4.46, 7.34), col=C['black'])
-        lamp('spot', (x, 4.22, 7.43), (9.2 + (x - 9.2) * .55, .9, 9.9), 190, 4300, 1, angle=46, blend=.7, size=.09)
+        lamp('spot', (x, 4.22, 7.43), (9.2 + (x - 9.2) * .55, .9, 9.9), 64, 4300, 1, angle=50, blend=.8, size=.09)
     for x in (6.6, 11.8):
         lamp('area', (x, 3.6, 13.0), (x, .6, 11.2), 30, 5600, 1, size=(1.6, .08))
         g.box('steel', (x - .82, 3.52, 13.02), (x + .82, 3.6, 13.1), ch=.006, col=C['dark'])
@@ -564,7 +564,7 @@ def operations(g):
             g.lathe('steel', [(.035, .175), (.16, .112), (.23, .026), (.24, 0)], 24, (*lin('#d9a45a'), .6))
             g.lathe('glow', [(0, .05), (.05, .062), (.06, .1)], 16, (1., .78, .5))
             g.tube('rubber', [(0, .27, 0), (0, 6.8, 0)], .006, 6, C['black'])
-        lamp('spot', (-9.6, 2.73, z), (-9.6, 0, z), 26, 3700, 1, angle=118, blend=.5, size=.06)
+        lamp('spot', (-9.6, 2.73, z), (-9.6, 0, z), 9, 3700, 1, angle=118, blend=.5, size=.06)
 
 
 def stores(g):
@@ -584,7 +584,7 @@ def stores(g):
     g.rect('glass', (x1 - .012, .64, z0 + .02), (0, 0, z1 - z0 - .04), (0, .42, 0), (1, 0, 0))
     g.rect('cloth', (x0 + .05, .642, z0 + .05), (x1 - x0 - .1, 0, 0), (0, 0, z1 - z0 - .1), (0, 1, 0), col=lin('#1c1f24'), dens=30)
     g.rect('glow', (x1 - .05, 1.049, z0 + .06), (.02, 0, 0), (0, 0, z1 - z0 - .12), (0, -1, 0), col=(1., .92, .8))
-    lamp('area', (x1 - .06, 1.04, (z0 + z1) / 2), (x0 + .4, .64, (z0 + z1) / 2), 26, 4300, 1, size=(.03, 5.7), along=(1, 0, 0))
+    lamp('area', (x1 - .06, 1.04, (z0 + z1) / 2), (x0 + .4, .64, (z0 + z1) / 2), 8, 4300, 1, size=(.03, 5.7), along=(1, 0, 0))
     # racks along the wall: uprights with holes are too fine to matter, beams in orange
     for zz in (8.0, 10.6, 13.2, 15.8):
         for x in (-14.0, -13.1):
@@ -600,10 +600,11 @@ def stores(g):
         g.box('wood', (-14.02, y + .05, 8.06), (-13.08, y + .075, 15.74), ch=.003, dens=16, uvturn=True)
     SPOTS['shelf'] = [-13.55, (.255, 1.425, 2.575, 3.725), 8.1, 15.7]
     for z in (9.3, 11.9, 14.5):
-        g.box('steel', (-12.62, 4.5, z - .75), (-12.5, 4.56, z + .75), ch=.005, col=C['dark'])
-        g.rect('glow', (-12.6, 4.498, z - .7), (.08, 0, 0), (0, 0, 1.4), (0, -1, 0), col=(1., .92, .8))
-        g.tube('steel', [(-12.56, 4.56, z), (-12.56, 4.9, z), (-14.9, 4.9, z)], .012, 8, C['dark'])
-        lamp('area', (-12.56, 4.47, z), (-13.4, 1.4, z), 30, 4200, 1, size=(.08, 1.4), along=(1, 0, 0))
+        # high enough that the top shelf is not much brighter than the ones below
+        g.box('steel', (-12.42, 5.3, z - .75), (-12.3, 5.36, z + .75), ch=.005, col=C['dark'])
+        g.rect('glow', (-12.4, 5.298, z - .7), (.08, 0, 0), (0, 0, 1.4), (0, -1, 0), col=(1., .92, .8))
+        g.tube('steel', [(-12.36, 5.36, z), (-12.36, 5.7, z), (-14.9, 5.7, z)], .012, 8, C['dark'])
+        lamp('area', (-12.36, 5.27, z), (-13.4, 1.6, z), 44, 4200, 1, size=(.08, 1.4), along=(1, 0, 0))
 
 
 def lockers(g):

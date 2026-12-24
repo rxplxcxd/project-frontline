@@ -9,6 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lobby } from './lobby.mjs';
 import { quietMouse, startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
@@ -96,19 +97,16 @@ try {
     await sleep(500);
   }
   await sleep(600);
-  const logo = await imgs(page, '.logo img');
-  await page.screenshot({ path: join(out, 'brand-02-menu-desktop.jpg'), type: 'jpeg', quality: 85 });
+  // at home the name hangs in the hall itself; everywhere else it is in the corner
+  const L = lobby(page);
+  await L.ready();
+  await page.screenshot({ path: join(out, 'brand-02-menu-desktop.jpg'), type: 'jpeg', quality: 85, timeout: 120000 });
+  await L.go('play');
+  const logo = await imgs(page, '.mn-back img');
   check('menu bar shows the wordmark, undistorted (desktop)', logo.length === 1 && logo[0].ok && logo[0].distortion < 0.02 && logo[0].h >= 28, JSON.stringify(logo));
-  // loading screen: switch map so the deploy card shows
-  // deploying to a map other than the one loaded behind the menu shows the deploy card
-  const other = await page.evaluate(() => {
-    const cur = window.__frontline.stage.map.id;
-    return cur === 'blackwater' ? 'Dead Freight' : 'Blackwater';
-  });
-  await page.click(`.map-chip:has-text("${other}")`);
-  await page.click('.mode-card:has-text("Team Deathmatch")');
+  await L.choose({ mode: 'tdm', map: 'dead_freight' });
   const depWait = page.waitForSelector('.deploying .deploy-mark', { timeout: 60000 }).then(() => imgs(page, '.deploying .deploy-mark')).catch(() => []);
-  await page.click('.play-cta .btn.primary');
+  await L.deploy();
   const dep = await depWait;
   await page.screenshot({ path: join(out, 'brand-03-loading.jpg'), type: 'jpeg', quality: 85 });
   check('loading screen shows the wordmark, undistorted', dep.length === 1 && dep[0].ok && dep[0].distortion < 0.02, JSON.stringify(dep));
@@ -131,10 +129,18 @@ try {
     await sleep(500);
   }
   await sleep(600);
-  const plogo = await imgs(pp, '.logo img');
-  await pp.screenshot({ path: join(out, 'brand-04-menu-phone.jpg'), type: 'jpeg', quality: 85 });
-  const topFits = await pp.evaluate(() => document.querySelector('.menu-top').scrollWidth <= document.querySelector('.menu-top').clientWidth + 1);
-  check('menu bar wordmark on a phone: undistorted, bar does not overflow', plogo.length === 1 && plogo[0].ok && plogo[0].distortion < 0.02 && topFits, JSON.stringify({ plogo, topFits }));
+  // a phone has no room for the name in the bar: there it is the plate that hangs in the hall
+  const PL = lobby(pp, { touch: true });
+  await PL.ready();
+  await pp.screenshot({ path: join(out, 'brand-04-menu-phone.jpg'), type: 'jpeg', quality: 85, timeout: 120000 });
+  const plate = await pp.evaluate(() => {
+    const H = window.__frontline.hall, [x0, y0, x1, y1, z] = H.list3d.spots.plate, V = window.__frontline.stage.renderer.camera.position.constructor;
+    return [[x0, y1], [x1, y0]].map(([x, y]) => { const o = { x: 0, y: 0 }; return H.spot(new V(x, y, z), o) ? [Math.round(o.x), Math.round(o.y)] : null; });
+  });
+  check('the plate with the name hangs in full view on a phone', plate[0] && plate[1] && plate[0][0] >= 0 && plate[1][0] <= 844 && plate[0][1] >= 0 && plate[1][1] <= 390, JSON.stringify(plate));
+  await PL.go('settings');
+  const topFits = await pp.evaluate(() => document.querySelector('.mn-top').scrollWidth <= document.querySelector('.mn-top').clientWidth + 1);
+  check('the bar does not overflow on a phone', topFits);
   await phone.close();
   check('no uncaught page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } catch (e) {

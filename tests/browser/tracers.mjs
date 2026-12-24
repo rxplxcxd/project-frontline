@@ -9,6 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lobby } from './lobby.mjs';
 import { quietMouse, startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
@@ -54,8 +55,7 @@ try {
     await page.click('.modal .btn.primary');
     await sleep(500);
   }
-  await page.click('.mode-card:has-text("Free for All")');
-  await page.click('.play-cta .btn.primary');
+  await lobby(page).play({ mode: 'ffa' });
   await page.waitForFunction(() => window.__frontline.game?.me?.alive, null, { timeout: 240000 });
   await sleep(1500);
   // hold the trigger for 1.2 s of the match (software rendering takes about a second for a tenth of

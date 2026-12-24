@@ -20,6 +20,7 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 
 import bake
+import fonts
 import geo
 import journeys
 import pieces
@@ -312,7 +313,12 @@ def atlas(out, M):
         sat, gain = props.tone(n)
         P = lambda f: os.path.join(props.CACHE, f)
         a = linear(P(m['col']), (s, s)) if m['col'] else np.ones((s, s, 3)) * m['factor'][:3]
-        col[y:y + s, x:x + s] = srgb(toned(a, sat, gain))
+        a = toned(a, sat, gain)
+        cap = props.TABLE[n].get('cap')
+        if cap:
+            # nothing on it may be brighter than this: openings that a scan filled with white
+            a = a * np.minimum(1, cap / np.maximum(a.max(2, keepdims=True), 1e-4))
+        col[y:y + s, x:x + s] = srgb(a)
         h = s // 2
         if m['nor']:
             nor[y // 2:y // 2 + h, x // 2:x // 2 + h] = upright(plain(P(m['nor']), (h, h)))
@@ -442,7 +448,7 @@ if __name__ == '__main__':
         J['air'] = air(work, out, S, M)
     if 'pictures' in what:
         surfaces(out)
-        prints.draw(os.path.join(work, 'prints.png'), os.environ['FONTS'], os.path.join(scene.ROOT, 'apps/game-client/public/assets/maps/blackwater.webp'))
+        prints.draw(os.path.join(work, 'prints.png'), fonts.folder(), os.path.join(scene.ROOT, 'apps/game-client/public/assets/maps/blackwater.webp'))
         save(np.asarray(Image.open(os.path.join(work, 'prints.png')).convert('RGB'), np.float32) / 255, out, 'prints', 90)
         J['where'] = atlas(out, M)
     if 'shape' in what:

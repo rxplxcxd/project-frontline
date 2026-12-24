@@ -46,6 +46,7 @@ export { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 export { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 export { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
 export { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase';
+export { RegisterClass } from '@babylonjs/core/Misc/typeStore';
 export type { MaterialDefines } from '@babylonjs/core/Materials/materialDefines';
 export type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer';
 export { SubMesh } from '@babylonjs/core/Meshes/subMesh';

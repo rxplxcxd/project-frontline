@@ -43,7 +43,7 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
 | R1 | Rewards are never cut off: scrolling list, height by content, hints where it goes on, every device | **Verified** | 0.9.5: `results.mjs` measures every line on 15 screens, up to 59 rewards; before, lines beyond the edge were heard and never seen | – |
-| R2 | One after the other in the given order; the list follows, can be taken over, skipped and read again; no forced waiting | **Verified** | `REWARD_ORDER`, 9 s at most, "Show all", Career → Recent matches; `results.mjs` parts lines, skip, hand | – |
+| R2 | One after the other in the given order; the list follows, can be taken over, skipped and read again; no forced waiting | **Verified** | `REWARD_ORDER`, 9 s at most, "Show all", Profile → Matches; `results.mjs` parts lines, skip, hand | – |
 | R3 | Categories; only big unlocks get a big entrance; counters, bar, level-up, pictures of what is new | **Verified** | `Reward.weight`; pictures of every attachment from its own model | – |
 | R4 | True to the authoritative state: no invented or double rewards, sums that agree, no contradictory next level | **Verified** | ledger in `progression.ts`, booked once by match id; 120 random matches in `results.test.ts`; server's account online in `test:mp` | rewards decided by a server need accounts (stage H) |
 | R5 | Victory: moment, title, mode, map, duration, team result, player and squad on show, light, sound | **Verified** | `moment.ts`, pictures of real matches in `tests/browser/out/results-game-*.jpg` | – |
@@ -54,19 +54,19 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 | R10a | Save the match | **Verified** | the last ten are kept by themselves and can be read again | – |
 | R10b | Report a player | **Blocked** | – | needs accounts and a hosted server |
 | R11 | Desktop, phone upright and sideways, tablet, ultra-wide, safe areas; keyboard, finger, controller | **Awaiting verification** | all emulated in `results.mjs` | the owner's iPhone, a real controller |
-| H1 | One large, dark, realistic logistics hall from CC0 scans, with practical lights, haze, dust, small movements, sound | **Not started** | – | all |
-| H2 | Own menu camera near the ceiling with a very small hover; journeys through the same hall, no cuts | **Not started** | design in MENU_AND_RESULTS.md | all |
-| H3 | Start page with six entries: Play, Operators, Weapons, Shop, Profile, Settings; everything else below them | **Not started** | – | all |
-| H4 | A place of its own for each: operations, operator platform, workbench, shop, lockers, control room | **Not started** | – | all |
-| H5 | Play: groups of modes, only what can be played, map as a later step with cards | **Not started** | – | all |
-| H6 | Operators: platform, inspection, outfits and gear visible on the figure, preview animations | **In progress** | figure with looks and uniforms; since 0.9.5 the hands close around the weapon | the rest |
-| H7 | Weapons: bench, rotate, zoom, attachments, compatibility, changes of the numbers, real models | **In progress** | gunsmith with preview, slots, locks | bench, zoom, details |
-| H8 | Shop: free, credits, premium, owned, locked clearly told apart; nothing misleading | **In progress** | shop for credits only | the place, states, charms that can be seen |
-| H9 | Profile: identity, level, statistics, history, medals, mastery, unlocks, without clutter | **In progress** | Career; old results can be opened | the place, challenges |
-| H10 | Settings with everything they can do today, in the control room | **In progress** | settings work | the place |
-| H11 | Hover, focus, selected, disabled, loading; keyboard, touch, controller everywhere | **In progress** | `focusNav.ts`, used by the results | the menu |
-| H12 | CC0 assets through the whole pipeline, no duplicates, one art direction | **Not started** | – | all |
-| H13 | Performance: hall stays loaded, detail levels, lighter version for weak devices; load time, memory, transitions measured | **Not started** | – | all |
+| H1 | One large, dark, realistic logistics hall from CC0 scans, with practical lights, haze, dust, small movements, sound | **Verified** | 0.10.0: 365 things of 111 kinds, light baked in two layers, haze and dust from the same light, lamps that hum and flicker on, sound of the hall; pictures of all places on seven formats | – |
+| H2 | Own menu camera near the ceiling with a very small hover; journeys through the same hall, no cuts | **Verified** | `journey.ts`; all 42 journeys and 3,528 broken-off ones keep 38 cm from everything; `menu.mjs` part ways measures them picture by picture | – |
+| H3 | Start page with six entries: Play, Operators, Weapons, Shop, Profile, Settings; everything else below them | **Verified** | six signs on the load beam of the crane, nothing else; `menu.mjs` | – |
+| H4 | A place of its own for each: operations, operator platform, workbench, shop, lockers, control room | **Verified** | places in MENU_AND_RESULTS.md, pictures `tests/browser/out/menu-*.jpg` | – |
+| H5 | Play: groups of modes, only what can be played, map as a later step with cards | **Verified** | quick play, large scale, training; the plan of the chosen map lies on the table, its photo hangs behind; `menu.mjs` starts a match from there | competitive, special operations and Battle Royale appear when they can be played |
+| H6 | Operators: platform, inspection, outfits and gear visible on the figure, preview animations | **In progress** | platform, turning, coming up to the face, four stances, outfits of nine sides, own weapon with its camo | headgear, masks, vests chosen one by one; the figure itself is too plain beside the hall (next) |
+| H7 | Weapons: bench, rotate, zoom, attachments, compatibility, changes of the numbers, real models | **In progress** | bench, turning, tilting, coming closer to a part, attachments tried on by pointing, changes of every number, camos on all six weapons, saved at once; `menu.mjs` part guns | finer models of five weapons, visible barrels (next) |
+| H8 | Shop: free, credits, premium, owned, locked clearly told apart; nothing misleading | **Verified** | owned, affordable, too expensive, earned by playing; confirmed before buying; no real money, no random boxes; charms are out until they hang on a weapon; `menu.mjs` part shop | the real weapon with the camo on the counter (next) |
+| H9 | Profile: identity, level, statistics, history, medals, mastery, unlocks, without clutter | **Verified** | five pages; every past match opens with its full reward list; `menu.mjs` part profile | – |
+| H10 | Settings with everything they can do today, in the control room | **Verified** | every old setting is there, plus credits; `menu.mjs` part settings changes and reloads them | – |
+| H11 | Hover, focus, selected, disabled, loading; keyboard, touch, controller everywhere | **Awaiting verification** | `focusNav.ts` for menu and results; a match is started without a mouse by keyboard and by an emulated controller; targets at least 44 px on touch | a real controller, the owner's iPhone |
+| H12 | CC0 assets through the whole pipeline, no duplicates, one art direction | **Verified** | 106 sources, all CC0, every one opened and looked at; own models where none was good enough; `blender/hall/sources.json`, credits in the game | – |
+| H13 | Performance: hall stays loaded, detail levels, lighter version for weak devices; load time, memory, transitions measured | **Awaiting verification** | 10.3 MB on a computer, 6.9 MB on a phone; 26 draw calls; coarse models far away; half pictures and half the rate at rest on phones; a phone gives the hall back before a match | frame rate and load time on real devices |
 
 ### Stage C: weapon handling
 | # | Requirement | Status | Evidence | Open |
@@ -301,7 +301,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | X5 | Weapon and combat polish | 🟡 | recoil springs, hit markers, tracers, casings, flash and smoke, impacts per material | better weapon models | `test:weaponfx`, `test:tracers` | P2 |
 | X6 | Character presentation | 🟡 | operator screen, faction gear | — | — | P2 |
 | X7 | Audio and immersion | 🟡 | see section 9 | — | — | P4 |
-| X8 | Menus and presentation | ✅ | — | — | `test:browser`, `test:brand` | P2 |
+| X8 | Menus and presentation | ✅ | the menu hall, results (stage M) | — | `test:menu`, `test:results`, `test:browser`, `test:brand` | P2 |
 | X9 | Competitive research | ✅ | `COMPETITOR_ANALYSIS.md` | — | — | P2 |
 
 ## 8. Level Design & Combat Flow directive

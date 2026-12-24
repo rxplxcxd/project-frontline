@@ -18,6 +18,9 @@ In-match controls are checked by `npm run test:touch` (Pixel-class emulation, re
 
 ## 2. Menu tap targets, before and after
 
+> The menu these tables speak of was replaced by the menu hall in 0.10.0. Its sizes are measured by `npm run test:menu`
+> (part `phone`: four formats with safe areas, every target tapped where the finger really lands, at least 44 px).
+
 844 × 390, tappable elements under 44 px per screen:
 
 | Screen | Tappable | Under 44 px before | After |

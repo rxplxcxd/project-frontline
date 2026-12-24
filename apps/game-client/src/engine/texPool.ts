@@ -1,5 +1,5 @@
 import type { TexSet } from './textures';
-import { camoTexture, generate } from './textures';
+import { generate } from './textures';
 
 /** Small worker pool for procedural texture generation (falls back to main thread). */
 export class TexPool {
@@ -30,13 +30,13 @@ export class TexPool {
     }
   }
 
-  get(name: string, size: number, camo?: Record<string, string | number>): Promise<TexSet> {
+  get(name: string, size: number): Promise<TexSet> {
     if (!this.started) this.start();
-    if (!this.workers.length) return Promise.resolve(camo ? camoTexture(camo, size) : generate(name, size));
+    if (!this.workers.length) return Promise.resolve(generate(name, size));
     const id = this.seq++;
     return new Promise((res) => {
       this.pending.set(id, res);
-      this.workers[this.next++ % this.workers.length]!.postMessage({ id, name, size, camo });
+      this.workers[this.next++ % this.workers.length]!.postMessage({ id, name, size });
     });
   }
 

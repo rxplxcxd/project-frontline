@@ -233,7 +233,7 @@ export class Renderer {
   }
 
   /** Far plane floor of the loaded map (the island is seen across kilometres; arenas need less). */
-  private minFar = 0;
+  minFar = 0;
   setMinFar(m: number): void {
     this.minFar = m;
     this.camera.maxZ = Math.max(this.quality.viewDistance + 800, m);
@@ -245,7 +245,8 @@ export class Renderer {
    * still too slow at the floor and the profile was auto-picked, it steps the profile down
    * (fewer shadows/lights/particles) instead of blurring the image.
    */
-  govern(dtMs: number, enabled: boolean): void {
+  /** `step`: when sharpness alone does not help, a profile below the chosen one may be taken. */
+  govern(dtMs: number, enabled: boolean, step = true): void {
     if (!enabled) return;
     this.frameTimes.push(dtMs);
     if (this.frameTimes.length < 90) return;
@@ -259,7 +260,7 @@ export class Renderer {
         this.current = Math.max(floor, this.current - Math.max(0.08, (target - floor) * 0.25));
         this.engine.setHardwareScalingLevel(1 / this.current);
         this.slowAtFloor = 0;
-      } else if (this.autoProfile && !this.device.software && ++this.slowAtFloor >= 3) {
+      } else if (step && this.autoProfile && !this.device.software && ++this.slowAtFloor >= 3) {
         const down = this.quality.fallback;
         if (down) this.setQuality(QUALITY[down], true);
         this.slowAtFloor = 0;

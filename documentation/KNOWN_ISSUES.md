@@ -10,9 +10,13 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟠 Many library weapons, optics and a few household props carry small engraved real brand names
   (for example on scopes and silencers). They are part of the CC BY and CC0 originals and still have
   to be painted over.
-- 🟠 All weapons except the KV-7 are still procedural primitive meshes.
+- 🟠 All weapons except the KV-7 are still procedural primitive meshes. On the work bench of the menu it shows most.
+- 🟠 The operator's suit is one plain colour; beside the scanned things of the menu hall it looks like plastic, and
+  Northstar's white one is too bright. Headgear, mask, vest and pack cannot be chosen one by one yet.
 - 🟠 First-person arms are primitive. During a reload the weapon hides the magazine and the hand.
 - 🟡 Long and short barrels change the numbers but not the model.
+- 🟡 Camos of other players are not shown: the server does not pass them on. Charms hang on no weapon yet and are
+  therefore not sold.
 - 🟡 Between Dead Freight's warehouse and the city behind it lies bare gravel (seen from the water tower).
 - 🟠 Meridian Island: facades are flat and nearly windowless from afar, trees are low-poly and clash with
   the new surfaces, the sky is blotchy, hills turn nearly white in the haze.
@@ -35,6 +39,9 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   How much a certain iPhone allows is not published; the owner has to try it. If the page still falls over, the
   next start names the step and offers lighter graphics. (An earlier note here spoke of 3 to 3.9 GB. That was the
   test browser choking on mouse movements, not the game.)
+- 🟠 **The menu hall is not measured on real devices**: loading time, frame rate, warmth of the phone. A phone gets half pictures,
+  coarse models and half the frame rate at rest, and gives the hall back before a match.
+- 🟡 Coming back to the menu on a phone takes a card of a few seconds, because the hall is loaded again.
 - 🟡 The full height of the installed iPhone app is tested with an emulated phone only; whether iOS paints the
   last 59 px has to be seen on a real one.
 - 🟡 WebGPU is not shipped. A hidden `graphicsApi` setting exists; the renderer is WebGL2 only.

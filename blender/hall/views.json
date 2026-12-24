@@ -1,10 +1,10 @@
 {
  "note": "Where the menu camera stands in the hall (game metres and degrees; fov is the horizontal angle). `tall` is for upright phones. `way` is the point a journey bends round on its way to or from the place, `bend` another one for a certain other end.",
  "home": { "at": [0, 7.9, -26], "yaw": 0, "pitch": 6, "fov": 60, "way": [0, 0.4, -17], "bend": { "settings": [0, -1.8, -17] }, "tall": { "at": [0, 7.7, -27.6], "yaw": 0, "pitch": 7, "fov": 40 } },
- "play": { "at": [-5.7, 2.75, -1.0], "yaw": -90, "pitch": 15, "fov": 62, "way": [-1.0, 2.3, -5.5], "tall": { "at": [-5.0, 2.9, -1.0], "yaw": -90, "pitch": 22, "fov": 40 } },
- "operators": { "at": [9.1, 1.6, 4.9], "yaw": 0, "pitch": 1, "fov": 50, "way": [2.2, 1.7, 0.5], "tall": { "at": [9.1, 1.45, 4.3], "yaw": 0, "pitch": 9, "fov": 32 } },
- "weapons": { "at": [9.35, 1.52, -2.2], "yaw": 90, "pitch": 7, "fov": 58, "way": [3.2, 2.0, -5.5], "tall": { "at": [9.05, 1.6, -2.2], "yaw": 90, "pitch": 20, "fov": 40 } },
- "shop": { "at": [-6.6, 1.95, 12.0], "yaw": -90, "pitch": 8, "fov": 66, "way": [-0.8, 2.2, 5.0], "tall": { "at": [-6.2, 2.0, 12.0], "yaw": -90, "pitch": 16, "fov": 40 } },
- "profile": { "at": [-9.0, 1.7, 21.6], "yaw": -42, "pitch": 4, "fov": 66, "way": [-1.6, 2.2, 13.0], "tall": { "at": [-8.4, 1.7, 21.2], "yaw": -36, "pitch": 14, "fov": 42 } },
- "settings": { "at": [10.0, 4.95, 26.6], "yaw": 180, "pitch": 9, "fov": 70, "way": [0.6, 5.0, 32.0], "tall": { "at": [9.75, 4.95, 27.2], "yaw": 180, "pitch": 16, "fov": 44 } }
+ "play": { "at": [-4.9, 2.95, -1.0], "yaw": -90, "pitch": 16, "fov": 62, "way": [-1.0, 2.3, -5.5], "tall": { "at": [-5.0, 2.9, -1.0], "yaw": -90, "pitch": 13, "fov": 46 } },
+ "operators": { "at": [9.1, 1.6, 4.9], "yaw": 0, "pitch": 3.6, "fov": 50, "way": [2.2, 1.7, 0.5], "tall": { "at": [9.1, 1.45, 4.3], "yaw": 0, "pitch": 2.6, "fov": 23 } },
+ "weapons": { "at": [9.35, 1.52, -2.2], "yaw": 90, "pitch": 7, "fov": 58, "way": [3.2, 2.0, -5.5], "tall": { "at": [9.05, 1.6, -2.2], "yaw": 90, "pitch": 12, "fov": 40 } },
+ "shop": { "at": [-6.6, 1.95, 12.0], "yaw": -90, "pitch": 8, "fov": 66, "way": [-0.8, 2.2, 5.0], "tall": { "at": [-6.2, 2.0, 12.0], "yaw": -90, "pitch": 6, "fov": 40 } },
+ "profile": { "at": [-9.0, 1.7, 21.6], "yaw": -42, "pitch": 4, "fov": 66, "way": [-1.6, 2.2, 13.0], "tall": { "at": [-8.4, 1.7, 21.2], "yaw": -36, "pitch": 5, "fov": 42 } },
+ "settings": { "at": [10.0, 4.95, 26.6], "yaw": 180, "pitch": 9, "fov": 70, "way": [0.6, 5.0, 32.0], "bend": { "profile": [0.6, 5.0, 29.6] }, "tall": { "at": [9.75, 4.95, 27.2], "yaw": 180, "pitch": 10, "fov": 44 } }
 }

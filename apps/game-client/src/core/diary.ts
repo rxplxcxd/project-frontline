@@ -4,7 +4,7 @@
  */
 const KEY = 'frontline.diary.v1', LINES = 48;
 
-export type Doing = 'start' | 'menu' | 'loading' | 'match' | 'left';
+export type Doing = 'start' | 'menu' | 'loading' | 'match' | 'results' | 'left';
 
 export interface Visit {
   version: string;

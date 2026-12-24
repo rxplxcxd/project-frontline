@@ -53,7 +53,7 @@ async function open({ phone = false, settings = {}, diary = null, map = 'blackwa
   }, [{ quality: 'mobile-balanced', map, mode: 'tdm', ...settings }, diary, SETTINGS, DIARY]);
   const o = { ctx, page, errors, shot: (n) => page.screenshot({ path: join(out, `loading-${n}.jpg`), type: 'jpeg', quality: 88 }), close: () => ctx.close() };
   o.menu = async () => {
-    await page.waitForFunction(() => window.__frontline && document.querySelector('.menu') && !document.querySelector('.deploying') && !document.querySelector('#boot:not(.hide)'), null, { timeout: 240000 });
+    await page.waitForFunction(() => window.__frontline?.hall?.active && document.querySelector('.menu:not([hidden])') && !document.querySelector('.deploying') && !document.querySelector('#boot:not(.hide)'), null, { timeout: 240000 });
     if (await page.$('.modal input[type=text]')) await page.click('.modal .btn.primary');
   };
   if (wait) {
@@ -65,8 +65,18 @@ async function open({ phone = false, settings = {}, diary = null, map = 'blackwa
 /** What the scene holds, for finding things that are left behind. */
 const holds = (page) => page.evaluate(() => {
   const s = window.__frontline.stage.scene, e = s.getEngine();
-  return { meshes: s.meshes.length, materials: s.materials.length, textures: s.textures.length, inner: e._internalTexturesCache.length, nodes: s.transformNodes.length };
+  const names = [...s.meshes.map((m) => 'mesh ' + m.name), ...s.materials.map((m) => 'material ' + m.name), ...s.textures.map((t) => 'texture ' + (t.name || t.url || '?').split('/').slice(-2).join('/')), ...s.transformNodes.map((n) => 'node ' + n.name)];
+  return { meshes: s.meshes.length, materials: s.materials.length, textures: s.textures.length, inner: e._internalTexturesCache.length, nodes: s.transformNodes.length, names };
 });
+/** What is in the second account and not in the first, by name. */
+const more = (a, b) => {
+  const left = new Map();
+  for (const n of a.names) left.set(n, (left.get(n) ?? 0) + 1);
+  const out = new Map();
+  for (const n of b.names) (left.get(n) ?? 0) > 0 ? left.set(n, left.get(n) - 1) : out.set(n.replace(/\d+/g, '#'), (out.get(n.replace(/\d+/g, '#')) ?? 0) + 1);
+  return [...out].map(([n, k]) => (k > 1 ? `${k} x ${n}` : n));
+};
+const sums = ({ names, ...n }) => JSON.stringify(n);
 /** Starts a match and presses Cancel when the card shows this step (and at least so many of the things counted there). */
 const callOff = (page, map, label, count = 0, later = 0) => page.evaluate(([map, label, count, later]) => new Promise((ok) => {
   const t0 = performance.now(), end = setTimeout(() => (mo.disconnect(), ok({ seen: false, last: document.querySelector('.deploying .what')?.textContent })), 200000);
@@ -89,14 +99,14 @@ const callOff = (page, map, label, count = 0, later = 0) => page.evaluate(([map,
 const state = (page) => page.evaluate(async () => {
   const F = window.__frontline, s = F.stage.scene, n = s.getFrameId();
   for (let i = 0; i < 100 && s.getFrameId() < n + 2; i++) await new Promise((r) => setTimeout(r, 100));
-  return { map: F.stage.map.id, whole: F.stage.whole, game: !!F.game, drawn: s.getFrameId() > n, inert: document.querySelector('.menu').inert, menu: getComputedStyle(document.querySelector('.menu')).display !== 'none', card: !!document.querySelector('.deploying') };
+  return { map: F.stage.standing ?? 'none', whole: !F.stage.standing || F.stage.whole, hall: F.hall.active, game: !!F.game, drawn: s.getFrameId() > n, inert: document.querySelector('.menu').inert, menu: getComputedStyle(document.querySelector('.menu')).display !== 'none', card: !!document.querySelector('.deploying') };
 });
 
 // ------------------------------------------------------------------ called off at every step
 await part('cancel', async () => {
   const o = await open({ phone: true }), { page } = o;
   const steps = [
-    ['Drawing up the map'], ['Clearing the last map'], ['Materials', 8], ['Walls and floors', 0, 500], ['Sky and light', 0, 150], ['Furniture', 4], ['Surfaces and shadows', 30], ['First look around', 1], ['Paths for the bots'],
+    ['Drawing up the map'], ['Materials', 8], ['Walls and floors', 0, 500], ['Sky and light', 0, 150], ['Furniture', 4], ['Surfaces and shadows', 30], ['First look around', 1], ['Paths for the bots'],
   ];
   let first = null;
   for (const [label, count = 0, later = 0] of steps) {
@@ -104,12 +114,19 @@ await part('cancel', async () => {
     if (label === 'Materials') await o.shot('01-back-to-the-menu');
     await o.menu();
     const s = await state(page);
-    check(`called off at "${r.text ?? label}"`, r.seen && s.whole && !s.game && s.drawn && !s.inert && s.menu && !s.card && o.errors.length === was, `${r.after ?? '–'} s, menu on ${s.map}${o.errors.length > was ? `, errors: ${o.errors.slice(was).join(' | ')}` : ''}${r.seen ? '' : `, never seen (last: ${r.last})`}`);
-    // the island stands after the later ones: what is behind the menu then is compared at the end
-    if (s.map === 'blackwater') first ??= await holds(page), (o.last = await holds(page));
+    check(`called off at "${r.text ?? label}"`, r.seen && s.whole && s.hall && !s.game && s.drawn && !s.inert && s.menu && !s.card && o.errors.length === was, `${r.after ?? '–'} s, map kept: ${s.map}${o.errors.length > was ? `, errors: ${o.errors.slice(was).join(' | ')}` : ''}${r.seen ? '' : `, never seen (last: ${r.last})`}`);
+    // on a phone nothing but the hall is there after any of them
+    first = await holds(page);
   }
-  const grown = Object.keys(first).filter((k) => o.last[k] > first[k] * 1.03 + 4);
-  check('nothing is left behind by what was called off', !grown.length, `${JSON.stringify(first)} then ${JSON.stringify(o.last)}`);
+  // the first way through leaves what every match needs (materials, smoke, debris); a second one must leave nothing
+  for (const [label, count = 0, later = 0] of steps.slice(-2)) {
+    await callOff(page, 'meridian_island', label, count, later);
+    await o.menu();
+  }
+  o.last = await holds(page);
+  if (process.env.NAMES) console.log(more(first, o.last).join('\n'));
+  const grown = Object.keys(first).filter((k) => k !== 'names' && o.last[k] > first[k] * 1.03 + 4);
+  check('nothing is left behind by what was called off', !grown.length, `${sums(first)} then ${sums(o.last)}`);
 
   // the way through, with pictures of the card
   void page.evaluate(() => window.__frontline.startMatch({ mode: 'tdm', difficulty: 'regular', bots: 3, mixed: false, map: 'blackwater' }));
@@ -133,7 +150,7 @@ await part('escape', async () => {
   await page.keyboard.press('Escape');
   await o.menu();
   const s = await state(page);
-  check('Escape calls the wait off', s.whole && !s.game && s.drawn && s.menu, JSON.stringify(s));
+  check('Escape calls the wait off', s.whole && s.hall && !s.game && s.drawn && s.menu, JSON.stringify(s));
   // the same through the mouse: browsers take it back with Escape and never tell the page about the key
   void page.evaluate(() => window.__frontline.startMatch({ mode: 'tdm', difficulty: 'regular', bots: 3, mixed: false, map: 'dead_freight' }));
   await page.waitForFunction(() => /of/.test(document.querySelector('.deploying .what')?.textContent ?? ''), null, { timeout: 120000 });
@@ -141,6 +158,15 @@ await part('escape', async () => {
   await page.evaluate(() => document.exitPointerLock());
   await o.menu();
   check('giving the mouse back calls it off as well', !(await state(page)).game);
+  // a computer keeps the last map: called off just when it is taken down for the next one
+  void page.evaluate(() => window.__frontline.startMatch({ mode: 'tdm', difficulty: 'regular', bots: 3, mixed: false, map: 'blackwater' }));
+  await page.waitForFunction(() => window.__frontline.game?.me, null, { timeout: 240000 });
+  await page.evaluate(() => void window.__frontline.leaveMatch());
+  await o.menu();
+  const kept = await state(page), c = await callOff(page, 'dead_freight', 'Clearing the last map');
+  await o.menu();
+  const after = await state(page);
+  check('called off while the last map is taken down', kept.map === 'blackwater' && c.seen && after.whole && after.hall && !after.game && after.drawn && !after.inert && after.menu, `${kept.map} stood, then ${after.map}`);
   check('no errors on the page (Escape)', !o.errors.length, o.errors.join(' | '));
   await o.close();
 });
@@ -166,7 +192,7 @@ await part('line', async () => {
   await page.click('.deploying .ways .btn:not(.primary)');
   await o.menu();
   const back = await state(page).catch((e) => ({ error: e.message }));
-  check('back to the menu, with the map that was there before', back.menu && back.whole && back.drawn, JSON.stringify(back));
+  check('back in the hall', back.menu && back.hall && back.drawn, JSON.stringify(back));
   o.dead = true;
   void page.evaluate(() => window.__frontline.startMatch({ mode: 'tdm', difficulty: 'regular', bots: 3, mixed: false, map: 'dead_freight' }));
   await page.waitForSelector('.deploying.failed', { timeout: 200000 });
@@ -193,7 +219,7 @@ await part('start', async () => {
   dead = false;
   await page.click('.boot-ways .btn.primary');
   await o.menu();
-  const told = await page.evaluate(() => ({ dialog: document.querySelector('.modal')?.textContent ?? '', map: window.__frontline.stage.map.id }));
+  const told = await page.evaluate(() => ({ dialog: document.querySelector('.modal')?.textContent ?? '', hall: window.__frontline.hall.active }));
   check('the next try gets to the menu, without talk of a crash', !/closed by your device/.test(told.dialog), JSON.stringify(told));
   await o.close();
 });
@@ -202,9 +228,9 @@ await part('start', async () => {
 const fallen = (doing, step, falls = 0) => ({ version: 'x', at: Date.now() - 60000, device: 'test', quality: 'mobile-high', doing, map: 'meridian_island', step, lines: [[0, 'start'], [20, `${doing} meridian_island`], [31.4, step]], seen: true, falls, fell: falls ? Date.now() - 90000 : undefined, restarts: [], took: {} });
 await part('fall', async () => {
   const o = await open({ phone: true, settings: { quality: 'mobile-high', map: 'meridian_island' }, diary: fallen('loading', 'Furniture') }), { page } = o;
-  const s = await page.evaluate(() => ({ text: document.querySelector('.modal')?.textContent ?? '', map: window.__frontline.stage.map.id }));
+  const s = await page.evaluate(() => ({ text: document.querySelector('.modal')?.textContent ?? '', map: window.__frontline.stage.standing ?? 'none' }));
   check('after a fall the game says where it happened', /closed by your device/.test(s.text) && /Meridian Island was loading \("Furniture", after 11 s\)/.test(s.text), s.text);
-  check('and starts with a small map', s.map !== 'meridian_island', s.map);
+  check('and starts with the hall alone', s.map === 'none', s.map);
   await o.shot('07-after-a-fall');
   await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 60000 }), page.click('.modal .btn.primary')]);
   await o.menu();

@@ -1,4 +1,4 @@
-# Current State — 2026-12-23
+# Current State — 2026-12-24
 
 **Playable:** https://rxplxcxd.github.io/project-frontline/ (GitHub Pages, deployed on every
 push to `main`). Offline vs bots works fully in the browser; online needs a running server.
@@ -8,7 +8,7 @@ push to `main`). Offline vs bots works fully in the browser; online needs a runn
 |---|---|
 | Boot & PWA | WebGL2 check, installable PWA (manifest, icons, versioned service worker) that fills the whole display; loading card with plan, briefing, real progress, cancel, plain messages, "Try again", help after a crash, restart after lost graphics |
 | Memory | the island as a phone: about 1.0 GB at the worst moment, 0.7 GB while playing, 230 MB of textures (budgets in TECHNICAL_ARCHITECTURE.md section 7) |
-| Menu | 3D lobby scene; Play (featured operation, modes, difficulty, bot count, mixed difficulty, online dialog), Gunsmith (weapons, stats, mastery, attachments with locks, camos, live 3D inspect), Operators (9 factions, lore, looks I–III, reputation), Challenges, Armory (credit shop, cosmetics only), Career (stats, medals, history), Settings (gameplay, controls, graphics, audio, accessibility, data) |
+| Menu | one dark logistics hall the camera travels through (MENU_AND_RESULTS.md part 3). Home: logo and six signs under the crane. Play (modes in groups, map with photo and plan, opponents, online dialog), Operators (nine sides, lore, outfits I–III, reputation, stances), Weapons (work bench: weapon in the light, numbers, attachments tried on, camos, field kits), Shop (camos, cards, titles for credits), Profile (level, challenges, progress, medals, past matches), Settings (gameplay, controls, graphics, HUD, audio, accessibility, data, credits). Mouse, keys, controller, finger |
 | Maps | Blackwater (container freighter, 4 weather variants), Dead Freight (rail yard in a harbour, with cranes, halls and a city behind its fence), **Meridian Island** (7.8 km² Battle Royale island with furnished interiors: free roam offline, no BR rules yet — see MERIDIAN_ISLAND_MAP_BIBLE.md) |
 | Match | arena maps: TDM, FFA, Kill Confirmed, Domination, Bot Training; 6 weapons, 13 attachments; FPP/TPP; movement incl. slide, mantle and prone; melee; bots in 5 difficulties; medals, streaks, bounty, second wind; radio chatter; death screen; scoreboard; pause |
 | Results | moment of victory or defeat, every reward line by line, statistics, scoreboard, weapons, challenges, what comes next, play again; last ten matches kept (MENU_AND_RESULTS.md) |
@@ -23,7 +23,7 @@ push to `main`). Offline vs bots works fully in the browser; online needs a runn
 | Controls | touch (two independent fire buttons, Smart Aim-on-Fire, five editable layouts, presets for 2 to 5 fingers, layout editor with test mode), keyboard & mouse and controller rebinding with matching prompts, laptop touchpad profile — see CONTROLS.md |
 | Aiming | every weapon with every sight and muzzle device gives a free, centred view of the target (checked by a test over all combinations, three screen formats, three fields of view); lit marks along the line of fire in four colours; sniper scope with ranging marks |
 | Characters | skinned 65-bone operator, prone pose and crawl, melee strike, clip blending at real movement speed, aim twist, two-hand IK on every weapon, Havok ragdoll on the same skeleton |
-| Tests | 280 unit, 24 multiplayer, 91 results, 28 browser smoke, 51 touch, 16 controls, 14 online, 11 audio, 20 island, 19 camera, 7 tracer, 7 weapon effect, 7 full screen, 29 picture, 29 loading, 11 brand checks; a walk through every place of both arenas with four pictures each (see TEST_REPORT.md) |
+| Tests | 288 unit, 24 multiplayer, 136 menu, 91 results, 28 browser smoke, 52 touch, 16 controls, 14 online, 11 audio, 20 island, 19 camera, 7 tracer, 7 weapon effect, 7 full screen, 29 picture, 29 loading, 12 brand checks; a walk through every place of both arenas with four pictures each (see TEST_REPORT.md) |
 | CI/CD | GitHub Actions: typecheck → unit → multiplayer → build → Pages |
 
 ## What does not exist yet

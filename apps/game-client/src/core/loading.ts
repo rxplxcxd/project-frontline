@@ -5,6 +5,7 @@ import { breath } from './pace';
 export const STEPS = {
   engine: 'Starting the graphics',
   models: 'Weapons and characters',
+  hall: 'The hall',
   connect: 'Finding a match',
   plan: 'Drawing up the map',
   clear: 'Clearing the last map',
@@ -20,9 +21,11 @@ export const STEPS = {
 } as const;
 export type StepId = keyof typeof STEPS;
 
-/** The start of the game, a match on another map, and one on the map that stands. */
+/** The start of the game, the way back to the menu's hall, the first match, one on another map, and one on the map that stands. */
 export const WAYS = {
-  start: ['engine', 'models', 'materials', 'walls', 'sky', 'effects', 'shaders'],
+  start: ['engine', 'models', 'hall', 'shaders'],
+  hall: ['clear', 'hall', 'shaders'],
+  first: ['plan', 'materials', 'walls', 'sky', 'effects', 'furniture', 'shaders', 'look', 'paths'],
   other: ['plan', 'clear', 'materials', 'walls', 'sky', 'furniture', 'shaders', 'look', 'paths'],
   same: ['plan', 'sky', 'furniture', 'shaders', 'look', 'paths'],
 } satisfies Record<string, StepId[]>;
@@ -163,7 +166,7 @@ export class Loading {
 }
 
 /** Seconds on a phone of the middle range, before anything was measured on this one. */
-const GUESS: Record<StepId, number> = { engine: 0.5, models: 3, connect: 0.8, plan: 1, clear: 0.2, materials: 3, walls: 1.5, sky: 2, effects: 1, furniture: 5, shaders: 4, look: 1.5, paths: 0.4, join: 0.4 };
+const GUESS: Record<StepId, number> = { engine: 0.5, models: 3, hall: 3, connect: 0.8, plan: 1, clear: 0.2, materials: 3, walls: 1.5, sky: 2, effects: 1, furniture: 5, shaders: 4, look: 1.5, paths: 0.4, join: 0.4 };
 
 /** Seconds without any sign of life until the player is told, and until the wait counts as failed. */
 const HINT = 12, GIVE_UP = 90;

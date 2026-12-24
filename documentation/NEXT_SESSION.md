@@ -8,8 +8,9 @@
    "Development phases", the maps in [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ## Next in line
-1. **Stage M2, the menu hall** (directive of 2026-12-23, design in [MENU_AND_RESULTS.md](MENU_AND_RESULTS.md) part 3): CC0 assets
-   only, light baked, camera journeys, six entries, `ui/focusNav.ts` for the whole menu. The results (M1) are published as 0.9.5.
+1. **Stage M3, what the hall shows up**: finer models of VX-9, M-12, SR-3, LR-50 and P9 (all mount points stay where they are, or the
+   sights test fails; materials named `wpn_body` or `wpn_accent` take camos), models for the two barrels, a better operator with
+   headgear, mask, vest and pack chosen one by one, the chosen camo on the real weapon in the shop. The hall (M2) is published as 0.10.0.
 2. **Stage B** is published (0.9.3 full screen, 0.9.4 island and loading). If the owner's phone still falls over on the
    island: the crash message names the step; more can be saved at the drawing targets (150 MB at full resolution),
    the collision world (built twice, 4 MB each) and the break plan (16 MB).
@@ -20,7 +21,7 @@ Needs the owner: whether the island loads and stays on the iPhone, whether the b
 app is gone (close the app and open it again after the update), frame rate and touch layout on real phones.
 
 ## Gotchas
-- After any run of `tools/materials`, `tools/sky`, `tools/light`, `tools/fx/bullets.py` or
+- After any run of `tools/materials`, `tools/sky`, `tools/light`, `tools/fx/bullets.py`, `blender/hall` or
   `tools/audio/bank.py`: `node tools/visual-manifest.mjs`, after other changed assets
   `node tools/manifest-sync.mjs`. Otherwise `assets.test.ts` fails.
 - After any change to a map: `node tools/look/cards.mjs <map>` (menu picture) and, if something solid of the island
@@ -31,6 +32,10 @@ app is gone (close the app and open it again after the update), frame rate and t
   `npx tsx tools/light/export.ts <map>` and a new bake are due (LIGHT_AND_MATERIALS.md).
 - Pictures of any place, weather and quality: `node tools/look/shots.mjs`; of something breaking:
   `node tools/look/break.mjs`; of every place of a map: `node tools/look/walk.mjs`.
+- Pictures of the menu, step by step: `node tools/look/menu.mjs`; browser tests walk through it with `tests/browser/lobby.mjs`
+  (signs hover, so Playwright's own `click` may wait forever on them).
+- `camera.getTransformationMatrix()` belongs to the picture that was drawn last. Whoever places something on the glass
+  calls `getViewMatrix(true)` and `getProjectionMatrix(true)` first.
 - HUD and results pictures without starting a match: `node tools/hud/lab.mjs` (`scene=end`, `scene=moment`); effects: `node tools/fx/lab.mjs`.
 - No endless CSS animation on hidden elements: it keeps the browser redrawing (cost 25 % of the frames).
 - Browser tests with time limits (controls, tracers, camera) fail when they share the machine. In software

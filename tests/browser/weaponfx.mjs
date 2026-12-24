@@ -10,6 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lobby } from './lobby.mjs';
 import { quietMouse, startPreview } from './preview.mjs';
 
 const require = createRequire(import.meta.url);
@@ -70,7 +71,8 @@ async function fireAndFreeze(ads) {
     inp.poll = () => ({ ...orig(), adsHeld: ads });
     window.__fxRestore = () => (inp.poll = orig);
     let smoke = 0;
-    for (let i = 0; i < 12; i++) {
+    // a picture can take a second here
+    for (const until = performance.now() + 8000; !smoke && performance.now() < until; ) {
       smoke = Math.max(smoke, window.__frontline.stage.effects.stats().smoke);
       await new Promise((r) => setTimeout(r, 75));
     }
@@ -96,8 +98,7 @@ try {
     await page.click('.modal .btn.primary');
     await sleep(600);
   }
-  await page.click('.mode-card:has-text("Free for All")');
-  await page.click('.play-cta .btn.primary');
+  await lobby(page).play({ mode: 'ffa' });
   await page.waitForFunction(() => window.__frontline.game?.me?.alive, null, { timeout: 240000 });
   await sleep(2500);
   // look along open ground at a wall a few metres away so the flash has a background

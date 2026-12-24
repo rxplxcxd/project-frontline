@@ -3,12 +3,12 @@
  * pictures by tools/fx/lab.mjs). Time is stepped by hand, so a picture shows exactly t seconds.
  */
 import { Loading, WAYS } from '../core/loading';
-import { WEAPONS, type GearId, type Smoke } from '@frontline/game-core';
+import { getMap, WEAPONS, type GearId, type Smoke } from '@frontline/game-core';
 import '../styles.css';
 import { defaultSettings } from '../core/store';
 import { Vector3 } from '../engine/babylon';
 import { CharacterRig } from '../engine/characters';
-import { Stage } from '../engine/stage';
+import { defaultVariant, Stage } from '../engine/stage';
 import type { HoldState } from '../engine/viewmodel';
 
 const q = new URLSearchParams(location.search);
@@ -108,8 +108,9 @@ async function shot(s: Shot): Promise<void> {
 }
 
 async function boot(): Promise<void> {
-  await stage.boot(document.getElementById('render') as HTMLCanvasElement, st, import.meta.env.BASE_URL, new Loading(WAYS.start, (s) => (document.title = s.label)), { map: q.get('map') ?? 'blackwater' });
-  if (q.get('variant')) stage.setVariant(q.get('variant') as never);
+  await stage.boot(document.getElementById('render') as HTMLCanvasElement, st, import.meta.env.BASE_URL, new Loading(WAYS.start, (s) => (document.title = s.label)));
+  const map = q.get('map') ?? 'blackwater';
+  await stage.prepare(map, (q.get('variant') ?? defaultVariant(getMap(map))) as never, null, new Loading(WAYS.first, (s) => (document.title = s.label)));
   render(3);
   (window as unknown as { __fx: unknown }).__fx = { stage, shot, render };
 }

@@ -1,4 +1,4 @@
-# Test Report — 2026-12-23 (earlier runs from 2026-12-18 below)
+# Test Report — 2026-12-24 (earlier runs from 2026-12-18 below)
 
 Environment: Linux container, 4 vCPU, 15 GB RAM, **no GPU**; Node 22.23, npm 10.9;
 Chromium (Playwright 1.63) with SwiftShader software WebGL2. All results below come from
@@ -17,6 +17,41 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
+
+## Run of 2026-12-24 (0.10.0: the menu is a hall)
+Browser tests on production builds of that day. After the long run only the menu's own code and one model of the hall
+changed (turning by keyboard, the colour of a crate); the menu, touch, weaponfx, online, loading and results were run
+again on that build. The last change is one style rule, the place of a hint; after it the phone part of the menu and the
+results were run once more.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 288 / 288 in 27 files (new: `journey.test.ts`: all 42 journeys between the seven places, their speed, their turning and what happens when one changes one's mind on the way; `camos.test.ts`), 24 / 24 |
+| `npm run test:menu` (new) | ✅ 136 / 136: mouse 13, journeys 11, gunsmith 18, operators 7, shop 5, profile 8, settings 12, keyboard 7, controller 7, phone 42 (held sideways, upright, a small one, a tablet upright), into a match and back 6 |
+| smoke, touch, controls, camera | ✅ 28 / 28, 52 / 52, 16 / 16, 19 / 19 |
+| tracers, weaponfx, brand, island | ✅ 7 / 7, 7 / 7, 12 / 12, 20 / 20 |
+| online, audio, viewport, pictures | ✅ 14 / 14, 11 / 11, 7 / 7, 29 / 29 |
+| results | ✅ 91 / 91 |
+| loading | ✅ all seven parts. The check for things left behind now compares two equal rounds of calling off: 671 meshes, 207 materials, 92 textures, 121 nodes before and after. It used to compare with a first round in which the things every match shares had not been built yet |
+
+What the tests found on the way, all fixed: signs drawn one picture late and therefore beside their boards after a
+match, a back button that could not be pressed, a jolt when changing one's mind in flight, six journeys closer than a
+hand to a window post, camos that showed on one weapon of six, paint far too bright, a hint lying on a label.
+
+Two checks had to be changed because they judged the machine and not the game: online now gives each of its two players
+a browser of their own (in one, both halls pushed each other's shaders out of the software renderer and neither moved),
+and waits for a living player before counting shots.
+
+Memory with the graphics an iPhone gets (`node tools/look/memory.mjs blackwater --quality mobile-high`):
+
+| | Process | Textures | Graphics memory, highest value |
+|---|---|---|---|
+| In the hall after the start | 327 MB (498 MB while loading) | 77 MB | 125 MB |
+| In a match on Blackwater | 435 MB (697 MB while loading) | 123 MB | 182 MB |
+| Back in the hall | 441 MB | 164 MB | 240 MB |
+
+Not measured: a real iPhone, a real controller, the frame rate and the loading time of the hall on a graphics card; the
+stall finder on Blackwater and on the island.
 
 ## Run of 2026-12-23 (0.9.5: results that show everything)
 Browser tests on the build that was published, one after the other, each alone on the machine.

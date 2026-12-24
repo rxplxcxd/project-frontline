@@ -1,7 +1,7 @@
 {
   "name": "project-frontline",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.10.0",
   "description": "PROJECT: FRONTLINE — browser-based modern competitive FPS (Babylon.js + Havok + Colyseus)",
   "type": "module",
   "workspaces": [
@@ -30,6 +30,7 @@
     "test:viewport": "node tests/browser/viewport.mjs",
     "test:pictures": "node tests/browser/pictures.mjs",
     "test:results": "node tests/browser/results.mjs",
+    "test:menu": "node tests/browser/menu.mjs",
     "test:loading": "node tests/browser/loading.mjs"
   },
   "devDependencies": {

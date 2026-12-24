@@ -28,6 +28,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 
 function source(src) {
   const [from, id] = src.split(':');
+  if (from === 'own') return join(CACHE, 'own__hall', id + '.glb'); // blender/hall/own.py
   const dir = from === 'ph' ? join(CACHE, 'lib/polyhaven', id) : join(CACHE, 'mint__' + id);
   const f = readdirSync(dir).find((n) => /\.(gltf|glb)$/.test(n));
   return join(dir, f);

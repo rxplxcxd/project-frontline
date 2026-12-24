@@ -14,6 +14,7 @@ import {
   type Scene,
 } from './babylon';
 import { loadModel } from './models';
+import { paintable } from './paint';
 import { limitLights } from './lightLimit';
 import { IRONS } from './sightLine';
 import { loadSkinned, type SkinnedSource } from './skinning';
@@ -256,6 +257,7 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
       if (m instanceof PBRMaterial) {
         m.usePhysicalLightFalloff = false;
         limitLights(m, 4);
+        paintable(m);
         const k = matName(m);
         const prev = materials.get(k);
         if (!prev) materials.set(k, m);

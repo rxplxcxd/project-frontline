@@ -13,6 +13,7 @@ import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lobby } from './lobby.mjs';
 import { quietMouse, startPreview } from './preview.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -371,7 +372,7 @@ await part('game', async () => {
   });
   const menu = async () => {
     await page.goto(url, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => window.__frontline?.menuScene && document.querySelector('.menu') && !document.querySelector('#boot:not(.hide)'), null, { timeout: 240000 });
+    await page.waitForFunction(() => window.__frontline?.hall?.resting && document.querySelector('.menu') && !document.querySelector('#boot:not(.hide)'), null, { timeout: 240000 });
   };
   const alive = () => page.waitForFunction(() => window.__frontline.game?.me?.alive, null, { timeout: 300000 });
   /** Fights a little and lets the clock run out. */
@@ -405,7 +406,7 @@ await part('game', async () => {
     await fight('win', 9);
     await there('.results', 120000);
     await page.waitForFunction(() => document.querySelectorAll('.rw-l').length > 2, null, { timeout: 60000 });
-    const w = await page.evaluate(() => { const F = window.__frontline, S = F.menuScene, cam = F.stage.renderer.camera; const r = S.rigs.map(({ rig, at }) => ({ gun: rig.weapon?.id, at: at.side ?? 0 })); return { rigs: r, after: S.afterMatch, game: !!F.game, hud: getComputedStyle(document.querySelector('.hud') ?? document.body).display, touch: getComputedStyle(document.querySelector('.touch')).display, cam: [cam.position.x, cam.position.y, cam.position.z].every(Number.isFinite) }; });
+    const w = await page.evaluate(() => { const F = window.__frontline, S = F.ending, cam = F.stage.renderer.camera; const r = S.rigs.map(({ rig, at }) => ({ gun: rig.weapon?.id, at: at.side ?? 0 })); return { rigs: r, after: S.active, game: !!F.game, hud: getComputedStyle(document.querySelector('.hud') ?? document.body).display, touch: getComputedStyle(document.querySelector('.touch')).display, cam: [cam.position.x, cam.position.y, cam.position.z].every(Number.isFinite) }; });
     check('game: after a victory the player stands there with the two best of the squad, armed', w.after && w.rigs.length === 3 && w.rigs.every((r) => r.gun) && w.cam, JSON.stringify(w.rigs));
     check('game: nothing of the match is left on the screen', !w.game && w.touch === 'none', `touch ${w.touch}`);
     await page.screenshot({ path: path.join(out, 'results-game-win.jpg'), type: 'jpeg', quality: 88, timeout: 90000 });
@@ -419,25 +420,27 @@ await part('game', async () => {
     await fight('loss', 3);
     await there('.moment.lost', 120000);
     await there('.results', 120000);
-    const l = await page.evaluate(() => ({ out: document.querySelector('.results').dataset.out, rigs: window.__frontline.menuScene.rigs.length }));
+    const l = await page.evaluate(() => ({ out: document.querySelector('.results').dataset.out, rigs: window.__frontline.ending.rigs.length }));
     const k4 = await kept();
     check('game: a defeat looks different and still brings what was earned', l.out === 'lost' && l.rigs === 1 && k4.outcome === 'loss' && k4.xp - k3.xp === k4.gained && k4.gained > 0 && k4.wins === k3.wins && k4.matches === k3.matches + 1, `+${k4.gained} XP`);
     await page.screenshot({ path: path.join(out, 'results-game-loss.jpg'), type: 'jpeg', quality: 88, timeout: 90000 });
     await push('.r-foot .btn', 'Main menu');
-    await page.waitForFunction(() => !document.querySelector('.results') && document.querySelector('.menu') && !document.querySelector('.menu').inert, null, { timeout: 60000 });
-    const m = await page.evaluate(() => ({ after: window.__frontline.menuScene.afterMatch, active: window.__frontline.menuScene.active, left: document.querySelectorAll('.moment, .results, .deploying').length, cls: document.getElementById('render')?.className ?? '' }));
-    check('game: "Main menu" leads to a clean menu', !m.after && m.active && !m.left && !/mo-/.test(m.cls), JSON.stringify(m));
+    const L = lobby(page, { touch: true });
+    await L.ready();
+    const m = await page.evaluate(() => ({ after: window.__frontline.ending.active, active: window.__frontline.hall.active, left: document.querySelectorAll('.moment, .results, .deploying').length, cls: document.getElementById('render')?.className ?? '' }));
+    check('game: "Main menu" leads back into the hall', !m.after && m.active && !m.left && !/mo-/.test(m.cls), JSON.stringify(m));
 
     // read again, from the career
-    await push('.menu-nav button', 'Career');
-    await there('.hist-row.open', 30000);
-    const rows = await page.evaluate(() => document.querySelectorAll('.hist-row.open').length);
-    await page.evaluate(() => document.querySelector('.hist-row.open').click());
-    await there('.review .results', 30000);
+    await L.go('profile');
+    await L.tab('history');
+    await there('button.mn-hist', 30000);
+    const rows = await page.evaluate(() => document.querySelectorAll('button.mn-hist').length);
+    await L.press('button.mn-hist');
+    await there('.mn-review .results', 30000);
     const v = await page.evaluate(() => ({ out: document.querySelector('.results').dataset.out, lines: document.querySelectorAll('.rw-l').length, all: JSON.parse(localStorage.getItem('frontline.matches.v1'))[0].progress.rewards.length, equip: document.querySelectorAll('.rw-new .btn').length, foot: [...document.querySelectorAll('.r-foot .btn')].map((b) => [...b.childNodes].filter((c) => !c.classList?.contains('ngs')).map((c) => c.textContent).join('').trim()).join() }));
     check('game: a past match can be read again with all it brought', rows === 3 && v.out === 'lost' && v.lines === v.all && !v.equip && v.foot === 'Close', JSON.stringify({ rows, ...v }));
     await push('.r-foot .btn', 'Close');
-    await page.waitForFunction(() => !document.querySelector('.review'), null, { timeout: 30000 });
+    await page.waitForFunction(() => !document.querySelector('.mn-review'), null, { timeout: 30000 });
     const k5 = await kept();
     check('game: reading it changes nothing on the books', k5.xp === k4.xp && k5.credits === k4.credits && k5.booked === k4.booked && k5.reports === 3);
     check('game: no errors on the page', !errors.length, errors.slice(0, 2).join('; '));

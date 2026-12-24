@@ -6,19 +6,22 @@ import { Cancelled, guard, Loading, STEPS, WAYS, type LoadState, type StepId } f
 import { leaving, startOver } from './core/revive';
 import { lessMotion, loadProfile, loadSettings, saveSettings, type Settings } from './core/store';
 import { watchView } from './core/viewport';
-import { autoQuality, detectDevice, QUALITY } from './engine/quality';
+import { autoQuality, QUALITY } from './engine/quality';
+import type { StationId } from './engine/hall/hall';
 import { Stage } from './engine/stage';
 import { credit } from './game/credit';
 import { Game, weatherFor, type MatchSummary } from './game/game';
 import { Input } from './game/input';
-import { MenuScene } from './game/menuScene';
+import { HallScene } from './game/hall/scene';
 import { prepareNav } from './game/navLoader';
+import { ResultScene } from './game/resultScene';
 import { LocalSession, type Session } from './game/session';
 import { h, toast, titleCase } from './ui/dom';
 import { applyHudPrefs } from './ui/hud/prefs';
 import { copyDetails, fallDialog } from './ui/fallDialog';
 import { LoadingScreen, plainly } from './ui/loadingScreen';
-import { Menu, type PlayRequest } from './ui/menu';
+import { Menu, type PlayRequest } from './ui/menu/menu';
+import { lookOf, shownFaction } from './ui/menu/operators';
 import { PauseMenu } from './ui/pause';
 import { RenderOverlay } from './ui/renderOverlay';
 import { navDevice } from './ui/focusNav';
@@ -28,7 +31,8 @@ import { ResultsScreen } from './ui/results/screen';
 
 /**
  * Boot + app state machine: BOOT → MENU ⇄ MATCH → RESULTS → MENU or the next MATCH.
- * One Babylon scene lives for the whole session; menus are DOM on top of it.
+ * One Babylon scene lives for the whole session; menus are DOM on top of it. The menu takes place in a hall
+ * of its own (game/hall), the results on the map that was played (game/resultScene.ts).
  */
 const canvas = document.getElementById('render') as HTMLCanvasElement;
 const ui = document.getElementById('ui') as HTMLElement;
@@ -40,7 +44,8 @@ const settings: Settings = loadSettings();
 let profile: Profile = loadProfile();
 const stage = new Stage();
 let input: Input;
-let menuScene: MenuScene;
+let hall: HallScene;
+let ending: ResultScene;
 let menu: Menu | null = null;
 let game: Game | null = null;
 let pause: PauseMenu | null = null;
@@ -90,31 +95,64 @@ function noStart(err: unknown): void {
 window.addEventListener('error', (e) => fail(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => fail(e.reason));
 
-/**
- * The map behind the menu. A phone starts with a small one, and so does every device that did not
- * get through the last time: the island alone needs more memory than all the rest.
- */
-function firstMap(): string {
-  const id = availableMapId(settings.map, true), careful = detectDevice().mobile || diary.fell || !!diary.before?.restart;
-  return careful ? availableMapId(id) : id;
+/** The map that is chosen in the menu, and the music that goes with its operation. */
+const chosen = (): string => availableMapId(settings.map, true);
+const menuMusic = (): void => audio.setMusic('menu', FACTIONS[selectScenario(chosen(), settings.mode).teamFactions[0]] ?? null);
+
+/** Weapon, operator and plan as the player left them. */
+function dressHall(): void {
+  const p = profile;
+  hall.bench?.set(p.primary, p.loadouts[p.primary], p.camos[p.primary]);
+  hall.ready?.set(shownFaction(p, settings.map, settings.mode), lookOf(p, shownFaction(p, settings.map, settings.mode)), p.primary, p.camos[p.primary]);
+  hall.plan(chosen(), settings.mode);
 }
 
-const menuWeather = (map: string) => weatherFor(selectScenario(map, settings.mode).operation, map);
+/** Puts the player into the hall: everything in it is there, with its shaders, before it is seen. */
+async function intoHall(l: Loading, first: boolean, at: StationId = 'home'): Promise<void> {
+  await stage.raiseHall(l);
+  await l.until(hall.enter(first, at));
+  dressHall();
+  await l.step('shaders');
+  for (const end = performance.now() + 20000; !hall.built; await new Promise((ok) => setTimeout(ok, 24))) {
+    l.done(...hall.count);
+    if (performance.now() < end) continue;
+    // one surface that never gets ready must not keep anybody out
+    console.warn('[hall] not every shader was ready in time');
+    break;
+  }
+}
+
+/** The hall is heard: far-off work, a hum, the harbour outside. */
+function hallSound(): void {
+  if (!hall.active) return;
+  audio.occlusionTest = null;
+  audio.startAmbience(0, 0, true, 'hall');
+  menuMusic();
+}
 
 /** The names of the steps go into the diary: should the device close the game, the next start knows where. */
 const entered = (s: StepId): void => diary.step(STEPS[s]);
 
 async function boot(): Promise<void> {
   if (!document.createElement('canvas').getContext('webgl2')) throw new Error('WebGL2 is not available.');
-  const map = firstMap(), start = new Loading(WAYS.start, progress, diary.last('start'), entered);
+  const start = new Loading(WAYS.start, progress, diary.last('start'), entered);
   // twice in a row the start itself was too much: this time with less
   const easy = diary.falls > 1 && diary.before?.doing === 'start';
   diary.about({ version: `${__VERSION__} ${__COMMIT__}` });
-  diary.doing('start', map);
+  diary.doing('start', 'hall');
   const hint = document.getElementById('boot-hint'), stop = guard(start, (t) => hint && (hint.textContent = t));
   try {
-    // in the weather the menu shows it in: another sky right after the first would cost the time twice
-    await stage.boot(canvas, settings, import.meta.env.BASE_URL, start, { map, variant: menuWeather(map), easy });
+    await stage.boot(canvas, settings, import.meta.env.BASE_URL, start, { easy });
+    hall = new HallScene(stage);
+    hall.calm = lessMotion(settings);
+    hall.sound = (what, at) => {
+      if (what === 'relay') {
+        audio.world.crash('metal', at, 0.3, 'bits');
+        audio.play3d('clank', at, { vol: 0.16, ref: 9 });
+      } else audio.world.crash('wire', at, 0.5);
+    };
+    ending = new ResultScene(stage);
+    await intoHall(start, true);
   } finally {
     stop();
   }
@@ -160,8 +198,6 @@ async function boot(): Promise<void> {
       renderOverlay?.setEnabled(!renderOverlay.on);
     }
   });
-  menuScene = new MenuScene(stage);
-  menuScene.enter(profile, settings.mode);
   openMenu();
 
   // audio needs a user gesture
@@ -170,7 +206,7 @@ async function boot(): Promise<void> {
       .unlock()
       .then(() => {
         audio.applySettings(settings);
-        if (!game) audio.setMusic('menu', FACTIONS[selectScenario(stage.map.id, settings.mode).teamFactions[0]] ?? null);
+        if (!game) hallSound();
       })
       .catch((e: unknown) => {
         document.documentElement.dataset.audio = 'failed';
@@ -190,16 +226,27 @@ async function boot(): Promise<void> {
     if (game?.session.ended) keepScore();
   });
 
-  const engine = stage.renderer.engine;
+  const engine = stage.renderer.engine, thrifty = stage.renderer.quality.family === 'mobile';
+  let odd = false;
   engine.runRenderLoop(() => {
     if (still || game?.still) return;
     const dtMs = engine.getDeltaTime();
     const dt = Math.min(0.1, dtMs / 1000);
+    // a phone rests while somebody reads: every second picture is enough for a camera that only hovers
+    if (hall.active && hall.resting && thrifty && (odd = !odd)) return;
     try {
       if (game) game.frame(dt);
-      else menuScene.update(dt);
+      else if (ending.active) ending.update(dt);
+      else {
+        hall.update();
+        menu?.frame();
+        const cam = stage.renderer.camera;
+        audio.setListener(cam.position, cam.getForwardRay(1).direction, 'hall', false);
+        audio.world.update();
+      }
       stage.scene.render();
-      stage.renderer.govern(dtMs, true);
+      // the hall is no measure for a match: it may only cost sharpness, not the graphics that were chosen
+      stage.renderer.govern(dtMs, true, !hall.active);
       renderOverlay?.frame(dtMs);
     } catch (e) {
       engine.stopRenderLoop();
@@ -211,28 +258,35 @@ async function boot(): Promise<void> {
   booted = true;
   bootEl.classList.add('hide');
   setTimeout(() => bootEl.remove(), 800);
-  diary.doing('menu', map);
+  diary.doing('menu', 'hall');
   if (diary.fell) fallDialog(ui, lighter());
   else if (diary.before?.restart?.startsWith('graphics')) toast('The game had to start again. What you earned in the match was saved.', '', 6000);
   if (easy) toast('Started with lighter graphics, because the last two starts did not get through.', '', 6000);
-  // the map behind the menu is the one most likely played next
-  void prepareNav(map);
+  // what every match needs comes in while the player looks around, and the map that was played last is the one most likely played next
+  setTimeout(() => {
+    if (starting || game) return;
+    stage.ahead();
+    if (!thrifty || !isLargeMap(chosen())) void prepareNav(chosen());
+  }, 1500);
   // tools and tests see the match from the moment the player does
-  (window as unknown as { __frontline: unknown }).__frontline = { stage, get game() { return card ? null : game; }, get profile() { return profile; }, get menuScene() { return menuScene; }, settings, startMatch, leaveMatch, audio };
+  (window as unknown as { __frontline: unknown }).__frontline = { stage, get game() { return card ? null : game; }, get profile() { return profile; }, get menu() { return menu; }, hall, ending, settings, startMatch, leaveMatch, audio };
 }
 
-function openMenu(): void {
+function openMenu(at: StationId = 'home'): void {
   if (!menu) {
-    menu = new Menu(ui, stage, menuScene, profile, settings, {
+    menu = new Menu(ui, stage, hall, profile, settings, {
       play: (r) => void startMatch(r),
       settingsChanged: onSettings,
       profileReplaced: (p) => {
         profile = p;
         menu?.setProfile(p);
-        menuScene.enter(profile, settings.mode);
+        dressHall();
       },
     });
-  } else menu.unhide();
+  } else {
+    menu.setProfile(profile);
+    menu.unhide(at);
+  }
 }
 
 async function startMatch(r: PlayRequest): Promise<void> {
@@ -268,7 +322,7 @@ async function enterMatch(r: PlayRequest): Promise<void> {
   closeResults();
   // while the click that started it still counts: browsers give the mouse away only then
   if (!input.touchActive) input.requestLock();
-  const home = stage.map.id;
+  const at = menu?.at ?? 'home';
   let answer: (again: boolean) => void = () => {}, session: Session | null = null;
   const c = (card = new LoadingScreen(ui, { cancel: () => load?.cancel(), again: () => answer(true), menu: () => answer(false) }));
   if (menu) menu.el.inert = true;
@@ -277,19 +331,18 @@ async function enterMatch(r: PlayRequest): Promise<void> {
       session = await (r.online ? join(r, r.online) : local(r));
     } catch (e) {
       if (leaving) return;
-      if (e instanceof Cancelled) return backToMenu(home);
+      if (e instanceof Cancelled) return toHall(at);
       console.warn('no match:', e);
       diary.note(`failed: ${e instanceof Error ? e.message : String(e)}`);
       input.exitLock();
       c.fail(r.online ? 'Could not join' : 'Could not start the match', plainly(e));
-      if (!(await new Promise<boolean>((ok) => (answer = ok)))) return backToMenu(home);
+      if (!(await new Promise<boolean>((ok) => (answer = ok)))) return toHall(at);
       if (!input.touchActive) input.requestLock();
     }
   }
   c.closing();
   menu?.hide();
   if (menu) menu.el.inert = false;
-  menuScene.leave();
   game = new Game(stage, session, settings, profile, input, ui);
   raiseCard();
   diary.doing('match', session.map.id);
@@ -319,7 +372,7 @@ async function enterMatch(r: PlayRequest): Promise<void> {
 
 /** The card's next wait: the steps to a map, and further ones around them. */
 function wait(mapId: string, before: StepId[] = [], after: StepId[] = [], cancel = true): Loading {
-  const same = stage.stands(mapId), l = (load = new Loading([...before, ...(same ? WAYS.same : WAYS.other), ...after], card!.show, diary.last(mapId + (same ? '+' : '')), entered));
+  const same = stage.stands(mapId), l = (load = new Loading([...before, ...(same ? WAYS.same : stage.placed ? WAYS.other : WAYS.first), ...after], card!.show, diary.last(mapId + (same ? '+' : '')), entered));
   diary.doing('loading', mapId);
   card!.begin(l, cancel);
   return l;
@@ -329,8 +382,13 @@ function wait(mapId: string, before: StepId[] = [], after: StepId[] = [], cancel
 async function deploy(mapId: string, operation: OperationDef | undefined, at: { x: number; y: number; z: number }, l: Loading): Promise<void> {
   const same = stage.stands(mapId);
   still = true;
-  // its studio lights would ask for other shaders than the match does
-  menuScene.leave();
+  // their light would ask for other shaders than the match does
+  hall.leave();
+  ending.leave();
+  audio.stopAmbience();
+  stage.makeRoom();
+  // what the weapons wear is on its way before they are drawn
+  for (const w of [profile.primary, profile.secondary]) stage.camo(profile.camos[w]);
   await stage.prepare(mapId, weatherFor(operation, mapId), at, l);
   diary.timed(mapId + (same ? '+' : ''), l.took);
 }
@@ -414,27 +472,37 @@ async function join(r: PlayRequest, url: string): Promise<Session> {
   return s;
 }
 
-/** The match did not come about. If the map behind the menu is gone already, one has to come back first. */
-async function backToMenu(home: string): Promise<void> {
+/**
+ * Back to the main menu, after a match or when one did not come about. A computer keeps the hall and is
+ * there at once; a phone has given its room to the match and gets it back behind a card.
+ */
+async function toHall(at: StationId = 'home'): Promise<void> {
   input.exitLock();
-  if (!stage.whole) {
-    const map = availableMapId(home);
-    card!.title('Back to the menu', titleCase(MAP_LIST.find((m) => m.id === map)?.name ?? ''));
+  ending.leave();
+  if (!hall.active) {
+    still = true;
+    if (!stage.hall && !card) card = new LoadingScreen(ui, { cancel: () => {}, again: () => {}, menu: () => {} });
+    card?.title('Back to the hall', '');
+    const l = (load = new Loading(WAYS.hall, card?.show, diary.last('hall'), entered));
+    diary.doing('loading', 'hall');
+    card?.begin(l, false);
     try {
-      await stage.prepare(map, menuWeather(map), null, wait(map, [], [], false));
+      await intoHall(l, false, at);
+      l.finish();
+      diary.timed('hall', l.took);
     } catch (e) {
       startOver(`no way back: ${e instanceof Error ? e.message : String(e)}`, 'The menu did not come back', plainly(e));
       return;
     }
-  }
+  } else hall.go(at);
   still = false;
   load = null;
   card?.lift(false);
   card = null;
   if (menu) menu.el.inert = false;
-  if (!menuScene.active || menuScene.afterMatch) menuScene.enter(profile, settings.mode);
-  openMenu();
-  diary.doing('menu', stage.map.id);
+  openMenu(at);
+  hallSound();
+  diary.doing('menu', 'hall');
 }
 
 /** The match stands: its first two pictures (the weapon in the hand, the HUD) are still drawn behind the card, then it goes. */
@@ -460,14 +528,12 @@ function teardownGame(): void {
   input.setTouchVisible(false);
   stage.viewmodel.setHidden(true);
   stage.resetFx();
-  diary.doing('menu', stage.map.id);
+  audio.stopAmbience();
 }
 
 function leaveMatch(): void {
   teardownGame();
-  menuScene.enter(profile, settings.mode);
-  audio.setMusic('menu', FACTIONS[selectScenario(stage.map.id, settings.mode).teamFactions[0]] ?? null);
-  openMenu();
+  void toHall();
 }
 
 /** On the books and in the drawer; null if it was there already. */
@@ -497,20 +563,17 @@ function endTraining(): void {
 
 function showResults(report: MatchReport): void {
   teardownGame();
-  menuScene.enter(profile, settings.mode, report);
+  ending.enter(report, profile.camos);
+  diary.doing('results', stage.map.id);
   const r = lastRequest;
   results = new ResultsScreen(ui, report, profile, {
     again: r ? () => void startMatch(r) : undefined,
     back: () => {
       closeResults();
-      menuScene.enter(profile, settings.mode);
-      audio.setMusic('menu', FACTIONS[selectScenario(stage.map.id, settings.mode).teamFactions[0]] ?? null);
-      openMenu();
-      menu?.setProfile(profile);
+      void toHall();
     },
     what: !r ? '' : r.online ? 'Next match on this server' : `${MODES[r.mode as ModeId]?.name ?? report.mode.name}, ${titleCase(MAP_LIST.find((m) => m.id === r.map)?.name ?? report.map.name)}`,
-    stand: (s) => menuScene.place(s),
-    wear: () => menu?.setProfile(profile),
+    stand: (s) => ending.place(s),
   }, { reduced: lessMotion(settings) });
   moment?.();
   moment = null;
@@ -535,7 +598,8 @@ function onSettings(s: Settings, k: keyof Settings): void {
     case 'quality': {
       const id = s.quality === 'auto' ? autoQuality(stage.renderer.device) : s.quality;
       stage.renderer.setQuality(QUALITY[id], s.quality === 'auto');
-      toast('Quality updated — shadows and texture detail apply fully after a reload.');
+      hall.settle();
+      toast('Graphics changed. Shadows and textures follow after a restart.');
       break;
     }
     case 'renderScale':
@@ -545,7 +609,8 @@ function onSettings(s: Settings, k: keyof Settings): void {
       renderOverlay?.setEnabled(s.showFps);
       break;
     case 'mode':
-      menuScene.enter(profile, s.mode);
+    case 'map':
+      if (hall.active) menuMusic();
       break;
     case 'touchLayout':
     case 'touchLayouts':
@@ -569,6 +634,7 @@ function onSettings(s: Settings, k: keyof Settings): void {
 function applyBodySettings(s: Settings): void {
   document.body.classList.toggle('cb', s.colorblind);
   document.body.classList.toggle('reduce-motion', s.reduceMotion);
+  if (hall) hall.calm = lessMotion(s);
   if (game) game.applyHudSettings();
   else applyHudPrefs(s);
 }

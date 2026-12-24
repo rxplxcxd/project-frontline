@@ -414,7 +414,7 @@ export class AudioEngine {
   }
 
   // ------------------------------------------------------------------ ambience
-  startAmbience(rain: number, wind: number, indoorHum: boolean, env: 'sea' | 'land' | 'island' = 'sea', dawn = false): void {
+  startAmbience(rain: number, wind: number, indoorHum: boolean, env: 'sea' | 'land' | 'island' | 'hall' = 'sea', dawn = false): void {
     if (!this.ctx || !this.ready) return;
     this.stopAmbience();
     // distant one-shots: ship creaks and the foghorn at sea, horns, couplers and birds in the yard
@@ -423,7 +423,10 @@ export class AudioEngine {
       ? [['trainhorn', 35, 70, 0.32], ['clank', 10, 26, 0.3], ...(dawn ? [['birds', 6, 16, 0.22] as [string, number, number, number]] : [])]
       : env === 'island'
         ? [['birds', 5, 14, 0.24], ['foghorn', 70, 140, 0.12]]
-        : [['creak', 12, 28, 0.22], ['foghorn', 45, 90, 0.25]];
+        // the menu's hall: somebody works at the far end, and the harbour is outside
+        : env === 'hall'
+          ? [['clank', 16, 46, 0.1], ['creak', 24, 70, 0.08], ['foghorn', 80, 170, 0.06]]
+          : [['creak', 12, 28, 0.22], ['foghorn', 45, 90, 0.25]];
     for (const [key, min, max, vol] of events) {
       const fire = () => {
         this.ambTimers.delete(t);
@@ -452,10 +455,10 @@ export class AudioEngine {
       this.loops.set(key, { src, gain: g });
     };
     loop('rain', rain * 0.55);
-    loop('wind', 0.12 + wind * 0.25);
+    loop('wind', env === 'hall' ? 0.05 : 0.12 + wind * 0.25);
     if (env === 'land') loop('yard', 0.3);
-    else loop('sea', env === 'island' ? 0.22 : 0.35);
-    if (indoorHum) loop('hum', 0.05, this.sfx);
+    else if (env !== 'hall') loop('sea', env === 'island' ? 0.22 : 0.35);
+    if (indoorHum) loop('hum', env === 'hall' ? 0.09 : 0.05, this.sfx);
   }
 
   setHum(v: number): void {
