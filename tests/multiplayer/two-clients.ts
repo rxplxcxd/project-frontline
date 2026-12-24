@@ -106,8 +106,10 @@ async function theEnd(): Promise<void> {
 
     // the next match on the same server is another one
     const seeds = () => la.welcomes[la.welcomes.length - 1]?.w.seed;
-    for (let i = 0; i < 300 && (seeds() === undefined || seeds() === a.welcome.seed); i++) await sleep(50);
-    check('a new match follows on the same server', seeds() !== undefined && seeds() !== a.welcome.seed && !a.roster?.ended, `${((Date.now() - ended) / 1000).toFixed(1)} s after the end`);
+    // the server says it in two messages, one right after the other: the new welcome and the new list of players
+    const fresh = () => seeds() !== undefined && seeds() !== a.welcome.seed && !!a.roster && !a.roster.ended;
+    for (let i = 0; i < 300 && !fresh(); i++) await sleep(50);
+    check('a new match follows on the same server', fresh(), `${((Date.now() - ended) / 1000).toFixed(1)} s after the end`);
     await a.room.leave(true);
     await b.room.leave(true);
   } finally {
