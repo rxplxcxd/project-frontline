@@ -2,6 +2,25 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.14.0 — Out of breath, under fire, in the cold (2026-12-24)
+
+- **The body counts.** Who sprints for long is out of breath; who is shot at, hit or stands close to a blast is shaken; who stays in
+  the cold for minutes gets stiff hands. Each has its own cause and its own pace, and all three do the same small thing: the aimed sights
+  wander a little more. Nobody runs slower or hits less hard. A few seconds of rest, quiet, a warm room, an energy drink or
+  painkillers put it right. Opponents are subject to the same.
+- **One hears and sees it.** Breath in the rhythm of the sights, the heart under heavy fire, breath in the cold air, also of others
+  nearby, and three small signs above the health bar.
+- **Every place has a temperature.** Weather, wind, rain, a roof over one's head and a warm room decide how cold it gets.
+- **Under heavy fire a magazine can miss its well**: seldom, never with calm hands, never twice within 40 seconds. It costs half a second; one
+  sees it, hears it, the ring turns orange. Another press of the reload button drives it home sooner, on a phone the button
+  lights up. The weapon is always loaded in the end. Settings → Gameplay → "Reload fumbles" switches it off against bots, a server has its own word.
+- **A new reload.** The weapon comes up in front of the chest and turns its well to the hand, so that one sees the magazine leave and
+  arrive. With the aim button held one looks past it, and the sights return when it is loaded.
+- Fixed: loading while aiming filled the picture with the back of the weapon.
+- Fixed: a shotgun whose loading was cut short fired before it was back up.
+- Fixed: reload sounds ran by the clock and not by the hands; an interrupted reload went on clicking.
+- Fixed: after a match with very many rewards a slow device took longer than ten seconds to show them all.
+
 ## 0.13.0 — Weight in the hands (2026-12-24)
 
 - **Every weapon has a weight.** Mass, length, balance and stock decide how it follows a turn, how it swings when one starts, stops,

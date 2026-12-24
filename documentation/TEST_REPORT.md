@@ -18,6 +18,38 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-24, sixth (0.14.0: out of breath, under fire, in the cold)
+The whole run on the build before the last. It found two faults, a list of rewards that took too long on a slow machine and two breaths
+that began with a tenth of a second of silence. Both were put right; the tests they concern, the start of the game and the pictures of the
+acceptance test were then repeated on the build that was published. The audio test itself was put right as well: it threw its grenade at the
+nearest walls, and by two of the 41 starting points of Dead Freight these are thick ones that hold, as they should.
+
+**The body in the sights, measured in the running game** (`npm run test:handling`, now with a part for strain). Again every shot is held against
+the picture the player saw when pulling the trigger.
+
+| Check | Result |
+|---|---|
+| Everything of 0.13.0 again: eight weapons and sights, all movements, telescope, over the shoulder, controller, phone, very fast turns | ✅ at most 0.026° off at 30, 0.006° at 60, 0.002° at 120 pictures a second; ≤ 0.029° while sliding, jumping and landing |
+| KV-7 with red dot, SR-3, LR-50 and P9, each rested, spent, under fire, frozen and all of it at once | ✅ every shot at most 0.006° beside the sights, the eye on their line |
+| How far the aimed sights wander (rested / spent / under fire / frozen / all of it, average distance) | ✅ KV-7 0.09 / 0.15 / 0.17 / 0.12 / 0.27°, SR-3 0.11 / 0.18 / 0.20 / 0.14 / 0.32°, LR-50 0.16 / 0.23 / 0.27 / 0.19 / 0.38°, P9 0.16 / 0.20 / 0.20 / 0.18 / 0.27°; the same at 30, 60 and 120 pictures a second |
+| Twelve seconds of sprinting, then as long a rest | ✅ breath 0.82 of the scale, then 0.04; 14 breaths a minute, then 28 |
+| A magazine that slips | ✅ costs 0.48 to 0.50 s at every frame rate, 0.27 to 0.32 s with a second press (keyboard, controller), 0.25 to 0.28 s with a second tap; the weapon is loaded in the end |
+| Reloading with the aim held | ✅ no shot before the sights are up again |
+| On the screen itself, desktop and phone: distance between the mark one aims with and the hit | ✅ 0.0 to 0.2 pixels, standing and moving; while moving the mark itself stood 4 to 10 pixels off the middle |
+| Together | ✅ 94 / 94 |
+
+| Check | Result |
+|---|---|
+| touch, controls, tracers, camera, online | ✅ 52 / 52, 16 / 16, 7 / 7, 19 / 19, 14 / 14 |
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 390 / 390 in 33 files, 25 / 25 |
+| Shots and magazines here and on the server, over a line with 0 to 200 ms delay and 0 to 80 ms jitter, at 30 to 60 pictures a second (part of `npm test`) | ✅ the same in all 28 combinations |
+| smoke, results, brand, weaponfx, island | ✅ 28 / 28, 91 / 91, 12 / 12, 7 / 7, 20 / 20 |
+| pictures, audio, viewport | ✅ 29 / 29, 11 / 11, 7 / 7 |
+| loading | ✅ 30 / 30 (its part "the game does not start" in a run of its own: beside the other tests and a picture bake it ran into its time limit) |
+| menu | ✅ 140 / 140 |
+
+Not measured: a real iPhone, a real controller (both imitated), frame rates on real graphics hardware.
+
 ## Run of 2026-12-24, fifth (0.13.0: weight in the hands)
 All on the build that was published, except the first line of the second table: that ran on the build before it, which differs in
 one style rule of the armoury.

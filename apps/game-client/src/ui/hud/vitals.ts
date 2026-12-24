@@ -2,6 +2,13 @@ import { MEDS, PLATE, type PlayerState } from '@frontline/game-core';
 import { h, setText } from '../dom';
 import { icon } from '../icons';
 
+/** What a body tells of itself: from how much on it is shown, below how much it goes again, its sign and its word. */
+const SIGNS = [
+  { of: 'effort', on: 0.6, off: 0.42, icon: 'b-breath', word: 'Winded' },
+  { of: 'stress', on: 0.42, off: 0.28, icon: 'b-heart', word: 'Shaken' },
+  { of: 'cold', on: 0.3, off: 0.22, icon: 'b-cold', word: 'Cold' },
+] as const;
+
 /** Health bar with loss trail and healing preview, armour segments, and the states that matter now. */
 export class Vitals {
   readonly el: HTMLElement;
@@ -17,6 +24,7 @@ export class Vitals {
   private lagHp = 100;
   private lagWait = 0;
   private noteKey = '';
+  private readonly signs = SIGNS.map(() => false);
 
   constructor() {
     this.num = h('span', { class: 'hpn' }, '100');
@@ -61,7 +69,9 @@ export class Vitals {
     this.plates.forEach((p, i) => (p.style.transform = `scaleX(${Math.max(0, Math.min(1, (armor - i * PLATE.armor) / PLATE.armor)).toFixed(2)})`));
     const boost = g && g.boostUntil > time ? Math.ceil(g.boostUntil - time) : 0;
     const streak = me?.stats.streak ?? 0;
-    const key = `${boost}|${me?.secondWind ? 1 : 0}|${me?.bounty ? 1 : 0}|${streak}`;
+    const body = me?.alive ? me.body : null;
+    SIGNS.forEach((s, i) => (this.signs[i] = !!body && body[s.of] > (this.signs[i] ? s.off : s.on)));
+    const key = `${boost}|${me?.secondWind ? 1 : 0}|${me?.bounty ? 1 : 0}|${streak}|${this.signs}`;
     if (key !== this.noteKey) {
       this.noteKey = key;
       const n: HTMLElement[] = [];
@@ -69,6 +79,7 @@ export class Vitals {
       if (me?.secondWind) n.push(h('span', { class: 'note gold' }, h('span', { class: 'lg' }, 'SECOND WIND'), h('b', {}, '2× XP')));
       else if (me?.bounty) n.push(h('span', { class: 'note hot' }, 'BOUNTY', h('b', {}, String(streak))));
       else if (streak >= 2) n.push(h('span', { class: 'note' }, 'STREAK', h('b', {}, String(streak))));
+      SIGNS.forEach((s, i) => this.signs[i] && n.push(h('span', { class: `note body ${s.of}` }, icon(s.icon), h('span', { class: 'lg' }, s.word))));
       this.notes.replaceChildren(...n);
     }
   }

@@ -15,6 +15,8 @@ export interface ModeDef {
   maxPlayers: number;
   defaultBots: number;
   xpMult: number;
+  /** How often reloads go wrong under heavy pressure, as a share of the usual (left out: 1). 0 where every round counts. */
+  slips?: number;
   /** Ranked playlists lock perspective to first person. */
   perspective: 'fpp' | 'any';
   icon: string;

@@ -29,6 +29,9 @@
 /* time left before it works again: a sweep that opens like a shutter */
 .touch .tbtn.cooling::after { content: ''; position: absolute; inset: 1.5px; border-radius: 50%; background: conic-gradient(rgba(6, 9, 12, .62) calc(var(--cd, 0) * 360deg), transparent 0); pointer-events: none; }
 .touch .tbtn.cooling > .ico { opacity: .55; }
+/* a press would help right now */
+.touch .tbtn.now { opacity: 1; --ring: linear-gradient(160deg, #ffb27c, var(--h-accent) 60%); background: radial-gradient(circle at 50% 34%, rgba(255, 138, 58, .5), rgba(74, 34, 10, .7) 78%); transform: scale(1.08); }
+.touch .tbtn.now > .ico { opacity: 1; } .touch .tbtn.now::after { display: none; }
 
 /* fire: larger, brighter, and its ring counts the magazine (gap on the slant of the logo) */
 .tbtn.fire { background: radial-gradient(circle at 50% 32%, rgba(84, 92, 100, .5), rgba(14, 18, 23, .58) 74%); }

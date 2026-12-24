@@ -448,6 +448,11 @@ export class Input {
     el.classList.toggle('cooling', v !== '0');
   }
 
+  /** Lights up a button that would help right now. */
+  setNow(id: string, on: boolean): void {
+    this.btnEls.get(id)?.classList.toggle('now', on);
+  }
+
   /** Builds the on-screen touch layout from the active layout slot. */
   buildTouch(root: HTMLElement): void {
     this.touchBuilt = true;

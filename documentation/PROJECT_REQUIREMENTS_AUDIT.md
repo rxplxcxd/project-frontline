@@ -45,7 +45,7 @@ and what depends on what stands in [ROADMAP.md](ROADMAP.md); maps in [MAP_PRODUC
 |---|---|---|---|---|
 | CG1 | Everything so far secured, nothing thrown away, a point to come back to | **Verified** | version 0.12.0 and the Christmas work (models with checked hashes, scripts, pictures, notes) are commits on `main` | – |
 | CG2 | Tasks sorted by what a complete game needs, P0 to P3, dependencies, running work marked, nothing dropped | **Verified** | ROADMAP.md with the table "Where the earlier stages went" | – |
-| CG3 | Weapons with characters of their own, convincing handling | **In progress** | rows C1 to C4 | K2, K3 |
+| CG3 | Weapons with characters of their own, convincing handling | **In progress** | rows C1 to C5 | hands, reloads and strikes: K4 to K7 |
 | CG4 | Bots: cover, flanks, working together, believable | **In progress** | five difficulties, gear, navigation | K10 |
 | CG5 | Hits, damage and rules one can rely on | **In progress** | tests of zones, sights, lag compensation | K9: every weapon against its numbers |
 | CG6 | Classic multiplayer with working matches | **In progress** | five modes, authoritative server, 24 checks | hosted server (V22), K16, V28 |
@@ -106,10 +106,10 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 ### Stage C: weapon handling
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| C1 | Cold: hands tremble slowly more, depending on temperature, time, clothing, inside or outside, weather; recovers in warmth | **Not started** | – | all |
-| C2 | Stress: from fire, hits, near misses, explosions, long fights, low health; fades in safety; apart from exhaustion | **Not started** | – | all |
-| C3 | Under real stress a reload can go wrong for about half a second: rare, visible, audible, fair, configurable, off in competitive play | **Not started** | – | all |
-| C4 | One model of weapon handling for mass, camera, movement, inertia, cold, stress, recoil, breath, aiming, condition | **In progress** | `engine/handling.ts`: mass, balance, turning, movement, steps, landing, breath, recoil, aiming in one place; WEAPON_HANDLING.md | exhaustion, stress and cold are inputs that stay at 0 until C1 and C2 |
+| C1 | Cold: hands tremble slowly more, depending on temperature, time, clothing, inside or outside, weather; recovers in warmth | **Verified** | `body.ts`: air per weather and room, wind, rain, roof, warm places; two thirds in 110 s, gone in half a minute; `body.test.ts`, `npm run test:handling` part `strain`, pictures of breath in the cold | clothes do not count on purpose: whom one plays is a matter of looks and must not aim better. Hard frost comes with Cold Storage (V7) |
+| C2 | Stress: from fire, hits, near misses, explosions, long fights, low health; fades in safety; apart from exhaustion | **Verified** | `body.ts` with effort and stress as two states of their own pace; `body.test.ts`, `strain` in the running game (KV-7 0.09° rested, 0.17° under fire), sign, heartbeat, breath | – |
+| C3 | Under real stress a reload can go wrong for about half a second: rare, visible, audible, fair, configurable, off in competitive play | **Verified** | `slipChance`, `fumble`, `reloadPhase`: only over 0.6 stress, at most once in 40 s; 0.48 to 0.50 s at 30, 60 and 120 pictures a second, a second press saves half; the same on both ends of a line with 180 ms delay (`online.test.ts`); setting, mode and server switch | a competitive list of modes does not exist yet; `ModeDef.slips = 0` is there for it |
+| C4 | One model of weapon handling for mass, camera, movement, inertia, cold, stress, recoil, breath, aiming, condition | **Verified** | `engine/handling.ts`: mass, balance, turning, movement, steps, landing, breath, recoil, aiming, exhaustion, stress and cold in one place; WEAPON_HANDLING.md | – |
 | C5 | Feels excellent in the running game, not only in pictures: 30, 60, 120 FPS; fast turns; aimed, hip; sprint, slide, jump, landing; all classes; recoil with sway, breath and inertia; iPhone touch and controller; what one sees, the camera and the hit agree; nothing exaggerated | **Awaiting verification** | `npm run test:handling`: every shot within 0.03° of the sights, movements within 3 % between the rates, screenshots within 0.2 pixels, computer and phone, controller | the owner's hands on a real phone and controller |
 
 ### Stage D: animations

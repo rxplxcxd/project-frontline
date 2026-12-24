@@ -2,8 +2,9 @@
 
 How a weapon moves in the hands, where its shots go, and how both are checked in the running game.
 Code: `packages/game-core/src/weapons.ts` (`build`: what a weapon weighs and how it is balanced), `packages/game-core/src/recoil.ts`
-(where a shot throws it), `apps/game-client/src/engine/handling.ts` (the model), `engine/viewmodel.ts` (puts it on the screen),
-`game/cameraMotion.ts` (the head), `game/game.ts` `underSights` (where the shot goes), `core/spring.ts`.
+(where a shot throws it), `packages/game-core/src/body.ts` (the state of whoever holds it), `apps/game-client/src/engine/handling.ts`
+(the model), `engine/viewmodel.ts` (puts it on the screen), `game/cameraMotion.ts` (the head), `game/game.ts` `underSights` (where the
+shot goes), `game/signs.ts` (what one hears and sees of a body at work), `core/spring.ts`.
 
 ## 1. One model
 
@@ -30,7 +31,7 @@ What acts on it, all in the same place and at the same time (`Handling.update`):
 | Breath and hands | it rises and sinks, never repeats | 0.1° to 0.2° standing, less crouched, least lying |
 | A shot | own kick per class, back into the shoulder, a slow push behind it in long bursts | the same, damped |
 | A wall in front | the muzzle goes up and the weapon comes back before it reaches into the wall | the same |
-| Exhaustion, stress, cold | inputs `effort`, `stress`, `cold` exist and are 0 until K3 | |
+| Exhaustion, stress, cold (section 5) | the hands wander further, the breath goes deeper and faster, a fine tremor | the same: from 0.09° rested to 0.27° when everything comes together (KV-7) |
 
 All springs are solved exactly for the length of the picture (`Spring.step`), so 30, 60 and 120 pictures a second show the same
 movement. The setting "Weapon sway" scales what is only seen; the breath in aimed sights is not scaled, because it moves the shot.
@@ -45,7 +46,7 @@ never what the player has already pulled down.
 
 - Before a step of the match the client works out where the eye will be (`Session.ahead`), looks along the sights of the weapon as it
   is drawn (`underSights`: barrel or glass, breath, sway, the camera's nod, shoulder view), and sends that point with the input
-  (`PlayerInput.at`, millimetres on the wire, protocol 4).
+  (`PlayerInput.at`, millimetres on the wire).
 - The simulation shoots from the eye of the body to that point. It takes a point only if it lies within 37° of the view
   (`AIM_OFF`), so nobody can shoot sideways; spread is added afterwards as before.
 - The lit mark in a glass stands where the weapon points, not in the middle of the picture (`engine/optics.ts`).
@@ -60,7 +61,63 @@ never what the player has already pulled down.
 - **Holding the breath** behind a magnifying sight: Shift, L3 on a controller, on touch by standing still. 4.5 s of air, 6 s to get it
   back; who runs out has to wait until a third is there again. A line under the reticle shows the air.
 
-## 5. Acceptance: `npm run test:handling`
+## 5. The body that holds it (`body.ts`)
+
+Three states of their own kind and pace, counted by the match for players and opponents alike. Nobody runs slower, sees less or hits less
+hard because of them; aimed sights wander a little more, and that is all, except for the reload below.
+
+| State | Comes from | Goes |
+|---|---|---|
+| **Effort** | sprinting (about 12 s to the end of one's breath, sooner with a heavy weapon), jumping, climbing, striking, throwing | most of it in 6 s, sooner standing still or lying down; an energy drink gives breath back |
+| **Stress** | bullets within 1.9 m of the head, hits, blasts nearby (less behind a wall), somebody of one's own falling close by; health under 35 keeps some of it up | holds for 2.5 s after the last fright, then fades within 6 to 16 s; painkillers calm |
+| **Cold** | the air of the place: temperature of the weather, wind, rain, a roof, a room, a fire (`MapVariant.air`, `Zone.air`, `MapDef.heat`) | minutes to creep in (two thirds in 110 s), half a minute to go in the warmth; who runs keeps warmer |
+
+How cold a place is for the hands (0 to 1): Blackwater storm 0.55, foggy dawn 0.35, overcast 0.27, clear dusk 0.11; Dead Freight foggy
+dawn 0.41, overcast 0.30, clear dusk 0.15; the island is warm.
+
+What it does (`strainOf`, one place for players and opponents):
+
+| Aimed sights wander (KV-7, root mean square) | Rested | Spent | Under fire | Frozen | All of it |
+|---|---|---|---|---|---|
+| measured in the running game | 0.09° | 0.15° | 0.17° | 0.12° | 0.27° |
+
+The shot still goes where the sights stand; a held breath still steadies a telescope, only for as long as there is air. The server counts for
+everybody and tells each player their own state only (`NetPlayer.bd`, protocol 5).
+
+**One hears, sees and reads it.** Breathing in the rhythm of the sights, the heart under heavy fire or with a bad wound, breath in the cold
+(also of others within 16 m, thinner and past the sights while one aims), and three small signs above the health bar: *Winded*, *Shaken*,
+*Cold*.
+
+### A reload that goes wrong
+
+Under heavy fire the magazine can miss its well once. All of these have to hold: stress over 0.6, the dice (at most 30 %, in a usual
+fight around 8 %), and no such thing in the last 40 seconds. Calm hands never miss.
+
+- It costs half a second (0.38 s for a single shell). The magazine comes half out again, the weapon is jolted, one hears it scrape, the ring
+  round the crosshair turns orange and says *Push it in*. Another press of the reload button drives it home at once and saves half
+  of the time; on a phone the button lights up.
+- The weapon always ends up loaded. Whoever has the say (the match against bots, the server online) decides it at the beginning of the reload
+  and tells everybody, so both ends agree to the tick.
+- **To switch off**: Settings → Gameplay → "Reload fumbles" for matches against bots, `ModeDef.slips` for a mode, `RELOAD_FUMBLES=0`
+  for a server (0 to 1: share of the usual chance).
+
+### The reload on the screen
+
+The weapon comes up in front of the chest and turns its well to the hand and the eye; the elbows hang from the shoulders and do not
+turn with it. `Viewmodel.loading` says how far it has left the eye: with the aim button held one looks past it, and the sights come back when
+it is loaded. A shotgun whose loading is cut short needs 0.13 s to come back up (`BACK_UP`), less than the time a pull is remembered.
+
+### Numbers to turn
+
+| Where | What |
+|---|---|
+| `body.ts` `strainOf` | how much each state adds to wander, breath and tremor |
+| `TOLL`, `stepBody` | what movements cost, how fast one recovers |
+| `nearMiss`, `hitFright`, `blastFright`, `GRACE` | what frightens, how long it lasts |
+| `FREEZE`, `THAW`, `feltAir`, the maps' `air` | how fast and how far one gets cold |
+| `SLIP_FROM`, `SLIP_MOST`, `SLIP_PEACE`, `SLIP_TIME`, `SLIP_SHELL` | when, how often and how long a reload goes wrong |
+
+## 6. Acceptance: `npm run test:handling`
 
 The finished game runs with a clock of the test's own: a second is cut into exactly 30, 60 or 120 pictures, or into uneven ones,
 whatever the machine manages. Keys, mouse, fingers and a controller are played as a player would. Every picture notes where the
@@ -68,6 +125,7 @@ camera is and where the drawn weapon really points, read from its mesh; every sh
 
 | Part | What it does | Bound | Measured on 2026-12-24 |
 |---|---|---|---|
+| `strain` | four weapons rested, spent, under fire, frozen and all of it; a long run and a rest; a magazine that slips; loading with the aim button held | shots as `guns`; wander grows with each state and stays under 1.1°; the same at every rate | shots ≤ 0.006°, wander at most 1.03° (LR-50), slip 0.48 to 0.50 s, with a second press 0.25 to 0.32 s |
 | `guns` | every weapon, with and without optics: hip, aimed, bursts, walking, turning, crouching; sliding, jumping, landing | shot on the line of the sights, 0.03° | 0.029° at 30, 0.016° at 60, 0.008° at 120 |
 | `moves` | sprint, slide, jump, crouch, lie down, walk into a wall, each at every rate against 240 pictures a second | 5 % of the whole movement | under 3 %, no jumps |
 | `times` | time to aim, to the first shot after a sprint | one picture | kept |
@@ -79,7 +137,11 @@ camera is and where the drawn weapon really points, read from its mesh; every sh
 `tools/look/hands.ts` draws any weapon through any movement as a contact sheet or a film, without a browser:
 `npx tsx tools/look/hands.ts out.jpg kv7,lr50 jump,flick,burst`.
 
-## 6. Known limits
+Online the same is checked in milliseconds without a network: `tests/unit/loopback.ts` lets the real server room and the real client
+session talk in a time of their own, over a line with any delay and jitter (`tests/unit/online.test.ts`: a slip lasts as long on both ends,
+every shot fired here is fired there, the same rounds are left after loading).
+
+## 7. Known limits
 
 - When the telescope of the LR-50 closes, the picture changes and the camera jumps back by the offset of the sights (up to 0.43° in the
   moment after a landing). It goes with the new optics (K14).

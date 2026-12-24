@@ -4,7 +4,7 @@
  *
  * ?scene=calm|fight|heal|dom|board|ffa|throw|dead-ammo &device=touch|kbm|gamepad &bg=<name> &map=<name>
  */
-import { newGear, newProfile, WEAPONS, type GearState, type PlayerState, type WeaponState } from '@frontline/game-core';
+import { newBody, newGear, newProfile, WEAPONS, type GearState, type PlayerState, type WeaponState } from '@frontline/game-core';
 import '../styles.css';
 import { audio } from '../audio/audio';
 import { defaultSettings } from '../core/store';
@@ -49,7 +49,7 @@ function player(i: number, team: number): PlayerState {
   return {
     id: `p${i}`, name: NAMES[i] ?? `Player ${i}`, team, isBot: i > 6, difficulty: 'regular', faction: team === 0 ? 'pmpd' : 'aegis', hp: 100, alive: i % 5 !== 3,
     yaw: i, stats: { kills: Math.max(0, k), deaths: d, assists: a, score: Math.max(0, k) * 100 + a * 40, streak: 0 }, bounty: i === 6, secondWind: false,
-    gear: newGear('assault'), weapons: [], current: 0,
+    gear: newGear('assault'), body: newBody(), weapons: [], current: 0,
   } as unknown as PlayerState;
 }
 const rows = Array.from({ length: 12 }, (_, i) => player(i, i % 2));
@@ -95,6 +95,8 @@ function frame(): HudFrame {
   me.hp = heal ? 34 : scene === 'fight' ? 71 : 100;
   g.use = heal ? { item: 'firstaid', start: time - 1.3, end: time + 1.5 } : null;
   g.boostUntil = heal ? time + 6 : -1;
+  const [effort = 0, stress = 0, cold = 0] = (q.get('body') ?? '').split(',').map(Number);
+  Object.assign(me.body, { effort, stress, cold });
   g.ready = scene === 'throw' ? { item: 'frag', since: time - 1.4 } : null;
   const reloading = scene === 'reload' ? 0.55 : -1;
   const friends = [[14, 14, 0.9, 'Mara Voss'], [2, 20, 2.4, 'Reyes'], [24, -6, 4.1, 'Hale']] as const;
@@ -117,7 +119,7 @@ function frame(): HudFrame {
       ...(scene === 'fight' ? [{ key: 'e1', x: W * 0.505, y: H * 0.41, text: 'Dockrat', cls: 'e' }] : []),
     ],
     points: dom ? [{ id: 'A', owner: 0, capTeam: -1, progress: 0, contested: false }, { id: 'B', owner: -1, capTeam: 0, progress: 0.62, contested: false }, { id: 'C', owner: 1, capTeam: -1, progress: 0, contested: true }] : [],
-    myTeam: 0, protect: false, reloading, lowHp: heal ? 0.45 : 0,
+    myTeam: 0, protect: false, reloading, stuck: scene === 'reload' && q.has('stuck'), lowHp: heal ? 0.45 : 0,
     slots: [weaponInfo(primary, true, reloading), weaponInfo(sidearm, false)],
     items: {
       nade: { icon: itemIcon('frag'), count: g.count.frag, active: !!g.ready },
@@ -231,6 +233,7 @@ function loop(now: number): void {
     input.setContext(f.interact?.act ? f.interact.label : '', f.interact?.icon ?? '', q.has('tpp'), thr);
     input.setTouchState({ ads: false, crouch: scene === 'throw', prone: false, sprint: false });
     if (scene === 'reload') input.setCooldown('reload', 0.45);
+    input.setNow('reload', f.stuck);
   }
   hud.update(f, dt, '', q.has('net') ? 'Frankfurt · 24 ms' : '');
   requestAnimationFrame(loop);

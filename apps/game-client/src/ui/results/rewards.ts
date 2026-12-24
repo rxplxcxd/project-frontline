@@ -177,7 +177,8 @@ export class RewardPanel {
       this.put(l, true);
       this.beat = l.wait / 1000;
       if (this.sees(l.el)) this.sound(l.rw);
-      this.due = now + l.wait;
+      // a line that came late does not push back all the others, or a slow phone would wait for ever
+      this.due = Math.max(this.due + l.wait, now + l.wait * 0.5);
       if (!this.busy) this.finish();
     }
     // the numbers run after their goal and are there before the next line comes

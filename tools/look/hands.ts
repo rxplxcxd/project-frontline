@@ -24,7 +24,7 @@ if (!out || !guns || !acts) throw new Error('npx tsx tools/look/hands.ts <out.jp
 const [W, H] = opt('size', '320x180').split('x').map(Number) as [number, number], FOV = Number(opt('fov', '80')) * DEG, times = opt('at', '').split(',').filter(Boolean).map(Number);
 
 /** What the player does at a moment: movement, a turn of the view (rad/s), the hands. */
-interface Doing { fwd?: number; right?: number; sprint?: boolean; ads?: boolean; fire?: boolean; jump?: boolean; crouch?: boolean; prone?: boolean; turn?: [number, number]; wall?: number; look?: number; reload?: number; equip?: number; melee?: number; hold?: HoldState | null }
+interface Doing { fwd?: number; right?: number; sprint?: boolean; ads?: boolean; fire?: boolean; jump?: boolean; crouch?: boolean; prone?: boolean; turn?: [number, number]; wall?: number; look?: number; reload?: number; slip?: number; body?: { effort: number; stress: number; cold: number }; equip?: number; melee?: number; hold?: HoldState | null }
 type Action = { time: number; at: number[]; do: (t: number) => Doing };
 
 const { scene, camera, resize } = await headlessScene(W, H);
@@ -65,7 +65,7 @@ function play(gun: string, act: Action, wanted: number[] | null, sink?: (s: Shot
     const mo = cam.update({ dt: STEP, fwd: ahead, right, onGround: move.onGround, sprinting: move.sprinting, crouched: move.stance === Stance.Crouch, prone: move.stance === Stance.Prone, sliding: move.stance === Stance.Slide, ads: adsT, land });
     land = 0;
     vm.update({
-      ads: adsT, sprinting: move.sprinting, onGround: move.onGround, stance: move.stance, reloading: d.reload !== undefined, reloadT: d.reload ?? 0, reloadDur: def.reloadTime, equipT: d.equip ?? 0, meleeT: d.melee ?? 0,
+      ads: adsT * (1 - vm.loading), sprinting: move.sprinting, onGround: move.onGround, stance: move.stance, reloading: d.reload !== undefined, reloadT: d.reload ?? 0, slip: d.slip ?? 0, body: d.body, equipT: d.equip ?? 0, meleeT: d.melee ?? 0,
       turnYaw: ty * STEP, turnPitch: tp * STEP, pitch, vel: [right, rise, ahead], step: mo.step, swayScale: 1, blocked: d.wall ?? 0, mag: 12, dt: STEP, mantle: !!move.mantle, hold: d.hold ?? null,
       tan: halfHeight(FOV, def.adsZoom, W, H),
     }, new Color3(0.5, 0.5, 0.5));
@@ -73,7 +73,7 @@ function play(gun: string, act: Action, wanted: number[] | null, sink?: (s: Shot
     const pick = !due || (due.length > 0 && t >= due[0]! - 1e-6);
     if (!pick && !sink) continue;
     due?.shift();
-    const zoom = (1 - (1 - def.adsZoom) * adsT) * (move.sprinting ? 1.06 : 1), tx = Math.tan((FOV * zoom) / 2), mz = vm.muzzleWorld();
+    const zoom = (1 - (1 - def.adsZoom) * adsT * (1 - vm.loading)) * (move.sprinting ? 1.06 : 1), tx = Math.tan((FOV * zoom) / 2), mz = vm.muzzleWorld();
     const head = vm.motion.head, view = { yaw: yaw + mo.yaw + head.yaw, pitch: pitch + mo.pitch + head.pitch, roll: mo.roll + head.roll, y: eyeY + mo.y, x: move.pos.x, z: move.pos.z };
     const shot: Shot = { px: args.includes('--path') ? new Uint8Array() : draw(tx, tx * aspect, view), t, muzzle: [mz.x / mz.z / tx, mz.y / mz.z / tx], line: [vm.line.yaw / DEG, vm.line.pitch / DEG] };
     if (sink) sink(shot);
@@ -190,6 +190,16 @@ const ACTIONS: Record<string, Action> = {
   wall: { time: 1.4, at: [0, 0.1, 0.2, 0.35, 0.6, 0.75, 0.85, 1, 1.3], do: (t) => ({ wall: t < 0.7 ? 0.8 : 0 }) },
   updown: { time: 2, at: [0, 1, 2], do: (t) => ({ look: t < 0.7 ? -1.1 : t < 1.4 ? 0 : 1.1 }) },
   equip: { time: 1, at: [0, 0.06, 0.12, 0.2, 0.3, 0.4, 0.5, 0.7], do: (t) => ({ equip: Math.max(0, 1 - t / 0.45) }) },
+  /** A reload in two seconds; and one where the magazine misses its well, with the half second that takes. */
+  reload: { time: 2.2, at: [0, 0.12, 0.25, 0.4, 0.55, 0.8, 1, 1.15, 1.3, 1.42, 1.5, 1.6, 1.75, 1.9, 2.05], do: (t) => ({ reload: t < 2 ? t / 2 : undefined }) },
+  fumble: { time: 2.7, at: [1.2, 1.35, 1.44, 1.47, 1.5, 1.55, 1.6, 1.65, 1.7, 1.76, 1.82, 1.88, 1.94, 1.97, 2.05], do: (t) => ({ reload: t < 1.44 ? t / 2 : t < 1.94 ? 0.72 : t < 2.5 ? (t - 0.5) / 2 : undefined, slip: pulse(t, 1.44, 1.94) ? (t - 1.44) / 0.5 + 1e-3 : 0 }) },
+  /** The same with the sights at the eye: down to load and back up in time. */
+  aimreload: { time: 2.4, at: [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.2, 1.5, 1.7, 1.8, 1.9, 2, 2.1, 2.15, 2.2, 2.3], do: (t) => ({ ads: true, reload: pulse(t, 0.2, 2.2) ? (t - 0.2) / 2 : undefined }) },
+  /** The way of the sights (--path) for somebody out of breath, under fire, frozen, all of it. */
+  aimwinded: { time: 6, at: [1, 2, 3, 4, 5], do: () => ({ ads: true, body: { effort: 1, stress: 0, cold: 0 } }) },
+  aimshaken: { time: 6, at: [1, 2, 3, 4, 5], do: () => ({ ads: true, body: { effort: 0, stress: 1, cold: 0 } }) },
+  aimcold: { time: 6, at: [1, 2, 3, 4, 5], do: () => ({ ads: true, body: { effort: 0, stress: 0, cold: 0.8 } }) },
+  aimspent: { time: 6, at: [1, 2, 3, 4, 5], do: () => ({ ads: true, body: { effort: 1, stress: 1, cold: 0.8 } }) },
   melee: { time: 0.8, at: [0, 0.05, 0.1, 0.16, 0.22, 0.3, 0.4, 0.5], do: (t) => ({ melee: t < 0.45 ? t / 0.45 : 0 }) },
 };
 

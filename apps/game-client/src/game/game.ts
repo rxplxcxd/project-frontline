@@ -14,6 +14,7 @@ import {
   personOf,
   pickThrow,
   PLATE,
+  reloadPhase,
   BoxFlag,
   Climb,
   Stance,
@@ -22,13 +23,12 @@ import {
   throwArc,
   THROWS,
   WEAPONS,
+  weatherFor,
   zoneAt,
   type GameEvent,
   type GearId,
   type HitTarget,
-  type MapVariantId,
   type MatchResult,
-  type OperationDef,
   type PlayerInput,
   type PlayerState,
   type PlayerStats,
@@ -53,6 +53,7 @@ import type { Buttons, Input } from './input';
 import { AimController, aimPolicy, StanceController, type AdsSpeed, type AimOut } from './controls';
 import type { Session } from './session';
 import { CameraMotion, strideFor } from './cameraMotion';
+import { Signs } from './signs';
 import { Breath } from '../engine/handling';
 import { halfHeight } from '../engine/sightLine';
 import type { HoldState } from '../engine/viewmodel';
@@ -66,8 +67,8 @@ type ContextAction = InteractInfo & { input: 'jump' | 'crouch' | 'take' | null }
 
 /** How heavy a bullet is, for the hole it makes (1 = assault rifle). */
 const CALIBRE: Record<string, number> = { PISTOL: 0.8, SMG: 0.82, SHOTGUN: 0.62, AR: 1, LMG: 1.08, DMR: 1.2, SNIPER: 1.5 };
-/** The weather an operation is fought in on a map. */
-export const weatherFor = (o: OperationDef | undefined, map: string): MapVariantId => (o?.map === map ? o.variant : 'storm_night');
+
+const dirOf = (yaw: number, pitch: number): Vector3 => new Vector3(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
 
 /** What a match came to, for the books and the results screen. */
 export interface MatchSummary {
@@ -137,7 +138,10 @@ export class Game {
   private steps = new Map<string, { dist: number; last: { x: number; z: number } }>();
   /** enemy id → until when it shows on the minimap, and where it fired from */
   private loudUntil = new Map<string, { t: number; x: number; z: number }>();
-  private heartbeatT = 0;
+  /** Breath, heart, vapour, the sounds of loading. */
+  private readonly signs: Signs;
+  /** When a shot last made the holder flinch (s). */
+  private flinched = 0;
   /** The player's own turn of the view in this picture, right and down (rad). */
   private turnYaw = 0;
   private turnPitch = 0;
@@ -145,7 +149,6 @@ export class Game {
   private hadFirstSpawn = false;
   private radioNext = 0;
   private equipStart = 0;
-  private reloadStart = 0;
   private scoreboardOn = false;
   /** Scoreboard opened by a tap (touch) and kept open until the next tap. */
   private boardToggled = false;
@@ -203,6 +206,7 @@ export class Game {
     }
     else this.hud.setMinimap(renderMinimap(session.map, Math.round(512 * Math.min(2, Math.max(1, window.devicePixelRatio || 1)))));
     this.death = new DeathScreen(uiRoot);
+    this.signs = new Signs(session, stage);
     this.motion = new CameraMotion(settings.motion);
     this.perspective = session.mode.perspective === 'fpp' ? 'fpp' : settings.perspective;
     void stage.setVariant(weatherFor(session.scenario.operation, session.map.id));
@@ -315,10 +319,10 @@ export class Game {
     }
     // behind a magnifying sight the sprint control holds the breath; on glass it is held by itself while the player stands still
     const magnified = !!w && !!me && w.def.adsZoom < 0.66 && me.adsT > 0.55, touch = btn.device === 'touch';
-    const holding = magnified && alive && (touch ? Math.hypot(btn.fwd, btn.right) < 0.15 : btn.breath);
+    const holding = magnified && alive && !w!.reloading && (touch ? Math.hypot(btn.fwd, btn.right) < 0.15 : btn.breath);
     if (holding && !this.holding && !touch) this.breaths++;
     this.holding = holding;
-    this.breath.update(dt, holding);
+    this.breath.update(dt, holding, me?.body.effort ?? 0);
     // stance toggles and Smart Aim-on-Fire (touch keeps stance buttons as toggles whatever the setting)
     const sprintNow = btn.sprint && btn.fwd > 0.3 && !(magnified && holding && !touch);
     const sprintStart = sprintNow && !this.prevSprint;
@@ -382,6 +386,7 @@ export class Game {
     this.updateRigs(dt);
     this.updateCamera(dt);
     const cam = this.stage.renderer.camera;
+    if (me?.alive && !offlinePause && !this.ended) this.signs.own(dt, me, this.stage.viewmodel.motion.breaths, this.mouthOf(me), this.viewDir());
     this.stage.mapRenderer.update(dt, this.stage.atmosphere.lightningFlash, cam.position);
     this.stage.staticWorld?.update(cam.position);
     const zone = zoneAt(s.map, { x: cam.position.x, y: cam.position.y, z: cam.position.z });
@@ -415,14 +420,6 @@ export class Game {
     this.updateHud(dt, zone?.name ?? '', this.boardOpen);
     if (this.hud.bigMapOpen && me) this.hud.drawBigMap(me.move.pos.x, me.move.pos.z, this.yaw);
     if (me && !me.alive && this.deathInfo && !this.ended) this.death.update(s.time, me.respawnAt);
-    // low hp heartbeat
-    if (me?.alive && me.hp < 30 && !this.ended) {
-      this.heartbeatT -= dt;
-      if (this.heartbeatT <= 0) {
-        audio.play2d('heartbeat', 0.6);
-        this.heartbeatT = 0.95;
-      }
-    }
     // end of match
     if (s.ended && !this.ended) {
       this.ended = true;
@@ -626,7 +623,16 @@ export class Game {
             const len = d.length();
             const t = Math.max(0, Math.min(len, Vector3.Dot(eye.subtract(o), d.normalize())));
             const closest = o.add(d.normalize().scale(t));
-            if (Vector3.Distance(closest, eye) < 1.6 && t > 3) audio.play3d('whizz', closest, { vol: 0.8, ref: 2 });
+            const miss = Vector3.Distance(closest, eye);
+            if (miss < 1.6 && t > 3) {
+              audio.play3d('whizz', closest, { vol: 0.8, ref: 2 });
+              // one ducks away from it a little, however calm one is
+              if (s.time > this.flinched + 0.2) {
+                this.flinched = s.time;
+                const side = Math.sign(Math.sin(Math.atan2(closest.x - eye.x, closest.z - eye.z) - this.yaw)) || 1, near = 1 - miss / 1.6;
+                this.stage.viewmodel.motion.jolt(-side * 0.16 * near, 0.12 * near, side * 0.3 * near);
+              }
+            }
           }
         });
         const cal = CALIBRE[cls] ?? 1;
@@ -763,6 +769,7 @@ export class Game {
           this.aim.reset();
           this.stance.reset();
           this.inspectT = this.meleeT = this.trauma = 0;
+          this.signs.reset();
           if (this.settings.tutorialHints && !this.profile.tutorialDone && this.hadFirstSpawn === false) {
             this.hud.callout(titleCase(s.scenario.operation.codename), s.mode.desc);
           }
@@ -800,21 +807,8 @@ export class Game {
       case 'reload': {
         const p = s.players.get(ev.id);
         if (!p) break;
-        const w = p.weapons[p.current]!;
-        if (ev.id === myId) {
-          if (w.mag === 0) this.radio(p, 'reload', 0.12);
-          this.reloadStart = s.time;
-          const dur = w.reloading ? w.reloadEnd - s.time : 2;
-          if (w.def.perShellReload) {
-            audio.play2d('shell', 0.6);
-          } else {
-            audio.play2d('magout', 0.6);
-            setTimeout(() => audio.play2d('magin', 0.7), Math.max(200, dur * 600));
-            if (w.def.class === 'SNIPER' || w.def.class === 'DMR') setTimeout(() => audio.play2d('bolt', 0.6), Math.max(300, dur * 900));
-          }
-        } else {
-          audio.play3d('magout', { x: p.move.pos.x, y: p.move.pos.y + 1.2, z: p.move.pos.z }, { vol: 0.5, ref: 1.5, maxDist: 25 });
-        }
+        // (its sounds come as the hands get there: Signs.reload)
+        if (ev.id === myId && p.weapons[p.current]!.mag === 0) this.radio(p, 'reload', 0.12);
         break;
       }
       case 'empty':
@@ -1027,12 +1021,11 @@ export class Game {
       // through one's own eyes there is no body to see, but its shadow goes along where the sun throws any
       const shade = showSelf || (local && this.stage.renderer.quality.shadows > 0);
       rig.setVisible(showSelf, shade);
+      const w = p.weapons[p.current]!, load = this.signs.reload(p, w, local ? s.own.time : s.time);
       if (!shade) continue;
-      const w = p.weapons[p.current]!;
       rig.setWeapon(w.id, local ? this.stage.camo(this.profile.camos[w.id]) : null);
       const pos = s.renderPos(p.id, this.tmp);
       const vpos = new Vector3(pos.x, pos.y, pos.z);
-      const reloadDur = w.def.perShellReload ? w.def.perShellReload + 0.25 : w.mag === 0 ? w.def.reloadEmptyTime : w.def.reloadTime;
       rig.update(
         {
           pos: vpos,
@@ -1044,7 +1037,7 @@ export class Game {
           sprinting: p.move.sprinting,
           ads: p.adsT,
           reloading: w.reloading,
-          reloadT: w.reloading ? 1 - (w.reloadEnd - s.time) / reloadDur : 0,
+          reloadT: load.r,
           alive: p.alive,
           mantle: !!p.move.mantle,
           fireKick: Math.max(0, w.nextFire - s.time) > 0 ? 1 : 0,
@@ -1054,14 +1047,26 @@ export class Game {
         dt,
       );
       rig.setTint(this.stage.sampleLight(new Vector3(pos.x, pos.y + 1.2, pos.z)));
-      if (showSelf) contact.add(rig, this.stage.world, eye);
+      if (!showSelf) continue;
+      contact.add(rig, this.stage.world, eye);
+      if (!local && p.alive) this.signs.other(dt, p, this.mouthOf(p)!, dirOf(p.yaw, p.pitch));
     }
     contact.end();
     for (const [id, rig] of this.rigs) {
       if (seen.has(id)) continue;
       rig.dispose();
       this.rigs.delete(id);
+      this.signs.forget(id);
     }
+  }
+
+  /** Where the breath of a body comes out: below the middle of the picture for whoever looks through its eyes, at the figure's mouth for the rest. */
+  private mouthOf(p: PlayerState): Vector3 | null {
+    if (p.id !== this.session.localId) return this.rigs.get(p.id)?.headPos.addInPlace(dirOf(p.yaw, p.pitch).scaleInPlace(0.13)) ?? null;
+    if (this.perspective === 'tpp') return this.rigs.get(p.id)?.headPos.addInPlace(this.viewDir().scaleInPlace(0.13)) ?? null;
+    const cam = this.stage.renderer.camera;
+    // through a telescope one sees nothing of it
+    return this.scoped ? null : cam.position.add(cam.getDirection(new Vector3(0, -0.13, 0.2)));
   }
 
   // ------------------------------------------------------------------ camera
@@ -1082,7 +1087,7 @@ export class Game {
     const vm = this.stage.viewmodel;
     if (!me) return;
     // everything here belongs to the moment this picture shows, which lies between two steps of the simulation
-    const w = me.weapons[me.current]!, own = s.own, soft = (rate: number): number => 1 - Math.exp(-dt * rate);
+    const w = me.weapons[me.current]!, own = s.own, load = reloadPhase(w, own.time), soft = (rate: number): number => 1 - Math.exp(-dt * rate);
     const pos = s.renderPos(me.id, this.tmp);
     // velocity relative to the view: forward along the yaw, right = (cos yaw, 0, -sin yaw)
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), goR = own.vel.x * cy - own.vel.z * sy, goF = own.vel.x * sy + own.vel.z * cy;
@@ -1109,14 +1114,15 @@ export class Game {
     const hipFov = (this.settings.fov * Math.PI) / 180;
     // the look of the aim transition (fast / normal / smooth); accuracy follows the simulation's adsT
     this.visAds = visualAds(this.visAds, own.ads, this.settings.aim[this.input.profile]?.adsSpeed ?? 'normal', dt);
-    const zoom = 1 - (1 - w.def.adsZoom) * this.visAds;
+    // loading takes the weapon off the eye for as long as it lasts, and the picture with it
+    const up = 1 - vm.loading, aim = this.visAds * up, zoom = 1 - (1 - w.def.adsZoom) * aim;
     const sprintFov = me.move.sprinting ? 1.06 : 1;
     let fov = hipFov * zoom * sprintFov;
     if (me.alive) {
       const eyeY = pos.y + own.eye, rise = Number.isFinite(this.eyeY) ? (eyeY - this.eyeY) / Math.max(1e-3, dt) : 0;
       this.eyeY = eyeY;
       const fpp = this.perspective === 'fpp', sh = this.shake(dt);
-      this.scoped = fpp && !!w.def.scope && own.ads > 0.92 && this.visAds > 0.85;
+      this.scoped = fpp && !!w.def.scope && own.ads > 0.92 && aim > 0.85;
       // from behind only a share of a landing is seen, and the horizon stays fixed
       const eye = fpp ? new Vector3(pos.x + cy * mo.x, eyeY + mo.y, pos.z - sy * mo.x) : new Vector3(pos.x, eyeY + Math.min(0, mo.y) * 0.35, pos.z);
       if (fpp) {
@@ -1145,15 +1151,16 @@ export class Game {
       this.nodTpp = !fpp;
       vm.update(
         {
-          ads: this.visAds,
+          ads: aim,
           inspectT: this.inspectT > 0 ? 1 - this.inspectT / 2.4 : 0,
           meleeT: this.meleeT > 0 ? 1 - this.meleeT / 0.45 : 0,
           sprinting: me.move.sprinting,
           onGround: me.move.onGround,
           stance: me.move.stance,
           reloading: w.reloading,
-          reloadT: w.reloading ? Math.max(0, Math.min(1, (own.time - this.reloadStart) / Math.max(0.2, w.reloadEnd - this.reloadStart))) : 0,
-          reloadDur: w.reloadEnd - this.reloadStart,
+          reloadT: load.r,
+          slip: load.slip,
+          body: this.signs.body,
           equipT: Math.max(0, Math.min(1, (me.equipEnd - own.time) / Math.max(0.1, w.def.equipTime))),
           turnYaw: this.turnYaw,
           turnPitch: this.turnPitch,
@@ -1272,8 +1279,7 @@ export class Game {
 
   /** Unit vector the local view looks along. */
   private viewDir(): Vector3 {
-    const cp = Math.cos(this.pitch);
-    return new Vector3(Math.sin(this.yaw) * cp, -Math.sin(this.pitch), Math.cos(this.yaw) * cp);
+    return dirOf(this.yaw, this.pitch);
   }
 
   private stepSound(p: PlayerState, local: boolean): void {
@@ -1378,7 +1384,7 @@ export class Game {
         if (sp) tags.push({ key: 'tag' + t.id, x: sp.x, y: sp.y, text: t.team === myTeam ? 'Deny' : 'Confirm', cls: t.team === myTeam ? 'own' : 'pay' });
       }
     }
-    const reloading = me && w && w.reloading ? Math.max(0, Math.min(1, (s.time - this.reloadStart) / Math.max(0.2, w.reloadEnd - this.reloadStart))) : -1;
+    const load = w?.reloading ? reloadPhase(w, s.time) : null, reloading = load ? load.r : -1, stuck = !!load && load.slip > 0;
     // pouches: a mark over each one close by, dots on the map
     for (const d of s.drops) {
       const dist2 = Math.hypot(d.pos.x - cam.position.x, d.pos.z - cam.position.z);
@@ -1410,6 +1416,7 @@ export class Game {
       this.input.setSlots(slots);
       if (items && me) this.input.setItems(items, me.gear.count, { nade: this.nadeSel, med: this.medSel });
       this.input.setCooldown('reload', reloading >= 0 ? 1 - reloading : 0);
+      this.input.setNow('reload', stuck);
       this.input.setCooldown('melee', me?.alive ? (me.meleeNext - s.time) / MELEE.cooldown : 0);
     }
     const frame: HudFrame = {
@@ -1440,6 +1447,7 @@ export class Game {
       myTeam,
       protect: !!me && me.alive && s.time < me.protectUntil,
       reloading,
+      stuck,
       lowHp: me?.alive && me.hp < 55 ? ((55 - me.hp) / 55) * 0.85 : 0,
       slots,
       items,

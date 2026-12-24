@@ -125,7 +125,10 @@ try {
           const t = D.plan.thing(i);
           if (!t || t.kind !== 'wall' || (t.mat !== 'sheet' && t.mat !== 'plaster' && t.mat !== 'wood')) continue;
           const c = { x: (t.min.x + t.max.x) / 2, y: (t.min.y + t.max.y) / 2, z: (t.min.z + t.max.z) / 2 };
-          near.push({ i, c, half: (t.thin ? t.max.z - t.min.z : t.max.x - t.min.x) / 2, thin: t.thin, mat: t.mat, d: Math.hypot(c.x - me.x, c.y - me.y, c.z - me.z) });
+          const half = (t.thin ? t.max.z - t.min.z : t.max.x - t.min.x) / 2;
+          // a hand grenade does not get through the thick ones, and by some of the starting points there is nothing else
+          if (half > 0.125) continue;
+          near.push({ i, c, half, thin: t.thin, mat: t.mat, d: Math.hypot(c.x - me.x, c.y - me.y, c.z - me.z) });
         }
         near.sort((p, q) => p.d - q.d);
         const broken = () => [...D.states.values()].filter((s) => s.gone || s.mask).length, was = broken();

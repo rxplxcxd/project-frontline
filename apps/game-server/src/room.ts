@@ -15,6 +15,7 @@ import {
   RelevanceTracker,
   sanitizeInput,
   gearAction,
+  packBody,
   packGear,
   KIT_IDS,
   type KitId,
@@ -46,6 +47,8 @@ const MAX_QUEUE = 12;
 const RESTART_AFTER_END = 12;
 /** Length of a match in seconds, if it is to differ from what the mode says. */
 const MATCH_SECONDS = Number(process.env.MATCH_SECONDS) || 0;
+/** How often a reload goes wrong under heavy fire, times the rule of the game: 0 never. Left out: as the mode has it. */
+const RELOAD_FUMBLES = process.env.RELOAD_FUMBLES ? Number(process.env.RELOAD_FUMBLES) : undefined;
 /** Seconds a player whose connection broke keeps the place (phone changing from Wi-Fi to mobile data). */
 const REJOIN = 20;
 /** Milliseconds without a word before the slot is given away: in the match, and while still loading the map. */
@@ -156,7 +159,7 @@ export class FrontlineRoom extends Room {
   private newMatch(): void {
     this.seed = (Math.random() * 1e9) | 0;
     const scenario = selectScenario(this.mapId, this.modeId);
-    this.match = new Match(getMap(this.mapId), { mapId: this.mapId, mode: this.modeId, botDifficulty: this.difficulty, seed: this.seed, scenario, lagCompensation: true, ...(MATCH_SECONDS > 0 ? { timeLimit: MATCH_SECONDS } : {}) });
+    this.match = new Match(getMap(this.mapId), { mapId: this.mapId, mode: this.modeId, botDifficulty: this.difficulty, seed: this.seed, scenario, lagCompensation: true, slips: RELOAD_FUMBLES, ...(MATCH_SECONDS > 0 ? { timeLimit: MATCH_SECONDS } : {}) });
     this.relevance = new RelevanceTracker(this.match);
     this.endedAt = -1;
     this.evBuf = [];
@@ -324,8 +327,8 @@ export class FrontlineRoom extends Room {
       if (!viewer || !h.on || h.away) continue;
       const vis = this.relevance.visibleTo(viewer);
       const players: NetPlayer[] = [];
-      // item counts and armour are the owner's business only
-      for (const [id, np] of all) if (vis.has(id)) players.push(id === h.id ? { ...np, gc: packGear(viewer) } : np);
+      // item counts, armour and the state of the body are the owner's business only
+      for (const [id, np] of all) if (vis.has(id)) players.push(id === h.id ? { ...np, gc: packGear(viewer), ...(viewer.alive ? { bd: packBody(viewer) } : {}) } : np);
       this.stats.sentPlayers += players.length;
       this.stats.culledPlayers += all.size - players.length;
       const snap: NetSnapshot = { ...base, players, ev: this.relevance.filterEvents(viewer, this.evBuf, vis) };

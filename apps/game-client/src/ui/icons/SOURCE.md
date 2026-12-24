@@ -68,6 +68,9 @@ square removed (as in the package), colour set by the interface theme. Credited 
 | `x-pouch.svg` | `swap-bag` | pick up a pouch |
 | `x-ladder.svg` | `ladder` | climb |
 | `x-hand.svg` | `hand` | interact |
+| `b-breath.svg` | `lungs` | out of breath (health display) |
+| `b-heart.svg` | `heart-beats` | under pressure (health display) |
+| `b-cold.svg` | `snowflake-1` | cold (health display) |
 
 ## Own icons (this project, CC0 like the rest of the project's original art)
 

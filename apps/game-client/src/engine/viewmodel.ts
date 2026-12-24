@@ -15,7 +15,7 @@ import {
   type Material,
   type Scene,
 } from './babylon';
-import type { GearId, Loadout, WeaponClass, WeaponDef } from '@frontline/game-core';
+import { SEAT, type GearId, type Loadout, type WeaponClass, type WeaponDef } from '@frontline/game-core';
 import { assemble } from './assemble';
 import { partsOf, type BakedPart, type Templates, type WeaponTemplate } from './assets';
 import { copyMaterial } from './copyMaterial';
@@ -34,7 +34,6 @@ export interface ViewState {
   stance: number;
   reloading: boolean;
   reloadT: number;
-  reloadDur: number;
   equipT: number; // 1 = just started equipping
   /** How far the player turned the view in this picture, right and down (rad). */
   turnYaw: number;
@@ -60,6 +59,10 @@ export interface ViewState {
   blocked?: number;
   /** 0..1: the breath is held. */
   steady?: number;
+  /** How out of breath, under pressure and cold whoever holds it is (0..1 each). */
+  body?: { effort: number; stress: number; cold: number };
+  /** 0..1 while the magazine will not go into its well, else 0. */
+  slip?: number;
   /** Grenade or item in the hands instead of the weapon. */
   hold?: HoldState | null;
 }
@@ -496,7 +499,7 @@ export class Viewmodel {
     const e = s.ads * s.ads * (3 - 2 * s.ads), loose = 1 - e;
     m.update({
       dt, turnYaw: s.turnYaw, turnPitch: s.turnPitch, right: s.vel[0], up: s.vel[1], ahead: s.vel[2], step: s.step ?? 0, onGround: s.onGround, sprinting: s.sprinting, stance: s.stance,
-      aim: e, scale: S, steady: s.steady ?? 0,
+      aim: e, scale: S, steady: s.steady ?? 0, effort: s.body?.effort, stress: s.body?.stress, cold: s.body?.cold,
     });
     // up from the run in just the time after which it fires, down again by its weight
     const running = s.sprinting && !s.reloading;
@@ -536,17 +539,42 @@ export class Viewmodel {
     hy -= bow * 0.012;
     const pos = this.at;
     pos.set(0, 0, 0);
-    // reload choreography
-    let magDrop = 0;
-    if (s.reloading) {
-      const r = Math.min(1, s.reloadT);
-      const tilt = Math.sin(r * Math.PI);
-      roll += tilt * 0.55;
-      pitch -= tilt * 0.22;
-      pos.y -= tilt * 0.04;
-      pos.x -= tilt * 0.03;
-      if (!d.perShellReload) magDrop = r < 0.5 ? Math.min(1, r * 4) : Math.max(0, 1 - (r - 0.5) * 3);
+    // reload choreography. A magazine goes out, a new one comes up and is seated at SEAT; shells go in one after the other, so there the weapon
+    // stays tilted for as long as it takes
+    const r = s.reloading ? Math.min(1, s.reloadT) : 0, slip = s.reloading ? (s.slip ?? 0) : 0;
+    this.tilted = Math.max(0, Math.min(1, this.tilted + (s.reloading && d.perShellReload ? dt / 0.2 : -dt / 0.12)));
+    // it comes up in front of the chest and turns its well to the left hand and to the eye
+    const tilt = this.loading = d.perShellReload ? smooth(0, 1, this.tilted) : s.reloading ? smooth(0, 0.16, r) * (1 - smooth(0.8, 1, r)) : Math.max(0, this.loading - dt / 0.16);
+    if (tilt > 0) {
+      const small = d.class === 'PISTOL';
+      roll -= tilt * (small ? 0.5 : 0.72);
+      pitch -= tilt * (small ? 0.5 : 0.36);
+      yaw -= tilt * (small ? 0.1 : 0.16);
+      pos.x -= tilt * (small ? 0.03 : 0.05);
+      pos.y += tilt * (small ? 0.09 : 0.07);
+      pos.z += tilt * (small ? 0.02 : 0.05);
     }
+    // cut short (a blow, a grenade) everything finds its way back within a moment
+    let magDrop = Math.max(0, this.drop - dt / 0.16), askew = 0, reach = Math.max(0, this.reach - dt / 0.2);
+    if (s.reloading && !d.perShellReload) {
+      magDrop = smooth(0.08, 0.28, r) * (1 - smooth(0.44, SEAT, r));
+      reach = smooth(0.01, 0.08, r) * (1 - smooth(SEAT + 0.02, 0.92, r));
+    }
+    if (slip > 0) {
+      // it catches on the edge of the well, drops back a little, tips, and goes in at the second try
+      const back = smooth(0, 0.28, slip) * (1 - smooth(0.6, 1, slip) ** 2);
+      askew = Math.sin(Math.min(1, slip / 0.62) * Math.PI);
+      magDrop = 0.17 * back;
+      roll -= askew * 0.05;
+      pos.y -= askew * 0.006;
+    }
+    // the blows of it go through the weapon like every other one: the edge of the well, and the magazine driven home
+    if (slip > 0 && !(this.lastSlip > 0)) m.jolt(0.12, -0.42, 0.35);
+    if (r >= SEAT && slip === 0 && (this.lastR < SEAT || this.lastSlip > 0)) m.jolt(0, this.lastSlip > 0 ? -0.75 : -0.42, -0.2);
+    this.lastR = r;
+    this.lastSlip = slip;
+    this.drop = magDrop;
+    this.reach = reach;
     // equip
     if (s.equipT > 0) {
       pitch += s.equipT * 0.9;
@@ -603,26 +631,31 @@ export class Viewmodel {
       lerp(hz - this.held.z, this.aimed.z, e) + pos.z,
     );
     this.magNode.position.set(0, -0.28 * magDrop, -0.06 * magDrop);
-    this.magNode.rotation.x = 0.4 * magDrop;
+    this.magNode.rotation.x = 0.4 * magDrop + askew * 0.16;
+    this.magNode.rotation.z = askew * 0.07;
     // bolt cycle
     if (this.boltT > 0) this.boltT = Math.max(0, this.boltT - dt * (d.class === 'SNIPER' ? 1.4 : 2.4));
-    const boltBack = s.mag === 0 && !s.reloading ? 1 : Math.sin(Math.min(1, (1 - this.boltT) * 1.0) * Math.PI) * (this.boltT > 0 ? 1 : 0);
+    // of an empty weapon it stays back until the new magazine is in, then it runs forward
+    const boltBack = Math.max(s.mag === 0 ? 1 - smooth(0.88, 0.905, r) : 0, this.boltT > 0 ? Math.sin((1 - this.boltT) * Math.PI) : 0);
     this.boltNode.position.z = -0.07 * boltBack;
     // the finger: back at once, forward again within a tenth of a second
     this.pull = Math.max(0, this.pull - dt / 0.11);
     this.triggerNode.rotation.x = 0.3 * smooth(0, 0.7, this.pull);
     // anything the hands do besides aiming takes the eye off the sights
-    const busy = Math.max(sp, dip, s.equipT, s.reloading ? Math.sin(Math.min(1, s.reloadT) * Math.PI) * 3 : 0, s.mantle || (s.inspectT ?? 0) > 0 || (s.meleeT ?? 0) > 0 ? 1 : 0);
+    const busy = Math.max(sp, dip, s.equipT, tilt * 3, s.mantle || (s.inspectT ?? 0) > 0 || (s.meleeT ?? 0) > 0 ? 1 : 0);
     this.throughGlass(e * (1 - Math.min(1, busy)), fillColor);
     // seen along the beam it is a bright line across the target
     this.laser.visibility = loose;
     // arms: hands at grips, forearms toward fixed elbow anchors behind the gun
-    const leftTarget = magDrop > 0.05 && this.t.points.mag ? Vector3.Lerp(this.gripL, this.t.points.mag.add(new Vector3(0, -0.28 * magDrop, -0.06 * magDrop)), Math.min(1, magDrop * 1.5)) : d.perShellReload && s.reloading ? this.gripL.add(new Vector3(0, -0.06, -0.1 * Math.sin(s.reloadT * Math.PI * 6))) : this.gripL;
+    // the left hand goes to the magazine, takes it along, brings the next one and goes back; a shell it fetches from below and pushes in from behind
+    const { mag } = this.t.points, load = 1 - smooth(0.1, 0.62, r) + smooth(0.74, 1, r);
+    const leftTarget = reach > 0 && mag ? Vector3.Lerp(this.gripL, mag.add(new Vector3(0, -0.28 * magDrop, -0.06 * magDrop - askew * 0.012)), reach)
+      : this.tilted > 0 ? Vector3.Lerp(this.gripL, new Vector3(-0.012, -0.075 - load * 0.1 - askew * 0.02, -0.03 - load * 0.09 - askew * 0.02), smooth(0, 1, this.tilted)) : this.gripL;
     if (this.holdK > 0.5 && this.lastHold) this.placeHold(this.lastHold, smooth(0.5, 1, this.holdK));
     else {
       if (this.holdNode.isEnabled()) this.endHold();
-      this.placeArm(this.armR, this.gripR, new Vector3(0.17, -0.3, -0.35));
-      this.placeArm(this.armL, leftTarget, new Vector3(-0.22, -0.32, -0.05));
+      this.placeArm(this.armR, this.gripR, this.elbow([0.17, -0.3, -0.35], [0.27, -0.46, 0.08], tilt));
+      this.placeArm(this.armL, leftTarget, this.elbow([-0.22, -0.32, -0.05], [-0.25, -0.52, 0.14], tilt));
     }
     // muzzle flash
     if (this.flashT > 0 && this.flashShot) {
@@ -643,6 +676,15 @@ export class Viewmodel {
   private at = new Vector3();
   /** 1 while the weapon comes up to the eye, -1 while it goes down. */
   private arc = 0;
+  /** How far the last picture's reload was, and its slip; how far the weapon is tilted for loading shells. */
+  private lastR = 0;
+  private lastSlip = 0;
+  private tilted = 0;
+  /** How far the magazine is out, and the left hand on its way with it. */
+  private drop = 0;
+  private reach = 0;
+  /** 0..1: how far loading has taken the weapon off the eye. It is back when the reload is over. */
+  loading = 0;
 
   /** Item and hands in view space; `k` 0..1 brings them up from below. */
   private placeHold(h: HoldState, k: number): void {
@@ -679,6 +721,15 @@ export class Viewmodel {
       a.parent = this.gun;
       a.setEnabled(true);
     }
+  }
+
+  /** An elbow in the weapon's own measures; `k` 0..1: while the weapon turns in the hands for loading, it stays where it hangs from the shoulder (`still`, view space). */
+  private elbow(own: readonly [number, number, number], still: readonly [number, number, number], k: number): Vector3 {
+    const at = new Vector3(...own);
+    if (k <= 0) return at;
+    const hang = new Vector3(...still).subtractInPlace(this.gun.position);
+    hang.rotateByQuaternionToRef(Quaternion.Inverse(this.gun.rotationQuaternion!), hang);
+    return Vector3.LerpToRef(at, hang, k, at);
   }
 
   private placeArm(arm: TransformNode, hand: Vector3, elbowAnchor: Vector3, twist = 0): void {

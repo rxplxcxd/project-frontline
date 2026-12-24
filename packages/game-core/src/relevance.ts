@@ -145,11 +145,14 @@ export class RelevanceTracker {
         case 'flash':
           if (e.v === viewer.id || e.by === viewer.id || visible.has(e.v)) out.push(e);
           break;
+        case 'reload':
+          // one's own is known already, only not that it will go wrong
+          if (e.id === viewer.id ? e.slip : visible.has(e.id)) out.push(e);
+          break;
         case 'pull':
         case 'use':
         case 'used':
         case 'cancel':
-        case 'reload':
         case 'empty':
         case 'swap':
           if (e.id !== viewer.id && visible.has(e.id)) out.push(e);

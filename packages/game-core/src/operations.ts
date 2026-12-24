@@ -111,6 +111,9 @@ export const OPERATIONS: OperationDef[] = [
   },
 ];
 
+/** The weather a match on `map` is played in: that of its operation; another map's operation says nothing about this one. */
+export const weatherFor = (o: OperationDef | undefined, map: string): MapVariantId => (o?.map === map ? o.variant : 'storm_night');
+
 export interface Scenario {
   operation: OperationDef;
   /** Which faction the local player / team 0 represents. */

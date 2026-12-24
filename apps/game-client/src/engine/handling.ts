@@ -1,7 +1,7 @@
 /**
  * How a weapon moves in the hands. One model for everything that acts on it: turning, starting and stopping, steps,
- * jumps and landings, breath, recoil, and later exhaustion, stress and cold. All of it comes from one description of the
- * weapon, what it weighs, how long it is and where its weight sits, so a pistol snaps round, a rifle follows and a long
+ * jumps and landings, breath, recoil, exhaustion, stress and cold. All of it comes from one description of the weapon,
+ * what it weighs, how long it is and where its weight sits, so a pistol snaps round, a rifle follows and a long
  * heavy one swings after, and a suppressor on the muzzle can be felt.
  *
  * Numbers only, no engine and no clock of its own: tests/unit/handling.test.ts plays the same movements at 5 and at
@@ -12,7 +12,7 @@
  *
  * Signs as in the engine: yaw + is right, pitch + is down, roll + lifts the right side; x right, y up, z ahead; metres.
  */
-import type { WeaponBuild, WeaponClass, WeaponDef } from '@frontline/game-core';
+import { strainOf, type WeaponBuild, type WeaponClass, type WeaponDef } from '@frontline/game-core';
 import { Spring } from '../core/spring';
 
 const TAU = Math.PI * 2, DEG = Math.PI / 180;
@@ -152,6 +152,8 @@ export class Handling {
   private kr = new Spring(6, 0.5);
   private pz = new Spring(1.6, 0.9);
   private t = 0;
+  /** How far the slow wandering of the hands has come: it hurries under pressure. */
+  private drift = 0;
   private lungs = 0.6;
   private gait = 0;
   private run = 0;
@@ -176,6 +178,10 @@ export class Handling {
   back = 0;
   /** What the head feels of a shot (rad). */
   readonly head = { pitch: 0, yaw: 0, roll: 0 };
+  /** Breaths drawn so far; whole numbers: one begins (in up to about 0.4, then out). */
+  get breaths(): number {
+    return this.lungs;
+  }
   /** 0 standing still .. 1 at full stride. */
   get stride(): number {
     return this.gait;
@@ -225,7 +231,7 @@ export class Handling {
     const dt = clamp(i.dt, 0, 0.25);
     if (dt <= 0) return;
     const f = this.feel, aim = clamp(i.aim, 0, 1), hip = 1 - aim, S = i.scale;
-    const effort = i.effort ?? 0, stress = i.stress ?? 0, cold = i.cold ?? 0, steady = i.steady ?? 0;
+    const body = strainOf({ effort: i.effort ?? 0, stress: i.stress ?? 0, cold: i.cold ?? 0 }), steady = i.steady ?? 0;
     this.t += dt;
 
     // ---- turning: the muzzle stays behind, swings past when the turn ends. In the shoulder and at the eye it follows at once
@@ -268,20 +274,20 @@ export class Handling {
     const bobRoll = -Math.cos(b - 0.8) * mix(1.1, 3.4, run) * DEG * G;
 
     // ---- breath and hands
-    this.lungs += dt * (0.23 + 0.36 * effort + 0.12 * stress) * (1 - 0.92 * steady);
-    const air = breath(this.lungs) - 0.45, deep = 1 + 1.7 * effort + 0.3 * stress, idle = 1 - 0.55 * Math.min(1, this.gait);
-    const slow = this.t * (1 + 0.5 * stress);
+    this.lungs += dt * body.rate * (1 - 0.92 * steady);
+    this.drift += dt * (1 + 0.5 * (i.stress ?? 0));
+    const air = breath(this.lungs) - 0.45, deep = body.deep, idle = 1 - 0.55 * Math.min(1, this.gait), slow = this.drift;
     const nY = wander(slow, 0.83, 1.31, 2.27), nP = wander(slow + 40, 0.71, 1.49, 2.53), nR = wander(slow + 90, 0.53, 0.97, 1.61);
     // muscles tremble at eight to eleven beats a second
-    const shiver = 0.5 * stress ** 1.5 + 0.8 * cold ** 1.3, tremY = Math.sin(this.t * 58) * Math.sin(this.t * 7.3 + 1), tremP = Math.sin(this.t * 67 + 2) * Math.sin(this.t * 6.1);
+    const shiver = body.tremor * (1 - 0.6 * steady), tremY = Math.sin(this.t * 58) * Math.sin(this.t * 7.3 + 1), tremP = Math.sin(this.t * 67 + 2) * Math.sin(this.t * 6.1);
 
     // ---- the shot
     const kz = this.kz.step(dt), kp = this.kp.step(dt), ky = this.ky.step(dt), kr = this.kr.step(dt), pz = this.pz.step(dt);
 
     // ---- at the hip
     const yawS = this.lagY.x + soft(this.wy.x, 7 * DEG), pitchS = this.lagP.x + soft(this.wp.x, 8 * DEG);
-    this.yaw = (yawS + bobYaw + nY * 0.75 * DEG * idle) * S + ky + tremY * 0.12 * DEG * shiver;
-    this.pitch = (pitchS + bobPitch + (nP * 0.45 - air * 0.8 * deep) * DEG * idle) * S + kp + tremP * 0.12 * DEG * shiver;
+    this.yaw = (yawS + bobYaw + nY * 0.75 * DEG * idle) * S + ky + tremY * 2.4 * shiver;
+    this.pitch = (pitchS + bobPitch + (nP * 0.45 - air * 0.8 * deep) * DEG * idle) * S + kp + tremP * 2.4 * shiver;
     this.roll = (this.lagY.x * 0.7 + soft(this.wr.x, 9 * DEG) + this.lean + bobRoll + nR * 0.8 * DEG * idle) * S + kr;
     // it turns about the shoulder, so the hands go along
     this.x = (yawS * f.arm * 0.55 + soft(this.sx.x, 0.045) + bobX + nR * 0.0018 * idle) * S + ky * f.arm * 0.5;
@@ -290,9 +296,9 @@ export class Handling {
 
     // ---- aimed: the sights stay in line with the eye and all of it turns about the eye, by a little
     const shown = (v: number): number => AIM_SWAY * Math.tanh(v / AIM_SWAY);
-    const hold = HAND * (0.7 + 0.45 * f.heavy) * (i.stance === 3 ? 0.3 : i.stance === 1 ? 0.62 : 1) * (1 + 1.6 * effort + 1.1 * stress + 0.5 * cold) * (1 - 0.88 * steady);
-    this.line.yaw = shown((this.lagY.x + this.wy.x * 0.5 + bobYaw * 0.16) * S + ky * 0.16) + hold * nY + tremY * 0.05 * DEG * shiver * (1 - 0.6 * steady);
-    this.line.pitch = shown((this.lagP.x + this.wp.x * 0.5 + bobPitch * 0.2) * S + kp * 0.12) + hold * (nP * 0.75 - air * 0.9 * deep) + tremP * 0.05 * DEG * shiver * (1 - 0.6 * steady);
+    const hold = HAND * (0.7 + 0.45 * f.heavy) * (i.stance === 3 ? 0.3 : i.stance === 1 ? 0.62 : 1) * body.hand * (1 - 0.88 * steady);
+    this.line.yaw = shown((this.lagY.x + this.wy.x * 0.5 + bobYaw * 0.16) * S + ky * 0.16) + hold * nY + tremY * shiver;
+    this.line.pitch = shown((this.lagP.x + this.wp.x * 0.5 + bobPitch * 0.2) * S + kp * 0.12) + hold * (nP * 0.75 - air * 0.9 * deep) + tremP * shiver;
     this.cant = (this.lagY.x * 2.2 + soft(this.wr.x, 4 * DEG) + this.lean + bobRoll * 0.3) * S + kr * 0.55;
     this.back = kz * 0.6 + pz * 0.5 - soft(this.sz.x, 0.02) * 0.5 * S;
     this.head.pitch = kp * 0.045;
@@ -314,9 +320,10 @@ export class Breath {
   /** Out of air: it takes a moment before the breath can be held again. */
   spent = false;
 
-  update(dt: number, want: boolean): void {
+  /** `effort`: whoever is out of breath already cannot hold it for long. */
+  update(dt: number, want: boolean, effort = 0): void {
     const hold = want && !this.spent;
-    this.air = clamp(this.air + (hold ? -dt / LUNGS : dt / RECOVER), 0, 1);
+    this.air = clamp(this.air + (hold ? -dt / (LUNGS * (1 - 0.6 * effort)) : dt / (RECOVER * (1 + effort))), 0, 1);
     if (this.air <= 0) this.spent = true;
     else if (this.air > 0.35) this.spent = false;
     this.steady += ((hold ? 1 : 0) - this.steady) * (1 - Math.exp(-dt * (hold ? 7 : 4)));

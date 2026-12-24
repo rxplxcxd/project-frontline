@@ -183,6 +183,8 @@ async function main(): Promise<void> {
     const inRoom = a.roster?.players.length ?? 8;
     const withheld = sizes.filter((n) => n < inRoom).length;
     check('snapshots withhold out-of-sight players', withheld > 0 && Math.min(...sizes) >= 1, `${withheld}/${sizes.length} snapshots culled; players per snapshot ${Math.min(...sizes)}–${Math.max(...sizes)} of ${inRoom}`);
+    const told = a.snaps.flatMap((s) => s.players.filter((p) => p.al)), own = told.filter((p) => p.id === a.welcome.you && p.bd);
+    check('how out of breath, afraid and cold somebody is, is told to that player only', own.length > 10 && own.every((p) => p.bd!.length === 3 && p.bd!.every((v) => Number.isInteger(v) && v >= 0 && v <= 200)) && !told.some((p) => p.id !== a.welcome.you && p.bd), `${own.length} times, last ${JSON.stringify(own.at(-1)?.bd)}`);
     const ownEcho = a.snaps.flatMap((s) => s.ev).filter((e) => e.t === 'shot' && e.id === a.welcome.you).length;
     check('own shots are not echoed (predicted locally)', ownEcho === 0, `${ownEcho}`);
     const snapRate = a.snaps.filter((s) => s.t > a.snaps[a.snaps.length - 1]!.t - 2).length / 2;

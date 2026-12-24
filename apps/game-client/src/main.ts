@@ -1,5 +1,5 @@
 import './styles.css';
-import { availableMapId, crewOf, FACTIONS, getMap, getOperation, isLargeMap, MAP_LIST, MODES, personOf, selectScenario, type ModeId, type OperationDef, type Profile } from '@frontline/game-core';
+import { availableMapId, crewOf, FACTIONS, getMap, getOperation, isLargeMap, MAP_LIST, MODES, personOf, selectScenario, weatherFor, type ModeId, type OperationDef, type Profile } from '@frontline/game-core';
 import { audio } from './audio/audio';
 import { diary } from './core/diary';
 import { Cancelled, guard, Loading, STEPS, WAYS, type LoadState, type StepId } from './core/loading';
@@ -10,7 +10,7 @@ import { autoQuality, QUALITY } from './engine/quality';
 import type { StationId } from './engine/hall/hall';
 import { Stage } from './engine/stage';
 import { credit } from './game/credit';
-import { Game, weatherFor, type MatchSummary } from './game/game';
+import { Game, type MatchSummary } from './game/game';
 import { Input } from './game/input';
 import { HallScene } from './game/hall/scene';
 import { fetchMap } from './game/mapFiles';
@@ -425,6 +425,7 @@ async function local(r: PlayRequest): Promise<Session> {
     loadouts: profile.loadouts,
     kit: profile.kit,
     mixedDifficulty: r.mixed,
+    slips: settings.slips,
     look: Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0,
   });
   try {

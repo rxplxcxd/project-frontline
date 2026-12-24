@@ -548,7 +548,7 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
         fog: { color: '#aea7a0', density: 0.0115 },
         ambient: 0.78,
         moon: { dir: { x: -0.75, y: -0.3, z: 0.28 }, color: '#ffcf9e', intensity: 1.5 },
-        rain: 0, lightning: false, wind: 0.35, waves: 0, exposure: 1.0,
+        rain: 0, lightning: false, wind: 0.35, waves: 0, air: 1, exposure: 1.0,
       },
       overcast_day: {
         id: 'overcast_day', name: 'Overcast · Day',
@@ -556,7 +556,7 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
         fog: { color: '#9ca5ad', density: 0.006 },
         ambient: 1.0,
         moon: { dir: { x: 0.3, y: -0.9, z: 0.25 }, color: '#f5f3ee', intensity: 1.7 },
-        rain: 0.2, lightning: false, wind: 0.6, waves: 0, exposure: 1.0,
+        rain: 0.2, lightning: false, wind: 0.6, waves: 0, air: 6, exposure: 1.0,
       },
       clear_dusk: {
         id: 'clear_dusk', name: 'Clear · Dusk',
@@ -564,7 +564,7 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
         fog: { color: '#71646f', density: 0.005 },
         ambient: 0.7,
         moon: { dir: { x: 0.8, y: -0.22, z: -0.25 }, color: '#ffb278', intensity: 2.2 },
-        rain: 0, lightning: false, wind: 0.3, waves: 0, exposure: 1.0,
+        rain: 0, lightning: false, wind: 0.3, waves: 0, air: 8, exposure: 1.0,
       },
     },
   };

@@ -42,6 +42,7 @@ export function buildSettingsRows(
       slider('fov', 'Field of view', 'Horizontal FOV in first person.', 70, 110, 1, (v) => `${v}°`);
       rows.appendChild(setRow('Default camera', 'Ranked playlists force first person.', seg([['fpp', 'First person'], ['tpp', 'Third person']], st.perspective, (v) => set('perspective', v as 'fpp' | 'tpp'))));
       tog('tutorialHints', 'Hints', 'Contextual tips on the death screen and in menus.');
+      tog('slips', 'Reload fumbles', 'Under heavy fire a magazine can miss its well and need a second push. For matches against bots; online the server decides.');
       break;
     }
     case 'controls':

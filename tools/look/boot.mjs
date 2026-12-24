@@ -38,7 +38,7 @@ function hold(page, { gun = false, ads = false, variant }) {
         p.move.stance = 0;
         if (show) (p.yaw = foe.yaw), (p.pitch = 0);
       }
-      return Object.assign(r, { ads }, window.__btn);
+      return Object.assign(r, { adsHeld: ads }, window.__btn);
     };
     // a headless browser has no mouse to hold: the match would pause at once
     if (g.isPaused) g.setPaused(false);

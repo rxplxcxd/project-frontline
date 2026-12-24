@@ -104,8 +104,9 @@ bamboo and thatch swallow sound, the cave echoes.
 
 ### 6 Cold Storage
 Polar research station with a deep-freeze store for samples: labs, generator hall, ice tunnel, vehicle bay,
-radome. **Mechanic:** cold is real here (body temperature of weapon handling): outside and in the store
-hands begin to shake after a while, warm rooms and heaters help. The store blast-freezes by timetable: fog
+radome. **Mechanic:** cold is real here (body temperature of weapon handling): outside (about −28 °C) and in the store
+hands begin to shake after a while, warm rooms and heaters help. The rules exist since 0.14.0: `MapVariant.air` and `Zone.air` in °C,
+`MapDef.heat` for stoves and heaters. The store blast-freezes by timetable: fog
 to the knees, then to the eyes. **Interactive:** generator panel: power failure, dark rooms with emergency
 light, doors stay open. **Look:** white and blue outside, orange modules, frosted steel. **Sound:** muffled by
 snow, cracking ice, ventilation.

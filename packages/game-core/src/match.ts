@@ -1,7 +1,7 @@
 import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
 import { createMoveState, emptyInput, MoveEvent, PLAYER_RADIUS as PLAYER_R, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
-import { buildCollision, type MapDef, type SpawnPoint } from './maps/types.js';
+import { buildCollision, type MapDef, type MapVariant, type SpawnPoint } from './maps/types.js';
 import { Destruction, type BreakEvent } from './destruction/system.js';
 import type { BlastId } from './destruction/materials.js';
 import { applyAttachments, damageAt, fireInterval, isSuppressed, WEAPONS, type HitZone, type Loadout, type WeaponDef } from './weapons.js';
@@ -11,7 +11,8 @@ import { MEDALS } from './medals.js';
 import { GearSystem, KITS, newGear, type Drop, type GearId, type GearState, type KitId, type MedId, type ThrowId } from './gear.js';
 import { NavGrid, type NavData } from './nav.js';
 import { BotBrain, type DifficultyId } from './bots.js';
-import type { Scenario } from './operations.js';
+import { weatherFor, type Scenario } from './operations.js';
+import { blastFright, chillAt, fright, hitFright, nearMiss, newBody, SEAT, SLIP_SHELL, SLIP_TIME, slipChance, stepBody, tire, TOLL, type BodyState } from './body.js';
 
 export interface PlayerInput extends MoveInput {
   fire: boolean;
@@ -70,8 +71,13 @@ export interface WeaponState {
   mag: number;
   reserve: number;
   nextFire: number;
+  /** The reload that runs: when it began and when it is done (time of the match). */
+  reloadFrom: number;
   reloadEnd: number;
   reloading: boolean;
+  /** This reload goes wrong once: from when the magazine will not go in until it does (0 = it goes in at the first try). */
+  slipFrom: number;
+  slipTo: number;
   bloom: number;
   shots: number;
   triggerHeld: boolean;
@@ -79,8 +85,33 @@ export interface WeaponState {
   pull: number;
 }
 
+/** A weapon with what is fitted to it, loaded and ready. */
+export function newWeapon(id: string, loadouts: Record<string, Loadout> = {}): WeaponState {
+  const base = WEAPONS[id] ?? WEAPONS.kv7!, loadout = loadouts[id] ?? {}, def = applyAttachments(base, loadout);
+  return {
+    id: base.id, def, loadout, mag: def.magSize, reserve: def.reserve, nextFire: 0, reloadFrom: 0, reloadEnd: 0, reloading: false, slipFrom: 0, slipTo: 0, bloom: 0, shots: 0, triggerHeld: false, pull: 0,
+  };
+}
+
+/** The magazine misses its well: it takes a second try, and the reload that much longer. Whoever has the say decides it as the reload begins (`Match.load`). */
+export function fumble(w: WeaponState): void {
+  if (!w.reloading || w.slipTo) return;
+  w.slipFrom = w.reloadFrom + (w.reloadEnd - w.reloadFrom) * SEAT;
+  w.slipTo = w.slipFrom + (w.def.perShellReload ? SLIP_SHELL : SLIP_TIME);
+  w.reloadEnd += w.slipTo - w.slipFrom;
+}
+
+/** How a reload is going: `r` 0..1 without the time a slip takes, and `slip` 0..1 while the magazine will not go in. */
+export function reloadPhase(w: WeaponState, now: number): { r: number; slip: number } {
+  if (!w.reloading) return { r: 0, slip: 0 };
+  const lost = w.slipTo - w.slipFrom, dur = Math.max(0.05, w.reloadEnd - w.reloadFrom - lost), slip = lost > 0 ? clamp((now - w.slipFrom) / lost, 0, 1) : 0;
+  return { r: clamp((now - w.reloadFrom - lost * slip) / dur, 0, 1), slip: slip < 1 ? slip : 0 };
+}
+
 /** Whoever pulls the trigger this little too early (s) still gets the shot: the bolt, the draw or the end of a sprint were almost there. */
 const EARLY = 0.15;
+/** A shotgun whose loading is cut short has to come back up before it can fire. Shorter than EARLY, so a tap is enough. */
+const BACK_UP = 0.13;
 
 /** What experience was given for. */
 export type XpSource = 'combat' | 'medals' | 'finish' | 'win';
@@ -200,6 +231,8 @@ export interface PlayerState {
   /** Grenades, medicine, plates and their timers (see gear.ts). */
   gear: GearState;
   kit: KitId;
+  /** How out of breath, how much under pressure, how cold (body.ts). */
+  body: BodyState;
   /** Match time at which this player first stood in it; -1 before that. */
   since: number;
 }
@@ -226,7 +259,8 @@ export type GameEvent =
   | { t: 'hit'; a: string; v: string; dmg: number; zone: HitZone; hp: number; from: Vec3; ab?: number; ar?: number }
   | { t: 'kill'; k: string; v: string; w: string; hs: boolean; dist: number; assists: string[]; medals: string[]; pos: Vec3 }
   | { t: 'spawn'; id: string }
-  | { t: 'reload'; id: string }
+  /** `slip`: the hands will miss once (see `fumble`). */
+  | { t: 'reload'; id: string; slip?: true }
   | { t: 'empty'; id: string }
   /** `medal`: which one it was for. */
   | { t: 'xp'; id: string; amount: number; reason: string; src: XpSource; medal?: string }
@@ -263,6 +297,8 @@ export interface MatchConfig {
   seed: number;
   scenario: Scenario;
   lagCompensation?: boolean;
+  /** How often reloads go wrong under heavy pressure, as a share of the usual (0 = never); the mode's own word counts if this is left out. */
+  slips?: number;
 }
 
 export interface AddPlayerOpts {
@@ -310,6 +346,8 @@ export class Match {
   readonly destruction: Destruction;
   readonly mode: ModeDef;
   readonly cfg: MatchConfig;
+  /** The weather it is played in. */
+  readonly weather: MapVariant | undefined;
   readonly players = new Map<string, PlayerState>();
   readonly bots = new Map<string, BotBrain>();
   time = 0;
@@ -348,6 +386,7 @@ export class Match {
     this.cfg = cfg;
     this.world = buildCollision(map);
     this.mode = MODES[cfg.mode];
+    this.weather = map.variants[weatherFor(cfg.scenario.operation, map.id)] ?? Object.values(map.variants)[0];
     this.scoreLimit = cfg.scoreLimit ?? this.mode.scoreLimit;
     this.timeLimit = cfg.timeLimit ?? this.mode.timeLimit;
     this.rand = rng(cfg.seed);
@@ -400,12 +439,6 @@ export class Match {
   addPlayer(o: AddPlayerOpts): PlayerState {
     const team = o.team ?? (this.mode.teams ? this.smallerTeam() : -1);
     const faction = team >= 0 ? this.cfg.scenario.teamFactions[team]! : this.cfg.scenario.teamFactions[hashString(o.id) % 2]!;
-    const mkWeapon = (id: string): WeaponState => {
-      const base = WEAPONS[id] ?? WEAPONS.kv7!;
-      const loadout = o.loadouts?.[id] ?? {};
-      const def = applyAttachments(base, loadout);
-      return { id: base.id, def, loadout, mag: def.magSize, reserve: def.reserve, nextFire: 0, reloadEnd: 0, reloading: false, bloom: 0, shots: 0, triggerHeld: false, pull: 0 };
-    };
     const p: PlayerState = {
       id: o.id,
       name: o.name,
@@ -422,7 +455,7 @@ export class Match {
       deathTime: -10,
       respawnAt: this.time + (this.players.size === 0 ? 0 : 0.2),
       protectUntil: 0,
-      weapons: [mkWeapon(o.primary ?? 'kv7'), mkWeapon(o.secondary ?? 'p9')],
+      weapons: [newWeapon(o.primary ?? 'kv7', o.loadouts), newWeapon(o.secondary ?? 'p9', o.loadouts)],
       current: 0,
       equipEnd: 0,
       sprintEnd: -10,
@@ -443,6 +476,7 @@ export class Match {
       meleeHeld: false,
       gear: newGear(o.kit),
       kit: o.kit ?? 'assault',
+      body: newBody(),
       since: -1,
     };
     this.players.set(p.id, p);
@@ -476,12 +510,7 @@ export class Match {
     const p = this.players.get(id);
     if (!p) return;
     if (kit && KITS[kit]) p.kit = kit;
-    const mk = (wid: string): WeaponState => {
-      const base = WEAPONS[wid] ?? WEAPONS.kv7!;
-      const def = applyAttachments(base, loadouts[wid] ?? {});
-      return { id: base.id, def, loadout: loadouts[wid] ?? {}, mag: def.magSize, reserve: def.reserve, nextFire: 0, reloadEnd: 0, reloading: false, bloom: 0, shots: 0, triggerHeld: false, pull: 0 };
-    };
-    p.weapons = [mk(primary), mk(secondary)];
+    p.weapons = [newWeapon(primary, loadouts), newWeapon(secondary, loadouts)];
     p.current = 0;
   }
 
@@ -537,6 +566,7 @@ export class Match {
     p.damageLog = [];
     p.current = 0;
     p.gear = newGear(p.kit);
+    p.body = newBody();
     p.equipEnd = this.time + 0.35;
     for (const w of p.weapons) {
       w.mag = w.def.magSize;
@@ -627,6 +657,7 @@ export class Match {
     }
     const cw = p.weapons[p.current]!;
     const adsTarget = inp.ads && p.move.stance !== Stance.Slide && !p.move.mantle ? 1 : 0;
+    this.feel(p, dt);
     p.adsT = clamp(p.adsT + (adsTarget ? dt / cw.def.adsTime : -dt / (cw.def.adsTime * 0.8)), 0, 1);
     const vx = p.move.vel.x, vz = p.move.vel.z, before = Math.hypot(vx, vz);
     const ev = this.walk(p, inp, dt);
@@ -635,6 +666,8 @@ export class Match {
       p.move.vel.x = vx * 0.85;
       p.move.vel.z = vz * 0.85;
     }
+    if (ev & MoveEvent.Jump) tire(p.body, TOLL.jump);
+    if (ev & MoveEvent.Mantle) tire(p.body, TOLL.climb);
     if (ev) this.events.push(ev & MoveEvent.Land ? { t: 'move', id: p.id, ev, ls: Math.round(p.move.landSpeed * 10) / 10 } : { t: 'move', id: p.id, ev });
     if (p.move.sprinting) p.sprintEnd = this.time;
 
@@ -649,7 +682,9 @@ export class Match {
       if (cw.def.perShellReload) {
         cw.mag++;
         cw.reserve--;
+        cw.slipFrom = cw.slipTo = 0;
         if (cw.mag < cw.def.magSize && cw.reserve > 0 && !inp.fire) {
+          cw.reloadFrom = this.time;
           cw.reloadEnd = this.time + cw.def.perShellReload;
         } else cw.reloading = false;
       } else {
@@ -660,13 +695,20 @@ export class Match {
         cw.reloading = false;
       }
     }
-    if (cw.reloading && cw.def.perShellReload && inp.fire && cw.mag > 0) cw.reloading = false; // interrupt shell reload
-    const wantsReload = inp.reload || (cw.mag === 0 && inp.fire && cw.reserve > 0);
-    if (wantsReload && !cw.reloading && cw.mag < cw.def.magSize && cw.reserve > 0 && this.due(p.equipEnd)) {
-      cw.reloading = true;
-      cw.reloadEnd = this.time + (cw.def.perShellReload ? cw.def.perShellReload + 0.25 : cw.mag === 0 ? cw.def.reloadEmptyTime : cw.def.reloadTime);
-      this.events.push({ t: 'reload', id: p.id });
+    if (cw.reloading && cw.def.perShellReload && inp.fire && cw.mag > 0) {
+      cw.reloading = false;
+      cw.nextFire = Math.max(cw.nextFire, this.time + BACK_UP);
     }
+    const wantsReload = inp.reload || (cw.mag === 0 && inp.fire && cw.reserve > 0);
+    // the magazine will not go in: another press drives it home at once
+    if (cw.reloading && inp.reload && this.time >= cw.slipFrom && this.time < cw.slipTo - 0.12) {
+      const now = Math.max(this.time + 0.12, cw.slipFrom + 0.22), won = cw.slipTo - now;
+      if (won > 0) {
+        cw.slipTo -= won;
+        cw.reloadEnd -= won;
+      }
+    }
+    if (wantsReload && !cw.reloading && cw.mag < cw.def.magSize && cw.reserve > 0 && this.due(p.equipEnd)) this.load(p, cw, this.time);
 
     // bloom recovery
     cw.bloom = Math.max(0, cw.bloom - cw.def.spread.recovery * cw.bloom * dt - 0.002 * dt);
@@ -694,6 +736,52 @@ export class Match {
     if (p.hp < MAX_HP && this.time - p.lastDamageTime > REGEN_DELAY) p.hp = Math.min(MAX_HP, p.hp + REGEN_RATE * dt);
   }
 
+  /** Begins to load at `from`. Under heavy pressure the hands may miss once (body.ts); who has the say decides that now and tells everybody. */
+  private load(p: PlayerState, w: WeaponState, from: number): void {
+    const d = w.def;
+    w.reloading = true;
+    w.reloadFrom = from;
+    w.reloadEnd = from + (d.perShellReload ? d.perShellReload + 0.25 : w.mag === 0 ? d.reloadEmptyTime : d.reloadTime);
+    w.slipFrom = w.slipTo = 0;
+    const chance = this.own ? slipChance(p.body, this.time) * (this.cfg.slips ?? this.mode.slips ?? 1) : 0, slip = chance > 0 && this.rand() < chance;
+    if (slip) {
+      p.body.slipped = this.time;
+      fumble(w);
+    }
+    this.events.push(slip ? { t: 'reload', id: p.id, slip } : { t: 'reload', id: p.id });
+  }
+
+  /** What running, rest, quiet and the air around do to a player's body in this step. */
+  private feel(p: PlayerState, dt: number): void {
+    const b = p.body, v = p.move, speed = Math.hypot(v.vel.x, v.vel.z);
+    if (this.time - b.looked > 0.5) {
+      b.looked = this.time;
+      b.chill = chillAt(this.map, this.weather, this.world, v.pos);
+    }
+    stepBody(b, { sprinting: v.sprinting && speed > 3, speed, hard: v.ladder && Math.abs(v.vel.y) > 0.5, resting: speed < 0.5 || v.stance === Stance.Prone, load: p.weapons[p.current]!.def.build.mass, hp: p.hp }, this.time, dt);
+  }
+
+  /** A shot of `by` went from `o` to `e`: whose head did it pass so close that it was felt? */
+  private felt(by: PlayerState, o: Vec3, e: Vec3, struck: ReadonlyMap<string, unknown>): void {
+    const dx = e.x - o.x, dy = e.y - o.y, dz = e.z - o.z, len2 = dx * dx + dy * dy + dz * dz || 1e-6;
+    for (const v of this.players.values()) {
+      if (!v.alive || struck.has(v.id) || !this.isEnemy(by, v)) continue;
+      const x = v.move.pos.x - o.x, y = v.move.pos.y + v.move.eye - o.y, z = v.move.pos.z - o.z, k = clamp((x * dx + y * dy + z * dz) / len2, 0, 1);
+      nearMiss(v.body, Math.hypot(x - dx * k, y - dy * k, z - dz * k), this.time);
+    }
+  }
+
+  /** Something went up at `at`; it hurts up to `r` metres and is felt further than that, friend or foe. */
+  shake(at: Vec3, r: number): void {
+    if (!this.own) return;
+    for (const v of this.players.values()) {
+      if (!v.alive) continue;
+      const by = blastFright(Math.hypot(v.move.pos.x - at.x, v.move.pos.y + v.move.height * 0.5 - at.y, v.move.pos.z - at.z), r);
+      // (behind a wall it is a thud and trembling ground)
+      if (by > 0) fright(v.body, this.los(at, this.eyePos(v)) ? by : by * 0.45, this.time);
+    }
+  }
+
   eyePos(p: PlayerState): Vec3 {
     return { x: p.move.pos.x, y: p.move.pos.y + p.move.eye, z: p.move.pos.z };
   }
@@ -701,6 +789,7 @@ export class Match {
   /** Strikes the nearest enemy in a short cone in front of the eye, if nothing solid is between. */
   private melee(p: PlayerState, w: WeaponState): void {
     p.meleeNext = this.time + MELEE.cooldown;
+    tire(p.body, TOLL.strike);
     w.reloading = false;
     w.nextFire = Math.max(w.nextFire, this.time + MELEE.lockout);
     p.protectUntil = 0;
@@ -790,6 +879,7 @@ export class Match {
       this.destruction.end('shot', origin, dirFromYawPitch(line.yaw, line.pitch), p.id);
       this.dropRiders();
     }
+    if (this.own) for (let k = 0; k < Math.min(3, ends.length); k++) this.felt(p, origin, ends[k]!, dmgByVictim);
     const sup = isSuppressed(w.loadout);
     this.events.push({ t: 'shot', id: p.id, w: w.id, o: origin, e: ends, imp: imps, sup });
     this.noises.push({ pos: origin, t: this.time, id: p.id, sup });
@@ -804,12 +894,8 @@ export class Match {
     }
     if (hitAny) p.stats.hits++;
     if (kills.length >= 2) this.awardMedal(p, 'collateral');
-    if (w.mag === 0 && w.reserve > 0) {
-      // auto reload after a short beat
-      w.reloading = true;
-      w.reloadEnd = this.time + fireInterval(w.def) + (w.def.perShellReload ? w.def.perShellReload + 0.25 : w.def.reloadEmptyTime);
-      this.events.push({ t: 'reload', id: p.id });
-    }
+    // auto reload after a short beat
+    if (w.mag === 0 && w.reserve > 0) this.load(p, w, this.time + fireInterval(w.def));
   }
 
   private hitTargets(shooter: PlayerState): HitTarget[] {
@@ -862,6 +948,11 @@ export class Match {
   applyDamage(v: PlayerState, a: PlayerState | null, dmg: number, zone: HitZone, weapon: string, dist: number, from: Vec3, pen: boolean, countHit: boolean): boolean {
     if (!v.alive) return false;
     if (a && this.time < v.protectUntil) return false;
+    if (this.own) {
+      fright(v.body, hitFright(dmg), this.time);
+      // a fight one wins is one all the same
+      if (a && a !== v && a.body.stress < 0.4) fright(a.body, 0.02, this.time);
+    }
     const ab = this.gear.absorb(v, dmg, zone === 'head');
     dmg -= ab;
     v.hp -= dmg;
@@ -980,6 +1071,8 @@ export class Match {
       }
       if (this.mode.id === 'ffa') k.stats.score += 0;
     }
+    // somebody falls right next to their own people
+    if (this.own && this.mode.teams && k && k.team !== v.team) for (const o of this.players.values()) if (o.alive && o.team === v.team && vdist(o.move.pos, v.move.pos) < 10) fright(o.body, 0.1, this.time);
     this.gear.drop(v, this.rand());
     if (this.mode.id === 'kc') {
       const tag: KcTag = { id: this.tagSeq++, pos: { x: v.move.pos.x, y: v.move.pos.y + 0.9, z: v.move.pos.z }, team: v.team, victim: v.id, expires: this.time + 30 };

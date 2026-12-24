@@ -22,5 +22,6 @@
   "sf": { "id": "oga:explosion-somewhere-far", "cache": "oga__explosion-somewhere-far" },
   "mf": { "id": "oga:muffled-distant-explosion", "cache": "oga__muffled-distant-explosion" },
   "du": { "id": "oga:dull-explosion", "cache": "oga__dull-explosion" },
-  "fl": { "id": "oga:fireplace-sound-loop", "cache": "oga__fireplace-sound-loop" }
+  "fl": { "id": "oga:fireplace-sound-loop", "cache": "oga__fireplace-sound-loop" },
+  "om": { "id": "oga:sound-effects-pack", "cache": "oga__sound-effects-pack" }
 }

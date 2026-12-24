@@ -55,6 +55,9 @@ def band(a, lo=None, hi=None):
 def L(name, gain=1.0, at=0.0, speed=1.0, cut=None, lo=None, hi=None, skip=0.0):
     a = rec(name) if isinstance(name, str) else name
     a = a[int(skip * SR) :]
+    if skip:  # taken out of the middle: no click at the start
+        a = a.copy()
+        a[: int(0.006 * SR)] *= np.linspace(0, 1, int(0.006 * SR))
     if speed != 1:
         n = int(len(a) / speed)
         a = np.interp(np.arange(n) * speed, np.arange(len(a)), a)
@@ -102,6 +105,13 @@ ROCKS = [f"bf/bfh1_rock_falling_0{i}" for i in (2, 4, 5, 6, 7, 8, 9)] + ["bf/bfh
 STICKS = [f"mw/wood_falling_0{i}" for i in (2, 3, 4)] + ["bf/bfh1_wood_breaking_02", "mw/wood_cracking_02", "mw/wood_cracking_04", "bf/bfh1_wood_falling_02"]
 SHARDS = ["bf/bfh1_glass_falling_01", "bf/bfh1_glass_falling_03", "bf/bfh1_glass_falling_04", "bf/bfh1_glass_hit_01", "bf/bfh1_glass_hit_02", "sx/sfx100v2_glass_04"]
 SCRAP = ["bf/bfh1_metal_falling_03", "bf/bfh1_metal_falling_04", "bf/bfh1_metal_falling_05", "mw/metal_hit_02", "wm/metal2", "mi/clink2"]
+
+
+def BREATH(skip, dur):
+    """A single breath, a little slower than it was taken, without the hum below and the hiss above it."""
+    return L("om/breath-male", 1, 0, 0.86, dur / 0.86, 8500, 150, skip)
+
+
 B, M, C, W = "bf/bfh1_", "mw/", "cr/", "wm/"
 
 CLIPS = {
@@ -329,10 +339,13 @@ CLIPS = {
         [L("sf/explosion_somewhere_far", 1, 0, 1.0, 3.0, 1600)],
         [L("mf/NenadSimic_-_Muffled_Distant_Explosion", 0.8, 0, 0.82, 3.2), L("sf/explosion_somewhere_far", 0.4, 0.05, 0.85, 2.8, 900)],
     ],
+    # ---- one's own lungs: single breaths out of one recording of somebody who has just run
+    "breath_in": [[BREATH(0.355, 0.35)], [BREATH(1.205, 0.48)], [BREATH(2.085, 0.40)], [BREATH(2.875, 0.46)]],
+    "breath_out": [[BREATH(0.0, 0.36)], [BREATH(0.82, 0.385)], [BREATH(1.665, 0.42)], [BREATH(2.465, 0.42)], [BREATH(3.41, 0.325)]],
 }
 LOOPS = {"fire": ("fl/fire", 5.0)}
 # how loud each group sits against the others (dB), before the game's own distances and volumes
-LEVEL = {"hit": -3, "ricochet": -7, "glass": -2, "blast": 2, "fire": -9}
+LEVEL = {"hit": -3, "ricochet": -7, "glass": -2, "blast": 2, "fire": -9, "breath_in": -13, "breath_out": -7}
 
 
 def mix(layers):
@@ -371,7 +384,7 @@ def finish(a, db, low=180):
 GAP = 0.06
 pcm, index, at = [np.zeros(int(0.1 * SR))], {}, 0.1
 for key, variants in CLIPS.items():
-    db = LEVEL.get(key.split("_")[0], 0)
+    db = LEVEL.get(key, LEVEL.get(key.split("_")[0], 0))
     for v in variants:
         a = finish(mix(v), db, 55 if key.startswith("blast") else 180)
         index.setdefault(key, []).append([round(at, 4), round(len(a) / SR, 4)])

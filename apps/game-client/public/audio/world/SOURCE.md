@@ -1,6 +1,6 @@
 # Sounds of the world
 
-`bank.mp3` holds every sound of bullets striking, things breaking and coming down, blasts and fire;
+`bank.mp3` holds every sound of bullets striking, things breaking and coming down, blasts, fire and one's own breath;
 `src/content/worldSounds.json` says where in it each clip lies, `audio/worldSounds.ts` plays them. It is
 built by `tools/audio/bank.py`: each clip is layered from several of the recordings below (cut, slowed
 down or sped up, filtered, mixed), levelled by loudness, mono, 44.1 kHz, 96 kbit/s MP3 (Ogg does not
@@ -37,3 +37,4 @@ entries `oga:*`.
 | [Muffled Distant Explosion](https://opengameart.org/content/muffled-distant-explosion) | NenadSimic | CC0 1.0 | far blasts |
 | [Dull explosion](https://opengameart.org/content/dull-explosion) | qubodup | CC0 1.0 | body of blasts |
 | [Fireplace Sound loop](https://opengameart.org/content/fireplace-sound-loop) | PagDev | CC0 1.0 | burning wrecks |
+| [Sound Effects Pack](https://opengameart.org/content/sound-effects-pack) | OwlishMedia | CC0 1.0 | one's own breath: single breaths of somebody who has just run |

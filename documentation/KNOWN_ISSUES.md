@@ -13,7 +13,8 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   (for example on scopes and silencers). They are part of the CC BY and CC0 originals and still have
   to be painted over.
 - 🟡 Headgear, mask, vest and pack of the people cannot be chosen one by one: each of the 27 is one person with their own clothes.
-- 🟠 First-person arms are primitive. During a reload the weapon hides the magazine and the hand.
+- 🟠 First-person arms are primitive (K4). During a reload the magazine and the hand can be seen since 0.14.0; with the pistol the right forearm
+  still covers part of the magazine.
 - 🟡 Camos of other players are not shown: the server does not pass them on. Charms hang on no weapon yet and are
   therefore not sold.
 - 🟡 Between Dead Freight's warehouse and the city behind it lies bare gravel (seen from the water tower).
@@ -67,7 +68,10 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Private matches have no invite codes/lobby browser; rooms are matched by mode and map only.
 - 🟡 Players who join later do not see fine cracks and loose bits of earlier destruction (everything
   solid is the same for all).
-- 🟡 Not yet tested under artificial latency, jitter and packet loss.
+- 🟡 Delay up to 200 ms and jitter up to 80 ms are tested without a network (`tests/unit/online.test.ts`: reloads, shots, rounds left). Lost
+  connections and a match under such conditions in a browser are not (V28).
+- 🟡 The rounds a client counts in its own weapon are never compared with the server's. No difference was found in 28 combinations of
+  weapon, delay, jitter and frame rate; a safety net is missing (K9).
 
 ## Content & features
 - 🟠 Two arena maps (Blackwater, Dead Freight). Meridian Island is playable offline with bots, but
@@ -103,5 +107,4 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   behind a prone player, and movement collision is still the upright capsule (0.62 m high).
 - 🟡 One scope sensitivity for all magnified scopes (there is one sniper scope today).
 - 🟡 The touchpad profile has to be chosen in Settings: browsers report a touchpad as a mouse.
-- 🟡 The deployed GitHub Pages URL cannot be opened from the build sandbox; deploy status is
-  taken from the Actions job result.
+- 🟡 The published page is opened and played after every release, with software rendering only.

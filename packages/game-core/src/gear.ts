@@ -11,6 +11,7 @@ import type { GameEvent, Match, PlayerInput, PlayerState } from './match.js';
 import { clamp, dirFromYawPitch, type Vec3 } from './math.js';
 import { Stance } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
+import { fright, relieve, tire, TOLL } from './body.js';
 import { BLASTS, type BlastId } from './destruction/materials.js';
 
 export type ThrowId = 'frag' | 'smoke' | 'flash';
@@ -391,6 +392,7 @@ export class GearSystem {
     const item = g.use!.item;
     g.use = null;
     this.spend(p, item);
+    relieve(p.body, item);
     p.equipEnd = Math.max(p.equipEnd, now + 0.25);
     if (item === 'plate') {
       if (this.m.authority) g.armor = Math.min(PLATE.max, g.armor + PLATE.armor);
@@ -412,6 +414,7 @@ export class GearSystem {
     const cooked = def.cook ? m.time - g.ready!.since : 0;
     g.ready = null;
     this.spend(p, kind);
+    tire(p.body, TOLL.throw);
     p.equipEnd = Math.max(p.equipEnd, m.time + THROW_RECOVER);
     p.protectUntil = Math.min(p.protectUntil, m.time);
     if (!m.authority) return;
@@ -483,6 +486,7 @@ export class GearSystem {
       if (dur < 0.35) continue;
       v.gear.flashUntil = Math.max(v.gear.flashUntil, m.time + dur);
       v.gear.flashDur = dur;
+      fright(v.body, 0.2 * look, m.time);
       m.events.push({ t: 'flash', v: v.id, by: pr.by, dur: Math.round(dur * 100) / 100 });
     }
   }
@@ -490,6 +494,7 @@ export class GearSystem {
   /** What an explosion does to everybody within its radius who is not behind something solid. */
   harm(at: Vec3, kind: BlastId, byId: string): void {
     const m = this.m, h = HARM[kind], by = m.players.get(byId) ?? null;
+    m.shake(at, h.radius);
     for (const v of [...m.players.values()]) {
       if (!v.alive) continue;
       const self = v.id === byId;

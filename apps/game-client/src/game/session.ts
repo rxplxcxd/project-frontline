@@ -144,6 +144,8 @@ export interface OfflineOptions {
   loadouts: Record<string, Loadout>;
   seed?: number;
   mixedDifficulty?: boolean;
+  /** Reloads can go wrong under heavy fire (default: as the mode has it). */
+  slips?: boolean;
   kit?: KitId;
   look?: number;
 }
@@ -166,7 +168,7 @@ export class LocalSession implements Session {
     this.id = `${Date.now().toString(36)}.${((Math.random() * 1e9) | 0).toString(36)}`;
     const scenario = selectScenario(opts.mapId, opts.mode);
     this.difficulty = opts.difficulty;
-    this.match = new Match(map, { mapId: opts.mapId, mode: opts.mode, botDifficulty: opts.difficulty, seed, scenario });
+    this.match = new Match(map, { mapId: opts.mapId, mode: opts.mode, botDifficulty: opts.difficulty, seed, scenario, slips: opts.slips === false ? 0 : undefined });
     const mode = MODES[opts.mode];
     this.match.addPlayer({ id: this.localId, name: opts.playerName, team: mode.teams ? 0 : undefined, primary: opts.primary, secondary: opts.secondary, loadouts: opts.loadouts, look: opts.look ?? (seed >>> 3) % 3, kit: opts.kit });
     const nBots = opts.bots >= 0 ? opts.bots : mode.defaultBots;

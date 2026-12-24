@@ -8,7 +8,7 @@
 //   node tools/asset-manager/am.mjs fetch mint:<slug>
 //   node tools/asset-manager/am.mjs fetch itch:<user>/<game> --license CC0-1.0 --license-url <url> [--upload name,name]
 //   node tools/asset-manager/am.mjs fetch url:kenney-ui-pack --url <file> --title .. --author .. --license CC0-1.0 --page <url>
-//   node tools/asset-manager/am.mjs fetch oga:<page slug> --kind audio [--only name,name]     (OpenGameArt, CC0 pages only)
+//   node tools/asset-manager/am.mjs fetch oga:<page slug> --kind audio [--only name,name] [--pick <pattern>]     (OpenGameArt, CC0 pages only; --pick takes single files out of a large ZIP)
 //   node tools/asset-manager/am.mjs preview <id> [--max 12]
 //   node tools/asset-manager/am.mjs set <id> --status accepted|integrated|deferred|rejected --reason ".." [--use path]
 //   node tools/asset-manager/am.mjs list [--status rejected]

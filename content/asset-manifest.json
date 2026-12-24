@@ -4564,12 +4564,12 @@
       "origin": "third-party+derived",
       "generator": "tools/audio/bank.py: cut, layered, filtered, levelled by loudness, MP3",
       "license": "CC0-1.0",
-      "author": "BMacZero, Independent.nu, Joth, Kenney, kheetor, NenadSimic, Ogrebane, PagDev, pauliuw, qubodup, rubberduck, StarNinjas, themightyglider, Till Behrend, TinyWorlds",
+      "author": "BMacZero, Independent.nu, Joth, Kenney, kheetor, NenadSimic, Ogrebane, OwlishMedia, PagDev, pauliuw, qubodup, rubberduck, StarNinjas, themightyglider, Till Behrend, TinyWorlds",
       "source": "https://opengameart.org",
-      "sourceTitle": "100 CC0 SFX; 100 CC0 SFX #2; 100 CC0 metal and wood SFX; 20 Rustles of dry leaves; 25 CC0 bang / firework SFX; 35 wooden cracks/hits/destructions; 40 CC0 water / splash / slime SFX; 5 break, crunch impacts; 50 RPG sound effects; 75 CC0 breaking / falling / hit sfx; Breaking Rock; Cave In; Chunky Explosion; Different steps on wood, stone, leaves, gravel and mud; Dull explosion; Explosion; Explosion somewhere far; Fireplace Sound loop; Glass Break; Impact; Metal Impact Sounds; Muffled Distant Explosion; Wood and Metal Sound Effects: Volume 2; tree chop fall thud",
-      "attribution": "24 recordings by BMacZero, Independent.nu, Joth, Kenney, kheetor, NenadSimic, Ogrebane, PagDev, pauliuw, qubodup, rubberduck, StarNinjas, themightyglider, Till Behrend, TinyWorlds (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/world/SOURCE.md",
-      "sha256": "f618bc0cd69dc4cdce1e86fe9feb7402cc88116da35dec8ced6a3049bcd768a8",
-      "bytes": 1582438
+      "sourceTitle": "100 CC0 SFX; 100 CC0 SFX #2; 100 CC0 metal and wood SFX; 20 Rustles of dry leaves; 25 CC0 bang / firework SFX; 35 wooden cracks/hits/destructions; 40 CC0 water / splash / slime SFX; 5 break, crunch impacts; 50 RPG sound effects; 75 CC0 breaking / falling / hit sfx; Breaking Rock; Cave In; Chunky Explosion; Different steps on wood, stone, leaves, gravel and mud; Dull explosion; Explosion; Explosion somewhere far; Fireplace Sound loop; Glass Break; Impact; Metal Impact Sounds; Muffled Distant Explosion; Sound Effects Pack; Wood and Metal Sound Effects: Volume 2; tree chop fall thud",
+      "attribution": "25 recordings by BMacZero, Independent.nu, Joth, Kenney, kheetor, NenadSimic, Ogrebane, OwlishMedia, PagDev, pauliuw, qubodup, rubberduck, StarNinjas, themightyglider, Till Behrend, TinyWorlds (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/world/SOURCE.md",
+      "sha256": "6d2ab01730eda6b87d8e06a42b92a18dec35c19a5d02fee81b605d78b8da206d",
+      "bytes": 1634160
     },
     {
       "id": "hall-air",

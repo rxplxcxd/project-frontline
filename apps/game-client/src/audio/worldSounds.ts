@@ -41,6 +41,7 @@ export interface Stage3d {
   readonly ear: Vec;
   emit(b: AudioBuffer, pos: Vec, o?: Emit): Voice | null;
   play3d(key: string, pos: Vec, o?: { vol?: number; ref?: number; rate?: number; maxDist?: number }): void;
+  flat(b: AudioBuffer, vol: number, rate: number, from: number, dur: number): void;
 }
 
 type Clips = Record<string, [start: number, dur: number][]>;
@@ -154,6 +155,15 @@ export class WorldSounds {
     if (d > (o.maxDist ?? 400)) return;
     const loud = ((o.vol ?? 1) * ref) / Math.max(ref, d);
     if (loud > HUSH) this.wishes.push({ ...o, clip, at: { x: at.x, y: at.y, z: at.z }, loud, far: d, group });
+  }
+
+  /** A sound of one's own body. */
+  inner(clip: string, vol: number, rate = 1): void {
+    const list = CLIPS[clip];
+    if (!this.bank || !list) return;
+    const [from, dur] = list[Math.floor(Math.random() * list.length)]!;
+    this.played.set(clip, (this.played.get(clip) ?? 0) + 1);
+    this.o.flat(this.bank, vol, rate, from + this.skew, dur);
   }
 
   /** A bullet strikes. `flat` 0..1: how flat it came in (1 = along the surface). */

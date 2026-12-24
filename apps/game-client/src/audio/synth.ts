@@ -177,7 +177,7 @@ export function dryFire(seed: number): Mono {
   return normalize(o, 0.5);
 }
 
-export function mechSound(kind: 'magout' | 'magin' | 'bolt' | 'shell' | 'swap' | 'pump', seed: number): Mono {
+export function mechSound(kind: 'magout' | 'magin' | 'bolt' | 'shell' | 'swap' | 'pump' | 'slip', seed: number): Mono {
   const r = rng(seed);
   const n = Math.floor(0.35 * SR);
   const out = new Float32Array(n);
@@ -187,6 +187,12 @@ export function mechSound(kind: 'magout' | 'magin' | 'bolt' | 'shell' | 'swap' |
   } else if (kind === 'magin') {
     mixInto(out, env(bandpass(noise(n, r), 1800, 2), 0.005, 0.04), 0.4);
     mixInto(out, env(modes(n, [900, 1700, 2600, 4100], [0.03, 0.02, 0.015, 0.01], r), 0.0005, 0.035, 0.06), 1.0);
+  } else if (kind === 'slip') {
+    // the lips of the magazine catch on the edge of the well, scrape along it and drop back
+    mixInto(out, env(modes(n, [540, 1180, 1900, 2900], [0.022, 0.016, 0.011, 0.008], r), 0.0005, 0.028), 0.95);
+    mixInto(out, env(bandpass(noise(n, r), 2600, 2.4), 0.03, 0.05, 0.05), 0.55);
+    mixInto(out, env(modes(n, [760, 1620, 2700], [0.018, 0.012, 0.009], r), 0.0005, 0.02, 0.15), 0.55);
+    mixInto(out, env(modes(n, [680, 1500, 2450], [0.014, 0.01, 0.008], r), 0.0005, 0.016, 0.21), 0.35);
   } else if (kind === 'bolt' || kind === 'pump') {
     mixInto(out, env(modes(n, [700, 1500, 2600], [0.03, 0.02, 0.012], r), 0.0005, 0.04), 0.9);
     mixInto(out, env(bandpass(noise(n, r), 2200, 1.5), 0.02, 0.05, 0.02), 0.5);

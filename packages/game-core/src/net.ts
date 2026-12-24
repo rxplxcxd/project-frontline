@@ -8,7 +8,7 @@ import type { GameEvent, PlayerInput, PlayerResult, PlayerState } from './match.
 import type { BreakState } from './destruction/system.js';
 import type { Vec3 } from './math.js';
 
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 /** Server simulation rate (Hz); clients predict at the same fixed step. */
 export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
@@ -60,6 +60,16 @@ export interface NetPlayer {
   gu?: 1 | 2 | 3;
   /** Only in the owner's copy: item counts in GEAR_WIRE order, then armour. */
   gc?: number[];
+  /** Only in the owner's copy: out of breath, under pressure, cold, in half per cent. */
+  bd?: [number, number, number];
+}
+
+export const packBody = (p: PlayerState): [number, number, number] => [Math.round(p.body.effort * 200), Math.round(p.body.stress * 200), Math.round(p.body.cold * 200)];
+
+export function unpackBody(p: PlayerState, bd: readonly number[]): void {
+  p.body.effort = (bd[0] ?? 0) / 200;
+  p.body.stress = (bd[1] ?? 0) / 200;
+  p.body.cold = (bd[2] ?? 0) / 200;
 }
 
 export function gearAction(p: PlayerState): 0 | 1 | 2 | 3 {

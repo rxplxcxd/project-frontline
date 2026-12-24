@@ -171,12 +171,19 @@ client                                   server (Colyseus room 'frontline', filt
   Positional events are filtered likewise; hit events keep the damage but drop the attacker
   position for third parties. The client hides players it receives no data for and pings
   the minimap at the shot origin instead of a live position.
+- **The body** (effort, stress, cold; WEAPON_HANDLING.md section 5) is counted by the server for everybody and told to its owner only
+  (`NetPlayer.bd`, three numbers). Whether a reload goes wrong is the server's word (`reload` event with `slip`); it reaches the
+  owner long before the magazine arrives at the well, so both ends show the same reload to the tick.
 - **Destruction** travels as events in the snapshots (`break`, `moved`, `rubble`, `burst`): outcomes, not
   damage. Every client applies them to the same map and has the same solid world. The welcome message
   carries everything broken so far.
 - **Broken connections**: a line counts as dead after 20 to 24 s without an answer (a browser that builds
   shaders does not answer pings). A dropped player keeps the place for 20 s, stands still meanwhile, and
   gets the current state again after reconnecting (the SDK retries by itself).
+- **Tests without a network** (`tests/unit/loopback.ts`): the real `FrontlineRoom` and the real `NetSession` talk through an object that
+  stands in for the transport, with delay, jitter and frame rate of one's choice and a clock of the test's own.
+- Server settings by environment: `MATCH_SECONDS` (length of a match), `RELOAD_FUMBLES` (0 to 1, how often reloads go wrong under heavy
+  fire; 0 = never).
 - Server room: 60 Hz `setSimulationInterval`, `TARGET_PLAYERS = 8` (bots fill and leave as
   humans join), protocol version check on join, name sanitising, malformed-message tolerance,
   idle kick after 60 s (180 s while loading), match restart 12 s after the end.

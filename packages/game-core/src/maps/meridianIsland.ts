@@ -1640,7 +1640,7 @@ export function buildMeridianIsland(o: { bare?: boolean } = {}): MapDef {
         fog: { color: '#adc2d4', density: 0.00085 },
         ambient: 1.0,
         moon: { dir: { x: 0.35, y: -0.82, z: 0.3 }, color: '#fff1d8', intensity: 2.3 },
-        rain: 0, lightning: false, wind: 0.5, waves: 0.6, exposure: 1.0, clouds: 0.3,
+        rain: 0, lightning: false, wind: 0.5, waves: 0.6, air: 17, exposure: 1.0, clouds: 0.3,
       },
       clear_dusk: {
         id: 'clear_dusk', name: 'Clear · Dusk',
@@ -1648,7 +1648,7 @@ export function buildMeridianIsland(o: { bare?: boolean } = {}): MapDef {
         fog: { color: '#71646f', density: 0.0015 },
         ambient: 0.7,
         moon: { dir: { x: 0.8, y: -0.22, z: -0.25 }, color: '#ffb278', intensity: 2.2 },
-        rain: 0, lightning: false, wind: 0.3, waves: 0.4, exposure: 1.0,
+        rain: 0, lightning: false, wind: 0.3, waves: 0.4, air: 21, exposure: 1.0,
       },
     },
   };

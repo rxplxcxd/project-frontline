@@ -2,6 +2,7 @@
 // its license, so `am fetch` can record source, author and license next to the file hashes.
 import { join } from 'node:path';
 import { download, politeFetch } from './lib/store.mjs';
+import { zipPick } from './lib/zipPart.mjs';
 
 const json = async (url, opts) => {
   const r = await politeFetch(url, opts);
@@ -249,7 +250,9 @@ const oga = {
     const files = [];
     for (const u of links) {
       const name = decodeURIComponent(u.split('/').pop()).replace(/[^\w.-]+/g, '_');
-      files.push({ name, ...(await download(u, join(dir, name))) });
+      // of a very large pack only the recordings in use
+      if (opt.pick && name.endsWith('.zip')) files.push(...(await zipPick(u, new RegExp(opt.pick, 'i'), join(dir, 'unpacked', name.slice(0, -4)))));
+      else files.push({ name, ...(await download(u, join(dir, name))) });
     }
     return { title: text(h.match(/<title>([^|<]+)/)?.[1] ?? slug), author: field('author-submitter').replace(/\s*\(Submitted by.*$/, '') || null, url: page, license: 'CC0-1.0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', attribution: field('field-art-attribution').replace(/^Attribution Instructions:\s*/, '') || null, files, extra: { submitter: h.match(/\/users\/([\w.-]+)"[^>]*>/)?.[1] } };
   },

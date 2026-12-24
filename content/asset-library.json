@@ -13681,6 +13681,64 @@
    ]
   },
   {
+   "id": "oga:sound-effects-pack",
+   "source": "oga",
+   "title": "Sound Effects Pack",
+   "author": "OwlishMedia",
+   "url": "https://opengameart.org/content/sound-effects-pack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 11424726,
+   "downloads": [
+    {
+     "name": "Human/breath-male.wav",
+     "bytes": 3510180,
+     "sha256": "c9ea7de66b81db868f6a42564c0b619d0d4e00d1a9df247b4dcf0ede17f0ede8"
+    },
+    {
+     "name": "Human/gasp1.wav",
+     "bytes": 2008736,
+     "sha256": "c55fe39fa5e71bdbb594beca041d81fcf5fe3ef7daae323be5a8f51783767584"
+    },
+    {
+     "name": "Human/scared-breathing.wav",
+     "bytes": 5905810,
+     "sha256": "3adbe6f518576fa67308cfac57e6238249244f9e043d675fce9d80b853690eb1"
+    }
+   ],
+   "counts": {
+    ".wav": 3
+   },
+   "unpackedBytes": 11424726,
+   "files": [
+    {
+     "path": "unpacked/Owlish_Media_Sound_Effects/Human/breath-male.wav",
+     "bytes": 3510180,
+     "sha256": "c9ea7de66b81db868f6a42564c0b619d0d4e00d1a9df247b4dcf0ede17f0ede8"
+    },
+    {
+     "path": "unpacked/Owlish_Media_Sound_Effects/Human/gasp1.wav",
+     "bytes": 2008736,
+     "sha256": "c55fe39fa5e71bdbb594beca041d81fcf5fe3ef7daae323be5a8f51783767584"
+    },
+    {
+     "path": "unpacked/Owlish_Media_Sound_Effects/Human/scared-breathing.wav",
+     "bytes": 5905810,
+     "sha256": "3adbe6f518576fa67308cfac57e6238249244f9e043d675fce9d80b853690eb1"
+    }
+   ],
+   "models": null,
+   "submitter": "owlishmedia",
+   "status": "integrated",
+   "reason": "layered into the sounds of the world (tools/audio/bank.py)",
+   "usedIn": [
+    "apps/game-client/public/audio/world/bank.mp3"
+   ]
+  },
+  {
    "id": "oga:tree-chop-fall-thud",
    "source": "oga",
    "title": "tree chop fall thud",

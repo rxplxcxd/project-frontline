@@ -78,6 +78,8 @@ export interface HudFrame {
   myTeam: number;
   protect: boolean;
   reloading: number; // 0..1 or -1
+  /** The magazine will not go into its well: a second push of the reload control helps. */
+  stuck: boolean;
   lowHp: number;
   slots: WeaponInfo[];
   items: HudItems | null;
@@ -425,15 +427,17 @@ export class Hud {
     const rl = alive && f.reloading >= 0;
     this.ring.style.opacity = rl ? '1' : '0';
     if (rl) this.ringArc.style.strokeDashoffset = String(100 - f.reloading * 100);
+    const stuck = rl && f.stuck;
+    this.ring.classList.toggle('stuck', stuck);
     // ammunition
     const w = f.weapon;
     const st = w && alive && !rl ? ammoState(w.mag, w.def.magSize) : '';
-    const hk = st === '' || !w ? '' : st === 'empty' ? (w.reserve > 0 ? 'reload' : 'none') : w.reserve > 0 ? 'low' : 'last';
+    const hk = stuck ? 'slip' : st === '' || !w ? '' : st === 'empty' ? (w.reserve > 0 ? 'reload' : 'none') : w.reserve > 0 ? 'low' : 'last';
     if (hk !== this.hintKey) {
       this.hintKey = hk;
-      const t = { reload: 'Reload', none: 'No ammunition', low: 'Low ammo', last: 'Last rounds', '': '' }[hk];
+      const t = { reload: 'Reload', none: 'No ammunition', low: 'Low ammo', last: 'Last rounds', slip: 'Push it in', '': '' }[hk];
       this.hint.className = `ammo-hint ${hk ? 'on' : ''} ${hk}`;
-      if (hk) this.hint.replaceChildren(...one(hk === 'reload' ? actionGlyph('reload', f.prompts) : null), t!);
+      if (hk) this.hint.replaceChildren(...one(hk === 'reload' || hk === 'slip' ? actionGlyph('reload', f.prompts) : null), t!);
     }
     // interaction
     const it = alive ? f.interact : null;

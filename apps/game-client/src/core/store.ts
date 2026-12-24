@@ -98,6 +98,8 @@ export interface Settings {
   serverUrl: string;
   playerName: string;
   tutorialHints: boolean;
+  /** In one's own matches a magazine can miss its well under heavy fire. */
+  slips: boolean;
   graphicsApi: 'webgl2' | 'webgpu';
 }
 
@@ -149,6 +151,7 @@ export const DEFAULT_SETTINGS: Settings = {
   serverUrl: '',
   playerName: '',
   tutorialHints: true,
+  slips: true,
   graphicsApi: 'webgl2',
 };
 

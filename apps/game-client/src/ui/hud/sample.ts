@@ -21,7 +21,7 @@ export function sampleFrame(prompts: PromptSource): HudFrame {
       { x: 14, z: 18, kind: 'friend', yaw: 2.4, loud: true },
       { x: pos.x, z: pos.z, kind: 'self', yaw },
     ],
-    tags: [], points: [], myTeam: 0, protect: false, reloading: -1, lowHp: 0,
+    tags: [], points: [], myTeam: 0, protect: false, reloading: -1, stuck: false, lowHp: 0,
     slots: [weaponInfo(kv7, true), weaponInfo(p9, false)],
     items: {
       nade: { icon: itemIcon('frag'), count: gear.count.frag },

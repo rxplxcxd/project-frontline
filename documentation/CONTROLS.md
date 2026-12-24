@@ -50,6 +50,9 @@ the air that is left (WEAPON_HANDLING.md).
 
 A click up to 0.15 s too early (weapon not up yet, sprint not over) is remembered and fires at the first possible moment.
 
+**A stuck magazine**: under heavy fire a magazine can miss its well once (WEAPON_HANDLING.md section 5). The hint names the key; another
+press of reload (R, X, on touch the lit reload button) drives it home at once.
+
 Sensitivity: look (all devices), horizontal and vertical multipliers, aim multiplier, scope
 multiplier (magnified scopes), touch look speed, touchpad speed, controller curve. The curve of a controller stick changes how
 fast one turns, never the direction: the stick's angle is the view's angle.

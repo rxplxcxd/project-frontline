@@ -3,6 +3,7 @@ import { ladderPush, Stance } from './movement.js';
 import { LinkType } from './nav.js';
 import type { Match, PlayerState } from './match.js';
 import { targetPoints } from './combat.js';
+import { strainOf } from './body.js';
 import { canTake, MED_IDS, nearestDrop, THROW_IDS, THROW_WINDUP, throwArc, THROWS, type ThrowId } from './gear.js';
 
 export type DifficultyId = 'recruit' | 'regular' | 'veteran' | 'elite' | 'specialist';
@@ -210,6 +211,10 @@ export class BotBrain {
       // moving targets are harder
       const lateral = Math.abs(tgt.move.vel.x * Math.cos(desiredYaw) - tgt.move.vel.z * Math.sin(desiredYaw));
       this.errYaw += (this.rnd() - 0.5) * lateral * 0.004 * (1.6 - this.d.aimSpeed / 7.2);
+      // and so it is for somebody who is out of breath, shot at or cold: the same hands as a player's
+      const s = strainOf(p.body), shaky = (s.hand - 1) * 0.0045 + s.tremor * 2;
+      this.errYaw += (this.rnd() - 0.5) * shaky;
+      this.errPitch += (this.rnd() - 0.5) * shaky * 0.7;
       const reacted = m.time - this.acquiredAt > this.d.reaction;
       // preferred range by weapon class
       const cls = w.def.class;

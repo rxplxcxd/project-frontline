@@ -132,6 +132,19 @@ export class Effects {
     }
   }
 
+  /** Breath in cold air: a small cloud leaves the mouth, hangs there for a moment and is gone. `v`: how fast the body moves, `k` 0..1: how clearly one sees it. */
+  breath(p: Vector3, dir: Vector3, v: { x: number; y: number; z: number }, k: number): void {
+    const r = Math.random, sun = this.puffs.sunOn(p, this.world) * 0.7;
+    // breathing out takes half a second: the first of it goes furthest, the last is thinnest
+    for (let i = 0; i < 4; i++) {
+      const out = 1.3 + r() * 0.3 - i * 0.24;
+      this.puffs.add({
+        x: p.x, y: p.y, z: p.z, vx: v.x * 0.9 + dir.x * out + (r() - 0.5) * 0.14, vy: v.y * 0.5 + dir.y * out + (r() - 0.5) * 0.08, vz: v.z * 0.9 + dir.z * out + (r() - 0.5) * 0.14, drag: 3.1, rise: 0.2,
+        t: -i * 0.13, life: 0.95 + r() * 0.4 + 0.45 * k, s0: 0.05 + r() * 0.02, s1: 0.22 + r() * 0.1 + 0.12 * k, cell: r() < 0.5 ? CELL.wisp : CELL.cloud, r: 0.72, g: 0.74, b: 0.77, a: (0.1 + 0.2 * k) * (1 - i * 0.16), sun, soft: 0.1,
+      });
+    }
+  }
+
   /**
    * A tracer streak from the muzzle to where the shot ended. Not every bullet is a tracer round:
    * the weapon class decides how often one is drawn (always for other players' snipers, rarely

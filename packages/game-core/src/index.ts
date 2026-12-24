@@ -12,6 +12,7 @@ export * from './operations.js';
 export * from './modes.js';
 export * from './medals.js';
 export * from './gear.js';
+export * from './body.js';
 export * from './destruction/materials.js';
 export * from './destruction/structure.js';
 export * from './destruction/system.js';

@@ -8,6 +8,9 @@ import {
   getOperation,
   inputButtons,
   mergeInput,
+  fumble,
+  newBody,
+  unpackBody,
   unpackGear,
   smokeRadius,
   THROWS,
@@ -374,7 +377,12 @@ export class NetSession implements Session {
         if (p.id === this.localId) p.protectUntil += diff;
         for (const w of p.weapons) {
           w.nextFire += diff;
+          w.reloadFrom += diff;
           w.reloadEnd += diff;
+          if (w.slipTo) {
+            w.slipFrom += diff;
+            w.slipTo += diff;
+          }
         }
       }
     } else this.match.time += diff * 0.02;
@@ -444,7 +452,11 @@ export class NetSession implements Session {
     if (s.pts) this.pointsNet = s.pts;
     const me = this.match.players.get(this.localId);
     for (const e of s.ev) {
-      if (PREDICTED.has(e.t) && 'id' in e && e.id === this.localId) continue;
+      if (PREDICTED.has(e.t) && 'id' in e && e.id === this.localId) {
+        // the hands will miss: only the server knows, and says so while the magazine is still on its way
+        if (e.t === 'reload' && e.slip && me) fumble(me.weapons[me.current]!);
+        continue;
+      }
       if (e.t === 'shot') {
         const sh = this.match.players.get(e.id);
         const w = sh?.weapons[sh.current];
@@ -505,6 +517,7 @@ export class NetSession implements Session {
     // own counts are predicted: older snapshots must not bring a thrown grenade back for a moment
     if (np.gc && this.match.time - me.gear.changedAt > 0.4 + this.rtt / 1000) unpackGear(me, np.gc);
     else if (np.gc) me.gear.armor = np.gc[np.gc.length - 1] ?? 0;
+    if (np.bd) unpackBody(me, np.bd);
     if (np.al && !me.alive) {
       if (me.since < 0) me.since = this.match.time;
       // (re)spawn: take the server state wholesale
@@ -515,6 +528,7 @@ export class NetSession implements Session {
       me.pitch = 0;
       me.current = 0;
       me.gear = newGear(me.kit);
+      me.body = newBody();
       me.equipEnd = this.match.time + 0.35;
       for (const w of me.weapons) {
         w.mag = w.def.magSize;
@@ -623,7 +637,11 @@ export class NetSession implements Session {
         this.events.push({ t: 'swap', id: p.id, slot: p.current });
       }
       const w = p.weapons[p.current]!;
-      if (src.rl === 1 && !w.reloading) w.reloadEnd = this.match.time + w.def.reloadTime;
+      if (src.rl === 1 && !w.reloading) {
+        w.reloadFrom = this.match.time;
+        w.reloadEnd = this.match.time + w.def.reloadTime;
+        w.slipFrom = w.slipTo = 0;
+      }
       w.reloading = src.rl === 1;
       w.mag = src.mag;
       w.reserve = src.res;

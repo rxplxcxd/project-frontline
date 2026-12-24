@@ -152,6 +152,7 @@ export class AudioEngine {
     this.add('dry', () => S.dryFire(3));
     this.add('magout', () => S.mechSound('magout', 11));
     this.add('magin', () => S.mechSound('magin', 12));
+    this.add('slip', (i) => S.mechSound('slip', 17 + i), 2);
     this.add('bolt', () => S.mechSound('bolt', 13));
     this.add('pump', () => S.mechSound('pump', 14));
     this.add('shell', (i) => S.mechSound('shell', 15 + i), 2);
@@ -312,6 +313,23 @@ export class AudioEngine {
       g.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
       src.stop(ctx.currentTime + 0.15);
     };
+  }
+
+  /** One's own breath. */
+  breath(way: 'in' | 'out', vol: number, rate: number): void {
+    this.world.inner(`breath_${way}`, vol, rate);
+  }
+
+  /** A part of a recording heard inside the head, not at a place. */
+  flat(b: AudioBuffer, vol: number, rate: number, from: number, dur: number): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.ready) return;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = b;
+    src.playbackRate.value = rate;
+    g.gain.value = vol;
+    src.connect(g).connect(this.sfx);
+    src.start(0, from, dur);
   }
 
   /** Non-positional (UI / local player). */

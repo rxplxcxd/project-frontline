@@ -190,6 +190,8 @@ export interface Zone {
   max: Vec3;
   reverb: ReverbKind;
   indoor: boolean;
+  /** Temperature of the air in it (°C), for rooms that are heated or cold on purpose; otherwise it follows from the weather. */
+  air?: number;
 }
 
 export interface CapturePoint {
@@ -213,6 +215,8 @@ export interface MapVariant {
   exposure: number;
   /** Cloud cover 0..1 (defaults from the variant id). */
   clouds?: number;
+  /** Temperature of the air outside (°C). */
+  air: number;
 }
 
 /** Points just off both ends of a flight, at floor height. */
@@ -319,6 +323,8 @@ export interface MapDef {
   stairs?: StairDef[];
   /** Rooms inside the buildings with what they are used for (Meridian Island). */
   rooms?: RoomDef[];
+  /** Fires, stoves, warm machines: hands warm up within `r` metres. */
+  heat?: { pos: Vec3; r: number }[];
   /** Placements of the model library; their collision boxes are already in `boxes`. */
   library?: LibraryData;
 }

@@ -9,10 +9,9 @@
    [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ## Next in line
-1. **P0, K3**: exhaustion, stress and cold as a state of the body (`packages/game-core/src/body.ts`), fed into the handling model
-   (`HandlingInput.effort/stress/cold`); a reload that can go wrong under stress. K2 is done: WEAPON_HANDLING.md.
-2. **P0, K4 to K8**: real first-person hands (`engine/grip.ts` already closes a hand round any shape), reloads per weapon, strike,
-   plate, bandage; the same for others to see.
+1. **P0, K4**: real first-person hands with the sleeves of the person one plays (`engine/grip.ts` already closes a hand round any
+   shape). Weapon handling itself (K2, K3) is done: WEAPON_HANDLING.md.
+2. **P0, K5 to K8**: reloads per weapon, strike, plate, bandage, one's own body; the same for others to see.
 3. **P0, K9 to K16**: hits checked against the numbers, bots, sound, optics, matches without a hitch.
 4. **P1**: rounds and objectives, kit for maps, then maps and modes side by side; accounts; the comparison of servers.
    **Book nothing without the owner's approval.**
@@ -46,6 +45,9 @@ app is gone (close the app and open it again after the update), frame rate and t
 - After any change to aiming, camera, viewmodel, input or the trigger: `npm run test:handling` (four processes with `--only=` on ports of
   their own take three minutes; the part `pictures` eight). It has a clock of its own, so other work may run beside it.
 - `{ ...vector }` of a Babylon vector has no x, y, z (they are getters). Write `{ x: v.x, y: v.y, z: v.z }` for game-core.
+- What happens between client and server is tested fastest without a network: `tests/unit/loopback.ts` (real room, real session, any delay
+  and jitter, a second of play in milliseconds).
+- `InputFrame` of the client has `adsHeld`, `PlayerInput` of game-core has `ads`. Scripts that hold the aim button need the first.
 - Browser tests with time limits (controls, tracers, camera) fail when they share the machine. In software
   rendering a frame takes about a second: wait for a state, for frames or for match time, never for seconds.
 - `window.__frontline.game` is null until the briefing card is gone.
