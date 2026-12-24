@@ -18,8 +18,12 @@ ROCKETBOX=<folder> python blender/people/build.py --out <dir> --size 2048
 
 ## What is taken
 
-The bodies, heads, clothes and pictures of 30 of the 115 people; `cast.py` says who becomes whom. Nothing else of the library
-is used: not its animations, not its weapons, not its skeleton.
+The bodies, heads, clothes and pictures of 29 of the 115 people; `cast.py` says who becomes whom. Of the 417 recorded
+movements (motion capture, same licence) those for standing, walking, running and kneeling; `clips.py` names them. Not used:
+its weapons and other things, its skeleton.
+
+Falling, dying and the grip of a pistol come from the **Universal Animation Library** (Standard) by Quaternius, CC0 1.0
+(`blender/vendor/quaternius-ual/`).
 
 ## What is changed
 
@@ -33,6 +37,8 @@ is used: not its animations, not its weapons, not its skeleton.
    person (`atlas.py`), roughness and metal are worked out from the library's shine maps.
 6. The figures hang on the game's own skeleton (`rig.py`, `skeleton.json`) and stand with their eyes at 1.63 m, where a head
    shot has to hit.
+7. The movements are carried over to that skeleton joint by joint, cut into loops of one step with each foot, calmed in the
+   upper body (which aims in the game), and kneeling and running are bent so that the head stays where the game hits it.
 
 ## Files
 
@@ -45,4 +51,7 @@ is used: not its animations, not its weapons, not its skeleton.
 | `cast.py` | the 27 people: who, what is taken off, which colours, which badges |
 | `rig.py` | hangs a figure onto the game's skeleton |
 | `build.py` | main program |
-| `view.py` | pictures of finished people, to judge them |
+| `clips.py` | carries the recorded movements over and writes `moves.gz` (read by `engine/moves.ts`) |
+| `view.py` | pictures of finished people, standing or in movement, to judge them |
+
+`node tools/pack-people.mjs <dir>` then makes them ready for the game.

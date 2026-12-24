@@ -227,23 +227,54 @@ def dock_foreman(b, f):
     sew_all(b)
 
 
-def block_heels(f):
-    """Boots for somebody who drives a forklift: the thin heels of the library's become as wide as the sole above them."""
-    foot = np.zeros(len(f.co), bool)
+def smooth(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def flat_boots(f):
+    """
+    Boots for somebody who drives a forklift: the library's have a thin heel of five centimetres. The sole comes down to a heel
+    as a work boot has it, what is above it stretches as far as the ankle, and the toes are no longer pointed.
+    """
+    def corners():
+        n = np.zeros_like(f.co)
+        a, b, c = (f.co[f.tri[:, k]] for k in range(3))
+        flat = np.cross(b - a, c - a)
+        for k in range(3):
+            np.add.at(n, f.tri[:, k], flat)
+        return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+
+    was = corners()
+    x, y, z = f.co.T.copy()
+    # how high the sole is above the ground along the foot, and where it is to be
+    sole = np.interp(z, [-0.14, -0.12, -0.08, -0.06, -0.04, -0.018], [0.055, 0.047, 0.034, 0.025, 0.019, 0.0])
+    goal = np.interp(z, [-0.075, -0.06, -0.018], [0.017, 0.009, 0.0])
+    foot, back = y < 0.2, z < -0.018
+    heel = foot & (y < sole - 0.002) & (z < -0.06)
+    above = foot & back & ~heel
+    f.co[above, 1] = y[above] - (sole - goal)[above] * (1 - smooth(y[above], sole[above] + 0.012, 0.185))
+    f.co[heel, 1] = y[heel] * goal[heel] / sole[heel]
     for side in (1, -1):
-        low = (f.co[:, 1] < 0.03) & (f.co[:, 2] < -0.075) & (f.co[:, 0] * side > 0)
-        mid = np.array([f.co[low, 0].min() + f.co[low, 0].max(), 0, f.co[low, 2].min() + f.co[low, 2].max()]) / 2
-        wide = 1 + 3.2 * np.clip(1 - f.co[low, 1] / 0.034, 0, 1)
-        f.co[low] = np.stack([mid[0] + (f.co[low, 0] - mid[0]) * wide, f.co[low, 1], mid[2] + (f.co[low, 2] - mid[2]) * wide], 1)
-        foot |= low
-    # what stands out of the heel now points straight away from it
-    t = np.flatnonzero(foot[f.tri].any(1))
-    a, b, c = (f.co[f.tri[t, k]] for k in range(3))
-    n = np.cross(b - a, c - a)
-    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
-    was = f.nor[t]
-    side = np.sign((n[:, None] * was).sum(2).sum(1, keepdims=True))
-    f.nor[t] = np.where(foot[f.tri[t]][..., None], (n * np.where(side == 0, 1, side))[:, None, :], was)
+        s = x * side > 0
+        # the block under the heel is as wide as the boot above it
+        at = s & above & (y < sole + 0.03) & (z < -0.072)
+        k = s & heel
+        for ax, v in ((0, x), (2, z)):
+            lo, hi, a, b = v[at].min() + 0.004, v[at].max() - 0.002, v[k].min(), v[k].max()
+            f.co[k, ax] = lo + (v[k] - a) / (b - a) * (hi - lo)
+        t = s & foot & (z > 0.03)
+        mid = np.interp(z[t], [0.03, 0.13], [0.142 * side, 0.146 * side] if side > 0 else [-0.142, -0.146])
+        f.co[t, 0] = mid + (x[t] - mid) * (1 + 0.42 * smooth(z[t], 0.03, 0.11))
+        f.co[t, 1] = y[t] * (1 + 0.35 * smooth(z[t], 0.03, 0.11))
+    # the normals turn with the surface
+    now, moved = corners(), np.abs(f.co - np.stack([x, y, z], 1)).sum(1) > 1e-6
+    for t, k in np.argwhere(moved[f.tri]):
+        a, b = was[f.tri[t, k]], now[f.tri[t, k]]
+        v, c = np.cross(a, b), a @ b
+        n = f.nor[t, k]
+        if c > -0.9:
+            f.nor[t, k] = n * c + np.cross(v, n) + v * (v @ n) / (1 + c)
 
 
 def dock_driver(b, f):
@@ -623,7 +654,7 @@ A = dict(body=None, equipment=None, head=None, helmet=None, opacity=None, hat=No
 OWN_HEAD = dict(body=None, equipment=None, helmet=None, hat=None)  # a body whose head somebody else brings
 LOOKS = {
     "pmpd": [dict(parts=[("Professions/Police_Female_01", A)], work=srd_shield), dict(parts=[("Professions/Police_Male_02", dict(A, opacity=[]))], work=srd_assault), dict(parts=[("Professions/Police_Male_06", A)], work=srd_detective)],
-    "dockside": [dict(parts=[("Professions/Delivery_Male_01", A)], work=dock_foreman), dict(parts=[("Adults/Female_Adult_04", A)], work=dock_driver, shape=block_heels), dict(parts=[("Adults/Male_Adult_05", A)], work=dock_clerk)],
+    "dockside": [dict(parts=[("Professions/Delivery_Male_01", A)], work=dock_foreman), dict(parts=[("Adults/Female_Adult_04", A)], work=dock_driver, shape=flat_boots), dict(parts=[("Adults/Male_Adult_05", A)], work=dock_clerk)],
     "fcig": [dict(parts=[("Professions/Military_Male_01", dict(A, combat_knife=None))], work=fcig_goggles), dict(parts=[("Professions/Military_Male_04", A)], work=fcig_night), dict(parts=[("Professions/Military_Female_01", OWN_HEAD), ("Adults/Female_Adult_11", dict(head={"not": [1, 2, 3, 4, 8, 11, 14]}, opacity={"not": range(18)}))], work=fcig_woman)],
     "aegis": [dict(parts=[("Professions/Police_Male_04", A)], work=aegis_guard), dict(parts=[("Professions/Security_Female_01", A)], work=aegis_patrol), dict(parts=[("Professions/Security_Male_01", A)], work=aegis_senior)],
     "mis": [dict(parts=[("Professions/Medical_Male_02", OWN_HEAD), ("Adults/Male_Adult_09", dict(head=None, opacity=None))], work=mis_boarding), dict(parts=[("Professions/Fire_Male_05", A)], work=mis_rescue), dict(parts=[("Professions/Fire_Female_03", dict(A, mask=None, flashlight=None))], work=mis_rescue)],
