@@ -107,17 +107,22 @@ class Graph:
 
 
 class Set:
-    def __init__(self, name, size=1024):
-        self.name, self.size = name, size
+    def __init__(self, name, size=1024, solid=False):
+        """solid: the model has real rounded edges; worn places are then found by how thin it is there, not by how its normals turn."""
+        self.name, self.size, self.solid = name, size, solid
         self.fins = {}
 
     # ------------------------------------------------------------------ finishes
     def finish(self, key, colour, rough, metal=0.0, bare=None, bare_rough=0.3, wear=0.5, dirt=0.6, dust=0.12,
-               grain=0.05, bump=0.25, edge=0.0016, scratch=0.5, along=(8, 1, 8), marks=(), ao=0.03, fine=1.0):
+               grain=0.05, bump=0.25, edge=0.0016, scratch=0.5, along=(8, 1, 8), marks=(), ao=0.03, fine=1.0, stipple=None, figure=None):
         """
         colour/bare: hex; `bare` is what shows where the coating is gone (None: the same stuff, only lighter).
-        along: how scratches run (small number = long in that direction). marks: see _mark().
+        along: how scratches run (small number = long in that direction). marks: see _mark(); `engrave` (m) cuts one into the
+        surface, `strength` is how much of its colour shows.
         edge, ao: radius of rounded edges and depth of dirty corners (m); fine: how much finer all grain is (small parts: 2-3).
+        stipple: a surface made to be held: (cells per metre, height in m[, dict(check=True, box=((x, y, z), (x, y, z)))]); check:
+        crossing grooves instead of dots; box: only in there.
+        figure: (hex, stretch, scale, amount), a second colour that runs through it, as in wood.
         """
         m = bpy.data.materials.new(f"fin_{key}")
         m.use_nodes = True
@@ -130,6 +135,10 @@ class Set:
         g.link(bev.outputs[0], dot.inputs[0])
         g.link(nrm, dot.inputs[1])
         turned = g.math("SUBTRACT", 1.0, dot.outputs["Value"])
+        if self.solid:
+            thin = g.node("ShaderNodeAmbientOcclusion", samples=16, only_local=True, inside=True)
+            thin.inputs["Distance"].default_value = edge
+            turned = g.mul(g.math("SUBTRACT", 1.0, thin.outputs["AO"]), 0.36)
         occ = g.node("ShaderNodeAmbientOcclusion", samples=16, only_local=True)
         occ.inputs["Distance"].default_value = ao
         open_ = occ.outputs["AO"]
@@ -138,8 +147,8 @@ class Set:
         rim = g.mul(g.ramp(turned, 0.02, 0.16), g.ramp(open_, 0.45, 0.8))
         gone = g.mul(g.ramp(g.mul(rim, g.lerp(n1, 0.1, 1.7)), 0.42, 0.62), min(1.0, wear * 1.4))
         # scratches: thin lines out of a stretched noise, in patches
-        line = g.math("ABSOLUTE", g.math("SUBTRACT", g.noise(at, 26 * fine, 2, 0.4, stretch=along), 0.5))
-        scr = g.mul(g.math("SUBTRACT", 1.0, g.ramp(line, 0.0015, 0.006)), g.ramp(n3, 0.53, 0.62), scratch)
+        line = g.math("ABSOLUTE", g.math("SUBTRACT", g.noise(at, (38 if self.solid else 26) * fine, 2, 0.4, stretch=along), 0.5))
+        scr = g.mul(g.math("SUBTRACT", 1.0, g.ramp(line, *((0.0006, 0.0030) if self.solid else (0.0015, 0.006)))), g.ramp(n3, 0.53, 0.62), scratch)
         # dirt in corners, dust on what faces up
         grime = g.mul(g.math("SUBTRACT", 1.0, g.ramp(open_, 0.35, 0.95)), g.lerp(n1, 0.3, 1.3), dirt)
         sep = g.node("ShaderNodeSeparateXYZ")
@@ -153,9 +162,19 @@ class Set:
         tint.inputs[0].default_value = base
         g.put(tint.inputs["Scale"], g.mul(vary, fine))
         col = tint.outputs[0]
+        if figure:
+            hue, stretch, scale, amount = figure
+            wave = g.noise(at, scale, 5, 0.6, stretch=stretch)
+            pores = g.noise(at, scale * 9, 2, 0.5, stretch=stretch)
+            col = g.mix(g.mul(g.ramp(wave, 0.36, 0.66), amount), col, fl.hex_rgb(hue))
+            col = g.mix(g.mul(g.ramp(pores, 0.60, 0.70), amount * 0.7), col, tuple(c * 0.35 for c in base))
         rgh, met = g.lerp(n1, rough - 0.07, rough + 0.09), metal
+        cuts = []
         for mk in marks:
-            k = g.mul(self._mark(g, at, mk), g.ramp(g.lerp(n1, 0.35, 1.0), 0.42, 0.55))
+            whole = self._mark(g, at, mk)
+            if mk.get("engrave"):
+                cuts.append((whole, mk["engrave"]))
+            k = g.mul(whole, g.ramp(g.lerp(n1, 0.35, 1.0), 0.42, 0.55), mk.get("strength", 1.0))
             col = g.mix(k, col, fl.hex_rgb(mk["colour"]))
             rgh = g.math("MULTIPLY_ADD", k, 0.08, rgh)
         under = fl.hex_rgb(bare) if bare else tuple(min(1, c * 1.9 + 0.012) for c in base)
@@ -183,7 +202,35 @@ class Set:
         bp.inputs["Strength"].default_value = bump
         bp.inputs["Distance"].default_value = 0.0004
         g.put(bp.inputs["Height"], g.math("SUBTRACT", g.add(n2, g.mul(n1, 0.6)), g.mul(worn, 0.8)))
-        g.link(bev.outputs[0], bp.inputs["Normal"])
+        last = bev.outputs[0]
+        for k, deep in cuts:
+            b2 = g.node("ShaderNodeBump", invert=True)
+            b2.inputs["Strength"].default_value, b2.inputs["Distance"].default_value = 1.0, deep
+            g.link(k, b2.inputs["Height"])
+            g.link(last, b2.inputs["Normal"])
+            last = b2.outputs[0]
+        if stipple:
+            how = stipple[2] if len(stipple) > 2 else {}
+            sp = g.node("ShaderNodeSeparateXYZ")
+            g.link(at, sp.inputs[0])
+            if how.get("check"):
+                # two sets of grooves that cross on the sides
+                k = 2 * math.pi * stipple[0]
+                waves = [g.math("ABSOLUTE", g.math("SINE", g.mul(g.math("MULTIPLY_ADD", sp.outputs[1], 0.5, g.mul(sp.outputs[2], s * 0.9)), k))) for s in (1, -1)]
+                height = g.math("SUBTRACT", 1.0, g.math("MINIMUM", g.ramp(waves[0], 0.0, 0.55), g.ramp(waves[1], 0.0, 0.55)))
+            else:
+                v = g.node("ShaderNodeTexVoronoi", feature="F1")
+                g.link(at, v.inputs["Vector"])
+                v.inputs["Scale"].default_value = stipple[0]
+                height = g.ramp(v.outputs["Distance"], 0.15, 0.75)
+            for axis, (lo, hi) in enumerate(zip(*how["box"])) if "box" in how else ():
+                height = g.mul(height, g.ramp(sp.outputs[axis], lo, lo + 0.0008), g.math("SUBTRACT", 1.0, g.ramp(sp.outputs[axis], hi - 0.0008, hi)))
+            b2 = g.node("ShaderNodeBump", invert=True)
+            b2.inputs["Strength"].default_value, b2.inputs["Distance"].default_value = 1.0, stipple[1]
+            g.link(height, b2.inputs["Height"])
+            g.link(last, b2.inputs["Normal"])
+            last = b2.outputs[0]
+        g.link(last, bp.inputs["Normal"])
         g.link(bp.outputs[0], bs.inputs["Normal"])
         img = g.node("ShaderNodeTexImage")
         g.n.active = img
@@ -232,7 +279,37 @@ class Set:
         return g.mul(im.outputs[0], inside, ok, near)
 
     # ------------------------------------------------------------------ bake
-    def unwrap(self, objs, margin=0.0035, weights=None):
+    @staticmethod
+    def scale_islands(o, worth):
+        """Makes each piece of the unwrapped surface as much larger or smaller as its faces are worth on average."""
+        import bmesh
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        uv = bm.loops.layers.uv.active
+        a, b = [], []
+        for e in bm.edges:
+            if len(e.link_loops) != 2:
+                continue
+            p, q = e.link_loops
+            r = q if q.vert == p.vert else q.link_loop_next
+            s = q.link_loop_next if q.vert == p.vert else q
+            if (p[uv].uv - r[uv].uv).length < 1e-6 and (p.link_loop_next[uv].uv - s[uv].uv).length < 1e-6:
+                a.append(p.face.index)
+                b.append(q.face.index)
+        n = len(bm.faces)
+        size = np.array([f.calc_area() for f in bm.faces])
+        bm.free()
+        _, part = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(n, n)), directed=False)
+        w = np.bincount(part, np.asarray(worth) * size) / np.maximum(np.bincount(part, size), 1e-12)
+        me = o.data
+        face = np.repeat(np.arange(n), [p.loop_total for p in me.polygons])
+        t = np.empty(len(face) * 2, np.float32)
+        me.uv_layers[0].data.foreach_get("uv", t)
+        me.uv_layers[0].data.foreach_set("uv", (t.reshape(-1, 2) * w[part[face]][:, None]).ravel().astype(np.float32))
+
+    def unwrap(self, objs, margin=0.0035, weights=None, faces=None):
         bpy.ops.object.select_all(action="DESELECT")
         for o in objs:
             o.select_set(True)
@@ -242,10 +319,13 @@ class Set:
         bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
         bpy.ops.uv.select_all(action="SELECT")
         bpy.ops.uv.average_islands_scale()
-        if weights:
+        if weights or faces:
             # more of the picture for what stands right in front of the eye
             bpy.ops.object.mode_set(mode="OBJECT")
             for o in objs:
+                if faces:
+                    self.scale_islands(o, faces[o.name])
+                    continue
                 k = weights.get(o.name, 1.0)
                 uv = o.data.uv_layers[0].data
                 a = np.empty(len(uv) * 2, np.float32)
@@ -275,8 +355,37 @@ class Set:
         im.update()
         return 1 - free.mean()
 
-    def bake(self, objs, samples=24, weights=None, margin=0.0035):
-        """Bakes the finishes of `objs` into one texture set and gives all of them its material. weights: share of the picture by object name."""
+    @staticmethod
+    def soften(o):
+        """
+        Normals that follow the large faces: what is flat stays flat, rounded edges look rounded. Hard stays an edge without a
+        rounding: a steep one, or one between two faces of about the same size.
+        """
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        for f in bm.faces:
+            f.smooth = True
+        for e in bm.edges:
+            if len(e.link_faces) != 2:
+                e.smooth = len(e.link_faces) != 1
+                continue
+            a, b = sorted(f.calc_area() for f in e.link_faces)
+            turn = e.calc_face_angle(0.0)
+            e.smooth = not (turn > math.radians(52) or (turn > math.radians(25) and a > 1.2e-5 and a > 0.3 * b))
+        bm.to_mesh(o.data)
+        bm.free()
+        md = o.modifiers.new("wn", "WEIGHTED_NORMAL")
+        md.mode, md.weight, md.keep_sharp = "FACE_AREA", 50, True
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.modifier_apply(modifier=md.name)
+
+    def bake(self, objs, samples=24, weights=None, margin=0.0035, names=None, soft=False, faces=None):
+        """
+        Bakes the finishes of `objs` into one texture set and gives all of them its material. weights: share of the picture by
+        object name, or `faces`: for each face of each object; names: which material a finish becomes, when they shall not all be
+        the same one; soft: see soften().
+        """
         sc = bpy.context.scene
         sc.render.engine = "CYCLES"
         sc.cycles.device = "CPU"
@@ -288,7 +397,9 @@ class Set:
             while o.data.uv_layers:
                 o.data.uv_layers.remove(o.data.uv_layers[0])
             o.data.uv_layers.new(name="UVMap")
-        self.unwrap(objs, margin, weights)
+            if soft:
+                self.soften(o)
+        self.unwrap(objs, margin, weights, faces)
         out = {}
         tmp = tempfile.mkdtemp(prefix="smart_")
         for kind in ("albedo", "orm", "normal"):
@@ -308,31 +419,43 @@ class Set:
             im.file_format = "PNG"
             im.save()
             out[kind] = im
-        m = bpy.data.materials.new(f"mat_{self.name}")
-        m.use_nodes = True
-        nt = m.node_tree
-        b = nt.nodes["Principled BSDF"]
+        made = {}
 
-        def tex(kind):
-            x = nt.nodes.new("ShaderNodeTexImage")
-            x.image = out[kind]
-            return x
+        def final(name):
+            if name in made:
+                return made[name]
+            m = made[name] = bpy.data.materials.new(f"mat_{name}")
+            m.use_nodes = True
+            nt = m.node_tree
+            b = nt.nodes["Principled BSDF"]
 
-        nt.links.new(tex("albedo").outputs[0], b.inputs["Base Color"])
-        sep = nt.nodes.new("ShaderNodeSeparateColor")
-        nt.links.new(tex("orm").outputs[0], sep.inputs[0])
-        nt.links.new(sep.outputs[1], b.inputs["Roughness"])
-        nt.links.new(sep.outputs[2], b.inputs["Metallic"])
-        nm = nt.nodes.new("ShaderNodeNormalMap")
-        nt.links.new(tex("normal").outputs[0], nm.inputs["Color"])
-        nt.links.new(nm.outputs[0], b.inputs["Normal"])
+            def tex(kind):
+                x = nt.nodes.new("ShaderNodeTexImage")
+                x.image = out[kind]
+                return x
+
+            nt.links.new(tex("albedo").outputs[0], b.inputs["Base Color"])
+            sep = nt.nodes.new("ShaderNodeSeparateColor")
+            nt.links.new(tex("orm").outputs[0], sep.inputs[0])
+            nt.links.new(sep.outputs[1], b.inputs["Roughness"])
+            nt.links.new(sep.outputs[2], b.inputs["Metallic"])
+            nm = nt.nodes.new("ShaderNodeNormalMap")
+            nt.links.new(tex("normal").outputs[0], nm.inputs["Color"])
+            nt.links.new(nm.outputs[0], b.inputs["Normal"])
+            return m
+
         for o in objs:
+            becomes = [final((names or {}).get(x.name, self.name)) for x in o.data.materials]
+            slots = list(dict.fromkeys(becomes))
+            index = np.empty(len(o.data.polygons), np.int32)
+            o.data.polygons.foreach_get("material_index", index)
+            index = np.array([slots.index(x) for x in becomes], np.int32)[index]
             o.data.materials.clear()
-            o.data.materials.append(m)
-            for p in o.data.polygons:
-                p.material_index = 0
+            for x in slots:
+                o.data.materials.append(x)
+            o.data.polygons.foreach_set("material_index", index)
         print(f"  {self.name}: {self.size} px, {used * 100:.0f} % of the picture used, {tmp}")
-        return m
+        return next(iter(made.values()))
 
 
 # ---------------------------------------------------------------------- shapes
