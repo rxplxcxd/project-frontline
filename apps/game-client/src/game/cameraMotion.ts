@@ -1,7 +1,7 @@
 /**
  * First-person camera dynamics: head bob synced to footsteps, landing compression scaled by the
- * impact speed, stair-step smoothing, a little follow-through on starts and stops, and a lean
- * while sliding or strafing.
+ * impact speed, a little follow-through on starts and stops, and a lean while sliding or strafing.
+ * (Stairs and changes of stance belong to the simulation: the eyes shots start from glide there, see `MoveState.eye`.)
  *
  * Pure maths with no engine types, so it can be unit-tested. It is presentation only: the
  * simulation never reads it.
@@ -11,6 +11,8 @@
  * clamped to ROLL_LIMIT. Terrain slope, ledges, collisions and stairs never reach the camera's
  * orientation. Their only effect is a vertical offset, which also decays to zero.
  */
+
+import { Spring } from '../core/spring';
 
 export type MotionPreset = 'realistic' | 'balanced' | 'reduced';
 
@@ -61,8 +63,6 @@ export interface MotionInput {
   /** Horizontal velocity relative to the view: forward and right (m/s). */
   fwd: number;
   right: number;
-  /** Height of the feet (m), used to smooth stair steps. */
-  footY: number;
   onGround: boolean;
   sprinting: boolean;
   crouched: boolean;
@@ -89,17 +89,6 @@ export interface MotionOutput {
   stepped: boolean;
 }
 
-/** Damped spring advanced in fixed sub-steps (explicit integration of a whole low-FPS frame is unstable). */
-function spring(x: number, v: number, target: number, w: number, zeta: number, dt: number): [number, number] {
-  const n = Math.min(24, Math.max(1, Math.ceil(dt * 120)));
-  const h = dt / n;
-  for (let i = 0; i < n; i++) {
-    v += (-(x - target) * w * w - 2 * zeta * w * v) * h;
-    x += v * h;
-  }
-  return [x, v];
-}
-
 const clamp = (v: number, a: number) => (v > a ? a : v < -a ? -a : v);
 
 export class CameraMotion {
@@ -107,21 +96,13 @@ export class CameraMotion {
   private s = 0; // footsteps travelled
   private amp = 0; // bob envelope 0..1
   private gait = 0; // 0 walk .. 1 sprint
-  private landY = 0;
-  private landV = 0;
-  private nod = 0;
-  private nodV = 0;
-  private stepOff = 0;
-  private lastFoot = NaN;
-  private groundFrames = 0;
-  private lean = 0;
-  private leanV = 0;
+  private readonly drop = new Spring(1.75, 0.7);
+  private readonly nod = new Spring(1.75, 0.7);
+  private readonly lean = new Spring(1.6, 1);
+  private readonly throwP = new Spring(1.43, 0.9);
+  private readonly throwX = new Spring(1.43, 0.9);
   private lastFwd = 0;
   private lastRight = 0;
-  private accP = 0;
-  private accPV = 0;
-  private accX = 0;
-  private accXV = 0;
   readonly out: MotionOutput = { y: 0, x: 0, pitch: 0, yaw: 0, roll: 0, step: 0, stepped: false };
 
   constructor(prefs: MotionPrefs) {
@@ -130,10 +111,8 @@ export class CameraMotion {
 
   /** Forget all motion, e.g. after a respawn or a teleport. */
   reset(): void {
-    this.amp = this.gait = this.landY = this.landV = this.nod = this.nodV = this.stepOff = 0;
-    this.lean = this.leanV = this.lastFwd = this.lastRight = this.accP = this.accPV = this.accX = this.accXV = 0;
-    this.lastFoot = NaN;
-    this.groundFrames = 0;
+    this.amp = this.gait = this.lastFwd = this.lastRight = 0;
+    for (const s of [this.drop, this.nod, this.lean, this.throwP, this.throwX]) s.still();
     Object.assign(this.out, { y: 0, x: 0, pitch: 0, yaw: 0, roll: 0, stepped: false });
   }
 
@@ -149,13 +128,13 @@ export class CameraMotion {
     // --- footsteps: the phase advances with distance, one unit per footstep
     if (walking && speed > 0.3) {
       const before = Math.floor(this.s);
-      this.s += (speed * dt) / strideFor(i.sprinting);
+      this.s += (((speed + Math.hypot(this.lastFwd, this.lastRight)) / 2) * dt) / strideFor(i.sprinting);
       if (Math.floor(this.s) !== before) o.stepped = true;
     }
     if (this.s > 1e6) this.s -= 1e6;
     const ampT = walking ? Math.min(1, speed / 5.5) : 0;
-    this.amp += (ampT - this.amp) * Math.min(1, dt * 8);
-    this.gait += ((i.sprinting ? 1 : 0) - this.gait) * Math.min(1, dt * 6);
+    this.amp += (ampT - this.amp) * (1 - Math.exp(-dt * 8));
+    this.gait += ((i.sprinting ? 1 : 0) - this.gait) * (1 - Math.exp(-dt * 6));
     const stance = i.prone ? 0.35 : i.crouched ? 0.6 : 1;
     const steady = 1 - 0.85 * Math.max(0, Math.min(1, i.ads));
     const k = this.amp * stance * steady;
@@ -171,43 +150,30 @@ export class CameraMotion {
     if (i.land > 0) {
       const impact = Math.max(0, Math.min(1, (i.land - 4) / 14));
       const v = (0.4 + 4 * impact) * P.landing;
-      this.landV -= v;
-      this.nodV += v * 0.25;
+      this.drop.v -= v;
+      this.nod.v += v * 0.25;
     }
     // soft enough that the dip still shows for a frame or two at very low frame rates
-    [this.landY, this.landV] = spring(this.landY, this.landV, 0, 11, 0.7, dt);
-    this.landY = Math.max(-0.25, Math.min(0.06, this.landY));
-    [this.nod, this.nodV] = spring(this.nod, this.nodV, 0, 11, 0.7, dt);
-
-    // --- stair steps: absorb jumps in foot height that a slope cannot explain, then ease them out
-    this.stepOff *= Math.exp(-dt * 14);
-    // (not in the first frames after landing: the interpolated render position is still settling)
-    if (i.onGround && this.groundFrames >= 2 && Number.isFinite(this.lastFoot)) {
-      const dy = i.footY - this.lastFoot;
-      const slope = speed * dt + 0.01;
-      if (Math.abs(dy) > slope && Math.abs(dy) < 0.7) this.stepOff -= dy - clamp(dy, slope);
-    }
-    this.stepOff = clamp(this.stepOff, 0.35);
-    this.lastFoot = i.footY;
-    this.groundFrames = i.onGround ? this.groundFrames + 1 : 0;
+    const dip = Math.max(-0.25, Math.min(0.06, this.drop.step(dt)));
+    this.nod.step(dt);
 
     // --- follow-through: the head lags behind changes of speed
     const aF = (i.fwd - this.lastFwd) / dt;
     const aR = (i.right - this.lastRight) / dt;
     this.lastFwd = i.fwd;
     this.lastRight = i.right;
-    [this.accP, this.accPV] = spring(this.accP, this.accPV, clamp(aF * 0.0009, 0.014) * P.inertia * steady, 9, 0.9, dt);
-    [this.accX, this.accXV] = spring(this.accX, this.accXV, clamp(-aR * 0.0016, 0.018) * P.inertia * steady, 9, 0.9, dt);
+    this.throwP.step(dt, clamp(aF * 0.0009, 0.014) * P.inertia * steady);
+    this.throwX.step(dt, clamp(-aR * 0.0016, 0.018) * P.inertia * steady);
 
     // --- lean: sliding and strafing, always back to upright
     const leanT = (i.sliding ? -0.035 : 0) * P.moveSway + clamp(-i.right * 0.0014, 0.009) * P.moveSway * steady * (i.onGround ? 1 : 0);
-    [this.lean, this.leanV] = spring(this.lean, this.leanV, leanT, 10, 1, dt);
+    this.lean.step(dt, leanT);
 
-    o.y = bobY + this.landY + this.stepOff;
-    o.x = bobX + this.accX;
-    o.pitch = clamp(bobPitch + this.nod + this.accP, PITCH_LIMIT);
+    o.y = bobY + dip;
+    o.x = bobX + this.throwX.x;
+    o.pitch = clamp(bobPitch + this.nod.x + this.throwP.x, PITCH_LIMIT);
     o.yaw = bobX * 0.04;
-    o.roll = clamp(bobRoll + this.lean, ROLL_LIMIT);
+    o.roll = clamp(bobRoll + this.lean.x, ROLL_LIMIT);
     o.step = this.s;
     // never let a bad frame leave the camera tilted
     if (!Number.isFinite(o.roll) || !Number.isFinite(o.y) || !Number.isFinite(o.pitch)) this.reset();

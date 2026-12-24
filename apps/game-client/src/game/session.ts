@@ -1,5 +1,6 @@
 import {
   botName,
+  copyMove,
   DIFFICULTY_IDS,
   getMap,
   KIT_IDS,
@@ -32,6 +33,59 @@ export interface Vec {
   z: number;
 }
 
+const STEP = 1 / 60;
+
+/**
+ * The own player at the moment a picture shows, between the last two steps of the simulation. Sixty steps a second are too coarse for a
+ * screen that draws 120 times, and pictures that fall unevenly between the steps would let camera and weapon stutter.
+ */
+export class Own {
+  /** Speed (m/s), height of the eyes above the feet (m), aim 0..1, time of the match (s). */
+  readonly vel: Vec = { x: 0, y: 0, z: 0 };
+  eye = 1.62;
+  ads = 0;
+  time = 0;
+  private body: PlayerState['move'] | null = null;
+  private readonly was = { x: 0, y: 0, z: 0, eye: 1.62, ads: 0, eyes: { x: 0, y: 0, z: 0 } };
+
+  /** Before every step. */
+  keep(p: PlayerState): void {
+    const m = (this.body = p.move);
+    Object.assign(this.was, { x: m.vel.x, y: m.vel.y, z: m.vel.z, eye: m.eye, ads: p.adsT, eyes: eyesOf(m) });
+  }
+
+  /**
+   * Where the eyes will be in the picture that is being worked out: the steps it is about to take, on a copy of the body. A shot has to
+   * know that before they are taken. `acc`: the time they have, with what the last picture left over.
+   */
+  ahead(match: Match, p: PlayerState, acc: number, input: PlayerInput): Vec {
+    const body = copyMove(p.move);
+    let b = eyesOf(body), a = p.move === this.body ? this.was.eyes : b;
+    for (let n = 0; acc >= STEP && n < 6; n++, acc -= STEP) {
+      a = b;
+      match.walk(p, input, STEP, body);
+      b = eyesOf(body);
+    }
+    const k = Math.min(1, acc / STEP);
+    return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k };
+  }
+
+  /** After the steps of a picture; `k` 0..1: how far it lies between the last step but one and the last. */
+  at(p: PlayerState, time: number, k: number): void {
+    const m = p.move, w = this.was;
+    // somebody just back to life has nothing behind them
+    if (m !== this.body) k = 1;
+    this.vel.x = w.x + (m.vel.x - w.x) * k;
+    this.vel.y = w.y + (m.vel.y - w.y) * k;
+    this.vel.z = w.z + (m.vel.z - w.z) * k;
+    this.eye = w.eye + (m.eye - w.eye) * k;
+    this.ads = w.ads + (p.adsT - w.ads) * k;
+    this.time = time - STEP * (1 - k);
+  }
+}
+
+const eyesOf = (m: PlayerState['move']): Vec => ({ x: m.pos.x, y: m.pos.y + m.eye, z: m.pos.z });
+
 /** What the renderer/HUD needs from either an offline match or an online connection. */
 export interface Session {
   readonly kind: 'offline' | 'online';
@@ -59,6 +113,8 @@ export interface Session {
   readonly smokes: readonly Smoke[];
   readonly difficulty: DifficultyId;
   update(dt: number, input: PlayerInput): void;
+  /** Where the own eyes will be after `update` with the same input, if a shot can come of it: from this pull of the trigger, or from one that is still waiting. */
+  ahead(dt: number, input: PlayerInput): Vec | null;
   drainEvents(): GameEvent[];
   isEnemy(a: PlayerState, b: PlayerState): boolean;
   ranking(): PlayerState[];
@@ -66,6 +122,8 @@ export interface Session {
   result(atOnce?: boolean): PlayerResult | null;
   /** interpolated render position */
   renderPos(id: string, out: Vec): Vec;
+  /** The rest of the own player at that same moment. */
+  readonly own: Own;
   /** False while the server withholds a player from this client (relevance culling). */
   isVisible(id: string): boolean;
   setLoadout(primary: string, secondary: string, loadouts: Record<string, Loadout>, kit?: KitId): void;
@@ -90,8 +148,6 @@ export interface OfflineOptions {
   look?: number;
 }
 
-const STEP = 1 / 60;
-
 export class LocalSession implements Session {
   readonly kind = 'offline' as const;
   readonly match: Match;
@@ -100,6 +156,7 @@ export class LocalSession implements Session {
   /** Input of frames that ran no simulation step (screens above 60 Hz). */
   private unused: PlayerInput | null = null;
   private prev = new Map<string, Vec>();
+  readonly own = new Own();
   readonly difficulty: DifficultyId;
   readonly id: string;
 
@@ -189,7 +246,9 @@ export class LocalSession implements Session {
     input = mergeInput(this.unused, input);
     this.unused = this.acc >= STEP ? null : input;
     let steps = 0;
+    const me = this.match.players.get(this.localId);
     while (this.acc >= STEP && steps < 6) {
+      if (me) this.own.keep(me);
       for (const p of this.match.players.values()) {
         const pv = this.prev.get(p.id);
         if (pv) {
@@ -205,6 +264,13 @@ export class LocalSession implements Session {
       // one-shot buttons only on the first sub-step
       input = { ...input, reload: false };
     }
+    if (me) this.own.at(me, this.match.time, Math.min(1, this.acc / STEP));
+  }
+
+  ahead(dt: number, input: PlayerInput): Vec | null {
+    const me = this.match.players.get(this.localId);
+    input = mergeInput(this.unused, input);
+    return me && this.match.mayFire(me, input) ? this.own.ahead(this.match, me, this.acc + Math.min(dt, 0.1), input) : null;
   }
 
   isVisible(_id: string): boolean {

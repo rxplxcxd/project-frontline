@@ -8,7 +8,7 @@ import { ammoState } from '../ui/hud/cards';
 import { icon } from '../ui/icons';
 import '../ui/hud/touch.css';
 import { uiState } from '../ui/uiState';
-import { detectProfile, PAD_HOLD, PAD_HOLD_TIME, resolveBinds, resolvePadBinds, stickVector, type Action, type Binds, type InputProfile, type PadBinds } from './controls';
+import { detectProfile, PAD_HOLD, PAD_HOLD_TIME, resolveBinds, resolvePadBinds, padStick, stickVector, type Action, type Binds, type InputProfile, type PadBinds } from './controls';
 import { isPlayStation, type PromptSource } from '../ui/hud/prompts';
 
 /** Raw control state for one frame. Aim and stance toggles are resolved by AimController / StanceController. */
@@ -22,6 +22,8 @@ export interface Buttons {
   proneHeld: boolean;
   proneTap: boolean;
   sprint: boolean;
+  /** The sprint control itself is held, whatever auto sprint makes of it: behind a scope it holds the breath. */
+  breath: boolean;
   /** Sprint locked on (touch stick lock, sprint toggle button). */
   sprintLock: boolean;
   adsHeld: boolean;
@@ -168,8 +170,7 @@ export class Input {
     window.addEventListener('mouseup', (e) => this.keys.delete('Mouse' + e.button));
     window.addEventListener('mousemove', (e) => {
       if (!this.locked || !this.enabled) return;
-      // ignore pathological spikes some browsers emit on lock
-      if (Math.abs(e.movementX) > 400 || Math.abs(e.movementY) > 400) return;
+      if (this.falseMove(e.movementX, e.movementY)) return;
       this.noteDesktop();
       const st = this.settings;
       const k = 0.0022 * st.sens * (this.profile === 'touchpad' ? st.touchpadSens : 1);
@@ -182,7 +183,8 @@ export class Input {
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === canvas;
-      if (!this.locked) this.keys.clear();
+      if (this.locked) this.lockedAt = performance.now();
+      else this.keys.clear();
       this.onPointerLockChange?.(this.locked);
     });
     // iOS Safari pinch / rotate gestures must not zoom the page while playing
@@ -235,6 +237,20 @@ export class Input {
   get prompts(): PromptSource {
     return { device: this.profile, binds: this.bindTable, pad: this.pad, ps: isPlayStation(this.padId) };
   }
+
+  /**
+   * Some browsers report one wild jump when they catch the mouse, or in the middle of a slow movement when they put the pointer back. A quick flick
+   * is just as long (a fast mouse travels a thousand counts in one picture), but it comes from somewhere: it is never cut short.
+   */
+  private falseMove(x: number, y: number): boolean {
+    const now = performance.now(), last = this.lastMove, far = Math.hypot(x, y) > 400;
+    const slow = now - last.t < 60 && Math.hypot(last.x, last.y) < 60, back = x * last.x + y * last.y < 0;
+    if (far && (now - this.lockedAt < 150 || (slow && back))) return true;
+    this.lastMove = { x, y, t: now };
+    return false;
+  }
+  private lastMove = { x: 0, y: 0, t: -1e9 };
+  private lockedAt = -1e9;
 
   /**
    * Pointer lock needs a fresh user gesture. After an async step (e.g. joining a server)
@@ -685,7 +701,6 @@ export class Input {
     const pads = navigator.getGamepads?.() ?? [];
     const gp = pads.find((p) => p && p.connected);
     if (!gp) return null;
-    const dz = (v: number) => (Math.abs(v) < 0.15 ? 0 : (v - Math.sign(v) * 0.15) / 0.85);
     const ax = gp.axes;
     this.padId = gp.id;
     const isTrigger = (i: number) => i === 6 || i === 7;
@@ -710,8 +725,8 @@ export class Input {
     }
     const btn = (i: number) => (i >= PAD_HOLD ? !!this.gpHeld[i - PAD_HOLD] : raw(i));
     const edge = (i: number) => i >= 0 && (i >= PAD_HOLD || holds.has(i) ? !!this.gpTapped[i] : raw(i) && !(this.gpPrev[i] ?? false));
-    const lx = dz(ax[0] ?? 0), ly = dz(ax[1] ?? 0), rx = dz(ax[2] ?? 0), ry = dz(ax[3] ?? 0);
-    const anyInput = Math.abs(rx) + Math.abs(ry) + Math.abs(lx) + Math.abs(ly) > 0 || gp.buttons.some((b) => b.pressed);
+    const walk = padStick(ax[0] ?? 0, ax[1] ?? 0), turn = padStick(ax[2] ?? 0, ax[3] ?? 0, 1.8);
+    const anyInput = walk.x !== 0 || walk.y !== 0 || turn.x !== 0 || turn.y !== 0 || gp.buttons.some((b) => b.pressed);
     if (anyInput && this.lastDevice !== 'gamepad') {
       this.lastDevice = 'gamepad';
       this.applyTouchVisibility();
@@ -723,20 +738,19 @@ export class Input {
     const dt = Math.min(0.05, Math.max(0.001, this.gpTime ? now - this.gpTime : 1 / 60));
     this.gpTime = now;
     const k = (adsHeld ? 1.6 : 3.2) * st.sens;
-    // response curve for fine aim
-    const curve = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), 1.8);
-    this.lookX += curve(rx) * k * dt * st.sensX;
-    this.lookY += curve(ry) * k * dt * st.sensY * (st.invertY ? -1 : 1);
+    this.lookX += turn.x * k * dt * st.sensX;
+    this.lookY += turn.y * k * dt * st.sensY * (st.invertY ? -1 : 1);
     const b: Buttons = {
-      fwd: -ly,
-      right: lx,
+      fwd: -walk.y,
+      right: walk.x,
       jump: btn(m.jump),
       jumpTap: edge(m.jump),
       crouchHeld: btn(m.crouch),
       crouchTap: edge(m.crouch),
       proneHeld: btn(m.prone),
       proneTap: edge(m.prone),
-      sprint: btn(m.sprint) || (st.autoSprint && -ly > 0.85),
+      sprint: btn(m.sprint) || (st.autoSprint && -walk.y > 0.85),
+      breath: btn(m.sprint),
       sprintLock: false,
       adsHeld,
       adsTap: edge(m.ads),
@@ -791,6 +805,7 @@ export class Input {
       proneTap: tap('prone'),
       // auto sprint: always sprint forward; holding sprint then walks
       sprint: st.autoSprint ? fwd > 0 && !held('sprint') : held('sprint'),
+      breath: held('sprint'),
       sprintLock: false,
       adsHeld: held('ads'),
       adsTap: tap('ads'),
@@ -867,7 +882,7 @@ export class Input {
         b.fwd = g.fwd;
         b.right = g.right;
       }
-      for (const k of ['jump', 'jumpTap', 'crouchHeld', 'crouchTap', 'proneHeld', 'proneTap', 'sprint', 'adsHeld', 'adsTap', 'fire', 'reload', 'swap', 'melee', 'inspect', 'scoreboard', 'pause', 'perspective', 'interact', 'throwHeld', 'nextNade', 'heal', 'nextMed', 'plate', 'map'] as const) {
+      for (const k of ['jump', 'jumpTap', 'crouchHeld', 'crouchTap', 'proneHeld', 'proneTap', 'sprint', 'breath', 'adsHeld', 'adsTap', 'fire', 'reload', 'swap', 'melee', 'inspect', 'scoreboard', 'pause', 'perspective', 'interact', 'throwHeld', 'nextNade', 'heal', 'nextMed', 'plate', 'map'] as const) {
         if (g[k]) b[k] = true;
       }
       if (g.slot >= 0) b.slot = g.slot;

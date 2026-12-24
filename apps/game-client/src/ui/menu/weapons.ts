@@ -34,6 +34,8 @@ const BARS: Bar[] = [
   { name: 'Aim time', get: (d) => d.adsTime, text: (v) => `${Math.round(v * 1000)} ms`, low: true },
   { name: 'Hip fire', get: (d) => d.spread.hip, text: (v) => (v * 57.3).toFixed(1) + '°', low: true },
   { name: 'Speed', get: (d) => d.moveSpeedMult, text: (v) => `${Math.round(v * 100)}%` },
+  { name: 'Weight', get: (d) => d.build.mass, text: (v) => `${v.toFixed(1)} kg`, low: true },
+  { name: 'Reload', get: (d) => d.reloadTime * (d.perShellReload ? d.magSize : 1), text: (v) => `${v.toFixed(1)} s`, low: true },
 ];
 /** Smallest and largest value over all weapons with everything they can carry: the ends of the bars. */
 const ENDS = BARS.map((b) => {
@@ -57,6 +59,8 @@ function effects(a: AttachmentDef): HTMLElement {
     const pct = Math.round((v - 1) * 100);
     out.append(h('i', { class: pct > 0 === more ? 'up' : 'down' }, `${pct > 0 ? '+' : '−'}${Math.abs(pct)}% ${what}`));
   }
+  // what is felt in the hands
+  if (Math.abs(a.mass) >= 0.15) out.append(h('i', { class: a.mass > 0 ? 'down' : 'up' }, `${a.mass > 0 ? '+' : '−'}${Math.abs(a.mass).toFixed(1)} kg`));
   return out;
 }
 
@@ -75,8 +79,8 @@ export class WeaponsPage implements Page {
   private readonly stats = h('section', { class: 'mn-stats a-stats', 'aria-label': 'Values' });
   private readonly hold = h('div', { class: 'mn-hold' });
   private readonly calls = h('div', { class: 'mn-calls' });
-  /** How wide the names of the slots are: they are asked once, not in every picture. */
-  private readonly wide = new WeakMap<HTMLElement, number>();
+  /** How large the names of the slots are: they are asked once, not in every picture. */
+  private readonly sizes = new WeakMap<HTMLElement, { w: number; h: number }>();
   private bar: ReturnType<typeof tabs<TabId>>;
   private marks = new Map<AttachmentSlot, HTMLElement>();
 
@@ -352,17 +356,27 @@ export class WeaponsPage implements Page {
 
   frame(): void {
     const o = { x: 0, y: 0 }, hall = this.m.hall, box = this.calls.getBoundingClientRect(), rows: [{ b: HTMLElement; x: number }[], { b: HTMLElement; x: number }[]] = [[], []];
+    const size = (b: HTMLElement): { w: number; h: number } => {
+      const e = b.lastElementChild as HTMLElement, s = this.sizes.get(b) ?? { w: e.offsetWidth, h: e.offsetHeight };
+      if (s.w) this.sizes.set(b, s);
+      return s;
+    };
     for (const [slot, b] of this.marks) {
       const ok = hall.bench!.raised && hall.slot(slot, o), off = !ok || (!!this.slot && this.slot !== slot);
       b.classList.toggle('off', off);
-      if (ok) b.style.transform = `translate(${(o.x - box.left).toFixed(1)}px, ${(o.y - box.top).toFixed(1)}px)`;
+      if (ok) {
+        b.style.transform = `translate(${(o.x - box.left).toFixed(1)}px, ${(o.y - box.top).toFixed(1)}px)`;
+        // on a low screen a name comes closer to the weapon rather than under the bar at the top
+        const room = `${Math.round(o.y - box.top - size(b).h)}px`;
+        if (!BELOW.has(slot) && b.style.getPropertyValue('--room') !== room) b.style.setProperty('--room', room);
+      }
       if (!off) rows[BELOW.has(slot) ? 1 : 0].push({ b, x: o.x });
     }
     // names that would touch their neighbour stand one line further out
     for (const row of rows) {
       let left: { x: number; w: number; far: boolean } | null = null;
       for (const { b, x } of row.sort((a, c) => a.x - c.x)) {
-        const w = (this.wide.get(b) ?? (this.wide.set(b, (b.lastElementChild as HTMLElement).offsetWidth), this.wide.get(b)))!, was = b.classList.contains('far');
+        const { w } = size(b), was = b.classList.contains('far');
         const far: boolean = !!left && !left.far && x - left.x < (w + left.w) / 2 + (was ? 14 : 5);
         if (far !== was) b.classList.toggle('far', far);
         left = { x, w, far };

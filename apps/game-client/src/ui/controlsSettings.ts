@@ -109,11 +109,13 @@ export function buildControlsRows(rows: HTMLElement, st: Settings, set: <K exten
         seg([['hold', 'Hold'], ['toggle', 'Toggle'], ['fire', 'While firing']], prefs.adsMode, (v) => put({ adsMode: v as AimPrefs['adsMode'] }))));
       stack(setRow('After firing', 'What Aim-on-Fire does when you let go of fire. Sights you raised yourself always stay up.',
         seg([['hip', 'Back to hip'], ['stay', 'Stay aimed'], ['previous', 'As before']], prefs.afterFire, (v) => put({ afterFire: v as AimPrefs['afterFire'] }))));
+      stack(setRow('Scoped rifles', 'The fire control raises the telescope first. Then: hold it to look through and let go to shoot, or shoot as soon as the picture is there. A short tap always shoots at once.',
+        seg([['release', 'Let go to shoot'], ['ready', 'Shoot when up']], prefs.scopeFire, (v) => put({ scopeFire: v as AimPrefs['scopeFire'] }))));
       stack(setRow('Aim transition', 'How the camera zooms in. The time to steady the sights is the same for everyone.',
         seg([['fast', 'Fast'], ['normal', 'Normal'], ['smooth', 'Smooth']], prefs.adsSpeed, (v) => put({ adsSpeed: v as AimPrefs['adsSpeed'] }))));
       slider('adsSens', 'Aim sensitivity', 'Multiplier while aiming down sights (also scaled by the zoom).', 0.3, 1.5, 0.05, x2);
       slider('scopeSens', 'Scope sensitivity', 'Multiplier through magnified scopes (sniper rifles).', 0.3, 1.5, 0.05, x2);
-      rows.appendChild(h('div', { class: 'note' }, 'Sniper rifles with a scope wait (at most 0.45 s) until the scope is up before the first shot; other weapons fire as the sights rise.'));
+      rows.appendChild(h('div', { class: 'note' }, 'All other weapons fire at once, while the sights still rise.'));
       break;
     }
     case 'move':

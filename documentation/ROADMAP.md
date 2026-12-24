@@ -24,8 +24,8 @@ the next one is written.
 | # | What | State | Exists already | Needs |
 |---|---|---|---|---|
 | K1 | Credible people instead of the old doll (0.12.0) | done | – | – |
-| K2 | Weapon handling I: one model for weight, inertia, sway, breath, steps, landing, recoil and aiming; every weapon with a character of its own | ▶ next | separate springs in `viewmodel.ts`, `cameraMotion.ts` | – |
-| K3 | Weapon handling II: exhaustion, stress and cold; a reload that can go wrong under stress | open | design in the audit, C1 to C3 | K2 |
+| K2 | Weapon handling I: one model for weight, inertia, sway, breath, steps, landing, recoil and aiming; every weapon with a character of its own; accepted in the running game at 30, 60 and 120 pictures a second with mouse, touch and controller (0.13.0) | done | [WEAPON_HANDLING.md](WEAPON_HANDLING.md) | – |
+| K3 | Weapon handling II: exhaustion, stress and cold; a reload that can go wrong under stress | ▶ now | the model has the inputs | K2 |
 | K4 | Real hands with fingers and the sleeves of the person one plays, closed round every weapon | open | `engine/grip.ts` closes a hand round any shape (other players) | – |
 | K5 | Reloads of their own for every weapon: magazine out of the pouch, into the well, bolt; empty and half full; interrupted | open | moving magazines, bolts, triggers on all six models | K4 |
 | K6 | Strike with the weapon, armour plate, bandage, every medicine, grenades | open | gear works, movements are simple | K4 |

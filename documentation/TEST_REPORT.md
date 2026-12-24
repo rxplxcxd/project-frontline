@@ -18,6 +18,41 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-24, fifth (0.13.0: weight in the hands)
+All on the build that was published, except the first line of the second table: that ran on the build before it, which differs in
+one style rule of the armoury.
+
+**The weapon in the hand, measured in the running game** (`npm run test:handling`, new). The test drives the real game with
+keys, mouse, fingers and a controller at 30, 60 and 120 pictures a second and with an uneven pace, and holds every shot
+against the picture the player saw when pulling the trigger: where the sights stood, where the camera looked, where the
+bullet went.
+
+| Check | Result |
+|---|---|
+| Every shot lands where the sights in the picture were: eight weapons and sights, from the hip and aimed, standing, walking, turning, ducking, in bursts | ✅ at most 0.026° off at 30, 0.006° at 60, 0.002° at 120 pictures a second |
+| The same while sliding, jumping and in the moment of landing | ✅ ≤ 0.029° / 0.016° / 0.008° |
+| The same with a controller, with fingers on a phone, after half a circle in a tenth of a second, over the shoulder | ✅ ≤ 0.018°, ≤ 0.012°, 0.000°, ≤ 0.001° (beside a wall ≤ 0.054°, there less than a centimetre at the target) |
+| The eye stays on the line of the sights | ✅ within 0.001 mm |
+| Rate of fire, time to the eye, time from a sprint to the shot | ✅ the same number of shots at every frame rate; at most one picture and one step of the simulation later than the weapon says |
+| Movements (run, sprint, slide, jump, land, turn about, duck, give way to a wall) against 240 pictures a second | ✅ within a twentieth of the movement; nothing jumps |
+| Telescope: breath, held breath, out of air | ✅ 0.36°, 0.04°, 0.27° at every frame rate |
+| On the screen itself: distance between the lit mark and the hit, 15 pictures on a computer and 4 on a phone | ✅ at most 0.2 pixels, also where the mark stood up to 9.6 pixels off the middle of the picture |
+| Together | ✅ 72 / 72 |
+
+It found eleven faults on the way, all of them in the game itself and all put right before this run. The nine a player could notice
+are in the change log.
+
+| Check | Result |
+|---|---|
+| touch, controls, tracers, camera, online | ✅ 52 / 52, 16 / 16, 7 / 7, 19 / 19, 14 / 14 |
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 342 / 342 in 30 files, 24 / 24 |
+| smoke, results, brand, weaponfx, island | ✅ 28 / 28, 91 / 91, 12 / 12, 7 / 7, 20 / 20 |
+| pictures, audio, viewport | ✅ 29 / 29, 11 / 11, 7 / 7 |
+| loading | ✅ all seven parts, 30 checks (the last two parts in a run of their own: beside the other tests the first one reached its time limit of 15 minutes) |
+| menu | ✅ 140 / 140 |
+
+Not measured: a real iPhone, a real controller (both imitated), frame rates on real graphics hardware.
+
 ## Run of 2026-12-24, fourth (0.12.0: twenty-seven people)
 All on the build that was published.
 

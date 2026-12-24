@@ -30,19 +30,29 @@ Settings per profile (Settings → Controls → Aiming):
 | Aim-on-Fire | on / off | fire raises the sights |
 | Aim button | Hold · Toggle · While firing | how the aim button works; "While firing" aims only while shooting (also with Aim-on-Fire off) |
 | After firing | Back to hip · Stay aimed · As before | what Aim-on-Fire does on release. "Stay aimed" keeps the sights up until aim is tapped, sprint starts or the weapon changes; "As before" restores the toggle state from before the trigger press |
+| Scoped rifles | Let go to shoot · Shoot when up | what the fire button does with a telescope (see below) |
 | Aim transition | Fast · Normal · Smooth | camera zoom easing only. The time to steady the sights (`adsTime` in the simulation) is the same for everyone, so the setting gives no advantage |
 
 Rules that always hold (unit-tested in `tests/unit/controls.test.ts`):
 
 - Sights raised by hand stay up when fire is released.
 - Sprint cancels toggled and kept aim.
-- Scoped sniper rifles ("scope-first") hold the first shot until the scope is up, at most 0.45 s;
-  if aiming is impossible (sliding, dead, mantling) nothing is held back. Other weapons fire while
-  the sights rise. A weapon can override this with `aimOnFire` in its definition.
+- **Scoped sniper rifles ("scope-first")**: holding fire raises the telescope, one aims while holding, letting go shoots
+  (*Let go to shoot*, the default on touch and touchpad). A short tap shoots as soon as the picture is there; after a
+  shot the telescope stays up for 0.4 s. Sprinting off, another weapon or the aim button call a waiting shot off. With
+  *Shoot when up* the shot falls by itself as soon as the telescope is up. If aiming is impossible (sliding, dead,
+  mantling) nothing is held back. Other weapons fire while the sights rise. A weapon can override this with `aimOnFire`
+  in its definition.
 - Shotguns and rifles use the plain "raise" behaviour.
 
+**Holding the breath** behind a magnifying sight: hold Sprint (Shift, L3), on touch stand still. A line under the reticle shows
+the air that is left (WEAPON_HANDLING.md).
+
+A click up to 0.15 s too early (weapon not up yet, sprint not over) is remembered and fires at the first possible moment.
+
 Sensitivity: look (all devices), horizontal and vertical multipliers, aim multiplier, scope
-multiplier (magnified scopes), touch look speed, touchpad speed, controller curve.
+multiplier (magnified scopes), touch look speed, touchpad speed, controller curve. The curve of a controller stick changes how
+fast one turns, never the direction: the stick's angle is the view's angle.
 
 ## 3. Touch layout
 
@@ -107,7 +117,7 @@ PlayStation shapes for PlayStation pads.
 | Move / look | WASD or arrows / mouse | left stick / right stick |
 | Fire, aim | left, right mouse button | RT, LT |
 | Jump, crouch (slide), prone | Space, C or Ctrl, Z | A, B, D-pad down |
-| Sprint | Shift | L3 |
+| Sprint; hold the breath behind a scope | Shift | L3 |
 | Reload, melee | R, E | X, R3 |
 | Next weapon; weapon 1 / 2 | Q or wheel; 1 / 2 | Y |
 | Grenade (hold, let go to throw); next type | G; 3 | RB; D-pad left |

@@ -128,7 +128,8 @@ export function traceShot(world: CollisionWorld, origin: Vec3, dir: Vec3, range:
     for (const s of seen) if (s.t < t) passed.push({ t: travelled + s.t, box: s.box });
     seen.length = 0;
   };
-  let o = { ...origin };
+  // (written out: an engine's vector keeps its numbers behind getters, which a copy with `...` loses)
+  let o: Vec3 = { x: origin.x, y: origin.y, z: origin.z };
   let travelled = 0;
   let mult = 1;
   let pens = 0;

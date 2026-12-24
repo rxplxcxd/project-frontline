@@ -178,7 +178,7 @@ function buildMotionRows(rows: HTMLElement, st: Settings, set: <K extends keyof 
     moveSway: ['Movement sway', 'Side sway while walking and running, lean while strafing and sliding.'],
     landing: ['Landing', 'How hard the camera dips when you land.'],
     inertia: ['Camera inertia', 'Follow-through on starts, stops and direction changes.'],
-    weaponSway: ['Weapon sway', 'Weapon weight, sway and bob in first person.'],
+    weaponSway: ['Weapon sway', 'How much a weapon in your hands lags, swings and bobs. Your breath still moves the sights while you aim: the shot goes where they point.'],
     shake: ['Camera shake', 'Recoil kick and explosions.'],
   };
   for (const k of MOTION_KEYS) {

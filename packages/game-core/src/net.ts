@@ -6,8 +6,9 @@
 import { GEAR_WIRE, type Drop, type KitId } from './gear.js';
 import type { GameEvent, PlayerInput, PlayerResult, PlayerState } from './match.js';
 import type { BreakState } from './destruction/system.js';
+import type { Vec3 } from './math.js';
 
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 /** Server simulation rate (Hz); clients predict at the same fixed step. */
 export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
@@ -24,6 +25,7 @@ export interface NetInput {
   b: number; // button bitmask
   w: number; // weapon slot
   g?: number; // selected grenade + 4 * (medical item + 1); left out when both are the default
+  a?: [number, number, number]; // with the trigger pulled: the point under the sights, mm
 }
 
 export const Btn = { JUMP: 1, CROUCH: 2, SPRINT: 4, ADS: 8, FIRE: 16, RELOAD: 32, PRONE: 64, MELEE: 128, THROW: 256, HEAL: 512, EQUIP: 1024, TAKE: 2048 } as const;
@@ -131,9 +133,9 @@ export interface JoinOptions {
 }
 
 const q = (v: number, s: number) => Math.round(v * s);
-export function encodeInput(seq: number, fwd: number, right: number, yaw: number, pitch: number, buttons: number, slot: number, nade = 0, med = -1): NetInput {
+export function encodeInput(seq: number, fwd: number, right: number, yaw: number, pitch: number, buttons: number, slot: number, nade = 0, med = -1, at?: Vec3): NetInput {
   const g = nade + 4 * (med + 1);
-  return { s: seq, f: q(fwd, 100), r: q(right, 100), y: q(yaw, 10000), p: q(pitch, 10000), b: buttons, w: slot, ...(g ? { g } : {}) };
+  return { s: seq, f: q(fwd, 100), r: q(right, 100), y: q(yaw, 10000), p: q(pitch, 10000), b: buttons, w: slot, ...(g ? { g } : {}), ...(at ? { a: [q(at.x, 1000), q(at.y, 1000), q(at.z, 1000)] } : {}) };
 }
 
 /** Validates and clamps an untrusted input frame. Returns null if malformed. */
@@ -144,6 +146,7 @@ export function sanitizeInput(raw: unknown): NetInput | null {
   const s = num('s'), f = num('f'), r = num('r'), y = num('y'), p = num('p'), b = num('b'), w = num('w');
   if ([s, f, r, y, p, b, w].some((v) => Number.isNaN(v))) return null;
   const g = Math.round(num('g')) || 0;
+  const a = Array.isArray(o.a) && o.a.length === 3 && o.a.every((v) => typeof v === 'number' && Math.abs(v) < 1e7) ? (o.a as number[]).map(Math.round) as [number, number, number] : null;
   return {
     s: Math.floor(s),
     f: Math.max(-100, Math.min(100, Math.round(f))),
@@ -153,6 +156,7 @@ export function sanitizeInput(raw: unknown): NetInput | null {
     b: Math.round(b) & BTN_MASK,
     w: w === 1 ? 1 : 0,
     ...(g > 0 && g < 24 ? { g } : {}),
+    ...(a ? { a } : {}),
   };
 }
 
@@ -179,6 +183,7 @@ export function decodeInput(n: NetInput): PlayerInput {
     med: ((n.g ?? 0) >> 2) - 1,
     slot: n.w,
     seq: n.s,
+    ...(n.a ? { at: { x: n.a[0] / 1000, y: n.a[1] / 1000, z: n.a[2] / 1000 } } : {}),
   };
 }
 

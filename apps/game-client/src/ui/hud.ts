@@ -60,6 +60,8 @@ export interface HudFrame {
   ads: number;
   sprinting: boolean;
   scoped: boolean;
+  /** Behind a magnifying sight: how much air is left (0..1), whether the breath is held, and whether to say how to. */
+  breath: { air: number; held: boolean; tip: '' | 'hold' | 'release' } | null;
   modeShort: string;
   teams: boolean;
   scoreF: number;
@@ -113,6 +115,10 @@ export class Hud {
   private tagsEl = h('div', { class: 'tags' });
   private tagEls = new Map<string, { el: HTMLElement; html: string }>();
   private scope: HTMLElement;
+  private readonly air = [h('i', { class: 'l' }), h('i', { class: 'r' })];
+  private readonly airTip = h('span', { class: 'tip' });
+  private readonly airEl = h('div', { class: 'breath' }, ...this.air, this.airTip);
+  private airKey = '';
   private whiteout = h('div', { class: 'whiteout' });
   private ring: SVGSVGElement;
   private ringArc: SVGCircleElement;
@@ -168,7 +174,7 @@ export class Hud {
     this.useEl = h('div', { class: 'usebar' }, this.usePic, h('div', { class: 'u-c' }, h('div', { class: 'u-h' }, this.useName, this.useLeft), h('div', { class: 'u-b' }, this.useBar)));
     this.el = h('div', { class: 'hud' },
       this.scope, this.hits.vignette, this.hits.flashEl, this.whiteout, this.tagsEl,
-      h('div', { class: 'mid' }, this.hits.arcs, this.threatHost, this.xh, this.hits.marker, this.ring, this.rewards.pops, this.rewards.picks),
+      h('div', { class: 'mid' }, this.hits.arcs, this.threatHost, this.xh, this.airEl, this.hits.marker, this.ring, this.rewards.pops, this.rewards.picks),
       h('div', { class: 'tl' }, this.minimap.el, this.zoneEl),
       this.top.el, this.dockEl, h('div', { class: 'bl' }, this.vitals.el), this.feed.el,
       this.rewards.kill, this.rewards.medals, this.calloutEl, this.hint, this.useEl, this.prompt,
@@ -306,6 +312,7 @@ export class Hud {
       r.style.left = `${gap}px`;
     }
     this.scope.style.opacity = f.scoped ? '1' : '0';
+    this.updateBreath(alive ? f.breath : null, f.prompts);
     this.hits.update(dt, f.yaw, f.lowHp);
     this.rewards.update(dt);
     this.feed.update(dt);
@@ -397,6 +404,20 @@ export class Hud {
     this.useBar.style.transform = `scaleX(${Math.max(0, Math.min(1, k)).toFixed(3)})`;
     setText(this.useLeft, Math.max(0, left).toFixed(1));
     this.useEl.classList.toggle('late', key.startsWith('t-') && left < 1.2);
+  }
+
+  /** The breath behind a magnifying sight: a line that runs in from both ends as the air runs out. */
+  private updateBreath(b: HudFrame['breath'], src: PromptSource): void {
+    const on = !!b && (b.air < 0.995 || !!b.tip), el = this.airEl.classList;
+    el.toggle('on', on);
+    if (!b || !on) return;
+    el.toggle('held', b.held);
+    el.toggle('low', b.air < 0.3);
+    for (const i of this.air) i.style.transform = `scaleX(${b.air.toFixed(3)})`;
+    const key = b.tip && b.tip + promptKey(src);
+    if (key === this.airKey) return;
+    this.airKey = key;
+    this.airTip.replaceChildren(...(b.tip === 'hold' ? [...one(actionGlyph('sprint', src)), 'Hold breath'] : b.tip ? ['Let go to shoot'] : []));
   }
 
   private updateHints(f: HudFrame, alive: boolean): void {

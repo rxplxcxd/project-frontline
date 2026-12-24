@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CameraMotion, MOTION_PRESETS, PITCH_LIMIT, ROLL_LIMIT, matchPreset, strideFor, type MotionInput } from '../../apps/game-client/src/game/cameraMotion';
 
 const base = (o: Partial<MotionInput> = {}): MotionInput => ({
-  dt: 1 / 60, fwd: 0, right: 0, footY: 0, onGround: true, sprinting: false, crouched: false, prone: false, sliding: false, ads: 0, land: 0, ...o,
+  dt: 1 / 60, fwd: 0, right: 0, onGround: true, sprinting: false, crouched: false, prone: false, sliding: false, ads: 0, land: 0, ...o,
 });
 
 /** Runs the camera for `sec` seconds with `fn(t)` giving the input, returns the largest |roll| and |pitch| and the last output. */
@@ -19,29 +19,18 @@ function run(cm: CameraMotion, sec: number, fn: (t: number) => Partial<MotionInp
 }
 
 describe('camera motion', () => {
-  it('standing still never tilts the camera, on any ground height', () => {
+  it('standing still never tilts the camera', () => {
     const cm = new CameraMotion(MOTION_PRESETS.realistic);
-    const r = run(cm, 3, (t) => ({ footY: 12.4 + Math.sin(t) * 0.0 }));
+    const r = run(cm, 3, () => ({}));
     expect(r.maxRoll).toBe(0);
     expect(r.maxPitch).toBe(0);
   });
 
-  it('walking up and down a 35° slope keeps roll tiny and returns to exactly level when stopped', () => {
+  it('walking, also sideways, keeps roll tiny and returns to exactly level when stopped', () => {
     const cm = new CameraMotion(MOTION_PRESETS.realistic);
-    const slope = Math.tan((35 * Math.PI) / 180);
-    let y = 0;
-    const up = run(cm, 4, () => {
-      y += 5 * slope / 60;
-      return { fwd: 5, footY: y };
-    });
-    expect(up.maxRoll).toBeLessThan(0.006); // < 0.35°
-    // down the other side with a sideways component
-    const down = run(cm, 4, () => {
-      y -= 5 * slope / 60;
-      return { fwd: 4, right: 3, footY: y };
-    });
-    expect(down.maxRoll).toBeLessThan(0.012);
-    const stop = run(cm, 1.5, () => ({ footY: y }));
+    expect(run(cm, 4, () => ({ fwd: 5 })).maxRoll).toBeLessThan(0.006); // < 0.35°
+    expect(run(cm, 4, () => ({ fwd: 4, right: 3 })).maxRoll).toBeLessThan(0.012);
+    const stop = run(cm, 1.5, () => ({}));
     expect(Math.abs(stop.out.roll)).toBeLessThan(1e-4);
     expect(Math.abs(stop.out.pitch)).toBeLessThan(1e-3);
     expect(Math.abs(stop.out.y)).toBeLessThan(2e-3);
@@ -49,12 +38,10 @@ describe('camera motion', () => {
 
   it('every source together stays inside the hard limits, even at a stuttering frame rate', () => {
     const cm = new CameraMotion({ headBob: 1.5, moveSway: 1.5, landing: 1.5, inertia: 1.5, weaponSway: 1.5, shake: 1.5 });
-    let y = 0;
     const r = run(cm, 20, (t) => {
       const k = Math.floor(t * 7) % 5;
-      y += k === 2 ? 0.5 : 0; // stair steps
       return {
-        fwd: k === 0 ? 7.5 : -6, right: k % 2 ? 7 : -7, sprinting: k === 0, sliding: k === 3, onGround: k !== 4, footY: y,
+        fwd: k === 0 ? 7.5 : -6, right: k % 2 ? 7 : -7, sprinting: k === 0, sliding: k === 3, onGround: k !== 4,
         land: k === 1 && Math.random() < 0.2 ? 18 : 0,
       };
     }, 1 / 7);
@@ -88,21 +75,30 @@ describe('camera motion', () => {
     expect(slow.update(base({ dt: 0.25, land: 14 })).y).toBeLessThan(-0.03);
   });
 
-  it('the settling render position after a landing is not mistaken for a stair step', () => {
-    const cm = new CameraMotion(MOTION_PRESETS.realistic);
-    cm.update(base({ onGround: false, footY: 1 }));
-    cm.update(base({ onGround: true, footY: 0.3, land: 8 })); // interpolation still above the floor
-    const o = cm.update(base({ onGround: true, footY: 0 }));
-    expect(o.y).toBeLessThan(0.07);
-  });
-
-  it('a stair step is eased in instead of snapping, slopes are not', () => {
-    const cm = new CameraMotion(MOTION_PRESETS.realistic);
-    run(cm, 0.5, () => ({ footY: 0 }));
-    const o = cm.update(base({ fwd: 4, footY: 0.45 }));
-    expect(o.y).toBeLessThan(-0.3); // the step is absorbed...
-    const later = run(cm, 0.5, () => ({ footY: 0.45 }));
-    expect(Math.abs(later.out.y)).toBeLessThan(0.01); // ...and eased out
+  it('looks the same at 30, 60 and 120 pictures a second', () => {
+    // runs off, stops, jumps down and lands hard. A picture may show a moment up to its own length earlier or later
+    const at = (fps: number): number[][] => {
+      const cm = new CameraMotion(MOTION_PRESETS.realistic), out: number[][] = [];
+      let landed = false;
+      for (let k = 1; k <= fps * 4; k++) {
+        const t = k / fps, land = !landed && t >= 2.5 ? ((landed = true), 9) : 0, speed = Math.min(1, t * 8) * (t < 1.8 ? 1 : Math.max(0, 1 - (t - 1.8) * 8));
+        const o = cm.update(base({ dt: 1 / fps, fwd: 7 * speed, right: 2 * speed, sprinting: t < 1.8, land }));
+        out.push([o.y, o.x, o.pitch, o.roll]);
+      }
+      return out;
+    };
+    const FINE = 960, fine = at(FINE), limit = [0.004, 0.002, 0.002, 0.0012];
+    for (const fps of [30, 60, 120]) {
+      const worst = [0, 0, 0, 0];
+      at(fps).forEach((o, i) => {
+        const near = fine.slice(Math.max(0, Math.floor((i / fps) * FINE) - 2), Math.ceil(((i + 2) / fps) * FINE) + 1);
+        o.forEach((v, j) => {
+          const all = near.map((f) => f[j]!);
+          worst[j] = Math.max(worst[j]!, Math.min(...all) - v, v - Math.max(...all));
+        });
+      });
+      worst.forEach((w, j) => expect(w, `${fps}: ${['up (m)', 'sideways (m)', 'nod (rad)', 'roll (rad)'][j]}`).toBeLessThan(limit[j]!));
+    }
   });
 
   it('footfalls come once per stride, the same stride the footstep sounds use', () => {

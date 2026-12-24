@@ -31,6 +31,8 @@ export interface RecoilProfile {
   visualKick: number;
   /** First shot recoil multiplier. */
   firstShot: number;
+  /** Automatic weapons: which way a burst wanders, shot by shot, as shares of `horizontal` (+ right). It starts over at its end. */
+  path?: number[];
 }
 
 export interface SpreadProfile {
@@ -55,6 +57,20 @@ export interface WeaponSound {
   power: number;
   /** Mechanical character 0..1 (bolt/cycle clack). */
   mech: number;
+}
+
+/** How a weapon lies in the hands. The client swings it by these numbers (engine/handling.ts); what it carries counts in. */
+export interface WeaponBuild {
+  /** Loaded, kg. */
+  mass: number;
+  /** From end to end, m. */
+  length: number;
+  /** From the firing hand to the muzzle, m. */
+  reach: number;
+  /** Centre of gravity ahead of the firing hand, m. */
+  balance: number;
+  /** Rests in the shoulder. Without a stock the hands alone hold it. */
+  stock: boolean;
 }
 
 export interface WeaponDef {
@@ -100,6 +116,7 @@ export interface WeaponDef {
   ui: { damage: number; fireRate: number; range: number; accuracy: number; mobility: number; control: number };
   slots: AttachmentSlot[];
   unlockLevel: number;
+  build: WeaponBuild;
 }
 
 const DEG = Math.PI / 180;
@@ -121,7 +138,11 @@ export const WEAPONS: Record<string, WeaponDef> = {
     pellets: 1,
     damage: { max: 27, min: 20, rangeStart: 24, rangeEnd: 52, headMult: 1.45, legMult: 0.9 },
     spread: { hip: 2.4 * DEG, ads: 0.08 * DEG, moveAdd: 1.6 * DEG, airAdd: 3.5 * DEG, perShot: 0.32 * DEG, maxBloom: 2.0 * DEG, recovery: 7 },
-    recoil: { vertical: 0.42 * DEG, horizontal: 0.22 * DEG, bias: 0.25, recovery: 6.5, visualKick: 1, firstShot: 1.2 },
+    recoil: {
+      vertical: 0.42 * DEG, horizontal: 0.22 * DEG, bias: 0.25, recovery: 6.5, visualKick: 1, firstShot: 1.2,
+      // leans to the right, comes back past the middle, leans right again
+      path: [0.1, 0.3, 0.5, 0.7, 0.9, 1, 0.9, 0.6, 0.2, -0.3, -0.7, -1, -1.1, -1, -0.8, -0.4, 0.1, 0.5, 0.9, 1.1, 1, 0.8, 0.4, 0, -0.3, -0.5, -0.4, 0, 0.4, 0.7],
+    },
     adsTime: 0.22,
     adsZoom: 0.78,
     moveSpeedMult: 0.96,
@@ -134,6 +155,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     ui: { damage: 3, fireRate: 3, range: 4, accuracy: 4, mobility: 3, control: 4 },
     slots: ['optic', 'muzzle', 'barrel', 'underbarrel', 'magazine', 'laser'],
     unlockLevel: 1,
+    build: { mass: 3.7, length: 0.84, reach: 0.58, balance: 0.14, stock: true },
   },
   vx9: {
     id: 'vx9',
@@ -151,7 +173,11 @@ export const WEAPONS: Record<string, WeaponDef> = {
     pellets: 1,
     damage: { max: 24, min: 15, rangeStart: 12, rangeEnd: 30, headMult: 1.35, legMult: 0.9 },
     spread: { hip: 1.7 * DEG, ads: 0.15 * DEG, moveAdd: 0.8 * DEG, airAdd: 2.2 * DEG, perShot: 0.26 * DEG, maxBloom: 1.8 * DEG, recovery: 9 },
-    recoil: { vertical: 0.34 * DEG, horizontal: 0.3 * DEG, bias: -0.15, recovery: 8, visualKick: 0.8, firstShot: 1 },
+    recoil: {
+      vertical: 0.34 * DEG, horizontal: 0.3 * DEG, bias: -0.15, recovery: 8, visualKick: 0.8, firstShot: 1,
+      // light and quick: rattles from side to side, a little more to the left
+      path: [-0.1, -0.4, -0.7, -0.5, 0.1, 0.7, 0.9, 0.4, -0.4, -1, -1.1, -0.6, 0.2, 0.9, 1, 0.3, -0.5, -1, -0.9, -0.2, 0.6, 1, 0.7, -0.1, -0.8, -1.1, -0.7, 0.1, 0.7, 0.6, -0.1, -0.5],
+    },
     adsTime: 0.16,
     adsZoom: 0.85,
     moveSpeedMult: 1.04,
@@ -164,6 +190,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     ui: { damage: 2, fireRate: 5, range: 2, accuracy: 3, mobility: 5, control: 3 },
     slots: ['optic', 'muzzle', 'barrel', 'underbarrel', 'magazine', 'laser'],
     unlockLevel: 1,
+    build: { mass: 2.6, length: 0.67, reach: 0.405, balance: 0.075, stock: true },
   },
   m12: {
     id: 'm12',
@@ -195,6 +222,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     ui: { damage: 5, fireRate: 1, range: 1, accuracy: 2, mobility: 4, control: 2 },
     slots: ['optic', 'muzzle', 'barrel', 'laser'],
     unlockLevel: 3,
+    build: { mass: 3.6, length: 1.02, reach: 0.74, balance: 0.21, stock: true },
   },
   lr50: {
     id: 'lr50',
@@ -226,6 +254,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     ui: { damage: 5, fireRate: 1, range: 5, accuracy: 5, mobility: 1, control: 2 },
     slots: ['muzzle', 'barrel', 'magazine'],
     unlockLevel: 5,
+    build: { mass: 9.4, length: 1.47, reach: 1.135, balance: 0.27, stock: true },
   },
   sr3: {
     id: 'sr3',
@@ -256,6 +285,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     ui: { damage: 4, fireRate: 2, range: 5, accuracy: 4, mobility: 2, control: 3 },
     slots: ['optic', 'muzzle', 'barrel', 'underbarrel', 'magazine'],
     unlockLevel: 8,
+    build: { mass: 5.2, length: 1.29, reach: 0.97, balance: 0.235, stock: true },
   },
   p9: {
     id: 'p9',
@@ -286,6 +316,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     ui: { damage: 2, fireRate: 3, range: 2, accuracy: 3, mobility: 5, control: 4 },
     slots: ['optic', 'muzzle', 'magazine', 'laser'],
     unlockLevel: 1,
+    build: { mass: 0.95, length: 0.22, reach: 0.18, balance: 0.02, stock: false },
   },
 };
 
@@ -322,28 +353,41 @@ export interface AttachmentDef {
   model: string;
   /** Mastery level needed on the weapon. */
   mastery: number;
+  /** What it adds to the weapon: kg, and metres at the muzzle. */
+  mass: number;
+  longer?: number;
 }
 
 const ALL_GUNS: WeaponClass[] = ['AR', 'SMG', 'SHOTGUN', 'SNIPER', 'DMR', 'LMG', 'PISTOL'];
 const LONG_GUNS: WeaponClass[] = ['AR', 'SMG', 'DMR', 'LMG'];
 
 export const ATTACHMENTS: Record<string, AttachmentDef> = {
-  reddot: { id: 'reddot', name: 'Pinpoint Reflex', slot: 'optic', desc: 'Clean red dot. Slightly faster sight picture than iron sights.', mods: { adsTime: 0.95 }, classes: ['AR', 'SMG', 'SHOTGUN', 'DMR', 'LMG', 'PISTOL'], model: 'a_reddot', mastery: 2 },
-  holo: { id: 'holo', name: 'Halo Holographic', slot: 'optic', desc: 'Wide window, ring reticle. Great for tracking targets up close.', mods: { adsTime: 0.97, adsZoom: 0.98 }, classes: ['AR', 'SMG', 'SHOTGUN', 'DMR', 'LMG'], model: 'a_holo', mastery: 6 },
-  ranger3x: { id: 'ranger3x', name: 'Ranger 3x', slot: 'optic', desc: 'Magnified optic for mid-range lanes. Slower to aim.', mods: { adsTime: 1.15, adsZoom: 0.62, moveSpeed: 0.98 }, classes: ['AR', 'DMR', 'LMG'], model: 'a_ranger', mastery: 12 },
-  comp: { id: 'comp', name: 'Tidewater Compensator', slot: 'muzzle', desc: 'Tames vertical kick at the cost of a bigger flash.', mods: { recoilV: 0.85, recoilH: 1.05 }, classes: LONG_GUNS.concat(['PISTOL']), model: 'a_comp', mastery: 3 },
-  suppressor: { id: 'suppressor', name: 'Hush-9 Suppressor', slot: 'muzzle', desc: 'Keeps you off the radar when firing. Slight range penalty.', mods: { suppressed: true, damageRange: 0.92, adsTime: 1.04 }, classes: ALL_GUNS, model: 'a_suppressor', mastery: 9 },
-  flashhider: { id: 'flashhider', name: 'Gale Flash Hider', slot: 'muzzle', desc: 'Reduces horizontal wander.', mods: { recoilH: 0.8 }, classes: LONG_GUNS, model: 'a_flash', mastery: 5 },
-  longbarrel: { id: 'longbarrel', name: 'Extended Barrel', slot: 'barrel', desc: 'Pushes damage range out. Heavier.', mods: { damageRange: 1.25, adsTime: 1.08, moveSpeed: 0.98 }, classes: ['AR', 'SMG', 'SHOTGUN', 'SNIPER', 'DMR', 'LMG'], model: 'a_longbarrel', mastery: 7 },
-  shortbarrel: { id: 'shortbarrel', name: 'CQB Barrel', slot: 'barrel', desc: 'Faster handling, shorter reach.', mods: { damageRange: 0.85, adsTime: 0.9, moveSpeed: 1.02, sprintToFire: 0.85 }, classes: ['AR', 'SMG', 'SHOTGUN', 'DMR'], model: 'a_shortbarrel', mastery: 10 },
-  vgrip: { id: 'vgrip', name: 'Vertical Grip', slot: 'underbarrel', desc: 'Steadier vertical recoil.', mods: { recoilV: 0.88, adsTime: 1.03 }, classes: LONG_GUNS, model: 'a_vgrip', mastery: 4 },
-  agrip: { id: 'agrip', name: 'Angled Grip', slot: 'underbarrel', desc: 'Snappier aim-down-sights.', mods: { adsTime: 0.9, recoilV: 0.97 }, classes: LONG_GUNS, model: 'a_agrip', mastery: 8 },
-  extmag: { id: 'extmag', name: 'Extended Mag', slot: 'magazine', desc: 'More rounds, slower reload.', mods: { magSize: 1.34, reloadTime: 1.12, adsTime: 1.03 }, classes: ['AR', 'SMG', 'DMR', 'LMG', 'PISTOL', 'SNIPER'], model: 'a_extmag', mastery: 11 },
-  fastmag: { id: 'fastmag', name: 'Quickdraw Mag', slot: 'magazine', desc: 'Faster reloads.', mods: { reloadTime: 0.82 }, classes: ['AR', 'SMG', 'DMR', 'LMG', 'PISTOL', 'SNIPER'], model: 'a_fastmag', mastery: 14 },
-  laser: { id: 'laser', name: 'Tac Laser', slot: 'laser', desc: 'Tighter hip-fire. Visible beam.', mods: { spreadHip: 0.72 }, classes: ['AR', 'SMG', 'SHOTGUN', 'LMG', 'PISTOL'], model: 'a_laser', mastery: 13 },
+  reddot: { id: 'reddot', name: 'Pinpoint Reflex', slot: 'optic', desc: 'Clean red dot. Slightly faster sight picture than iron sights.', mods: { adsTime: 0.95 }, classes: ['AR', 'SMG', 'SHOTGUN', 'DMR', 'LMG', 'PISTOL'], model: 'a_reddot', mastery: 2, mass: 0.11 },
+  holo: { id: 'holo', name: 'Halo Holographic', slot: 'optic', desc: 'Wide window, ring reticle. Great for tracking targets up close.', mods: { adsTime: 0.97, adsZoom: 0.98 }, classes: ['AR', 'SMG', 'SHOTGUN', 'DMR', 'LMG'], model: 'a_holo', mastery: 6, mass: 0.34 },
+  ranger3x: { id: 'ranger3x', name: 'Ranger 3x', slot: 'optic', desc: 'Magnified optic for mid-range lanes. Slower to aim.', mods: { adsTime: 1.15, adsZoom: 0.62, moveSpeed: 0.98 }, classes: ['AR', 'DMR', 'LMG'], model: 'a_ranger', mastery: 12, mass: 0.46 },
+  comp: { id: 'comp', name: 'Tidewater Compensator', slot: 'muzzle', desc: 'Tames vertical kick at the cost of a bigger flash.', mods: { recoilV: 0.85, recoilH: 1.05 }, classes: LONG_GUNS.concat(['PISTOL']), model: 'a_comp', mastery: 3, mass: 0.1, longer: 0.04 },
+  suppressor: { id: 'suppressor', name: 'Hush-9 Suppressor', slot: 'muzzle', desc: 'Keeps you off the radar when firing. Slight range penalty.', mods: { suppressed: true, damageRange: 0.92, adsTime: 1.04 }, classes: ALL_GUNS, model: 'a_suppressor', mastery: 9, mass: 0.48, longer: 0.16 },
+  flashhider: { id: 'flashhider', name: 'Gale Flash Hider', slot: 'muzzle', desc: 'Reduces horizontal wander.', mods: { recoilH: 0.8 }, classes: LONG_GUNS, model: 'a_flash', mastery: 5, mass: 0.08, longer: 0.03 },
+  longbarrel: { id: 'longbarrel', name: 'Extended Barrel', slot: 'barrel', desc: 'Pushes damage range out. Heavier.', mods: { damageRange: 1.25, adsTime: 1.08, moveSpeed: 0.98 }, classes: ['AR', 'SMG', 'SHOTGUN', 'SNIPER', 'DMR', 'LMG'], model: 'a_longbarrel', mastery: 7, mass: 0.42, longer: 0.09 },
+  shortbarrel: { id: 'shortbarrel', name: 'CQB Barrel', slot: 'barrel', desc: 'Faster handling, shorter reach.', mods: { damageRange: 0.85, adsTime: 0.9, moveSpeed: 1.02, sprintToFire: 0.85 }, classes: ['AR', 'SMG', 'SHOTGUN', 'DMR'], model: 'a_shortbarrel', mastery: 10, mass: -0.24, longer: -0.04 },
+  vgrip: { id: 'vgrip', name: 'Vertical Grip', slot: 'underbarrel', desc: 'Steadier vertical recoil.', mods: { recoilV: 0.88, adsTime: 1.03 }, classes: LONG_GUNS, model: 'a_vgrip', mastery: 4, mass: 0.13 },
+  agrip: { id: 'agrip', name: 'Angled Grip', slot: 'underbarrel', desc: 'Snappier aim-down-sights.', mods: { adsTime: 0.9, recoilV: 0.97 }, classes: LONG_GUNS, model: 'a_agrip', mastery: 8, mass: 0.1 },
+  extmag: { id: 'extmag', name: 'Extended Mag', slot: 'magazine', desc: 'More rounds, slower reload.', mods: { magSize: 1.34, reloadTime: 1.12, adsTime: 1.03 }, classes: ['AR', 'SMG', 'DMR', 'LMG', 'PISTOL', 'SNIPER'], model: 'a_extmag', mastery: 11, mass: 0.29 },
+  fastmag: { id: 'fastmag', name: 'Quickdraw Mag', slot: 'magazine', desc: 'Faster reloads.', mods: { reloadTime: 0.82 }, classes: ['AR', 'SMG', 'DMR', 'LMG', 'PISTOL', 'SNIPER'], model: 'a_fastmag', mastery: 14, mass: 0.05 },
+  laser: { id: 'laser', name: 'Tac Laser', slot: 'laser', desc: 'Tighter hip-fire. Visible beam.', mods: { spreadHip: 0.72 }, classes: ['AR', 'SMG', 'SHOTGUN', 'LMG', 'PISTOL'], model: 'a_laser', mastery: 13, mass: 0.12 },
 };
 
 export type Loadout = Partial<Record<AttachmentSlot, string>>;
+
+/** Where on the weapon a part hangs, metres ahead of the firing hand. */
+const HANGS: Record<AttachmentSlot, (b: WeaponBuild) => number> = {
+  optic: (b) => Math.min(0.14, b.reach * 0.25),
+  muzzle: (b) => b.reach + 0.05,
+  barrel: (b) => b.reach * 0.85,
+  underbarrel: (b) => b.reach * 0.55,
+  magazine: (b) => (b.stock ? 0.1 : 0),
+  laser: (b) => b.reach * 0.65,
+};
 
 /** Final weapon stats after attachments. Pure, used by client + server. */
 export function applyAttachments(base: WeaponDef, loadout: Loadout | undefined): WeaponDef {
@@ -353,13 +397,20 @@ export function applyAttachments(base: WeaponDef, loadout: Loadout | undefined):
     damage: { ...base.damage },
     spread: { ...base.spread },
     recoil: { ...base.recoil },
+    build: { ...base.build },
   };
   for (const slot of Object.keys(loadout) as AttachmentSlot[]) {
     const id = loadout[slot];
     if (!id) continue;
     const a = ATTACHMENTS[id];
     if (!a || a.slot !== slot || !a.classes.includes(base.class) || !base.slots.includes(slot)) continue;
-    const m = a.mods;
+    const m = a.mods, b = w.build, mass = b.mass + a.mass;
+    b.balance = (b.balance * b.mass + HANGS[slot](base.build) * a.mass) / mass;
+    b.mass = mass;
+    if (a.longer) {
+      b.length += a.longer;
+      b.reach += a.longer;
+    }
     if (m.damageRange) {
       w.damage.rangeStart *= m.damageRange;
       w.damage.rangeEnd *= m.damageRange;

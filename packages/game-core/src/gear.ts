@@ -9,7 +9,7 @@
  */
 import type { GameEvent, Match, PlayerInput, PlayerState } from './match.js';
 import { clamp, dirFromYawPitch, type Vec3 } from './math.js';
-import { eyeHeight, Stance } from './movement.js';
+import { Stance } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
 import { BLASTS, type BlastId } from './destruction/materials.js';
 
@@ -241,7 +241,7 @@ export function launch(p: PlayerState, kind: ThrowId): { o: Vec3; v: Vec3 } {
   const d = dirFromYawPitch(p.yaw, Math.max(-1.35, p.pitch - 0.12));
   const rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw);
   return {
-    o: { x: p.move.pos.x + rx * 0.16 + d.x * 0.25, y: p.move.pos.y + eyeHeight(p.move.stance) - 0.05, z: p.move.pos.z + rz * 0.16 + d.z * 0.25 },
+    o: { x: p.move.pos.x + rx * 0.16 + d.x * 0.25, y: p.move.pos.y + p.move.eye - 0.05, z: p.move.pos.z + rz * 0.16 + d.z * 0.25 },
     v: { x: d.x * def.speed + p.move.vel.x * 0.5, y: d.y * def.speed + Math.max(0, p.move.vel.y) * 0.3, z: d.z * def.speed + p.move.vel.z * 0.5 },
   };
 }

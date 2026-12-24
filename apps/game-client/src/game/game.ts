@@ -3,7 +3,6 @@ import {
   canTake,
   currentSpread,
   emptyPlayerInput,
-  eyeHeight,
   FACTIONS,
   MED_IDS,
   MEDALS,
@@ -15,7 +14,10 @@ import {
   personOf,
   pickThrow,
   PLATE,
+  BoxFlag,
+  Climb,
   Stance,
+  traceShot,
   THROW_IDS,
   throwArc,
   THROWS,
@@ -23,6 +25,7 @@ import {
   zoneAt,
   type GameEvent,
   type GearId,
+  type HitTarget,
   type MapVariantId,
   type MatchResult,
   type OperationDef,
@@ -47,9 +50,10 @@ import type { CompassMark } from '../ui/hud/compass';
 import { applyHudPrefs, compassOn } from '../ui/hud/prefs';
 import { uiState } from '../ui/uiState';
 import type { Buttons, Input } from './input';
-import { AimController, aimPolicy, StanceController, type AdsSpeed } from './controls';
+import { AimController, aimPolicy, StanceController, type AdsSpeed, type AimOut } from './controls';
 import type { Session } from './session';
 import { CameraMotion, strideFor } from './cameraMotion';
+import { Breath } from '../engine/handling';
 import { halfHeight } from '../engine/sightLine';
 import type { HoldState } from '../engine/viewmodel';
 import { coolBarrel, flashFor, FLASH_STYLES, type FlashClass, type MuzzleDevice } from '../engine/muzzleFx';
@@ -86,10 +90,25 @@ export class Game {
   readonly hud: Hud;
   private yaw = 0;
   private pitch = 0;
-  private recoilRecover = 0;
-  private visKick = 0;
-  private visKickV = 0;
-  private eyeH = 1.62;
+  /** The view riding up with the weapon. */
+  private climb = new Climb();
+  /**
+   * How the picture just drawn looked past the view itself (steps, landings, shakes, the kick), and where in it the sights pointed, right and
+   * down of its middle (rad). With the eye it was drawn from, and how that eye moves (m/s), this says what the next shot has to hit.
+   */
+  private readonly sights = { yaw: 0, pitch: 0, roll: 0, right: 0, down: 0 };
+  /** From where the last picture looked, beside the eyes of the body (m to the right and up: steps, landings, the shoulder), and how fast that changed. */
+  private readonly nodAt = { right: 0, up: 0 };
+  private readonly nodV = { right: 0, up: 0 };
+  private nodTpp = false;
+  private eyeY = NaN;
+  private scoped = false;
+  private breath = new Breath();
+  /** How often the breath was held on purpose, and whether it is right now. After the second time nobody has to be told. */
+  private breaths = 0;
+  /** The same for shots through a telescope that fell because the finger let go. */
+  private letGo = 0;
+  private holding = false;
   /** Head bob, landing, step smoothing and lean for the first-person camera (presentation only). */
   private motion: CameraMotion;
   /** Impact speed of a landing since the last camera update. */
@@ -103,6 +122,7 @@ export class Game {
   private rigs = new Map<string, CharacterRig>();
   private perspective: 'fpp' | 'tpp';
   private tppProne = 0;
+  private tppSide = 0.5;
   private tppDist = 2.6;
   private paused = false;
   private ended = false;
@@ -118,8 +138,9 @@ export class Game {
   /** enemy id → until when it shows on the minimap, and where it fired from */
   private loudUntil = new Map<string, { t: number; x: number; z: number }>();
   private heartbeatT = 0;
-  private lastLookDX = 0;
-  private lastLookDY = 0;
+  /** The player's own turn of the view in this picture, right and down (rad). */
+  private turnYaw = 0;
+  private turnPitch = 0;
   private tmp = { x: 0, y: 0, z: 0 };
   private hadFirstSpawn = false;
   private radioNext = 0;
@@ -145,7 +166,7 @@ export class Game {
   private holds = new Map<string, { item: GearId; phase: HoldState['phase']; at: number; dur: number }>();
   private stopUse: () => void = () => {};
   /** What the aim and stance controllers decided last frame (tests, HUD). */
-  lastAim: { ads: boolean; fire: boolean; source: string } = { ads: false, fire: false, source: 'none' };
+  lastAim: AimOut = { ads: false, fire: false, source: 'none', waiting: false };
   private announcedMatchPoint = false;
   /** Grenade in the selection (index into THROW_IDS) and medical item (index into MED_IDS, -1 = by the wound). */
   private nadeSel = 0;
@@ -279,18 +300,12 @@ export class Game {
     const aimMul = w?.def.scope ? this.settings.scopeSens : this.settings.adsSens;
     const sensK = (1 - ads) + ads * aimMul * zoom;
     if (!this.paused && alive) {
-      this.yaw += look.dx * sensK;
-      this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + look.dy * sensK));
-      // partial recoil recovery while not firing
-      if (!this.lastAim.fire && this.recoilRecover > 0) {
-        const r = Math.min(this.recoilRecover, (w?.def.recoil.recovery ?? 6) * 0.08 * dt * 3);
-        this.pitch += r;
-        this.recoilRecover -= r;
-      }
-      if (this.lastAim.fire) this.recoilRecover *= Math.exp(-dt * 1.5);
-    }
-    this.lastLookDX = look.dx * 450;
-    this.lastLookDY = look.dy * 450;
+      this.turnYaw = look.dx * sensK;
+      this.turnPitch = look.dy * sensK;
+      const ride = this.climb.step(dt, this.lastAim.fire && !!w && w.def.fireMode === 'auto' && w.mag > 0 && !w.reloading, this.turnPitch, w?.def.recoil.recovery ?? 6);
+      this.yaw += this.turnYaw + ride.yaw;
+      this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + this.turnPitch + ride.pitch));
+    } else this.turnYaw = this.turnPitch = 0;
     const prevSlot = this.slot;
     if (btn.swap && me) this.slot = me.current === 0 ? 1 : 0;
     if (btn.slot >= 0 && me && btn.slot < me.weapons.length) this.slot = btn.slot;
@@ -298,8 +313,14 @@ export class Game {
     if (btn.perspective && s.mode.perspective !== 'fpp') {
       this.perspective = this.perspective === 'fpp' ? 'tpp' : 'fpp';
     }
+    // behind a magnifying sight the sprint control holds the breath; on glass it is held by itself while the player stands still
+    const magnified = !!w && !!me && w.def.adsZoom < 0.66 && me.adsT > 0.55, touch = btn.device === 'touch';
+    const holding = magnified && alive && (touch ? Math.hypot(btn.fwd, btn.right) < 0.15 : btn.breath);
+    if (holding && !this.holding && !touch) this.breaths++;
+    this.holding = holding;
+    this.breath.update(dt, holding);
     // stance toggles and Smart Aim-on-Fire (touch keeps stance buttons as toggles whatever the setting)
-    const sprintNow = btn.sprint && btn.fwd > 0.3;
+    const sprintNow = btn.sprint && btn.fwd > 0.3 && !(magnified && holding && !touch);
     const sprintStart = sprintNow && !this.prevSprint;
     this.prevSprint = sprintNow;
     const stance = this.stance.step({
@@ -310,6 +331,7 @@ export class Game {
     const canAim = alive && !!mv && mv.stance !== Stance.Slide && !mv.mantle && !mv.zip && !mv.ladder && !this.paused;
     const prefs = this.settings.aim[btn.device] ?? this.settings.aim.kbm;
     const aim = this.aim.step(prefs, { dt, fire: btn.fire, adsHeld: btn.adsHeld, adsTap: btn.adsTap, sprintStart, swapped: this.slot !== prevSlot, adsT: me?.adsT ?? 0, canAim }, w ? aimPolicy(w.def) : 'raise');
+    if (this.lastAim.waiting && aim.fire) this.letGo++;
     this.lastAim = aim;
     this.input.setTouchState({ ads: aim.ads, crouch: stance.crouch, prone: stance.prone, sprint: sprintNow });
     // context action (zipline, ladder, pouch): the interact control does what the prompt says
@@ -347,6 +369,8 @@ export class Game {
           nade: this.nadeSel,
           med: gear?.med ?? this.medSel,
         };
+    const eyes = me && alive ? s.ahead(real, inp) : null;
+    if (me && eyes) inp.at = this.underSights(me, eyes, dt);
     const offlinePause = this.paused && s.kind === 'offline';
     if (!offlinePause) s.update(real, inp);
     for (const ev of s.drainEvents()) this.onEvent(ev);
@@ -642,7 +666,9 @@ export class Game {
           audio.play2d('hurt', 0.8);
           if (ev.ab) audio.play2d(ev.ar === 0 ? 'armor_break' : 'hit_armor', 0.6);
           this.buzz(35);
-          this.visKickV -= 4;
+          // it jerks away from where the hit came from
+          const side = Math.sin(Math.atan2(ev.from.x - (me?.move.pos.x ?? 0), ev.from.z - (me?.move.pos.z ?? 0)) - this.yaw), hard = Math.min(1, ev.dmg / 45);
+          this.stage.viewmodel.motion.jolt(-side * 0.9 * hard, -(0.35 + 0.4 * Math.random()) * hard, side * 1.3 * hard);
           if (a) {
             const e = this.dmgLog.get(a.id) ?? { id: a.id, name: a.name, dmg: 0, hits: 0 };
             e.dmg += ev.dmg;
@@ -707,7 +733,7 @@ export class Game {
           });
           this.stage.viewmodel.setHidden(true);
           this.stage.effects.clearTracers();
-          this.recoilRecover = 0;
+          this.climb.reset();
           this.motion.reset();
           this.barrelHeat = 0;
         }
@@ -719,10 +745,12 @@ export class Game {
         if (ev.id === myId && me) {
           this.yaw = me.yaw;
           this.pitch = 0;
-          this.recoilRecover = 0;
+          this.climb.reset();
           this.stage.effects.clearTracers();
           this.stage.atmosphere.settleEye(new Vector3(me.move.pos.x, me.move.pos.y + 1.6, me.move.pos.z));
           this.motion.reset();
+          this.stage.viewmodel.motion.rest();
+          this.eyeY = NaN;
           this.barrelHeat = 0;
           this.dmgLog.clear();
           this.dealtLog.clear();
@@ -813,7 +841,6 @@ export class Game {
           const sp = ev.ls ?? p.move.landSpeed;
           if (ev.id === myId) {
             this.pendingLand = Math.max(this.pendingLand, sp);
-            this.stage.viewmodel.land(sp * this.settings.motion.weaponSway);
             audio.play2d('land', Math.min(1, 0.3 + sp / 14));
           } else {
             this.rigs.get(ev.id)?.land(sp);
@@ -868,6 +895,7 @@ export class Game {
     const open = this.session.world.raycast(ear, norm(pos, ear), Math.max(0.1, d - 0.4), 1 | 2) === null;
     const k = Math.max(0, 1 - d / (26 * size)) ** 1.6 * (open ? 1 : 0.55);
     this.trauma = Math.min(1, this.trauma + k * 1.1);
+    this.stage.viewmodel.motion.jolt((Math.random() - 0.5) * 2.4 * k, -1.2 * k, (Math.random() - 0.5) * 3 * k);
     if (this.me?.alive && d < 9 * size) audio.deafen(1.6 + (1 - d / (9 * size)) * 2.2, (1 - d / (9 * size)) * (open ? 0.9 : 0.4));
     if (k > 0.25) this.buzz([30, 20, 40]);
   }
@@ -966,19 +994,10 @@ export class Game {
   }
 
   private applyRecoil(weaponId: string): void {
-    const me = this.me;
-    const w = me?.weapons[me.current];
-    const def = w?.def ?? WEAPONS[weaponId];
+    const me = this.me, def = me?.weapons[me.current]?.def ?? WEAPONS[weaponId];
     if (!def) return;
-    const ads = me?.adsT ?? 0;
-    const first = (w?.shots ?? 0) <= 1 ? def.recoil.firstShot : 1;
     const crouchK = me?.move.stance === Stance.Crouch ? 0.85 : me?.move.stance === Stance.Prone ? 0.7 : 1;
-    const v = def.recoil.vertical * first * crouchK * (1 - ads * 0.15);
-    const hz = (Math.random() * 2 - 1 + def.recoil.bias) * def.recoil.horizontal * crouchK;
-    this.pitch -= v;
-    this.yaw += hz;
-    this.recoilRecover += v * 0.55;
-    this.visKickV -= def.recoil.visualKick * (def.class === 'SNIPER' || def.class === 'SHOTGUN' ? 14 : 6) * this.settings.motion.shake;
+    this.climb.shot(def.recoil, crouchK * (1 - (me?.adsT ?? 0) * 0.15), Math.random());
   }
 
   private rigMuzzle(rig: CharacterRig, o: { x: number; y: number; z: number }): Vector3 {
@@ -1062,25 +1081,18 @@ export class Game {
     const cam = this.stage.renderer.camera;
     const vm = this.stage.viewmodel;
     if (!me) return;
-    const w = me.weapons[me.current]!;
+    // everything here belongs to the moment this picture shows, which lies between two steps of the simulation
+    const w = me.weapons[me.current]!, own = s.own, soft = (rate: number): number => 1 - Math.exp(-dt * rate);
     const pos = s.renderPos(me.id, this.tmp);
-    // visual kick spring
-    // sub-stepped so the spring stays stable at very low frame rates
-    for (let i = 0, n = Math.min(24, Math.max(1, Math.ceil(dt * 120))), h = dt / n; i < n; i++) {
-      this.visKickV += (-this.visKick * 220 - this.visKickV * 18) * h;
-      this.visKick += this.visKickV * h;
-    }
-    const speed = Math.hypot(me.move.vel.x, me.move.vel.z);
     // velocity relative to the view: forward along the yaw, right = (cos yaw, 0, -sin yaw)
-    const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
+    const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), goR = own.vel.x * cy - own.vel.z * sy, goF = own.vel.x * sy + own.vel.z * cy;
     const water = s.world.terrain ? s.world.terrain.waterAt(pos.x, pos.z) : -Infinity;
     this.motion.prefs = this.settings.motion;
     const mo = me.alive
       ? this.motion.update({
           dt,
-          fwd: me.move.vel.x * sy + me.move.vel.z * cy,
-          right: me.move.vel.x * cy - me.move.vel.z * sy,
-          footY: pos.y,
+          fwd: goF,
+          right: goR,
           onGround: me.move.onGround,
           sprinting: me.move.sprinting,
           crouched: me.move.stance === Stance.Crouch,
@@ -1096,52 +1108,59 @@ export class Game {
     if (mo.stepped && me.move.stance !== Stance.Crouch) this.stepSound(me, true);
     const hipFov = (this.settings.fov * Math.PI) / 180;
     // the look of the aim transition (fast / normal / smooth); accuracy follows the simulation's adsT
-    this.visAds = visualAds(this.visAds, me.adsT, this.settings.aim[this.input.profile]?.adsSpeed ?? 'normal', dt);
+    this.visAds = visualAds(this.visAds, own.ads, this.settings.aim[this.input.profile]?.adsSpeed ?? 'normal', dt);
     const zoom = 1 - (1 - w.def.adsZoom) * this.visAds;
     const sprintFov = me.move.sprinting ? 1.06 : 1;
     let fov = hipFov * zoom * sprintFov;
     if (me.alive) {
-      this.eyeH += (eyeHeight(me.move.stance) - this.eyeH) * Math.min(1, dt * 14);
-      const eye = new Vector3(pos.x + cy * mo.x, pos.y + this.eyeH + mo.y, pos.z - sy * mo.x);
-      const camPitch = this.pitch + this.visKick * 0.004;
-      const sh = this.shake(dt);
-      if (this.perspective === 'fpp') {
+      const eyeY = pos.y + own.eye, rise = Number.isFinite(this.eyeY) ? (eyeY - this.eyeY) / Math.max(1e-3, dt) : 0;
+      this.eyeY = eyeY;
+      const fpp = this.perspective === 'fpp', sh = this.shake(dt);
+      this.scoped = fpp && !!w.def.scope && own.ads > 0.92 && this.visAds > 0.85;
+      // from behind only a share of a landing is seen, and the horizon stays fixed
+      const eye = fpp ? new Vector3(pos.x + cy * mo.x, eyeY + mo.y, pos.z - sy * mo.x) : new Vector3(pos.x, eyeY + Math.min(0, mo.y) * 0.35, pos.z);
+      if (fpp) {
         cam.position.copyFrom(eye);
         // roll comes only from CameraMotion, which clamps it and always returns it to zero
-        cam.rotation.set(camPitch + mo.pitch + sh.x, this.yaw + mo.yaw + sh.y, mo.roll + sh.z);
-        vm.setHidden(false);
-        const scoped = !!w.def.scope && me.adsT > 0.92 && this.visAds > 0.85;
-        vm.setHidden(scoped);
-        if (scoped) fov = hipFov * w.def.adsZoom;
+        cam.rotation.set(this.pitch + mo.pitch + sh.x, this.yaw + mo.yaw + sh.y, mo.roll + sh.z);
+        vm.setHidden(this.scoped);
+        if (this.scoped) fov = hipFov * w.def.adsZoom;
       } else {
-        const fwd = new Vector3(Math.sin(this.yaw) * Math.cos(this.pitch), -Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch));
-        const right = new Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+        const back = this.viewDir().scaleInPlace(-1);
         // lying down the body stretches out behind the head: lift the camera over it
-        this.tppProne += ((me.move.stance === Stance.Prone ? 1 : 0) - this.tppProne) * Math.min(1, dt * 6);
-        const pivot = new Vector3(pos.x, pos.y + this.eyeH - 0.05 + this.tppProne * 0.55, pos.z).add(right.scale(0.5 - me.adsT * 0.1));
-        const want = this.tppDist - me.adsT * 1.3 + this.tppProne * 0.4;
-        const hit = s.world.raycast(pivot, { x: -fwd.x, y: -fwd.y, z: -fwd.z }, want + 0.3, 1 | 2);
-        const d = hit ? Math.max(0.3, hit.t - 0.25) : want;
-        // third person keeps the horizon fixed and only shows a share of the landing dip
-        cam.position.copyFrom(pivot.subtract(fwd.scale(d)).add(new Vector3(0, 0.15 + Math.min(0, mo.y) * 0.35, 0)));
-        cam.rotation.set(camPitch + sh.x, this.yaw + sh.y, 0);
+        this.tppProne += ((me.move.stance === Stance.Prone ? 1 : 0) - this.tppProne) * soft(6);
+        // a wall beside the player pushes the camera in, or one could look through it
+        const side = 0.5 - own.ads * 0.1, wall = s.world.raycast(eye, { x: cy, y: 0, z: -sy }, side + 0.22, 1 | 2), free = wall ? Math.max(0, wall.t - 0.22) : side;
+        this.tppSide = Math.min(free, this.tppSide + (free - this.tppSide) * soft(8));
+        const from = this.shoulder(eye), want = this.tppDist - own.ads * 1.3 + this.tppProne * 0.4;
+        const hit = s.world.raycast(from, back, want + 0.3, 1 | 2);
+        cam.position.copyFrom(from.add(back.scale(hit ? Math.max(0.3, hit.t - 0.25) : want)));
+        cam.rotation.set(this.pitch + sh.x, this.yaw + sh.y, 0);
         vm.setHidden(true);
       }
+      const right = fpp ? mo.x : this.tppSide, up = (fpp ? eye.y : this.shoulder(eye).y) - eyeY, turned = this.nodTpp !== !fpp;
+      this.nodV.right = dt > 1e-3 && !turned ? (right - this.nodAt.right) / dt : 0;
+      this.nodV.up = dt > 1e-3 && !turned ? (up - this.nodAt.up) / dt : 0;
+      Object.assign(this.nodAt, { right, up });
+      this.nodTpp = !fpp;
       vm.update(
         {
           ads: this.visAds,
           inspectT: this.inspectT > 0 ? 1 - this.inspectT / 2.4 : 0,
           meleeT: this.meleeT > 0 ? 1 - this.meleeT / 0.45 : 0,
           sprinting: me.move.sprinting,
-          moving: Math.min(1, speed / 7.5),
           onGround: me.move.onGround,
           stance: me.move.stance,
           reloading: w.reloading,
-          reloadT: w.reloading ? Math.min(1, (s.time - this.reloadStart) / Math.max(0.2, w.reloadEnd - this.reloadStart)) : 0,
+          reloadT: w.reloading ? Math.max(0, Math.min(1, (own.time - this.reloadStart) / Math.max(0.2, w.reloadEnd - this.reloadStart))) : 0,
           reloadDur: w.reloadEnd - this.reloadStart,
-          equipT: Math.max(0, Math.min(1, (me.equipEnd - s.time) / Math.max(0.1, w.def.equipTime))),
-          lookDX: this.lastLookDX,
-          lookDY: this.lastLookDY,
+          equipT: Math.max(0, Math.min(1, (me.equipEnd - own.time) / Math.max(0.1, w.def.equipTime))),
+          turnYaw: this.turnYaw,
+          turnPitch: this.turnPitch,
+          pitch: this.pitch,
+          vel: [goR, rise, goF],
+          blocked: fpp ? this.inTheWay(eye, w.def.build.reach) : 0,
+          steady: this.breath.steady,
           step: mo.step,
           swayScale: this.settings.motion.weaponSway,
           mag: w.mag,
@@ -1152,9 +1171,22 @@ export class Game {
         },
         this.stage.sampleLight(eye),
       );
+      const at = this.sights, { line, motion: { head } } = vm;
+      if (fpp) {
+        // the head feels a little of every shot; through a scope it is the picture that wanders with the weapon
+        const k = this.settings.motion.shake;
+        cam.rotation.x += head.pitch * k + (this.scoped ? line.pitch : 0);
+        cam.rotation.y += head.yaw * k + (this.scoped ? line.yaw : 0);
+        cam.rotation.z += head.roll * k;
+      }
+      at.yaw = cam.rotation.y - this.yaw;
+      at.pitch = cam.rotation.x - this.pitch;
+      at.roll = cam.rotation.z;
+      at.right = fpp && !this.scoped ? line.yaw : 0;
+      at.down = fpp && !this.scoped ? line.pitch : 0;
       // barrel smoke: wisps rise from a hot barrel once the shooting stops
       this.barrelHeat = coolBarrel(this.barrelHeat, dt);
-      if (this.perspective === 'fpp' && this.barrelHeat > 0.25 && s.time - this.lastShotT > 0.35) {
+      if (fpp && this.barrelHeat > 0.25 && s.time - this.lastShotT > 0.35) {
         this.wispT -= dt;
         if (this.wispT <= 0) {
           this.wispT = 0.2 + Math.random() * 0.15;
@@ -1162,6 +1194,7 @@ export class Game {
         }
       }
     } else {
+      this.scoped = false;
       // death cam: rise behind the body and look at the killer
       const t = s.time - me.deathTime;
       const body = new Vector3(pos.x, pos.y + 1.0, pos.z);
@@ -1172,17 +1205,17 @@ export class Game {
       let want = body.add(back.scale(2.2 * k)).add(new Vector3(0, 0.6 + 1.6 * k, 0));
       const hit = s.world.raycast(body, norm(want, body), dist(want, body), 1 | 2);
       if (hit) want = new Vector3(hit.point.x, hit.point.y, hit.point.z).subtract(norm3(want, body).scale(0.3));
-      cam.position = Vector3.Lerp(cam.position, want, Math.min(1, dt * 4));
+      cam.position = Vector3.Lerp(cam.position, want, soft(4));
       const dir = focus.subtract(cam.position);
       const ty = Math.atan2(dir.x, dir.z);
       const tp = -Math.atan2(dir.y, Math.hypot(dir.x, dir.z));
-      cam.rotation.y = lerpAngle(cam.rotation.y, ty, Math.min(1, dt * 3));
-      cam.rotation.x += (tp - cam.rotation.x) * Math.min(1, dt * 3);
-      cam.rotation.z *= 0.9;
+      cam.rotation.y = lerpAngle(cam.rotation.y, ty, soft(3));
+      cam.rotation.x += (tp - cam.rotation.x) * soft(3);
+      cam.rotation.z *= 1 - soft(6);
       vm.setHidden(true);
       fov = hipFov * (1 - 0.25 * k * (killer ? 1 : 0));
     }
-    cam.fov += (fov - cam.fov) * Math.min(1, dt * 18);
+    cam.fov += (fov - cam.fov) * soft(18);
     // damage chroma fade
     const pp = this.stage.renderer.pipeline;
     if (pp && pp.chromaticAberration.aberrationAmount > 0) pp.chromaticAberration.aberrationAmount = Math.max(0, pp.chromaticAberration.aberrationAmount - dt * 120);
@@ -1209,6 +1242,32 @@ export class Game {
       if (p.move.stance === Stance.Crouch) continue; // crouch-walking is silent
       this.stepSound(p, false);
     }
+  }
+
+  /** 0..1: how much of the room a weapon needs in front of the eye is taken up by something solid. */
+  private inTheWay(eye: Vector3, reach: number): number {
+    const need = reach + 0.36, hit = this.session.world.raycast(eye, this.viewDir(), need, BoxFlag.INVISIBLE);
+    return hit ? Math.min(1, (need - hit.t) / (need - 0.4)) : 0;
+  }
+
+  /** From behind, the camera looks along a line past this point beside the head. */
+  private shoulder(eye: Vector3): Vector3 {
+    return new Vector3(eye.x + Math.cos(this.yaw) * this.tppSide, eye.y + 0.1 + this.tppProne * 0.55, eye.z - Math.sin(this.yaw) * this.tppSide);
+  }
+
+  /**
+   * The point under the sights, or from behind under the crosshair, in the picture that is being worked out, with the eyes of the body at `body`.
+   * The shot goes there. It leaves from the eye of the simulation, which is a moment ahead and knows nothing of steps, landings and shoulders.
+   */
+  private underSights(me: PlayerState, body: { x: number; y: number; z: number }, dt: number): { x: number; y: number; z: number } {
+    const s = this.session, a = this.sights, yaw = this.yaw, def = me.weapons[me.current]!.def;
+    const right = this.nodAt.right + this.nodV.right * dt, from = new Vector3(body.x + Math.cos(yaw) * right, body.y + this.nodAt.up + this.nodV.up * dt, body.z - Math.sin(yaw) * right);
+    const cd = Math.cos(a.down), dir = Vector3.TransformNormal(new Vector3(Math.sin(a.right) * cd, -Math.sin(a.down), Math.cos(a.right) * cd), Matrix.RotationYawPitchRoll(yaw + a.yaw, this.pitch + a.pitch, a.roll));
+    const others: HitTarget[] = [];
+    for (const p of s.players.values()) {
+      if (p.alive && p.id !== me.id && s.isVisible(p.id)) others.push({ id: p.id, pos: s.renderPos(p.id, { x: 0, y: 0, z: 0 }), height: p.move.height, alive: true, prone: p.move.stance === Stance.Prone ? p.yaw : null });
+    }
+    return traceShot(s.world, from, dir, Math.max(300, def.range), others, me.id, 0).end;
   }
 
   /** Unit vector the local view looks along. */
@@ -1360,9 +1419,11 @@ export class Game {
       spread,
       fov: cam.fov,
       // first person aims through the sight; over the shoulder the crosshair has to stay
-      ads: this.perspective === 'fpp' ? (me?.adsT ?? 0) : 0,
+      ads: this.perspective === 'fpp' && me ? s.own.ads : 0,
       sprinting: !!me?.move.sprinting,
-      scoped: !!(w?.def.scope && (me?.adsT ?? 0) > 0.92 && this.perspective === 'fpp' && me?.alive),
+      scoped: this.scoped && !!me?.alive,
+      breath: this.perspective === 'fpp' && me && w && w.def.adsZoom < 0.66 && s.own.ads > 0.9
+        ? { air: this.breath.air, held: this.holding && !this.breath.spent, tip: this.lastAim.waiting && this.letGo < 2 ? 'release' : this.breaths < 2 && this.breath.air > 0.99 && this.input.prompts.device !== 'touch' ? 'hold' : '' } : null,
       modeShort: s.mode.short,
       teams,
       scoreF,
@@ -1483,5 +1544,5 @@ export function visualAds(prev: number, adsT: number, speed: AdsSpeed, dt: numbe
   if (speed === 'fast') return 1 - (1 - adsT) * (1 - adsT);
   const e = adsT * adsT * (3 - 2 * adsT);
   if (speed === 'normal') return e;
-  return prev + (e - prev) * Math.min(1, dt * 14);
+  return prev + (e - prev) * (1 - Math.exp(-dt * 14));
 }

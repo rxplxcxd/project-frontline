@@ -109,7 +109,8 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 | C1 | Cold: hands tremble slowly more, depending on temperature, time, clothing, inside or outside, weather; recovers in warmth | **Not started** | – | all |
 | C2 | Stress: from fire, hits, near misses, explosions, long fights, low health; fades in safety; apart from exhaustion | **Not started** | – | all |
 | C3 | Under real stress a reload can go wrong for about half a second: rare, visible, audible, fair, configurable, off in competitive play | **Not started** | – | all |
-| C4 | One model of weapon handling for mass, camera, movement, inertia, cold, stress, recoil, breath, aiming, condition | **In progress** | sway, bob, inertia and recoil exist in `viewmodel.ts` as separate springs | one model with settings |
+| C4 | One model of weapon handling for mass, camera, movement, inertia, cold, stress, recoil, breath, aiming, condition | **In progress** | `engine/handling.ts`: mass, balance, turning, movement, steps, landing, breath, recoil, aiming in one place; WEAPON_HANDLING.md | exhaustion, stress and cold are inputs that stay at 0 until C1 and C2 |
+| C5 | Feels excellent in the running game, not only in pictures: 30, 60, 120 FPS; fast turns; aimed, hip; sprint, slide, jump, landing; all classes; recoil with sway, breath and inertia; iPhone touch and controller; what one sees, the camera and the hit agree; nothing exaggerated | **Awaiting verification** | `npm run test:handling`: every shot within 0.03° of the sights, movements within 3 % between the rates, screenshots within 0.2 pixels, computer and phone, controller | the owner's hands on a real phone and controller |
 
 ### Stage D: animations
 | # | Requirement | Status | Evidence | Open |
@@ -475,7 +476,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | # | Requirement | Status | Evidence | Problems / next step | Verify with | Prio |
 |---|---|---|---|---|---|---|
 | I1 | Camera dynamics from real velocity and movement state: bob synced to footsteps, inertia, landing by impact, always back upright | ✅ | `game/cameraMotion.ts`; footstep sounds on the same footfalls | — | `camera-motion.test.ts` 10/10, `test:camera` 16/16 | P1 |
-| I2 | Weapon handling: sway and inertia by weight, recoil and recovery, per-class handling | 🟡 | `CLASS_WEIGHT` (pistol 0.35 … LMG 1.25) scales sway, settle time and bob; recoil per weapon | no weapon lag on strafing acceleration yet | `test:weaponfx` screenshots | P2 |
+| I2 | Weapon handling: sway and inertia by weight, recoil and recovery, per-class handling | ✅ | mass, length and balance of every weapon with its attachments (`engine/handling.ts`); recoil per weapon (`recoil.ts`) | — | `test:handling`, `handling.test.ts` | P2 |
 | I3 | Movement transitions: idle … climb, vault, slide, vehicles | 🟡 | simulation has stand/crouch/prone/slide/mantle/ladder/zipline/swim | TPP clips for prone, vault, climb, slide missing; no vehicles | — | P2 |
 | I4 | Destruction framework (glass, wood, metal, ceramic, plastic, concrete) with debris, pooling, lifetime, distance LOD | ✅ | phase 1 above, [DESTRUCTION.md](DESTRUCTION.md) | — | `destruction.test.ts`, `wreck.test.ts` | P2 |
 | I5 | Material bullet impacts and decals that do not pile up | ✅ | marks, dust, splinters and sparks per material; oldest marks reused, marks leave with the wall | — | `npm test`, pictures of every wall kind | P2 |

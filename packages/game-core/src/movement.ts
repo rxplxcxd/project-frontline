@@ -106,6 +106,10 @@ export interface MoveState {
   slippery: boolean;
   stance: Stance;
   height: number;
+  /** Height of the eyes above the feet. They follow a change of stance or a stair within a moment; camera, shots and sight all start here. */
+  eye: number;
+  /** How far a stair or a kerb lifted (or dropped) the feet in the last step (m). Slopes and falls do not count. */
+  lift: number;
   slideT: number;
   slideCd: number;
   jumpHeld: boolean;
@@ -145,6 +149,8 @@ export function createMoveState(pos: Vec3): MoveState {
     slippery: false,
     stance: Stance.Stand,
     height: STAND_HEIGHT,
+    eye: EYE_STAND,
+    lift: 0,
     slideT: 0,
     slideCd: 0,
     jumpHeld: false,
@@ -158,9 +164,15 @@ export function createMoveState(pos: Vec3): MoveState {
   };
 }
 
+/** A body of its own in the same place and motion: to try a step without taking it. */
+export function copyMove(s: MoveState): MoveState {
+  return { ...s, pos: { ...s.pos }, vel: { ...s.vel }, mantle: s.mantle && { ...s.mantle }, zip: s.zip && { ...s.zip } };
+}
+
 export function stanceHeight(s: Stance): number {
   return s === Stance.Stand ? STAND_HEIGHT : s === Stance.Crouch ? CROUCH_HEIGHT : s === Stance.Prone ? PRONE_HEIGHT : SLIDE_HEIGHT;
 }
+/** Where the eyes come to rest in a stance. Where they are right now is `MoveState.eye`. */
 export function eyeHeight(s: Stance): number {
   return s === Stance.Stand ? EYE_STAND : s === Stance.Crouch ? EYE_CROUCH : s === Stance.Prone ? EYE_PRONE : EYE_SLIDE;
 }
@@ -194,18 +206,23 @@ function fits(world: CollisionWorld, x: number, y: number, z: number, h: number)
   return !world.overlaps(x - r, y, z - r, x + r, y + h, z + r);
 }
 
+/** How quickly the eyes follow a change of stance, and the feet up and down a flight of stairs (1/s). */
+const EYE_RATE = 14;
+
 /**
  * Advances one movement step. Pure function of (state, input, dt, world): identical on
  * client (prediction) and server (authority). Returns a bitmask of MoveEvent.
  */
-export function stepMovement(
-  s: MoveState,
-  inp: MoveInput,
-  dt: number,
-  world: CollisionWorld,
-  speedMult = 1,
-  t: MoveTuning = DEFAULT_TUNING,
-): number {
+export function stepMovement(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld, speedMult = 1, t: MoveTuning = DEFAULT_TUNING): number {
+  s.lift = 0;
+  const ev = advance(s, inp, dt, world, speedMult, t), rest = eyeHeight(s.stance);
+  // the head glides up a flight of stairs that the feet take in jumps
+  if (s.lift) s.eye = clamp(s.eye - s.lift, Math.min(s.eye, rest - 0.6), Math.max(s.eye, rest + 0.3));
+  s.eye += (rest - s.eye) * (1 - Math.exp(-dt * EYE_RATE));
+  return ev;
+}
+
+function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld, speedMult: number, t: MoveTuning): number {
   let ev = MoveEvent.None;
   s.landSpeed = 0;
   if (s.slideCd > 0) s.slideCd -= dt;
@@ -452,6 +469,7 @@ export function stepMovement(
   if (!grounded && s.vel.y <= 0.01) {
     const g = world.groundHeight(s.pos.x, s.pos.z, s.pos.y + 0.05, wasGround ? t.stepHeight + 0.05 : 0.06, r);
     if (g !== null && s.pos.y - g <= (wasGround ? t.stepHeight + 0.05 : 0.06)) {
+      if (!(world.terrain && world.terrain.floorAt(s.pos.x, s.pos.z) >= g - 0.01)) s.lift += g - s.pos.y;
       s.pos.y = g;
       grounded = true;
     }
@@ -522,6 +540,7 @@ function moveHorizontal(s: MoveState, world: CollisionWorld, dx: number, dz: num
     const rise = maxTop - s.pos.y;
     if (rise > 0 && rise <= stepH) {
       if (fits(world, nx, maxTop + 0.001, nz, h)) {
+        s.lift += rise;
         s.pos.x = nx;
         s.pos.z = nz;
         s.pos.y = maxTop + 0.001;
@@ -531,6 +550,7 @@ function moveHorizontal(s: MoveState, world: CollisionWorld, dx: number, dz: num
       // above a stair edge): a capsule would glance off it, so shift sideways a little and climb
       const c = crossNudge(world, nx, maxTop + 0.001, nz, h, dx !== 0);
       if (c !== null) {
+        s.lift += rise;
         s.pos.x = dx !== 0 ? nx : nx + c;
         s.pos.z = dx !== 0 ? nz + c : nz;
         s.pos.y = maxTop + 0.001;

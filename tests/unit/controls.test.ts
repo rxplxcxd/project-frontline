@@ -12,6 +12,7 @@ import {
   rebindPad,
   resolveBinds,
   StanceController,
+  padStick,
   stickVector,
   STICK_DEFAULT,
   type AimFrame,
@@ -43,7 +44,7 @@ describe('Smart Aim-on-Fire', () => {
 
   it('never changes where the player aims: it only returns aim and fire flags', () => {
     const out = new AimController().step(touch, frame({ fire: true }), 'raise');
-    expect(Object.keys(out).sort()).toEqual(['ads', 'fire', 'source']);
+    expect(Object.keys(out).sort()).toEqual(['ads', 'fire', 'source', 'waiting']);
   });
 
   it('off: fire shoots from the hip', () => {
@@ -100,22 +101,67 @@ describe('Smart Aim-on-Fire', () => {
     expect(aimPolicy({ class: 'SNIPER', scope: true })).toBe('scope-first');
     expect(aimPolicy({ class: 'AR', scope: false })).toBe('raise');
     expect(aimPolicy({ class: 'SHOTGUN', scope: false })).toBe('raise');
-    const a = new AimController();
-    expect(a.step(touch, frame({ fire: true, adsT: 0 }), 'scope-first').fire).toBe(false);
-    expect(a.step(touch, frame({ fire: true, adsT: 0.5 }), 'scope-first').fire).toBe(false);
-    expect(a.step(touch, frame({ fire: true, adsT: 0.9 }), 'scope-first').fire).toBe(true);
+    const a = new AimController(), ready: AimPrefs = { ...touch, scopeFire: 'ready' };
+    expect(a.step(ready, frame({ fire: true, adsT: 0 }), 'scope-first').fire).toBe(false);
+    expect(a.step(ready, frame({ fire: true, adsT: 0.5 }), 'scope-first').fire).toBe(false);
+    expect(a.step(ready, frame({ fire: true, adsT: 0.96 }), 'scope-first').fire).toBe(true);
     // never longer than MAX_HOLD even if the scope never comes up
     const b = new AimController();
     let t = 0, fired = false;
     while (t < 1 && !fired) {
-      fired = b.step(touch, frame({ fire: true, adsT: 0, dt: 0.05 }), 'scope-first').fire;
+      fired = b.step(ready, frame({ fire: true, adsT: 0, dt: 0.05 }), 'scope-first').fire;
       t += 0.05;
     }
     expect(fired).toBe(true);
     expect(t).toBeLessThanOrEqual(MAX_HOLD + 0.1);
     // already aimed: no hold
     const c = new AimController();
-    expect(c.step(touch, frame({ fire: true, adsT: 1 }), 'scope-first').fire).toBe(true);
+    expect(c.step(ready, frame({ fire: true, adsT: 1 }), 'scope-first').fire).toBe(true);
+  });
+
+  /** A telescope that takes 0.38 s to come up, as on the LR-50. `fire`, `more` by picture; the answer: the pictures with a shot, and when it was up. */
+  const scoped = (p: AimPrefs, n: number, fire: (k: number) => boolean, more: (k: number) => Partial<AimFrame> = () => ({})) => {
+    const a = new AimController(), shots: number[] = [], up: boolean[] = [], waiting: boolean[] = [];
+    let adsT = 0;
+    for (let k = 0; k < n; k++) {
+      const o = a.step(p, frame({ fire: fire(k), adsT, ...more(k) }), 'scope-first');
+      adsT = Math.max(0, Math.min(1, adsT + (o.ads ? 1 / 23 : -1 / 18)));
+      if (o.fire) shots.push(k);
+      up.push(adsT >= 1);
+      waiting.push(o.waiting);
+    }
+    return { shots, up, waiting };
+  };
+
+  it('one thumb raises the telescope, looks through it as long as it likes and lets go to shoot', () => {
+    const r = scoped(touch, 200, (k) => k >= 10 && k < 100);
+    expect(r.shots).toEqual([100]);
+    expect(r.up.slice(40, 120).every(Boolean), 'up before the shot and a moment after it').toBe(true);
+    expect(r.up[150]).toBe(false);
+    expect(r.waiting[60]).toBe(true);
+    expect(r.waiting[12] || r.waiting[110]).toBe(false);
+    // and the next one the same way, although the telescope is still up
+    expect(scoped(touch, 300, (k) => (k >= 10 && k < 100) || (k >= 105 && k < 180)).shots).toEqual([100, 180]);
+  });
+
+  it('a short tap shoots as soon as the telescope is up, in both ways of doing it', () => {
+    for (const scopeFire of ['release', 'ready'] as const) {
+      const { shots, up } = scoped({ ...touch, scopeFire }, 120, (k) => k >= 10 && k < 14);
+      expect(shots, scopeFire).toHaveLength(1);
+      expect(shots[0]).toBeGreaterThan(30);
+      expect(shots[0]).toBeLessThan(36);
+      expect(up.at(-1)).toBe(false);
+    }
+  });
+
+  it('running off, another weapon or sights raised by hand call the shot off', () => {
+    for (const end of [{ sprintStart: true }, { swapped: true }, { adsTap: true }] as Partial<AimFrame>[]) {
+      const r = scoped(touch, 160, (k) => k >= 10 && k < 90, (k) => (k === 60 ? end : {}));
+      expect(r.shots, JSON.stringify(end)).toEqual([]);
+      expect(r.up.at(-1)).toBe(!!end.adsTap);
+    }
+    // raised by hand, the button shoots at once
+    expect(scoped(touch, 120, (k) => k >= 60 && k < 70, (k) => (k === 5 ? { adsTap: true } : {})).shots[0]).toBe(60);
   });
 
   it('nothing aims or is held back when aiming is impossible (sliding, dead)', () => {
@@ -183,6 +229,28 @@ describe('bindings', () => {
     expect(detectProfile({ coarse: false, touchPoints: 0, mobileUA: false, padActive: false })).toBe('kbm');
     expect(detectProfile({ coarse: false, touchPoints: 10, mobileUA: false, padActive: false })).toBe('kbm');
     expect(detectProfile({ coarse: true, touchPoints: 5, mobileUA: true, padActive: true })).toBe('gamepad');
+  });
+});
+
+describe('controller stick', () => {
+  it('bends how far, never where to', () => {
+    for (const deg of [0, 3, 17, 33, 45, 71, 90, 144, 200, 301]) for (const l of [0.2, 0.45, 0.8, 1, 1.2]) for (const curve of [1, 1.8]) {
+      const a = (deg * Math.PI) / 180, v = padStick(Math.cos(a) * l, Math.sin(a) * l, curve);
+      expect(Math.cos(Math.atan2(v.y, v.x) - a), `${deg}°, ${l}`).toBeCloseTo(1, 9);
+      expect(Math.hypot(v.x, v.y)).toBeLessThanOrEqual(1 + 1e-9);
+    }
+  });
+  it('rests in the middle, starts gently and reaches full speed before the stop, in every direction', () => {
+    expect(padStick(0.09, -0.1)).toEqual({ x: 0, y: 0 });
+    const far = (l: number, d: number): number => Math.hypot(padStick(l * Math.cos(d), l * Math.sin(d), 1.8).x, padStick(l * Math.cos(d), l * Math.sin(d), 1.8).y);
+    for (const d of [0, 0.4, Math.PI / 4]) {
+      expect(far(0.16, d)).toBeLessThan(0.01);
+      expect(far(0.5, d)).toBeGreaterThan(0.15);
+      expect(far(0.5, d)).toBeLessThan(0.35);
+      expect(far(0.98, d)).toBeCloseTo(1, 9);
+    }
+    let last = 0;
+    for (let l = 0; l <= 1; l += 0.01) { expect(far(l, 0.3)).toBeGreaterThanOrEqual(last - 1e-9); last = far(l, 0.3); }
   });
 });
 

@@ -14,7 +14,7 @@ export function sampleFrame(prompts: PromptSource): HudFrame {
   const pos = { x: 12, z: 2 };
   const yaw = 0.6;
   return {
-    me, weapon: kv7, time: 100, spread: 0.022, fov: 1.1, ads: 0, sprinting: false, scoped: false,
+    me, weapon: kv7, time: 100, spread: 0.022, fov: 1.1, ads: 0, sprinting: false, scoped: false, breath: null,
     modeShort: 'TDM', teams: true, scoreF: 42, scoreE: 38, scoreLimit: 75, timeLeft: 391, objective: '', zoneName: 'Container deck', yaw, pos,
     blips: [
       { x: 26, z: 12, kind: 'friend', yaw: 0.9 },

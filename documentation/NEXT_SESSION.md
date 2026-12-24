@@ -9,8 +9,8 @@
    [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ## Next in line
-1. **P0, K2 and K3**: one model of weapon handling (weight, inertia, sway, breath, steps, landing, recoil, then exhaustion, stress,
-   cold), a character of its own for every weapon.
+1. **P0, K3**: exhaustion, stress and cold as a state of the body (`packages/game-core/src/body.ts`), fed into the handling model
+   (`HandlingInput.effort/stress/cold`); a reload that can go wrong under stress. K2 is done: WEAPON_HANDLING.md.
 2. **P0, K4 to K8**: real first-person hands (`engine/grip.ts` already closes a hand round any shape), reloads per weapon, strike,
    plate, bandage; the same for others to see.
 3. **P0, K9 to K16**: hits checked against the numbers, bots, sound, optics, matches without a hitch.
@@ -43,6 +43,9 @@ app is gone (close the app and open it again after the update), frame rate and t
   stances) and `python blender/generators/hud_icons.py --only s-stand,…` (the stance icons are traced from them). Figures from
   close by in the running game: `node tools/look/figures.mjs`; as plain shapes without a browser: `npx tsx tools/look/posed.ts`.
 - No endless CSS animation on hidden elements: it keeps the browser redrawing (cost 25 % of the frames).
+- After any change to aiming, camera, viewmodel, input or the trigger: `npm run test:handling` (four processes with `--only=` on ports of
+  their own take three minutes; the part `pictures` eight). It has a clock of its own, so other work may run beside it.
+- `{ ...vector }` of a Babylon vector has no x, y, z (they are getters). Write `{ x: v.x, y: v.y, z: v.z }` for game-core.
 - Browser tests with time limits (controls, tracers, camera) fail when they share the machine. In software
   rendering a frame takes about a second: wait for a state, for frames or for match time, never for seconds.
 - `window.__frontline.game` is null until the briefing card is gone.

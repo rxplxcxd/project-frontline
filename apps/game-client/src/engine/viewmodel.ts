@@ -15,11 +15,12 @@ import {
   type Material,
   type Scene,
 } from './babylon';
-import type { GearId, Loadout, WeaponDef } from '@frontline/game-core';
+import type { GearId, Loadout, WeaponClass, WeaponDef } from '@frontline/game-core';
 import { assemble } from './assemble';
 import { partsOf, type BakedPart, type Templates, type WeaponTemplate } from './assets';
 import { copyMaterial } from './copyMaterial';
 import { GEAR_MODEL } from './gearFx';
+import { Handling } from './handling';
 import { limitLights } from './lightLimit';
 import { SightGlass } from './optics';
 import { eyeDistance, SIGHTS, type Sight } from './sightLine';
@@ -29,15 +30,19 @@ import { flashFor, type FlashShot, type MuzzleDevice } from './muzzleFx';
 export interface ViewState {
   ads: number;
   sprinting: boolean;
-  moving: number; // 0..1 speed fraction
   onGround: boolean;
   stance: number;
   reloading: boolean;
   reloadT: number;
   reloadDur: number;
   equipT: number; // 1 = just started equipping
-  lookDX: number;
-  lookDY: number;
+  /** How far the player turned the view in this picture, right and down (rad). */
+  turnYaw: number;
+  turnPitch: number;
+  /** Where the view points, down + (rad): the arms hang from the shoulders, not from the eye. */
+  pitch: number;
+  /** Speed of the eye in view directions: right, up, ahead (m/s). */
+  vel: readonly [number, number, number];
   mag: number;
   dt: number;
   mantle: boolean;
@@ -47,10 +52,14 @@ export interface ViewState {
   inspectT?: number;
   /** Melee strike progress 0..1 (0 = none). */
   meleeT?: number;
-  /** Footsteps travelled (from the camera), so the weapon bobs on the same footfalls. */
+  /** Footsteps travelled (from the camera), so the weapon moves on the same footfalls. */
   step?: number;
   /** Weapon sway setting, 0..1. */
   swayScale?: number;
+  /** 0..1: something solid is where the weapon wants to be. */
+  blocked?: number;
+  /** 0..1: the breath is held. */
+  steady?: number;
   /** Grenade or item in the hands instead of the weapon. */
   hold?: HoldState | null;
 }
@@ -74,6 +83,7 @@ interface HoldPose {
   scale?: number;
 }
 
+const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 const smooth = (a: number, b: number, x: number): number => {
   const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return k * k * (3 - 2 * k);
@@ -121,16 +131,31 @@ function holdPose(h: HoldState): HoldPose {
   }
 }
 
-/**
- * How heavy each class feels in the hands: heavier weapons sway further, settle slower and bob
- * more. Presentation only; handling numbers that affect play live in game-core.
- */
-export const CLASS_WEIGHT: Record<string, number> = { PISTOL: 0.35, SMG: 0.55, SHOTGUN: 0.8, AR: 0.75, DMR: 0.9, SNIPER: 1.1, LMG: 1.25 };
-
-const HIP = new Vector3(0.14, -0.2, 0.36);
-/** Turning, walking and firing move aimed sights by no more than this (rad). */
-const AIM_SWAY = 0.0075;
-const still = (v: number): number => AIM_SWAY * Math.tanh(v / AIM_SWAY);
+/** Where a weapon is carried: the firing hand (m, from the eye) and how the weapon lies in it (rad). */
+interface Carry {
+  hand: [number, number, number];
+  /** pitch, yaw, roll */
+  turn: [number, number, number];
+}
+/** Ready at the hip, and on the run. What is long and heavy hangs lower and closer, what is short is held out before the face. */
+interface Carries {
+  hip: Carry;
+  run: Carry;
+}
+const RIFLE: Carries = {
+  hip: { hand: [0.135, -0.198, 0.345], turn: [-0.012, -0.022, -0.02] },
+  run: { hand: [0.1, -0.225, 0.33], turn: [0.3, -0.82, 0.34] },
+};
+const CARRY: Record<WeaponClass, Carries> = {
+  AR: RIFLE,
+  // short and light: up in front of the chest, the muzzle high on the run
+  SMG: { hip: { hand: [0.125, -0.182, 0.33], turn: [-0.02, -0.03, 0.045] }, run: { hand: [0.12, -0.17, 0.3], turn: [-0.62, -0.42, 0.3] } },
+  PISTOL: { hip: { hand: [0.105, -0.158, 0.43], turn: [-0.018, -0.035, 0.03] }, run: { hand: [0.115, -0.15, 0.36], turn: [-0.95, -0.2, 0.16] } },
+  SHOTGUN: { hip: { hand: [0.145, -0.212, 0.315], turn: [-0.03, -0.03, -0.055] }, run: { hand: [0.115, -0.185, 0.34], turn: [0.16, -0.86, 0.4] } },
+  DMR: { hip: { hand: [0.145, -0.205, 0.31], turn: [-0.016, -0.028, -0.03] }, run: { hand: [0.11, -0.2, 0.33], turn: [0.27, -0.84, 0.36] } },
+  LMG: { hip: { hand: [0.15, -0.225, 0.31], turn: [-0.02, -0.03, -0.05] }, run: { hand: [0.12, -0.25, 0.31], turn: [0.3, -0.8, 0.38] } },
+  SNIPER: { hip: { hand: [0.155, -0.222, 0.27], turn: [-0.024, -0.04, -0.045] }, run: { hand: [0.12, -0.215, 0.32], turn: [0.27, -0.78, 0.36] } },
+};
 
 /** First-person weapon + arms, rendered in its own rendering group so it never clips. */
 export class Viewmodel {
@@ -154,19 +179,14 @@ export class Viewmodel {
   private gripL = new Vector3();
   private muzzle = new Vector3();
   private eject = new Vector3();
-  private phase = 0;
-  private bobAmp = 0;
-  private swayX = 0;
-  private swayY = 0;
-  private swayVX = 0;
-  private swayVY = 0;
-  private kick = 0;
-  private kickV = 0;
-  private kickRoll = 0;
+  /** Everything that moves the weapon besides what the hands are asked to do. */
+  readonly motion = new Handling();
+  /** Where the sights point against the middle of the picture (rad): the shot goes there. Nothing at the hip. */
+  readonly line = { yaw: 0, pitch: 0 };
+  private carry: Carries = RIFLE;
   private boltT = 0;
   /** 1 the finger has just pulled, 0 the trigger is forward again. */
   private pull = 0;
-  private landDip = 0;
   /** Flash at the muzzle: a small core facing the eye and flame jets along the bore. */
   private flash: TransformNode;
   private flashCore: Mesh;
@@ -182,7 +202,11 @@ export class Viewmodel {
   private pristine = new Map<string, Mesh>();
   private laser: Mesh;
   hidden = false;
+  /** 0 ready .. 1 carried on the run; it comes up exactly as fast as the weapon is allowed to fire again. */
   private sprintBlend = 0;
+  private crouchBlend = 0;
+  private blocked = 0;
+  private wasAds = 0;
   /** 0 = weapon in the hands, 1 = item in the hands (the weapon dips out of view in between). */
   private holdK = 0;
   private holdNode: TransformNode;
@@ -383,6 +407,8 @@ export class Viewmodel {
     const a = assemble(this.tpl, id, loadout, def), node = { gun: this.gun, mag: this.magNode, bolt: this.boltNode, trigger: this.triggerNode, charge: this.chargeNode };
     this.t = a.t;
     this.def = def;
+    this.carry = CARRY[def.class];
+    this.motion.take(def);
     this.magNode.position.setAll(0);
     this.triggerNode.position.copyFrom(a.t.points.trigger ?? Vector3.ZeroReadOnly);
     this.triggerNode.rotation.x = this.pull = 0;
@@ -430,9 +456,7 @@ export class Viewmodel {
   fire(): void {
     const d = this.def;
     if (!d) return;
-    const k = Math.min(1.6, d.recoil.visualKick * (d.class === 'SNIPER' || d.class === 'SHOTGUN' ? 1.6 : 1));
-    this.kickV += 9 * k;
-    this.kickRoll = (Math.random() - 0.5) * 0.08 * k;
+    this.motion.fire(Math.max(-1, Math.min(1, Math.random() * 1.7 - 0.85 + d.recoil.bias * 0.5)));
     const f = flashFor(d.class, this.muzzleDevice, this.adsNow, Math.random());
     this.flashShot = f;
     this.flashT = f.life;
@@ -445,10 +469,6 @@ export class Viewmodel {
     this.flashCore.setEnabled(f.core > 0.004);
     if (d.class === 'SNIPER' || d.class === 'SHOTGUN') this.boltT = 1;
     this.pull = 1;
-  }
-
-  land(speed: number): void {
-    this.landDip = Math.min(1, speed / 14);
   }
 
   get flashActive(): boolean {
@@ -472,68 +492,50 @@ export class Viewmodel {
     this.fill.diffuse.copyFrom(fillColor);
     this.adsNow = s.ads;
     this.fill.intensity = 1.1 + (this.flashT > 0 && this.flashShot ? 3 * this.flashShot.light : 0);
-    // sway spring from look delta
-    const weight = CLASS_WEIGHT[d.class] ?? 0.75;
-    const swayS = s.swayScale ?? 1;
-    const swayK = (1 - s.ads * 0.8) * swayS * (0.7 + 0.5 * weight);
-    // heavier weapons settle slower and overshoot a little more
-    const swayStiff = 60 / (0.55 + 0.65 * weight);
-    const swayDamp = 11 / (0.7 + 0.4 * weight);
-    const swayMax = 0.06 * (0.8 + 0.4 * weight);
-    // Springs are integrated in fixed sub-steps: explicit integration with a whole
-    // low-FPS frame (dt ≈ 0.15 s) is unstable and flings the weapon out of view.
-    const steps = Math.min(24, Math.max(1, Math.ceil(dt * 120)));
-    const h = dt / steps;
-    const lookX = s.lookDX * 0.0009 * swayK;
-    const lookY = s.lookDY * 0.0009 * swayK;
-    for (let i = 0; i < steps; i++) {
-      this.swayVX += (-lookX - this.swayX * swayStiff) * h;
-      this.swayVY += (-lookY - this.swayY * swayStiff) * h;
-      this.swayVX *= Math.exp(-h * swayDamp);
-      this.swayVY *= Math.exp(-h * swayDamp);
-      this.swayX = Math.max(-swayMax, Math.min(swayMax, this.swayX + this.swayVX * h * 8));
-      this.swayY = Math.max(-swayMax, Math.min(swayMax, this.swayY + this.swayVY * h * 8));
-      // recoil spring (semi-implicit Euler)
-      this.kickV += (-this.kick * 180 - this.kickV * 16) * h;
-      this.kick += this.kickV * h;
-    }
-    this.kickRoll *= Math.exp(-dt * 10);
-    this.landDip *= Math.exp(-dt * 7);
-    // bob
-    const moving = s.onGround ? s.moving : 0;
-    // half a bob cycle per footstep: the weapon dips on the same footfall as the camera
-    if (s.step !== undefined) this.phase = s.step * Math.PI;
-    else this.phase += dt * (s.sprinting ? 13 : 9.5) * Math.min(1, moving * 1.4);
-    this.bobAmp += (moving - this.bobAmp) * Math.min(1, dt * 8);
-    const bobA = (1 - s.ads * 0.85) * this.bobAmp * (s.sprinting ? 1.7 : 1) * (0.4 + 0.6 * swayS) * (0.8 + 0.4 * weight);
-    const bobX = Math.sin(this.phase) * 0.011 * bobA;
-    const bobY = -Math.abs(Math.cos(this.phase)) * 0.013 * bobA;
-    this.sprintBlend += ((s.sprinting && !s.reloading ? 1 : 0) - this.sprintBlend) * Math.min(1, dt * 9);
-    this.slideBlend += ((s.stance === 2 ? 1 : 0) - this.slideBlend) * Math.min(1, dt * 8);
-    const hipPos = HIP.subtract(this.gripR);
+    const m = this.motion, S = s.swayScale ?? 1;
     const e = s.ads * s.ads * (3 - 2 * s.ads), loose = 1 - e;
-    // at the hip the weapon shifts and turns in the hands. Aimed, it moves as one with the eye: it turns
-    // around the eye, by a little, so that rear sight, front sight and target stay in line
-    const aimYaw = still(this.swayX * 1.1 + bobX * 1.8), aimPitch = still(-this.swayY * 1.1 - bobY * 1.8 + this.landDip * 0.02 - this.kick * 0.006), aimRoll = this.kickRoll * 0.4 + this.swayX * 0.6;
-    this.aimed.set(-this.sight.x, -this.sight.y, eyeDistance(this.look, s.tan) - this.sight.z);
-    this.aimed.rotateByQuaternionToRef(Quaternion.RotationYawPitchRollToRef(aimYaw, aimPitch, aimRoll, this.turn), this.aimed);
-    this.aimed.z -= this.kick * 0.007;
-    hipPos.x += bobX + this.swayX * 0.5;
-    hipPos.y += bobY + this.swayY * 0.5 - this.landDip * 0.05;
-    hipPos.z -= this.kick * 0.012;
-    const pos = Vector3.Lerp(hipPos, this.aimed, e);
-    let pitch = (-this.kick * 0.012 + this.swayY * 1.6 + this.landDip * 0.08) * loose + aimPitch * e;
-    let yaw = this.swayX * 1.6 * loose + aimYaw * e;
-    let roll = (this.kickRoll + this.swayX * 2 + Math.sin(this.phase * 0.5) * 0.02 * bobA) * loose + aimRoll * e;
-    // sprint pose
-    const sp = this.sprintBlend * (1 - s.ads);
-    pitch += sp * 0.32;
-    yaw += sp * -0.75;
-    roll += sp * 0.35;
-    pos.x += sp * -0.05;
-    pos.y += sp * -0.05;
+    m.update({
+      dt, turnYaw: s.turnYaw, turnPitch: s.turnPitch, right: s.vel[0], up: s.vel[1], ahead: s.vel[2], step: s.step ?? 0, onGround: s.onGround, sprinting: s.sprinting, stance: s.stance,
+      aim: e, scale: S, steady: s.steady ?? 0,
+    });
+    // up from the run in just the time after which it fires, down again by its weight
+    const running = s.sprinting && !s.reloading;
+    this.sprintBlend = Math.max(0, Math.min(1, this.sprintBlend + (running ? dt / (0.2 + 0.1 * m.feel.heavy) : -dt / Math.max(0.08, d.sprintToFire))));
+    this.slideBlend += ((s.stance === 2 ? 1 : 0) - this.slideBlend) * (1 - Math.exp(-dt * 8));
+    this.crouchBlend += ((s.stance === 1 ? 1 : 0) - this.crouchBlend) * (1 - Math.exp(-dt * 9));
+    this.blocked += ((s.blocked ?? 0) - this.blocked) * (1 - Math.exp(-dt * 11));
+    const sp = smooth(0, 1, this.sprintBlend) * loose, { hip, run } = this.carry, mid = sp * (1 - sp) * 4;
+    // ---- at the hip: the hand carries the weapon, the weapon turns about it
+    const near = smooth(0, 1, this.blocked) * (1 - 0.7 * sp), down = Math.max(-1, Math.min(1, s.pitch / 1.2));
+    let hx = lerp(hip.hand[0], run.hand[0], sp) + m.x - this.crouchBlend * 0.012 - near * 0.02;
+    let hy = lerp(hip.hand[1], run.hand[1], sp) + m.y - mid * 0.018 * m.feel.heavy + down * 0.012 - near * 0.015;
+    let hz = lerp(hip.hand[2], run.hand[2], sp) + m.z - Math.abs(down) * 0.014 - near * 0.1;
+    let pitch = (lerp(hip.turn[0], run.turn[0], sp) + m.pitch - near * 0.42) * loose;
+    let yaw = (lerp(hip.turn[1], run.turn[1], sp) + m.yaw - near * 0.12) * loose;
+    let roll = (lerp(hip.turn[2], run.turn[2], sp) + m.roll - this.crouchBlend * 0.055 + near * 0.16) * loose;
+    // ---- aimed: the sights stay in line with the eye. The weapon turns around the eye, by a little, and the shot goes where it points
+    // (a shot brings it back along its own line, and never so far that the sight goes past the eye)
+    const eyeTo = eyeDistance(this.look, s.tan), room = Math.max(0.004, eyeTo - 0.047) * 0.8;
+    this.aimed.set(-this.sight.x, -this.sight.y, eyeTo - room * Math.tanh(m.back / room) - this.sight.z);
+    this.aimed.rotateByQuaternionToRef(Quaternion.RotationYawPitchRollToRef(m.line.yaw, m.line.pitch, m.cant, this.turn), this.aimed);
+    this.line.yaw = m.line.yaw * e;
+    this.line.pitch = m.line.pitch * e;
+    pitch += m.line.pitch * e;
+    yaw += m.line.yaw * e;
+    roll += m.cant * e;
+    // on its way between hip and eye it does not slide along a ruler: it dips, leans, and the muzzle comes last
+    const way = e * loose * 4, rising = s.ads > this.wasAds ? 1 : s.ads < this.wasAds ? -1 : 0;
+    this.wasAds = s.ads;
+    this.arc += (rising - this.arc) * (1 - Math.exp(-dt * 16));
+    const bow = way * m.feel.heavy * (0.35 + 0.65 * S);
+    pitch += bow * (0.03 + 0.02 * this.arc);
+    roll += bow * 0.045 * this.arc;
+    yaw -= bow * 0.018;
     // slide tilt
-    roll -= this.slideBlend * 0.3;
+    roll -= this.slideBlend * 0.3 * loose;
+    hy -= bow * 0.012;
+    const pos = this.at;
+    pos.set(0, 0, 0);
     // reload choreography
     let magDrop = 0;
     if (s.reloading) {
@@ -567,8 +569,8 @@ export class Viewmodel {
     }
     // prone: the weapon sits a little lower and steadier
     if (s.stance === 3) {
-      pos.y -= 0.015 * (1 - s.ads);
-      roll += 0.04 * (1 - s.ads);
+      pos.y -= 0.015 * loose;
+      roll += 0.04 * loose;
     }
     // inspect: turn the weapon to show its side, then back
     if (s.inspectT && s.inspectT > 0) {
@@ -592,8 +594,14 @@ export class Viewmodel {
       pitch -= k * 0.25;
       roll += k * 0.6;
     }
-    this.gun.position.copyFrom(pos);
-    this.gun.rotationQuaternion = Quaternion.RotationYawPitchRoll(yaw, pitch, roll);
+    // the hand is where it is; the weapon lies in it however it is turned
+    Quaternion.RotationYawPitchRollToRef(yaw, pitch, roll, this.gun.rotationQuaternion!);
+    this.gripR.rotateByQuaternionToRef(this.gun.rotationQuaternion!, this.held);
+    this.gun.position.set(
+      lerp(hx - this.held.x, this.aimed.x, e) + pos.x,
+      lerp(hy - this.held.y, this.aimed.y, e) + pos.y,
+      lerp(hz - this.held.z, this.aimed.z, e) + pos.z,
+    );
     this.magNode.position.set(0, -0.28 * magDrop, -0.06 * magDrop);
     this.magNode.rotation.x = 0.4 * magDrop;
     // bolt cycle
@@ -631,6 +639,10 @@ export class Viewmodel {
   hiddenFlash = false;
   private aimed = new Vector3();
   private turn = new Quaternion();
+  private held = new Vector3();
+  private at = new Vector3();
+  /** 1 while the weapon comes up to the eye, -1 while it goes down. */
+  private arc = 0;
 
   /** Item and hands in view space; `k` 0..1 brings them up from below. */
   private placeHold(h: HoldState, k: number): void {
@@ -647,7 +659,8 @@ export class Viewmodel {
     // poses are drawn for a wide phone picture; a taller picture shows more below, so they sink a little
     const cam = this.scene.activeCamera, half = cam ? Math.tan(cam.fov / 2) * (cam.fovMode === 1 ? this.scene.getEngine().getRenderHeight() / Math.max(1, this.scene.getEngine().getRenderWidth()) : 1) : 0.46;
     const low = (1 - k) * 0.34 + Math.max(-0.03, Math.min(0.09, (half - 0.46) * 0.3));
-    this.holdNode.position.set(o.p[0] + this.swayX * 0.4, o.p[1] - low + this.swayY * 0.4 - this.landDip * 0.02, o.p[2]);
+    const m = this.motion;
+    this.holdNode.position.set(o.p[0] + m.x * 0.8, o.p[1] - low + m.y * 0.8, o.p[2] + m.z * 0.5);
     Quaternion.RotationYawPitchRollToRef(o.r[1], o.r[0], o.r[2], this.holdNode.rotationQuaternion!);
     this.holdNode.scaling.setAll(o.scale === 0 ? 0.001 : (o.scale ?? 1));
     const hand = (arm: TransformNode, q: [number, number, number, number] | null, elbow: Vector3): void => {

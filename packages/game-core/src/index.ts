@@ -5,6 +5,7 @@ export * from './collisionProfiles.js';
 export * from './movement.js';
 export * from './weapons.js';
 export * from './combat.js';
+export * from './recoil.js';
 export * from './factions.js';
 export * from './people.js';
 export * from './operations.js';

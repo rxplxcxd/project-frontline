@@ -3,6 +3,7 @@ import {
   createMoveState,
   decodeInput,
   encodeInput,
+  eyeHeight,
   getMap,
   getOperation,
   inputButtons,
@@ -43,7 +44,7 @@ import {
   type PlayerState,
   type Scenario,
 } from '@frontline/game-core';
-import type { Session, Vec } from '../game/session';
+import { Own, type Session, type Vec } from '../game/session';
 
 const STEP = 1 / SERVER_TICK;
 /** Seconds to wait for the server's account of a match that is over, before this device's own has to do. */
@@ -100,6 +101,7 @@ export class NetSession implements Session {
   private dropsNet: Drop[] = [];
   private smokesNet: Smoke[] = [];
   private prevLocal: Vec = { x: 0, y: 0, z: 0 };
+  readonly own = new Own();
   private clockOffset: number | null = null;
   private rtt = 0;
   private rttSamples: number[] = [];
@@ -317,7 +319,7 @@ export class NetSession implements Session {
     while (this.acc >= STEP && steps < 6) {
       this.acc -= STEP;
       steps++;
-      const ni = encodeInput(++this.seq, input.fwd, input.right, input.yaw, input.pitch, inputButtons({ ...input, reload: input.reload && first }), input.slot, input.nade, input.med);
+      const ni = encodeInput(++this.seq, input.fwd, input.right, input.yaw, input.pitch, inputButtons({ ...input, reload: input.reload && first }), input.slot, input.nade, input.med, input.at);
       first = false;
       this.outbox.push(ni);
       const inp = decodeInput(ni);
@@ -325,6 +327,7 @@ export class NetSession implements Session {
         this.prevLocal.x = me.move.pos.x;
         this.prevLocal.y = me.move.pos.y;
         this.prevLocal.z = me.move.pos.z;
+        this.own.keep(me);
         if (me.alive && !this.ended) this.match.stepPlayer(me, inp, STEP);
         const busy = this.match.gear.busy(me);
         this.pending.push({ seq: ni.s, inp, mult: me.weapons[me.current]!.def.moveSpeedMult * this.match.gear.speed(me), sprint: inp.sprint && !inp.fire && !busy, x: me.move.pos.x, y: me.move.pos.y, z: me.move.pos.z });
@@ -337,6 +340,7 @@ export class NetSession implements Session {
       }
     }
     this.syncClock();
+    if (me) this.own.at(me, this.match.time, Math.min(1, this.acc / STEP));
     if (this.outbox.length) {
       this.room.send('in', this.outbox);
       this.outbox = [];
@@ -347,6 +351,12 @@ export class NetSession implements Session {
       this.pingTimer = 1;
       this.room.send('ping', performance.now());
     }
+  }
+
+  ahead(dt: number, input: PlayerInput): Vec | null {
+    const me = this.match.players.get(this.localId);
+    input = mergeInput(this.unused, input);
+    return me && this.match.mayFire(me, input) ? this.own.ahead(this.match, me, this.acc + Math.min(dt, 0.1), input) : null;
   }
 
   private syncClock(): void {
@@ -545,12 +555,15 @@ export class NetSession implements Session {
     if (!np.mt) me.move.mantle = null;
     if (np.lz !== 2) me.move.zip = null;
     me.move.ladder = np.lz === 1;
+    // (the eyes went through these steps before: they stay where they are)
+    const eye = me.move.eye;
     for (const p of this.pending) {
       stepMovement(me.move, { ...p.inp, sprint: p.sprint }, STEP, this.match.world, p.mult);
       p.x = me.move.pos.x;
       p.y = me.move.pos.y;
       p.z = me.move.pos.z;
     }
+    me.move.eye = eye;
   }
 
   private interpolateRemotes(): void {
@@ -592,6 +605,7 @@ export class NetSession implements Session {
       const src = t < 0.5 ? na : nb;
       p.move.stance = src.st;
       p.move.height = src.st === 0 ? 1.8 : src.st === 1 ? 1.25 : 1.0;
+      p.move.eye = eyeHeight(src.st);
       p.move.onGround = src.gr === 1;
       p.move.mantle = src.mt > 0 ? (p.move.mantle ?? { t: 0, dur: 1, fromX: 0, fromY: 0, fromZ: 0, toX: 0, toY: 0, toZ: 0 } as never) : null;
       p.adsT = src.ads;

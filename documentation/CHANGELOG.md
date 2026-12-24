@@ -2,6 +2,32 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.13.0 — Weight in the hands (2026-12-24)
+
+- **Every weapon has a weight.** Mass, length, balance and stock decide how it follows a turn, how it swings when one starts, stops,
+  jumps or lands, and how it answers a step. A pistol snaps round, the KV-7 follows, the LR-50 with its 9.4 kg swings after. What one
+  mounts counts in: a suppressor pulls the muzzle down, a short barrel makes the weapon quicker. The armoury shows weight and reload time.
+- **Every shot goes where the sights on the screen point**, whatever hands, head and body are doing, first person or over the
+  shoulder, at 30, 60 or 120 pictures a second. Checked in the running game, shot by shot (`npm run test:handling`).
+- **Breath.** The sights rise and sink with it. Behind a magnifying sight one can hold it for 4.5 seconds: Shift, L3, on a phone by standing
+  still. A line under the reticle shows the air that is left.
+- **Recoil with a character of its own.** KV-7 and VX-9 climb and wander the same way in every burst, so one can learn them. What has been
+  pulled down is not taken back twice.
+- **Telescopes on a phone**: hold the fire button to look through the telescope and aim, let go to shoot. A short tap shoots as soon
+  as the picture is there. Settings → Controls → "Scoped rifles" brings the old way back.
+- The weapon gives way in front of a wall instead of reaching into it.
+- Fixed: every aimed shot went to the middle of the picture instead of to where the sights stood.
+- Fixed: the lit mark of red dot, holo and 3x was painted in the middle of the picture even while the weapon pointed beside it.
+- Fixed: the rate of fire depended on rounding. The KV-7 now always fires 720 rounds a minute, the VX-9 900; until now it was sometimes 600
+  and 720.
+- Fixed: shots while crouching down or standing up went up to 0.43° too high or low.
+- Fixed: a click a moment too early, during the end of a sprint or while the weapon came up, was lost. It is remembered for 0.15 s.
+- Fixed: very fast mouse movements were thrown away as faulty.
+- Fixed: a controller stick pushed to 33° turned the view along 19°. The curve now changes the speed, never the direction.
+- Fixed: over the shoulder, close beside a wall, shots went a little beside the crosshair.
+- Fixed: on a phone the shot of a telescope rifle fell before the picture in the telescope was there.
+- Fixed: in the armoury on a phone the name "Optic" slid under the bar at the top.
+
 ## 0.12.0 — Twenty-seven people (2026-12-24)
 
 - **The figures are people now.** Each of the nine sides has three, with a face, a name, a job and clothes of their own: the

@@ -23,26 +23,30 @@ export type AdsMode = 'hold' | 'toggle' | 'fire';
 export type AfterFire = 'hip' | 'stay' | 'previous';
 /** How the aim transition looks (field of view and weapon easing). Never changes the weapon's ADS time. */
 export type AdsSpeed = 'fast' | 'normal' | 'smooth';
+/** What the fire control does with a telescope: hold it to look through, let go to shoot; or shoot as soon as the picture is there. A short tap does the same in both. */
+export type ScopeFire = 'release' | 'ready';
 
 export interface AimPrefs {
   aimOnFire: boolean;
   adsMode: AdsMode;
   afterFire: AfterFire;
   adsSpeed: AdsSpeed;
+  scopeFire: ScopeFire;
 }
 
 export const AIM_DEFAULTS: Record<InputProfile, AimPrefs> = {
-  touch: { aimOnFire: true, adsMode: 'toggle', afterFire: 'hip', adsSpeed: 'fast' },
-  touchpad: { aimOnFire: true, adsMode: 'toggle', afterFire: 'hip', adsSpeed: 'fast' },
-  kbm: { aimOnFire: false, adsMode: 'hold', afterFire: 'hip', adsSpeed: 'normal' },
+  touch: { aimOnFire: true, adsMode: 'toggle', afterFire: 'hip', adsSpeed: 'fast', scopeFire: 'release' },
+  touchpad: { aimOnFire: true, adsMode: 'toggle', afterFire: 'hip', adsSpeed: 'fast', scopeFire: 'release' },
+  kbm: { aimOnFire: false, adsMode: 'hold', afterFire: 'hip', adsSpeed: 'normal', scopeFire: 'ready' },
   // controllers keep separate aim and fire triggers (directive: no mobile auto-aim behaviour)
-  gamepad: { aimOnFire: false, adsMode: 'hold', afterFire: 'hip', adsSpeed: 'normal' },
+  gamepad: { aimOnFire: false, adsMode: 'hold', afterFire: 'hip', adsSpeed: 'normal', scopeFire: 'ready' },
 };
 
 /**
  * raise: fire at once while the weapon comes up (rifles, SMGs, LMGs, pistols, shotguns).
  * scope-first: the first shot waits until the scope is up (at most MAX_HOLD), so a bolt-action
- * shot is not wasted from the hip; later shots in the same press fire normally.
+ * shot is not wasted from the hip. With `scopeFire: 'release'` it waits for the finger as well: one thumb
+ * raises the telescope, aims with it and lets go to shoot.
  */
 export type AimOnFirePolicy = 'raise' | 'scope-first';
 
@@ -51,10 +55,12 @@ export function aimPolicy(def: Pick<WeaponDef, 'class' | 'scope'> & { aimOnFire?
   return def.scope || def.class === 'SNIPER' ? 'scope-first' : 'raise';
 }
 
-/** Aim fraction at which a held scope-first shot is released. */
-export const SCOPE_READY = 0.85;
+/** Aim fraction at which a held scope-first shot is released: the picture in the telescope is there. */
+export const SCOPE_READY = 0.95;
 /** Longest a scope-first shot is held back (s), whatever happens to the aim. */
 export const MAX_HOLD = 0.45;
+/** After a shot by letting go the telescope stays up for a moment, to see where it went (s). */
+export const LINGER = 0.4;
 
 export interface AimFrame {
   dt: number;
@@ -79,6 +85,8 @@ export interface AimOut {
   fire: boolean;
   /** Why the weapon is aimed (for the HUD and tests). */
   source: 'none' | 'manual' | 'fire' | 'latched';
+  /** The telescope is up and the shot waits for the finger to let go. */
+  waiting: boolean;
 }
 
 export class AimController {
@@ -90,12 +98,16 @@ export class AimController {
   fireAim = false;
   private prevFire = false;
   private toggledAtPress = false;
+  /** A shot through a telescope that is held back, for how long, and whether the finger has let go of it. */
   private hold = false;
   private holdT = 0;
+  private due = false;
+  private off = false;
+  private linger = 0;
 
   reset(): void {
-    this.toggled = this.latched = this.fireAim = this.prevFire = this.hold = false;
-    this.holdT = 0;
+    this.toggled = this.latched = this.fireAim = this.prevFire = this.hold = this.due = this.off = false;
+    this.holdT = this.linger = 0;
   }
 
   step(p: AimPrefs, f: AimFrame, policy: AimOnFirePolicy): AimOut {
@@ -117,18 +129,32 @@ export class AimController {
       this.latched = false;
     }
     if (f.swapped) this.latched = false;
+    // running off, another weapon or sights raised by hand call a waiting shot off; the finger that still lies on the button does not fire
+    if ((this.hold || this.due) && (f.sprintStart || f.swapped || (f.adsTap && this.toggled))) {
+      this.hold = this.due = this.fireAim = false;
+      this.off = f.fire;
+    }
+    if (f.sprintStart || f.swapped) this.linger = 0;
+    const byRelease = p.scopeFire === 'release';
     const manualNow = () => (p.adsMode === 'hold' ? f.adsHeld : p.adsMode === 'toggle' ? this.toggled : false);
     // ---- fire raises the weapon
     if (pressed) {
       this.toggledAtPress = this.toggled;
       if (autoAim) {
         this.fireAim = true;
-        const aimedAlready = manualNow() || this.latched || f.adsT >= SCOPE_READY;
+        const aimedAlready = manualNow() || this.latched || (!byRelease && f.adsT >= SCOPE_READY);
         this.hold = policy === 'scope-first' && !aimedAlready && f.canAim;
-        this.holdT = 0;
+        this.holdT = this.linger = 0;
+        this.due = false;
       }
     }
+    if (pressed || released) this.off = false;
     if (released) {
+      // a tap that was over before the telescope was up still gets its shot
+      if (this.hold) {
+        this.due = true;
+        this.holdT = 0;
+      }
       if (this.fireAim) {
         if (p.afterFire === 'stay') this.latched = true;
         else if (p.afterFire === 'previous') this.toggled = this.toggledAtPress;
@@ -138,17 +164,23 @@ export class AimController {
     }
     if (!autoAim) {
       this.fireAim = false;
-      this.hold = false;
+      this.hold = this.due = false;
     }
-    if (this.hold) {
-      this.holdT += f.dt;
-      if (f.adsT >= SCOPE_READY || this.holdT >= MAX_HOLD || !f.canAim) this.hold = false;
+    const up = f.adsT >= SCOPE_READY || !f.canAim;
+    let shot = false;
+    this.linger = Math.max(0, this.linger - f.dt);
+    if (this.hold || this.due) this.holdT += f.dt;
+    if (this.hold && !byRelease && (up || this.holdT >= MAX_HOLD)) this.hold = false;
+    if (this.due && (up || this.holdT >= MAX_HOLD)) {
+      this.due = false;
+      shot = true;
+      this.linger = LINGER;
     }
     const manual = manualNow();
-    const byFire = this.fireAim && f.fire;
+    const byFire = (this.fireAim && f.fire) || this.due || shot || this.linger > 0;
     const ads = f.canAim && (manual || this.latched || byFire);
     const source: AimOut['source'] = !ads ? 'none' : manual ? 'manual' : this.latched ? 'latched' : 'fire';
-    return { ads, fire: f.fire && !this.hold, source };
+    return { ads, fire: shot || (f.fire && !this.hold && !this.off), source, waiting: this.hold && byRelease && up && f.canAim };
   }
 }
 
@@ -417,6 +449,17 @@ export interface StickConf {
 }
 
 export const STICK_DEFAULT: StickConf = { mode: 'floating', x: 122, y: 112, size: 128, dead: 0.08, sens: 1, sprint: true };
+
+/**
+ * A controller's stick. The dead zone is round and so is the edge, and `curve` bends only how far, never where to: the view goes exactly where
+ * the thumb points, slowly near the middle for fine aim. (Each axis for itself would pull every slant towards the nearest straight line.)
+ */
+export function padStick(x: number, y: number, curve = 1, dead = 0.14, full = 0.97): { x: number; y: number } {
+  const l = Math.hypot(x, y);
+  if (l <= dead) return { x: 0, y: 0 };
+  const k = Math.min(1, (l - dead) / (full - dead)) ** curve / l;
+  return { x: x * k, y: y * k };
+}
 
 /** Stick vector from a thumb offset: circular clamp (no faster diagonals), dead zone, sprint flags. */
 export function stickVector(dx: number, dy: number, c: Pick<StickConf, 'size' | 'dead' | 'sens' | 'sprint'>): { x: number; y: number; sprint: boolean; lock: boolean; knobX: number; knobY: number } {

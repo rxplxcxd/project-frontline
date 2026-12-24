@@ -225,13 +225,13 @@ export class SightGlass {
     if (!s?.mark || !pane) return;
     const cross = s.mark === 'cross', k = Math.max(0, Math.min(1, (aim - 0.5) / 0.4)), open = k * k * (3 - 2 * k), m = this.mats[s.mark];
     this.clear!.setEnabled(aim > 0.5);
-    // at the hip the mark stands where the weapon points; behind the glass it is the middle of the picture
-    const away = 1 - open, z = dir.z > 0.05 ? dir.z : 1e-4;
-    this.axis.set((dir.x / z) * away, (dir.y / z) * away, Math.tan((DRAWINGS[s.mark].deg * Math.PI) / 180), 2.6 / Math.max(0.05, exposure));
+    // the mark stands where the weapon points, at the hip and behind the glass: that is where the shot goes
+    const z = dir.z > 0.05 ? dir.z : 1e-4, x = dir.x / z, y = dir.y / z;
+    this.axis.set(x, y, Math.tan((DRAWINGS[s.mark].deg * Math.PI) / 180), 2.6 / Math.max(0.05, exposure));
     this.glass.set(open, cross ? 0.94 : 0.15, cross ? 2 : 7, cross ? 0.2 : 0.07);
-    // an eye off the middle of a scope sees its shade come in from the side
-    const off = cross ? 2.2 * open : 0;
-    this.edge.set((middle.x / s.r) * off, (middle.y / s.r) * off, cross ? 0 : 1, cross ? 0.35 + 0.65 * open : 0.4);
+    // an eye beside the line through a scope sees its shade come in from the side
+    const off = cross ? (2.2 * open) / s.r : 0;
+    this.edge.set((middle.x - x * middle.z) * off, (middle.y - y * middle.z) * off, cross ? 0 : 1, cross ? 0.35 + 0.65 * open : 0.4);
     this.send(m);
     m.setColor3('sky', sky);
   }

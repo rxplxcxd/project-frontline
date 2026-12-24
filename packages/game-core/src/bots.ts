@@ -1,5 +1,5 @@
 import { clamp, dampAngle, pitchTo, rng, vdist, vdist2d, wrapAngle, yawTo, type Vec3 } from './math.js';
-import { eyeHeight, ladderPush, Stance } from './movement.js';
+import { ladderPush, Stance } from './movement.js';
 import { LinkType } from './nav.js';
 import type { Match, PlayerState } from './match.js';
 import { targetPoints } from './combat.js';
@@ -627,7 +627,7 @@ export class BotBrain {
       if (n < 0) continue;
       const c = nav.pos(n);
       if (tgt) {
-        const tEye = { x: tgt.move.pos.x, y: tgt.move.pos.y + eyeHeight(tgt.move.stance), z: tgt.move.pos.z };
+        const tEye = { x: tgt.move.pos.x, y: tgt.move.pos.y + tgt.move.eye, z: tgt.move.pos.z };
         if (m.los(tEye, { x: c.x, y: c.y + 1.2, z: c.z })) continue;
       }
       const d = vdist(c, p.move.pos);

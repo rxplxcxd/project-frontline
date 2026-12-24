@@ -1,5 +1,5 @@
 import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
-import { createMoveState, emptyInput, eyeHeight, MoveEvent, PLAYER_RADIUS as PLAYER_R, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
+import { createMoveState, emptyInput, MoveEvent, PLAYER_RADIUS as PLAYER_R, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
 import { buildCollision, type MapDef, type SpawnPoint } from './maps/types.js';
 import { Destruction, type BreakEvent } from './destruction/system.js';
@@ -31,7 +31,15 @@ export interface PlayerInput extends MoveInput {
   /** weapon slot to hold (0 primary, 1 secondary) */
   slot: number;
   seq: number;
+  /**
+   * With the trigger pulled: the point the sights (or the crosshair) are on in the player's picture. The shot goes there from wherever the
+   * eye of the simulation is; the view (`yaw`, `pitch`) only steers. Without it a shot goes along the view.
+   */
+  at?: Vec3;
 }
+
+/** How far from the view a shot may go at most (cosine): enough for a crosshair seen from over the shoulder with something close in front of it. */
+const AIM_OFF = Math.cos(0.65);
 
 export const emptyPlayerInput = (): PlayerInput => ({ ...emptyInput(), fire: false, reload: false, melee: false, throwing: false, heal: false, equip: false, take: false, nade: 0, med: -1, slot: 0, seq: 0 });
 
@@ -51,6 +59,7 @@ export function mergeInput(unused: PlayerInput | null, next: PlayerInput): Playe
     heal: next.heal || unused.heal,
     equip: next.equip || unused.equip,
     take: next.take || unused.take,
+    at: next.at ?? unused.at,
   };
 }
 
@@ -66,7 +75,12 @@ export interface WeaponState {
   bloom: number;
   shots: number;
   triggerHeld: boolean;
+  /** A pull of the trigger that has not become a shot yet, and how long it is remembered once the finger is off again (time of the match; 0 = none). */
+  pull: number;
 }
+
+/** Whoever pulls the trigger this little too early (s) still gets the shot: the bolt, the draw or the end of a sprint were almost there. */
+const EARLY = 0.15;
 
 /** What experience was given for. */
 export type XpSource = 'combat' | 'medals' | 'finish' | 'win';
@@ -390,7 +404,7 @@ export class Match {
       const base = WEAPONS[id] ?? WEAPONS.kv7!;
       const loadout = o.loadouts?.[id] ?? {};
       const def = applyAttachments(base, loadout);
-      return { id: base.id, def, loadout, mag: def.magSize, reserve: def.reserve, nextFire: 0, reloadEnd: 0, reloading: false, bloom: 0, shots: 0, triggerHeld: false };
+      return { id: base.id, def, loadout, mag: def.magSize, reserve: def.reserve, nextFire: 0, reloadEnd: 0, reloading: false, bloom: 0, shots: 0, triggerHeld: false, pull: 0 };
     };
     const p: PlayerState = {
       id: o.id,
@@ -465,7 +479,7 @@ export class Match {
     const mk = (wid: string): WeaponState => {
       const base = WEAPONS[wid] ?? WEAPONS.kv7!;
       const def = applyAttachments(base, loadouts[wid] ?? {});
-      return { id: base.id, def, loadout: loadouts[wid] ?? {}, mag: def.magSize, reserve: def.reserve, nextFire: 0, reloadEnd: 0, reloading: false, bloom: 0, shots: 0, triggerHeld: false };
+      return { id: base.id, def, loadout: loadouts[wid] ?? {}, mag: def.magSize, reserve: def.reserve, nextFire: 0, reloadEnd: 0, reloading: false, bloom: 0, shots: 0, triggerHeld: false, pull: 0 };
     };
     p.weapons = [mk(primary), mk(secondary)];
     p.current = 0;
@@ -530,6 +544,7 @@ export class Match {
       w.reloading = false;
       w.bloom = 0;
       w.nextFire = 0;
+      w.pull = 0;
     }
     this.history.set(p.id, []);
     this.events.push({ t: 'spawn', id: p.id });
@@ -577,6 +592,22 @@ export class Match {
     this.checkEnd();
   }
 
+  /** One step of movement the way this player can move right now; with `body`, a copy, only to see where it leads. */
+  walk(p: PlayerState, inp: PlayerInput, dt: number, body = p.move): number {
+    const busy = this.gear.busy(p);
+    return stepMovement(body, { ...inp, ads: inp.ads && !busy, sprint: inp.sprint && !inp.fire && !busy }, dt, this.world, p.weapons[p.current]!.def.moveSpeedMult * this.gear.speed(p));
+  }
+
+  /** Can a shot come of this input: from the trigger as it is now, or from a pull that is still waiting? */
+  mayFire(p: PlayerState, inp: PlayerInput): boolean {
+    return inp.fire || p.weapons[p.current]!.pull > 0;
+  }
+
+  /** Has this moment come? A clock that adds up steps misses a round number by a hair, and a hair is a whole step. */
+  private due(t: number): boolean {
+    return this.time + 1e-6 >= t;
+  }
+
   /** Advances one player by one input frame (used by server for queued inputs and by offline step). */
   stepPlayer(p: PlayerState, inp: PlayerInput, dt: number): void {
     if (!p.alive) return;
@@ -598,7 +629,7 @@ export class Match {
     const adsTarget = inp.ads && p.move.stance !== Stance.Slide && !p.move.mantle ? 1 : 0;
     p.adsT = clamp(p.adsT + (adsTarget ? dt / cw.def.adsTime : -dt / (cw.def.adsTime * 0.8)), 0, 1);
     const vx = p.move.vel.x, vz = p.move.vel.z, before = Math.hypot(vx, vz);
-    const ev = stepMovement(p.move, { ...inp, sprint: inp.sprint && !inp.fire && !busy }, dt, this.world, cw.def.moveSpeedMult * this.gear.speed(p));
+    const ev = this.walk(p, inp, dt);
     // stopped dead by something light: a pane, a cardboard box, a thin fence
     if (before > 4.6 && this.own && (p.move.vel.x * vx + p.move.vel.z * vz) / before < before * 0.6 && this.destruction.bump(p.move.pos, p.move.height, vx / before, vz / before, before, p.id)) {
       p.move.vel.x = vx * 0.85;
@@ -614,7 +645,7 @@ export class Match {
     }
 
     // reload
-    if (cw.reloading && this.time >= cw.reloadEnd) {
+    if (cw.reloading && this.due(cw.reloadEnd)) {
       if (cw.def.perShellReload) {
         cw.mag++;
         cw.reserve--;
@@ -631,7 +662,7 @@ export class Match {
     }
     if (cw.reloading && cw.def.perShellReload && inp.fire && cw.mag > 0) cw.reloading = false; // interrupt shell reload
     const wantsReload = inp.reload || (cw.mag === 0 && inp.fire && cw.reserve > 0);
-    if (wantsReload && !cw.reloading && cw.mag < cw.def.magSize && cw.reserve > 0 && this.time >= p.equipEnd) {
+    if (wantsReload && !cw.reloading && cw.mag < cw.def.magSize && cw.reserve > 0 && this.due(p.equipEnd)) {
       cw.reloading = true;
       cw.reloadEnd = this.time + (cw.def.perShellReload ? cw.def.perShellReload + 0.25 : cw.mag === 0 ? cw.def.reloadEmptyTime : cw.def.reloadTime);
       this.events.push({ t: 'reload', id: p.id });
@@ -641,29 +672,30 @@ export class Match {
     cw.bloom = Math.max(0, cw.bloom - cw.def.spread.recovery * cw.bloom * dt - 0.002 * dt);
 
     // fire
-    const semi = cw.def.fireMode !== 'auto';
-    const triggerPulled = inp.fire && (!semi || !cw.triggerHeld);
+    if (inp.fire && !cw.triggerHeld) cw.pull = this.time + EARLY;
     cw.triggerHeld = inp.fire;
-    const sprintBlock = this.time - p.sprintEnd < cw.def.sprintToFire;
-    if (triggerPulled && !cw.reloading && this.time >= cw.nextFire && this.time >= p.equipEnd && !p.move.mantle && !sprintBlock) {
-      if (cw.mag > 0) this.fire(p, cw);
-      else if (inp.fire && cw.reserve === 0) {
+    // a finger that rests on the trigger while the magazine is changed does not fire the first round of the new one
+    if (cw.reloading || (!inp.fire && this.due(cw.pull))) cw.pull = 0;
+    if ((cw.pull > 0 || (cw.def.fireMode === 'auto' && inp.fire)) && !cw.reloading && this.due(cw.nextFire) && this.due(p.equipEnd) && !p.move.mantle && this.due(p.sprintEnd + cw.def.sprintToFire)) {
+      if (cw.mag > 0) this.fire(p, cw, inp.at);
+      else if (cw.reserve === 0) {
         cw.nextFire = this.time + 0.3;
         this.events.push({ t: 'empty', id: p.id });
       }
+      cw.pull = 0;
     }
 
     // melee: a new press strikes once; cancels a reload and briefly blocks firing
     const meleePressed = !!inp.melee && !p.meleeHeld;
     p.meleeHeld = !!inp.melee;
-    if (meleePressed && this.time >= p.meleeNext && this.time >= p.equipEnd && !p.move.mantle && !p.move.zip && !p.move.ladder) this.melee(p, cw);
+    if (meleePressed && this.due(p.meleeNext) && this.due(p.equipEnd) && !p.move.mantle && !p.move.zip && !p.move.ladder) this.melee(p, cw);
 
     // regen
     if (p.hp < MAX_HP && this.time - p.lastDamageTime > REGEN_DELAY) p.hp = Math.min(MAX_HP, p.hp + REGEN_RATE * dt);
   }
 
   eyePos(p: PlayerState): Vec3 {
-    return { x: p.move.pos.x, y: p.move.pos.y + eyeHeight(p.move.stance), z: p.move.pos.z };
+    return { x: p.move.pos.x, y: p.move.pos.y + p.move.eye, z: p.move.pos.z };
   }
 
   /** Strikes the nearest enemy in a short cone in front of the eye, if nothing solid is between. */
@@ -704,13 +736,23 @@ export class Match {
     this.applyDamage(best, p, behind ? MELEE.backstab : MELEE.damage, 'torso', 'melee', bestD, eye, false, true);
   }
 
-  private fire(p: PlayerState, w: WeaponState): void {
+  /** From `eye` to what the player's sights are on. A point that lies nowhere near the view counts for nothing. */
+  private lineTo(p: PlayerState, eye: Vec3, at: Vec3 | undefined): { yaw: number; pitch: number } {
+    if (at) {
+      const x = at.x - eye.x, y = at.y - eye.y, z = at.z - eye.z, flat = Math.hypot(x, z), len = Math.hypot(flat, y), v = dirFromYawPitch(p.yaw, p.pitch);
+      if (len > 0.05 && (x * v.x + y * v.y + z * v.z) / len > AIM_OFF) return { yaw: Math.atan2(x, z), pitch: -Math.atan2(y, flat) };
+    }
+    return { yaw: p.yaw, pitch: p.pitch };
+  }
+
+  private fire(p: PlayerState, w: WeaponState, at?: Vec3): void {
     w.mag--;
     w.shots++;
     p.stats.shots++;
-    w.nextFire = this.time + fireInterval(w.def);
+    // a shot that comes late, because the steps are coarser than the rate of fire, does not put off the next one
+    w.nextFire = (this.time - w.nextFire < 0.05 ? w.nextFire : this.time) + fireInterval(w.def);
     p.protectUntil = 0;
-    const origin = this.eyePos(p);
+    const origin = this.eyePos(p), line = this.lineTo(p, origin, at);
     const sp2 = Math.hypot(p.move.vel.x, p.move.vel.z);
     const spread = currentSpread(w.def, {
       ads: p.adsT,
@@ -730,7 +772,7 @@ export class Match {
     const dmgByVictim = new Map<string, { dmg: number; zone: HitZone; dist: number; pen: boolean }>();
     if (this.own) this.destruction.begin();
     for (let k = 0; k < w.def.pellets; k++) {
-      const dir = spreadDir(p.yaw, p.pitch, spread, seedA, w.shots + p.stats.shots * 7, k);
+      const dir = spreadDir(line.yaw, line.pitch, spread, seedA, w.shots + p.stats.shots * 7, k);
       const tr = traceShot(this.world, origin, dir, w.def.range, targets, p.id, w.def.penetration);
       ends.push(tr.end);
       if (k < 3) imps.push(...tr.impacts);
@@ -745,7 +787,7 @@ export class Match {
       }
     }
     if (this.own) {
-      this.destruction.end('shot', origin, dirFromYawPitch(p.yaw, p.pitch), p.id);
+      this.destruction.end('shot', origin, dirFromYawPitch(line.yaw, line.pitch), p.id);
       this.dropRiders();
     }
     const sup = isSuppressed(w.loadout);

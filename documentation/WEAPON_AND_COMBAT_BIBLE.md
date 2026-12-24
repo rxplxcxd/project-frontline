@@ -35,9 +35,11 @@ VX-9 0.35, P9 0.3, M-12 0.2.
 ## 4. Accuracy & recoil
 - Spread (radians) = base (hip or ADS, blended by ADS progress) + movement + airborne
   + per-shot bloom (capped), recovering over time. First shot uses `firstShot` multiplier.
-- Recoil: vertical kick + random horizontal with weapon bias; partial automatic recovery while
-  not firing. Visual kick (camera and viewmodel springs) is client-only and never moves the
-  real aim beyond the simulated recoil.
+- Recoil (`recoil.ts`): every shot throws the view up and to the side. Automatic weapons follow a path of their own that is the
+  same in every burst, with a little scatter; the first shot jumps, then the shoulder takes the weight. Off the trigger about half
+  of the climb comes back, never what the player has already pulled down.
+- The shot goes where the sights on the screen point, in every movement and at every frame rate. How a weapon moves in the hands
+  and how that is checked: [WEAPON_HANDLING.md](WEAPON_HANDLING.md).
 - Crouching reduces recoil; ADS reduces it slightly (×0.85 vertical).
 
 ## 5. Attachments (unlock by weapon mastery)

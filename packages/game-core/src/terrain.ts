@@ -216,7 +216,7 @@ export class Heightfield {
         // march this tile segment
         let ta = tA;
         let fa = o.y + d.y * ta - this.heightAt(o.x + d.x * ta, o.z + d.z * ta);
-        if (fa <= 0 && ta === 0) return { t: 0, point: { ...o }, normal: this.normalAt(o.x, o.z) };
+        if (fa <= 0 && ta === 0) return { t: 0, point: { x: o.x, y: o.y, z: o.z }, normal: this.normalAt(o.x, o.z) };
         while (ta < tB) {
           const tb = Math.min(ta + step, tB);
           const fb = o.y + d.y * tb - this.heightAt(o.x + d.x * tb, o.z + d.z * tb);

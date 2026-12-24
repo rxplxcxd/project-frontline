@@ -37,6 +37,8 @@ content/               asset license database
 - `Match`: players, weapons (fire timing, reload, swap, spread/recoil), hitscan with penetration
   and falloff, spawn selection, modes (TDM/FFA/KC/DOM/Training), medals, XP events, bots,
   match end. `step(dt, stepHumans)` lets the server/client step humans themselves.
+- Where a shot goes: the client sends the point under its sights with the trigger (`PlayerInput.at`), the simulation shoots from the eye to
+  that point if it lies within 37° of the view, spread is added afterwards. [WEAPON_HANDLING.md](WEAPON_HANDLING.md).
 - Lag compensation: each player keeps a short position history; a shot from a human is traced
   against targets rewound by that shooter's `rewind` time (server-capped at 250 ms).
 - `BotBrain`: perception (FOV cone + LOS raycast + hearing radius + teammate callouts),

@@ -26,6 +26,9 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   slab and parapet).
 - 🟡 Prop colliders have not been audited against their meshes by script.
 
+- 🟡 When the telescope of the LR-50 closes, the camera jumps by the offset of the sights (up to 0.43° right after a landing). Goes with
+  the new optics (K14).
+
 ## Performance & platform
 - 🟠 **Unmeasured on real hardware.** The build environment has no GPU; all FPS numbers come
   from SwiftShader (5–12 FPS at the Performance profile, 1280×720). Real desktop/mobile numbers are needed.

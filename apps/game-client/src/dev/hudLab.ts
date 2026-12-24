@@ -102,6 +102,7 @@ function frame(): HudFrame {
   const dom = scene === 'dom';
   return {
     me, weapon: primary, time, spread: 0.022, fov: 1.1, ads: 0, sprinting: false, scoped: q.has('scoped'),
+    breath: q.has('air') ? { air: Number(q.get('air')), held: Number(q.get('air')) < 1, tip: Number(q.get('air')) < 1 ? '' : device === 'touch' ? 'release' : 'hold' } : null,
     modeShort: dom ? 'DOM' : 'TDM', teams: scene !== 'ffa', scoreF: dom ? 142 : 42, scoreE: dom ? 118 : 38, scoreLimit: dom ? 200 : 75, timeLeft: 391,
     objective: dom ? 'Capture and hold the beacons' : '', zoneName: map === 'blackwater' ? 'Container deck' : 'North yard', yaw, pos,
     blips: [

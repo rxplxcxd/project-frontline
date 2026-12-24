@@ -44,6 +44,16 @@
 .hud .xh.throwing i:not(.d) { opacity: 0; }
 .hud .xh.throwing .d { width: 5px; height: 5px; left: -2.5px; top: -2.5px; border-radius: 50%; }
 
+/* the breath held behind a magnifying sight: two hairlines that draw in towards the middle, clear of the reticle's post */
+.hud .breath { position: absolute; left: 0; top: calc(var(--u) * 58); opacity: 0; transition: opacity var(--t-mid); }
+.hud .breath.on { opacity: 1; }
+.hud .breath i { position: absolute; top: 0; width: calc(var(--u) * 44); height: 2px; background: var(--h-text); box-shadow: 0 0 0 1px rgba(0, 0, 0, .42); opacity: .66; }
+.hud .breath .l { right: calc(var(--u) * 7); transform-origin: 100% 50%; }
+.hud .breath .r { left: calc(var(--u) * 7); transform-origin: 0 50%; }
+.hud .breath.held i { opacity: 1; background: var(--h-accent); }
+.hud .breath.low i { background: var(--h-crit); }
+.hud .breath .tip { position: absolute; left: 0; top: calc(var(--u) * 9); transform: translateX(-50%); display: flex; align-items: center; gap: calc(var(--u) * 6); padding: 0 calc(var(--u) * 6); font-size: calc(var(--u) * 11.5); white-space: nowrap; text-shadow: var(--h-shadow); }
+
 .hud .hm { position: absolute; left: 0; top: 0; width: calc(var(--u) * 42); height: calc(var(--u) * 42); opacity: 0; overflow: visible; }
 .hud .hm path { fill: #fff; stroke: rgba(0, 0, 0, .55); stroke-width: .7; paint-order: stroke; }
 .hud .hm .t, .hud .hm .b { display: none; }

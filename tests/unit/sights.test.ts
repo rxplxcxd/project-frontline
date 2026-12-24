@@ -36,7 +36,7 @@ beforeAll(async () => {
 }, 60000);
 
 const STILL: Omit<ViewState, 'tan'> = {
-  ads: 1, sprinting: false, moving: 0, onGround: true, stance: 0, reloading: false, reloadT: 0, reloadDur: 1, equipT: 0, lookDX: 0, lookDY: 0, mag: 12, dt: 1 / 60, mantle: false, hold: null, step: 0, swayScale: 1,
+  ads: 1, sprinting: false, onGround: true, stance: 0, reloading: false, reloadT: 0, reloadDur: 1, equipT: 0, turnYaw: 0, turnPitch: 0, pitch: 0, vel: [0, 0, 0], mag: 12, steady: 1, dt: 1 / 60, mantle: false, hold: null, step: 0, swayScale: 1,
 };
 const GREY = new Color3(0.5, 0.5, 0.5);
 
@@ -229,7 +229,7 @@ describe('aiming: what one sees through every sight', () => {
       let line = 0, off = 0;
       for (let i = 0; i < 240; i++) {
         if (i % 7 === 0 && i < 160) vm.fire();
-        vm.update({ ...STILL, tan, lookDX: Math.sin(i / 9) * 60, lookDY: Math.cos(i / 13) * 40, moving: 1, step: i / 22, sprinting: false }, GREY);
+        vm.update({ ...STILL, tan, turnYaw: Math.sin(i / 9) * 0.13, turnPitch: Math.cos(i / 13) * 0.09, vel: [Math.sin(i / 17) * 4, 0, 3], step: i / 22 }, GREY);
         const m = scene.getTransformNodeByName('vm_gun')!.computeWorldMatrix(true), b = scene.getTransformNodeByName('vm_bolt')!;
         const move = IRONS[w]!.slide ? b.position : Vector3.Zero();
         const at = (q: Vector3) => Vector3.TransformCoordinates(q.add(move), m), a = at(t.points.sight!), f = at(t.points.sight_front);
@@ -241,6 +241,29 @@ describe('aiming: what one sees through every sight', () => {
       void def;
     }
     expect(report).toEqual([]);
+  }, 60000);
+
+  it('the mark in every glass stands where the weapon points, whatever hand and body do', () => {
+    const report: string[] = [];
+    let far = 0;
+    for (const w of GUNS) for (const optic of fits(w, 'optic')) {
+      const loadout = { optic } as Loadout, tan = aim(w, loadout);
+      if (!vm.glass.fitted) continue;
+      const pane = scene.getMeshByName('sightPane')!, gun = scene.getTransformNodeByName('vm_gun')!, eye = scene.activeCamera!;
+      let off = 0;
+      for (let i = 0; i < 240; i++) {
+        if (i % 9 === 0 && i > 60 && i < 160) vm.fire();
+        vm.update({ ...STILL, tan, ads: i < 200 ? 1 : 1 - (i - 200) / 40, turnYaw: Math.sin(i / 9) * 0.13, turnPitch: Math.cos(i / 13) * 0.09, vel: [Math.sin(i / 17) * 4, 0, 3], step: i / 22 }, GREY);
+        // the barrel as the eye sees it, from the drawn weapon; the mark as the glass is told to draw it
+        const b = Vector3.TransformNormal(Vector3.TransformNormal(Vector3.Forward(), gun.computeWorldMatrix(true)), eye.getWorldMatrix().clone().invert());
+        const m = (pane.material as unknown as { _vectors4: { axis: { x: number; y: number } } })._vectors4.axis;
+        off = Math.max(off, Math.hypot(b.x / b.z - m.x, b.y / b.z - m.y) / DEG);
+        far = Math.max(far, Math.hypot(m.x, m.y) / DEG);
+      }
+      if (off > 0.002) report.push(`${w} ${optic ?? 'own scope'}: the mark is up to ${off.toFixed(3)}° beside the barrel`);
+    }
+    expect(report).toEqual([]);
+    expect(far, 'the sights do move in this').toBeGreaterThan(0.3);
   }, 60000);
 
   it('a long and a short barrel can be seen, and what is at its end goes along', () => {
