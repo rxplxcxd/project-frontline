@@ -4,7 +4,7 @@
  *
  *   node blender/hall/slim.mjs [name ...]
  *
- * Reads blender/hall/models.json. Every model is brought to its real size with its foot on the floor and
+ * Reads blender/hall/models.json and festive.json. Every model is brought to its real size with its foot on the floor and
  * its middle on the origin, front towards +z, and gets the number of triangles its place needs (meshopt,
  * which keeps normals and picture coordinates where they were). Writes <cache>/hall/<name>.bin (x y z,
  * normal, u v; then the corners), <name>.json and the pictures it uses.
@@ -20,7 +20,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const CACHE = join(HERE, '../../.asset-cache');
 const OUT = join(CACHE, 'hall');
 mkdirSync(OUT, { recursive: true });
-const table = JSON.parse(readFileSync(join(HERE, 'models.json'), 'utf8'));
+// the everyday hall and what a season adds; `own` ones are made by festive_own.py
+const table = Object.fromEntries(['models.json', 'festive.json'].flatMap((f) => Object.entries(JSON.parse(readFileSync(join(HERE, f), 'utf8')))).filter(([, t]) => !t.own));
 const only = process.argv.slice(2);
 await MeshoptDecoder.ready;
 await MeshoptSimplifier.ready;

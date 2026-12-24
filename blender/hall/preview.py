@@ -1,6 +1,7 @@
 """
 Pictures of the hall before anything is baked:
-  python blender/hall/preview.py <out dir> <WxH> <samples> <view | all> ...   (LAYERS=0|1|01, EXPOSE=n)
+  python blender/hall/preview.py <out dir> <WxH> <samples> <view | all | name=x,y,z,yaw,pitch,fov> ...
+  (LAYERS=0|1|01, EXPOSE=n, SEASON=xmas)
 """
 import os
 import sys
@@ -40,16 +41,26 @@ if __name__ == '__main__':
     if os.environ.get('PROPS', '1') != '0' and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'props.py')):
         import props
         props.dress(g)
+        if os.environ.get('SEASON'):
+            import festive
+            festive.dress()
     scene.setup(W, H, int(spp))
     if os.environ.get('HAZE'):
         scene.haze(float(os.environ['HAZE']))
     scene.meshes(g.patches, {'print': pic, 'plan': plan, 'display': plan})
     if 'props' in sys.modules:
         props.load()
+        if 'festive' in sys.modules:
+            scene.bulbs(festive.lamps())
     scene.lights(structure.LAMPS, tuple(int(q) for q in os.environ.get('LAYERS', '01')))
     print('built', round(time.time() - t, 1), 's', len(g.patches), 'pieces', flush=True)
     for n in (VIEWS if names == ['all'] else names):
         t = time.time()
+        name, _, at = n.rpartition('=')
+        if ',' in at:
+            q = [float(v) for v in at.split(',')]
+            VIEWS[name] = (q[:3], *q[3:])
+            n = name
         pos, yaw, pitch, fov = VIEWS[n]
         w, h = (int(H * .56), H) if n.endswith('_tall') else (W, H)
         bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = w, h

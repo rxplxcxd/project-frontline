@@ -5389,6 +5389,190 @@
    "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
   },
   {
+   "id": "mint:chocolate-chip-cookie",
+   "source": "mint",
+   "title": "Chocolate Chip Cookie",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/chocolate-chip-cookie",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 2390308,
+   "downloads": [
+    {
+     "name": "chocolate-chip-cookie.glb",
+     "bytes": 2390308,
+     "sha256": "90fbb3e5a76b4e375f83b4d6d41747f9da017e2a6813643bad3fff8de16ec4bb"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2390308,
+   "files": [
+    {
+     "path": "chocolate-chip-cookie.glb",
+     "bytes": 2390308,
+     "sha256": "90fbb3e5a76b4e375f83b4d6d41747f9da017e2a6813643bad3fff8de16ec4bb"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19792,
+    "trianglesMedian": 19792,
+    "trianglesMax": 19792,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A thick chocolate chip cookie with a lumpy, cracked golden-brown surface and several dark chocolate chips set into the top. The edges are rounded and uneven like a home-baked cookie. Works for bakery and kitchen scenes, food props in games, dessert illustrations and cafe menu visuals.",
+   "genre": "Food and drinks",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
+   "id": "mint:christmas-door-wreath",
+   "source": "mint",
+   "title": "Christmas Door Wreath",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/christmas-door-wreath",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 3214756,
+   "downloads": [
+    {
+     "name": "christmas-door-wreath.glb",
+     "bytes": 3214756,
+     "sha256": "4aaa6570256733a27db3eb3140d6c38bf10f5d135caf4f07c81d6bc2ddef9401"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3214756,
+   "files": [
+    {
+     "path": "christmas-door-wreath.glb",
+     "bytes": 3214756,
+     "sha256": "4aaa6570256733a27db3eb3140d6c38bf10f5d135caf4f07c81d6bc2ddef9401"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19532,
+    "trianglesMedian": 19532,
+    "trianglesMax": 19532,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A round evergreen wreath with a lumpy green surface, scattered red berries and pale cones, topped with a glossy red ribbon bow. A small gold hanging loop sits above it. It works well as holiday door dressing, interior scene decoration, seasonal game props, or a festive AR placement.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
+  },
+  {
+   "id": "mint:christmas-ornament-ball",
+   "source": "mint",
+   "title": "Christmas Ornament Ball",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/christmas-ornament-ball",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1497692,
+   "downloads": [
+    {
+     "name": "christmas-ornament-ball.glb",
+     "bytes": 1497692,
+     "sha256": "c170fafe2964f175f3048cc69e9f225618f16879511d68559d67c0533235cc05"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1497692,
+   "files": [
+    {
+     "path": "christmas-ornament-ball.glb",
+     "bytes": 1497692,
+     "sha256": "c170fafe2964f175f3048cc69e9f225618f16879511d68559d67c0533235cc05"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19360,
+    "trianglesMedian": 19360,
+    "trianglesMax": 19360,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Glossy red glass forms this round bauble, its surface embossed with raised gold swirls and circular motifs. A crimped gold cap with a wire hanging loop sits on top. Handy for decorating virtual Christmas trees, holiday product mockups, close-up festive renders, and seasonal scene dressing.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
+  },
+  {
+   "id": "mint:christmas-tree-star-topper",
+   "source": "mint",
+   "title": "Christmas Tree Star Topper",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/christmas-tree-star-topper",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1246588,
+   "downloads": [
+    {
+     "name": "christmas-tree-star-topper.glb",
+     "bytes": 1246588,
+     "sha256": "3f04794109ea68f6861fce167048f16b05b2d9e79f80b00c3c0dd755040f3781"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1246588,
+   "files": [
+    {
+     "path": "christmas-tree-star-topper.glb",
+     "bytes": 1246588,
+     "sha256": "3f04794109ea68f6861fce167048f16b05b2d9e79f80b00c3c0dd755040f3781"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19640,
+    "trianglesMedian": 19640,
+    "trianglesMax": 19640,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A five-pointed star tree topper with faceted, beveled arms in a soft matte gold finish. The star sits on a tapered cone base with stacked ribbed rings, the part that slips over a tree's top branch. Suited to holiday scene dressing, decorated tree models, seasonal product mockups, and 3D printing as a solid ornament.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
+  },
+  {
    "id": "mint:coiled-hemp-rope",
    "source": "mint",
    "title": "Coiled Hemp Rope",
@@ -5711,6 +5895,52 @@
    "usedAs": "menu hall (blender/hall)"
   },
   {
+   "id": "mint:elf-hat",
+   "source": "mint",
+   "title": "Elf Hat",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/elf-hat",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1480188,
+   "downloads": [
+    {
+     "name": "elf-hat.glb",
+     "bytes": 1480188,
+     "sha256": "ac3764f96f565350c373f9972081c31e87aaa35b988e0f92155bf4a4fec563f8"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1480188,
+   "files": [
+    {
+     "path": "elf-hat.glb",
+     "bytes": 1480188,
+     "sha256": "ac3764f96f565350c373f9972081c31e87aaa35b988e0f92155bf4a4fec563f8"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19504,
+    "trianglesMedian": 19504,
+    "trianglesMax": 19504,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A tall green elf hat with a curled, drooping tip and a thick red rolled brim. A shiny gold jingle bell hangs from the tip on small loops. The fabric looks soft and matte, with simple rounded shading. Works well as a Christmas character accessory, holiday scene decoration, avatar costume piece or seasonal greeting visual.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
+  },
+  {
    "id": "mint:engine-hoist-crane",
    "source": "mint",
    "title": "Engine Hoist Crane",
@@ -5941,6 +6171,236 @@
    "usedAs": "menu hall (blender/hall)"
   },
   {
+   "id": "mint:gingerbread-man-cookie",
+   "source": "mint",
+   "title": "Gingerbread Man Cookie",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/gingerbread-man-cookie",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 2053128,
+   "downloads": [
+    {
+     "name": "gingerbread-man-cookie.glb",
+     "bytes": 2053128,
+     "sha256": "284d50aaa919d7b7ad7cb7a683d7e986aa8c2de2ebd42171e339eddd032fd978"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2053128,
+   "files": [
+    {
+     "path": "gingerbread-man-cookie.glb",
+     "bytes": 2053128,
+     "sha256": "284d50aaa919d7b7ad7cb7a683d7e986aa8c2de2ebd42171e339eddd032fd978"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19228,
+    "trianglesMedian": 19228,
+    "trianglesMax": 19228,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Flat gingerbread cookie in a running pose, outlined with white icing and given a simple smiling face. Three candy buttons in red, green, and blue run down its chest, with icing squiggles on the hands and feet. Ideal for holiday baking scenes, collectible game items, festive social graphics, and Christmas animations.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
+   "id": "mint:glass-pinecone-ornament",
+   "source": "mint",
+   "title": "Glass Pinecone Ornament",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/glass-pinecone-ornament",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1724052,
+   "downloads": [
+    {
+     "name": "glass-pinecone-ornament.glb",
+     "bytes": 1724052,
+     "sha256": "b5cae15cff9befffd8212a2083ad77c4c901c0460030cf84bb451149e3dbb153"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1724052,
+   "files": [
+    {
+     "path": "glass-pinecone-ornament.glb",
+     "bytes": 1724052,
+     "sha256": "b5cae15cff9befffd8212a2083ad77c4c901c0460030cf84bb451149e3dbb153"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19258,
+    "trianglesMedian": 19258,
+    "trianglesMax": 19258,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Glossy pale blue glass ornament shaped like a pinecone, with stacked rounded ridges that catch bright highlights. It has a silver cylindrical cap and a small metal hanging loop at the top. A good fit for Christmas tree decoration, winter holiday scenes, festive interior renders and seasonal product visualization.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
+  },
+  {
+   "id": "mint:gold-gift-box",
+   "source": "mint",
+   "title": "Gold Gift Box",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/gold-gift-box",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1376096,
+   "downloads": [
+    {
+     "name": "gold-gift-box.glb",
+     "bytes": 1376096,
+     "sha256": "b680b7ddc3d81423b975503d70b7827f1d9a5a537219f6ceb736480bcb80da11"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1376096,
+   "files": [
+    {
+     "path": "gold-gift-box.glb",
+     "bytes": 1376096,
+     "sha256": "b680b7ddc3d81423b975503d70b7827f1d9a5a537219f6ceb736480bcb80da11"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19570,
+    "trianglesMedian": 19570,
+    "trianglesMax": 19570,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A tall square gift box wrapped in smooth gold-yellow paper with a glossy finish. A wide red ribbon runs down each face and ends in a large looped red bow on top. The clean stylized shape works well as a holiday prop, a game pickup item, or festive decoration in seasonal scenes.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
+   "id": "mint:gold-jingle-bell",
+   "source": "mint",
+   "title": "Gold Jingle Bell",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/gold-jingle-bell",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1347268,
+   "downloads": [
+    {
+     "name": "gold-jingle-bell.glb",
+     "bytes": 1347268,
+     "sha256": "daeffcba45eb70a591275b53dd35be9b1120c28a43a068adfd3cb21c0b151f75"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1347268,
+   "files": [
+    {
+     "path": "gold-jingle-bell.glb",
+     "bytes": 1347268,
+     "sha256": "daeffcba45eb70a591275b53dd35be9b1120c28a43a068adfd3cb21c0b151f75"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19826,
+    "trianglesMedian": 19826,
+    "trianglesMax": 19826,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Round, polished gold sleigh bell with a raised band around its middle and a small hanging loop on top. A red satin bow with trailing ribbon tails is tied at the crown. Suited to Christmas tree decoration, holiday product mockups, festive scene dressing, and close-up seasonal renders.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
+  },
+  {
+   "id": "mint:gold-ribbon-bow",
+   "source": "mint",
+   "title": "Gold Ribbon Bow",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/gold-ribbon-bow",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1360164,
+   "downloads": [
+    {
+     "name": "gold-ribbon-bow.glb",
+     "bytes": 1360164,
+     "sha256": "3489a56c621a40c3545f5f082c4de81f76b8ca1642a11e8c06805ed38dc4277f"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1360164,
+   "files": [
+    {
+     "path": "gold-ribbon-bow.glb",
+     "bytes": 1360164,
+     "sha256": "3489a56c621a40c3545f5f082c4de81f76b8ca1642a11e8c06805ed38dc4277f"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18960,
+    "trianglesMedian": 18960,
+    "trianglesMax": 18960,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Golden ribbon bow with two broad looped wings, a ridged center knot, and a pair of long tails ending in angled cuts. The glossy metallic-yellow finish catches bright highlights along the gathered folds near the knot. Works well for gift wrapping scenes, festive decoration, jewelry or product mockups, and holiday animation sets.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
+  },
+  {
    "id": "mint:gold-trophy-cup",
    "source": "mint",
    "title": "Gold Trophy Cup",
@@ -5985,6 +6445,52 @@
    "genre": "Sports equipment",
    "status": "integrated",
    "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:green-gift-box",
+   "source": "mint",
+   "title": "Green Gift Box",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/green-gift-box",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1387800,
+   "downloads": [
+    {
+     "name": "green-gift-box.glb",
+     "bytes": 1387800,
+     "sha256": "6e03c8b1b900ff9a08636e6ff931556e414b2d87d07cc0a66884ed57a53e635a"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1387800,
+   "files": [
+    {
+     "path": "green-gift-box.glb",
+     "bytes": 1387800,
+     "sha256": "6e03c8b1b900ff9a08636e6ff931556e414b2d87d07cc0a66884ed57a53e635a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19636,
+    "trianglesMedian": 19636,
+    "trianglesMax": 19636,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Green gift box with a slightly overhanging lid, wrapped by two red ribbon bands that cross over the top and topped with a large red loop bow. The smooth matte surfaces and rounded ribbon edges give it a soft, toy-like look. Useful for Christmas scenes, under-tree dressing, holiday game props, and gifting animations.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
   },
   {
    "id": "mint:green-metal-rack",
@@ -6445,6 +6951,52 @@
    "genre": "Construction and industrial",
    "status": "deferred",
    "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:large-present-box",
+   "source": "mint",
+   "title": "Large Present Box",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/large-present-box",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1566964,
+   "downloads": [
+    {
+     "name": "large-present-box.glb",
+     "bytes": 1566964,
+     "sha256": "6bce96e4455aef4f8b1d39f8a1b92a6dde69383f220509f068a78d604609a18a"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1566964,
+   "files": [
+    {
+     "path": "large-present-box.glb",
+     "bytes": 1566964,
+     "sha256": "6bce96e4455aef4f8b1d39f8a1b92a6dde69383f220509f068a78d604609a18a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19528,
+    "trianglesMedian": 19528,
+    "trianglesMax": 19528,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Tall upright present wrapped in cream-colored paper and tied with red string. A cross of red cord runs down the front and around the middle, finishing in a loose bow at the top. One top corner has an irregular torn notch. Works as a holiday prop, game item, or cozy seasonal scene decoration.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
   },
   {
    "id": "mint:leather-work-gloves",
@@ -7210,6 +7762,52 @@
    "usedAs": "menu hall (blender/hall)"
   },
   {
+   "id": "mint:nutcracker",
+   "source": "mint",
+   "title": "Nutcracker",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/nutcracker",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1838268,
+   "downloads": [
+    {
+     "name": "nutcracker.glb",
+     "bytes": 1838268,
+     "sha256": "f54f6f70662e03793df70d382f5e7c9f86e0273550219fcf3352df101a7461bc"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1838268,
+   "files": [
+    {
+     "path": "nutcracker.glb",
+     "bytes": 1838268,
+     "sha256": "f54f6f70662e03793df70d382f5e7c9f86e0273550219fcf3352df101a7461bc"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18994,
+    "trianglesMedian": 18994,
+    "trianglesMax": 18994,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A toy-soldier nutcracker in a red jacket with gold epaulettes, buttons and trim, a black belt, white trousers and black lace-up boots. A tall black shako hat with a red plume sits on its head, and a white beard and open jaw are visible. It holds a long golden scepter. Suited to Christmas decoration scenes, holiday displays and seasonal game props.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
    "id": "mint:office-desk-chair",
    "source": "mint",
    "title": "Office Desk Chair",
@@ -7579,6 +8177,52 @@
    "usedAs": "menu hall (blender/hall)"
   },
   {
+   "id": "mint:pine-cone",
+   "source": "mint",
+   "title": "Pine Cone",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/pine-cone",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1691140,
+   "downloads": [
+    {
+     "name": "pine-cone.glb",
+     "bytes": 1691140,
+     "sha256": "c1e237e4cf787245e5e5ea33cea343664c74a943ee770bb078df26ad6eab81d1"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1691140,
+   "files": [
+    {
+     "path": "pine-cone.glb",
+     "bytes": 1691140,
+     "sha256": "c1e237e4cf787245e5e5ea33cea343664c74a943ee770bb078df26ad6eab81d1"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19662,
+    "trianglesMedian": 19662,
+    "trianglesMax": 19662,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Open scales spread outward in neat spiraling rows on this realistic pine cone, tapering from a wide base to a narrow tip. The scales are light tan with darker brown shading deep between them and pale worn edges. Works as forest floor detail, autumn and holiday decor, nature study material for classrooms, and a solid object for 3D printing.",
+   "genre": "Rocks and nature props",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
    "id": "mint:plain-cardboard-box",
    "source": "mint",
    "title": "Plain Cardboard Box",
@@ -7776,6 +8420,236 @@
    "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
   },
   {
+   "id": "mint:red-christmas-lantern",
+   "source": "mint",
+   "title": "Red Christmas Lantern",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/red-christmas-lantern",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1319100,
+   "downloads": [
+    {
+     "name": "red-christmas-lantern.glb",
+     "bytes": 1319100,
+     "sha256": "58982f74128f6767d7496ca378d53e3d2972f437d815e4f2608799a4b949d5cf"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1319100,
+   "files": [
+    {
+     "path": "red-christmas-lantern.glb",
+     "bytes": 1319100,
+     "sha256": "58982f74128f6767d7496ca378d53e3d2972f437d815e4f2608799a4b949d5cf"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19562,
+    "trianglesMedian": 19562,
+    "trianglesMax": 19562,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A square red lantern with a pyramid-shaped roof, a round hanging ring on top and a flat stepped base. The side panels are frosted translucent white and a small candle glows faintly inside. The finish is a smooth, slightly worn painted metal. Suitable as a holiday prop, porch or mantel dressing, and winter scene decoration.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
+   "id": "mint:red-christmas-stocking",
+   "source": "mint",
+   "title": "Red Christmas Stocking",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/red-christmas-stocking",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1823172,
+   "downloads": [
+    {
+     "name": "red-christmas-stocking.glb",
+     "bytes": 1823172,
+     "sha256": "229618e1ec75275608933dba5e3ab88938056691d62cc91a8dc1463ef5ab2e6a"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1823172,
+   "files": [
+    {
+     "path": "red-christmas-stocking.glb",
+     "bytes": 1823172,
+     "sha256": "229618e1ec75275608933dba5e3ab88938056691d62cc91a8dc1463ef5ab2e6a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18902,
+    "trianglesMedian": 18902,
+    "trianglesMax": 18902,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A plump red Christmas stocking with a thick white fur-like cuff, a white heel patch and a red hanging loop at the top. The shapes are rounded and stylized, with soft matte fabric shading. It suits fireplace scenes, holiday cards, festive game props and seasonal store graphics.",
+   "genre": "Seasonal and celebration props",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
+   "id": "mint:red-christmas-sweater",
+   "source": "mint",
+   "title": "Red Christmas Sweater",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/red-christmas-sweater",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 2023316,
+   "downloads": [
+    {
+     "name": "red-christmas-sweater.glb",
+     "bytes": 2023316,
+     "sha256": "0c02db25b8c92188418390f007a632d85365715c336bd6e92308acf66f881a00"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2023316,
+   "files": [
+    {
+     "path": "red-christmas-sweater.glb",
+     "bytes": 2023316,
+     "sha256": "0c02db25b8c92188418390f007a632d85365715c336bd6e92308acf66f881a00"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19650,
+    "trianglesMedian": 19650,
+    "trianglesMax": 19650,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A red knit crewneck sweater with ribbed collar, cuffs and hem, and a white Nordic-style band across the chest showing reindeer, snowflakes and zigzag borders. The wool texture looks soft and slightly fuzzy. Useful for holiday scenes, clothing display mockups, character wardrobes, and winter-themed shop or fashion renders.",
+   "genre": "Clothing, shoes and accessories",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
+  },
+  {
+   "id": "mint:red-ribbon-bow",
+   "source": "mint",
+   "title": "Red Ribbon Bow",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/red-ribbon-bow",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1200872,
+   "downloads": [
+    {
+     "name": "red-ribbon-bow.glb",
+     "bytes": 1200872,
+     "sha256": "59811086516b4f3ce1b6cc7eb0e13d99fd6e8ce9047be3ffaa1157b951a0e1ed"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1200872,
+   "files": [
+    {
+     "path": "red-ribbon-bow.glb",
+     "bytes": 1200872,
+     "sha256": "59811086516b4f3ce1b6cc7eb0e13d99fd6e8ce9047be3ffaa1157b951a0e1ed"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19622,
+    "trianglesMedian": 19622,
+    "trianglesMax": 19622,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A satin-style red ribbon bow with two wide upper loops, a small gathered knot in the middle, and two long tails hanging down with notched, V-cut ends. The surface is smooth with soft highlights and gentle folds. Suited to gift box dressing, holiday scenes, greeting card renders, and decorative props in games or AR.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
+   "id": "mint:reindeer-antlers-headband",
+   "source": "mint",
+   "title": "Reindeer Antlers Headband",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/reindeer-antlers-headband",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1510972,
+   "downloads": [
+    {
+     "name": "reindeer-antlers-headband.glb",
+     "bytes": 1510972,
+     "sha256": "a2294860bc2a02d1433c32460546f1c360432a09b50ea790d2ce15541d4a285e"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1510972,
+   "files": [
+    {
+     "path": "reindeer-antlers-headband.glb",
+     "bytes": 1510972,
+     "sha256": "a2294860bc2a02d1433c32460546f1c360432a09b50ea790d2ce15541d4a285e"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19178,
+    "trianglesMedian": 19178,
+    "trianglesMax": 19178,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A black fabric headband topped with a pair of soft, padded orange-brown antlers, each branching into three tips capped with small gold jingle bells. Two matching rounded ears sit at the base of the antlers, and faint stitching lines show along the padding. Suited to holiday character costumes, avatar accessories, festive scene dressing, and seasonal product mockups.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
    "id": "mint:rolling-tool-cart",
    "source": "mint",
    "title": "Rolling Tool Cart",
@@ -7868,6 +8742,52 @@
    "usedAs": "menu hall (blender/hall)"
   },
   {
+   "id": "mint:round-gift-box",
+   "source": "mint",
+   "title": "Round Gift Box",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/round-gift-box",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1387200,
+   "downloads": [
+    {
+     "name": "round-gift-box.glb",
+     "bytes": 1387200,
+     "sha256": "0225bb3a447a54f6a2c72f2e60a7a9e65b3ca855ad92bf5773b373cb0698e99f"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1387200,
+   "files": [
+    {
+     "path": "round-gift-box.glb",
+     "bytes": 1387200,
+     "sha256": "0225bb3a447a54f6a2c72f2e60a7a9e65b3ca855ad92bf5773b373cb0698e99f"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19286,
+    "trianglesMedian": 19286,
+    "trianglesMax": 19286,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Cylindrical gift box in glossy red with a separate lid that overhangs the base slightly. A white ribbon bow with several loops sits on top, and ribbon tails drape over the lid edge. A simple stylized holiday prop for Christmas scenes, game rewards, shop displays, or festive animation sets.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
+  },
+  {
    "id": "mint:round-parachute",
    "source": "mint",
    "title": "Round Parachute",
@@ -7925,6 +8845,282 @@
     }
    ],
    "reason": "Battle Royale drop plane / parachutes / supply drop / helicopters; check textures for markings before shipping"
+  },
+  {
+   "id": "mint:santa-claus-boots",
+   "source": "mint",
+   "title": "Santa Claus Boots",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/santa-claus-boots",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1859920,
+   "downloads": [
+    {
+     "name": "santa-claus-boots.glb",
+     "bytes": 1859920,
+     "sha256": "a9a0f2f4581ea89ca4d9a1ee30bf9cd9ca2f991eeb665303a7eb1dc89dcd980b"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1859920,
+   "files": [
+    {
+     "path": "santa-claus-boots.glb",
+     "bytes": 1859920,
+     "sha256": "a9a0f2f4581ea89ca4d9a1ee30bf9cd9ca2f991eeb665303a7eb1dc89dcd980b"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18708,
+    "trianglesMedian": 18708,
+    "trianglesMax": 18708,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Black leather boot with a thick white fur cuff at the top, two wide straps with silver square buckles, and a chunky lugged rubber sole. The leather has a glossy, slightly worn finish. Use it for Santa costume pieces, Christmas character outfits, and holiday dioramas or product visuals.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
+   "id": "mint:santa-coat",
+   "source": "mint",
+   "title": "Santa Coat",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/santa-coat",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1484920,
+   "downloads": [
+    {
+     "name": "santa-coat.glb",
+     "bytes": 1484920,
+     "sha256": "f9982e54a2f692480b7eb0ff6b8d5d5923346bac01e1dbae7f78eeea30de1450"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1484920,
+   "files": [
+    {
+     "path": "santa-coat.glb",
+     "bytes": 1484920,
+     "sha256": "f9982e54a2f692480b7eb0ff6b8d5d5923346bac01e1dbae7f78eeea30de1450"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18448,
+    "trianglesMedian": 18448,
+    "trianglesMax": 18448,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A red Santa Claus coat with thick white fur trim along the shawl collar, front opening, cuffs and hem. A black belt with a large gold square buckle sits at the waist. The soft, rounded shading gives it a plush look. Useful for holiday scenes, character dress-up, avatar outfits and seasonal product mockups.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
+   "id": "mint:santa-hat",
+   "source": "mint",
+   "title": "Santa Hat",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/santa-hat",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1583792,
+   "downloads": [
+    {
+     "name": "santa-hat.glb",
+     "bytes": 1583792,
+     "sha256": "e3a70fd670c4f00a4b3d51830c0d2a901482cb6b0c2f147b2a65d296a3d9e728"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1583792,
+   "files": [
+    {
+     "path": "santa-hat.glb",
+     "bytes": 1583792,
+     "sha256": "e3a70fd670c4f00a4b3d51830c0d2a901482cb6b0c2f147b2a65d296a3d9e728"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19494,
+    "trianglesMedian": 19494,
+    "trianglesMax": 19494,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Stylized Santa hat with a soft red body that folds over to one side and ends in a round white pom-pom. A thick, puffy white cuff wraps the base, and gentle fabric creases add a cloth-like look. Useful as a character accessory, AR holiday filter prop, or decoration for Christmas scenes and animations.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
+   "id": "mint:santa-toy-sack",
+   "source": "mint",
+   "title": "Santa Toy Sack",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/santa-toy-sack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 4203184,
+   "downloads": [
+    {
+     "name": "santa-toy-sack.glb",
+     "bytes": 4203184,
+     "sha256": "57caaab706536f7177d79c4ee5f921589c2f6e9e5ce34716022c7b549178f8a0"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 4203184,
+   "files": [
+    {
+     "path": "santa-toy-sack.glb",
+     "bytes": 4203184,
+     "sha256": "57caaab706536f7177d79c4ee5f921589c2f6e9e5ce34716022c7b549178f8a0"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19334,
+    "trianglesMedian": 19334,
+    "trianglesMax": 19334,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Tied at the neck with a rope bow, this rough burlap sack is stuffed with wrapped gifts that peek out of the top. The presents come in red, blue, and green with ribbon bows, and the sack has a woven fabric texture and a soft, bulging shape. It is ideal for Christmas scenes, holiday decorations, winter game props, and festive animations.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
+   "id": "mint:snow-shovel",
+   "source": "mint",
+   "title": "Snow Shovel",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/snow-shovel",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1222160,
+   "downloads": [
+    {
+     "name": "snow-shovel.glb",
+     "bytes": 1222160,
+     "sha256": "ab1f028b68f245df3d0c84b578df4a585cf707895da176955a0a90b47fad725f"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1222160,
+   "files": [
+    {
+     "path": "snow-shovel.glb",
+     "bytes": 1222160,
+     "sha256": "ab1f028b68f245df3d0c84b578df4a585cf707895da176955a0a90b47fad725f"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19382,
+    "trianglesMedian": 19382,
+    "trianglesMax": 19382,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Snow shovel with a wide, glossy red scoop that curves upward at the sides and carries a pale scraper edge along the bottom. A straight wooden handle runs up to a black D-shaped grip, joined to the blade by a black collar. Useful as a winter prop, scene dressing for driveways and yards, and holiday-themed game levels.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
+   "id": "mint:snow-sled",
+   "source": "mint",
+   "title": "Snow Sled",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/snow-sled",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1899912,
+   "downloads": [
+    {
+     "name": "snow-sled.glb",
+     "bytes": 1899912,
+     "sha256": "181336f3ac52c0b58738797336984c9ca4262b91449dd39eeff6755313cb5da9"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1899912,
+   "files": [
+    {
+     "path": "snow-sled.glb",
+     "bytes": 1899912,
+     "sha256": "181336f3ac52c0b58738797336984c9ca4262b91449dd39eeff6755313cb5da9"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19826,
+    "trianglesMedian": 19826,
+    "trianglesMax": 19826,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A classic wooden sled with five pale wooden slats on top, mounted on curved gray metal runners with upturned fronts. Thin steel rods brace the front, and a thick tan pull rope loops from the runners. Use it for winter scenes, holiday decoration, nostalgic game props, or cabin interiors.",
+   "genre": "Sports equipment",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
   },
   {
    "id": "mint:stacked-tire-pile",
@@ -8063,6 +9259,52 @@
    "genre": "Construction and industrial",
    "status": "integrated",
    "usedAs": "menu hall (blender/hall)"
+  },
+  {
+   "id": "mint:striped-candy-cane",
+   "source": "mint",
+   "title": "Striped Candy Cane",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/striped-candy-cane",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1227972,
+   "downloads": [
+    {
+     "name": "striped-candy-cane.glb",
+     "bytes": 1227972,
+     "sha256": "fcd47b6b55d43903477e82070ae0d84aabae96d806e6d31557af81c753543af0"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1227972,
+   "files": [
+    {
+     "path": "striped-candy-cane.glb",
+     "bytes": 1227972,
+     "sha256": "fcd47b6b55d43903477e82070ae0d84aabae96d806e6d31557af81c753543af0"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19256,
+    "trianglesMedian": 19256,
+    "trianglesMax": 19256,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A glossy candy cane with a hooked top and red and white stripes spiraling down its length. The surface is smooth and shiny, like hard sugar candy. Hang it on a Christmas tree, add it to stockings and gingerbread scenes, or use it for holiday cards, games and festive icons.",
+   "genre": "Seasonal and celebration props",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
   },
   {
    "id": "mint:survival-walkie-talkie",
@@ -8387,6 +9629,52 @@
    "reason": "shape breaks down close up"
   },
   {
+   "id": "mint:wooden-advent-calendar",
+   "source": "mint",
+   "title": "Wooden Advent Calendar",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/wooden-advent-calendar",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 2252540,
+   "downloads": [
+    {
+     "name": "wooden-advent-calendar.glb",
+     "bytes": 2252540,
+     "sha256": "84578fd09596b2051a47db10898ca0f29bc30b8da69ddcbedd839e515530e960"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2252540,
+   "files": [
+    {
+     "path": "wooden-advent-calendar.glb",
+     "bytes": 2252540,
+     "sha256": "84578fd09596b2051a47db10898ca0f29bc30b8da69ddcbedd839e515530e960"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19952,
+    "trianglesMedian": 19952,
+    "trianglesMax": 19952,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Small wooden house advent calendar with a snow-covered gable roof, a chimney, and a round cross-paned window in the front. A grid of red and green numbered doors fills the lower wall, and the base carries snow and little snowballs. Use it for Christmas interiors, countdown scenes, and seasonal shop or game decoration.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
    "id": "mint:wooden-cable-spool",
    "source": "mint",
    "title": "Wooden Cable Spool",
@@ -8479,6 +9767,52 @@
    "usedAs": "menu hall (blender/hall)"
   },
   {
+   "id": "mint:wooden-snow-sled",
+   "source": "mint",
+   "title": "Wooden Snow Sled",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/wooden-snow-sled",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1770852,
+   "downloads": [
+    {
+     "name": "wooden-snow-sled.glb",
+     "bytes": 1770852,
+     "sha256": "618f47284295234060583ed28c5d53b6688bf69427b4c0eb02afcfb79e49ed87"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1770852,
+   "files": [
+    {
+     "path": "wooden-snow-sled.glb",
+     "bytes": 1770852,
+     "sha256": "618f47284295234060583ed28c5d53b6688bf69427b4c0eb02afcfb79e49ed87"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19908,
+    "trianglesMedian": 19908,
+    "trianglesMax": 19908,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Traditional sled with dark brown wooden slats and a rounded curved backrest at one end. The seat rests on red metal runners that curl up at the front, where a tan rope is attached. Fits winter and Christmas holiday scenes, snowy outdoor environments, and seasonal decoration renders.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
+  },
+  {
    "id": "mint:wooden-workbench",
    "source": "mint",
    "title": "Wooden Workbench",
@@ -8523,6 +9857,98 @@
    "genre": "Hand and power tools",
    "status": "deferred",
    "reason": "fetched for the menu hall; another model does the same job there"
+  },
+  {
+   "id": "mint:wrapped-gift-box",
+   "source": "mint",
+   "title": "Wrapped Gift Box",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/wrapped-gift-box",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1644496,
+   "downloads": [
+    {
+     "name": "wrapped-gift-box.glb",
+     "bytes": 1644496,
+     "sha256": "2ab8c19bf2aa5098a8d9ad8df80226dce6591f4a95b7c0a90528f059e3540fa7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1644496,
+   "files": [
+    {
+     "path": "wrapped-gift-box.glb",
+     "bytes": 1644496,
+     "sha256": "2ab8c19bf2aa5098a8d9ad8df80226dce6591f4a95b7c0a90528f059e3540fa7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19462,
+    "trianglesMedian": 19462,
+    "trianglesMax": 19462,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "A cube-shaped present wrapped in smooth bright red paper, crossed by a pale gold ribbon on each side. A full looped bow of the same gold ribbon sits on top. Suitable for gift scenes under a tree, holiday advertising mockups, game loot or reward items, and birthday or Christmas animations.",
+   "genre": "Christmas and winter",
+   "status": "accepted",
+   "reason": "Christmas package: checked by eye, kept for North Pole Command and the shop"
+  },
+  {
+   "id": "mint:wrapped-red-gift-box",
+   "source": "mint",
+   "title": "Wrapped Red Gift Box",
+   "author": "Mint (mint.gg)",
+   "url": "https://mint.gg/free-3d-models/wrapped-red-gift-box",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "aiGenerated": true,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 1612024,
+   "downloads": [
+    {
+     "name": "wrapped-red-gift-box.glb",
+     "bytes": 1612024,
+     "sha256": "da52f2337bff8c0b28fa2814d7c262fc1a1963970655434aaef29f26b93856e4"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1612024,
+   "files": [
+    {
+     "path": "wrapped-red-gift-box.glb",
+     "bytes": 1612024,
+     "sha256": "da52f2337bff8c0b28fa2814d7c262fc1a1963970655434aaef29f26b93856e4"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19780,
+    "trianglesMedian": 19780,
+    "trianglesMax": 19780,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "description": "Cube-shaped present wrapped in matte red paper, crossed by a satin gold ribbon on each side. A large looped gold bow sits on top, giving it a clean stylized look with soft edges. Useful for holiday scenes, birthday and Christmas graphics, promotional mockups, game rewards and festive AR filters.",
+   "genre": "Seasonal and celebration props",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
   },
   {
    "id": "mint:yellow-hard-hat",
@@ -14220,6 +15646,122 @@
    "category": "natural light, outdoor, nature, partly cloudy, low contrast, midday, skies, pure skies",
    "status": "integrated",
    "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
+   "id": "polyhaven:fir_sapling_medium",
+   "source": "polyhaven",
+   "title": "Fir Sapling Medium",
+   "author": "Rob Tuytel, Rico Cilliers",
+   "url": "https://polyhaven.com/a/fir_sapling_medium",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-24",
+   "downloadBytes": 78056936,
+   "downloads": [
+    {
+     "name": "fir_sapling_medium_1k.gltf",
+     "bytes": 17059,
+     "sha256": "2e80cd49d716c99bdead5a42aa6441e89443044d9a0edc31b56b5dbf87fc41de"
+    },
+    {
+     "name": "textures/fir_sapling_medium_branches_nor_gl_1k.jpg",
+     "bytes": 1137533,
+     "sha256": "6a570ab53ab2249ecdfa93e7d3b9a8a2cb1a8ad391400e5a64c708914779b2c3"
+    },
+    {
+     "name": "textures/fir_sapling_medium_branches_diff_1k.jpg",
+     "bytes": 776567,
+     "sha256": "a5d25150ba1bee10008c039f98aa3c73b4477a404d6715c511ca9b5b0f4a9077"
+    },
+    {
+     "name": "textures/fir_sapling_medium_branches_arm_1k.jpg",
+     "bytes": 789264,
+     "sha256": "95d4e9e62cd309fbc38a175e2306379c76c062425b09c0fb72c5b7356a719123"
+    },
+    {
+     "name": "textures/fir_sapling_medium_twigs_nor_gl_1k.jpg",
+     "bytes": 472604,
+     "sha256": "d470dc39b1d02bbeba06feb0ad818680ef3c24623b4db597270301a5fb8c9369"
+    },
+    {
+     "name": "textures/fir_sapling_medium_twigs_diff_1k.jpg",
+     "bytes": 297200,
+     "sha256": "db1113d37d68d960b84eb14ce67a4022d02bf10d6f0c078d689063f6296eaa1d"
+    },
+    {
+     "name": "textures/fir_sapling_medium_twigs_arm_1k.jpg",
+     "bytes": 407309,
+     "sha256": "d66c81fc073ee7ea97a76b6da2399769f16944e50ef0e007f09c95619f597c79"
+    },
+    {
+     "name": "fir_sapling_medium.bin",
+     "bytes": 74159400,
+     "sha256": "e3f3fabcaa1bacfc8b1feca5e6500b13c63a0e45cd812e663d01d31b042d73b1"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 6
+   },
+   "unpackedBytes": 78056936,
+   "files": [
+    {
+     "path": "fir_sapling_medium_1k.gltf",
+     "bytes": 17059,
+     "sha256": "2e80cd49d716c99bdead5a42aa6441e89443044d9a0edc31b56b5dbf87fc41de"
+    },
+    {
+     "path": "textures/fir_sapling_medium_branches_arm_1k.jpg",
+     "bytes": 789264,
+     "sha256": "95d4e9e62cd309fbc38a175e2306379c76c062425b09c0fb72c5b7356a719123"
+    },
+    {
+     "path": "textures/fir_sapling_medium_branches_diff_1k.jpg",
+     "bytes": 776567,
+     "sha256": "a5d25150ba1bee10008c039f98aa3c73b4477a404d6715c511ca9b5b0f4a9077"
+    },
+    {
+     "path": "textures/fir_sapling_medium_branches_nor_gl_1k.jpg",
+     "bytes": 1137533,
+     "sha256": "6a570ab53ab2249ecdfa93e7d3b9a8a2cb1a8ad391400e5a64c708914779b2c3"
+    },
+    {
+     "path": "textures/fir_sapling_medium_twigs_arm_1k.jpg",
+     "bytes": 407309,
+     "sha256": "d66c81fc073ee7ea97a76b6da2399769f16944e50ef0e007f09c95619f597c79"
+    },
+    {
+     "path": "textures/fir_sapling_medium_twigs_diff_1k.jpg",
+     "bytes": 297200,
+     "sha256": "db1113d37d68d960b84eb14ce67a4022d02bf10d6f0c078d689063f6296eaa1d"
+    },
+    {
+     "path": "textures/fir_sapling_medium_twigs_nor_gl_1k.jpg",
+     "bytes": 472604,
+     "sha256": "d470dc39b1d02bbeba06feb0ad818680ef3c24623b4db597270301a5fb8c9369"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1533513,
+    "trianglesMedian": 1533513,
+    "trianglesMax": 1533513,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    26091.576099395752,
+    5434.919834136963,
+    9163.89086842537
+   ],
+   "category": "plants, nature, trees, collection: pine_forest",
+   "status": "accepted",
+   "reason": "Christmas hall: placed in blender/hall/festive.py"
   },
   {
    "id": "polyhaven:floor_tiles_06",
@@ -20175,5 +21717,5 @@
    "reason": "CC0 (Readme). Downloaded and checked; the bindings screen uses text key labels for now. Brand logo and PlayStation-shape images are not to be used."
   }
  ],
- "updated": "2026-12-23"
+ "updated": "2026-12-24"
 }

@@ -272,6 +272,29 @@ def kelvin(k):
     return c if k == WHITE else c / kelvin(WHITE)
 
 
+def bulbs(lamps, gain=1.):
+    """Little lamps on cables and in the tree: balls that shine, one mesh for each colour, size and strength."""
+    ball = ([(0, 0, 1)] + [(math.cos(math.tau * k / 6) * .87, math.sin(math.tau * k / 6) * .87, z) for z in (.5, -.5) for k in range(6)] + [(0, 0, -1)],
+            [(0, 1 + k, 1 + (k + 1) % 6) for k in range(6)] + [(1 + k, 7 + k, 7 + (k + 1) % 6, 1 + (k + 1) % 6) for k in range(6)] + [(13, 7 + (k + 1) % 6, 7 + k) for k in range(6)])
+    kinds = {}
+    for l in lamps:
+        kinds.setdefault((tuple(l['colour']), l['size'], l['watt']), []).append(l['at'])
+    for i, ((colour, r, watt), at) in enumerate(kinds.items()):
+        N = Nodes(f'bulb{i}')
+        e = N.n('Emission')
+        e.inputs[0].default_value = (*colour, 1)
+        # watts over the whole ball: a lamp's surface sends out pi times its brightness
+        e.inputs[1].default_value = watt * gain / (4 * math.pi * r * r * math.pi)
+        N.t.links.new(e.outputs[0], N.out.inputs[0])
+        v = np.asarray(ball[0], float)
+        q = P(np.asarray(at, float))
+        co = (q[:, None] + v[None] * r).reshape(-1, 3)
+        me = bpy.data.meshes.new(f'bulb{i}')
+        me.from_pydata(co.tolist(), [], [tuple(j + k * len(v) for j in f) for k in range(len(at)) for f in ball[1]])
+        me.materials.append(N.m)
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new(f'bulb{i}', me))
+
+
 def lights(lamps, layers=(0, 1), gain=1.):
     out = []
     for i, L in enumerate(lamps):
