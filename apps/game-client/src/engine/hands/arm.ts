@@ -33,6 +33,13 @@ export class Arm {
   get meshes(): Mesh[] {
     return this.shown.map((s) => s.mesh);
   }
+  /** Hand and forearm with their joints; the second is what one sees of the arm: a sleeve, or its skin. */
+  get skins(): readonly { mesh: Mesh; skeleton: Skeleton }[] {
+    return this.shown;
+  }
+  get outside(): { mesh: Mesh; skeleton: Skeleton } {
+    return this.shown[1]!;
+  }
 
   /** Puts on somebody's hand and sleeve; `each` is told about every new mesh. */
   wear(w: Worn, each: (m: Mesh) => void): void {

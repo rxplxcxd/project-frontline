@@ -2,30 +2,51 @@ import {
   Color3, Constants, Mesh, Quaternion, StandardMaterial, TransformNode, Vector3, VertexBuffer, VertexData, type Scene,
 } from './babylon';
 import { smokeRadius, stepProjectile, type CollisionWorld, type Drop, type GearId, type Projectile, type Smoke, type ThrowId, type Vec3 } from '@frontline/game-core';
-import type { BakedPart } from './assets';
+import type { BakedPart, ItemTemplate } from './assets';
 import type { Blasts } from './blasts';
 import { CELL, type Puff, type PuffSystem } from './puffs';
 import type { QualityProfile } from './quality';
 
-/** Model of each item (props/gear.glb, blender/generators/gear.py). */
+/** Model of each item (weapons/items.glb and bags.glb, blender/generators/items.py and bags.py). */
 export const GEAR_MODEL: Record<GearId, string> = {
   frag: 'g_frag', smoke: 'g_smoke', flash: 'g_flash', bandage: 'm_bandage', firstaid: 'm_firstaid', medkit: 'm_medkit', drink: 'm_drink', pills: 'm_pills', plate: 'plate', ammo: 'ammo',
 };
 
-/** How an item lies on a dropped pouch: offset, turn, tilt. */
-const LAY: Record<GearId, [number, number, number, number, number]> = {
-  frag: [0.03, 0.17, -0.02, 0.7, 1.45], smoke: [0, 0.165, 0, 0.6, 1.57], flash: [0, 0.16, 0, 0.6, 1.57], bandage: [0, 0.145, 0, 0.5, 0], firstaid: [0.02, 0.21, 0, 0.35, 1.5],
-  medkit: [0.02, 0.215, 0, 0.3, 1.5], drink: [0, 0.175, 0, 0.8, 1.57], pills: [0, 0.145, 0, 0.3, 0], plate: [0, 0.185, 0, 0.4, 1.5], ammo: [0, 0.15, 0, 0.6, 0],
+/** The top of a dropped pouch (m), and how an item lies on it: half its thickness, turn, tilt, size. */
+const TOP = 0.073;
+const LAY: Record<GearId, [half: number, turn: number, tilt: number, size: number]> = {
+  frag: [0.036, 0.7, 1.45, 1.25], smoke: [0.03, 0.6, 1.57, 1.25], flash: [0.024, 0.6, 1.57, 1.25], bandage: [0.0225, 0.5, 1.57, 1.4], firstaid: [0.056, 0.35, 1.5, 0.82],
+  medkit: [0.024, 0.3, 0, 0.82], drink: [0.029, 0.8, 1.57, 1.25], pills: [0.033, 0.3, 0, 1.35], plate: [0.016, 0.4, 1.53, 0.82], ammo: [0.045, 0.6, 1.57, 0.9],
 };
+/** What the rules take a grenade for is a ball; how thick it really is where it lies (m). */
+const BALL = 0.05, THICK: Record<ThrowId, number> = { frag: 0.033, smoke: 0.029, flash: 0.023 };
+/** So long a grenade needs from where the hand let go of it onto its real path (s). */
+const JOIN = 0.25;
+
+/** The hand that throws a grenade: whether it still has it, for how long at most (s), and where it was seen in it last. */
+export interface Release {
+  has: () => boolean;
+  wait: number;
+  from: Vector3;
+}
 
 interface Flying {
   p: Projectile;
   node: TransformNode;
   parts: Mesh[];
   acc: number;
+  /** Where it was one step of the rules earlier: pictures come between the steps. */
+  was: Vec3;
   spin: Vector3;
   trail: number;
   dead: boolean;
+  /** Still in the hand that throws it, and how far beside its path it was when that let go. */
+  hand: Release | null;
+  beside: Vector3;
+  since: number;
+  /** How far it has turned over onto its side, and what is left to turn. */
+  low: number;
+  over: Quaternion | null;
 }
 
 interface Cloud {
@@ -63,7 +84,7 @@ export class GearFx {
   private readonly ARC = 48;
   sound: GearSound = () => {};
 
-  constructor(private scene: Scene, private props: Map<string, BakedPart[]>, private q: QualityProfile, private world: CollisionWorld, private puffs: PuffSystem, private blasts: Blasts, private lightAt: (p: Vector3) => Color3) {
+  constructor(private scene: Scene, private props: Map<string, BakedPart[]>, private items: Map<string, ItemTemplate>, private q: QualityProfile, private world: CollisionWorld, private puffs: PuffSystem, private blasts: Blasts, private lightAt: (p: Vector3) => Color3) {
     // aiming arc: a ribbon that always faces the camera, with dashes that run along it
     const n = this.ARC;
     this.arc = new Mesh('throwArc', scene);
@@ -96,8 +117,8 @@ export class GearFx {
     this.clear();
   }
 
-  private model(name: string, parent: TransformNode): Mesh[] {
-    return (this.props.get(name) ?? []).map((p) => {
+  private model(name: string, parent: TransformNode, parts = this.props.get(name) ?? []): Mesh[] {
+    return parts.map((p) => {
       const c = p.mesh.clone(`gear_${name}`, parent, true) as Mesh;
       c.position.setAll(0);
       c.isPickable = false;
@@ -113,15 +134,17 @@ export class GearFx {
   }
 
   // ------------------------------------------------------------ grenades
-  throw(pid: number, kind: ThrowId, by: string, o: Vec3, v: Vec3, fuse: number): void {
+  throw(pid: number, kind: ThrowId, by: string, o: Vec3, v: Vec3, fuse: number, hand: Release | null = null): void {
     if (this.flying.has(pid)) return;
     const node = new TransformNode('nade', this.scene);
     node.position.set(o.x, o.y, o.z);
     node.rotationQuaternion = Quaternion.RotationYawPitchRoll(Math.random() * 6, 0.4, 0);
-    const parts = this.model(GEAR_MODEL[kind], node);
+    // pin and lever stay behind
+    const parts = this.model(GEAR_MODEL[kind], node, this.items.get(GEAR_MODEL[kind])?.parts.get('body'));
+    if (hand) node.setEnabled(false);
     const sp = Math.hypot(v.x, v.y, v.z);
     this.flying.set(pid, {
-      p: { pid, kind, by, pos: { ...o }, vel: { ...v }, fuse, rest: false }, node, parts, acc: 0, trail: 0, dead: false,
+      p: { pid, kind, by, pos: { ...o }, vel: { ...v }, fuse, rest: false }, node, parts, acc: 0, was: { ...o }, trail: 0, dead: false, hand, beside: new Vector3(), since: 0, low: 0, over: null,
       spin: new Vector3(v.z, 0, -v.x).normalize().scaleInPlace(Math.min(14, sp * 0.8)).add(new Vector3(0, (Math.random() - 0.5) * 4, 0)),
     });
   }
@@ -154,6 +177,7 @@ export class GearFx {
         f.acc = Math.min(0.25, f.acc + dt);
         while (f.acc >= STEP) {
           f.acc -= STEP;
+          Object.assign(f.was, f.p.pos);
           const hit = stepProjectile(this.world, f.p, STEP);
           if (hit > 0.8) {
             f.spin.scaleInPlace(0.55);
@@ -162,13 +186,32 @@ export class GearFx {
         }
         const w = f.spin.length();
         if (w > 0.01) f.node.rotationQuaternion = Quaternion.RotationAxis(f.spin.scale(1 / w), w * dt).multiply(f.node.rotationQuaternion!);
+        if (f.p.rest) Object.assign(f.was, f.p.pos);
       } else if (f.spin.lengthSquared() > 0) {
-        // it lies down: the long axis ends up level
+        // it lies down: the shortest way until its long axis is level
         f.spin.setAll(0);
-        const e = f.node.rotationQuaternion!.toEulerAngles();
-        f.node.rotationQuaternion = Quaternion.RotationYawPitchRoll(e.y, 0, Math.PI / 2);
+        const up = Vector3.Up().rotateByQuaternionToRef(f.node.rotationQuaternion!, new Vector3()), flat = new Vector3(up.x, 0, up.z);
+        if (flat.lengthSquared() < 1e-4) flat.set(1, 0, 0);
+        f.over = Quaternion.FromUnitVectorsToRef(up.normalize(), flat.normalize(), new Quaternion()).multiply(f.node.rotationQuaternion!);
       }
-      f.node.position.set(f.p.pos.x, f.p.pos.y, f.p.pos.z);
+      if (f.over && f.low < 1) {
+        const k = Math.min(1, dt / 0.12 / (1 - f.low));
+        f.low = Math.min(1, f.low + dt / 0.12);
+        Quaternion.SlerpToRef(f.node.rotationQuaternion!, f.over, k, f.node.rotationQuaternion!);
+      }
+      const k = f.p.rest ? 1 : f.acc / STEP, a = f.was, b = f.p.pos;
+      f.node.position.set(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k - f.low * (BALL - THICK[f.p.kind]), a.z + (b.z - a.z) * k);
+      if (f.hand && ((f.hand.wait -= dt) <= 0 || !f.hand.has())) {
+        f.hand.from.subtractToRef(f.node.position, f.beside);
+        f.hand = null;
+        f.node.setEnabled(true);
+      }
+      if (f.hand) continue;
+      if (f.beside.lengthSquared() > 0) {
+        const k = 1 - Math.min(1, (f.since += dt) / JOIN);
+        f.node.position.addInPlace(f.beside.scale(k * k * (3 - 2 * k)));
+        if (k <= 0) f.beside.setAll(0);
+      }
       if (f.p.kind === 'smoke' && !f.dead) {
         f.trail -= dt;
         if (f.trail <= 0) {
@@ -255,12 +298,11 @@ export class GearFx {
         const node = new TransformNode('pouch', this.scene);
         node.rotation.y = d.did * 2.4;
         const parts = this.model('pouch', node);
-        const [x, y, z, ry, rx] = LAY[d.item];
+        const [half, turn, tilt, k] = LAY[d.item];
         const top = new TransformNode('pouchItem', this.scene);
         top.parent = node;
-        top.position.set(x, y, z);
-        top.rotation.set(rx, ry, 0);
-        const k = d.item === 'medkit' || d.item === 'firstaid' || d.item === 'plate' ? 0.82 : 1.25;
+        top.position.y = TOP + half * k;
+        top.rotation.set(tilt, turn, 0);
         top.scaling.setAll(k);
         parts.push(...this.model(GEAR_MODEL[d.item], top));
         const to = new Vector3(d.pos.x, d.pos.y, d.pos.z);

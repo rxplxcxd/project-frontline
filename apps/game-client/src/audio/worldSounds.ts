@@ -157,13 +157,14 @@ export class WorldSounds {
     if (loud > HUSH) this.wishes.push({ ...o, clip, at: { x: at.x, y: at.y, z: at.z }, loud, far: d, group });
   }
 
-  /** A sound of one's own body. */
-  inner(clip: string, vol: number, rate = 1): void {
+  /** A sound of one's own body or hands; false if there is no recording of it (yet). */
+  inner(clip: string, vol: number, rate = 1): boolean {
     const list = CLIPS[clip];
-    if (!this.bank || !list) return;
+    if (!this.bank || !list) return false;
     const [from, dur] = list[Math.floor(Math.random() * list.length)]!;
     this.played.set(clip, (this.played.get(clip) ?? 0) + 1);
     this.o.flat(this.bank, vol, rate, from + this.skew, dur);
+    return true;
   }
 
   /** A bullet strikes. `flat` 0..1: how flat it came in (1 = along the surface). */

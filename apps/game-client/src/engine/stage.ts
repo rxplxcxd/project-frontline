@@ -3,7 +3,7 @@ import { buildCollision, getMap, type CollisionWorld, type Destruction, type Map
 import type { Loading } from '../core/loading';
 import { Pace } from '../core/pace';
 import type { Settings } from '../core/store';
-import { loadTemplates, type Templates } from './assets';
+import { loadTemplates, tintCopies, type Templates } from './assets';
 import { Atmosphere } from './atmosphere';
 import { CharacterFactory, CharacterRig } from './characters';
 import { ContactShade } from './contactShade';
@@ -189,7 +189,7 @@ export class Stage {
       this.debris = new Debris(scene, this.world, q.particles < 8 ? 36 : 90, (vis) => this.mats.get(vis));
       this.sparks = new Sparks(scene, this.world, q.particles < 8 ? 70 : q.particles < 12 ? 140 : 220);
       this.blasts = new Blasts(scene, this.fx, q, this.world, this.puffs, this.debris, this.sparks);
-      this.gearFx = new GearFx(scene, this.tpl.props, q, this.world, this.puffs, this.blasts, (p) => this.sampleLight(p));
+      this.gearFx = new GearFx(scene, this.tpl.props, this.tpl.items, q, this.world, this.puffs, this.blasts, (p) => this.sampleLight(p));
       this.objectives = new ObjectiveVisuals(scene, this.tpl.props.get('dogtag'), this.tpl.props.get('beacon'));
     } else for (const x of [this.effects, this.litter, this.debris, this.sparks, this.blasts, this.gearFx]) x.setWorld(this.world);
     if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
@@ -324,7 +324,7 @@ export class Stage {
       r.setVisible(false);
       return r;
     });
-    const copied = [this.effects, this.litter, this.blasts, this.objectives, this.factory].flatMap((x) => x.sources), sun = this.atmosphere;
+    const copied = [...[this.effects, this.litter, this.blasts, this.objectives, this.factory].flatMap((x) => x.sources), ...this.viewmodel.gear.loose.map((p) => tintCopies(p.mesh))], sun = this.atmosphere;
     // every one is asked every time: asking is what sets a shader going
     const waiting = () => copied.filter((m) => !m.isReady(true, true)).length + this.factory.sources.filter((m) => !sun.castReady(m, true)).length + this.doubles.filter((r) => !sun.castReady(r.caster, false)).length > 0;
     waiting();

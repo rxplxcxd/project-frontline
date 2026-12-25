@@ -45,7 +45,7 @@ and what depends on what stands in [ROADMAP.md](ROADMAP.md); maps in [MAP_PRODUC
 |---|---|---|---|---|
 | CG1 | Everything so far secured, nothing thrown away, a point to come back to | **Verified** | version 0.12.0 and the Christmas work (models with checked hashes, scripts, pictures, notes) are commits on `main` | – |
 | CG2 | Tasks sorted by what a complete game needs, P0 to P3, dependencies, running work marked, nothing dropped | **Verified** | ROADMAP.md with the table "Where the earlier stages went" | – |
-| CG3 | Weapons with characters of their own, convincing handling | **In progress** | rows C1 to C5; real hands and a heavy blow (0.15.0); six ways to load (0.16.0) | things one uses, one's own body: K6, K7 |
+| CG3 | Weapons with characters of their own, convincing handling | **In progress** | rows C1 to C5; real hands and a heavy blow (0.15.0); six ways to load (0.16.0); plate, bandage, medicine, grenades (0.17.0) | one's own body: K7 |
 | CG4 | Bots: cover, flanks, working together, believable | **In progress** | five difficulties, gear, navigation | K10 |
 | CG5 | Hits, damage and rules one can rely on | **In progress** | tests of zones, sights, lag compensation | K9: every weapon against its numbers |
 | CG6 | Classic multiplayer with working matches | **In progress** | five modes, authoritative server, 24 checks | hosted server (V22), K16, V28 |
@@ -116,10 +116,10 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
 | A1 | Reloads: hand reaches, grips a real magazine, seats it in the real well, lets go; own for every weapon, tactical and empty differ | **Verified** | thirteen movements for six weapons: out of the well, into the pouch, a new one from the belt, home; empty ones fall and the bolt is worked; shells one by one in the fingers; nothing jumps, no hand goes through the weapon, the magazine slides in its real well, the rounds count when it is in; the same at 30, 60 and 120 pictures a second (0.16.0), `reload.test.ts`, `reload-motion.test.ts`, `reload-ways.test.ts`, `hands.test.ts`, `loading.test.ts`, pictures from the running game | recorded sounds of each weapon (K11) |
-| A2 | Melee strike with the weapon that looks and feels heavy | **In progress** | drawn back beside the shoulder, the butt comes across, follows through; a pistol is whipped with one hand (0.15.0); pictures of all six weapons | jolt and sound at the moment it lands (K6) |
-| A3 | Armour plate: reach, grab a real plate, bring it to the carrier, insert | **In progress** | both hands hold the real plate (0.15.0) | reaching for it, pushing it in (K6) |
-| A4 | Bandage wound around the arm in step with the healing; own handling for every medicine | **In progress** | a grip of its own for every thing, the roll goes round the forearm, pills are poured (0.15.0) | bandage that grows on the arm, own movements (K6) |
-| A5 | First and third person, transitions, interruption, in step online | **In progress** | third-person clips, two-hand grip | upper body actions for others to see |
+| A2 | Melee strike with the weapon that looks and feels heavy | **Verified** | drawn back beside the shoulder, the butt comes across, follows through; a pistol is whipped with one hand (0.15.0); pictures of all six weapons; jolt and sound in the moment it lands (0.17.0) | – |
+| A3 | Armour plate: reach, grab a real plate, bring it to the carrier, insert | **Verified** | the pocket of the vest is opened, a real plate comes from the belt, is set to it, pushed in, the flap closed; no hand in the plate, none away from it (0.17.0): `gear-motion*.test.ts`, `npm run test:handling` part `items`, pictures of the running game | – |
+| A4 | Bandage wound around the arm in step with the healing; own handling for every medicine | **Verified** | cloth that grows on the real shape of the arm while the roll goes round it, torn and pressed down; five medicines, five movements; health comes in the picture in which the hands are done, at 30, 60 and 120 pictures a second (0.17.0): tests as A3 | – |
+| A5 | First and third person, transitions, interruption, in step online | **In progress** | third-person clips, two-hand grip | upper body actions for others to see (K8) |
 
 ### Stage E: sound
 | # | Requirement | Status | Evidence | Open |
@@ -414,7 +414,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | X2 | Beautiful graphics (lighting, sky, water, post) | 🟡 | storm/dawn/clear variants, water, bloom/SSAO on high profiles | island buildings and props flat | screenshots | P2 |
 | X3 | Environmental storytelling | 🟡 | named zones, decals, ship/yard dressing | island POIs need clutter and story props | screenshots | P2 |
 | X4 | Gameplay innovation | 🟡 | Second Wind, scenario director, medals | — | — | P3 |
-| X5 | Weapon and combat polish | 🟡 | recoil springs, hit markers, tracers, casings, flash and smoke, impacts per material, new weapon models, hands, blow, loading, cases and magazines on the ground | throwing, healing, plates (K6) | `test:weaponfx`, `test:tracers` | P2 |
+| X5 | Weapon and combat polish | 🟡 | recoil springs, hit markers, tracers, casings, flash and smoke, impacts per material, new weapon models, hands, blow, loading, cases and magazines on the ground | one's own body in motion (K7) | `test:weaponfx`, `test:tracers`, `test:handling` | P2 |
 | X6 | Character presentation | 🟡 | operator screen, faction gear | — | — | P2 |
 | X7 | Audio and immersion | 🟡 | see section 9 | — | — | P4 |
 | X8 | Menus and presentation | ✅ | the menu hall, results (stage M) | — | `test:menu`, `test:results`, `test:browser`, `test:brand` | P2 |

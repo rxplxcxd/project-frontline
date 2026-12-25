@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ATTACHMENTS, WEAPONS, applyAttachments, type Loadout } from '../../packages/game-core/src/index.js';
-import { loadParts, WEAPON_FILES, type Templates } from '../../apps/game-client/src/engine/assets';
+import { ITEM_FILES, loadParts, WEAPON_FILES, type Templates } from '../../apps/game-client/src/engine/assets';
 import { Color3, Vector3, VertexBuffer, type Mesh, type Scene } from '../../apps/game-client/src/engine/babylon';
 import { flashFor, type MuzzleDevice } from '../../apps/game-client/src/engine/muzzleFx';
 import { Wardrobe } from '../../apps/game-client/src/engine/hands/wear';
@@ -32,7 +32,7 @@ let scene: Scene, tpl: Templates, vm: Viewmodel, resize: (w: number, h: number) 
 beforeAll(async () => {
   const h = await headlessScene(1280, 720);
   ({ scene, resize } = h);
-  tpl = await loadParts(scene, PUBLIC, WEAPON_FILES);
+  tpl = await loadParts(scene, PUBLIC, [...WEAPON_FILES, ...ITEM_FILES]);
   vm = new Viewmodel(scene, h.camera, tpl);
   // the thickest hands there are
   const wardrobe = new Wardrobe(scene, PUBLIC, true);

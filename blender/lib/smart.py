@@ -117,7 +117,7 @@ class Set:
 
     # ------------------------------------------------------------------ finishes
     def finish(self, key, colour, rough, metal=0.0, bare=None, bare_rough=0.3, wear=0.5, dirt=0.6, dust=0.12,
-               grain=0.05, bump=0.25, edge=0.0016, scratch=0.5, along=None, marks=(), ao=0.03, fine=1.0, stipple=None, figure=None):
+               grain=0.05, bump=0.25, edge=0.0016, scratch=0.5, along=None, marks=(), ao=0.03, fine=1.0, stipple=None, figure=None, weave=None):
         """
         colour/bare: hex; `bare` is what shows where the coating is gone (None: the same stuff, only lighter).
         along: how scratches run (small number = long in that direction); without it lengthwise. marks: see _mark(); `engrave` (m) cuts one into the
@@ -126,6 +126,8 @@ class Set:
         stipple: a surface made to be held: (cells per metre, height in m[, dict(check=True, box=((x, y, z), (x, y, z)))]); check:
         crossing grooves instead of dots; box: only in there.
         figure: (hex, stretch, scale, amount), a second colour that runs through it, as in wood.
+        weave: threads out of a photographed cloth: dict(tone=…, height=…, size=m, much=0..1, deep=m); both are grey pictures of the same piece
+        (see `threads`), laid on from the nearest of the three sides.
         """
         m = bpy.data.materials.new(f"fin_{key}")
         m.use_nodes = True
@@ -171,21 +173,29 @@ class Set:
             pores = g.noise(at, scale * 9, 2, 0.5, stretch=stretch)
             col = g.mix(g.mul(g.ramp(wave, 0.36, 0.66), amount), col, fl.hex_rgb(hue))
             col = g.mix(g.mul(g.ramp(pores, 0.60, 0.70), amount * 0.7), col, tuple(c * 0.35 for c in base))
+        if weave:
+            tone = self._cloth(g, at, nrm, weave["tone"], weave["size"])
+            k = g.node("ShaderNodeVectorMath", operation="SCALE")
+            g.link(col, k.inputs[0])
+            g.put(k.inputs["Scale"], g.lerp(tone, 1 - weave.get("much", 0.5), 1 + weave.get("much", 0.5)))
+            col = k.outputs[0]
         rgh, met = g.lerp(n1, rough - 0.07, rough + 0.09), metal
         cuts = []
         for mk in marks:
-            whole = self._mark(g, at, mk)
+            whole, art = self._mark(g, at, mk)
             if mk.get("engrave"):
                 cuts.append((whole, mk["engrave"]))
-            k = g.mul(whole, g.ramp(g.lerp(n1, 0.35, 1.0), 0.42, 0.55), mk.get("strength", 1.0))
-            col = g.mix(k, col, fl.hex_rgb(mk["colour"]))
-            rgh = g.math("MULTIPLY_ADD", k, 0.08, rgh)
+            k = g.mul(whole, g.ramp(g.lerp(n1, 0.35, 1.0), 0.42, 0.55) if not art else 1.0, mk.get("strength", 1.0))
+            col = g.mix(k, col, art or fl.hex_rgb(mk["colour"]))
+            rgh = g.lerp(k, rgh, mk["rough"]) if "rough" in mk else g.math("MULTIPLY_ADD", k, 0.08, rgh)
+            if art:
+                met = g.lerp(k, met, mk.get("metal", 0.0))
         under = fl.hex_rgb(bare) if bare else tuple(min(1, c * 1.9 + 0.012) for c in base)
         worn = g.math("MAXIMUM", gone, scr)
         col = g.mix(worn, col, under)
         if bare:
             rgh = g.lerp(worn, rgh, bare_rough)
-            met = g.lerp(worn, metal, 1.0)
+            met = g.lerp(worn, met, 1.0)
         col = g.mix(grime, col, DIRT)
         col = g.mix(lay, col, DUST)
         soil = g.math("ADD", grime, lay, clamp=True)
@@ -206,6 +216,12 @@ class Set:
         bp.inputs["Distance"].default_value = 0.0004
         g.put(bp.inputs["Height"], g.math("SUBTRACT", g.add(n2, g.mul(n1, 0.6)), g.mul(worn, 0.8)))
         last = bev.outputs[0]
+        if weave:
+            b2 = g.node("ShaderNodeBump")
+            b2.inputs["Strength"].default_value, b2.inputs["Distance"].default_value = 1.0, weave.get("deep", 0.0003)
+            g.link(self._cloth(g, at, nrm, weave["height"], weave["size"]), b2.inputs["Height"])
+            g.link(last, b2.inputs["Normal"])
+            last = b2.outputs[0]
         for k, deep in cuts:
             b2 = g.node("ShaderNodeBump", invert=True)
             b2.inputs["Strength"].default_value, b2.inputs["Distance"].default_value = 1.0, deep
@@ -240,6 +256,52 @@ class Set:
         self.fins[m.name] = dict(g=g, albedo=ea.outputs[0], orm=eo.outputs[0], normal=bs.outputs[0], img=img)
         return m
 
+    def picture(self, key, colour, orm, normal, uv="src", ao=0.03, dirt=0.4):
+        """
+        The pictures a model came with, as a finish: so somebody else's model goes onto the same sheet as our own. `uv` is the name of the
+        layer they were painted for; it has to be there still when it is baked. orm: green rough, blue metal.
+        """
+        m = bpy.data.materials.new(f"fin_{key}")
+        m.use_nodes = True
+        g = Graph(m)
+        at = g.node("ShaderNodeUVMap", uv_map=uv).outputs[0]
+
+        def look(path, space):
+            x = g.node("ShaderNodeTexImage")
+            x.image = bpy.data.images.load(path, check_existing=True)
+            x.image.colorspace_settings.name = space
+            g.link(at, x.inputs["Vector"])
+            return x.outputs[0]
+        occ = g.node("ShaderNodeAmbientOcclusion", samples=16, only_local=False)
+        occ.inputs["Distance"].default_value = ao
+        open_ = occ.outputs["AO"]
+        ea, eo = g.node("ShaderNodeEmission"), g.node("ShaderNodeEmission")
+        g.link(g.mix(g.mul(g.math("SUBTRACT", 1.0, g.ramp(open_, 0.35, 0.95)), dirt), look(colour, "sRGB"), DIRT), ea.inputs["Color"])
+        sep, orm_ = g.node("ShaderNodeSeparateColor"), g.node("ShaderNodeCombineColor")
+        g.link(look(orm, "Non-Color"), sep.inputs[0])
+        g.put(orm_.inputs[0], g.lerp(open_, 0.35, 1.0))
+        g.link(sep.outputs[1], orm_.inputs[1])
+        g.link(sep.outputs[2], orm_.inputs[2])
+        g.link(orm_.outputs[0], eo.inputs["Color"])
+        nm, bs = g.node("ShaderNodeNormalMap", uv_map=uv), g.node("ShaderNodeBsdfDiffuse")
+        g.link(look(normal, "Non-Color"), nm.inputs["Color"])
+        g.link(nm.outputs[0], bs.inputs["Normal"])
+        img = g.node("ShaderNodeTexImage")
+        g.n.active = img
+        self.fins[m.name] = dict(g=g, albedo=ea.outputs[0], orm=eo.outputs[0], normal=bs.outputs[0], img=img)
+        return m
+
+    @staticmethod
+    def _cloth(g, at, nrm, path, size):
+        x = g.node("ShaderNodeTexImage", projection="BOX", projection_blend=0.15)
+        x.image = bpy.data.images.load(path, check_existing=True)
+        x.image.colorspace_settings.name = "Non-Color"
+        mp = g.node("ShaderNodeMapping")
+        g.link(at, mp.inputs["Vector"])
+        mp.inputs["Scale"].default_value = (1 / size,) * 3
+        g.link(mp.outputs[0], x.inputs["Vector"])
+        return x.outputs[0]
+
     @staticmethod
     def _mark(g, at, mk):
         """
@@ -247,6 +309,10 @@ class Set:
         `image`: grey picture, white = paint; `at`: centre (y, angle in degrees from +z towards +x, or z); `size`: (length, height) in metres.
         `origin`: where the model stands while it is baked with others (the marking stays within 25 cm of it).
         Read from outside, y runs to the right on the +x side: flip = 1 there, -1 on the other.
+        `face`: for things made upright in the game's own coordinates (x right, y up, z away from whoever holds them): 'near', 'far' and 'top' are flat
+        sides, their centre `at` = (x, y), for the top (x, z); 'round' goes about the upright axis, `at` = (degrees from the near side to the right, y).
+        `art`: a picture in its own colours, its alpha says where it covers.
+        Returns where it is (0..1) and, for art, its colours.
         """
         near = 1.0
         if "origin" in mk:
@@ -262,8 +328,23 @@ class Set:
         w, h = mk["size"]
         cy, ca = mk["at"]
         flip = mk.get("flip", 1)
-        u = g.math("ADD", g.mul(g.math("SUBTRACT", y, cy), flip / w), 0.5)
-        if "round" in mk:
+        face = mk.get("face")
+        if face:
+            # Blender's x is the game's left, its y points at whoever looks
+            gx, away, up = g.math("MULTIPLY", x, -1.0), g.math("MULTIPLY", y, -1.0), z
+            ok = 1.0
+            if face == "round":
+                a = g.math("SUBTRACT", g.math("ARCTAN2", gx, y), math.radians(cy))
+                u, v = g.math("ADD", g.mul(g.math("WRAP", a, math.pi, -math.pi), mk["round"] / w), 0.5), g.math("ADD", g.mul(g.math("SUBTRACT", up, ca), 1 / h), 0.5)
+            else:
+                v = g.math("ADD", g.mul(g.math("SUBTRACT", away if face == "top" else up, ca), 1 / h), 0.5)
+                u = g.math("ADD", g.mul(g.math("SUBTRACT", gx, cy), (-1 if face == "far" else 1) / w), 0.5)
+                ok = g.math("GREATER_THAN", {"near": y, "far": away, "top": up}[face], mk.get("beyond", 0.0))
+        else:
+            u = g.math("ADD", g.mul(g.math("SUBTRACT", y, cy), flip / w), 0.5)
+        if face:
+            pass
+        elif "round" in mk:
             ox, oz = mk.get("axis", (0, 0))
             a = g.math("ARCTAN2", g.math("SUBTRACT", x, ox), g.math("SUBTRACT", z, oz))
             v = g.math("ADD", g.mul(g.math("SUBTRACT", a, math.radians(ca)), -flip * mk["round"] / h), 0.5)
@@ -276,10 +357,10 @@ class Set:
         g.link(v, cb.inputs[1])
         im = g.node("ShaderNodeTexImage", extension="CLIP", interpolation="Linear")
         im.image = bpy.data.images.load(mk["image"], check_existing=True)
-        im.image.colorspace_settings.name = "Non-Color"
+        im.image.colorspace_settings.name = "sRGB" if mk.get("art") else "Non-Color"
         g.link(cb.outputs[0], im.inputs["Vector"])
         inside = g.mul(g.math("GREATER_THAN", u, 0.0), g.math("LESS_THAN", u, 1.0), g.math("GREATER_THAN", v, 0.0), g.math("LESS_THAN", v, 1.0))
-        return g.mul(im.outputs[0], inside, ok, near)
+        return g.mul(im.outputs[1 if mk.get("art") else 0], inside, ok, near), im.outputs[0] if mk.get("art") else None
 
     # ------------------------------------------------------------------ bake
     @staticmethod
@@ -309,8 +390,8 @@ class Set:
         me = o.data
         face = np.repeat(np.arange(n), [p.loop_total for p in me.polygons])
         t = np.empty(len(face) * 2, np.float32)
-        me.uv_layers[0].data.foreach_get("uv", t)
-        me.uv_layers[0].data.foreach_set("uv", (t.reshape(-1, 2) * w[part[face]][:, None]).ravel().astype(np.float32))
+        me.uv_layers.active.data.foreach_get("uv", t)
+        me.uv_layers.active.data.foreach_set("uv", (t.reshape(-1, 2) * w[part[face]][:, None]).ravel().astype(np.float32))
 
     def unwrap(self, objs, margin=0.0035, weights=None, faces=None):
         bpy.ops.object.select_all(action="DESELECT")
@@ -330,7 +411,7 @@ class Set:
                     self.scale_islands(o, faces[o.name])
                     continue
                 k = weights.get(o.name, 1.0)
-                uv = o.data.uv_layers[0].data
+                uv = o.data.uv_layers.active.data
                 a = np.empty(len(uv) * 2, np.float32)
                 uv.foreach_get("uv", a)
                 uv.foreach_set("uv", a * k)
@@ -413,9 +494,11 @@ class Set:
         sc.render.bake.margin = 0
         sc.render.bake.use_clear = False
         for o in objs:
-            while o.data.uv_layers:
-                o.data.uv_layers.remove(o.data.uv_layers[0])
-            o.data.uv_layers.new(name="UVMap")
+            # (what a picture of its own is read by stays until it is baked)
+            for name in [l.name for l in o.data.uv_layers if l.name != "src"]:
+                o.data.uv_layers.remove(o.data.uv_layers[name])
+            l = o.data.uv_layers.new(name="UVMap")
+            o.data.uv_layers.active, l.active_render = l, True
             if soft:
                 self.soften(o)
                 was = self.triangles(o)
@@ -445,6 +528,9 @@ class Set:
             im.file_format = "PNG"
             im.save()
             out[kind] = im
+        for o in objs:
+            if "src" in o.data.uv_layers:
+                o.data.uv_layers.remove(o.data.uv_layers["src"])
         made = {}
 
         def final(name):
@@ -482,6 +568,32 @@ class Set:
             o.data.polygons.foreach_set("material_index", index)
         print(f"  {self.name}: {self.size} px, {used * 100:.0f} % of the picture used, {tmp}")
         return next(iter(made.values()))
+
+
+def threads(colour, normal, out, crop=None):
+    """
+    Two grey pictures of a photographed cloth for `weave`: how light each thread is, and how high it lies, reckoned from its normal picture.
+    crop: (x0, y0, x1, y1) in shares of the picture. Returns their paths.
+    """
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter
+    a = np.asarray(Image.open(colour).convert("L"), np.float32) / 255
+    a = a - gaussian_filter(a, 40, mode="wrap")
+    n = np.asarray(Image.open(normal).convert("RGB"), np.float32) / 127.5 - 1
+    # a slope to the right and down gives a height, by way of its waves
+    p, q = -n[..., 0] / np.maximum(n[..., 2], 0.2), n[..., 1] / np.maximum(n[..., 2], 0.2)
+    fy, fx = np.meshgrid(np.fft.fftfreq(p.shape[0]) * 2 * np.pi, np.fft.fftfreq(p.shape[1]) * 2 * np.pi, indexing="ij")
+    f2 = fx**2 + fy**2
+    f2[0, 0] = 1
+    h = np.real(np.fft.ifft2((-1j * fx * np.fft.fft2(p) - 1j * fy * np.fft.fft2(q)) / f2)).astype(np.float32)
+    h -= gaussian_filter(h, 12, mode="wrap")
+    done = []
+    for name, v in (("tone", a), ("height", h)):
+        lo, hi = np.percentile(v, (1, 99))
+        im = Image.fromarray((np.clip((v - lo) / (hi - lo), 0, 1) * 255).astype(np.uint8))
+        done.append(os.path.join(out, f"{name}.png"))
+        im.save(done[-1])
+    return done
 
 
 # ---------------------------------------------------------------------- shapes

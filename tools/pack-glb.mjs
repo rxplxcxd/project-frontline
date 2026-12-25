@@ -18,8 +18,34 @@ import { dedup, dequantize, meshopt, prune, textureCompress, weld } from '@gltf-
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { splitRounds } from './lib/rounds.mjs';
 
+/**
+ * White paper, cloth and plastic held under one's nose come out brighter than the sky behind them and lose what is drawn on them: what is lighter than
+ * `FROM` is brought closer together, up to `TO`. Metal and paint are darker than that anyway.
+ */
+const FROM = 165, TO = 206;
+async function calm(doc) {
+  const sharp = (await import('sharp')).default, done = new Set();
+  for (const m of doc.getRoot().listMaterials()) {
+    const t = m.getBaseColorTexture();
+    if (!t || done.has(t)) continue;
+    done.add(t);
+    const { data, info } = await sharp(t.getImage()).raw().toBuffer({ resolveWithObject: true });
+    let n = 0;
+    for (let i = 0; i < data.length; i += info.channels) {
+      const l = data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11;
+      if (l <= FROM) continue;
+      const k = (FROM + ((l - FROM) * (TO - FROM)) / (255 - FROM)) / l;
+      for (let c = 0; c < 3; c++) data[i + c] = Math.round(data[i + c] * k);
+      n++;
+    }
+    if (!n) continue;
+    t.setImage(await sharp(data, { raw: info }).png().toBuffer()).setMimeType('image/png');
+    console.log(`  whites calmed on ${((n * info.channels * 100) / data.length).toFixed(1)} % of ${t.getName() || m.getName()}`);
+  }
+}
+
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DEFAULT = ['props', 'props_ext', 'gear'].map((n) => join(ROOT, `apps/game-client/public/assets/props/${n}.glb`));
+const DEFAULT = ['props', 'props_ext'].map((n) => join(ROOT, `apps/game-client/public/assets/props/${n}.glb`));
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 if (process.argv[2] === '--unpack') {
@@ -48,6 +74,16 @@ async function fine(doc, file) {
       }
     }
 }
+/**
+ * What turns about a place of its own (blender/lib/thing.py names it `<thing>__<part>`) keeps that place: packing moves the origin of
+ * whatever node a mesh hangs on, so it gets one below.
+ */
+function pivots(doc) {
+  for (const n of doc.getRoot().listNodes()) {
+    const mesh = n.getMesh();
+    if (mesh && n.getName().includes('__')) n.setMesh(null).addChild(doc.createNode(`${n.getName()}_mesh`).setMesh(mesh));
+  }
+}
 /** Baked pictures: the red of the metal/roughness picture is how open a place is. Blender does not say so in the file. */
 async function pictures(doc) {
   const sharp = (await import('sharp')).default;
@@ -65,6 +101,8 @@ for (const file of files.length ? files : DEFAULT) {
     continue;
   }
   if (weapon) console.log(`${file}: ${splitRounds(doc) || 'nothing taken out'}`);
+  if (weapon) pivots(doc);
+  if (weapon) await calm(doc);
   if (weapon) await fine(doc, file);
   if (textures) await pictures(doc);
   // two materials with the same pictures may still mean different things: what is painted and what is not

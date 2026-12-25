@@ -1,7 +1,7 @@
 /**
  * Weapon handling in the finished game: does what one sees, how one moves and what one hits belong together, at every frame rate?
  *
- *   npm run build && node tests/browser/handling.mjs [--only=guns,moves,times,views,breath,strain,pad,flick,phone,pictures] [--table]
+ *   npm run build && node tests/browser/handling.mjs [--only=guns,moves,times,views,breath,strain,pad,flick,items,phone,pictures] [--table]
  *
  * The real game runs here with a clock of the test's own: a second is cut into exactly 30, 60 or 120 pictures (or into uneven ones), whatever
  * this machine manages. Everything happens as in a match, only the graphics card is spared most of the drawing. Keys, mouse, fingers and a
@@ -87,6 +87,21 @@ const helpers = () => {
     if (e.t === 'shot' && e.id === S.localId) shots.push({ k: pictures.length, t: S.time, from: v3(e.o), to: v3(e.e[0]), at: asked, yaw: G.yaw, pitch: G.pitch, ads: G.me.adsT, eye: G.me.move.eye });
     seen(e);
   };
+  // what is done with things in the hands: their sounds, what falls, grenades that leave, and where the line on the screen says they go
+  const deeds = { cues: [], falls: [], arc: null, thrown: [] }, fx = st.gearFx, cue = vm.onCue, fall = vm.onFall, away = fx.throw.bind(fx), line = fx.showArc.bind(fx);
+  vm.onCue = (key, ...a) => { deeds.cues.push([pictures.length, key]); cue(key, ...a); };
+  vm.onFall = (what, ...a) => { deeds.falls.push([pictures.length, a[3]]); fall(what, ...a); };
+  fx.throw = (pid, kind, by, ...a) => { if (by === S.localId) deeds.thrown.push({ k: pictures.length, pid, kind, arc: deeds.arc }); away(pid, kind, by, ...a); };
+  fx.showArc = (path, near) => { if (path) deeds.arc = path.map(v3); line(path, near); };
+  /** What the hands have to do with in the picture just drawn. */
+  H.items = () => {
+    const me = G.me, g = me.gear, held = [...vm.gear.things.values()].filter((t) => t.node.isEnabled(false)).map((t) => t.node), last = deeds.thrown.at(-1), f = last && fx.flying.get(last.pid);
+    return {
+      held: held.map((n) => n.name.replace('vm_', '')), use: g.use?.item ?? g.ready?.item ?? null, hp: me.hp, armor: g.armor, count: { ...g.count }, until: me.equipEnd,
+      things: held.map((n) => at(n.computeWorldMatrix(true), V.ZeroReadOnly)), fly: f && f.node.isEnabled(false) ? v3(f.node.position) : null, true: f ? v3(f.p.pos) : null,
+    };
+  };
+  H.deeds = () => ({ ...deeds });
   /** Where the eye and the weapon are in the picture just drawn. */
   H.look = () => {
     cam.computeWorldMatrix(true);
@@ -105,6 +120,7 @@ const helpers = () => {
     if (strain) Object.assign(G.me.body, strain, { tense: S.time + 9 });
     T.tick(ms);
     pictures.push(H.look());
+    if (H.track) Object.assign(pictures.at(-1), H.items());
     return pictures.length;
   };
   const send = (type, o, to = window) => to.dispatchEvent(type.startsWith('key') ? new KeyboardEvent(type, { code: o, bubbles: true, cancelable: true }) : new MouseEvent(type, { ...o, bubbles: true, cancelable: true }));
@@ -133,7 +149,7 @@ const helpers = () => {
     if (x || y) send('mousemove', { movementX: x, movementY: y });
   };
   /** Puts the player down at rest, with a full weapon and as if nothing had happened before. */
-  H.start = ({ x, y, z, yaw = 0, pitch = 0, gun = null, parts = {}, spread = 0, tpp = false, kick = 1, body = null, keep = false, slips }) => {
+  H.start = ({ x, y, z, yaw = 0, pitch = 0, gun = null, parts = {}, spread = 0, tpp = false, kick = 1, body = null, keep = false, slips, items = null, hp = 100 }) => {
     const me = G.me;
     G.input.keys.clear();
     G.input.pressed.clear();
@@ -153,6 +169,18 @@ const helpers = () => {
       Object.assign(w, { mag: d.magSize, reserve: 400, reloading: false, nextFire: 0, bloom: 0, triggerHeld: false, pull: 0, lack: 0 });
       if (!spread) d.spread = { hip: 0, ads: 0, moveAdd: 0, airAdd: 0, perShot: 0, maxBloom: 0, recovery: 10 };
       if (!kick) d.recoil = { ...d.recoil, vertical: 0, horizontal: 0 };
+    }
+    H.track = !!items;
+    if (items) {
+      Object.assign(me, { hp, lastDamageTime: S.time + 99 });
+      Object.assign(me.gear, { use: null, ready: null, armor: 0, boostUntil: -1 });
+      for (const k of Object.keys(me.gear.count)) me.gear.count[k] = items[k] ?? 0;
+      // nothing of the scene before goes off here
+      M.gear.thrown.length = 0;
+      fx.clear();
+      G.inHand.reset();
+      vm.gear.clear();
+      Object.assign(deeds, { cues: [], falls: [], arc: null, thrown: [] });
     }
     G.perspective = tpp ? 'tpp' : 'fpp';
     G.yaw = yaw;
@@ -179,10 +207,11 @@ const helpers = () => {
     window.__dice(4711);
   };
   H.fresh = () => {
+    Object.assign(deeds, { cues: [], falls: [], arc: null, thrown: [] });
     pictures = [];
     shots.length = 0;
   };
-  H.taken = () => ({ pictures, shots: [...shots] });
+  H.taken = () => ({ pictures, shots: [...shots], ...(H.track ? H.deeds() : {}) });
   /**
    * Plays a scene: `acts` [[second, key, down], …] and `turns` [[from, to, yaw per s, pitch per s], …]. `pace`: pictures a second, or a list of
    * their lengths that repeats. `rest`: seconds before it starts. In one go with `play`, or `begin`, then `go` up to one moment after the other.
@@ -289,7 +318,7 @@ const run = async () => {
     return { ctx, page };
   };
   try {
-    if (['guns', 'moves', 'times', 'views', 'breath', 'strain', 'pad', 'flick'].some(want)) await body({ open });
+    if (['guns', 'moves', 'times', 'views', 'breath', 'strain', 'pad', 'flick', 'items'].some(want)) await body({ open });
     if (want('phone')) await phone({ open });
     if (want('pictures')) await pictures({ open });
     check('no errors in the page', !errors.length, errors.slice(0, 3).join(' | '));
@@ -336,6 +365,34 @@ const SLOW = { lr50: 1.9, m12: 1.3 };
 const label = (g, p = {}) => [g.toUpperCase(), ...Object.values(p)].join('+');
 const pc = (v, d = 3) => v.toFixed(d);
 const each = (lines, f) => lines.map((l) => `${l.fps}: ${f(l)}`).join(', ');
+
+/** How the first grenade of a scene flew: against the line the screen showed, and out of the hand. */
+const flight = (r, kind) => {
+  const q = r.thrown[0], b = q && r.pictures.findIndex((p, k) => k >= q.k && p.fly), gone = b > 0 && r.pictures[b], before = b > 0 && r.pictures[b - 1];
+  // its way against the line of the picture before it was thrown, moved on by nothing but the player's own turn: every place on the way lies on it
+  const a0 = q?.arc[0], dy = q ? r.pictures[q.k].yaw - r.pictures[q.k - 1].yaw : 0, arc = q?.arc.map((v) => { const d = sub(v, a0), c = Math.cos(dy), n = Math.sin(dy); return [a0[0] + d[0] * c + d[2] * n, v[1], a0[2] - d[0] * n + d[2] * c]; });
+  const near = (p) => arc.slice(1).reduce((m, c, i) => { const a = arc[i], d = sub(c, a), u = Math.max(0, Math.min(1, dot(sub(p, a), d) / (dot(d, d) || 1))); return Math.min(m, len(sub(p, a.map((v, j) => v + d[j] * u)))); }, 99);
+  // as far as it is sure what it strikes: a hair beside a corner it bounces off quite elsewhere
+  let length = 0;
+  if (q) for (let i = 1; i < q.arc.length; i++) {
+    const a = sub(q.arc[i], q.arc[i - 1]), b = q.arc[i + 1] && sub(q.arc[i + 1], q.arc[i]);
+    length += len(a);
+    if (b && dot(a, b) < 0.97 * len(a) * len(b)) break;
+  }
+  let way = 0, offLine = 0, last = null, jump = 0;
+  if (gone) for (let k = q.k; k < r.pictures.length && r.pictures[k].true; k++) {
+    const p = r.pictures[k];
+    if (last) way += len(sub(p.true, last));
+    if (way + (r.times[k] - r.times[k - 1]) * 25 < length) offLine = Math.max(offLine, near(p.true));
+    if (k > b && p.fly) jump = Math.max(jump, len(sub(p.fly, r.pictures[k - 1].fly)) / (r.times[k] - r.times[k - 1]));
+    last = p.true;
+  }
+  // from the hand into the air: one picture still shows it in the hand, the next one beside it
+  const hand = before && before.things.length ? Math.min(...before.things.map((x) => len(sub(x, gone.fly)))) : 9, step = gone ? r.times[b] - r.times[b - 1] : 0;
+  // never two of them, never none
+  const twice = q ? r.pictures.filter((p, k) => k >= q.k - 1 && k < b + 5 && p.held.filter((n) => /^g_[a-z]+$/.test(n)).length + (p.fly ? 1 : 0) !== 1).length : 9;
+  return { ok: !!gone, cast: q ? r.times[q.k] - 0.2 : 9, left: gone ? r.times[b] - r.times[q.k] : 9, hand: hand * 100, step, offLine: offLine * 100, way, length, jump, twice, count: r.pictures.at(-1).count[kind], end: last };
+};
 
 const body = async ({ open }) => {
   const { page, ctx } = await open();
@@ -560,6 +617,51 @@ const body = async ({ open }) => {
     for (const [gun, parts, few] of [['kv7', { optic: 'reddot' }, 9], ['sr3', { optic: 'ranger3x' }, 4]]) hits(`controller, ${label(gun, parts)}`, await paces({ start: { ...P.run, gun, parts }, acts, secs: 4 }), few);
   }
 
+  // ---------------------------------------------------------------- what is done with the hands besides shooting: bandages, medicine, plates, grenades
+  if (want('items')) {
+    const at30 = { 30: 30, 60: 60, 120: 120 }, KEYS = { kbd: { heal: 'KeyH', plate: 'KeyT', throw: 'KeyG' }, pad: { heal: 'Pad4', plate: 'Pad12', throw: 'Pad5' } };
+    /** Longest way the weapon still is from where it rests at a shot (mm, °), and whether anything is still in the hands. */
+    const back = (r, k) => { const a = own(r.pictures[k - 1]), b = own(r.pictures.at(-1)); return { mm: Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), deg: Math.hypot(a[3] - b[3], a[4] - b[4]), held: r.pictures[k - 1].held.length }; };
+    // each one from beginning to end, then fire at the first moment the rules allow
+    const whole = [];
+    for (const [item, secs, gun] of [['bandage', 1.6, 'kv7'], ['firstaid', 2.8, 'vx9'], ['medkit', 4.4, 'm12'], ['drink', 1.5, 'p9'], ['pills', 1.8, 'sr3'], ['plate', 1.7, 'lr50']]) for (const by of ['kbd', 'pad']) for (const [fps, pace] of Object.entries(at30)) {
+      const key = KEYS[by][item === 'plate' ? 'plate' : 'heal'], fire = by === 'kbd' ? 'Mouse0' : 'Pad7', press = 0.2, from = press + (by === 'pad' && item === 'plate' ? 0.06 : 0), end = from + secs; // (that button means something else when it is held, so it counts when it is let go)
+      const r = await play({ start: { ...P.run, gun, kick: 0, items: { [item]: 2 }, hp: 40 }, secs: end + 1.1, pace, acts: [[press, key, true], [press + 0.06, key, false], [end + 0.05, fire, true], [end + 0.5, fire, false]] });
+      const t = (k) => r.times[k], first = r.pictures.findIndex((p) => p.held.length), done = r.pictures.findIndex((p) => p.count[item] === 1), last = r.pictures.findLastIndex((p) => p.held.length), s = r.shots[0];
+      whole.push({ item, by, fps, gun, first: t(first) - from, done: t(done) - from - secs, better: item === 'plate' ? r.pictures.at(-1).armor : r.pictures[done].hp - 40, last: t(last) - end, cues: r.cues.map(([k, n]) => [n, t(k) - from]), shot: s ? t(s.k) - end - 0.25 : 9, ...(s ? back(r, s.k) : {}), falls: r.falls.length });
+    }
+    if (TABLE) for (const x of whole) console.log(`   ${JSON.stringify(x)}`);
+    const HELPS = { bandage: 30, firstaid: 60, medkit: 60, drink: 0, pills: 10, plate: 25 }, kinds = [...new Set(whole.map((x) => x.item))], of = (i) => whole.filter((x) => x.item === i);
+    check('medicine and plate: what the hands do ends in the picture in which it helps, by keyboard and controller, at every frame rate', whole.every((x) => Math.abs(x.done) < 1 / x.fps + 2 / 60 + 1e-3 && Math.abs(x.better - HELPS[x.item]) < 1.5), kinds.map((i) => `${i}: ≤ ${pc(max(of(i), (x) => Math.abs(x.done)) * 1000, 0)} ms, +${pc(of(i)[0].better, 0)}`).join(', '));
+    check('... the thing is in the hands from the first moments to the end, and every sound comes at its moment', whole.every((x) => { const ref = of(x.item).find((y) => y.fps === '120' && y.by === 'kbd'); return x.first < 0.3 && x.last < 0.035 && x.cues.length >= 3 && x.cues.length === ref.cues.length && x.cues.every(([n, t], i) => n === ref.cues[i][0] && Math.abs(t - ref.cues[i][1]) < 1 / x.fps + 1 / 60 + 1e-3); }), kinds.map((i) => `${i}: ${of(i)[0].cues.length} sounds`).join(', '));
+    check('... and the weapon is back in both hands when it may fire again', whole.every((x) => x.shot > -1e-3 && x.shot < 1 / x.fps + 2 / 60 + 1e-3 && x.mm < (x.gun === 'lr50' ? 16 : 12) && x.deg < 1.2 && !x.held), kinds.map((i) => `${of(i)[0].gun} after ${i}: ≤ ${pc(max(of(i), (x) => x.mm), 1)} mm, ${pc(max(of(i), (x) => x.deg), 2)}°`).join(', '));
+
+    // broken off in the middle: by firing, by the other weapon, by the same button, by a blow, by a grenade
+    const off = [];
+    for (const [item, secs] of [['bandage', 1.6], ['medkit', 4.4], ['drink', 1.5], ['plate', 1.7]]) for (const [how, key] of [['fire', 'Mouse0'], ['swap', 'Digit2'], ['again', KEYS.kbd[item === 'plate' ? 'plate' : 'heal']], ['blow', 'KeyE'], ['grenade', 'KeyG']]) for (const [fps, pace] of Object.entries(at30)) {
+      const at = 0.2 + secs * 0.55, r = await play({ start: { ...P.run, gun: 'kv7', kick: 0, items: { [item]: 2, frag: 1 }, hp: 40 }, secs: at + 1.4, pace, acts: [[0.2, KEYS.kbd[item === 'plate' ? 'plate' : 'heal'], true], [0.26, KEYS.kbd[item === 'plate' ? 'plate' : 'heal'], false], [at, key, true], [at + (how === 'fire' ? 0.6 : 0.08), key, false]] });
+      const e = r.pictures.at(-1), k = r.times.findIndex((x) => x >= at + 0.45), s = r.shots[0];
+      off.push({ item, how, fps, kept: e.count[item] === 2 && e.hp === 40 && !e.armor, held: how === 'grenade' ? r.pictures[k].held.filter((n) => !/frag/.test(n)).length : r.pictures[k].held.length, late: how === 'fire' ? (s ? r.times[s.k] - at : 9) : 0, ...(how === 'fire' && s ? { mm: back(r, s.k).mm, deg: back(r, s.k).deg } : {}), thrown: r.thrown.length, falls: r.falls.length, now: e.use });
+    }
+    if (TABLE) for (const x of off) console.log(`   ${JSON.stringify(x)}`);
+    check('broken off by firing, the other weapon, the same button, a blow or a grenade: nothing used up, nothing healed, the hands are free', off.every((x) => x.kept && !x.held && !x.now && (x.how !== 'grenade' || x.thrown === 1)), `${off.length} times`);
+    check('... and the shot asked for comes at once, from a weapon that is back up', off.filter((x) => x.how === 'fire').every((x) => x.late < 0.18 + 1 / x.fps + 2 / 60 && x.mm < 60 && x.deg < 6), off.filter((x) => x.how === 'fire').map((x) => `${x.item} ${x.fps}: ${pc(x.late * 1000, 0)} ms, ${pc(x.mm, 0)} mm, ${pc(x.deg, 1)}°`).join(', '));
+
+    // grenades: they fly where the line on the screen says, and come out of the hand that threw them
+    const away = [];
+    for (const [kind, by, how] of [['frag', 'kbd', 'stand'], ['smoke', 'pad', 'stand'], ['flash', 'kbd', 'stand'], ['frag', 'kbd', 'run'], ['frag', 'pad', 'turn'], ['smoke', 'kbd', 'tap']]) for (const [fps, pace] of Object.entries(at30)) {
+      const key = KEYS[by].throw, up = how === 'tap' ? 0.24 : 0.9, acts = [[0.2, key, true], [up, key, false]], turns = [];
+      if (how === 'run') acts.push([0, 'KeyW', true], [0.05, 'ShiftLeft', true]);
+      if (how === 'turn') turns.push([0.7, 1, -2.5, 0]);
+      const r = await play({ start: { ...P.run, gun: 'kv7', kick: 0, items: { [kind]: 1 } }, secs: 2.6, pace, acts, turns });
+      away.push({ kind, by, how, fps, ...flight(r, kind) });
+    }
+    if (TABLE) for (const x of away) console.log(`   ${JSON.stringify(x)}`);
+    const same = (x) => { const y = away.find((q) => q.fps === '60' && q.kind === x.kind && q.how === x.how); return x.how === 'stand' || x.how === 'tap' ? len(sub(x.end, y.end)) : 0; };
+    check('grenades: they fly along the line the screen shows, standing, running and in a turn, and just the same at every frame rate', away.every((x) => x.ok && x.offLine < (x.how === 'stand' || x.how === 'tap' ? 2 : 30) && x.way > 4 && !x.count && same(x) < 0.05), away.map((x) => `${x.kind} ${x.how} ${x.fps}: ${pc(x.offLine, 1)} cm`).join(', '));
+    check('... they leave the hand that threw them, without a jump, and are never seen twice or not at all', away.every((x) => x.ok && !x.twice && x.hand < 12 + 2400 * x.step * 0.6 && x.left < 0.2 && x.jump < 36), away.map((x) => `${x.kind} ${x.how} ${x.fps}: ${pc(x.hand, 0)} cm`).join(', '));
+  }
+
   // ---------------------------------------------------------------- abrupt turns: half a circle in a tenth of a second, and stopped dead
   if (want('flick')) for (const [gun, parts] of [['kv7', { optic: 'reddot' }], ['lr50', {}], ['p9', {}]]) {
     const name = label(gun, parts), T = (n) => n / 30, half = Math.PI / 0.1;
@@ -646,6 +748,24 @@ const phone = async ({ open }) => {
     check(`phone, ${n === 'kv7' ? 'KV7 with red dot: running, turning, aiming with several fingers' : 'LR50: the fire button raises the telescope first'}: every shot lands where the sights in the picture were`, ls.every((l) => l.n >= few && l.shots.every(sits)), each(ls, (l) => `${l.n} shots ≤ ${pc(l.aim)}°`));
   }
   const up = lines.kv7.flatMap((l) => l.up.map((x) => angle(unit(sub(x.at, l.r.pictures[x.k].eye)), l.r.pictures[x.k].ahead)));
+  // bandage and plate by a tap; a grenade held, aimed with the same finger and thrown by letting go; one put away again
+  const items = [], BTN = { heal: await hand.at('heal'), plate: await hand.at('plate'), nade: await hand.at('nade'), cancel: await page.evaluate(() => { const b = document.querySelector('.tbtn[data-id="cancel"]'), h = b.classList.contains('hidden'); b.classList.remove('hidden'); const r = b.getBoundingClientRect(); b.classList.toggle('hidden', h); return [r.left + r.width / 2, r.top + r.height / 2]; }) };
+  for (const fps of [30, 60, 120]) {
+    const use = async (item, button, secs) => {
+      const r = await play({ start: { ...P.run, gun: 'kv7', kick: 0, items: { [item]: 1 }, hp: 40 }, secs: secs + 0.8, fps, plan: [[0.2, 1, ...button], [0.3, 1]] });
+      const a = r.pictures.findIndex((p) => p.use), b = r.pictures.findIndex((p) => p.count[item] === 0);
+      return { late: r.times[a] - 0.2, took: r.times[b] - r.times[a] - secs, good: r.pictures.at(-1).hp - 40 + r.pictures.at(-1).armor, cues: r.cues.length, free: !r.pictures.at(-1).held.length };
+    };
+    const E = BTN.nade, aimed = [[0.2, 1, ...E], [0.5, 1, ...E], [0.8, 1, E[0] - 60, E[1] - 20]];
+    items.push({
+      fps, bandage: await use('bandage', BTN.heal, 1.6), plate: await use('plate', BTN.plate, 1.7),
+      nade: flight(await play({ start: { ...P.run, gun: 'kv7', kick: 0, items: { frag: 1 } }, secs: 2.4, fps, plan: [...aimed, [1, 1]] }), 'frag'),
+      kept: await play({ start: { ...P.run, gun: 'kv7', kick: 0, items: { frag: 1 } }, secs: 1.8, fps, plan: [...aimed, [0.9, 2, ...BTN.cancel], [1, 2], [1.1, 1]] }).then((r) => ({ count: r.pictures.at(-1).count.frag, thrown: r.thrown.length, held: r.pictures.at(-1).held.length })),
+    });
+  }
+  if (TABLE) for (const x of items) console.log(`   phone ${JSON.stringify(x)}`);
+  check('phone: a tap bandages and puts a plate in, in the time it takes, at every frame rate', items.every((x) => [[x.bandage, 30], [x.plate, 25]].every(([u, n]) => u.late < 0.12 && Math.abs(u.took) < 1 / x.fps + 2 / 60 + 1e-3 && Math.abs(u.good - n) < 0.5 && u.cues >= 4 && u.free)), items.map((x) => `${x.fps}: ${pc(x.bandage.took * 1000, 0)} and ${pc(x.plate.took * 1000, 0)} ms off`).join(', '));
+  check('phone: a grenade is aimed and thrown with one finger, flies along the line shown, and can be put away', items.every((x) => x.nade.ok && !x.nade.count && !x.nade.twice && x.nade.offLine < 2 && x.nade.jump < 36 && x.kept.count === 1 && !x.kept.thrown && !x.kept.held), items.map((x) => `${x.fps}: ${pc(x.nade.offLine, 1)} cm`).join(', '));
   // a magazine that will not go in: the button lights up, and another tap on it drives it home
   const LOAD = await hand.at('reload'), taps = [];
   for (const fps of [30, 60, 120]) for (const again of [false, true]) {

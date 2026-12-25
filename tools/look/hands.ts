@@ -9,13 +9,13 @@
  */
 import { mkdirSync } from 'node:fs';
 import sharp from 'sharp';
-import { loadParts, WEAPON_FILES } from '../../apps/game-client/src/engine/assets.js';
-import { Color3, Vector3, type Mesh } from '../../apps/game-client/src/engine/babylon.js';
+import { ITEM_FILES, loadParts, WEAPON_FILES } from '../../apps/game-client/src/engine/assets.js';
+import { Camera, Color3, Vector3, type Mesh } from '../../apps/game-client/src/engine/babylon.js';
 import { Wardrobe } from '../../apps/game-client/src/engine/hands/wear.js';
 import { halfHeight } from '../../apps/game-client/src/engine/sightLine.js';
 import { Viewmodel, type HoldState } from '../../apps/game-client/src/engine/viewmodel.js';
 import { CameraMotion, MOTION_PRESETS } from '../../apps/game-client/src/game/cameraMotion.js';
-import { applyAttachments, ATTACHMENTS, beginReload, Climb, CollisionWorld, createMoveState, emptyInput, fireInterval, fumble, MoveEvent, newWeapon, reloadLength, reloadPhase, Stance, stepMovement, WEAPONS, workReload, type Loadout, type WeaponDef } from '../../packages/game-core/src/index.js';
+import { applyAttachments, ATTACHMENTS, beginReload, Climb, CollisionWorld, createMoveState, emptyInput, fireInterval, fumble, MEDS, MoveEvent, newWeapon, PLATE, reloadLength, reloadPhase, Stance, stepMovement, THROW_RECOVER, WEAPONS, workReload, type GearId, type Loadout, type WeaponDef } from '../../packages/game-core/src/index.js';
 import { headlessScene, PUBLIC } from '../../tests/unit/headless.js';
 
 const DEG = Math.PI / 180, STEP = 1 / 60, NEAR = 0.04;
@@ -30,7 +30,7 @@ interface Doing { fwd?: number; right?: number; sprint?: boolean; ads?: boolean;
 type Action = { time: number | ((d: WeaponDef) => number); at: number[] | ((d: WeaponDef) => number[]); do: (t: number, d: WeaponDef) => Doing; mag?: number; slips?: boolean };
 
 const { scene, camera, resize } = await headlessScene(W, H);
-const vm = new Viewmodel(scene, camera, await loadParts(scene, PUBLIC, WEAPON_FILES)), wardrobe = new Wardrobe(scene, PUBLIC, true), worn = await wardrobe.want(opt('who', 'fcig_0'));
+const vm = new Viewmodel(scene, camera, await loadParts(scene, PUBLIC, [...WEAPON_FILES, ...ITEM_FILES])), wardrobe = new Wardrobe(scene, PUBLIC, true), worn = await wardrobe.want(opt('who', 'fcig_0'));
 vm.wear(worn, wardrobe.skeleton!);
 
 interface Shot { px: Uint8Array; t: number; muzzle: [number, number]; line: [number, number] }
@@ -46,6 +46,9 @@ function play(gun: string, act: Action, wanted: number[] | null, sink?: (s: Shot
   let yaw = 0, pitch = 0, adsT = 0, sprintEnd = -9, next = 0, shots = 0, eyeY = 1.62, trigger = false, land = 0;
   const pics: Shot[] = [], due = wanted ? [...wanted] : null, aspect = H / W;
   resize(W, H);
+  camera.fovMode = Camera.FOVMODE_HORIZONTAL_FIXED;
+  camera.fov = FOV;
+  camera.getProjectionMatrix(true);
   // half a second of standing still first
   for (let k = -30; k * STEP <= length + 1e-6; k++) {
     const t = k * STEP, now = T0 + t, d = k < 0 ? {} : act.do(t, def), [ty, tp] = d.turn ?? [0, 0];
@@ -130,10 +133,13 @@ function draw(tx: number, ty: number, v: { yaw: number; pitch: number; roll: num
   }
   const P = [new Vector3(), new Vector3(), new Vector3()] as const;
   for (const mesh of scene.meshes as Mesh[]) {
-    if (!mesh.isEnabled() || mesh.renderingGroupId !== 1 || !mesh.getTotalVertices() || mesh.visibility < 0.02 || /sight(Pane|Clear)|flash|laser/i.test(mesh.name) || !isUnder(mesh)) continue;
+    if (!mesh.isEnabled() || mesh.renderingGroupId !== 1 || !mesh.getTotalVertices() || mesh.visibility < 0.02 || /sight(Pane|Clear)|^flash|laser/i.test(mesh.name) || !isUnder(mesh)) continue;
     const key = mesh.name;
     let c = cache.get(key);
     if (!c) cache.set(key, (c = { p: mesh.getVerticesData('position')!, ix: mesh.getIndices()! }));
+    // a bandage grows, a compress is bent
+    if (/^band_/.test(key)) c.ix = mesh.getIndices()!.slice(0, mesh.subMeshes[0]!.indexCount);
+    if (/compress/.test(key)) c.p = mesh.getVerticesData('position')!;
     // hands and sleeves stand as their joints do
     if (mesh.skeleton) {
       mesh.skeleton.prepare(true);
@@ -146,7 +152,7 @@ function draw(tx: number, ty: number, v: { yaw: number; pitch: number; roll: num
       e[i * 3 + 1] = q.y;
       e[i * 3 + 2] = q.z;
     }
-    const base = /sleeve/i.test(mesh.name) ? [104, 112, 92] : /arm|hand/i.test(mesh.name) ? [196, 150, 122] : /mag/i.test(mesh.name) ? [92, 98, 88] : [84, 88, 94];
+    const base = /sleeve/i.test(mesh.name) ? [104, 112, 92] : /arm|hand/i.test(mesh.name) ? [196, 150, 122] : /^band|compress/.test(mesh.name) ? [206, 202, 190] : /mag/i.test(mesh.name) ? [92, 98, 88] : [84, 88, 94];
     for (let t = 0; t < c.ix.length; t += 3) {
       const A = c.ix[t]! * 3, B = c.ix[t + 1]! * 3, C = c.ix[t + 2]! * 3, az = e[A + 2]!, bz = e[B + 2]!, cz = e[C + 2]!;
       if (az < NEAR || bz < NEAR || cz < NEAR) continue;
@@ -191,7 +197,17 @@ function draw(tx: number, ty: number, v: { yaw: number; pitch: number; roll: num
 
 // ---------------------------------------------------------------- what is done
 const pulse = (t: number, a: number, b: number): boolean => t >= a && t < b, spread = (a: number, b: number, n: number): number[] => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
+/** Medicine or a plate from the first moment until the weapon is up again; given up at `cut`. */
+const use = (item: GearId, time: number, cut = 99): Action => ({ time: time + 0.45, at: spread(0, time + 0.3, 24), do: (t) => ({ hold: t < Math.min(cut, time + 0.25) ? { item, phase: 'use', t } : null }) });
+/** A grenade: held until `go`, thrown, or put away. */
+const nade = (item: GearId, go: number, away = false): Action => ({
+  time: go + THROW_RECOVER + 0.3, at: spread(0, go + THROW_RECOVER + 0.1, 24),
+  do: (t) => ({ hold: t < go ? { item, phase: 'ready', t } : !away && t - go < THROW_RECOVER ? { item, phase: 'throw', t: t - go } : null }),
+});
 const ACTIONS: Record<string, Action> = {
+  drink: use('drink', MEDS.drink.time), pills: use('pills', MEDS.pills.time), firstaid: use('firstaid', MEDS.firstaid.time), medkit: use('medkit', MEDS.medkit.time), bandage: use('bandage', MEDS.bandage.time), plate: use('plate', PLATE.time),
+  frag: nade('frag', 0.9), smoke: nade('smoke', 0.9), flash: nade('flash', 0.9), quick: nade('frag', 0.283), putaway: nade('frag', 0.6, true),
+  dropdrink: use('drink', MEDS.drink.time, 0.6), dropplate: use('plate', PLATE.time, 0.8), dropband: use('bandage', MEDS.bandage.time, 0.8),
   idle: { time: 6, at: [0, 0.6, 1.2, 1.8, 2.4, 3, 3.6, 4.2], do: () => ({}) },
   /** A quick quarter turn to the right and a dead stop. */
   flick: { time: 1.2, at: [0, 0.04, 0.08, 0.14, 0.2, 0.26, 0.34, 0.45, 0.6, 0.8], do: (t) => ({ turn: [pulse(t, 0, 0.16) ? 9.8 : 0, 0] }) },

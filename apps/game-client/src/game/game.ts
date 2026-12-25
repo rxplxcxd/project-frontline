@@ -50,6 +50,7 @@ import { weaponInfo } from '../ui/hud/cards';
 import type { CompassMark } from '../ui/hud/compass';
 import { applyHudPrefs, compassOn } from '../ui/hud/prefs';
 import { uiState } from '../ui/uiState';
+import { InHand } from './inHand';
 import type { Buttons, Input } from './input';
 import { AimController, aimPolicy, StanceController, type AdsSpeed, type AimOut } from './controls';
 import type { Session } from './session';
@@ -57,7 +58,7 @@ import { CameraMotion, strideFor } from './cameraMotion';
 import { Signs } from './signs';
 import { Breath } from '../engine/handling';
 import { halfHeight } from '../engine/sightLine';
-import type { HoldState, ViewState } from '../engine/viewmodel';
+import { BLOW_LANDS, BLOW_TIME, type HoldState, type ViewState } from '../engine/viewmodel';
 import { coolBarrel, flashFor, FLASH_STYLES, type FlashClass, type MuzzleDevice } from '../engine/muzzleFx';
 
 /** Medals of a kill chain and how many kills they stand for. */
@@ -168,9 +169,12 @@ export class Game {
   /** Camera shake from explosions, 0..1. */
   private trauma = 0;
   private shakeT = 0;
-  /** What each player holds instead of the weapon (from events; see engine/viewmodel.ts). */
+  /** What the others hold instead of the weapon (from events), and what is in one's own hands (from the rules). */
   private holds = new Map<string, { item: GearId; phase: HoldState['phase']; at: number; dur: number }>();
-  private stopUse: () => void = () => {};
+  private readonly inHand = new InHand();
+  private inOwnHands: HoldState | null = null;
+  /** The blow under way finds somebody: heard and felt when the weapon is there. */
+  private strikes = false;
   /** What the aim and stance controllers decided last frame (tests, HUD). */
   lastAim: AimOut = { ads: false, fire: false, source: 'none', waiting: false };
   private announcedMatchPoint = false;
@@ -242,13 +246,14 @@ export class Game {
       const me = this.me, ej = vm.ejectWorld();
       if (me && this.perspective === 'fpp') litter.thrown(me.weapons[me.current]!.def, ej.pos, ej.dir, ej.along, moving(me), eye());
     };
-    vm.onFall = (what, at, v, spin, shell) => {
+    vm.onFall = (what, at, v, spin, kind) => {
       const me = this.me;
       if (!me || this.perspective !== 'fpp') return;
       // (when the weapon is changed in the middle of it, it is still the old one's)
       const paint = paintOf(me, vm.weapon ?? '');
-      litter.drops(what.map((m) => ({ part: { mesh: stage.factory.partFrom(m.part.mesh, paint), mat: m.part.mat }, at: m.at })), at, v.addInPlace(moving(me)), spin, eye(), shell);
+      litter.drops(what.map((m) => ({ part: { mesh: stage.factory.partFrom(m.part.mesh, paint), mat: m.part.mat }, at: m.at })), at, v.addInPlace(moving(me)), spin, eye(), kind);
     };
+    vm.onCue = (key, vol, rate) => audio.own(key, vol, rate);
     signs.onCase = (p) => {
       if (mine(p) || !near(p, 16)) return;
       const ej = this.rigs.get(p.id)?.ejects();
@@ -259,7 +264,7 @@ export class Game {
       const w = p.weapons[p.current]!, t = stage.tpl.weapons.get(w.id), at = this.rigs.get(p.id)?.magWorld;
       if (t && at) litter.drops(t.spent.map((part) => ({ part: { mesh: stage.factory.partFrom(part.mesh, paintOf(p, w.id)), mat: part.mat } })), at, moving(p).addInPlaceFromFloats(0, -0.5, 0), new Vector3(1.5, 0.4, 2));
     };
-    litter.onLand = (p, kind) => audio.world.crash(kind === 'mag' ? 'metal' : 'plastic', p, kind === 'mag' ? 0.1 : 0.03, 'drop');
+    litter.onLand = (p, kind) => audio.world.crash(kind === 'mag' || kind === 'metal' ? 'metal' : 'plastic', p, { mag: 0.1, shell: 0.03, metal: 0.06, plastic: 0.05 }[kind], 'drop');
   }
 
   /** Settings → HUD (also while the match runs). */
@@ -385,7 +390,7 @@ export class Game {
     if (btn.inspect && alive && !w?.reloading && !me?.gear.use && !me?.gear.ready) this.inspectT = this.inspectT > 0 ? 0 : 2.4;
     if (this.inspectT > 0 && (aim.ads || aim.fire || btn.reload || sprintNow || btn.melee || this.slot !== prevSlot)) this.inspectT = 0;
     this.inspectT = Math.max(0, this.inspectT - dt);
-    this.meleeT = Math.max(0, this.meleeT - dt);
+    this.swing(dt);
     const inp: PlayerInput = this.paused || !alive
       ? { ...emptyPlayerInput(), yaw: this.yaw, pitch: this.pitch, slot: this.slot, seq: ++this.seq, melee: !!me?.gear.ready }
       : {
@@ -415,6 +420,7 @@ export class Game {
     const offlinePause = this.paused && s.kind === 'offline';
     if (!offlinePause) s.update(real, inp);
     for (const ev of s.drainEvents()) this.onEvent(ev);
+    this.inOwnHands = me ? this.inHand.at(me, s.own.time) : null;
     if (!this.hadFirstSpawn && me?.alive) {
       this.hadFirstSpawn = true;
       this.yaw = me.yaw;
@@ -791,7 +797,8 @@ export class Game {
           this.stage.effects.clearTracers();
           this.stage.atmosphere.settleEye(new Vector3(me.move.pos.x, me.move.pos.y + 1.6, me.move.pos.z));
           this.motion.reset();
-          this.stage.viewmodel.motion.rest();
+          this.stage.viewmodel.fresh();
+          this.inHand.reset();
           this.eyeY = NaN;
           this.barrelHeat = 0;
           this.dmgLog.clear();
@@ -805,6 +812,7 @@ export class Game {
           this.aim.reset();
           this.stance.reset();
           this.inspectT = this.meleeT = this.trauma = 0;
+          this.strikes = false;
           this.signs.reset();
           if (this.settings.tutorialHints && !this.profile.tutorialDone && this.hadFirstSpawn === false) {
             this.hud.callout(titleCase(s.scenario.operation.codename), s.mode.desc);
@@ -818,13 +826,10 @@ export class Game {
         if (!p) break;
         const at = { x: p.move.pos.x, y: p.move.pos.y + 1.2, z: p.move.pos.z };
         if (ev.id === myId) {
-          this.meleeT = 0.45;
+          this.meleeT = BLOW_TIME;
           this.inspectT = 0;
           audio.play2d('melee_swing', 0.55);
-          if (ev.v) {
-            audio.play2d('melee_hit', 0.8);
-            this.buzz(20);
-          }
+          this.strikes = !!ev.v;
         } else {
           this.rigs.get(ev.id)?.strike();
           audio.play3d(ev.v ? 'melee_hit' : 'melee_swing', at, { vol: 0.6, ref: 2, maxDist: 25 });
@@ -939,18 +944,17 @@ export class Game {
     };
     switch (ev.t) {
       case 'pull':
+        if (ev.id === myId) break;
         this.holds.set(ev.id, { item: ev.k, phase: 'ready', at: s.time, dur: 0 });
-        if (ev.id === myId) audio.play2d('pin', 0.55);
-        else near(ev.id, 'pin', 0.7);
+        near(ev.id, 'pin', 0.7);
         break;
       case 'throw': {
-        this.holds.set(ev.id, { item: ev.k, phase: 'throw', at: s.time, dur: 0.42 });
-        fx.throw(ev.pid, ev.k, ev.id, ev.o, ev.v, ev.fuse);
-        const p = s.players.get(ev.id);
-        if (ev.id === myId) {
-          audio.play2d('throw', 0.6);
-          this.buzz(12);
-        } else {
+        const p = s.players.get(ev.id), own = ev.id === myId;
+        // one's own leaves the hand one has just seen it in, when the hand lets go
+        fx.throw(ev.pid, ev.k, ev.id, ev.o, ev.v, ev.fuse, own && this.perspective === 'fpp' ? this.stage.viewmodel.gear.release : undefined);
+        if (own) this.buzz(12);
+        else {
+          this.holds.set(ev.id, { item: ev.k, phase: 'throw', at: s.time, dur: 0.42 });
           near(ev.id, 'throw', 0.7, 2, 28);
           // team mates call their grenades
           if (p && me && s.mode.teams && p.team === me.team && ev.k === 'frag') this.radioLine(p, 'Frag out!', 0.35);
@@ -974,12 +978,10 @@ export class Game {
         }
         break;
       case 'use': {
+        // (one hears one's own hands with every single thing they do: vm.onCue)
+        if (ev.id === myId) break;
         this.holds.set(ev.id, { item: ev.item, phase: 'use', at: s.time, dur: ev.dur });
-        const key = `use_${ev.item === 'firstaid' || ev.item === 'medkit' ? 'kit' : ev.item}`;
-        if (ev.id === myId) {
-          this.stopUse();
-          this.stopUse = audio.playHeld(key, 0.7);
-        } else near(ev.id, key, 0.5);
+        near(ev.id, `use_${ev.item === 'firstaid' || ev.item === 'medkit' ? 'kit' : ev.item}`, 0.5);
         break;
       }
       case 'used':
@@ -992,10 +994,6 @@ export class Game {
         break;
       case 'cancel':
         this.holds.delete(ev.id);
-        if (ev.id === myId) {
-          this.stopUse();
-          this.stopUse = () => {};
-        }
         break;
       case 'drop':
         audio.play3d('pouch', ev.d.pos, { vol: 0.4, ref: 1.5, maxDist: 16 });
@@ -1011,8 +1009,9 @@ export class Game {
     }
   }
 
-  /** The hold state of a player for the viewmodel and the rigs. */
+  /** What a player has in their hands instead of the weapon. */
   private holdOf(p: PlayerState): HoldState | null {
+    if (p.id === this.session.localId) return this.inOwnHands;
     const h = this.holds.get(p.id);
     if (!h) return null;
     const t = this.session.time - h.at;
@@ -1020,7 +1019,18 @@ export class Game {
       this.holds.delete(p.id);
       return null;
     }
-    return { item: h.item, phase: h.phase, t: h.phase === 'ready' ? t : t / Math.max(0.05, h.dur) };
+    return { item: h.item, phase: h.phase, t };
+  }
+
+  /** The blow with the weapon: it is heard and felt when it lands, not when the button goes down. */
+  private swing(dt: number): void {
+    this.meleeT = Math.max(0, this.meleeT - dt);
+    const late = BLOW_TIME - this.meleeT - BLOW_LANDS;
+    if (!this.strikes || late < 0) return;
+    this.strikes = false;
+    audio.play2d('melee_hit', 0.8);
+    this.buzz(20);
+    this.stage.viewmodel.motion.jolt(1.5, 0.35, 0.7, Math.min(dt, late));
   }
 
   private applyRecoil(weaponId: string): void {
@@ -1190,7 +1200,7 @@ export class Game {
         {
           ads: this.visAds,
           inspectT: this.inspectT > 0 ? 1 - this.inspectT / 2.4 : 0,
-          meleeT: this.meleeT > 0 ? 1 - this.meleeT / 0.45 : 0,
+          meleeT: this.meleeT > 0 ? 1 - this.meleeT / BLOW_TIME : 0,
           sprinting: me.move.sprinting,
           onGround: me.move.onGround,
           stance: me.move.stance,
@@ -1209,7 +1219,7 @@ export class Game {
           mag: w.mag,
           dt,
           mantle: !!me.move.mantle,
-          hold: this.holdOf(me),
+          hold: this.inOwnHands,
           tan: halfHeight(hipFov, w.def.adsZoom, this.stage.scene.getEngine().getRenderWidth(), this.stage.scene.getEngine().getRenderHeight()),
         },
         this.stage.sampleLight(eye),

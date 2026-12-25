@@ -113,6 +113,8 @@ const MAX_DROPS = 24;
 /** Throw timing (s): shortest wind-up before a release counts, and recovery until the weapon is up. */
 export const THROW_WINDUP = 0.28;
 export const THROW_RECOVER = 0.5;
+/** So long (s) a short press of the grenade button is kept in mind while the hands are busy. */
+const ASKED = 0.3;
 const GRENADE_G = 14;
 const GRENADE_R = 0.05;
 /** Speed while applying an item or readying a grenade, as a share of the weapon's. */
@@ -137,6 +139,8 @@ export interface GearState {
   flashDur: number;
   /** Buttons held last step (edges are found inside the simulation, like melee). */
   heldThrow: boolean;
+  /** When a grenade was asked for that the hands were not free for yet; -1 none. */
+  asked: number;
   heldHeal: boolean;
   heldEquip: boolean;
   heldTake: boolean;
@@ -145,7 +149,7 @@ export interface GearState {
 }
 
 export function newGear(kit: KitId = 'assault'): GearState {
-  return { count: kitCounts(kit), armor: 0, use: null, ready: null, boostUntil: -1, boostRate: 0, flashUntil: -1, flashDur: 0, heldThrow: false, heldHeal: false, heldEquip: false, heldTake: false, changedAt: -10 };
+  return { count: kitCounts(kit), armor: 0, use: null, ready: null, boostUntil: -1, boostRate: 0, flashUntil: -1, flashDur: 0, heldThrow: false, asked: -1, heldHeal: false, heldEquip: false, heldTake: false, changedAt: -10 };
 }
 
 export function kitCounts(kit: KitId): Record<GearId, number> {
@@ -192,7 +196,7 @@ export interface Projectile {
 }
 
 /** One physics step of a grenade: gravity, bounces off everything solid. Returns the impact speed of a bounce, or 0. */
-export function stepProjectile(world: CollisionWorld, p: Projectile, dt: number): number {
+export function stepProjectile(world: CollisionWorld, p: Projectile, dt: number, corners?: Vec3[]): number {
   if (p.rest) return 0;
   p.vel.y -= GRENADE_G * dt;
   let left = dt;
@@ -222,6 +226,7 @@ export function stepProjectile(world: CollisionWorld, p: Projectile, dt: number)
     const vn = p.vel.x * n.x + p.vel.y * n.y + p.vel.z * n.z;
     if (vn >= 0) break;
     impact = Math.max(impact, -vn);
+    corners?.push({ ...p.pos });
     // bounce keeps 38 % of the normal and 72 % of the sliding speed
     const bounce = -vn * 0.38;
     p.vel.x = (p.vel.x - vn * n.x) * 0.72 + n.x * bounce;
@@ -253,9 +258,15 @@ export function throwArc(world: CollisionWorld, p: PlayerState, kind: ThrowId, m
   const pr: Projectile = { pid: 0, kind, by: '', pos: { ...o }, vel: { ...v }, fuse: max, rest: false };
   const out: Vec3[] = [{ ...o }];
   let bounces = 0;
+  // in the same small steps the real one flies in: in larger ones it would come down elsewhere
+  const n = Math.max(1, Math.round(every * 60));
   for (let t = 0; t < max && !pr.rest && bounces < 2; t += every) {
-    if (stepProjectile(world, pr, every) > 0) bounces++;
-    out.push({ ...pr.pos });
+    for (let i = 0; i < n && bounces < 2; i++) {
+      // where it strikes is a corner of the line, not somewhere beside it
+      const hit = stepProjectile(world, pr, every / n, out) > 0;
+      if (hit) bounces++;
+      if (hit || i === n - 1) out.push({ ...pr.pos });
+    }
   }
   return out;
 }
@@ -332,6 +343,9 @@ export class GearSystem {
     g.heldEquip = equip;
     g.heldTake = take;
     const blocked = !!p.move.mantle || !!p.move.zip || p.move.ladder;
+    // a grenade asked for while the hands are still busy comes as soon as they are free: as long as the button is held, or was let go a moment ago
+    if (pThrow) g.asked = now;
+    else if (inp.fire || inp.melee || (!thr && now - g.asked > ASKED)) g.asked = -1;
 
     // ---- items being applied: firing, a strike, a swap or a grenade takes over
     if (g.use) {
@@ -355,8 +369,9 @@ export class GearSystem {
         m.events.push({ t: 'cancel', id: p.id });
       } else if (def.cook && held >= def.fuse) this.release(p, true);
       else if (!thr && held >= THROW_WINDUP) this.release(p, false);
-    } else if (pThrow && !g.use && !blocked && now >= p.equipEnd - 0.05) {
+    } else if (g.asked >= 0 && !g.use && !blocked && now >= p.equipEnd - 0.05) {
       const id = pickThrow(g, inp.nade ?? 0);
+      g.asked = -1;
       if (id) {
         g.ready = { item: id, since: now };
         p.weapons[p.current]!.reloading = false;

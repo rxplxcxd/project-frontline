@@ -168,8 +168,7 @@ and the clips are carried over to the game's skeleton (`blender/people/clips.py`
 
 ## 6. Open items
 
-1. One's own hands are real since 0.15.0 (section 7); what they do while reloading, healing and throwing gets its own movements
-   next (K5 and K6).
+1. One's own hands are real since 0.15.0 (section 7); loading (0.16.0) and everything one uses (0.17.0, section 8) have movements of their own.
 2. No rifle poses among the free recordings: aiming comes from IK, strafing is leg yaw on forward movements. A rifle strafe set
    would look better at walking speed.
 3. Reloading, throwing, healing and striking in third person are still simple movements of the arms (K8).
@@ -188,7 +187,7 @@ How the models are made: `blender/hands/SOURCE.md`. This is how the game uses th
 | `paths.ts`, `reloads.ts` | the ways of the hands while loading, a table for each weapon (WEAPON_HANDLING.md section 6) |
 | `viewmodel.ts` | who holds what: right hand on the grip, left hand on handguard, vertical or angled grip, magazine, shell or thing; the way from one to the other; the blow; everything the weapon does (weight, sway, recoil, reload) carries the hands along |
 
-- **Grips** (`hands/grips.json`) are worked out beforehand by `blender/hands/grip.py`, 48 for each of four hands: strong and slim, bare and in leather.
+- **Grips** (`hands/grips.json`) are worked out beforehand by `blender/hands/grip.py`, 50 for each of four hands: strong and slim, bare and in leather.
   All gloves are cut like the leather one. Each finger closes until skin meets surface; the trigger finger has three places (along the
   receiver, before the trigger, on it).
 - **Arms start at real shoulders** below and behind the camera. When a blow takes a hand further than an arm reaches, the upper arm, which nobody
@@ -200,3 +199,24 @@ How the models are made: `blender/hands/SOURCE.md`. This is how the game uses th
   hold it within 5 mm; the shell and whatever lets a bolt go lie in the fingers; a wrist in the picture bends at most 62° at the hip, aiming,
   sprinting, before a wall and taking the weapon up. `reload-ways.test.ts`: at most 65° while loading, and no hand on its way through
   weapon or magazine (deeper than 6.5 mm in two pictures of 1/60 s at most). `sights.test.ts`: the thickest gloves cover no sight.
+
+## 8. Grenades, medicine, armour plate (first person)
+
+| Module | What it does |
+|---|---|
+| `blender/generators/items.py`, `bags.py` | the models: `p_<thing>` with one mesh per moving part, each with its pivot, and named points (ring, mouth, latch). First-aid kit and medical case are scans or models of others (credits), everything else is made here. All share two sets of pictures |
+| `engine/gearMoves.ts` | a table for each thing: stops of both hands and of the things, what they hang on (belt, hand, arm, another part), when parts turn, what is heard and what falls |
+| `engine/gearView.ts` | plays it: brings the weapon out of the way and back, hangs things on hands, gives up half way, tells when the hand lets go of a grenade |
+| `engine/band.ts` | the bandage: strips of cloth laid round the real shape of sleeve or skin, row by row; the compress is pressed on the same way |
+| `game/inHand.ts` | what the rules say one has in the hands, at the time of the picture |
+| `engine/gearFx.ts` | grenades in the air, pouches on the ground, the line one aims with |
+
+- **The rules lead.** `gear.ts` says how long a thing takes; the movement is written so that it is done in that moment. Healing, plate and throw
+  happen when the hands have done it.
+- **A thrown grenade is one thing.** It is seen in the hand until that opens, and then flies from there onto the way the rules have worked out since the
+  button was let go; after a quarter of a second it is on it. The aiming line is integrated in the same steps as the flight, bounces included.
+- **Breaking off** is allowed at any time. What is in the hand is put away or falls, what lies on the arm goes with it; the weapon is up again 0.2 s later.
+- **Tests:** `gear-motion*.test.ts` (nothing jumps, floats or goes through a hand; the same at 30, 60, 120 pictures a second; given up at any moment;
+  the weapon hangs out of the picture; every sound is recorded), `in-hand.test.ts`, `gear.test.ts`, `online.test.ts`; in the running game
+  `npm run test:handling` parts `items` and `phone`. Pictures: `npx tsx tools/look/hands.ts out.jpg kv7 bandage,plate,frag`, and
+  `tools/look/hold.mjs` for the finished game.

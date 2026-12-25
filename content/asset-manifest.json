@@ -1492,17 +1492,6 @@
       "bytes": 67564
     },
     {
-      "id": "gear",
-      "path": "apps/game-client/public/assets/props/gear.glb",
-      "type": "model/gltf-binary",
-      "origin": "procedural",
-      "generator": "blender/generators/gear.py, compressed by tools/pack-glb.mjs",
-      "license": "project-original",
-      "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "5735b8e9d20cee302e15e9f227fabc77c9d2a91be0b28baa3469f5b84db0b22a",
-      "bytes": 210840
-    },
-    {
       "id": "fx-puffs",
       "path": "apps/game-client/public/assets/fx/puffs.webp",
       "type": "texture",
@@ -1515,6 +1504,120 @@
       "attribution": "\"Particle Pack\" and \"Smoke Particle Assets\" by Kenney (kenney.nl), CC0 1.0 (attribution optional, given as courtesy)",
       "sha256": "4f3bfc351402499f9aafb99db5ba81561e0a93de7d934ba30889a780eafd8a6c",
       "bytes": 116830
+    },
+    {
+      "id": "items",
+      "path": "apps/game-client/public/assets/weapons/items.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural",
+      "generator": "blender/generators/items.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE contributors",
+      "sha256": "d71eeb50be6885c098b3def8a5e7fdcb88b12f8001cb7f8f2a0cb96bd8316da5",
+      "bytes": 684020
+    },
+    {
+      "id": "bags",
+      "path": "apps/game-client/public/assets/weapons/bags.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural+third-party",
+      "generator": "blender/generators/bags.py",
+      "license": "CC-BY-4.0",
+      "author": "PROJECT: FRONTLINE contributors; Ruslan Koschey (first-aid pouch, CC BY 4.0); Ulan Cabanilla, Poly Haven (medical box, CC0 1.0)",
+      "sha256": "4704a4d8e42dcdf5abcebc2e50d313146d365b5c805a2b8b3ab1384b3178fa0c",
+      "bytes": 394384
+    },
+    {
+      "id": "weapon-1024-bags-colour",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/bags_colour.webp",
+      "type": "texture",
+      "origin": "procedural+third-party",
+      "generator": "blender/generators/bags.py + tools/pack-glb.mjs --weapon",
+      "license": "CC-BY-4.0",
+      "author": "PROJECT: FRONTLINE contributors; Ruslan Koschey (first-aid pouch, CC BY 4.0); Ulan Cabanilla, Poly Haven (medical box, CC0 1.0)",
+      "sha256": "547386eab966416951b17c2cdce156bd45cbe9baf9b521aaddb8f0183784ce57",
+      "bytes": 81454
+    },
+    {
+      "id": "weapon-1024-bags-normal",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/bags_normal.webp",
+      "type": "texture",
+      "origin": "procedural+third-party",
+      "generator": "blender/generators/bags.py + tools/pack-glb.mjs --weapon",
+      "license": "CC-BY-4.0",
+      "author": "PROJECT: FRONTLINE contributors; Ruslan Koschey (first-aid pouch, CC BY 4.0); Ulan Cabanilla, Poly Haven (medical box, CC0 1.0)",
+      "sha256": "b44cf20d9923dffc9cbbefc389f096fbcffdf9e3e9325bffcd2389cbf29fb3df",
+      "bytes": 279118
+    },
+    {
+      "id": "weapon-1024-bags-orm",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/bags_orm.webp",
+      "type": "texture",
+      "origin": "procedural+third-party",
+      "generator": "blender/generators/bags.py + tools/pack-glb.mjs --weapon",
+      "license": "CC-BY-4.0",
+      "author": "PROJECT: FRONTLINE contributors; Ruslan Koschey (first-aid pouch, CC BY 4.0); Ulan Cabanilla, Poly Haven (medical box, CC0 1.0)",
+      "sha256": "243cf52f6342f460eb333a54decc562684fea34d8ed93fafb8b3303f2e5fb028",
+      "bytes": 89190
+    },
+    {
+      "id": "weapon-2048-bags-colour",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/bags_colour.webp",
+      "type": "texture",
+      "origin": "procedural+third-party",
+      "generator": "blender/generators/bags.py + tools/pack-glb.mjs --weapon",
+      "license": "CC-BY-4.0",
+      "author": "PROJECT: FRONTLINE contributors; Ruslan Koschey (first-aid pouch, CC BY 4.0); Ulan Cabanilla, Poly Haven (medical box, CC0 1.0)",
+      "sha256": "27198116b48e8842a161c001d87c86646e32ef06ac85cea61072fca610715731",
+      "bytes": 214462
+    },
+    {
+      "id": "weapon-2048-bags-normal",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/bags_normal.webp",
+      "type": "texture",
+      "origin": "procedural+third-party",
+      "generator": "blender/generators/bags.py + tools/pack-glb.mjs --weapon",
+      "license": "CC-BY-4.0",
+      "author": "PROJECT: FRONTLINE contributors; Ruslan Koschey (first-aid pouch, CC BY 4.0); Ulan Cabanilla, Poly Haven (medical box, CC0 1.0)",
+      "sha256": "707105677c798067bbcc574af855866186281159d9d66072c010ff7a10af00a9",
+      "bytes": 1137228
+    },
+    {
+      "id": "weapon-2048-bags-orm",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/bags_orm.webp",
+      "type": "texture",
+      "origin": "procedural+third-party",
+      "generator": "blender/generators/bags.py + tools/pack-glb.mjs --weapon",
+      "license": "CC-BY-4.0",
+      "author": "PROJECT: FRONTLINE contributors; Ruslan Koschey (first-aid pouch, CC BY 4.0); Ulan Cabanilla, Poly Haven (medical box, CC0 1.0)",
+      "sha256": "e354d036561b227d7b80c5b4f6bb51a739049868e060002b4092ec40b8f78a9a",
+      "bytes": 223758
+    },
+    {
+      "id": "gauze-colour",
+      "path": "apps/game-client/public/assets/hands/gauze_colour.webp",
+      "type": "texture",
+      "origin": "third-party",
+      "generator": "tools/materials/gauze.py",
+      "license": "CC0-1.0",
+      "author": "colormass, Rico Cilliers (Poly Haven)",
+      "sha256": "113f489c08723a46dbfb2ea4b09dd6211cf239013f300d58f1a6cdd735dd37e5",
+      "bytes": 58814,
+      "source": "https://polyhaven.com/a/rough_linen",
+      "attribution": "\"Rough Linen\" by colormass, Rico Cilliers (Poly Haven), CC0 1.0"
+    },
+    {
+      "id": "gauze-normal",
+      "path": "apps/game-client/public/assets/hands/gauze_normal.webp",
+      "type": "texture",
+      "origin": "third-party",
+      "generator": "tools/materials/gauze.py",
+      "license": "CC0-1.0",
+      "author": "colormass, Rico Cilliers (Poly Haven)",
+      "sha256": "51a8825502ef71afc44ce35f4610fc26057521022287714b56d0f07f6a01e64a",
+      "bytes": 74456,
+      "source": "https://polyhaven.com/a/rough_linen",
+      "attribution": "\"Rough Linen\" by colormass, Rico Cilliers (Poly Haven), CC0 1.0"
     },
     {
       "id": "tex-paint_plate-512-albedo",
@@ -3634,6 +3737,39 @@
       "bytes": 54814
     },
     {
+      "id": "weapon-1024-items-colour",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/items_colour.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/items.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "6660a8cf912e8c1a25dd1de24875374c14e3600c2fa430b17b49cac4ad4ce578",
+      "bytes": 119130
+    },
+    {
+      "id": "weapon-1024-items-normal",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/items_normal.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/items.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "e50746fc5ed9631130ee1d9ba36cddb543d037dbfce21b7a6775eb515a0f5dd3",
+      "bytes": 172540
+    },
+    {
+      "id": "weapon-1024-items-orm",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/items_orm.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/items.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "bc53b65849cb5a65ed29b16e1c730e9a64961af873477a88405eab4954830ce4",
+      "bytes": 99624
+    },
+    {
       "id": "weapon-1024-kit-colour",
       "path": "apps/game-client/public/assets/weapons/fine/1024/kit_colour.webp",
       "type": "texture",
@@ -3863,6 +3999,39 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "a1b185c920d29594a0e62a093d82404f0f01b5bc5ad5401e32b36c0a8004a4ff",
       "bytes": 80112
+    },
+    {
+      "id": "weapon-2048-items-colour",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/items_colour.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/items.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "0f906a46c7437e86f4c7f596533e24725c668d89bbe7f22a2f84058c56ff5f0c",
+      "bytes": 297130
+    },
+    {
+      "id": "weapon-2048-items-normal",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/items_normal.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/items.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "2fc072e4b7ba62a81485f1f36653ac831e10f410157e211b1024307072bc41ee",
+      "bytes": 652778
+    },
+    {
+      "id": "weapon-2048-items-orm",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/items_orm.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/items.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "f6eed49ee7af0986855c4004d2b06070c6706468e3aa2f0dc878f7114d639f82",
+      "bytes": 266272
     },
     {
       "id": "weapon-2048-kit-colour",
@@ -4553,12 +4722,12 @@
       "origin": "third-party+derived",
       "generator": "tools/audio/bank.py: cut, layered, filtered, levelled by loudness, MP3",
       "license": "CC0-1.0",
-      "author": "BMacZero, Independent.nu, Joth, Kenney, kheetor, NenadSimic, Ogrebane, OwlishMedia, PagDev, pauliuw, qubodup, rubberduck, StarNinjas, themightyglider, Till Behrend, TinyWorlds",
+      "author": "AntumDeluge, BMacZero, Independent.nu, Iochi Glaucus, Joth, JumboSizedFish, Kenney, kheetor, LFA, Luckius, NenadSimic, Ogrebane, OwlishMedia, PagDev, pauliuw, qubodup, rubberduck, sinny, Spring Spring, StarNinjas, themightyglider, Till Behrend, TinyWorlds",
       "source": "https://opengameart.org",
-      "sourceTitle": "100 CC0 SFX; 100 CC0 SFX #2; 100 CC0 metal and wood SFX; 20 Rustles of dry leaves; 25 CC0 bang / firework SFX; 35 wooden cracks/hits/destructions; 40 CC0 water / splash / slime SFX; 5 break, crunch impacts; 50 RPG sound effects; 75 CC0 breaking / falling / hit sfx; Breaking Rock; Cave In; Chunky Explosion; Different steps on wood, stone, leaves, gravel and mud; Dull explosion; Explosion; Explosion somewhere far; Fireplace Sound loop; Glass Break; Impact; Metal Impact Sounds; Muffled Distant Explosion; Sound Effects Pack; Wood and Metal Sound Effects: Volume 2; tree chop fall thud",
-      "attribution": "25 recordings by BMacZero, Independent.nu, Joth, Kenney, kheetor, NenadSimic, Ogrebane, OwlishMedia, PagDev, pauliuw, qubodup, rubberduck, StarNinjas, themightyglider, Till Behrend, TinyWorlds (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/world/SOURCE.md",
-      "sha256": "6d2ab01730eda6b87d8e06a42b92a18dec35c19a5d02fee81b605d78b8da206d",
-      "bytes": 1634160
+      "sourceTitle": "100 CC0 SFX; 100 CC0 SFX #2; 100 CC0 metal and wood SFX; 20 Rustles of dry leaves; 25 CC0 bang / firework SFX; 35 wooden cracks/hits/destructions; 40 CC0 water / splash / slime SFX; 5 break, crunch impacts; 50 RPG sound effects; 75 CC0 breaking / falling / hit sfx; Breaking Rock; Cave In; Chips Bag Sounds; Chunky Explosion; Different steps on wood, stone, leaves, gravel and mud; Dull explosion; Equipment Click; Explosion; Explosion somewhere far; Fabric Rustling; Fireplace Sound loop; Glass Break; Impact; Liquid Bottle Drink Set; Metal Impact Sounds; Muffled Distant Explosion; Sound Effects Pack; Tape Recorder Opening and Closing Sound Effects; Various Paper Sound Effects; Wood and Metal Sound Effects: Volume 2; Zipper; small metal clasp (open, close, switching); tree chop fall thud",
+      "attribution": "33 recordings by AntumDeluge, BMacZero, Independent.nu, Iochi Glaucus, Joth, JumboSizedFish, Kenney, kheetor, LFA, Luckius, NenadSimic, Ogrebane, OwlishMedia, PagDev, pauliuw, qubodup, rubberduck, sinny, Spring Spring, StarNinjas, themightyglider, Till Behrend, TinyWorlds (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/world/SOURCE.md",
+      "sha256": "13ffd3764f8b42d009c33bab9bd4a697eb822d05a1202b839804b8c6612aab01",
+      "bytes": 1775222
     },
     {
       "id": "hall-air",
@@ -8069,8 +8238,8 @@
       "source": "https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e",
       "sourceTitle": "REAL Army Jacket",
       "attribution": "\"REAL Army Jacket\" by csheffield (https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "1080a084b27a7154baef7e074d200e19cedb78b547eff5e3386a1a56fc255611",
-      "bytes": 110100
+      "sha256": "facf1139474aa41251815ed96660ff28415089e7fac2c3fe868ee5bf7ac22721",
+      "bytes": 110544
     },
     {
       "id": "hands-bomber",
@@ -8083,8 +8252,8 @@
       "source": "https://sketchfab.com/3d-models/man-with-leather-jacket-jeans-and-salomon-2388cabdbfec4c93aba0ccabd60029b1",
       "sourceTitle": "Man with leather jacket, jeans and salomon",
       "attribution": "\"Man with leather jacket, jeans and salomon\" by Metazeon (https://sketchfab.com/3d-models/man-with-leather-jacket-jeans-and-salomon-2388cabdbfec4c93aba0ccabd60029b1): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "0d1503785833cdcd151dffdb66889a8cd36aec6422fe47868e2ae5bb05017e4d",
-      "bytes": 135864
+      "sha256": "6c2675f96810ed5f7aa6d28f3cb3eb9302d92b756d7b3d37d2f214fcbeed64f0",
+      "bytes": 136312
     },
     {
       "id": "hands-fingerless-hand",
@@ -8108,8 +8277,8 @@
       "generator": "blender/hands/{grip,grips}.py: how the fingers lie on every weapon",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "01a14c61868022f69c2ab11dbd2a582cf062d2ed93cb61c7c99e8ca8e050b674",
-      "bytes": 44053
+      "sha256": "60b9561184a2d454d1dcf535d781489d9355051ab2991e5c4413a846fc8bc898",
+      "bytes": 45106
     },
     {
       "id": "hands-knit",
@@ -8122,8 +8291,8 @@
       "source": "https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e",
       "sourceTitle": "REAL Army Jacket",
       "attribution": "\"REAL Army Jacket\" by csheffield (https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "6a87fed3f4c60e235cde07471dcec7c3a92b963840944d0519013f1e68443fc0",
-      "bytes": 255836
+      "sha256": "bcf2aef1cb7c875f77e58e329d830e5be7c0660882952da3d4abd551498a3ff2",
+      "bytes": 256284
     },
     {
       "id": "hands-leather-hand",
@@ -8150,8 +8319,8 @@
       "source": "https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e",
       "sourceTitle": "REAL Army Jacket",
       "attribution": "\"REAL Army Jacket\" by csheffield (https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "e8812e7cdd96e14a1d19cd75432d4b99f9d3aece59e56062fe0e9f2b5c29b0ca",
-      "bytes": 109948
+      "sha256": "3efa6f19d617df10637d4c4445a83c1b716830c0deb68ca5deb3c573b05c5285",
+      "bytes": 110396
     },
     {
       "id": "hands-slim-arm",
@@ -8164,8 +8333,8 @@
       "source": "https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26",
       "sourceTitle": "Arm; Hand",
       "attribution": "\"Arm\" by Just8 (https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26); \"Hand\" by Diana Liu (https://sketchfab.com/3d-models/hand-145bf7391dab43f28914215f8adf6e32): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "b6dca2e078197939bec381829ba07d8ee1c57fd0e24859dea759ad81ae326cdc",
-      "bytes": 40752
+      "sha256": "2d4ea20c75bc33080e366beca2830ccc8da4ef8e7e3eeca6e42b5193a9184cfd",
+      "bytes": 41340
     },
     {
       "id": "hands-slim-hand",
@@ -8192,8 +8361,8 @@
       "source": "https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26",
       "sourceTitle": "Arm; Hand",
       "attribution": "\"Arm\" by Just8 (https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26); \"Hand\" by Diana Liu (https://sketchfab.com/3d-models/hand-145bf7391dab43f28914215f8adf6e32): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "96b72755c5a797090ddc85c61029c36f66974d497194d6483944f8c99f278427",
-      "bytes": 40396
+      "sha256": "a470a1f13711c81a29e960a9b222d2628e570b0a8cb8024acdc029ad5fa81970",
+      "bytes": 41072
     },
     {
       "id": "hands-strong-hand",
@@ -8220,8 +8389,8 @@
       "source": "https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26",
       "sourceTitle": "Arm; Hand",
       "attribution": "\"Arm\" by Just8 (https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26); \"Hand\" by Diana Liu (https://sketchfab.com/3d-models/hand-145bf7391dab43f28914215f8adf6e32): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "bffa9fc3db9a7669a8a2e5391f3eb51ec51917f854c2bb23c9dcfcc442a35234",
-      "bytes": 40304
+      "sha256": "3cf18b77fb7fc1d471f262b0c70070c33656dfd707fc84b9534c613ec75d12e9",
+      "bytes": 41020
     },
     {
       "id": "hands-tactical-hand",

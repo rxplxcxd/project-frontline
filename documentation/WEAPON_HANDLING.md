@@ -194,6 +194,7 @@ camera is and where the drawn weapon really points, read from its mesh; every sh
 | `times` | time to aim, to the first shot after a sprint | one picture | kept |
 | `flick` | half a turn in a tenth of a second | the view follows exactly, aimed sights stay within 0.7° | 0.60° |
 | `views`, `pad`, `phone` | shoulder view in the open and beside a wall; controller; one and two thumbs on a phone | as `guns`, 1 cm beside a wall | 0.056° = 4 mm beside a wall, else as `guns` |
+| `items` | every medicine, the plate and all grenades by keyboard and controller, at every rate; broken off by a shot, a change of weapon, the same button, a blow, a grenade; thrown standing, running and turning | hands done and effect within one picture; flight on the line shown; never two grenades | ≤ 40 ms; 0.2 cm; one |
 | `breath` | sights while breathing, holding, out of air | – | 0.36°, 0.035°, 0.26° |
 | `pictures` | real screenshots with the hit drawn in, standing and in the middle of a quick turn, computer and phone | 1 pixel | 0.2 pixels |
 

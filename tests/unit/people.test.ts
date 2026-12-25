@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { CREW, CROUCH_HEIGHT, crewOf, FACTIONS, OPERATIONS, PEOPLE, personBy, personOf, SLIDE_HEIGHT, STAND_HEIGHT, WEAPONS } from '@frontline/game-core';
-import { loadParts, WEAPON_FILES } from '../../apps/game-client/src/engine/assets.js';
+import { ITEM_FILES, loadParts, WEAPON_FILES } from '../../apps/game-client/src/engine/assets.js';
 import { Quaternion, Vector3 } from '../../apps/game-client/src/engine/babylon.js';
 import { barsOf, CharacterFactory, type RigState } from '../../apps/game-client/src/engine/characters.js';
 import { clearOf, closeOn } from '../../apps/game-client/src/engine/grip.js';
@@ -135,7 +135,7 @@ describe('people', () => {
   });
 
   it('both hands touch every weapon with their fingers and have none of them inside', async () => {
-    const { scene } = await headlessScene(320, 180), tpl = await loadParts(scene, PUBLIC, WEAPON_FILES);
+    const { scene } = await headlessScene(320, 180), tpl = await loadParts(scene, PUBLIC, [...WEAPON_FILES, ...ITEM_FILES]);
     for (const k of everybody) {
       const s = skeleton(read(k)), still = poseOf(s.parent, s.restRot, s.restPos);
       for (const id of Object.keys(WEAPONS)) for (const side of ['l', 'r'] as const) {
@@ -167,7 +167,7 @@ describe('people', () => {
   }, 60_000);
 
   it('whatever somebody aims at and however they walk, the head is where the game hits it and the feet are on the floor', async () => {
-    const { scene, camera } = await headlessScene(320, 180), tpl = await loadParts(scene, PUBLIC, WEAPON_FILES), people = new People(scene, PUBLIC), factory = new CharacterFactory(scene, tpl, people);
+    const { scene, camera } = await headlessScene(320, 180), tpl = await loadParts(scene, PUBLIC, [...WEAPON_FILES, ...ITEM_FILES]), people = new People(scene, PUBLIC), factory = new CharacterFactory(scene, tpl, people);
     camera.position.set(0, 1, 3);
     const ways: Record<string, Partial<RigState>> = {
       'at the hip': {}, 'at the eye': { ads: 1 }, 'downhill': { ads: 1, pitch: 0.6 }, 'uphill': { ads: 1, pitch: -0.6 }, 'with the weapon down': { carry: 1 },
@@ -203,7 +203,7 @@ describe('people', () => {
   }, 120_000);
 
   it('nobody holds a weapon as no wrist or arm could', async () => {
-    const { scene, camera } = await headlessScene(320, 180), tpl = await loadParts(scene, PUBLIC, WEAPON_FILES), people = new People(scene, PUBLIC), factory = new CharacterFactory(scene, tpl, people);
+    const { scene, camera } = await headlessScene(320, 180), tpl = await loadParts(scene, PUBLIC, [...WEAPON_FILES, ...ITEM_FILES]), people = new People(scene, PUBLIC), factory = new CharacterFactory(scene, tpl, people);
     camera.position.set(0, 1, 3);
     const poses: Record<string, Partial<RigState>> = {
       'at the hip': {}, 'at the eye': { ads: 1 }, 'downhill': { ads: 1, pitch: 0.6 }, 'uphill': { ads: 1, pitch: -0.6 }, 'crouched': { stance: 1 }, 'sliding': { stance: 2, vel: new Vector3(0, 0, 7) }, 'lying': { stance: 3, ads: 1 },

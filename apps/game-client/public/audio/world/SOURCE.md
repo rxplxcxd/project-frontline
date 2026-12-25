@@ -1,6 +1,7 @@
 # Sounds of the world
 
-`bank.mp3` holds every sound of bullets striking, things breaking and coming down, blasts, fire and one's own breath;
+`bank.mp3` holds every sound of bullets striking, things breaking and coming down, blasts, fire, one's own breath and
+what one's own hands do with grenades, medicine and armour;
 `src/content/worldSounds.json` says where in it each clip lies, `audio/worldSounds.ts` plays them. It is
 built by `tools/audio/bank.py`: each clip is layered from several of the recordings below (cut, slowed
 down or sped up, filtered, mixed), levelled by loudness, mono, 44.1 kHz, 96 kbit/s MP3 (Ogg does not
@@ -38,3 +39,11 @@ entries `oga:*`.
 | [Dull explosion](https://opengameart.org/content/dull-explosion) | qubodup | CC0 1.0 | body of blasts |
 | [Fireplace Sound loop](https://opengameart.org/content/fireplace-sound-loop) | PagDev | CC0 1.0 | burning wrecks |
 | [Sound Effects Pack](https://opengameart.org/content/sound-effects-pack) | OwlishMedia | CC0 1.0 | one's own breath: single breaths of somebody who has just run |
+| [Zipper](https://opengameart.org/content/zipper) | AntumDeluge | CC0 1.0 | the zip of the first-aid pouch |
+| [Liquid Bottle Drink Set](https://opengameart.org/content/liquid-bottle-drink-set) | qubodup | CC0 1.0 | opening a can, drinking, the cap of a jar |
+| [small metal clasp (open, close, switching)](https://opengameart.org/content/small-metal-clasp-open-close-switching) | sinny | CC0 1.0 | the latch and the lid of the medical box |
+| [Fabric Rustling](https://opengameart.org/content/fabric-rustling) | Iochi Glaucus | CC0 1.0 | reaching into pouches |
+| [Chips Bag Sounds](https://opengameart.org/content/chips-bag-sounds) | JumboSizedFish | CC0 1.0 | tearing and opening wrappers |
+| [Various Paper Sound Effects](https://opengameart.org/content/various-paper-sound-effects) | Luckius | CC0 1.0 | winding and tearing a bandage |
+| [Equipment Click](https://opengameart.org/content/equipment-click) | LFA | CC0 1.0 | pin and lever of a grenade, clicks of gear |
+| [Tape Recorder Opening and Closing Sound Effects](https://opengameart.org/content/tape-recorder-opening-and-closing-sound-effects) | Spring Spring | CC0 1.0 | an auto-injector, latches |

@@ -43,10 +43,10 @@ turns them into a three-tone relief with engraved gaps and traces that to a comp
 | File | Shows | Model |
 |---|---|---|
 | `w-kv7`, `w-vx9`, `w-m12`, `w-lr50`, `w-sr3`, `w-p9` | the six weapons with their iron sights or scope, muzzle to the right | the game's own weapon GLBs and the kit (`public/assets/weapons`). |
-| `g-frag`, `g-smoke` | hand grenade, smoke canister | modelled in the generator |
-| `g-flash` | flash grenade | "Flashbang grenade" by Nikolay Kudrin, CC BY 4.0, https://sketchfab.com/3d-models/flashbang-grenade-2799b0b859c74db6ae8752fdc6bb4c04 |
-| `m-bandage`, `m-medkit`, `m-drink`, `m-pills`, `plate` | medicine and armour plate | modelled in the generator |
-| `m-firstaid` | first-aid case | "First Aid Case", 3dassets.dev, CC0 1.0 |
+| `g-frag`, `g-smoke`, `g-flash`, `m-drink` | grenades, energy drink | what the player holds in the match (`blender/generators/items.py`) |
+| `m-bandage`, `m-pills`, `plate` | medicine and armour plate | modelled in the generator |
+| `m-firstaid` | soft first-aid kit | what the player holds in the match (`blender/generators/bags.py`; "Tactical FIRST AID KIT" by Ruslan Koschey, CC BY 4.0, https://sketchfab.com/3d-models/011c33c121284bc88bb765a85511dae1) |
+| `m-medkit` | medical box | "First Aid Case", 3dassets.dev, CC0 1.0 |
 | `c-barrel`, `c-vehicle` | fuel drum, burning vehicle (kill feed, death screen, medal) | the game's own props `barrel` and `car_sedan` (`public/assets/props`), flames drawn in the generator |
 | `c-cylinder`, `c-tank`, `c-debris` | gas cylinder, fuel tank, falling debris | modelled in the generator |
 | `x-reddot`, `x-holo`, `x-ranger3x`, `x-comp`, `x-flashhider`, `x-suppressor`, `x-longbarrel`, `x-shortbarrel`, `x-vgrip`, `x-agrip`, `x-extmag`, `x-fastmag`, `x-laser` | the attachments (rewards, gunsmith) | the game's own kit and weapon GLBs (`public/assets/weapons`); magazines and barrels modelled in the generator |

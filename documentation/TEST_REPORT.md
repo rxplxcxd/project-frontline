@@ -18,6 +18,40 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-25, third (0.17.0: things in the hands)
+All of it on the build that was published. Two of the five parts of the handling test (the movements, the phone) were cut off in the first run
+because other work on the same machine had used up its memory; both were run again from the start and passed. The game was not changed after the run.
+
+**Things in the hands, by calculation** (part of `npm test`, `tests/unit/gear-motion*.test.ts`): real models in the real hands, without a browser.
+
+| Check | Result |
+|---|---|
+| Three grenades, five kinds of medicine, the plate, on every side and in every phase: nothing jumps, the same picture at 30, 60 and 120 a second, the hands hold what they hold | ✅ |
+| The weapon goes out of the way and is back in both hands before it may fire again; broken off at any moment both hands find their way back | ✅ |
+| The line one aims a grenade along is the way it flies, with every bounce at its place | ✅ |
+
+**The weapon in the hand, measured in the running game** (`npm run test:handling`), the whole acceptance test and a new part `items`.
+
+| Check | Result |
+|---|---|
+| Eight weapons and sights, all movements, at 30, 60, 120 pictures a second and an uneven pace: every shot against the picture the player saw | ✅ at most 0.018° off at 30, 0.006° at 60, 0.002° at 120 pictures a second; ≤ 0.030° while sliding, jumping and landing |
+| Medicine and plate, keyboard and controller: what the hands do ends in the picture in which it helps | ✅ within one picture (≤ 40 ms) |
+| Broken off by firing, the other weapon, the same button, a blow or a grenade, 60 times | ✅ nothing used up, nothing healed, the shot asked for comes from a weapon that is back up |
+| Grenades standing, running and in a turn, at 30, 60 and 120: along the line shown, out of the hand that threw them, never seen twice | ✅ |
+| Medicine and grenades with the fingers on a phone | ✅ |
+| Together | ✅ 103 / 103 |
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 664 / 664, 25 / 25 |
+| touch, controls, tracers, camera, online | ✅ 52 / 52, 16 / 16, 7 / 7, 19 / 19, 14 / 14 |
+| smoke, results, brand, loading, island | ✅ 28 / 28, 91 / 91, 12 / 12, 30 / 30, 20 / 20 |
+| pictures, weaponfx, audio, viewport | ✅ 29 / 29, 7 / 7, 11 / 11, 7 / 7 |
+| menu | ✅ 140 / 140 |
+| Weapons, gear and an opponent, one after the other in a running match, as a phone (`tools/look/stalls.mjs`, Dead Freight) | ✅ nothing had to be built in the middle of the match |
+
+Not measured: a real iPhone, a real controller (both imitated), frame rates on real graphics hardware. The new sounds were checked as curves, nobody has listened to them yet.
+
 ## Run of 2026-12-25, second (0.16.0: loading)
 All of it on the build that was published. One of the browser tests failed in the first run, by a fault of its own: it measured the wordmark
 of the loading screen in the moment its element appeared, before the picture was there. It waits for the picture now and was run again; the

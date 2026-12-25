@@ -19,7 +19,7 @@ const SCANNED: Credit[] = SCANS.map((s) => ({
   author: s.author,
   license: 'CC0 1.0',
   url: s.url,
-  use: s.kind === 'sky' ? 'Sky and daylight' : s.kind === 'sound' ? 'Sounds of hits, breakage, blasts and fire' : 'Surfaces of ships, buildings, ground and furniture',
+  use: s.kind === 'sky' ? 'Sky and daylight' : s.kind === 'sound' ? 'Sounds of hits, breakage, blasts and fire, and of hands at work' : 'Surfaces of ships, buildings, ground and furniture',
   changes: s.kind === 'sky' ? 'Turned to the map, sun taken out, light and picture packed separately.' : s.kind === 'sound' ? 'Cut, layered, filtered and levelled into one file.' : 'Resized, levelled in brightness, maps packed; colour and wear come from the material.',
 }));
 
@@ -46,6 +46,22 @@ export const CREDITS: Credit[] = [
     use: `Your own arms and hands: ${use}`,
     changes: 'Redrawn over one common mesh with joints, marks of the original taken off, relief baked anew, dyed and painted for every person of the game.',
   })),
+  {
+    title: 'Tactical FIRST AID KIT',
+    author: 'Ruslan Koschey',
+    license: 'CC BY 4.0',
+    url: 'https://sketchfab.com/3d-models/tactical-first-aid-kit-011c33c121284bc88bb765a85511dae1',
+    use: 'The first-aid pouch in your hand',
+    changes: 'White cross on green in place of the red one, a front that opens, a lining and what is in it, baked anew at another size.',
+  },
+  {
+    title: 'Medical Box',
+    author: 'Ulan Cabanilla (Poly Haven)',
+    license: 'CC0 1.0',
+    url: 'https://polyhaven.com/a/medical_box',
+    use: 'The medical box in your hand',
+    changes: 'Lid and latch that open, a tray with bandage, compress and tools, own markings, baked anew.',
+  },
   {
     title: 'MakeHuman base body',
     author: 'The MakeHuman team',

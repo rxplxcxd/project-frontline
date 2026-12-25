@@ -28,8 +28,8 @@ the next one is written.
 | K3 | Weapon handling II: exhaustion, stress and cold; a reload that can go wrong under stress (0.14.0) | done | [WEAPON_HANDLING.md](WEAPON_HANDLING.md) section 5 | K2 |
 | K4 | Real hands with fingers and the sleeves of the person one plays, closed round every weapon and every thing one carries; the blow with the weapon made anew (0.15.0) | done | [CHARACTER_ANIMATION_PIPELINE.md](CHARACTER_ANIMATION_PIPELINE.md) section 7 | – |
 | K5 | Reloads of their own for every weapon: magazine out of the pouch, into the well, bolt; empty and half full; interrupted (0.16.0) | done | [WEAPON_HANDLING.md](WEAPON_HANDLING.md) section 6 | K4 |
-| K6 | Armour plate, bandage, every medicine, grenades: movements of their own; the blow gets its jolt on contact | ▶ now | gear works, a grip of its own for every thing, both hands (0.15.0); movements are simple | K4 |
-| K7 | One's own body: sprint, slide, lie down, climb, vault, change and look at the weapon | open | movement works, the weapon shows little of it | K2, K4 |
+| K6 | Armour plate, bandage, every medicine, grenades: movements of their own; the blow gets its jolt on contact (0.17.0) | done | [CHARACTER_ANIMATION_PIPELINE.md](CHARACTER_ANIMATION_PIPELINE.md) section 8 | K4 |
+| K7 | One's own body: sprint, slide, lie down, climb, vault, change and look at the weapon | ▶ now | movement works, the weapon shows little of it | K2, K4 |
 | K8 | Others: walking in every direction, sprint, crouch, prone, climb, vault, reload, strike, heal, in step online | open | recorded walking, running, kneeling; grips | K5, K6 |
 | K9 | Hits and damage: zones, penetration, distance, armour, delay online, every weapon checked against its numbers | open | tests for zones, sights, lag compensation | – |
 | K10 | Opponents: cover, flanking, working together, different characters, believable aim | open | five difficulties, gear, navigation on all maps | – |

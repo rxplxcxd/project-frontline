@@ -390,6 +390,9 @@ SAFE = [3, 6, 8, 4]  # the first finger straight beside the trigger
 READY = [2, 30, 38, 18]  # and on it
 FIST = {**RELAXED, "index": [0, 48, 54, 30], "thumb": [-32, 28, 0, 12, 18]}  # round something, the thumb on its other side
 BELOW = {**RELAXED, "index": [0, 38, 42, 24], "middle": [0, 42, 46, 26], "ring": [-1, 44, 46, 26], "pinky": [-4, 46, 44, 24], "thumb": [6, -6, 0, 4, 8]}
+FLAT = {"index": [2, 10, 14, 8], "middle": [0, 12, 16, 8], "ring": [-2, 14, 18, 8], "pinky": [-5, 16, 20, 8], "thumb": [-4, 4, 0, 4, 6], "ring_00": 2, "pinky_00": 6}
+HOOK = {**RELAXED, "index": [0, 26, 74, 40], "middle": [0, 28, 76, 42], "ring": [-2, 40, 78, 44], "pinky": [-5, 48, 72, 40], "thumb": [-14, 14, 0, 12, 14]}
+PINCH = {**RELAXED, "index": [2, 46, 44, 20], "middle": [0, 50, 46, 22], "ring": [-2, 58, 56, 30], "pinky": [-6, 60, 54, 30], "thumb": [-26, 24, 0, 16, 16]}
 # which way the forearms point: up from the elbows and inwards (the left one as a right one on the mirrored weapon)
 FORE = {
     "right": (-0.18, 0.42, 0.89), "left": (-0.42, 0.58, 0.70), "vgrip": (-0.34, 0.46, 0.70), "agrip": (-0.42, 0.58, 0.70), "shell": (0.45, 0.65, 0.61),  # it comes from below, on the other side of the weapon as that lies there
@@ -411,28 +414,87 @@ WEAPONS = {
 }
 
 
-# what else is held (props/gear.glb): the model, how far it is turned to bring its handy side to the palm (degrees round the upright),
-# and what each hand does. round: how thick it is there and how high the web between thumb and first finger sits; pinch: thumb and
-# first two fingers at one place; along: round something lying, its far end at the little finger; edge: round the edge of a board;
-# below: on the open hand; palm: an open hand under it, without touching
+# What else is held (weapons/items.glb and bags.glb, blender/generators). The frame of every thing: x right, y up, z away from whoever holds it.
+# of: the thing; skip: parts that are somewhere else by then; view: how it lies before the eyes (pitch, yaw, roll in degrees), which says where
+# the forearm is. How the hand begins is either `round` something upright (how thick, how high the web between thumb and first finger sits,
+# how far the back of the hand looks behind), or `hand` (where fingers point, where the back looks) with the pads `by` which it is put to `at`.
+# Things of nobody: hands that hold a ring, pinch, press, or nothing. All of it as it is, also for the left hand; only the sums are mirrored.
+RING = 0.0152, 0.0010
+GRENADE = {"skip": ("pin",), "view": (-10, -40, 0)}
+KNOB_ = {"index": [2, 40, 30, 14], "middle": [0, 42, 32, 16], "ring": [-2, 52, 46, 26], "pinky": [-6, 58, 54, 30], "thumb": [-20, 22, 0, 10, 12], "ring_00": 3, "pinky_00": 8}
+THIN_ = {**KNOB_, "index": [2, 48, 36, 16], "middle": [0, 50, 40, 18], "ring": [-2, 60, 54, 28]}
+LOOP_ = {"index": [0, 40, 84, 44], "middle": [0, 58, 74, 40], "ring": [-2, 62, 74, 40], "pinky": [-6, 62, 70, 36], "thumb": [-12, 14, 0, 22, 26], "ring_00": 3, "pinky_00": 7}
+CUP = {"index": [3, 24, 26, 12], "middle": [0, 28, 28, 14], "ring": [-2, 32, 30, 14], "pinky": [-7, 36, 30, 14], "thumb": [-16, 14, 0, 14, 12], "ring_00": 5, "pinky_00": 12}
+EASY = {"index": [3, 14, 20, 10], "middle": [0, 20, 26, 14], "ring": [-2, 26, 30, 16], "pinky": [-7, 30, 32, 16], "thumb": [-2, 4, 0, 8, 10], "ring_00": 2, "pinky_00": 6}
+HAND = {**RELAXED, "index": [1, 58, 72, 38], "middle": [0, 62, 76, 40], "ring": [-2, 64, 76, 40], "pinky": [-5, 66, 72, 38], "thumb": [-14, 26, 0, 24, 30]}
 ITEMS = {
-    "frag": {"model": "g_frag", "turn": 180, "right": ("round", 0.034, 0.004), "left": ("pinch", (-0.0215, 0.0365, -0.0045))},
-    "smoke": {"model": "g_smoke", "turn": 180, "right": ("round", 0.030, 0.022), "left": ("pinch", (-0.0250, 0.0600, -0.0045))},
-    "flash": {"model": "g_flash", "turn": 180, "right": ("round", 0.026, 0.018), "left": ("pinch", (-0.0270, 0.0560, -0.0045))},
-    "drink": {"model": "m_drink", "turn": 0, "right": ("round", 0.0340, 0.076), "left": ("pinch", (0.0, 0.1290, -0.012))},
-    "pills": {"model": "m_pills", "turn": 0, "right": ("round", 0.0243, 0.050), "left": ("palm", (0.0, -0.055, 0.0))},
-    "bandage": {"model": "m_bandage", "turn": 0, "right": ("along", (0.0, 0.035, 0.0), 0.033), "left": ("palm", (0.0, -0.09, 0.0))},
-    "firstaid": {"model": "m_firstaid", "turn": 0, "right": ("pinch", (0.062, 0.163, -0.006)), "left": ("below", (-0.045, 0.0, 0.0))},
-    "medkit": {"model": "m_medkit", "turn": 180, "right": ("edge", 0.1437, 0.175, -0.020), "left": ("below", (-0.055, 0.0, 0.0))},
-    "plate": {"model": "plate", "turn": 180, "right": ("edge", 0.1238, 0.150, -0.012), "left": ("edge", 0.1238, 0.150, -0.012)},
+    # the lever lies in the web and under the thumb, the ring looks to the other hand
+    "frag": {"right": {"of": "g_frag", **GRENADE, "round": (0.036, 0.006, 14)}},
+    "smoke": {"right": {"of": "g_smoke", **GRENADE, "round": (0.0325, 0.012, 14)}},
+    "flash": {"right": {"of": "g_flash", **GRENADE, "round": (0.0275, 0.020, 14)}},
+    "drink": {"right": {"of": "m_drink", "view": (-8, 0, 0), "round": (0.0295, 0.010, -20)}},
+    # the thumb under the tab of the lid, and after it has pushed that up
+    "pills": {
+        "left": {"of": "m_pills", "view": (-8, 0, 0), "round": (0.0215, 0.004, -24), "points": [("thumb3", (0.0, 0.0165, -0.0250), 1.0)]},
+        "flip": {"of": "m_pills", "skip": ("lid",), "view": (-8, 0, 0), "round": (0.0215, 0.004, -24), "touch": {"thumb3": 0, "thumb2": 0}, "points": [("thumb3", (0.0, 0.0420, -0.0280), 1.6)]},
+    },
+    # a roll by its upper end, between fingers and thumb, full and nearly used up: the hand stands on its end and leaves the rest free
+    "bandage": {
+        "right": {"rods": [(0.0225, -0.033, 0.033)], "hand": ((0, -1, 0), (0, 0, 1)), "at": (0, 0.017, 0), "by": ["thumb3", "index3"], "pose": KNOB_, "fore": (0.05, -0.92, 0.38), "stay": (16, 16),
+                  "touch": {"thumb3": 1.6, "index3": 1.5, "middle3": 1.3, "ring3": 0.4}, "points": [("thumb3", (0, 0.015, -0.0225), 1.0), ("index3", (-0.006, 0.013, 0.0217), 0.9), ("middle3", (0.0125, 0.013, 0.0187), 0.8)]},
+        "thin": {"rods": [(0.0125, -0.033, 0.033)], "hand": ((0, -1, 0), (0, 0, 1)), "at": (0, 0.017, 0), "by": ["thumb3", "index3"], "pose": THIN_, "fore": (0.05, -0.92, 0.38), "stay": (16, 16),
+                 "touch": {"thumb3": 1.6, "index3": 1.5, "middle3": 1.2, "ring3": 0.3}, "points": [("thumb3", (0, 0.015, -0.0125), 1.0), ("index3", (-0.006, 0.013, 0.0110), 0.9), ("middle3", (0.0100, 0.013, 0.0075), 0.7)]},
+    },
+    # its left side in the hollow of the hand, the fingers behind it: the front has to be free to fall open
+    "firstaid": {"left": {"of": "m_firstaid", "skip": ("front",), "view": (-24, 6, 0), "hand": ((0.20, 0.42, 0.88), (-0.94, 0.05, 0.34)), "at": (-0.064, -0.018, 0.020), "by": ["middle", "row"], "pose": {**FIST, "thumb": [-8, 14, 0, 6, 8]},
+                          "touch": {"middle": 1.2, "ball": 0.8, "heel": 0.6, "row": 0.8, "thumb3": 1.0, "thumb2": 0.6, **fingers("index", "middle", "ring", "pinky")}, "stay": (22, 20)}},
+    # in the fist, its needle on the little finger's side, the thumb behind the cap; and on its end, to press it in
+    "injector": {
+        "right": {"of": "injector", "skip": ("cap",), "view": (0, -20, 0), "round": (0.0135, 0.020, -6), "touch": {"thumb3": 0, "thumb2": 0}, "points": [("thumb3", (-0.0040, 0.0480, -0.0150), 1.6)]},
+        "press": {"of": "injector", "skip": ("cap",), "view": (0, -20, 0), "round": (0.0135, 0.020, -6), "points": [("thumb3", (0.0, 0.0480, -0.002), 1.8)]},
+    },
+    # the open hand under it, a little to the left
+    "medkit": {"left": {"slab": ((-0.131, -0.0245, -0.089), (0.131, 0.024, 0.086)), "view": (-18, 4, 0), "below": (-0.066, -0.0245, 0.004), "across": 24}},
+    # by its upper right corner, fingers before it, the thumb on the side that comes to the chest
+    "plate": {"right": {"of": "plate", "view": (-14, -8, 0), "hand": ((-0.62, -0.12, 0.77), (0.72, 0.42, 0.55)), "at": (0.1160, 0.1060, -0.006), "by": ["web"], "pose": {**FIST, "index": [0, 60, 30, 14], "middle": [0, 62, 30, 14], "ring": [-1, 62, 30, 14], "pinky": [-4, 62, 30, 14], "thumb": [-30, 24, 0, 6, 8]},
+                         "touch": {"web": 1.0, "ball": 0.6, "row": 0.5, "thumb3": 1.4, "thumb2": 0.6, **fingers("index", "middle", "ring", "pinky")}, "points": [("web", (0.1180, 0.1080, -0.006), 0.4), ("thumb3", (0.0800, 0.0880, -0.0185), 1.2)], "stay": (22, 24)}},
+    # from outside and below, the fingertips over the edge of the pocket
+    "vest": {"left": {"of": "vest", "skip": ("flap",), "view": (-38, 0, 0), "seen": (0.64, 0.24, 0.73), "hand": ((0.80, 0.60, 0.05), (-0.12, 0.04, 0.99)), "at": (-0.070, -0.003, 0.010), "by": ["index3", "middle3"], "pose": {**HOOK, "index": [0, 16, 62, 40], "middle": [0, 20, 66, 42], "ring": [-2, 24, 58, 36], "pinky": [-5, 26, 50, 30], "thumb": [-4, 6, 0, 8, 10]},
+                      "touch": {"index3": 1.4, "middle3": 1.3, "ring3": 0.7, "index2": 0.7, "middle2": 0.7, "ring2": 0.5, "pinky3": 0.4, "row": 0.3}, "points": [("index3", (-0.050, -0.004, 0.0030), 0.8)], "stay": (24, 22)}},
+    "free": {
+        # the first finger hooked into the ring of a pin, which is to be drawn to the left; the ring stands in x and y
+        "ring": {"side": "left", "rods": [], "ring": True, "hand": ((1, 0.10, 0.05), (0, 0.05, 1)), "at": (-0.0085, 0, 0), "by": ["index2"], "pose": LOOP_, "fore": (0.80, 0.45, 0.35), "stay": (14, 22),
+                 "touch": {"index2": 0.6, "thumb3": 0.5}, "points": [("index2", (-0.0140, 0, 0), 1.6)]},
+        # thumb and first finger closed on something three millimetres thick; fingers ahead, back up
+        "pinch": {"slab": ((-0.007, -0.0015, -0.007), (0.007, 0.0015, 0.007)), "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "by": ["thumb3", "index3"], "pose": PINCH, "fore": (0, 0.1, 0.99), "stay": (14, 12),
+                  "touch": {"thumb3": 1.5, "index3": 1.5}, "points": [("thumb3", (0, -0.0015, 0), 1.6), ("index3", (0, 0.0015, 0), 1.6)]},
+        # the flat hand on something that is as round as an arm
+        "flat": {"rods": [(0.046, -0.12, 0.12)], "lie": True, "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "by": ["row", "middle"], "pose": {**FLAT, "thumb": [-10, 10, 0, 6, 8]}, "fore": (0, -0.1, 0.99), "stay": (12, 14),
+                 "touch": {"middle": 0.8, "row": 1.0, "index1": 0.8, "middle1": 0.8, "ring1": 0.7, "index2": 1.0, "middle2": 1.0, "ring2": 0.9, "pinky2": 0.6, "index3": 0.8, "middle3": 0.8, "thumb3": 0.6}},
+        "cup": {"open": CUP, "by": ["middle"], "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "fore": (0, 0, 1)},
+        "easy": {"open": EASY, "by": ["middle"], "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "fore": (0, 0, 1)},
+        "fist": {"open": HAND, "by": ["middle"], "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "fore": (0, 0, 1)},
+    },
 }
-ITEM_FORE = {"round": (-0.42, 0.26, 0.87), "pinch": (-0.55, 0.52, 0.66), "along": (-0.42, 0.42, 0.80), "edge": (-0.32, 0.30, 0.90), "below": (-0.40, 0.42, 0.81), "palm": (-0.50, 0.30, 0.81)}
+# how forearms lie before the eyes when a hand is somewhere before the chest
+SEEN = {"right": (-0.45, 0.45, 0.77), "left": (0.45, 0.45, 0.77)}
+
+
+def side_of(w, name):
+    return ITEMS[w][name].get("side", "left" if name in ("left", "flip") else "right")
 
 
 def forearm(w, name):
     if w in ITEMS:
-        return np.array(ITEM_FORE[ITEMS[w][name][0]]) / np.linalg.norm(ITEM_FORE[ITEMS[w][name][0]])
-    f = np.array(FORE.get(f"{w} {name}", FORE[name]))
+        d = ITEMS[w][name]
+        if "fore" in d:
+            f = np.array(d["fore"], float)
+        else:
+            p, y, r = (np.radians(v) for v in d["view"])
+            f = (ry(y) @ rx(p) @ rz(r)).T @ np.array(d.get("seen", SEEN[side_of(w, name)]))
+        f = f * (MIRROR if side_of(w, name) == "left" else 1)
+    else:
+        f = np.array(FORE.get(f"{w} {name}", FORE[name]))
     return f / np.linalg.norm(f)
 
 
@@ -587,9 +649,6 @@ def shell(H, W, w):
 
 # The hand that lets the bolt go or works it: where (x as the hand sees it: the left one in its mirror), how it stands (fingers, back),
 # the joints it would keep, what touches, and which pads go where.
-FLAT = {"index": [2, 10, 14, 8], "middle": [0, 12, 16, 8], "ring": [-2, 14, 18, 8], "pinky": [-5, 16, 20, 8], "thumb": [-4, 4, 0, 4, 6], "ring_00": 2, "pinky_00": 6}
-HOOK = {**RELAXED, "index": [0, 26, 74, 40], "middle": [0, 28, 76, 42], "ring": [-2, 40, 78, 44], "pinky": [-5, 48, 72, 40], "thumb": [-14, 14, 0, 12, 14]}
-PINCH = {**RELAXED, "index": [2, 46, 44, 20], "middle": [0, 50, 46, 22], "ring": [-2, 58, 56, 30], "pinky": [-6, 60, 54, 30], "thumb": [-26, 24, 0, 16, 16]}
 BOLT = {
     # a slap with the open hand: the ball of the thumb on the paddle
     "kv7": {"at": (0.0194, -0.0235, -0.0442), "hand": ((-0.10, 0.40, 0.91), (1, 0.08, 0.05)), "pose": FLAT, "by": ["ball"],
@@ -638,51 +697,61 @@ def stand(fingers, back):
     return np.stack([np.cross(y, z), y, z], 1)
 
 
+def rod(r, lo, hi, axis=1):
+    """A closed round bar through 0 along one of the axes."""
+    a = np.linspace(0, 2 * np.pi, 41)
+    ring = np.stack([np.cos(a) * r, np.sin(a) * r, 0 * a], 1)
+    p, q = ring + [0, 0, lo], ring + [0, 0, hi]
+    n = len(a) - 1
+    t = np.concatenate([np.stack(k, 1) for k in ((p[:-1], p[1:], q[1:]), (p[:-1], q[1:], q[:-1]), (q[:-1], q[1:], np.tile([0, 0, hi], (n, 1))), (p[1:], p[:-1], np.tile([0, 0, lo], (n, 1))))])
+    return t if axis == 2 else t[:, :, [1, 2, 0]] if axis == 1 else t[:, :, [2, 0, 1]]
+
+
+def hoop(R, r):
+    """A ring round z."""
+    a, b = np.meshgrid(np.linspace(0, 2 * np.pi, 41), np.linspace(0, 2 * np.pi, 9), indexing="ij")
+    v = np.stack([(R + r * np.cos(b)) * np.cos(a), (R + r * np.cos(b)) * np.sin(a), r * np.sin(b)], -1)
+    p, q, u, w = v[:-1, :-1], v[1:, :-1], v[1:, 1:], v[:-1, 1:]
+    return np.concatenate([np.stack(k, 2).reshape(-1, 3, 3) for k in ((p, q, u), (p, u, w))])
+
+
 def item(H, w, name):
-    d, left_, fore, show = ITEMS[w], name == "left", forearm(w, name), f"{w} {name}"
-    way, *a = d[name]
-    parts = model(os.path.join(FOLDER, "gear.glb"))
-    T = Rotation.from_euler("y", d["turn"], degrees=True).as_matrix()
-    t = np.concatenate([q["tris"] for q in parts.values() if q["up"] == f"p_{d['model']}" and len(q["tris"])]) @ T.T
+    d, left_, fore, show = ITEMS[w][name], side_of(w, name) == "left", forearm(w, name), f"{w} {name}"
+    M = MIRROR if left_ else np.ones(3)
+    all_ = fingers("index", "middle", "ring", "pinky")
+    if "open" in d:  # nothing is held, the hand is as it is
+        R = stand(np.array(d["hand"][0]) * M, np.array(d["hand"][1]) * M)
+        return {"p": put(H, d["open"], R, d["by"], np.array(d["at"]) * M), "R": R, "pose": d["open"], "fore": fore}, 0
+    t = [rod(r, lo, hi) for r, lo, hi in d.get("rods", ())]
+    if d.get("lie"):  # an arm lies across under the hand, its top at 0
+        t = [q[:, :, [1, 0, 2]][:, ::-1] - [0, d["rods"][0][0], 0] for q in t]
+    if d.get("ring"):
+        t.append(hoop(*RING))
+    if "slab" in d:
+        t.append(block(*d["slab"]))
+    if "of" in d:
+        for f in ("items.glb", "bags.glb"):
+            parts = model(os.path.join(FOLDER, f))
+            t += [q["tris"] for n, q in parts.items() if q["up"] == f"p_{d['of']}" and len(q["tris"]) and n.split("__")[1] not in d.get("skip", ())]
+    t = np.concatenate(t)
     if left_:
         t = (t * MIRROR)[:, ::-1]
-    here = lambda p: np.array(p, float) * (MIRROR if left_ else 1)
     room = lambda mid, k=0.14: Field(t, np.asarray(mid) - k, np.asarray(mid) + k)
-    all_ = fingers("index", "middle", "ring", "pinky")
-    if way == "round":
-        r, y = a
-        R = frame(lean(0), -22)
+    points = [(k, np.array(at) * M, v) for k, at, v in d.get("points", ())]
+    if "round" in d:
+        r, y, yaw = d["round"]
+        R = frame(lean(0), yaw)
         web = (R[:, 1] * 0.8 - R[:, 2] * 0.6) * r + [0, y, 0]
         # a small thing is held by the fingers and the hollow of the hand, not by its edge
-        g, c = upright(H, room(web), web, lean(0), -22, fore, show, palm={**PALM, "heel": 0.25, "ball": 0.25, "row": 0.6, "thumb3": 1.2})
-    elif way == "along":
-        mid, r = here(a[0]), a[1]
-        R = stand((-0.86, 0.35, 0.0), (0.4, 0.86, 0))
-        pose = {**RELAXED, "index": [0, 36, 40, 20], "middle": [0, 38, 42, 22], "ring": [-1, 40, 42, 22], "pinky": [-4, 40, 40, 20], "thumb": [-26, 20, 0, 10, 12]}
-        p, R, pose, c = close(H, room(mid), (put(H, pose, R, ["middle", "row"], mid + R[:, 1] * (r + 0.004)), R, pose), {"middle": 1.2, "ball": 0.6, "web": 0.8, "thumb3": 1.2, **all_}, fore, stay=(14, 16), show=show)
-        g = {"p": p, "R": R, "pose": pose}
-    elif way == "edge":
-        x, y, z = a
-        web = np.array([x + 0.004, y, z])
-        pose = {**FIST, "index": [0, 60, 30, 14], "middle": [0, 62, 30, 14], "ring": [-1, 62, 30, 14], "pinky": [-4, 62, 30, 14], "thumb": [-30, 24, 0, 6, 8]}
-        R = frame(lean(-6), 22)
-        p, R, pose, c = close(H, room(web, 0.15), (put(H, pose, R, ["web"], web), R, pose), {"web": 1.0, "ball": 0.6, "row": 0.5, "thumb3": 1.4, "thumb2": 0.6, **all_}, fore, points=[("web", web, 0.4)], stay=(14, 16), show=show)
-        g = {"p": p, "R": R, "pose": pose}
-    elif way == "pinch":
-        at = here(a[0])
-        pose = {**RELAXED, "index": [2, 46, 44, 20], "middle": [0, 50, 46, 22], "ring": [-2, 58, 56, 30], "pinky": [-6, 60, 54, 30], "thumb": [-26, 24, 0, 16, 16]}
-        R = stand((-0.72, 0.35, 0.45), (0.45, 0.30, 0.75))
-        p, R, pose, c = close(H, room(at, 0.12), (put(H, pose, R, ["thumb3", "index3"], at), R, pose), {"thumb3": 1.6, "index3": 1.6, "middle3": 0.7}, fore, points=[("thumb3", at, 1.0), ("index3", at, 1.0)], stay=(16, 22), show=show)
-        g = {"p": p, "R": R, "pose": pose}
-    elif way == "below":
-        g, c = below(H, room(here(a[0])), here(a[0]), 18, fore, show, tilt=8)
-    else:  # palm: nothing to solve, the hand lies open
-        R = stand((-0.58, 0.05, 0.81), (0.12, -1.0, 0.1))
-        pose = {"index": [3, 12, 18, 10], "middle": [0, 14, 20, 12], "ring": [-2, 18, 22, 12], "pinky": [-7, 22, 22, 12], "thumb": [-14, 8, 0, 8, 10], "ring_00": 4, "pinky_00": 10}
-        g, c = {"p": put(H, pose, R, ["middle"], here(a[0])), "R": R, "pose": pose}, 0
-    # back to how the model lies
-    B = Rotation.from_euler("y", d["turn"] if left_ else -d["turn"], degrees=True).as_matrix()
-    return {"p": B @ g["p"], "R": B @ g["R"], "pose": g["pose"], "fore": B @ fore}, c
+        palm = {**PALM, "heel": 0.25, "ball": 0.25, "row": 0.6, "thumb3": 1.2, **d.get("touch", {})}
+        p, R, pose, c = close(H, room(web), (put(H, FIST, R, ["web"], web) - R[:, 2] * 0.010, R, FIST), {k: v for k, v in {**palm, **all_}.items() if v}, fore, points=[("web", web, 0.3), *points], show=show)
+    elif "below" in d:
+        g, c = below(H, room(np.array(d["below"]) * M), np.array(d["below"]) * M, d["across"], fore, show, tilt=8)
+        p, R, pose = g["p"], g["R"], g["pose"]
+    else:
+        at, R = np.array(d["at"]) * M, stand(np.array(d["hand"][0]) * M, np.array(d["hand"][1]) * M)
+        p, R, pose, c = close(H, room(at), (put(H, d["pose"], R, d["by"], at), R, d["pose"]), d["touch"], fore, points=points, stay=d.get("stay", (14, 16)), show=show)
+    return {"p": p, "R": R, "pose": pose, "fore": fore}, c
 
 
 def tell(H, g):
@@ -697,7 +766,7 @@ def tell(H, g):
 
 WAYS = {"right": right, "left": left, "vgrip": lambda H, W, w: under(H, W, w, "vgrip"), "agrip": lambda H, W, w: under(H, W, w, "agrip"), "mag": magazine, "shell": shell, "bolt": bolt, "port": port}
 ALL = [f"{w}:{n}" for w, d in WEAPONS.items() for n in ("right", "left", *(("vgrip", "agrip") if "under" in d else ()), *(("mag",) if "mag" in d else ("shell", "port")), *(("bolt",) if w in BOLT else ()))]
-THINGS = [f"{w}:{n}" for w in ITEMS for n in ("right", "left")]
+THINGS = [f"{w}:{n}" for w, d in ITEMS.items() for n in d]
 
 if __name__ == "__main__":
     FOLDER, hand, skin, out = sys.argv[1:5]

@@ -3,6 +3,7 @@ import { HIDDEN_Y, tintCopies, type Templates } from './assets';
 import type { Mounted } from './assemble';
 import { Color3, Color4, Matrix, Mesh, PBRMaterial, Quaternion, TransformNode, Vector3, VertexData, type InstancedMesh, type Scene } from './babylon';
 import type { QualityProfile } from './quality';
+import type { Fallen } from './viewmodel';
 import { carryLight } from './world/worldLight';
 
 /** Cartridge cases, turned round z from the rim to the mouth and back inside: how far along, how thick (m). */
@@ -21,6 +22,8 @@ const STEP = 1 / 120;
 
 interface Bit {
   kind: Case | 'mag';
+  /** What it sounds like. */
+  of?: Fallen;
   /** Stands in its middle. */
   node: TransformNode;
   parts: InstancedMesh[];
@@ -74,7 +77,7 @@ export class Litter {
   /** How bright copies are at a place, so that they look as they did in the hand. */
   tint: (p: Vector3) => Color3 = () => Color3.White();
   /** Something heavier than a case touches the ground for the first time. */
-  onLand: (p: Vector3, kind: 'mag' | 'shell') => void = () => {};
+  onLand: (p: Vector3, kind: Fallen) => void = () => {};
 
   constructor(private readonly scene: Scene, private readonly q: QualityProfile, private world: CollisionWorld, private readonly tpl: Templates) {
     const m = new PBRMaterial('brass', scene);
@@ -120,7 +123,7 @@ export class Litter {
   }
 
   /** Something falls as it was: a magazine, or a shell (`long`), with the matrix of the frame its parts are modelled in. */
-  drops(what: readonly { part: Mounted['part']; at?: Vector3 }[], at: Matrix, v: Vector3, w: Vector3, from: Vector3 | null = null, long = false): void {
+  drops(what: readonly { part: Mounted['part']; at?: Vector3 }[], at: Matrix, v: Vector3, w: Vector3, from: Vector3 | null = null, of: Fallen = 'mag'): void {
     if (!what.length) return;
     const lo = new Vector3(9, 9, 9), hi = new Vector3(-9, -9, -9);
     for (const { part, at: p } of what) {
@@ -138,10 +141,10 @@ export class Litter {
       i.position.set((p?.x ?? 0) - mid.x, (p?.y ?? 0) - mid.y, (p?.z ?? 0) - mid.z);
       parts.push(i);
     }
-    this.add({ kind: 'mag', node, parts, v: v.clone(), w: w.clone(), half: Math.min(hi.x - lo.x, hi.y - lo.y) / 2, flat: !long, scale: scale.x }, Vector3.TransformCoordinates(mid, at), from);
+    this.add({ kind: 'mag', node, parts, v: v.clone(), w: w.clone(), half: Math.min(hi.x - lo.x, hi.y - lo.y) / 2, flat: of !== 'shell', of, scale: scale.x }, Vector3.TransformCoordinates(mid, at), from);
   }
 
-  private add(b: Pick<Bit, 'kind' | 'node' | 'parts' | 'v' | 'w' | 'half' | 'flat' | 'scale'>, at: Vector3, from: Vector3 | null): void {
+  private add(b: Pick<Bit, 'kind' | 'of' | 'node' | 'parts' | 'v' | 'w' | 'half' | 'flat' | 'scale'>, at: Vector3, from: Vector3 | null): void {
     const p = b.node.position.copyFrom(at), { world } = this;
     if (from) {
       const d = p.subtract(from), l = d.length(), wall = l > 0.05 ? world.raycast(from, d.scaleInPlace(1 / l), l + 0.03, 1 | 2) : null;
@@ -251,7 +254,7 @@ export class Litter {
     p.y = g + reach;
     if (!b.hit) {
       b.hit = true;
-      if (b.kind === 'mag' && v.y < -1) this.onLand(p, b.flat ? 'mag' : 'shell');
+      if (b.kind === 'mag' && v.y < -1) this.onLand(p, b.of ?? 'mag');
     }
     if (v.y < -0.7) {
       v.y *= b.kind === 'mag' ? -0.22 : -0.38;

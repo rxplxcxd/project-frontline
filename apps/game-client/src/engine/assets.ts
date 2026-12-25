@@ -59,9 +59,20 @@ export interface WeaponTemplate {
   points: Record<string, Vector3>;
 }
 
+/** Something for the hands that is worked on there: a grenade, a jar, a box that opens (blender/lib/thing.py). */
+export interface ItemTemplate {
+  id: string;
+  /** What is all one piece with it (`body`) and what moves, each about its own origin. */
+  parts: Map<string, BakedPart[]>;
+  /** Where the origin of every part is, and the places on it that have a name (m, from the middle of the thing). */
+  points: Record<string, Vector3>;
+}
+
 export interface Templates {
   weapons: Map<string, WeaponTemplate>;
   attachments: Map<string, WeaponTemplate>;
+  items: Map<string, ItemTemplate>;
+  /** Things that stand or lie somewhere; items are among them, all their parts in one. */
   props: Map<string, BakedPart[]>;
   materials: Map<string, PBRMaterial>;
 }
@@ -183,6 +194,37 @@ function weaponTemplate(assetRoot: Node, name: string): WeaponTemplate {
   return { id: name.slice(2), body: mergeByMaterial(body, name), ...parts, spent, longMag: [], longSpent: [], irons: [], folded: [], other: {}, lens: mergeByMaterial(lens, name)[0] ?? null, points };
 }
 
+/** Takes a thing for the hands apart: nodes `<thing>__<part>`, and empty ones `<thing>__at_<place>`. */
+function itemTemplate(root: Node, id: string): ItemTemplate {
+  const it: ItemTemplate = { id, parts: new Map(), points: {} }, groups = new Map<string, Mesh[]>();
+  for (const n of root.getDescendants(false)) {
+    const [thing, name] = cleanName(n.name).split('__');
+    if (thing !== id || !name || name.endsWith('_mesh')) continue;
+    it.points[name.replace(/^at_/, '')] = absPos(n);
+    if (!name.startsWith('at_')) groups.set(name, n instanceof Mesh && n.getTotalVertices() > 0 ? [n, ...meshesUnder(n)] : meshesUnder(n));
+  }
+  for (const [name, ms] of groups) {
+    const p = it.points[name]!, back = Matrix.Translation(-p.x, -p.y, -p.z);
+    for (const m of ms) bake(m).bakeTransformIntoVertices(back);
+    it.parts.set(name, mergeByMaterial(ms, `${id}_${name}`));
+  }
+  return it;
+}
+
+/** The whole of it in one piece, as it lies around or is carried by others. */
+function inOne(it: ItemTemplate): BakedPart[] {
+  return mergeByMaterial(
+    [...it.parts].flatMap(([name, parts]) => parts.map(({ mesh }) => {
+      const m = mesh.clone(mesh.name, null, true, false) as Mesh, p = it.points[name]!;
+      m.makeGeometryUnique();
+      m.position.setAll(0);
+      m.bakeTransformIntoVertices(Matrix.Translation(p.x, p.y, p.z));
+      return m;
+    })),
+    it.id,
+  );
+}
+
 /** Copies parts of the kit on to the places where they stand on a weapon. */
 function mounted(list: { part: WeaponTemplate; at: Vector3 }[], name: string): BakedPart[] {
   return mergeByMaterial(
@@ -292,12 +334,13 @@ function fitIrons(tpl: Templates): void {
 
 /** Everything that can be in somebody's hands. */
 export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit'].map((n) => `weapons/${n}`);
-const PROP_FILES = ['props/props', 'props/props_ext', 'props/gear'];
+export const ITEM_FILES = ['weapons/items', 'weapons/bags'];
+const PROP_FILES = ['props/props', 'props/props_ext'];
 
 /** Loads models and takes them apart; the operator is loaded on its own (skinning.ts). */
 export async function loadParts(scene: Scene, base: string, files: string[], onProgress: (f: number, label: string) => void = () => {}): Promise<Templates> {
   const materials = new Map<string, PBRMaterial>();
-  const tpl = { weapons: new Map(), attachments: new Map(), props: new Map(), materials } as unknown as Templates;
+  const tpl: Templates = { weapons: new Map(), attachments: new Map(), items: new Map(), props: new Map(), materials };
   let done = 0;
   const results = await Promise.all(
     files.map(async (f) => {
@@ -339,14 +382,18 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
         const t = weaponTemplate(d, cleanName(d.name));
         tpl.attachments.set(t.id, t);
       }
-    } else if (name === 'props' || name === 'props_ext' || name === 'gear') {
-      const assetRoots = root.getDescendants(false).filter((d) => cleanName(d.name).startsWith('p_') && !(d instanceof Mesh));
-      for (const ar of assetRoots) {
+    } else {
+      for (const ar of root.getDescendants(false).filter((d) => cleanName(d.name).startsWith('p_') && !(d instanceof Mesh))) {
+        const id = cleanName(ar.name).slice(2);
+        if (ITEM_FILES.includes(f)) {
+          const it = itemTemplate(ar, id);
+          tpl.items.set(id, it);
+          tpl.props.set(id, inOne(it));
+          continue;
+        }
         const ms = meshesUnder(ar);
         ms.forEach(bake);
-        // vertex colours carry an alpha channel that must not make the meshes see-through
-        if (name === 'gear') for (const m of ms) m.hasVertexAlpha = false;
-        tpl.props.set(cleanName(ar.name).slice(2), mergeByMaterial(ms, cleanName(ar.name)));
+        tpl.props.set(id, mergeByMaterial(ms, cleanName(ar.name)));
       }
     }
     // drop now-empty transform nodes
@@ -360,7 +407,7 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
 
 export function loadTemplates(scene: Scene, base: string, onProgress: (f: number, label: string) => void): Promise<Templates> {
   MeshoptCompression.Configuration = { decoder: { url: `${base}vendor/meshopt_decoder.js` } };
-  return loadParts(scene, base, [...WEAPON_FILES, ...PROP_FILES], onProgress);
+  return loadParts(scene, base, [...WEAPON_FILES, ...ITEM_FILES, ...PROP_FILES], onProgress);
 }
 
 /** sRGB hex -> linear Color3 */

@@ -45,7 +45,8 @@ for (const [id, s] of Object.entries(json('tools/sky/skies.json')))
   for (const f of files(`${A}/sky`).filter((f) => new RegExp(`/${id}(_s)?\\.\\w+$`).test(f))) add(f, `sky-${f.split('/').pop().replace('.', '-')}`, 'sky', s.src, 'tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light');
 for (const f of files(`${A}/camos`)) add(f, `camo-${f.split('/').pop().replace('.webp', '')}`, 'texture', null, 'tools/materials/camos.py');
 for (const n of ['bullets', 'bullets_n']) add(`${A}/fx/${n}.webp`, `fx-${n.replace('_', '-')}`, 'texture', null, 'tools/fx/bullets.py');
-for (const f of files(`${A}/weapons/fine`)) add(f, `weapon-${f.slice(`${A}/weapons/fine/`.length).replace('.webp', '').replaceAll(/[/_]/g, '-')}`, 'texture', null, `blender/generators/${f.includes('/kit_') ? 'kit' : 'guns'}.py + tools/pack-glb.mjs --weapon`);
+// (the bags hold work of others too: they keep the entries written by hand, tools/manifest-sync.mjs sees to their hashes)
+for (const f of files(`${A}/weapons/fine`)) if (!f.includes('/bags_')) add(f, `weapon-${f.slice(`${A}/weapons/fine/`.length).replace('.webp', '').replaceAll(/[/_]/g, '-')}`, 'texture', null, `blender/generators/${/\/(kit|items)_/.exec(f)?.[1] ?? 'guns'}.py + tools/pack-glb.mjs --weapon`);
 for (const f of files(`${A}/maps`)) add(f, `map-${f.split('/').pop().replace(/\.(webp|gz)$/, '').replaceAll(/[._]/g, '-')}`, f.endsWith('.gz') ? 'placements' : 'texture', null, f.endsWith('.gz') ? 'tools/world/furnish.ts: where the pieces of the model library stand' : f.endsWith('.view.webp') ? 'tools/look/photos.mjs: photographed in the game' : 'tools/look/cards.mjs: drawn from the map');
 for (const f of files(`${A}/nav`)) add(f, `nav-${f.split('/').pop().split('.')[0].replaceAll('_', '-')}`, 'navigation', null, 'tools/nav/build.ts: worked out from the map');
 for (const f of files(`${A}/light`)) add(f, `light-${f.split('/').pop().replace('.', '-')}`, 'light', null, 'tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise');
@@ -99,7 +100,8 @@ const SCANS = { arm: 'arm-76c7f128c3fd427ca939c3050ae95e26', hand: 'hand-145bf73
 const MADE_FROM = [[/^(strong|slim)_|_arm\.glb$/, ['arm', 'hand']], [/^leather_/, ['leather']], [/^tactical_/, ['leather']], [/^fingerless_/, ['leather', 'arm', 'hand']], [/^(army|shirt|knit)\./, ['army']], [/^bomber\./, ['bomber']], [/^tone\/\w+_hand/, ['arm', 'hand', 'leather']], [/^tone\/\w+_arm/, ['arm', 'army', 'bomber']]];
 for (const f of files(HANDS)) {
   const name = f.slice(HANDS.length + 1);
-  if (name === 'SOURCE.md') continue;
+  // (the cloth of bandages is no hand: its entries are written by hand)
+  if (name === 'SOURCE.md' || name.startsWith('gauze_')) continue;
   if (name === 'grips.json') { add(f, 'hands-grips', 'placements', null, 'blender/hands/{grip,grips}.py: how the fingers lie on every weapon'); continue; }
   const from = MADE_FROM.find(([re]) => re.test(name))[1].map((k) => lib.get(`sketchfab:${SCANS[k].split('-').pop()}`)), buf = readFileSync(f);
   for (const l of from) if (l?.license !== 'CC-BY-4.0') throw new Error(`${name}: ${l?.id} ${l?.license}`);

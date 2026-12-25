@@ -2,6 +2,27 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.17.0 — Things in the hands (2026-12-25)
+
+- **The armour plate goes into the vest.** The left hand opens the pocket of the plate carrier, the right one brings the plate from the belt, sets it
+  to the pocket, pushes it down, and the flap is patted shut.
+- **A bandage is wound round the arm.** The hand takes the roll from the belt and leads it round the forearm; the cloth grows with every turn, the roll
+  gets thinner, the end is torn and pressed down. It lies on the sleeve or skin of the person you play.
+- **Every medicine has a movement of its own.** The first-aid kit is unzipped and its injector set to the forearm. The medical case is laid down and opened,
+  a compress put on the wound and bandaged over it. The can is cracked open and drunk, pills are shaken out of their bottle.
+- **Grenades are armed and thrown with the whole arm**: the left hand pulls the ring, the lever flies off, and the hand lets go when the arm is stretched.
+- **New models** for all of it, with real sizes, wear and labels: three grenades, can, pills, bandage, first-aid kit, medical case, plate and vest. The pouch
+  of a fallen player shows what is inside. The pictures in the display are taken from the same models.
+- **What counts is what the hands do.** Health and armour come in the very picture in which the hands are done. Break it off to shoot, and the thing goes
+  back or falls, nothing is used up, and the weapon is there at once.
+- Seventeen new families of recorded sounds: ring, lever, zip, cloth, cap, tablets, can, gulp, latches, velcro, plate and more.
+- **The blow with the weapon** has its jolt and its sound in the moment it lands.
+- A grenade asked for while the hands are still busy comes as soon as they are free.
+- Fixed: the line one aims a grenade with was up to 12 cm off its real way. It is the same way now, corner for corner.
+- Fixed: grenades in flight jerked at more than 60 pictures a second.
+- Fixed: online, after a long break in the connection, the times of things in use and of the blow were off.
+- Fixed: the credits did not name all sound packs in use.
+
 ## 0.16.0 — Six ways to load (2026-12-25)
 
 - **Every weapon is loaded in its own way.** The hand leaves the weapon, takes the magazine, puts it into the pouch, brings a new one from the

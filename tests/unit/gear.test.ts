@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BTN_MASK, decodeInput, emptyPlayerInput, encodeInput, getMap, inputButtons, KITS, MapBuilder, Match, mergeInput, packGear, pickMed, pickThrow, sanitizeInput,
+  BTN_MASK, decodeInput, emptyPlayerInput, encodeInput, getMap, inputButtons, KITS, launch, MapBuilder, Match, mergeInput, packGear, pickMed, pickThrow, sanitizeInput,
   selectScenario, smokeRadius, stepProjectile, throwArc, THROWS, unpackGear, buildCollision, type GameEvent, type MapDef, type PlayerInput, type PlayerState, type Projectile,
 } from '@frontline/game-core';
 
@@ -156,6 +156,51 @@ describe('grenades', () => {
     expect(arc.length).toBeGreaterThan(10);
     expect(Math.max(...arc.map((p) => p.y))).toBeGreaterThan(1.6);
     expect(arc[arc.length - 1]!.z).toBeGreaterThan(10);
+  });
+
+  it('asked for while the hands are busy, one comes as soon as they are free', () => {
+    const pulls = (seconds: number, held: number, also: Partial<PlayerInput> = {}): number[] => {
+      const { m, a, run } = duel();
+      Object.assign(a.gear.count, { frag: 1, bandage: 1, firstaid: 0, medkit: 0, drink: 0, pills: 0 });
+      a.hp = 40;
+      run(1, { heal: true });
+      run(30, {});
+      expect(a.gear.use?.item).toBe('bandage');
+      const from = m.time, out: number[] = [];
+      for (let i = 0; i < Math.round(seconds / DT); i++) for (const e of run(1, { throwing: i * DT < held, ...(i === 3 ? also : {}) })) if (e.t === 'pull') out.push(m.time - from);
+      expect(a.gear.count.bandage).toBe(1);
+      return out;
+    };
+    // a tap and a held button alike, and only one of them
+    for (const held of [0.05, 0.6]) {
+      const at = pulls(1, held);
+      expect(at).toHaveLength(1);
+      expect(at[0]).toBeGreaterThan(0.1);
+      expect(at[0]).toBeLessThan(0.2);
+    }
+    // somebody who would rather shoot does not get one
+    expect(pulls(1, 0.05, { fire: true })).toEqual([]);
+  });
+
+  it('fly the line the screen shows', () => {
+    for (const wall of [false, true]) for (const kind of ['frag', 'smoke', 'flash'] as const) for (const pitch of [-0.6, -0.1, 0.4]) {
+      const { m, a } = duel(wall);
+      a.pitch = pitch;
+      a.yaw = 1.4;
+      const { o, v } = launch(a, kind), arc = throwArc(m.world, a, kind), pr: Projectile = { pid: 1, kind, by: 'a', pos: { ...o }, vel: { ...v }, fuse: 9, rest: false };
+      // every place it comes by, bounces included, lies on the line (a chord of it is off by some millimetres)
+      let bounces = 0, off = 0, steps = 0;
+      while (bounces < 2 && !pr.rest && steps++ < 95) {
+        if (stepProjectile(m.world, pr, DT) > 0) bounces++;
+        const p = pr.pos;
+        off = Math.max(off, arc.slice(1).reduce((least, c, i) => {
+          const s = arc[i]!, d = [c.x - s.x, c.y - s.y, c.z - s.z], e = [p.x - s.x, p.y - s.y, p.z - s.z], dot = (u: number[], v: number[]) => u.reduce((n, x, k) => n + x * v[k]!, 0);
+          const u = Math.max(0, Math.min(1, dot(e, d) / (dot(d, d) || 1)));
+          return Math.min(least, Math.hypot(e[0]! - d[0]! * u, e[1]! - d[1]! * u, e[2]! - d[2]! * u));
+        }, 9));
+      }
+      expect(off, `${kind} ${pitch} ${wall}`).toBeLessThan(0.006);
+    }
   });
 });
 

@@ -21,7 +21,7 @@ import {
   type Scene,
   type Skeleton,
 } from './babylon';
-import { CROUCH_HEIGHT, hashString, PRONE_BOXES, SLIDE_HEIGHT, STAND_HEIGHT, WEAPONS, type ReloadWay } from '@frontline/game-core';
+import { CROUCH_HEIGHT, hashString, MEDS, PLATE, PRONE_BOXES, SLIDE_HEIGHT, STAND_HEIGHT, WEAPONS, type ReloadWay } from '@frontline/game-core';
 import { tintCopies, type Templates, type WeaponTemplate } from './assets';
 import { copyMaterial } from './copyMaterial';
 import { frame, fromTo, wrapA } from './frames';
@@ -180,6 +180,9 @@ export function barsOf(t: WeaponTemplate): { l: Bar; r: Bar } {
 }
 
 /** This body's hands on this weapon. */
+/** How far somebody is with what they hold: a throw and the use of an item as a share of the whole, a grenade held ready in seconds. */
+const share = (h: HoldState): number => (h.phase === 'ready' ? h.t : h.t / (h.phase === 'throw' ? 0.42 : h.item === 'plate' ? PLATE.time : (MEDS[h.item as keyof typeof MEDS]?.time ?? 1)));
+
 export function holdOf(b: Body, t: WeaponTemplate): { l: Held; r: Held } {
   let h = b.holds.get(t.id);
   if (!h) {
@@ -629,6 +632,7 @@ export class CharacterRig {
   }
 
   update(s: RigState, dt: number): void {
+    if (s.hold && s.hold.phase !== 'ready' && share(s.hold) >= 1) s = { ...s, hold: null };
     // the hit flash fades on corpses too (it used to stay lit once the ragdoll took over)
     this.hitFlash = Math.max(0, this.hitFlash - dt * 5);
     this.strikeT = Math.max(0, this.strikeT - dt / 0.45);
@@ -1022,28 +1026,29 @@ export class CharacterRig {
       return k * k * (3 - 2 * k);
     };
     const pt = (r: number, u: number, f: number) => sh.add(right.scale(r)).addInPlace(up.scale(u)).addInPlace(fwd.scale(f));
+    const t = share(h);
     if (h.phase === 'ready') {
       // pin at the chest, then the arm goes back over the shoulder
-      const b = sm(0.14, 0.4, h.t);
+      const b = sm(0.14, 0.4, t);
       return { p: Vector3.Lerp(pt(-0.14, -0.14, 0.3), pt(0.2, 0.2, -0.2), b), f: Vector3.Lerp(fwd, up.add(fwd.scale(0.4)), b).normalize(), u: Vector3.Lerp(up, fwd.scale(-1), b * 0.8).normalize() };
     }
     if (h.phase === 'throw') {
-      const k = sm(0, 0.45, h.t), d = sm(0.45, 1, h.t);
+      const k = sm(0, 0.45, t), d = sm(0.45, 1, t);
       const p = Vector3.Lerp(pt(0.2, 0.2, -0.2), pt(0.02, 0.26, 0.5), k);
       p.addInPlace(up.scale(Math.sin(k * Math.PI) * 0.12));
       return { p: Vector3.Lerp(p, pt(-0.14, -0.35, 0.3), d), f: Vector3.Lerp(up, fwd, k).normalize(), u: Vector3.Lerp(fwd.scale(-1), up, k).normalize() };
     }
     if (h.item === 'drink' || h.item === 'pills') {
-      const k = sm(0.2, 0.42, h.t) * (1 - sm(0.86, 1, h.t));
+      const k = sm(0.2, 0.42, t) * (1 - sm(0.86, 1, t));
       const mouth = head.add(fwd.scale(0.17)).addInPlace(up.scale(0.02)).addInPlace(right.scale(0.03));
       return { p: Vector3.Lerp(pt(-0.1, -0.24, 0.32), mouth, k), f: fwd, u: Vector3.Lerp(up, fwd.scale(-1), k * 0.6).normalize() };
     }
-    const w = Math.sin(h.t * 40) * 0.03;
-    return { p: pt(-0.16 + w, -0.26 + Math.cos(h.t * 40) * 0.02, 0.28), f: fwd, u: up };
+    const w = Math.sin(h.t * 15) * 0.03;
+    return { p: pt(-0.16 + w, -0.26 + Math.cos(h.t * 15) * 0.02, 0.28), f: fwd, u: up };
   }
 
   private showHeld(h: HoldState | null, p?: Vector3, f?: Vector3, u?: Vector3, k = 1): void {
-    const gone = !h || (h.phase === 'throw' && h.t > 0.3) || k < 0.35;
+    const gone = !h || (h.phase === 'throw' && share(h) > 0.3) || k < 0.35;
     if (gone || !h || !p || !f || !u) {
       if (this.held.length) this.heldNode.setEnabled(false);
       return;

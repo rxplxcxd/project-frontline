@@ -608,70 +608,6 @@ def cloud(x, y, s):
 
 
 # ---- things the library has no model for
-def fuse_head(z, r=0.2):
-    """Grenade fuse: neck, safety lever bent down the right side, pull ring on the left."""
-    o = [lathe("neck", [(r * 1.15, z), (r * 1.15, z + 0.1), (r * 0.8, z + 0.14), (r * 0.8, z + 0.42)]), prim("cube", "head", loc=(0.06, 0, z + 0.5), scale=(0.34, 0.22, 0.1), bevel=0.04)]
-    pts = [(0.34, z + 0.6), (0.56, z + 0.5), (0.74, z + 0.2), (0.8, z - 0.2), (0.8, z - 0.95)]
-    me = bpy.data.meshes.new("lever")
-    v = []
-    for i, (x, q) in enumerate(pts):
-        a = pts[max(0, i - 1)]
-        b = pts[min(len(pts) - 1, i + 1)]
-        dx, dz = b[0] - a[0], b[1] - a[1]
-        n = math.hypot(dx, dz)
-        nx, nz = dz / n * 0.055, -dx / n * 0.055
-        v += [(x + nx, -0.12, q + nz), (x - nx, -0.12, q - nz), (x - nx, 0.12, q - nz), (x + nx, 0.12, q + nz)]
-    me.from_pydata(v, [], [(0, 3, 2, 1), tuple(range(len(v) - 4, len(v)))] + [(4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j) for i in range(len(pts) - 1) for j in range(4)])
-    me.materials.append(bpy.data.materials.new("lever"))
-    q = bpy.data.objects.new("lever", me)
-    bpy.context.scene.collection.objects.link(q)
-    o.append(q)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.27, minor_radius=0.055, location=(-0.48, -0.15, z + 0.36), rotation=(math.radians(90), 0, 0))
-    t = bpy.context.object
-    t.data.materials.append(bpy.data.materials.new("ring"))
-    for f in t.data.polygons:
-        f.use_smooth = True
-    return o + [t]
-
-
-def b_frag():
-    """Classic fragmentation grenade: oval body in raised segments."""
-    o = []
-    rows, cols = 4, 8
-    prof = lambda t: 0.80 * math.sin(math.radians(28 + 124 * t)) ** 0.8  # radius over the height 0..1
-    o.append(lathe("core", [(prof(i / 14) * 0.93, i / 14 * 1.7) for i in range(15)]))
-    for r_ in range(rows):
-        z0, z1 = (r_ + 0.09) / rows, (r_ + 0.91) / rows
-        for c in range(cols):
-            a0, a1 = 360 / cols * (c + 0.07) + 11, 360 / cols * (c + 0.93) + 11
-            v, f = [], []
-            n = 6
-            for i in range(n + 1):
-                z = z0 + (z1 - z0) * i / n
-                for j in range(n + 1):
-                    a = math.radians(a0 + (a1 - a0) * j / n)
-                    v.append((prof(z) * 1.04 * math.cos(a), prof(z) * 1.04 * math.sin(a), z * 1.7))
-            f = [(i * (n + 1) + j, i * (n + 1) + j + 1, (i + 1) * (n + 1) + j + 1, (i + 1) * (n + 1) + j) for i in range(n) for j in range(n)]
-            me = bpy.data.meshes.new("seg")
-            me.from_pydata(v, [], f)
-            me.materials.append(bpy.data.materials.new(f"seg{r_}_{c}"))
-            q = bpy.data.objects.new("seg", me)
-            bpy.context.scene.collection.objects.link(q)
-            for p in me.polygons:
-                p.use_smooth = True
-            o.append(q)
-    o += fuse_head(1.62)
-    turn(o, (0, 12, 0))
-    return o
-
-
-def b_smoke():
-    o = [lathe("can", [(0.52, 0.0), (0.58, 0.05), (0.58, 1.75), (0.52, 1.84), (0.3, 1.9)]), lathe("foot", [(0.6, 0.1), (0.61, 0.1), (0.61, 0.26), (0.6, 0.26)]), lathe("band", [(0.6, 1.44), (0.61, 1.44), (0.61, 1.62), (0.6, 1.62)])]
-    o += fuse_head(1.84)
-    turn(o, (0, 12, 0))
-    return o
-
-
 def b_cartridge():
     def one(x, z, name):
         case = lathe(name + "c", [(0.30, 0), (0.33, 0.04), (0.33, 0.13), (0.27, 0.17), (0.27, 0.22), (0.33, 0.27), (0.31, 1.62), (0.19, 1.86), (0.185, 2.12)], loc=(x, 0, z))
@@ -722,15 +658,6 @@ def b_bandage():
     return o
 
 
-def b_can():
-    body = lathe("body", [(0.50, 0.0), (0.56, 0.05), (0.62, 0.16), (0.62, 2.0), (0.55, 2.16)])
-    rim = lathe("rim", [(0.55, 2.16), (0.57, 2.19), (0.57, 2.25), (0.53, 2.27)])
-    tab = prim("cube", "tab", loc=(0.1, 0, 2.33), scale=(0.2, 0.1, 0.03), rot=(0, -12, 0), bevel=0.02)
-    o = [body, rim, tab]
-    turn(o, (0, 10, 0))
-    return o
-
-
 def b_pills():
     jar = lathe("jar", [(0.60, 0.0), (0.66, 0.05), (0.66, 1.25), (0.62, 1.36), (0.5, 1.42)])
     lid = lathe("lid", [(0.62, 1.46), (0.64, 1.49), (0.64, 1.86), (0.60, 1.9)])
@@ -755,21 +682,6 @@ def b_plate():
     return o
 
 
-def b_medkit():
-    """Soft medical bag: body, front pocket, handle, straps."""
-    o = [slab("bag", rounded(2.3, 1.55, 0.3), 0.6, bevel=0.14), slab("pocket", rounded(1.75, 0.98, 0.16), 0.14, bevel=0.07, loc=(0, -0.13, -0.14))]
-    for x in (-0.99, 0.99):
-        o.append(slab("strap", rounded(0.16, 1.52, 0.04), 0.06, bevel=0.02, loc=(x, -0.05, 0)))
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.42, minor_radius=0.085, location=(0, 0.3, 0.78), rotation=(math.radians(90), 0, 0))
-    h = bpy.context.object
-    h.scale = (1, 0.72, 1)
-    h.data.materials.append(bpy.data.materials.new("handle"))
-    for p in h.data.polygons:
-        p.use_smooth = True
-    o.append(h)
-    return o
-
-
 def b_magazine():
     objs = weapon("kv7")
     face_right(objs)
@@ -782,6 +694,23 @@ def b_magazine():
 
 
 # ---- what goes onto a weapon
+def held(thing, rot=(0, 0, 0), lean=0, file="items", without=()):
+    """Something a player holds in their hands (items.py, bags.py), as whoever holds it sees it."""
+
+    def build():
+        objs = unpacked(f"weapons/{file}.glb")
+        root = next(o for o in objs if o.name.split(".")[0] == f"p_{thing}")
+        keep = [root, *root.children_recursive]
+        for o in objs:
+            if o not in keep:
+                bpy.data.objects.remove(o)
+        turn(keep, rot)
+        turn(keep, (0, lean, 0))
+        return [o for o in keep if o.type == "MESH" and not any(w in o.name for w in without)]
+
+    return build
+
+
 def fitting(part, rot=(0, 0, 90), without=()):
     """An attachment on its own; the muzzle end points to the right."""
 
@@ -935,13 +864,13 @@ figure = dict(square=True, line=9, crease=-0.4, step=0.05, soft=8)
 
 RECIPES = {
     **{"w-" + k: gun(k) for k in ("kv7", "vx9", "m12", "lr50", "sr3", "p9")},
-    "g-frag": recipe(b_frag, square=True, line=15, crease=-0.3, step=0.09),
-    "g-smoke": recipe(b_smoke, square=True, line=15, crease=-0.3, step=0.09, cut=cloud(0.5, 0.62, 0.36)),
-    "g-flash": model("sf_flashbang_grenade", lean=12, crease=-0.3, step=0.06, line=13),
+    "g-frag": recipe(held("g_frag", rot=(0, 0, 150), lean=12), square=True, line=14, crease=-0.2, step=0.06),
+    "g-smoke": recipe(held("g_smoke", rot=(0, 0, 150), lean=12), square=True, line=14, crease=-0.3, step=0.09, cut=cloud(0.48, 0.64, 0.34)),
+    "g-flash": recipe(held("g_flash", rot=(0, 0, 150), lean=12), square=True, line=13, crease=-0.2, step=0.05),
     "m-bandage": recipe(b_bandage, square=True, line=13, step=0.05),
-    "m-firstaid": model("td_first_aid_case", rot=(0, 0, 180), line=13, crease=-0.2, step=0.05, cut=cross(0.5, 0.63, 0.3)),
-    "m-medkit": recipe(b_medkit, square=True, line=13, step=0.05, crease=-0.2, cut=cross(0.5, 0.60, 0.27)),
-    "m-drink": recipe(b_can, square=True, line=13, step=0.05, crease=-0.2, cut=bolt(0.5, 0.55, 0.42)),
+    "m-firstaid": recipe(held("m_firstaid", rot=(-6, 0, 24), file="bags"), square=True, line=13, crease=-0.2, step=0.06, cut=cross(0.5, 0.55, 0.3)),
+    "m-medkit": model("td_first_aid_case", rot=(0, 0, 180), line=13, crease=-0.2, step=0.05, cut=cross(0.5, 0.63, 0.3)),
+    "m-drink": recipe(held("m_drink", rot=(14, 0, 0), lean=10), square=True, line=13, step=0.05, crease=-0.2, cut=bolt(0.5, 0.56, 0.42)),
     "m-pills": recipe(b_pills, square=True, line=12, step=0.05, crease=-0.2, cut=cross(0.38, 0.66, 0.2)),
     "plate": recipe(b_plate, square=True, line=15, step=0.012, crease=0.93, cut=shield(0.49, 0.53, 0.34)),
     "vest": model("sf_tactical_plate_carrier_vest_game_r", rot=(0, 0, 180), crease=-0.3, step=0.06),

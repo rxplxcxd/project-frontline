@@ -1,9 +1,10 @@
 import { applyAttachments, beginReload, fumble, newWeapon, reloadLength, reloadPhase, WEAPONS, workReload, type Loadout, type ReloadWay, type WeaponDef, type WeaponState } from '../../packages/game-core/src/index.js';
-import { loadParts, WEAPON_FILES } from '../../apps/game-client/src/engine/assets';
+import { ITEM_FILES, loadParts, WEAPON_FILES } from '../../apps/game-client/src/engine/assets';
 import { Camera, Color3, Matrix, Quaternion, Vector3, VertexBuffer, type Mesh, type Scene, type TransformNode } from '../../apps/game-client/src/engine/babylon';
+import { Ray } from '@babylonjs/core/Culling/ray.core';
 import { Wardrobe } from '../../apps/game-client/src/engine/hands/wear';
 import { halfHeight } from '../../apps/game-client/src/engine/sightLine';
-import { Viewmodel, type ViewState } from '../../apps/game-client/src/engine/viewmodel';
+import { Viewmodel, type HoldState, type ViewState } from '../../apps/game-client/src/engine/viewmodel';
 import { headlessScene, PUBLIC } from './headless';
 
 /**
@@ -42,7 +43,7 @@ export class Bench {
     this.wardrobe = new Wardrobe(scene, PUBLIC, true);
   }
 
-  static async open(more: string[] = []): Promise<Bench> {
+  static async open(more: readonly string[] = ITEM_FILES): Promise<Bench> {
     const h = await headlessScene(1280, 720);
     return new Bench(h.scene, h.camera, h.resize, new Viewmodel(h.scene, h.camera, await loadParts(h.scene, PUBLIC, [...WEAPON_FILES, ...more])));
   }
@@ -91,7 +92,7 @@ export class Bench {
     this.camera.getProjectionMatrix(true);
     const def = applyAttachments(WEAPONS[id]!, loadout), tan = halfHeight(fov * DEG, 1, ...size);
     this.vm.setWeapon(id, loadout, def);
-    this.vm.motion.rest();
+    this.vm.fresh();
     // breath and hands from their beginning, so that one run can be held against another
     Object.assign(this.vm.motion, { t: 0, drift: 0, lungs: 0 });
     for (let i = 0; i < 60; i++) this.vm.update({ ...STILL, mag: def.magSize, ...state, tan }, GREY);
@@ -129,6 +130,34 @@ export class Bench {
     }
     this.vm.onFall = this.vm.onCase = () => {};
     return { falls, cases, end };
+  }
+
+  /**
+   * What the hands do instead of holding the weapon, picture by picture: `hold` says what they do `t` seconds after the beginning. Gives back what
+   * was let go and what was to be heard.
+   */
+  carry(id: string, o: { fps?: number; long: number; hold: (t: number) => HoldState | null; state?: Partial<ViewState> }, see: (t: number, h: HoldState | null) => void = () => {}, screen: { size?: [number, number]; fov?: number } = {}): { falls: { t: number; what: string[]; at: Matrix; kind: string }[]; cues: { t: number; key: string }[] } {
+    const dt = 1 / (o.fps ?? 60), { tan } = this.take(id, { state: o.state, ...screen }), falls: { t: number; what: string[]; at: Matrix; kind: string }[] = [], cues: { t: number; key: string }[] = [];
+    let t = 0;
+    this.vm.onFall = (what, at, _s, _r, kind) => void falls.push({ t, what: what.map((x) => x.part.mesh.name), at: at.clone(), kind });
+    this.vm.onCue = (key) => void cues.push({ t, key });
+    for (let k = 0; k * dt < o.long; k++) {
+      t = k * dt;
+      const h = o.hold(t);
+      this.vm.update({ ...STILL, tan, ...o.state, dt, hold: h }, GREY);
+      see(t, h);
+    }
+    this.vm.onFall = () => {};
+    this.vm.onCue = () => {};
+    return { falls, cues };
+  }
+  /** What the hands carry instead of a weapon, or have laid on themselves, as far as it is drawn. */
+  things(): TransformNode[] {
+    return this.vm.root.getChildTransformNodes(true).filter((n) => /^vm_(g_|m_|plate|vest|compress|injector|tablet)/.test(n.name) && n.isEnabled() && this.drawnUnder(n).length > 0);
+  }
+  /** Whether a point before the eye is in the picture, or just outside of it. */
+  inView(p: Vector3, tan = STILL.tan, more = 1.1): boolean {
+    return p.z > 0.04 && Math.abs(p.y / p.z) < tan * more && Math.abs(p.x / p.z) < (tan * more * 16) / 9;
   }
 
   /** Corners of a mesh as it stands now, in the space of `n`. */
@@ -179,6 +208,61 @@ export class Bench {
       }
     }
     return hit.reduce((n, x) => n + x, 0) / hit.length;
+  }
+
+  /** How far a thing on the left arm stands out of the bandages over it (mm), seen from the middle of the arm. */
+  comesThrough(thing: TransformNode): number {
+    const root = this.node('vm_armL'), b = (this.vm as unknown as { bands: { surface(): { p: Float32Array; rows: number; cols: number }; strips: { which: string | null; mesh: Mesh }[] } }).bands, { p, rows, cols } = b.surface();
+    const mid = (r: number): Vector3 => {
+      const m = new Vector3();
+      for (let c = 0; c < cols; c++) m.addInPlaceFromFloats(p[(r * cols + c) * 3]!, p[(r * cols + c) * 3 + 1]!, p[(r * cols + c) * 3 + 2]!);
+      return m.scaleInPlace(1 / cols);
+    };
+    const from = mid(5), along = mid(rows - 1).subtractInPlace(from).normalize(), at = (a: Float32Array, i: number) => new Vector3(a[i * 3]!, a[i * 3 + 1]!, a[i * 3 + 2]!);
+    const cloth = b.strips.filter((s) => s.which).flatMap(({ mesh }) => {
+      const q = this.corners(mesh, root), ix = mesh.getIndices()!, o: [Vector3, Vector3, Vector3][] = [];
+      for (let i = 0; i < mesh.subMeshes[0]!.indexCount; i += 3) o.push([at(q, ix[i]!), at(q, ix[i + 1]!), at(q, ix[i + 2]!)]);
+      return o;
+    });
+    let most = 0;
+    for (const m of this.drawnUnder(thing)) {
+      const v = this.corners(m, root);
+      for (let i = 0; i < v.length / 3; i += 3) {
+        const q = at(v, i), o = from.add(along.scale(Vector3.Dot(q.subtract(from), along))), far = Vector3.Distance(q, o), ray = new Ray(o, q.subtract(o).normalize(), 1);
+        const over = Math.max(0, ...cloth.map(([a, c, d]) => ray.intersectsTriangle(a, c, d)?.distance ?? 0));
+        if (over) most = Math.max(most, (far - over) * 1000);
+      }
+    }
+    return most;
+  }
+
+  /** How far the right hand is inside of the left arm, or of what is wound round it (mm). */
+  intoArm(): number {
+    const b = (this.vm as unknown as { bands: { surface(): { p: Float32Array; rows: number; cols: number } } }).bands, { p, rows, cols } = b.surface();
+    const hand = this.hand('R')!, at = this.corners(hand, this.node('vm_armL')), names = hand.skeleton!.bones.map((x) => x.name), joint = hand.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
+    const mid: Vector3[] = [];
+    for (let r = 0; r < rows; r++) {
+      const m = new Vector3();
+      for (let c = 0; c < cols; c++) m.addInPlaceFromFloats(p[(r * cols + c) * 3]!, p[(r * cols + c) * 3 + 1]!, p[(r * cols + c) * 3 + 2]!);
+      mid.push(m.scaleInPlace(1 / cols));
+    }
+    const axis = mid[rows - 1]!.subtract(mid[0]!), long = axis.length();
+    axis.normalize();
+    let deep = 0;
+    for (let i = 0; i < at.length / 3; i++) {
+      if (/arm|twist/.test(names[joint[i * 4]!]!)) continue;
+      const v = new Vector3(at[i * 3]!, at[i * 3 + 1]!, at[i * 3 + 2]!), r = Math.round((Vector3.Dot(v.subtract(mid[0]!), axis) / long) * (rows - 1));
+      if (r < 5 || r >= rows) continue; // (the first rings are the hand itself)
+      const off = v.subtract(mid[r]!), far = off.length();
+      if (far > 0.08) continue;
+      let most = -1, out = 0;
+      for (let c = 0; c < cols; c++) {
+        const e = new Vector3(p[(r * cols + c) * 3]!, p[(r * cols + c) * 3 + 1]!, p[(r * cols + c) * 3 + 2]!).subtractInPlace(mid[r]!), l = e.length(), cos = Vector3.Dot(e, off) / (l * far || 1);
+        if (cos > most) [most, out] = [cos, l];
+      }
+      deep = Math.max(deep, (out - far) * 1000);
+    }
+    return deep;
   }
 
   /** How one hand holds a thing: how far the end of every finger is from it, and how far the deepest of its corners is inside (mm). Cuffs may be pressed in. */
@@ -254,12 +338,18 @@ export class Solid {
   }
   /** How far the skin of the thing is from here (m), looked for as far as 1 cm. */
   distance(x: number, y: number, z: number): number {
-    const S = Solid.SIZE;
-    let best = 0.01;
-    for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) for (let k = -4; k <= 4; k++) {
-      const d = Math.max(0, Math.hypot(i, j, k) - 0.87) * S;
-      if (d < best && this.cell[this.at(x + i * S, y + j * S, z + k * S)] === 1) best = d;
+    const S = Solid.SIZE, [a, b, c] = this.n, i = Math.floor((x - this.lo[0]!) / S), j = Math.floor((y - this.lo[1]!) / S), k = Math.floor((z - this.lo[2]!) / S);
+    if (i < -4 || j < -4 || k < -4 || i >= a + 4 || j >= b + 4 || k >= c + 4) return 0.01;
+    for (const [u, v, w, d] of Solid.AROUND) {
+      const f = i + u, g = j + v, h = k + w;
+      if (f >= 0 && g >= 0 && h >= 0 && f < a && g < b && h < c && this.cell[f + a * (g + b * h)] === 1) return d;
     }
-    return best;
+    return 0.01;
   }
+  /** The cells around one, the nearest first, and how far they are. */
+  private static readonly AROUND = (() => {
+    const o: [number, number, number, number][] = [];
+    for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) for (let k = -4; k <= 4; k++) o.push([i, j, k, Math.max(0, Math.hypot(i, j, k) - 0.87) * Solid.SIZE]);
+    return o.filter((c) => c[3] < 0.01).sort((p, q) => p[3] - q[3]);
+  })();
 }

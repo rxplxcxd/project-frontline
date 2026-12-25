@@ -11,8 +11,8 @@ const ROLES = [
 
 /** Models that have finer pictures than the ones inside them. */
 export const FINE = ['kv7', 'vx9', 'p9', 'm12', 'sr3', 'lr50'];
-/** The sights, grips and muzzle devices share one set; some of them are on every weapon. */
-const KIT = 'kit';
+/** Sights, grips and muzzle devices share one set, some of them are on every weapon; and so does what else comes into the hands. */
+const KIT = ['kit', 'items', 'bags'];
 /** So many weapons keep theirs: both of a match, and one more while looking around on the bench. */
 const KEEP = 3;
 
@@ -60,14 +60,14 @@ export function unsharpen(f: Fine): void {
  */
 export class FinePictures {
   private readonly had = new Map<string, Promise<Fine | null>>();
-  private kit: Promise<Fine | null> | null = null;
+  private kit: Promise<(Fine | null)[]> | null = null;
 
   constructor(private readonly scene: Scene, private readonly base: string, private readonly materials: ReadonlyMap<string, Material>, private readonly side: number) {}
 
   /** The weapon with this id is looked at from close by. */
   want(id: string): void {
     if (!FINE.includes(id)) return;
-    this.kit ??= this.fetch(KIT);
+    this.kit ??= Promise.all(KIT.map((k) => this.fetch(k)));
     const had = this.had.get(id);
     this.had.delete(id);
     this.had.set(id, had ?? this.fetch(id));

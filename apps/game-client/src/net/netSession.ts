@@ -390,10 +390,17 @@ export class NetSession implements Session {
       for (const p of this.match.players.values()) {
         p.equipEnd += diff;
         p.sprintEnd += diff;
+        p.meleeNext += diff;
         p.deathTime += diff;
         p.respawnAt += diff;
         p.lastDamageTime += diff;
         if (p.id === this.localId) p.protectUntil += diff;
+        const g = p.gear;
+        if (g.use) g.use = { ...g.use, start: g.use.start + diff, end: g.use.end + diff };
+        if (g.ready) g.ready = { ...g.ready, since: g.ready.since + diff };
+        g.changedAt += diff;
+        g.boostUntil += diff;
+        g.flashUntil += diff;
         for (const w of p.weapons) {
           w.nextFire += diff;
           w.reloadFrom += diff;

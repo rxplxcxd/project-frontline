@@ -4,7 +4,7 @@
  */
 import { CollisionWorld, makeBox, WEAPONS } from '@frontline/game-core';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { loadParts, WEAPON_FILES, type Templates } from '../../apps/game-client/src/engine/assets';
+import { ITEM_FILES, loadParts, WEAPON_FILES, type Templates } from '../../apps/game-client/src/engine/assets';
 import { Matrix, Quaternion, Vector3, VertexBuffer, type AbstractMesh, type Scene, type TransformNode } from '../../apps/game-client/src/engine/babylon';
 import { Litter } from '../../apps/game-client/src/engine/litter';
 import { QUALITY } from '../../apps/game-client/src/engine/quality';
@@ -14,7 +14,7 @@ const EYE = new Vector3(0, 1.6, -1), AHEAD = new Vector3(0, 0, 1), UP = Vector3.
 let scene: Scene, tpl: Templates;
 beforeAll(async () => {
   scene = (await headlessScene(640, 360)).scene;
-  tpl = await loadParts(scene, PUBLIC, WEAPON_FILES);
+  tpl = await loadParts(scene, PUBLIC, [...WEAPON_FILES, ...ITEM_FILES]);
 }, 60000);
 
 /** A floor, and whatever else is asked for. */

@@ -15,9 +15,9 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Headgear, mask, vest and pack of the people cannot be chosen one by one: each of the 27 is one person with their own clothes.
 - 🟡 While loading, single parts of a hand brush through the weapon for one or two pictures: the thumb of the firing hand at the LR-50's stock,
   the thumb behind a shell in the M-12's gate.
-- 🟠 While bandaging the forearm stands upright instead of lying across the picture, while drinking only the cuff
-  is seen, the wrists bend too far at the plate and the bandage (up to 82°), the label of the plate and the first-aid kit are too
-  bright (K6).
+- 🟡 While the bandage is wound, fingers brush up to 2 cm into the sleeve below the arm, where one hardly sees it; with one thin bare
+  arm (Atlas) up to 3 cm for a tenth of a second. The bare strong hand bends its wrist up to 78° at the last turn, all others 73° at most.
+- 🟡 By day the white compress and the gauze are still the brightest things in the picture.
 - 🟡 Cuffs are pressed up to a centimetre into the VX-9's magazine (with the vertical grip) and the stock of the M-12.
 - 🟡 Camos of other players are not shown: the server does not pass them on. Charms hang on no weapon yet and are
   therefore not sold.

@@ -13160,6 +13160,94 @@
    ]
   },
   {
+   "id": "oga:chips-bag-sounds",
+   "source": "oga",
+   "title": "Chips Bag Sounds",
+   "author": "JumboSizedFish",
+   "url": "https://opengameart.org/content/chips-bag-sounds",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 1928620,
+   "downloads": [
+    {
+     "name": "grabbing1_0.wav",
+     "bytes": 151794,
+     "sha256": "959c7f9f3ae58e8f513b516a668efa72d0cf5d13d9566078ec762ffa52be9a28"
+    },
+    {
+     "name": "grabbing2_0.wav",
+     "bytes": 223474,
+     "sha256": "dfa2f2215d6e029bd950a9882999aa0f111c1a724c226d409d27e23d72802ab8"
+    },
+    {
+     "name": "grabbing3_0.wav",
+     "bytes": 178418,
+     "sha256": "c656cec3e5ba6ce0a4226a0f97bc557090d6295ae5baeb332d0bb0e1cdf5fa01"
+    },
+    {
+     "name": "opening_0.wav",
+     "bytes": 364786,
+     "sha256": "1f025222696c14ee4879521d6237bc99e286f1f98d36ada65bc255c75944f254"
+    },
+    {
+     "name": "digging1_0.wav",
+     "bytes": 506098,
+     "sha256": "ea25b5de0dd60fc3a22e98bdd63542135d2ee1a3f0355e7c1c910c8ff2b30585"
+    },
+    {
+     "name": "digging2_0.wav",
+     "bytes": 504050,
+     "sha256": "a1d6557cc9bf4a5a484acc4eb068dea66dd0f2c14e32cd8572280a409693ee1b"
+    }
+   ],
+   "counts": {
+    ".wav": 6
+   },
+   "unpackedBytes": 1928620,
+   "files": [
+    {
+     "path": "digging1_0.wav",
+     "bytes": 506098,
+     "sha256": "ea25b5de0dd60fc3a22e98bdd63542135d2ee1a3f0355e7c1c910c8ff2b30585"
+    },
+    {
+     "path": "digging2_0.wav",
+     "bytes": 504050,
+     "sha256": "a1d6557cc9bf4a5a484acc4eb068dea66dd0f2c14e32cd8572280a409693ee1b"
+    },
+    {
+     "path": "grabbing1_0.wav",
+     "bytes": 151794,
+     "sha256": "959c7f9f3ae58e8f513b516a668efa72d0cf5d13d9566078ec762ffa52be9a28"
+    },
+    {
+     "path": "grabbing2_0.wav",
+     "bytes": 223474,
+     "sha256": "dfa2f2215d6e029bd950a9882999aa0f111c1a724c226d409d27e23d72802ab8"
+    },
+    {
+     "path": "grabbing3_0.wav",
+     "bytes": 178418,
+     "sha256": "c656cec3e5ba6ce0a4226a0f97bc557090d6295ae5baeb332d0bb0e1cdf5fa01"
+    },
+    {
+     "path": "opening_0.wav",
+     "bytes": 364786,
+     "sha256": "1f025222696c14ee4879521d6237bc99e286f1f98d36ada65bc255c75944f254"
+    }
+   ],
+   "models": null,
+   "submitter": "jumbosizedfish",
+   "status": "integrated",
+   "reason": "layered into the sounds of one's own hands (tools/audio/bank.py)",
+   "usedIn": [
+    "apps/game-client/public/audio/world/bank.mp3"
+   ]
+  },
+  {
    "id": "oga:chunky-explosion",
    "source": "oga",
    "title": "Chunky Explosion",
@@ -13271,6 +13359,77 @@
    ]
   },
   {
+   "id": "oga:door-lock-sounds",
+   "source": "oga",
+   "title": "Door Lock Sounds",
+   "author": "Cough-E",
+   "url": "https://opengameart.org/content/door-lock-sounds",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 371527,
+   "downloads": [
+    {
+     "name": "DoorLockSounds.zip",
+     "bytes": 371527,
+     "sha256": "c23d31653224d70edfcd086d82f2c3d463756b5a66f576e63ed5b819058ea443"
+    }
+   ],
+   "counts": {
+    ".ogg": 4,
+    ".wav": 4
+   },
+   "unpackedBytes": 552951,
+   "files": [
+    {
+     "path": "unpacked/DoorLockSounds/DoorLockSounds/DoorLock.ogg",
+     "bytes": 13736,
+     "sha256": "5cb16b6fb81f22b5d63bb52ef320a09d19debfe7bfc6de8fbed362ec8fc294b6"
+    },
+    {
+     "path": "unpacked/DoorLockSounds/DoorLockSounds/DoorLock.wav",
+     "bytes": 55066,
+     "sha256": "cde18b4c8c31518b3dcc3908f2034fe36bb4c3fad7fdc6751f68eb421594e4e9"
+    },
+    {
+     "path": "unpacked/DoorLockSounds/DoorLockSounds/DoorOpen.ogg",
+     "bytes": 21440,
+     "sha256": "fcfb63e7920e6655236334d15e9e402b3de62b213739acb603ecafae707c42bc"
+    },
+    {
+     "path": "unpacked/DoorLockSounds/DoorLockSounds/DoorOpen.wav",
+     "bytes": 118042,
+     "sha256": "dce05b7b1b187b46ced418b5b1fc8bbcecf8dc40cdf1848891f910226a5e0907"
+    },
+    {
+     "path": "unpacked/DoorLockSounds/DoorLockSounds/LockedDoorHandleJiggle.ogg",
+     "bytes": 32821,
+     "sha256": "d12ac8feaacbd74e0b2fde978979b29c1e710232a82c7630f34a385676d73014"
+    },
+    {
+     "path": "unpacked/DoorLockSounds/DoorLockSounds/LockedDoorHandleJiggle.wav",
+     "bytes": 179482,
+     "sha256": "11241599a6a6d47b706043449cc654daf3a26eedd9f606786f0f1a5fb935e669"
+    },
+    {
+     "path": "unpacked/DoorLockSounds/DoorLockSounds/UnlockDoor.ogg",
+     "bytes": 23154,
+     "sha256": "0226b35f0615cf9159f140c54197b213dba6b4d549f15af0ed668e3831051e88"
+    },
+    {
+     "path": "unpacked/DoorLockSounds/DoorLockSounds/UnlockDoor.wav",
+     "bytes": 109210,
+     "sha256": "d4a542f0d84f08b7093839608158d74225b63771475283e7fa34f1eef0a3a19a"
+    }
+   ],
+   "models": null,
+   "submitter": "cough-e",
+   "status": "deferred",
+   "reason": "looked at as spectrograms, not needed so far"
+  },
+  {
    "id": "oga:dull-explosion",
    "source": "oga",
    "title": "Dull explosion",
@@ -13307,6 +13466,114 @@
    "usedIn": [
     "public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:equipment-click",
+   "source": "oga",
+   "title": "Equipment Click",
+   "author": "LFA",
+   "url": "https://opengameart.org/content/equipment-click",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 331820,
+   "downloads": [
+    {
+     "name": "equipmentclick.wav",
+     "bytes": 331820,
+     "sha256": "347ea892d963daa1def022d6def8afa4df85dba9b81e6e1c3cc8cdca819a5a98"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 331820,
+   "files": [
+    {
+     "path": "equipmentclick.wav",
+     "bytes": 331820,
+     "sha256": "347ea892d963daa1def022d6def8afa4df85dba9b81e6e1c3cc8cdca819a5a98"
+    }
+   ],
+   "models": null,
+   "submitter": "lfa",
+   "status": "integrated",
+   "reason": "layered into the sounds of one's own hands (tools/audio/bank.py)",
+   "usedIn": [
+    "apps/game-client/public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:equipment-clicks-ii",
+   "source": "oga",
+   "title": "Equipment Clicks II",
+   "author": "LFA",
+   "url": "https://opengameart.org/content/equipment-clicks-ii",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 499332,
+   "downloads": [
+    {
+     "name": "equipmentclicks.wav",
+     "bytes": 499332,
+     "sha256": "42d40e4970fcee45b86088dab9c6a6e7f87b6dc29a6dd9dbbf4d98da7a4e3a47"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 499332,
+   "files": [
+    {
+     "path": "equipmentclicks.wav",
+     "bytes": 499332,
+     "sha256": "42d40e4970fcee45b86088dab9c6a6e7f87b6dc29a6dd9dbbf4d98da7a4e3a47"
+    }
+   ],
+   "models": null,
+   "submitter": "lfa",
+   "status": "deferred",
+   "reason": "looked at as spectrograms, not needed so far"
+  },
+  {
+   "id": "oga:equipment-clicks-iii",
+   "source": "oga",
+   "title": "equipment clicks III",
+   "author": "LFA",
+   "url": "https://opengameart.org/content/equipment-clicks-iii",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 2021420,
+   "downloads": [
+    {
+     "name": "equipment_clicks3.wav",
+     "bytes": 2021420,
+     "sha256": "1cd2612f226886a7c0badbe26e9732e097a448e97cbea72a3e3cd2c8aa91ace8"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 2021420,
+   "files": [
+    {
+     "path": "equipment_clicks3.wav",
+     "bytes": 2021420,
+     "sha256": "1cd2612f226886a7c0badbe26e9732e097a448e97cbea72a3e3cd2c8aa91ace8"
+    }
+   ],
+   "models": null,
+   "submitter": "lfa",
+   "status": "deferred",
+   "reason": "looked at as spectrograms, not needed so far"
   },
   {
    "id": "oga:explosion-0",
@@ -13382,6 +13649,44 @@
    "reason": "layered into the sounds of the world (tools/audio/bank.py)",
    "usedIn": [
     "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:fabric-rustling",
+   "source": "oga",
+   "title": "Fabric Rustling",
+   "author": "Iochi Glaucus",
+   "url": "https://opengameart.org/content/fabric-rustling",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 337262,
+   "downloads": [
+    {
+     "name": "rustling.ogg",
+     "bytes": 337262,
+     "sha256": "897c0937041afdf3581427b80a7546f99d219d0008e12ff5500c2afdfa4b7a1e"
+    }
+   ],
+   "counts": {
+    ".ogg": 1
+   },
+   "unpackedBytes": 337262,
+   "files": [
+    {
+     "path": "rustling.ogg",
+     "bytes": 337262,
+     "sha256": "897c0937041afdf3581427b80a7546f99d219d0008e12ff5500c2afdfa4b7a1e"
+    }
+   ],
+   "models": null,
+   "submitter": "iochi-glaucus",
+   "status": "integrated",
+   "reason": "layered into the sounds of one's own hands (tools/audio/bank.py)",
+   "usedIn": [
+    "apps/game-client/public/audio/world/bank.mp3"
    ]
   },
   {
@@ -13545,6 +13850,224 @@
    ]
   },
   {
+   "id": "oga:item-shortcut-sound-pack",
+   "source": "oga",
+   "title": "Item Shortcut Sound Pack",
+   "author": "qubodup",
+   "url": "https://opengameart.org/content/item-shortcut-sound-pack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 60593,
+   "downloads": [
+    {
+     "name": "qubodupItemInteractions.7z",
+     "bytes": 60593,
+     "sha256": "305d067f64926fa142be43861cc71ab44f0a0859ae194fda1de936616ccbe20a"
+    }
+   ],
+   "counts": {
+    ".flac": 3
+   },
+   "unpackedBytes": 60854,
+   "files": [
+    {
+     "path": "unpacked/qubodupItemInteractions/qubodupItemInteractions/bindItem.flac",
+     "bytes": 20097,
+     "sha256": "470a110919eb2a07ea20ebd671368bb775fe520b938bdff0fb8d254bc1cf20df"
+    },
+    {
+     "path": "unpacked/qubodupItemInteractions/qubodupItemInteractions/clearItem.flac",
+     "bytes": 18076,
+     "sha256": "b2e152a7ea3dfb428bab4892fad9d4860706b5f1c9fd99777cd564760fce767b"
+    },
+    {
+     "path": "unpacked/qubodupItemInteractions/qubodupItemInteractions/errorItem.flac",
+     "bytes": 22681,
+     "sha256": "cb22e18743781646e49edbc91f97c2545d8e45a36515eedd136ea08208995552"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "deferred",
+   "reason": "looked at as spectrograms, not needed so far"
+  },
+  {
+   "id": "oga:liquid-bottle-drink-set",
+   "source": "oga",
+   "title": "Liquid Bottle Drink Set",
+   "author": "qubodup",
+   "url": "https://opengameart.org/content/liquid-bottle-drink-set",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 3470987,
+   "downloads": [
+    {
+     "name": "qubodup-bottle-and-drink-sounds.7z",
+     "bytes": 3470987,
+     "sha256": "6d2b9dade6ff4c20cbe2b2a7c405cd219b901bfce7045b28f5ba8b8683c7a5e7"
+    }
+   ],
+   "counts": {
+    ".flac": 28
+   },
+   "unpackedBytes": 3429557,
+   "files": [
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-close-01.flac",
+     "bytes": 205309,
+     "sha256": "640293378fb11b33f3deeb24816f3ca26461d3adea9ab6209b4e69ac8cbd3912"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-close-02.flac",
+     "bytes": 269476,
+     "sha256": "b763aec7f1ea74eccd5493c4b840258d9cc5a64ad2e176a8eb7bf6d2ee8fbb3c"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-close-03.flac",
+     "bytes": 293394,
+     "sha256": "bae3b67d264d548a1442281d3b135d93ae4defaafd06a23324526e20923e442c"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-close-04.flac",
+     "bytes": 182904,
+     "sha256": "fac406cd48ab056476b7b7177a38bd620bca3c64843e69dcd9f17c58823cf858"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-close-05.flac",
+     "bytes": 193187,
+     "sha256": "bd4b905eb6f91fba13df71d2b96cf30d4ae30249a3c9c69376519229da1d7c4f"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-open-01.flac",
+     "bytes": 105186,
+     "sha256": "586eae2702ef3a82f40cb5446b93722a839881b22b4677edda515938cc78b160"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-open-02.flac",
+     "bytes": 58640,
+     "sha256": "b7dba18118bc0bfa83399992e66c8c7c3b658c82930e5a557da1604fd26abeed"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-open-03.flac",
+     "bytes": 196463,
+     "sha256": "14243d4d58e96e2001e806c3af7f0f87a3faff535693b85060f8d005fb716880"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-open-04.flac",
+     "bytes": 95904,
+     "sha256": "e2422386923bdc3e16862926c3f7aaffc912d50f3810166be8a50aa7c0b256ac"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-open-05.flac",
+     "bytes": 92911,
+     "sha256": "084a8bf990bea9758a16b0be8a97811aa6f7b2c4c3f22bdb511ca4f5a6764152"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-01.flac",
+     "bytes": 24831,
+     "sha256": "261cc44af308d3f94f76124e62cfc02a62c2e45c208b769179adc851b14627a7"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-02.flac",
+     "bytes": 26426,
+     "sha256": "e88c9294711cc8d6154d4da9b6633d0be32af1d797db868906398743ba1172ee"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-03.flac",
+     "bytes": 30351,
+     "sha256": "6633bbd15b299c6b9605f1a39e21a32f6e2a14870254caf2fc13b4b0176aefa5"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-04.flac",
+     "bytes": 37959,
+     "sha256": "a157a7c5fadd48b77562d32b696dd980167d5ad118289cb76d6cbe6c78ae43b5"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-05.flac",
+     "bytes": 50307,
+     "sha256": "dcf5333c6368aa196c2460a127808052adbcdb2be640b3f3ff4c50e476882bc1"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-06.flac",
+     "bytes": 60400,
+     "sha256": "c93738efae370ddb7e5dea28fae336a44d7dd123cee67c2c1982bb44bf0e2181"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-07.flac",
+     "bytes": 66046,
+     "sha256": "7291b4b61c6aa1e8a9a465d93ec0f01d9f64756fb123cbff76d06dc469fbbf74"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-08.flac",
+     "bytes": 87555,
+     "sha256": "7a4ec14b0ef94989703ab3a154b003f204a6b921245ed98c7af21b14f07c429d"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-09.flac",
+     "bytes": 56793,
+     "sha256": "810f507d899b34c81cbccf3a7f152b516b7058632c1089f3f6843b20a5e36bed"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-10.flac",
+     "bytes": 360436,
+     "sha256": "cca1a4bf294f0ce952656489a5e4926912feaf30b07444238cb2903c3ba35c70"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-11.flac",
+     "bytes": 304881,
+     "sha256": "2690b8448ffbdff24c7308b043dcc37fa1e18de6e16115b7b32f669c57faee00"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-12.flac",
+     "bytes": 97142,
+     "sha256": "740d88c7c52f32261d7ec127a5d77fb268828a3921f97a6dfcb77ef43cefec45"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/bottle-shake-13.flac",
+     "bytes": 79854,
+     "sha256": "7add22d590157d0b146d5a0d756b4cc717a7d9b32ce839f6adcd48da51af5684"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/swallow-01.flac",
+     "bytes": 50595,
+     "sha256": "46e6bbb47d2572b1f2d7155e18906ee736454c7145252d8427c2c1c1125478d3"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/swallow-02.flac",
+     "bytes": 111542,
+     "sha256": "14420b7483ae41ec55852598bacc02640b3c3ceca056ad8009ae8383afbfd418"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/swallow-03.flac",
+     "bytes": 69807,
+     "sha256": "b31f41a16daa67b8d4a3f7c47bd2a12542afddec6c90a6f5b5db9533389f080b"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/swallow-04.flac",
+     "bytes": 75741,
+     "sha256": "aa5e93e0df661c6e21a1842c5753a805749cd9b7d17e753c62592caa7a98e98d"
+    },
+    {
+     "path": "unpacked/qubodup-bottle-and-drink-sounds/qubodup-bottle-and-drink-sounds/swallow-05.flac",
+     "bytes": 145517,
+     "sha256": "4247794e00938617736cddfc0d8ba40d697354316a461fba4fe5b85d057bf0c4"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "integrated",
+   "reason": "layered into the sounds of one's own hands (tools/audio/bank.py)",
+   "usedIn": [
+    "apps/game-client/public/audio/world/bank.mp3"
+   ]
+  },
+  {
    "id": "oga:metal-impact-sounds",
    "source": "oga",
    "title": "Metal Impact Sounds",
@@ -13643,6 +14166,61 @@
    ]
   },
   {
+   "id": "oga:metal-interactions",
+   "source": "oga",
+   "title": "Metal Interactions",
+   "author": "qubodup",
+   "url": "https://opengameart.org/content/metal-interactions",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 166271,
+   "downloads": [
+    {
+     "name": "metal_interactions.7z",
+     "bytes": 166271,
+     "sha256": "f9443ead6d1346d89c899e7916494ebc88f050073e1604f1e2f27851dba35a34"
+    }
+   ],
+   "counts": {
+    ".wav": 5
+   },
+   "unpackedBytes": 304232,
+   "files": [
+    {
+     "path": "unpacked/metal_interactions/metal_interactions/metal_button_press1.wav",
+     "bytes": 62154,
+     "sha256": "9cea1c55978a30a2c676a216c1715646c775b869c4677288fecb5d0f1c2b1cc5"
+    },
+    {
+     "path": "unpacked/metal_interactions/metal_interactions/metal_button_press2.wav",
+     "bytes": 69684,
+     "sha256": "7f38488f0cbdf022627b2b57fd05aeb99d68eecf64e2af749ba9257b67ec3a81"
+    },
+    {
+     "path": "unpacked/metal_interactions/metal_interactions/metal_interaction1.wav",
+     "bytes": 51018,
+     "sha256": "3a377d30dc270d63e4663261e86ab24fcd178138f561455fae026ab2314fa46f"
+    },
+    {
+     "path": "unpacked/metal_interactions/metal_interactions/metal_interaction2.wav",
+     "bytes": 44128,
+     "sha256": "f133cafa39a058f8741b53c66b15af505c0c67344e05af4ef9ed4a28f0b9688f"
+    },
+    {
+     "path": "unpacked/metal_interactions/metal_interactions/metal_swing1.wav",
+     "bytes": 77248,
+     "sha256": "abc0c5545d8a65d14b47a9a51d313957d7fcd684fa49a3192aa64b43b2d9914d"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "deferred",
+   "reason": "looked at as spectrograms, not needed so far"
+  },
+  {
    "id": "oga:muffled-distant-explosion",
    "source": "oga",
    "title": "Muffled Distant Explosion",
@@ -13678,6 +14256,79 @@
    "reason": "layered into the sounds of the world (tools/audio/bank.py)",
    "usedIn": [
     "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:opening-lock-and-door",
+   "source": "oga",
+   "title": "Opening lock and door",
+   "author": "RPG",
+   "url": "https://opengameart.org/content/opening-lock-and-door",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 181152,
+   "downloads": [
+    {
+     "name": "door_open_1.mp3",
+     "bytes": 181152,
+     "sha256": "f67b69fc1b2d340b01fb80a20dd6cd1e4009f48754e96f1fc7a382358c1ad98e"
+    }
+   ],
+   "counts": {
+    ".mp3": 1
+   },
+   "unpackedBytes": 181152,
+   "files": [
+    {
+     "path": "door_open_1.mp3",
+     "bytes": 181152,
+     "sha256": "f67b69fc1b2d340b01fb80a20dd6cd1e4009f48754e96f1fc7a382358c1ad98e"
+    }
+   ],
+   "models": null,
+   "submitter": "rpg",
+   "status": "deferred",
+   "reason": "looked at as spectrograms, not needed so far"
+  },
+  {
+   "id": "oga:small-metal-clasp-open-close-switching",
+   "source": "oga",
+   "title": "small metal clasp (open, close, switching)",
+   "author": "sinny",
+   "url": "https://opengameart.org/content/small-metal-clasp-open-close-switching",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 9054,
+   "downloads": [
+    {
+     "name": "small_metal_clasp.mp3",
+     "bytes": 9054,
+     "sha256": "662dde97f54101e0f3e9b302e35e02d74dde98a935bc788648197729adf3b19f"
+    }
+   ],
+   "counts": {
+    ".mp3": 1
+   },
+   "unpackedBytes": 9054,
+   "files": [
+    {
+     "path": "small_metal_clasp.mp3",
+     "bytes": 9054,
+     "sha256": "662dde97f54101e0f3e9b302e35e02d74dde98a935bc788648197729adf3b19f"
+    }
+   ],
+   "models": null,
+   "submitter": "sinny",
+   "status": "integrated",
+   "reason": "layered into the sounds of one's own hands (tools/audio/bank.py)",
+   "usedIn": [
+    "apps/game-client/public/audio/world/bank.mp3"
    ]
   },
   {
@@ -13739,6 +14390,54 @@
    ]
   },
   {
+   "id": "oga:tape-recorder-opening-and-closing-sound-effects",
+   "source": "oga",
+   "title": "Tape Recorder Opening and Closing Sound Effects",
+   "author": "Spring Spring",
+   "url": "https://opengameart.org/content/tape-recorder-opening-and-closing-sound-effects",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 813996,
+   "downloads": [
+    {
+     "name": "tape_recorder_opening.wav",
+     "bytes": 365410,
+     "sha256": "56a1b1138a8a7dbd5ea59c298a7b711e6dab817d851c06a1130d208b1d8c40f2"
+    },
+    {
+     "name": "tape_recorder_closing.wav",
+     "bytes": 448586,
+     "sha256": "325ade1092dd5f95aaa594ebd94766aa1db9703604709dfc10d93bcc9c0e6bc2"
+    }
+   ],
+   "counts": {
+    ".wav": 2
+   },
+   "unpackedBytes": 813996,
+   "files": [
+    {
+     "path": "tape_recorder_closing.wav",
+     "bytes": 448586,
+     "sha256": "325ade1092dd5f95aaa594ebd94766aa1db9703604709dfc10d93bcc9c0e6bc2"
+    },
+    {
+     "path": "tape_recorder_opening.wav",
+     "bytes": 365410,
+     "sha256": "56a1b1138a8a7dbd5ea59c298a7b711e6dab817d851c06a1130d208b1d8c40f2"
+    }
+   ],
+   "models": null,
+   "submitter": "spring-spring",
+   "status": "integrated",
+   "reason": "layered into the sounds of one's own hands (tools/audio/bank.py)",
+   "usedIn": [
+    "apps/game-client/public/audio/world/bank.mp3"
+   ]
+  },
+  {
    "id": "oga:tree-chop-fall-thud",
    "source": "oga",
    "title": "tree chop fall thud",
@@ -13774,6 +14473,180 @@
    "reason": "layered into the sounds of the world (tools/audio/bank.py)",
    "usedIn": [
     "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:various-paper-sound-effects",
+   "source": "oga",
+   "title": "Various Paper Sound Effects",
+   "author": "Luckius",
+   "url": "https://opengameart.org/content/various-paper-sound-effects",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 1128483,
+   "downloads": [
+    {
+     "name": "sounds_6.zip",
+     "bytes": 974191,
+     "sha256": "aa1889414310c7cfdd8dc291c19d4e4fc21ec987e9238b0d961fb72449c263a4"
+    },
+    {
+     "name": "paper_crushed_-_1.mp3",
+     "bytes": 28158,
+     "sha256": "f43b208fada1e29e086dc3b9df8d1208dea7d5b0a0496a755d793c2f620b7de2"
+    },
+    {
+     "name": "paper_crushed_-_2.mp3",
+     "bytes": 20330,
+     "sha256": "0c1e7b561932d69abf569833f831e6095f85520faa884d495f7c1a465a3a1c0b"
+    },
+    {
+     "name": "paper_ripped_-_1.mp3",
+     "bytes": 11978,
+     "sha256": "e282eb21412fb78d6f31ba88fae52a94b23cc9e75e5531b59a1e0cef4358d728"
+    },
+    {
+     "name": "paper_sound_-_1.mp3",
+     "bytes": 12292,
+     "sha256": "f62e6cab41a9c0a8c67b5752c95e80e6adc681110d579ada982627909be1773d"
+    },
+    {
+     "name": "paper_sound_-_2.mp3",
+     "bytes": 12811,
+     "sha256": "6e81a68cfe8283f7e0ebfae637f15c1a2de4b9e4a306d0da2338663c6d5d7196"
+    },
+    {
+     "name": "paper_sound_-_3.mp3",
+     "bytes": 15212,
+     "sha256": "20dae9f0684f732015e74a01bda408fe516a9b7a1214d187ef8c956eb5c64a3d"
+    },
+    {
+     "name": "paper_sound_-_4.mp3",
+     "bytes": 53511,
+     "sha256": "69f65b053e6b96b1ffe065637f20e5dce990de3ce600fe6fb837d73243f76d41"
+    }
+   ],
+   "counts": {
+    ".mp3": 14,
+    ".wav": 7
+   },
+   "unpackedBytes": 1485410,
+   "files": [
+    {
+     "path": "paper_crushed_-_1.mp3",
+     "bytes": 28158,
+     "sha256": "f43b208fada1e29e086dc3b9df8d1208dea7d5b0a0496a755d793c2f620b7de2"
+    },
+    {
+     "path": "paper_crushed_-_2.mp3",
+     "bytes": 20330,
+     "sha256": "0c1e7b561932d69abf569833f831e6095f85520faa884d495f7c1a465a3a1c0b"
+    },
+    {
+     "path": "paper_ripped_-_1.mp3",
+     "bytes": 11978,
+     "sha256": "e282eb21412fb78d6f31ba88fae52a94b23cc9e75e5531b59a1e0cef4358d728"
+    },
+    {
+     "path": "paper_sound_-_1.mp3",
+     "bytes": 12292,
+     "sha256": "f62e6cab41a9c0a8c67b5752c95e80e6adc681110d579ada982627909be1773d"
+    },
+    {
+     "path": "paper_sound_-_2.mp3",
+     "bytes": 12811,
+     "sha256": "6e81a68cfe8283f7e0ebfae637f15c1a2de4b9e4a306d0da2338663c6d5d7196"
+    },
+    {
+     "path": "paper_sound_-_3.mp3",
+     "bytes": 15212,
+     "sha256": "20dae9f0684f732015e74a01bda408fe516a9b7a1214d187ef8c956eb5c64a3d"
+    },
+    {
+     "path": "paper_sound_-_4.mp3",
+     "bytes": 53511,
+     "sha256": "69f65b053e6b96b1ffe065637f20e5dce990de3ce600fe6fb837d73243f76d41"
+    },
+    {
+     "path": "unpacked/sounds_6/MP3/Paper Crushed - 1.mp3",
+     "bytes": 28158,
+     "sha256": "f43b208fada1e29e086dc3b9df8d1208dea7d5b0a0496a755d793c2f620b7de2"
+    },
+    {
+     "path": "unpacked/sounds_6/MP3/Paper Crushed - 2.mp3",
+     "bytes": 20330,
+     "sha256": "0c1e7b561932d69abf569833f831e6095f85520faa884d495f7c1a465a3a1c0b"
+    },
+    {
+     "path": "unpacked/sounds_6/MP3/Paper Ripped - 1.mp3",
+     "bytes": 11978,
+     "sha256": "e282eb21412fb78d6f31ba88fae52a94b23cc9e75e5531b59a1e0cef4358d728"
+    },
+    {
+     "path": "unpacked/sounds_6/MP3/Paper Sound - 1.mp3",
+     "bytes": 12292,
+     "sha256": "f62e6cab41a9c0a8c67b5752c95e80e6adc681110d579ada982627909be1773d"
+    },
+    {
+     "path": "unpacked/sounds_6/MP3/Paper Sound - 2.mp3",
+     "bytes": 12811,
+     "sha256": "6e81a68cfe8283f7e0ebfae637f15c1a2de4b9e4a306d0da2338663c6d5d7196"
+    },
+    {
+     "path": "unpacked/sounds_6/MP3/Paper Sound - 3.mp3",
+     "bytes": 15212,
+     "sha256": "20dae9f0684f732015e74a01bda408fe516a9b7a1214d187ef8c956eb5c64a3d"
+    },
+    {
+     "path": "unpacked/sounds_6/MP3/Paper Sound - 4.mp3",
+     "bytes": 53511,
+     "sha256": "69f65b053e6b96b1ffe065637f20e5dce990de3ce600fe6fb837d73243f76d41"
+    },
+    {
+     "path": "unpacked/sounds_6/WAV/Paper Crushed - 1.wav",
+     "bytes": 202934,
+     "sha256": "744102e4ba8e178d55edcb9d5b4bff18d2480f282aa24abd4f0683dc24aa81d2"
+    },
+    {
+     "path": "unpacked/sounds_6/WAV/Paper Crushed - 2.wav",
+     "bytes": 123062,
+     "sha256": "2e9c9fd45abffbad091dca44ea5219a9d0dd9c55db5535ff1c65c0a1b03afb6e"
+    },
+    {
+     "path": "unpacked/sounds_6/WAV/Paper Ripped - 1.wav",
+     "bytes": 88246,
+     "sha256": "79e862887ae205d2bfcf6ceea42faebae0115380c152b140b0427e36c845bc3e"
+    },
+    {
+     "path": "unpacked/sounds_6/WAV/Paper Sound - 1.wav",
+     "bytes": 86198,
+     "sha256": "d04ac578637259182dc4c9e03664217d9c80c0da90d5784563dbe43bd6a264cc"
+    },
+    {
+     "path": "unpacked/sounds_6/WAV/Paper Sound - 2.wav",
+     "bytes": 96438,
+     "sha256": "7b670c269c463c308c8808a7d3bad5116fbd7a55c7e26d0b9064627f4c576b03"
+    },
+    {
+     "path": "unpacked/sounds_6/WAV/Paper Sound - 3.wav",
+     "bytes": 123062,
+     "sha256": "31c6a512b42ac3420b701ea7b4b4644f0f901794f944584d9e99372df6958623"
+    },
+    {
+     "path": "unpacked/sounds_6/WAV/Paper Sound - 4.wav",
+     "bytes": 456886,
+     "sha256": "6736e9e27f1cf4799bc3dc04b0584ce3581fee6441b13cc6f6bc085d438bfc10"
+    }
+   ],
+   "models": null,
+   "submitter": "luckius",
+   "status": "integrated",
+   "reason": "layered into the sounds of one's own hands (tools/audio/bank.py)",
+   "usedIn": [
+    "apps/game-client/public/audio/world/bank.mp3"
    ]
   },
   {
@@ -14067,6 +14940,55 @@
    "reason": "layered into the sounds of the world (tools/audio/bank.py)",
    "usedIn": [
     "public/audio/world/bank.mp3"
+   ]
+  },
+  {
+   "id": "oga:zipper",
+   "source": "oga",
+   "title": "Zipper",
+   "author": "AntumDeluge",
+   "url": "https://opengameart.org/content/zipper",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 80183,
+   "downloads": [
+    {
+     "name": "zipper-1_0.ogg",
+     "bytes": 7689,
+     "sha256": "7929fa8b0a58fe1cd0c5d5064b1b769458ae3cab704ec2b1f3cc7ad675b356ca"
+    },
+    {
+     "name": "zipper-1.wav",
+     "bytes": 72494,
+     "sha256": "0b3def41d4c76b40bc4edc45391115b29494c3380110bd42b0b53819d9d8475c"
+    }
+   ],
+   "counts": {
+    ".wav": 1,
+    ".ogg": 1
+   },
+   "unpackedBytes": 80183,
+   "files": [
+    {
+     "path": "zipper-1.wav",
+     "bytes": 72494,
+     "sha256": "0b3def41d4c76b40bc4edc45391115b29494c3380110bd42b0b53819d9d8475c"
+    },
+    {
+     "path": "zipper-1_0.ogg",
+     "bytes": 7689,
+     "sha256": "7929fa8b0a58fe1cd0c5d5064b1b769458ae3cab704ec2b1f3cc7ad675b356ca"
+    }
+   ],
+   "models": null,
+   "submitter": "antumdeluge",
+   "status": "integrated",
+   "reason": "layered into the sounds of one's own hands (tools/audio/bank.py)",
+   "usedIn": [
+    "apps/game-client/public/audio/world/bank.mp3"
    ]
   },
   {
@@ -15386,6 +16308,100 @@
     "apps/game-client/public/assets/textures/corrugated/"
    ],
    "usedAs": "apps/game-client/public/assets/textures/corrugated/, apps/game-client/public/assets/textures/corrugated/512/"
+  },
+  {
+   "id": "polyhaven:crepe_georgette",
+   "source": "polyhaven",
+   "title": "Crepe Georgette",
+   "author": "colormass, Rico Cilliers",
+   "url": "https://polyhaven.com/a/crepe_georgette",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 5145777,
+   "downloads": [
+    {
+     "name": "crepe_georgette_1k.gltf",
+     "bytes": 4247,
+     "sha256": "1f1499ff137723faca962864d2c5792f343bd29372e547ec7dfa8c879fcd32ca"
+    },
+    {
+     "name": "textures/crepe_georgette_spec_ior_1k.jpg",
+     "bytes": 879489,
+     "sha256": "a72624b73f4a23f23cf9a22b5119efa45bcde0c7e836274e1bf71d2d5ef315b3"
+    },
+    {
+     "name": "textures/crepe_georgette_nor_gl_1k.jpg",
+     "bytes": 585927,
+     "sha256": "dfa6c138f5d9a68c0577d9c16ec9af581f5b85fa2e896367a7c7e685e44e9dd2"
+    },
+    {
+     "name": "textures/crepe_georgette_diff_1k.jpg",
+     "bytes": 474704,
+     "sha256": "6fdb3b245a8721aac49c293a47ebe58654618f7440631de5ac5b6cd67ab2db4a"
+    },
+    {
+     "name": "textures/crepe_georgette_arm_1k.jpg",
+     "bytes": 830318,
+     "sha256": "13f0c68cb7c97401511d13644201a9a4cb86872683156e398f678c1cb885953c"
+    },
+    {
+     "name": "crepe_georgette.bin",
+     "bytes": 2371092,
+     "sha256": "6e29ad577f3482f77391f66cfe9aff71f2cd6fe6350ddb23597fc37e76280830"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 4
+   },
+   "unpackedBytes": 5145777,
+   "files": [
+    {
+     "path": "crepe_georgette_1k.gltf",
+     "bytes": 4247,
+     "sha256": "1f1499ff137723faca962864d2c5792f343bd29372e547ec7dfa8c879fcd32ca"
+    },
+    {
+     "path": "textures/crepe_georgette_arm_1k.jpg",
+     "bytes": 830318,
+     "sha256": "13f0c68cb7c97401511d13644201a9a4cb86872683156e398f678c1cb885953c"
+    },
+    {
+     "path": "textures/crepe_georgette_diff_1k.jpg",
+     "bytes": 474704,
+     "sha256": "6fdb3b245a8721aac49c293a47ebe58654618f7440631de5ac5b6cd67ab2db4a"
+    },
+    {
+     "path": "textures/crepe_georgette_nor_gl_1k.jpg",
+     "bytes": 585927,
+     "sha256": "dfa6c138f5d9a68c0577d9c16ec9af581f5b85fa2e896367a7c7e685e44e9dd2"
+    },
+    {
+     "path": "textures/crepe_georgette_spec_ior_1k.jpg",
+     "bytes": 879489,
+     "sha256": "a72624b73f4a23f23cf9a22b5119efa45bcde0c7e836274e1bf71d2d5ef315b3"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    261.1946943115489,
+    265.5999958515167
+   ],
+   "category": "fabric, crepe",
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:dirty_carpet",
@@ -18206,6 +19222,104 @@
    "status": "downloaded"
   },
   {
+   "id": "polyhaven:rough_linen",
+   "source": "polyhaven",
+   "title": "Rough Linen",
+   "author": "colormass, Rico Cilliers",
+   "url": "https://polyhaven.com/a/rough_linen",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 6462361,
+   "downloads": [
+    {
+     "name": "rough_linen_1k.gltf",
+     "bytes": 4183,
+     "sha256": "23b9bf7d634ad6a5fd47b76904b5b7af90e8b6da128536241c29901186efcf61"
+    },
+    {
+     "name": "textures/rough_linen_spec_ior_1k.jpg",
+     "bytes": 1143593,
+     "sha256": "91e9ad0f3747aa8399e465c610f02b5142229383be9b74501f634843e1abef46"
+    },
+    {
+     "name": "textures/rough_linen_nor_gl_1k.jpg",
+     "bytes": 916843,
+     "sha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53"
+    },
+    {
+     "name": "textures/rough_linen_diff_1k.jpg",
+     "bytes": 835801,
+     "sha256": "04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57"
+    },
+    {
+     "name": "textures/rough_linen_arm_1k.jpg",
+     "bytes": 1191393,
+     "sha256": "e1ca6b51ed62834063253e08f8f2e23836aa00d72675b960ddd8e608d9f0c7e6"
+    },
+    {
+     "name": "rough_linen.bin",
+     "bytes": 2370548,
+     "sha256": "50f832d997ce0632a9a68667db6e64d498d92c6320163a693583afd67de912ad"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 4
+   },
+   "unpackedBytes": 6462361,
+   "files": [
+    {
+     "path": "rough_linen_1k.gltf",
+     "bytes": 4183,
+     "sha256": "23b9bf7d634ad6a5fd47b76904b5b7af90e8b6da128536241c29901186efcf61"
+    },
+    {
+     "path": "textures/rough_linen_arm_1k.jpg",
+     "bytes": 1191393,
+     "sha256": "e1ca6b51ed62834063253e08f8f2e23836aa00d72675b960ddd8e608d9f0c7e6"
+    },
+    {
+     "path": "textures/rough_linen_diff_1k.jpg",
+     "bytes": 835801,
+     "sha256": "04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57"
+    },
+    {
+     "path": "textures/rough_linen_nor_gl_1k.jpg",
+     "bytes": 916843,
+     "sha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53"
+    },
+    {
+     "path": "textures/rough_linen_spec_ior_1k.jpg",
+     "bytes": 1143593,
+     "sha256": "91e9ad0f3747aa8399e465c610f02b5142229383be9b74501f634843e1abef46"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    270.7081392676629,
+    271.29998803138733
+   ],
+   "category": "fabric, cotton, hessian",
+   "status": "integrated",
+   "reason": "weave of straps and pouches, cloth of bandages",
+   "usedIn": [
+    "apps/game-client/public/assets/hands/gauze_colour.webp"
+   ]
+  },
+  {
    "id": "polyhaven:rubble",
    "source": "polyhaven",
    "title": "Rubble",
@@ -18508,6 +19622,100 @@
    "category": "outdoor, skies, nature, sunrise-sunset, partly cloudy, high contrast, natural light, pure skies",
    "status": "integrated",
    "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
+   "id": "polyhaven:terlenka",
+   "source": "polyhaven",
+   "title": "Terlenka",
+   "author": "colormass, Rico Cilliers",
+   "url": "https://polyhaven.com/a/terlenka",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 5707313,
+   "downloads": [
+    {
+     "name": "terlenka_1k.gltf",
+     "bytes": 4203,
+     "sha256": "75ecb9e036a2ca9131b156b9bfa032e13bcfd5c664753909a031480c5f491f6e"
+    },
+    {
+     "name": "textures/terlenka_spec_ior_1k.jpg",
+     "bytes": 826573,
+     "sha256": "5265565cc4241969450628966814052378ea1754cd4ad04f9f9ef5f34aa46f1f"
+    },
+    {
+     "name": "textures/terlenka_nor_gl_1k.jpg",
+     "bytes": 877301,
+     "sha256": "05d7152ff680a6699018f5c37456a14e16eb1e70014a79d4d500dfd2e099c8f9"
+    },
+    {
+     "name": "textures/terlenka_diff_1k.jpg",
+     "bytes": 691195,
+     "sha256": "74c4333ed05e133928b0cf6d52e732135c8c0ce6dc8623efa590fb31b90f15c0"
+    },
+    {
+     "name": "textures/terlenka_arm_1k.jpg",
+     "bytes": 936533,
+     "sha256": "219e2dfab9cd0b25b222b89f302d249edd4e91f7fd749d6a1d8bbb73cb50d772"
+    },
+    {
+     "name": "terlenka.bin",
+     "bytes": 2371508,
+     "sha256": "1420162d909d65fb4e0ec5e846e088bf991649e949a6155ad37c014bea5bdbd5"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 4
+   },
+   "unpackedBytes": 5707313,
+   "files": [
+    {
+     "path": "terlenka_1k.gltf",
+     "bytes": 4203,
+     "sha256": "75ecb9e036a2ca9131b156b9bfa032e13bcfd5c664753909a031480c5f491f6e"
+    },
+    {
+     "path": "textures/terlenka_arm_1k.jpg",
+     "bytes": 936533,
+     "sha256": "219e2dfab9cd0b25b222b89f302d249edd4e91f7fd749d6a1d8bbb73cb50d772"
+    },
+    {
+     "path": "textures/terlenka_diff_1k.jpg",
+     "bytes": 691195,
+     "sha256": "74c4333ed05e133928b0cf6d52e732135c8c0ce6dc8623efa590fb31b90f15c0"
+    },
+    {
+     "path": "textures/terlenka_nor_gl_1k.jpg",
+     "bytes": 877301,
+     "sha256": "05d7152ff680a6699018f5c37456a14e16eb1e70014a79d4d500dfd2e099c8f9"
+    },
+    {
+     "path": "textures/terlenka_spec_ior_1k.jpg",
+     "bytes": 826573,
+     "sha256": "5265565cc4241969450628966814052378ea1754cd4ad04f9f9ef5f34aa46f1f"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    265.70814767607123,
+    266.2999927997589
+   ],
+   "category": "fabric, stretchy",
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:weathered_brown_planks",
@@ -18864,6 +20072,52 @@
    "category": "man made, metal",
    "status": "deferred",
    "reason": "fetched for the menu hall; the painted steel and concrete chosen there fit better"
+  },
+  {
+   "id": "sketchfab:011c33c121284bc88bb765a85511dae1",
+   "source": "sketchfab",
+   "title": "Tactical FIRST AID KIT",
+   "author": "Ruslan Koschey",
+   "url": "https://sketchfab.com/3d-models/tactical-first-aid-kit-011c33c121284bc88bb765a85511dae1",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Tactical FIRST AID KIT\" by Ruslan Koschey (https://sketchfab.com/3d-models/tactical-first-aid-kit-011c33c121284bc88bb765a85511dae1), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 4179996,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4179996,
+     "sha256": "dc04248c1b9b40edbf203c6f73732988ff288b5b40b63726fbcbeb18214eadb5"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 4179996,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4179996,
+     "sha256": "dc04248c1b9b40edbf203c6f73732988ff288b5b40b63726fbcbeb18214eadb5"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 3632,
+    "trianglesMedian": 3632,
+    "trianglesMax": 3632,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "integrated",
+   "reason": "first-aid pouch in the hand (blender/generators/bags.py)",
+   "usedIn": [
+    "apps/game-client/public/assets/weapons/bags.glb"
+   ]
   },
   {
    "id": "sketchfab:145bf7391dab43f28914215f8adf6e32",

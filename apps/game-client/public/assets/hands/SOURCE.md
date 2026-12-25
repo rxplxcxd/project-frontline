@@ -18,3 +18,6 @@ badges painted for the 27 people of the game. The field glove with its knuckle g
 
 The mesh beneath, its joints and first weights come from the base body of [MakeHuman](http://www.makehumancommunity.org/)
 (CC0 1.0). `grips.json`, how the fingers lie on every weapon, is our own.
+
+`gauze_colour.webp` and `gauze_normal.webp`, the bandage one winds round one's own arm, are made by `tools/materials/gauze.py` from
+[Rough Linen](https://polyhaven.com/a/rough_linen) by colormass and Rico Cilliers (Poly Haven, CC0 1.0).

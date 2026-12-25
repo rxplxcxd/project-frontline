@@ -320,6 +320,11 @@ export class AudioEngine {
     this.world.inner(`breath_${way}`, vol, rate);
   }
 
+  /** What one's own hands do. Until the recordings are there, what the game can make itself. */
+  own(key: string, vol: number, rate: number): void {
+    if (!this.world.inner(`own_${key}`, vol, rate)) this.play2d(key, vol, rate);
+  }
+
   /** A part of a recording heard inside the head, not at a place. */
   flat(b: AudioBuffer, vol: number, rate: number, from: number, dur: number): void {
     const ctx = this.ctx;

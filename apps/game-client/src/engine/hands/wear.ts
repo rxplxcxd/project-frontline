@@ -51,6 +51,8 @@ export interface Worn {
   who: string;
   size: number;
   grips: Grips;
+  /** The cloth of a bandage: threads and relief. */
+  weave: { colour: Texture | null; normal: Texture | null };
   /** Hand and sleeve, or hand and bare forearm. Only copied from. */
   pieces: { mesh: Mesh; skeleton: Skeleton; material: PBRMaterial; sleeve: boolean }[];
 }
@@ -64,6 +66,7 @@ export class Wardrobe {
   private readonly shapes = new Map<string, Promise<AssetContainer>>();
   private readonly people = new Map<string, Promise<Worn>>();
   private bones: Bones | null = null;
+  private weave: Promise<Worn['weave']> | null = null;
 
   /** `plain`: without colours, for tests that have no pictures. */
   constructor(private readonly scene: Scene, private readonly base: string, private readonly plain = false) {}
@@ -102,15 +105,18 @@ export class Wardrobe {
     });
     this.file.catch(() => (this.file = null));
     const parts = [{ file: `${w.hand}_hand`, colour: `${who}_hand`, sleeve: false }, { file: w.sleeve ?? `${w.hand}_arm`, colour: `${who}_arm`, sleeve: !!w.sleeve }];
-    const [f, shapes, colours] = await Promise.all([
+    this.weave ??= Promise.all((['colour', 'normal'] as const).map((k) => (this.plain ? null : pictures.load(this.scene, `${url}gauze_${k}.webp`, k, { flip: false, srgb: k === 'colour' }).ready))).then(([colour, normal]) => ({ colour: colour ?? null, normal: normal ?? null }));
+    this.weave.catch(() => (this.weave = null));
+    const [f, shapes, colours, weave] = await Promise.all([
       this.file,
       Promise.all(parts.map((p) => this.shape(p.file))),
       Promise.all(parts.map((p): Promise<Texture | null> => (this.plain ? Promise.resolve(null) : pictures.load(this.scene, `${url}tone/${p.colour}.webp`, 'colour', { flip: false, srgb: true }).ready))),
+      this.weave,
     ]);
     // all gloves are cut like the leather one and hold everything as it does (blender/hands/sewn.py)
     const hand = f.hands[w.hand === 'strong' || w.hand === 'slim' ? kind : `leather_${kind}`]!;
     return {
-      who, size: hand.size, grips: hand.grips,
+      who, size: hand.size, grips: hand.grips, weave,
       pieces: shapes.map((c, i) => {
         const mesh = c.meshes.find((m) => m.getTotalVertices() > 0) as Mesh;
         const material = unseen(this.scene, () => {

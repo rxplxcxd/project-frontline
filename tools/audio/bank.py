@@ -112,6 +112,20 @@ def BREATH(skip, dur):
     return L("om/breath-male", 1, 0, 0.86, dur / 0.86, 8500, 150, skip)
 
 
+def CLOTH(skip, dur, gain=1.0, at=0.0, speed=1.0):
+    """A piece of somebody handling heavy cloth, without the rumble below it."""
+    return L("fr/rustling", gain, at, speed, dur, 9000, 140, skip)
+
+
+def tablets(n, span, gain):
+    """Tablets knocking about in a plastic box."""
+    out = []
+    for i in range(n):
+        at = span * (i / n) ** 1.2 + rng.random() * 0.02
+        out.append(L(W + ("wood12", "wood9", "wood3")[i % 3], gain * (0.45 + 0.55 * rng.random()), at, 2.3 + 0.9 * rng.random(), 0.05, 11000, 900))
+    return out
+
+
 B, M, C, W = "bf/bfh1_", "mw/", "cr/", "wm/"
 
 CLIPS = {
@@ -341,11 +355,69 @@ CLIPS = {
     ],
     # ---- one's own lungs: single breaths out of one recording of somebody who has just run
     "breath_in": [[BREATH(0.355, 0.35)], [BREATH(1.205, 0.48)], [BREATH(2.085, 0.40)], [BREATH(2.875, 0.46)]],
+    # ---- what one's own hands do: grenades, medicine, bandages, the armour plate
+    "own_pin": [
+        [L("cl/small_metal_clasp", 0.9, 0, 1.0, 0.05, None, 300, 0.132), L("rp/beltHandle1", 0.5, 0.035, 0.8, 0.2, None, None, 0.095)],
+        [L("ec/equipmentclick", 0.9, 0, 0.9, 0.08, None, 250, 0.535), L("rp/beltHandle2", 0.5, 0.04, 0.8, 0.22, None, None, 0.27)],
+    ],
+    "own_throw": [
+        [L("sx/sfx100v2_air_03", 0.5, 0, 0.62, 0.3, 2600, 220), L("rp/cloth2", 0.8, 0.02, 1.1)],
+        [L("sx/sfx100v2_air_03", 0.5, 0, 0.55, 0.32, 2200, 200), L("rp/cloth3", 0.8, 0, 1.15)],
+    ],
+    "own_can_open": [
+        [L("cl/small_metal_clasp", 0.55, 0, 1.25, 0.04, None, 600, 0.135), L("sa/metal_11", 0.5, 0.03, 1.5, 0.09, None, 700, 0.07), L("sx/sfx100v2_air_02", 0.55, 0.035, 1.15, 0.42, None, 1500, 0.03)],
+    ],
+    "own_gulp": [
+        [L("bo/swallow-01", 1, 0, 0.9, 0.17, 5200, 120, 0.035)],
+        [L("bo/swallow-03", 1, 0, 0.95, 0.26, 4600, 170, 0.09)],
+        [L("bo/swallow-05", 1, 0, 0.95, 0.24, 4600, 170, 0.575)],
+    ],
+    "own_cap": [
+        [L("bo/bottle-close-02", 1, 0, 1.1, 0.09, None, 250, 0.812)],
+        [L("bo/bottle-open-01", 1, 0, 1.1, 0.08, None, 250, 0.283)],
+        [L("bo/bottle-close-01", 1, 0, 1.05, 0.09, None, 250, 0.462)],
+    ],
+    "own_rattle": [tablets(7, 0.15, 1), tablets(8, 0.17, 1), tablets(6, 0.13, 1)],
+    "own_cloth": [[L("rp/cloth4", 1, 0, 1, None, None, 120)], [CLOTH(3.62, 0.5)], [CLOTH(6.8, 0.48)], [CLOTH(5.05, 0.42)]],
+    "own_zip": [[L("zi/zipper-1", 1, 0, 1.12, None, None, 260), CLOTH(4.05, 0.4, 0.25, 0.1)], [L("zi/zipper-1", 1, 0, 1.24, None, None, 260), CLOTH(2.0, 0.4, 0.25, 0.08)]],
+    "own_inject": [
+        [L("ec/equipmentclick", 1, 0, 0.85, 0.07, None, 200, 2.005), thump(170, 90, 0.018, 0.5), L("sx/sfx100v2_air_03", 0.3, 0.02, 1.5, 0.16, None, 1800)],
+    ],
+    "own_wrap": [
+        [CLOTH(4.05, 0.36, 1, 0, 0.92), L("pa/Paper Sound - 2", 0.22, 0.03, 0.8, 0.26, 5200, 700, 0.16)],
+        [CLOTH(7.1, 0.34, 1, 0, 0.92), L("pa/Paper Sound - 2", 0.22, 0.02, 0.85, 0.24, 5200, 700, 0.2)],
+        [CLOTH(13.36, 0.34, 1, 0, 0.95), L("pa/Paper Sound - 2", 0.2, 0.04, 0.75, 0.26, 5200, 700, 0.18)],
+    ],
+    "own_tear": [
+        [L("pa/Paper Ripped - 1", 1, 0, 0.88, 0.24, 9000, 260, 0.265)],
+        [L("pa/Paper Ripped - 1", 1, 0, 0.98, 0.21, 9000, 260, 0.27), CLOTH(3.45, 0.2, 0.3, 0.02)],
+    ],
+    "own_pat": [
+        [L("rp/dropLeather", 0.8, 0, 1.25, 0.16, 3600, None, 0.1), thump(135, 72, 0.022, 0.55)],
+        [L("rp/handleSmallLeather2", 0.8, 0, 1.05, 0.15, 4200, None, 0.11), thump(125, 68, 0.024, 0.55)],
+    ],
+    "own_latch": [[L("rp/metalLatch", 0.9, 0, 1.15, 0.16, None, 200, 0.032), L("td/tape_recorder_opening", 0.6, 0.05, 1.1, 0.14, None, 300, 0.4)]],
+    "own_tin": [
+        [L("td/tape_recorder_closing", 0.7, 0, 0.95, 0.12, None, 250, 0.815), L("rp/metalPot2", 0.35, 0.01, 1.25, 0.22, 7000, 350, 0.4)],
+        [L("td/tape_recorder_opening", 0.7, 0, 0.9, 0.16, None, 250, 0.405), L("rp/metalPot2", 0.3, 0.015, 1.1, 0.2, 7000, 350, 0.42)],
+    ],
+    "own_velcro": [
+        [L("cb/opening_0", 1, 0, 1.35, 0.3, None, 1000, 1.48), CLOTH(6.8, 0.3, 0.35)],
+        [L("cb/opening_0", 1, 0, 1.2, 0.3, None, 1000, 1.55), CLOTH(4.05, 0.3, 0.35)],
+    ],
+    "own_slide": [
+        [CLOTH(3.2, 0.42, 1, 0, 0.8), L("cb/grabbing3_0", 0.25, 0, 0.7, 0.4, 5000, 900, 0.05), L("rp/dropLeather", 0.35, 0.05, 0.8)],
+        [CLOTH(2.28, 0.42, 1, 0, 0.8), L("cb/grabbing3_0", 0.25, 0.02, 0.65, 0.4, 5000, 900, 0.03), L("rp/dropLeather", 0.35, 0.04, 0.75)],
+    ],
+    "own_plate_in": [
+        [L("qi/qubodupImpactStone", 0.45, 0, 1.15, 0.12, 5000), L(W + "wood6", 0.7, 0.002, 0.8, 0.12), L("rp/dropLeather", 0.9, 0.004, 0.85, 0.3, None, None, 0.1), thump(112, 56, 0.045, 0.8)],
+        [L("qi/qubodupImpactStone", 0.45, 0, 1.25, 0.12, 5000), L(W + "wood17", 0.7, 0.002, 0.78, 0.12), L("rp/dropLeather", 0.9, 0.004, 0.8, 0.3, None, None, 0.1), thump(106, 54, 0.05, 0.8)],
+    ],
     "breath_out": [[BREATH(0.0, 0.36)], [BREATH(0.82, 0.385)], [BREATH(1.665, 0.42)], [BREATH(2.465, 0.42)], [BREATH(3.41, 0.325)]],
 }
 LOOPS = {"fire": ("fl/fire", 5.0)}
 # how loud each group sits against the others (dB), before the game's own distances and volumes
-LEVEL = {"hit": -3, "ricochet": -7, "glass": -2, "blast": 2, "fire": -9, "breath_in": -13, "breath_out": -7}
+LEVEL = {"hit": -3, "ricochet": -7, "glass": -2, "blast": 2, "fire": -9, "breath_in": -13, "breath_out": -7, "own": -4}
 
 
 def mix(layers):

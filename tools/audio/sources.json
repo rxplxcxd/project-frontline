@@ -23,5 +23,13 @@
   "mf": { "id": "oga:muffled-distant-explosion", "cache": "oga__muffled-distant-explosion" },
   "du": { "id": "oga:dull-explosion", "cache": "oga__dull-explosion" },
   "fl": { "id": "oga:fireplace-sound-loop", "cache": "oga__fireplace-sound-loop" },
-  "om": { "id": "oga:sound-effects-pack", "cache": "oga__sound-effects-pack" }
+  "om": { "id": "oga:sound-effects-pack", "cache": "oga__sound-effects-pack" },
+  "zi": { "id": "oga:zipper", "cache": "oga__zipper" },
+  "bo": { "id": "oga:liquid-bottle-drink-set", "cache": "oga__liquid-bottle-drink-set" },
+  "cl": { "id": "oga:small-metal-clasp-open-close-switching", "cache": "oga__small-metal-clasp-open-close-switching" },
+  "fr": { "id": "oga:fabric-rustling", "cache": "oga__fabric-rustling" },
+  "cb": { "id": "oga:chips-bag-sounds", "cache": "oga__chips-bag-sounds" },
+  "pa": { "id": "oga:various-paper-sound-effects", "cache": "oga__various-paper-sound-effects" },
+  "ec": { "id": "oga:equipment-click", "cache": "oga__equipment-click" },
+  "td": { "id": "oga:tape-recorder-opening-and-closing-sound-effects", "cache": "oga__tape-recorder-opening-and-closing-sound-effects" }
 }
