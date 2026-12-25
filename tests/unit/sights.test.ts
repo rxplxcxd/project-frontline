@@ -40,7 +40,7 @@ beforeAll(async () => {
 }, 60000);
 
 const STILL: Omit<ViewState, 'tan'> = {
-  ads: 1, sprinting: false, onGround: true, stance: 0, reloading: false, reloadT: 0, equipT: 0, turnYaw: 0, turnPitch: 0, pitch: 0, vel: [0, 0, 0], mag: 12, steady: 1, dt: 1 / 60, mantle: false, hold: null, step: 0, swayScale: 1,
+  ads: 1, sprinting: false, onGround: true, stance: 0, load: null, equipT: 0, turnYaw: 0, turnPitch: 0, pitch: 0, vel: [0, 0, 0], mag: 12, steady: 1, dt: 1 / 60, mantle: false, hold: null, step: 0, swayScale: 1,
 };
 const GREY = new Color3(0.5, 0.5, 0.5);
 

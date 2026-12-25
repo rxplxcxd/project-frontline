@@ -153,8 +153,8 @@ export class AudioEngine {
     this.add('magout', () => S.mechSound('magout', 11));
     this.add('magin', () => S.mechSound('magin', 12));
     this.add('slip', (i) => S.mechSound('slip', 17 + i), 2);
-    this.add('bolt', () => S.mechSound('bolt', 13));
-    this.add('pump', () => S.mechSound('pump', 14));
+    this.add('clack', () => S.mechSound('clack', 13));
+    this.add('draw', () => S.mechSound('draw', 14));
     this.add('shell', (i) => S.mechSound('shell', 15 + i), 2);
     this.add('swap', () => S.mechSound('swap', 16));
     this.add('imp_metal', (i) => S.bulletImpact('metal', 60 + i), 3);

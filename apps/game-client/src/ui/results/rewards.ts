@@ -240,7 +240,7 @@ export class RewardPanel {
       attachment: ['medal2', 0.55], weapon: ['medal3', 0.7], camo: ['medal2', 0.55], cosmetic: ['medal2', 0.6], rep: ['ui_confirm', 0.5],
     } as Record<RewardKind, [string, number]>)[rw.kind];
     audio.play2d(key, vol, 1, 'ui');
-    if (rw.kind === 'weapon') audio.play2d('bolt', 0.6, 1, 'ui');
+    if (rw.kind === 'weapon') audio.play2d('clack', 0.6, 1, 'ui');
   }
 
   /** The bar and the sums, from what is shown so far. */

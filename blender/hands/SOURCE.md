@@ -42,7 +42,7 @@ node tools/pack-hands.mjs O                                     # ready for the 
 | `bake.py`, `tone.py`, `look.py`, `people.json` | relief, shade and colour of the scans, cleaned; skin tones, nails, dyes, camouflage, badges |
 | `sewn.py` | our own field glove: ribbed cloth, knuckle guard, leather finger caps, doubled palm, strap; all reckoned in metres on the hand |
 | `sleeve.py` | sleeves with folds and cuff |
-| `grip.py`, `grips.py` | closes finger by finger until skin meets metal: 24 grips on weapons and 18 on gear, for two sizes of hand, bare and gloved; the wrist stays within what a wrist can do |
+| `grip.py`, `grips.py` | closes finger by finger until skin meets metal: 30 grips on weapons (grip, handguard, magazine, bolt, slide, handle, shell in the hand and at the port) and 18 on gear, for two sizes of hand, bare and gloved; the wrist stays within what a wrist can do |
 | `out.py` | writes plain models |
 
 ## In the game

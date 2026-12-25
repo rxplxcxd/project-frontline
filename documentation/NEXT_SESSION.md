@@ -9,9 +9,10 @@
    [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ## Next in line
-1. **P0, K5**: a reload of its own for every weapon, with the real hands of K4 (magazine out of the pouch, into the well; empty and
-   half full; shells one by one). Weapon handling (K2, K3) and hands (K4) are done: WEAPON_HANDLING.md, CHARACTER_ANIMATION_PIPELINE.md section 7.
-2. **P0, K6 to K8**: plate, bandage, medicine, grenades; one's own body; the same for others to see.
+1. **P0, K6**: plate, bandage, every medicine and grenades with movements of their own. Weapon handling (K2, K3), hands (K4) and loading (K5)
+   are done: WEAPON_HANDLING.md, CHARACTER_ANIMATION_PIPELINE.md section 7. The means are there: `paths.ts` (ways through stops),
+   `reloads.ts` (tables of movements), `tests/unit/bench.ts` (the hands in numbers, without a browser).
+2. **P0, K7 and K8**: one's own body; the same for others to see.
 3. **P0, K9 to K16**: hits checked against the numbers, bots, sound, optics, matches without a hitch.
 4. **P1**: rounds and objectives, kit for maps, then maps and modes side by side; accounts; the comparison of servers.
    **Book nothing without the owner's approval.**

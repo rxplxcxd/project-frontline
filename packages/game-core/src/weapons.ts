@@ -73,6 +73,18 @@ export interface WeaponBuild {
   stock: boolean;
 }
 
+/** When the hands get where while a weapon is loaded: shares of the time it takes. */
+export interface ReloadBeats {
+  /** The old magazine leaves its well (0: there is none to take out). */
+  out: number;
+  /** The new one, or a shell, is in the hand. */
+  fetch: number;
+  /** It clicks in, and its rounds count. */
+  seat: number;
+  /** After the last round had been fired: the bolt runs forward (0: it is closed already). */
+  bolt: number;
+}
+
 export interface WeaponDef {
   id: string;
   name: string;
@@ -85,10 +97,15 @@ export interface WeaponDef {
   rpm: number;
   magSize: number;
   reserve: number;
+  /** Seconds a reload takes with a round left in the weapon, and from empty. A tube takes its first shell in that time. */
   reloadTime: number;
   reloadEmptyTime: number;
-  /** Pump/tube weapons reload per shell. */
+  /** A tube takes one shell after the other: how long each further one takes (s). */
   perShellReload?: number;
+  /** What a shot still asks of the hands before they can load (s): the pump comes home first, and the bolt takes its round out of the magazine before that goes. */
+  handwork?: number;
+  /** When what happens in it, the same for the rules, the picture and the sound. */
+  beats: { half: ReloadBeats; empty: ReloadBeats; next?: ReloadBeats };
   pellets: number;
   damage: DamageProfile;
   spread: SpreadProfile;
@@ -135,6 +152,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     reserve: 120,
     reloadTime: 1.95,
     reloadEmptyTime: 2.45,
+    beats: { half: { out: 0.145, fetch: 0.41, seat: 0.68, bolt: 0 }, empty: { out: 0.1, fetch: 0.29, seat: 0.56, bolt: 0.74 } },
     pellets: 1,
     damage: { max: 27, min: 20, rangeStart: 24, rangeEnd: 52, headMult: 1.45, legMult: 0.9 },
     spread: { hip: 2.4 * DEG, ads: 0.08 * DEG, moveAdd: 1.6 * DEG, airAdd: 3.5 * DEG, perShot: 0.32 * DEG, maxBloom: 2.0 * DEG, recovery: 7 },
@@ -170,6 +188,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     reserve: 160,
     reloadTime: 1.65,
     reloadEmptyTime: 2.05,
+    beats: { half: { out: 0.135, fetch: 0.4, seat: 0.68, bolt: 0 }, empty: { out: 0.1, fetch: 0.275, seat: 0.5, bolt: 0.715 } },
     pellets: 1,
     damage: { max: 24, min: 15, rangeStart: 12, rangeEnd: 30, headMult: 1.35, legMult: 0.9 },
     spread: { hip: 1.7 * DEG, ads: 0.15 * DEG, moveAdd: 0.8 * DEG, airAdd: 2.2 * DEG, perShot: 0.26 * DEG, maxBloom: 1.8 * DEG, recovery: 9 },
@@ -203,9 +222,12 @@ export const WEAPONS: Record<string, WeaponDef> = {
     rpm: 72,
     magSize: 7,
     reserve: 28,
-    reloadTime: 0.5,
-    reloadEmptyTime: 0.5,
+    // the first shell with the weapon turned up to the hand; into an empty one it goes through the ejection port, and the pump closes on it
+    reloadTime: 0.73,
+    reloadEmptyTime: 0.95,
     perShellReload: 0.48,
+    handwork: 0.45,
+    beats: { half: { out: 0, fetch: 0.34, seat: 0.81, bolt: 0 }, empty: { out: 0, fetch: 0.26, seat: 0.6, bolt: 0.9 }, next: { out: 0, fetch: 0.3, seat: 0.71, bolt: 0 } },
     pellets: 9,
     damage: { max: 17, min: 6, rangeStart: 7, rangeEnd: 18, headMult: 1.2, legMult: 0.9 },
     spread: { hip: 4.6 * DEG, ads: 3.4 * DEG, moveAdd: 0.6 * DEG, airAdd: 1 * DEG, perShot: 0, maxBloom: 0, recovery: 10 },
@@ -237,6 +259,8 @@ export const WEAPONS: Record<string, WeaponDef> = {
     reserve: 25,
     reloadTime: 2.6,
     reloadEmptyTime: 3.1,
+    handwork: 0.35,
+    beats: { half: { out: 0.16, fetch: 0.43, seat: 0.685, bolt: 0 }, empty: { out: 0.125, fetch: 0.325, seat: 0.52, bolt: 0.8 } },
     pellets: 1,
     damage: { max: 115, min: 95, rangeStart: 40, rangeEnd: 120, headMult: 1.6, legMult: 0.8 },
     spread: { hip: 6 * DEG, ads: 0.0, moveAdd: 2.5 * DEG, airAdd: 6 * DEG, perShot: 0, maxBloom: 0, recovery: 10 },
@@ -269,6 +293,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     reserve: 60,
     reloadTime: 2.2,
     reloadEmptyTime: 2.7,
+    beats: { half: { out: 0.155, fetch: 0.43, seat: 0.68, bolt: 0 }, empty: { out: 0.11, fetch: 0.315, seat: 0.525, bolt: 0.75 } },
     pellets: 1,
     damage: { max: 52, min: 44, rangeStart: 35, rangeEnd: 80, headMult: 1.7, legMult: 0.85 },
     spread: { hip: 3.4 * DEG, ads: 0.02 * DEG, moveAdd: 2 * DEG, airAdd: 4 * DEG, perShot: 0.6 * DEG, maxBloom: 1.2 * DEG, recovery: 6 },
@@ -300,6 +325,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     reserve: 70,
     reloadTime: 1.35,
     reloadEmptyTime: 1.6,
+    beats: { half: { out: 0.15, fetch: 0.415, seat: 0.7, bolt: 0 }, empty: { out: 0.095, fetch: 0.29, seat: 0.55, bolt: 0.725 } },
     pellets: 1,
     damage: { max: 30, min: 18, rangeStart: 10, rangeEnd: 30, headMult: 1.5, legMult: 0.9 },
     spread: { hip: 1.3 * DEG, ads: 0.12 * DEG, moveAdd: 0.6 * DEG, airAdd: 1.5 * DEG, perShot: 0.5 * DEG, maxBloom: 1.4 * DEG, recovery: 9 },

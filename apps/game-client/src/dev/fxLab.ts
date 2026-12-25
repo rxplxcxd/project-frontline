@@ -80,11 +80,11 @@ async function shot(s: Shot): Promise<void> {
     now = 100 + Math.max(0, t);
     const hold = (tt: number, k = 1): HoldState => ({ item: s.item ?? 'frag', phase: s.phase ?? 'ready', t: Math.max(0, tt) * k });
     if (showVm) {
-      vm.update({ ads: 0, sprinting: false, onGround: true, stance: 0, reloading: false, reloadT: 0, equipT: 0, turnYaw: 0, turnPitch: 0, pitch: 0, vel: [0, 0, 0], mag: 20, dt: STEP, mantle: false, tan: 0.32, hold: s.do === 'hold' ? (s.phase === 'ready' ? hold(t) : { ...hold(0), t: Math.max(0, total <= 1 ? Math.min(total, t + pre) : 1) }) : null }, stage.sampleLight(cam.position));
+      vm.update({ ads: 0, sprinting: false, onGround: true, stance: 0, load: null, equipT: 0, turnYaw: 0, turnPitch: 0, pitch: 0, vel: [0, 0, 0], mag: 20, dt: STEP, mantle: false, tan: 0.32, hold: s.do === 'hold' ? (s.phase === 'ready' ? hold(t) : { ...hold(0), t: Math.max(0, total <= 1 ? Math.min(total, t + pre) : 1) }) : null }, stage.sampleLight(cam.position));
     }
     rigs.forEach((r, i) => {
       const p = at.add(new Vector3(f.z, 0, -f.x).scale((i - 1) * 1.15));
-      r.update({ pos: new Vector3(p.x, at.y - 0.04, p.z), yaw: cam.rotation.y + ((s.ry ?? 150) * Math.PI) / 180 + i * 0.6, pitch: 0, vel: Vector3.Zero(), onGround: true, stance: 0, sprinting: false, ads: 0, reloading: false, reloadT: 0, alive: true, mantle: false, fireKick: 0, swapT: 0, hold: { ...hold(0), t: s.phase === 'ready' ? Math.max(0, t) : Math.min(total, 1) } }, STEP);
+      r.update({ pos: new Vector3(p.x, at.y - 0.04, p.z), yaw: cam.rotation.y + ((s.ry ?? 150) * Math.PI) / 180 + i * 0.6, pitch: 0, vel: Vector3.Zero(), onGround: true, stance: 0, sprinting: false, ads: 0, alive: true, mantle: false, fireKick: 0, swapT: 0, hold: { ...hold(0), t: s.phase === 'ready' ? Math.max(0, t) : Math.min(total, 1) } }, STEP);
       r.setTint(stage.sampleLight(p.add(new Vector3(0, 1.2, 0))));
     });
     stage.effects.update(STEP);

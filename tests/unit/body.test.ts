@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  blastFright, chillAt, chillOf, CollisionWorld, createMoveState, emptyPlayerInput, feltAir, fright, fumble, getMap, hitFright, makeBox, MAP_LIST, Match, mistAt, nearMiss, newBody, packBody, RelevanceTracker,
-  relieve, reloadPhase, SEAT, selectScenario, SLIP_FROM, SLIP_SHELL, SLIP_TIME, slipChance, Stance, stepBody, strainOf, unpackBody, WEAPONS, type BodyState, type Doing, type GameEvent, type PlayerInput,
+  beatsOf, blastFright, chillAt, chillOf, CollisionWorld, createMoveState, emptyPlayerInput, feltAir, fright, fumble, getMap, hitFright, makeBox, MAP_LIST, Match, mistAt, nearMiss, newBody, packBody, RelevanceTracker,
+  relieve, reloadPhase, selectScenario, SLIP_FROM, SLIP_SHELL, SLIP_TIME, slipChance, Stance, stepBody, strainOf, unpackBody, WEAPONS, type BodyState, type Doing, type GameEvent, type PlayerInput,
   type PlayerState,
 } from '@frontline/game-core';
+import { field } from './field';
 
 const DT = 1 / 60, REST: Doing = { sprinting: false, speed: 0, hard: false, resting: true, load: 3.7, hp: 100 }, RUN: Doing = { ...REST, sprinting: true, speed: 7.7, resting: false };
 /** Lets `sec` seconds pass; returns what `see` was worth at the end of every one of them. */
@@ -14,30 +15,6 @@ function live(b: BodyState, d: Doing, sec: number, from = 100, see: (b: BodyStat
     if (k % 60 === 0) out.push(see(b));
   }
   return out;
-}
-
-/** Two sides on a bare floor under the open sky. */
-function field(weapon = 'kv7', more: { slips?: number; mode?: 'tdm' | 'ffa' } = {}): { m: Match; me: PlayerState; mate: PlayerState; foe: PlayerState; w: CollisionWorld; step: (i?: Partial<PlayerInput>, who?: PlayerState) => GameEvent[] } {
-  const mode = more.mode ?? 'tdm', m = new Match(getMap('blackwater'), { mapId: 'blackwater', mode, botDifficulty: 'regular', seed: 3, scenario: selectScenario('blackwater', mode, 1), ...(more.slips === undefined ? {} : { slips: more.slips }) });
-  const add = (id: string, team: number): PlayerState => m.addPlayer({ id, name: id, isBot: false, team, primary: weapon });
-  const me = add('me', 0), mate = add('mate', 0), foe = add('foe', 1);
-  m.step(DT);
-  const w = new CollisionWorld();
-  w.add(makeBox(-60, -1, -60, 60, 0, 60, 'concrete'));
-  (m as unknown as { world: CollisionWorld }).world = w;
-  [me, mate, foe].forEach((p, i) => {
-    Object.assign(p, { alive: true, hp: 100, protectUntil: 0, equipEnd: 0, body: newBody() });
-    p.move = createMoveState({ x: [0, 30, 0][i]!, y: 0, z: [0, -30, -30][i]! });
-    p.move.onGround = true;
-  });
-  let seq = 0;
-  const step = (i: Partial<PlayerInput> = {}, who = me): GameEvent[] => {
-    (m as unknown as { time: number }).time += DT;
-    m.stepPlayer(who, { ...emptyPlayerInput(), seq: ++seq, slot: who.current, ...i }, DT);
-    return m.drainEvents();
-  };
-  step();
-  return { m, me, mate, foe, w, step };
 }
 
 describe('out of breath', () => {
@@ -303,7 +280,7 @@ describe('a reload that goes wrong', () => {
   });
 
   it('a shell can miss as well, one of them', () => {
-    const f = field('m12'), base = WEAPONS.m12!.perShellReload! + 0.25;
+    const f = field('m12'), base = WEAPONS.m12!.reloadTime;
     let seen = 0;
     for (let k = 0; k < 200 && seen < 3; k++) {
       f.me.body.slipped = -99;
@@ -324,8 +301,8 @@ describe('a reload that goes wrong', () => {
     let shot = step({ fire: true }).some((e) => e.t === 'shot') ? 0 : -1;
     expect(w.reloading).toBe(false);
     for (let i = 1; i < 30 && shot < 0; i++) if (step().some((e) => e.t === 'shot')) shot = i;
-    expect(shot * DT).toBeGreaterThanOrEqual(0.12);
-    expect(shot * DT).toBeLessThan(0.15);
+    expect(shot * DT).toBeGreaterThanOrEqual(0.17);
+    expect(shot * DT).toBeLessThan(0.2);
     expect(w.mag).toBe(1);
   });
 
@@ -344,7 +321,7 @@ describe('a reload that goes wrong', () => {
     fumble(w);
     fumble(w);
     expect(w.reloadEnd).toBeCloseTo(end + SLIP_TIME, 6);
-    expect(reloadPhase(w, w.slipFrom + 0.1).r).toBeCloseTo(SEAT, 6);
+    expect(reloadPhase(w, w.slipFrom + 0.1).r).toBeCloseTo(beatsOf(w).seat, 6);
     expect(reloadPhase(w, w.slipFrom + SLIP_TIME / 2).slip).toBeCloseTo(0.5, 6);
     expect(reloadPhase(w, w.reloadEnd).r).toBe(1);
   });

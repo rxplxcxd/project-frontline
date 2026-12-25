@@ -1,7 +1,9 @@
-import { mistAt, personBy, personOf, reloadPhase, SEAT, Stance, type PlayerState, type WeaponState } from '@frontline/game-core';
+import { beatsOf, mistAt, personBy, personOf, reloadLength, reloadPhase, Stance, type PlayerState, type WeaponState } from '@frontline/game-core';
 import { audio } from '../audio/audio';
 import { Vector3 } from '../engine/babylon';
+import { cycleOf, type Cycle } from '../engine/reloads';
 import type { Stage } from '../engine/stage';
+import type { ViewState } from '../engine/viewmodel';
 import type { Session } from './session';
 
 /** From how much effort on one hears oneself breathe, and from how much stress on the heart. */
@@ -32,28 +34,52 @@ export class Signs {
     this.beat = 0;
   }
 
-  /** How far `p` is with loading. Whatever the hands got to since the last picture is heard. */
-  reload(p: PlayerState, w: WeaponState, now: number): { r: number; slip: number } {
-    const at = reloadPhase(w, now), was = this.reloads.get(p.id);
+  /** An empty magazine falls out of the weapon of `p`; a case leaves it, where the hands bring up the next round. */
+  onFall: (p: PlayerState) => void = () => {};
+  onCase: (p: PlayerState) => void = () => {};
+  private readonly cycles = new Map<string, { c: Cycle; w: string; from: number; t: number }>();
+
+  /** `p` has fired: what a pump or a bolt does next is heard and seen as the hands get there. False where the weapon does it by itself. */
+  shot(p: PlayerState, w: WeaponState, now: number): boolean {
+    const c = cycleOf(w.id, w.mag <= 0);
+    if (c) this.cycles.set(p.id, { c, w: w.id, from: now, t: 0 });
+    return !!c;
+  }
+
+  /** How `p` is loading, if they are. Whatever the hands got to since the last picture is heard. */
+  load(p: PlayerState, w: WeaponState, now: number): ViewState['load'] {
+    const pump = this.cycles.get(p.id);
+    if (pump) {
+      const { c } = pump, t = now - pump.from, past = (x: number): boolean => pump.t < x && t >= x, heavy = w.def.fireMode === 'bolt';
+      if (pump.w !== w.id || !p.alive || t > c.len + 0.2) this.cycles.delete(p.id);
+      else {
+        if (past(c.back)) this.click(p, 'draw', 0.5, heavy ? 0.9 : 1);
+        if (past(c.home)) this.click(p, 'clack', 0.55, heavy ? 1.04 : 0.94);
+        if (past(c.throws)) this.onCase(p);
+        pump.t = t;
+      }
+    }
+    const was = this.reloads.get(p.id);
     if (!w.reloading) {
       if (was) this.reloads.delete(p.id);
-      return at;
+      return null;
     }
-    const last = was?.from === w.reloadFrom ? was : { from: w.reloadFrom, r: 0, slip: 0 };
-    const past = (x: number): boolean => last.r < x && at.r >= x;
-    const stuck = at.slip > 0 && !(last.slip > 0), home = at.slip === 0 && at.r >= SEAT && (last.r < SEAT || last.slip > 0);
-    if (w.def.perShellReload) {
-      if (stuck) this.click(p, 'slip', 0.5, 1.15);
-      if (home) this.click(p, 'shell', 0.6);
-    } else {
-      if (past(0.1)) this.click(p, 'magout', 0.6);
-      if (stuck) this.click(p, 'slip', 0.75);
-      // at the second try it is rammed home
-      if (home) this.click(p, 'magin', last.slip > 0 ? 0.95 : 0.7, last.slip > 0 ? 0.92 : 1);
-      if (past(0.9) && (w.mag === 0 || w.def.class === 'SNIPER' || w.def.class === 'DMR')) this.click(p, 'bolt', 0.6);
+    const at = reloadPhase(w, now), b = beatsOf(w), shells = !!w.def.perShellReload, empty = w.way === 'empty';
+    // one that goes on where it was interrupted has its beginning behind it
+    const last = was?.from === w.reloadFrom ? was : { from: w.reloadFrom, r: at.r * reloadLength(w.def, w.way) < 0.14 ? 0 : at.r, slip: 0 };
+    const past = (x: number): boolean => x > 0 && last.r < x && at.r >= x;
+    const stuck = at.slip > 0 && !(last.slip > 0), home = at.slip === 0 && at.r >= b.seat && (last.r < b.seat || last.slip > 0);
+    if (past(b.out)) {
+      this.click(p, 'magout', empty ? 0.5 : 0.6, empty ? 1.08 : 1);
+      if (empty) this.onFall(p);
     }
+    if (past(b.fetch)) this.click(p, 'pouch', shells ? 0.12 : 0.2, shells ? 1.2 : 1);
+    if (stuck) this.click(p, 'slip', shells ? 0.5 : 0.75, shells ? 1.15 : 1);
+    // at the second try it is rammed home
+    if (home) this.click(p, shells ? 'shell' : 'magin', shells ? 0.6 : last.slip > 0 ? 0.95 : 0.7, !shells && last.slip > 0 ? 0.92 : 1);
+    if (past(b.bolt)) this.click(p, 'clack', 0.65, w.def.class === 'PISTOL' ? 1.16 : w.def.class === 'SNIPER' ? 0.92 : 1);
     this.reloads.set(p.id, { from: w.reloadFrom, ...at });
-    return at;
+    return { way: w.way, ...at, caught: w.slipTo > 0 && !w.loaded };
   }
 
   private click(p: PlayerState, key: string, vol: number, rate = 1): void {
@@ -104,6 +130,7 @@ export class Signs {
 
   forget(id: string): void {
     this.reloads.delete(id);
+    this.cycles.delete(id);
     this.lungs.delete(id);
   }
 }

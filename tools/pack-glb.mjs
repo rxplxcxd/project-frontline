@@ -16,6 +16,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, dequantize, meshopt, prune, textureCompress, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+import { splitRounds } from './lib/rounds.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DEFAULT = ['props', 'props_ext', 'gear'].map((n) => join(ROOT, `apps/game-client/public/assets/props/${n}.glb`));
@@ -63,6 +64,7 @@ for (const file of files.length ? files : DEFAULT) {
     console.log(`${file}: already packed (${(before / 1024) | 0} KB)`);
     continue;
   }
+  if (weapon) console.log(`${file}: ${splitRounds(doc) || 'nothing taken out'}`);
   if (weapon) await fine(doc, file);
   if (textures) await pictures(doc);
   // two materials with the same pictures may still mean different things: what is painted and what is not

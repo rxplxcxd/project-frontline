@@ -8,7 +8,7 @@ import type { GameEvent, PlayerInput, PlayerResult, PlayerState } from './match.
 import type { BreakState } from './destruction/system.js';
 import type { Vec3 } from './math.js';
 
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 /** Server simulation rate (Hz); clients predict at the same fixed step. */
 export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
@@ -49,7 +49,9 @@ export interface NetPlayer {
   w: number; // current slot
   mag: number;
   res: number;
-  rl: 0 | 1; // reloading
+  rl: 0 | 1 | 2; // reloading; 2 = from empty
+  /** What the weapon is without after a reload that was cut short: 1 its magazine, 2 a round in the chamber (omitted when nothing). */
+  lk?: 1 | 2;
   ads: number;
   ack: number; // last processed input seq (only meaningful for the owner)
   gr: 0 | 1; // on ground

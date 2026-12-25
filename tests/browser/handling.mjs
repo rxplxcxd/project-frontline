@@ -150,7 +150,7 @@ const helpers = () => {
     Object.assign(me, { hp: 100, alive: true, adsT: 0, equipEnd: 0, sprintEnd: -9, protectUntil: 0, yaw, pitch });
     for (const w of me.weapons) {
       const d = w.def;
-      Object.assign(w, { mag: d.magSize, reserve: 400, reloading: false, nextFire: 0, bloom: 0, triggerHeld: false, pull: 0 });
+      Object.assign(w, { mag: d.magSize, reserve: 400, reloading: false, nextFire: 0, bloom: 0, triggerHeld: false, pull: 0, lack: 0 });
       if (!spread) d.spread = { hip: 0, ads: 0, moveAdd: 0, airAdd: 0, perShot: 0, maxBloom: 0, recovery: 10 };
       if (!kick) d.recoil = { ...d.recoil, vertical: 0, horizontal: 0 };
     }
@@ -533,11 +533,12 @@ const body = async ({ open }) => {
     check('a magazine that slips is said on the screen while it happens', rows.every((x) => x.said?.ring && /Push it in/.test(x.said.hint)), rows.map((x) => x.said?.hint || 'nothing')[0]);
     check('it costs half a second at every frame rate, and the weapon is loaded in the end', rows.every((x) => x.full && Math.abs(x.plain - 0.5) < 0.05 + 1 / x.pace), rows.map((x) => `${x.gun} ${x.pace}: ${pc(x.plain, 2)} s`).join(', '));
     check('another press, on the keyboard and on a controller, drives it home sooner', rows.every((x) => x.pushed < x.plain - 0.15), rows.map((x) => `${x.gun} ${x.key} ${x.pace}: ${pc(x.pushed, 2)} s`).join(', '));
-    // loading with the sights at the eye: down, back up in time, and nothing leaves the barrel before that
+    // loading with the sights at the eye: down, back up in time, and nothing leaves the barrel before that. Fired by a tap just before the end
+    // of it (a magazine) or in the middle (shells), so that the shot comes at the first moment the rules allow
     const up = [];
-    for (const [gun, parts, wait] of [['kv7', { optic: 'reddot' }, 0], ['m12', {}, 0.9]]) for (const pace of [30, 60, 120]) {
+    for (const [gun, parts, wait] of [['kv7', { optic: 'reddot' }, 1.87], ['p9', {}, 1.28], ['m12', {}, 0.9]]) for (const pace of [30, 60, 120]) {
       const acts = [[0.1, 'Mouse2', true], [0.6, 'Mouse0', true], [0.64, 'Mouse0', false], [1.6, 'KeyR', true], [1.65, 'KeyR', false]];
-      if (wait) acts.push([1.6 + wait, 'Mouse0', true], [1.64 + wait, 'Mouse0', false]); else acts.push([3.9, 'Mouse0', true], [3.94, 'Mouse0', false]);
+      acts.push([1.6 + wait, 'Mouse0', true], [1.64 + wait, 'Mouse0', false]);
       const r = await play({ start: { ...P.run, gun, parts, kick: 0 }, secs: 4.6, pace, acts }), all = judge(r);
       up.push({ gun, pace, down: max(r.pictures, (p) => p.loading), shots: all.length, early: all.filter((x) => x.between).length, aim: max(all.filter((x) => !x.between), (x) => Math.max(x.aim, x.miss)) });
     }

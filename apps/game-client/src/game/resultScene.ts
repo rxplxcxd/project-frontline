@@ -175,8 +175,6 @@ export class ResultScene {
         stance: 0,
         sprinting: false,
         ads: 0,
-        reloading: false,
-        reloadT: 0,
         alive: true,
         mantle: false,
         fireKick: 0,

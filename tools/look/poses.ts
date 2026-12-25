@@ -29,7 +29,7 @@ const n = (v: number) => Math.round(v * 1e5) / 1e5, kinds = [];
 for (const who of WHO) {
   await people.want(who);
   const poses = POSES.map(({ name, share, seconds = 2.5, state }) => {
-    const rig = factory.figure(`${who} ${name}`, who), s: RigState = { pos: Vector3.Zero(), yaw: 0, pitch: 0, vel: Vector3.Zero(), onGround: true, stance: 0, sprinting: false, ads: 0, reloading: false, reloadT: 0, alive: true, mantle: false, fireKick: 0, swapT: 0, ...state };
+    const rig = factory.figure(`${who} ${name}`, who), s: RigState = { pos: Vector3.Zero(), yaw: 0, pitch: 0, vel: Vector3.Zero(), onGround: true, stance: 0, sprinting: false, ads: 0, alive: true, mantle: false, fireKick: 0, swapT: 0, ...state };
     rig.setWeapon('kv7');
     rig.setVisible(true);
     for (let t = 0; t < seconds; t += 1 / 60) rig.update(s, 1 / 60);

@@ -33,6 +33,11 @@ export interface WeaponTemplate {
   mag: BakedPart[];
   /** Its magazine drawn out, for more rounds. */
   longMag: BakedPart[];
+  /** Both without the cartridge on top. */
+  spent: BakedPart[];
+  longSpent: BakedPart[];
+  /** One shell, lying along z round the origin, its rim behind. */
+  shell: BakedPart[];
   bolt: BakedPart[];
   /** Turns about `points.trigger`. */
   trigger: BakedPart[];
@@ -63,7 +68,7 @@ export interface Templates {
 
 /** Everything of a weapon or an attachment that can come into the player's hands. */
 export const partsOf = (t: WeaponTemplate): BakedPart[] => [
-  ...t.body, ...t.mag, ...t.longMag, ...t.bolt, ...t.trigger, ...t.charge, ...t.barrel, ...t.tip, ...t.irons, ...t.folded,
+  ...t.body, ...t.mag, ...t.longMag, ...t.spent, ...t.longSpent, ...t.shell, ...t.bolt, ...t.trigger, ...t.charge, ...t.barrel, ...t.tip, ...t.irons, ...t.folded,
   ...Object.values(t.other).flatMap((o) => [...o.barrel, ...o.irons, ...o.folded]),
   ...(t.lens ? [t.lens] : []),
 ];
@@ -145,7 +150,7 @@ function mergeByMaterial(parts: Mesh[], name: string): BakedPart[] {
 }
 
 /** The parts of a model that are more than its body, by the names of their nodes (blender/lib/gun.py). */
-const GROUPS = ['mag', 'bolt', 'tip', 'barrel', 'trigger', 'charge', 'far'] as const;
+const GROUPS = ['mag', 'round', 'bolt', 'tip', 'barrel', 'trigger', 'charge', 'shell', 'far'] as const;
 
 /** Takes a weapon or an attachment apart: what moves on its own, what one looks through, the points things are held and mounted by. */
 function weaponTemplate(assetRoot: Node, name: string): WeaponTemplate {
@@ -166,8 +171,16 @@ function weaponTemplate(assetRoot: Node, name: string): WeaponTemplate {
   });
   const all = meshesUnder(assetRoot), lens = all.filter((m) => matName(m.material) === 'lens'), body = all.filter((m) => !special.has(m) && !lens.includes(m));
   all.forEach(bake);
+  // the magazine as it is mostly seen has its cartridge in one piece with it
+  const copy = (m: Mesh): Mesh => {
+    const c = m.clone(m.name, null, true, false) as Mesh;
+    c.makeGeometryUnique();
+    return c;
+  };
+  const spent = own.round.length ? mergeByMaterial(own.mag.map(copy), `${name}_spent`) : [];
+  own.mag.push(...own.round.splice(0));
   const parts = Object.fromEntries(GROUPS.map((g) => [g, mergeByMaterial(own[g], `${name}_${g}`)])) as Record<(typeof GROUPS)[number], BakedPart[]>;
-  return { id: name.slice(2), body: mergeByMaterial(body, name), ...parts, longMag: [], irons: [], folded: [], other: {}, lens: mergeByMaterial(lens, name)[0] ?? null, points };
+  return { id: name.slice(2), body: mergeByMaterial(body, name), ...parts, spent, longMag: [], longSpent: [], irons: [], folded: [], other: {}, lens: mergeByMaterial(lens, name)[0] ?? null, points };
 }
 
 /** Copies parts of the kit on to the places where they stand on a weapon. */
@@ -209,7 +222,7 @@ function fitMagazines(tpl: Templates): void {
     if (L < 0.08) way.set(0, -1, 0);
     way.normalize().scaleInPlace(more);
     t.points.mag_end = new Vector3(end.x, low, end.z);
-    t.longMag = t.mag.map((p) => {
+    const long = (p: BakedPart): BakedPart => {
       const m = p.mesh.clone(`${p.mesh.name}_long`, null, true, false) as Mesh;
       m.makeGeometryUnique();
       const v = Float32Array.from(m.getVerticesData(VertexBuffer.PositionKind)!);
@@ -222,7 +235,9 @@ function fitMagazines(tpl: Templates): void {
       m.setVerticesData(VertexBuffer.PositionKind, v, false, 3);
       hide(m);
       return { mesh: m, mat: p.mat };
-    });
+    };
+    t.longMag = t.mag.map(long);
+    t.longSpent = t.spent.map(long);
   }
 }
 

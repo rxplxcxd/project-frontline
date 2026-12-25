@@ -392,9 +392,10 @@ FIST = {**RELAXED, "index": [0, 48, 54, 30], "thumb": [-32, 28, 0, 12, 18]}  # r
 BELOW = {**RELAXED, "index": [0, 38, 42, 24], "middle": [0, 42, 46, 26], "ring": [-1, 44, 46, 26], "pinky": [-4, 46, 44, 24], "thumb": [6, -6, 0, 4, 8]}
 # which way the forearms point: up from the elbows and inwards (the left one as a right one on the mirrored weapon)
 FORE = {
-    "right": (-0.18, 0.42, 0.89), "left": (-0.42, 0.58, 0.70), "vgrip": (-0.34, 0.46, 0.70), "agrip": (-0.42, 0.58, 0.70), "shell": (-0.42, 0.58, 0.70),
+    "right": (-0.18, 0.42, 0.89), "left": (-0.42, 0.58, 0.70), "vgrip": (-0.34, 0.46, 0.70), "agrip": (-0.42, 0.58, 0.70), "shell": (0.45, 0.65, 0.61),  # it comes from below, on the other side of the weapon as that lies there
     "mag": (-0.38, 0.72, 0.58),  # the elbow hangs lower than when it carries the weapon
     "m12 right": (-0.24, 0.22, 0.93), "p9 right": (-0.24, 0.26, 0.93), "p9 left": (-0.40, 0.30, 0.87),
+    "bolt": (-0.42, 0.52, 0.74), "sr3 bolt": (-0.70, 0.62, 0.35), "p9 bolt": (-0.70, 0.62, 0.35), "lr50 bolt": (-0.24, 0.36, 0.90), "port": (-0.42, 0.60, 0.68),
 }
 SHELL = 0.0104
 
@@ -557,21 +558,76 @@ def both(H, W):
     return {"p": p, "R": R, "pose": pose}, c
 
 
-def shell(H, W, w):
-    """A shotgun shell between thumb, first and middle finger, its rim towards the hand's little finger. The shell lies at 0 along z."""
+def block(lo, hi):
+    """A box as triangles, for what stands somewhere only for a while."""
+    v = np.array([[(lo, hi)[i >> k & 1][k] for k in range(3)] for i in range(8)], float)
+    q = [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]
+    t = np.array([[v[a], v[b], v[c]] for a, b, c, d in q] + [[v[a], v[c], v[d]] for a, b, c, d in q])
+    return t if np.einsum("ij,ij->", np.cross(t[:, 0], t[:, 1]), t[:, 2]) > 0 else t[:, ::-1]
+
+
+def round_():
     a = np.linspace(0, 2 * np.pi, 25)
     ring = np.stack([np.cos(a) * SHELL, np.sin(a) * SHELL, 0 * a], 1)
     lo, hi = ring + [0, 0, -0.035], ring + [0, 0, 0.032]
-    t = [np.stack(q, 1) for q in ((lo[:-1], lo[1:], hi[1:]), (lo[:-1], hi[1:], hi[:-1]), (hi[:-1], hi[1:], np.tile([0, 0, 0.032], (24, 1))), (lo[1:], lo[:-1], np.tile([0, 0, -0.035], (24, 1))))]
-    f = around({}, (), [0, 0, 0], [0.13, 0.13, 0.13], [0.13, 0.13, 0.13], plus=[np.concatenate(t)])
-    pose = {**RELAXED, "index": [2, 48, 40, 18], "middle": [0, 54, 42, 20], "ring": [-2, 52, 50, 28], "pinky": [-6, 50, 48, 26], "thumb": [-24, 22, 0, 16, 14]}
-    touch = {"thumb3": 2.2, "index3": 2.0, "middle3": 1.8, "ring3": 0.5}
-    b, g = d2(35), d2(62)
-    y = np.array([np.sin(b), -np.cos(b), 0])
-    z = np.array([0, 0, 1.0]) * np.cos(g) + np.array([-np.cos(b), -np.sin(b), 0]) * np.sin(g)
-    R = np.stack([np.cross(y, z), y, z], 1)
-    p, R, pose, c = close(H, f, (put(H, pose, R, ["thumb3", "index3"], np.zeros(3)), R, pose), touch, forearm(w, "shell"), show=f"{w} shell")
+    return np.concatenate([np.stack(q, 1) for q in ((lo[:-1], lo[1:], hi[1:]), (lo[:-1], hi[1:], hi[:-1]), (hi[:-1], hi[1:], np.tile([0, 0, 0.032], (24, 1))), (lo[1:], lo[:-1], np.tile([0, 0, -0.035], (24, 1))))])
+
+
+def shell(H, W, w):
+    """A shotgun shell across the fingers, the thumb behind its rim, the palm to the belly of the weapon, which is turned to the hand. The shell lies at 0 along z."""
+    f = around({}, (), [0, 0, 0], [0.13, 0.13, 0.13], [0.13, 0.13, 0.13], plus=[round_()])
+    pose = {"index": [2, 30, 34, 18], "middle": [0, 32, 36, 18], "ring": [-2, 34, 38, 20], "pinky": [-5, 36, 38, 20], "thumb": [-20, 26, 0, 14, 16], "ring_00": 4, "pinky_00": 8}
+    touch = {"thumb3": 1.8, "index3": 1.4, "middle3": 1.8, "ring3": 1.0}
+    under_ = np.array([0.61, -0.79, 0]) * SHELL  # the side of it that lies on the fingers
+    points = [("thumb3", np.array([0, 0.001, -0.037]), 1.0), ("index3", under_ + [0, 0, -0.012], 0.5), ("middle3", under_ + [0, 0, 0.006], 0.8), ("ring3", under_ + [0, 0, 0.024], 0.4)]
+    R = stand((0.56, 0.60, 0.57), (0.60, -0.77, 0.22))
+    p, R, pose, c = close(H, f, (put(H, pose, R, ["middle3"], under_ * 1.4), R, pose), touch, forearm(w, "shell"), points=points, stay=(16, 22), show=f"{w} shell")
     return {"p": p, "R": R, "pose": pose}, c
+
+
+# The hand that lets the bolt go or works it: where (x as the hand sees it: the left one in its mirror), how it stands (fingers, back),
+# the joints it would keep, what touches, and which pads go where.
+FLAT = {"index": [2, 10, 14, 8], "middle": [0, 12, 16, 8], "ring": [-2, 14, 18, 8], "pinky": [-5, 16, 20, 8], "thumb": [-4, 4, 0, 4, 6], "ring_00": 2, "pinky_00": 6}
+HOOK = {**RELAXED, "index": [0, 26, 74, 40], "middle": [0, 28, 76, 42], "ring": [-2, 40, 78, 44], "pinky": [-5, 48, 72, 40], "thumb": [-14, 14, 0, 12, 14]}
+PINCH = {**RELAXED, "index": [2, 46, 44, 20], "middle": [0, 50, 46, 22], "ring": [-2, 58, 56, 30], "pinky": [-6, 60, 54, 30], "thumb": [-26, 24, 0, 16, 16]}
+BOLT = {
+    # a slap with the open hand: the ball of the thumb on the paddle
+    "kv7": {"at": (0.0194, -0.0235, -0.0442), "hand": ((-0.10, 0.40, 0.91), (1, 0.08, 0.05)), "pose": FLAT, "by": ["ball"],
+            "touch": {"ball": 1.4, "thumb2": 0.5, "middle": 0.4, "row": 0.4, "index3": 0.4, "middle3": 0.3}, "points": [("ball", (0, 0, 0), 1.0)]},
+    # two fingers hooked in front of the knob
+    "vx9": {"at": (0.0355, 0.0315, 0.1505), "hand": ((-0.20, 0.30, 0.93), (0.93, 0.34, 0.05)), "pose": HOOK, "by": ["index2", "middle2"],
+            "touch": {"index2": 1.4, "middle2": 0.9, "index3": 0.7, "middle3": 0.5, "thumb3": 0.5}, "points": [("index2", (0, 0.003, 0), 1.0), ("middle2", (0, -0.006, 0), 0.4)]},
+    # the first finger before one wing of the handle, the thumb at its end: behind it there is no room once it is pulled, the comb of the stock comes
+    "sr3": {"at": (0.0110, 0.0370, -0.1400), "hand": ((-0.62, 0.52, 0.58), (0.50, 0.82, -0.22)), "pose": PINCH, "by": ["thumb3", "index3"],
+            "touch": {"thumb3": 1.5, "index3": 1.5, "middle3": 0.8, "index2": 0.4}, "points": [("index3", (0, 0, 0.0050), 1.2), ("thumb3", (0.0085, 0, -0.0050), 1.2)],
+            "plus": ((-0.0157, -0.02, -0.273), (0.0157, 0.052, -0.153))},
+    # the whole hand over the back of the slide
+    "p9": {"at": (0.0, 0.0330, -0.0280), "hand": ((-0.62, 0.58, 0.52), (0.62, 0.72, -0.10)), "pose": {**FIST, "thumb": [-18, 26, 0, 6, 10]}, "by": ["middle", "row"],
+           "touch": {"middle": 0.9, "row": 0.9, "ball": 0.6, "thumb3": 1.0, "thumb2": 0.6, **fingers("index", "middle", "ring", "pinky")}, "points": []},
+    # the ball of the handle between thumb and two fingers
+    "lr50": {"at": (0.0610, -0.0082, -0.0818), "hand": ((-0.52, 0.20, 0.83), (0.52, 0.84, 0.10)), "pose": PINCH, "by": ["thumb3", "index3"],
+             "touch": {"thumb3": 1.5, "index3": 1.4, "middle3": 1.0, "index2": 0.5}, "points": [("thumb3", (0, 0, 0), 0.5), ("index3", (0, 0, 0), 0.5), ("middle3", (0, 0, 0), 0.3)]},
+}
+
+
+def bolt(H, W, w):
+    b = BOLT[w]
+    at, R = np.array(b["at"]), stand(*b["hand"])
+    f = around(W, ("far", "trigger"), at, [0.13, 0.15, 0.13], [0.13, 0.13, 0.15], mirror=w != "lr50", plus=[block(*b["plus"])] if "plus" in b else ())
+    p, R, pose, c = close(H, f, (put(H, b["pose"], R, b["by"], at), R, b["pose"]), b["touch"], forearm(w, "bolt"), points=[(k, at + d, v) for k, d, v in b["points"]], stay=(14, 18), show=f"{w} bolt")
+    return {"p": p, "R": R, "pose": pose}, c
+
+
+# where a shell lies when the fingers push it through the port on the right of the receiver (as the left hand sees it)
+PORT = np.array([-0.0270, 0.0090, -0.0080])
+
+
+def port(H, W, w):
+    """Under the receiver and up on its other side, a shell on the fingers. As every shell's its place is told from the shell."""
+    mid = np.array([0.004, -0.036, -0.010])
+    f = around(W, ("far", "trigger", "bolt", "mag"), mid, [0.13, 0.12, 0.13], [0.13, 0.13, 0.13], mirror=True, plus=[round_() + PORT * MIRROR])
+    g, c = below(H, f, mid, 34, forearm(w, "port"), f"{w} port", tilt=24, touch={"index3": 1.4, "middle3": 1.5, "ring3": 1.0, "thumb3": 0.5}, points=[("middle3", PORT + [-SHELL, 0, 0], 0.8), ("index3", PORT + [-SHELL, 0, 0.016], 0.5)])
+    return {**g, "p": g["p"] - PORT}, c
 
 
 def stand(fingers, back):
@@ -639,8 +695,8 @@ def tell(H, g):
     return out
 
 
-WAYS = {"right": right, "left": left, "vgrip": lambda H, W, w: under(H, W, w, "vgrip"), "agrip": lambda H, W, w: under(H, W, w, "agrip"), "mag": magazine, "shell": shell}
-ALL = [f"{w}:{n}" for w, d in WEAPONS.items() for n in ("right", "left", *(("vgrip", "agrip") if "under" in d else ()), *(("mag",) if "mag" in d else ("shell",)))]
+WAYS = {"right": right, "left": left, "vgrip": lambda H, W, w: under(H, W, w, "vgrip"), "agrip": lambda H, W, w: under(H, W, w, "agrip"), "mag": magazine, "shell": shell, "bolt": bolt, "port": port}
+ALL = [f"{w}:{n}" for w, d in WEAPONS.items() for n in ("right", "left", *(("vgrip", "agrip") if "under" in d else ()), *(("mag",) if "mag" in d else ("shell", "port")), *(("bolt",) if w in BOLT else ()))]
 THINGS = [f"{w}:{n}" for w in ITEMS for n in ("right", "left")]
 
 if __name__ == "__main__":

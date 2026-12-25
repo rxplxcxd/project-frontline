@@ -177,7 +177,7 @@ export function dryFire(seed: number): Mono {
   return normalize(o, 0.5);
 }
 
-export function mechSound(kind: 'magout' | 'magin' | 'bolt' | 'shell' | 'swap' | 'pump' | 'slip', seed: number): Mono {
+export function mechSound(kind: 'magout' | 'magin' | 'draw' | 'clack' | 'shell' | 'swap' | 'slip', seed: number): Mono {
   const r = rng(seed);
   const n = Math.floor(0.35 * SR);
   const out = new Float32Array(n);
@@ -193,10 +193,16 @@ export function mechSound(kind: 'magout' | 'magin' | 'bolt' | 'shell' | 'swap' |
     mixInto(out, env(bandpass(noise(n, r), 2600, 2.4), 0.03, 0.05, 0.05), 0.55);
     mixInto(out, env(modes(n, [760, 1620, 2700], [0.018, 0.012, 0.009], r), 0.0005, 0.02, 0.15), 0.55);
     mixInto(out, env(modes(n, [680, 1500, 2450], [0.014, 0.01, 0.008], r), 0.0005, 0.016, 0.21), 0.35);
-  } else if (kind === 'bolt' || kind === 'pump') {
-    mixInto(out, env(modes(n, [700, 1500, 2600], [0.03, 0.02, 0.012], r), 0.0005, 0.04), 0.9);
-    mixInto(out, env(bandpass(noise(n, r), 2200, 1.5), 0.02, 0.05, 0.02), 0.5);
-    mixInto(out, env(modes(n, [900, 1900, 3100], [0.03, 0.02, 0.012], r), 0.0005, 0.04, kind === 'pump' ? 0.16 : 0.2), 1.0);
+  } else if (kind === 'draw') {
+    // a bolt or a pump is drawn back: off its lock, along its way, against its end
+    mixInto(out, env(modes(n, [820, 1650, 2700], [0.012, 0.009, 0.007], r), 0.0005, 0.014), 0.45);
+    mixInto(out, env(bandpass(noise(n, r), 2100, 1.5), 0.03, 0.05, 0.012), 0.55);
+    mixInto(out, env(modes(n, [640, 1380, 2350, 3500], [0.03, 0.021, 0.013, 0.009], r), 0.0005, 0.036, 0.085), 1.0);
+  } else if (kind === 'clack') {
+    // and runs home
+    mixInto(out, env(bandpass(noise(n, r), 2500, 1.4), 0.012, 0.022), 0.4);
+    mixInto(out, env(modes(n, [560, 1180, 2050, 3300, 4700], [0.036, 0.027, 0.018, 0.011, 0.007], r), 0.0004, 0.045, 0.022), 1.1);
+    mixInto(out, env(modes(n, [980, 2380, 3850], [0.02, 0.013, 0.009], r), 0.0004, 0.02, 0.052), 0.35);
   } else if (kind === 'shell') {
     mixInto(out, env(bandpass(noise(n, r), 1600, 2), 0.004, 0.03), 0.5);
     mixInto(out, env(modes(n, [1100, 2300], [0.02, 0.012], r), 0.0005, 0.025, 0.04), 0.8);

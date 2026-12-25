@@ -185,9 +185,10 @@ How the models are made: `blender/hands/SOURCE.md`. This is how the game uses th
 | `wear.ts` | `WEAR` says what each of the 27 people wears: hand (strong, slim, leather, field glove, without finger tips), sleeve (field jacket, bomber jacket, shirt, knitwear, none), size. `Wardrobe` fetches only what the player needs and keeps the last two outfits |
 | `bones.ts` | the sums: a grip is wrist, turn of the wrist, direction of the forearm and 23 angles of fingers and palm; mixing two grips; shoulder, elbow and wrist from it (two bones; the elbow hangs down and outwards, the forearm follows the direction the grip asks for as far as arm and wrist allow, half of the wrist's turn happens in the forearm) |
 | `arm.ts` | one arm on the graphics card: hand, forearm and sleeve on one skeleton of 21 joints. The right arm is the left one behind a mirror |
+| `paths.ts`, `reloads.ts` | the ways of the hands while loading, a table for each weapon (WEAPON_HANDLING.md section 6) |
 | `viewmodel.ts` | who holds what: right hand on the grip, left hand on handguard, vertical or angled grip, magazine, shell or thing; the way from one to the other; the blow; everything the weapon does (weight, sway, recoil, reload) carries the hands along |
 
-- **Grips** (`hands/grips.json`) are worked out beforehand by `blender/hands/grip.py`, 42 for each of four hands: strong and slim, bare and in leather.
+- **Grips** (`hands/grips.json`) are worked out beforehand by `blender/hands/grip.py`, 48 for each of four hands: strong and slim, bare and in leather.
   All gloves are cut like the leather one. Each finger closes until skin meets surface; the trigger finger has three places (along the
   receiver, before the trigger, on it).
 - **Arms start at real shoulders** below and behind the camera. When a blow takes a hand further than an arm reaches, the upper arm, which nobody
@@ -196,5 +197,6 @@ How the models are made: `blender/hands/SOURCE.md`. This is how the game uses th
 - **Online** the server names the side with the map (`where`), so the outfit is loaded before the first picture.
 - `tests/unit/hands.test.ts`: everybody who can be played has the hands and sleeves they were painted for; every kind of hand and glove holds
   every weapon (also by its vertical and angled grip), its magazine and every thing one carries, at most 3.5 mm inside it and the fingers that
-  hold it within 5 mm; a wrist in the picture bends at most 62° at the hip, aiming, sprinting, before a wall, taking the weapon up and
-  reloading. `reload.test.ts` and `sights.test.ts` wear hands too: the hand reaches the magazine, and the thickest gloves cover no sight.
+  hold it within 5 mm; the shell and whatever lets a bolt go lie in the fingers; a wrist in the picture bends at most 62° at the hip, aiming,
+  sprinting, before a wall and taking the weapon up. `reload-ways.test.ts`: at most 65° while loading, and no hand on its way through
+  weapon or magazine (deeper than 6.5 mm in two pictures of 1/60 s at most). `sights.test.ts`: the thickest gloves cover no sight.

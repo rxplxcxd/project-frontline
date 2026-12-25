@@ -5,7 +5,6 @@ import {
   DynamicTexture,
   Mesh,
   MeshBuilder,
-  PBRMaterial,
   PointLight,
   StandardMaterial,
   TransformNode,
@@ -17,7 +16,6 @@ import type { CollisionWorld } from '@frontline/game-core';
 import { HIDDEN_Y, tintCopies, type BakedPart } from './assets';
 import { CELL, type PuffSystem } from './puffs';
 import type { QualityProfile } from './quality';
-import { carryLight } from './world/worldLight';
 import { TRACER_CAP, TRACER_STYLES, tracerSegment, type TracerClass, type TracerStyle } from './tracerLife';
 
 const WHITE = [1, 1, 1] as const;
@@ -31,16 +29,6 @@ interface Tracer {
   t: number;
   style: TracerStyle;
   tint: Color4;
-}
-
-interface Casing {
-  m: InstancedMesh;
-  p: Vector3;
-  v: Vector3;
-  rv: Vector3;
-  t: number;
-  ground: number;
-  bounced: boolean;
 }
 
 function radialTex(scene: Scene, name: string, stops: [number, string][], size = 64): DynamicTexture {
@@ -60,9 +48,6 @@ export class Effects {
   private tracers: Tracer[] = [];
   private tracerPool: InstancedMesh[] = [];
   private tracersMade = 0;
-  private casingSrc: Mesh;
-  private casings: Casing[] = [];
-  private casingPool: InstancedMesh[] = [];
   /** When each wisp of gun smoke will have gone. */
   private wisps: number[] = [];
   private time = 0;
@@ -86,15 +71,6 @@ export class Effects {
     this.tracerSrc.isPickable = false;
     this.tracerSrc.registerInstancedBuffer('color', 4);
     this.tracerSrc.instancedBuffers.color = new Color4(1, 1, 1, 1);
-    // casings
-    const cm = new PBRMaterial('brass', scene);
-    cm.albedoColor = new Color3(0.78, 0.56, 0.24);
-    cm.metallic = 1;
-    cm.roughness = 0.32;
-    this.casingSrc = MeshBuilder.CreateCylinder('casing', { height: 0.04, diameter: 0.011, tessellation: 6 }, scene);
-    this.casingSrc.material = cm;
-    this.casingSrc.position.y = HIDDEN_Y;
-    this.casingSrc.isPickable = false;
     this.flashLight = new PointLight('muzzleLight', new Vector3(0, HIDDEN_Y, 0), scene);
     this.flashLight.diffuse = new Color3(1, 0.77, 0.5);
     this.flashLight.specular = new Color3(0.6, 0.48, 0.34);
@@ -183,11 +159,11 @@ export class Effects {
 
   /** Meshes only their copies are seen of. */
   get sources(): Mesh[] {
-    return [this.tracerSrc, this.casingSrc, this.worldFlashSrc];
+    return [this.tracerSrc, this.worldFlashSrc];
   }
 
   /** Live counts for tests and the debug overlay (rendering objects, not just bookkeeping). */
-  stats(): { made: number; tracers: number; visibleTracers: number; instances: number; pooled: number; flashes: number; muzzleLight: number; casings: number; smoke: number } {
+  stats(): { made: number; tracers: number; visibleTracers: number; instances: number; pooled: number; flashes: number; muzzleLight: number; smoke: number } {
     const inst = this.tracerSrc.instances;
     return {
       made: this.tracersMade,
@@ -197,7 +173,6 @@ export class Effects {
       pooled: this.tracerPool.length,
       flashes: this.worldFlashes.length,
       muzzleLight: this.flashLight.intensity,
-      casings: this.casings.length,
       smoke: this.wisps.length,
     };
   }
@@ -217,17 +192,6 @@ export class Effects {
     this.flashLight.position.copyFrom(p);
     this.flashLight.intensity = 2.2 * power * Math.min(1, Math.max(0.16, 1.12 - lum * 1.2));
     this.flashT = 0.05;
-  }
-
-  casing(pos: Vector3, dir: Vector3, big = false): void {
-    if (!this.q.casings) return;
-    let m = this.casingPool.pop();
-    if (!m) m = this.casingSrc.createInstance('c');
-    m.setEnabled(true);
-    m.scaling.setAll(big ? 1.6 : 1);
-    carryLight(m, pos.x, pos.y, pos.z);
-    const ground = this.world.groundHeight(pos.x, pos.z, pos.y, 3) ?? pos.y - 1.5;
-    this.casings.push({ m, p: pos.clone(), v: dir.scale(2.5 + Math.random()).add(new Vector3(0, 1.2, 0)), rv: new Vector3(Math.random() * 20, Math.random() * 20, Math.random() * 20), t: 0, ground, bounced: false });
   }
 
   update(dt: number): void {
@@ -251,32 +215,6 @@ export class Effects {
       c.set(tr.tint.r * k, tr.tint.g * k, tr.tint.b * k, k);
       tr.m.setEnabled(true);
     }
-    for (let i = this.casings.length - 1; i >= 0; i--) {
-      const c = this.casings[i]!;
-      c.t += dt;
-      if (c.t > 1.6) {
-        c.m.setEnabled(false);
-        this.casingPool.push(c.m);
-        this.casings.splice(i, 1);
-        continue;
-      }
-      c.v.y -= 9.8 * dt;
-      c.p.addInPlace(c.v.scale(dt));
-      if (c.p.y < c.ground + 0.006) {
-        c.p.y = c.ground + 0.006;
-        if (!c.bounced) {
-          c.v.y = Math.abs(c.v.y) * 0.35;
-          c.v.x *= 0.5;
-          c.v.z *= 0.5;
-          c.bounced = true;
-        } else {
-          c.v.setAll(0);
-          c.rv.setAll(0);
-        }
-      }
-      c.m.position.copyFrom(c.p);
-      c.m.rotation.addInPlace(c.rv.scale(dt));
-    }
     this.time += dt;
     if (this.wisps.length) this.wisps = this.wisps.filter((t) => t > this.time);
     for (let i = this.worldFlashes.length - 1; i >= 0; i--) {
@@ -293,7 +231,7 @@ export class Effects {
     }
   }
 
-  /** After a map change: impacts and casings collide with the new geometry. */
+  /** After a map change: smoke is lit by what stands there now. */
   setWorld(w: CollisionWorld): void {
     this.world = w;
   }
@@ -303,14 +241,9 @@ export class Effects {
     for (let i = this.tracers.length - 1; i >= 0; i--) this.retireTracer(i);
   }
 
-  /** Between matches: clear tracers, brass and flashes. */
+  /** Between matches: clear tracers and flashes. */
   reset(): void {
     this.clearTracers();
-    for (const c of this.casings) {
-      c.m.setEnabled(false);
-      this.casingPool.push(c.m);
-    }
-    this.casings.length = 0;
     for (const f of this.worldFlashes) f.m.dispose();
     this.worldFlashes.length = 0;
     this.wisps.length = 0;

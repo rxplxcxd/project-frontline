@@ -16,6 +16,8 @@ export interface Mounted {
 export interface Assembly {
   t: WeaponTemplate;
   parts: Mounted[];
+  /** Its magazine when there is nothing left in it. */
+  spent: Mounted[];
   /** What is aimed with, where the eye looks through it, and its pane if it has one. */
   look: Sight;
   sight: Vector3;
@@ -44,9 +46,10 @@ export function assemble(tpl: Templates, id: string, loadout: Loadout | undefine
   put(t.bolt, 'bolt');
   put(t.trigger, 'trigger');
   put(t.charge, 'charge');
-  put(model('magazine') === 'extmag' ? t.longMag : t.mag, 'mag');
+  const long = model('magazine') === 'extmag', spent: Mounted[] = (long ? t.longSpent : t.spent).map((p) => ({ part: p, on: 'mag' }));
+  put(long ? t.longMag : t.mag, 'mag');
   // a magazine to be drawn quickly has a loop to pull at
-  if (model('magazine') === 'fastmag') put(part('pull', at.mag_end)?.body ?? [], 'mag', at.mag_end);
+  if (model('magazine') === 'fastmag') for (const p of part('pull', at.mag_end)?.body ?? []) for (const list of [parts, spent]) list.push({ part: p, on: 'mag', at: at.mag_end });
   put(part(model('underbarrel'), at.under_mount)?.body ?? [], 'gun', at.under_mount);
   // pistols carry theirs under the frame, everything else at the side
   const beam = part(def.class === 'PISTOL' && tpl.attachments.has(`${model('laser')}_low`) ? `${model('laser')}_low` : model('laser'), at.laser_mount);
@@ -62,6 +65,7 @@ export function assemble(tpl: Templates, id: string, loadout: Loadout | undefine
   return {
     t,
     parts,
+    spent,
     look: SIGHTS[optic ? name : irons?.rear ?? ''] ?? SIGHTS.flip_rear!,
     sight: optic?.points.sight ? foot.add(optic.points.sight) : (at.sight ?? new Vector3(0, 0.06, 0.1)).clone(),
     lens: lens ? { part: lens, on: holder, at: foot } : null,

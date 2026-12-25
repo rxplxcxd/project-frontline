@@ -54,14 +54,17 @@ const CHAPTERS = {
     window.__btn = null;
     await step(50);
   },
-  opponent: async ({ F, S, M, at }) => {
+  opponent: async ({ F, S, M, B, at }) => {
     const v = window.__view, foe = [...M.players.values()].find((p) => p.id !== F.game.me.id);
     window.__enemy = { x: v.x + Math.sin(v.yaw) * 4, y: v.y, z: v.z + Math.cos(v.yaw) * 4, yaw: v.yaw + Math.PI };
     await step(12);
     const o = { x: window.__enemy.x, y: v.y + 1.4, z: window.__enemy.z };
     S.effects.worldFlash(at(3), 0.6);
     S.effects.tracer(at(4), at(30), 'AR');
-    S.effects.casing(at(3), at(1).subtract(at(0)));
+    // cases of every kind and everybody's magazine, on their way to the ground and lying there
+    const ahead = at(1).subtract(at(0)), side = new B(ahead.z, 0, -ahead.x), there = S.viewmodel.root.getWorldMatrix().clone().setTranslation(at(3));
+    for (const def of [{ perShellReload: 1 }, { class: 'SNIPER' }, { class: 'PISTOL' }, { class: 'AR' }]) S.litter.thrown(def, at(3), side, ahead, new B(0, 0, 0));
+    for (const t of S.tpl.weapons.values()) S.litter.drops((t.spent.length ? t.spent : t.shell).map((part) => ({ part })), there, new B(side.x, 1, side.z), new B(2, 1, 3), null, !t.spent.length);
     await step(4);
     window.__kill(foe, F.game.me, 'kv7', false, 4, false);
     await step(40);
@@ -126,7 +129,7 @@ try {
     for (const n of names) {
       window.__notes.length = most = 0;
       const t = performance.now();
-      try { await (0, eval)(`(${code[n]})`)({ F, S, M, D, v, at, places }); } catch (x) { window.__notes.push(`FAILED ${x.message}`); }
+      try { await (0, eval)(`(${code[n]})`)({ F, S, M, D, B, v, at, places }); } catch (x) { window.__notes.push(`FAILED ${x.message}`); }
       const l = window.__fresh(diff);
       if (l.length) window.__notes.push(l.join(' | '));
       out.push(`${n} (${((performance.now() - t) / 1000).toFixed(0)} s, longest frame ${most.toFixed(0)} ms): ${window.__notes.join('\n    ') || '-'}`);

@@ -18,6 +18,45 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-25, second (0.16.0: loading)
+All of it on the build that was published. One of the browser tests failed in the first run, by a fault of its own: it measured the wordmark
+of the loading screen in the moment its element appeared, before the picture was there. It waits for the picture now and was run again; the
+game was not changed after the run.
+
+**Loading, by calculation** (part of `npm test`): the real weapons in the real hands, step by step through every way of loading, without a browser.
+
+| Check | Result |
+|---|---|
+| Six weapons, half empty, empty and shell by shell: the magazine or shell hangs on the hand for as long as it moves, whatever is fitted to the weapon | ✅ |
+| It goes along its well while it is in it and cuts the weapon nowhere outside of it; it comes from out of sight on every screen and one sees it going in | ✅ |
+| A magazine that will not go in drops back far enough to be understood; cut short, whatever is in the hand falls once, from where it was | ✅ |
+| Nothing jumps: not in a whole reload, not when it slips, not when it is cut short, not out of the aim; the same picture at 30, 60 and 120 a second | ✅ |
+| The hands go round the weapon and not through it; no wrist is ever bent more than 65°; the arms never cover more than three tenths of the picture; pump and bolt are worked by hand and that is done before the next shot | ✅ |
+| Cases and magazines fall as long as they should, hit the ground once, stay on this side of a wall, fall on over an edge and are gone in the end | ✅ |
+
+**The weapon in the hand, measured in the running game** (`npm run test:handling`), the whole acceptance test again.
+
+| Check | Result |
+|---|---|
+| Eight weapons and sights, all movements, at 30, 60, 120 pictures a second and an uneven pace: every shot against the picture the player saw | ✅ at most 0.026° off at 30, 0.006° at 60, 0.002° at 120 pictures a second; ≤ 0.029° while sliding, jumping and landing |
+| Loading with the aim button held and a shot at the first moment the rules allow: KV-7 and P9 at 30, 60 and 120 pictures a second | ✅ no shot before the sights are up again, and none beside them |
+| A magazine that slips | ✅ costs 0.48 to 0.50 s, 0.25 to 0.32 s with a second press (keyboard, controller, touch) |
+| Mouse, controller and fingers; a half turn at any speed; rested, spent, under fire and frozen; over the shoulder; through the telescope | ✅ as before |
+| On the screen itself, desktop and phone: distance between the mark one aims with and the hit | ✅ 0.0 to 0.2 pixels |
+| Together | ✅ 94 / 94 |
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 622 / 622, 25 / 25 |
+| touch, controls, tracers, camera, online | ✅ 52 / 52, 16 / 16, 7 / 7, 19 / 19, 14 / 14 |
+| smoke, results, loading, island | ✅ 28 / 28, 91 / 91, 30 / 30, 20 / 20 |
+| brand | ✅ 12 / 12 in the second run (first run 11 / 12, see above) |
+| pictures, weaponfx, audio, viewport | ✅ 29 / 29, 7 / 7, 11 / 11, 7 / 7 |
+| menu | ✅ 140 / 140 |
+| Weapons, bare hands, gear, and an opponent who shoots and loads every weapon, one after the other in a running match, as a phone (`tools/look/stalls.mjs`, Dead Freight) | ✅ nothing had to be built in the middle of the match |
+
+Not measured: a real iPhone, a real controller (both imitated), frame rates on real graphics hardware.
+
 ## Run of 2026-12-25 (0.15.0: hands)
 All of it on the build that was published. Nothing had to be put right after it.
 

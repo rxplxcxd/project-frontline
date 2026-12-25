@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAttachments, BURST_GAP, Climb, fireInterval, throwOf, WEAPONS, type WeaponDef } from '@frontline/game-core';
 import { AIM_SWAY, Breath, feelOf, Handling, type HandlingInput } from '../../apps/game-client/src/engine/handling';
+import { Spring } from '../../apps/game-client/src/core/spring';
 
 const DEG = Math.PI / 180, GUNS = Object.values(WEAPONS);
 
@@ -64,6 +65,24 @@ const fight = (t: number): Doing => {
     sprint: t < 1, air: fall, aim: Math.max(0, Math.min(1, (t - 2.3) / 0.22)),
   };
 };
+
+describe('a blow in the middle of a picture', () => {
+  it('leaves the spring just where it would be, had there been a picture at that very moment', () => {
+    for (const [hz, damping] of [[4, 0.35], [9, 0.7], [2, 1]] as const) for (const late of [0.001, 0.009, 0.0333]) {
+      const exact = new Spring(hz, damping), told = new Spring(hz, damping);
+      exact.x = told.x = 0.02;
+      exact.v = told.v = -0.3;
+      // as it is: up to the blow, the blow, and on
+      exact.step(late);
+      exact.push(1.7);
+      exact.step(1 / 30 - late);
+      told.push(1.7, late);
+      told.step(1 / 30);
+      expect(told.x, `${hz} Hz, ${late} s late`).toBeCloseTo(exact.x, 9);
+      expect(told.v, `${hz} Hz, ${late} s late`).toBeCloseTo(exact.v, 7);
+    }
+  });
+});
 
 describe('weapon handling', () => {
   it('goes the same way at every frame rate, even at a jumpy one', () => {

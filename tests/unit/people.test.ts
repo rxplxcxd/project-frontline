@@ -182,7 +182,7 @@ describe('people', () => {
         rig.setWeapon(id);
         rig.setVisible(true);
         // turned somewhere, so that nothing only works facing north
-        const s: RigState = { pos: new Vector3(3, 1, -2), yaw: 2.2, pitch: 0, onGround: true, stance: 0, sprinting: false, ads: 0, reloading: false, reloadT: 0, alive: true, mantle: false, fireKick: 0, swapT: 0, ...p, vel: Vector3.Zero() };
+        const s: RigState = { pos: new Vector3(3, 1, -2), yaw: 2.2, pitch: 0, onGround: true, stance: 0, sprinting: false, ads: 0, alive: true, mantle: false, fireKick: 0, swapT: 0, ...p, vel: Vector3.Zero() };
         const v = p.vel ?? Vector3.Zero(), sin = Math.sin(s.yaw), cos = Math.cos(s.yaw);
         s.vel = new Vector3(v.x * cos + v.z * sin, v.y, v.z * cos - v.x * sin);
         const ball = new Vector3(s.pos.x, s.pos.y + [STAND_HEIGHT, CROUCH_HEIGHT, SLIDE_HEIGHT][s.stance]! - 0.17, s.pos.z);
@@ -216,7 +216,7 @@ describe('people', () => {
       for (const id of Object.keys(WEAPONS)) {
         rig.setWeapon(id);
         for (const [pose, p] of Object.entries(poses)) {
-          const s: RigState = { pos: Vector3.Zero(), yaw: 0, pitch: 0, vel: Vector3.Zero(), onGround: true, stance: 0, sprinting: false, ads: 0, reloading: false, reloadT: 0, alive: true, mantle: false, fireKick: 0, swapT: 0, ...p };
+          const s: RigState = { pos: Vector3.Zero(), yaw: 0, pitch: 0, vel: Vector3.Zero(), onGround: true, stance: 0, sprinting: false, ads: 0, alive: true, mantle: false, fireKick: 0, swapT: 0, ...p };
           for (let t = 0; t < 1.5; t += 1 / 30) rig.update(s, 1 / 30);
           const at = (n: string) => rig.boneWorld(n), way = (a: string, b: string) => at(b).subtract(at(a)).normalize(), what = `${who} ${id} ${pose}`;
           const bend = (Math.acos(Math.min(1, Vector3.Dot(way('lowerarm_r', 'hand_r'), way('hand_r', 'middle_01_r')))) * 180) / Math.PI;

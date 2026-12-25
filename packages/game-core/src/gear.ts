@@ -563,7 +563,7 @@ export class GearSystem {
     if (!d || !canTake(p, d)) return;
     this.drops.splice(this.drops.indexOf(d), 1);
     if (d.item === 'ammo') {
-      for (const w of p.weapons) w.reserve = Math.min(w.def.reserve, w.reserve + w.def.magSize * (w === p.weapons[0] ? 2 : 1));
+      for (const w of p.weapons) w.reserve = Math.max(w.reserve, Math.min(w.def.reserve, w.reserve + w.def.magSize * (w === p.weapons[0] ? 2 : 1)));
     } else p.gear.count[d.item] = Math.min(CARRY[d.item], p.gear.count[d.item] + d.n);
     p.gear.changedAt = m.time;
     m.events.push({ t: 'taken', did: d.did, by: p.id, item: d.item, n: d.n });

@@ -4,7 +4,8 @@ import { BoxFlag, type CollisionWorld } from './world.js';
 import { buildCollision, type MapDef, type MapVariant, type SpawnPoint } from './maps/types.js';
 import { Destruction, type BreakEvent } from './destruction/system.js';
 import type { BlastId } from './destruction/materials.js';
-import { applyAttachments, damageAt, fireInterval, isSuppressed, WEAPONS, type HitZone, type Loadout, type WeaponDef } from './weapons.js';
+import { damageAt, fireInterval, isSuppressed, type HitZone, type Loadout } from './weapons.js';
+import { beginReload, fumble, newWeapon, refill, workReload, type WeaponState } from './reload.js';
 import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
 import { MEDALS } from './medals.js';
@@ -12,7 +13,7 @@ import { GearSystem, KITS, newGear, type Drop, type GearId, type GearState, type
 import { NavGrid, type NavData } from './nav.js';
 import { BotBrain, type DifficultyId } from './bots.js';
 import { weatherFor, type Scenario } from './operations.js';
-import { blastFright, chillAt, fright, hitFright, nearMiss, newBody, SEAT, SLIP_SHELL, SLIP_TIME, slipChance, stepBody, tire, TOLL, type BodyState } from './body.js';
+import { blastFright, chillAt, fright, hitFright, nearMiss, newBody, slipChance, stepBody, tire, TOLL, type BodyState } from './body.js';
 
 export interface PlayerInput extends MoveInput {
   fire: boolean;
@@ -64,54 +65,10 @@ export function mergeInput(unused: PlayerInput | null, next: PlayerInput): Playe
   };
 }
 
-export interface WeaponState {
-  id: string;
-  def: WeaponDef;
-  loadout: Loadout;
-  mag: number;
-  reserve: number;
-  nextFire: number;
-  /** The reload that runs: when it began and when it is done (time of the match). */
-  reloadFrom: number;
-  reloadEnd: number;
-  reloading: boolean;
-  /** This reload goes wrong once: from when the magazine will not go in until it does (0 = it goes in at the first try). */
-  slipFrom: number;
-  slipTo: number;
-  bloom: number;
-  shots: number;
-  triggerHeld: boolean;
-  /** A pull of the trigger that has not become a shot yet, and how long it is remembered once the finger is off again (time of the match; 0 = none). */
-  pull: number;
-}
-
-/** A weapon with what is fitted to it, loaded and ready. */
-export function newWeapon(id: string, loadouts: Record<string, Loadout> = {}): WeaponState {
-  const base = WEAPONS[id] ?? WEAPONS.kv7!, loadout = loadouts[id] ?? {}, def = applyAttachments(base, loadout);
-  return {
-    id: base.id, def, loadout, mag: def.magSize, reserve: def.reserve, nextFire: 0, reloadFrom: 0, reloadEnd: 0, reloading: false, slipFrom: 0, slipTo: 0, bloom: 0, shots: 0, triggerHeld: false, pull: 0,
-  };
-}
-
-/** The magazine misses its well: it takes a second try, and the reload that much longer. Whoever has the say decides it as the reload begins (`Match.load`). */
-export function fumble(w: WeaponState): void {
-  if (!w.reloading || w.slipTo) return;
-  w.slipFrom = w.reloadFrom + (w.reloadEnd - w.reloadFrom) * SEAT;
-  w.slipTo = w.slipFrom + (w.def.perShellReload ? SLIP_SHELL : SLIP_TIME);
-  w.reloadEnd += w.slipTo - w.slipFrom;
-}
-
-/** How a reload is going: `r` 0..1 without the time a slip takes, and `slip` 0..1 while the magazine will not go in. */
-export function reloadPhase(w: WeaponState, now: number): { r: number; slip: number } {
-  if (!w.reloading) return { r: 0, slip: 0 };
-  const lost = w.slipTo - w.slipFrom, dur = Math.max(0.05, w.reloadEnd - w.reloadFrom - lost), slip = lost > 0 ? clamp((now - w.slipFrom) / lost, 0, 1) : 0;
-  return { r: clamp((now - w.reloadFrom - lost * slip) / dur, 0, 1), slip: slip < 1 ? slip : 0 };
-}
-
 /** Whoever pulls the trigger this little too early (s) still gets the shot: the bolt, the draw or the end of a sprint were almost there. */
 const EARLY = 0.15;
-/** A shotgun whose loading is cut short has to come back up before it can fire. Shorter than EARLY, so a tap is enough. */
-const BACK_UP = 0.13;
+/** A shotgun that was being loaded has to come back up before it can fire, and a pull is remembered for a moment longer than that: a tap is enough. */
+const BACK_UP = 0.18, EARLY_SHELLS = 0.2;
 
 /** What experience was given for. */
 export type XpSource = 'combat' | 'medals' | 'finish' | 'win';
@@ -568,14 +525,7 @@ export class Match {
     p.gear = newGear(p.kit);
     p.body = newBody();
     p.equipEnd = this.time + 0.35;
-    for (const w of p.weapons) {
-      w.mag = w.def.magSize;
-      w.reserve = w.def.reserve;
-      w.reloading = false;
-      w.bloom = 0;
-      w.nextFire = 0;
-      w.pull = 0;
-    }
+    p.weapons.forEach(refill);
     this.history.set(p.id, []);
     this.events.push({ t: 'spawn', id: p.id });
     this.bots.get(p.id)?.onSpawn(this, p);
@@ -677,29 +627,35 @@ export class Match {
       return;
     }
 
-    // reload
-    if (cw.reloading && this.due(cw.reloadEnd)) {
-      if (cw.def.perShellReload) {
-        cw.mag++;
-        cw.reserve--;
-        cw.slipFrom = cw.slipTo = 0;
-        if (cw.mag < cw.def.magSize && cw.reserve > 0 && !inp.fire) {
-          cw.reloadFrom = this.time;
-          cw.reloadEnd = this.time + cw.def.perShellReload;
-        } else cw.reloading = false;
-      } else {
-        const need = cw.def.magSize - cw.mag;
-        const take = Math.min(need, cw.reserve);
-        cw.mag += take;
-        cw.reserve -= take;
+    // a pull of the trigger waits a moment for what is almost ready
+    const shells = cw.def.perShellReload !== undefined, early = shells ? EARLY_SHELLS : EARLY;
+    if (inp.fire && !cw.triggerHeld) cw.pull = this.time + early;
+    cw.triggerHeld = inp.fire;
+
+    // loading
+    if (cw.reloading) {
+      workReload(cw, this.time);
+      if (this.due(cw.reloadEnd)) {
         cw.reloading = false;
+        // after the one through the port the weapon has to be turned over first
+        if (shells && cw.mag < cw.def.magSize && cw.reserve > 0) beginReload(cw, cw.reloadEnd, cw.way === 'empty' ? 'half' : 'next');
+        else if (shells) cw.nextFire = Math.max(cw.nextFire, cw.reloadEnd + BACK_UP);
       }
     }
-    if (cw.reloading && cw.def.perShellReload && inp.fire && cw.mag > 0) {
-      cw.reloading = false;
-      cw.nextFire = Math.max(cw.nextFire, this.time + BACK_UP);
+    if (cw.reloading) {
+      // a finger that rests on the trigger while the magazine is changed does not fire the first round of the new one, a pull just before the end does
+      if (!shells) {
+        if (this.due(cw.pull)) cw.pull = 0;
+      } else if (cw.pull > 0) {
+        // one shell in the chamber is enough: whoever pulls and stays on the trigger gets the shot as soon as there is one
+        if (inp.fire) cw.pull = this.time + early;
+        if (cw.mag > 0 && !cw.lack) {
+          cw.reloading = false;
+          cw.nextFire = Math.max(cw.nextFire, this.time + BACK_UP);
+          cw.pull = this.time + early;
+        }
+      }
     }
-    const wantsReload = inp.reload || (cw.mag === 0 && inp.fire && cw.reserve > 0);
     // the magazine will not go in: another press drives it home at once
     if (cw.reloading && inp.reload && this.time >= cw.slipFrom && this.time < cw.slipTo - 0.12) {
       const now = Math.max(this.time + 0.12, cw.slipFrom + 0.22), won = cw.slipTo - now;
@@ -708,16 +664,17 @@ export class Match {
         cw.reloadEnd -= won;
       }
     }
-    if (wantsReload && !cw.reloading && cw.mag < cw.def.magSize && cw.reserve > 0 && this.due(p.equipEnd)) this.load(p, cw, this.time);
+    if (!cw.reloading && this.due(p.equipEnd)) {
+      const wants = (inp.reload || (cw.mag === 0 && inp.fire)) && cw.mag < cw.def.magSize && cw.reserve > 0;
+      // what a blow, a grenade or the other weapon interrupted goes on by itself as soon as the hands are free
+      if (wants || (cw.lack && !busy && this.due(cw.nextFire))) this.load(p, cw, this.time);
+    }
 
     // bloom recovery
     cw.bloom = Math.max(0, cw.bloom - cw.def.spread.recovery * cw.bloom * dt - 0.002 * dt);
 
     // fire
-    if (inp.fire && !cw.triggerHeld) cw.pull = this.time + EARLY;
-    cw.triggerHeld = inp.fire;
-    // a finger that rests on the trigger while the magazine is changed does not fire the first round of the new one
-    if (cw.reloading || (!inp.fire && this.due(cw.pull))) cw.pull = 0;
+    if (!inp.fire && this.due(cw.pull)) cw.pull = 0;
     if ((cw.pull > 0 || (cw.def.fireMode === 'auto' && inp.fire)) && !cw.reloading && this.due(cw.nextFire) && this.due(p.equipEnd) && !p.move.mantle && this.due(p.sprintEnd + cw.def.sprintToFire)) {
       if (cw.mag > 0) this.fire(p, cw, inp.at);
       else if (cw.reserve === 0) {
@@ -736,14 +693,12 @@ export class Match {
     if (p.hp < MAX_HP && this.time - p.lastDamageTime > REGEN_DELAY) p.hp = Math.min(MAX_HP, p.hp + REGEN_RATE * dt);
   }
 
-  /** Begins to load at `from`. Under heavy pressure the hands may miss once (body.ts); who has the say decides that now and tells everybody. */
+  /** Begins to load at `from`, or when the hands are through with the last shot. Under heavy pressure they may miss once (body.ts); who has the say decides that now and tells everybody. */
   private load(p: PlayerState, w: WeaponState, from: number): void {
-    const d = w.def;
-    w.reloading = true;
-    w.reloadFrom = from;
-    w.reloadEnd = from + (d.perShellReload ? d.perShellReload + 0.25 : w.mag === 0 ? d.reloadEmptyTime : d.reloadTime);
-    w.slipFrom = w.slipTo = 0;
-    const chance = this.own ? slipChance(p.body, this.time) * (this.cfg.slips ?? this.mode.slips ?? 1) : 0, slip = chance > 0 && this.rand() < chance;
+    beginReload(w, Math.max(from, w.nextFire - fireInterval(w.def) + (w.def.handwork ?? 0)));
+    // the pull that found the weapon empty does not fire the first shell of the new ones
+    w.pull = 0;
+    const chance = this.own && !w.loaded ? slipChance(p.body, this.time) * (this.cfg.slips ?? this.mode.slips ?? 1) : 0, slip = chance > 0 && this.rand() < chance;
     if (slip) {
       p.body.slipped = this.time;
       fumble(w);

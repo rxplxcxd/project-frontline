@@ -15,12 +15,12 @@ import {
   type Material,
   type Scene,
 } from './babylon';
-import { SEAT, type GearId, type Loadout, type WeaponClass, type WeaponDef } from '@frontline/game-core';
-import { assemble } from './assemble';
+import { Lack, SLIP_SHELL, SLIP_TIME, type GearId, type Loadout, type ReloadWay, type WeaponClass, type WeaponDef } from '@frontline/game-core';
+import { assemble, type Mounted } from './assemble';
 import { partsOf, type BakedPart, type Templates, type WeaponTemplate } from './assets';
 import { copyMaterial } from './copyMaterial';
 import { Arm } from './hands/arm';
-import { HandPose, pointAt, type Bones, type Grip } from './hands/bones';
+import { HandPose, LEAST, pointAt, type Bones, type Grip } from './hands/bones';
 import type { Grips, Worn } from './hands/wear';
 import { GEAR_MODEL } from './gearFx';
 import { Handling } from './handling';
@@ -28,15 +28,20 @@ import { limitLights } from './lightLimit';
 import { SightGlass } from './optics';
 import { eyeDistance, SIGHTS, type Sight } from './sightLine';
 import { paintWith, type Paint } from './paint';
+import type { Stop } from './paths';
+import { cycleOf, movementOf, RUNS, runs, WORKS, type Cycle, type Movement, type Place, type Works } from './reloads';
 import { flashFor, type FlashShot, type MuzzleDevice } from './muzzleFx';
 
 export interface ViewState {
+  /** 0..1: how far it is wanted at the eye. What loading and blows take of that comes off here. */
   ads: number;
   sprinting: boolean;
   onGround: boolean;
   stance: number;
-  reloading: boolean;
-  reloadT: number;
+  /** Being loaded: which way, how far (0..1), 0..1 while the magazine will not go into its well, and whether that is going to happen. */
+  load: { way: ReloadWay; r: number; slip: number; caught: boolean } | null;
+  /** What it is without while nobody works on it (game-core Lack). */
+  lack?: number;
   equipT: number; // 1 = just started equipping
   /** How far the player turned the view in this picture, right and down (rad). */
   turnYaw: number;
@@ -64,8 +69,6 @@ export interface ViewState {
   steady?: number;
   /** How out of breath, under pressure and cold whoever holds it is (0..1 each). */
   body?: { effort: number; stress: number; cold: number };
-  /** 0..1 while the magazine will not go into its well, else 0. */
-  slip?: number;
   /** Grenade or item in the hands instead of the weapon. */
   hold?: HoldState | null;
 }
@@ -212,6 +215,8 @@ export class Viewmodel {
   /** Turns about the pin of the trigger. */
   private triggerNode: TransformNode;
   private chargeNode: TransformNode;
+  /** A shell in the hand. */
+  private shellNode: TransformNode;
   private meshes: Mesh[] = [];
   private def: WeaponDef | null = null;
   private t: WeaponTemplate | null = null;
@@ -234,7 +239,10 @@ export class Viewmodel {
   /** Where the sights point against the middle of the picture (rad): the shot goes there. Nothing at the hip. */
   readonly line = { yaw: 0, pitch: 0 };
   private carry: Carries = RIFLE;
-  private boltT = 0;
+  private works: Works = WORKS.kv7!;
+  /** Seconds since the last shot, and what the hands do after it where no spring does. */
+  private boltT = 9;
+  private cycle: Cycle | null = null;
   /** 1 the finger has just pulled, 0 the trigger is forward again. */
   private pull = 0;
   /** Flash at the muzzle: a small core facing the eye and flame jets along the bore. */
@@ -267,7 +275,7 @@ export class Viewmodel {
   private lastHold: HoldState | null = null;
   private slideBlend = 0;
 
-  constructor(private scene: Scene, camera: Camera, private tpl: Templates) {
+  constructor(private scene: Scene, private camera: Camera, private tpl: Templates) {
     this.root = new TransformNode('vm', scene);
     this.root.parent = camera;
     this.gun = new TransformNode('vm_gun', scene);
@@ -281,6 +289,9 @@ export class Viewmodel {
     this.triggerNode.parent = this.gun;
     this.chargeNode = new TransformNode('vm_charge', scene);
     this.chargeNode.parent = this.gun;
+    this.shellNode = new TransformNode('vm_shell', scene);
+    this.shellNode.parent = this.gun;
+    for (const n of [this.magNode, this.boltNode, this.shellNode]) n.rotationQuaternion = Quaternion.Identity();
     this.holdNode = new TransformNode('vm_hold', scene);
     this.holdNode.parent = this.root;
     this.holdNode.rotationQuaternion = Quaternion.Identity();
@@ -462,15 +473,24 @@ export class Viewmodel {
     for (const m of this.meshes) m.dispose();
     this.meshes = [];
     this.laser.setEnabled(false);
+    // whatever was in the hand falls down, whatever was half done with the last one is over
+    this.letFall();
+    this.move = this.cycle = null;
+    this.moveOn = this.tilted = this.off = 0;
+    this.boltT = 9;
     const a = assemble(this.tpl, id, loadout, def), node = { gun: this.gun, mag: this.magNode, bolt: this.boltNode, trigger: this.triggerNode, charge: this.chargeNode };
     this.t = a.t;
     this.def = def;
+    this.works = WORKS[a.t.id] ?? WORKS.kv7!;
+    this.inWell = a.parts.filter((m) => m.on === 'mag');
+    this.spent = a.spent;
     this.carry = CARRY[def.class];
     this.motion.take(def);
-    this.magNode.position.setAll(0);
     this.triggerNode.position.copyFrom(a.t.points.trigger ?? Vector3.ZeroReadOnly);
     this.triggerNode.rotation.x = this.pull = 0;
     for (const m of a.parts) this.addClone(m.part, node[m.on], m.on === 'trigger' ? a.t.points.trigger?.negate() : m.at);
+    for (const p of a.t.shell) this.addClone(p, this.shellNode);
+    this.shellNode.setEnabled(false);
     if (a.laser) {
       this.laser.position = a.laser.add(new Vector3(0, 0, 15));
       this.laser.setEnabled(true);
@@ -511,7 +531,8 @@ export class Viewmodel {
     this.root.setEnabled(!h);
   }
 
-  fire(): void {
+  /** A shot; `left`: how many rounds are left behind it. */
+  fire(left = this.magNow - 1): void {
     const d = this.def;
     if (!d) return;
     this.motion.fire(Math.max(-1, Math.min(1, Math.random() * 1.7 - 0.85 + d.recoil.bias * 0.5)));
@@ -525,7 +546,9 @@ export class Viewmodel {
     this.flashJets.scaling.set(f.jetW, f.jetW, f.jetL);
     this.flashJets.setEnabled(f.jetL > 0.001);
     this.flashCore.setEnabled(f.core > 0.004);
-    if (d.class === 'SNIPER' || d.class === 'SHOTGUN') this.boltT = 1;
+    this.boltT = 0;
+    this.cycle = cycleOf(this.t?.id ?? '', left <= 0);
+    if (!this.cycle) this.onCase();
     this.pull = this.finger = 1;
     this.hot = 0.9;
   }
@@ -539,9 +562,9 @@ export class Viewmodel {
     this.gun.computeWorldMatrix(true);
     return Vector3.TransformCoordinates(this.muzzle, this.gun.getWorldMatrix());
   }
-  ejectWorld(): { pos: Vector3; dir: Vector3 } {
-    const wm = this.gun.getWorldMatrix();
-    return { pos: Vector3.TransformCoordinates(this.eject, wm), dir: Vector3.TransformNormal(new Vector3(1, 0.6, -0.2), wm).normalize() };
+  ejectWorld(): { pos: Vector3; dir: Vector3; along: Vector3 } {
+    const wm = this.gun.getWorldMatrix(), way = (x: number, y: number, z: number): Vector3 => Vector3.TransformNormal(new Vector3(x, y, z), wm).normalize();
+    return { pos: Vector3.TransformCoordinates(this.eject, wm), dir: way(1, 0.25, -0.1), along: way(0, 0, 1) };
   }
 
   update(s: ViewState, fillColor: Color3): void {
@@ -549,16 +572,19 @@ export class Viewmodel {
     const d = this.def;
     if (!d || !this.t) return;
     this.fill.diffuse.copyFrom(fillColor);
-    this.adsNow = s.ads;
     this.fill.intensity = 1.1 + (this.flashT > 0 && this.flashShot ? 3 * this.flashShot.light : 0);
     const m = this.motion, S = s.swayScale ?? 1;
-    const e = s.ads * s.ads * (3 - 2 * s.ads), loose = 1 - e;
+    this.lack = s.lack ?? 0;
+    // the hands load it, or work its bolt after a shot. First of all, so that what they strike answers at once, at every frame rate,
+    // and so that it is at the eye in the very picture in which that is over
+    this.magNow = s.mag;
+    const slip = this.work(s, d, dt), ads = (this.adsNow = s.ads * (1 - this.loading)), e = ads * ads * (3 - 2 * ads), loose = 1 - e;
     m.update({
       dt, turnYaw: s.turnYaw, turnPitch: s.turnPitch, right: s.vel[0], up: s.vel[1], ahead: s.vel[2], step: s.step ?? 0, onGround: s.onGround, sprinting: s.sprinting, stance: s.stance,
       aim: e, scale: S, steady: s.steady ?? 0, effort: s.body?.effort, stress: s.body?.stress, cold: s.body?.cold,
     });
     // up from the run in just the time after which it fires, down again by its weight
-    const running = s.sprinting && !s.reloading;
+    const running = s.sprinting && !s.load;
     this.sprintBlend = Math.max(0, Math.min(1, this.sprintBlend + (running ? dt / (0.2 + 0.1 * m.feel.heavy) : -dt / Math.max(0.08, d.sprintToFire))));
     this.slideBlend += ((s.stance === 2 ? 1 : 0) - this.slideBlend) * (1 - Math.exp(-dt * 8));
     this.crouchBlend += ((s.stance === 1 ? 1 : 0) - this.crouchBlend) * (1 - Math.exp(-dt * 9));
@@ -583,8 +609,8 @@ export class Viewmodel {
     yaw += m.line.yaw * e;
     roll += m.cant * e;
     // on its way between hip and eye it does not slide along a ruler: it dips, leans, and the muzzle comes last
-    const way = e * loose * 4, rising = s.ads > this.wasAds ? 1 : s.ads < this.wasAds ? -1 : 0;
-    this.wasAds = s.ads;
+    const way = e * loose * 4, rising = ads > this.wasAds ? 1 : ads < this.wasAds ? -1 : 0;
+    this.wasAds = ads;
     this.arc += (rising - this.arc) * (1 - Math.exp(-dt * 16));
     const bow = way * m.feel.heavy * (0.35 + 0.65 * S);
     pitch += bow * (0.03 + 0.02 * this.arc);
@@ -595,42 +621,29 @@ export class Viewmodel {
     hy -= bow * 0.012;
     const pos = this.at;
     pos.set(0, 0, 0);
-    // reload choreography. A magazine goes out, a new one comes up and is seated at SEAT; shells go in one after the other, so there the weapon
-    // stays tilted for as long as it takes
-    const r = s.reloading ? Math.min(1, s.reloadT) : 0, slip = s.reloading ? (s.slip ?? 0) : 0;
-    this.tilted = Math.max(0, Math.min(1, this.tilted + (s.reloading && d.perShellReload ? dt / 0.2 : -dt / 0.12)));
-    // it comes up in front of the chest and turns its well to the left hand and to the eye
-    const tilt = this.tilt = d.perShellReload ? smooth(0, 1, this.tilted) : s.reloading ? smooth(0, 0.16, r) * (1 - smooth(0.8, 1, r)) : Math.max(0, this.tilt - dt / 0.16);
-    if (tilt > 0) {
-      const small = d.class === 'PISTOL';
-      roll -= tilt * (small ? 0.5 : 0.72);
-      pitch -= tilt * (small ? 0.5 : 0.36);
-      yaw -= tilt * (small ? 0.1 : 0.16);
-      pos.x -= tilt * (small ? 0.03 : 0.05);
-      pos.y += tilt * (small ? 0.09 : 0.07);
-      pos.z += tilt * (small ? 0.02 : 0.05);
+    const M = this.move, on = smooth(0, 1, this.moveOn);
+    if (M && on > 0) {
+      const k = on * this.vary[0], g = M.gun, t = this.moveT;
+      pos.x += g.at(t, 1) * k;
+      pos.y += g.at(t, 2) * k;
+      pos.z += g.at(t, 3) * k;
+      pitch += g.at(t, 4) * k;
+      yaw += g.at(t, 5) * k;
+      roll += g.at(t, 6) * k + this.vary[1] * this.off * on;
     }
-    // cut short (a blow, a grenade) everything finds its way back within a moment
-    let magDrop = Math.max(0, this.drop - dt / 0.16), askew = 0, reach = Math.max(0, this.reach - dt / 0.2);
-    if (s.reloading && !d.perShellReload) {
-      magDrop = smooth(0.08, 0.28, r) * (1 - smooth(0.44, SEAT, r));
-      reach = smooth(0.01, 0.08, r) * (1 - smooth(SEAT + 0.02, 0.92, r));
+    if (slip.askew > 0) {
+      roll -= slip.askew * 0.05;
+      pos.y -= slip.askew * 0.006;
     }
-    if (slip > 0) {
-      // it catches on the edge of the well, drops back a little, tips, and goes in at the second try
-      const back = smooth(0, 0.28, slip) * (1 - smooth(0.6, 1, slip) ** 2);
-      askew = Math.sin(Math.min(1, slip / 0.62) * Math.PI);
-      magDrop = 0.17 * back;
-      roll -= askew * 0.05;
-      pos.y -= askew * 0.006;
+    if (this.cycle) {
+      const g = this.cycle.gun, t = this.boltT;
+      pos.x += g.at(t, 1) * loose;
+      pos.y += g.at(t, 2) * loose;
+      pos.z += g.at(t, 3) * loose;
+      pitch += g.at(t, 4) * loose;
+      yaw += g.at(t, 5) * loose;
+      roll += g.at(t, 6) * loose;
     }
-    // the blows of it go through the weapon like every other one: the edge of the well, and the magazine driven home
-    if (slip > 0 && !(this.lastSlip > 0)) m.jolt(0.12, -0.42, 0.35);
-    if (r >= SEAT && slip === 0 && (this.lastR < SEAT || this.lastSlip > 0)) m.jolt(0, this.lastSlip > 0 ? -0.75 : -0.42, -0.2);
-    this.lastR = r;
-    this.lastSlip = slip;
-    this.drop = magDrop;
-    this.reach = reach;
     // equip
     if (s.equipT > 0) {
       pitch += s.equipT * 0.9;
@@ -693,19 +706,11 @@ export class Viewmodel {
       lerp(hy - this.held.y, this.aimed.y, e) + pos.y,
       lerp(hz - this.held.z, this.aimed.z, e) + pos.z,
     );
-    this.magNode.position.set(0, -0.28 * magDrop, -0.06 * magDrop);
-    this.magNode.rotation.x = 0.4 * magDrop + askew * 0.16;
-    this.magNode.rotation.z = askew * 0.07;
-    // bolt cycle
-    if (this.boltT > 0) this.boltT = Math.max(0, this.boltT - dt * (d.class === 'SNIPER' ? 1.4 : 2.4));
-    // of an empty weapon it stays back until the new magazine is in, then it runs forward
-    const boltBack = Math.max(s.mag === 0 ? 1 - smooth(0.88, 0.905, r) : 0, this.boltT > 0 ? Math.sin((1 - this.boltT) * Math.PI) : 0);
-    this.boltNode.position.z = -0.07 * boltBack;
     // the finger: back at once, forward again within a tenth of a second
     this.pull = Math.max(0, this.pull - dt / 0.11);
     this.triggerNode.rotation.x = 0.3 * smooth(0, 0.7, this.pull);
     // anything the hands do besides aiming takes the eye off the sights
-    const busy = Math.max(sp, dip, s.equipT, tilt * 3, this.blow, s.mantle || (s.inspectT ?? 0) > 0 ? 1 : 0);
+    const busy = Math.max(sp, dip, s.equipT, this.off * 3, this.blow, s.mantle || (s.inspectT ?? 0) > 0 ? 1 : 0);
     this.throughGlass(e * (1 - Math.min(1, busy)), fillColor);
     // seen along the beam it is a bright line across the target
     this.laser.visibility = loose;
@@ -713,9 +718,9 @@ export class Viewmodel {
     else {
       if (this.holdNode.isEnabled()) this.endHold();
       this.hot = Math.max(0, this.hot - dt);
-      const on = !s.reloading && sp < 0.3 && (s.ads > 0.3 || this.hot > 0) ? 1 : 0;
-      this.finger += (on - this.finger) * (1 - Math.exp(-dt * (on ? 22 : 9)));
-      this.placeHands(d, reach, r, askew, tilt);
+      const ready = !s.load && sp < 0.3 && (ads > 0.3 || this.hot > 0) ? 1 : 0;
+      this.finger += (ready - this.finger) * (1 - Math.exp(-dt * (ready ? 22 : 9)));
+      this.placeHands(d, on, slip);
     }
     // muzzle flash
     if (this.flashT > 0 && this.flashShot) {
@@ -736,20 +741,206 @@ export class Viewmodel {
   private at = new Vector3();
   /** 1 while the weapon comes up to the eye, -1 while it goes down. */
   private arc = 0;
-  /** How far the last picture's reload was, and its slip; how far the weapon is tilted for loading shells. */
-  private lastR = 0;
-  private lastSlip = 0;
-  private tilted = 0;
-  /** How far the magazine is out, and the left hand on its way with it. */
-  private drop = 0;
-  private reach = 0;
-  private tilt = 0;
   private blow = 0;
   private readonly restP = new Vector3();
   private readonly restQ = new Quaternion();
   /** 0..1: how far loading or a blow has taken the weapon off the eye. It is back when that is over. */
   get loading(): number {
-    return Math.max(this.tilt, this.blow);
+    return Math.max(this.off, this.blow);
+  }
+
+  // ---- loading
+  /** What the hands are at, where in it (s), and how much of it is seen: a movement that is cut short stops where it is and fades. */
+  private move: Movement | null = null;
+  private moveT = 0;
+  private moveOn = 0;
+  private wasLoading = false;
+  private off = 0;
+  /** Shells go in one after the other: up at the first, down after the last. */
+  private tilted = 0;
+  private lastSlip = 0;
+  private caught = false;
+  /** Tangent of half the picture's height as it is now. */
+  private below = 0.5;
+  private magNow = 1;
+  private lack = 0;
+  private carries = false;
+  private inWell: Mounted[] = [];
+  private spent: Mounted[] = [];
+  /** No two are quite the same: how wide it is swung (about 1), how far it leans besides (rad), where the belt is reached (m). */
+  private readonly vary: [number, number, number] = [1, 0, 0];
+  /** Something leaves the hands or the weapon and falls: its parts, where it is, how fast it goes (m/s) and tumbles (rad/s), all in the world. */
+  onFall: (what: readonly Mounted[], at: Matrix, speed: Vector3, spin: Vector3, shell: boolean) => void = () => {};
+  /** A case leaves the port. */
+  onCase: () => void = () => {};
+
+  /** Moves everything on by one picture, whatever is being loaded. */
+  private work(s: ViewState, d: WeaponDef, dt: number): { down: number; askew: number } {
+    const { load } = s, { works: W, motion } = this, catching = this.catching;
+    catching.down = catching.askew = 0;
+    let last = this.moveT;
+    if (load) {
+      const m = movementOf(d, load.way), t = load.r * m.len;
+      if (m !== this.move || !this.wasLoading || t < this.moveT - 1e-6) {
+        // from its beginning it is seen at once, it starts from rest; one that goes on in the middle is come to
+        const from = t < 0.12;
+        if (from && !(this.wasLoading && m.thing !== 'mag')) this.vary.splice(0, 3, 1 + 0.09 * (Math.random() * 2 - 1), 0.05 * (Math.random() * 2 - 1), 0.018 * (Math.random() * 2 - 1));
+        if (from) this.moveOn = 1;
+        last = from ? -1 : t;
+      }
+      this.move = m;
+      this.moveT = t;
+      this.moveOn = Math.min(1, this.moveOn + dt / 0.2);
+      this.wasLoading = true;
+    } else if (this.wasLoading) {
+      this.wasLoading = false;
+      // cut short with something in the hand: it lets go
+      if (this.carries && !s.hold) this.letFall();
+      this.carries = false;
+    }
+    if (!load && this.moveOn > 0) {
+      this.moveOn = Math.max(0, this.moveOn - dt / (d.perShellReload ? UP : 0.2));
+      if (this.moveOn === 0) this.move = null;
+    }
+    const M = this.move, t = this.moveT, slip = load?.slip ?? 0;
+    this.tilted = Math.max(0, Math.min(1, this.tilted + (load && d.perShellReload && load.r > 0 ? dt / 0.16 : -dt / UP)));
+    this.off = d.perShellReload ? smooth(0, 1, this.tilted) : M ? M.off.at(t) * smooth(0, 1, this.moveOn) : 0;
+    if (load && M) {
+      const { seat } = M;
+      // it catches on the edge of the well, drops back a little, tips, and goes in at the second try
+      if (load.caught && t <= seat + 1e-6) {
+        const near = M.thing === 'mag' ? W.deep * 0.92 : 0.03;
+        catching.down = slip > 0 ? near * (1 - smooth(0.62, 1, slip) ** 1.5) + 0.03 * smooth(0.04, 0.34, slip) * (1 - smooth(0.5, 0.72, slip)) : near * smooth(seat - 0.12, seat, t);
+        catching.askew = slip > 0 ? Math.sin(Math.min(1, slip / 0.62) * Math.PI) : 0;
+      }
+      for (const [when, a, p, r] of M.blows) if (last < when && t >= when && !(load.caught && Math.abs(when - seat) < 0.02)) motion.jolt(a, p, r, (dt * (when - last)) / (t - last));
+      // the blows of it go through the weapon like every other one: the edge of the well, and the magazine driven home
+      if (slip > 0 && !(this.lastSlip > 0)) motion.jolt(0.12, -0.42, 0.35, Math.max(0, dt - slip * (d.perShellReload ? SLIP_SHELL : SLIP_TIME)));
+      if (slip === 0 && this.lastSlip > 0) motion.jolt(0, -0.75, -0.2, Math.max(0, dt - (t - seat)));
+      if (M.falls && last < M.falls && t >= M.falls) this.fall(this.spent, this.magNode.getWorldMatrix(), 0.7);
+    }
+    this.lastSlip = slip;
+    this.caught = !!load?.caught;
+    this.below = 1 / (this.camera.getProjectionMatrix().m[5] || 2);
+    // ---- what moves by itself or is moved: bolt, slide, pump, and the handles
+    const was = this.boltT;
+    this.boltT = Math.min(9, was + dt);
+    const c = this.cycle, b = this.boltT, empty = W.opens && (s.mag <= 0 || s.lack === Lack.Round) ? 1 : 0;
+    let bolt = empty, lift = empty, charge = 0;
+    if (c) {
+      bolt = c.bolt.at(b);
+      lift = c.lift?.at(b) ?? 0;
+      for (const [when, a, p, r] of c.blows) if (was < when && b >= when) motion.jolt(a, p, r, when - was);
+      if (was < c.throws && b >= c.throws) this.onCase();
+      if (b >= c.len) this.cycle = null;
+    } else if (b < RUNS && W.cycle === 'self') bolt = Math.max(runs(b), empty && b > 0.02 ? 1 : 0);
+    else if (M && load) {
+      bolt = M.bolt?.at(t) ?? bolt;
+      lift = M.lift?.at(t) ?? (M.bolt ? 0 : lift);
+      charge = M.charge?.at(t) ?? 0;
+    }
+    this.boltNode.position.z = -W.travel * bolt;
+    this.lift = lift;
+    // about its own axis, which runs through the middle of the bolt
+    const y = this.t!.points.bolt?.y ?? 0.02, turned = W.lift * lift;
+    this.boltNode.rotationQuaternion!.set(0, 0, Math.sin(turned / 2), Math.cos(turned / 2));
+    this.boltNode.position.x = y * Math.sin(turned);
+    this.boltNode.position.y = y * (1 - Math.cos(turned));
+    this.chargeNode.position.z = -W.pull * charge;
+    return catching;
+  }
+  private readonly catching = { down: 0, askew: 0 };
+  private lift = 0;
+
+  /** The weapon in the hands, and all of it that can fall to the ground: the empty magazine, the full one, a shell. */
+  get weapon(): string | null {
+    return this.def?.id ?? null;
+  }
+  get loose(): Mounted['part'][] {
+    return [...new Set([...[...this.spent, ...this.inWell].map((m) => m.part), ...(this.t?.shell ?? [])])];
+  }
+
+  /** What the left hand holds falls. */
+  private letFall(): void {
+    if (!this.carries || !this.move) return;
+    const shell = this.move.thing !== 'mag';
+    this.fall(shell ? (this.t?.shell ?? []).map((part) => ({ part, on: 'mag' as const })) : this.inWell, (shell ? this.shellNode : this.magNode).getWorldMatrix(), 0.2, shell);
+    this.carries = false;
+  }
+
+  private fall(what: readonly Mounted[], at: Matrix, speed: number, shell = false): void {
+    const [x, y, z] = this.works.way, wm = this.gun.getWorldMatrix();
+    this.onFall(what, at.clone(), Vector3.TransformNormal(new Vector3(x + 0.25, y, z), wm).normalize().scaleInPlace(speed), Vector3.TransformNormal(new Vector3(1.6 + Math.random() * 2.4, 0.6 - Math.random() * 1.2, 1.2 + Math.random() * 1.6), wm), shell);
+  }
+
+  /** Where the left hand is at a stop, as a right one in a mirror. */
+  private readonly leftAt = (s: Stop<Place>, out: HandPose): void => {
+    const g = this.grips[this.def!.id]!, M = this.move!, q = mirrorTurn(this.gun.rotationQuaternion!, this.sq), p = this.sp.set(-this.gun.position.x, this.gun.position.y, this.gun.position.z);
+    const [x, y, z] = s.p ?? ZERO, [a, b, c] = s.r ?? ZERO, v = this.sv, W = this.works;
+    // a shift in the weapon's own directions
+    const shift = (dx: number, dy: number, dz: number): void => void p.addInPlace(v.set(-dx, dy, dz).rotateByQuaternionToRef(q, v));
+    let grip = g[this.under] ?? g.left!;
+    if (s.at === 'rest') shift(x, y, z + (W.cycle === 'pump' ? this.boltNode.position.z : 0));
+    else if (s.at === 'bolt') {
+      grip = g.bolt ?? grip;
+      shift(x, y, z - (W.rides === 'gun' ? 0 : W.rides === 'charge' ? W.pull : W.travel) * (s.down ?? 0));
+    } else {
+      grip = g[M.thing] ?? g.mag ?? g.shell ?? grip;
+      const { way } = W, down = (s.down ?? 0) + this.catching.down, mid = M.thing === 'mag' ? (this.t?.points.mag ?? Vector3.ZeroReadOnly) : Vector3.ZeroReadOnly;
+      // (an upright picture shows more of what is below: there the hand goes further down)
+      if (s.at === 'pouch') p.set(-x + this.vary[2], M.thing === 'mag' ? Math.min(y, -this.below * (z + 0.07) - 0.09) : Math.min(y, -this.below * (z + 0.03) - 0.05), z);
+      else shift(x + way[0] * down, y + way[1] * down, z + way[2] * down);
+      if (s.r || this.catching.askew) {
+        // the thing turns about its middle
+        Quaternion.RotationYawPitchRollToRef(-b, a + this.catching.askew * 0.16, -c - this.catching.askew * 0.07, this.st);
+        if (s.at !== 'pouch') p.addInPlace(v.set(-mid.x, mid.y, mid.z).rotateByQuaternionToRef(q, v));
+        q.multiplyToRef(this.st, q);
+        p.subtractInPlace(v.set(-mid.x, mid.y, mid.z).rotateByQuaternionToRef(q, v));
+      } else if (s.at === 'pouch') p.subtractInPlace(v.set(-mid.x, mid.y, mid.z).rotateByQuaternionToRef(q, v));
+    }
+    this.apart(out.within(grip, p, q), s);
+  };
+
+  /** And the right one. */
+  private readonly rightAt = (s: Stop<Place>, out: HandPose): void => {
+    const g = this.grips[this.def!.id]!, q = this.sq.copyFrom(this.gun.rotationQuaternion!), p = this.sp.copyFrom(this.gun.position), v = this.sv, W = this.works;
+    if (s.p) p.addInPlace(v.set(s.p[0], s.p[1], s.p[2]).rotateByQuaternionToRef(q, v));
+    if (s.at === 'bolt' && g.bolt) {
+      // it goes round with the knob, and turns with it only a little
+      const k = this.knob.copyFrom(this.t!.points.knob ?? KNOB), b = this.boltNode, now = v.copyFrom(k).rotateByQuaternionToRef(b.rotationQuaternion!, v).addInPlace(b.position);
+      const a = W.lift * this.lift * 0.4;
+      this.st.set(0, 0, Math.sin(a / 2), Math.cos(a / 2));
+      now.subtractInPlace(k.rotateByQuaternionToRef(this.st, k));
+      p.addInPlace(now.rotateByQuaternionToRef(q, now));
+      q.multiplyToRef(this.st, q);
+      out.within(g.bolt, p, q);
+    } else pointAt(out.within(g.right!, p, q), g.right!, this.finger + smooth(0, 0.7, this.pull));
+    this.apart(out, s);
+  };
+
+  /** So far off what it is at, and so far open. */
+  private apart(o: HandPose, s: Stop<Place>): void {
+    if (s.off) o.p.addInPlace(this.sv.set(0, s.off, 0).rotateByQuaternionToRef(o.q, this.sv));
+    if (s.open) o.open(s.open);
+  }
+  private readonly sq = new Quaternion();
+  private readonly st = new Quaternion();
+  private readonly sp = new Vector3();
+  private readonly sv = new Vector3();
+  private readonly knob = new Vector3();
+
+  /** Hangs a node of the weapon on the left hand, which holds what it is by `grip`. */
+  private hangOn(n: TransformNode, hand: HandPose, grip: Grip): void {
+    const q = this.sq, g = this.gun, back = this.st;
+    // the thing in the mirrored view: the hand without its grip
+    grip.q.conjugateToRef(back);
+    hand.q.multiplyToRef(back, q);
+    const p = this.sp.copyFrom(grip.p).rotateByQuaternionToRef(q, this.sp);
+    p.set(-(hand.p.x - p.x), hand.p.y - p.y, hand.p.z - p.z).subtractInPlace(g.position);
+    // and in the weapon's own frame, not mirrored any more
+    g.rotationQuaternion!.conjugateToRef(back);
+    n.position.copyFrom(p.rotateByQuaternionToRef(back, p));
+    back.multiplyToRef(mirrorTurn(q, q), n.rotationQuaternion!);
   }
 
   /** Item and hands in view space; `k` 0..1 brings them up from below. */
@@ -831,45 +1022,46 @@ export class Viewmodel {
     this.arms.L.root.setEnabled(true);
   }
 
-  /**
-   * Both hands on the weapon. The left one goes to the magazine, takes it along, brings the next one and goes back; a shell it fetches from
-   * below and pushes in from behind.
-   */
-  private placeHands(d: WeaponDef, reach: number, r: number, askew: number, tilt: number): void {
-    const { arms, gun, magNode, boltNode } = this, g = this.grips[d.id];
+  /** Both hands on the weapon, or wherever loading and the bolt take them; what the left one holds goes along with it. */
+  private placeHands(d: WeaponDef, on: number, slip: { askew: number }): void {
+    const { arms, gun, magNode, shellNode } = this, g = this.grips[d.id], M = this.move, pose = this.hand, t = this.moveT;
+    // what is where: in the well, in the hand, or gone
+    // (one that will not go in stays in the hand at the very moment at which it should have clicked)
+    const has = !!M && this.wasLoading && this.moveOn > 0.999 && M.has.some(([a, b]) => t >= a && (t < b || (this.caught && t < b + 1e-6))), gone = M && this.wasLoading ? M.thing === 'mag' && !has && t >= (M.falls || M.has[0]![0]) && t < M.has.at(-1)![0] : this.lack === Lack.Mag;
+    this.carries = has && (M!.thing !== 'mag' || t >= (M!.falls ? M!.has[0]![0] : M!.has[0]![0] + 0.028));
+    magNode.setEnabled(!gone);
+    shellNode.setEnabled(has && M!.thing !== 'mag');
+    if (!has || M!.thing !== 'mag') {
+      magNode.position.setAll(0);
+      magNode.rotationQuaternion!.set(0, 0, 0, 1);
+    }
     if (!arms || !g) return;
-    const q = gun.rotationQuaternion!, p = gun.position, pose = this.hand;
-    const least = d.class === 'PISTOL' ? OUT : undefined;
-    pointAt(pose.within(g.right!, p, q), g.right!, this.finger + smooth(0, 0.7, this.pull));
-    arms.R.place(pose, SHOULDER.R, HANG.R, 0.7 - 0.35 * tilt, least);
-    // the left hand as a right one in a mirror
-    const mq = mirrorTurn(q, this.mq), mp = this.mp.set(-p.x, p.y, p.z);
-    const hold = g[this.under] ?? g.left!;
-    // the pump goes back and forth with the hand on it
-    if (d.class === 'SHOTGUN') mp.addInPlace(this.bore.set(0, 0, boltNode.position.z).rotateByQuaternionToRef(mq, this.bore));
-    pose.within(hold, mp, mq);
-    const to = this.tilted > 0 ? smooth(0, 1, this.tilted) : reach;
-    if (to > 0 && (g.mag || g.shell)) {
-      mp.set(-p.x, p.y, p.z);
-      if (this.tilted > 0) {
-        const load = 1 - smooth(0.1, 0.62, r) + smooth(0.74, 1, r);
-        this.part.set(0.004 + load * 0.03, -0.05 - load * 0.1 - askew * 0.02, -0.02 - load * 0.09 - askew * 0.02);
-        Quaternion.RotationYawPitchRollToRef(0, -0.25, 0, this.turn);
-      } else {
-        this.part.set(-magNode.position.x, magNode.position.y, magNode.position.z);
-        mirrorTurn(Quaternion.RotationYawPitchRollToRef(magNode.rotation.y, magNode.rotation.x, magNode.rotation.z, this.turn), this.turn);
-      }
-      this.part.rotateByQuaternionToRef(mq, this.part).addInPlace(mp);
-      mq.multiplyToRef(this.turn, this.turn);
-      this.other.within((this.tilted > 0 ? g.shell : g.mag) ?? g.mag!, this.part, this.turn);
-      pose.mix(pose, this.other, to).open(Math.sin(to * Math.PI) * 0.9);
+    const q = gun.rotationQuaternion!, p = gun.position, away = this.off, least = d.class === 'PISTOL' ? OUT : undefined;
+    // ---- the right one: on the grip, or at the bolt
+    const right = this.cycle?.right ?? (on > 0 ? M?.right : null);
+    this.rightAt(REST, pose);
+    if (right && g.bolt) {
+      const k = this.cycle ? 1 : on;
+      right.at(this.cycle ? this.boltT : t, this.rightAt, this.other);
+      pose.mix(pose, this.other, k).open(Math.sin(k * Math.PI) * 0.6);
+    }
+    arms.R.place(pose, SHOULDER.R, HANG.R, 0.7 - 0.35 * away, least);
+    // ---- the left one as a right one in a mirror
+    const mq = mirrorTurn(q, this.mq), mp = this.mp.set(-p.x, p.y, p.z), hold = g[this.under] ?? g.left!;
+    this.leftAt(REST, pose);
+    if (M && on > 0) {
+      M.left.at(t, this.leftAt, this.other);
+      if (has) this.hangOn(M.thing === 'mag' ? magNode : shellNode, this.other, g[M.thing] ?? g.mag ?? g.shell!);
+      pose.mix(pose, this.other, on).open(Math.sin(on * Math.PI) * 0.8);
     }
     // one hand is enough for a blow with a pistol, the other one draws back before the chest
     if (this.blow > 0 && d.class === 'PISTOL') {
       mp.set(-this.restP.x + 0.07 * this.blow, this.restP.y - 0.07 * this.blow, this.restP.z - 0.12 * this.blow);
       pose.within(hold, mp, mirrorTurn(this.restQ, mq)).open(this.blow * 0.6);
     }
-    arms.L.place(pose, SHOULDER.L, HANG.L, 0.7 - 0.35 * tilt, least);
+    const led = M?.elbow ? M.elbow.on.at(t) * on : 0;
+    if (led) Vector3.LerpToRef(HANG.L, this.part.fromArray(M!.elbow!.to), led, this.part);
+    arms.L.place(pose, SHOULDER.L, led ? this.part : HANG.L, 0.7 - 0.35 * away, (least ?? LEAST) * (1 - led) + 0.5 * led);
   }
   private readonly hand = new HandPose();
   private readonly other = new HandPose();
@@ -877,6 +1069,15 @@ export class Viewmodel {
   private readonly mp = new Vector3();
   private readonly part = new Vector3();
 }
+
+/**
+ * How long a shotgun takes back up from loading (s): so much less than the rules wait for it (`BACK_UP`) that even at 30 pictures a second it is
+ * at the eye in the picture one shoots by, the one before the shot.
+ */
+const UP = 0.165;
+const ZERO = [0, 0, 0] as const, REST: Stop<Place> = { t: 0, at: 'rest' };
+/** The ball of the long rifle's bolt. */
+const KNOB = new Vector3(0.061, -0.0082, -0.0818);
 
 /** A turn as it looks in a mirror that swaps left and right. */
 function mirrorTurn(q: Quaternion, to: Quaternion): Quaternion {

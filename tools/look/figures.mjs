@@ -78,7 +78,7 @@ try {
       const place = rigs.map((_, i) => (i - (rigs.length - 1) / 2) * gap).map((k) => new V(o.x + side[0] * k, o.y, o.z + side[1] * k));
       // time runs on its own here: a few pictures in all are enough, however long the pose takes
       for (; L.left > 0; L.left -= 1 / 30)
-        rigs.forEach((r, i) => r.update({ pos: place[i], yaw: L.facing, pitch: 0.03, vel: v ? new V(...v) : new V(0, 0, 0), onGround: true, stance: 0, sprinting: false, ads: 0, reloading: false, reloadT: 0, alive: true, mantle: false, fireKick: 0, swapT: 0, ...pose, ...(look ? { look: new V(o.x + look[0], o.y + look[1], o.z + look[2]) } : {}) }, 1 / 30));
+        rigs.forEach((r, i) => r.update({ pos: place[i], yaw: L.facing, pitch: 0.03, vel: v ? new V(...v) : new V(0, 0, 0), onGround: true, stance: 0, sprinting: false, ads: 0, alive: true, mantle: false, fireKick: 0, swapT: 0, ...pose, ...(look ? { look: new V(o.x + look[0], o.y + look[1], o.z + look[2]) } : {}) }, 1 / 30));
       rigs.forEach((r, i) => r.setTint(S.sampleLight(new V(place[i].x, place[i].y + 1.2, place[i].z))));
       S.contact.begin();
       rigs.forEach((r) => S.contact.add(r, S.world, cam.position));

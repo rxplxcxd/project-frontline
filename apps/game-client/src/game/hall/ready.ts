@@ -146,8 +146,6 @@ export class Ready {
       stance: this.stance === 'crouch' ? 1 : 0,
       sprinting: false,
       ads: this.ads,
-      reloading: false,
-      reloadT: 0,
       alive: true,
       mantle: false,
       fireKick: 0,

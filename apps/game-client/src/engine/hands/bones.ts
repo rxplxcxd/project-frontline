@@ -127,7 +127,7 @@ const HUMERUS = 0.292;
 /** So far the elbow stretches, as a share of the arm's length. */
 const STRETCH = 0.985;
 /** And so long an arm is at least that holds something before the eyes. What it holds is nearer than that, so the shoulder, which nobody sees, goes back. */
-const LEAST = 0.88;
+export const LEAST = 0.88;
 /** From so far off the way the hand would like its forearm (cosines of 38° and 72°), the elbow gives up hanging and goes where it wants it. */
 const [EASY, HARD] = [0.788, 0.309];
 

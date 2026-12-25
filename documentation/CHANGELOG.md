@@ -2,6 +2,26 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.16.0 — Six ways to load (2026-12-25)
+
+- **Every weapon is loaded in its own way.** The hand leaves the weapon, takes the magazine, puts it into the pouch, brings a new one from the
+  belt, sets it to the well and drives it home. The fingers hold what they hold all the way, and no hand goes through the weapon.
+  With an empty weapon the empty magazine falls and something of its own follows: a slap on the bolt catch of the KV-7, the handle of the VX-9 and
+  of the SR-3, the slide of the P9, the bolt of the LR-50.
+- **The shotgun is loaded shell by shell**, each one seen in the fingers, the first of an empty one through the port. After every shot the hand works
+  the pump, and the bolt of the LR-50, and the case flies when it is open.
+- **What counts is what the hands do.** The rounds are in when the magazine is in. Whoever is interrupted carries on where it was left, and it goes
+  on by itself when the hands are free again. Without a magazine nobody fires.
+- **What falls lies there**: empty magazines, shells one lets go of, cases. They bounce, roll and stay for a while, also those of others.
+- Others are seen to load the same way, with the magazine in their hand.
+- A sound for every step: out, in, bolt back, bolt home, shells one by one, and the metal on the ground.
+- A tap is enough to get a shot out of a shotgun that is being loaded; the finger left on the trigger after the last round no longer stops the loading.
+- Fixed: after the last shot of the LR-50 the pump of the shotgun stayed twisted when one changed to it.
+- Fixed: a pull of the trigger just before the end of loading was lost. Up to 0.15 s too early is remembered now, as everywhere else.
+- Fixed: the sights came back to the eye one picture late after loading.
+- Fixed: rounds picked up while the magazine was out could cost some.
+- Fixed: cases fell through walls and vanished after a second and a half.
+
 ## 0.15.0 — Hands (2026-12-25)
 
 - **Real hands.** What you see of yourself is no longer blocks: scanned hands with fingers, nails, knuckles and creases, forearms, and gloves

@@ -4,6 +4,7 @@ import {
   currentSpread,
   emptyPlayerInput,
   FACTIONS,
+  Lack,
   MED_IDS,
   MEDALS,
   MEDS,
@@ -56,7 +57,7 @@ import { CameraMotion, strideFor } from './cameraMotion';
 import { Signs } from './signs';
 import { Breath } from '../engine/handling';
 import { halfHeight } from '../engine/sightLine';
-import type { HoldState } from '../engine/viewmodel';
+import type { HoldState, ViewState } from '../engine/viewmodel';
 import { coolBarrel, flashFor, FLASH_STYLES, type FlashClass, type MuzzleDevice } from '../engine/muzzleFx';
 
 /** Medals of a kill chain and how many kills they stand for. */
@@ -122,6 +123,8 @@ export class Game {
   private seq = 0;
   private rigs = new Map<string, CharacterRig>();
   private perspective: 'fpp' | 'tpp';
+  /** How the own weapon is being loaded in this picture (signs.ts). */
+  private loading: ViewState['load'] = null;
   private tppProne = 0;
   private tppSide = 0.5;
   private tppDist = 2.6;
@@ -207,6 +210,7 @@ export class Game {
     else this.hud.setMinimap(renderMinimap(session.map, Math.round(512 * Math.min(2, Math.max(1, window.devicePixelRatio || 1)))));
     this.death = new DeathScreen(uiRoot);
     this.signs = new Signs(session, stage);
+    this.fallout();
     this.motion = new CameraMotion(settings.motion);
     this.perspective = session.mode.perspective === 'fpp' ? 'fpp' : settings.perspective;
     void stage.setVariant(weatherFor(session.scenario.operation, session.map.id));
@@ -229,6 +233,35 @@ export class Game {
     }
   }
 
+  /** What leaves weapons and hands: seen through one's own eyes it comes from the weapon before them, everything else from the figures. */
+  private fallout(): void {
+    const { stage, signs } = this, vm = stage.viewmodel, { litter } = stage, eye = () => stage.renderer.camera.globalPosition, mine = (p: PlayerState) => p.id === this.session.localId && this.perspective === 'fpp';
+    const moving = (p: PlayerState) => new Vector3(p.move.vel.x, p.move.vel.y * 0.5, p.move.vel.z), near = (p: PlayerState, m: number) => this.session.isVisible(p.id) && Vector3.DistanceSquared(eye(), p.move.pos as Vector3) < m * m;
+    const paintOf = (p: PlayerState, w: string) => (p.id === this.session.localId ? stage.camo(this.profile.camos[w]) : null);
+    vm.onCase = () => {
+      const me = this.me, ej = vm.ejectWorld();
+      if (me && this.perspective === 'fpp') litter.thrown(me.weapons[me.current]!.def, ej.pos, ej.dir, ej.along, moving(me), eye());
+    };
+    vm.onFall = (what, at, v, spin, shell) => {
+      const me = this.me;
+      if (!me || this.perspective !== 'fpp') return;
+      // (when the weapon is changed in the middle of it, it is still the old one's)
+      const paint = paintOf(me, vm.weapon ?? '');
+      litter.drops(what.map((m) => ({ part: { mesh: stage.factory.partFrom(m.part.mesh, paint), mat: m.part.mat }, at: m.at })), at, v.addInPlace(moving(me)), spin, eye(), shell);
+    };
+    signs.onCase = (p) => {
+      if (mine(p) || !near(p, 16)) return;
+      const ej = this.rigs.get(p.id)?.ejects();
+      if (ej) litter.thrown(p.weapons[p.current]!.def, ej.at, ej.out, ej.along, moving(p));
+    };
+    signs.onFall = (p) => {
+      if (mine(p) || !near(p, 24)) return;
+      const w = p.weapons[p.current]!, t = stage.tpl.weapons.get(w.id), at = this.rigs.get(p.id)?.magWorld;
+      if (t && at) litter.drops(t.spent.map((part) => ({ part: { mesh: stage.factory.partFrom(part.mesh, paintOf(p, w.id)), mat: part.mat } })), at, moving(p).addInPlaceFromFloats(0, -0.5, 0), new Vector3(1.5, 0.4, 2));
+    };
+    litter.onLand = (p, kind) => audio.world.crash(kind === 'mag' ? 'metal' : 'plastic', p, kind === 'mag' ? 0.1 : 0.03, 'drop');
+  }
+
   /** Settings → HUD (also while the match runs). */
   applyHudSettings(): void {
     applyHudPrefs(this.settings, this.hud);
@@ -244,6 +277,9 @@ export class Game {
     void this.stage.hands(personOf(me.faction, me.look)).catch(() => {});
     this.stage.viewmodel.setCamo(this.stage.camo(this.profile.camos[w.id]));
     this.stage.viewmodel.setWeapon(w.id, w.loadout, w.def);
+    // its magazine will lie on the ground in the same colours: they are put on it now and not when it falls
+    const paint = this.stage.camo(this.profile.camos[w.id]);
+    if (paint) for (const p of this.stage.viewmodel.loose) this.stage.factory.partFrom(p.mesh, paint);
     this.equipStart = performance.now();
   }
 
@@ -590,11 +626,9 @@ export class Game {
           this.lastShotT = s.time;
         }
         if (local && this.perspective === 'fpp') {
-          this.stage.viewmodel.fire();
+          this.stage.viewmodel.fire(sw?.mag);
           muzzle = this.stage.viewmodel.muzzleWorld();
           this.stage.effects.smoke(muzzle, this.viewDir(), fx.smoke * 0.6);
-          const ej = this.stage.viewmodel.ejectWorld();
-          if (def && def.class !== 'SHOTGUN' && def.class !== 'SNIPER') this.stage.effects.casing(ej.pos, ej.dir, def.class === 'DMR');
           this.applyRecoil(ev.w);
         } else {
           const rig = this.rigs.get(ev.id);
@@ -608,6 +642,7 @@ export class Game {
           }
           if (local) this.applyRecoil(ev.w);
         }
+        if (shooter && sw && !this.signs.shot(shooter, sw, local ? s.own.time : s.time)) this.signs.onCase(shooter);
         if (!ev.sup) this.stage.effects.muzzleLight(muzzle, (local ? 1 : 0.8) * fx.light);
         audio.shot(ev.w, ev.o, local, ev.sup);
         if (shooter && !ev.sup) this.loudUntil.set(ev.id, { t: s.time + 2, x: ev.o.x, z: ev.o.z });
@@ -1022,7 +1057,8 @@ export class Game {
       // through one's own eyes there is no body to see, but its shadow goes along where the sun throws any
       const shade = showSelf || (local && this.stage.renderer.quality.shadows > 0);
       rig.setVisible(showSelf, shade);
-      const w = p.weapons[p.current]!, load = this.signs.reload(p, w, local ? s.own.time : s.time);
+      const w = p.weapons[p.current]!, load = this.signs.load(p, w, local ? s.own.time : s.time);
+      if (local) this.loading = load;
       if (!shade) continue;
       rig.setWeapon(w.id, local ? this.stage.camo(this.profile.camos[w.id]) : null);
       const pos = s.renderPos(p.id, this.tmp);
@@ -1037,8 +1073,8 @@ export class Game {
           stance: p.move.stance,
           sprinting: p.move.sprinting,
           ads: p.adsT,
-          reloading: w.reloading,
-          reloadT: load.r,
+          load,
+          bare: w.lack === Lack.Mag,
           alive: p.alive,
           mantle: !!p.move.mantle,
           fireKick: Math.max(0, w.nextFire - s.time) > 0 ? 1 : 0,
@@ -1088,7 +1124,7 @@ export class Game {
     const vm = this.stage.viewmodel;
     if (!me) return;
     // everything here belongs to the moment this picture shows, which lies between two steps of the simulation
-    const w = me.weapons[me.current]!, own = s.own, load = reloadPhase(w, own.time), soft = (rate: number): number => 1 - Math.exp(-dt * rate);
+    const w = me.weapons[me.current]!, own = s.own, soft = (rate: number): number => 1 - Math.exp(-dt * rate);
     const pos = s.renderPos(me.id, this.tmp);
     // velocity relative to the view: forward along the yaw, right = (cos yaw, 0, -sin yaw)
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), goR = own.vel.x * cy - own.vel.z * sy, goF = own.vel.x * sy + own.vel.z * cy;
@@ -1152,15 +1188,14 @@ export class Game {
       this.nodTpp = !fpp;
       vm.update(
         {
-          ads: aim,
+          ads: this.visAds,
           inspectT: this.inspectT > 0 ? 1 - this.inspectT / 2.4 : 0,
           meleeT: this.meleeT > 0 ? 1 - this.meleeT / 0.45 : 0,
           sprinting: me.move.sprinting,
           onGround: me.move.onGround,
           stance: me.move.stance,
-          reloading: w.reloading,
-          reloadT: load.r,
-          slip: load.slip,
+          load: w.reloading ? this.loading : null,
+          lack: w.lack,
           body: this.signs.body,
           equipT: Math.max(0, Math.min(1, (me.equipEnd - own.time) / Math.max(0.1, w.def.equipTime))),
           turnYaw: this.turnYaw,

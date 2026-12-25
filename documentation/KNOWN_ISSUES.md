@@ -4,8 +4,8 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 
 ## Visual quality (see `QUALITY_AUDIT.md` for causes and evidence)
 - 🟠 The free recordings hold no rifle poses, no strafing and no reloading: going backwards is the forward gait in reverse,
-  going sideways turns the legs up to 72°, aiming and holding are worked out on top. Reloading, throwing, healing and
-  striking in third person are still simple movements of the arms (task 65).
+  going sideways turns the legs up to 72°, aiming and holding are worked out on top. Throwing, healing and
+  striking in third person are still simple movements of the arms (K8); loading follows the weapon since 0.16.0.
 - 🟡 Hands of the people are simple when looked at from half a metre (few corners); one cuff (Rafi Haddad) opens a small dark
   gap when the wrist bends far. A strap covers part of the lettering on Tessa Brandt's back.
 - 🟡 The magazine well of the VX-9 has a tiny black notch at one rib, to be seen only on the work bench from very close.
@@ -13,8 +13,9 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   (for example on scopes and silencers). They are part of the CC BY and CC0 originals and still have
   to be painted over.
 - 🟡 Headgear, mask, vest and pack of the people cannot be chosen one by one: each of the 27 is one person with their own clothes.
-- 🟠 One's own reload still has one movement for all weapons with a magazine, and the hand travels too fast on its way there; no shell is seen in the
-  hand at the shotgun (K5). While bandaging the forearm stands upright instead of lying across the picture, while drinking only the cuff
+- 🟡 While loading, single parts of a hand brush through the weapon for one or two pictures: the thumb of the firing hand at the LR-50's stock,
+  the thumb behind a shell in the M-12's gate.
+- 🟠 While bandaging the forearm stands upright instead of lying across the picture, while drinking only the cuff
   is seen, the wrists bend too far at the plate and the bandage (up to 82°), the label of the plate and the first-aid kit are too
   bright (K6).
 - 🟡 Cuffs are pressed up to a centimetre into the VX-9's magazine (with the vertical grip) and the stock of the M-12.

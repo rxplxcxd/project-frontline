@@ -33,8 +33,8 @@
       "generator": "blender/generators/guns.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "faf2011ca7ebc41fb924d0252cf2d3752304e73b5880e8677f72662fcad6372a",
-      "bytes": 482428
+      "sha256": "60dea48b63b5a1042497c9a49bc70ea4bc8bfbd9bf84a59d54c79a980e40f4b1",
+      "bytes": 482712
     },
     {
       "id": "w_lr50",
@@ -44,8 +44,8 @@
       "generator": "blender/generators/guns.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "223659cd804b91bac5b2a17c82612b5e1c5c113548773414f1b242fa5856eebb",
-      "bytes": 326600
+      "sha256": "cb46c0d612068c87b3620fdb4a2fa0d535b29d519bc9bbbc2e4d0b73e2af116d",
+      "bytes": 328212
     },
     {
       "id": "w_m12",
@@ -55,8 +55,8 @@
       "generator": "blender/generators/guns.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "c46cb7c0e5e47cb24771ce5b6ffab874d0ffe0b01e2066760f64cdb087b407e3",
-      "bytes": 325724
+      "sha256": "4f2545b5977624ef1b838cb18b63fad8c7ac16ffbdc3dc1853b30b0741ffbf09",
+      "bytes": 331864
     },
     {
       "id": "w_p9",
@@ -66,8 +66,8 @@
       "generator": "blender/generators/guns.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "126708ca2432e8d02224804260b7b914a97d30a11c507297e019bfabe04c8a74",
-      "bytes": 235792
+      "sha256": "dcdd58989ee6059f6c72312722b2c54e6944bebe5c206790a95feb36c0e5ea10",
+      "bytes": 237396
     },
     {
       "id": "w_sr3",
@@ -77,8 +77,8 @@
       "generator": "blender/generators/guns.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "2c86562c51989f833d4b164d0e2cfc6c0fac2ef1c87dd72998178aedb5255474",
-      "bytes": 460840
+      "sha256": "8cc7e70b2d2ead8f4c4ac4715072e84d2472cb2b9ca9db8235615d2b5a00b76d",
+      "bytes": 461096
     },
     {
       "id": "w_vx9",
@@ -88,8 +88,8 @@
       "generator": "blender/generators/guns.py",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE contributors",
-      "sha256": "341c940d0956a475a295c7a71e2c901edd7afe8edc525cff7c163cc2b8f1984a",
-      "bytes": 377100
+      "sha256": "593efeb277c1b3165f6a0590c1a2bdf92e929506bc69a6a3e05e1947f4512f39",
+      "bytes": 378740
     },
     {
       "id": "tex-detail-metal",
@@ -8108,8 +8108,8 @@
       "generator": "blender/hands/{grip,grips}.py: how the fingers lie on every weapon",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "157e5655e83696377e6b5fbdc466781cfc67c54aab40aca37e3d8c00e19be85e",
-      "bytes": 39141
+      "sha256": "01a14c61868022f69c2ab11dbd2a582cf062d2ed93cb61c7c99e8ca8e050b674",
+      "bytes": 44053
     },
     {
       "id": "hands-knit",

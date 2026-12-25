@@ -5,7 +5,7 @@
  *   node tools/look/hold.mjs <map> --app <dir> --out <dir> [--port 4170] [--size 800x450] [--quality pc-high] "<name>=<variant>|<x,z,yaw,pitch[,y]>|<who>|<weapon>[+attachment…]|<pose>" …
  *
  * A field left empty stays as in the picture before. Poses: hip, aim, or a JavaScript object with fields of ViewState, for example
- * {reloading:true,reloadT:.3} or {hold:{item:'frag',phase:'ready',t:1}}.
+ * {load:{way:'half',r:.3,slip:0,caught:false}} or {hold:{item:'frag',phase:'ready',t:1}}.
  */
 import { mkdirSync } from 'node:fs';
 import { openMap } from './boot.mjs';

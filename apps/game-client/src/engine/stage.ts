@@ -10,6 +10,7 @@ import { ContactShade } from './contactShade';
 import { Blasts } from './blasts';
 import { Debris } from './debris';
 import { Effects, ObjectiveVisuals } from './effects';
+import { Litter } from './litter';
 import { loadFx, type FxPictures } from './fxPictures';
 import { GearFx } from './gearFx';
 import { Hall } from './hall/hall';
@@ -45,6 +46,7 @@ export class Stage {
   mapRenderer!: MapRenderer;
   atmosphere!: Atmosphere;
   effects!: Effects;
+  litter!: Litter;
   /** Smoke, dust and fire sprites; loose pieces; explosions; grenades, clouds and pouches. */
   private fx!: FxPictures;
   puffs!: PuffSystem;
@@ -182,12 +184,14 @@ export class Stage {
       this.puffs = new PuffSystem(scene, this.fx, q.particles < 8 ? 150 : q.particles < 12 ? 240 : 340);
       this.puffs.place = (x, y, z) => this.atmosphere.light.share(x, y, z);
       this.effects = new Effects(scene, q, this.world, this.puffs);
+      this.litter = new Litter(scene, q, this.world, this.tpl);
+      this.litter.tint = (p) => this.sampleLight(p);
       this.debris = new Debris(scene, this.world, q.particles < 8 ? 36 : 90, (vis) => this.mats.get(vis));
       this.sparks = new Sparks(scene, this.world, q.particles < 8 ? 70 : q.particles < 12 ? 140 : 220);
       this.blasts = new Blasts(scene, this.fx, q, this.world, this.puffs, this.debris, this.sparks);
       this.gearFx = new GearFx(scene, this.tpl.props, q, this.world, this.puffs, this.blasts, (p) => this.sampleLight(p));
       this.objectives = new ObjectiveVisuals(scene, this.tpl.props.get('dogtag'), this.tpl.props.get('beacon'));
-    } else for (const x of [this.effects, this.debris, this.sparks, this.blasts, this.gearFx]) x.setWorld(this.world);
+    } else for (const x of [this.effects, this.litter, this.debris, this.sparks, this.blasts, this.gearFx]) x.setWorld(this.world);
     if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
     this.wreck = this.wreckage();
     this.syncSmokeLight();
@@ -257,6 +261,7 @@ export class Stage {
       (this as { wreck: DestructionView | null }).wreck = null;
       this.impacts.dispose();
       this.effects.reset();
+      this.litter.clear();
       this.objectives.clear();
       this.puffs.clear();
       this.debris.clear();
@@ -319,7 +324,7 @@ export class Stage {
       r.setVisible(false);
       return r;
     });
-    const copied = [this.effects, this.blasts, this.objectives, this.factory].flatMap((x) => x.sources), sun = this.atmosphere;
+    const copied = [this.effects, this.litter, this.blasts, this.objectives, this.factory].flatMap((x) => x.sources), sun = this.atmosphere;
     // every one is asked every time: asking is what sets a shader going
     const waiting = () => copied.filter((m) => !m.isReady(true, true)).length + this.factory.sources.filter((m) => !sun.castReady(m, true)).length + this.doubles.filter((r) => !sun.castReady(r.caster, false)).length > 0;
     waiting();
@@ -365,7 +370,7 @@ export class Stage {
 
   /** A match begins: what can break in it is drawn from its own state. */
   beginMatch(d: Destruction): void {
-    for (const x of [this.effects, this.debris, this.sparks, this.impacts, this.blasts, this.gearFx]) x.setWorld(d.world);
+    for (const x of [this.effects, this.litter, this.debris, this.sparks, this.impacts, this.blasts, this.gearFx]) x.setWorld(d.world);
     this.staticWorld?.setWorld(d.world);
     this.wreck.begin(d);
   }
@@ -399,6 +404,7 @@ export class Stage {
   updateFx(dt: number, time: number, drops: readonly Drop[], smokes: readonly Smoke[]): void {
     const cam = this.renderer.camera;
     this.wreck.update(dt, cam.globalPosition);
+    this.litter.update(dt, cam.globalPosition, cam.getDirection(Vector3.LeftHandedForwardReadOnly));
     this.gearFx.update(dt, time, drops, smokes, cam.globalPosition);
     this.blasts.update(dt);
     this.debris.update(dt);
@@ -410,7 +416,7 @@ export class Stage {
   /** Between matches. */
   resetFx(): void {
     this.wreck.end();
-    for (const x of [this.effects, this.debris, this.sparks, this.impacts, this.blasts, this.gearFx]) x.setWorld(this.world);
+    for (const x of [this.effects, this.litter, this.debris, this.sparks, this.impacts, this.blasts, this.gearFx]) x.setWorld(this.world);
     this.staticWorld?.setWorld(this.world);
     this.effects.reset();
     this.gearFx.clear();

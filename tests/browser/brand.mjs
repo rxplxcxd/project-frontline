@@ -105,7 +105,8 @@ try {
   const logo = await imgs(page, '.mn-back img');
   check('menu bar shows the wordmark, undistorted (desktop)', logo.length === 1 && logo[0].ok && logo[0].distortion < 0.02 && logo[0].h >= 28, JSON.stringify(logo));
   await L.choose({ mode: 'tdm', map: 'dead_freight' });
-  const depWait = page.waitForSelector('.deploying .deploy-mark', { timeout: 60000 }).then(() => imgs(page, '.deploying .deploy-mark')).catch(() => []);
+  // (a picture that has only just been asked for has no size yet: look once it is there, while the card is still up)
+  const depWait = page.waitForFunction(() => { const i = document.querySelector('.deploying .deploy-mark'); return i?.complete && i.naturalWidth > 0; }, null, { timeout: 60000, polling: 50 }).then(() => imgs(page, '.deploying .deploy-mark')).catch(() => []);
   await L.deploy();
   const dep = await depWait;
   await page.screenshot({ path: join(out, 'brand-03-loading.jpg'), type: 'jpeg', quality: 85 });

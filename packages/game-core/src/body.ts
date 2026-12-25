@@ -175,8 +175,6 @@ export const SLIP_FROM = 0.6;
 const SLIP_MOST = 0.3, SLIP_PEACE = 40;
 /** What it costs (s): the magazine misses the well, comes back a little and goes in at the second try. A single shell takes less. */
 export const SLIP_TIME = 0.5, SLIP_SHELL = 0.38;
-/** The share of a reload after which the magazine reaches the well. */
-export const SEAT = 0.72;
 
 /** Chance that a reload begun now goes wrong. */
 export function slipChance(b: BodyState, now: number): number {

@@ -16,6 +16,17 @@ export class Spring {
     return this.x;
   }
 
+  /** A push (units per s) that comes `late` seconds into the next step: what that step ends with is then just what it does by that time. */
+  push(v: number, late = 0): void {
+    if (late > 0) {
+      // the spring's own way of swinging, told backwards from the push to where the step begins
+      const w = TAU * this.hz, z = Math.min(0.995, this.damping), wd = w * Math.sqrt(1 - z * z), e = Math.exp(z * w * late), c = Math.cos(wd * late), s = Math.sin(wd * late);
+      this.x -= ((v * e) / wd) * s;
+      v *= e * (c + ((z * w) / wd) * s);
+    }
+    this.v += v;
+  }
+
   still(): void {
     this.x = this.v = 0;
   }

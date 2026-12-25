@@ -22,7 +22,7 @@ const rig = factory.figure('posed', person);
 if (weapon !== 'none') rig.setWeapon(weapon);
 rig.setVisible(true);
 const s: RigState = {
-  pos: Vector3.Zero(), yaw: 0, pitch: 0, vel: Vector3.Zero(), onGround: true, stance: 0, sprinting: false, ads: 0, reloading: false, reloadT: 0, alive: true, mantle: false, fireKick: 0, swapT: 0,
+  pos: Vector3.Zero(), yaw: 0, pitch: 0, vel: Vector3.Zero(), onGround: true, stance: 0, sprinting: false, ads: 0, alive: true, mantle: false, fireKick: 0, swapT: 0,
   ...(new Function('V', `return (${state})`) as (V: typeof Vector3) => Partial<RigState>)(Vector3),
 };
 for (let t = 0; t < Number(seconds); t += 1 / 60) rig.update(s, 1 / 60);

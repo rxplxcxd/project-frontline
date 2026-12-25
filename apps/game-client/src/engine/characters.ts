@@ -21,16 +21,18 @@ import {
   type Scene,
   type Skeleton,
 } from './babylon';
-import { CROUCH_HEIGHT, hashString, PRONE_BOXES, SLIDE_HEIGHT, STAND_HEIGHT, WEAPONS } from '@frontline/game-core';
+import { CROUCH_HEIGHT, hashString, PRONE_BOXES, SLIDE_HEIGHT, STAND_HEIGHT, WEAPONS, type ReloadWay } from '@frontline/game-core';
 import { tintCopies, type Templates, type WeaponTemplate } from './assets';
 import { copyMaterial } from './copyMaterial';
 import { frame, fromTo, wrapA } from './frames';
 import { GEAR_MODEL } from './gearFx';
 import { closeOn, handguard, otherHand, pistolGrip, type Bar, type Held } from './grip';
+import { HandPose } from './hands/bones';
 import { limitLights } from './lightLimit';
 import { addMove, LOOPS, STILLS, type Loop, type Still } from './moves';
 import { isPaintable, paintWith, type Paint } from './paint';
 import type { Body, People } from './people';
+import { movementOf, WORKS } from './reloads';
 import { unseen } from './unseen';
 import type { HoldState } from './viewmodel';
 import { carryLight, worldLight, worldPlugin } from './world/worldLight';
@@ -196,8 +198,10 @@ export interface RigState {
   stance: number; // 0 stand 1 crouch 2 slide 3 prone
   sprinting: boolean;
   ads: number;
-  reloading: boolean;
-  reloadT: number; // 0..1
+  /** Loading it: which way, how far (0..1). */
+  load?: { way: ReloadWay; r: number } | null;
+  /** It has no magazine in it while nobody works on it. */
+  bare?: boolean;
   alive: boolean;
   mantle: boolean;
   fireKick: number;
@@ -425,6 +429,23 @@ export class CharacterRig {
     for (const part of t.far) add(part, this.weaponRoot, this.weaponFar);
     this.factory.cast(this.weaponFar, []);
     this.show();
+  }
+
+  /** The magazine is in the weapon or in the hand, or it is on its way. */
+  private armed(on: boolean): void {
+    if (this.magNode && this.magNode.isEnabled(false) !== on) this.magNode.setEnabled(on);
+  }
+  private readonly reach = new HandPose();
+
+  /** Where its magazine is, and where a case leaves it and to which side (world). */
+  get magWorld(): Matrix | null {
+    return this.magNode?.computeWorldMatrix(true) ?? null;
+  }
+  ejects(): { at: Vector3; out: Vector3; along: Vector3 } | null {
+    const p = this.weapon?.points.eject;
+    if (!p) return null;
+    const m = this.weaponRoot.computeWorldMatrix(true);
+    return { at: Vector3.TransformCoordinates(p, m), out: Vector3.TransformNormal(Vector3.RightReadOnly, m).normalize(), along: Vector3.TransformNormal(Vector3.LeftHandedForwardReadOnly, m).normalize() };
   }
 
   private get weaponParts(): InstancedMesh[] {
@@ -901,10 +922,14 @@ export class CharacterRig {
       wYaw -= 0.55;
       anchor.addInPlace(up.scale(-0.08));
     }
-    if (s.reloading) {
-      const k = Math.sin(Math.min(1, s.reloadT) * Math.PI);
-      wRoll = 0.5 * k;
-      wPitch -= 0.25 * k;
+    // loading: the weapon is canted to the left hand as its owner sees it (reloads.ts)
+    const M = s.load ? movementOf(WEAPONS[t.id]!, s.load.way) : null, mt = M ? s.load!.r * M.len : 0;
+    if (M) {
+      const g = M.gun;
+      wPitch += g.at(mt, 4) * 0.8;
+      wYaw += g.at(mt, 5) * 0.6;
+      wRoll += g.at(mt, 6) * 0.85;
+      anchor.addInPlace(right.scale(g.at(mt, 1))).addInPlace(up.scale(g.at(mt, 2) * 0.6)).addInPlace(fwd.scale(g.at(mt, 3)));
     }
     if (s.swapT > 0) {
       wPitch += s.swapT * 1.2;
@@ -935,16 +960,25 @@ export class CharacterRig {
     wq.toRotationMatrix(rot);
     this.weaponRoot.position.copyFrom(anchor.subtract(Vector3.TransformCoordinates(gR, rot)));
     this.weaponRoot.computeWorldMatrix(true);
-    if (this.magNode) {
-      const k = s.reloading ? Math.sin(Math.min(1, s.reloadT * 1.4) * Math.PI) : 0;
-      this.magNode.position.set(0, -0.25 * k, -0.05 * k);
-    }
-    const wm = this.weaponRoot.getWorldMatrix();
-    let gripL = Vector3.TransformCoordinates(t.points.grip_L ?? gR.add(new Vector3(0, 0, 0.25)), wm);
-    if (s.reloading && t.points.mag) {
-      const k = Math.sin(Math.min(1, s.reloadT * 1.4) * Math.PI);
-      gripL = Vector3.Lerp(gripL, Vector3.TransformCoordinates(t.points.mag.add(new Vector3(0, -0.25 * k, 0)), wm), k);
-    }
+    const wm = this.weaponRoot.getWorldMatrix(), fore = t.points.grip_L ?? gR.add(new Vector3(0, 0, 0.25));
+    let gripL = Vector3.TransformCoordinates(fore, wm);
+    if (this.magNode) this.magNode.position.setAll(0);
+    if (M) {
+      // its places in the weapon's own frame; the belt is where the figure has it
+      const way = WORKS[t.id]?.way ?? [0, -1, 0], mag = t.points.mag ?? fore, belt = Vector3.TransformCoordinates(shR.add(right.scale(-0.32)).addInPlace(up.scale(-0.52)).addInPlace(fwd.scale(0.1)), Matrix.Invert(wm));
+      M.left.at(mt, (st, o) => {
+        const [x, y, z] = st.p ?? [0, 0, 0], d = st.down ?? 0;
+        if (st.at === 'rest') o.p.copyFrom(fore);
+        else if (st.at === 'pouch') o.p.copyFrom(belt);
+        else if (st.at === 'mag') o.p.set(mag.x + x + way[0] * d, mag.y + y + way[1] * d, mag.z + z + way[2] * d);
+        else if (st.at === 'shell') o.p.set(x, y, z);
+        else o.p.copyFrom(t.points.charge ?? t.points.bolt ?? mag).addInPlaceFromFloats(x, y, z - (WORKS[t.id]?.pull ?? 0) * d);
+      }, this.reach);
+      gripL = Vector3.TransformCoordinates(this.reach.p, wm);
+      const last = M.has.at(-1)!, held = M.has.some(([a, b]) => mt >= a && mt < b);
+      if (this.magNode && M.thing === 'mag' && held) this.magNode.position.copyFrom(this.reach.p).subtractInPlace(mag);
+      this.armed(M.thing !== 'mag' || held || mt < (M.falls || M.has[0]![0]) || mt >= last[0]);
+    } else this.armed(!s.bare);
     // weapon frame in armature space, then both arms onto the grips
     const wFrame = frame(this.toArmDir(Vector3.TransformNormal(Vector3.Forward(), rot)), this.toArmDir(Vector3.TransformNormal(Vector3.Up(), rot)), new Quaternion());
     // elbows point down and out to their own side; whoever shoots down from somewhere lifts the right one, the wrist would not bend that far

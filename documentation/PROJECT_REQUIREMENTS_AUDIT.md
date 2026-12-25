@@ -45,7 +45,7 @@ and what depends on what stands in [ROADMAP.md](ROADMAP.md); maps in [MAP_PRODUC
 |---|---|---|---|---|
 | CG1 | Everything so far secured, nothing thrown away, a point to come back to | **Verified** | version 0.12.0 and the Christmas work (models with checked hashes, scripts, pictures, notes) are commits on `main` | – |
 | CG2 | Tasks sorted by what a complete game needs, P0 to P3, dependencies, running work marked, nothing dropped | **Verified** | ROADMAP.md with the table "Where the earlier stages went" | – |
-| CG3 | Weapons with characters of their own, convincing handling | **In progress** | rows C1 to C5; real hands and a heavy blow (0.15.0) | reloads, things one uses, one's own body: K5 to K7 |
+| CG3 | Weapons with characters of their own, convincing handling | **In progress** | rows C1 to C5; real hands and a heavy blow (0.15.0); six ways to load (0.16.0) | things one uses, one's own body: K6, K7 |
 | CG4 | Bots: cover, flanks, working together, believable | **In progress** | five difficulties, gear, navigation | K10 |
 | CG5 | Hits, damage and rules one can rely on | **In progress** | tests of zones, sights, lag compensation | K9: every weapon against its numbers |
 | CG6 | Classic multiplayer with working matches | **In progress** | five modes, authoritative server, 24 checks | hosted server (V22), K16, V28 |
@@ -115,7 +115,7 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 ### Stage D: animations
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| A1 | Reloads: hand reaches, grips a real magazine, seats it in the real well, lets go; own for every weapon, tactical and empty differ | **In progress** | the hand grips the real magazine of each weapon, takes it out and seats the next one (0.15.0), `reload.test.ts`, `hands.test.ts` | movements of their own per weapon, pouch, tactical and empty, the shell in the hand (K5) |
+| A1 | Reloads: hand reaches, grips a real magazine, seats it in the real well, lets go; own for every weapon, tactical and empty differ | **Verified** | thirteen movements for six weapons: out of the well, into the pouch, a new one from the belt, home; empty ones fall and the bolt is worked; shells one by one in the fingers; nothing jumps, no hand goes through the weapon, the magazine slides in its real well, the rounds count when it is in; the same at 30, 60 and 120 pictures a second (0.16.0), `reload.test.ts`, `reload-motion.test.ts`, `reload-ways.test.ts`, `hands.test.ts`, `loading.test.ts`, pictures from the running game | recorded sounds of each weapon (K11) |
 | A2 | Melee strike with the weapon that looks and feels heavy | **In progress** | drawn back beside the shoulder, the butt comes across, follows through; a pistol is whipped with one hand (0.15.0); pictures of all six weapons | jolt and sound at the moment it lands (K6) |
 | A3 | Armour plate: reach, grab a real plate, bring it to the carrier, insert | **In progress** | both hands hold the real plate (0.15.0) | reaching for it, pushing it in (K6) |
 | A4 | Bandage wound around the arm in step with the healing; own handling for every medicine | **In progress** | a grip of its own for every thing, the roll goes round the forearm, pills are poured (0.15.0) | bandage that grows on the arm, own movements (K6) |
@@ -258,7 +258,7 @@ variants; what was earned in a season stays playable all year.
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
 | AR1 | A sensible plan for about 200 weapons in the long run over fifteen classes: assault, battle, submachine, light and heavy machine guns, marksman, sniper, shotguns, pistols, machine pistols, revolvers, carbines, special, launchers, melee | **Not started** | six weapons, two launchers drafted | all |
-| AR2 | Every weapon with a purpose, model, materials, mounts, handling, sound, reload, recoil, numbers of its own, first and third person | **Verified** for six | 0.11.0 | recordings of their own (stage E), reloads (stage D) |
+| AR2 | Every weapon with a purpose, model, materials, mounts, handling, sound, reload, recoil, numbers of its own, first and third person | **Verified** for six | 0.11.0 | recordings of their own (K11) |
 | AR3 | Today's models are the least quality: grips, rails, magazines, stocks, moving parts, optics, wear | **Verified** for six | 0.11.0 | all to come |
 
 **Customisation**
@@ -350,7 +350,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | Q4 | Geometry and collision match | ✅ | collision profiles, container archetypes, geometry validation, flow audit | — | `npm test` (validate + flow), `tools/map-flow/audit.ts` | P1 |
 | Q5 | Asset import pipeline | ✅ | `tools/asset-manager` (sources, download, checks, previews, manifest) | blocked hosts (R7) | `node tools/asset-manager/am.mjs` | P2 |
 | Q6 | Object placement | ✅ | 36,750 library pieces on the island, 252 on the arenas, placed by recipes and checked against doorways, stairs and loot | — | `library.test.ts`, `navdata.test.ts` | P2 |
-| Q7 | Animation | 🟡 | recorded standing, walking, running, kneeling for women and men; stance of a shooter, small steps, hands closed round every weapon, aim, ragdoll | no recordings for strafing, vault, climb; reloads and strikes in third person are simple; see A-ANIM | `people.test.ts`, `tools/look/figures.mjs` | P2 |
+| Q7 | Animation | 🟡 | recorded standing, walking, running, kneeling for women and men; stance of a shooter, small steps, hands closed round every weapon, aim, ragdoll | no recordings for strafing, vault, climb; loading follows the weapon since 0.16.0, strikes in third person are simple; see A-ANIM | `people.test.ts`, `tools/look/figures.mjs` | P2 |
 | Q8 | UI, responsive layout | ✅ | mobile menus, safe areas, 44 px targets | — | `test:touch` 42/42, `MOBILE_UI_UX_AUDIT.md` | P2 |
 | Q9 | Mobile performance | 🔍 | six quality profiles, adaptive resolution | measured only under SwiftShader (2–10 FPS, no GPU); no real-phone numbers yet | needs a run on an iPhone and an Android phone | P1 |
 
@@ -361,7 +361,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | V1 | Fix blur, low render level, soft textures | ✅ | render-scale floor, anisotropic filtering, texture sizes per profile | — | `QUALITY_AUDIT.md` before/after | P2 |
 | V2 | Containers with missing walls, wrong placement, collision mismatch | ✅ | container archetypes with real walls and doors | — | `npm test` validate | P1 |
 | V3 | Stairs, ladders, transitions work everywhere | ✅ | Blackwater, Dead Freight 0 errors; island stairs 125/125, ladders 92/92 | — | flow audit + `flow.test.ts` | P1 |
-| V4 | Character animations look natural (idle, run, sprint, aim, weapon) | 🟡 | motion-captured gaits matched to the ground speed, shooter's stance, fingers on the weapon, eyes and lids | reload, throw, heal and strike in third person (stage D) | `people.test.ts` measures eyes, feet, hands and wrists of all 27 | P2 |
+| V4 | Character animations look natural (idle, run, sprint, aim, weapon) | 🟡 | motion-captured gaits matched to the ground speed, shooter's stance, fingers on the weapon, eyes and lids | throw, heal and strike in third person (K8) | `people.test.ts` measures eyes, feet, hands and wrists of all 27 | P2 |
 | V5 | Better first-person weapons | ✅ | six own models with worn edges and moving parts, every attachment and barrel visible, finer pictures for the one in the hands (0.11.0); scanned hands, gloves and sleeves of the person one plays (0.15.0) | – | `sights.test.ts`, `hands.test.ts`, pictures with `tools/look/sights.mjs` and `hold.mjs` | P2 |
 | V6 | Mobile menus usable, buttons reachable, UI scales | ✅ | — | — | `test:touch` | P2 |
 | V7 | Less generic look, own identity | 🟡 | owner brand, design tokens, faction colours | the 3D world still reads generic in places (island blocks) | screenshots | P2 |
@@ -414,7 +414,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | X2 | Beautiful graphics (lighting, sky, water, post) | 🟡 | storm/dawn/clear variants, water, bloom/SSAO on high profiles | island buildings and props flat | screenshots | P2 |
 | X3 | Environmental storytelling | 🟡 | named zones, decals, ship/yard dressing | island POIs need clutter and story props | screenshots | P2 |
 | X4 | Gameplay innovation | 🟡 | Second Wind, scenario director, medals | — | — | P3 |
-| X5 | Weapon and combat polish | 🟡 | recoil springs, hit markers, tracers, casings, flash and smoke, impacts per material, new weapon models, hands, blow | reloads (stage D) | `test:weaponfx`, `test:tracers` | P2 |
+| X5 | Weapon and combat polish | 🟡 | recoil springs, hit markers, tracers, casings, flash and smoke, impacts per material, new weapon models, hands, blow, loading, cases and magazines on the ground | throwing, healing, plates (K6) | `test:weaponfx`, `test:tracers` | P2 |
 | X6 | Character presentation | 🟡 | operator screen, faction gear | — | — | P2 |
 | X7 | Audio and immersion | 🟡 | see section 9 | — | — | P4 |
 | X8 | Menus and presentation | ✅ | the menu hall, results (stage M) | — | `test:menu`, `test:results`, `test:browser`, `test:brand` | P2 |
@@ -443,7 +443,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | A6 | Better weapon models | ✅ | see V5 | — | — | P2 |
 | A7 | Realistic optics: red dot, holo, ACOG, LPVO, scopes; glass and reticle aligned to the aim | 🟡 | red dot, holo, Ranger 3x with see-through glass, lit marks along the line of fire, scope with ranging marks; the view through every sight is free with every attachment | no LPVO; optics cannot be zoomed | `sights.test.ts` (all combinations), pictures with `tools/look/sights.mjs` | P2 |
 | A8 | Attachments with real effects | ✅ | `applyAttachments` changes recoil, ADS time, range, suppression | — | `npm test` weapons | P2 |
-| A9 | Better weapon animations | 🟡 | reload, equip, inspect, melee, sprint, slide poses with real hands and arms (viewmodel) | reloads of their own per weapon (K5) | — | P2 |
+| A9 | Better weapon animations | 🟡 | loading of its own for each weapon, equip, inspect, melee, sprint, slide poses with real hands and arms (viewmodel) | taking up, changing and looking at a weapon (K7) | — | P2 |
 | A10 | Loot across the island, pickup (E, touch button, controller), recognisable models | ⬜ | loot spot data only | needs an item system first | — | P3 |
 | A11 | Inventory (slots, icons, backpack) | ⬜ | — | — | — | P3 |
 | A12 | Muzzle flash per class; smoke, tracers, impacts, casings; scaled by device | ✅ | `engine/muzzleFx.ts`, `impacts.ts`, `bulletMarks.ts`, `sparks.ts`, tracer lifecycle, casings capped by profile | — | `test:weaponfx` 7/7, `test:tracers` 7/7, pictures per material | P2 |

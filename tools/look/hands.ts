@@ -15,7 +15,7 @@ import { Wardrobe } from '../../apps/game-client/src/engine/hands/wear.js';
 import { halfHeight } from '../../apps/game-client/src/engine/sightLine.js';
 import { Viewmodel, type HoldState } from '../../apps/game-client/src/engine/viewmodel.js';
 import { CameraMotion, MOTION_PRESETS } from '../../apps/game-client/src/game/cameraMotion.js';
-import { applyAttachments, ATTACHMENTS, Climb, CollisionWorld, createMoveState, emptyInput, fireInterval, MoveEvent, Stance, stepMovement, WEAPONS, type Loadout } from '../../packages/game-core/src/index.js';
+import { applyAttachments, ATTACHMENTS, beginReload, Climb, CollisionWorld, createMoveState, emptyInput, fireInterval, fumble, MoveEvent, newWeapon, reloadLength, reloadPhase, Stance, stepMovement, WEAPONS, workReload, type Loadout, type WeaponDef } from '../../packages/game-core/src/index.js';
 import { headlessScene, PUBLIC } from '../../tests/unit/headless.js';
 
 const DEG = Math.PI / 180, STEP = 1 / 60, NEAR = 0.04;
@@ -25,8 +25,9 @@ if (!out || !guns || !acts) throw new Error('npx tsx tools/look/hands.ts <out.jp
 const [W, H] = opt('size', '320x180').split('x').map(Number) as [number, number], FOV = Number(opt('fov', '80')) * DEG, times = opt('at', '').split(',').filter(Boolean).map(Number);
 
 /** What the player does at a moment: movement, a turn of the view (rad/s), the hands. */
-interface Doing { fwd?: number; right?: number; sprint?: boolean; ads?: boolean; fire?: boolean; jump?: boolean; crouch?: boolean; prone?: boolean; turn?: [number, number]; wall?: number; look?: number; reload?: number; slip?: number; body?: { effort: number; stress: number; cold: number }; equip?: number; melee?: number; hold?: HoldState | null }
-type Action = { time: number; at: number[]; do: (t: number) => Doing };
+interface Doing { fwd?: number; right?: number; sprint?: boolean; ads?: boolean; fire?: boolean; jump?: boolean; crouch?: boolean; prone?: boolean; turn?: [number, number]; wall?: number; look?: number; load?: boolean; cut?: boolean; body?: { effort: number; stress: number; cold: number }; equip?: number; melee?: number; hold?: HoldState | null }
+/** `mag`: how many rounds are in it as it begins (a share of what fits). `slips`: the magazine misses its well. */
+type Action = { time: number | ((d: WeaponDef) => number); at: number[] | ((d: WeaponDef) => number[]); do: (t: number, d: WeaponDef) => Doing; mag?: number; slips?: boolean };
 
 const { scene, camera, resize } = await headlessScene(W, H);
 const vm = new Viewmodel(scene, camera, await loadParts(scene, PUBLIC, WEAPON_FILES)), wardrobe = new Wardrobe(scene, PUBLIC, true), worn = await wardrobe.want(opt('who', 'fcig_0'));
@@ -37,6 +38,8 @@ interface Shot { px: Uint8Array; t: number; muzzle: [number, number]; line: [num
 function play(gun: string, act: Action, wanted: number[] | null, sink?: (s: Shot) => void): Shot[] {
   const [id, ...parts] = gun.split('+'), base = WEAPONS[id!]!, loadout = Object.fromEntries(parts.map((p) => [ATTACHMENTS[p]!.slot, p])) as Loadout, def = applyAttachments(base, loadout);
   vm.setWeapon(id!, loadout, def);
+  const w = newWeapon(id!, { [id!]: loadout }), T0 = 100, length = typeof act.time === 'number' ? act.time : act.time(def);
+  w.mag = Math.ceil(def.magSize * (act.mag ?? 0.4));
   vm.motion.rest();
   const world = new CollisionWorld(), move = createMoveState({ x: 0, y: 0, z: 0 }), cam = new CameraMotion(MOTION_PRESETS.realistic), climb = new Climb();
   world.add({ min: { x: -60, y: -1, z: -60 }, max: { x: 60, y: 0, z: 60 }, mat: 'concrete' });
@@ -44,8 +47,20 @@ function play(gun: string, act: Action, wanted: number[] | null, sink?: (s: Shot
   const pics: Shot[] = [], due = wanted ? [...wanted] : null, aspect = H / W;
   resize(W, H);
   // half a second of standing still first
-  for (let k = -30; k * STEP <= act.time + 1e-6; k++) {
-    const t = k * STEP, d = k < 0 ? {} : act.do(t), [ty, tp] = d.turn ?? [0, 0];
+  for (let k = -30; k * STEP <= length + 1e-6; k++) {
+    const t = k * STEP, now = T0 + t, d = k < 0 ? {} : act.do(t, def), [ty, tp] = d.turn ?? [0, 0];
+    // loading by the rules of the match
+    if (d.cut) w.reloading = false;
+    if (w.reloading) {
+      workReload(w, now);
+      if (now >= w.reloadEnd) {
+        w.reloading = false;
+        if (def.perShellReload && w.mag < def.magSize) beginReload(w, w.reloadEnd, w.way === 'empty' ? 'half' : 'next');
+      }
+    } else if (d.load && (w.lack || w.mag < def.magSize)) {
+      beginReload(w, now);
+      if (act.slips) fumble(w);
+    }
     const input = { ...emptyInput(), fwd: d.fwd ?? 0, right: d.right ?? 0, sprint: !!d.sprint && !d.fire, ads: !!d.ads, jump: !!d.jump, crouch: !!d.crouch, prone: !!d.prone, yaw, pitch };
     adsT = Math.max(0, Math.min(1, adsT + (d.ads ? STEP / def.adsTime : -STEP / (def.adsTime * 0.8))));
     const ev = stepMovement(move, input, STEP, world, def.moveSpeedMult);
@@ -54,7 +69,8 @@ function play(gun: string, act: Action, wanted: number[] | null, sink?: (s: Shot
     const auto = def.fireMode === 'auto';
     if (d.fire && t >= next && t - sprintEnd > def.sprintToFire && (auto || !trigger)) {
       next = t + fireInterval(def);
-      vm.fire();
+      w.mag = Math.max(0, w.mag - 1);
+      vm.fire(w.mag);
       climb.shot(def.recoil, 1 - adsT * 0.15, 0.5 + 0.5 * Math.sin(shots++ * 2.4));
     }
     trigger = !!d.fire;
@@ -67,8 +83,8 @@ function play(gun: string, act: Action, wanted: number[] | null, sink?: (s: Shot
     const mo = cam.update({ dt: STEP, fwd: ahead, right, onGround: move.onGround, sprinting: move.sprinting, crouched: move.stance === Stance.Crouch, prone: move.stance === Stance.Prone, sliding: move.stance === Stance.Slide, ads: adsT, land });
     land = 0;
     vm.update({
-      ads: adsT * (1 - vm.loading), sprinting: move.sprinting, onGround: move.onGround, stance: move.stance, reloading: d.reload !== undefined, reloadT: d.reload ?? 0, slip: d.slip ?? 0, body: d.body, equipT: d.equip ?? 0, meleeT: d.melee ?? 0,
-      turnYaw: ty * STEP, turnPitch: tp * STEP, pitch, vel: [right, rise, ahead], step: mo.step, swayScale: 1, blocked: d.wall ?? 0, mag: 12, dt: STEP, mantle: !!move.mantle, hold: d.hold ?? null,
+      ads: adsT, sprinting: move.sprinting, onGround: move.onGround, stance: move.stance, load: w.reloading ? { way: w.way, ...reloadPhase(w, now), caught: w.slipTo > 0 && !w.loaded } : null, lack: w.lack, body: d.body, equipT: d.equip ?? 0, meleeT: d.melee ?? 0,
+      turnYaw: ty * STEP, turnPitch: tp * STEP, pitch, vel: [right, rise, ahead], step: mo.step, swayScale: 1, blocked: d.wall ?? 0, mag: w.mag, dt: STEP, mantle: !!move.mantle, hold: d.hold ?? null,
       tan: halfHeight(FOV, def.adsZoom, W, H),
     }, new Color3(0.5, 0.5, 0.5));
     if (k < 0) continue;
@@ -174,7 +190,7 @@ function draw(tx: number, ty: number, v: { yaw: number; pitch: number; roll: num
 }
 
 // ---------------------------------------------------------------- what is done
-const pulse = (t: number, a: number, b: number): boolean => t >= a && t < b;
+const pulse = (t: number, a: number, b: number): boolean => t >= a && t < b, spread = (a: number, b: number, n: number): number[] => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
 const ACTIONS: Record<string, Action> = {
   idle: { time: 6, at: [0, 0.6, 1.2, 1.8, 2.4, 3, 3.6, 4.2], do: () => ({}) },
   /** A quick quarter turn to the right and a dead stop. */
@@ -197,11 +213,17 @@ const ACTIONS: Record<string, Action> = {
   wall: { time: 1.4, at: [0, 0.1, 0.2, 0.35, 0.6, 0.75, 0.85, 1, 1.3], do: (t) => ({ wall: t < 0.7 ? 0.8 : 0 }) },
   updown: { time: 2, at: [0, 1, 2], do: (t) => ({ look: t < 0.7 ? -1.1 : t < 1.4 ? 0 : 1.1 }) },
   equip: { time: 1, at: [0, 0.06, 0.12, 0.2, 0.3, 0.4, 0.5, 0.7], do: (t) => ({ equip: Math.max(0, 1 - t / 0.45) }) },
-  /** A reload in two seconds; and one where the magazine misses its well, with the half second that takes. */
-  reload: { time: 2.2, at: [0, 0.12, 0.25, 0.4, 0.55, 0.8, 1, 1.15, 1.3, 1.42, 1.5, 1.6, 1.75, 1.9, 2.05], do: (t) => ({ reload: t < 2 ? t / 2 : undefined }) },
-  fumble: { time: 2.7, at: [1.2, 1.35, 1.44, 1.47, 1.5, 1.55, 1.6, 1.65, 1.7, 1.76, 1.82, 1.88, 1.94, 1.97, 2.05], do: (t) => ({ reload: t < 1.44 ? t / 2 : t < 1.94 ? 0.72 : t < 2.5 ? (t - 0.5) / 2 : undefined, slip: pulse(t, 1.44, 1.94) ? (t - 1.44) / 0.5 + 1e-3 : 0 }) },
+  /** Loading by the rules: with rounds left, from empty, with a magazine that misses its well, cut short half way and gone on with; and what the hands do after a shot. */
+  reload: { time: (d) => reloadLength(d, 'half') + 0.35, at: (d) => spread(0, reloadLength(d, 'half') + 0.2, 18), do: (t) => ({ load: t < 0.02 }), mag: 0.6 },
+  empty: { time: (d) => reloadLength(d, 'empty') + (d.perShellReload ? 1.6 : 0.35), at: (d) => spread(0, reloadLength(d, 'empty') + (d.perShellReload ? 1.4 : 0.2), 24), do: (t) => ({ load: t < 0.02 }), mag: 0 },
+  shells: { time: 2.4, at: () => spread(0, 2.1, 24), do: (t) => ({ load: t < 0.02 }), mag: 0.6 },
+  fumble: { time: (d) => reloadLength(d, 'half') + 0.9, at: (d) => spread(d.beats.half.fetch * d.reloadTime, reloadLength(d, 'half') + 0.6, 18), do: (t) => ({ load: t < 0.02 }), mag: 0.6, slips: true },
+  cut: { time: 3, at: () => spread(0, 2.6, 24), do: (t, d) => ({ load: t < 0.02 || (t > d.reloadTime * 0.55 && t < d.reloadTime * 0.55 + 0.02), cut: pulse(t, d.reloadTime * 0.3, d.reloadTime * 0.3 + 0.02) }), mag: 0.6 },
+  cycle: { time: 1.4, at: () => spread(0.03, 1.2, 18), do: (t) => ({ fire: pulse(t, 0, 0.03) }) },
+  last: { time: 1.4, at: () => spread(0.03, 1.2, 18), do: (t) => ({ fire: pulse(t, 0, 0.03) }), mag: 0.001 },
   /** The same with the sights at the eye: down to load and back up in time. */
-  aimreload: { time: 2.4, at: [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.2, 1.5, 1.7, 1.8, 1.9, 2, 2.1, 2.15, 2.2, 2.3], do: (t) => ({ ads: true, reload: pulse(t, 0.2, 2.2) ? (t - 0.2) / 2 : undefined }) },
+  aimreload: { time: (d) => reloadLength(d, 'half') + 0.7, at: (d) => spread(0.35, reloadLength(d, 'half') + 0.6, 18), do: (t) => ({ ads: true, load: pulse(t, 0.4, 0.42) }), mag: 0.6 },
+  aimcycle: { time: 2, at: () => spread(0.55, 1.8, 18), do: (t) => ({ ads: true, fire: pulse(t, 0.6, 0.62) }) },
   /** The way of the sights (--path) for somebody out of breath, under fire, frozen, all of it. */
   aimwinded: { time: 6, at: [1, 2, 3, 4, 5], do: () => ({ ads: true, body: { effort: 1, stress: 0, cold: 0 } }) },
   aimshaken: { time: 6, at: [1, 2, 3, 4, 5], do: () => ({ ads: true, body: { effort: 0, stress: 1, cold: 0 } }) },
@@ -224,7 +246,7 @@ for (const act of acts.split(',')) for (const gun of guns.split(',')) {
     console.log(`${dir}: ${list.length} pictures`);
     continue;
   }
-  rows.push({ label: `${gun} ${act}`, shots: play(gun, a, args.includes('--path') ? null : times.length ? times : a.at) });
+  rows.push({ label: `${gun} ${act}`, shots: play(gun, a, args.includes('--path') ? null : times.length ? times : typeof a.at === 'function' ? a.at(applyAttachments(WEAPONS[gun.split('+')[0]!]!, {})) : a.at) });
 }
 const text = (s: string, size = 12): string => `<text x="4" y="${size + 1}" font-family="sans-serif" font-size="${size}" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">${s}</text>`;
 if (args.includes('--path')) {

@@ -220,11 +220,11 @@ export class Handling {
     this.pz.v += k.push * m * 5;
   }
 
-  /** Something shakes the holder: a hit, a blast close by (rad/s). */
-  jolt(yaw: number, pitch: number, roll: number): void {
-    this.wy.v += yaw;
-    this.wp.v += pitch;
-    this.wr.v += roll;
+  /** Something shakes the holder: a hit, a blast close by, a magazine driven home (rad/s), `late` seconds into the picture that comes next. */
+  jolt(yaw: number, pitch: number, roll: number, late = 0): void {
+    this.wy.push(yaw, late);
+    this.wp.push(pitch, late);
+    this.wr.push(roll, late);
   }
 
   update(i: HandlingInput): void {

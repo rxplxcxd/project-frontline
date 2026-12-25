@@ -1,5 +1,6 @@
 import { Client, type Room } from '@colyseus/sdk';
 import {
+  beginReload,
   createMoveState,
   decodeInput,
   encodeInput,
@@ -9,7 +10,9 @@ import {
   inputButtons,
   mergeInput,
   fumble,
+  Lack,
   newBody,
+  refill,
   unpackBody,
   unpackGear,
   smokeRadius,
@@ -76,7 +79,23 @@ interface Pending {
   x: number;
   y: number;
   z: number;
+  /** The weapon in the hands after that step: which one, its rounds, and what it is without. */
+  arms: Arms;
 }
+
+interface Arms {
+  slot: number;
+  mag: number;
+  res: number;
+  lack: Lack;
+  loading: boolean;
+}
+const armsOf = (p: PlayerState): Arms => {
+  const w = p.weapons[p.current]!;
+  return { slot: p.current, mag: w.mag, res: w.reserve, lack: w.lack, loading: w.reloading };
+};
+/** For so long the own weapon may differ from the server's (s): its clock is not ours, a beat of a reload falls into another step there. */
+const DOUBT = 0.4;
 
 /**
  * Online session: server-authoritative.
@@ -333,7 +352,7 @@ export class NetSession implements Session {
         this.own.keep(me);
         if (me.alive && !this.ended) this.match.stepPlayer(me, inp, STEP);
         const busy = this.match.gear.busy(me);
-        this.pending.push({ seq: ni.s, inp, mult: me.weapons[me.current]!.def.moveSpeedMult * this.match.gear.speed(me), sprint: inp.sprint && !inp.fire && !busy, x: me.move.pos.x, y: me.move.pos.y, z: me.move.pos.z });
+        this.pending.push({ seq: ni.s, inp, mult: me.weapons[me.current]!.def.moveSpeedMult * this.match.gear.speed(me), sprint: inp.sprint && !inp.fire && !busy, x: me.move.pos.x, y: me.move.pos.y, z: me.move.pos.z, arms: armsOf(me) });
         if (this.pending.length > 120) this.pending.shift();
       }
       this.match.time += STEP;
@@ -530,13 +549,7 @@ export class NetSession implements Session {
       me.gear = newGear(me.kit);
       me.body = newBody();
       me.equipEnd = this.match.time + 0.35;
-      for (const w of me.weapons) {
-        w.mag = w.def.magSize;
-        w.reserve = w.def.reserve;
-        w.reloading = false;
-        w.bloom = 0;
-        w.nextFire = 0;
-      }
+      me.weapons.forEach(refill);
       this.pending.length = 0;
       this.events.push({ t: 'spawn', id: me.id });
       return;
@@ -554,6 +567,7 @@ export class NetSession implements Session {
     let at: Pending | undefined;
     while (this.pending.length && this.pending[0]!.seq <= np.ack) at = this.pending.shift();
     if (!at) return;
+    this.count(me, np, at.arms);
     const err = Math.hypot(at.x - np.x, at.y - np.y, at.z - np.z);
     const mantling = !!me.move.mantle || np.mt > 0 || !!me.move.zip || !!np.lz;
     if (err < 0.06 || (mantling && err < 1.5)) return;
@@ -579,6 +593,34 @@ export class NetSession implements Session {
     }
     me.move.eye = eye;
   }
+
+  /**
+   * The rounds in the own weapon are reckoned here at once; the server has the last word. When both have stood apart for a while (a blow fell into
+   * the very step in which a magazine clicked in) its count is taken over, together with what has happened since.
+   */
+  private count(me: PlayerState, np: NetPlayer, then: Arms): void {
+    const w = me.weapons[np.w];
+    if (!w || np.ack <= this.agreed) return;
+    const lack = np.lk ?? Lack.Nothing, loading = np.rl > 0, now = this.match.time;
+    const apart = then.slot !== np.w ? '' : then.loading !== loading ? 'hands' : then.mag !== np.mag || then.res !== np.res || then.lack !== lack ? [then.mag, then.res, then.lack, np.mag, np.res, lack].join() : '';
+    if (apart !== this.apart) {
+      this.apart = apart;
+      this.since = now;
+    }
+    if (!apart || now - this.since < DOUBT) return;
+    w.mag = Math.max(0, Math.min(w.def.magSize, w.mag + np.mag - then.mag));
+    w.reserve = Math.max(0, w.reserve + np.res - then.res);
+    w.lack = lack;
+    // (what is still to be done goes on by itself, as it does there)
+    if (!loading) w.reloading = false;
+    else if (!w.reloading && !lack && w.mag < w.def.magSize && me.current === np.w) beginReload(w, now);
+    this.apart = '';
+    this.agreed = this.seq;
+  }
+  /** How the own weapon and the server's differ, since when, and up to which input that is settled. */
+  private apart = '';
+  private since = 0;
+  private agreed = 0;
 
   private interpolateRemotes(): void {
     if (this.snaps.length === 0) return;
@@ -637,14 +679,13 @@ export class NetSession implements Session {
         this.events.push({ t: 'swap', id: p.id, slot: p.current });
       }
       const w = p.weapons[p.current]!;
-      if (src.rl === 1 && !w.reloading) {
-        w.reloadFrom = this.match.time;
-        w.reloadEnd = this.match.time + w.def.reloadTime;
-        w.slipFrom = w.slipTo = 0;
-      }
-      w.reloading = src.rl === 1;
       w.mag = src.mag;
       w.reserve = src.res;
+      w.lack = src.lk ?? Lack.Nothing;
+      // (a tube is loaded shell by shell)
+      if (!src.rl) w.reloading = false;
+      else if (!w.reloading) beginReload(w, this.match.time, src.rl === 2 ? 'empty' : 'half');
+      else if (w.def.perShellReload && this.match.time >= w.reloadEnd) beginReload(w, w.reloadEnd, w.way === 'empty' ? 'half' : 'next');
     }
   }
 

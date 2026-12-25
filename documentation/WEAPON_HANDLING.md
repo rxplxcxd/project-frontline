@@ -54,7 +54,7 @@ never what the player has already pulled down.
 ## 4. Rules of the trigger
 
 - The rate of fire is the same at every frame rate: a shot that falls between two steps is not carried into the next interval.
-- A pull that comes up to 0.15 s too early (sprint not over, weapon not up, last shot too recent) is remembered and fires then.
+- A pull that comes up to 0.15 s too early (sprint not over, weapon not up, magazine not quite in, last shot too recent) is remembered and fires then.
 - **Telescopes and the fire button** (touch and touchpad, Aim-on-Fire on): holding the button raises the telescope, one aims while
   holding, letting go shoots. A short tap shoots as soon as the picture is there. Settings → Controls → Aiming → "Scoped rifles":
   *Let go to shoot* or *Shoot when up*. With the telescope raised by the aim button the fire button shoots at once.
@@ -101,12 +101,6 @@ fight around 8 %), and no such thing in the last 40 seconds. Calm hands never mi
 - **To switch off**: Settings → Gameplay → "Reload fumbles" for matches against bots, `ModeDef.slips` for a mode, `RELOAD_FUMBLES=0`
   for a server (0 to 1: share of the usual chance).
 
-### The reload on the screen
-
-The weapon comes up in front of the chest and turns its well to the hand and the eye; the elbows hang from the shoulders and do not
-turn with it. `Viewmodel.loading` says how far it has left the eye: with the aim button held one looks past it, and the sights come back when
-it is loaded. A shotgun whose loading is cut short needs 0.13 s to come back up (`BACK_UP`), less than the time a pull is remembered.
-
 ### Numbers to turn
 
 | Where | What |
@@ -117,15 +111,84 @@ it is loaded. A shotgun whose loading is cut short needs 0.13 s to come back up 
 | `FREEZE`, `THAW`, `feltAir`, the maps' `air` | how fast and how far one gets cold |
 | `SLIP_FROM`, `SLIP_MOST`, `SLIP_PEACE`, `SLIP_TIME`, `SLIP_SHELL` | when, how often and how long a reload goes wrong |
 
-## 6. Acceptance: `npm run test:handling`
+## 6. Loading
+
+What the hands do is what counts. The rules know when the magazine is out, when the new one is home and when the bolt is shut, and the
+picture, the sound and the figures of others follow the same clock.
+
+### The rules (`packages/game-core/src/reload.ts`)
+
+Every weapon has its beats as shares of the reload time (`WeaponDef.beats`), one row for a magazine that still holds rounds, one for an empty
+weapon:
+
+| Beat | What is true from then on |
+|---|---|
+| `out` | the old magazine is gone, its rounds are back in the pouches. The weapon cannot fire (`lack: Mag`) |
+| `fetch` | the hand has the new one (only seen, nothing changes) |
+| `seat` | the rounds are in. From empty the chamber is still bare (`lack: Round`) |
+| `bolt` | the bolt has gone forward, the weapon fires |
+
+- **Cut short** by a blow, a grenade, a bandage or a change of weapon, everything stays as it was at that moment: before `out` nothing has
+  happened, after it the weapon has no magazine, after `seat` only the bolt is left to do. What it lacks is done by itself as soon as the hands
+  are free.
+- **The shotgun** loads one shell after the other, from empty the first through the port. Any pull of the trigger stops it. It needs 0.18 s
+  to come back up (`BACK_UP`), and a pull is remembered for 0.2 s meanwhile, so that a tap is enough. Whoever keeps the finger on the
+  trigger from the last shot on goes on loading.
+- **Pump and bolt** are worked by the hand that also loads: a reload asked for right after a shot begins when that is done (`handwork`).
+- **Online** the server decides; the player's own side runs ahead with the same rules. When a press falls so close to a beat that the two
+  disagree about it, the own side takes over the server's count after 0.4 s (`count()` in `netSession.ts`). The way others load
+  (`rl`) and what a weapon lacks (`lk`) are part of the picture the server sends (protocol 6).
+
+### The movement (`apps/game-client/src/engine/reloads.ts`)
+
+One table for each of the six weapons: how the weapon is carried before the chest, turned and tilted (`gun`), the stops of the left and right
+hand (`left`, `right`), what bolt, handle and pump do, and the blows that go through the weapon. `paths.ts` lays a smooth way through
+the stops; a hand slows down where it grips and strikes through where it strikes.
+
+| Weapon | Half full | Empty |
+|---|---|---|
+| KV-7 | the magazine goes into the pouch, a new one comes from the belt | the empty one falls, a slap of the palm lets the bolt go |
+| VX-9 | the same | the handle on the left is pulled back and let go |
+| SR-3 | the same, with a tap from below afterwards | the handle on top is pulled back and let go |
+| P9 | the same, into the raked grip | the slide is pulled back and let go |
+| LR-50 | the same, slowly: a short box with a hand under it | the firing hand shuts the bolt |
+| M-12 | shell after shell into the tube, the weapon lies on its side | the first through the port, the pump shuts it |
+
+- What falls is what one sees: the magazine without rounds, a shell the hand lets go of, cases out of the port. They fly, bounce, roll and lie
+  there for a while (`litter.ts`: at most 48 cases and 8 magazines, cases for 9 s, magazines for 45 s; steps of 1/120 s at every picture rate).
+  `litter.test.ts` holds them to it: still once they lie, on the ground and not in it, on this side of the wall, further down when the floor goes.
+- After every shot the M-12 is pumped and the LR-50's bolt is worked, by the hand, with the case flying at the moment the bolt is open.
+- A blow in the middle of a picture is told backwards to its beginning (`Spring.push(v, late)`), so that 30 and 120 pictures a second show
+  the same movement.
+- `Viewmodel.loading` says how far the weapon has left the eye: with the aim button held one looks past it, and the sights come back when
+  it is loaded.
+- No two reloads are quite alike: the swing varies by a tenth, the tilt by 3°, the place on the belt by 2 cm.
+
+### Numbers to turn
+
+| Where | What |
+|---|---|
+| `weapons.ts` `reloadTime`, `reloadEmptyTime`, `perShellReload`, `beats`, `handwork` | how long it takes and when what counts |
+| `reloads.ts` `MOVES`, `cycleOf` | the way of hands and weapon, one row for each stop: time, place, shift, how far the fingers are open |
+| `reloads.ts` `WORKS` | how far bolt, handle and magazine travel, which way the well leads |
+| `match.ts` `BACK_UP`, `EARLY`, `EARLY_SHELLS` | how soon the shotgun fires after loading, how long a pull is remembered |
+
+### Tests
+
+`tests/unit/loading.test.ts` (rules, online with delay), `reload.test.ts` (what is in the hand, in the well and on the ground),
+`reload-motion.test.ts` (nothing jumps, the same at 30, 60 and 120 pictures a second), `reload-ways.test.ts` (no hand goes through the weapon, no wrist
+breaks), `hands.test.ts` (the grips). They wear the real hands and read the real models, without a browser. To look at it:
+`npx tsx tools/look/hands.ts out.jpg kv7,m12 reload,empty,cycle`.
+
+## 7. Acceptance: `npm run test:handling`
 
 The finished game runs with a clock of the test's own: a second is cut into exactly 30, 60 or 120 pictures, or into uneven ones,
 whatever the machine manages. Keys, mouse, fingers and a controller are played as a player would. Every picture notes where the
 camera is and where the drawn weapon really points, read from its mesh; every shot is held against that.
 
-| Part | What it does | Bound | Measured on 2026-12-24 |
+| Part | What it does | Bound | Measured on 2026-12-25 |
 |---|---|---|---|
-| `strain` | four weapons rested, spent, under fire, frozen and all of it; a long run and a rest; a magazine that slips; loading with the aim button held | shots as `guns`; wander grows with each state and stays under 1.1°; the same at every rate | shots ≤ 0.006°, wander at most 1.03° (LR-50), slip 0.48 to 0.50 s, with a second press 0.25 to 0.32 s |
+| `strain` | four weapons rested, spent, under fire, frozen and all of it; a long run and a rest; a magazine that slips; loading with the aim button held and a shot at the first moment the rules allow | shots as `guns`; wander grows with each state and stays under 1.1°; the same at every rate | shots ≤ 0.006°, wander at most 1.03° (LR-50), slip 0.48 to 0.50 s, with a second press 0.25 to 0.32 s |
 | `guns` | every weapon, with and without optics: hip, aimed, bursts, walking, turning, crouching; sliding, jumping, landing | shot on the line of the sights, 0.03° | 0.029° at 30, 0.016° at 60, 0.008° at 120 |
 | `moves` | sprint, slide, jump, crouch, lie down, walk into a wall, each at every rate against 240 pictures a second | 5 % of the whole movement | under 3 %, no jumps |
 | `times` | time to aim, to the first shot after a sprint | one picture | kept |
@@ -141,7 +204,7 @@ Online the same is checked in milliseconds without a network: `tests/unit/loopba
 session talk in a time of their own, over a line with any delay and jitter (`tests/unit/online.test.ts`: a slip lasts as long on both ends,
 every shot fired here is fired there, the same rounds are left after loading).
 
-## 7. Known limits
+## 8. Known limits
 
 - When the telescope of the LR-50 closes, the picture changes and the camera jumps back by the offset of the sights (up to 0.43° in the
   moment after a landing). It goes with the new optics (K14).

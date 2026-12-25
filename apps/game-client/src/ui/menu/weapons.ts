@@ -35,7 +35,7 @@ const BARS: Bar[] = [
   { name: 'Hip fire', get: (d) => d.spread.hip, text: (v) => (v * 57.3).toFixed(1) + '°', low: true },
   { name: 'Speed', get: (d) => d.moveSpeedMult, text: (v) => `${Math.round(v * 100)}%` },
   { name: 'Weight', get: (d) => d.build.mass, text: (v) => `${v.toFixed(1)} kg`, low: true },
-  { name: 'Reload', get: (d) => d.reloadTime * (d.perShellReload ? d.magSize : 1), text: (v) => `${v.toFixed(1)} s`, low: true },
+  { name: 'Reload', get: (d) => d.reloadTime + (d.perShellReload ? (d.magSize - 1) * d.perShellReload : 0), text: (v) => `${v.toFixed(1)} s`, low: true },
 ];
 /** Smallest and largest value over all weapons with everything they can carry: the ends of the bars. */
 const ENDS = BARS.map((b) => {
@@ -253,7 +253,7 @@ export class WeaponsPage implements Page {
     else delete this.lo[slot];
     this.trial = null;
     this.m.save();
-    audio.play2d(slot === 'magazine' ? 'magin' : 'bolt', 0.45);
+    audio.play2d(slot === 'magazine' ? 'magin' : 'clack', 0.45);
     this.wear();
     this.redo(`[data-att="${id ?? 'none'}"]`);
   }
