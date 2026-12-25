@@ -21,15 +21,17 @@ import {
   type Scene,
   type Skeleton,
 } from './babylon';
-import { CROUCH_HEIGHT, hashString, MEDS, PLATE, PRONE_BOXES, SLIDE_HEIGHT, STAND_HEIGHT, WEAPONS, type ReloadWay } from '@frontline/game-core';
+import { CROUCH_HEIGHT, hashString, PRONE_BOXES, SLIDE_HEIGHT, STAND_HEIGHT, stowTime, WEAPONS, type ReloadWay, type Vec3 } from '@frontline/game-core';
 import { tintCopies, type Templates, type WeaponTemplate } from './assets';
+import { BLOW_TIME, blowAt } from './blow';
 import { copyMaterial } from './copyMaterial';
 import { frame, fromTo, wrapA } from './frames';
-import { GEAR_MODEL } from './gearFx';
 import { closeOn, handguard, otherHand, pistolGrip, type Bar, type Held } from './grip';
 import { HandPose } from './hands/bones';
 import { limitLights } from './lightLimit';
+import type { Grasp } from './limbs';
 import { addMove, LOOPS, STILLS, type Loop, type Still } from './moves';
+import { handBuild, HandPool, isPistol, OtherHands, type HandBuild } from './otherHands';
 import { isPaintable, paintWith, type Paint } from './paint';
 import type { Body, People } from './people';
 import { movementOf, WORKS } from './reloads';
@@ -84,7 +86,7 @@ export class CharacterFactory {
 
   /** The weapons others carry: meshes only their copies are seen of. Asked for only after the first-person view has made its own of them. */
   get sources(): Mesh[] {
-    return [...[...this.tpl.weapons.values()].flatMap((t) => [...carried(t), ...t.mag, ...t.far].map((p) => p.mesh)), ...this.painted.values()].map(tintCopies);
+    return [...[...this.tpl.weapons.values()].flatMap((t) => [...carried(t), ...t.mag, ...t.far].map((p) => p.mesh)), ...this.painted.values()].map(tintCopies).concat(this.hands.sources);
   }
 
   /** Weapons in somebody's camo: meshes of their own, because all copies of a mesh share its material. */
@@ -118,7 +120,12 @@ export class CharacterFactory {
     if (add.length || remove.length) this.onCasters(add, remove);
   }
 
-  constructor(private readonly scene: Scene, private readonly tpl: Templates, readonly people: People) {}
+  /** What figures take into their hands. */
+  readonly hands: HandPool;
+
+  constructor(private readonly scene: Scene, private readonly tpl: Templates, readonly people: People) {
+    this.hands = new HandPool(scene, tpl.items);
+  }
 
   /** A figure of this person. While they are on their way somebody else stands in, of the same side if possible. */
   figure(id: string, person: string): CharacterRig {
@@ -141,6 +148,7 @@ export class CharacterFactory {
   /** Lays everybody's hands on every weapon, before the match and not in the middle of it. */
   learn(): void {
     for (const b of this.people.all) for (const t of this.tpl.weapons.values()) if (WEAPONS[t.id]) holdOf(b, t);
+    this.hands.ready(2);
   }
 
   sourceMeshes(): Mesh[] {
@@ -180,9 +188,6 @@ export function barsOf(t: WeaponTemplate): { l: Bar; r: Bar } {
 }
 
 /** This body's hands on this weapon. */
-/** How far somebody is with what they hold: a throw and the use of an item as a share of the whole, a grenade held ready in seconds. */
-const share = (h: HoldState): number => (h.phase === 'ready' ? h.t : h.t / (h.phase === 'throw' ? 0.42 : h.item === 'plate' ? PLATE.time : (MEDS[h.item as keyof typeof MEDS]?.time ?? 1)));
-
 export function holdOf(b: Body, t: WeaponTemplate): { l: Held; r: Held } {
   let h = b.holds.get(t.id);
   if (!h) {
@@ -208,7 +213,17 @@ export interface RigState {
   alive: boolean;
   mantle: boolean;
   fireKick: number;
-  swapT: number;
+  /** How high the eyes are above the feet, where that is known: on its way from one stance to another, over an edge. */
+  eye?: number;
+  /** What the hands hold on to in the world instead of the weapon, and how long until it may be fired again (s). */
+  grasp?: Grasp | null;
+  equip?: number;
+  /** Getting over an edge: how far through it (0..1), how high that is, where it is and which way it goes on, and whether both hands are needed. */
+  over?: { k: number; top: number; edge: Vec3 | null; to: Vec3; both: boolean; bend: number } | null;
+  /** On a ladder: its lowest rung is that high, so far apart they are, and the middle of the plane they lie in, with the way out of it. */
+  ladder?: { from: number; gap: number; at: Vec3; out: Vec3 } | null;
+  /** On a rope, and which way that goes. */
+  zip?: Vec3 | null;
   /** Grenade or item in the hand (see viewmodel.ts HoldState). */
   hold?: HoldState | null;
   /** 0..1: nothing to shoot at; the weapon is carried low across the body, muzzle to the ground. */
@@ -240,15 +255,27 @@ const SPINE_PITCH = [0.07, 0.1, 0.17, 0.3, 0.36], SPINE_ARCH = [0.12, 0.18, 0.3,
  */
 const BLADE = 0.42, BLADE_PISTOL = 0.2, BEND = [0.08, 0.07, 0.05], CHEEK = { neck: 0.2, head: 0.07, ahead: 0.46, back: -0.36, shoulder: 0.24 };
 
+/** Heights of the eyes in the stances (m), where nobody says how high they are. */
+const EYES = [1.62, 1.1, 0.82, 0.42] as const;
+const smooth = (a: number, b: number, x: number): number => {
+  const k = clamp((x - a) / (b - a), 0, 1);
+  return k * k * (3 - 2 * k);
+};
+/** From a sole to the joint of its foot (m). */
+const ANKLE = 0.1;
+/** How much of looking up or down the shoulders go along with. */
+const SHARE = 0.45;
+
 export class CharacterRig {
   /** Who this is to be (people.ts); until they are there somebody else stands in. */
   person = '';
   gone = false;
-  private holdK = 0;
-  private lastHold: HoldState | null = null;
-  private heldNode: TransformNode;
-  private held: Mesh[] = [];
-  private heldItem = '';
+  private readonly hands: OtherHands;
+  private readonly builds = new WeakMap<Body, Record<'R' | 'L', HandBuild>>();
+  /** Where the feet are to be, where they do not just go along with the movement: world, and how much of it. */
+  private readonly steps = [{ to: Vector3.Zero(), k: 0 }, { to: Vector3.Zero(), k: 0 }];
+  private overK = 0;
+  private hangK = 0;
   readonly root: TransformNode;
   /** Whose body it wears, and what that brings along: nodes that turn the model into the engine's hand, joints, meshes and materials. */
   private b!: Body;
@@ -303,11 +330,15 @@ export class CharacterRig {
   private landKick = 0;
   /** 0 upright .. 1 lying flat (prone), eased */
   private proneW = 0;
+  /** On the front, or on the way down or up. */
+  private lying = false;
   /** last frame's head position relative to the root, in the body frame (x right, z forward) */
   private headOff = new Vector3();
   /** how far the hips are shifted (right, up, ahead of the aim) to keep the head in its place */
   private readonly lean = new Vector3();
   private crawlPhase = 0;
+  /** -1..1: on which elbow it draws itself along just now. */
+  private pull = 0;
   /** melee strike (remote players), counts down from 1 */
   private strikeT = 0;
   private deathT = 0;
@@ -319,7 +350,7 @@ export class CharacterRig {
 
   constructor(private scene: Scene, private factory: CharacterFactory, private tpl: Templates, readonly id: string, body: Body) {
     this.root = new TransformNode('rig_' + id, scene);
-    this.heldNode = new TransformNode(`${id}_held`, scene);
+    this.hands = new OtherHands(factory.hands);
     this.weaponRoot = new TransformNode(`${id}_weapon`, scene);
     this.weaponRoot.rotationQuaternion = Quaternion.Identity();
     this.clock = (hashString(id) % 997) / 40;
@@ -405,6 +436,16 @@ export class CharacterRig {
     this.factory.live.add(m);
     return m;
   }
+
+  /** The weapon it is to have now, by the rules; `left`: how long until that may be fired (s). The old one is put away first. */
+  carry(id: string, paint: Paint | null, left: number): void {
+    const { swap } = this.hands, old = this.weapon?.id ?? '', was = this.wanted;
+    this.wanted = id;
+    if (was !== id && old && left > 0.06 && this.visible && WEAPONS[old] && WEAPONS[id]) {
+      swap.begin(isPistol(old), isPistol(id), left, stowTime(WEAPONS[old]), () => this.setWeapon(id, paint), swap.waiting && old === id);
+    } else if (!swap.waiting) this.setWeapon(id, paint);
+  }
+  private wanted = '';
 
   /** What it carries, and in which camo. */
   setWeapon(id: string, paint: Paint | null = null): void {
@@ -497,7 +538,8 @@ export class CharacterRig {
     if (v === this.visible && shade === this.shade) return;
     this.visible = v;
     this.shade = shade;
-    if (!v) this.heldNode.setEnabled(false);
+    if (v) this.hands.show();
+    else this.hands.hide();
     this.show();
   }
 
@@ -517,7 +559,7 @@ export class CharacterRig {
 
   /** Everything that is drawn of this figure. */
   get parts(): AbstractMesh[] {
-    return [...this.meshes, ...this.weaponParts, ...this.held];
+    return [...this.meshes, ...this.weaponParts, ...this.hands.parts];
   }
   /** The body that throws the shadow. */
   get caster(): Mesh {
@@ -632,23 +674,30 @@ export class CharacterRig {
   }
 
   update(s: RigState, dt: number): void {
-    if (s.hold && s.hold.phase !== 'ready' && share(s.hold) >= 1) s = { ...s, hold: null };
     // the hit flash fades on corpses too (it used to stay lit once the ragdoll took over)
     this.hitFlash = Math.max(0, this.hitFlash - dt * 5);
-    this.strikeT = Math.max(0, this.strikeT - dt / 0.45);
-    if (s.hold) this.lastHold = s.hold;
-    this.holdK = Math.max(0, Math.min(1, this.holdK + (s.hold ? dt / 0.18 : -dt / 0.22)));
+    this.strikeT = Math.max(0, this.strikeT - dt / BLOW_TIME);
     if (this.ragdoll) {
       this.deathT += dt;
       this.followRagdoll();
       return;
     }
-    const speed = Math.hypot(s.vel.x, s.vel.z);
+    // whoever hangs on something goes by their hands
+    const held = s.alive ? (s.over?.to ?? s.zip ?? (s.ladder ? { x: -s.ladder.out.x, y: 0, z: -s.ladder.out.z } : null)) : null;
+    const speed = held ? 0 : Math.hypot(s.vel.x, s.vel.z), eye = s.eye ?? EYES[s.stance] ?? 1.62;
     const prone = s.alive && s.stance === 3;
-    this.proneW += ((prone ? 1 : 0) - this.proneW) * Math.min(1, dt * 7);
+    if (prone) this.lying = true;
+    else if (s.eye === undefined || eye > 1.06 || held || s.stance === 2) this.lying = false;
+    // down on the knees first and then on the front, as high as the eyes are; up again the same way
+    const lie = s.eye === undefined ? (prone ? 1 : 0) : this.lying ? 1 - smooth(0.46, 1.08, eye) : 0;
+    this.proneW += clamp(lie - this.proneW, -dt * 5.5, dt * 5.5);
+    if (s.eye === undefined) this.proneW += (lie - this.proneW) * Math.min(1, dt * 7);
     if (this.proneW < 0.002) this.proneW = 0;
-    this.bladeW += ((s.alive && !prone && s.stance !== 2 && !s.sprinting && this.weapon ? 1 - (s.carry ?? 0) : 0) - this.bladeW) * Math.min(1, dt * 7);
-    const sliding = s.stance === 2 && speed > 1, moving = s.alive && s.onGround && speed > 0.35 && !prone && (s.stance !== 2 || sliding);
+    this.hands.step(s.alive ? (s.hold ?? null) : null, s.alive ? (s.grasp ?? null) : null, s.equip ?? 0, dt, this.color);
+    this.hangK = this.hands.limbs.off > 0 ? Math.max(0, Math.min(1, s.grasp?.hang ?? 0)) : 0;
+    this.overK += clamp((s.over ? 1 : 0) - this.overK, -dt * 6, dt * 12);
+    this.bladeW += ((s.alive && !prone && s.stance !== 2 && !s.sprinting && !held && this.weapon ? 1 - (s.carry ?? 0) : 0) - this.bladeW) * Math.min(1, dt * 7);
+    const sliding = s.stance === 2 && speed > 1, moving = s.alive && s.onGround && speed > 0.35 && !this.lying && (s.stance !== 2 || sliding);
     if (!this.yawInit) {
       this.bodyYaw = s.yaw;
       this.yawInit = true;
@@ -666,21 +715,22 @@ export class CharacterRig {
       // behind a weapon the left foot is in front
       if (!prone) legOffset = this.bladeW * this.bladed;
     }
-    const dy = wrapA(s.yaw + legOffset - this.bodyYaw);
+    const dy = wrapA((held ? Math.atan2(held.x, held.z) : s.yaw + legOffset) - this.bodyYaw);
     // lying down the whole body turns with the aim (there are no legs to step around with)
-    if (s.alive && (moving || prone)) this.bodyYaw += dy * Math.min(1, dt * (moving ? 9 : 5));
+    if (held || (s.alive && (moving || this.lying))) this.bodyYaw += dy * Math.min(1, dt * (held ? 12 : moving ? 9 : 5));
     // somebody who stands turns the back first; from a certain angle on, and after every stop, the feet follow in small steps
     if (moving) this.stepping = true;
-    else if (!s.alive || prone || !s.onGround || s.stance || s.body !== undefined || Math.abs(dy) < 0.03) this.stepping = false;
+    else if (!s.alive || held || this.lying || !s.onGround || s.stance || s.body !== undefined || Math.abs(dy) < 0.03) this.stepping = false;
     else if (Math.abs(dy) > 0.6) this.stepping = true;
-    if (s.alive && !moving && !prone && (this.stepping || s.stance)) this.bodyYaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * (1 + 5 * Math.abs(dy)));
+    if (s.alive && !held && !moving && !this.lying && (this.stepping || s.stance)) this.bodyYaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * (1 + 5 * Math.abs(dy)));
     if (s.body !== undefined) this.bodyYaw = s.body + this.bladeW * this.bladed;
     this.root.rotationQuaternion = null;
     // prone: the body pitches forward about its right axis to lie on its front; the root then slides
     // so the head stays where the prone hitbox has it (just ahead of the player position) and the
     // chest clears the ground
     const pw = this.proneW;
-    this.root.rotation.set(pw * Math.PI * 0.5, this.bodyYaw, 0);
+    // (over something low the body leans on the hand that bears it)
+    this.root.rotation.set(pw * Math.PI * 0.5, this.bodyYaw, s.over && !s.over.both ? 0.3 * Math.sin(Math.min(1, s.over.k) * Math.PI) : 0);
     this.root.position.copyFrom(s.pos);
     if (pw > 0) {
       const fx = Math.sin(this.bodyYaw), fz = Math.cos(this.bodyYaw);
@@ -692,27 +742,31 @@ export class CharacterRig {
 
     // ---- how much of each movement
     const m = this.b.build.moves, tgt: Record<Loop | Still, number> = { idle: 0, ready: 0, cidle: 0, slide: 0, prone: 0, air: 0, walk: 0, jog: 0, run: 0, cwalk: 0 };
-    if (prone) tgt.prone = 1;
-    else if (!s.onGround && !s.mantle) tgt.air = 1;
+    const lean = this.proneW, low = s.eye === undefined ? (s.stance === 1 ? 1 : 0) : clamp((EYES[0] - eye) / (EYES[0] - EYES[1]), 0, 1);
+    if (!s.onGround && !s.mantle && !s.ladder && lean < 0.5) tgt.air = 1;
     else if (s.stance === 2) tgt.slide = 1;
-    else if (s.stance === 1) tgt.cidle = 1 - (tgt.cwalk = clamp((speed - 0.2) / 1, 0, 1));
     else {
+      const up = (1 - low) * (1 - lean), bent = low * (1 - lean), go = clamp((speed - 0.2) / 1, 0, 1);
+      tgt.prone = lean;
+      tgt.cwalk = bent * go;
+      tgt.cidle = bent - tgt.cwalk;
       // from one gait to the next faster one
       const steps = [['idle', 0.3], ['walk', 1.2], ['walk', m.walk.speed], ['jog', m.jog.speed], ['run', m.run.speed]] as const;
       const i = steps.findIndex(([, v]) => speed < v);
-      if (i < 0) tgt.run = 1;
-      else if (i === 0) tgt.idle = 1;
+      if (i < 0) tgt.run = up;
+      else if (i === 0) tgt.idle = up;
       else {
         const [a, va] = steps[i - 1]!, [b, vb] = steps[i]!, k = (speed - va) / (vb - va);
-        tgt[a] += 1 - k;
-        tgt[b] += k;
+        tgt[a] += (1 - k) * up;
+        tgt[b] += k * up;
       }
     }
     if (this.stepping && tgt.idle > 0.9) (tgt.walk = 0.45), (tgt.idle = 0.55);
     // whoever holds a weapon ready does not stand about
     tgt.ready = tgt.idle * this.bladeW;
     tgt.idle -= tgt.ready;
-    const rate = Math.min(1, dt * 10);
+    // (what follows the eyes needs no time of its own)
+    const rate = Math.min(1, dt * (s.eye !== undefined && (this.lying || low > 0) ? 22 : 10));
     let sum = 0;
     for (const k of [...LOOPS, ...STILLS]) sum += this.w[k] += (tgt[k] - this.w[k]) * rate;
     for (const k of [...LOOPS, ...STILLS]) this.w[k] /= Math.max(1e-4, sum);
@@ -731,6 +785,7 @@ export class CharacterRig {
     this.updateArmMatrix();
     if (pw > 0.01 && s.alive) this.crawl(dt, speed);
     if (s.alive) {
+      this.placeFeet(s);
       this.turnSpine(s);
       this.balance(s, dt);
       this.holdWeapon(s);
@@ -765,11 +820,45 @@ export class CharacterRig {
     }
   }
 
+  /**
+   * Where the feet stand that do not walk: on the rungs of a ladder, one after the other as the body gets higher; against the wall somebody
+   * climbs, and then on top of it; beside the hand that bears the body over something low.
+   */
+  private placeFeet(s: RigState): void {
+    const fx = Math.sin(this.bodyYaw), fz = Math.cos(this.bodyYaw), put = (i: 0 | 1, k: number, from: Vec3, right: number, y: number, ahead: number): void => {
+      const t = this.steps[i]!;
+      t.k = k;
+      t.to.set(from.x + fz * right + fx * ahead, y, from.z - fx * right + fz * ahead);
+    };
+    this.steps[0]!.k = this.steps[1]!.k = 0;
+    if (s.ladder) {
+      const { from, gap, at, out } = s.ladder, on = { x: at.x + out.x * 0.15, y: 0, z: at.z + out.z * 0.15 };
+      for (const i of [0, 1] as const) {
+        // each foot has every other rung, and comes along while the other one stands
+        const u = (s.pos.y - from + 0.1) / (2 * gap) - i / 2, n = Math.floor(u), f = smooth(0.52, 1, u - n);
+        put(i, 1, on, i ? 0.1 : -0.1, Math.max(s.pos.y - 0.04, from + (2 * (n + f) + i) * gap) + ANKLE, -Math.sin(f * Math.PI) * 0.07);
+      }
+    } else if (s.over) {
+      const { k, top, edge, both } = s.over, rest = top - s.pos.y, off = 1 - smooth(0.82, 1, k);
+      if (both) for (const i of [0, 1] as const) {
+        const up = smooth(0.42 + i * 0.16, 0.66 + i * 0.16, k), x = i ? 0.11 : -0.11, e = edge ?? { x: s.pos.x + fx * 0.4, y: top, z: s.pos.z + fz * 0.4 };
+        // the one foot high against the wall, the other one stretched, and then the other way round
+        const wall = s.pos.y + 0.14 + (i ? 0.26 * smooth(0.2, 0.5, k) : 0.34 * smooth(0, 0.25, k)), wide = Math.max(0, (e.x - s.pos.x) * fx + (e.z - s.pos.z) * fz);
+        const side = (e.x - s.pos.x) * fz - (e.z - s.pos.z) * fx;
+        put(i, off, s.pos, x + side * 0 , wall + (Math.max(top, s.pos.y) + ANKLE - wall) * up + Math.sin(up * Math.PI) * 0.12, Math.min(0.12, wide - 0.2) * (1 - up) + Math.max(0.1, Math.min(wide + 0.16, 0.5)) * up);
+      } else for (const i of [0, 1] as const) {
+        const a = smooth(0.08 + i * 0.06, 0.34 + i * 0.06, k) * (1 - smooth(0.66 + i * 0.08, 0.96, k));
+        put(i, a, s.pos, 0.3 + i * 0.14, s.pos.y + Math.max(0, rest) * 0.5 + 0.34 + i * 0.05, 0.1 - i * 0.08);
+      }
+    }
+  }
+
   /** Prone crawl: thighs and calves paddle in turn while the body moves. */
   private crawl(dt: number, speed: number): void {
     const B = this.b.bone;
     if (speed > 0.15) this.crawlPhase += dt * (1.2 + speed * 1.6);
     const k = Math.min(1, speed / 0.6) * this.proneW;
+    this.pull = Math.sin(this.crawlPhase * Math.PI * 2) * k;
     if (k < 0.01) return;
     const rightA = this.toArmDir(new Vector3(Math.cos(this.bodyYaw), 0, -Math.sin(this.bodyYaw)));
     const sw = Math.sin(this.crawlPhase * Math.PI * 2);
@@ -783,7 +872,9 @@ export class CharacterRig {
       const c = B[nm.replace('thigh', 'calf')];
       if (c !== undefined) this.rotateWorld(c, Quaternion.RotationAxis(rightA, 0.6 * lift * k));
     }
-    if (B.pelvis !== undefined) this.rotateWorld(B.pelvis, Quaternion.RotationAxis(this.toArmDir(new Vector3(Math.sin(this.bodyYaw), 0, Math.cos(this.bodyYaw))), 0.06 * sw * k));
+    if (B.pelvis !== undefined) this.rotateWorld(B.pelvis, Quaternion.RotationAxis(this.toArmDir(new Vector3(Math.sin(this.bodyYaw), 0, Math.cos(this.bodyYaw))), 0.09 * sw * k));
+    // the shoulders roll the other way, over the elbow that bears them
+    this.rotateWorld(B.spine_03!, Quaternion.RotationAxis(this.toArmDir(new Vector3(Math.sin(this.bodyYaw), 0, Math.cos(this.bodyYaw))), -0.14 * sw * k));
   }
 
   /**
@@ -795,27 +886,32 @@ export class CharacterRig {
     // the middle of the head lies a hand's breadth behind the eyes
     const ahead = new Vector3(0, 0, 0.08).applyRotationQuaternion(W[B.Head!]!.multiply(Quaternion.Inverse(still.W[B.Head!]!)));
     const mid = Vector3.TransformCoordinates(Vector3.Center(WP[B.eye_l!]!, WP[B.eye_r!]!).subtract(ahead), this.armWorld);
-    const low = w.cidle + w.cwalk, tall = low * CROUCH_HEIGHT + w.slide * SLIDE_HEIGHT + (1 - low - w.slide) * STAND_HEIGHT;
+    const low = w.cidle + w.cwalk, tall = s.eye !== undefined && w.slide < 0.5 && this.proneW === 0 ? s.eye + STAND_HEIGHT - EYES[0] : low * CROUCH_HEIGHT + w.slide * SLIDE_HEIGHT + (1 - low - w.slide) * STAND_HEIGHT;
     const off = s.pos.add(new Vector3(0, tall - 0.17, 0)).subtract(mid), sin = Math.sin(s.yaw), cos = Math.cos(s.yaw);
     // small differences are life, not leaning
     const x = off.x * cos - off.z * sin, z = off.x * sin + off.z * cos, far = Math.hypot(x, z), k = far > 0.02 ? Math.min(far - 0.02, 0.26) / far : 0;
     const feet = legs.map((l) => ({ ...l, at: WP[l.foot]!.clone(), turn: W[l.foot]!.clone(), knee: WP[l.calf]!.subtract(WP[l.thigh]!) }));
     let y = Math.sign(off.y) * Math.max(0, Math.abs(off.y) - 0.05);
+    const stands = this.steps.map((t) => (t.k > 0 ? t : null));
+    feet.forEach((l, i) => {
+      const t = stands[i];
+      if (t) Vector3.LerpToRef(l.at, this.toArm(t.to), t.k, l.at);
+    });
     const over = Vector3.TransformNormal(new Vector3(off.x * k, 0, off.z * k), this.armInv);
     for (const l of feet) {
       const d = WP[l.thigh]!.subtract(l.at), flat = Math.hypot(over.x + d.x, over.z + d.z);
       y = Math.min(y, Math.sqrt(Math.max(0, ((l.a + l.b) * 0.995) ** 2 - Math.min(flat, l.a + l.b) ** 2)) - d.y);
     }
-    Vector3.LerpToRef(this.lean, new Vector3(x * k, Math.max(-0.12, y), z * k).scaleInPlace(up), Math.min(1, dt * 5), this.lean);
+    Vector3.LerpToRef(this.lean, new Vector3(x * k, Math.max(s.over ? -0.4 : -0.12, y), z * k).scaleInPlace(up), Math.min(1, dt * (s.over || s.ladder ? 14 : 5)), this.lean);
     const { x: r, y: h, z: f } = this.lean, dip = 0.11 * this.landKick * up;
-    if (Math.abs(r) + Math.abs(h) + Math.abs(f) + dip < 1e-4) return;
+    if (Math.abs(r) + Math.abs(h) + Math.abs(f) + dip < 1e-4 && !stands[0] && !stands[1]) return;
     const shift = Vector3.TransformNormal(new Vector3(r * cos + f * sin, h - dip, f * cos - r * sin), this.armInv), pel = B.pelvis!;
     this.P[pel]!.addInPlace(shift.applyRotationQuaternion(Quaternion.Inverse(W[this.b.parent[pel]!]!)));
     this.fk(pel);
     const front = this.toArmDir(this.root.getDirection(Vector3.Forward()));
-    for (const l of feet) {
-      // in the air the legs come along
-      const H = WP[l.thigh]!.clone(), to = l.at.add(shift.scale(w.air)).subtractInPlace(H), d = clamp(to.length(), 0.2, (l.a + l.b) * 0.998), dir = to.normalize();
+    for (const [i, l] of feet.entries()) {
+      // in the air the legs come along, unless they have found a hold
+      const H = WP[l.thigh]!.clone(), to = l.at.add(shift.scale(w.air * (1 - (stands[i]?.k ?? 0)))).subtractInPlace(H), d = clamp(to.length(), 0.2, (l.a + l.b) * 0.998), dir = to.normalize();
       const cosA = (l.a * l.a + d * d - l.b * l.b) / (2 * l.a * d), out = l.knee.add(front.scale(0.02));
       const bend = out.subtractInPlace(dir.scale(Vector3.Dot(out, dir))).normalize();
       const K = dir.scale(l.a * cosA).addInPlace(bend.scaleInPlace(l.a * Math.sqrt(Math.max(0, 1 - cosA * cosA))));
@@ -828,7 +924,9 @@ export class CharacterRig {
   /** Back, neck and head turn to what is aimed at. */
   private turnSpine(s: RigState): void {
     const { bone: B } = this.b;
-    let aim = this.toArmDir(new Vector3(Math.sin(s.yaw) * Math.cos(s.pitch), -Math.sin(s.pitch), Math.cos(s.yaw) * Math.cos(s.pitch)));
+    // (no further round than a back can turn while the hands hold the body)
+    const most = 3.2 - 2.1 * this.hangK, yaw = this.bodyYaw + clamp(wrapA(s.yaw - this.bodyYaw), -most, most);
+    let aim = this.toArmDir(new Vector3(Math.sin(yaw) * Math.cos(s.pitch), -Math.sin(s.pitch), Math.cos(yaw) * Math.cos(s.pitch)));
     // the body's front, also when the root lies tilted forward (prone)
     const body = this.toArmDir(this.root.getDirection(Vector3.Forward()));
     const pw = this.proneW;
@@ -877,6 +975,30 @@ export class CharacterRig {
       this.rotateWorld(B.Head!, Quaternion.RotationAxis(aim, CHEEK.head * s.ads).multiply(Quaternion.RotationAxis(low, CHEEK.back * bow * s.ads * (1 - pw))));
       this.rotateWorld(B.clavicle_r!, Quaternion.RotationAxis(flat, -CHEEK.shoulder * s.ads * (1 - pw)));
     }
+    const turn = (n: string, axis: Vector3, a: number): void => this.rotateWorld(B[n]!, Quaternion.RotationAxis(axis, a));
+    // whoever is busy with their hands looks at them
+    const looks = this.hands.busy * bow;
+    if (looks > 0.01) {
+      turn('spine_03', low, 0.1 * looks);
+      turn('neck_01', low, 0.2 * looks);
+      turn('Head', low, 0.24 * looks);
+    }
+    // over an edge the body folds
+    const fold = s.over?.bend ?? 0;
+    if (fold > 0.01) {
+      for (const n of ['spine_01', 'spine_02', 'spine_03']) turn(n, low, 0.2 * fold);
+      turn('neck_01', low, -0.18 * fold);
+      turn('Head', low, -0.2 * fold);
+    }
+    // a blow comes out of the whole back, only the eyes stay on whoever gets it
+    const blow = this.strikeT > 0 ? blowAt(1 - this.strikeT, !long) : null;
+    if (blow) {
+      const up = this.toArmDir(Vector3.Up()), a = -0.3 * blow.way * blow.k;
+      for (const n of ['spine_01', 'spine_02', 'spine_03']) turn(n, up, a);
+      turn('neck_01', up, -1.2 * a);
+      turn('Head', up, -1.8 * a);
+      turn('spine_02', low, 0.12 * Math.max(0, blow.way) * blow.k);
+    }
     // hit reaction: a short jolt back through the chest
     if (this.hitFlash > 0.01 && B.spine_03 !== undefined) {
       this.rotateWorld(B.spine_03, Quaternion.RotationAxis(low, -0.22 * this.hitFlash));
@@ -889,11 +1011,13 @@ export class CharacterRig {
     const { bone: B, hands: f } = this.b, t = this.weapon;
     if (!t) return;
     const long = WEAPONS[t.id]?.class !== 'PISTOL';
-    let wPitch = s.pitch;
-    let wYaw = s.yaw;
+    // hanging on something, it is the body the weapon goes with, and not the eyes
+    const H = this.hands, yaw = s.yaw + wrapA(this.bodyYaw - s.yaw) * this.hangK, pitch = s.pitch * (1 - this.hangK);
+    let wPitch = pitch;
+    let wYaw = yaw;
     let wRoll = 0;
-    const fwd = new Vector3(Math.sin(s.yaw) * Math.cos(s.pitch), -Math.sin(s.pitch), Math.cos(s.yaw) * Math.cos(s.pitch));
-    const right = new Vector3(Math.cos(s.yaw), 0, -Math.sin(s.yaw));
+    const fwd = new Vector3(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+    const right = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
     const up = Vector3.Cross(fwd, right); // Babylon is left-handed: forward x right = up
     const head = this.boneWorld('Head');
     const shR = this.boneWorld('upperarm_r');
@@ -908,7 +1032,7 @@ export class CharacterRig {
     const gripPt = t.points.grip_R ?? Vector3.Zero();
     const sightToGrip = gripPt.subtract(sightPt);
     const adsRot = new Matrix();
-    Quaternion.RotationYawPitchRoll(s.yaw, s.pitch, 0).toRotationMatrix(adsRot);
+    Quaternion.RotationYawPitchRoll(yaw, pitch, 0).toRotationMatrix(adsRot);
     const adsA = eye.add(fwd.scale(long ? 0.16 : 0.4)).add(Vector3.TransformNormal(sightToGrip, adsRot));
     if (long) adsA.addInPlace(fwd.scale(Math.max(0, stock - Vector3.Dot(adsA.subtract(shR), fwd))));
     const anchor = Vector3.Lerp(hip, adsA, s.ads);
@@ -921,10 +1045,13 @@ export class CharacterRig {
       wYaw -= (pistol ? 0.12 : 1.04) * k;
       wRoll += (pistol ? 0 : 0.22) * k;
     }
-    if (s.sprinting) {
-      wPitch += 0.65;
-      wYaw -= 0.55;
-      anchor.addInPlace(up.scale(-0.08));
+    if (this.sprintW > 0.005) {
+      // across the body, and it swings with the shoulders
+      const k = this.sprintW, sw = Math.sin(this.phase * 2 * Math.PI) * k;
+      wPitch += 0.65 * k;
+      wYaw -= (0.55 + 0.07 * sw) * k;
+      wRoll += 0.09 * sw;
+      anchor.addInPlace(up.scale(-0.08 * k)).addInPlace(right.scale(0.022 * sw));
     }
     // loading: the weapon is canted to the left hand as its owner sees it (reloads.ts)
     const M = s.load ? movementOf(WEAPONS[t.id]!, s.load.way) : null, mt = M ? s.load!.r * M.len : 0;
@@ -935,26 +1062,22 @@ export class CharacterRig {
       wRoll += g.at(mt, 6) * 0.85;
       anchor.addInPlace(right.scale(g.at(mt, 1))).addInPlace(up.scale(g.at(mt, 2) * 0.6)).addInPlace(fwd.scale(g.at(mt, 3)));
     }
-    if (s.swapT > 0) {
-      wPitch += s.swapT * 1.2;
-      anchor.addInPlace(up.scale(-0.25 * s.swapT));
-    }
-    if (this.strikeT > 0) {
-      // rifle-butt thrust: wind back, then drive the weapon forward and up
-      const ph = 1 - this.strikeT;
-      const k = ph < 0.25 ? -0.4 * Math.sin((ph / 0.25) * Math.PI * 0.5) : Math.sin(((ph - 0.25) / 0.75) * Math.PI);
-      anchor.addInPlace(fwd.scale(0.3 * k)).addInPlace(up.scale(0.08 * Math.max(0, k)));
-      wPitch -= 0.45 * Math.max(0, k);
-      wRoll += 0.5 * Math.max(0, k);
-      if (B.spine_03 !== undefined) this.rotateWorld(B.spine_03, Quaternion.RotationAxis(this.toArmDir(up), -0.3 * k));
-    }
-    // item in the right hand: the left keeps the weapon low across the body
-    const hk = this.holdK * this.holdK * (3 - 2 * this.holdK);
-    if (hk > 0) {
-      wPitch += 0.75 * hk;
-      wYaw -= 0.85 * hk;
-      wRoll += 0.25 * hk;
-      anchor.addInPlace(up.scale(-0.12 * hk)).addInPlace(right.scale(-0.06 * hk));
+    // along the ground it goes with the elbows
+    if (this.proneW > 0.01) anchor.addInPlace(right.scale(0.045 * this.pull)).addInPlace(fwd.scale(0.05 * Math.abs(this.pull)));
+    // what the hands do besides: told from a pair of eyes that belongs to these shoulders
+    H.see(Vector3.Center(this.boneWorld('upperarm_l'), shR), yaw, pitch * SHARE);
+    const G = H.gun;
+    anchor.addInPlace(new Vector3(G[0]!, G[1]!, G[2]!).applyRotationQuaternion(H.turn));
+    wPitch += G[3]!;
+    wYaw += G[4]!;
+    wRoll += G[5]!;
+    const blow = this.strikeT > 0 ? blowAt(1 - this.strikeT, !long) : null;
+    if (blow) {
+      const { k, hand, turn } = blow;
+      Vector3.LerpToRef(anchor, H.out(hand[0], hand[1], hand[2]), k, anchor);
+      wPitch += (pitch * SHARE + turn[0] - wPitch) * k;
+      wYaw += (yaw + turn[1] - wYaw) * k;
+      wRoll += (turn[2] - wRoll) * k;
     }
     anchor.addInPlace(fwd.scale(-0.05 * s.fireKick));
     const wq = Quaternion.RotationYawPitchRoll(wYaw, wPitch - 0.08 * s.fireKick, wRoll);
@@ -989,22 +1112,6 @@ export class CharacterRig {
     const upA = this.toArmDir(up), rightA = this.toArmDir(right), steep = clamp(Math.sin(s.pitch), 0, 1) * (1 - (s.carry ?? 0));
     const elbowR = upA.scale(-1 + 2.2 * steep * s.ads).addInPlace(rightA.scale(0.9)).addInPlace(this.toArmDir(fwd).scale(-1.5 * steep)), elbowL = upA.scale(-1).addInPlace(rightA.scale(-0.7));
     const held = holdOf(this.b, t), onR = this.toArm(this.weaponRoot.position).addInPlace(held.r.at.applyRotationQuaternion(wFrame)), turnR = wFrame.multiply(held.r.turn);
-    let fingersR = held.r.fingers;
-    if (hk > 0.02 && this.lastHold) {
-      const at = this.holdHand(this.lastHold, shR, fwd, up, right, head);
-      const hf = frame(this.toArmDir(at.f), this.toArmDir(at.u), new Quaternion());
-      const turn = Quaternion.Slerp(turnR, hf.multiply(f.grip), hk);
-      this.solveArm('r', Vector3.Lerp(onR, this.toArm(at.p), hk), elbowR, turn);
-      // from the grip into a fist round the item
-      fingersR = fingersR.map(([i, q]) => [i, Quaternion.Slerp(q, f.fist.get(i)!, hk)]);
-      // the bone ends at the wrist; the palm is a hand's length further on
-      const wrist = this.boneWorld('hand_r');
-      const palm = wrist.add(wrist.subtract(this.boneWorld('lowerarm_r')).normalize().scaleInPlace(0.085));
-      this.showHeld(this.lastHold, palm, at.f, at.u, hk);
-    } else {
-      this.showHeld(null);
-      this.solveArm('r', onR, elbowR, turnR);
-    }
     // the other hand lies on the weapon the way it fits this very one (grip.ts); reloading it goes to the magazine and back
     const away = gripL.subtract(Vector3.TransformCoordinates(t.points.grip_L ?? gR.add(new Vector3(0, 0, 0.25)), wm));
     const onL = this.toArm(this.weaponRoot.position.add(away)).addInPlace(held.l.at.applyRotationQuaternion(wFrame));
@@ -1014,63 +1121,39 @@ export class CharacterRig {
       const most = Math.sqrt(Math.max(0, arm * arm - (off.lengthSquared() - along * along)));
       if (along > most) onL.addInPlace(barrel.scale(most - along));
     }
-    this.solveArm('l', onL, elbowL, wFrame.multiply(held.l.turn));
-    for (const [i, q] of [...fingersR, ...held.l.fingers]) this.L[i]!.copyFrom(q);
-    this.fk(Math.min(B.hand_l ?? 0, B.hand_r ?? 0));
-  }
-
-  /** Where the right hand is with an item, and how the item points. */
-  private holdHand(h: HoldState, sh: Vector3, fwd: Vector3, up: Vector3, right: Vector3, head: Vector3): { p: Vector3; f: Vector3; u: Vector3 } {
-    const sm = (a: number, b: number, x: number) => {
-      const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
-      return k * k * (3 - 2 * k);
-    };
-    const pt = (r: number, u: number, f: number) => sh.add(right.scale(r)).addInPlace(up.scale(u)).addInPlace(fwd.scale(f));
-    const t = share(h);
-    if (h.phase === 'ready') {
-      // pin at the chest, then the arm goes back over the shoulder
-      const b = sm(0.14, 0.4, t);
-      return { p: Vector3.Lerp(pt(-0.14, -0.14, 0.3), pt(0.2, 0.2, -0.2), b), f: Vector3.Lerp(fwd, up.add(fwd.scale(0.4)), b).normalize(), u: Vector3.Lerp(up, fwd.scale(-1), b * 0.8).normalize() };
-    }
-    if (h.phase === 'throw') {
-      const k = sm(0, 0.45, t), d = sm(0.45, 1, t);
-      const p = Vector3.Lerp(pt(0.2, 0.2, -0.2), pt(0.02, 0.26, 0.5), k);
-      p.addInPlace(up.scale(Math.sin(k * Math.PI) * 0.12));
-      return { p: Vector3.Lerp(p, pt(-0.14, -0.35, 0.3), d), f: Vector3.Lerp(up, fwd, k).normalize(), u: Vector3.Lerp(fwd.scale(-1), up, k).normalize() };
-    }
-    if (h.item === 'drink' || h.item === 'pills') {
-      const k = sm(0.2, 0.42, t) * (1 - sm(0.86, 1, t));
-      const mouth = head.add(fwd.scale(0.17)).addInPlace(up.scale(0.02)).addInPlace(right.scale(0.03));
-      return { p: Vector3.Lerp(pt(-0.1, -0.24, 0.32), mouth, k), f: fwd, u: Vector3.Lerp(up, fwd.scale(-1), k * 0.6).normalize() };
-    }
-    const w = Math.sin(h.t * 15) * 0.03;
-    return { p: pt(-0.16 + w, -0.26 + Math.cos(h.t * 15) * 0.02, 0.28), f: fwd, u: up };
-  }
-
-  private showHeld(h: HoldState | null, p?: Vector3, f?: Vector3, u?: Vector3, k = 1): void {
-    const gone = !h || (h.phase === 'throw' && share(h) > 0.3) || k < 0.35;
-    if (gone || !h || !p || !f || !u) {
-      if (this.held.length) this.heldNode.setEnabled(false);
-      return;
-    }
-    if (this.heldItem !== h.item) {
-      for (const m of this.held) m.dispose();
-      this.heldItem = h.item;
-      this.held = (this.tpl.props.get(GEAR_MODEL[h.item]) ?? []).map((b) => {
-        const c = b.mesh.clone('held', this.heldNode, true) as Mesh;
-        c.position.setAll(0);
-        c.isPickable = false;
-        c.doNotSyncBoundingInfo = false;
-        return c;
+    const turnL = wFrame.multiply(held.l.turn);
+    for (const [i, q] of [...held.r.fingers, ...held.l.fingers]) this.L[i]!.copyFrom(q);
+    if (!H.works) {
+      this.solveArm('r', onR, elbowR, turnR);
+      this.solveArm('l', onL, elbowL, turnL);
+    } else {
+      const own = this.handBuilds, of = (side: 'R' | 'L', at: Vector3, turn: Quaternion): void => {
+        const b = own[side], f = turn.multiply(Quaternion.Inverse(b.turn)), to = (v: Vector3): Vector3 => Vector3.TransformNormal(v.applyRotationQuaternion(f), this.armWorld).normalize();
+        H.hold(side, t.id, Vector3.TransformCoordinates(at, this.armWorld), to(Vector3.Forward()), to(Vector3.Up()));
+      };
+      of('R', onR, turnR);
+      of('L', onL, turnL);
+      H.place((side, pose, follow) => {
+        const m = side === 'L' ? -1 : 1, k = side === 'L' ? 'l' : 'r', b = own[side], turned = (v: Vector3): Vector3 => ((v.x *= m), this.toArmDir(v.applyRotationQuaternion(H.turn)));
+        const at = this.toArm(H.out(m * pose.p.x, pose.p.y, pose.p.z)), rot = frame(turned(Vector3.Forward().applyRotationQuaternion(pose.q)), turned(Vector3.Up().applyRotationQuaternion(pose.q)), new Quaternion()).multiply(b.turn);
+        // the elbow: as with the weapon, and the more a hand does something else the more where that wants it
+        const S = this.WP[B[`upperarm_${k}`]!]!, line = at.subtract(S).normalize(), square = (v: Vector3): Vector3 => v.subtractInPlace(line.scale(Vector3.Dot(v, line))).normalize();
+        const wish = square(at.subtract(turned(pose.f.clone()).scale(this.b.hands.arm.b)).subtractInPlace(S)), pole = Vector3.Lerp(square((side === 'R' ? elbowR : elbowL).clone()), wish, follow * H.off[side]);
+        this.solveArm(k, at, pole, rot);
+        for (const { bone, of: n, axis, rest } of [...b.bends, ...b.thumb]) Quaternion.SlerpToRef(this.L[bone]!, rest.multiply(Quaternion.RotationAxis(axis, pose.a[n]!)), H.off[side], this.L[bone]!);
+        const fore = Vector3.TransformNormal(this.WP[B[`hand_${k}`]!]!.subtract(this.WP[B[`lowerarm_${k}`]!]!), this.armWorld).normalize().applyRotationQuaternion(Quaternion.Inverse(H.turn));
+        fore.x *= m;
+        return fore;
       });
     }
-    this.heldNode.setEnabled(true);
-    for (const m of this.held) m.setEnabled(true);
-    // the item stands up out of the fist; big items are carried by the handle, so they hang from it
-    const big = h.item === 'medkit' || h.item === 'firstaid' || h.item === 'plate';
-    this.heldNode.position.copyFrom(p.add(u.scale(big ? -0.12 : 0.01)).add(f.scale(0.02)));
-    const x = Vector3.Cross(u, f).normalize();
-    this.heldNode.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(x, Vector3.Cross(f, x).normalize(), f);
+    this.fk(Math.min(B.hand_l ?? 0, B.hand_r ?? 0));
+    H.wrap(this.boneWorld('hand_l'), this.boneWorld('lowerarm_l'), this.color);
+  }
+
+  private get handBuilds(): Record<'R' | 'L', HandBuild> {
+    let b = this.builds.get(this.b);
+    if (!b) this.builds.set(this.b, (b = { R: handBuild(this.b, 'R'), L: handBuild(this.b, 'L') }));
+    return b;
   }
 
   /** Two-bone IK (armature space): upper arm and forearm reach `target`, the elbow goes towards `pole`, the hand takes `handRot`. */
@@ -1109,8 +1192,7 @@ export class CharacterRig {
   /** Converts the character into a Havok ragdoll. impulse in world units. */
   startRagdoll(impulse: Vector3, hitJoint: JointName, vel: Vector3): void {
     if (this.ragdoll || !this.scene.getPhysicsEngine()) return;
-    this.heldNode.setEnabled(false);
-    this.holdK = 0;
+    this.hands.clear();
     const B = this.b.bone;
     this.updateArmMatrix();
     const segs: { bone: string; tip: string | null; w: number; d: number; mass: number; parent: string | null; sphere?: number }[] = [
@@ -1246,6 +1328,8 @@ export class CharacterRig {
     this.deathW = 0;
     this.landKick = 0;
     this.lean.setAll(0);
+    this.hands.clear();
+    this.strikeT = this.overK = this.hangK = 0;
     this.yawInit = false;
     this.show();
   }
@@ -1271,8 +1355,7 @@ export class CharacterRig {
       m.dispose();
     }
     for (const p of this.weaponParts) p.dispose();
-    for (const m of this.held) m.dispose();
-    this.heldNode.dispose();
+    this.hands.dispose();
     this.magNode?.dispose();
     this.weaponRoot.dispose();
     for (const m of this.mats) m.dispose(false, false);

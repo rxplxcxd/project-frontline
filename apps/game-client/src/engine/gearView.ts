@@ -64,6 +64,9 @@ const euler = (r: Three, q: Quaternion): Quaternion => Quaternion.RotationYawPit
 const mirrored = (q: Quaternion): Quaternion => q.set(q.x, -q.y, -q.z, q.w);
 
 /** Gives a mesh corners of its own that can be moved. */
+/** What a bandage is wound with, on one's own arm (band.ts) or on somebody else's (otherHands.ts). */
+export type Winding = Pick<Bands, 'front' | 'lay' | 'topOf' | 'end'> & { follow(at: Vector3, by: Quaternion): void };
+
 function softened(mesh: Mesh): Soft {
   const pos = Float32Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)!), nor = Float32Array.from(mesh.getVerticesData(VertexBuffer.NormalKind)!), now = pos.slice(), nowN = nor.slice();
   mesh.makeGeometryUnique();
@@ -136,10 +139,10 @@ export class GearView {
   private grips: Grips = {};
   private sway = new Vector3();
   private swing = Quaternion.Identity();
-  private bands: Bands | null = null;
+  private bands: Winding | null = null;
   private spun = 0;
 
-  constructor(scene: Scene, parent: TransformNode, items: ReadonlyMap<string, ItemTemplate>, draw: (p: BakedPart, parent: TransformNode) => Mesh) {
+  constructor(scene: Scene, parent: TransformNode, items: ReadonlyMap<string, ItemTemplate>, draw: (p: BakedPart, parent: TransformNode) => Mesh, bends = true) {
     for (const m of allMoves()) for (const [name, w] of Object.entries(m.things)) {
       const key = this.keyOf(name, w), it = items.get(w.of);
       if (this.things.has(key) || !it) continue;
@@ -156,7 +159,7 @@ export class GearView {
         for (const p of meshes) {
           const mesh = draw(p, n);
           mesh.ignoreNonUniformScaling = true;
-          if (w.bend) soft.push(softened(mesh));
+          if (w.bend && bends) soft.push(softened(mesh));
         }
         parts.set(part, n);
       }
@@ -170,7 +173,7 @@ export class GearView {
   }
 
   /** The bandages of whoever's arms these are. */
-  wear(bands: Bands | null): void {
+  wear(bands: Winding | null): void {
     this.bands = bands;
   }
 
@@ -318,7 +321,7 @@ export class GearView {
       this.hollow(side, out);
       if (side === 'L' && joints) {
         this.forearm(joints);
-        this.bands?.follow();
+        this.bands?.follow(this.arm.p, this.arm.q);
       }
     }
   }
@@ -352,7 +355,7 @@ export class GearView {
     if (w.bend && seen && this.bands) {
       const along = -(w.path.stops.find((x) => x.at === 'skin')?.p?.[2] ?? 0);
       this.bands.topOf(along, this.arm.p, this.arm.q);
-      for (const o of s.soft) press(o, this.bands, along, w.bend.at(t), w.size?.z?.at(t) ?? 1, out);
+      for (const o of s.soft) press(o, this.bands as Bands, along, w.bend.at(t), w.size?.z?.at(t) ?? 1, out);
     }
     for (const [part, n] of s.parts) {
       const turn = w.turns?.[part], a = (turn?.on.at(t) ?? 0) / 2, on = !this.gone.has(`${name}.${part}`) && t < (w.without?.[part] ?? Infinity);

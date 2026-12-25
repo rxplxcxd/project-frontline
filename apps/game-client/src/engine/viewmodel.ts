@@ -20,6 +20,7 @@ import { assemble, type Mounted } from './assemble';
 import { partsOf, type BakedPart, type Templates, type WeaponTemplate } from './assets';
 import { Bands, clothOf } from './band';
 import { copyMaterial } from './copyMaterial';
+import { blowAt, type Carry } from './blow';
 import { GearView, type HoldState, type Side } from './gearView';
 import { Arm } from './hands/arm';
 import { HandPose, LEAST, pointAt, type Bones, type Grip, type Joints } from './hands/bones';
@@ -81,6 +82,7 @@ export interface ViewState {
 }
 
 export type { HoldState } from './gearView';
+export { BLOW_LANDS, BLOW_TIME } from './blow';
 /** What falls: a magazine, a shell, a thing of metal, one of plastic or cloth. */
 export type Fallen = 'mag' | 'shell' | 'metal' | 'plastic';
 
@@ -91,11 +93,6 @@ const smooth = (a: number, b: number, x: number): number => {
 };
 
 /** Where a weapon is carried: the firing hand (m, from the eye) and how the weapon lies in it (rad). */
-interface Carry {
-  hand: [number, number, number];
-  /** pitch, yaw, roll */
-  turn: [number, number, number];
-}
 /** Ready at the hip, and on the run. What is long and heavy hangs lower and closer, what is short is held out before the face. */
 interface Carries {
   hip: Carry;
@@ -115,16 +112,6 @@ const CARRY: Record<WeaponClass, Carries> = {
   LMG: { hip: { hand: [0.15, -0.225, 0.31], turn: [-0.02, -0.03, -0.05] }, run: { hand: [0.12, -0.25, 0.31], turn: [0.3, -0.8, 0.38] } },
   SNIPER: { hip: { hand: [0.155, -0.222, 0.27], turn: [-0.024, -0.04, -0.045] }, run: { hand: [0.12, -0.24, 0.32], turn: [0.3, -0.78, 0.4] } },
 };
-
-/**
- * A blow with the weapon: drawn back, where it hits, and where it ends (as shares of the time: BLOW). A long one is swung round before the
- * chest so that its butt goes across from the right; a pistol comes down from above the shoulder.
- */
-const STRIKE: readonly [Carry, Carry, Carry] = [{ hand: [0.21, -0.15, 0.2], turn: [-0.35, -0.8, 0.12] }, { hand: [-0.03, -0.08, 0.43], turn: [-0.04, -1.92, -0.25] }, { hand: [-0.15, -0.095, 0.38], turn: [0.08, -2.25, -0.3] }];
-const WHIP: readonly [Carry, Carry, Carry] = [{ hand: [0.17, -0.05, 0.27], turn: [-1.05, -0.2, 0.15] }, { hand: [-0.01, -0.08, 0.47], turn: [0.22, -0.7, -0.6] }, { hand: [-0.09, -0.15, 0.42], turn: [0.5, -0.95, -0.7] }];
-const BLOW = [0.1, 0.26, 0.45] as const;
-/** How long a blow takes, and when it lands (s). */
-export const BLOW_TIME = 0.45, BLOW_LANDS = BLOW[1] * BLOW_TIME;
 
 /** Where the arms hang (m, from the eye), and which way the elbows fall. Both as right ones: the left arm is reckoned in a mirror. */
 const SHOULDER = { R: new Vector3(0.175, -0.215, -0.03), L: new Vector3(0.165, -0.205, 0.03) };
@@ -640,22 +627,20 @@ export class Viewmodel {
       roll += G[5]!;
     }
     // a blow: the weapon is swung round and its butt goes across in front
-    const blow = Math.min(1, s.meleeT ?? 0);
-    this.blow = blow > 0 ? smooth(0, 0.12, blow) * (1 - smooth(0.52, 0.9, blow)) : 0;
-    if (this.blow > 0) {
+    const blow = blowAt(Math.min(1, s.meleeT ?? 0), d.class === 'PISTOL');
+    this.blow = blow?.k ?? 0;
+    if (blow) {
       // how it would lie without: there a hand stays that has let go
       Quaternion.RotationYawPitchRollToRef(yaw, pitch, roll, this.restQ);
       this.gripR.rotateByQuaternionToRef(this.restQ, this.held);
       this.restP.set(hx - this.held.x + pos.x, hy - this.held.y + pos.y, hz - this.held.z + pos.z);
-      const k = this.blow, [w, hit, end] = d.class === 'PISTOL' ? WHIP : STRIKE;
-      const on = blow < BLOW[0] ? 0 : blow < BLOW[1] ? ((blow - BLOW[0]) / (BLOW[1] - BLOW[0])) ** 1.6 : 1, past = 1 - (1 - Math.max(0, Math.min(1, (blow - BLOW[1]) / (BLOW[2] - BLOW[1])))) ** 2;
-      const way = (a: number, b: number, c: number): number => lerp(lerp(a, b, on), c, past);
-      hx = lerp(hx, way(w.hand[0], hit.hand[0], end.hand[0]), k);
-      hy = lerp(hy, way(w.hand[1], hit.hand[1], end.hand[1]), k);
-      hz = lerp(hz, way(w.hand[2], hit.hand[2], end.hand[2]), k);
-      pitch = lerp(pitch, way(w.turn[0], hit.turn[0], end.turn[0]), k);
-      yaw = lerp(yaw, way(w.turn[1], hit.turn[1], end.turn[1]), k);
-      roll = lerp(roll, way(w.turn[2], hit.turn[2], end.turn[2]), k);
+      const { k, hand, turn } = blow;
+      hx = lerp(hx, hand[0], k);
+      hy = lerp(hy, hand[1], k);
+      hz = lerp(hz, hand[2], k);
+      pitch = lerp(pitch, turn[0], k);
+      yaw = lerp(yaw, turn[1], k);
+      roll = lerp(roll, turn[2], k);
     }
     // the hand is where it is; the weapon lies in it however it is turned
     Quaternion.RotationYawPitchRollToRef(yaw, pitch, roll, this.gun.rotationQuaternion!);

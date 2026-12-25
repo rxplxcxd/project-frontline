@@ -154,7 +154,6 @@ export class Ready {
       alive: true,
       mantle: false,
       fireKick: 0,
-      swapT: 0,
       carry: this.carry,
       // the eyes find whoever is looking before the head does; over the sights they look where the weapon points
       look: away > 0.1 || this.ads > 0.4 ? undefined : eye,

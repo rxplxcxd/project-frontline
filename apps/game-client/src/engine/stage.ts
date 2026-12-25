@@ -132,6 +132,7 @@ export class Stage {
   hands(who: string): Promise<void> {
     if (this.own?.who === who) return this.own.there;
     const mine = { who, there: this.wardrobe.want(who).then((w) => {
+      this.factory.hands.grips ??= w.grips;
       if (this.own === mine) this.viewmodel.wear(w, this.wardrobe.skeleton!);
     }) };
     this.own = mine;

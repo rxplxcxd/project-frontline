@@ -85,7 +85,7 @@ async function shot(s: Shot): Promise<void> {
     }
     rigs.forEach((r, i) => {
       const p = at.add(new Vector3(f.z, 0, -f.x).scale((i - 1) * 1.15));
-      r.update({ pos: new Vector3(p.x, at.y - 0.04, p.z), yaw: cam.rotation.y + ((s.ry ?? 150) * Math.PI) / 180 + i * 0.6, pitch: 0, vel: Vector3.Zero(), onGround: true, stance: 0, sprinting: false, ads: 0, alive: true, mantle: false, fireKick: 0, swapT: 0, hold }, STEP);
+      r.update({ pos: new Vector3(p.x, at.y - 0.04, p.z), yaw: cam.rotation.y + ((s.ry ?? 150) * Math.PI) / 180 + i * 0.6, pitch: 0, vel: Vector3.Zero(), onGround: true, stance: 0, sprinting: false, ads: 0, alive: true, mantle: false, fireKick: 0, hold }, STEP);
       r.setTint(stage.sampleLight(p.add(new Vector3(0, 1.2, 0))));
     });
     stage.effects.update(STEP);

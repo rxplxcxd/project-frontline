@@ -178,7 +178,6 @@ export class ResultScene {
         alive: true,
         mantle: false,
         fireKick: 0,
-        swapT: 0,
         carry: 1,
       };
       r.update(st, dt);

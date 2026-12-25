@@ -57,6 +57,7 @@ import { InHand } from './inHand';
 import type { Buttons, Input } from './input';
 import { AimController, aimPolicy, StanceController, type AdsSpeed, type AimOut } from './controls';
 import { LOOKING } from '../engine/inspect';
+import { Figure } from './figures';
 import { Grasps, handle } from './grasp';
 import type { Ahead, Session } from './session';
 import { CameraMotion, strideFor, type MotionInput } from './cameraMotion';
@@ -128,6 +129,7 @@ export class Game {
   private slot = 0;
   private seq = 0;
   private rigs = new Map<string, CharacterRig>();
+  private readonly figures = new Map<string, Figure>();
   private perspective: 'fpp' | 'tpp';
   /** How the own weapon is being loaded in this picture (signs.ts). */
   private loading: ViewState['load'] = null;
@@ -175,7 +177,6 @@ export class Game {
   private trauma = 0;
   private shakeT = 0;
   /** What the others hold instead of the weapon (from events), and what is in one's own hands (from the rules). */
-  private holds = new Map<string, { item: GearId; phase: HoldState['phase']; at: number; dur: number }>();
   private readonly inHand = new InHand();
   private readonly bodySounds = new BodySounds((key, vol, rate) => audio.own(key, vol, rate));
   private readonly grasps: Grasps;
@@ -801,6 +802,7 @@ export class Game {
       case 'spawn': {
         const rig = this.rigs.get(ev.id);
         rig?.reset();
+        this.figures.get(ev.id)?.reset();
         if (ev.id === myId && me) {
           this.yaw = me.yaw;
           this.pitch = 0;
@@ -958,7 +960,6 @@ export class Game {
     switch (ev.t) {
       case 'pull':
         if (ev.id === myId) break;
-        this.holds.set(ev.id, { item: ev.k, phase: 'ready', at: s.time, dur: 0 });
         near(ev.id, 'pin', 0.7);
         break;
       case 'throw': {
@@ -967,7 +968,6 @@ export class Game {
         fx.throw(ev.pid, ev.k, ev.id, ev.o, ev.v, ev.fuse, own && this.perspective === 'fpp' ? this.stage.viewmodel.gear.release : undefined);
         if (own) this.buzz(12);
         else {
-          this.holds.set(ev.id, { item: ev.k, phase: 'throw', at: s.time, dur: 0.42 });
           near(ev.id, 'throw', 0.7, 2, 28);
           // team mates call their grenades
           if (p && me && s.mode.teams && p.team === me.team && ev.k === 'frag') this.radioLine(p, 'Frag out!', 0.35);
@@ -993,12 +993,10 @@ export class Game {
       case 'use': {
         // (one hears one's own hands with every single thing they do: vm.onCue)
         if (ev.id === myId) break;
-        this.holds.set(ev.id, { item: ev.item, phase: 'use', at: s.time, dur: ev.dur });
         near(ev.id, `use_${ev.item === 'firstaid' || ev.item === 'medkit' ? 'kit' : ev.item}`, 0.5);
         break;
       }
       case 'used':
-        this.holds.delete(ev.id);
         if (ev.id === myId) {
           audio.play2d(ev.item === 'plate' ? 'ui_confirm' : 'heal_done', 0.4, 1, 'ui');
           this.hud.useDone(ev.item === 'plate');
@@ -1006,7 +1004,6 @@ export class Game {
         }
         break;
       case 'cancel':
-        this.holds.delete(ev.id);
         break;
       case 'drop':
         audio.play3d('pouch', ev.d.pos, { vol: 0.4, ref: 1.5, maxDist: 16 });
@@ -1020,19 +1017,6 @@ export class Game {
       default:
         break;
     }
-  }
-
-  /** What a player has in their hands instead of the weapon. */
-  private holdOf(p: PlayerState): HoldState | null {
-    if (p.id === this.session.localId) return this.inOwnHands;
-    const h = this.holds.get(p.id);
-    if (!h) return null;
-    const t = this.session.time - h.at;
-    if (!p.alive || (h.phase !== 'ready' && t > h.dur) || (h.phase === 'ready' && t > 0.3 && !p.gear.ready)) {
-      this.holds.delete(p.id);
-      return null;
-    }
-    return { item: h.item, phase: h.phase, t };
   }
 
   /** The blow with the weapon: it is heard and felt when it lands, not when the button goes down. */
@@ -1074,6 +1058,7 @@ export class Game {
       if (!rig) {
         rig = this.stage.factory.figure(p.id, personOf(p.faction, p.look));
         this.rigs.set(p.id, rig);
+        this.figures.set(p.id, new Figure(rig, s.world));
       }
       const local = p.id === s.localId;
       const showSelf = (!local || this.perspective === 'tpp' || !p.alive) && s.isVisible(p.id);
@@ -1083,29 +1068,12 @@ export class Game {
       const w = p.weapons[p.current]!, load = this.signs.load(p, w, local ? s.own.time : s.time);
       if (local) this.loading = load;
       if (!shade) continue;
-      rig.setWeapon(w.id, local ? this.stage.camo(this.profile.camos[w.id]) : null);
-      const pos = s.renderPos(p.id, this.tmp);
-      const vpos = new Vector3(pos.x, pos.y, pos.z);
-      rig.update(
-        {
-          pos: vpos,
-          yaw: local ? this.yaw : p.yaw,
-          pitch: local ? this.pitch : p.pitch,
-          vel: new Vector3(p.move.vel.x, p.move.vel.y, p.move.vel.z),
-          onGround: p.move.onGround,
-          stance: p.move.stance,
-          sprinting: p.move.sprinting,
-          ads: p.adsT,
-          load,
-          bare: w.lack === Lack.Mag,
-          alive: p.alive,
-          mantle: !!p.move.mantle,
-          fireKick: Math.max(0, w.nextFire - s.time) > 0 ? 1 : 0,
-          swapT: Math.max(0, Math.min(1, (p.equipEnd - s.time) / Math.max(0.1, w.def.equipTime))),
-          hold: this.holdOf(p),
-        },
-        dt,
-      );
+      const now = local ? s.own.time : s.time, pos = s.renderPos(p.id, this.tmp);
+      rig.carry(w.id, local ? this.stage.camo(this.profile.camos[w.id]) : null, p.equipEnd - now);
+      this.figures.get(p.id)!.update(p, {
+        pos, yaw: local ? this.yaw : p.yaw, pitch: local ? this.pitch : p.pitch, now, step: s.time, dt, load, bare: w.lack === Lack.Mag, eye: local ? s.own.eye : undefined, jumps: !local && s.kind === 'online',
+        hold: local ? this.inOwnHands : undefined,
+      });
       rig.setTint(this.stage.sampleLight(new Vector3(pos.x, pos.y + 1.2, pos.z)));
       if (!showSelf) continue;
       contact.add(rig, this.stage.world, eye);
@@ -1116,6 +1084,7 @@ export class Game {
       if (seen.has(id)) continue;
       rig.dispose();
       this.rigs.delete(id);
+      this.figures.delete(id);
       this.signs.forget(id);
     }
   }
@@ -1579,6 +1548,7 @@ export class Game {
     this.stage.wreck.fx.onSound = this.stage.wreck.fires.onBurn = null;
     for (const r of this.rigs.values()) r.dispose();
     this.rigs.clear();
+    this.figures.clear();
     this.stage.contact?.clear();
     this.hud.el.remove();
     this.death.dispose();

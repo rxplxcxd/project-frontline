@@ -1,4 +1,4 @@
-import { mantleAt, RAISE, Stance, ZIP_HANG, type CollisionWorld, type MantleState, type PlayerState, type Vec3 } from '@frontline/game-core';
+import { mantleAt, RAISE, Stance, ZIP_HANG, type CollisionWorld, type MantleState, type Volume, type PlayerState, type Vec3 } from '@frontline/game-core';
 import { REACH, SHOULDERS, type Grasp, type HandOn, type Place } from '../engine/limbs';
 import { BEND } from './cameraMotion';
 
@@ -109,6 +109,9 @@ export class Grasps {
     this.lay = false;
   }
 
+  /** Where the edge is one gets over. */
+  edge: Vec3 | null = null;
+
   /** The middle of the bar one hangs on, in the picture just made. */
   bar: Vec3 = { x: 0, y: 0, z: 0 };
 
@@ -214,6 +217,7 @@ export class Grasps {
       }
     }
     const right = { x: to.z, y: 0, z: -to.x }, mid = add(from, hit ? { x: hit.point.x - from.x, y: 0, z: hit.point.z - from.z } : to, hit ? 1 : ahead);
+    this.edge = { x: mid.x, y: m.topY, z: mid.z };
     // the hands lie before the shoulders, as far as there is an edge
     const c = (m.fromX - mid.x) * right.x + (m.fromZ - mid.z) * right.z, out: Partial<Record<Side, Deed>> = {};
     for (const s of SIDES) {
@@ -259,10 +263,9 @@ export class Grasps {
 
   /** From rung to rung: one hand after the other, always the one that has fallen behind. */
   private climb(p: PlayerState, eye: Vec3): void {
-    const m = p.move, lad = this.world.volumeAt('ladder', m.pos.x, m.pos.y, m.pos.z, 0.34, 0.2), n = lad?.normal;
-    if (!lad || !n) return;
-    const to = { x: -n.x, y: 0, z: -n.z }, right = { x: to.z, y: 0, z: -to.x }, down = m.vel.y < -0.1, soon = m.vel.y * RUNG;
-    const wall = { x: n.x > 0 ? lad.min.x : n.x < 0 ? lad.max.x : (lad.min.x + lad.max.x) / 2, z: n.z > 0 ? lad.min.z : n.z < 0 ? lad.max.z : (lad.min.z + lad.max.z) / 2 };
+    const m = p.move, l = ladderAt(this.world, m.pos);
+    if (!l) return;
+    const { volume: lad, out: n, at: plane } = l, to = { x: -n.x, y: 0, z: -n.z }, right = { x: to.z, y: 0, z: -to.x }, down = m.vel.y < -0.1, soon = m.vel.y * RUNG;
     const count = Math.floor((lad.max.y - 0.05 - lad.min.y + 0.01) / RUNGS), y = (i: number): number => lad.min.y + i * RUNGS;
     const near = (h: number, round: (v: number) => number): number => Math.max(1, Math.min(count, round((h - lad.min.y) / RUNGS)));
     const { R, L } = this.limbs;
@@ -275,7 +278,7 @@ export class Grasps {
       // never both on the same one
       if (Math.abs(y(i) - their) < 0.01) i = Math.max(1, Math.min(count, i + (down ? 1 : -1)));
       if (l.holds && l.at && Math.abs(l.at.p.y - y(i)) < 0.01) continue;
-      l.go({ p: { x: wall.x + n.x * OFF_WALL + right.x * APART * (s === 'R' ? 1 : -1), y: y(i), z: wall.z + n.z * OFF_WALL + right.z * APART * (s === 'R' ? 1 : -1) }, up: UP, to, as: 'rung' }, RUNG);
+      l.go({ p: { x: plane.x + right.x * APART * (s === 'R' ? 1 : -1), y: y(i), z: plane.z + right.z * APART * (s === 'R' ? 1 : -1) }, up: UP, to, as: 'rung' }, RUNG);
     }
   }
 
@@ -290,6 +293,14 @@ export class Grasps {
       this.limbs.R.let();
     } else Object.assign(l.at.p, at);
   }
+}
+
+/** The ladder somebody at `pos` is on: its lowest rung, how far they are apart, the middle of the plane they lie in and which way is out of it. */
+export function ladderAt(world: CollisionWorld, pos: Vec3): { volume: Volume; from: number; gap: number; at: Vec3; out: Vec3 } | null {
+  const v = world.volumeAt('ladder', pos.x, pos.y, pos.z, 0.34, 0.2), n = v?.normal;
+  if (!v || !n) return null;
+  const wall = { x: n.x > 0 ? v.min.x : n.x < 0 ? v.max.x : (v.min.x + v.max.x) / 2, z: n.z > 0 ? v.min.z : n.z < 0 ? v.max.z : (v.min.z + v.max.z) / 2 };
+  return { volume: v, from: v.min.y, gap: RUNGS, at: { x: wall.x + n.x * OFF_WALL, y: v.min.y, z: wall.z + n.z * OFF_WALL }, out: n };
 }
 
 /** The trolley under a rope: so far below it is the crossbar, so far ahead of the eyes of who rides, and so far to each side one holds it (m). */
