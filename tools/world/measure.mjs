@@ -6,6 +6,7 @@
  *
  *   node tools/world/measure.mjs [--shard k/n]     writes content/assets/measure.json (or a part file)
  *   node tools/world/measure.mjs --merge n         joins the part files
+ *   node tools/world/measure.mjs --only id,id      measures these alone and puts them among the others
  *
  * Coordinates are the game's: x is mirrored against the file, because Babylon's glTF loader turns
  * right-handed files into its left-handed space that way. Front is +z.
@@ -151,7 +152,8 @@ function surfaces(t, dims) {
 }
 
 const [k, n] = opt('shard', '0/1').split('/').map(Number);
-const ids = JSON.parse(readFileSync(join(ROOT, 'content/assets/plan.json'), 'utf8')).assets.map((a) => a.id).filter((id) => existsSync(join(ROOT, `apps/game-client/public/assets/lib/${id}.glb`))).filter((_, i) => i % n === k);
+const only = opt('only', null)?.split(',');
+const ids = JSON.parse(readFileSync(join(ROOT, 'content/assets/plan.json'), 'utf8')).assets.map((a) => a.id).filter((id) => existsSync(join(ROOT, `apps/game-client/public/assets/lib/${id}.glb`))).filter((id) => !only || only.includes(id)).filter((_, i) => i % n === k);
 const res = {};
 for (const id of ids) {
   const st = JSON.parse(readFileSync(join(CACHE, 'stage', `${id}.json`), 'utf8'));
@@ -164,5 +166,6 @@ for (const id of ids) {
     return { d: v.dims.map((x) => Math.round(x * 1000) / 1000), c: v.colliders.map(([ax, ay, az, bx, by, bz]) => [-bx, ay, az, -ax, by, bz].map((x) => r2(x) + 0)), ...(s ? { s: s.map(([ax, az, bx, bz, y, c]) => [r2(-bx) + 0, az, r2(-ax) + 0, bz, y, c]) } : {}) };
   });
 }
-writeFileSync(n > 1 ? part(k) : OUT, line(res));
+const all = only ? Object.fromEntries(Object.entries({ ...JSON.parse(readFileSync(OUT, 'utf8')), ...res }).sort(([a], [b]) => (a < b ? -1 : 1))) : res;
+writeFileSync(n > 1 ? part(k) : OUT, line(all));
 console.log(`shard ${k}/${n}: ${ids.length} models`);

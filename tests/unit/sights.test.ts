@@ -3,6 +3,7 @@ import { ATTACHMENTS, WEAPONS, applyAttachments, type Loadout } from '../../pack
 import { loadParts, WEAPON_FILES, type Templates } from '../../apps/game-client/src/engine/assets';
 import { Color3, Vector3, VertexBuffer, type Mesh, type Scene } from '../../apps/game-client/src/engine/babylon';
 import { flashFor, type MuzzleDevice } from '../../apps/game-client/src/engine/muzzleFx';
+import { Wardrobe } from '../../apps/game-client/src/engine/hands/wear';
 import { halfHeight, IRONS, opticPart, SIGHTS } from '../../apps/game-client/src/engine/sightLine';
 import { Viewmodel, type ViewState } from '../../apps/game-client/src/engine/viewmodel';
 import { headlessScene, PUBLIC } from './headless';
@@ -33,6 +34,9 @@ beforeAll(async () => {
   ({ scene, resize } = h);
   tpl = await loadParts(scene, PUBLIC, WEAPON_FILES);
   vm = new Viewmodel(scene, h.camera, tpl);
+  // the thickest hands there are
+  const wardrobe = new Wardrobe(scene, PUBLIC, true);
+  vm.wear(await wardrobe.want('mis_1'), wardrobe.skeleton!);
 }, 60000);
 
 const STILL: Omit<ViewState, 'tan'> = {
@@ -64,7 +68,8 @@ function look(tx: number, ty: number, w: number, h: number): Picture {
   const v = new Vector3();
   for (const mesh of list) {
     const id = mesh.name === 'sightClear' ? WINDOW : (names.push(mesh.name), names.length - 1);
-    const m = mesh.computeWorldMatrix(true), p = mesh.getVerticesData(VertexBuffer.PositionKind)!, ix = mesh.getIndices()!, n = p.length / 3, e = new Float32Array(n * 3);
+    mesh.skeleton?.prepare(true);
+    const m = mesh.computeWorldMatrix(true), p = mesh.skeleton ? mesh.getPositionData(true, false)! : mesh.getVerticesData(VertexBuffer.PositionKind)!, ix = mesh.getIndices()!, n = p.length / 3, e = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
       Vector3.TransformCoordinatesFromFloatsToRef(p[i * 3]!, p[i * 3 + 1]!, p[i * 3 + 2]!, m, v);
       e.set([v.x, v.y, v.z], i * 3);

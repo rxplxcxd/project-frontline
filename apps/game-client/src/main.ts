@@ -381,8 +381,8 @@ function wait(mapId: string, before: StepId[] = [], after: StepId[] = [], cancel
   return l;
 }
 
-/** The map a match is played on, ready to be seen from `at`. */
-async function deploy(mapId: string, operation: OperationDef | undefined, at: { x: number; y: number; z: number }, l: Loading): Promise<void> {
+/** The map a match is played on, ready to be seen from `at` by `me` (people.ts). */
+async function deploy(mapId: string, operation: OperationDef | undefined, at: { x: number; y: number; z: number }, l: Loading, me: string): Promise<void> {
   const same = stage.stands(mapId);
   still = true;
   // their light would ask for other shaders than the match does
@@ -395,7 +395,7 @@ async function deploy(mapId: string, operation: OperationDef | undefined, at: { 
     stage.camo(profile.camos[w]);
     stage.fine.want(w);
   }
-  await stage.prepare(mapId, weatherFor(operation, mapId), at, l, (operation?.factions ?? Object.keys(FACTIONS).slice(0, 2)).flatMap(crewOf));
+  await stage.prepare(mapId, weatherFor(operation, mapId), at, l, (operation?.factions ?? Object.keys(FACTIONS).slice(0, 2)).flatMap(crewOf), me);
   diary.timed(mapId + (same ? '+' : ''), l.took);
 }
 
@@ -429,7 +429,8 @@ async function local(r: PlayRequest): Promise<Session> {
     look: Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0,
   });
   try {
-    await deploy(mapId, sc.operation, s.players.get(s.localId)!.move.pos, l);
+    const me = s.players.get(s.localId)!;
+    await deploy(mapId, sc.operation, me.move.pos, l, personOf(me.faction, me.look));
     await l.step('paths');
     await l.until(paths);
     // a card that only flashes up is worse than none
@@ -449,6 +450,7 @@ async function join(r: PlayRequest, url: string): Promise<Session> {
   const l = wait(mapId, ['connect'], ['join']);
   await l.step('connect');
   const { NetSession } = await l.until(import('./net/netSession'));
+  const look = Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0;
   const s = await l.until(NetSession.connect(url, {
     mode: r.mode,
     name: profile.name,
@@ -457,15 +459,15 @@ async function join(r: PlayRequest, url: string): Promise<Session> {
     loadouts: profile.loadouts,
     kit: profile.kit,
     difficulty: r.difficulty,
-    look: Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0,
+    look,
     map: mapId,
-  }, async (map, operation, team) => {
+  }, async (map, operation, team, faction) => {
     // the server decides where it is played
     briefing(map, getOperation(operation));
     await l.step('plan');
     await l.until(fetchMap(map));
     const { spawns } = getMap(map), mine = spawns.filter((x) => x.team === team), near = mine.length ? mine : spawns.slice(0, 1), mean = (k: 'x' | 'y' | 'z') => near.reduce((n, x) => n + x.pos[k], 0) / near.length;
-    await deploy(map, getOperation(operation), { x: mean('x'), y: mean('y'), z: mean('z') }, l);
+    await deploy(map, getOperation(operation), { x: mean('x'), y: mean('y'), z: mean('z') }, l, personOf(faction, look));
     await l.step('join');
   }, l.signal));
   s.onLine = (up) => toast(up ? 'Connection restored' : 'Connection interrupted. Reconnecting…');

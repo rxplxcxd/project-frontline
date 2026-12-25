@@ -108,7 +108,8 @@ for (const a of plan) {
     path: `apps/game-client/public/assets/lib/${a.id}.glb`,
     bytes: buf.length,
     sha256: sha(buf),
-    loadTest: pv ? (!pv.ok ? `failed: ${pv.error}` : Date.parse(pv.at) < statSync(file).mtimeMs ? 'stale' : 'ok') : prev?.loadTest ?? 'not run',
+    // the same file as at the last test stays tested, whatever date a fresh checkout gave it
+    loadTest: prev?.loadTest === 'ok' && prev.sha256 === sha(buf) ? 'ok' : pv ? (!pv.ok ? `failed: ${pv.error}` : Date.parse(pv.at) < statSync(file).mtimeMs ? 'stale' : 'ok') : prev?.loadTest ?? 'not run',
     usedIn: usage.get(a.id) ?? {},
   });
   e.status = Object.keys(e.usedIn).length ? 'integrated' : 'accepted';
@@ -202,7 +203,8 @@ ${NOTE}
 ${Object.entries(LICENSE).map(([k, l]) => `| ${l.name} | ${count(assets, (e) => e.license === k)} | yes | yes | yes | ${l.attribution ? 'required, shown in Settings → Credits' : 'not required, given anyway in this file'} |`).join('\n')}
 
 Every licence was read from the source's own API at download time; the downloader refuses anything
-else (non-commercial, no-derivatives, share-alike, editorial, unclear). Nothing was bought.
+else (non-commercial, no-derivatives, share-alike, editorial, unclear) and models whose author has
+marked them "NoAI". Nothing was bought.
 Changes made to every model: scale and axes corrected, geometry cleaned and reduced, textures
 resized and re-encoded, a lighter mesh for distance added.
 ${Object.entries(srcs).map(([s, l]) => `

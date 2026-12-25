@@ -18866,6 +18866,98 @@
    "reason": "fetched for the menu hall; the painted steel and concrete chosen there fit better"
   },
   {
+   "id": "sketchfab:145bf7391dab43f28914215f8adf6e32",
+   "source": "sketchfab",
+   "title": "Hand",
+   "author": "Diana Liu",
+   "url": "https://sketchfab.com/3d-models/hand-145bf7391dab43f28914215f8adf6e32",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Hand\" by Diana Liu (https://sketchfab.com/3d-models/hand-145bf7391dab43f28914215f8adf6e32), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 57662196,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 57662196,
+     "sha256": "343c259ae781422ab9d38c85676f28b3986bd912d2e5f0813ecdf1444599e547"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 57662196,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 57662196,
+     "sha256": "343c259ae781422ab9d38c85676f28b3986bd912d2e5f0813ecdf1444599e547"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 2063573,
+    "trianglesMedian": 2063573,
+    "trianglesMax": 2063573,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "integrated",
+   "reason": "scan the hands, gloves and sleeves of the first-person view are made from (blender/hands/SOURCE.md)",
+   "usedIn": [
+    "apps/game-client/public/assets/hands/"
+   ]
+  },
+  {
+   "id": "sketchfab:2388cabdbfec4c93aba0ccabd60029b1",
+   "source": "sketchfab",
+   "title": "Man with leather jacket, jeans and salomon",
+   "author": "Metazeon",
+   "url": "https://sketchfab.com/3d-models/man-with-leather-jacket-jeans-and-salomon-2388cabdbfec4c93aba0ccabd60029b1",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Man with leather jacket, jeans and salomon\" by Metazeon (https://sketchfab.com/3d-models/man-with-leather-jacket-jeans-and-salomon-2388cabdbfec4c93aba0ccabd60029b1), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 30334492,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 30334492,
+     "sha256": "b828fb25d632a4dc2a7d19d8ccfe10a73ec153680aba398ac602a1e6e6132b0d"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 30334492,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 30334492,
+     "sha256": "b828fb25d632a4dc2a7d19d8ccfe10a73ec153680aba398ac602a1e6e6132b0d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 901827,
+    "trianglesMedian": 901827,
+    "trianglesMax": 901827,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "integrated",
+   "reason": "scan the hands, gloves and sleeves of the first-person view are made from (blender/hands/SOURCE.md)",
+   "usedIn": [
+    "apps/game-client/public/assets/hands/"
+   ]
+  },
+  {
    "id": "sketchfab:419ed247481e447095305cd99e8f4a63",
    "source": "sketchfab",
    "title": "Survival Game Prop/Asset Pack",
@@ -18920,6 +19012,144 @@
     }
    ],
    "reason": "CC BY 4.0 survival prop pack; 25 objects, 19k tris; to be split into loot props for Meridian Island (Milestone D)"
+  },
+  {
+   "id": "sketchfab:730e9269cdb647f1898b2b87190d6b4e",
+   "source": "sketchfab",
+   "title": "REAL Army Jacket",
+   "author": "csheffield",
+   "url": "https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"REAL Army Jacket\" by csheffield (https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 26618528,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 26618528,
+     "sha256": "e9a1c84ec9ccfed6ba88d1d09e5a86ae0b352ef838ac7ca2ded276180690b8c7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 26618528,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 26618528,
+     "sha256": "e9a1c84ec9ccfed6ba88d1d09e5a86ae0b352ef838ac7ca2ded276180690b8c7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 755264,
+    "trianglesMedian": 755264,
+    "trianglesMax": 755264,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "integrated",
+   "reason": "scan the hands, gloves and sleeves of the first-person view are made from (blender/hands/SOURCE.md)",
+   "usedIn": [
+    "apps/game-client/public/assets/hands/"
+   ]
+  },
+  {
+   "id": "sketchfab:76c7f128c3fd427ca939c3050ae95e26",
+   "source": "sketchfab",
+   "title": "Arm",
+   "author": "Just8",
+   "url": "https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Arm\" by Just8 (https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 4601320,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4601320,
+     "sha256": "f3ad1037bd13de07542289d486ae45493007d4aa59e147daed3eade6a05cf00a"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 4601320,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4601320,
+     "sha256": "f3ad1037bd13de07542289d486ae45493007d4aa59e147daed3eade6a05cf00a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 87808,
+    "trianglesMedian": 87808,
+    "trianglesMax": 87808,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "integrated",
+   "reason": "scan the hands, gloves and sleeves of the first-person view are made from (blender/hands/SOURCE.md)",
+   "usedIn": [
+    "apps/game-client/public/assets/hands/"
+   ]
+  },
+  {
+   "id": "sketchfab:e47dd2b1c075455e85962ccc8330170e",
+   "source": "sketchfab",
+   "title": "Leather driving gloves - 3D Scan",
+   "author": "Eve Bat Studios",
+   "url": "https://sketchfab.com/3d-models/leather-driving-gloves-3d-scan-e47dd2b1c075455e85962ccc8330170e",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Leather driving gloves - 3D Scan\" by Eve Bat Studios (https://sketchfab.com/3d-models/leather-driving-gloves-3d-scan-e47dd2b1c075455e85962ccc8330170e), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-25",
+   "downloadBytes": 30246672,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 30246672,
+     "sha256": "66cb8d817604fc31b059f586f71fc55cc96ddf93bb91cdde61da63d3fb1f6464"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 30246672,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 30246672,
+     "sha256": "66cb8d817604fc31b059f586f71fc55cc96ddf93bb91cdde61da63d3fb1f6464"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 897082,
+    "trianglesMedian": 897082,
+    "trianglesMax": 897082,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "integrated",
+   "reason": "scan the hands, gloves and sleeves of the first-person view are made from (blender/hands/SOURCE.md)",
+   "usedIn": [
+    "apps/game-client/public/assets/hands/"
+   ]
   },
   {
    "id": "url:kenney-interface-sounds",
@@ -21775,5 +22005,5 @@
    "reason": "CC0 (Readme). Downloaded and checked; the bindings screen uses text key labels for now. Brand logo and PlayStation-shape images are not to be used."
   }
  ],
- "updated": "2026-12-24"
+ "updated": "2026-12-25"
 }

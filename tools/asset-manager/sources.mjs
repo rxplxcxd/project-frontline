@@ -64,18 +64,20 @@ const ambientcg = {
   },
 };
 
-/** Sketchfab: only downloadable models with CC0 or CC BY. Download needs the owner's token, which
- *  the environment injects as a network secret; it is never read or stored here. */
+/** Sketchfab: only downloadable models with CC0 or CC BY, and none its author has marked "NoAI" (an AI looks at everything that goes
+ *  through this tool). Download needs the owner's token, which the environment injects as a network secret; it is never read or stored here. */
+export const noAI = (m) => (m.tags ?? []).some((t) => /^no-?ai$/i.test(t.slug ?? t.name ?? t));
 const sketchfab = {
   async search(q, { limit = 20, license = 'cc0,by' } = {}) {
     const lic = license.split(',').map((l) => `&license=${l}`).join('');
     const d = await json(`https://api.sketchfab.com/v3/search?type=models&downloadable=true&q=${encodeURIComponent(q)}${lic}&count=${Math.min(24, limit)}&sort_by=-likeCount`);
-    return d.results.map((m) => ({ id: `sketchfab:${m.uid}`, title: m.name, author: m.user?.displayName ?? m.user?.username, kind: 'model', url: m.viewerUrl, license: m.license?.label, faces: m.faceCount, tags: (m.tags ?? []).map((t) => t.name).slice(0, 8) }));
+    return d.results.filter((m) => !noAI(m)).map((m) => ({ id: `sketchfab:${m.uid}`, title: m.name, author: m.user?.displayName ?? m.user?.username, kind: 'model', url: m.viewerUrl, license: m.license?.label, faces: m.faceCount, tags: (m.tags ?? []).map((t) => t.name).slice(0, 8) }));
   },
   async fetch(uid, dir) {
     const m = await json(`https://api.sketchfab.com/v3/models/${uid}`);
     const lic = m.license?.slug ?? m.license?.label ?? '';
     if (!/cc0|by$|by-4|cc-by$|attribution$/i.test(lic) || /nc|nd|sa/i.test(lic)) throw new Error(`license "${lic}" is not CC0/CC BY – not downloading`);
+    if (noAI(m)) throw new Error('its author has marked it "NoAI" – not downloading');
     const dl = await json(`https://api.sketchfab.com/v3/models/${uid}/download`);
     const g = dl.glb ?? dl.gltf;
     if (!g) throw new Error('no glb/gltf download offered');

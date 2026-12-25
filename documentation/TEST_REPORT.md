@@ -1,4 +1,4 @@
-# Test Report — 2026-12-24 (earlier runs from 2026-12-18 below)
+# Test Report — 2026-12-25 (earlier runs from 2026-12-18 below)
 
 Environment: Linux container, 4 vCPU, 15 GB RAM, **no GPU**; Node 22.23, npm 10.9;
 Chromium (Playwright 1.63) with SwiftShader software WebGL2. All results below come from
@@ -17,6 +17,42 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
+
+## Run of 2026-12-25 (0.15.0: hands)
+All of it on the build that was published. Nothing had to be put right after it.
+
+**Hands and arms, by calculation** (part of `npm test`, `tests/unit/hands.test.ts`): the real models on the real joints, without a browser.
+
+| Check | Result |
+|---|---|
+| All 27 people have hands, forearms and sleeves, and every kind of hand has a grip for every weapon and every thing one carries | ✅ |
+| Six weapons, right and left hand, strong and slim, bare and in gloves: the fingers lie on the weapon and not in it | ✅ |
+| The left hand has the magazine for as long as it is out, five weapons | ✅ |
+| Nine things to throw, eat, drink, wind and wear: the fingers closed round them | ✅ |
+| Wrists while holding, aiming, aiming up, sprinting, standing before a wall, taking the weapon up and reloading, six weapons | ✅ never bent more than 62° where one can see it (before: up to 111° at the left hand while aiming) |
+
+**The weapon in the hand, measured in the running game** (`npm run test:handling`), the whole acceptance test of 0.13.0 and 0.14.0 again,
+because the weapon now hangs in real arms.
+
+| Check | Result |
+|---|---|
+| Eight weapons and sights, all movements, at 30, 60, 120 pictures a second and an uneven pace: every shot against the picture the player saw | ✅ at most 0.026° off at 30, 0.006° at 60, 0.002° at 120 pictures a second; ≤ 0.029° while sliding, jumping and landing |
+| The eye on the line of the sights | ✅ exactly, with every weapon and in every state of the body |
+| Mouse, controller and fingers; a half turn at any speed | ✅ the view follows at once and stops when the hand stops; the weapon trails 4 to 11 cm and rests again after half a second |
+| On the screen itself, desktop and phone: distance between the mark one aims with and the hit | ✅ 0.0 to 0.2 pixels |
+| Together | ✅ 94 / 94 |
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 418 / 418 in 34 files, 25 / 25 |
+| touch, controls, tracers, camera, online | ✅ 52 / 52, 16 / 16, 7 / 7, 19 / 19, 14 / 14 |
+| smoke, results, brand, loading, island | ✅ 28 / 28, 91 / 91, 12 / 12, 30 / 30, 20 / 20 |
+| pictures, weaponfx, audio, viewport | ✅ 29 / 29, 7 / 7, 11 / 11, 7 / 7 |
+| menu | ✅ 140 / 140 |
+| Swapped models on the maps: placements before and after, by place | ✅ 26 pieces on the island and 1 on Blackwater instead of the six that may no longer be used, 19 better wrecks; nothing else moved |
+| Weapons, bare hands and gear one after the other in a running match, as a phone (`tools/look/stalls.mjs`, Dead Freight) | ✅ nothing had to be built in the middle of the match |
+
+Not measured: a real iPhone, a real controller (both imitated), frame rates on real graphics hardware.
 
 ## Run of 2026-12-24, sixth (0.14.0: out of breath, under fire, in the cold)
 The whole run on the build before the last. It found two faults, a list of rewards that took too long on a slow machine and two breaths

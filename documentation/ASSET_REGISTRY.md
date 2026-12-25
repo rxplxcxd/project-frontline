@@ -6,7 +6,7 @@ Machine-readable: `content/assets/ASSET_REGISTRY.json` (one line per asset). It 
 model library in `apps/game-client/public/assets/lib/`; our own models, textures and sounds are in
 `content/asset-manifest.json`.
 
-**1614 models are accepted, 1609 of them are used in the game** (goal: 1,500).
+**1608 models are accepted, 1603 of them are used in the game** (goal: 1,500).
 Accepted means: licence checked, downloaded, repaired, optimised, loaded in the game's own loader and
 looked at on a contact sheet. Used means: a map or mode places it. Levels of detail, texture sizes,
 set variants and repeated placements are not counted; one source model is one asset.
@@ -17,14 +17,14 @@ set variants and repeated placements are not counted; one source model is one as
 | Furniture and interior | 279 | 279 | 180 |
 | Industrial and warehouse | 246 | 246 | 130 |
 | Household and everyday | 211 | 211 | 150 |
-| Vehicles and transport | 150 | 150 | 100 |
-| Weapons and components | 180 | 180 | 120 |
-| Character equipment | 66 | 66 | 100 |
+| Vehicles and transport | 149 | 149 | 100 |
+| Weapons and components | 177 | 177 | 120 |
+| Character equipment | 65 | 65 | 100 |
 | Nature and vegetation | 78 | 76 | 150 |
 | Loot and consumables | 107 | 107 | 120 |
 | Infrastructure and street | 73 | 73 | 100 |
-| Miscellaneous gameplay props | 88 | 88 | 100 |
-| **Total** | **1614** | **1609** | **1500** |
+| Miscellaneous gameplay props | 87 | 87 | 100 |
+| **Total** | **1608** | **1603** | **1500** |
 
 The directive allows a different split when quality asks for it. Categories below their target are
 open for further batches; the buildings of the maps themselves come from the map builders and are not
@@ -33,8 +33,8 @@ counted here.
 | Source | Accepted | Rejected after download | Not downloaded | Shipped size |
 |---|---:|---:|---:|---:|
 | Poly Haven | 482 | 5 | 1 | 84.3 MB |
-| Sketchfab | 174 | 10 | 216 | 43.5 MB |
-| 3dassets.dev | 958 | 5 | 0 | 92.9 MB |
+| Sketchfab | 170 | 16 | 216 | 42.9 MB |
+| 3dassets.dev | 956 | 7 | 0 | 92.7 MB |
 
 ## Fields
 | Field | Meaning |

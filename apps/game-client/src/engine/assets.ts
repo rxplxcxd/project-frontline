@@ -57,7 +57,6 @@ export interface WeaponTemplate {
 export interface Templates {
   weapons: Map<string, WeaponTemplate>;
   attachments: Map<string, WeaponTemplate>;
-  arms: { R: BakedPart[]; L: BakedPart[] };
   props: Map<string, BakedPart[]>;
   materials: Map<string, PBRMaterial>;
 }
@@ -277,13 +276,13 @@ function fitIrons(tpl: Templates): void {
 }
 
 /** Everything that can be in somebody's hands. */
-export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'arms'].map((n) => `weapons/${n}`);
+export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit'].map((n) => `weapons/${n}`);
 const PROP_FILES = ['props/props', 'props/props_ext', 'props/gear'];
 
 /** Loads models and takes them apart; the operator is loaded on its own (skinning.ts). */
 export async function loadParts(scene: Scene, base: string, files: string[], onProgress: (f: number, label: string) => void = () => {}): Promise<Templates> {
   const materials = new Map<string, PBRMaterial>();
-  const tpl = { weapons: new Map(), attachments: new Map(), arms: { R: [], L: [] }, props: new Map(), materials } as unknown as Templates;
+  const tpl = { weapons: new Map(), attachments: new Map(), props: new Map(), materials } as unknown as Templates;
   let done = 0;
   const results = await Promise.all(
     files.map(async (f) => {
@@ -324,14 +323,6 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
       for (const d of root.getDescendants(false).filter((n) => /^a_/.test(n.name) && !(n instanceof Mesh))) {
         const t = weaponTemplate(d, cleanName(d.name));
         tpl.attachments.set(t.id, t);
-      }
-    } else if (name === 'arms') {
-      for (const side of ['R', 'L'] as const) {
-        const n = findNode(root, `arm_${side}`);
-        if (!n) continue;
-        const ms = n instanceof Mesh && n.getTotalVertices() > 0 ? [n, ...meshesUnder(n)] : meshesUnder(n);
-        ms.forEach(bake);
-        tpl.arms[side] = mergeByMaterial(ms, `arm_${side}`);
       }
     } else if (name === 'props' || name === 'props_ext' || name === 'gear') {
       const assetRoots = root.getDescendants(false).filter((d) => cleanName(d.name).startsWith('p_') && !(d instanceof Mesh));

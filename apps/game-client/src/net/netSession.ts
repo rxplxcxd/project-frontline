@@ -131,7 +131,7 @@ export class NetSession implements Session {
    * `load` builds the map the server plays; the player enters the match only after that. When it is
    * called off on the way (`signal`), or anything goes wrong, the seat is given back.
    */
-  static async connect(url: string, opts: NetJoin, load: (map: string, operation: string, team: number) => Promise<void>, signal?: AbortSignal): Promise<NetSession> {
+  static async connect(url: string, opts: NetJoin, load: (map: string, operation: string, team: number, faction: string) => Promise<void>, signal?: AbortSignal): Promise<NetSession> {
     const client = new Client(url);
     const room = await withTimeout(
       client.joinOrCreate('frontline', {
@@ -156,14 +156,14 @@ export class NetSession implements Session {
     try {
       signal?.throwIfAborted();
       const where = await withTimeout(
-        new Promise<{ map: string; operation: string; team: number }>((res) => {
+        new Promise<{ map: string; operation: string; team: number; faction: string }>((res) => {
           room.onMessage('where', res);
           room.send('where', {});
         }),
         6000,
         'No answer from the match',
       );
-      await load(where.map, where.operation, where.team);
+      await load(where.map, where.operation, where.team, where.faction);
       if (gone) throw new Error('Connection to server lost');
       signal?.throwIfAborted();
       skip();

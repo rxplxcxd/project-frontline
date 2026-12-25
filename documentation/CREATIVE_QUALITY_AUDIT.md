@@ -19,7 +19,7 @@ fixed as systems, not place by place.
 
 ## 1. Strengths
 - Movement, weapon handling, hit feedback and the HUD work and are tested.
-- 1,609 licence-checked library models with levels of detail; furnished rooms on the island.
+- 1,603 licence-checked library models with levels of detail; furnished rooms on the island.
 - Map layouts with audited routes, and collision that matches what is drawn.
 - Quality profiles with sharp resolution on phones; effects system (dust, smoke, debris) ready for reuse.
 - Eleven weather and time-of-day settings that change the mood of a match.
@@ -86,7 +86,7 @@ Impact and cost from 1 (low) to 5 (high).
 | 3 | Scanned materials for every surface; dirt in corners, worn edges, puddles from one shared surface shader | 3 | 5 | 4 | 2 | 4 | CRITICAL |
 | 4 | Construction details for boxes: frames, beams, rails, skirting, window and door frames | 3 | 5 | 3 | 2 | 4 | CRITICAL |
 | 5 | Furnish the arenas from the library, story props | 4 | 4 | 3 | 2 | 3 | CRITICAL |
-| 6 | First-person arms and weapons at one quality level | 5 | 5 | 4 | 1 | 4 | CRITICAL |
+| 6 | First-person arms and weapons at one quality level (weapons done in 0.11.0, hands and sleeves in 0.15.0) | 5 | 5 | 4 | 1 | 4 | CRITICAL |
 | 7 | Operators: believable clothing and gear per faction | 4 | 5 | 5 | 2 | 5 | CRITICAL |
 | 8 | Trees, bushes and grass from scans with distance models | 3 | 5 | 4 | 3 | 4 | CRITICAL |
 | 9 | Impacts and destruction per material | 5 | 4 | 4 | 2 | 4 | HIGH |

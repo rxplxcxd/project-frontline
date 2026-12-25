@@ -2,7 +2,8 @@
 
 Since 0.12.0 the people of the game are 27 individuals, three for each side, with a face, a job and clothes of their own.
 Their bodies and their movements are recordings of real people (Microsoft Rocketbox, MIT), dressed, marked and dyed by our own
-scripts; first-person arms and all weapons are our own models. This page says where each part comes from, how it is built, how
+scripts. What you see of yourself, hands, gloves and sleeves, comes from scans of real ones, dressed like the person you play;
+the weapons are our own models. This page says where each part comes from, how it is built, how
 the game drives it picture by picture, and what is still open.
 
 ## 1. Sources
@@ -13,7 +14,7 @@ the game drives it picture by picture, and what is still open.
 | Standing, walking, running, kneeling | recorded movements of the same library; the poses for sliding and lying are worked out from them | MIT | `blender/people/clips.py` names every clip |
 | Falling, dying, the grip of a pistol | Quaternius **Universal Animation Library** (Standard, free edition) | CC0 1.0 | `blender/vendor/quaternius-ual/UAL1_Standard.glb` |
 | Emblems, names, stripes, identity cards, camouflage prints, colours, combinations | our scripts | project-original | `blender/people/patches.py`, `cloth.py`, `cast.py` |
-| First-person arms | `blender/generators/arms.py` (procedural, `arms.glb`) | project-original | |
+| One's own hands, forearms, gloves, sleeves | five scans by Just8, Diana Liu, Eve Bat Studios, csheffield and Metazeon; the mesh beneath from the MakeHuman base body (CC0); field glove and grips our own | CC BY 4.0, authors named in the game | `blender/hands/SOURCE.md` |
 | Weapons and attachments | six weapons, and the kit of sights, optics, muzzle devices, grips and laser, all designed for this game | project-original | `blender/generators/guns.py`, `blender/generators/kit.py`, helpers `blender/lib/gun.py`, `blender/lib/smart.py` |
 
 The MIT licence asks for one thing: its notice travels with every copy. It lies beside the figures
@@ -167,10 +168,33 @@ and the clips are carried over to the game's skeleton (`blender/people/clips.py`
 
 ## 6. Open items
 
-1. First-person arms are still procedural and look poorer than the people around them: real hands, closed round weapon,
-   magazine and plate by `engine/grip.ts`, come with the animation stage (task 65).
+1. One's own hands are real since 0.15.0 (section 7); what they do while reloading, healing and throwing gets its own movements
+   next (K5 and K6).
 2. No rifle poses among the free recordings: aiming comes from IK, strafing is leg yaw on forward movements. A rifle strafe set
    would look better at walking speed.
-3. Reloading, throwing, healing and striking in third person are still simple movements of the arms (task 65).
+3. Reloading, throwing, healing and striking in third person are still simple movements of the arms (K8).
 4. Landing, flinching and rolling clips are at hand in both libraries and not used yet.
-5. Hands are simple when looked at from half a metre: 5 fingers, few corners.
+5. Others' hands are simple when looked at from half a metre: 5 fingers, few corners.
+
+## 7. One's own hands (first person)
+
+How the models are made: `blender/hands/SOURCE.md`. This is how the game uses them (`apps/game-client/src/engine/hands/`).
+
+| Module | What it does |
+|---|---|
+| `wear.ts` | `WEAR` says what each of the 27 people wears: hand (strong, slim, leather, field glove, without finger tips), sleeve (field jacket, bomber jacket, shirt, knitwear, none), size. `Wardrobe` fetches only what the player needs and keeps the last two outfits |
+| `bones.ts` | the sums: a grip is wrist, turn of the wrist, direction of the forearm and 23 angles of fingers and palm; mixing two grips; shoulder, elbow and wrist from it (two bones; the elbow hangs down and outwards, the forearm follows the direction the grip asks for as far as arm and wrist allow, half of the wrist's turn happens in the forearm) |
+| `arm.ts` | one arm on the graphics card: hand, forearm and sleeve on one skeleton of 21 joints. The right arm is the left one behind a mirror |
+| `viewmodel.ts` | who holds what: right hand on the grip, left hand on handguard, vertical or angled grip, magazine, shell or thing; the way from one to the other; the blow; everything the weapon does (weight, sway, recoil, reload) carries the hands along |
+
+- **Grips** (`hands/grips.json`) are worked out beforehand by `blender/hands/grip.py`, 42 for each of four hands: strong and slim, bare and in leather.
+  All gloves are cut like the leather one. Each finger closes until skin meets surface; the trigger finger has three places (along the
+  receiver, before the trigger, on it).
+- **Arms start at real shoulders** below and behind the camera. When a blow takes a hand further than an arm reaches, the upper arm, which nobody
+  sees, gives way, never the wrist. The other way round, what one aims with is nearer to the eye than an arm would have it: the shoulder goes
+  back until the arm has 88 % of its length, 95 % with a pistol, or the wrist would have to bend by 90° and more.
+- **Online** the server names the side with the map (`where`), so the outfit is loaded before the first picture.
+- `tests/unit/hands.test.ts`: everybody who can be played has the hands and sleeves they were painted for; every kind of hand and glove holds
+  every weapon (also by its vertical and angled grip), its magazine and every thing one carries, at most 3.5 mm inside it and the fingers that
+  hold it within 5 mm; a wrist in the picture bends at most 62° at the hip, aiming, sprinting, before a wall, taking the weapon up and
+  reloading. `reload.test.ts` and `sights.test.ts` wear hands too: the hand reaches the magazine, and the thickest gloves cover no sight.

@@ -22331,6 +22331,34 @@
 "title": "Camera Dome",
 "group": "vault",
 "tags": []
+},
+{
+"id": "sf_car_burned_in_the_fire",
+"source": "sketchfab",
+"sourceId": "e8ec8b9a804b45218fd67928799d5acc",
+"title": "car burned in the fire old car",
+"group": "vehicle",
+"tags": [
+"burned",
+"car",
+"fire",
+"old",
+"wreck"
+]
+},
+{
+"id": "sf_abandoned_car_burned",
+"source": "sketchfab",
+"sourceId": "c25ccc5a116342218d02dd57607e3f71",
+"title": "Abandoned Car",
+"group": "vehicle",
+"tags": [
+"burned",
+"abandoned",
+"car",
+"rust",
+"wreck"
+]
 }
 ]
 }

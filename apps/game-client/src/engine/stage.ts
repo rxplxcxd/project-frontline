@@ -27,6 +27,7 @@ import { generate } from './textures';
 import { COSMETICS } from '@frontline/game-core';
 import { Sparks } from './sparks';
 import { FinePictures } from './finePictures';
+import { Wardrobe } from './hands/wear';
 import { Viewmodel } from './viewmodel';
 import { loadFaceBits } from './world/lightAssets';
 import { FAR_SURFACES, isFar } from './world/skyline';
@@ -62,6 +63,9 @@ export class Stage {
   /** The dark under everybody's feet. */
   contact!: ContactShade;
   viewmodel!: Viewmodel;
+  private wardrobe!: Wardrobe;
+  /** Whose hands were asked for last. */
+  private own: { who: string; there: Promise<void> } | null = null;
   /** Sharper pictures for the weapon one looks at from close by. */
   fine!: FinePictures;
   variant: MapVariantId = 'storm_night';
@@ -116,7 +120,22 @@ export class Stage {
     this.fine = new FinePictures(scene, base, this.tpl.materials, q.weaponPics);
     this.viewmodel.onWeapon = (id) => this.fine.want(id);
     this.viewmodel.setHidden(true);
+    this.wardrobe = new Wardrobe(scene, base);
     await this.raiseHall(load);
+  }
+
+  /** Gives the one who plays somebody's hands. Those that did not come can be asked for again; until then the old ones stay. */
+  hands(who: string): Promise<void> {
+    if (this.own?.who === who) return this.own.there;
+    const mine = { who, there: this.wardrobe.want(who).then((w) => {
+      if (this.own === mine) this.viewmodel.wear(w, this.wardrobe.skeleton!);
+    }) };
+    this.own = mine;
+    mine.there.catch((e: unknown) => {
+      console.warn(`[hands] those of ${who} did not come:`, e);
+      if (this.own === mine) this.own = null;
+    });
+    return mine.there;
   }
 
   /** Puts the menu's hall up, if it is not there. A phone has no room for it beside the large map. */
@@ -180,10 +199,11 @@ export class Stage {
    * characters and effects stay), its weather, what stands around the first place (`at`), and every
    * shader all of that needs. When it fails or is called off in the middle, `whole` is false: a map
    * has to be prepared from the start before anything can be drawn again. `crew`: everybody who can
-   * turn up in the match (people.ts); they come in while the map is put up.
+   * turn up in the match (people.ts); they come in while the map is put up. `me`: who of them plays here.
    */
-  async prepare(id: string, variant: MapVariantId, at: { x: number; y: number; z: number } | null, load: Loading, crew: readonly string[]): Promise<void> {
+  async prepare(id: string, variant: MapVariantId, at: { x: number; y: number; z: number } | null, load: Loading, crew: readonly string[], me: string): Promise<void> {
     this.people.keep(crew);
+    const hands = this.hands(me).catch(() => {});
     const side = metSide(this.renderer.quality), coming = crew.map((k) => this.people.want(k, side).catch((e: unknown) => console.warn(`[people] ${k} did not come:`, e)));
     if (this.standing !== id) {
       const map = getMap(id);
@@ -218,6 +238,7 @@ export class Stage {
       load.done(i + 1, coming.length);
     }
     if (!this.people.kinds.length) throw new Error('The people for this match could not be loaded.');
+    await load.until(hands);
     await this.warm(load);
     // so that nothing on the weapon changes before the eyes of whoever holds it; a slow line keeps nobody out
     await load.until(Promise.race([Promise.all([this.fine.settled(), this.people.settled()]), new Promise<void>((ok) => setTimeout(ok, 3000))]));

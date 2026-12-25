@@ -3,7 +3,8 @@
  * tools/audio/bank.py, tools/look/cards.mjs, tools/look/photos.mjs and tools/nav/build.ts write (scanned surfaces,
  * photographed skies, baked light, bullet marks, the sounds of the world, map pictures, bots' ways) in content/asset-manifest.json, with the source and licence of what each one
  * was made from (content/asset-library.json). The same for the hall of the main menu (blender/hall), the finer pictures
- * of the weapons (tools/pack-glb.mjs --weapon) and the people (blender/people, tools/pack-people.mjs).
+ * of the weapons (tools/pack-glb.mjs --weapon), the people (blender/people, tools/pack-people.mjs) and one's own hands
+ * (blender/hands, tools/pack-hands.mjs).
  *
  *   node tools/visual-manifest.mjs
  *
@@ -88,6 +89,25 @@ for (const f of files(`${A}/people`)) {
     id: `people-${name.replace(/\.\w+$/, '').replaceAll(/[/_]/g, '-')}`, path: f, type: moves ? 'animation' : name.endsWith('.glb') ? 'model' : 'texture', ...ROCKETBOX,
     generator: moves ? 'blender/people/clips.py' : name.startsWith('face/') ? 'blender/people/{build,portraits}.py' : 'blender/people/build.py + tools/pack-people.mjs',
     attribution: `Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT licence (text in people/LICENSE.txt, credited in Settings → Credits). ${moves ? 'Recorded movements carried over to another skeleton; jumping, falling and the grip from the Universal Animation Library by Quaternius (CC0 1.0).' : 'Changed: clothes dyed, badges and lettering replaced by invented ones, heads recombined, new skeleton and cutting sheet.'}`,
+    sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length,
+  });
+}
+
+// one's own hands, gloves and sleeves: scans under CC BY 4.0, so every author is named (SOURCE.md beside the files, Settings → Credits)
+const HANDS = `${A}/hands`;
+const SCANS = { arm: 'arm-76c7f128c3fd427ca939c3050ae95e26', hand: 'hand-145bf7391dab43f28914215f8adf6e32', leather: 'leather-driving-gloves-3d-scan-e47dd2b1c075455e85962ccc8330170e', army: 'real-army-jacket-730e9269cdb647f1898b2b87190d6b4e', bomber: 'man-with-leather-jacket-jeans-and-salomon-2388cabdbfec4c93aba0ccabd60029b1' };
+const MADE_FROM = [[/^(strong|slim)_|_arm\.glb$/, ['arm', 'hand']], [/^leather_/, ['leather']], [/^tactical_/, ['leather']], [/^fingerless_/, ['leather', 'arm', 'hand']], [/^(army|shirt|knit)\./, ['army']], [/^bomber\./, ['bomber']], [/^tone\/\w+_hand/, ['arm', 'hand', 'leather']], [/^tone\/\w+_arm/, ['arm', 'army', 'bomber']]];
+for (const f of files(HANDS)) {
+  const name = f.slice(HANDS.length + 1);
+  if (name === 'SOURCE.md') continue;
+  if (name === 'grips.json') { add(f, 'hands-grips', 'placements', null, 'blender/hands/{grip,grips}.py: how the fingers lie on every weapon'); continue; }
+  const from = MADE_FROM.find(([re]) => re.test(name))[1].map((k) => lib.get(`sketchfab:${SCANS[k].split('-').pop()}`)), buf = readFileSync(f);
+  for (const l of from) if (l?.license !== 'CC-BY-4.0') throw new Error(`${name}: ${l?.id} ${l?.license}`);
+  if (!readFileSync(`${HANDS}/SOURCE.md`, 'utf8').includes(from[0].url)) throw new Error('hands/SOURCE.md has to name every scan');
+  mine.set(f, {
+    id: `hands-${name.replace(/\.\w+$/, '').replaceAll(/[/_]/g, '-')}`, path: f, type: name.endsWith('.glb') ? 'model' : 'texture', origin: 'third-party+derived',
+    generator: 'blender/hands + tools/pack-hands.mjs', license: 'CC-BY-4.0', author: from.map((l) => l.author).join(', '), source: from[0].url, sourceTitle: from.map((l) => l.title).join('; '),
+    attribution: `${from.map((l) => `"${l.title}" by ${l.author} (${l.url})`).join('; ')}: CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.`,
     sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length,
   });
 }

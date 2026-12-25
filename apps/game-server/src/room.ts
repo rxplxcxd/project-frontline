@@ -106,7 +106,10 @@ export class FrontlineRoom extends Room {
     void this.setMetadata({ mode: this.modeId, map: this.mapId });
 
     // which map to load, before the match concerns the client
-    this.onMessage('where', (client) => client.send('where', { map: this.match.map.id, operation: this.match.cfg.scenario.operation.id, team: this.match.players.get(this.humans.get(client.sessionId)?.id ?? '')?.team ?? -1 }));
+    this.onMessage('where', (client) => {
+      const p = this.match.players.get(this.humans.get(client.sessionId)?.id ?? ''), { operation } = this.match.cfg.scenario;
+      client.send('where', { map: this.match.map.id, operation: operation.id, team: p?.team ?? -1, faction: p?.faction ?? operation.factions[0] });
+    });
     // the map is loaded (or the client is back after a break): everything it has to know, and into the match
     this.onMessage('ready', (client) => {
       const h = this.humans.get(client.sessionId);

@@ -9,9 +9,9 @@
    [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ## Next in line
-1. **P0, K4**: real first-person hands with the sleeves of the person one plays (`engine/grip.ts` already closes a hand round any
-   shape). Weapon handling itself (K2, K3) is done: WEAPON_HANDLING.md.
-2. **P0, K5 to K8**: reloads per weapon, strike, plate, bandage, one's own body; the same for others to see.
+1. **P0, K5**: a reload of its own for every weapon, with the real hands of K4 (magazine out of the pouch, into the well; empty and
+   half full; shells one by one). Weapon handling (K2, K3) and hands (K4) are done: WEAPON_HANDLING.md, CHARACTER_ANIMATION_PIPELINE.md section 7.
+2. **P0, K6 to K8**: plate, bandage, medicine, grenades; one's own body; the same for others to see.
 3. **P0, K9 to K16**: hits checked against the numbers, bots, sound, optics, matches without a hitch.
 4. **P1**: rounds and objectives, kit for maps, then maps and modes side by side; accounts; the comparison of servers.
    **Book nothing without the owner's approval.**
@@ -41,6 +41,8 @@ app is gone (close the app and open it again after the update), frame rate and t
 - After any change of how the figures stand: `npx tsx tools/look/poses.ts` (the shade in their clothes is baked over those
   stances) and `python blender/generators/hud_icons.py --only s-stand,…` (the stance icons are traced from them). Figures from
   close by in the running game: `node tools/look/figures.mjs`; as plain shapes without a browser: `npx tsx tools/look/posed.ts`.
+- One's own hands in any pose: `npx tsx tools/look/hands.ts <out.jpg> <weapon> <action>` (seconds, without a browser) and
+  `node tools/look/hold.mjs <map> …` (in the finished game). After a change of a weapon's shape its grips are due again: `blender/hands/SOURCE.md`.
 - No endless CSS animation on hidden elements: it keeps the browser redrawing (cost 25 % of the frames).
 - After any change to aiming, camera, viewmodel, input or the trigger: `npm run test:handling` (four processes with `--only=` on ports of
   their own take three minutes; the part `pictures` eight). It has a clock of its own, so other work may run beside it.

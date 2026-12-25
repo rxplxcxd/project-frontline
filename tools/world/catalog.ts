@@ -24,6 +24,8 @@ export interface Item {
   places: Set<string>;
   /** Mount height of the model's foot for `hang`. */
   at?: number;
+  /** This one had to go (its licence, its author's wish): what is shown in its place. Maps are drawn up as if it were still there, so nothing else moves. */
+  standIn?: Item;
 }
 
 /** Rooms and outdoor places with the models that fit them. */
@@ -165,12 +167,14 @@ export interface Catalog { items: Map<string, Item>; byPlace: Map<string, Item[]
 export function loadCatalog(): Catalog {
   const plan = JSON.parse(readFileSync(join(ROOT, 'content/assets/plan.json'), 'utf8')).assets as { id: string; title: string; group: string; source: string }[];
   const measure = JSON.parse(readFileSync(join(ROOT, 'content/assets/measure.json'), 'utf8')) as Record<string, Item['v']>;
+  const fixes = JSON.parse(readFileSync(join(ROOT, 'content/assets/overrides.json'), 'utf8')) as Record<string, { standIn?: string; was?: Item['v'] }>;
   const items = new Map<string, Item>();
   for (const a of plan) {
-    const v = measure[a.id];
+    const v = measure[a.id] ?? fixes[a.id]?.was;
     if (!v) continue;
     items.set(a.id, { id: a.id, name: NAME(a.id), source: a.source, group: a.group, role: 'wall', v, places: new Set() });
   }
+  for (const [id, f] of Object.entries(fixes)) if (f.standIn && items.has(id)) items.get(id)!.standIn = items.get(f.standIn);
   const list = [...items.values()];
   const roleRe = ROLES.map(([r, s]) => [r, s.split(' ').map(glob)] as const);
   for (const it of list) {

@@ -32,6 +32,28 @@ export const CREDITS: Credit[] = [
     use: 'The people of the game, and how they stand, walk, run and kneel (motion capture)',
     changes: 'Clothes dyed, badges and lettering replaced by those of invented sides, heads and head gear recombined, new skeleton and cutting sheets, movements fitted to weapons.',
   },
+  ...([
+    ['Arm', 'Just8', 'arm-76c7f128c3fd427ca939c3050ae95e26', 'slim bare hand, forearms, skin'],
+    ['Hand', 'Diana Liu', 'hand-145bf7391dab43f28914215f8adf6e32', 'strong bare hand'],
+    ['Leather driving gloves - 3D Scan', 'Eve Bat Studios', 'leather-driving-gloves-3d-scan-e47dd2b1c075455e85962ccc8330170e', 'leather gloves, shape of the field gloves'],
+    ['REAL Army Jacket', 'csheffield', 'real-army-jacket-730e9269cdb647f1898b2b87190d6b4e', 'sleeves of field jackets, shirts and knitwear'],
+    ['Man with leather jacket, jeans and salomon', 'Metazeon', 'man-with-leather-jacket-jeans-and-salomon-2388cabdbfec4c93aba0ccabd60029b1', 'sleeves of bomber jackets'],
+  ] as const).map(([title, author, page, use]): Credit => ({
+    title,
+    author,
+    license: 'CC BY 4.0',
+    url: `https://sketchfab.com/3d-models/${page}`,
+    use: `Your own arms and hands: ${use}`,
+    changes: 'Redrawn over one common mesh with joints, marks of the original taken off, relief baked anew, dyed and painted for every person of the game.',
+  })),
+  {
+    title: 'MakeHuman base body',
+    author: 'The MakeHuman team',
+    license: 'CC0 1.0',
+    url: 'http://www.makehumancommunity.org/',
+    use: 'Your own arms and hands: the mesh beneath the scans',
+    changes: 'Only hand and forearm, new joints, fitted to the scans.',
+  },
   {
     title: 'Universal Animation Library (Standard)',
     author: 'Quaternius',

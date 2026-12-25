@@ -241,6 +241,7 @@ export class Game {
 
   private applyLocalWeapon(me: PlayerState): void {
     const w = me.weapons[me.current]!;
+    void this.stage.hands(personOf(me.faction, me.look)).catch(() => {});
     this.stage.viewmodel.setCamo(this.stage.camo(this.profile.camos[w.id]));
     this.stage.viewmodel.setWeapon(w.id, w.loadout, w.def);
     this.equipStart = performance.now();

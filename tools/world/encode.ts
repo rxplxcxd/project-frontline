@@ -19,6 +19,7 @@ export function surfaceOf(i: Item): string {
 }
 
 export function encode(map: MapDef, all: Placed[]): LibraryData {
+  for (const p of all) if (p.it.standIn) [p.it, p.v] = [p.it.standIn, 0];
   const ids = [...new Set(all.map((p) => p.it.id))].sort(), index = new Map(ids.map((id, i) => [id, i])), item = new Map(all.map((p) => [p.it.id, p.it]));
   const sha = ids.map((id) => createHash('sha256').update(readFileSync(join(ROOT, `apps/game-client/public/assets/lib/${id}.glb`))).digest('hex').slice(0, 8));
   const solids: Record<string, number[][][]> = {};

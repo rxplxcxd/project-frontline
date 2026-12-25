@@ -2,7 +2,7 @@
 /**
  * Batch downloader of the asset program (documentation/ASSET_ACQUISITION_REPORT.md).
  *
- *   node tools/asset-manager/batch.mjs <source> [--limit n] [--retry-failed]
+ *   node tools/asset-manager/batch.mjs <source> [--limit n] [--retry-failed] [--only id,id]
  *   node tools/asset-manager/batch.mjs polyhaven --opacity     fetch missing opacity maps only
  *
  * Reads content/assets/plan.json (the curated list: what the maps and modes need, never a whole
@@ -22,11 +22,13 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { CACHE, ROOT, politeFetch, sha256 } from './lib/store.mjs';
+import { noAI } from './sources.mjs';
 
 const [source, ...rest] = process.argv.slice(2);
 const opt = (n, d) => (rest.includes(`--${n}`) ? rest[rest.indexOf(`--${n}`) + 1] ?? true : d);
 const limit = Number(opt('limit', Infinity));
-const plan = JSON.parse(readFileSync(join(ROOT, 'content/assets/plan.json'), 'utf8')).assets.filter((a) => a.source === source);
+const only = opt('only', null)?.split(',');
+const plan = JSON.parse(readFileSync(join(ROOT, 'content/assets/plan.json'), 'utf8')).assets.filter((a) => a.source === source && (!only || only.includes(a.id)));
 const base = join(CACHE, 'lib', source);
 const LOG = join(CACHE, 'lib', `${source}.failed.json`);
 const failed = existsSync(LOG) ? JSON.parse(readFileSync(LOG, 'utf8')) : {};
@@ -90,6 +92,7 @@ const FETCH = {
     const lic = `${m.license?.slug ?? ''} ${m.license?.label ?? ''}`;
     const cc0 = /cc0/i.test(lic), by = /^by |^by$|attribution/i.test(lic.trim()) && !/non|share|deriv|nc|sa|nd/i.test(lic.replace(/license|standard/gi, ''));
     if (!cc0 && !by) throw new Error(`license "${lic.trim()}" is not CC0/CC BY`);
+    if (noAI(m)) throw new Error('its author has marked it "NoAI"');
     const dl = await json(`https://api.sketchfab.com/v3/models/${id}/download`, 300);
     const g = dl.glb ?? dl.gltf;
     if (!g) throw new Error('no glTF download offered');

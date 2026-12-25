@@ -26,9 +26,9 @@ the next one is written.
 | K1 | Credible people instead of the old doll (0.12.0) | done | – | – |
 | K2 | Weapon handling I: one model for weight, inertia, sway, breath, steps, landing, recoil and aiming; every weapon with a character of its own; accepted in the running game at 30, 60 and 120 pictures a second with mouse, touch and controller (0.13.0) | done | [WEAPON_HANDLING.md](WEAPON_HANDLING.md) | – |
 | K3 | Weapon handling II: exhaustion, stress and cold; a reload that can go wrong under stress (0.14.0) | done | [WEAPON_HANDLING.md](WEAPON_HANDLING.md) section 5 | K2 |
-| K4 | Real hands with fingers and the sleeves of the person one plays, closed round every weapon | ▶ now | `engine/grip.ts` closes a hand round any shape (other players) | – |
-| K5 | Reloads of their own for every weapon: magazine out of the pouch, into the well, bolt; empty and half full; interrupted | open | moving magazines, bolts, triggers on all six models; the weapon comes up and shows its well, sounds follow the hands (0.14.0) | K4 |
-| K6 | Strike with the weapon, armour plate, bandage, every medicine, grenades | open | gear works, movements are simple | K4 |
+| K4 | Real hands with fingers and the sleeves of the person one plays, closed round every weapon and every thing one carries; the blow with the weapon made anew (0.15.0) | done | [CHARACTER_ANIMATION_PIPELINE.md](CHARACTER_ANIMATION_PIPELINE.md) section 7 | – |
+| K5 | Reloads of their own for every weapon: magazine out of the pouch, into the well, bolt; empty and half full; interrupted | ▶ now | moving magazines, bolts, triggers on all six models; the weapon comes up and shows its well, sounds follow the hands (0.14.0); the hand grips the magazine and a shell (0.15.0) | K4 |
+| K6 | Armour plate, bandage, every medicine, grenades: movements of their own; the blow gets its jolt on contact | open | gear works, a grip of its own for every thing, both hands (0.15.0); movements are simple | K4 |
 | K7 | One's own body: sprint, slide, lie down, climb, vault, change and look at the weapon | open | movement works, the weapon shows little of it | K2, K4 |
 | K8 | Others: walking in every direction, sprint, crouch, prone, climb, vault, reload, strike, heal, in step online | open | recorded walking, running, kneeling; grips | K5, K6 |
 | K9 | Hits and damage: zones, penetration, distance, armour, delay online, every weapon checked against its numbers | open | tests for zones, sights, lag compensation | – |

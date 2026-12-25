@@ -74,7 +74,7 @@ const blackwater: Row[] = [
   // ---- crew deck: two shared cabins aft, the officer's cabin to port, the sick bay to starboard
   ...list(L1, [
     ['td_two_berth_cabin_unit', -64.7, 9.34, 180], ['td_bunk_double_tier', -60.5, 8.7], ['td_staff_locker_bank', -64.5, 1.76], ['td_staff_locker_bank', -65.44, 1.76],
-    ['td_office_desk', -65, 5.5], ['td_canteen_stacking_chair', -65.1, 6.3, 185], ['sf_military_duffel_bag', -62.8, 7.4, 30],
+    ['td_office_desk', -65, 5.5], ['td_canteen_stacking_chair', -65.1, 6.3, 185], ['td_duffel_bag', -62.8, 7.4, 30, { solid: false }],
     ['td_bunk_double_tier', -66.2, -9.38, 90], ['td_bunk_double_tier', -63.9, -9.38, 90], ['td_staff_locker_bank_six_door', -65, -1.76, 180], ['td_table_and_chair_cluster', -64.4, -5.6, 30],
     ['td_duffel_bag', -61, -8.9, 20], ['ph_rubber_boots', -62.4, -9.3, 170],
     ['td_bunk_double_tier', -59.45, 6.6], ['td_document_desk_with_monitor', -54.52, 5.6, 270], ['td_office_task_chair', -55.45, 5.7, 80], ['td_filing_cabinet_four_drawer', -59.55, 2.3, 90], ['ph_vintage_suitcase', -59.4, 8.4, 90, { solid: false }],

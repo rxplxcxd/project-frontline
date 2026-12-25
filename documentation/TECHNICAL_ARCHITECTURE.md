@@ -63,8 +63,9 @@ engine/          renderer (quality profiles, post FX), stage (everything 3D that
                  libraryRenderer (streams the model library around the camera), atmosphere
                  (sky, fog, rain, lightning, weather variants), materials + textures (photo
                  scans, procedural in a worker), characters (skinned rigs with palette texture
-                 + ragdolls), viewmodel (FP arms + weapon, attachments, camo, inspect), wreck/
-                 (everything that breaks), impacts, bulletMarks, sparks, blasts, debris, puffs,
+                 + ragdolls), viewmodel (weapon and things in hand, attachments, camo, inspect),
+                 hands/ (one's own hands, gloves and sleeves: who wears what, arms and fingers
+                 as sums), wreck/ (everything that breaks), impacts, bulletMarks, sparks, blasts, debris, puffs,
                  effects (tracers, casings, particles), physics (Havok), assets (GLB loading)
 game/            Game (per match: camera, events → feedback, HUD frame), sessions
                  (LocalSession: runs Match; NetSession: predicts + interpolates), input

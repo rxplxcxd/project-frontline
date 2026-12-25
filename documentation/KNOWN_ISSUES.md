@@ -13,8 +13,11 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   (for example on scopes and silencers). They are part of the CC BY and CC0 originals and still have
   to be painted over.
 - 🟡 Headgear, mask, vest and pack of the people cannot be chosen one by one: each of the 27 is one person with their own clothes.
-- 🟠 First-person arms are primitive (K4). During a reload the magazine and the hand can be seen since 0.14.0; with the pistol the right forearm
-  still covers part of the magazine.
+- 🟠 One's own reload still has one movement for all weapons with a magazine, and the hand travels too fast on its way there; no shell is seen in the
+  hand at the shotgun (K5). While bandaging the forearm stands upright instead of lying across the picture, while drinking only the cuff
+  is seen, the wrists bend too far at the plate and the bandage (up to 82°), the label of the plate and the first-aid kit are too
+  bright (K6).
+- 🟡 Cuffs are pressed up to a centimetre into the VX-9's magazine (with the vertical grip) and the stock of the M-12.
 - 🟡 Camos of other players are not shown: the server does not pass them on. Charms hang on no weapon yet and are
   therefore not sold.
 - 🟡 Between Dead Freight's warehouse and the city behind it lies bare gravel (seen from the water tower).

@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { applyAttachments, SEAT, WEAPONS, type WeaponDef } from '../../packages/game-core/src/index.js';
 import { loadParts, WEAPON_FILES } from '../../apps/game-client/src/engine/assets';
 import { Color3, Quaternion, Vector3, type Mesh, type Scene, type TransformNode } from '../../apps/game-client/src/engine/babylon';
+import { Wardrobe } from '../../apps/game-client/src/engine/hands/wear';
 import { halfHeight } from '../../apps/game-client/src/engine/sightLine';
 import { Viewmodel, type ViewState } from '../../apps/game-client/src/engine/viewmodel';
 import { headlessScene, PUBLIC } from './headless';
@@ -21,7 +22,16 @@ beforeAll(async () => {
   const h = await headlessScene(1280, 720);
   ({ scene, resize } = h);
   vm = new Viewmodel(scene, h.camera, await loadParts(scene, PUBLIC, WEAPON_FILES));
+  const wardrobe = new Wardrobe(scene, PUBLIC, true);
+  vm.wear(await wardrobe.want('fcig_0'), wardrobe.skeleton!);
 }, 60000);
+
+/** The left wrist. */
+function wrist(): Vector3 {
+  const s = scene.skeletons.find((x) => /hand_L$/.test(x.name))!;
+  s.prepare(true);
+  return s.bones.find((b) => b.name === 'hand')!.getFinalMatrix().getTranslation();
+}
 
 const node = (name: string): TransformNode => scene.getTransformNodeByName(name)!;
 /** Where a part is before the eye, and which way it is turned. */
@@ -93,10 +103,10 @@ describe('the magazine', () => {
 /** Plays a reload of `sec` seconds, cut short at `cut` (0..1), and gives the greatest step of one picture. */
 function smooth(id: string, sec: number, cut = 1, s: Partial<ViewState> = {}, slip = false): { gun: number; turn: number; hand: number; mag: number; end: number } {
   const { tan } = take(id, s), most = { gun: 0, turn: 0, hand: 0, mag: 0, end: 0 };
-  let a = at('vm_gun'), h = at('vm_armL').p, m = at('vm_mag').p;
+  let a = at('vm_gun'), h = wrist(), m = at('vm_mag').p;
   const see = (v: Partial<ViewState>): void => {
     vm.update({ ...STILL, ...s, tan, ...v }, GREY);
-    const b = at('vm_gun'), g = at('vm_armL').p, n = at('vm_mag').p;
+    const b = at('vm_gun'), g = wrist(), n = at('vm_mag').p;
     most.gun = Math.max(most.gun, Vector3.Distance(a.p, b.p));
     most.turn = Math.max(most.turn, turn(a.q, b.q));
     most.hand = Math.max(most.hand, Vector3.Distance(h, g));
@@ -132,10 +142,10 @@ describe('the hands while loading', () => {
 
   it('a shotgun takes one shell after the other without the hand ever jumping', () => {
     const { tan } = take('m12'), d = WEAPONS.m12!;
-    let h = at('vm_armL').p, most = 0, seen = 0;
+    let h = wrist(), most = 0, seen = 0;
     const see = (v: Partial<ViewState>): void => {
       vm.update({ ...STILL, tan, ...v }, GREY);
-      const g = at('vm_armL').p;
+      const g = wrist();
       most = Math.max(most, Vector3.Distance(h, g));
       h = g;
     };
@@ -146,7 +156,7 @@ describe('the hands while loading', () => {
     }
     expect(seen).toBeGreaterThan(0.99);
     for (let i = 0; i < 30; i++) see({});
-    expect(most).toBeLessThan(0.07);
+    expect(most).toBeLessThan(0.08);
     expect(vm.loading).toBe(0);
   });
 
@@ -156,11 +166,16 @@ describe('the hands while loading', () => {
     const { tan } = take(id, { ads: 1 });
     const still = at('vm_gun');
     let down = 0;
+    const from = wrist();
+    let went = 0;
     for (let t = 0; t < sec; t += DT) {
       vm.update({ ...STILL, ads: 1 - vm.loading, tan, reloading: true, reloadT: t / sec }, GREY);
       down = Math.max(down, vm.loading);
+      went = Math.max(went, Vector3.Distance(from, wrist()));
     }
     expect(down).toBeGreaterThan(0.99);
+    // the hand does go to work
+    expect(went).toBeGreaterThan(0.08);
     // a shotgun has to be brought up by whoever cuts it short: that is what BACK_UP in the rules allows for
     for (let t = 0; t < (d.perShellReload ? 0.13 : 0.02); t += DT) vm.update({ ...STILL, ads: 1 - vm.loading, tan }, GREY);
     expect(vm.loading).toBeLessThan(0.005);

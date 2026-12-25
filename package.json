@@ -1,7 +1,7 @@
 {
   "name": "project-frontline",
   "private": true,
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "PROJECT: FRONTLINE — browser-based modern competitive FPS (Babylon.js + Havok + Colyseus)",
   "type": "module",
   "workspaces": [

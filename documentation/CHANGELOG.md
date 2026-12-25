@@ -2,6 +2,24 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.15.0 — Hands (2026-12-25)
+
+- **Real hands.** What you see of yourself is no longer blocks: scanned hands with fingers, nails, knuckles and creases, forearms, and gloves
+  and sleeves with folds and seams. They belong to the person you play. All 27 differ: field jackets in the colours of their side, snow
+  camouflage, bomber jackets, checked shirts, knitwear, bare forearms, leather gloves, field gloves with a knuckle guard, gloves without
+  finger tips, bare hands.
+- **They hold what they hold.** Every finger lies on the weapon: round the grip, along the handguard, round the vertical and the angled
+  grip, on every magazine, on shells, grenades, bandages, cans, pills, plates and first-aid kits. The trigger finger rests along the receiver
+  and goes to the trigger when you aim or fire. Tests look at every person, weapon and movement: no finger in the metal, none in
+  the air, and no wrist bent further than a wrist bends while you hold, aim, sprint or reload.
+- **Arms with shoulder, elbow and wrist.** Sleeve and forearm follow the hand, the elbow swings along, the forearm turns with the wrist.
+- **A new blow with the weapon.** A long one draws back and drives the butt forward with both hands on it, a pistol strikes from above.
+- Online the server says which side you are on before the map loads, so the right sleeves are there from the first picture.
+- Six models of the library whose authors do not want them used with AI ("NoAI" on Sketchfab) are out; others stand in the same places. The
+  asset tool refuses such models from now on.
+- The nineteen burnt-out cars on the island are two new models with a real body instead of stacked boxes.
+- Fixed: while bandaging, drinking and swallowing pills the hands floated beside the thing in them.
+
 ## 0.14.0 — Out of breath, under fire, in the cold (2026-12-24)
 
 - **The body counts.** Who sprints for long is out of breath; who is shot at, hit or stands close to a blast is shaken; who stays in

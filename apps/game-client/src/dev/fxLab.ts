@@ -111,7 +111,7 @@ async function boot(): Promise<void> {
   await stage.boot(document.getElementById('render') as HTMLCanvasElement, st, import.meta.env.BASE_URL, new Loading(WAYS.start, (s) => (document.title = s.label)));
   const map = q.get('map') ?? 'blackwater';
   await fetchMap(map);
-  await stage.prepare(map, (q.get('variant') ?? defaultVariant(getMap(map))) as never, null, new Loading(WAYS.first, (s) => (document.title = s.label)), crewOf('pmpd'));
+  await stage.prepare(map, (q.get('variant') ?? defaultVariant(getMap(map))) as never, null, new Loading(WAYS.first, (s) => (document.title = s.label)), crewOf('pmpd'), crewOf('pmpd')[2]!);
   render(3);
   (window as unknown as { __fx: unknown }).__fx = { stage, shot, render };
 }

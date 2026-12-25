@@ -2,7 +2,7 @@
  * The weapon in the player's own hands, in motion, without a browser: the real movement, the real weapon code and the real models,
  * drawn as plain shaded shapes. Made for judging movement: a strip of pictures of one action takes seconds, not minutes.
  *
- * Run: npx tsx tools/look/hands.ts <out.jpg> <weapon[+attachment…]>[,…] <action>[,…] [--at 0,0.05,0.1,…] [--cols n] [--size 320x180] [--fov 80] [--path] [--all dir]
+ * Run: npx tsx tools/look/hands.ts <out.jpg> <weapon[+attachment…]>[,…] <action>[,…] [--at 0,0.05,0.1,…] [--cols n] [--size 320x180] [--fov 80] [--path] [--all dir] [--who fcig_0]
  * Actions are at the end of this file; each row of the sheet is one weapon in one action, each picture has its time in seconds.
  * --path draws the way of the muzzle (and, aimed, of the sight line) over the whole action instead of pictures.
  * --all writes every picture at 60 a second as numbered PNG files, for a film.
@@ -11,6 +11,7 @@ import { mkdirSync } from 'node:fs';
 import sharp from 'sharp';
 import { loadParts, WEAPON_FILES } from '../../apps/game-client/src/engine/assets.js';
 import { Color3, Vector3, type Mesh } from '../../apps/game-client/src/engine/babylon.js';
+import { Wardrobe } from '../../apps/game-client/src/engine/hands/wear.js';
 import { halfHeight } from '../../apps/game-client/src/engine/sightLine.js';
 import { Viewmodel, type HoldState } from '../../apps/game-client/src/engine/viewmodel.js';
 import { CameraMotion, MOTION_PRESETS } from '../../apps/game-client/src/game/cameraMotion.js';
@@ -28,7 +29,8 @@ interface Doing { fwd?: number; right?: number; sprint?: boolean; ads?: boolean;
 type Action = { time: number; at: number[]; do: (t: number) => Doing };
 
 const { scene, camera, resize } = await headlessScene(W, H);
-const vm = new Viewmodel(scene, camera, await loadParts(scene, PUBLIC, WEAPON_FILES));
+const vm = new Viewmodel(scene, camera, await loadParts(scene, PUBLIC, WEAPON_FILES)), wardrobe = new Wardrobe(scene, PUBLIC, true), worn = await wardrobe.want(opt('who', 'fcig_0'));
+vm.wear(worn, wardrobe.skeleton!);
 
 interface Shot { px: Uint8Array; t: number; muzzle: [number, number]; line: [number, number] }
 
@@ -116,6 +118,11 @@ function draw(tx: number, ty: number, v: { yaw: number; pitch: number; roll: num
     const key = mesh.name;
     let c = cache.get(key);
     if (!c) cache.set(key, (c = { p: mesh.getVerticesData('position')!, ix: mesh.getIndices()! }));
+    // hands and sleeves stand as their joints do
+    if (mesh.skeleton) {
+      mesh.skeleton.prepare(true);
+      c = { p: mesh.getPositionData(true, false)!, ix: c.ix };
+    }
     const m = mesh.computeWorldMatrix(true), n = c.p.length / 3, e = new Float32Array(n * 3), q = P[0];
     for (let i = 0; i < n; i++) {
       Vector3.TransformCoordinatesFromFloatsToRef(c.p[i * 3]!, c.p[i * 3 + 1]!, c.p[i * 3 + 2]!, m, q);
@@ -123,7 +130,7 @@ function draw(tx: number, ty: number, v: { yaw: number; pitch: number; roll: num
       e[i * 3 + 1] = q.y;
       e[i * 3 + 2] = q.z;
     }
-    const skin = /arm|hand|glove|sleeve/i.test(mesh.name), base = skin ? [176, 146, 118] : /mag/i.test(mesh.name) ? [92, 98, 88] : [84, 88, 94];
+    const base = /sleeve/i.test(mesh.name) ? [104, 112, 92] : /arm|hand/i.test(mesh.name) ? [196, 150, 122] : /mag/i.test(mesh.name) ? [92, 98, 88] : [84, 88, 94];
     for (let t = 0; t < c.ix.length; t += 3) {
       const A = c.ix[t]! * 3, B = c.ix[t + 1]! * 3, C = c.ix[t + 2]! * 3, az = e[A + 2]!, bz = e[B + 2]!, cz = e[C + 2]!;
       if (az < NEAR || bz < NEAR || cz < NEAR) continue;
