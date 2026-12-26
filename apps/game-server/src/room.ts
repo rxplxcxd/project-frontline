@@ -14,7 +14,9 @@ import {
   PROTOCOL_VERSION,
   RelevanceTracker,
   sanitizeInput,
-  gearAction,
+  packDoing,
+  packMantle,
+  packZip,
   packBody,
   packGear,
   KIT_IDS,
@@ -321,7 +323,7 @@ export class FrontlineRoom extends Room {
   private sendSnapshot(): void {
     const m = this.match;
     const all = new Map<string, NetPlayer>();
-    for (const p of m.players.values()) all.set(p.id, netPlayer(p));
+    for (const p of m.players.values()) all.set(p.id, netPlayer(p, m.time));
     const base = { t: r3(m.time), tick: this.tick, score: [m.teamScore[0] ?? 0, m.teamScore[1] ?? 0] as [number, number] };
     const tags = m.mode.id === 'kc' ? m.tags.map((t) => ({ id: t.id, x: r2(t.pos.x), y: r2(t.pos.y), z: r2(t.pos.z), team: t.team })) : undefined;
     const pts = m.mode.id === 'dom' ? m.points.map((p) => ({ ...p, progress: r3(p.progress) })) : undefined;
@@ -379,7 +381,8 @@ export class FrontlineRoom extends Room {
   }
 }
 
-function netPlayer(p: PlayerState): NetPlayer {
+function netPlayer(p: PlayerState, now: number): NetPlayer {
+  const doing = p.alive ? packDoing(p, now) : undefined;
   const w = p.weapons[p.current]!;
   return {
     id: p.id,
@@ -402,9 +405,12 @@ function netPlayer(p: PlayerState): NetPlayer {
     ads: r2(p.adsT),
     ack: p.lastSeq,
     gr: p.move.onGround ? 1 : 0,
+    ...(p.move.sprinting ? { sp: 1 as const } : {}),
     mt: p.move.mantle ? r2(p.move.mantle.t / Math.max(0.01, p.move.mantle.dur)) || 0.01 : 0,
     ...(p.move.zip ? { lz: 2 as const } : p.move.ladder ? { lz: 1 as const } : {}),
-    ...(gearAction(p) ? { gu: gearAction(p) as 1 | 2 | 3 } : {}),
+    ...(p.move.mantle ? { mo: packMantle(p.move.mantle) } : {}),
+    ...(p.move.zip ? { zo: packZip(p.move.zip) } : {}),
+    ...(doing ? { gd: doing } : {}),
   };
 }
 

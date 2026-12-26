@@ -5,6 +5,10 @@ import {
   decodeInput,
   encodeInput,
   eyeHeight,
+  mantleAt,
+  unpackDoing,
+  unpackMantle,
+  unpackZip,
   getMap,
   getOperation,
   inputButtons,
@@ -669,13 +673,17 @@ export class NetSession implements Session {
       const src = t < 0.5 ? na : nb;
       p.move.stance = src.st;
       p.move.height = src.st === 0 ? 1.8 : src.st === 1 ? 1.25 : 1.0;
-      p.move.eye = eyeHeight(src.st);
       p.move.onGround = src.gr === 1;
-      p.move.mantle = src.mt > 0 ? (p.move.mantle ?? { t: 0, dur: 1, fromX: 0, fromY: 0, fromZ: 0, toX: 0, toY: 0, toZ: 0 } as never) : null;
+      p.move.sprinting = src.sp === 1;
+      // what goes on is told whole, so it runs on by the clock between two snapshots, and is right after one that got lost
+      const late = rt - (src === na ? a.t : b.t);
+      p.move.mantle = src.mo ? unpackMantle(src.mo, late, p.move.mantle) : null;
+      p.move.ladder = src.lz === 1;
+      p.move.zip = src.zo ? unpackZip(src.zo, p.move.zip) : null;
+      p.move.eye = p.move.mantle ? mantleAt(p.move.mantle, p.move.mantle.t / p.move.mantle.dur).eye : eyeHeight(src.st);
       p.adsT = src.ads;
       // what the hands do besides the weapon (for the third-person pose)
-      p.gear.ready = src.gu === 1 ? (p.gear.ready ?? { item: 'frag', since: this.match.time }) : null;
-      p.gear.use = src.gu === 2 || src.gu === 3 ? (p.gear.use ?? { item: src.gu === 3 ? 'plate' : 'bandage', start: this.match.time, end: this.match.time + 2 }) : null;
+      unpackDoing(p, src.gd, late, this.match.time);
       if (src.al && !p.alive) {
         p.alive = true;
         p.hp = src.hp;

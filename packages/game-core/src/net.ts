@@ -3,12 +3,13 @@
  * Transport: Colyseus room messages (msgpack) – state is sent as compact snapshots,
  * not schema patches, so prediction/interpolation stays fully under our control.
  */
-import { GEAR_WIRE, type Drop, type KitId } from './gear.js';
+import { GEAR_WIRE, MEDS, PLATE, THROW_RECOVER, type Drop, type MedId, type KitId } from './gear.js';
 import type { GameEvent, PlayerInput, PlayerResult, PlayerState } from './match.js';
 import type { BreakState } from './destruction/system.js';
 import type { Vec3 } from './math.js';
+import type { MantleState, ZipState } from './movement.js';
 
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 /** Server simulation rate (Hz); clients predict at the same fixed step. */
 export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
@@ -55,11 +56,15 @@ export interface NetPlayer {
   ads: number;
   ack: number; // last processed input seq (only meaningful for the owner)
   gr: 0 | 1; // on ground
+  sp?: 1; // sprinting
   mt: number; // mantle progress (0 = none)
   /** 1 = on a ladder, 2 = riding a zipline (omitted when neither). */
   lz?: 1 | 2;
-  /** What the hands do besides the weapon: 1 grenade readied, 2 medical item, 3 armour plate (omitted when nothing). */
-  gu?: 1 | 2 | 3;
+  /** Getting over something, all of it (packMantle), and the rope somebody rides (cm): others see the same movement, whichever snapshots get lost. */
+  mo?: number[];
+  zo?: number[];
+  /** What the hands do besides the weapon (packDoing; omitted when nothing). */
+  gd?: [item: number, phase: 1 | 2 | 3, secs: number];
   /** Only in the owner's copy: item counts in GEAR_WIRE order, then armour. */
   gc?: number[];
   /** Only in the owner's copy: out of breath, under pressure, cold, in half per cent. */
@@ -74,8 +79,44 @@ export function unpackBody(p: PlayerState, bd: readonly number[]): void {
   p.body.cold = (bd[2] ?? 0) / 200;
 }
 
-export function gearAction(p: PlayerState): 0 | 1 | 2 | 3 {
-  return p.gear.ready ? 1 : p.gear.use ? (p.gear.use.item === 'plate' ? 3 : 2) : 0;
+const cm = (v: number): number => Math.round(v * 100);
+/** All there is to know about getting over something: time in ms, places in cm, shares and angles in hundredths. */
+export const packMantle = (m: MantleState): number[] => [
+  Math.round(m.t * 1000), Math.round(m.dur * 1000), ...[m.fromX, m.fromY, m.fromZ, m.toX, m.toY, m.toZ, m.topY, m.fromEye, m.near].map(cm), (m.vault ? 1 : 0) + (m.both ? 2 : 0),
+];
+/** `late`: so long ago it was true (s). Goes on with the one that is there if it is the same. */
+export function unpackMantle(a: readonly number[], late: number, was: MantleState | null): MantleState {
+  const [t, dur, fx, fy, fz, x, y, z, top, eye, near, kind] = a as [number, number, number, number, number, number, number, number, number, number, number, number], d = dur / 1000;
+  const m = was && Math.abs(was.dur - d) < 1e-6 && cm(was.fromX) === fx && cm(was.fromZ) === fz && cm(was.toX) === x && cm(was.toZ) === z ? was : {
+    t: 0, dur: d, fromX: fx / 100, fromY: fy / 100, fromZ: fz / 100, toX: x / 100, toY: y / 100, toZ: z / 100, topY: top / 100, fromEye: eye / 100, near: near / 100, vault: (kind & 1) > 0, both: (kind & 2) > 0,
+  };
+  m.t = Math.max(0, Math.min(d, t / 1000 + late));
+  return m;
+}
+
+export const packZip = (z: ZipState): number[] => [z.ax, z.ay, z.az, z.bx, z.by, z.bz].map(cm);
+export function unpackZip(a: readonly number[], was: ZipState | null): ZipState {
+  const [ax, ay, az, bx, by, bz] = a.map((v) => v / 100) as [number, number, number, number, number, number];
+  return was && was.ax === ax && was.az === az && was.bx === bx ? was : { ax, ay, az, bx, by, bz, d: 0, len: Math.hypot(bx - ax, by - ay, bz - az) };
+}
+
+const useTime = (id: string): number => (id === 'plate' ? PLATE.time : (MEDS[id as MedId]?.time ?? 1));
+
+/** What the hands do: which thing, 1 = a grenade held ready, 2 = something being used, 3 = it is done and they go back to the weapon; for how long (ms). */
+export function packDoing(p: PlayerState, now: number): NetPlayer['gd'] {
+  const { ready, use, changedAt } = p.gear;
+  if (ready) return [GEAR_WIRE.indexOf(ready.item), 1, Math.round((now - ready.since) * 1000)];
+  if (use) return [GEAR_WIRE.indexOf(use.item), 2, Math.round((now - use.start) * 1000)];
+  return now < p.equipEnd && now - changedAt < THROW_RECOVER ? [0, 3, Math.round((now - changedAt) * 1000)] : undefined;
+}
+export function unpackDoing(p: PlayerState, gd: NetPlayer['gd'], late: number, now: number): void {
+  const g = p.gear, was = g.use, from = gd ? now - gd[2] / 1000 - late : 0, item = GEAR_WIRE[gd?.[0] ?? 0]!;
+  g.ready = gd?.[1] === 1 ? { item: item as never, since: from } : null;
+  g.use = gd?.[1] === 2 ? { item: item as never, start: from, end: from + useTime(item) } : null;
+  if (gd?.[1] !== 3) return;
+  // (rounded, and seen by a clock of its own: what was in use has worked by then)
+  g.changedAt = was ? Math.max(from, was.end) : Math.abs(from - g.changedAt) < 0.1 ? g.changedAt : from;
+  p.equipEnd = Math.max(p.equipEnd, g.changedAt + THROW_RECOVER);
 }
 
 export function packGear(p: PlayerState): number[] {
