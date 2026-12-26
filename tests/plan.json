@@ -1,0 +1,32 @@
+{
+  "about": "What every test looks at. A result counts only as long as nothing it looks at has changed (tools/due.mjs).",
+  "always": ["package-lock.json", "apps/game-client/package.json", "apps/game-client/vite.config.ts", "apps/game-client/src/main.ts", "apps/game-client/src/core/", "apps/game-client/src/engine/stage.ts", "apps/game-client/src/engine/renderer.ts", "apps/game-client/src/engine/quality.ts", "tests/browser/preview.mjs"],
+  "groups": {
+    "rules": ["packages/game-core/src/"],
+    "view": ["apps/game-client/src/engine/", "apps/game-client/public/assets/"],
+    "play": ["apps/game-client/src/game/"],
+    "sound": ["apps/game-client/src/audio/", "apps/game-client/src/content/worldSounds.json", "apps/game-client/public/audio/"],
+    "ui": ["apps/game-client/src/ui/", "apps/game-client/src/styles.css", "apps/game-client/src/content/"],
+    "server": ["apps/game-server/src/", "apps/game-client/src/net/", "packages/game-core/src/net.ts"]
+  },
+  "tests": {
+    "unit": { "run": "npx vitest run", "on": ["rules", "view", "play", "sound", "ui", "server", "tests/unit/"], "base": true },
+    "mp": { "run": "npm run -s test:mp", "on": ["rules", "server"], "base": false },
+    "smoke": { "run": "node tests/browser/smoke.mjs", "on": ["rules", "view", "play", "ui"], "base": true },
+    "loading": { "run": "node tests/browser/loading.mjs", "on": ["view", "apps/game-client/src/ui/loadingScreen.ts", "apps/game-client/src/ui/fallDialog.ts", "apps/game-client/src/game/hall/", "apps/game-client/src/game/mapFiles.ts", "apps/game-client/public/sw.js"], "base": true },
+    "viewport": { "run": "node tests/browser/viewport.mjs", "on": ["apps/game-client/src/styles.css", "apps/game-client/src/game/input.ts", "apps/game-client/index.html"], "base": true },
+    "touch": { "run": "node tests/browser/touch.mjs", "on": ["rules", "play", "ui"], "base": true },
+    "controls": { "run": "node tests/browser/controls.mjs", "on": ["rules", "play", "apps/game-client/src/ui/controlsSettings.ts"], "base": true },
+    "handling": { "run": "node tests/browser/handling.mjs", "on": ["rules", "play", "apps/game-client/src/engine/", "apps/game-client/public/assets/weapons/", "apps/game-client/public/assets/people/"], "base": true },
+    "tracers": { "run": "node tests/browser/tracers.mjs", "on": ["rules", "play", "apps/game-client/src/engine/"], "base": true },
+    "weaponfx": { "run": "node tests/browser/weaponfx.mjs", "on": ["apps/game-client/src/engine/", "apps/game-client/public/assets/weapons/"], "base": true },
+    "camera": { "run": "node tests/browser/camera.mjs", "on": ["rules", "play"], "base": true },
+    "online": { "run": "node tests/browser/online.mjs", "on": ["rules", "server", "play"], "base": true },
+    "audio": { "run": "node tests/browser/audio.mjs", "on": ["sound"], "base": true },
+    "island": { "run": "node tests/browser/island.mjs", "on": ["rules", "view", "play"], "base": true },
+    "results": { "run": "node tests/browser/results.mjs", "on": ["ui", "apps/game-client/src/game/resultScene.ts", "packages/game-core/src/progression.ts", "packages/game-core/src/medals.ts"], "base": true },
+    "menu": { "run": "node tests/browser/menu.mjs", "on": ["ui", "view", "apps/game-client/src/game/hall/", "packages/game-core/src/progression.ts", "packages/game-core/src/people.ts", "packages/game-core/src/weapons.ts"], "base": true },
+    "brand": { "run": "node tests/browser/brand.mjs", "on": ["apps/game-client/public/brand/", "apps/game-client/public/icons/", "apps/game-client/index.html", "apps/game-client/src/ui/", "apps/game-client/src/engine/hall/"], "base": true },
+    "pictures": { "run": "node tests/browser/pictures.mjs", "on": ["view", "packages/game-core/src/maps/"], "base": true }
+  }
+}
