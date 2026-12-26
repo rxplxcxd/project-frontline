@@ -14,14 +14,14 @@ fictional port city, where every match — win or lose — leaves you with somet
 4. **Every match pays out.** XP, credits, weapon mastery, faction reputation, challenges and
    medals advance even on a loss. Death is a beat, not a punishment: a short, informative death
    screen, a "second wind" XP bonus after a rough life, and a respawn within seconds.
-5. **Browser-honest performance.** Four quality profiles (Performance, Competitive, High, Ultra), auto-detected and never blurrier than a per-device floor,
+5. **Browser-honest performance.** Six quality profiles, auto-detected and never blurrier than a per-device floor,
    with the simulation independent of frame rate.
 
 ## Tone & look
 - "Grounded realism": wet steel, rust, salt grime, sodium and LED light, rain and fog.
 - UI: dark glass panels, warm amber accent (#ffb35a), team blue / enemy red, generous type.
-- Audio: synthesized in WebAudio (no sample licensing risk) — layered gunshots with distance
-  tails, surface footsteps, rain/wind/sea beds, faction radio barks.
+- Audio: recordings under CC0 wherever there are good ones; what is still made by the synthesizer (shots, steps, beds of
+  the maps, music) is replaced with K11 to K13. Places the owner wants real recordings for get no synthetic stand-in.
 - Humour lives in flavour text and medal names ("Legend of the Deck", "Ghost of Cape Varden"),
   never in mocking the player.
 
@@ -30,7 +30,8 @@ fictional port city, where every match — win or lose — leaves you with somet
   extremist organisations. Weapons are original designs with invented names (KV-7 "Kestrel").
 - No real-money purchases exist in the game. Cosmetics are bought with credits earned by
   playing. No loot boxes, no randomised paid rewards.
-- No asset without a traceable license; today every asset is generated in code or Blender.
+- No asset without a traceable licence: CC0 first, CC BY with credit, nothing paid, unclear or non-commercial. Own models
+  come from code and Blender.
 - No paid services, accounts or subscriptions without the owner's explicit consent.
 - Never claim a test passed that did not run.
 
@@ -40,7 +41,7 @@ fictional port city, where every match — win or lose — leaves you with somet
   server-confirmed hit; predicted shots feel instant.
 - Every screen has keyboard, mouse and touch paths; no dead ends.
 
-## Scope today (see CURRENT_STATE.md)
-One map (Blackwater) in four weather variants, five modes (TDM, FFA, Kill Confirmed,
-Domination, Bot Training), six weapons, thirteen attachments, nine factions, six operations,
-five bot difficulties, full progression loop, offline + online play.
+## Scope today
+Not kept here, because it changes: [CURRENT_STATE.md](CURRENT_STATE.md) says what runs, [ROADMAP.md](ROADMAP.md) what comes, [TEST_STRATEGY.md](TEST_STRATEGY.md) what the words
+for "how far" mean. The aim: ten maps that differ by what they do ([MAP_BIBLE](MAP_BIBLE.md)), an island for Battle Royale and Extraction
+([EXTRACTION_MODE_BIBLE](EXTRACTION_MODE_BIBLE.md)), Zombies ([ZOMBIES_MODE_BIBLE](ZOMBIES_MODE_BIBLE.md)), five or six complete competitive modes, about thirty weapons that each feel different.

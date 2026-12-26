@@ -69,6 +69,9 @@ Desktop 1280×720 at DPR 1 renders native in every profile. Side by side crop:
 - the resolution-scale slider (0.75–1.5) multiplies the budget, never the floor;
 - software rendering (no GPU) keeps a 0.35 MP budget with a 0.5 floor, so CI stays usable.
 
+Since 0.18.0 the automatic sharpness settles instead of swinging (`engine/governor.ts`: down after 90 slow frames, up after 4 s of calm, twice as long a wait
+after each failed attempt), and the canvas changes its size only directly before a picture is drawn (ADR-007): the cause of black flashes on phones.
+
 ### Checked and ruled out
 | Item | Finding |
 |---|---|

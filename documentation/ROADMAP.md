@@ -4,7 +4,8 @@ No dates: a stage ends when everything in it is verified in the running game. Wh
 how far it is and how that was checked stands in
 [PROJECT_REQUIREMENTS_AUDIT.md](PROJECT_REQUIREMENTS_AUDIT.md); the maps have their own page,
 [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md). Nothing is taken off this list without being done or
-without the owner's word.
+without the owner's word. Words for how far something is (conceived, implemented, tested, checked in the running game,
+verified on hardware) are defined in [TEST_STRATEGY.md](TEST_STRATEGY.md).
 
 ## Order of work (owner's directive of 2026-12-24: core gameplay first)
 
@@ -47,35 +48,86 @@ the next one is written.
 |---|---|---|---|---|
 | V1 | Rounds, roles and objectives; with them **Search and Destroy** | open | five modes in one rule book (`MODES`) | – |
 | V2 | **King of the Hill** and **Capture the Flag** | open | zones of Domination | V1 |
-| V3 | Kit for maps: doors, levers, lifts, trains (decided by the server), points for every mode, sound of their own, checks for walkability, spawns and cover. First used on Blackwater (the big wave) and Dead Freight (through train, signal box, crane) | open | builder, flow audit, light bake, walk through every place | V1 |
-| V4 | Map 3, **Deepwater** | open | concept, props | V3 |
-| V5 | Map 4, **High Stakes** | open | concept, props | V3 |
-| V6 | Map 5, **Sunfall** | open | concept | V3 |
-| V7 | Map 6, **Cold Storage** | open | concept | V3, K3 (cold) |
-| V8 | Map 7, **Last Train** | open | concept | V3 |
-| V9 | Map 8, **Final Cut** | open | concept | V3 |
-| V10 | Map 9, **Paper Wings** | open | concept | V3 |
-| V11 | Map 10, **Skyhook** | open | concept | V3 |
+| V3 | Kit for maps: doors, levers, lifts, trains, places that move with people on them, water and power as tables (decided by the server), points for every mode, sound of their own, checks for walkability, spawns and cover. First used on Blackwater (the big wave) and Dead Freight (through train, signal box, crane) | open | builder, flow audit, light bake, walk through every place | V1 |
+| V4 | Map 3, **Deepwater** | open | [full concept](maps/DEEPWATER.md): fire water, power, light, the bridge that is severed, props | V3 |
+| V5 | Map 4, **High Stakes** | open | [full concept](maps/HIGH_STAKES.md): lockdown, vault, balconies, props | V3 |
+| V6 | Map 5, **Sunfall** | open | [full concept](maps/SUNFALL.md): tide | V3 |
+| V7 | Map 6, **Cold Storage** | open | [full concept](maps/COLD_STORAGE.md): thermal network, freeze cycle | V3, K3 (cold) |
+| V8 | Map 7, **Last Train** | open | [full concept](maps/LAST_TRAIN.md): the train one rides between two platforms | V3 |
+| V9 | Map 8, **Final Cut** | open | [full concept](maps/FINAL_CUT.md): revolving stage | V3 |
+| V10 | Map 9, **Paper Wings** | open | [full concept](maps/PAPER_WINGS.md): dust front and engine | V3 |
+| V11 | Map 10, **Skyhook** | open | [full concept](maps/SKYHOOK.md): lifts, gondolas, gusts | V3 |
 | V12 | **Battle Royale** 1/5: plane, jump, parachute | open | island, models of plane and parachute accepted | – |
 | V13 | Battle Royale 2/5: loot, inventory, backpacks, calibres, rarities, tables per place | open | loot spots, medicine, grenades | – |
 | V14 | Battle Royale 3/5: zone, warnings, minimap and world map | open | map screen | – |
 | V15 | Battle Royale 4/5: up to 49 opponents who land, search, fight each other | open | island navigation, bots with gear | V13, K10 |
 | V16 | Battle Royale 5/5: whole course from the lobby to the result | open | results for 50 players | V12 to V15 |
-| V17 | **Extraction** 1/2: raid with loot, stash, what one risks to lose | open | – | V13 |
+| V17 | **Extraction** 1/2: raid with loot, stash, what one risks to lose | open | [bible](EXTRACTION_MODE_BIBLE.md) | V13 |
 | V18 | Extraction 2/2: guards, tasks, exits, whole course | open | – | V17, K10 |
 | V19 | **Prop Hunt**: hide as a thing, search, rounds | open | 1,614 models with sizes | V1 |
-| V20 | **Zombies** 1/2: plan, the infected (models, movement, behaviour), waves | open | skeleton, navigation, destruction | V1 |
+| V20 | **Zombies** 1/2: simulation of the numbers, crowd figure, the infected (models, movement, behaviour), waves | open | [bible](ZOMBIES_MODE_BIBLE.md), skeleton, navigation, destruction | V1, V3, K10 |
 | V21 | Zombies 2/2: points, barricades, weapons to buy, whole course alone and together | open | – | V20 |
 | V22 | Server for matches with other people: comparison with costs, a proposal (**nothing is booked without the owner's yes**) | open | server runs, eight players tested | the owner's decision |
 | V23 | Accounts with Google and e-mail | open | public configuration received | settings only the owner can make |
 | V24 | Progress in the cloud: profile, statistics, inventory, history; rules; two devices | open | local profile with migration and export | V23 |
 | V25 | Saving that never loses anything: backup copy, import, full storage, private mode | open | versioned local profile, matches booked once | – |
-| V26 | iPhone Safari upright and sideways, tablets, desktop browsers, controller | open | emulated in the tests | real devices |
+| V26 | iPhone Safari sideways (upright only shows a card since 0.18.0), tablets, desktop browsers, controller | open | emulated in the tests | real devices |
 | V27 | Speed and loading: measured on real devices, smaller download, steady frames | open | quality profiles, memory work of 0.9.4 | real devices |
 | V28 | Online under bad conditions: delay, loss, jitter, change of host | open | prediction, reconnecting | – |
 | V29 | Interiors with character, no unexplained dark, story in the rooms | open | library furniture, baked light | V3 (doors) |
 | V30 | Island: facades, roofs, trees, sky, roads | open | light and ground | – |
 | V31 | Walk through every map in every version, same quality everywhere; real names on foreign models painted over | open | `walk.mjs`, both arenas done | V4 to V11 |
+
+### Dependencies and parallel packages
+
+What has to be finished before something else, for all of P0 and P1. Arrows mean "is needed by".
+
+```mermaid
+graph LR
+  K7[K7 own body] --> K8[K8 others]
+  K8 --> K10[K10 bots]
+  K9[K9 hits] --> K10
+  K11[K11 shots] --> K13[K13 distance, walls]
+  K12[K12 steps, beds] --> K13
+  K14[K14 glass] --> K15[K15 thermal, night]
+  K10 --> K16[K16 whole matches]
+  K13 --> K16
+  V1[V1 rounds, S&D] --> V2[V2 KOTH, CTF]
+  V1 --> V19[V19 Prop Hunt]
+  V3[V3 map kit] --> MAPS[V4 to V11 maps]
+  V3 --> V20[V20 Zombies]
+  V1 --> V20
+  K10 --> V20
+  V13[V13 loot, inventory] --> V15[V15 landing bots]
+  K10 --> V15
+  V12[V12 plane] --> V16[V16 BR whole]
+  V14[V14 zone] --> V16
+  V15 --> V16
+  V13 --> V17[V17 Extraction raid]
+  V17 --> V18[V18 guards, exits]
+  K10 --> V18
+  V22[V22 server] --> V23[V23 accounts]
+  V23 --> V24[V24 cloud]
+  V24 --> PUB[public Extraction, tables]
+```
+
+**What can go on side by side** (each package has files of its own, so that nothing is merged twice):
+
+| Package | Items | Its files | Collides with |
+|---|---|---|---|
+| **People** | K8, later I6 | `engine/characters.ts`, `engine/otherHands.ts`, `game/figures.ts` | Bots only where new movements are sent |
+| **Rules** | K9, V1, V2 | `game-core/src/{combat,modes,match}` , server room | Bots, K16 |
+| **Bots** | K10 | `game-core/src/bots` | Rules at the hearing and target tables |
+| **Sound** | K11 to K13 | `engine/audio`, `content/audio`, tools for clips | nobody: runs beside everything |
+| **Optics** | K14, K15 | `engine/sights`, `engine/viewmodel.ts` | People at the hands |
+| **Map kit** | V3, then one map after another | `game-core/src/maps`, `engine/stage.ts` | Rules at the objectives |
+| **Assets for maps** | search, licences, models | `content/`, `tools/` | nobody |
+| **Island** | V12 to V16, V30 | island data, `game/br` | Map kit at lifts |
+
+**Order now:** K8 → K9 with K11 beside it → K10 with K12 → K13 with K14 → K15 → K16 → K17 when the owner has the phone at hand. While the machine tests one package,
+the next one is written; heavy tests never run two at a time. K17 waits for a person, not for code, and holds up nothing.
+**Critical chain:** K8 → K10 → V20, V15, V18: good bots are what three modes stand on. V3 is what eight maps stand on: it is built with two proofs, Blackwater's
+wave and Dead Freight's train, and with people *carried* by something, because Last Train, Skyhook and Final Cut are nothing without it.
 
 ### P2: more to play with
 

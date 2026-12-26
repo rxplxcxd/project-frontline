@@ -2,7 +2,7 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
-## 0.18.0 — One's own body (2026-12-25)
+## 0.18.0 — One's own body, steady on the phone (2026-12-26)
 
 - **Climbing with one's hands.** Whoever goes up a wall sees both hands take the edge, the body follow and the weapon come back up. Over something low
   one hand is enough, the other keeps the weapon. Up a ladder it goes rung by rung, hand over hand, and over its top.
@@ -14,6 +14,13 @@ All dates 2026-12-18 (first development run) unless noted. Newest first.
 - **Sprinting costs more effort**: the body leans into it, the weapon swings with the steps, and at the end both come to rest instead of standing still at once.
 - **It is heard, too**: 27 new recordings of hands on edges and rungs, cloth, knees, straps, weapons put away and drawn, and the wheels on the rope.
 - Changed: one climbs ladders a little slower (2.6 m/s), and nobody shoots from a ladder.
+- **Phones: no more black flashes.** The picture changes its sharpness only in the moment a new one is drawn, and settles instead of swinging.
+- **Phones are held sideways**, whichever way round. Held upright they show one card; turning back goes on where one was, nothing starts again. A match
+  against bots stands still meanwhile.
+- **Loading tells the truth**: the last step went from 20 seconds to under one, and the bar names what is still missing.
+- **A bad line is waited out**: each file is asked for up to four times with pauses, and time without network or in the background does not count.
+- **Sprinting with SMG, pistol and sniper** keeps the middle of the picture free.
+- The tabs of the result page are big enough for a thumb on every phone.
 - Fixed: held upright, a phone showed smeared upper arms.
 - Fixed: a shot in the very picture of a hard landing went up to 0.3° beside the sights; now it goes where they point, at every frame rate.
 - Fixed: the rope of the zipline hung up to 60 cm below the line one rides along.

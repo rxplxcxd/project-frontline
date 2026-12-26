@@ -83,8 +83,9 @@ finger still on the trigger does not end it.
 |---|---|---|
 | `wide` | wide windows | player on the left, page in the middle, rewards always on the right |
 | `half` | phones held sideways, tablets | player on the left, one page on the right, rewards first |
-| `tall` | upright | player on top, page below, buttons at the thumb |
+| `tall` | narrow windows on a computer | player on top, page below, buttons at the thumb |
 
+A phone held upright shows only the card "Turn your phone sideways" (0.18.0).
 "Main menu" and "Play again" are always on the screen. Sizes, safe areas and scale come from the measured size
 (`core/viewport.ts`). The camera is told where the player has room (`Stand`), so nobody stands behind a panel.
 
@@ -154,14 +155,14 @@ model stand in `blender/hall/sources.json` and in the credits.
 The six signs are models. An HTML button lies exactly over each of them (a perspective matrix from its four corners in the
 picture), without a face of its own: it gives focus, a name for screen readers and a target for the finger, while the
 hall shows the state by turning up the lamp of the sign. Panels are flat and lie on the glass: text stays sharp and large
-enough on a phone. Upright there is no room for six signs side by side: there the entries are plates under the logo.
+enough on a phone. In narrow windows there is no room for six signs side by side: there the entries are plates under the logo.
 
 ### Layouts
 | Fit | When | What |
 |---|---|---|
 | `wide` | desktop, large tablets | list on the left, the thing itself in the middle, details on the right |
 | `low` | phones held sideways | the thing on the left, one panel on the right |
-| `tall` | upright | the thing above, one panel below |
+| `tall` | narrow windows on a computer | the thing above, one panel below |
 
 Sizes come from the measured window and its safe areas (`core/viewport.ts`). Targets are at least 44 px high on touch screens.
 

@@ -8,6 +8,9 @@
    [PROJECT_REQUIREMENTS_AUDIT.md](PROJECT_REQUIREMENTS_AUDIT.md), section "Development phases", the maps in
    [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
+4. What to test after a change: `node tools/due.mjs --since <commit>` ([TEST_STRATEGY.md](TEST_STRATEGY.md)). Never carry a result over to changed code.
+5. Whoever builds a map or a mode reads its bible first: [MAP_BIBLE](MAP_BIBLE.md), [ZOMBIES](ZOMBIES_MODE_BIBLE.md), [EXTRACTION](EXTRACTION_MODE_BIBLE.md); order and packages: "Dependencies" in the roadmap.
+
 ## Next in line
 1. **P0, K8**: others in movement: walking in every direction, sprint, crouch, prone, climb, vault, ladder, zipline, loading, blow, medicine,
    in step online. One's own body (K7) and hands (K4 to K6) are done: CHARACTER_ANIMATION_PIPELINE.md sections 7 to 9. The means are there:
@@ -21,7 +24,7 @@
 Cosmetics and seasons (P3) rest until then, everything made for them is kept.
 
 Needs the owner: whether the island loads and stays on the iPhone, whether the bar at the bottom of the installed
-app is gone (close the app and open it again after the update), frame rate and touch layout on real phones.
+app stays gone, whether 0.18.0 ended the black flashes, the restart on turning, the long last step of loading and the VX-9 in the picture (close the app and open it again after the update), frame rate and touch layout on real phones.
 
 ## Gotchas
 - After any run of `tools/materials`, `tools/sky`, `tools/light`, `tools/fx/bullets.py`, `blender/hall` or

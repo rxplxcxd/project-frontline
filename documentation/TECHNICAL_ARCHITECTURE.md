@@ -77,6 +77,10 @@ audio/           WebAudio engine (buses, HRTF on high quality, reverb impulses p
                  type), recorded sounds of the world (worldSounds), a synthesizer for weapons,
                  steps, ambience and music
 ```
+Four rules of the client since 0.18.0: whoever wants another canvas size asks `Renderer`, which carries it out before the next picture ([ADR-007](adr/ADR-007-render-lifecycle.md)) · phones
+have one layout, sideways ([ADR-008](adr/ADR-008-orientation.md)) · every file comes through `core/files.ts` ([ADR-009](adr/ADR-009-loading.md)) · places that carry people are simulated in their own axes
+(planned with V3, [decision 39](DECISION_LOG.md)). What Zombies and Extraction need: [ADR-011](adr/ADR-011-zombies-extraction.md).
+
 Babylon is imported **only** through `engine/babylon.ts` (deep imports of the registering
 modules plus explicit side-effect imports for scene components: shadows, depth/geometry/prepass
 renderers, particles, physics, picking, glTF 2.0 loader). This cut the main chunk from 8.06 MB

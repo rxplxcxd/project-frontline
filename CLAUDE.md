@@ -4,7 +4,7 @@ Read this first, then `documentation/CURRENT_STATE.md` and `documentation/NEXT_S
 
 ## What this is
 A browser FPS: Babylon.js 9 (WebGL2) + Havok (cosmetic physics) + Colyseus 0.18 + TypeScript,
-procedural assets from headless Blender (`bpy`), shipped as a PWA on GitHub Pages.
+own models from headless Blender (`bpy`) and checked free assets (CC0, CC BY), shipped as a PWA on GitHub Pages.
 Fictional setting: the port city of Port Meridian. No real brands, logos, agencies or extremist groups.
 
 ## Commands

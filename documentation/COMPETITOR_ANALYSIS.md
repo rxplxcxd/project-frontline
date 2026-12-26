@@ -14,7 +14,7 @@ names, maps, UI art or code. Nothing in FRONTLINE is copied from these games.
 
 ## Where browser shooters are usually weak (our opportunity)
 - **Look and atmosphere**: often stylised/low-detail by necessity. → Grounded weather,
-  PBR materials, lighting variants, synthesized but layered audio.
+  PBR materials, lighting variants, layered audio, recorded step by step.
 - **Progression depth**: often cosmetics-only or shallow. → Account level, weapon mastery,
   faction reputation, challenge tiers, medal case — all earnable, none purchasable with money.
 - **Monetisation friction**: ads, pay-to-unlock. → No real-money purchases at all.

@@ -46,7 +46,7 @@ What was small, and the fix (all inside `@media (pointer: coarse)`, so desktop l
 | Toggles | 42 × 22 visible | 11 px transparent border with `background-clip: padding-box`: same look, 64 × 44 hit box |
 | Range sliders | 4 px tall track | 44 px tall input with a drawn track; 24 px thumb |
 | Map chips | 41 px | `min-height: 44px` (also in the landscape block that set 36 px) |
-| Settings tabs | 32 px | `min-height: 44px`; left rail in landscape, scrolling row in portrait |
+| Settings tabs | 32 px | `min-height: 44px`; left rail; scrolling row in narrow windows |
 
 Layout check after the change: `test:touch` still asserts that the Deploy button and all five mode
 cards are visible without scrolling at 844 × 390 (passes).
@@ -79,15 +79,15 @@ pinch, the context button and the sound samples.
   alone: headshot and kill markers are longer than a body hit (12 px against 9 px), not only gold
   or red.
 - Orientation: the installed PWA asks for landscape (`manifest.webmanifest`; Android honours it, iOS
-  ignores it). In a browser tab held upright, the match now shows a "Turn your phone sideways" hint
-  with an animated phone icon (CSS `orientation: portrait` + coarse pointer; static with reduced
-  motion). The game keeps running underneath.
+  ignores it). Since 0.18.0 phones and tablets are held sideways everywhere: upright shows one card, "Turn your phone
+  sideways" (`core/turned.ts`), and the layout beneath stays as it is, so turning costs nothing. Alone the match stands still
+  and is paused after 1.5 s, online it goes on (ADR-008).
 
 ## 5. Asset status for the UI
 
 | Source | Status |
 |---|---|
-| Nieobie Game Icon Pack (1630 SVG, CC0) | **Shipped**: 22 icons (touch controls, rotate hint, layout editor, settings); more planned for loot, hazard and vehicle HUD (Battle Royale). |
+| Nieobie Game Icon Pack (1630 SVG, CC0) | **Shipped**: 22 icons (touch controls, turn card, layout editor, settings); more planned for loot, hazard and vehicle HUD (Battle Royale). |
 | Kenney Interface Sounds + 51 UI SFX (CC0, OpenGameArt mirror) | **Shipped**: 11 interface sounds (`public/audio/ui/`). |
 | Xelu keyboard / controller prompts (CC0, OpenGameArt) | Downloaded and checked, **deferred**: text key labels for now. |
 | Kenney UI Pack, Input Prompts | **Blocked**: kenney.nl answers 403 to the download client, the itch.io mirror fails in the download step. License read: CC0. Planned use: gamepad/keyboard prompt glyphs. The owner can download the zips by hand; nothing is bypassed. |
@@ -97,6 +97,6 @@ pinch, the context button and the sound samples.
 
 1. Check on a real iPhone (Safari, home-screen PWA) and a real Android phone: thumb reach of the
    default layout, notch insets in both landscape orientations, vibration strength.
-2. Portrait in a match: only the rotate hint; a dedicated portrait layout is not planned for v1.1.
+2. Upright: decided, there is none (owner, 25 December 2026).
 3. Gamepad and keyboard prompt glyphs: Xelu CC0 prompts are downloaded (OpenGameArt); not wired in yet.
 4. Per-button layouts per device are stored per browser; no cloud sync (no accounts by design).

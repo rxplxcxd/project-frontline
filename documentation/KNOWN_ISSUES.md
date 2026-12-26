@@ -34,13 +34,16 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 When the telescope of the LR-50 closes, the camera jumps by the offset of the sights (up to 0.43° right after a landing). Goes with
   the new optics (K14).
 
+- 🟡 One's own body: going over a crate of 1 m the left hand is at the lower edge for about three pictures; on 16:9 the planted hand is mostly below
+  the picture while lying down; climbing 2 m there is for a moment neither hand nor weapon in the picture.
+
 ## Performance & platform
+- 🟠 **The repairs of 0.18.0 for the iPhone (black flashes, turning, loading, sprint) are proven in emulation, not on an iPhone.** If one of them
+  comes back: "Copy details" in the settings; the diary now names every change of sharpness and what a start waited for.
+- 🟡 No web page can turn the screen of an iPhone by itself: with the phone's rotation lock on, it stays upright and the card stays.
 - 🟠 **Unmeasured on real hardware.** The build environment has no GPU; all FPS numbers come
   from SwiftShader (5–12 FPS at the Performance profile, 1280×720). Real desktop/mobile numbers are needed.
-- 🟡 Main JS chunk is 3.34 MB (0.85 MB gzip) after moving to Babylon deep imports (was 8.06 MB /
-  1.83 MB). Shaders load on demand. Further splitting (menu vs. match code, lazy post-processing)
-  could cut the first load again. Havok WASM (2 MB) is fetched only when physics props/ragdolls
-  are enabled (quality ≥ Low).
+- 🟡 The program is 1.06 MB packed; the menu could still be split from the match code. Havok (2 MB) comes only with ragdolls and props.
 - 🟠 **Meridian Island on real phones is not proven yet.** With the phone profile it now takes 0.95 to 1.02 GB at the
   worst moment and about 0.7 GB while playing (0.9.3: 1.49 and 1.09 GB), graphics memory 0.35 instead of 0.94 GB.
   How much a certain iPhone allows is not published; the owner has to try it. If the page still falls over, the
@@ -89,14 +92,14 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Vehicles are static props: wheels do not turn and there is no suspension, because nothing
   can be driven yet. A car is now about 13.7–15.4k triangles (sedan 10.6k before the new
   wheels); a lower-detail wheel for distant cars is not built yet.
-- 🟠 Modes Search & Destroy, King of the Hill, Capture the Flag not implemented.
+- 🟠 Modes Search & Destroy, King of the Hill, Capture the Flag, Prop Hunt, Zombies, Extraction not implemented. Zombies and Extraction have their bibles.
+- 🟠 None of the ten maps has its mechanic yet; doors, trains, water levels and lifts are missing in the rules (V3).
 - 🟠 Destruction works, but the weapons for heavy walls do not exist yet (rocket launcher, grenade
   launcher, breaching charge). Today only frags, barrels, cylinders, tanks and vehicles explode.
 - 🟡 Pieces over 34 m³ (tank wagons, large rocks, the crane) never break; the 12 jacaranda trees of the
   model library do not fall; fire does not notice walls between itself and the player.
 - 🟡 The ship's collision is static; ship motion is suggested by horizon/camera rocking only.
 - 🟡 Gyro aiming is not implemented.
-- 🟡 Gear sounds (pins, bounces, bandages) are synthesized.
 - 🟡 Profile import is missing (export exists).
 - 🟡 Weapons, footsteps, ambience and music are synthesized: consistent and licence-free, but less
   realistic than the recorded sounds of the world next to them.

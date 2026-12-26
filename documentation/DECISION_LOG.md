@@ -34,3 +34,13 @@ Short entries; architectural decisions get an ADR in `documentation/adr/`.
 | 28 | The visible head stays inside the zone that counts as a head: whoever aims up or down balances with the hips | what one sees must be what one hits; the zones themselves stay the same for everybody | dev, 0.12.0 |
 | 29 | Core gameplay first: P0 core, P1 maps, modes, platforms, P2 weapons and operators, P3 cosmetics and seasons | a complete game matters more than decoration | owner, 2026-12-24 |
 | 30 | The Christmas hall rests half finished instead of being rushed or thrown away | everything placed and secured, about five steps left, see `content/season/xmas/README.md` | owner, 2026-12-24 |
+| 31 | The canvas changes its size only directly before a picture is drawn (ADR-007) | a canvas is emptied when it changes size: black flashes every few seconds on phones | dev, 2026-12-25 |
+| 32 | Landscape only on phones, both ways round; upright shows one card, the layout stays (ADR-008) | owner's word; every turn used to rebuild all picture buffers | owner, 2026-12-25 |
+| 33 | One place fetches every file and decides about tries (ADR-009) | three tries within two seconds were no help against a phone in a lift; time without network or in the background costs no try | dev, 2026-12-25 |
+| 34 | The loading bar counts what is really missing, and names it (ADR-009) | "66 of 66" waited 20 s for something the bar did not show | dev, 2026-12-25 |
+| 35 | Tests by what was changed, results bound to the tested code (ADR-010) | owner's section C: neither repeat everything always nor carry a result over to changed code | dev, 2026-12-25 |
+| 36 | Zombies and Extraction get design bibles before a line of code; public Extraction only with a server that keeps the books (ADR-011) | owner's sections 4.1, 4.2; the profile lives in the browser | dev, 2026-12-25 |
+| 37 | A crane that moves containers exists on Dead Freight only; Paper Wings and Skyhook lost theirs, cranes elsewhere are scenery | owner: maps must differ by what they do | owner, 2026-12-25 |
+| 38 | In section 4.3 of the directive heights, platforms and façades stand under High Stakes. Built as the world bible of the same message says: heights and façades → Skyhook, platforms and bridge → Deepwater, casino → High Stakes | the two texts contradict each other; the world bible is the detailed one and fits the names | dev, 2026-12-25 |
+| 39 | Whoever is carried by something (train, stage, gondola) is simulated and sent in *its* axes | otherwise a bad line shakes everybody aboard, and aiming would depend on the ride | dev, 2026-12-25 |
+| 40 | New dependencies: none | the repairs of 0.18.0 and the plans use what is there | dev, 2026-12-25 |

@@ -9,7 +9,7 @@ emblems are simple generated shapes with letter glyphs.
 - Factions are cosmetic and narrative: no faction has stat advantages.
 - Each faction defines: colours, three people who go in for it (name, job, a dry line; a face of their own),
   an emblem, a radio callsign, voice lines (spawn/kill/death/win/lose/reload — shown as radio subtitles in
-  matches) and a music motif (root note, scale, tempo) for the synthesized score.
+  matches) and a music motif (root note, scale, tempo) for the score (synthesized for now).
 - All three people are there from the start. Reputation counts what somebody did for a side and closes nobody out.
 - One reads the side from forty metres by silhouette and colour, the person from ten by face and gear.
   Badges, names and stripes are ours (`blender/people/patches.py`), nothing real is left on the clothes.
