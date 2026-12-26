@@ -322,6 +322,8 @@ export class CharacterRig {
   /** How far the figure has gone into the stance behind a weapon, and whether the feet are on their way round. */
   private bladeW = 0;
   private stepping = true;
+  /** How far the feet walk beside the way the hips face (rad): nobody turns the hips all the way round to go sideways. */
+  private aside = 0;
   /** Seconds until the next blink; below zero the lids are on their way. */
   private blink = 2;
   private dir = 1;
@@ -724,6 +726,8 @@ export class CharacterRig {
     else if (Math.abs(dy) > 0.6) this.stepping = true;
     if (s.alive && !held && !moving && !this.lying && (this.stepping || s.stance)) this.bodyYaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * (1 + 5 * Math.abs(dy)));
     if (s.body !== undefined) this.bodyYaw = s.body + this.bladeW * this.bladed;
+    const past = moving && !sliding ? clamp(wrapA(Math.atan2(s.vel.x, s.vel.z) + (this.dir < 0 ? Math.PI : 0) - this.bodyYaw), -0.7, 0.7) : 0;
+    this.aside += (past - this.aside) * Math.min(1, dt * 14);
     this.root.rotationQuaternion = null;
     // prone: the body pitches forward about its right axis to lie on its front; the root then slides
     // so the head stays where the prone hitbox has it (just ahead of the player position) and the
@@ -778,7 +782,7 @@ export class CharacterRig {
       this.deathT = 0;
       this.deathW = 0;
     }
-    this.blend(dt, this.stepping ? 1.7 : speed);
+    this.blend(dt, this.stepping && !moving ? 1.7 : speed);
 
     this.landKick = Math.max(0, this.landKick - dt * 4);
     this.fk();
@@ -892,6 +896,12 @@ export class CharacterRig {
     const x = off.x * cos - off.z * sin, z = off.x * sin + off.z * cos, far = Math.hypot(x, z), k = far > 0.02 ? Math.min(far - 0.02, 0.26) / far : 0;
     const feet = legs.map((l) => ({ ...l, at: WP[l.foot]!.clone(), turn: W[l.foot]!.clone(), knee: WP[l.calf]!.subtract(WP[l.thigh]!) }));
     let y = Math.sign(off.y) * Math.max(0, Math.abs(off.y) - 0.05);
+    const aside = Math.abs(this.aside) > 0.01 && this.proneW < 0.5;
+    if (aside) {
+      // (seen by a model that is the mirror of the world)
+      const q = Quaternion.RotationAxis(this.toArmDir(Vector3.Up()), -this.aside), c = WP[B.pelvis!]!;
+      for (const l of feet) l.at.subtractInPlace(c).applyRotationQuaternionInPlace(q).addInPlace(c);
+    }
     const stands = this.steps.map((t) => (t.k > 0 ? t : null));
     feet.forEach((l, i) => {
       const t = stands[i];
@@ -904,7 +914,7 @@ export class CharacterRig {
     }
     Vector3.LerpToRef(this.lean, new Vector3(x * k, Math.max(s.over ? -0.4 : -0.12, y), z * k).scaleInPlace(up), Math.min(1, dt * (s.over || s.ladder ? 14 : 5)), this.lean);
     const { x: r, y: h, z: f } = this.lean, dip = 0.11 * this.landKick * up;
-    if (Math.abs(r) + Math.abs(h) + Math.abs(f) + dip < 1e-4 && !stands[0] && !stands[1]) return;
+    if (Math.abs(r) + Math.abs(h) + Math.abs(f) + dip < 1e-4 && !stands[0] && !stands[1] && !aside) return;
     const shift = Vector3.TransformNormal(new Vector3(r * cos + f * sin, h - dip, f * cos - r * sin), this.armInv), pel = B.pelvis!;
     this.P[pel]!.addInPlace(shift.applyRotationQuaternion(Quaternion.Inverse(W[this.b.parent[pel]!]!)));
     this.fk(pel);
