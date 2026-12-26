@@ -156,7 +156,8 @@ export class GearView {
         n.rotationQuaternion = Quaternion.Identity();
         if (!w.part) n.position.copyFrom(it.points[part] ?? Vector3.ZeroReadOnly);
         // (a roll gets thinner: always the same shader)
-        for (const p of meshes) {
+        // (a figure has its vest on: the plate goes into that one)
+        for (const p of !bends && w.of === 'vest' ? [] : meshes) {
           const mesh = draw(p, n);
           mesh.ignoreNonUniformScaling = true;
           if (w.bend && bends) soft.push(softened(mesh));

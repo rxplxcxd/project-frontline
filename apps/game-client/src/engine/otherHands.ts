@@ -24,6 +24,10 @@ const BELOW = 0.45;
 const MIDDLE = Vector3.Center(new Vector3(SHOULDERS.R.x, SHOULDERS.R.y, SHOULDERS.R.z), new Vector3(-SHOULDERS.L.x, SHOULDERS.L.y, SHOULDERS.L.z));
 /** So many figures have something in their hands at once; whoever comes after them goes without being seen with it. */
 const MOST = 8;
+/** One holds one's own things up to the eyes, for the picture; a figure works before its chest and bows its head to it (rad), and gets there so fast (1/s). */
+const DOWN = { use: 0.62, ready: 0.34, throw: 0 } as const, BOWS = 11;
+/** The vest one sees in one's own picture hangs before one; a figure wears it, so far closer (m), and the plate goes behind its front from then on (s). */
+const WORN = { near: 0.2, in: 0.42, from: 0.72, down: 0.42 };
 
 // ---------------------------------------------------------------- the hand of a figure
 
@@ -110,7 +114,7 @@ export class HandPool {
   /** The meshes all copies are made of. */
   get sources(): Mesh[] {
     const all = new Set<Mesh>();
-    for (const m of allMoves()) for (const w of Object.values(m.things)) for (const [part, meshes] of this.items.get(w.of)?.parts ?? []) if (!w.part || part === w.part) for (const p of meshes) all.add(p.mesh);
+    for (const m of allMoves()) for (const w of Object.values(m.things)) if (w.of !== 'vest') for (const [part, meshes] of this.items.get(w.of)?.parts ?? []) if (!w.part || part === w.part) for (const p of meshes) all.add(p.mesh);
     return [...all].map(tintCopies);
   }
 
@@ -160,6 +164,9 @@ export class OtherHands {
   readonly limbs = new LimbView();
   private kit: Kit | null = null;
   private readonly cuff = new Cuff();
+  /** How far down it looks at what it does (rad). */
+  private down = 0;
+  private near = 0;
   private cloth: InstancedMesh | null = null;
   /** The eyes these hands are told from: where, how they are turned, and from the world to them. */
   readonly at = new Vector3();
@@ -197,6 +204,8 @@ export class OtherHands {
     }
     this.kit?.gear.step(hold, dt, BELOW);
     if (this.kit && !hold && !this.kit.gear.busy) this.drop();
+    this.down += ((this.kit && hold ? (hold.item === 'plate' ? WORN.down : DOWN[hold.phase]) : 0) - this.down) * (1 - Math.exp(-BOWS * dt));
+    this.near += ((this.kit && hold?.item === 'plate' ? (hold.t > WORN.from ? WORN.in : WORN.near) : 0) - this.near) * (1 - Math.exp(-BOWS * dt));
     this.limbs.step(grasp, BELOW);
     this.swap.step(left, BELOW);
     for (let i = 0; i < 6; i++) this.gun[i] = this.limbs.gun[i]! + this.swap.gun[i]! + (this.kit?.gear.gun[i] ?? 0);
@@ -209,9 +218,11 @@ export class OtherHands {
 
   /** The figure looks this way with its shoulders there (world). */
   see(shoulders: Vector3, yaw: number, pitch: number): void {
-    Quaternion.RotationYawPitchRollToRef(yaw, pitch, 0, this.turn);
+    Quaternion.RotationYawPitchRollToRef(yaw, pitch + this.down, 0, this.turn);
     MIDDLE.rotateByQuaternionToRef(this.turn, this.at);
     shoulders.subtractToRef(this.at, this.at);
+    this.at.x -= Math.sin(yaw) * this.near;
+    this.at.z -= Math.cos(yaw) * this.near;
     Matrix.ComposeToRef(Vector3.OneReadOnly, this.turn, this.at, this.world);
     this.world.invertToRef(this.view);
     if (this.kit) {
@@ -288,6 +299,7 @@ export class OtherHands {
     this.swap.clear();
     this.limbs.step(null, BELOW);
     this.cuff.on = 0;
+    this.down = this.near = 0;
     this.cloth?.setEnabled(false);
     this.gun.fill(0);
   }
