@@ -38,6 +38,10 @@ player can edit their own local profile. This is acceptable only because there i
 money and nothing tradeable; it is **not** acceptable for ranked play. Before any ranked mode
 or public leaderboards: server-side accounts with server-awarded progression (see §5).
 
+**Extraction** has things of lasting value. Its public form therefore waits for: accounts, a database only a trusted server writes to, booking in one step with
+numbers used once, rules that refuse every direct write, tests with an altered client. The list stands in [EXTRACTION_MODE_BIBLE](EXTRACTION_MODE_BIBLE.md) part I. Until then only a local
+prototype with a stash of its own, marked as such. **Zombies**: marks count within the match and are kept by the server; public tables of records only with accounts.
+
 ## 5. Accounts & auth (research, no decision implemented)
 Requirements: free tier, no credit card, works on static hosting, GDPR-friendly, optional
 (guest play must remain).
