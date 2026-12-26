@@ -167,6 +167,11 @@ export class WorldSounds {
     return true;
   }
 
+  /** What somebody else does with hands and body. `who`: each of them is heard. */
+  other(key: string, who: string, at: Vec, vol: number, rate: number, maxDist: number): void {
+    if (this.bank && CLIPS[`own_${key}`]) this.wish(`own_${key}`, at, `body ${who} ${key}`, { vol, rate, ref: 1.6, maxDist });
+  }
+
   /** A bullet strikes. `flat` 0..1: how flat it came in (1 = along the surface). */
   strike(surface: string, at: Vec, cal: number, flat: number): void {
     const k = Math.min(1.3, 0.75 + cal * 0.25);

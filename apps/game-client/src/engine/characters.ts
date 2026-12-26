@@ -339,6 +339,9 @@ export class CharacterRig {
   /** how far the hips are shifted (right, up, ahead of the aim) to keep the head in its place */
   private readonly lean = new Vector3();
   private crawlPhase = 0;
+  /** So many feet (lying down: elbows) have come down in this picture, and which one bears the body. */
+  landed = 0;
+  private foot = 0;
   /** -1..1: on which elbow it draws itself along just now. */
   private pull = 0;
   /** melee strike (remote players), counts down from 1 */
@@ -787,7 +790,9 @@ export class CharacterRig {
     this.landKick = Math.max(0, this.landKick - dt * 4);
     this.fk();
     this.updateArmMatrix();
+    this.landed = 0;
     if (pw > 0.01 && s.alive) this.crawl(dt, speed);
+    if (pw < 0.5) this.tread(s, speed);
     if (s.alive) {
       this.placeFeet(s);
       this.turnSpine(s);
@@ -857,10 +862,25 @@ export class CharacterRig {
     }
   }
 
+  /** Which feet the movement puts down, over even ground: one that is lower than the other and hardly above the ground bears the body now. */
+  private tread(s: RigState, speed: number): void {
+    const { bone: B } = this.b;
+    const [l, r] = (['ball_l', 'ball_r'] as const).map((nm) => Vector3.TransformCoordinates(this.WP[B[nm]!]!, this.armWorld).y - this.root.position.y) as [number, number];
+    // (one that only brushes the ground on its way ahead stays above the other all the time)
+    const foot = Math.min(l, r) > 0.045 || Math.abs(l - r) < 0.004 ? this.foot : l < r ? 0 : 1;
+    if (foot === this.foot) return;
+    this.foot = foot;
+    if (s.alive && s.onGround && s.stance < 2 && !s.mantle && !s.ladder && speed > 0.5) this.landed++;
+  }
+
   /** Prone crawl: thighs and calves paddle in turn while the body moves. */
   private crawl(dt: number, speed: number): void {
     const B = this.b.bone;
-    if (speed > 0.15) this.crawlPhase += dt * (1.2 + speed * 1.6);
+    if (speed > 0.15) {
+      const was = Math.floor(this.crawlPhase * 2);
+      this.crawlPhase += dt * (1.2 + speed * 1.6);
+      if (this.proneW > 0.8) this.landed += Math.floor(this.crawlPhase * 2) - was;
+    }
     const k = Math.min(1, speed / 0.6) * this.proneW;
     this.pull = Math.sin(this.crawlPhase * Math.PI * 2) * k;
     if (k < 0.01) return;

@@ -3,6 +3,7 @@ import { Vector3 } from '../engine/babylon';
 import type { CharacterRig, RigState } from '../engine/characters';
 import type { HoldState } from '../engine/viewmodel';
 import { Grasps, ladderAt } from './grasp';
+import { BodySounds } from './bodySounds';
 import { InHand } from './inHand';
 
 /** What a picture knows of a player besides what the rules say. */
@@ -35,17 +36,25 @@ export class Figure {
   private eyeV = 0;
   private readonly at = new Vector3();
   private readonly vel = new Vector3();
+  private readonly body: BodySounds;
 
-  constructor(readonly rig: CharacterRig, private readonly world: CollisionWorld) {
+  constructor(readonly rig: CharacterRig, private readonly world: CollisionWorld, say: (key: string, vol: number, rate: number) => void = () => {}) {
     this.grasps = new Grasps(world);
+    this.body = new BodySounds(say);
   }
 
   /** Somebody new, or back to life. */
   reset(): void {
     this.grasps.reset();
     this.inHand.reset();
+    this.body.reset();
     this.eye = NaN;
     this.eyeV = 0;
+  }
+
+  /** They put one weapon away and take up the other. */
+  swap(secs: number, heavy: number): void {
+    this.body.swap(secs, heavy);
   }
 
   update(p: PlayerState, s: Seen): void {
@@ -70,5 +79,6 @@ export class Figure {
       over: o ? { k: Math.max(0, Math.min(1, (o.t + now - step) / o.dur)), top: o.topY, edge: this.grasps.edge, to: { x: (o.toX - o.fromX) / far, y: 0, z: (o.toZ - o.fromZ) / far }, both: o.both, bend: this.grasps.nod(p, now, step) } : null,
       ladder: lad, zip: z ? { x: (z.bx - z.ax) / long, y: 0, z: (z.bz - z.az) / long } : null,
     }, dt);
+    if (p.alive) this.body.update(dt, p, grasp, this.rig.landed > 0);
   }
 }

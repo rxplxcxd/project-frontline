@@ -71,6 +71,7 @@ import { coolBarrel, flashFor, FLASH_STYLES, type FlashClass, type MuzzleDevice 
 const CHAINS: Record<string, number> = { double: 2, triple: 3, fury: 4, frenzy: 5 };
 
 /** A context action: what the prompt says and which simulation input carries it out. */
+const CARRIES: Record<string, number> = { wheels: 34, skid: 24, rung: 20, edge: 18, heave: 14, down: 16, drag: 12, stow: 10, draw: 10, kit: 10, cloth: 6 };
 type ContextAction = InteractInfo & { input: 'jump' | 'crouch' | 'take' | null };
 
 /** How heavy a bullet is, for the hole it makes (1 = assault rifle). */
@@ -854,11 +855,9 @@ export class Game {
       case 'swap': {
         const p = s.players.get(ev.id);
         if (!p) break;
-        if (ev.id === myId) {
-          this.applyLocalWeapon(p, p.equipEnd - s.time);
-          const def = p.weapons[p.current]!.def;
-          this.bodySounds.swap(Math.max(0, p.equipEnd - s.time - def.equipTime), Math.min(1, def.build.mass / 6));
-        }
+        if (ev.id === myId) this.applyLocalWeapon(p, p.equipEnd - s.time);
+        const def = p.weapons[p.current]!.def;
+        (ev.id === myId ? this.bodySounds : this.figures.get(ev.id))?.swap(Math.max(0, p.equipEnd - s.time - def.equipTime), Math.min(1, def.build.mass / 6));
         break;
       }
       case 'reload': {
@@ -1058,7 +1057,7 @@ export class Game {
       if (!rig) {
         rig = this.stage.factory.figure(p.id, personOf(p.faction, p.look));
         this.rigs.set(p.id, rig);
-        this.figures.set(p.id, new Figure(rig, s.world));
+        this.figures.set(p.id, new Figure(rig, s.world, p.id === s.localId ? undefined : (key, vol, rate) => this.heard(p.id, key, vol, rate)));
       }
       const local = p.id === s.localId;
       const showSelf = (!local || this.perspective === 'tpp' || !p.alive) && s.isVisible(p.id);
@@ -1268,22 +1267,10 @@ export class Game {
   private footsteps(): void {
     const s = this.session;
     for (const p of s.players.values()) {
-      // the local player's steps follow the camera's footfalls (updateCamera)
-      if (p.id === s.localId && p.alive) continue;
-      if (!p.alive || !p.move.onGround || p.move.stance === Stance.Slide) continue;
-      let st = this.steps.get(p.id);
-      if (!st) {
-        st = { dist: 0, last: { x: p.move.pos.x, z: p.move.pos.z } };
-        this.steps.set(p.id, st);
-      }
-      const d = Math.hypot(p.move.pos.x - st.last.x, p.move.pos.z - st.last.z);
-      st.last = { x: p.move.pos.x, z: p.move.pos.z };
-      if (d > 2) continue; // teleport
-      st.dist += d;
-      if (st.dist < strideFor(p.move.sprinting, p.move.stance === Stance.Prone)) continue;
-      st.dist = 0;
-      if (p.move.stance === Stance.Crouch) continue; // crouch-walking is silent
-      this.stepSound(p, false);
+      // (one's own steps follow the camera's footfalls: updateCamera)
+      if (p.id === s.localId || !p.alive || !s.isVisible(p.id) || !this.rigs.get(p.id)?.landed) continue;
+      // crouch-walking is silent, and lying down it is elbows and cloth (BodySounds)
+      if (p.move.stance === Stance.Stand) this.stepSound(p, false);
     }
   }
 
@@ -1344,6 +1331,14 @@ export class Game {
     const mat = gm === 'grate' ? 'grate' : gm === 'wood' ? 'wood' : gm === 'water' ? 'water' : gm === 'concrete' || gm === 'asphalt' ? 'concrete' : gm === 'gravel' || gm === 'sand' || gm === 'mud' ? 'gravel' : 'metal';
     const wet = this.stage.atmosphere.variant?.rain > 0 && !this.stage.atmosphere.indoor && mat === 'metal' && Math.random() < 0.4;
     return `step_${wet ? 'water' : mat}`;
+  }
+
+  /** Hands, elbows and gear of somebody else, from where they are; how far each carries (m). */
+  private heard(id: string, key: string, vol: number, rate: number): void {
+    const p = this.session.players.get(id);
+    if (!p || !this.session.isVisible(id)) return;
+    const low = key === 'down' || key === 'drag' || key === 'skid' || p.move.stance === Stance.Prone;
+    audio.world.other(key, id, { x: p.move.pos.x, y: p.move.pos.y + (low ? 0.2 : key === 'wheels' ? 2.2 : 1.2), z: p.move.pos.z }, vol * 1.3, rate, CARRIES[key] ?? 10);
   }
 
   private stepSound(p: PlayerState, local: boolean): void {
