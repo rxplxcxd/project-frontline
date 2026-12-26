@@ -163,3 +163,24 @@ about frame rate on real hardware; that still has to be measured on a phone and 
   enterable.
 - Aircraft, the ship, cranes and tanks are box models for now; asset models can replace them.
 - No full-screen map yet (only the minimap and the menu thumbnail); place names will go there.
+
+## 10. Living zones (concept)
+
+**Conceived** 📝 (owner's world bible, 25 December 2026). The island is not one big level but a world whose places have mechanics of their own. Never all at once: the server
+draws **two or three events** for each match from the list below, no two within 700 m, each announced by a sound and a sign one can see from afar.
+
+| Zone | Mechanic | Announced by | Changes | Never |
+|---|---|---|---|---|
+| **Ridgelake Dam** | gates opened at the valve tower (6 s) or by the event: river + 1.6 m for 90 s | siren, white water at the spillway | fords and the lower village bridge impassable, river carries swimmers and boats, the culvert under the dam falls dry and opens | drowns whoever stands on a bank: 25 s of warning |
+| **Island Airport** | an aircraft starts from the runway | radio, engines, runway lights | noise covers everything for 20 s, thrust behind it, hangar doors stand open afterwards | is shootable for loot |
+| **Southbay Port** | a cargo ship casts off | horn, three times | its containers are gone as cover, a berth with an open hold is there | cranes work in the distance **only as scenery**: loading containers belongs to Dead Freight |
+| **Harborview City** | power cut in one district (or made at the substation) | lamps flicker, hum dies | lifts stop between floors (ladder out), traffic lights and shop lights off, dark tunnels, electric locks open | takes light from the outdoors by day |
+| **Vulcan Ridge** | eruption | 60 s: tremors, ash, birds leave, smoke turns dark | stones on marked slopes, a lava tongue closes one of three ways for good, ash halves sight within 300 m | hits without a shadow on the ground 2 s before |
+| **Roads** | armed convoy of three vehicles drives H1 | engine noise, lamps, on the radio | moving guards with good loot; stops at mines and shots | chases anybody |
+| **Coast** | storm | clouds, swell, 90 s | waves on jetties, boats dangerous, rain covers sounds | whole island at once |
+| **Northpoint** | the lamp is lit again (objective) | light over the sea | shows what moves in its beam to everybody | |
+
+**People and animals:** gulls at the port, deer at the forest's edge that flee (level 2: tell of others), dogs in the villages, crows on fields. Traffic in the city only before the drop, in the distance.
+**Technology:** an event is a kind, a place, a starting time and a seed. Water level, power and closed ways are three small tables that movement, navigation, light and sound read. Lifts use the kit of the arenas (V3).
+**In modes:** Battle Royale: two events and the zone. Extraction: dam, power and ferry times are also ways out ([EXTRACTION_MODE_BIBLE](EXTRACTION_MODE_BIBLE.md)). Zombies: not on the whole island.
+**Finished when:** each event seen by 50 bots without one being stuck or hit without warning; the same on every client; the frame rate holds during the eruption on the phone profile.
