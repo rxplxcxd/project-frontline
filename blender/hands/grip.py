@@ -471,6 +471,13 @@ ITEMS = {
         # the flat hand on something that is as round as an arm
         "flat": {"rods": [(0.046, -0.12, 0.12)], "lie": True, "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "by": ["row", "middle"], "pose": {**FLAT, "thumb": [-10, 10, 0, 6, 8]}, "fore": (0, -0.1, 0.99), "stay": (12, 14),
                  "touch": {"middle": 0.8, "row": 1.0, "index1": 0.8, "middle1": 0.8, "ring1": 0.7, "index2": 1.0, "middle2": 1.0, "ring2": 0.9, "pinky2": 0.6, "index3": 0.8, "middle3": 0.8, "thumb3": 0.6}},
+        # on an edge that runs in x: its top is y = 0, its face z = 0. The palm on it, to push oneself up; hung on it by the fingers; and round a bar of a ladder
+        "ledge": {"slab": ((-0.20, -0.20, 0.0), (0.20, 0.0, 0.30)), "hand": ((-0.30, -0.04, 0.95), (0, 1, 0)), "at": (0, 0.0, 0.045), "by": ["heel", "ball", "middle"], "pose": {**FLAT, "index": [7, 2, 10, 6], "middle": [1, 2, 10, 6], "ring": [-4, 4, 12, 6], "pinky": [-12, 6, 14, 6], "thumb": [-2, 2, 0, 2, 4]}, "fore": (0.05, -0.55, 0.84), "stay": (12, 12),
+                  "touch": {"heel": 1.2, "ball": 0.9, "middle": 0.6, "row": 0.9, "index2": 0.6, "middle2": 0.6, "ring2": 0.6, "index3": 1.0, "middle3": 1.0, "ring3": 0.9, "pinky3": 0.8, "thumb3": 0.8}},
+        "hang": {"slab": ((-0.20, -0.25, 0.0), (0.20, 0.0, 0.20)), "hand": ((-0.06, 0.99, 0.10), (0, 0.08, -1)), "at": (0, 0.0, 0.030), "by": ["index3", "middle3", "ring3"], "pose": {**HOOK, "index": [2, 8, 82, 6], "middle": [0, 12, 84, 6], "ring": [-2, 14, 82, 6], "pinky": [-5, 14, 74, 6], "thumb": [-6, 8, 0, 6, 8]}, "fore": (0.10, 0.97, 0.20), "stay": (22, 14),
+                 "touch": {"index3": 1.4, "middle3": 1.4, "ring3": 1.3, "pinky3": 1.0, "index2": 0.4, "middle2": 0.4, "row": 0.6, "thumb3": 0.5}},
+        "rung": {"rods": [(0.0165, -0.20, 0.20)], "along": 0, "hand": ((-0.04, 0.72, 0.69), (0, 0.69, -0.72)), "at": (0, 0.0117, -0.0117), "by": ["row"], "pose": FIST, "fore": (0.12, 0.52, 0.84), "stay": (20, 18),
+                 "touch": {"row": 1.2, "middle": 0.7, "web": 0.4, "thumb3": 1.0, "thumb2": 0.5, **fingers("index", "middle", "ring", "pinky")}},
         "cup": {"open": CUP, "by": ["middle"], "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "fore": (0, 0, 1)},
         "easy": {"open": EASY, "by": ["middle"], "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "fore": (0, 0, 1)},
         "fist": {"open": HAND, "by": ["middle"], "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "fore": (0, 0, 1)},
@@ -722,7 +729,7 @@ def item(H, w, name):
     if "open" in d:  # nothing is held, the hand is as it is
         R = stand(np.array(d["hand"][0]) * M, np.array(d["hand"][1]) * M)
         return {"p": put(H, d["open"], R, d["by"], np.array(d["at"]) * M), "R": R, "pose": d["open"], "fore": fore}, 0
-    t = [rod(r, lo, hi) for r, lo, hi in d.get("rods", ())]
+    t = [rod(r, lo, hi, d.get("along", 1)) for r, lo, hi in d.get("rods", ())]
     if d.get("lie"):  # an arm lies across under the hand, its top at 0
         t = [q[:, :, [1, 0, 2]][:, ::-1] - [0, d["rods"][0][0], 0] for q in t]
     if d.get("ring"):

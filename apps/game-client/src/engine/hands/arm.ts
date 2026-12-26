@@ -88,6 +88,11 @@ export class Arm {
     }
   }
 
+  /** Which way the forearm points if the elbow just hangs. */
+  easy(wrist: Vector3, shoulder: Vector3, hang: Vector3, least: number, out: Vector3): Vector3 {
+    return this.bones.easy(wrist, shoulder, hang, this.worn?.size ?? 1, least, out);
+  }
+
   dispose(): void {
     for (const s of this.shown) {
       s.mesh.dispose(false, false);

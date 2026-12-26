@@ -26,8 +26,10 @@ const wanted = (n) => !only.length || only.includes(n);
 const kb = (b) => `${Math.round(b / 1024)} KB`;
 const picture = (file, role) => sharp(file).removeAlpha().resize(SIDE, SIDE, { kernel: 'lanczos3' }).webp({ quality: QUALITY[role], effort: 6 }).toBuffer();
 
-/** The scans end in the middle of the upper arm; so far on it goes towards the shoulder, behind the eye (m). */
-const ON = 0.16;
+/** The scans end in the middle of the upper arm. From so far above the elbow on it is used a second time for the rest of the way to the shoulder (m). */
+const ELBOW = 0.03;
+/** Share of the last row of its triangles by which the end keeps clear of the border of the pictures. */
+const INWARD = 0.5;
 
 /** Draws the open end of an arm or a sleeve out towards the shoulder: in an upright picture one looks down on it. */
 function lengthen(json, array, m) {
@@ -44,19 +46,57 @@ function lengthen(json, array, m) {
     if (edges.has(`${B} ${A}`)) edges.delete(`${B} ${A}`);
     else edges.set(`${A} ${B}`, [a, b]);
   }
-  const far = (i) => d.reduce((x, v, c) => x + v * (m.pos[i * 3 + c] - elbow[c]), 0), open = [...edges.values()].filter(([a, b]) => far(a) > 0.05 && far(b) > 0.05);
-  const pos = [...m.pos], nor = [...m.nor], uv = [...m.uv], joints = [...m.joints], weights = [...m.weights], index = [...m.index], made = new Map();
-  const outer = (i) => {
-    if (made.has(i)) return made.get(i);
-    const n = pos.length / 3;
-    for (let c = 0; c < 3; c++) pos.push(m.pos[i * 3 + c] + d[c] * ON), nor.push(m.nor[i * 3 + c]);
-    for (let c = 0; c < 2; c++) uv.push(m.uv[i * 2 + c]);
-    for (let c = 0; c < 4; c++) joints.push(m.joints[i * 4 + c]), weights.push(m.weights[i * 4 + c]);
-    made.set(i, n);
+  const along = (i) => d.reduce((x, v, c) => x + v * (m.pos[i * 3 + c] - elbow[c]), 0), open = [...edges.values()].filter(([a, b]) => along(a) > 0.05 && along(b) > 0.05);
+  if (!open.length) throw new Error('no open end');
+  // how far the cloth goes on every side of the arm: the end is not cut straight
+  const u = Math.abs(d[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0], x = [u[1] * d[2] - u[2] * d[1], u[2] * d[0] - u[0] * d[2], u[0] * d[1] - u[1] * d[0]], l = Math.hypot(...x), y = [d[1] * x[2] - d[2] * x[1], d[2] * x[0] - d[0] * x[2], d[0] * x[1] - d[1] * x[0]];
+  const rim = [...new Set(open.flat())], mid = [0, 1, 2].map((c) => rim.reduce((n, i) => n + m.pos[i * 3 + c], 0) / rim.length);
+  const round = (i) => { const v = [0, 1, 2].map((c) => m.pos[i * 3 + c] - mid[c]); return Math.atan2(v.reduce((n, q, c) => n + q * y[c], 0), v.reduce((n, q, c) => n + q * x[c], 0)); };
+  const ends = rim.map((i) => [round(i), along(i)]).sort((p, q) => p[0] - q[0]);
+  const end = (i) => {
+    const w = round(i), k = ends.findIndex((e) => e[0] >= w), p = ends[(k < 0 ? ends.length : k) - 1] ?? [ends.at(-1)[0] - 2 * Math.PI, ends.at(-1)[1]], q = ends[k < 0 ? 0 : k], to = k < 0 ? q[0] + 2 * Math.PI : q[0];
+    return p[1] + (q[1] - p[1]) * (to > p[0] ? (w - p[0]) / (to - p[0]) : 0);
+  };
+  // the last bit of the pictures already has their dark border in it: the end keeps clear of it
+  const near = new Map(rim.map((i) => [i, []])), tex = [...m.uv];
+  for (let t = 0; t < m.index.length; t += 3) for (let k = 0; k < 3; k++) for (const n of [1, 2]) {
+    const i = m.index[t + k], j = m.index[t + ((k + n) % 3)];
+    if (near.has(i) && !near.has(j)) near.get(i).push(j);
+  }
+  for (const [i, all] of near) for (let c = 0; c < 2 && all.length; c++) tex[i * 2 + c] += (all.reduce((n, j) => n + m.uv[j * 2 + c], 0) / all.length - m.uv[i * 2 + c]) * INWARD;
+  const pos = [...m.pos], nor = [...m.nor], uv = [...tex], joints = [...m.joints], weights = [...m.weights], index = [...m.index], made = new Map(), upper = names.indexOf('upperarm'), edge = new Set(rim.map(place));
+  const whole = m.weights.reduce((n, w) => Math.max(n, w), 0);
+  const add = (i, off, turned) => {
+    const n = pos.length / 3, lean = turned ? 2 * d.reduce((q, v, c) => q + v * m.nor[i * 3 + c], 0) : 0;
+    for (let c = 0; c < 3; c++) pos.push(m.pos[i * 3 + c] + d[c] * off), nor.push(m.nor[i * 3 + c] - lean * d[c]);
+    for (let c = 0; c < 2; c++) uv.push(tex[i * 2 + c]);
+    joints.push(upper, 0, 0, 0);
+    weights.push(whole, 0, 0, 0);
     return n;
   };
-  for (const [a, b] of open) index.push(b, a, outer(a), b, outer(a), outer(b));
-  if (!open.length) throw new Error('no open end');
+  // what is above the elbow once more, in a mirror at the end: the cloth goes on with its folds and its pattern
+  const mirrored = (i) => {
+    if (!made.has(i)) made.set(i, edge.has(place(i)) ? add(i, 0, false) : add(i, 2 * (end(i) - along(i)), true));
+    return made.get(i);
+  };
+  const last = new Map();
+  for (let t = 0; t < m.index.length; t += 3) {
+    const T = [m.index[t], m.index[t + 1], m.index[t + 2]];
+    if (T.some((i) => along(i) < ELBOW)) continue;
+    const [a, b, c] = T.map(mirrored);
+    index.push(a, c, b);
+    for (const [p, q] of [[T[0], T[1]], [T[1], T[2]], [T[2], T[0]]]) {
+      const P = place(p), Q = place(q);
+      if (last.has(`${Q} ${P}`)) last.delete(`${Q} ${P}`);
+      else last.set(`${P} ${Q}`, [p, q]);
+    }
+  }
+  // and from there it is drawn out behind the eye
+  const out = new Map(), outer = (i) => {
+    if (!out.has(i)) out.set(i, add(i, Math.max(2 * (end(i) - along(i)) + 0.01, long + 0.03 - along(i)), true));
+    return out.get(i);
+  };
+  for (const [p, q] of last.values()) if (!edge.has(place(p)) || !edge.has(place(q))) index.push(mirrored(p), mirrored(q), outer(p), mirrored(q), outer(q), outer(p));
   return { pos, nor, uv, joints, weights, index };
 }
 

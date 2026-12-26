@@ -2,6 +2,22 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.18.0 — One's own body (2026-12-25)
+
+- **Climbing with one's hands.** Whoever goes up a wall sees both hands take the edge, the body follow and the weapon come back up. Over something low
+  one hand is enough, the other keeps the weapon. Up a ladder it goes rung by rung, hand over hand, and over its top.
+- **The zipline has a trolley**: one hangs on its bar, it runs along the rope on its wheels and rolls back when it is free.
+- **Lying down and getting up**: a hand goes to the ground, the body comes down on its elbows, and the head follows in one movement. Crawling is
+  done pull by pull, sliding leans the body over and shakes the weapon the less the slower it gets.
+- **The other weapon** is put away and the new one taken from where it is carried. A light weapon is away sooner than a heavy one.
+- **Looking at one's weapon** (`I`) turns its left side to the light, then its right one.
+- **Sprinting costs more effort**: the body leans into it, the weapon swings with the steps, and at the end both come to rest instead of standing still at once.
+- **It is heard, too**: 27 new recordings of hands on edges and rungs, cloth, knees, straps, weapons put away and drawn, and the wheels on the rope.
+- Changed: one climbs ladders a little slower (2.6 m/s), and nobody shoots from a ladder.
+- Fixed: held upright, a phone showed smeared upper arms.
+- Fixed: the rope of the zipline hung up to 60 cm below the line one rides along.
+- Fixed: a jump sounded of metal on every ground.
+
 ## 0.17.0 — Things in the hands (2026-12-25)
 
 - **The armour plate goes into the vest.** The left hand opens the pocket of the plate carrier, the right one brings the plate from the belt, sets it

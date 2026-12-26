@@ -45,7 +45,7 @@ and what depends on what stands in [ROADMAP.md](ROADMAP.md); maps in [MAP_PRODUC
 |---|---|---|---|---|
 | CG1 | Everything so far secured, nothing thrown away, a point to come back to | **Verified** | version 0.12.0 and the Christmas work (models with checked hashes, scripts, pictures, notes) are commits on `main` | – |
 | CG2 | Tasks sorted by what a complete game needs, P0 to P3, dependencies, running work marked, nothing dropped | **Verified** | ROADMAP.md with the table "Where the earlier stages went" | – |
-| CG3 | Weapons with characters of their own, convincing handling | **In progress** | rows C1 to C5; real hands and a heavy blow (0.15.0); six ways to load (0.16.0); plate, bandage, medicine, grenades (0.17.0) | one's own body: K7 |
+| CG3 | Weapons with characters of their own, convincing handling | **In progress** | rows C1 to C5; real hands and a heavy blow (0.15.0); six ways to load (0.16.0); plate, bandage, medicine, grenades (0.17.0); climbing, ladder, zipline, lying down, sliding, changing the weapon (0.18.0) | more classes of weapons: I2 to I4 |
 | CG4 | Bots: cover, flanks, working together, believable | **In progress** | five difficulties, gear, navigation | K10 |
 | CG5 | Hits, damage and rules one can rely on | **In progress** | tests of zones, sights, lag compensation | K9: every weapon against its numbers |
 | CG6 | Classic multiplayer with working matches | **In progress** | five modes, authoritative server, 24 checks | hosted server (V22), K16, V28 |
@@ -414,7 +414,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | X2 | Beautiful graphics (lighting, sky, water, post) | 🟡 | storm/dawn/clear variants, water, bloom/SSAO on high profiles | island buildings and props flat | screenshots | P2 |
 | X3 | Environmental storytelling | 🟡 | named zones, decals, ship/yard dressing | island POIs need clutter and story props | screenshots | P2 |
 | X4 | Gameplay innovation | 🟡 | Second Wind, scenario director, medals | — | — | P3 |
-| X5 | Weapon and combat polish | 🟡 | recoil springs, hit markers, tracers, casings, flash and smoke, impacts per material, new weapon models, hands, blow, loading, cases and magazines on the ground | one's own body in motion (K7) | `test:weaponfx`, `test:tracers`, `test:handling` | P2 |
+| X5 | Weapon and combat polish | 🟡 | recoil springs, hit markers, tracers, casings, flash and smoke, impacts per material, new weapon models, hands, blow, loading, cases and magazines on the ground, one's own body in motion | sounds of the shots (K11) | `test:weaponfx`, `test:tracers`, `test:handling` | P2 |
 | X6 | Character presentation | 🟡 | operator screen, faction gear | — | — | P2 |
 | X7 | Audio and immersion | 🟡 | see section 9 | — | — | P4 |
 | X8 | Menus and presentation | ✅ | the menu hall, results (stage M) | — | `test:menu`, `test:results`, `test:browser`, `test:brand` | P2 |
@@ -443,12 +443,12 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | A6 | Better weapon models | ✅ | see V5 | — | — | P2 |
 | A7 | Realistic optics: red dot, holo, ACOG, LPVO, scopes; glass and reticle aligned to the aim | 🟡 | red dot, holo, Ranger 3x with see-through glass, lit marks along the line of fire, scope with ranging marks; the view through every sight is free with every attachment | no LPVO; optics cannot be zoomed | `sights.test.ts` (all combinations), pictures with `tools/look/sights.mjs` | P2 |
 | A8 | Attachments with real effects | ✅ | `applyAttachments` changes recoil, ADS time, range, suppression | — | `npm test` weapons | P2 |
-| A9 | Better weapon animations | 🟡 | loading of its own for each weapon, equip, inspect, melee, sprint, slide poses with real hands and arms (viewmodel) | taking up, changing and looking at a weapon (K7) | — | P2 |
+| A9 | Better weapon animations | 🟡 | loading of its own for each weapon, equip, inspect, melee, sprint, slide poses, taking up, changing and looking at a weapon with real hands and arms (viewmodel) | charms and straps that swing (S9) | `test:handling` | P2 |
 | A10 | Loot across the island, pickup (E, touch button, controller), recognisable models | ⬜ | loot spot data only | needs an item system first | — | P3 |
 | A11 | Inventory (slots, icons, backpack) | ⬜ | — | — | — | P3 |
 | A12 | Muzzle flash per class; smoke, tracers, impacts, casings; scaled by device | ✅ | `engine/muzzleFx.ts`, `impacts.ts`, `bulletMarks.ts`, `sparks.ts`, tracer lifecycle, casings capped by profile | — | `test:weaponfx` 7/7, `test:tracers` 7/7, pictures per material | P2 |
 | A13 | Audio from CC0 libraries with per-file licence check | 🟡 | hits, breakage, blasts, fire: 24 CC0 packs in one bank; interface sounds | weapons, footsteps, ambience, music still synthesized | `world-sounds.test.ts`, `test:audio` | P4 |
-| A14 | Surface footsteps by movement type | 🟡 | 6 surfaces (metal, grate, wood, concrete, gravel, water), walk/sprint volume, crouch silent, now on the camera's footfalls | no separate sounds per movement type (walk vs sprint vs land per surface) | listening | P4 |
+| A14 | Surface footsteps by movement type | 🟡 | 6 surfaces (metal, grate, wood, concrete, gravel, water), walk/sprint volume, crouch silent, now on the camera's footfalls; knees, elbows, cloth and straps of one's own body (0.18.0) | no separate sounds per movement type (walk vs sprint vs land per surface) | listening | P4 |
 | A15 | Environmental soundscape, spatial audio with occlusion and reverb | ✅ | ambience beds, HRTF panning, occlusion test, zone reverb | — | `npm run test:audio` | P4 |
 | A16 | Per-weapon audio | ✅ | `audio.shot` per weapon id, suppressed variant | — | `test:audio` | P4 |
 | A17 | Audio settings: master, music, effects, environment, voice, footsteps | 🟡 | master, effects, music, voice | environment and footsteps sliders missing | menu | P4 |
@@ -477,7 +477,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 |---|---|---|---|---|---|---|
 | I1 | Camera dynamics from real velocity and movement state: bob synced to footsteps, inertia, landing by impact, always back upright | ✅ | `game/cameraMotion.ts`; footstep sounds on the same footfalls | — | `camera-motion.test.ts` 10/10, `test:camera` 16/16 | P1 |
 | I2 | Weapon handling: sway and inertia by weight, recoil and recovery, per-class handling | ✅ | mass, length and balance of every weapon with its attachments (`engine/handling.ts`); recoil per weapon (`recoil.ts`) | — | `test:handling`, `handling.test.ts` | P2 |
-| I3 | Movement transitions: idle … climb, vault, slide, vehicles | 🟡 | simulation has stand/crouch/prone/slide/mantle/ladder/zipline/swim | TPP clips for prone, vault, climb, slide missing; no vehicles | — | P2 |
+| I3 | Movement transitions: idle … climb, vault, slide, vehicles | 🟡 | simulation has stand/crouch/prone/slide/mantle/ladder/zipline/swim, all of them seen by oneself since 0.18.0 | TPP clips for prone, vault, climb, slide missing; no vehicles | — | P2 |
 | I4 | Destruction framework (glass, wood, metal, ceramic, plastic, concrete) with debris, pooling, lifetime, distance LOD | ✅ | phase 1 above, [DESTRUCTION.md](DESTRUCTION.md) | — | `destruction.test.ts`, `wreck.test.ts` | P2 |
 | I5 | Material bullet impacts and decals that do not pile up | ✅ | marks, dust, splinters and sparks per material; oldest marks reused, marks leave with the wall | — | `npm test`, pictures of every wall kind | P2 |
 | I6 | External assets preferred (BlenderKit, Mixamo after licence check) | 🟡 | CC0/CC BY sources used | Mixamo needs an Adobe account login; not used (no accounts may be created) | — | P5 |

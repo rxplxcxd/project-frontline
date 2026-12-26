@@ -138,6 +138,10 @@ export interface WeaponDef {
 
 const DEG = Math.PI / 180;
 
+/** How long it takes to get a weapon out of the hands before the next one can come up: what is long and heavy goes on its sling, a pistol drops into its holster (s). */
+const STOW: Record<WeaponClass, number> = { PISTOL: 0.09, SMG: 0.12, AR: 0.15, SHOTGUN: 0.16, DMR: 0.17, SNIPER: 0.2, LMG: 0.21 };
+export const stowTime = (d: WeaponDef): number => STOW[d.class];
+
 export const WEAPONS: Record<string, WeaponDef> = {
   kv7: {
     id: 'kv7',

@@ -24,6 +24,7 @@ import {
   outcomeOf,
   PROTOCOL_VERSION,
   stepMovement,
+  stowTime,
   tallyKill,
   tallyXp,
   type CapturePointState,
@@ -50,7 +51,7 @@ import {
   type PlayerState,
   type Scenario,
 } from '@frontline/game-core';
-import { Own, type Session, type Vec } from '../game/session';
+import { Own, type Ahead, type Session, type Vec } from '../game/session';
 
 const STEP = 1 / SERVER_TICK;
 /** Seconds to wait for the server's account of a match that is over, before this device's own has to do. */
@@ -375,7 +376,7 @@ export class NetSession implements Session {
     }
   }
 
-  ahead(dt: number, input: PlayerInput): Vec | null {
+  ahead(dt: number, input: PlayerInput): Ahead | null {
     const me = this.match.players.get(this.localId);
     input = mergeInput(this.unused, input);
     return me && this.match.mayFire(me, input) ? this.own.ahead(this.match, me, this.acc + Math.min(dt, 0.1), input) : null;
@@ -591,14 +592,14 @@ export class NetSession implements Session {
     if (np.lz !== 2) me.move.zip = null;
     me.move.ladder = np.lz === 1;
     // (the eyes went through these steps before: they stay where they are)
-    const eye = me.move.eye;
+    const { eye, eyeV } = me.move;
     for (const p of this.pending) {
       stepMovement(me.move, { ...p.inp, sprint: p.sprint }, STEP, this.match.world, p.mult);
       p.x = me.move.pos.x;
       p.y = me.move.pos.y;
       p.z = me.move.pos.z;
     }
-    me.move.eye = eye;
+    Object.assign(me.move, { eye, eyeV });
   }
 
   /**
@@ -681,8 +682,8 @@ export class NetSession implements Session {
       } else if (!src.al) p.alive = false;
       if (p.alive) p.hp = src.hp;
       if (p.current !== src.w && src.w < p.weapons.length) {
+        p.equipEnd = this.match.time + stowTime(p.weapons[p.current]!.def) + p.weapons[src.w]!.def.equipTime;
         p.current = src.w;
-        p.equipEnd = this.match.time + p.weapons[p.current]!.def.equipTime;
         this.events.push({ t: 'swap', id: p.id, slot: p.current });
       }
       const w = p.weapons[p.current]!;

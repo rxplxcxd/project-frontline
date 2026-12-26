@@ -156,6 +156,7 @@ export class Handling {
   private drift = 0;
   private lungs = 0.6;
   private gait = 0;
+  private crawl = 0;
   private run = 0;
   /** The body's speed as the arms have felt it so far. */
   private feltR = NaN;
@@ -202,7 +203,7 @@ export class Handling {
   rest(): void {
     for (const s of [this.lagY, this.lagP, this.sx, this.sy, this.sz, this.wy, this.wp, this.wr, this.kz, this.kp, this.ky, this.kr, this.pz]) s.still();
     this.feltR = NaN;
-    this.gait = this.run = this.lean = 0;
+    this.gait = this.crawl = this.run = this.lean = 0;
   }
 
   /** A shot. `side` -1..1: which way this one throws it. */
@@ -267,11 +268,14 @@ export class Handling {
     const n = Math.floor(i.step), u = i.step - n, even = mix(uneven(n), uneven(n + 1), ease(u));
     // a heavy weapon answers a step later
     const late = 0.05 + 0.045 * f.heavy, a = TAU * (i.step - late), b = Math.PI * (i.step - late * 0.8), run = this.run;
-    const low = i.stance === 3 ? 0.35 : i.stance === 1 ? 0.75 : 1, G = this.gait * low * even * (0.86 + 0.14 * f.heavy);
+    const low = i.stance === 3 ? 0 : i.stance === 1 ? 0.75 : 1, G = this.gait * low * even * (0.86 + 0.14 * f.heavy);
     const drop = Math.cos(a) + 0.24 * Math.cos(2 * a - 0.7), side = Math.cos(b) + 0.07 * Math.cos(3 * b);
-    const bobX = side * mix(0.0095, 0.024, run) * G, bobY = -drop * mix(0.0066, 0.0125, run) * G;
-    const bobYaw = Math.cos(b - 0.55) * mix(0.95, 2.6, run) * DEG * G, bobPitch = Math.cos(a - 0.6) * mix(0.62, 1.4, run) * DEG * G;
-    const bobRoll = -Math.cos(b - 0.8) * mix(1.1, 3.4, run) * DEG * G;
+    // on the elbows: with every pull the body leans over the one that stays, and the weapon goes on ahead
+    this.crawl += ((i.stance === 3 && i.onGround ? clamp(speed, 0, 1) : 0) - this.crawl) * (1 - Math.exp(-dt * 6));
+    const C = this.crawl * even;
+    const bobX = side * (mix(0.0095, 0.028, run) * G + 0.011 * C), bobY = -drop * mix(0.0066, 0.0145, run) * G + Math.cos(a - 1.2) * 0.0055 * C, bobZ = Math.cos(a - 0.3) * 0.009 * C;
+    const bobYaw = Math.cos(b - 0.55) * (mix(0.95, 3.1, run) * G - 1.9 * C) * DEG, bobPitch = Math.cos(a - 0.6) * (mix(0.62, 1.7, run) * G + 0.85 * C) * DEG;
+    const bobRoll = -Math.cos(b - 0.8) * (mix(1.1, 4, run) * G + 3 * C) * DEG;
 
     // ---- breath and hands
     this.lungs += dt * body.rate * (1 - 0.92 * steady);
@@ -292,7 +296,7 @@ export class Handling {
     // it turns about the shoulder, so the hands go along
     this.x = (yawS * f.arm * 0.55 + soft(this.sx.x, 0.045) + bobX + nR * 0.0018 * idle) * S + ky * f.arm * 0.5;
     this.y = (-pitchS * f.arm * 0.55 + soft(this.sy.x, 0.05) + bobY + air * 0.0046 * deep * idle) * S - kp * f.arm * 0.35;
-    this.z = soft(this.sz.x, 0.045) * S - kz - pz;
+    this.z = (soft(this.sz.x, 0.045) + bobZ) * S - kz - pz;
 
     // ---- aimed: the sights stay in line with the eye and all of it turns about the eye, by a little
     const shown = (v: number): number => AIM_SWAY * Math.tanh(v / AIM_SWAY);

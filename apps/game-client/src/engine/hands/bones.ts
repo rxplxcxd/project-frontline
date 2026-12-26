@@ -163,30 +163,9 @@ export class Bones {
    * shoulder goes back, or the wrist would have to bend as no wrist can.
    */
   solve(out: Joints, pose: HandPose, shoulder: Vector3, hang: Vector3, follow: number, size: number, least = LEAST): void {
-    const { P, Q } = out, a = HUMERUS * size, b = this.fore * size, W = pose.p;
-    // the wrist, seen from the shoulder
-    W.subtractToRef(shoulder, U);
-    let d = U.length();
-    U.scaleInPlace(1 / Math.max(1e-6, d));
-    const far = (a + b) * STRETCH;
-    S.copyFrom(shoulder);
-    if (d > far) {
-      S.addInPlace(V.copyFrom(U).scaleInPlace(d - far));
-      d = far;
-    }
-    const near = (a + b) * least;
-    if (d < near) {
-      S.z = W.z - Math.sqrt(Math.max(1e-4, near * near - (W.x - S.x) ** 2 - (W.y - S.y) ** 2));
-      W.subtractToRef(S, U);
-      d = U.length();
-      U.scaleInPlace(1 / d);
-    }
-    // the elbow goes round on a circle about that line
-    const x = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x));
-    C.copyFrom(U).scaleInPlace(x).addInPlace(S);
+    const { P, Q } = out, a = HUMERUS * size, b = this.fore * size, W = pose.p, h = this.round(W, shoulder, hang, size, least);
     F.copyFrom(pose.f).normalize();
-    // how it hangs, and how it would lie for the hand
-    H.copyFrom(hang).subtractInPlace(Z.copyFrom(U).scaleInPlace(Vector3.Dot(hang, U))).normalize();
+    // how it would lie for the hand
     G.copyFrom(F).scaleInPlace(-b).addInPlace(W).subtractInPlace(C);
     G.subtractInPlace(Y.copyFrom(U).scaleInPlace(Vector3.Dot(G, U))).scaleInPlace(1 / b);
     for (let go = follow, i = 0; i < 2; i++) {
@@ -222,6 +201,38 @@ export class Bones {
     fold.multiplyToRef(Q[FORE]!, Q[UPPER]!);
     P[UPPER]!.copyFrom(E).subtractInPlace(V.scaleInPlace(this.stub * size * out.grown));
     this.fingers(out, pose.a, size);
+  }
+
+  /** Where the elbow can be: on a circle about the line from the shoulder to the wrist. Its radius; the middle is in C, the lowest place on it `H` from there. */
+  private round(W: Vector3, shoulder: Vector3, hang: Vector3, size: number, least: number): number {
+    const a = HUMERUS * size, b = this.fore * size;
+    // the wrist, seen from the shoulder
+    W.subtractToRef(shoulder, U);
+    let d = U.length();
+    U.scaleInPlace(1 / Math.max(1e-6, d));
+    const far = (a + b) * STRETCH;
+    S.copyFrom(shoulder);
+    if (d > far) {
+      S.addInPlace(V.copyFrom(U).scaleInPlace(d - far));
+      d = far;
+    }
+    const near = (a + b) * least;
+    if (d < near) {
+      S.z = W.z - Math.sqrt(Math.max(1e-4, near * near - (W.x - S.x) ** 2 - (W.y - S.y) ** 2));
+      W.subtractToRef(S, U);
+      d = U.length();
+      U.scaleInPlace(1 / d);
+    }
+    const x = (a * a - b * b + d * d) / (2 * d);
+    C.copyFrom(U).scaleInPlace(x).addInPlace(S);
+    H.copyFrom(hang).subtractInPlace(Z.copyFrom(U).scaleInPlace(Vector3.Dot(hang, U))).normalize();
+    return Math.sqrt(Math.max(0, a * a - x * x));
+  }
+
+  /** Which way the forearm points, from the elbow to a wrist at `W`, if the elbow just hangs. */
+  easy(W: Vector3, shoulder: Vector3, hang: Vector3, size: number, least: number, out: Vector3): Vector3 {
+    const h = this.round(W, shoulder, hang, size, least);
+    return W.subtractToRef(H.scaleInPlace(h).addInPlace(C), out).normalize();
   }
 
   /** The forearm's frame turned by a share of what the hand is turned against the elbow. */

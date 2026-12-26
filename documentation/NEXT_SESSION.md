@@ -9,13 +9,13 @@
    [MAP_PRODUCTION_TRACKER.md](MAP_PRODUCTION_TRACKER.md).
 
 ## Next in line
-1. **P0, K7**: one's own body: sprint, slide, lie down, climb, vault, change the weapon. Weapon handling (K2, K3), hands (K4), loading (K5)
-   and the things in the hands (K6) are done: WEAPON_HANDLING.md, CHARACTER_ANIMATION_PIPELINE.md sections 7 and 8. The means are there:
-   `paths.ts` (ways through stops), `reloads.ts` and `gearMoves.ts` (tables of movements), `tests/unit/bench.ts` (the hands in numbers,
-   without a browser).
-2. **P0, K8**: the same for others to see.
-3. **P0, K9 to K16**: hits checked against the numbers, bots, sound, optics, matches without a hitch.
-4. **P1**: rounds and objectives, kit for maps, then maps and modes side by side; accounts; the comparison of servers.
+1. **P0, K8**: others in movement: walking in every direction, sprint, crouch, prone, climb, vault, ladder, zipline, loading, blow, medicine,
+   in step online. One's own body (K7) and hands (K4 to K6) are done: CHARACTER_ANIMATION_PIPELINE.md sections 7 to 9. The means are there:
+   `mantleAt()` (where the body is while climbing), `limbs.ts` (hands on edges and rungs), `gearMoves.ts` and `reloads.ts` (tables of movements),
+   `tests/unit/loopback.ts` (online play without a network). Noted for it: `netSession.ts` does not use `lz` (ladder, zipline) of others yet,
+   others change weapons by `equipTime` alone, their steps while prone and their slides still sound as before.
+2. **P0, K9 to K16**: hits checked against the numbers, bots, sound, optics, matches without a hitch.
+3. **P1**: rounds and objectives, kit for maps, then maps and modes side by side; accounts; the comparison of servers.
    **Book nothing without the owner's approval.**
 
 Cosmetics and seasons (P3) rest until then, everything made for them is kept.
@@ -33,6 +33,7 @@ app is gone (close the app and open it again after the update), frame rate and t
   through `getFile` and models through `loadModel`, so that they are squeezed and asked for again.
 - Light is baked per map. Adding or removing a visible box changes the layout key; then
   `npx tsx tools/light/export.ts <map>` and a new bake are due (LIGHT_AND_MATERIALS.md).
+- Pictures out of a scene that is played (climbing, a ladder, the zipline): `node tools/look/moment.mjs`.
 - Pictures of any place, weather and quality: `node tools/look/shots.mjs`; of something breaking:
   `node tools/look/break.mjs`; of every place of a map: `node tools/look/walk.mjs`.
 - Pictures of the menu, step by step: `node tools/look/menu.mjs`; browser tests walk through it with `tests/browser/lobby.mjs`

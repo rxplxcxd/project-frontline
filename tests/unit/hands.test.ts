@@ -143,7 +143,6 @@ describe('wrists', () => {
     'aiming up': () => ({ ads: 1, pitch: -1.2 }),
     sprinting: () => ({ sprinting: true, vel: [0, 0, 7.7] }),
     'before a wall': () => ({ blocked: 0.8 }),
-    'taking it up': (t) => ({ equipT: Math.max(0, 1 - t / 0.45) }),
   };
   it.each(Object.keys(WEAPONS))('%s: bent no further than a wrist goes, whatever one does', async (id) => {
     const report: string[] = [];

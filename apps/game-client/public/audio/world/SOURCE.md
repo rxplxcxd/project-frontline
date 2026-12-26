@@ -1,7 +1,7 @@
 # Sounds of the world
 
-`bank.mp3` holds every sound of bullets striking, things breaking and coming down, blasts, fire, one's own breath and
-what one's own hands do with grenades, medicine and armour;
+`bank.mp3` holds every sound of bullets striking, things breaking and coming down, blasts, fire, one's own breath,
+what one's own hands do with grenades, medicine and armour, and one's own body climbing, lying down and sliding;
 `src/content/worldSounds.json` says where in it each clip lies, `audio/worldSounds.ts` plays them. It is
 built by `tools/audio/bank.py`: each clip is layered from several of the recordings below (cut, slowed
 down or sped up, filtered, mixed), levelled by loudness, mono, 44.1 kHz, 96 kbit/s MP3 (Ogg does not

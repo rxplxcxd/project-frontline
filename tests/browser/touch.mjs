@@ -75,8 +75,10 @@ const move = async (id, x, y, steps = 6) => {
   }
 };
 const up = async (id) => {
+  // the finger that leaves the glass is the one to name; those that stay are not
+  const f = fingers.get(id);
   fingers.delete(id);
-  await send('touchEnd');
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: f ? [f] : [] });
 };
 const centre = async (sel) => {
   const b = await page.locator(sel).first().boundingBox();

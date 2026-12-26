@@ -96,7 +96,7 @@ describe('ladders, ziplines, destructibles (Dead Freight)', () => {
 
   it('climbs the water tower ladder onto the tank top', () => {
     // west of the tank, facing +x (yaw = 90°)
-    const { s } = run(df, { x: -43.6, y: 0, z: 15 }, 60 * 6, (f) => ({ fwd: f < 60 * 4.2 ? 1 : 0, yaw: Math.PI / 2 }));
+    const { s } = run(df, { x: -43.6, y: 0, z: 15 }, 60 * 7, (f) => ({ fwd: f < 60 * 5.4 ? 1 : 0, yaw: Math.PI / 2 }));
     expect(s.pos.y).toBeGreaterThan(12.5);
     expect(s.pos.x).toBeGreaterThan(-42.7);
     expect(s.ladder).toBe(false);

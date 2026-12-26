@@ -1528,6 +1528,17 @@
       "bytes": 394384
     },
     {
+      "id": "rope",
+      "path": "apps/game-client/public/assets/weapons/rope.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural",
+      "generator": "blender/generators/rope.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE contributors",
+      "sha256": "d8d5663d16537892743d28409508fee49d3fed7b4dba1fdc9245dc0ee1a1e5ff",
+      "bytes": 165688
+    },
+    {
       "id": "weapon-1024-bags-colour",
       "path": "apps/game-client/public/assets/weapons/fine/1024/bags_colour.webp",
       "type": "texture",
@@ -4726,8 +4737,8 @@
       "source": "https://opengameart.org",
       "sourceTitle": "100 CC0 SFX; 100 CC0 SFX #2; 100 CC0 metal and wood SFX; 20 Rustles of dry leaves; 25 CC0 bang / firework SFX; 35 wooden cracks/hits/destructions; 40 CC0 water / splash / slime SFX; 5 break, crunch impacts; 50 RPG sound effects; 75 CC0 breaking / falling / hit sfx; Breaking Rock; Cave In; Chips Bag Sounds; Chunky Explosion; Different steps on wood, stone, leaves, gravel and mud; Dull explosion; Equipment Click; Explosion; Explosion somewhere far; Fabric Rustling; Fireplace Sound loop; Glass Break; Impact; Liquid Bottle Drink Set; Metal Impact Sounds; Muffled Distant Explosion; Sound Effects Pack; Tape Recorder Opening and Closing Sound Effects; Various Paper Sound Effects; Wood and Metal Sound Effects: Volume 2; Zipper; small metal clasp (open, close, switching); tree chop fall thud",
       "attribution": "33 recordings by AntumDeluge, BMacZero, Independent.nu, Iochi Glaucus, Joth, JumboSizedFish, Kenney, kheetor, LFA, Luckius, NenadSimic, Ogrebane, OwlishMedia, PagDev, pauliuw, qubodup, rubberduck, sinny, Spring Spring, StarNinjas, themightyglider, Till Behrend, TinyWorlds (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/world/SOURCE.md",
-      "sha256": "13ffd3764f8b42d009c33bab9bd4a697eb822d05a1202b839804b8c6612aab01",
-      "bytes": 1775222
+      "sha256": "5701a44d5235f421b4e013c82df7e63e3a1b360803fce9b286a7add71b4cf9dd",
+      "bytes": 1923493
     },
     {
       "id": "hall-air",
@@ -8238,8 +8249,8 @@
       "source": "https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e",
       "sourceTitle": "REAL Army Jacket",
       "attribution": "\"REAL Army Jacket\" by csheffield (https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "facf1139474aa41251815ed96660ff28415089e7fac2c3fe868ee5bf7ac22721",
-      "bytes": 110544
+      "sha256": "578e18d79ee6c47b307c8e7a9586e9af13bafa491ca6c39b0b31cc413b5dbf3f",
+      "bytes": 116812
     },
     {
       "id": "hands-bomber",
@@ -8252,8 +8263,8 @@
       "source": "https://sketchfab.com/3d-models/man-with-leather-jacket-jeans-and-salomon-2388cabdbfec4c93aba0ccabd60029b1",
       "sourceTitle": "Man with leather jacket, jeans and salomon",
       "attribution": "\"Man with leather jacket, jeans and salomon\" by Metazeon (https://sketchfab.com/3d-models/man-with-leather-jacket-jeans-and-salomon-2388cabdbfec4c93aba0ccabd60029b1): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "6c2675f96810ed5f7aa6d28f3cb3eb9302d92b756d7b3d37d2f214fcbeed64f0",
-      "bytes": 136312
+      "sha256": "fc131f8650d2303808dbe991733d89962b3000891e6c051bb4601575b7dfce4a",
+      "bytes": 142532
     },
     {
       "id": "hands-fingerless-hand",
@@ -8277,8 +8288,8 @@
       "generator": "blender/hands/{grip,grips}.py: how the fingers lie on every weapon",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "60b9561184a2d454d1dcf535d781489d9355051ab2991e5c4413a846fc8bc898",
-      "bytes": 45106
+      "sha256": "01fb06b553c2a7f73f6d4277447014cb110cc6b1ef54457ed16ec0433bf99299",
+      "bytes": 47610
     },
     {
       "id": "hands-knit",
@@ -8291,8 +8302,8 @@
       "source": "https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e",
       "sourceTitle": "REAL Army Jacket",
       "attribution": "\"REAL Army Jacket\" by csheffield (https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "bcf2aef1cb7c875f77e58e329d830e5be7c0660882952da3d4abd551498a3ff2",
-      "bytes": 256284
+      "sha256": "36aa989a11cd107f4e7b307f289470d7bb872a0c8bf0722369a88d1d7fff43cf",
+      "bytes": 262552
     },
     {
       "id": "hands-leather-hand",
@@ -8319,8 +8330,8 @@
       "source": "https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e",
       "sourceTitle": "REAL Army Jacket",
       "attribution": "\"REAL Army Jacket\" by csheffield (https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "3efa6f19d617df10637d4c4445a83c1b716830c0deb68ca5deb3c573b05c5285",
-      "bytes": 110396
+      "sha256": "aa811d7990331efb020df846da6a8e271bc96cfa77042ab5d6e7de714bde3492",
+      "bytes": 116612
     },
     {
       "id": "hands-slim-arm",
@@ -8333,8 +8344,8 @@
       "source": "https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26",
       "sourceTitle": "Arm; Hand",
       "attribution": "\"Arm\" by Just8 (https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26); \"Hand\" by Diana Liu (https://sketchfab.com/3d-models/hand-145bf7391dab43f28914215f8adf6e32): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "2d4ea20c75bc33080e366beca2830ccc8da4ef8e7e3eeca6e42b5193a9184cfd",
-      "bytes": 41340
+      "sha256": "3c478ef8d2f7978bc93a7c1cdfeda8d8ae0700d51b73ba0212defd3df6d985dc",
+      "bytes": 45164
     },
     {
       "id": "hands-slim-hand",
@@ -8361,8 +8372,8 @@
       "source": "https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26",
       "sourceTitle": "Arm; Hand",
       "attribution": "\"Arm\" by Just8 (https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26); \"Hand\" by Diana Liu (https://sketchfab.com/3d-models/hand-145bf7391dab43f28914215f8adf6e32): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "a470a1f13711c81a29e960a9b222d2628e570b0a8cb8024acdc029ad5fa81970",
-      "bytes": 41072
+      "sha256": "72ac8adb29dfca53e38c0b2a6023d5a626ebdb7f20f3d94bb8db419aff3a00bb",
+      "bytes": 45980
     },
     {
       "id": "hands-strong-hand",
@@ -8389,8 +8400,8 @@
       "source": "https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26",
       "sourceTitle": "Arm; Hand",
       "attribution": "\"Arm\" by Just8 (https://sketchfab.com/3d-models/arm-76c7f128c3fd427ca939c3050ae95e26); \"Hand\" by Diana Liu (https://sketchfab.com/3d-models/hand-145bf7391dab43f28914215f8adf6e32): CC BY 4.0, credited in Settings → Credits. Redrawn over one common mesh with joints, marks taken off, relief baked anew, dyed and painted for PROJECT: FRONTLINE.",
-      "sha256": "3cf18b77fb7fc1d471f262b0c70070c33656dfd707fc84b9534c613ec75d12e9",
-      "bytes": 41020
+      "sha256": "84872cb80ab711a88be7e1c3e77a3fadb7779fef96c4f5047f5361dd7d8dd70f",
+      "bytes": 44516
     },
     {
       "id": "hands-tactical-hand",

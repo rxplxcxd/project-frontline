@@ -220,3 +220,23 @@ How the models are made: `blender/hands/SOURCE.md`. This is how the game uses th
   the weapon hangs out of the picture; every sound is recorded), `in-hand.test.ts`, `gear.test.ts`, `online.test.ts`; in the running game
   `npm run test:handling` parts `items` and `phone`. Pictures: `npx tsx tools/look/hands.ts out.jpg kv7 bandage,plate,frag`, and
   `tools/look/hold.mjs` for the finished game.
+
+## 9. One's own body (first person)
+
+| Module | What it does |
+|---|---|
+| `game-core/movement.ts` | the way over an edge (`MantleState`, `mantleAt`), ladders, the eyes on their way between two postures |
+| `game/grasp.ts` | what one could hold on to: edges of the real walls, rungs, the bar of the trolley, the ground when lying down |
+| `engine/limbs.ts` | brings the hands there and holds them while the body moves past; the weapon hangs at one's side meanwhile |
+| `engine/postures.ts`, `swap.ts`, `inspect.ts` | the weapon while lying down, crawling, getting up, sliding; put away and drawn; looked at |
+| `game/cameraMotion.ts` | what the head does: leaning into a sprint, the pull of crawling, coming down on the elbows |
+| `engine/trolleys.ts`, `blender/generators/rope.py` | the trolley of a zipline: waits, carries, rolls back |
+| `game/bodySounds.ts` | what is heard of it, in the picture in which a hand or a knee lands |
+
+- **The rules lead.** The body goes where `movement.ts` says, the hands take hold of what is really there. The weapon is back up before it may fire.
+- **Hands stay where they are.** A hand on an edge or a rung keeps its place in the world while the eye moves; it changes only when the arm would
+  get too long or the next rung is due.
+- **Nothing is measured per picture**: springs are solved exactly, ways run by time, so that 30, 60 and 120 pictures a second look the same.
+- **Tests:** `on-the-world.test.ts`, `swap.test.ts`, `postures.test.ts`, `body-sounds.test.ts` (real session, camera and hands without a browser, helper
+  `mover.ts`); in the running game `npm run test:handling` parts `body` and `phone`. Pictures: `npx tsx tools/look/hands.ts out.jpg kv7 climb,ladder,prone`,
+  `node tools/look/moment.mjs`.

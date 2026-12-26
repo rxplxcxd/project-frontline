@@ -15,7 +15,7 @@ import {
   type Material,
   type Scene,
 } from './babylon';
-import { Lack, SLIP_SHELL, SLIP_TIME, type Loadout, type ReloadWay, type WeaponClass, type WeaponDef } from '@frontline/game-core';
+import { Lack, SLIP_SHELL, SLIP_TIME, stowTime, type Loadout, type ReloadWay, type WeaponClass, type WeaponDef } from '@frontline/game-core';
 import { assemble, type Mounted } from './assemble';
 import { partsOf, type BakedPart, type Templates, type WeaponTemplate } from './assets';
 import { Bands, clothOf } from './band';
@@ -26,12 +26,16 @@ import { HandPose, LEAST, pointAt, type Bones, type Grip, type Joints } from './
 import type { Grips, Worn } from './hands/wear';
 import { Handling } from './handling';
 import { limitLights } from './lightLimit';
+import { LimbView, type Grasp, SHOULDERS } from './limbs';
 import { SightGlass } from './optics';
+import { Inspection } from './inspect';
+import { Postures } from './postures';
 import { eyeDistance, SIGHTS, type Sight } from './sightLine';
 import { paintWith, type Paint } from './paint';
 import type { Stop } from './paths';
 import { cycleOf, movementOf, RUNS, runs, WORKS, type Cycle, type Movement, type Place, type Works } from './reloads';
 import { flashFor, type FlashShot, type MuzzleDevice } from './muzzleFx';
+import { SwapView } from './swap';
 
 export interface ViewState {
   /** 0..1: how far it is wanted at the eye. What loading and blows take of that comes off here. */
@@ -43,7 +47,8 @@ export interface ViewState {
   load: { way: ReloadWay; r: number; slip: number; caught: boolean } | null;
   /** What it is without while nobody works on it (game-core Lack). */
   lack?: number;
-  equipT: number; // 1 = just started equipping
+  /** How long until a weapon that is just being taken up may be fired (s). */
+  equip: number;
   /** How far the player turned the view in this picture, right and down (rad). */
   turnYaw: number;
   turnPitch: number;
@@ -53,10 +58,9 @@ export interface ViewState {
   vel: readonly [number, number, number];
   mag: number;
   dt: number;
-  mantle: boolean;
   /** Tangent of half the picture's height when fully aimed: sets how far the sights are held from the eye. */
   tan: number;
-  /** Weapon inspect progress 0..1 (0 = not inspecting). */
+  /** For how long one has been looking at the weapon (s; 0: one does not). */
   inspectT?: number;
   /** Melee strike progress 0..1 (0 = none). */
   meleeT?: number;
@@ -72,6 +76,8 @@ export interface ViewState {
   body?: { effort: number; stress: number; cold: number };
   /** Grenade or item in the hands instead of the weapon. */
   hold?: HoldState | null;
+  /** What the hands hold on to in the world: an edge, a rung, a handle. */
+  grasp?: Grasp | null;
 }
 
 export type { HoldState } from './gearView';
@@ -122,6 +128,8 @@ export const BLOW_TIME = 0.45, BLOW_LANDS = BLOW[1] * BLOW_TIME;
 
 /** Where the arms hang (m, from the eye), and which way the elbows fall. Both as right ones: the left arm is reckoned in a mirror. */
 const SHOULDER = { R: new Vector3(0.175, -0.215, -0.03), L: new Vector3(0.165, -0.205, 0.03) };
+/** Holding on to something an arm bends more than with a weapon. */
+const NEAR = 0.62;
 const HANG = { R: new Vector3(0.5, -0.86, -0.1), L: new Vector3(0.42, -0.9, 0) };
 /** A pistol is held out: both arms nearly straight (share of their length). */
 const OUT = 0.95;
@@ -183,13 +191,15 @@ export class Viewmodel {
   /** 0 ready .. 1 carried on the run; it comes up exactly as fast as the weapon is allowed to fire again. */
   private sprintBlend = 0;
   private crouchBlend = 0;
+  private readonly postures = new Postures();
+  private readonly inspection = new Inspection();
   private blocked = 0;
   private wasAds = 0;
   /** Grenades, medicine, plates: what is in the hands instead of the weapon, and what they do with it. */
   readonly gear: GearView;
+  private readonly limbs = new LimbView();
+  private readonly swap = new SwapView();
   /** The weapon comes back from the player's side, not from the back: it is not drawn anew. */
-  private putBack = false;
-  private slideBlend = 0;
 
   constructor(private scene: Scene, private camera: Camera, private tpl: Templates) {
     this.root = new TransformNode('vm', scene);
@@ -397,11 +407,24 @@ export class Viewmodel {
   fresh(): void {
     this.motion.rest();
     this.gear.clear();
+    this.swap.clear();
+    this.postures.clear();
+    this.inspection.clear();
     this.bands?.clear();
   }
 
   /** What is heard of what the hands do. */
   onCue: (key: string, vol: number, rate: number) => void = () => {};
+
+  /**
+   * Another weapon: the one in the hands is put away first, and only when it is out of sight `take` puts the new one there. `def`: what it will be.
+   * Wanted back while it is still on its way down, the old one just comes up again. `secs`: how long the rules give it.
+   */
+  change(def: WeaponDef, secs: number, take: () => void): void {
+    const old = this.hidden || this.gear.holding ? null : this.def, same = this.swap.waiting && old?.id === def.id;
+    this.swap.onCue = this.onCue;
+    this.swap.begin(old && old.class === 'PISTOL', def.class === 'PISTOL', secs, old ? stowTime(old) : 0, take, same);
+  }
 
   /** The camo of the weapon in the hands. */
   setCamo(paint: Paint | null): void {
@@ -421,7 +444,6 @@ export class Viewmodel {
     this.move = this.cycle = null;
     this.moveOn = this.tilted = this.off = 0;
     this.boltT = 9;
-    this.putBack = false;
     const a = assemble(this.tpl, id, loadout, def), node = { gun: this.gun, mag: this.magNode, bolt: this.boltNode, trigger: this.triggerNode, charge: this.chargeNode };
     this.t = a.t;
     this.def = def;
@@ -513,6 +535,10 @@ export class Viewmodel {
 
   update(s: ViewState, fillColor: Color3): void {
     const dt = s.dt;
+    // (this may put another weapon into the hands)
+    this.swap.step(s.equip, this.below);
+    // as long as the old one is seen it is as it was
+    if (this.swap.waiting) s = { ...s, mag: this.magNow, lack: this.lack, load: null };
     const d = this.def;
     if (!d || !this.t) return;
     this.fill.diffuse.copyFrom(fillColor);
@@ -525,17 +551,17 @@ export class Viewmodel {
     this.dt = dt;
     const slip = this.work(s, d, dt);
     this.gear.step(s.hold ?? null, dt, this.below);
-    if (this.gear.holding) this.putBack = true;
-    else if (s.equipT <= 0) this.putBack = false;
-    const equip = this.putBack ? 0 : s.equipT, ads = (this.adsNow = s.ads * (1 - this.loading)), e = ads * ads * (3 - 2 * ads), loose = 1 - e;
+    this.limbs.step(s.grasp ?? null, this.below);
+    this.inspection.step(s.inspectT ?? 0, d.class === 'PISTOL' ? 0.5 : d.build.length > 1.2 ? 0.75 : d.build.length < 0.7 ? 0.88 : 1, dt);
+    this.postures.step(s.stance, Math.hypot(s.vel[0], s.vel[2]), dt, m);
+    const ads = (this.adsNow = s.ads * (1 - this.loading)), e = ads * ads * (3 - 2 * ads), loose = 1 - e;
     m.update({
       dt, turnYaw: s.turnYaw, turnPitch: s.turnPitch, right: s.vel[0], up: s.vel[1], ahead: s.vel[2], step: s.step ?? 0, onGround: s.onGround, sprinting: s.sprinting, stance: s.stance,
       aim: e, scale: S, steady: s.steady ?? 0, effort: s.body?.effort, stress: s.body?.stress, cold: s.body?.cold,
     });
     // up from the run in just the time after which it fires, down again by its weight
-    const running = s.sprinting && !s.load;
+    const running = s.sprinting && !s.load && !(s.grasp && s.grasp.hang + s.grasp.lower > 0);
     this.sprintBlend = Math.max(0, Math.min(1, this.sprintBlend + (running ? dt / (0.2 + 0.1 * m.feel.heavy) : -dt / Math.max(0.08, d.sprintToFire))));
-    this.slideBlend += ((s.stance === 2 ? 1 : 0) - this.slideBlend) * (1 - Math.exp(-dt * 8));
     this.crouchBlend += ((s.stance === 1 ? 1 : 0) - this.crouchBlend) * (1 - Math.exp(-dt * 9));
     this.blocked += ((s.blocked ?? 0) - this.blocked) * (1 - Math.exp(-dt * 11));
     const sp = smooth(0, 1, this.sprintBlend) * loose, { hip, run } = this.carry, mid = sp * (1 - sp) * 4;
@@ -565,8 +591,6 @@ export class Viewmodel {
     pitch += bow * (0.03 + 0.02 * this.arc);
     roll += bow * 0.045 * this.arc;
     yaw -= bow * 0.018;
-    // slide tilt
-    roll -= this.slideBlend * 0.3 * loose;
     hy -= bow * 0.012;
     const pos = this.at;
     pos.set(0, 0, 0);
@@ -593,36 +617,18 @@ export class Viewmodel {
       yaw += g.at(t, 5) * loose;
       roll += g.at(t, 6) * loose;
     }
-    // equip
-    if (equip > 0) {
-      pitch += equip * 0.9;
-      pos.y -= equip * 0.25;
-    }
-    // while the hands are at something else it hangs at one's side
-    const G = this.gear.gun;
-    pos.addInPlaceFromFloats(G[0]!, G[1]!, G[2]!);
-    pitch += G[3]!;
-    yaw += G[4]!;
-    roll += G[5]!;
-    if (s.mantle) {
-      pos.y -= 0.12;
-      pitch += 0.4;
-    }
-    // prone: the weapon sits a little lower and steadier
-    if (s.stance === 3) {
-      pos.y -= 0.015 * loose;
-      roll += 0.04 * loose;
-    }
-    // inspect: turn the weapon to show its side, then back
-    if (s.inspectT && s.inspectT > 0) {
-      const k = Math.sin(Math.min(1, s.inspectT) * Math.PI);
-      const k2 = Math.sin(Math.min(1, s.inspectT) * Math.PI * 2);
-      yaw += k * 0.95;
-      roll -= k * 0.55 + k2 * 0.12;
-      pitch -= k * 0.12;
-      pos.x -= k * 0.09;
-      pos.y += k * 0.035;
-      pos.z += k * 0.04;
+    // down on the ground, along it, and up again
+    const P = this.postures.gun;
+    pos.addInPlaceFromFloats(P[0]! * loose, P[1]! * loose, P[2]! * loose);
+    pitch += P[3]! * loose;
+    yaw += P[4]! * loose;
+    roll += P[5]! * loose;
+    // while the hands are at something else, hold on to something, or change it for another one, it hangs at one's side
+    for (const G of [this.gear.gun, this.limbs.gun, this.swap.gun, this.inspection.gun]) {
+      pos.addInPlaceFromFloats(G[0]!, G[1]!, G[2]!);
+      pitch += G[3]!;
+      yaw += G[4]!;
+      roll += G[5]!;
     }
     // a blow: the weapon is swung round and its butt goes across in front
     const blow = Math.min(1, s.meleeT ?? 0);
@@ -654,12 +660,12 @@ export class Viewmodel {
     this.pull = Math.max(0, this.pull - dt / 0.11);
     this.triggerNode.rotation.x = 0.3 * smooth(0, 0.7, this.pull);
     // anything the hands do besides aiming takes the eye off the sights
-    const busy = Math.max(sp, this.gear.off * 3, equip, this.off * 3, this.blow, s.mantle || (s.inspectT ?? 0) > 0 ? 1 : 0);
+    const busy = Math.max(sp, this.gear.off * 3, this.swap.off * 3, this.limbs.off * 3, this.off * 3, this.blow, this.inspection.busy);
     this.throughGlass(e * (1 - Math.min(1, busy)), fillColor);
     // seen along the beam it is a bright line across the target
     this.laser.visibility = loose;
     this.hot = Math.max(0, this.hot - dt);
-    const ready = !s.load && !this.gear.busy && sp < 0.3 && (ads > 0.3 || this.hot > 0) ? 1 : 0;
+    const ready = !s.load && !this.gear.busy && !this.swap.busy && this.limbs.off < 0.1 && sp < 0.3 && (ads > 0.3 || this.hot > 0) ? 1 : 0;
     this.finger += (ready - this.finger) * (1 - Math.exp(-dt * (ready ? 22 : 9)));
     this.placeHands(d, on, slip);
     // muzzle flash
@@ -687,7 +693,7 @@ export class Viewmodel {
   private dt = 0;
   /** 0..1: how far loading, a blow or something else in the hands has taken the weapon off the eye. It is back when that is over. */
   get loading(): number {
-    return Math.max(this.off, this.blow, this.gear.off);
+    return Math.max(this.off, this.blow, this.gear.off, this.swap.off, this.limbs.off);
   }
 
   // ---- loading
@@ -920,16 +926,32 @@ export class Viewmodel {
       mp.set(-this.restP.x + 0.07 * this.blow, this.restP.y - 0.07 * this.blow, this.restP.z - 0.12 * this.blow);
       L.within(hold, mp, mirrorTurn(this.restQ, mq)).open(this.blow * 0.6);
     }
+    // ---- one or the other on its way to another weapon, or holding on to the world
+    if (this.swap.busy) for (const side of ['R', 'L'] as const) this.swap.apply(side, this.hands[side], this.grips);
+    const held = this.limbs.off > 0 || this.limbs.on('L') > 0;
+    if (held) {
+      const view = this.camera.getViewMatrix(true);
+      for (const side of ['R', 'L'] as const) this.limbs.apply(side, this.hands[side], this.grips, view, this.hanging);
+    }
     // ---- or both at something else
     if (this.gear.busy) {
       const m = this.motion;
       this.gear.place(this.hands, this.grips, this.sway.set(m.x * 0.8, m.y * 0.8, m.z * 0.5), Quaternion.RotationYawPitchRollToRef(m.yaw * 0.6, m.pitch * 0.6, m.roll * 0.6, this.swing), this.reach);
       return;
     }
-    arms.R.place(R, SHOULDER.R, HANG.R, 0.7 - 0.35 * away, least);
+    if (held) {
+      for (const side of ['R', 'L'] as const) {
+        const k = this.limbs.on(side);
+        arms[side].place(this.hands[side], Vector3.LerpToRef(SHOULDER[side], SHOULDERS[side], k, this.part), HANG[side], lerp(0.7, 0.4, k), lerp(least ?? LEAST, NEAR, k));
+      }
+      return;
+    }
+    // (a hand that hangs has its elbow bent)
+    const bent = (side: Side): number => lerp(least ?? LEAST, NEAR, this.swap.free(side));
+    arms.R.place(R, SHOULDER.R, HANG.R, 0.7 - 0.35 * away, bent('R'));
     const led = M?.elbow ? M.elbow.on.at(t) * on : 0;
     if (led) Vector3.LerpToRef(HANG.L, this.part.fromArray(M!.elbow!.to), led, this.part);
-    arms.L.place(L, SHOULDER.L, led ? this.part : HANG.L, 0.7 - 0.35 * away, (least ?? LEAST) * (1 - led) + 0.5 * led);
+    arms.L.place(L, SHOULDER.L, led ? this.part : HANG.L, 0.7 - 0.35 * away, bent('L') * (1 - led) + 0.5 * led);
   }
   private readonly hands: Record<Side, HandPose> = { R: new HandPose(), L: new HandPose() };
   private readonly other = new HandPose();
@@ -945,6 +967,7 @@ export class Viewmodel {
   private readonly mq = new Quaternion();
   private readonly mp = new Vector3();
   private readonly part = new Vector3();
+  private readonly hanging = (side: Side, wrist: Vector3, out: Vector3): Vector3 => this.arms![side].easy(wrist, SHOULDERS[side], HANG[side], NEAR, out);
 }
 
 /**

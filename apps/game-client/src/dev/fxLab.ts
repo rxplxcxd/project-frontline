@@ -81,7 +81,7 @@ async function shot(s: Shot): Promise<void> {
     // (always in seconds, whatever is done with it)
     const hold: HoldState = { item: s.item ?? 'frag', phase: s.phase ?? 'ready', t: Math.max(0, t) };
     if (showVm) {
-      vm.update({ ads: 0, sprinting: false, onGround: true, stance: 0, load: null, equipT: 0, turnYaw: 0, turnPitch: 0, pitch: 0, vel: [0, 0, 0], mag: 20, dt: STEP, mantle: false, tan: 0.32, hold: s.do === 'hold' ? hold : null }, stage.sampleLight(cam.position));
+      vm.update({ ads: 0, sprinting: false, onGround: true, stance: 0, load: null, equip: 0, turnYaw: 0, turnPitch: 0, pitch: 0, vel: [0, 0, 0], mag: 20, dt: STEP, tan: 0.32, hold: s.do === 'hold' ? hold : null }, stage.sampleLight(cam.position));
     }
     rigs.forEach((r, i) => {
       const p = at.add(new Vector3(f.z, 0, -f.x).scale((i - 1) * 1.15));

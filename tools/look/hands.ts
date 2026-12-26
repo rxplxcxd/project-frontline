@@ -15,7 +15,8 @@ import { Wardrobe } from '../../apps/game-client/src/engine/hands/wear.js';
 import { halfHeight } from '../../apps/game-client/src/engine/sightLine.js';
 import { Viewmodel, type HoldState } from '../../apps/game-client/src/engine/viewmodel.js';
 import { CameraMotion, MOTION_PRESETS } from '../../apps/game-client/src/game/cameraMotion.js';
-import { applyAttachments, ATTACHMENTS, beginReload, Climb, CollisionWorld, createMoveState, emptyInput, fireInterval, fumble, MEDS, MoveEvent, newWeapon, PLATE, reloadLength, reloadPhase, Stance, stepMovement, THROW_RECOVER, WEAPONS, workReload, type GearId, type Loadout, type WeaponDef } from '../../packages/game-core/src/index.js';
+import { Grasps } from '../../apps/game-client/src/game/grasp.js';
+import { applyAttachments, ATTACHMENTS, beginReload, BoxFlag, Climb, CollisionWorld, createMoveState, emptyInput, fireInterval, fumble, MapBuilder, MEDS, MoveEvent, RAISE, stowTime, type PlayerState, newWeapon, PLATE, reloadLength, reloadPhase, Stance, stepMovement, THROW_RECOVER, WEAPONS, workReload, type GearId, type Loadout, type WeaponDef } from '../../packages/game-core/src/index.js';
 import { headlessScene, PUBLIC } from '../../tests/unit/headless.js';
 
 const DEG = Math.PI / 180, STEP = 1 / 60, NEAR = 0.04;
@@ -25,9 +26,9 @@ if (!out || !guns || !acts) throw new Error('npx tsx tools/look/hands.ts <out.jp
 const [W, H] = opt('size', '320x180').split('x').map(Number) as [number, number], FOV = Number(opt('fov', '80')) * DEG, times = opt('at', '').split(',').filter(Boolean).map(Number);
 
 /** What the player does at a moment: movement, a turn of the view (rad/s), the hands. */
-interface Doing { fwd?: number; right?: number; sprint?: boolean; ads?: boolean; fire?: boolean; jump?: boolean; crouch?: boolean; prone?: boolean; turn?: [number, number]; wall?: number; look?: number; load?: boolean; cut?: boolean; body?: { effort: number; stress: number; cold: number }; equip?: number; melee?: number; hold?: HoldState | null }
-/** `mag`: how many rounds are in it as it begins (a share of what fits). `slips`: the magazine misses its well. */
-type Action = { time: number | ((d: WeaponDef) => number); at: number[] | ((d: WeaponDef) => number[]); do: (t: number, d: WeaponDef) => Doing; mag?: number; slips?: boolean };
+interface Doing { inspect?: number; fwd?: number; right?: number; sprint?: boolean; ads?: boolean; fire?: boolean; jump?: boolean; crouch?: boolean; prone?: boolean; turn?: [number, number]; wall?: number; look?: number; load?: boolean; cut?: boolean; body?: { effort: number; stress: number; cold: number }; melee?: number; hold?: HoldState | null }
+/** `world`: what there is besides the floor, `start`: so far behind 0 one begins (m). `mag`: how many rounds are in it as it begins (a share of what fits). `slips`: the magazine misses its well. */
+type Action = { time: number | ((d: WeaponDef) => number); at: number[] | ((d: WeaponDef) => number[]); do: (t: number, d: WeaponDef) => Doing; mag?: number; slips?: boolean; world?: (w: CollisionWorld, seen: CollisionWorld) => void; start?: number };
 
 const { scene, camera, resize } = await headlessScene(W, H);
 const vm = new Viewmodel(scene, camera, await loadParts(scene, PUBLIC, [...WEAPON_FILES, ...ITEM_FILES])), wardrobe = new Wardrobe(scene, PUBLIC, true), worn = await wardrobe.want(opt('who', 'fcig_0'));
@@ -36,24 +37,48 @@ vm.wear(worn, wardrobe.skeleton!);
 interface Shot { px: Uint8Array; t: number; muzzle: [number, number]; line: [number, number] }
 
 function play(gun: string, act: Action, wanted: number[] | null, sink?: (s: Shot) => void): Shot[] {
-  const [id, ...parts] = gun.split('+'), base = WEAPONS[id!]!, loadout = Object.fromEntries(parts.map((p) => [ATTACHMENTS[p]!.slot, p])) as Loadout, def = applyAttachments(base, loadout);
+  // (kv7>p9: from the one to the other at 0)
+  const [first, second] = gun.split('>') as [string, string?];
+  let [id, ...parts] = first.split('+') as [string, ...string[]];
+  const base = WEAPONS[id!]!, loadout = Object.fromEntries(parts.map((p) => [ATTACHMENTS[p]!.slot, p])) as Loadout, carried = applyAttachments(base, loadout);
+  let def = carried, swapped = -1;
   vm.setWeapon(id!, loadout, def);
-  const w = newWeapon(id!, { [id!]: loadout }), T0 = 100, length = typeof act.time === 'number' ? act.time : act.time(def);
+  let w = newWeapon(id!, { [id!]: loadout });
+  const T0 = 100, length = typeof act.time === 'number' ? act.time : act.time(def);
   w.mag = Math.ceil(def.magSize * (act.mag ?? 0.4));
   vm.motion.rest();
-  const world = new CollisionWorld(), move = createMoveState({ x: 0, y: 0, z: 0 }), cam = new CameraMotion(MOTION_PRESETS.realistic), climb = new Climb();
+  const world = new CollisionWorld(), move = createMoveState({ x: 0, y: 0, z: -(act.start ?? 0) }), cam = new CameraMotion(MOTION_PRESETS.realistic), climb = new Climb();
   world.add({ min: { x: -60, y: -1, z: -60 }, max: { x: 60, y: 0, z: 60 }, mat: 'concrete' });
+  const seen = new CollisionWorld();
+  act.world?.(world, seen);
+  for (const b of world.boxes) seen.add(b);
+  vm.fresh();
+  const grasps = new Grasps(world), me = { alive: true, move, current: 0, weapons: [w], sprintEnd: 0, equipEnd: 0, adsT: 0, yaw: 0, gear: {} } as unknown as PlayerState;
   let yaw = 0, pitch = 0, adsT = 0, sprintEnd = -9, next = 0, shots = 0, eyeY = 1.62, trigger = false, land = 0;
   const pics: Shot[] = [], due = wanted ? [...wanted] : null, aspect = H / W;
   resize(W, H);
   camera.fovMode = Camera.FOVMODE_HORIZONTAL_FIXED;
   camera.fov = FOV;
   camera.getProjectionMatrix(true);
-  // half a second of standing still first
-  for (let k = -30; k * STEP <= length + 1e-6; k++) {
-    const t = k * STEP, now = T0 + t, d = k < 0 ? {} : act.do(t, def), [ty, tp] = d.turn ?? [0, 0];
+  // half a second of standing still first, or the time the run up takes
+  let before = 30;
+  if (act.world && act.start) {
+    const m = createMoveState({ x: 0, y: 0, z: -act.start }), flat = new CollisionWorld();
+    flat.add({ min: { x: -60, y: -1, z: -60 }, max: { x: 60, y: 0, z: 60 }, mat: 'concrete' });
+    for (before = 0; before < 600 && m.pos.z < 0; before++) stepMovement(m, { ...emptyInput(), fwd: 1, sprint: act.do(-1, def).sprint ?? false }, STEP, flat, def.moveSpeedMult);
+  }
+  for (let k = -before; k * STEP <= length + 1e-6; k++) {
+    const t = k * STEP, now = T0 + t, d = k < 0 && !act.world ? {} : act.do(t, def), [ty, tp] = d.turn ?? [0, 0];
     // loading by the rules of the match
     if (d.cut) w.reloading = false;
+    if (second && k === 0) {
+      [id, ...parts] = second.split('+') as [string, ...string[]];
+      const on = Object.fromEntries(parts.map((p) => [ATTACHMENTS[p]!.slot, p])) as Loadout, to = applyAttachments(WEAPONS[id]!, on), name = id;
+      def = to;
+      w = newWeapon(id, { [id]: on });
+      swapped = now + stowTime(carried) + to.equipTime;
+      vm.change(to, swapped - now, () => vm.setWeapon(name, on, to));
+    }
     if (w.reloading) {
       workReload(w, now);
       if (now >= w.reloadEnd) {
@@ -83,19 +108,28 @@ function play(gun: string, act: Action, wanted: number[] | null, sink?: (s: Shot
     if (d.look !== undefined) pitch = d.look;
     const sy = Math.sin(yaw), cy = Math.cos(yaw), v = move.vel, right = v.x * cy - v.z * sy, ahead = v.x * sy + v.z * cy, rise = (move.pos.y + move.eye - eyeY) / STEP;
     eyeY = move.pos.y + move.eye;
-    const mo = cam.update({ dt: STEP, fwd: ahead, right, onGround: move.onGround, sprinting: move.sprinting, crouched: move.stance === Stance.Crouch, prone: move.stance === Stance.Prone, sliding: move.stance === Stance.Slide, ads: adsT, land });
+    const mo = cam.update({ dt: STEP, fwd: ahead, right, onGround: move.onGround, sprinting: move.sprinting, crouched: move.stance === Stance.Crouch, prone: move.stance === Stance.Prone, sliding: move.stance === Stance.Slide, ads: adsT, land, bend: act.world ? grasps.nod(me, now, now) : 0 });
     land = 0;
+    const eye = { x: move.pos.x + cy * mo.x, y: eyeY + mo.y, z: move.pos.z - sy * mo.x };
+    camera.position.set(eye.x, eye.y, eye.z);
+    camera.rotation.set(pitch + mo.pitch, yaw + mo.yaw, mo.roll);
+    if (move.sprinting || move.ladder || move.mantle?.both) me.sprintEnd = now + (move.sprinting ? 0 : Math.max(0, RAISE - def.sprintToFire));
     vm.update({
-      ads: adsT, sprinting: move.sprinting, onGround: move.onGround, stance: move.stance, load: w.reloading ? { way: w.way, ...reloadPhase(w, now), caught: w.slipTo > 0 && !w.loaded } : null, lack: w.lack, body: d.body, equipT: d.equip ?? 0, meleeT: d.melee ?? 0,
-      turnYaw: ty * STEP, turnPitch: tp * STEP, pitch, vel: [right, rise, ahead], step: mo.step, swayScale: 1, blocked: d.wall ?? 0, mag: w.mag, dt: STEP, mantle: !!move.mantle, hold: d.hold ?? null,
+      ads: adsT, sprinting: move.sprinting, onGround: move.onGround, stance: move.stance, load: w.reloading ? { way: w.way, ...reloadPhase(w, now), caught: w.slipTo > 0 && !w.loaded } : null, lack: w.lack, body: d.body, equip: swapped < 0 ? 0 : swapped - now, meleeT: d.melee ?? 0,
+      turnYaw: ty * STEP, turnPitch: tp * STEP, pitch, vel: [right, rise, ahead], step: mo.step, swayScale: 1, blocked: d.wall ?? 0, mag: w.mag, dt: STEP, hold: d.hold ?? null, inspectT: d.inspect ?? 0, grasp: d.hold ? null : grasps.at(Object.assign(me, { adsT, yaw }), now, now, eye, STEP),
       tan: halfHeight(FOV, def.adsZoom, W, H),
     }, new Color3(0.5, 0.5, 0.5));
-    if (k < 0) continue;
+    // (everything is drawn as if the eye were at 0)
+    camera.position.setAll(0);
+    camera.rotation.setAll(0);
+    camera.getViewMatrix(true);
+    vm.root.computeWorldMatrix(true);
+    if (k < 0 && !(due && due[0]! < 0)) continue;
     const pick = !due || (due.length > 0 && t >= due[0]! - 1e-6);
     if (!pick && !sink) continue;
     due?.shift();
     const zoom = (1 - (1 - def.adsZoom) * adsT * (1 - vm.loading)) * (move.sprinting ? 1.06 : 1), tx = Math.tan((FOV * zoom) / 2), mz = vm.muzzleWorld();
-    const head = vm.motion.head, view = { yaw: yaw + mo.yaw + head.yaw, pitch: pitch + mo.pitch + head.pitch, roll: mo.roll + head.roll, y: eyeY + mo.y, x: move.pos.x, z: move.pos.z };
+    const head = vm.motion.head, view = { yaw: yaw + mo.yaw + head.yaw, pitch: pitch + mo.pitch + head.pitch, roll: mo.roll + head.roll, ...eye, world: act.world ? seen : null };
     const shot: Shot = { px: args.includes('--path') ? new Uint8Array() : draw(tx, tx * aspect, view), t, muzzle: [mz.x / mz.z / tx, mz.y / mz.z / tx], line: [vm.line.yaw / DEG, vm.line.pitch / DEG] };
     if (sink) sink(shot);
     else pics.push(shot);
@@ -111,7 +145,7 @@ const isUnder = (m: Mesh): boolean => {
 };
 const LIGHT = new Vector3(-0.45, 0.75, -0.5).normalize();
 
-function draw(tx: number, ty: number, v: { yaw: number; pitch: number; roll: number; x: number; y: number; z: number }): Uint8Array {
+function draw(tx: number, ty: number, v: { yaw: number; pitch: number; roll: number; x: number; y: number; z: number; world: CollisionWorld | null }): Uint8Array {
   depth.fill(0);
   // the world: a floor with a grid, the horizon, posts every ten metres
   const cr = Math.cos(v.roll), sr = Math.sin(v.roll), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch), cy = Math.cos(v.yaw), sy = Math.sin(v.yaw);
@@ -126,6 +160,12 @@ function draw(tx: number, ty: number, v: { yaw: number; pitch: number; roll: num
     } else {
       const yaw = Math.atan2(dx, dz) / DEG, off = Math.abs(yaw / 15 - Math.round(yaw / 15)) * 15;
       if (dy < 0.16 && off < 0.5) g = 120;
+    }
+    // what stands there: a grid of ten centimetres on it
+    const hit = v.world?.raycast(v, { x: dx / Math.hypot(dx, dy, dz), y: dy / Math.hypot(dx, dy, dz), z: dz / Math.hypot(dx, dy, dz) }, 40);
+    if (hit && hit.point.y > 0.001) {
+      const { point: q, normal: n } = hit, on = (u: number): boolean => Math.abs(u * 10 - Math.round(u * 10)) < 0.05 + hit.t * 0.02;
+      g = (Math.abs(n.y) > 0.5 ? 178 : Math.abs(n.x) > 0.5 ? 118 : 142) - ((Math.abs(n.x) < 0.5 && on(q.x)) || (Math.abs(n.y) < 0.5 && on(q.y)) || (Math.abs(n.z) < 0.5 && on(q.z)) ? 24 : 0);
     }
     tone[i] = g * 0.96;
     tone[i + 1] = g;
@@ -204,6 +244,27 @@ const nade = (item: GearId, go: number, away = false): Action => ({
   time: go + THROW_RECOVER + 0.3, at: spread(0, go + THROW_RECOVER + 0.1, 24),
   do: (t) => ({ hold: t < go ? { item, phase: 'ready', t } : !away && t - go < THROW_RECOVER ? { item, phase: 'throw', t: t - go } : null }),
 });
+/** Something `h` high and `deep` in the way, 0.6 m ahead as one jumps. */
+const over = (h: number, deep: number, run: boolean, climb = false): Action => ({
+  time: 1.5, at: spread(0, 0.3 + (h > 1.3 ? h * 0.42 : 0.35), 18), start: run ? 6 : 0,
+  world: (w) => w.add({ min: { x: -3, y: 0, z: 0.75 }, max: { x: 3, y: h, z: 0.75 + deep }, mat: 'concrete', flags: climb ? BoxFlag.CLIMBABLE : 0 } as never),
+  do: (t) => ({ fwd: run || t > 0 ? 1 : 0, sprint: run, jump: pulse(t, -0.001, 0.05), look: h > 1.3 && t < 0.25 ? -0.25 : 0 }),
+});
+/** A ladder on a wall four metres high, its foot 0.9 m ahead (as MapBuilder.ladder makes them). */
+function rungs(w: CollisionWorld, seen: CollisionWorld): void {
+  const b = new MapBuilder();
+  b.box(-3, 0, 0, 3, 4, 5, 'concrete', 'concrete');
+  b.ladder(0, 0, 0, 4, '+z');
+  for (const x of b.boxes) if (x.noCollide) seen.add(x);
+  for (const x of b.boxes) if (!x.noCollide) w.add(x);
+  w.volumes.push(...b.volumes);
+}
+function rope(w: CollisionWorld): void {
+  const b = new MapBuilder();
+  b.zipline({ x: 0, y: 2.6, z: -1 }, { x: 0, y: 0.4, z: 40 });
+  for (const x of b.boxes) if (!x.noCollide) w.add(x);
+  w.volumes.push(...b.volumes);
+}
 const ACTIONS: Record<string, Action> = {
   drink: use('drink', MEDS.drink.time), pills: use('pills', MEDS.pills.time), firstaid: use('firstaid', MEDS.firstaid.time), medkit: use('medkit', MEDS.medkit.time), bandage: use('bandage', MEDS.bandage.time), plate: use('plate', PLATE.time),
   frag: nade('frag', 0.9), smoke: nade('smoke', 0.9), flash: nade('flash', 0.9), quick: nade('frag', 0.283), putaway: nade('frag', 0.6, true),
@@ -228,7 +289,6 @@ const ACTIONS: Record<string, Action> = {
   aimflick: { time: 1.6, at: [0.5, 0.54, 0.58, 0.64, 0.7, 0.76, 0.84, 0.95, 1.1, 1.3], do: (t) => ({ ads: true, turn: [pulse(t, 0.5, 0.66) ? 4 : 0, 0] }) },
   wall: { time: 1.4, at: [0, 0.1, 0.2, 0.35, 0.6, 0.75, 0.85, 1, 1.3], do: (t) => ({ wall: t < 0.7 ? 0.8 : 0 }) },
   updown: { time: 2, at: [0, 1, 2], do: (t) => ({ look: t < 0.7 ? -1.1 : t < 1.4 ? 0 : 1.1 }) },
-  equip: { time: 1, at: [0, 0.06, 0.12, 0.2, 0.3, 0.4, 0.5, 0.7], do: (t) => ({ equip: Math.max(0, 1 - t / 0.45) }) },
   /** Loading by the rules: with rounds left, from empty, with a magazine that misses its well, cut short half way and gone on with; and what the hands do after a shot. */
   reload: { time: (d) => reloadLength(d, 'half') + 0.35, at: (d) => spread(0, reloadLength(d, 'half') + 0.2, 18), do: (t) => ({ load: t < 0.02 }), mag: 0.6 },
   empty: { time: (d) => reloadLength(d, 'empty') + (d.perShellReload ? 1.6 : 0.35), at: (d) => spread(0, reloadLength(d, 'empty') + (d.perShellReload ? 1.4 : 0.2), 24), do: (t) => ({ load: t < 0.02 }), mag: 0 },
@@ -245,6 +305,19 @@ const ACTIONS: Record<string, Action> = {
   aimshaken: { time: 6, at: [1, 2, 3, 4, 5], do: () => ({ ads: true, body: { effort: 0, stress: 1, cold: 0 } }) },
   aimcold: { time: 6, at: [1, 2, 3, 4, 5], do: () => ({ ads: true, body: { effort: 0, stress: 0, cold: 0.8 } }) },
   aimspent: { time: 6, at: [1, 2, 3, 4, 5], do: () => ({ ads: true, body: { effort: 1, stress: 1, cold: 0.8 } }) },
+  /** From one weapon to the other (kv7>p9), and with the sights wanted all the time. */
+  swap: { time: 1, at: spread(0, 0.62, 18), do: () => ({}) },
+  inspect: { time: 3.8, at: spread(0, 3.6, 18), do: (t) => ({ inspect: Math.max(1e-6, t) }) },
+  aimswap: { time: 1.4, at: spread(0, 0.9, 18), do: () => ({ ads: true }) },
+  /** Over a wall one metre high at a run, over a knee-high one, up a crate, up walls as high as a head and higher, up a container; a ladder up, over its top; down one; a rope. */
+  vault: over(1, 0.3, true), vaultlow: over(0.6, 0.3, true), vaulthigh: over(1.3, 0.3, false), step: over(0.6, 4, false), crate: over(1.05, 4, false), climb: over(1.7, 4, false), climbhigh: over(2.15, 4, false), climbtop: over(3.1, 4, false, true),
+  ladder: { time: 3, at: spread(0.1, 2.6, 24), start: 0.9, world: rungs, do: (t) => ({ fwd: t > 0 ? 1 : 0, look: t < 1.4 ? -0.25 : 0 }) },
+  /** Down on the ground and up again; along it; and a slide out of a run. */
+  prone: { time: 2, at: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6, 0.8, 1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.8], do: (t) => ({ prone: t < 1 }) },
+  crawl: { time: 4, at: spread(1.4, 2.6, 18), do: (t) => ({ prone: true, fwd: t > 0.6 && t < 3 ? 1 : 0 }) },
+  aimcrawl: { time: 4, at: spread(1.4, 2.6, 18), do: (t) => ({ prone: true, ads: true, fwd: t > 0.6 && t < 3 ? 1 : 0 }) },
+  slide: { time: 2.4, at: spread(0.75, 2.1, 24), do: (t) => ({ fwd: t < 1.6 ? 1 : 0, sprint: t < 0.8, crouch: t > 0.8 && t < 1.7 }) },
+  zip: { time: 1.6, at: spread(0, 1.2, 12), world: (w) => rope(w), do: (t) => ({ jump: pulse(t, 0, 0.03), look: t < 0.7 ? 0 : -0.8 }) },
   melee: { time: 0.8, at: [0, 0.05, 0.1, 0.16, 0.22, 0.3, 0.4, 0.5], do: (t) => ({ melee: t < 0.45 ? t / 0.45 : 0 }) },
 };
 

@@ -206,18 +206,15 @@ export class MapRenderer {
   }
   private standing: { node: TransformNode; insts: InstancedMesh[] }[] = [];
 
-  /** Zipline cables (slight sag) with a pulley block at each anchor. */
+  /** Zipline cables with a pulley block at each anchor. They are taut: whoever rides one hangs on the straight line between its ends. */
   private buildCables(): void {
     for (const [n, v] of (this.map.volumes ?? []).entries()) {
       if (v.kind !== 'zipline' || !v.a || !v.b) continue;
       const a = new Vector3(v.a.x, v.a.y, v.a.z), b = new Vector3(v.b.x, v.b.y, v.b.z);
-      const len = Vector3.Distance(a, b);
       const path: Vector3[] = [];
       for (let i = 0; i <= 24; i++) {
         const t = i / 24;
-        const p = Vector3.Lerp(a, b, t);
-        p.y -= Math.sin(t * Math.PI) * len * 0.012; // sag
-        path.push(p);
+        path.push(Vector3.Lerp(a, b, t));
       }
       const tube = MeshBuilder.CreateTube('zipline', { path, radius: 0.022, tessellation: 6 }, this.scene);
       tube.material = this.mats.get('steel_dark');

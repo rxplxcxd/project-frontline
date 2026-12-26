@@ -11,6 +11,7 @@ import { Blasts } from './blasts';
 import { Debris } from './debris';
 import { Effects, ObjectiveVisuals } from './effects';
 import { Litter } from './litter';
+import { Trolleys } from './trolleys';
 import { loadFx, type FxPictures } from './fxPictures';
 import { GearFx } from './gearFx';
 import { Hall } from './hall/hall';
@@ -47,6 +48,7 @@ export class Stage {
   atmosphere!: Atmosphere;
   effects!: Effects;
   litter!: Litter;
+  trolleys!: Trolleys;
   /** Smoke, dust and fire sprites; loose pieces; explosions; grenades, clouds and pouches. */
   private fx!: FxPictures;
   puffs!: PuffSystem;
@@ -186,6 +188,8 @@ export class Stage {
       this.effects = new Effects(scene, q, this.world, this.puffs);
       this.litter = new Litter(scene, q, this.world, this.tpl);
       this.litter.tint = (p) => this.sampleLight(p);
+      this.trolleys = new Trolleys(this.tpl.items.get('trolley'));
+      this.trolleys.tint = (p) => this.sampleLight(p);
       this.debris = new Debris(scene, this.world, q.particles < 8 ? 36 : 90, (vis) => this.mats.get(vis));
       this.sparks = new Sparks(scene, this.world, q.particles < 8 ? 70 : q.particles < 12 ? 140 : 220);
       this.blasts = new Blasts(scene, this.fx, q, this.world, this.puffs, this.debris, this.sparks);
@@ -194,6 +198,7 @@ export class Stage {
     } else for (const x of [this.effects, this.litter, this.debris, this.sparks, this.blasts, this.gearFx]) x.setWorld(this.world);
     if (this.mapRenderer.library) this.mapRenderer.library.onCasters = this.atmosphere.changeCasters;
     this.wreck = this.wreckage();
+    this.trolleys.setRopes(map.volumes);
     this.syncSmokeLight();
     if (this.physics) this.staticWorld = new StaticWorld(scene, map, this.world);
   }
@@ -262,6 +267,7 @@ export class Stage {
       this.impacts.dispose();
       this.effects.reset();
       this.litter.clear();
+      this.trolleys.clear();
       this.objectives.clear();
       this.puffs.clear();
       this.debris.clear();
@@ -324,7 +330,7 @@ export class Stage {
       r.setVisible(false);
       return r;
     });
-    const copied = [...[this.effects, this.litter, this.blasts, this.objectives, this.factory].flatMap((x) => x.sources), ...this.viewmodel.gear.loose.map((p) => tintCopies(p.mesh))], sun = this.atmosphere;
+    const copied = [...[this.effects, this.litter, this.trolleys, this.blasts, this.objectives, this.factory].flatMap((x) => x.sources), ...this.viewmodel.gear.loose.map((p) => tintCopies(p.mesh))], sun = this.atmosphere;
     // every one is asked every time: asking is what sets a shader going
     const waiting = () => copied.filter((m) => !m.isReady(true, true)).length + this.factory.sources.filter((m) => !sun.castReady(m, true)).length + this.doubles.filter((r) => !sun.castReady(r.caster, false)).length > 0;
     waiting();

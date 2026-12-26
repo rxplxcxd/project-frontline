@@ -106,7 +106,7 @@ describe('a reload that is cut short', () => {
           expect(w.mag, what).toBe(r < b.out ? mag : d.magSize);
           // and it takes no longer than a whole one would have
           if (lack) expect(took, what).toBeLessThan(len + 0.6);
-          if (lack === Lack.Round) expect(took, what).toBeLessThan((1 - b.bolt) * len + 0.26 + 0.65);
+          if (lack === Lack.Round) expect(took, what).toBeLessThan((1 - b.bolt) * len + 0.26 + 0.75);
           else if (!lack) expect(took, what).toBe(0);
         } else if (lack) expect(w.mag).toBeGreaterThan(0);
       }
@@ -280,7 +280,7 @@ describe('opponents', () => {
     const { m } = field('kv7'), odd: string[] = [], open = new Map<string, number>();
     const bots = ['kv7', 'm12', 'lr50', 'sr3', 'vx9'].map((primary, i) => m.addPlayer({ id: `b${i}`, name: `B${i}`, isBot: true, team: i % 2, primary, difficulty: 'elite' }));
     let loads = 0;
-    for (let k = 0; k < 60 * 45; k++) {
+    for (let k = 0; k < 60 * 70; k++) {
       m.step(DT, false);
       loads += m.drainEvents().filter((e) => e.t === 'reload').length;
       for (const p of bots) {

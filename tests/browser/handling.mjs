@@ -1,7 +1,7 @@
 /**
  * Weapon handling in the finished game: does what one sees, how one moves and what one hits belong together, at every frame rate?
  *
- *   npm run build && node tests/browser/handling.mjs [--only=guns,moves,times,views,breath,strain,pad,flick,items,phone,pictures] [--table]
+ *   npm run build && node tests/browser/handling.mjs [--only=guns,moves,times,views,breath,strain,pad,flick,items,body,phone,pictures] [--table]
  *
  * The real game runs here with a clock of the test's own: a second is cut into exactly 30, 60 or 120 pictures (or into uneven ones), whatever
  * this machine manages. Everything happens as in a match, only the graphics card is spared most of the drawing. Keys, mouse, fingers and a
@@ -112,7 +112,7 @@ const helpers = () => {
     if (vm.glass.fitted && vm.glass.on === vm.boltNode) sight.addInPlace(vm.boltNode.position);
     return {
       eye: v3(cam.globalPosition), cam: v3(cam.globalPosition), ahead: dir(c, 0, 0, 1), right: dir(c, 1, 0, 0), up: dir(c, 0, 1, 0), yaw: G.yaw, pitch: G.pitch, bore: dir(g, 0, 0, 1), mark: mark && [mark.x, mark.y], sight: at(g, sight), muzzle: at(g, vm.muzzle),
-      ads: own.ads, loading: vm.loading, slip: own.time >= me.weapons[me.current].slipFrom && own.time < me.weapons[me.current].slipTo, body: [me.body.effort, me.body.stress, me.body.cold], breaths: vm.motion.breaths, busy: me.weapons[me.current].reloading, vis: G.visAds, hidden: vm.hidden, scoped: G.scoped, roll: cam.rotation.z, time: own.time, tpp, pos: v3(S.renderPos(S.localId, { x: 0, y: 0, z: 0 })), eyes: own.eye, stance: me.move.stance, ground: me.move.onGround, fov: cam.fov, sprint: me.move.sprinting,
+      ads: own.ads, loading: vm.loading, slip: own.time >= me.weapons[me.current].slipFrom && own.time < me.weapons[me.current].slipTo, body: [me.body.effort, me.body.stress, me.body.cold], breaths: vm.motion.breaths, busy: me.weapons[me.current].reloading, vis: G.visAds, hidden: vm.hidden, scoped: G.scoped, roll: cam.rotation.z, time: own.time, tpp, pos: v3(S.renderPos(S.localId, { x: 0, y: 0, z: 0 })), eyes: own.eye, stance: me.move.stance, ground: me.move.onGround, fov: cam.fov, sprint: me.move.sprinting, eyeH: own.eye, stance: me.move.stance, on: G.grasps.out ? Math.max(G.grasps.out.L.on, G.grasps.out.R.on) : 0, over: me.move.mantle ? 'over' : me.move.ladder ? 'ladder' : me.move.zip ? 'zip' : '', gun: me.weapons[me.current].id, drawn: vm.meshes[0]?.uniqueId ?? 0, ready: me.equipEnd,
     };
   };
   H.tick = (ms) => {
@@ -160,7 +160,7 @@ const helpers = () => {
       for (const e of S.drainEvents()) G.onEvent(e);
       G.slot = me.current = slot;
     }
-    Object.assign(me.move, { mantle: null, slideT: 0, slideCd: 0, stance: 0, height: 1.8, eye: 1.62, onGround: true, sprinting: false });
+    Object.assign(me.move, { mantle: null, slideT: 0, slideCd: 0, stance: 0, height: 1.8, eye: 1.62, eyeV: 0, onGround: true, sprinting: false, zip: null, ladder: false });
     Object.assign(me.move.pos, { x, y, z });
     Object.assign(me.move.vel, { x: 0, y: 0, z: 0 });
     Object.assign(me, { hp: 100, alive: true, adsT: 0, equipEnd: 0, sprintEnd: -9, protectUntil: 0, yaw, pitch });
@@ -197,6 +197,8 @@ const helpers = () => {
     G.motion.reset();
     G.motion.s = 0;
     vm.motion.rest();
+    vm.postures.clear();
+    G.grasps.reset();
     Object.assign(vm.motion, { t: 0, lungs: 0.6, drift: 0 });
     Object.assign(G.breath, { air: 1, steady: 0, spent: false });
     Object.assign(G, { eyeY: NaN, trauma: 0, inspectT: 0, meleeT: 0, prevSprint: false });
@@ -318,7 +320,7 @@ const run = async () => {
     return { ctx, page };
   };
   try {
-    if (['guns', 'moves', 'times', 'views', 'breath', 'strain', 'pad', 'flick', 'items'].some(want)) await body({ open });
+    if (['guns', 'moves', 'times', 'views', 'breath', 'strain', 'pad', 'flick', 'items', 'body'].some(want)) await body({ open });
     if (want('phone')) await phone({ open });
     if (want('pictures')) await pictures({ open });
     check('no errors in the page', !errors.length, errors.slice(0, 3).join(' | '));
@@ -355,7 +357,21 @@ const places = () => {
     if (!wall || ahead.t < wall.ahead) wall = { x, y: y + 0.001, z, yaw, ahead: ahead.t };
   }
   const st = (G.session.map.stairs ?? []).map((q) => ({ ...q }));
-  return { run, wall, stairs: st };
+  // something to climb, as high as asked for, in front of somebody who stands on the ground of the ship and has room above
+  const climb = (lo, hi) => {
+    for (const { pos: s } of G.session.map.spawns) for (let k = 0; k < 4; k++) {
+      const yaw = (k * Math.PI) / 2, dx = Math.sin(yaw), dz = Math.cos(yaw), h = W.raycast({ x: s.x, y: s.y + 0.5, z: s.z }, { x: dx, y: 0, z: dz }, 14, 3);
+      if (!h || h.t < 1.6) continue;
+      const at = (d, up) => ({ x: s.x + dx * d, y: s.y + up, z: s.z + dz * d }), top = W.raycast(at(h.t + 0.3, 5), { x: 0, y: -1, z: 0 }, 5.2, 0), rise = top ? 5 - top.t : 0;
+      const room = (d, y) => { const p = at(d, y); return !W.overlaps(p.x - 0.42, p.y + 0.05, p.z - 0.42, p.x + 0.42, p.y + 1.9, p.z + 0.42); };
+      if (rise < lo || rise > hi || !room(h.t - 1.1, 0) || !room(h.t - 0.6, rise) || !room(h.t + 0.6, rise)) continue;
+      const p = at(h.t - 1.1, 0.001);
+      return { ...p, yaw, rise };
+    }
+    return null;
+  };
+  const rungs = G.session.map.volumes.filter((v) => v.kind === 'ladder').map((v) => ({ min: { ...v.min }, max: { ...v.max }, n: { ...v.normal } }));
+  return { run, wall, stairs: st, low: climb(0.85, 1.28), high: climb(1.45, 2.3), rungs };
 };
 
 const PACES = { 30: 30, 60: 60, 120: 120, uneven: [1 / 60, 1 / 45, 1 / 90, 1 / 31, 1 / 120, 1 / 60, 1 / 24, 1 / 75] };
@@ -458,6 +474,9 @@ const body = async ({ open }) => {
     });
     return out;
   };
+  const LEAST = [4, 4, 4, 0.3, 0.3, 4, 4, 0.1, 0.1, 0.1];
+  /** The biggest step of each of them from one picture to the next; another weapon and the cut into a telescope are none. */
+  const steps = (run) => { const q = run.pictures.map(own), m = AXES.map(() => ({ d: 0, t: 0 })), cut = (i) => run.pictures[i].scoped !== run.pictures[i - 1].scoped || run.pictures[i].drawn !== run.pictures[i - 1].drawn; q.forEach((v, i) => i && !cut(i) && v.forEach((x, j) => { const d = Math.abs(x - q[i - 1][j]); if (d > m[j].d) m[j] = { d, t: run.times[i] }; })); return m; };
   if (want('moves')) for (const [gun, parts] of [['kv7', {}], ['p9', {}], ['lr50', {}]].filter(([g]) => !arg('gun') || g === arg('gun'))) {
     const acts = [], hold = (code, a, b) => acts.push([a, code, true], [b, code, false]), T = (n) => n / 30, name = label(gun, parts);
     hold('KeyW', T(6), T(56)); hold('ShiftLeft', T(15), T(56)); hold('ControlLeft', T(48), T(62)); // run, sprint, slide
@@ -472,13 +491,12 @@ const body = async ({ open }) => {
     const ref = runs[240], far = Object.fromEntries(Object.keys(PACES).map((k) => [k, stray(runs[k], ref)]));
     const w = (k) => [Math.max(...far[k].slice(0, 3).map((x) => x.d)), Math.max(far[k][3].d, far[k][4].d), Math.max(far[k][5].d, far[k][6].d), Math.max(...far[k].slice(7).map((x) => x.d))], rough = { uneven: 1.6 };
     // a twentieth of the whole movement of weapon and head at the most
-    const q240 = ref.pictures.map(own), wide = AXES.map((_, i) => max(q240, (x) => x[i]) - Math.min(...q240.map((x) => x[i]))), least = [4, 4, 4, 0.3, 0.3, 4, 4, 0.1, 0.1, 0.1];
-    check(`${name}: running, sprinting, sliding, jumping, landing, turning about and ducking look the same at every frame rate`, Object.keys(PACES).every((k) => far[k].every((x, i) => x.d < Math.max(least[i], wide[i] * 0.05) * (rough[k] ?? 1))),
+    const q240 = ref.pictures.map(own), wide = AXES.map((_, i) => max(q240, (x) => x[i]) - Math.min(...q240.map((x) => x[i])));
+    check(`${name}: running, sprinting, sliding, jumping, landing, turning about and ducking look the same at every frame rate`, Object.keys(PACES).every((k) => far[k].every((x, i) => x.d < Math.max(LEAST[i], wide[i] * 0.05) * (rough[k] ?? 1))),
       Object.keys(PACES).map((k) => { const v = w(k); return `${k}: muzzle ≤ ${pc(v[0], 1)} mm, weapon ≤ ${pc(v[1], 2)}°, head ≤ ${pc(v[2], 1)} mm and ${pc(v[3], 2)}°`; }).join('; ') + `; of ${pc(Math.max(...wide.slice(0, 3)), 0)} mm and ${pc(Math.max(wide[3], wide[4]), 0)}° in all`);
     // a movement gets four times finer with four times the pictures; a jump stays as big as it is
-    // (the cut into and out of a telescope is one)
-    const steps = (k) => { const q = runs[k].pictures.map(own), m = AXES.map(() => ({ d: 0, t: 0 })), cut = (i) => runs[k].pictures[i].scoped !== runs[k].pictures[i - 1].scoped; q.forEach((v, i) => i && !cut(i) && v.forEach((x, j) => { const d = Math.abs(x - q[i - 1][j]); if (d > m[j].d) m[j] = { d, t: runs[k].times[i] }; })); return m; };
-    const s60 = steps(60), s240 = steps(240), jumps = AXES.filter((n, i) => s240[i].d > (n.endsWith('mm') ? 2.5 : 0.25) && s240[i].d > 0.45 * s60[i].d);
+    // (the cut into and out of a telescope is one, and one weapon in place of the other below the edge of the picture)
+    const s60 = steps(runs[60]), s240 = steps(runs[240]), jumps = AXES.filter((n, i) => s240[i].d > (n.endsWith('mm') ? 2.5 : 0.25) && s240[i].d > 0.45 * s60[i].d);
     check(`${name}: nothing in it jumps from one picture to the next`, !jumps.length, jumps.length ? jumps.map((n) => `${n} by ${pc(s240[AXES.indexOf(n)].d, 1)} at ${pc(s240[AXES.indexOf(n)].t, 2)} s`).join(', ') : `at most ${pc(Math.max(s240[0].d, s240[1].d, s240[2].d), 1)} mm and ${pc(Math.max(s240[3].d, s240[4].d), 2)}° in 4 ms`);
     const head = ref.pictures.map(own);
     check(`${name}: the head moves, but never much`, max(head, (h) => Math.abs(h[5])) < 25 && max(head, (h) => Math.abs(h[6])) < 70 && max(head, (h) => Math.abs(h[7])) < 1 && max(head, (h) => Math.abs(h[8])) < 1.5, `sideways ${pc(max(head, (h) => Math.abs(h[5])), 0)} mm, down ${pc(max(head, (h) => -h[6]), 0)} mm, tilt ${pc(max(head, (h) => Math.abs(h[7])), 2)}°, nod ${pc(max(head, (h) => Math.abs(h[8])), 2)}°`);
@@ -662,6 +680,87 @@ const body = async ({ open }) => {
     check('... they leave the hand that threw them, without a jump, and are never seen twice or not at all', away.every((x) => x.ok && !x.twice && x.hand < 12 + 2400 * x.step * 0.6 && x.left < 0.2 && x.jump < 36), away.map((x) => `${x.kind} ${x.how} ${x.fps}: ${pc(x.hand, 0)} cm`).join(', '));
   }
 
+  // ---------------------------------------------------------------- one's own body: down on the ground, along it, over things, up a ladder, the other weapon
+  if (want('body')) {
+    const K = { kbd: { fwd: 'KeyW', run: 'ShiftLeft', jump: 'Space', crouch: 'KeyC', prone: 'KeyZ', other: 'Digit2', fire: 'Mouse0', ads: 'Mouse2' }, pad: { fwd: 'Axis1', run: 'Pad10', jump: 'Pad0', crouch: 'Pad1', prone: 'Pad13', other: 'Pad3', fire: 'Pad7', ads: 'Pad6' } };
+    const on = (by, k, t) => [t, K[by][k], by === 'pad' && k === 'fwd' ? -1 : true], off = (by, k, t) => [t, K[by][k], false], tap = (by, k, t) => [on(by, k, t), off(by, k, t + 0.07)];
+    const own2 = (p) => own(p), rest = (gun) => play({ start: { ...P.run, gun, kick: 0 }, secs: 0.3, pace: 60 }).then((r) => own2(r.pictures.at(-1)));
+    const REST = Object.fromEntries(await Promise.all(['kv7', 'p9', 'lr50'].map(async (g) => [g, await rest(g)])));
+    if (TABLE) console.log(`   ${JSON.stringify({ low: P.low, high: P.high, rungs: P.rungs })}`);
+
+    // over a crate, up a wall: the finger is on the trigger all the way, and the first shot goes where the sights are
+    const over = [];
+    for (const [what, place, gun] of [['a crate', P.low, 'kv7'], ['a crate', P.low, 'p9'], ['a wall', P.high, 'kv7'], ['a wall', P.high, 'lr50']]) for (const aim of [false, true]) for (const [fps, pace] of Object.entries(PACES)) {
+      const by = aim && gun === 'kv7' ? 'pad' : 'kbd', acts = [on(by, 'fwd', 0.1), ...tap(by, 'jump', 0.3), off(by, 'fwd', what === 'a wall' ? 0.75 : 1.1), ...(aim ? [on(by, 'ads', 0.45)] : [])];
+      const secs = gun === 'lr50' ? 3.6 : 2.5;
+      for (let t = 0.6; t < secs - 0.1; t += 0.2) acts.push(on(by, 'fire', t), off(by, 'fire', t + 0.1));
+      const r = await play({ start: { ...place, gun, kick: 0 }, acts, secs, pace }), k = r.pictures.findLastIndex((p) => p.over === 'over'), s = r.shots.find((x) => x.k > k), j = judge({ pictures: r.pictures, shots: r.shots.filter((x) => x.k > k) });
+      const before = s && r.pictures[s.k - 1], o = before && own2(before), z = REST[gun];
+      over.push({ what, gun, aim, by, fps, held: r.pictures.filter((p) => p.on > 0.5).length / r.pictures.length * secs, rose: max(r.pictures, (p) => p.pos[1]) - place.y, late: s ? r.times[s.k] - r.times[k] : 9, on: before?.on ?? 9, ok: j.length > 0 && j.every((x) => x.between || sits(x)), n: j.filter((x) => !x.between).length, off: max(j.filter((x) => !x.between), (x) => x.aim), mm: aim || !o ? 0 : Math.hypot(o[0] - z[0], o[1] - z[1], o[2] - z[2]), during: r.shots.filter((x) => x.k <= k).length });
+    }
+    if (TABLE) for (const x of over) console.log(`   ${JSON.stringify(x)}`);
+    check('over a crate and up a wall: the hands take hold, one gets up, and no shot falls while they do', over.every((x) => x.rose > (x.what === 'a wall' ? 1.9 : 0.5) && x.held > 0.12 && !x.during), `${over.length} times, hands on it for ${pc(Math.min(...over.map((x) => x.held)), 2)} to ${pc(max(over, (x) => x.held), 2)} s`);
+    check('... the first shot afterwards comes from a weapon that is back up, and every one goes where the sights are', over.every((x) => x.ok && x.n > 0 && x.on < 0.01 && x.late < 0.6), over.filter((x) => x.fps !== 'uneven').map((x) => `${x.what} ${x.gun}${x.aim ? ' aimed' : ''} ${x.fps}: ${pc(x.late, 2)} s, ${pc(x.off)}°`).join(', '));
+
+    // off the far side of it and down on the ground, firing all the way: the eyes go with the knees, the shots with the eyes
+    const fell = [];
+    for (const [gun, aim] of [['kv7', false], ['kv7', true], ['p9', false], ['sr3', true]]) for (const [fps, pace] of Object.entries(PACES)) {
+      const back = P.high.yaw + Math.PI, top = { ...P.high, x: P.high.x + Math.sin(P.high.yaw) * 1.7, z: P.high.z + Math.cos(P.high.yaw) * 1.7, y: P.high.y + P.high.rise + 0.001, yaw: back }, acts = [...(aim ? [on('kbd', 'ads', 0)] : []), on('kbd', 'fwd', 0.1), off('kbd', 'fwd', 0.9)];
+      for (let t = 0.25; t < 1.9; t += 0.15) acts.push(on('kbd', 'fire', t), off('kbd', 'fire', t + 0.08));
+      const r = await play({ start: { ...top, gun, kick: 0 }, acts, secs: 2, pace }), j = judge(r).filter((x) => !x.between);
+      fell.push({ gun, aim, fps, fell: r.pictures[0].pos[1] - r.pictures.at(-1).pos[1], n: j.length, ok: j.every(sits), off: max(j, (x) => Math.max(x.aim, x.miss)) });
+    }
+    if (TABLE) for (const x of fell) console.log(`   ${JSON.stringify(x)}`);
+    check('down from a wall, firing all the way: every shot goes where the sights are, also the one of the landing', fell.every((x) => x.ok && x.n > 3 && x.fell > 1.4), fell.filter((x) => x.fps !== 'uneven').map((x) => `${x.gun}${x.aim ? ' aimed' : ''} ${x.fps}: ${pc(x.off)}°`).join(', '));
+
+    // the same way at every frame rate: down, along the ground, up again; a slide out of a run; the other weapon; a ladder
+    const L = P.rungs[0], ladder = { x: (L.n.x > 0 ? L.max.x : L.n.x < 0 ? L.min.x : (L.min.x + L.max.x) / 2) + L.n.x * 0.1, y: L.min.y + 0.01, z: (L.n.z > 0 ? L.max.z : L.n.z < 0 ? L.min.z : (L.min.z + L.max.z) / 2) + L.n.z * 0.1, yaw: Math.atan2(-L.n.x, -L.n.z) };
+    const WAYS = [
+      ['down, crawling, up', 'kv7', P.run, 4.6, (by) => [...tap(by, 'prone', 0.2), on(by, 'fwd', 1.2), off(by, 'fwd', 2.8), ...tap(by, 'prone', 3.2)], (r) => Math.min(...r.pictures.map((p) => p.eyeH)) < 0.45 && r.pictures.at(-1).eyeH > 1.6 && len(sub(r.pictures.at(-1).pos, r.pictures[0].pos)) > 1.4],
+      ['down and up again at once', 'lr50', P.run, 2.2, (by) => [...tap(by, 'prone', 0.2), ...tap(by, 'prone', 0.45)], (r) => r.pictures.at(-1).eyeH > 1.6],
+      ['a run and a slide', 'kv7', P.run, 3.2, (by) => [on(by, 'fwd', 0.1), on(by, 'run', 0.15), on(by, 'crouch', 1.3), off(by, 'crouch', 1.4), off(by, 'fwd', 2.2), off(by, 'run', 2.2)], (r) => r.pictures.some((p) => p.stance === 2)],
+      ['a run that ends', 'p9', P.run, 2.6, (by) => [on(by, 'fwd', 0.1), on(by, 'run', 0.15), off(by, 'run', 1.5), off(by, 'fwd', 1.5)], (r) => r.pictures.some((p) => p.sprint)],
+      ['the other weapon', 'kv7', P.run, 1.4, (by) => tap(by, 'other', 0.2), (r) => r.pictures.at(-1).gun === 'p9'],
+      ['looking at the weapon', 'kv7', P.run, 4, (by) => (by === 'pad' ? [[0.2, 'Pad14', true], [0.9, 'Pad14', false]] : [[0.2, 'KeyI', true], [0.27, 'KeyI', false]]), (r) => max(r.pictures, (p) => Math.abs(own(p)[3])) > 25],
+    ], ways = [];
+    for (const [name, gun, place, secs, acts, did] of WAYS) {
+      const runs = {}, start = { ...place, gun, kick: 0 };
+      for (const [fps, pace] of Object.entries(FINE)) runs[fps] = await play({ start, acts: acts('kbd'), secs, pace });
+      const pad = await play({ start, acts: acts('pad'), secs, pace: 60 }), ref = runs[240], q = ref.pictures.map(own), wide = AXES.map((_, i) => max(q, (x) => x[i]) - Math.min(...q.map((x) => x[i])));
+      const far = Object.fromEntries(Object.keys(PACES).map((k) => [k, stray(runs[k], ref)])), odd = [], coarse = steps(runs[60]), fine = steps(ref);
+      for (const [k, f] of Object.entries(far)) f.forEach((x, i) => { if (x.d > Math.max(LEAST[i], wide[i] * 0.065) * (k === 'uneven' ? 1.6 : 1)) odd.push(`${name} ${k}: ${AXES[i]} ${pc(x.d, 2)} of ${pc(wide[i], 1)} at ${pc(x.t, 2)} s`); });
+      const jumps = AXES.map((n, i) => [n, fine[i], coarse[i]]).filter(([n, f, c]) => f.d > (n.endsWith('mm') ? 2.5 : 0.25) && f.d > 0.45 * c.d).map(([n, f]) => `${name}: ${n} by ${pc(f.d, 2)} at ${pc(f.t, 2)} s`);
+      ways.push({ name, did: [...Object.values(runs), pad].every(did), same: max(pad.pictures, (p) => p.eyeH) - max(runs[60].pictures, (p) => p.eyeH), odd, jumps, w: [Math.max(...Object.values(far).flatMap((f) => f.slice(0, 3).map((x) => x.d))), Math.max(...Object.values(far).flatMap((f) => [f[3].d, f[4].d]))] });
+    }
+    if (TABLE) for (const x of ways) console.log(`   ${JSON.stringify(x)}`);
+    check('lying down, crawling, getting up, sliding, stopping, changing the weapon, looking at it: they do it, by keyboard and controller', ways.every((x) => x.did), ways.filter((x) => !x.did).map((x) => x.name).join(', ') || `${ways.length} ways`);
+    check('... it looks the same at every frame rate', ways.every((x) => !x.odd.length), ways.flatMap((x) => x.odd).slice(0, 8).join('; ') || ways.map((x) => `${x.name}: muzzle ≤ ${pc(x.w[0], 1)} mm, weapon ≤ ${pc(x.w[1], 2)}°`).join(', '));
+    check('... and nothing jumps', ways.every((x) => !x.jumps.length), ways.flatMap((x) => x.jumps).slice(0, 8).join('; '));
+
+    // shots on the way: going down, on the ground, crawling, in a slide, with the weapon just taken up
+    const shot = [], clicks = (by, a, z, step = 0.12) => { const o = []; for (let t = a; t < z; t += step) o.push(on(by, 'fire', t), off(by, 'fire', t + 0.05)); return o; };
+    for (const [name, gun, acts, secs, least] of [
+      ['aimed, going down and up', 'kv7', (by) => [on(by, 'ads', 0.1), ...tap(by, 'prone', 0.5), ...clicks(by, 0.45, 2.6), ...tap(by, 'prone', 1.6)], 2.8, 10],
+      ['aimed, crawling', 'sr3', (by) => [...tap(by, 'prone', 0.1), on(by, 'ads', 0.9), on(by, 'fwd', 0.95), ...clicks(by, 1.5, 3, 0.24)], 3.1, 5],
+      ['from the hip, in a slide', 'kv7', (by) => [on(by, 'fwd', 0.1), on(by, 'run', 0.15), on(by, 'crouch', 1.2), off(by, 'crouch', 1.3), ...clicks(by, 1.25, 2.1)], 2.3, 3],
+      ['the other weapon, aimed', 'kv7', (by) => [on(by, 'ads', 0.1), ...tap(by, 'other', 0.4), ...clicks(by, 0.5, 1.6, 0.16)], 1.8, 3],
+    ]) for (const by of ['kbd', 'pad']) for (const [fps, pace] of Object.entries(PACES)) {
+      const r = await play({ start: { ...P.run, gun, kick: 0 }, acts: acts(by), secs, pace }), j = judge(r).filter((x) => !x.between);
+      shot.push({ name, by, fps, n: j.length, least, ok: j.every(sits), off: max(j, (x) => Math.max(x.aim, x.miss)), between: r.shots.length - j.length });
+    }
+    if (TABLE) for (const x of shot) console.log(`   ${JSON.stringify(x)}`);
+    check('shots while going down, crawling, sliding and with a weapon just taken up land where the sights in the picture were', shot.every((x) => x.ok && x.n >= x.least), shot.filter((x) => x.by === 'kbd').map((x) => `${x.name} ${x.fps}: ${x.n} ≤ ${pc(x.off)}°`).join(', '));
+
+    // up a ladder and over its top
+    const up = [];
+    for (const [fps, pace] of Object.entries(PACES)) {
+      const r = await play({ start: { ...ladder, gun: 'kv7', kick: 0 }, acts: [[0.1, 'KeyW', true], [0.3, 'Mouse0', true], [0.35, 'Mouse0', false], [0.9, 'Mouse0', true], [0.95, 'Mouse0', false], [1.9, 'KeyW', false]], secs: 3.2, pace }), on = r.pictures.filter((p) => p.over === 'ladder');
+      up.push({ fps, rose: max(r.pictures, (p) => p.pos[1]) - ladder.y, held: on.filter((p) => p.on > 0.9).length / Math.max(1, on.length), shots: r.shots.filter((x) => r.pictures[Math.min(x.k, r.pictures.length - 1)].over).length, end: r.pictures.at(-1).on });
+    }
+    if (TABLE) for (const x of up) console.log(`   ${JSON.stringify(x)}`);
+    check('up a ladder and over its top: hands on the rungs all the way, no shot while they are, and both back on the weapon', up.every((x) => x.rose > 2 && x.held > 0.7 && !x.shots && x.end < 0.01), up.map((x) => `${x.fps}: ${pc(x.rose, 2)} m, ${pc(x.held * 100, 0)} % of it with a hand on a rung`).join(', '));
+  }
+
   // ---------------------------------------------------------------- abrupt turns: half a circle in a tenth of a second, and stopped dead
   if (want('flick')) for (const [gun, parts] of [['kv7', { optic: 'reddot' }], ['lr50', {}], ['p9', {}]]) {
     const name = label(gun, parts), T = (n) => n / 30, half = Math.PI / 0.1;
@@ -685,17 +784,17 @@ const body = async ({ open }) => {
 const fingersOf = async (page, ctx) => {
   const cdp = await ctx.newCDPSession(page), down = new Map();
   let sent = await page.evaluate(() => window.__touches);
-  const send = async (type) => {
-    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...down.values()] });
-    sent++;
-    for (let i = 0; i < 200 && (await page.evaluate(() => window.__touches)) < sent; i++) await new Promise((r) => setTimeout(r, 5));
+  // (laid down or moved: all that are on the glass; lifted: the one that leaves it, or none for all of them)
+  const send = async (type, points = [...down.values()]) => {
+    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    for (let i = 0, was = sent; i < 200 && (sent = await page.evaluate(() => window.__touches)) <= was; i++) await new Promise((r) => setTimeout(r, 5));
   };
   return {
     down,
     at: (id) => page.evaluate((id) => { const r = document.querySelector(`.tbtn[data-id="${id}"]`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id),
     put: async (id, x, y) => {
       const f = down.get(id);
-      if (x === undefined) return void (f && (down.delete(id), await send('touchEnd')));
+      if (x === undefined) return void (f && (down.delete(id), await send('touchEnd', [f])));
       if (f && f.x === x && f.y === y) return;
       down.set(id, { id, x, y });
       await send(f ? 'touchMove' : 'touchStart');
@@ -748,6 +847,19 @@ const phone = async ({ open }) => {
     check(`phone, ${n === 'kv7' ? 'KV7 with red dot: running, turning, aiming with several fingers' : 'LR50: the fire button raises the telescope first'}: every shot lands where the sights in the picture were`, ls.every((l) => l.n >= few && l.shots.every(sits)), each(ls, (l) => `${l.n} shots ≤ ${pc(l.aim)}°`));
   }
   const up = lines.kv7.flatMap((l) => l.up.map((x) => angle(unit(sub(x.at, l.r.pictures[x.k].eye)), l.r.pictures[x.k].ahead)));
+  // one's own body by the buttons: up a wall, down on the ground and along it, the other weapon; and shots after each of them
+  {
+    const JUMP = await hand.at('jump'), LIE = await hand.at('prone'), OTHER = await hand.at('slot2'), UP = [STICK[0], STICK[1] - 45], shoot = (a, z) => { const o = []; for (let t = a; t < z; t += 0.3) o.push([t, 2, ...FIRE], [t + 0.12, 2]); return o; }, body = [];
+    for (const fps of [30, 60, 120]) {
+      const w = await play({ start: { ...P.high, gun: 'kv7', kick: 0 }, secs: 2.4, fps, plan: [[0.1, 3, ...STICK], [0.15, 3, ...UP], [0.35, 4, ...JUMP], [0.45, 4], [0.85, 3], ...shoot(0.6, 2.2)] });
+      const l = await play({ start: { ...P.run, gun: 'kv7', kick: 0 }, secs: 4, fps, plan: [[0.2, 4, ...LIE], [0.3, 4], ...shoot(0.4, 3.7), [1, 3, ...STICK], [1.05, 3, ...UP], [2.2, 3], [2.6, 4, ...LIE], [2.7, 4]] });
+      const o = await play({ start: { ...P.run, gun: 'kv7', kick: 0 }, secs: 1.8, fps, plan: [[0.2, 4, ...OTHER], [0.3, 4], ...shoot(0.45, 1.6)] });
+      body.push({ fps, rose: max(w.pictures, (p) => p.pos[1]) - P.high.y, held: max(w.pictures, (p) => p.on), low: Math.min(...l.pictures.map((p) => p.eyeH)), way: len(sub(l.pictures.at(-1).pos, l.pictures[0].pos)), end: l.pictures.at(-1).eyeH, gun: o.pictures.at(-1).gun, all: [w, l, o].map((r) => judge(r)) });
+    }
+    if (TABLE) for (const x of body) console.log(`   phone body ${JSON.stringify({ ...x, all: x.all.map((a) => [a.length, max(a, (y) => Math.max(y.aim, y.miss))]) })}`);
+    check('phone: up a wall, down on the ground, along it and up again, and the other weapon, each with its button', body.every((x) => x.rose > 1.9 && x.held > 0.9 && x.low < 0.45 && x.way > 0.8 && x.end > 1.55 && x.gun === 'p9'), body.map((x) => `${x.fps}: up ${pc(x.rose, 1)} m, crawled ${pc(x.way, 1)} m`).join(', '));
+    check('phone: the shots in between and afterwards land where the sights in the picture were', body.every((x) => x.all.every((a) => a.filter((y) => !y.between).length > 1 && a.every((y) => y.between || sits(y)))), body.map((x) => `${x.fps}: ${x.all.map((a) => `${a.length} ≤ ${pc(max(a.filter((y) => !y.between), (y) => y.aim))}°`).join(', ')}`).join('; '));
+  }
   // bandage and plate by a tap; a grenade held, aimed with the same finger and thrown by letting go; one put away again
   const items = [], BTN = { heal: await hand.at('heal'), plate: await hand.at('plate'), nade: await hand.at('nade'), cancel: await page.evaluate(() => { const b = document.querySelector('.tbtn[data-id="cancel"]'), h = b.classList.contains('hidden'); b.classList.remove('hidden'); const r = b.getBoundingClientRect(); b.classList.toggle('hidden', h); return [r.left + r.width / 2, r.top + r.height / 2]; }) };
   for (const fps of [30, 60, 120]) {

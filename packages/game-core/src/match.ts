@@ -1,10 +1,10 @@
 import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
-import { createMoveState, emptyInput, MoveEvent, PLAYER_RADIUS as PLAYER_R, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
+import { createMoveState, emptyInput, lies, MoveEvent, PLAYER_RADIUS as PLAYER_R, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
 import { buildCollision, type MapDef, type MapVariant, type SpawnPoint } from './maps/types.js';
 import { Destruction, type BreakEvent } from './destruction/system.js';
 import type { BlastId } from './destruction/materials.js';
-import { damageAt, fireInterval, isSuppressed, type HitZone, type Loadout } from './weapons.js';
+import { damageAt, fireInterval, isSuppressed, stowTime, type HitZone, type Loadout } from './weapons.js';
 import { beginReload, fumble, newWeapon, refill, workReload, type WeaponState } from './reload.js';
 import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
@@ -69,6 +69,8 @@ export function mergeInput(unused: PlayerInput | null, next: PlayerInput): Playe
 const EARLY = 0.15;
 /** A shotgun that was being loaded has to come back up before it can fire, and a pull is remembered for a moment longer than that: a tap is enough. */
 const BACK_UP = 0.18, EARLY_SHELLS = 0.2;
+/** Off a ladder or a wall no weapon is up sooner than this (s), however light it is. */
+export const RAISE = 0.19;
 
 /** What experience was given for. */
 export type XpSource = 'combat' | 'medals' | 'finish' | 'win';
@@ -167,6 +169,8 @@ export interface PlayerState {
   current: number;
   equipEnd: number;
   sprintEnd: number;
+  /** The weapon that was being loaded when both hands were needed elsewhere; -1 none. */
+  resume: number;
   adsT: number;
   stats: PlayerStats;
   damageLog: { from: string; dmg: number; t: number }[];
@@ -416,6 +420,7 @@ export class Match {
       current: 0,
       equipEnd: 0,
       sprintEnd: -10,
+      resume: -1,
       adsT: 0,
       stats: newStats(),
       damageLog: [],
@@ -602,7 +607,7 @@ export class Match {
       p.current = inp.slot;
       const nw = p.weapons[p.current]!;
       w.reloading = false;
-      p.equipEnd = this.time + nw.def.equipTime;
+      p.equipEnd = this.time + stowTime(w.def) + nw.def.equipTime;
       this.events.push({ t: 'swap', id: p.id, slot: p.current });
     }
     const cw = p.weapons[p.current]!;
@@ -619,7 +624,15 @@ export class Match {
     if (ev & MoveEvent.Jump) tire(p.body, TOLL.jump);
     if (ev & MoveEvent.Mantle) tire(p.body, TOLL.climb);
     if (ev) this.events.push(ev & MoveEvent.Land ? { t: 'move', id: p.id, ev, ls: Math.round(p.move.landSpeed * 10) / 10 } : { t: 'move', id: p.id, ev });
+    // hands that ran, hung on a wall or a ladder have to bring the weapon up first
+    const climbs = p.move.ladder || !!p.move.mantle?.both;
     if (p.move.sprinting) p.sprintEnd = this.time;
+    else if (climbs) p.sprintEnd = this.time + Math.max(0, RAISE - cw.def.sprintToFire);
+    // no hand is left for a magazine: loading waits, and goes on by itself afterwards
+    if ((climbs || p.move.mantle || p.move.zip) && cw.reloading) {
+      cw.reloading = false;
+      p.resume = p.current;
+    }
 
     // death by falling overboard
     if (p.move.pos.y < this.map.killY) {
@@ -665,9 +678,11 @@ export class Match {
       }
     }
     if (!cw.reloading && this.due(p.equipEnd)) {
-      const wants = (inp.reload || (cw.mag === 0 && inp.fire)) && cw.mag < cw.def.magSize && cw.reserve > 0;
+      const free = !climbs && !p.move.mantle && !p.move.zip, again = free && !busy && !inp.fire && p.resume === p.current;
+      const wants = free && (inp.reload || again || (cw.mag === 0 && inp.fire)) && cw.mag < cw.def.magSize && cw.reserve > 0;
+      if (free) p.resume = -1;
       // what a blow, a grenade or the other weapon interrupted goes on by itself as soon as the hands are free
-      if (wants || (cw.lack && !busy && this.due(cw.nextFire))) this.load(p, cw, this.time);
+      if (wants || (cw.lack && free && !busy && this.due(cw.nextFire))) this.load(p, cw, this.time);
     }
 
     // bloom recovery
@@ -675,7 +690,7 @@ export class Match {
 
     // fire
     if (!inp.fire && this.due(cw.pull)) cw.pull = 0;
-    if ((cw.pull > 0 || (cw.def.fireMode === 'auto' && inp.fire)) && !cw.reloading && this.due(cw.nextFire) && this.due(p.equipEnd) && !p.move.mantle && this.due(p.sprintEnd + cw.def.sprintToFire)) {
+    if ((cw.pull > 0 || (cw.def.fireMode === 'auto' && inp.fire)) && !cw.reloading && this.due(cw.nextFire) && this.due(p.equipEnd) && !p.move.mantle && !p.move.ladder && this.due(p.sprintEnd + cw.def.sprintToFire)) {
       if (cw.mag > 0) this.fire(p, cw, inp.at);
       else if (cw.reserve === 0) {
         cw.nextFire = this.time + 0.3;
@@ -804,7 +819,7 @@ export class Match {
       airborne: !p.move.onGround,
       bloom: w.bloom,
       crouch: p.move.stance === Stance.Crouch,
-      prone: p.move.stance === Stance.Prone,
+      prone: lies(p.move),
       sliding: p.move.stance === Stance.Slide,
     });
     w.bloom = Math.min(w.def.spread.maxBloom, w.bloom + w.def.spread.perShot);

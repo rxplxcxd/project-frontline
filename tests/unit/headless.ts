@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { MeshoptDecoder } from 'meshoptimizer';
-import { Camera, MeshoptCompression, Scene, Vector3 } from '../../apps/game-client/src/engine/babylon';
+import { FreeCamera, MeshoptCompression, Scene, Vector3 } from '../../apps/game-client/src/engine/babylon';
 
 export const PUBLIC = join(fileURLToPath(new URL('../../apps/game-client/public/', import.meta.url)), '/');
 
@@ -24,7 +24,7 @@ class BlankCanvas {
   }
 }
 
-export async function headlessScene(width: number, height: number): Promise<{ scene: Scene; camera: Camera; resize: (w: number, h: number) => void }> {
+export async function headlessScene(width: number, height: number): Promise<{ scene: Scene; camera: FreeCamera; resize: (w: number, h: number) => void }> {
   const g = globalThis as Record<string, unknown>;
   g.fetch = disk;
   g.OffscreenCanvas ??= BlankCanvas;
@@ -41,7 +41,7 @@ export async function headlessScene(width: number, height: number): Promise<{ sc
   });
   const engine = new NullEngine({ renderWidth: width, renderHeight: height, textureSize: 512, deterministicLockstep: false, lockstepMaxSteps: 1 });
   const scene = new Scene(engine);
-  const camera = new Camera('eye', Vector3.Zero(), scene);
+  const camera = new FreeCamera('eye', Vector3.Zero(), scene);
   const size = { w: width, h: height };
   engine.getRenderWidth = () => size.w;
   engine.getRenderHeight = () => size.h;

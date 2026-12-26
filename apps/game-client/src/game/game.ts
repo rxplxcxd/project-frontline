@@ -5,6 +5,7 @@ import {
   emptyPlayerInput,
   FACTIONS,
   Lack,
+  lies,
   MED_IDS,
   MEDALS,
   MEDS,
@@ -34,6 +35,7 @@ import {
   type PlayerState,
   type PlayerStats,
   type Profile,
+  type Vec3,
 } from '@frontline/game-core';
 import { audio } from '../audio/audio';
 import type { Settings } from '../core/store';
@@ -50,11 +52,14 @@ import { weaponInfo } from '../ui/hud/cards';
 import type { CompassMark } from '../ui/hud/compass';
 import { applyHudPrefs, compassOn } from '../ui/hud/prefs';
 import { uiState } from '../ui/uiState';
+import { BodySounds } from './bodySounds';
 import { InHand } from './inHand';
 import type { Buttons, Input } from './input';
 import { AimController, aimPolicy, StanceController, type AdsSpeed, type AimOut } from './controls';
-import type { Session } from './session';
-import { CameraMotion, strideFor } from './cameraMotion';
+import { LOOKING } from '../engine/inspect';
+import { Grasps, handle } from './grasp';
+import type { Ahead, Session } from './session';
+import { CameraMotion, strideFor, type MotionInput } from './cameraMotion';
 import { Signs } from './signs';
 import { Breath } from '../engine/handling';
 import { halfHeight } from '../engine/sightLine';
@@ -127,6 +132,7 @@ export class Game {
   /** How the own weapon is being loaded in this picture (signs.ts). */
   private loading: ViewState['load'] = null;
   private tppProne = 0;
+  private vaulting = false;
   private tppSide = 0.5;
   private tppDist = 2.6;
   private paused = false;
@@ -152,7 +158,6 @@ export class Game {
   private tmp = { x: 0, y: 0, z: 0 };
   private hadFirstSpawn = false;
   private radioNext = 0;
-  private equipStart = 0;
   private scoreboardOn = false;
   /** Scoreboard opened by a tap (touch) and kept open until the next tap. */
   private boardToggled = false;
@@ -172,6 +177,8 @@ export class Game {
   /** What the others hold instead of the weapon (from events), and what is in one's own hands (from the rules). */
   private holds = new Map<string, { item: GearId; phase: HoldState['phase']; at: number; dur: number }>();
   private readonly inHand = new InHand();
+  private readonly bodySounds = new BodySounds((key, vol, rate) => audio.own(key, vol, rate));
+  private readonly grasps: Grasps;
   private inOwnHands: HoldState | null = null;
   /** The blow under way finds somebody: heard and felt when the weapon is there. */
   private strikes = false;
@@ -214,6 +221,7 @@ export class Game {
     else this.hud.setMinimap(renderMinimap(session.map, Math.round(512 * Math.min(2, Math.max(1, window.devicePixelRatio || 1)))));
     this.death = new DeathScreen(uiRoot);
     this.signs = new Signs(session, stage);
+    this.grasps = new Grasps(session.world);
     this.fallout();
     this.motion = new CameraMotion(settings.motion);
     this.perspective = session.mode.perspective === 'fpp' ? 'fpp' : settings.perspective;
@@ -277,15 +285,18 @@ export class Game {
     return this.session.players.get(this.session.localId) ?? null;
   }
 
-  private applyLocalWeapon(me: PlayerState): void {
-    const w = me.weapons[me.current]!;
+  /** `secs`: how long the rules give the hands to change to it. */
+  private applyLocalWeapon(me: PlayerState, secs = 0): void {
+    const w = me.weapons[me.current]!, vm = this.stage.viewmodel, take = (): void => {
+      const paint = this.stage.camo(this.profile.camos[w.id]);
+      vm.setCamo(paint);
+      vm.setWeapon(w.id, w.loadout, w.def);
+      // its magazine will lie on the ground in the same colours: they are put on it now and not when it falls
+      if (paint) for (const p of vm.loose) this.stage.factory.partFrom(p.mesh, paint);
+    };
     void this.stage.hands(personOf(me.faction, me.look)).catch(() => {});
-    this.stage.viewmodel.setCamo(this.stage.camo(this.profile.camos[w.id]));
-    this.stage.viewmodel.setWeapon(w.id, w.loadout, w.def);
-    // its magazine will lie on the ground in the same colours: they are put on it now and not when it falls
-    const paint = this.stage.camo(this.profile.camos[w.id]);
-    if (paint) for (const p of this.stage.viewmodel.loose) this.stage.factory.partFrom(p.mesh, paint);
-    this.equipStart = performance.now();
+    if (secs > 0) vm.change(w.def, secs, take);
+    else take();
   }
 
   setPaused(p: boolean): void {
@@ -387,7 +398,7 @@ export class Game {
     if (act && btn.device === 'gamepad') btn.reload = false;
     const gear = me ? this.gearInput(me, btn) : null;
     // weapon inspect: started by its control, ended by anything that needs the weapon
-    if (btn.inspect && alive && !w?.reloading && !me?.gear.use && !me?.gear.ready) this.inspectT = this.inspectT > 0 ? 0 : 2.4;
+    if (btn.inspect && alive && !w?.reloading && !me?.gear.use && !me?.gear.ready) this.inspectT = this.inspectT > 0 ? 0 : LOOKING;
     if (this.inspectT > 0 && (aim.ads || aim.fire || btn.reload || sprintNow || btn.melee || this.slot !== prevSlot)) this.inspectT = 0;
     this.inspectT = Math.max(0, this.inspectT - dt);
     this.swing(dt);
@@ -445,6 +456,7 @@ export class Game {
       this.stage.gearFx.showArc(path, g.item === 'frag' && Math.hypot(end.x - me.move.pos.x, end.z - me.move.pos.z) < 5);
     } else this.stage.gearFx.showArc(null);
     this.stage.updateFx(dt, s.time, s.drops, s.smokes);
+    this.stage.trolleys.update(dt, this.riders(), s.world.volumes);
     this.stage.objectives.syncTags(s.tags, (t) => this.teamColor(t));
     this.stage.objectives.update(dt);
     if (s.mode.id === 'dom') {
@@ -799,6 +811,8 @@ export class Game {
           this.motion.reset();
           this.stage.viewmodel.fresh();
           this.inHand.reset();
+          this.grasps.reset();
+          this.bodySounds.reset();
           this.eyeY = NaN;
           this.barrelHeat = 0;
           this.dmgLog.clear();
@@ -807,7 +821,7 @@ export class Game {
           this.death.hide();
           this.slot = me.current;
           this.stage.viewmodel.setHidden(this.perspective !== 'fpp');
-          this.applyLocalWeapon(me);
+          this.applyLocalWeapon(me, Math.max(0, me.equipEnd - s.time));
           this.input.resetToggles();
           this.aim.reset();
           this.stance.reset();
@@ -840,8 +854,9 @@ export class Game {
         const p = s.players.get(ev.id);
         if (!p) break;
         if (ev.id === myId) {
-          this.applyLocalWeapon(p);
-          audio.play2d('swap', 0.6);
+          this.applyLocalWeapon(p, p.equipEnd - s.time);
+          const def = p.weapons[p.current]!.def;
+          this.bodySounds.swap(Math.max(0, p.equipEnd - s.time - def.equipTime), Math.min(1, def.build.mass / 6));
         }
         break;
       }
@@ -882,12 +897,11 @@ export class Game {
             audio.play3d('land', pos, { vol: 0.7, ref: 2, maxDist: 35 });
           }
         }
+        if (ev.ev & MoveEvent.Vault && ev.id === myId) this.vaulting = true;
         if (ev.ev & MoveEvent.SlideStart) {
-          if (ev.id === myId) audio.play2d('slide', 0.55);
-          else audio.play3d('slide', pos, { vol: 0.6, ref: 2, maxDist: 30 });
+          if (ev.id !== myId) audio.play3d('slide', pos, { vol: 0.6, ref: 2, maxDist: 30 });
         }
-        if (ev.ev & (MoveEvent.Mantle | MoveEvent.Vault) && ev.id === myId) audio.play2d('swap', 0.4, 0.8);
-        if (ev.ev & MoveEvent.Jump && ev.id === myId) audio.play2d(`step_${p.move.groundMat === 'grate' ? 'grate' : 'metal'}`, 0.35, 0.9);
+        if (ev.ev & MoveEvent.Jump && ev.id === myId) audio.play2d(this.stepKey(p), 0.35, 0.9);
         break;
       }
       case 'tagTaken':
@@ -1127,6 +1141,15 @@ export class Game {
     return { x: w(41, 0.3) * 0.03 * k, y: w(37, 2.1) * 0.024 * k, z: w(29, 4.4) * 0.028 * k };
   }
 
+  /** What the head's movement follows from: how a body goes and stands. */
+  private going(m: PlayerState['move'], v: Vec3, swimming: boolean, land: number, dt: number): MotionInput {
+    const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
+    return {
+      dt, fwd: v.x * sy + v.z * cy, right: v.x * cy - v.z * sy, onGround: m.onGround, sprinting: m.sprinting, crouched: m.stance === Stance.Crouch, prone: m.stance === Stance.Prone,
+      sliding: m.stance === Stance.Slide, swimming, ads: this.visAds, land,
+    };
+  }
+
   private updateCamera(dt: number): void {
     const s = this.session;
     const me = this.me;
@@ -1140,24 +1163,20 @@ export class Game {
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), goR = own.vel.x * cy - own.vel.z * sy, goF = own.vel.x * sy + own.vel.z * cy;
     const water = s.world.terrain ? s.world.terrain.waterAt(pos.x, pos.z) : -Infinity;
     this.motion.prefs = this.settings.motion;
+    // over a wall and down on the far side: that is a landing too
+    if (this.vaulting && !me.move.mantle) {
+      this.vaulting = false;
+      if (me.alive && me.move.onGround) {
+        this.pendingLand = Math.max(this.pendingLand, 5.5);
+        audio.play2d('land', 0.4);
+      }
+    }
     const mo = me.alive
-      ? this.motion.update({
-          dt,
-          fwd: goF,
-          right: goR,
-          onGround: me.move.onGround,
-          sprinting: me.move.sprinting,
-          crouched: me.move.stance === Stance.Crouch,
-          prone: me.move.stance === Stance.Prone,
-          sliding: me.move.stance === Stance.Slide,
-          swimming: pos.y < water - 1.2,
-          ads: this.visAds,
-          land: this.pendingLand,
-        })
+      ? this.motion.update({ ...this.going(me.move, own.vel, pos.y < water - 1.2, this.pendingLand, dt), bend: this.perspective === 'fpp' ? this.grasps.nod(me, own.time, s.time) : 0 })
       : this.motion.out;
     this.pendingLand = 0;
     // the local player's footsteps are heard on the footfalls the camera shows
-    if (mo.stepped && me.move.stance !== Stance.Crouch) this.stepSound(me, true);
+    if (mo.stepped && me.move.stance !== Stance.Crouch && me.move.stance !== Stance.Prone) this.stepSound(me, true);
     const hipFov = (this.settings.fov * Math.PI) / 180;
     // the look of the aim transition (fast / normal / smooth); accuracy follows the simulation's adsT
     this.visAds = visualAds(this.visAds, own.ads, this.settings.aim[this.input.profile]?.adsSpeed ?? 'normal', dt);
@@ -1191,15 +1210,18 @@ export class Game {
         cam.rotation.set(this.pitch + sh.x, this.yaw + sh.y, 0);
         vm.setHidden(true);
       }
-      const right = fpp ? mo.x : this.tppSide, up = (fpp ? eye.y : this.shoulder(eye).y) - eyeY, turned = this.nodTpp !== !fpp;
+      // (without the head's own movement, which is worked out ahead by its own rules)
+      const right = fpp ? 0 : this.tppSide, up = fpp ? 0 : this.shoulder(eye).y - eye.y, turned = this.nodTpp !== !fpp;
       this.nodV.right = dt > 1e-3 && !turned ? (right - this.nodAt.right) / dt : 0;
       this.nodV.up = dt > 1e-3 && !turned ? (up - this.nodAt.up) / dt : 0;
       Object.assign(this.nodAt, { right, up });
       this.nodTpp = !fpp;
+      const grasp = fpp ? this.grasps.at(me, own.time, s.time, eye, dt) : null;
+      this.bodySounds.update(dt, me, grasp, mo.stepped);
       vm.update(
         {
           ads: this.visAds,
-          inspectT: this.inspectT > 0 ? 1 - this.inspectT / 2.4 : 0,
+          inspectT: this.inspectT > 0 ? Math.max(1e-6, LOOKING - this.inspectT) : 0,
           meleeT: this.meleeT > 0 ? 1 - this.meleeT / BLOW_TIME : 0,
           sprinting: me.move.sprinting,
           onGround: me.move.onGround,
@@ -1207,7 +1229,7 @@ export class Game {
           load: w.reloading ? this.loading : null,
           lack: w.lack,
           body: this.signs.body,
-          equipT: Math.max(0, Math.min(1, (me.equipEnd - own.time) / Math.max(0.1, w.def.equipTime))),
+          equip: me.equipEnd - own.time,
           turnYaw: this.turnYaw,
           turnPitch: this.turnPitch,
           pitch: this.pitch,
@@ -1218,8 +1240,8 @@ export class Game {
           swayScale: this.settings.motion.weaponSway,
           mag: w.mag,
           dt,
-          mantle: !!me.move.mantle,
           hold: this.inOwnHands,
+          grasp,
           tan: halfHeight(hipFov, w.def.adsZoom, this.stage.scene.getEngine().getRenderWidth(), this.stage.scene.getEngine().getRenderHeight()),
         },
         this.stage.sampleLight(eye),
@@ -1290,7 +1312,7 @@ export class Game {
       st.last = { x: p.move.pos.x, z: p.move.pos.z };
       if (d > 2) continue; // teleport
       st.dist += d;
-      if (st.dist < strideFor(p.move.sprinting)) continue;
+      if (st.dist < strideFor(p.move.sprinting, p.move.stance === Stance.Prone)) continue;
       st.dist = 0;
       if (p.move.stance === Stance.Crouch) continue; // crouch-walking is silent
       this.stepSound(p, false);
@@ -1312,9 +1334,13 @@ export class Game {
    * The point under the sights, or from behind under the crosshair, in the picture that is being worked out, with the eyes of the body at `body`.
    * The shot goes there. It leaves from the eye of the simulation, which is a moment ahead and knows nothing of steps, landings and shoulders.
    */
-  private underSights(me: PlayerState, body: { x: number; y: number; z: number }, dt: number): { x: number; y: number; z: number } {
-    const s = this.session, a = this.sights, yaw = this.yaw, def = me.weapons[me.current]!.def;
-    const right = this.nodAt.right + this.nodV.right * dt, from = new Vector3(body.x + Math.cos(yaw) * right, body.y + this.nodAt.up + this.nodV.up * dt, body.z - Math.sin(yaw) * right);
+  private underSights(me: PlayerState, body: Ahead, dt: number): { x: number; y: number; z: number } {
+    const s = this.session, a = this.sights, yaw = this.yaw, def = me.weapons[me.current]!.def, water = s.world.terrain ? s.world.terrain.waterAt(body.x, body.z) : -Infinity;
+    // the head is carried on by the very rules that move it, or a landing would come as a surprise
+    const land = this.vaulting && !body.body.mantle && body.body.onGround ? Math.max(body.land, 5.5) : body.land;
+    const mo = this.motion.peek(this.going(body.body, body.vel, body.y - body.body.eye < water - 1.2, Math.max(this.pendingLand, land), dt)), fpp = !this.nodTpp;
+    const right = this.nodAt.right + this.nodV.right * dt + (fpp ? mo.x : 0), up = this.nodAt.up + this.nodV.up * dt + (fpp ? mo.y : Math.min(0, mo.y) * 0.35);
+    const from = new Vector3(body.x + Math.cos(yaw) * right, body.y + up, body.z - Math.sin(yaw) * right);
     const cd = Math.cos(a.down), dir = Vector3.TransformNormal(new Vector3(Math.sin(a.right) * cd, -Math.sin(a.down), Math.cos(a.right) * cd), Matrix.RotationYawPitchRoll(yaw + a.yaw, this.pitch + a.pitch, a.roll));
     const others: HitTarget[] = [];
     for (const p of s.players.values()) {
@@ -1328,12 +1354,33 @@ export class Game {
     return dirOf(this.yaw, this.pitch);
   }
 
-  private stepSound(p: PlayerState, local: boolean): void {
+  /** Who hangs on a rope, and where the bar in their hands is. */
+  private riders(): { id: string; p: Vec3 }[] {
+    const out: { id: string; p: Vec3 }[] = [];
+    for (const p of this.session.players.values()) {
+      const z = p.move.zip;
+      if (!z || !p.alive) continue;
+      if (p.id === this.session.localId && this.perspective === 'fpp') {
+        out.push({ id: p.id, p: this.grasps.bar });
+        continue;
+      }
+      const at = this.session.renderPos(p.id, { x: 0, y: 0, z: 0 }), n = Math.hypot(z.bx - z.ax, z.bz - z.az) || 1;
+      out.push({ id: p.id, p: handle({ move: { eye: 0 } }, at, { x: (z.bx - z.ax) / n, y: 0, z: (z.bz - z.az) / n }) });
+    }
+    return out;
+  }
+
+  /** What a boot sounds like on the ground somebody stands on. */
+  private stepKey(p: PlayerState): string {
     const gm = p.move.groundMat as string;
     const mat = gm === 'grate' ? 'grate' : gm === 'wood' ? 'wood' : gm === 'water' ? 'water' : gm === 'concrete' || gm === 'asphalt' ? 'concrete' : gm === 'gravel' || gm === 'sand' || gm === 'mud' ? 'gravel' : 'metal';
     const wet = this.stage.atmosphere.variant?.rain > 0 && !this.stage.atmosphere.indoor && mat === 'metal' && Math.random() < 0.4;
-    if (local) audio.play2d(`step_${wet ? 'water' : mat}`, p.move.sprinting ? 0.42 : 0.3);
-    else audio.play3d(`step_${wet ? 'water' : mat}`, { x: p.move.pos.x, y: p.move.pos.y, z: p.move.pos.z }, { vol: p.move.sprinting ? 1 : 0.7, ref: 2.2, maxDist: 32 });
+    return `step_${wet ? 'water' : mat}`;
+  }
+
+  private stepSound(p: PlayerState, local: boolean): void {
+    if (local) audio.play2d(this.stepKey(p), p.move.sprinting ? 0.42 : 0.3);
+    else audio.play3d(this.stepKey(p), { x: p.move.pos.x, y: p.move.pos.y, z: p.move.pos.z }, { vol: p.move.sprinting ? 1 : 0.7, ref: 2.2, maxDist: 32 });
   }
 
   // ------------------------------------------------------------------ HUD
@@ -1362,7 +1409,7 @@ export class Game {
       }
     }
     this.lastTeamScore = [...s.teamScore];
-    const spread = me && w ? currentSpread(w.def, { ads: me.adsT, moving: Math.min(1, Math.hypot(me.move.vel.x, me.move.vel.z) / 6), airborne: !me.move.onGround, bloom: w.bloom, crouch: me.move.stance === Stance.Crouch, sliding: me.move.stance === Stance.Slide, prone: me.move.stance === Stance.Prone }) : 0.03;
+    const spread = me && w ? currentSpread(w.def, { ads: me.adsT, moving: Math.min(1, Math.hypot(me.move.vel.x, me.move.vel.z) / 6), airborne: !me.move.onGround, bloom: w.bloom, crouch: me.move.stance === Stance.Crouch, sliding: me.move.stance === Stance.Slide, prone: lies(me.move) }) : 0.03;
     // world tags + minimap
     const tags: WorldTag[] = [];
     const blips: MinimapBlip[] = [];

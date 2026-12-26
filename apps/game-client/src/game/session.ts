@@ -1,6 +1,7 @@
 import {
   botName,
   copyMove,
+  MoveEvent,
   DIFFICULTY_IDS,
   getMap,
   KIT_IDS,
@@ -32,6 +33,12 @@ export interface Vec {
   y: number;
   z: number;
 }
+/** Where the eyes of the body will be, how fast it goes and stands by then, and how hard it has come down on the way (m/s; 0: it has not). */
+export interface Ahead extends Vec {
+  vel: Vec;
+  body: PlayerState['move'];
+  land: number;
+}
 
 const STEP = 1 / 60;
 
@@ -58,16 +65,19 @@ export class Own {
    * Where the eyes will be in the picture that is being worked out: the steps it is about to take, on a copy of the body. A shot has to
    * know that before they are taken. `acc`: the time they have, with what the last picture left over.
    */
-  ahead(match: Match, p: PlayerState, acc: number, input: PlayerInput): Vec {
-    const body = copyMove(p.move);
-    let b = eyesOf(body), a = p.move === this.body ? this.was.eyes : b;
+  ahead(match: Match, p: PlayerState, acc: number, input: PlayerInput): Ahead {
+    const body = copyMove(p.move), mine = p.move === this.body;
+    let b = eyesOf(body), a = mine ? this.was.eyes : b, w: Vec = { ...body.vel }, v: Vec = mine ? { x: this.was.x, y: this.was.y, z: this.was.z } : w, land = 0;
     for (let n = 0; acc >= STEP && n < 6; n++, acc -= STEP) {
       a = b;
-      match.walk(p, input, STEP, body);
+      v = w;
+      if (match.walk(p, input, STEP, body) & MoveEvent.Land) land = Math.max(land, body.landSpeed);
       b = eyesOf(body);
+      w = { ...body.vel };
     }
     const k = Math.min(1, acc / STEP);
-    return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k };
+    const mix = (from: Vec, to: Vec): Vec => ({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, z: from.z + (to.z - from.z) * k });
+    return { ...mix(a, b), vel: mix(v, w), body, land };
   }
 
   /** After the steps of a picture; `k` 0..1: how far it lies between the last step but one and the last. */
@@ -114,7 +124,7 @@ export interface Session {
   readonly difficulty: DifficultyId;
   update(dt: number, input: PlayerInput): void;
   /** Where the own eyes will be after `update` with the same input, if a shot can come of it: from this pull of the trigger, or from one that is still waiting. */
-  ahead(dt: number, input: PlayerInput): Vec | null;
+  ahead(dt: number, input: PlayerInput): Ahead | null;
   drainEvents(): GameEvent[];
   isEnemy(a: PlayerState, b: PlayerState): boolean;
   ranking(): PlayerState[];
@@ -269,7 +279,7 @@ export class LocalSession implements Session {
     if (me) this.own.at(me, this.match.time, Math.min(1, this.acc / STEP));
   }
 
-  ahead(dt: number, input: PlayerInput): Vec | null {
+  ahead(dt: number, input: PlayerInput): Ahead | null {
     const me = this.match.players.get(this.localId);
     input = mergeInput(this.unused, input);
     return me && this.match.mayFire(me, input) ? this.own.ahead(this.match, me, this.acc + Math.min(dt, 0.1), input) : null;

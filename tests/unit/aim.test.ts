@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   CollisionWorld, createMoveState, decodeInput, dirFromYawPitch, emptyInput, emptyPlayerInput, encodeInput, eyeHeight, getMap, makeBox, Match, mergeInput, sanitizeInput,
-  selectScenario, Stance, stepMovement, WEAPONS, type GameEvent, type PlayerInput, type PlayerState, type Vec3,
+  selectScenario, Stance, stepMovement, stowTime, WEAPONS, type GameEvent, type PlayerInput, type PlayerState, type Vec3,
 } from '@frontline/game-core';
 import { LocalSession } from '../../apps/game-client/src/game/session';
+import { CameraMotion, MOTION_PRESETS } from '../../apps/game-client/src/game/cameraMotion';
 
 const DT = 1 / 60, DEG = Math.PI / 180;
 const floor = (): CollisionWorld => {
@@ -234,25 +235,36 @@ describe('the picture that is being worked out', () => {
     for (const fps of [24, 30, 60, 90, 120, 144, 0]) {
       const s = new LocalSession({ mapId: 'blackwater', mode: 'tdm', difficulty: 'recruit', bots: 0, playerName: 'Me', primary: 'kv7', secondary: 'p9', loadouts: {}, seed: 5 });
       s.update(0.05, emptyPlayerInput());
-      const me = s.players.get(s.localId)!, at = { x: 0, y: 0, z: 0 };
-      let r = 7, most = 0, n = 0;
+      const me = s.players.get(s.localId)!, at = { x: 0, y: 0, z: 0 }, head = new CameraMotion(MOTION_PRESETS.realistic);
+      const goes = (m: typeof me.move, v: { x: number; z: number }, land: number, dt: number) => ({
+        dt, fwd: v.z, right: v.x, onGround: m.onGround, sprinting: m.sprinting, crouched: m.stance === 1, prone: m.stance === 3, sliding: m.stance === 2, ads: 0, land,
+      });
+      let r = 7, most = 0, n = 0, nod = 0, lands = 0;
       const rnd = (): number => (r = (r * 48271) % 2147483647) / 2147483647;
       for (let t = 0, k = 0; t < 20; k++) {
         const dt = fps ? 1 / fps : 0.004 + rnd() * 0.05, a = Math.floor(t * 1.7) % 8;
         const inp: PlayerInput = {
           ...emptyPlayerInput(), seq: k, slot: 0, yaw: Math.sin(t) * 3, pitch: 0.2, fwd: a % 3 ? 1 : 0, right: a === 5 ? 1 : a === 2 ? -1 : 0, sprint: a === 1 || a === 4, crouch: a === 2 || a === 4, prone: a === 6, jump: a === 3 || a === 7,
-          ads: a === 5, fire: k % 5 === 0,
+          ads: a === 5, fire: k % 2 === 0,
         };
-        const guess = s.ahead(dt, inp);
+        const guess = s.ahead(dt, inp), head2 = guess && head.peek(goes(guess.body, guess.vel, guess.land, dt));
         s.update(dt, inp);
         t += dt;
+        let land = 0;
+        for (const e of s.drainEvents()) if (e.t === 'move' && e.ev & 2) land = Math.max(land, me.move.landSpeed || e.ls || 0);
+        const o = head.update(goes(me.move, s.own.vel, land, dt));
         if (!guess || !me.alive) continue;
+        if (land) lands++;
+        nod = Math.max(nod, Math.hypot(head2!.x - o.x, head2!.y - o.y));
         s.renderPos(s.localId, at);
         n++;
         most = Math.max(most, Math.hypot(guess.x - at.x, guess.y - at.y - s.own.eye, guess.z - at.z));
       }
       expect(n).toBeGreaterThan(80);
       expect(most, `${fps || 'uneven'} pictures a second`).toBeLessThan(1e-6);
+      // the head goes on by the same rules, also as one lands
+      expect(lands).toBeGreaterThan(0);
+      expect(nod, `the head at ${fps || 'uneven'} pictures a second`).toBeLessThan(0.0015);
     }
   });
 
@@ -308,7 +320,7 @@ describe('the trigger', () => {
       for (let k = 0; k < 60; k++) c.step({ slot: 1 });
       const [up, ...more] = shots(c, 90, () => true, () => ({ slot: 0 }));
       expect(more).toEqual([]);
-      expect(up! / 60, `${id} drawn`).toBeCloseTo(WEAPONS[id].equipTime, 1);
+      expect(up! / 60, `${id} drawn`).toBeCloseTo(stowTime(WEAPONS.p9) + WEAPONS[id].equipTime, 1);
     }
   });
 

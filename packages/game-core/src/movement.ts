@@ -87,7 +87,16 @@ export interface MantleState {
   toZ: number;
   topY: number;
   vault: boolean;
+  /** It takes both hands, and the weapon hangs meanwhile: anything too high for one hand on the edge, and the top of a ladder. */
+  both: boolean;
+  /** How high the eyes were as it began (m, above the feet). */
+  fromEye: number;
+  /** So much of the way ahead (0..1) goes up to the wall. */
+  near: number;
 }
+
+/** So high (m) one hand on the edge is enough to get over it. */
+const ONE_HAND = 1.3;
 
 export interface ZipState {
   /** Cable start / end the rider travels between (cable height). */
@@ -108,6 +117,8 @@ export interface MoveState {
   height: number;
   /** Height of the eyes above the feet. They follow a change of stance or a stair within a moment; camera, shots and sight all start here. */
   eye: number;
+  /** How fast they are on their way there (m/s). */
+  eyeV: number;
   /** How far a stair or a kerb lifted (or dropped) the feet in the last step (m). Slopes and falls do not count. */
   lift: number;
   slideT: number;
@@ -135,7 +146,13 @@ export enum MoveEvent {
   ZipStart = 32,
 }
 
-export const LADDER_SPEED = 3.4;
+export const LADDER_SPEED = 2.6;
+/** So far before the wall is whoever is on a ladder: arms need some room (m). */
+export const LADDER_OFF = PLAYER_RADIUS + 0.15;
+/** How fast one steps up to it, or out over the edge onto it (m/s). */
+const LADDER_STEP = 4.5;
+/** So far below the top the hands leave the rungs for the edge, and one gets up as over any other (m). */
+const LADDER_TOP = 1.5;
 export const ZIP_SPEED = 13;
 /** Feet hang this far below the cable while riding. */
 export const ZIP_HANG = 2.05;
@@ -150,6 +167,7 @@ export function createMoveState(pos: Vec3): MoveState {
     stance: Stance.Stand,
     height: STAND_HEIGHT,
     eye: EYE_STAND,
+    eyeV: 0,
     lift: 0,
     slideT: 0,
     slideCd: 0,
@@ -206,8 +224,35 @@ function fits(world: CollisionWorld, x: number, y: number, z: number, h: number)
   return !world.overlaps(x - r, y, z - r, x + r, y + h, z + r);
 }
 
-/** How quickly the eyes follow a change of stance, and the feet up and down a flight of stairs (1/s). */
-const EYE_RATE = 14;
+/** How quickly the eyes follow a change of stance, and the feet up and down a flight of stairs; and on the long way down to the ground and up from it (1/s). */
+const EYE_RATE = 25, EYE_RATE_FAR = 13.5;
+
+/** Lying, and not still on the way down: from then on the ground steadies the weapon. */
+export const lies = (s: MoveState): boolean => s.stance === Stance.Prone && s.eye < EYE_PRONE + 0.12;
+
+/** So high above an edge are the eyes of somebody who gets over it, bent low with straight arms (m). */
+const LEAN = 0.42;
+
+/**
+ * Where a body is that gets over something, `k` 0..1 of the way: its feet, and how high its eyes are above them. Close up to the wall and up along
+ * it first, bent low over the edge, then on and up again; a vault comes down on the far side. A low thing is stepped on, and the eyes hardly notice.
+ */
+export function mantleAt(m: MantleState, k: number, out = { x: 0, y: 0, z: 0, eye: 0 }): { x: number; y: number; z: number; eye: number } {
+  const over = (a: number, b: number): number => {
+    const u = clamp((k - a) / (b - a), 0, 1);
+    return u * u * (3 - 2 * u);
+  };
+  // ahead: up to the wall, slowly over the edge, and at the end as fast as one goes on
+  const wait = m.vault ? 0.18 : 0.36, u = clamp((k - wait) / (1 - wait), 0, 1), fw = m.near * over(0, m.vault ? 0.3 : 0.36) + (1 - m.near) * u * u * (1.8 - 0.8 * u);
+  out.x = m.fromX + (m.toX - m.fromX) * fw;
+  out.z = m.fromZ + (m.toZ - m.fromZ) * fw;
+  const top = m.vault ? m.topY + 0.05 : m.toY;
+  out.y = m.fromY + (top - m.fromY) * over(0, m.vault ? 0.45 : 0.62) + (m.toY - top) * over(0.6, 1);
+  // the eyes, seen from the edge
+  const from = m.fromY + m.fromEye - m.topY, low = LEAN + Math.max(0, from - 0.7) * 1.6, to = m.toY + (m.vault ? 1.36 : 1.24) - m.topY;
+  out.eye = m.topY + from + (low - from) * over(0, 0.42 + clamp((m.topY - m.fromY - 1.7) / 1.5, 0, 1) * 0.12) + (to - low) * over(0.62, 1) - out.y;
+  return out;
+}
 
 /**
  * Advances one movement step. Pure function of (state, input, dt, world): identical on
@@ -216,9 +261,16 @@ const EYE_RATE = 14;
 export function stepMovement(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld, speedMult = 1, t: MoveTuning = DEFAULT_TUNING): number {
   s.lift = 0;
   const ev = advance(s, inp, dt, world, speedMult, t), rest = eyeHeight(s.stance);
+  if (s.mantle) {
+    s.eyeV = 0;
+    return ev;
+  }
   // the head glides up a flight of stairs that the feet take in jumps
   if (s.lift) s.eye = clamp(s.eye - s.lift, Math.min(s.eye, rest - 0.6), Math.max(s.eye, rest + 0.3));
-  s.eye += (rest - s.eye) * (1 - Math.exp(-dt * EYE_RATE));
+  // gently off and gently there, without swinging past
+  const off = s.eye - rest, w = EYE_RATE + (EYE_RATE_FAR - EYE_RATE) * clamp((Math.abs(off) - 0.3) / 0.7, 0, 1), b = s.eyeV + w * off, e = Math.exp(-w * dt);
+  s.eye = rest + (off + b * dt) * e;
+  s.eyeV = (s.eyeV - w * b * dt) * e;
   return ev;
 }
 
@@ -239,22 +291,11 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
   if (s.mantle) {
     const m = s.mantle;
     m.t += dt;
-    const k = clamp(m.t / m.dur, 0, 1);
-    const up = clamp(k / 0.55, 0, 1);
-    const fw = clamp((k - 0.3) / 0.7, 0, 1);
-    const eUp = 1 - (1 - up) * (1 - up);
-    const eFw = fw * fw * (3 - 2 * fw);
-    if (m.vault) {
-      // arc over the obstacle and land on the far side
-      const arc = Math.sin(k * Math.PI);
-      s.pos.x = m.fromX + (m.toX - m.fromX) * eFw;
-      s.pos.z = m.fromZ + (m.toZ - m.fromZ) * eFw;
-      s.pos.y = Math.max(m.fromY + (m.toY - m.fromY) * k, m.fromY + (m.topY + 0.05 - m.fromY) * Math.min(1, arc * 1.6));
-    } else {
-      s.pos.x = m.fromX + (m.toX - m.fromX) * eFw;
-      s.pos.z = m.fromZ + (m.toZ - m.fromZ) * eFw;
-      s.pos.y = m.fromY + (m.toY - m.fromY) * eUp;
-    }
+    const k = clamp(m.t / m.dur, 0, 1), at = mantleAt(m, k);
+    s.pos.x = at.x;
+    s.pos.y = at.y;
+    s.pos.z = at.z;
+    s.eye = at.eye;
     if (k >= 1) {
       s.mantle = null;
       s.pos.x = m.toX;
@@ -283,6 +324,7 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
     const along = -(wishX * n.x + wishZ * n.z); // > 0: toward the wall
     const top = lad.max.y - 0.05;
     const atTop = s.pos.y >= top - 0.1;
+    let near = true;
     if (!s.ladder && ((along > 0.5 && !atTop) || (along < -0.5 && atTop && s.onGround))) s.ladder = true;
     if (s.ladder) {
       if (jumpPressed) {
@@ -298,13 +340,13 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
       s.sprinting = false;
       // hug the ladder: centre one radius out from the wall face (the volume side opposite the
       // normal); sideways it stays within the ladder's width
-      if (n.x !== 0) {
-        s.pos.x = (n.x > 0 ? lad.min.x : lad.max.x) + n.x * (PLAYER_RADIUS + 0.01);
-        s.pos.z = clamp(s.pos.z, lad.min.z, lad.max.z);
-      } else {
-        s.pos.z = (n.z > 0 ? lad.min.z : lad.max.z) + n.z * (PLAYER_RADIUS + 0.01);
-        s.pos.x = clamp(s.pos.x, lad.min.x, lad.max.x);
-      }
+      const hx = n.x !== 0 ? (n.x > 0 ? lad.min.x : lad.max.x) + n.x * LADDER_OFF : clamp(s.pos.x, lad.min.x + 0.14, lad.max.x - 0.14);
+      const hz = n.z !== 0 ? (n.z > 0 ? lad.min.z : lad.max.z) + n.z * LADDER_OFF : clamp(s.pos.z, lad.min.z + 0.14, lad.max.z - 0.14);
+      // (it is a step to get there, and no jump)
+      const far = Math.hypot(hx - s.pos.x, hz - s.pos.z), go = far > 0 ? Math.min(1, (LADDER_STEP * dt) / far) : 1;
+      s.pos.x += (hx - s.pos.x) * go;
+      s.pos.z += (hz - s.pos.z) * go;
+      near = far * (1 - go) < 0.12;
       const dir = along > 0.3 ? 1 : along < -0.3 ? -1 : 0;
       if (dir <= 0 && s.pos.y - lad.min.y < 0.5) {
         // at the foot of the ladder anything but "up" lets go: nobody hangs half a metre above
@@ -313,25 +355,23 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
       }
     }
     if (s.ladder) {
-      const dir = along > 0.3 ? 1 : along < -0.3 ? -1 : 0;
+      const dir = !near ? 0 : along > 0.3 ? 1 : along < -0.3 ? -1 : 0;
       s.vel.x = s.vel.z = 0;
       s.vel.y = dir * LADDER_SPEED;
-      if (dir > 0 && s.pos.y + s.vel.y * dt >= top) {
-        // at the top: step onto the platform behind the ladder's wall
-        const ex = s.pos.x - n.x * 0.8, ez = s.pos.z - n.z * 0.8;
+      if (dir > 0 && s.pos.y + s.vel.y * dt >= top - LADDER_TOP) {
+        // at the top: over the edge onto the platform behind the ladder's wall
+        const ex = s.pos.x - n.x * 0.88, ez = s.pos.z - n.z * 0.88;
         if (fits(world, ex, top + 0.02, ez, STAND_HEIGHT)) {
-          s.pos.x = ex;
-          s.pos.z = ez;
-          s.pos.y = top + 0.02;
-          s.vel.x = -n.x * 1.5;
-          s.vel.z = -n.z * 1.5;
+          const rise = Math.max(0, top - s.pos.y);
+          s.mantle = { t: 0, dur: climbTime(rise), fromX: s.pos.x, fromY: s.pos.y, fromZ: s.pos.z, toX: ex, toY: top + 0.02, toZ: ez, topY: top, vault: false, both: true, fromEye: s.eye, near: 0 };
           s.vel.y = 0;
           s.ladder = false;
-          s.onGround = true;
           return ev;
         }
-        s.pos.y = top;
-        s.vel.y = 0;
+        if (s.pos.y + s.vel.y * dt >= top) {
+          s.pos.y = top;
+          s.vel.y = 0;
+        }
       }
       const landed = moveVertical(s, world, s.vel.y * dt);
       if (landed && dir < 0) s.ladder = false; // reached the floor
@@ -702,6 +742,9 @@ function stepZip(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
   return MoveEvent.None;
 }
 
+/** Over the hip in a breath, up a wall as fast as somebody pulls themselves up who is good at it (s). */
+const climbTime = (rise: number): number => 0.3 + Math.min(rise, ONE_HAND) * 0.13 + Math.max(0, rise - ONE_HAND) * 0.3;
+
 /** Ledge detection for mantling and vaulting. */
 function tryMantle(s: MoveState, world: CollisionWorld, fx: number, fz: number, fromGround: boolean): MantleState | null {
   const r = PLAYER_RADIUS;
@@ -720,6 +763,8 @@ function tryMantle(s: MoveState, world: CollisionWorld, fx: number, fz: number, 
   // headroom above our current position up to ledge height
   if (!fits(world, s.pos.x, s.pos.y, s.pos.z, Math.max(s.height, rise + 0.9))) return null;
 
+  const wall = world.raycast({ x: s.pos.x, y: top - 0.05, z: s.pos.z }, { x: fx, y: 0, z: fz }, probe + 0.1), near = wall ? Math.max(0, wall.t - r - 0.02) : 0;
+
   // Vault: thin obstacle up to 1.3m with free floor on the far side at similar height.
   if (rise <= 1.3) {
     for (const d of [1.35, 1.75]) {
@@ -729,15 +774,14 @@ function tryMantle(s: MoveState, world: CollisionWorld, fx: number, fz: number, 
         // clear path over the top?
         const midx = s.pos.x + fx * (r + d * 0.5), midz = s.pos.z + fz * (r + d * 0.5);
         if (!fits(world, midx, top + 0.02, midz, 0.9)) break;
-        return { t: 0, dur: 0.42, fromX: s.pos.x, fromY: s.pos.y, fromZ: s.pos.z, toX: vx, toY: floor + 0.001, toZ: vz, topY: top, vault: true };
+        return { t: 0, dur: 0.46, fromX: s.pos.x, fromY: s.pos.y, fromZ: s.pos.z, toX: vx, toY: floor + 0.001, toZ: vz, topY: top, vault: true, both: false, fromEye: s.eye, near: near / (r + d) };
       }
     }
   }
   // Mantle onto the ledge
   const tx = s.pos.x + fx * (r + 0.55), tz = s.pos.z + fz * (r + 0.55);
   if (!fits(world, tx, top + 0.01, tz, CROUCH_HEIGHT)) return null;
-  const dur = 0.26 + rise * 0.12;
-  return { t: 0, dur, fromX: s.pos.x, fromY: s.pos.y, fromZ: s.pos.z, toX: tx, toY: top + 0.001, toZ: tz, topY: top, vault: false };
+  return { t: 0, dur: climbTime(rise), fromX: s.pos.x, fromY: s.pos.y, fromZ: s.pos.z, toX: tx, toY: top + 0.001, toZ: tz, topY: top, vault: false, both: rise > ONE_HAND, fromEye: s.eye, near: near / (r + 0.55) };
 }
 
 /**

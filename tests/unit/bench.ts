@@ -13,7 +13,7 @@ import { headlessScene, PUBLIC } from './headless';
  */
 export const DEG = Math.PI / 180, GREY = new Color3(0.5, 0.5, 0.5);
 export const STILL: ViewState = {
-  ads: 0, sprinting: false, onGround: true, stance: 0, load: null, equipT: 0, turnYaw: 0, turnPitch: 0, pitch: 0, vel: [0, 0, 0], mag: 12, steady: 1, dt: 1 / 60, mantle: false, hold: null,
+  ads: 0, sprinting: false, onGround: true, stance: 0, load: null, equip: 0, turnYaw: 0, turnPitch: 0, pitch: 0, vel: [0, 0, 0], mag: 12, steady: 1, dt: 1 / 60, hold: null,
   tan: halfHeight(82 * DEG, 1, 1280, 720),
 };
 export type Side = 'R' | 'L';
