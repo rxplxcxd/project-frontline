@@ -137,10 +137,10 @@ await part('lines', async () => {
     ['training, desktop', 'out=training&amount=few&device=kbm', '1440x900'],
     ['victory, everything at once, phone sideways with a notch', 'out=win&amount=huge&device=touch&l=59&r=59&b=21', '932x430', true],
     ['defeat, everything at once, small phone sideways', 'out=loss&amount=huge&device=touch', '667x375', true],
-    ['victory, everything at once, phone upright', 'out=win&amount=huge&device=touch&t=59&b=34', '390x844', true],
-    ['defeat, few rewards, phone upright', 'out=loss&amount=few&device=touch&t=59&b=34', '390x844', true],
-    ['interrupted match, small phone upright', 'out=cut&amount=some&device=touch', '375x667', true],
-    ['victory, many rewards, tablet upright', 'out=win&amount=many&device=touch', '820x1180', true],
+    ['victory, everything at once, narrow window', 'out=win&amount=huge&device=kbm', '390x844'],
+    ['defeat, few rewards, narrow window', 'out=loss&amount=few&device=kbm', '390x844'],
+    ['interrupted match, small phone', 'out=cut&amount=some&device=touch', '667x375', true],
+    ['victory, many rewards, tablet', 'out=win&amount=many&device=touch', '1180x820', true],
     ['victory, many rewards, tablet sideways, 50 players', 'out=win&players=50&amount=many&device=touch', '1024x768', true],
   ];
   const run = async ([name, q, size, touch], k) => {
@@ -223,9 +223,11 @@ await part('hand', async () => {
   const T = await lab('scene=end&out=win&amount=huge&device=touch', '932x430', true);
   await T.page.waitForFunction(() => document.querySelectorAll('.rw-l').length >= 6);
   await T.page.setViewportSize({ width: 430, height: 932 });
+  await T.page.waitForTimeout(500);
+  await T.page.setViewportSize({ width: 932, height: 430 });
   await settled(T.page);
   const w = await T.page.evaluate(() => window.__watch.rows.filter((r) => !r.seen).length), r = await reach(T.page, true);
-  check('turning the phone in the middle of it loses nothing', !w && !r.wrong.length && r.fit === 'tall', [`${r.lines} lines, ${w} never seen`, ...r.wrong].join('; '));
+  check('turning the phone in the middle of it loses nothing', !w && !r.wrong.length && r.fit !== 'tall', [`${r.lines} lines, ${w} never seen`, ...r.wrong].join('; '));
   await T.close();
 });
 
@@ -308,7 +310,7 @@ await part('pad', async () => {
 
 // ---------------------------------------------------------------- finger
 await part('touch', async () => {
-  const L = await lab('scene=end&out=win&amount=huge&device=touch&still', '390x844', true), { page } = L, cdp = await page.context().newCDPSession(page);
+  const L = await lab('scene=end&out=win&amount=huge&device=touch&still', '844x390', true), { page } = L, cdp = await page.context().newCDPSession(page);
   const box = await page.evaluate(() => { const r = document.querySelector('.rw-list').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; });
   const swipe = async (dy) => {
     const at = (k) => [{ x: box.x, y: box.y - dy * 0.5 + dy * k }];

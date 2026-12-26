@@ -12,7 +12,9 @@ import {
   Vector3,
 } from './babylon';
 import type { Settings } from '../core/store';
+import { diary } from '../core/diary';
 import { onView, view } from '../core/viewport';
+import { Governor } from './governor';
 import { hookModels } from './pictures/gltf';
 import { pictures } from './pictures/pictures';
 import { autoQuality, detectDevice, QUALITY, resolveDensity, type Density, type DeviceInfo, type QualityProfile } from './quality';
@@ -65,9 +67,7 @@ export class Renderer {
   private density: Density = { target: 1, floor: 1 };
   /** Density currently rendered (between floor and target, moved by the governor). */
   private current = 1;
-  private frameTimes: number[] = [];
-  private governorCooldown = 5;
-  private slowAtFloor = 0;
+  private readonly governor = new Governor();
   /** True when the profile was chosen automatically and may be stepped down by the governor. */
   autoProfile = false;
   onQualityChange: ((q: QualityProfile) => void) | null = null;
@@ -100,6 +100,7 @@ export class Renderer {
     if (easy && this.quality.fallback) this.quality = QUALITY[this.quality.fallback];
     this.userScale = settings.renderScale;
     this.applyScaling(true);
+    this.resize();
     this.engine.enableOfflineSupport = false;
 
     const scene = new Scene(this.engine);
@@ -139,10 +140,32 @@ export class Renderer {
     scene.setRenderingAutoClearDepthStencil(1, true, true, false);
     this.buildPipeline();
     // CSS size changes (rotation, address bar, split view) change the ideal density.
-    onView(() => this.applyScaling(true));
+    onView(() => this.applyScaling());
+    scene.onBeforeAnimationsObservable.add(() => this.resize());
   }
 
-  /** Re-resolves the target density for the current CSS size and DPR and applies it. */
+  /** The picture has to be drawn anew in another size, even where nothing moves. */
+  due = false;
+  /**
+   * Gives the canvas its new size. A canvas that changes its size is emptied, so this happens directly before a picture is drawn and
+   * at no other time: done after drawing, the empty canvas is what the player sees, a black flash with the HUD still in place.
+   */
+  private resize(): void {
+    if (!this.due) return;
+    this.due = false;
+    this.engine.setHardwareScalingLevel(1 / this.current);
+  }
+
+  private fresh = 0;
+  /** The last step to the screen has its shaders. While a new one is being built the old picture stays, instead of a black one. */
+  get ready(): boolean {
+    if (!this.fresh) return true;
+    if (performance.now() - this.fresh < 3000 && !this.camera._postProcesses.every((p) => !p || p.isReady())) return false;
+    this.fresh = 0;
+    return true;
+  }
+
+  /** Re-resolves the target density for the current CSS size and DPR; the next picture is drawn with it. */
   applyScaling(resetCurrent = false): void {
     const c = this.canvas;
     this.density = resolveDensity(this.quality, {
@@ -154,7 +177,7 @@ export class Renderer {
     });
     if (resetCurrent) this.current = this.density.target;
     this.current = Math.min(this.density.target, Math.max(this.density.floor, this.current));
-    this.engine.setHardwareScalingLevel(1 / this.current);
+    this.due = true;
   }
 
   setRenderScale(s: number): void {
@@ -194,6 +217,7 @@ export class Renderer {
     p.depthOfFieldEnabled = false;
     p.imageProcessingEnabled = true;
     this.pipeline = p;
+    this.fresh = performance.now();
     this.expose(this.scene.imageProcessingConfiguration.exposure);
     if (q.ssao) {
       try {
@@ -216,6 +240,7 @@ export class Renderer {
    */
   expose(v: number): void {
     // exactly 1 is the one value that would need another shader
+    if (!Number.isFinite(v)) return;
     const k = v === 1 ? 1.0001 : v;
     this.scene.imageProcessingConfiguration._exposure = k;
     // what glows is measured on the exposed picture
@@ -248,29 +273,17 @@ export class Renderer {
   /** `step`: when sharpness alone does not help, a profile below the chosen one may be taken. */
   govern(dtMs: number, enabled: boolean, step = true): void {
     if (!enabled) return;
-    this.frameTimes.push(dtMs);
-    if (this.frameTimes.length < 90) return;
-    const sorted = [...this.frameTimes].sort((a, b) => a - b);
-    const p90 = sorted[Math.floor(sorted.length * 0.9)]!;
-    this.frameTimes.length = 0;
-    if (this.governorCooldown-- > 0) return;
-    const { target, floor } = this.density;
-    if (p90 > 28) {
-      if (this.current > floor + 1e-3) {
-        this.current = Math.max(floor, this.current - Math.max(0.08, (target - floor) * 0.25));
-        this.engine.setHardwareScalingLevel(1 / this.current);
-        this.slowAtFloor = 0;
-      } else if (step && this.autoProfile && !this.device.software && ++this.slowAtFloor >= 3) {
-        const down = this.quality.fallback;
-        if (down) this.setQuality(QUALITY[down], true);
-        this.slowAtFloor = 0;
-        this.governorCooldown = 4;
-      }
-    } else if (p90 < 15 && this.current < target - 1e-3) {
-      this.current = Math.min(target, this.current + 0.05);
-      this.engine.setHardwareScalingLevel(1 / this.current);
-      this.slowAtFloor = 0;
-    } else this.slowAtFloor = 0;
+    const to = this.governor.frame(dtMs, { current: this.current, ...this.density });
+    if (to === null) return;
+    if (to !== 'less') {
+      diary.sharp(`${this.current.toFixed(2)} > ${to.toFixed(2)} (${Math.round(this.governor.p90)} ms)`);
+      this.current = to;
+      this.due = true;
+    } else if (step && this.autoProfile && !this.device.software && this.quality.fallback) {
+      diary.sharp(`${this.quality.id} > ${this.quality.fallback}`);
+      this.setQuality(QUALITY[this.quality.fallback], true);
+      this.governor.settle(6);
+    }
   }
 
   /** Fraction of the profile's target density currently rendered (1 = no dynamic reduction). */

@@ -107,13 +107,13 @@ const RIFLE: Carries = {
 };
 const CARRY: Record<WeaponClass, Carries> = {
   AR: RIFLE,
-  // short and light: up in front of the chest, the muzzle high on the run
-  SMG: { hip: { hand: [0.125, -0.182, 0.33], turn: [-0.02, -0.03, 0.045] }, run: { hand: [0.12, -0.17, 0.3], turn: [-0.62, -0.42, 0.3] } },
-  PISTOL: { hip: { hand: [0.105, -0.158, 0.43], turn: [-0.018, -0.035, 0.03] }, run: { hand: [0.115, -0.15, 0.36], turn: [-0.95, -0.2, 0.16] } },
+  // short and light: close to the chest on the run, across it and pointing down to the left. Held up, it filled the middle of a phone's picture
+  SMG: { hip: { hand: [0.125, -0.182, 0.33], turn: [-0.02, -0.03, 0.045] }, run: { hand: [0.115, -0.2, 0.32], turn: [0.36, -0.72, 0.42] } },
+  PISTOL: { hip: { hand: [0.105, -0.158, 0.43], turn: [-0.018, -0.035, 0.03] }, run: { hand: [0.125, -0.185, 0.35], turn: [0.2, -0.62, 0.3] } },
   SHOTGUN: { hip: { hand: [0.145, -0.212, 0.315], turn: [-0.03, -0.03, -0.055] }, run: { hand: [0.115, -0.185, 0.34], turn: [0.16, -0.86, 0.4] } },
   DMR: { hip: { hand: [0.145, -0.205, 0.31], turn: [-0.016, -0.028, -0.03] }, run: { hand: [0.11, -0.2, 0.33], turn: [0.27, -0.84, 0.36] } },
   LMG: { hip: { hand: [0.15, -0.225, 0.31], turn: [-0.02, -0.03, -0.05] }, run: { hand: [0.12, -0.25, 0.31], turn: [0.3, -0.8, 0.38] } },
-  SNIPER: { hip: { hand: [0.155, -0.222, 0.27], turn: [-0.024, -0.04, -0.045] }, run: { hand: [0.12, -0.215, 0.32], turn: [0.27, -0.78, 0.36] } },
+  SNIPER: { hip: { hand: [0.155, -0.222, 0.27], turn: [-0.024, -0.04, -0.045] }, run: { hand: [0.12, -0.24, 0.32], turn: [0.3, -0.78, 0.4] } },
 };
 
 /**

@@ -68,6 +68,16 @@ html, body {
 button { font-family: inherit; }
 .h-cond { text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; font-stretch: condensed; }
 
+/* ------------------------------------------------------------------ phone held upright */
+.turned { position: fixed; inset: 0; z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px; text-align: center; background: #070a0e; touch-action: none; }
+.turned.on { display: flex; }
+.turned b { font-size: 22px; text-transform: uppercase; letter-spacing: .06em; }
+.turned span { max-width: 300px; font-size: 15px; line-height: 1.45; color: var(--text-dim); }
+.turned-phone { width: 46px; height: 84px; margin-bottom: 26px; border: 3px solid var(--brand-white); border-radius: 9px; animation: turned 2.4s ease-in-out infinite; }
+.turned-phone i { display: block; width: 14px; height: 3px; margin: 4px auto; background: var(--brand); }
+@keyframes turned { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .turned-phone { animation: none; transform: rotate(-90deg); } }
+
 /* ------------------------------------------------------------------ boot */
 .boot { z-index: 50; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, #16222f 0%, #070a0e 70%); transition: opacity .6s; }
 .boot.hide { opacity: 0; pointer-events: none; }

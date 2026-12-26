@@ -100,6 +100,12 @@ class Diary {
     this.save();
   }
 
+  private sharps = 0;
+  /** The picture changed its size. The first dozen is enough to see whether it does so all the time. */
+  sharp(line: string): void {
+    if (++this.sharps <= 12) this.note(`sharpness ${line}`);
+  }
+
   step(label: string): void {
     this.now.step = label;
     this.note(label);

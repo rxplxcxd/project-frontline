@@ -508,13 +508,6 @@ export class Input {
     // created only on large maps (see showMapButton)
     this.makeMapBtn = () => corner('map', 'map', 'Map', 100);
     if (this.mapWanted) this.makeMapBtn();
-    // shown by CSS only while a phone is held upright: the layout is made for landscape
-    const hint = document.createElement('div');
-    hint.className = 'rotate-hint';
-    const hintText = document.createElement('span');
-    hintText.textContent = 'Turn your phone sideways';
-    hint.append(icon('mobile-phone'), hintText);
-    ui.appendChild(hint);
     root.appendChild(ui);
     this.touchUi = ui;
     if (!this.canvasTouchBound) this.bindCanvasTouch();

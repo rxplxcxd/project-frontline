@@ -1,5 +1,5 @@
 import { Constants, CubeTexture, Mesh, MeshoptCompression, RawTexture3D, ShaderMaterial, SubMesh, Texture, Vector3, Vector4, VertexData, type Scene } from '../babylon';
-import { FileLost, getFile, getUnpacked } from '../../core/files';
+import { FileLost, getBytes, getFile, getUnpacked } from '../../core/files';
 import { breath } from '../../core/pace';
 import { mapMesh } from '../mapMesh';
 import { pictures } from '../pictures/pictures';
@@ -442,10 +442,12 @@ function stand(out: Uint8Array, first: number, c: { form: { v: Uint8Array; lo: V
 }
 
 /** A round picture with its blurred sizes. */
-export const round = (scene: Scene, url: string): Promise<CubeTexture> =>
-  new Promise((ok, no) => {
-    const t: CubeTexture = new CubeTexture(url, scene, { prefiltered: true, forcedExtension: '.env', createPolynomials: true, onLoad: () => ok(t), onError: (m) => (t.dispose(), no(new FileLost(url, m ?? 'load failed', false))) });
+export const round = async (scene: Scene, url: string): Promise<CubeTexture> => {
+  const buffer = await getBytes(url);
+  return new Promise((ok, no) => {
+    const t: CubeTexture = new CubeTexture(url, scene, { buffer, prefiltered: true, forcedExtension: '.env', createPolynomials: true, onLoad: () => ok(t), onError: (m) => (t.dispose(), no(new FileLost(url, m ?? 'load failed', false))) });
   });
+};
 
 async function pixels(url: string): Promise<ImageData> {
   const bmp = await createImageBitmap(await getFile(url), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), cv = document.createElement('canvas');

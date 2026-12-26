@@ -115,7 +115,8 @@ export class Ready {
     this.yawV = -this.yaw * 3;
   }
 
-  update(dt: number, eye: Vector3, calm: boolean): void {
+  /** Whoever was asked for takes the place, once everything of them can be drawn. Also asked while nothing is drawn yet. */
+  arrive(): void {
     if (this.next?.parts.every((m) => m.isReady(true))) {
       this.rig?.dispose();
       this.rig = this.next;
@@ -124,6 +125,10 @@ export class Ready {
       for (const s of [this.wide, this.feet]) s.mesh.setEnabled(true);
       this.changed();
     }
+  }
+
+  update(dt: number, eye: Vector3, calm: boolean): void {
+    this.arrive();
     const r = this.rig;
     if (!r) return;
     this.t += dt;

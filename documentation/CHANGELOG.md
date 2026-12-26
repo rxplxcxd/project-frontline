@@ -15,6 +15,7 @@ All dates 2026-12-18 (first development run) unless noted. Newest first.
 - **It is heard, too**: 27 new recordings of hands on edges and rungs, cloth, knees, straps, weapons put away and drawn, and the wheels on the rope.
 - Changed: one climbs ladders a little slower (2.6 m/s), and nobody shoots from a ladder.
 - Fixed: held upright, a phone showed smeared upper arms.
+- Fixed: a shot in the very picture of a hard landing went up to 0.3° beside the sights; now it goes where they point, at every frame rate.
 - Fixed: the rope of the zipline hung up to 60 cm below the line one rides along.
 - Fixed: a jump sounded of metal on every ground.
 

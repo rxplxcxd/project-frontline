@@ -286,19 +286,17 @@ try {
   }, [W, H]);
   check('overlays let touches through to the game', blockers.length === 0, blockers.join(', '));
 
-  // upright phone: a rotate hint appears (it must not catch touches), and goes away in landscape
-  const hintShown = async () => page.evaluate(() => {
-    const el = document.querySelector('.touch .rotate-hint');
-    return !!el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).pointerEvents === 'none';
-  });
+  // held upright: a card over everything, and behind it nothing changes its size
+  const card = () => page.evaluate(() => ({ on: getComputedStyle(document.querySelector('.turned')).display !== 'none', top: !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.turned'), size: `${document.getElementById('render').width}x${document.getElementById('render').height}`, ui: document.getElementById('ui').offsetWidth }));
+  const flat = await card();
   await page.setViewportSize({ width: H, height: W });
   await sleep(400);
-  const portraitHint = await hintShown();
-  await shot('t03b-portrait-hint');
+  const upright = await card();
+  await shot('t03b-upright');
   await page.setViewportSize({ width: W, height: H });
   await sleep(400);
-  const landscapeHint = await hintShown();
-  check('rotate hint only while the phone is upright', portraitHint && !landscapeHint, JSON.stringify({ portraitHint, landscapeHint }));
+  const flatAgain = await card();
+  check('held upright a card asks to turn the phone, and nothing behind it changes', !flat.on && upright.on && upright.top && upright.size === flat.size && upright.ui === W && !flatAgain.on && flatAgain.size === flat.size, JSON.stringify({ flat, upright, flatAgain }));
 
   // move stick: put a thumb down on the left half and push up
   check('the map has a place with room to walk', await openPlace());

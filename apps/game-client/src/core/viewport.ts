@@ -36,8 +36,14 @@ export interface Insets {
   l: number;
 }
 
-/** Size of the picture in CSS px, what the browser claimed, and the edges covered by notch and home indicator. */
-export const view = { w: 0, h: 0, claimed: 0, ins: { t: 0, r: 0, b: 0, l: 0 } as Insets };
+/**
+ * A phone or tablet held upright. The game is played sideways, so its picture keeps the size it has sideways (core/turned.ts).
+ * A window beside another app on a tablet is narrower than the screen: that is no phone held upright.
+ */
+export const heldUpright = (w: number, h: number, short: number, touch: boolean): boolean => touch && w < h && w >= short * 0.98;
+
+/** Size of the picture in CSS px, what the browser claimed, whether the device is held upright, and the edges covered by notch and home indicator. */
+export const view = { w: 0, h: 0, claimed: 0, upright: false, ins: { t: 0, r: 0, b: 0, l: 0 } as Insets };
 
 const heard = new Set<() => void>();
 /** Calls `f` after every change of size or safe area. */
@@ -58,16 +64,29 @@ function insets(): Insets {
   return { t: v(cs.paddingTop), r: v(cs.paddingRight), b: v(cs.paddingBottom), l: v(cs.paddingLeft) };
 }
 
+/** Once a phone, always a phone: some browsers change their mind while a mouse or a controller is asked for. */
+let handheld = false;
+
 function measure(): void {
   const w0 = innerWidth, h0 = innerHeight;
   if (!w0 || !h0) return;
   // the keyboard only covers the page, it does not make the picture smaller
   const el = document.activeElement;
-  if (view.w === w0 && h0 < view.h && el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && (el as HTMLInputElement).type !== 'range') return;
-  const { w, h } = fitView({ inner: { w: w0, h: h0 }, screen: { w: screen.width, h: screen.height }, iosApp: (navigator as { standalone?: boolean }).standalone === true });
-  const ins = insets(), o = view.ins;
+  const touch = (handheld ||= matchMedia('(pointer: coarse)').matches);
+  if (view.w && (touch || (view.w === w0 && h0 < view.h)) && el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && (el as HTMLInputElement).type !== 'range') return;
+  const upright = heldUpright(w0, h0, Math.min(screen.width, screen.height), touch), was = view.upright;
+  view.upright = upright;
+  if (upright && view.w) {
+    if (!was) for (const f of heard) f();
+    return;
+  }
+  let { w, h } = fitView({ inner: { w: w0, h: h0 }, screen: { w: screen.width, h: screen.height }, iosApp: (navigator as { standalone?: boolean }).standalone === true });
+  let ins = insets();
+  const o = view.ins;
+  // started upright: laid out as it will be once it is turned
+  if (upright) [w, h, ins] = [h, w, { t: 0, r: ins.t, b: Math.min(ins.b, 21), l: ins.t }];
   view.claimed = h0;
-  if (w === view.w && h === view.h && ins.t === o.t && ins.r === o.r && ins.b === o.b && ins.l === o.l) return;
+  if (w === view.w && h === view.h && ins.t === o.t && ins.r === o.r && ins.b === o.b && ins.l === o.l && upright === was) return;
   Object.assign(view, { w, h, ins });
   const css = document.documentElement.style;
   css.setProperty('--app-w', `${w}px`);

@@ -20,7 +20,7 @@ import {
   type AbstractMesh,
 } from './babylon';
 import type { MapDef, MapVariant } from '@frontline/game-core';
-import { FileLost } from '../core/files';
+import { FileLost, getBytes } from '../core/files';
 import { pictures } from './pictures/pictures';
 import type { QualityProfile } from './quality';
 import type { TerrainRenderer } from './terrainRenderer';
@@ -475,10 +475,10 @@ export class Atmosphere {
           throw e;
         });
       })(),
-      new Promise<CubeTexture>((res, rej) => {
-        const t: CubeTexture = new CubeTexture(`${dir}.env`, this.scene, { prefiltered: true, forcedExtension: '.env', createPolynomials: true, onLoad: () => res(t), onError: (m) => (t.dispose(), rej(new FileLost(`${dir}.env`, m ?? 'load failed', false))) });
+      getBytes(`${dir}.env`).then((buffer) => new Promise<CubeTexture>((res, rej) => {
+        const t: CubeTexture = new CubeTexture(`${dir}.env`, this.scene, { buffer, prefiltered: true, forcedExtension: '.env', createPolynomials: true, onLoad: () => res(t), onError: (m) => (t.dispose(), rej(new FileLost(`${dir}.env`, m ?? 'load failed', false))) });
         t.gammaSpace = false;
-      }),
+      })),
       this.light.use(info, this.map),
       this.light.ensureNoise(),
     ] as const);

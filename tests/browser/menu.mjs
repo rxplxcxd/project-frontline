@@ -567,9 +567,9 @@ await part('pad', async () => {
   await o.end('pad');
 });
 
-// ------------------------------------------------------------------ on a phone, both ways round
+// ------------------------------------------------------------------ on a phone and a tablet, sideways
 await part('phone', async () => {
-  for (const [name, size, safe] of [['held sideways', [844, 390], [0, 47, 21, 47]], ['upright', [390, 844], [47, 0, 34, 0]], ['small, sideways', [667, 375], null], ['a tablet upright', [768, 1024], [20, 0, 20, 0]]]) {
+  for (const [name, size, safe] of [['held sideways', [844, 390], [0, 47, 21, 47]], ['small, sideways', [667, 375], null], ['a tablet', [1024, 768], [20, 0, 20, 0]]]) {
     const o = await open({ size, touch: true, safe }), { page, L, ev } = o, tag = name.replace(/\W+/g, '-');
     const home = await ev(() => { const b = [...document.querySelectorAll('.mn-sign')].map((e) => e.getBoundingClientRect()); return { fit: document.querySelector('.menu').dataset.fit, n: b.length, in: b.every((r) => r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight) }; });
     const thin = await small(page, '.mn-sign');
@@ -611,7 +611,7 @@ await part('phone', async () => {
     const moved = await ev(() => document.querySelector('.p-settings [data-list]').scrollTop);
     check(`${name}: a finger scrolls the list`, box.max < 4 || moved > 20, `${Math.round(moved)} of ${Math.round(box.max)} px`);
     if (name === 'held sideways') {
-      // the weapon with one finger, then turned upright on the same page
+      // the weapon with one finger, then the phone turned upright and back
       await L.go('weapons');
       await o.until(() => window.__frontline.hall.bench.raised);
       const fr = await ev(() => { const r = document.querySelector('.p-weapons [data-free]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), y0 = await ev(() => window.__frontline.hall.bench.yaw);
@@ -621,9 +621,12 @@ await part('phone', async () => {
       await t2('touchEnd');
       check('a finger turns the weapon', Math.abs((await ev(() => window.__frontline.hall.bench.yaw)) - y0) > 0.15);
       await page.setViewportSize({ width: 390, height: 844 });
-      await sleep(2500);
-      const s = await spills(page), at = await ev(() => ({ fit: document.querySelector('.menu').dataset.fit, page: !!document.querySelector('.p-weapons'), tall: window.__frontline.hall.tall }));
-      check('turned upright on the way: the same place, laid out anew', at.fit === 'tall' && at.page && !s.length, JSON.stringify({ ...at, s }));
+      await sleep(700);
+      const card = await ev(() => getComputedStyle(document.querySelector('.turned')).display !== 'none');
+      await page.setViewportSize({ width: 844, height: 390 });
+      await sleep(1200);
+      const s = await spills(page), at = await ev(() => ({ fit: document.querySelector('.menu').dataset.fit, page: !!document.querySelector('.p-weapons'), card: getComputedStyle(document.querySelector('.turned')).display !== 'none' }));
+      check('turned upright and back: a card in between, then the same place as before', card && at.fit !== 'tall' && at.page && !at.card && !s.length, JSON.stringify({ card, ...at, s }));
     }
     await o.end(name);
   }

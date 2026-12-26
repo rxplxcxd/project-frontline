@@ -215,10 +215,16 @@ export class HallScene {
 
   /** Everything that is drawn here has its shaders. */
   get built(): boolean {
+    this.ready?.arrive();
     return !this.ready?.coming && this.list.data.every((m) => m.isReady(true));
   }
   get count(): [number, number] {
-    return [this.list.data.filter((m) => m.isReady(true)).length, this.list.length];
+    // the player's figure counts as well: a number that is full means that nothing is waited for any more
+    return [this.list.data.filter((m) => m.isReady(true)).length + (this.ready?.coming ? 0 : 1), this.list.length + 1];
+  }
+  /** What cannot be drawn yet, by name. */
+  get missing(): string[] {
+    return [...(this.ready?.coming ? ['figure'] : []), ...this.list.data.filter((m) => !m.isReady(true)).map((m) => m.name)];
   }
 
   private get places(): Places {

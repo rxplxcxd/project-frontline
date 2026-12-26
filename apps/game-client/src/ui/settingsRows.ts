@@ -1,5 +1,6 @@
 import type { Profile } from '@frontline/game-core';
 import { CREDITS, LICENSE_URL } from '../content/credits';
+import { getCode } from '../core/files';
 import { saveProfile, type HudPrefs, type QualityId, type Settings } from '../core/store';
 import { QUALITY, QUALITY_IDS } from '../engine/quality';
 import type { Stage } from '../engine/stage';
@@ -129,7 +130,7 @@ function buildHudRows(rows: HTMLElement, st: Settings, set: <K extends keyof Set
 /** Attributions of the model library. The list is long, so it loads when the page is opened. */
 function libraryCredits(): HTMLElement {
   const list = h('div', {}, h('p', { class: 'muted' }, 'Loading…'));
-  import('../content/libCredits.json')
+  getCode(() => import('../content/libCredits.json'))
     .then((m) => {
       const by = LICENSE_URL['CC BY 4.0'];
       list.replaceChildren(

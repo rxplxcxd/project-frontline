@@ -25,11 +25,54 @@ export class FileLost extends Error {
 /** The moment anything last came in over the line (performance.now()). */
 export const line = { heard: 0 };
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Milliseconds before the second, third … try. A phone that changes from WLAN to mobile data is without a line for some seconds. */
+const PAUSES = [500, 1500, 4000];
+
+const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((ok) => {
+    const t = setTimeout(done, ms);
+    function done(): void {
+      clearTimeout(t);
+      signal?.removeEventListener('abort', done);
+      ok();
+    }
+    signal?.addEventListener('abort', done);
+  });
+
+const page = typeof document === 'undefined' ? null : document;
+const gone = (): boolean => !!page?.hidden || (typeof navigator !== 'undefined' && navigator.onLine === false);
+/** When the app last was in the background, or the device without any network. */
+let lastGone = -1;
+if (page) {
+  const note = () => (lastGone = performance.now());
+  page.addEventListener('visibilitychange', note);
+  for (const e of ['online', 'offline']) addEventListener(e, note);
+}
+const away = (since: number): boolean => gone() || lastGone >= since;
+
+/** Waits, a minute at most, until the app can be seen and the device has a network again. */
+async function online(signal?: AbortSignal): Promise<void> {
+  for (const end = performance.now() + 60000; gone() && !signal?.aborted && performance.now() < end; ) await wait(250, signal);
+}
+
+/** A part of the program that is loaded when it is needed. */
+export async function getCode<T>(ask: () => Promise<T>): Promise<T> {
+  for (let n = 0; ; n++) {
+    try {
+      return await ask();
+    } catch (e) {
+      if (n >= PAUSES.length) throw new FileLost('program', e instanceof Error ? e.message : String(e), false);
+      await wait(PAUSES[n]!);
+      await online();
+    }
+  }
+}
 
 export async function getFile(url: string, o: FileOptions = {}): Promise<Blob> {
-  const tries = o.tries ?? 3, quiet = o.quiet ?? 20000;
+  const tries = o.tries ?? 4, quiet = o.quiet ?? 20000;
+  let free = 12;
   for (let n = 1; ; n++) {
+    const from0 = performance.now();
     const once = new AbortController(), stop = () => once.abort(o.signal!.reason);
     let timer = 0 as unknown as ReturnType<typeof setTimeout>, final = false;
     const alive = () => {
@@ -58,12 +101,15 @@ export async function getFile(url: string, o: FileOptions = {}): Promise<Blob> {
     } catch (e) {
       o.signal?.throwIfAborted();
       const why: unknown = once.signal.aborted ? once.signal.reason : e;
-      if (n >= tries || final) throw new FileLost(url, why instanceof Error ? why.message : String(why), final);
+      // nobody could have got through then: that was no try
+      if (!final && free > 0 && away(from0)) n--, free--;
+      else if (n >= tries || final) throw new FileLost(url, why instanceof Error ? why.message : String(why), final);
     } finally {
       clearTimeout(timer);
       o.signal?.removeEventListener('abort', stop);
     }
-    await wait(400 * n * n);
+    await wait(PAUSES[Math.min(Math.max(n, 1), PAUSES.length) - 1]!, o.signal);
+    await online(o.signal);
   }
 }
 

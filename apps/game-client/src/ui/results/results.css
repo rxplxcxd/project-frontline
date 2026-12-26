@@ -162,6 +162,6 @@
 .rw-list.nav-on, .r-scr.nav-on { box-shadow: inset calc(var(--u) * 2) 0 0 #fff; }
 
 /* for a thumb */
-@media (pointer: coarse) { .rw-new .btn, .r-tabs button, .m-more summary { min-height: 44px; } }
+@media (pointer: coarse) { .rw-new .btn, [data-fit] .r-tabs button, .m-more summary { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .results *, .results::before { animation: none !important; } .results::before { opacity: 0; } }
 .reduce-motion .results *, .reduce-motion .results::before { animation: none !important; } .reduce-motion .results::before { opacity: 0; }

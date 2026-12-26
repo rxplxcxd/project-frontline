@@ -2,10 +2,12 @@ import './styles.css';
 import { availableMapId, crewOf, FACTIONS, getMap, getOperation, isLargeMap, MAP_LIST, MODES, personOf, selectScenario, weatherFor, type ModeId, type OperationDef, type Profile } from '@frontline/game-core';
 import { audio } from './audio/audio';
 import { diary } from './core/diary';
+import { FileLost, getCode } from './core/files';
 import { Cancelled, guard, Loading, STEPS, WAYS, type LoadState, type StepId } from './core/loading';
 import { leaving, startOver } from './core/revive';
 import { lessMotion, loadProfile, loadSettings, saveSettings, type Settings } from './core/store';
-import { watchView } from './core/viewport';
+import { askForLandscape } from './core/turned';
+import { onView, view, watchView } from './core/viewport';
 import { autoQuality, QUALITY } from './engine/quality';
 import type { StationId } from './engine/hall/hall';
 import { Stage } from './engine/stage';
@@ -64,6 +66,7 @@ let starting = false;
 let renderOverlay: RenderOverlay | null = null;
 
 watchView();
+askForLandscape(document.body);
 applyBodySettings(settings);
 
 function progress(s: LoadState): void {
@@ -80,10 +83,29 @@ function fail(err: unknown): void {
   if (booted) toast(`Something went wrong: ${m}`);
 }
 
+/** Whether this start is already the second go; from now on it is. */
+function again(): boolean {
+  try {
+    const was = sessionStorage.getItem('fl-again') === '1';
+    if (was) sessionStorage.removeItem('fl-again');
+    else sessionStorage.setItem('fl-again', '1');
+    return was;
+  } catch {
+    // no memory, no second go: it would go round for ever
+    return true;
+  }
+}
+
 /** The game did not get as far as the menu. */
 function noStart(err: unknown): void {
   console.error(err);
   if (leaving) return;
+  // the files that did arrive are kept: a second go by itself is short, and only when that fails too is the player asked
+  if (err instanceof FileLost && !err.final && !again()) {
+    diary.restarting('start failed: files, trying again');
+    location.reload();
+    return;
+  }
   // the next start takes the small map and knows that this one was not the device's doing
   diary.restarting(`start failed: ${err instanceof Error ? err.message : String(err)}`);
   bootFill.style.width = '0%';
@@ -118,7 +140,8 @@ async function intoHall(l: Loading, first: boolean, at: StationId = 'home'): Pro
     l.done(...hall.count);
     if (performance.now() < end) continue;
     // one surface that never gets ready must not keep anybody out
-    console.warn('[hall] not every shader was ready in time');
+    console.warn('[hall] not every shader was ready in time:', hall.missing.join(', '));
+    diary.note(`hall not ready: ${hall.missing.slice(0, 6).join(', ')}`);
     break;
   }
 }
@@ -223,6 +246,16 @@ async function boot(): Promise<void> {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && game && game.session.kind === 'offline' && !game.isPaused && !game.session.ended) game.setPaused(true);
   });
+  // turned upright: no finger stays down, and whoever does not turn back at once finds the match paused
+  let turned = 0 as unknown as ReturnType<typeof setTimeout>;
+  onView(() => {
+    clearTimeout(turned);
+    if (!view.upright) return;
+    input.releaseTouches();
+    turned = setTimeout(() => {
+      if (view.upright && game && game.session.kind === 'offline' && !game.isPaused && !game.session.ended) game.setPaused(true);
+    }, 1500);
+  });
   // the page goes while the server's word on a match that is over is still on its way: what this device knows counts
   window.addEventListener('pagehide', () => {
     if (game?.session.ended) keepScore();
@@ -231,9 +264,19 @@ async function boot(): Promise<void> {
   const engine = stage.renderer.engine, thrifty = stage.renderer.quality.family === 'mobile';
   let odd = false;
   engine.runRenderLoop(() => {
-    if (still || game?.still) return;
+    if (still) return;
+    if (game?.still) {
+      // nothing moves any more, but in another size it has to be drawn once again
+      if (stage.renderer.due) stage.scene.render();
+      return;
+    }
     const dtMs = engine.getDeltaTime();
     const dt = Math.min(0.1, dtMs / 1000);
+    // held upright there is nothing to see: a match alone stands still, one with others goes on
+    if (view.upright || !stage.renderer.ready) {
+      if (game && game.session.kind !== 'offline') game.frame(dt);
+      return;
+    }
     // a phone rests while somebody reads: every second picture is enough for a camera that only hovers
     if (hall.active && hall.resting && thrifty && (odd = !odd)) return;
     try {
@@ -258,6 +301,9 @@ async function boot(): Promise<void> {
     }
   });
   booted = true;
+  try {
+    sessionStorage.removeItem('fl-again');
+  } catch { /* nothing was kept */ }
   bootEl.classList.add('hide');
   setTimeout(() => bootEl.remove(), 800);
   diary.doing('menu', 'hall');
@@ -329,6 +375,7 @@ async function enterMatch(r: PlayRequest): Promise<void> {
   let answer: (again: boolean) => void = () => {}, session: Session | null = null;
   const c = (card = new LoadingScreen(ui, { cancel: () => load?.cancel(), again: () => answer(true), menu: () => answer(false) }));
   if (menu) menu.el.inert = true;
+  let goes = 0;
   while (!session) {
     try {
       session = await (r.online ? join(r, r.online) : local(r));
@@ -337,6 +384,8 @@ async function enterMatch(r: PlayRequest): Promise<void> {
       if (e instanceof Cancelled) return toHall(at);
       console.warn('no match:', e);
       diary.note(`failed: ${e instanceof Error ? e.message : String(e)}`);
+      // what did arrive is kept, so a second go is short; only when that fails too is the player asked
+      if (e instanceof FileLost && !e.final && goes++ < 1) continue;
       input.exitLock();
       c.fail(r.online ? 'Could not join' : 'Could not start the match', plainly(e));
       if (!(await new Promise<boolean>((ok) => (answer = ok)))) return toHall(at);
@@ -449,7 +498,7 @@ async function join(r: PlayRequest, url: string): Promise<Session> {
   briefing(mapId, sc.operation);
   const l = wait(mapId, ['connect'], ['join']);
   await l.step('connect');
-  const { NetSession } = await l.until(import('./net/netSession'));
+  const { NetSession } = await l.until(getCode(() => import('./net/netSession')));
   const look = Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0;
   const s = await l.until(NetSession.connect(url, {
     mode: r.mode,

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createMoveState, CollisionWorld, currentSpread, emptyInput, lies, makeBox, Stance, stepMovement, WEAPONS, type PlayerInput } from '@frontline/game-core';
 import { CameraMotion, MOTION_PRESETS, strideFor } from '../../apps/game-client/src/game/cameraMotion';
-import { Quaternion, Vector3 } from '../../apps/game-client/src/engine/babylon';
+import { Quaternion, TransformNode, Vector3 } from '../../apps/game-client/src/engine/babylon';
 import { LOOKING } from '../../apps/game-client/src/engine/inspect';
 import { Bench, GREY, STILL } from './bench';
 import { built, Mover, type Picture } from './mover';
@@ -214,4 +214,34 @@ describe('looking at the weapon', () => {
       expect(turn, `${gun}: degrees in 8 ms`).toBeLessThan(7);
     }
   });
+});
+
+describe('on the run', () => {
+  // an iPhone held sideways, a computer: whoever runs has to see where to
+  for (const size of [[932, 430], [1280, 720]] as [number, number][]) {
+    for (const id of ['kv7', 'vx9', 'm12', 'lr50', 'sr3', 'p9']) {
+      it(`${id} on ${size.join(' × ')}: the middle of the picture stays free, the weapon stays in it`, () => {
+        const { tan } = b.take(id, { size }), tx = (tan * size[0]) / size[1], eye = new TransformNode('eye', b.scene);
+        let high = -9, inside = 0, middle = 0;
+        for (let k = 0; k < 120; k++) {
+          b.vm.update({ ...STILL, tan, sprinting: true, vel: [0, 0, 7.7] }, GREY);
+          if (k < 40 || k % 5) continue;
+          for (const m of b.drawnUnder(b.vm.root)) {
+            const p = b.corners(m, eye);
+            for (let i = 0; i < p.length; i += 3) {
+              const z = p[i + 2]!, x = p[i]! / z / tx, y = p[i + 1]! / z / tan;
+              if (z < 0.04 || Math.abs(x) > 1 || y < -1) continue;
+              inside++;
+              high = Math.max(high, y);
+              if (Math.abs(x) < 0.4 && y > -0.3) middle++;
+            }
+          }
+        }
+        eye.dispose();
+        expect(middle).toBe(0);
+        expect(high).toBeLessThan(-0.15);
+        expect(inside).toBeGreaterThan(50);
+      });
+    }
+  }
 });

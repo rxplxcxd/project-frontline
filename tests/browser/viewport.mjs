@@ -26,7 +26,7 @@ const check = (name, ok, detail = '') => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let preview = null, url = process.env.URL;
 if (!url) {
-  preview = await startPreview(+(process.env.PORT ?? 4187));
+  preview = await startPreview(+(process.env.PORT ?? 4187), process.env.APP);
   url = preview.url;
 }
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -64,15 +64,57 @@ try {
   const gl = await page.evaluate(() => { const c = document.getElementById('render'); return c.width / c.height; });
   check('the picture is drawn in the right shape', Math.abs(gl - 932 / 430) < 0.02, gl.toFixed(3));
   await page.screenshot({ path: join(out, 'v01-app.jpg'), type: 'jpeg', quality: 84, fullPage: true });
-  // turned to portrait and back: this is where iOS starts to tell the truth
+  // turned upright and back: the card is shown, and behind it nothing changes its size, its place or its state
+  const state = () => page.evaluate(() => {
+    const f = window.__frontline, c = document.getElementById('render');
+    return { size: `${c.width}x${c.height}`, built: window.__built ??= Math.random(), alive: !!f.game, paused: f.game?.isPaused, card: getComputedStyle(document.querySelector('.turned')).display !== 'none', clock: f.game?.session.match.timeLeft ?? f.game?.session.now?.() ?? 0 };
+  });
+  const before = await state();
   await page.setViewportSize({ width: 430, height: 873 });
-  await sleep(1300);
+  await sleep(700);
   l = await layers();
-  check('portrait: up to the lower edge', all(l, '0 0 430 932'), JSON.stringify(l));
+  const up = await state();
+  await page.screenshot({ path: join(out, 'v02-upright.jpg'), type: 'jpeg', quality: 84 });
+  check('upright: the card is shown, everything behind it keeps its size', up.card && all(l, '0 0 932 430') && up.size === before.size, JSON.stringify({ up, l }));
+  await sleep(1600);
+  const later = await state();
+  check('upright for longer: the match is paused', later.paused && later.alive, JSON.stringify(later));
   await page.setViewportSize({ width: 932, height: 430 });
   await sleep(1300);
   l = await layers();
-  check('landscape again, now with the right numbers', all(l, '0 0 932 430'), JSON.stringify(l));
+  const again = await state();
+  check('sideways again: same page, same match, same picture size, card gone', all(l, '0 0 932 430') && again.alive && again.built === before.built && again.size === before.size && !again.card, JSON.stringify(again));
+  await page.evaluate(() => window.__frontline.game.setPaused(false));
+  // sharpness that changes while playing: what is on the screen after every single picture must never be empty
+  const flash = await page.evaluate(() => new Promise((ok) => {
+    const { stage } = window.__frontline, r = stage.renderer, e = r.engine, c = document.getElementById('render'), t = document.createElement('canvas'), seen = [], sizes = new Set();
+    t.width = t.height = 8;
+    const g = t.getContext('2d', { willReadFrequently: true });
+    let n = 0;
+    let drew = false;
+    const slow = stage.scene.onAfterRenderObservable.add(() => {
+      drew = true;
+      const ms = n % 6 < 3 ? 40 : 8;
+      for (let i = 0; i < 90 * (ms > 28 ? 1 : 9); i++) r.govern(ms, true, false);
+    });
+    const look = e.onEndFrameObservable.add(() => {
+      if (!drew) return;
+      drew = false;
+      g.fillStyle = '#000';
+      g.fillRect(0, 0, 8, 8);
+      g.drawImage(c, 0, 0, 8, 8);
+      const d = g.getImageData(0, 0, 8, 8).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+      seen.push(Math.round(sum / 192));
+      sizes.add(c.width);
+      if (++n < 24) return;
+      stage.scene.onAfterRenderObservable.remove(slow);
+      e.onEndFrameObservable.remove(look);
+      ok({ dark: seen.filter((x) => x < 3).length, seen, sizes: [...sizes] });
+    });
+  }));
+  check('no black picture when the sharpness changes', !flash.dark && flash.sizes.length > 2, JSON.stringify(flash));
   // the same page in a browser tab: toolbars take their share
   await page.evaluate(() => (window.__app = false));
   await page.setViewportSize({ width: 932, height: 360 });
