@@ -42,6 +42,7 @@ function play(gun: string, act: Action, wanted: number[] | null, sink?: (s: Shot
   let [id, ...parts] = first.split('+') as [string, ...string[]];
   const base = WEAPONS[id!]!, loadout = Object.fromEntries(parts.map((p) => [ATTACHMENTS[p]!.slot, p])) as Loadout, carried = applyAttachments(base, loadout);
   let def = carried, swapped = -1;
+  vm.fresh();
   vm.setWeapon(id!, loadout, def);
   let w = newWeapon(id!, { [id!]: loadout });
   const T0 = 100, length = typeof act.time === 'number' ? act.time : act.time(def);
@@ -52,7 +53,6 @@ function play(gun: string, act: Action, wanted: number[] | null, sink?: (s: Shot
   const seen = new CollisionWorld();
   act.world?.(world, seen);
   for (const b of world.boxes) seen.add(b);
-  vm.fresh();
   const grasps = new Grasps(world), me = { alive: true, move, current: 0, weapons: [w], sprintEnd: 0, equipEnd: 0, adsT: 0, yaw: 0, gear: {} } as unknown as PlayerState;
   let yaw = 0, pitch = 0, adsT = 0, sprintEnd = -9, next = 0, shots = 0, eyeY = 1.62, trigger = false, land = 0;
   const pics: Shot[] = [], due = wanted ? [...wanted] : null, aspect = H / W;

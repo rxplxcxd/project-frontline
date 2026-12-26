@@ -16,6 +16,25 @@ const inHand = (): string => (b.vm as unknown as { def: { id: string } }).def.id
 const none = (): void => {};
 
 describe('changing weapons', () => {
+  it('in a new life the weapon of the last one is not seen again, and one that is there at once stays', () => {
+    const vm = b.vm, put = (id: string) => (): void => void vm.setWeapon(id, {}, WEAPONS[id]!);
+    vm.change(WEAPONS.sr3!, 0, put('sr3'));
+    expect(inHand()).toBe('sr3');
+    vm.fresh();
+    vm.change(WEAPONS.kv7!, 0.35, put('kv7'));
+    expect(inHand(), 'from the first picture on').toBe('kv7');
+    expect(swap().busy, 'it comes up').toBe(true);
+    // from then on one is put away again before the next one comes
+    vm.change(WEAPONS.p9!, 0.6, put('p9'));
+    expect(inHand()).toBe('kv7');
+    // asked for at once meanwhile: what was on its way is forgotten
+    vm.change(WEAPONS.m12!, 0, put('m12'));
+    expect([inHand(), swap().busy]).toEqual(['m12', false]);
+    const m = new Mover(b, 60, none, { weapon: 'm12' });
+    m.run(1, () => ({}));
+    expect(inHand()).toBe('m12');
+  });
+
   it.each(LONG)('the %s is out of the picture before the pistol is there, and the other way round', (weapon) => {
     for (const size of SIZES) {
       const m = new Mover(b, 60, none, { weapon, size });

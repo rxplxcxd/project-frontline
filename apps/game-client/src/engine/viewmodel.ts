@@ -400,11 +400,14 @@ export class Viewmodel {
     this.gear.wear(this.bands);
   }
   private worn: Worn | null = null;
+  /** Somebody has just come to life, and has nothing in their hands yet. */
+  private newborn = false;
   private bands: Bands | null = null;
   private cloth: ReturnType<typeof clothOf> | null = null;
 
   /** A new life: nothing in the hands but the weapon, and no bandage on the arm. */
   fresh(): void {
+    this.newborn = true;
     this.motion.rest();
     this.gear.clear();
     this.swap.clear();
@@ -418,10 +421,15 @@ export class Viewmodel {
 
   /**
    * Another weapon: the one in the hands is put away first, and only when it is out of sight `take` puts the new one there. `def`: what it will be.
-   * Wanted back while it is still on its way down, the old one just comes up again. `secs`: how long the rules give it.
+   * Wanted back while it is still on its way down, the old one just comes up again. `secs`: how long the rules give it; 0: it is there at once.
+   * In a new life there is nothing to put away: what somebody carried before they fell is not seen again.
    */
   change(def: WeaponDef, secs: number, take: () => void): void {
-    const old = this.hidden || this.gear.holding ? null : this.def, same = this.swap.waiting && old?.id === def.id;
+    if (secs <= 0) {
+      this.swap.clear();
+      return take();
+    }
+    const old = this.hidden || this.newborn || this.gear.holding ? null : this.def, same = this.swap.waiting && old?.id === def.id;
     this.swap.onCue = this.onCue;
     this.swap.begin(old && old.class === 'PISTOL', def.class === 'PISTOL', secs, old ? stowTime(old) : 0, take, same);
   }
@@ -435,6 +443,7 @@ export class Viewmodel {
   onWeapon: (id: string) => void = () => {};
 
   setWeapon(id: string, loadout: Loadout | undefined, def: WeaponDef): void {
+    this.newborn = false;
     this.onWeapon(id);
     for (const m of this.meshes) m.dispose();
     this.meshes = [];

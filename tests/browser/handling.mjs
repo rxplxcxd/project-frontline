@@ -223,6 +223,9 @@ const helpers = () => {
     left.fill(0);
     H.start(start);
     for (let t = 0; t < rest; t += 1 / 60) H.tick(1000 / 60);
+    // what is measured is what is asked for
+    const held = G.me.weapons[G.me.current].id;
+    if (vm.weapon !== held) throw new Error(`the hands hold the ${vm.weapon}, not the ${held}`);
     H.fresh();
     Object.assign(vm.motion, { t: 0, lungs: 0.6, drift: 0 });
     S.acc = 0;

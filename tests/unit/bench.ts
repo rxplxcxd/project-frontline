@@ -91,8 +91,8 @@ export class Bench {
     this.camera.fov = fov * DEG;
     this.camera.getProjectionMatrix(true);
     const def = applyAttachments(WEAPONS[id]!, loadout), tan = halfHeight(fov * DEG, 1, ...size);
-    this.vm.setWeapon(id, loadout, def);
     this.vm.fresh();
+    this.vm.setWeapon(id, loadout, def);
     // breath and hands from their beginning, so that one run can be held against another
     Object.assign(this.vm.motion, { t: 0, drift: 0, lungs: 0 });
     for (let i = 0; i < 60; i++) this.vm.update({ ...STILL, mag: def.magSize, ...state, tan }, GREY);

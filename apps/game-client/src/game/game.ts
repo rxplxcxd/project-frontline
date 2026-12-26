@@ -295,8 +295,7 @@ export class Game {
       if (paint) for (const p of vm.loose) this.stage.factory.partFrom(p.mesh, paint);
     };
     void this.stage.hands(personOf(me.faction, me.look)).catch(() => {});
-    if (secs > 0) vm.change(w.def, secs, take);
-    else take();
+    vm.change(w.def, secs, take);
   }
 
   setPaused(p: boolean): void {
