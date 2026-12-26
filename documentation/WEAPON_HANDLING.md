@@ -137,7 +137,7 @@ weapon:
 - **Pump and bolt** are worked by the hand that also loads: a reload asked for right after a shot begins when that is done (`handwork`).
 - **Online** the server decides; the player's own side runs ahead with the same rules. When a press falls so close to a beat that the two
   disagree about it, the own side takes over the server's count after 0.4 s (`count()` in `netSession.ts`). The way others load
-  (`rl`) and what a weapon lacks (`lk`) are part of the picture the server sends (protocol 6).
+  (`rl`) and what a weapon lacks (`lk`) are part of the picture the server sends (since protocol 6).
 
 ### The movement (`apps/game-client/src/engine/reloads.ts`)
 

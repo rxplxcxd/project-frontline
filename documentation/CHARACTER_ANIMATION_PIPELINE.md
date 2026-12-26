@@ -61,6 +61,8 @@ feet apart, the left one ahead, knees bent) is worked out from standing. All of 
 | `engine/people.ts` | who is there: fetches people, keeps those of the match, lets the others go; somebody of the same side stands in while one is on the way |
 | `engine/moves.ts` | reads and mixes the movements |
 | `engine/characters.ts` | the figure: wears a body, moves it, carries the weapon |
+| `game/figures.ts` | one player as others see them: reads off the rules what the body does (edge, ladder, rope, what is in the hands) and has the figure do it; what is heard of it |
+| `engine/otherHands.ts` | what a figure holds instead of the weapon, and its hands on edges, rungs and bars |
 | `engine/grip.ts` | how a hand closes round what it holds |
 | `engine/contactShade.ts` | the dark under feet and bodies |
 
@@ -85,7 +87,8 @@ death: recorded fall, or Havok ragdoll (all six graphics profiles allow ragdolls
 | Layer | Rule |
 |---|---|
 | Movements | From one gait to the next faster one by speed: standing below 0.3 m/s, walk 1.94, jog 2.98 (men) / 3.20 (women), run 5.04 / 5.45 m/s; kneeling still ↔ walking; sliding, lying and falling are poses with a little life. Weights ease at 10/s. All gaits share one clock that runs as fast as the ground asks for, so feet do not skate. |
-| Leg yaw | The movements only run forwards. The lower body turns up to ±1.25 rad toward the direction walked; beyond 112° (90° when already backing away) they run in reverse. |
+| Leg yaw | The movements only run forwards. The lower body turns up to ±1.25 rad toward the direction walked; beyond 112° (90° when already backing away) they run in reverse. What is left (nobody turns the hips all the way round to go sideways) the feet make up for: their path is turned about the pelvis into the direction walked (`balance`), so a foot that bears the body stays where it stands. |
+| Pace | The clock of the gait runs as fast as the ground under the feet asks for, between 0.45 and 1.75 times the recorded pace. A foot that takes over the body (`landed`) is what others hear as a step. |
 | Spine aim | Aim pitch and yaw are spread over spine_01..Head with fixed shares; looking up and down is mostly the neck's work. Aiming down the sights lays the cheek on the stock; whoever runs leans into it. |
 | Balance | **The head stays where the game hits it.** Whoever leans over a weapon or looks down from a deck puts the hips back by as much, the feet stay where they are and the knees make up for it (two-bone IK for both legs). The middle of the head is never more than 15 cm from the middle of the head zone (radius 15.5 cm), at any aim up to 34° up or down and at every speed; it used to be up to 34 cm. Landing bends the knees instead of pushing the feet into the floor. |
 | Stance | Whoever holds a weapon stands the way shooters do: left foot ahead, hips and chest turned away by 24° (12° with a pistol), head turned back to the target. It fades out while carrying, sprinting, sliding and lying. When the aim has turned more than 34° away from the feet, or after a stop, the feet follow in small steps instead of turning on the spot. |
@@ -114,6 +117,11 @@ in `JOINT_BONE`, so game-core hit zones did not change when the bodies did.
 running, kneeling, sliding), feet on the floor, both hands on every weapon with their fingers round it and none of them inside
 (27 people × 6 weapons), no wrist or arm bent further than one can bend it, in nine stances, and the head inside the zone where
 the game hits it with both feet on the floor, picture by picture in sixteen situations.
+`tests/unit/figures.test.ts` plays by the real rules and measures what others see: a standing foot goes at most 12 % of the speed in eleven
+ways of walking (measured: 2 to 7 %; before 0.19.0 it was 40 to 70 %), each is heard within 85 ms, and hands lie where they hold on while climbing,
+vaulting, on a ladder and on a rope. `tests/unit/others-online.test.ts` compares what a second player is shown over a slow line (up to 180 ms, uneven)
+with what the server had at that moment: the same movement within 45 ms, the same thing in the hands within 60 ms.
+How far feet slide: `npx tsx tools/look/slip.ts [who] [actions]`; figures as strips: `npx tsx tools/look/others.ts <out.jpg> <weapon> <actions>`.
 Pictures from the running game: `node tools/look/figures.mjs`; without a browser as plain shapes: `tools/look/posed.ts`.
 
 ## 4. Attachment sockets (weapons)

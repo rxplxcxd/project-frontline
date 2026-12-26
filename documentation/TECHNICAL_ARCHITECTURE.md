@@ -167,6 +167,9 @@ client                                   server (Colyseus room 'frontline', filt
   replays pending inputs.
 - Remote players are interpolated 100 ms behind the server clock; the local match clock is
   steered toward server time and hard-resynced beyond 0.75 s.
+- **What others do with body and hands** (protocol 7) is told whole in every snapshot while it goes on: the climb with its start,
+  goal, edge and time (`packMantle`), the rope and its ends (`packZip`), the thing in the hands, its phase and since when
+  (`packDoing`), sprinting. The client runs it on by its own clock between two snapshots, so a lost one changes nothing.
 - Only cosmetic events for the local player (shot, reload, empty, swap, move) come from local
   prediction; hits, kills, XP and score always come from the server. Locally, remote players
   are permanently "protected" so predicted shots can never deal damage.
