@@ -26,8 +26,9 @@ What went wrong on the way:
 - handling: cut off twice, once by a restart of the machine, once (part `items`) because other work beside it had used up the memory. The parts were run again from the start.
 - The part `pictures` found a real fault: after coming back to life the weapon of the last life was put away first, and the test measured the rifle where
   it meant the pistol. Corrected in the game; the test now checks which weapon the hands hold.
-- **State of the evidence.** On the published code: type check, unit tests, multiplayer test and the whole of handling. The other browser tests passed on
-  the build before that last correction and are being repeated on this one; the search for stalls has not been finished on it.
+- **State of the evidence.** Every suite of the table below has passed on the published code (repeated on it until 2026-12-27, the search for stalls
+  included: no shader had to be built in the middle of a match). On the way weaponfx failed once with 6 of 7, because the smoke at the muzzle could not
+  be counted while a heavy job ran beside it; alone it passed with 7 of 7.
 
 **Faults the owner reported on an iPhone, before and after** (imitated phone; "before" is 0.17.0)
 
