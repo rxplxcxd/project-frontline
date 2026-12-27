@@ -15,6 +15,8 @@ export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
 export const INPUT_RATE = 60;
 export const INTERP_DELAY = 0.1;
+/** A shot is held against where the others were in the shooter's picture, but never further back than this (s): whoever has been behind cover for longer is safe. */
+export const MAX_REWIND = 0.4;
 
 /** Client -> server input frame (quantised). */
 export interface NetInput {
@@ -27,6 +29,7 @@ export interface NetInput {
   w: number; // weapon slot
   g?: number; // selected grenade + 4 * (medical item + 1); left out when both are the default
   a?: [number, number, number]; // with the trigger pulled: the point under the sights, mm
+  v?: number; // with the trigger pulled: the server's time at which the others are shown, ms
 }
 
 export const Btn = { JUMP: 1, CROUCH: 2, SPRINT: 4, ADS: 8, FIRE: 16, RELOAD: 32, PRONE: 64, MELEE: 128, THROW: 256, HEAL: 512, EQUIP: 1024, TAKE: 2048 } as const;
@@ -186,9 +189,9 @@ export interface JoinOptions {
 }
 
 const q = (v: number, s: number) => Math.round(v * s);
-export function encodeInput(seq: number, fwd: number, right: number, yaw: number, pitch: number, buttons: number, slot: number, nade = 0, med = -1, at?: Vec3): NetInput {
+export function encodeInput(seq: number, fwd: number, right: number, yaw: number, pitch: number, buttons: number, slot: number, nade = 0, med = -1, at?: Vec3, seen?: number): NetInput {
   const g = nade + 4 * (med + 1);
-  return { s: seq, f: q(fwd, 100), r: q(right, 100), y: q(yaw, 10000), p: q(pitch, 10000), b: buttons, w: slot, ...(g ? { g } : {}), ...(at ? { a: [q(at.x, 1000), q(at.y, 1000), q(at.z, 1000)] } : {}) };
+  return { s: seq, f: q(fwd, 100), r: q(right, 100), y: q(yaw, 10000), p: q(pitch, 10000), b: buttons, w: slot, ...(g ? { g } : {}), ...(at ? { a: [q(at.x, 1000), q(at.y, 1000), q(at.z, 1000)] } : {}), ...(seen !== undefined ? { v: q(seen, 1000) } : {}) };
 }
 
 /** Validates and clamps an untrusted input frame. Returns null if malformed. */
@@ -210,6 +213,7 @@ export function sanitizeInput(raw: unknown): NetInput | null {
     w: w === 1 ? 1 : 0,
     ...(g > 0 && g < 24 ? { g } : {}),
     ...(a ? { a } : {}),
+    ...(num('v') >= 0 && num('v') < 1e9 ? { v: Math.round(num('v')) } : {}),
   };
 }
 
@@ -237,6 +241,7 @@ export function decodeInput(n: NetInput): PlayerInput {
     slot: n.w,
     seq: n.s,
     ...(n.a ? { at: { x: n.a[0] / 1000, y: n.a[1] / 1000, z: n.a[2] / 1000 } } : {}),
+    ...(n.v !== undefined ? { seen: n.v / 1000 } : {}),
   };
 }
 

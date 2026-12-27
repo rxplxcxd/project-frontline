@@ -346,7 +346,7 @@ export class NetSession implements Session {
     while (this.acc >= STEP && steps < 6) {
       this.acc -= STEP;
       steps++;
-      const ni = encodeInput(++this.seq, input.fwd, input.right, input.yaw, input.pitch, inputButtons({ ...input, reload: input.reload && first }), input.slot, input.nade, input.med, input.at);
+      const ni = encodeInput(++this.seq, input.fwd, input.right, input.yaw, input.pitch, inputButtons({ ...input, reload: input.reload && first }), input.slot, input.nade, input.med, input.at, input.fire || input.melee ? this.shown : undefined);
       first = false;
       this.outbox.push(ni);
       const inp = decodeInput(ni);
@@ -634,6 +634,9 @@ export class NetSession implements Session {
   private since = 0;
   private agreed = 0;
 
+  /** The moment of the match the others are shown at in the picture there is. */
+  private shown = 0;
+
   private interpolateRemotes(): void {
     if (this.snaps.length === 0) return;
     const rt = this.serverNow() - INTERP_DELAY;
@@ -648,6 +651,7 @@ export class NetSession implements Session {
     }
     const span = b.t - a.t;
     const k = span > 0 ? Math.max(0, Math.min(1, (rt - a.t) / span)) : 1;
+    this.shown = a.t + span * k;
     const amap = new Map(a.players.map((p) => [p.id, p]));
     const present = new Set(b.players.map((p) => p.id));
     for (const id of this.match.players.keys()) {

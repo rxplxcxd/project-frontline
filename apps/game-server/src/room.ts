@@ -13,6 +13,7 @@ import {
   PRIMARY_IDS,
   PROTOCOL_VERSION,
   RelevanceTracker,
+  MAX_REWIND,
   sanitizeInput,
   packDoing,
   packMantle,
@@ -60,6 +61,8 @@ interface Human {
   client: Client;
   id: string;
   queue: NetInput[];
+  /** the latest moment of the match this player has been shown when they pulled the trigger */
+  seen: number;
   lastSeq: number;
   /** Input budget (anti speed-hack): refills at 60/s, capped. */
   credits: number;
@@ -147,9 +150,6 @@ export class FrontlineRoom extends Room {
       const h = this.humans.get(client.sessionId);
       if (!h || typeof ms !== 'number' || !Number.isFinite(ms)) return;
       h.rtt = Math.max(0, Math.min(1000, ms));
-      const p = this.match.players.get(h.id);
-      // lag compensation window: what the shooter saw (latency + interpolation buffer), capped
-      if (p) p.rewind = Math.min(0.25, h.rtt / 2000 + INTERP_DELAY + 0.5 / SNAPSHOT_RATE);
     });
     this.onMessage('loadout', (client, msg: unknown) => {
       const h = this.humans.get(client.sessionId);
@@ -178,7 +178,7 @@ export class FrontlineRoom extends Room {
     const id = client.sessionId;
     // nobody stands in the match while their device still builds the map: see 'ready'
     this.match.addPlayer({ id, name: sanitizeName(options?.name), primary, secondary, loadouts, look: Number(options?.look) | 0, kit: validKit(options?.kit) }).respawnAt = Infinity;
-    this.humans.set(id, { client, id, queue: [], lastSeq: 0, credits: 10, rtt: 80, lastMsg: Date.now(), on: false, away: false, result: null });
+    this.humans.set(id, { client, id, queue: [], lastSeq: 0, seen: 0, credits: 10, rtt: 80, lastMsg: Date.now(), on: false, away: false, result: null });
     this.balanceBots();
     this.broadcastRoster();
     console.log(`[room ${this.roomId}] join ${id} (${this.humans.size} humans)`);
@@ -273,6 +273,11 @@ export class FrontlineRoom extends Room {
         p.lastSeq = ni.s;
         const inp = decodeInput(ni);
         p.input = inp;
+        if (inp.seen !== undefined) {
+          // nobody sees the future, and nobody goes back to what they had already seen past
+          h.seen = Math.max(h.seen, Math.min(inp.seen, m.time));
+          p.rewind = Math.min(MAX_REWIND, m.time - h.seen);
+        }
         if (p.alive && !m.ended) m.stepPlayer(p, inp, TICK);
       }
     }
@@ -303,6 +308,7 @@ export class FrontlineRoom extends Room {
           const old = names.get(h.id);
           const p = this.match.addPlayer({ id: h.id, name: old?.name ?? 'Operator', primary: old?.weapons[0]?.id, secondary: old?.weapons[1]?.id, loadouts: old ? { [old.weapons[0]!.id]: old.weapons[0]!.loadout, [old.weapons[1]!.id]: old.weapons[1]!.loadout } : {}, kit: old?.kit });
           h.queue.length = 0;
+          h.seen = 0;
           if (!h.on) p.respawnAt = Infinity;
           else if (!h.away) this.sendWelcome(h.client);
         }

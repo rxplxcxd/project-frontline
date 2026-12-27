@@ -38,6 +38,8 @@ export interface PlayerInput extends MoveInput {
    * eye of the simulation is; the view (`yaw`, `pitch`) only steers. Without it a shot goes along the view.
    */
   at?: Vec3;
+  /** The moment of the match (s) at which the others were shown in the picture this was pressed at. Only over a network. */
+  seen?: number;
 }
 
 /** How far from the view a shot may go at most (cosine): enough for a crosshair seen from over the shoulder with something close in front of it. */
@@ -767,10 +769,12 @@ export class Match {
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
     let best: PlayerState | null = null;
     let bestD = Infinity;
-    for (const v of this.players.values()) {
-      if (!v.alive || v.id === p.id || !this.isEnemy(p, v)) continue;
-      const cy = v.move.pos.y + v.move.height * 0.6;
-      const dx = v.move.pos.x - eye.x, dy = cy - eye.y, dz = v.move.pos.z - eye.z;
+    // (like a shot: against where the others were in the picture)
+    for (const seen of this.hitTargets(p)) {
+      const v = this.players.get(seen.id)!;
+      if (!this.isEnemy(p, v)) continue;
+      const cy = seen.pos.y + seen.height * 0.6;
+      const dx = seen.pos.x - eye.x, dy = cy - eye.y, dz = seen.pos.z - eye.z;
       const flat = Math.hypot(dx, dz);
       if (flat - PLAYER_R > MELEE.range || dy > 0.9 || dy < -1.7) continue;
       if (flat > 0.25 && (dx * fx + dz * fz) / flat < Math.cos(MELEE.cone)) continue;
