@@ -718,9 +718,10 @@ const body = async ({ open }) => {
 
     // the same way at every frame rate: down, along the ground, up again; a slide out of a run; the other weapon; a ladder
     const L = P.rungs[0], ladder = { x: (L.n.x > 0 ? L.max.x : L.n.x < 0 ? L.min.x : (L.min.x + L.max.x) / 2) + L.n.x * 0.1, y: L.min.y + 0.01, z: (L.n.z > 0 ? L.max.z : L.n.z < 0 ? L.min.z : (L.min.z + L.max.z) / 2) + L.n.z * 0.1, yaw: Math.atan2(-L.n.x, -L.n.z) };
+    // (what is broken off half way has to be broken off at a moment every frame rate has a picture for, or it has gone further at the slow ones)
     const WAYS = [
       ['down, crawling, up', 'kv7', P.run, 4.6, (by) => [...tap(by, 'prone', 0.2), on(by, 'fwd', 1.2), off(by, 'fwd', 2.8), ...tap(by, 'prone', 3.2)], (r) => Math.min(...r.pictures.map((p) => p.eyeH)) < 0.45 && r.pictures.at(-1).eyeH > 1.6 && len(sub(r.pictures.at(-1).pos, r.pictures[0].pos)) > 1.4],
-      ['down and up again at once', 'lr50', P.run, 2.2, (by) => [...tap(by, 'prone', 0.2), ...tap(by, 'prone', 0.45)], (r) => r.pictures.at(-1).eyeH > 1.6],
+      ['down and up again at once', 'lr50', P.run, 2.2, (by) => [...tap(by, 'prone', 0.2), ...tap(by, 'prone', 14 / 30)], (r) => r.pictures.at(-1).eyeH > 1.6],
       ['a run and a slide', 'kv7', P.run, 3.2, (by) => [on(by, 'fwd', 0.1), on(by, 'run', 0.15), on(by, 'crouch', 1.3), off(by, 'crouch', 1.4), off(by, 'fwd', 2.2), off(by, 'run', 2.2)], (r) => r.pictures.some((p) => p.stance === 2)],
       ['a run that ends', 'p9', P.run, 2.6, (by) => [on(by, 'fwd', 0.1), on(by, 'run', 0.15), off(by, 'run', 1.5), off(by, 'fwd', 1.5)], (r) => r.pictures.some((p) => p.sprint)],
       ['the other weapon', 'kv7', P.run, 1.4, (by) => tap(by, 'other', 0.2), (r) => r.pictures.at(-1).gun === 'p9'],
