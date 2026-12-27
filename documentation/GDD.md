@@ -42,7 +42,9 @@ and online servers may restrict perspective per mode (`ModeDef.perspective`, cur
 ## 6. Bots ✅ (`bots.ts`, `nav.ts`)
 Five difficulties — Recruit, Regular, Veteran, Elite, Specialist — differ in reaction time
 (0.70 → 0.19 s), aim speed and error, FOV (95° → 130°), hearing radius, headshot bias, burst
-discipline, strafing, cover use, teamwork and aggression. Bots perceive only via line of sight
+discipline, strafing, cover use, teamwork and aggression. Five natures (steady, bold, careful, sly, loyal) make people of the same skill act
+differently. Hit, hurt or empty they get behind something, load or bandage there and look out again; of several who know the same enemy one keeps
+them in place, one goes round left, one right. Eyes follow with a delay: whoever turns on their heel is lost for a moment. Nobody shoots through a mate. Bots perceive only via line of sight
 inside their FOV, gunfire/footstep hearing and teammates' callouts; **no wallhacks**. They
 navigate a generated nav grid with jump/drop/mantle links, take cover, retreat when hurt,
 and play objectives (tags, capture points). Mixed difficulty spreads ±1 level across a lobby.

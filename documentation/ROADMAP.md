@@ -31,9 +31,9 @@ the next one is written.
 | K5 | Reloads of their own for every weapon: magazine out of the pouch, into the well, bolt; empty and half full; interrupted (0.16.0) | done | [WEAPON_HANDLING.md](WEAPON_HANDLING.md) section 6 | K4 |
 | K6 | Armour plate, bandage, every medicine, grenades: movements of their own; the blow gets its jolt on contact (0.17.0) | done | [CHARACTER_ANIMATION_PIPELINE.md](CHARACTER_ANIMATION_PIPELINE.md) section 8 | K4 |
 | K7 | One's own body: sprint, slide, lie down, climb, vault, ladder, zipline, change and look at the weapon (0.18.0) | done | [CHARACTER_ANIMATION_PIPELINE.md](CHARACTER_ANIMATION_PIPELINE.md) section 9 | K2, K4 |
-| K8 | Others: walking in every direction, sprint, crouch, prone, climb, vault, reload, strike, heal, in step online | ▶ now | recorded walking, running, kneeling; grips | K5, K6 |
-| K9 | Hits and damage: zones, penetration, distance, armour, delay online, every weapon checked against its numbers | open | tests for zones, sights, lag compensation | – |
-| K10 | Opponents: cover, flanking, working together, different characters, believable aim | open | five difficulties, gear, navigation on all maps | – |
+| K8 | Others: walking in every direction, sprint, crouch, prone, climb, vault, reload, strike, heal, in step online | ▶ built, whole acceptance open | recorded walking, running, kneeling; grips | K5, K6 |
+| K9 | Hits and damage: zones, penetration, distance, armour, delay online, every weapon checked against its numbers | ▶ built, whole acceptance open | tests for zones, sights, lag compensation | – |
+| K10 | Opponents: cover, flanking, working together, different characters, believable aim | ▶ built, whole acceptance open | five difficulties, gear, navigation on all maps | – |
 | K11 | Sound I: shots of every weapon from recorded layers, near, far, inside, suppressed; reloads, bolts, gear | open | 169 recorded sounds of the world; list of 109 CC0 packs | K5 |
 | K12 | Sound II: steps by ground and wetness, a bed of sound for every map | open | synthesized steps | – |
 | K13 | Sound III: distance, direction, walls that muffle, rooms that answer, priority, central events, 500 to 1,000 recordings with licence list | open | HRTF, zone reverb | K11, K12 |

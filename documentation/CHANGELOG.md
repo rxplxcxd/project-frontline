@@ -8,6 +8,8 @@ All dates 2026-12-18 (first development run) unless noted. Newest first.
   the chest. Climbing, ladder, zipline, sprint, plate, bandage and grenades look the same online, in the same moment.
 - **They are heard when it is seen**: steps, hands on edges, cloth and gear sound where they are.
 - **Online, what is under the sights is what gets hit.** Before, a line with a little jitter let almost every shot at somebody running go astray.
+- **Bots fight like people.** They load and bandage behind cover and look out again, one holds the enemy in place while others go round, they stay
+  with their mates, do not shoot through them, and lose somebody who turns on their heel for a moment. Five natures act differently at the same skill.
 - **Metal and concrete stop more than wood**, and a sniper or marksman round goes on through one body.
 
 ## 0.18.0 — One's own body, steady on the phone (2026-12-26)

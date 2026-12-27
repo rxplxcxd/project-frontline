@@ -787,22 +787,33 @@ export class NavGrid {
     return kind < 0 ? LinkType.Walk : (kind as LinkType);
   }
 
-  /** Remove intermediate waypoints where a straight walk is possible. */
+  /**
+   * Remove intermediate waypoints where a straight walk is possible. The end of each leg is found by doubling and halving: testing
+   * every longer leg in turn walked the same metres again and again. Every leg that stays was tested itself.
+   */
   smooth(path: number[]): number[] {
     if (path.length <= 2) return path;
-    const out = [path[0]!];
-    let anchor = 0;
-    for (let i = 2; i < path.length; i++) {
-      const lt = this.linkType(path[i - 1]!, path[i]!);
-      const a = path[anchor]!, b = path[i]!;
-      // open country: long enough legs already, and testing ever longer ones is quadratic
-      const far = this.coarse.length > 0 && Math.hypot(this.px[b]! - this.px[a]!, this.pz[b]! - this.pz[a]!) > 48;
-      if (lt !== LinkType.Walk || far || !this.straightWalkable(a, b)) {
-        out.push(path[i - 1]!);
-        anchor = i - 1;
+    const out = [path[0]!], last = path.length - 1;
+    const far = (a: number, b: number) => this.coarse.length > 0 && Math.hypot(this.px[path[b]!]! - this.px[path[a]!]!, this.pz[path[b]!]! - this.pz[path[a]!]!) > 48;
+    let at = 0;
+    while (at < last) {
+      // as far as one only walks (a ladder or a jump begins and ends at its own node)
+      let end = at + 1;
+      if (this.linkType(path[at]!, path[end]!) === LinkType.Walk) while (end < last && this.linkType(path[end]!, path[end + 1]!) === LinkType.Walk && !far(at, end + 1)) end++;
+      let ok = at + 1, bad = end + 1;
+      for (let step = 2; ok < end && bad > end; step *= 2) {
+        const to = Math.min(end, at + step);
+        if (this.straightWalkable(path[at]!, path[to]!)) ok = to;
+        else bad = to;
       }
+      while (bad - ok > 1) {
+        const mid = (ok + bad) >> 1;
+        if (this.straightWalkable(path[at]!, path[mid]!)) ok = mid;
+        else bad = mid;
+      }
+      out.push(path[ok]!);
+      at = ok;
     }
-    out.push(path[path.length - 1]!);
     return out;
   }
 

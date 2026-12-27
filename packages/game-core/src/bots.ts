@@ -1,4 +1,4 @@
-import { clamp, dampAngle, pitchTo, rng, vdist, vdist2d, wrapAngle, yawTo, type Vec3 } from './math.js';
+import { clamp, pitchTo, rng, vdist, vdist2d, wrapAngle, yawTo, type Vec3 } from './math.js';
 import { ladderPush, Stance } from './movement.js';
 import { LinkType } from './nav.js';
 import type { Match, PlayerState } from './match.js';
@@ -40,11 +40,42 @@ export const DIFFICULTIES: Record<DifficultyId, Difficulty> = {
 
 export const DIFFICULTY_IDS: DifficultyId[] = ['recruit', 'regular', 'veteran', 'elite', 'specialist'];
 
+/**
+ * People differ at the same skill: what one does, not how well one shoots. `near`: how much closer than usual somebody likes to fight,
+ * `round`: how readily they go round alone.
+ */
+export const NATURES = {
+  steady: { aggression: 1, cover: 1, teamwork: 1, strafe: 1, near: 1, round: 1 },
+  bold: { aggression: 1.3, cover: 0.65, teamwork: 0.8, strafe: 1.2, near: 0.7, round: 0.6 },
+  careful: { aggression: 0.7, cover: 1.35, teamwork: 1, strafe: 0.8, near: 1.25, round: 0.7 },
+  sly: { aggression: 1, cover: 1, teamwork: 0.7, strafe: 1, near: 0.85, round: 2 },
+  loyal: { aggression: 0.95, cover: 1.1, teamwork: 1.4, strafe: 0.9, near: 1, round: 0.5 },
+} as const;
+export type NatureId = keyof typeof NATURES;
+
 interface Memory {
   pos: Vec3;
   t: number;
   visible: boolean;
 }
+
+/** A place to fight from: out of the enemy's sight at `hide`, in it a step further on (or by standing up). */
+interface Post {
+  hide: Vec3;
+  peek: Vec3;
+  /** hidden only while crouching: standing up is the look over it */
+  low: boolean;
+  /** what it hides from */
+  from: Vec3;
+  until: number;
+  out: boolean;
+  /** when it was last changed between hiding and looking out */
+  since: number;
+  looks: number;
+}
+
+/** What a team does about an enemy it knows of: one keeps them where they are, the others come from the sides. */
+type Part = 'push' | 'hold' | 'left' | 'right';
 
 type State = 'roam' | 'engage' | 'search' | 'retreat';
 
@@ -66,8 +97,15 @@ export function botName(i: number, seed: number, taken?: ReadonlySet<string>): s
   return `${BOT_NAMES[((i * 11 + seed) % n + n) % n]!} ${i}`;
 }
 
+/** Ways planned in the step a match is in: a search is the dearest thing a bot does, and ten of them in one step are a stutter. */
+const planned = new WeakMap<Match, { t: number; n: number }>();
+const PLANS = 2;
+/** The arm as a spring: how hard it pulls for a given aim speed, and how much of the swing is damped (under 1 it runs a little past). */
+const AIM_PULL = 1.9, AIM_DAMP = 0.82;
+
 export class BotBrain {
   readonly d: Difficulty;
+  readonly nature: NatureId;
   private rnd: () => number;
   state: State = 'roam';
   target: string | null = null;
@@ -78,6 +116,8 @@ export class BotBrain {
   goal: Vec3 | null = null;
   private repathAt = 0;
   private rerouteAt = 0;
+  /** where it wants to go as soon as it is its turn to plan */
+  private wish: { goal: Vec3; via?: Vec3 } | null = null;
   private nextPerceive = 0;
   private lastNoiseT = 0;
   private aimYaw = 0;
@@ -101,10 +141,24 @@ export class BotBrain {
   private nextNade = 0;
   private nextGear = 0;
   private lookAround = 0;
+  private post: Post | null = null;
+  private nextPost = 0;
+  private hurtAt = -10;
+  private part: Part = 'push';
+  private partFor: string | null = null;
+  private partUntil = 0;
+  /** speed of the target as the eyes have taken it in so far: whoever turns on their heel is lost for a moment */
+  private seenVel = { x: 0, z: 0 };
+  private yawVel = 0;
+  private pitchVel = 0;
+  private headAt = 0;
+  private onlyHead = false;
 
   constructor(readonly id: string, diff: DifficultyId, seed: number) {
-    this.d = DIFFICULTIES[diff];
     this.rnd = rng(seed);
+    this.nature = (Object.keys(NATURES) as NatureId[])[Math.floor(this.rnd() * 5)]!;
+    const d = DIFFICULTIES[diff], n = NATURES[this.nature], part = (v: number) => Math.min(1, v);
+    this.d = { ...d, aggression: part(d.aggression * n.aggression), cover: part(d.cover * n.cover), teamwork: part(d.teamwork * n.teamwork), strafe: part(d.strafe * n.strafe) };
   }
 
   onSpawn(m: Match, p: PlayerState): void {
@@ -116,6 +170,11 @@ export class BotBrain {
     this.aimYaw = p.yaw;
     this.aimPitch = 0;
     this.repathAt = m.time;
+    this.wish = null;
+    this.post = null;
+    this.part = 'push';
+    this.partFor = null;
+    this.yawVel = this.pitchVel = 0;
     this.nade = null;
     this.nextNade = m.time + 4 + this.rnd() * 8;
     this.nextGear = m.time + 1;
@@ -126,6 +185,9 @@ export class BotBrain {
     const err = 4 * (1 - this.d.cover * 0.5);
     this.memory.set(attacker.id, { pos: { x: attacker.move.pos.x + (this.rnd() - 0.5) * err, y: attacker.move.pos.y, z: attacker.move.pos.z + (this.rnd() - 0.5) * err }, t: m.time, visible: false });
     if (!this.target || this.state !== 'engage') this.lookAround = m.time + 1.2;
+    this.hurtAt = m.time;
+    // shot at from where this place hides nothing
+    if (this.post && !this.post.out && vdist(this.post.from, attacker.move.pos) > 6) this.post = null;
     void p;
   }
 
@@ -141,6 +203,7 @@ export class BotBrain {
     inp.heal = false;
     inp.equip = false;
     inp.take = false;
+    if (this.wish) this.setGoal(m, p, this.wish.goal, this.wish.via);
     const eye = m.eyePos(p);
     // blinded by a flash: sees nothing new and forgets who stood where in view
     const blind = m.time < p.gear.flashUntil - 0.25;
@@ -175,7 +238,12 @@ export class BotBrain {
       if (newest && this.d.aggression > 0.3) {
         this.state = 'search';
         this.target = newestId;
-        if (!this.goal || vdist(this.goal, newest.pos) > 3) this.setGoal(m, p, newest.pos);
+        this.takePart(m, p, newestId!, newest.pos);
+        // (from cover one goes where the cover is: two minds about the way would plan it anew at every step)
+        if (!this.post && (!this.goal || (vdist(this.goal, newest.pos) > 3 && m.time > this.rerouteAt))) {
+          this.rerouteAt = m.time + 0.5;
+          this.setGoal(m, p, newest.pos, this.wayRound(m, p, newest.pos));
+        }
       } else {
         this.state = 'roam';
         this.target = null;
@@ -201,7 +269,13 @@ export class BotBrain {
       const dist = vdist(tgt.move.pos, p.move.pos);
       const tp = targetPoints(tgt.move.pos, tgt.move.height, tgt.move.stance === Stance.Prone ? tgt.yaw : null);
       const base = this.aimHead ? tp.head : tp.chest;
-      const aimPt = { x: base.x + tgt.move.vel.x * 0.05, y: base.y, z: base.z + tgt.move.vel.z * 0.05 };
+      // the eyes follow at the speed they have seen so far, so a sudden turn is overshot and then made good
+      const v = tgt.move.vel, lag = this.d.reaction * 0.45, k = 1 - Math.exp(-dt / (this.d.reaction * 0.7));
+      this.seenVel.x += (v.x - this.seenVel.x) * k;
+      this.seenVel.z += (v.z - this.seenVel.z) * k;
+      // (and lead by most of what the arm trails behind: the better the shot, the more of it)
+      const lead = 0.03 + ((2 * AIM_DAMP) / (this.d.aimSpeed * AIM_PULL)) * (0.35 + this.d.aimSpeed * 0.07);
+      const aimPt = { x: base.x + this.seenVel.x * lead + (this.seenVel.x - v.x) * lag, y: base.y, z: base.z + this.seenVel.z * lead + (this.seenVel.z - v.z) * lag };
       desiredYaw = yawTo(eye, aimPt);
       desiredPitch = pitchTo(eye, aimPt);
       // errors decay while tracking
@@ -210,7 +284,7 @@ export class BotBrain {
       this.errPitch *= decay;
       // moving targets are harder
       const lateral = Math.abs(tgt.move.vel.x * Math.cos(desiredYaw) - tgt.move.vel.z * Math.sin(desiredYaw));
-      this.errYaw += (this.rnd() - 0.5) * lateral * 0.004 * (1.6 - this.d.aimSpeed / 7.2);
+      this.errYaw += (this.rnd() - 0.5) * lateral * 0.0025 * (1.6 - this.d.aimSpeed / 7.2);
       // and so it is for somebody who is out of breath, shot at or cold: the same hands as a player's
       const s = strainOf(p.body), shaky = (s.hand - 1) * 0.0045 + s.tremor * 2;
       this.errYaw += (this.rnd() - 0.5) * shaky;
@@ -218,7 +292,8 @@ export class BotBrain {
       const reacted = m.time - this.acquiredAt > this.d.reaction;
       // preferred range by weapon class
       const cls = w.def.class;
-      const [prefMin, prefMax] = cls === 'SHOTGUN' ? [0, 8] : cls === 'SMG' ? [4, 16] : cls === 'SNIPER' ? [25, 80] : cls === 'DMR' ? [15, 55] : cls === 'PISTOL' ? [3, 15] : [8, 30];
+      const like = NATURES[this.nature].near, [lo, hi] = cls === 'SHOTGUN' ? [0, 8] : cls === 'SMG' ? [4, 16] : cls === 'SNIPER' ? [25, 80] : cls === 'DMR' ? [15, 55] : cls === 'PISTOL' ? [3, 15] : [8, 30];
+      const prefMin = lo! * like, prefMax = hi! * like;
       // strafing
       if (m.time > this.strafeUntil) {
         this.strafe = this.rnd() < 0.5 ? -1 : 1;
@@ -230,7 +305,9 @@ export class BotBrain {
       let mf = 0;
       if (dist > prefMax) mf = 1;
       else if (dist < prefMin) mf = -0.7;
-      const ms = this.rnd() < this.d.strafe ? this.strafe * this.d.strafe : 0;
+      // a mate in the way: out from behind them
+      const blocked = this.mateInLine(m, p, eye, dist);
+      const ms = blocked ? this.strafe : this.rnd() < this.d.strafe ? this.strafe * this.d.strafe : 0;
       if (dist > prefMax + 6) {
         // close the distance via nav
         if (!this.goal || vdist(this.goal, tgt.move.pos) > 6 || m.time > this.repathAt) this.setGoal(m, p, tgt.move.pos);
@@ -243,7 +320,7 @@ export class BotBrain {
       // firing
       const angErr = Math.abs(wrapAngle(this.aimYaw - desiredYaw)) + Math.abs(this.aimPitch - desiredPitch);
       const tol = Math.max(0.02, Math.atan2(0.45, dist)) * this.d.tolerance;
-      if (reacted && angErr < tol && dist < w.def.range) {
+      if (reacted && angErr < tol && dist < w.def.range && !blocked) {
         if (w.def.fireMode === 'auto') {
           if (m.time >= this.burstPauseUntil) {
             if (this.burstLeft <= 0) this.burstLeft = this.d.burstMin + Math.floor(this.rnd() * (this.d.burstMax - this.d.burstMin + 1));
@@ -263,7 +340,7 @@ export class BotBrain {
       // recoil compensation: bots pull down a bit while firing
       if (inp.fire) this.aimPitch += w.def.recoil.vertical * 0.15 * (1 - this.d.aimSpeed / 10);
     } else if (this.state === 'retreat') {
-      if (!this.goal || m.time > this.repathAt) {
+      if (!this.post && (!this.goal || m.time > this.repathAt)) {
         const cover = this.findCover(m, p);
         if (cover) this.setGoal(m, p, cover);
       }
@@ -277,7 +354,7 @@ export class BotBrain {
     } else {
       // roam / search
       if (!this.goal || m.time > this.repathAt || (this.path.length && this.pathIdx >= this.path.length)) {
-        if (this.state === 'roam') this.setGoal(m, p, this.pickRoamGoal(m, p));
+        if (this.state === 'roam' && !this.post) this.setGoal(m, p, this.pickRoamGoal(m, p));
       }
       moveDir = this.followPath(m, p);
       inp.sprint = this.state === 'roam' && !!moveDir;
@@ -297,6 +374,33 @@ export class BotBrain {
         inp.sprint = false;
       }
       desiredPitch = clamp(desiredPitch, -0.6, 0.6);
+    }
+
+    // ---------------- cover: whoever is hit, empty or hurt gets out of sight, sees to it and looks out again
+    const held = this.fightFromCover(m, p, eye, dt);
+    if (held) {
+      moveDir = held.dir;
+      inp.sprint = held.run && !(tMem?.visible && inp.fire);
+      inp.crouch = held.crouch;
+      if (held.look && !tMem?.visible) {
+        desiredYaw = yawTo(eye, held.look);
+        desiredPitch = clamp(pitchTo(eye, held.look), -0.6, 0.6);
+        inp.ads = this.post!.out && w.def.class !== 'SHOTGUN';
+      }
+      if (held.run && moveDir && !tMem?.visible) desiredYaw = Math.atan2(moveDir.x, moveDir.z);
+    } else if (this.state === 'search' && this.part === 'hold' && tMem && !tMem.visible && !w.reloading) {
+      // keeps the enemy where they were seen while the others go round
+      const d = vdist(tMem.pos, p.move.pos), at = { x: tMem.pos.x, y: tMem.pos.y + 1.25, z: tMem.pos.z };
+      if (d > 7 && d < 45 && m.los(eye, { x: eye.x + (at.x - eye.x) * 0.8, y: eye.y + (at.y - eye.y) * 0.8, z: eye.z + (at.z - eye.z) * 0.8 })) {
+        moveDir = null;
+        inp.sprint = false;
+        inp.crouch = this.d.cover > 0.5;
+        inp.ads = w.def.class !== 'SHOTGUN';
+        desiredYaw = yawTo(eye, at);
+        desiredPitch = pitchTo(eye, at);
+        const on = Math.abs(wrapAngle(this.aimYaw - desiredYaw)) < 0.04, age = m.time - tMem.t;
+        if (on && w.def.fireMode === 'auto' && w.mag > w.def.magSize * 0.45 && age > 0.3 && age < 3 && Math.sin(m.time * 5 + this.d.reaction * 40) > 0.35 && !this.mateInLine(m, p, eye, d)) inp.fire = true;
+      }
     }
 
     // a grenade at the feet: get away from it
@@ -332,8 +436,13 @@ export class BotBrain {
 
     // ---------------- aim smoothing
     const speed = n ? 9 : this.state === 'engage' ? this.d.aimSpeed : 4.5;
-    this.aimYaw = dampAngle(this.aimYaw, desiredYaw + (this.state === 'engage' && !n ? this.errYaw : 0), speed, dt);
-    this.aimPitch = this.aimPitch + (desiredPitch + (this.state === 'engage' && !n ? this.errPitch : 0) - this.aimPitch) * (1 - Math.exp(-speed * dt));
+    const err = this.state === 'engage' && !n, om = speed * AIM_PULL, zeta = AIM_DAMP;
+    this.yawVel += (wrapAngle(desiredYaw + (err ? this.errYaw : 0) - this.aimYaw) * om * om - 2 * zeta * om * this.yawVel) * dt;
+    this.pitchVel += ((desiredPitch + (err ? this.errPitch : 0) - this.aimPitch) * om * om - 2 * zeta * om * this.pitchVel) * dt;
+    this.yawVel = clamp(this.yawVel, -11, 11);
+    this.pitchVel = clamp(this.pitchVel, -7, 7);
+    this.aimYaw = wrapAngle(this.aimYaw + this.yawVel * dt);
+    this.aimPitch += this.pitchVel * dt;
     inp.yaw = this.aimYaw;
     inp.pitch = clamp(this.aimPitch, -1.3, 1.3);
 
@@ -395,7 +504,7 @@ export class BotBrain {
         const { head, chest } = targetPoints(o.move.pos, o.move.height, o.move.stance === Stance.Prone ? o.yaw : null);
         const chestSeen = m.sight(eye, chest);
         visible = chestSeen || m.sight(eye, head);
-        if (visible) this.aimHead = !chestSeen || this.rnd() < this.d.headshot;
+        if (visible && (o.id === this.target || !this.target)) this.onlyHead = !chestSeen;
       }
       if (visible) {
         const wasVisible = mem?.visible;
@@ -426,10 +535,18 @@ export class BotBrain {
         this.acquiredAt = m.time - (this.state === 'search' ? this.d.reaction * 0.4 : 0);
         const dist = vdist(best.move.pos, p.move.pos);
         const e = this.d.aimError * (0.6 + Math.min(1.2, dist / 40)) * (p.move.onGround ? 1 : 1.5);
+        this.seenVel.x = this.seenVel.z = 0;
+        this.headAt = 0;
         this.errYaw = (this.rnd() - 0.5) * 2 * e;
         this.errPitch = (this.rnd() - 0.5) * 1.2 * e;
       }
     }
+    // one goes for the head or for the chest, and stays with it for a while
+    if (m.time >= this.headAt) {
+      this.headAt = m.time + 0.8 + this.rnd() * 1.2;
+      this.aimHead = this.rnd() < this.d.headshot;
+    }
+    if (this.onlyHead) this.aimHead = true;
     // hearing
     for (const n of m.noises) {
       if (n.t <= this.lastNoiseT || n.id === p.id) continue;
@@ -534,6 +651,17 @@ export class BotBrain {
       }
       if (best) return best;
     }
+    // with a mate: whoever works together goes together, a few steps apart
+    if (m.mode.teams && this.rnd() < this.d.teamwork * 0.7) {
+      let with_: BotBrain | null = null, near = 45;
+      for (const [bid, b] of m.bots) {
+        const mate = m.players.get(bid);
+        if (bid === p.id || !mate?.alive || mate.team !== p.team || !b.goal || bid > p.id) continue;
+        const d = vdist(mate.move.pos, p.move.pos);
+        if (d < near) { near = d; with_ = b; }
+      }
+      if (with_?.goal) return { x: with_.goal.x + (this.rnd() - 0.5) * 7, y: with_.goal.y, z: with_.goal.z + (this.rnd() - 0.5) * 7 };
+    }
     // hunt the most recent memory if aggressive
     const hs = m.map.hotspots;
     const large = !!m.map.terrain;
@@ -555,7 +683,151 @@ export class BotBrain {
     return hs[0] ?? p.move.pos;
   }
 
-  private setGoal(m: Match, p: PlayerState, goal: Vec3): void {
+  /** Somebody of one's own team stands in the way of the bullet. */
+  private mateInLine(m: Match, p: PlayerState, eye: Vec3, dist: number): boolean {
+    if (!m.mode.teams) return false;
+    const fx = Math.sin(this.aimYaw), fz = Math.cos(this.aimYaw);
+    for (const o of m.players.values()) {
+      if (!o.alive || o.id === p.id || o.team !== p.team) continue;
+      const dx = o.move.pos.x - eye.x, dz = o.move.pos.z - eye.z, along = dx * fx + dz * fz;
+      if (along < 0.4 || along > dist || Math.abs(dx * fz - dz * fx) > 0.45) continue;
+      const y = eye.y - Math.tan(this.aimPitch) * along;
+      if (y > o.move.pos.y - 0.1 && y < o.move.pos.y + o.move.height + 0.1) return true;
+    }
+    return false;
+  }
+
+  /** Who does what about an enemy several know of. Everybody comes to the same answer, so nobody has to be told. */
+  private takePart(m: Match, p: PlayerState, enemy: string, at: Vec3): void {
+    if (this.partFor === enemy && m.time < this.partUntil) return;
+    this.partFor = enemy;
+    this.partUntil = m.time + 7;
+    this.part = 'push';
+    if (this.d.teamwork <= 0.25) return;
+    const us: { id: string; d: number }[] = [{ id: p.id, d: vdist(p.move.pos, at) }];
+    if (m.mode.teams) for (const [bid, b] of m.bots) {
+      const mate = m.players.get(bid);
+      if (bid === p.id || !mate?.alive || mate.team !== p.team || b.target !== enemy || vdist(mate.move.pos, at) > 45) continue;
+      us.push({ id: bid, d: vdist(mate.move.pos, at) });
+    }
+    if (us.length < 2) {
+      if (this.rnd() < this.d.teamwork * 0.45 * NATURES[this.nature].round) this.part = this.rnd() < 0.5 ? 'left' : 'right';
+      return;
+    }
+    us.sort((a, b) => a.d - b.d || (a.id < b.id ? -1 : 1));
+    this.part = (['hold', 'left', 'right', 'push'] as const)[us.findIndex((u) => u.id === p.id) % 4]!;
+  }
+
+  /** A point beside the enemy to go through on the way there, or none. */
+  private wayRound(m: Match, p: PlayerState, at: Vec3): Vec3 | undefined {
+    if (this.part !== 'left' && this.part !== 'right') return undefined;
+    const dx = at.x - p.move.pos.x, dz = at.z - p.move.pos.z, d = Math.hypot(dx, dz);
+    if (d < 9 || d > 60 || !m.navReady) return undefined;
+    const s = this.part === 'left' ? -1 : 1, out = clamp(d * 0.6, 8, 18);
+    for (const f of [1, 0.7]) {
+      const via = { x: at.x - (dx / d) * 2 + (dz / d) * s * out * f, y: at.y, z: at.z - (dz / d) * 2 - (dx / d) * s * out * f };
+      const n = m.nav.nearest(via, 4);
+      if (n >= 0 && vdist2d(m.nav.pos(n), via) < 5) return m.nav.pos(n);
+    }
+    return undefined;
+  }
+
+  /** Whether and how to use cover right now: where to go, whether to duck, where to look. Null: fight on in the open. */
+  private fightFromCover(m: Match, p: PlayerState, eye: Vec3, dt: number): { dir: Vec3 | null; run: boolean; crouch: boolean; look: Vec3 | null } | null {
+    void dt;
+    if (this.d.cover < 0.25 || p.move.ladder || p.move.zip || p.move.mantle || !m.navReady) return null;
+    const mem = this.target ? this.memory.get(this.target) : undefined, foe = this.target ? m.players.get(this.target) : undefined;
+    const w = p.weapons[p.current]!;
+    if (!mem || !foe?.alive || m.time - mem.t > 9) {
+      this.post = null;
+      return null;
+    }
+    const dist = vdist(mem.pos, p.move.pos), hurt = m.time - this.hurtAt < 0.9, busy = w.reloading || w.mag === 0 || !!p.gear.use || !!p.gear.ready;
+    const weak = p.hp < 45;
+    let c = this.post;
+    if (c && (m.time > c.until || vdist(c.from, mem.pos) > 7 || (dist < 4.5 && mem.visible))) c = this.post = null;
+    if (!c) {
+      const reason = busy || weak ? 1 : hurt ? 0.75 : 0.12;
+      if (m.time < this.nextPost || dist < 5 || m.time - mem.t > 4) return null;
+      this.nextPost = m.time + 0.5 + this.rnd() * 0.4;
+      if (this.rnd() > this.d.cover * reason) return null;
+      c = this.post = this.findPost(m, p, mem.pos, weak || busy ? 9 : 6.5);
+      if (!c) return null;
+    }
+    const ready = !busy && w.mag > w.def.magSize * 0.35 && p.hp > (p.gear.use || this.canMend(p) ? 62 : 25);
+    const spot = c.out ? c.peek : c.hide, dx = spot.x - p.move.pos.x, dz = spot.z - p.move.pos.z, off = Math.hypot(dx, dz);
+    const at = off < 0.35, stay = m.time - c.since;
+    if (at || stay > 2.5) {
+      if (!c.out) {
+        if (!ready && !w.reloading && w.mag < w.def.magSize * 0.6 && w.reserve > 0) p.input.reload = true;
+        if (at && ready && stay > 0.45 + (1 - this.d.aggression) * 1.6) {
+          c.out = true;
+          c.since = m.time;
+          c.looks++;
+        }
+      } else if (busy || (hurt && stay > 0.5) || stay > (mem.visible ? 2.4 : 1.3)) {
+        c.out = false;
+        c.since = m.time;
+        // nobody there any more, or they know this corner by now
+        if (c.looks >= (mem.visible ? 4 : 2)) {
+          this.post = null;
+          this.nextPost = m.time + 3;
+          return null;
+        }
+      }
+    }
+    const duck = c.low && !c.out && off < 1.6, look = { x: mem.pos.x, y: mem.pos.y + 1.3, z: mem.pos.z };
+    if (at) return { dir: null, run: false, crouch: duck, look };
+    // the last steps straight there, everything else by the way that is known to be clear
+    if (off < 2.2 && m.nav.clearLine(p.move.pos, spot)) {
+      const l = Math.max(off, 0.6);
+      return { dir: { x: dx / l, y: 0, z: dz / l }, run: false, crouch: duck, look };
+    }
+    if (!this.goal || vdist(this.goal, spot) > 0.5) this.setGoal(m, p, spot);
+    const dir = this.followPath(m, p);
+    if (!dir) {
+      this.post = null;
+      return null;
+    }
+    return { dir, run: !mem.visible || busy || weak, crouch: false, look };
+  }
+
+  private canMend(p: PlayerState): boolean {
+    return MED_IDS.some((id) => p.gear.count[id] > 0);
+  }
+
+  /** The best place close by that an enemy at `foe` cannot see and one can look out of. */
+  private findPost(m: Match, p: PlayerState, foe: Vec3, reach: number): Post | null {
+    const nav = m.nav, from = { x: foe.x, y: foe.y + 1.55, z: foe.z };
+    const sees = (x: number, y: number, z: number) => m.los(from, { x, y, z });
+    let best: Post | null = null, bestCost = Infinity;
+    for (let i = 0; i < 12; i++) {
+      const n = nav.randomNear(p.move.pos, reach, this.rnd);
+      if (n < 0) continue;
+      const c = nav.pos(n), d = vdist(c, p.move.pos), df = vdist(c, foe);
+      if (df < 5 || Math.abs(c.y - p.move.pos.y) > 1.5) continue;
+      const cost = d + (df > 35 ? (df - 35) * 0.3 : 0);
+      if (cost >= bestCost || sees(c.x, c.y + 0.95, c.z)) continue;
+      const low = sees(c.x, c.y + 1.62, c.z);
+      let peek: Vec3 | null = low ? c : null;
+      if (!low) {
+        const rx = (foe.z - c.z) / df, rz = -(foe.x - c.x) / df;
+        for (const s of [0.9, -0.9, 1.5, -1.5]) {
+          const q = { x: c.x + rx * s, y: c.y, z: c.z + rz * s };
+          if (sees(q.x, q.y + 1.45, q.z) && nav.clearLine(c, q)) {
+            peek = q;
+            break;
+          }
+        }
+      }
+      if (!peek) continue;
+      bestCost = cost;
+      best = { hide: c, peek, low, from: { ...foe }, until: m.time + 14, out: false, since: m.time, looks: 0 };
+    }
+    return best;
+  }
+
+  private setGoal(m: Match, p: PlayerState, goal: Vec3, via?: Vec3): void {
     if (!m.navReady) {
       this.goal = { ...goal };
       this.path = [];
@@ -563,12 +835,32 @@ export class BotBrain {
       this.repathAt = m.time + 0.3 + this.rnd() * 0.3;
       return;
     }
+    let turn = planned.get(m);
+    if (!turn) planned.set(m, (turn = { t: m.time, n: 0 }));
+    if (turn.t !== m.time) Object.assign(turn, { t: m.time, n: 0 });
+    if (turn.n >= PLANS) {
+      // next step; until then on along the way there is
+      this.wish = { goal: { ...goal }, via };
+      this.goal = { ...goal };
+      this.repathAt = Math.max(this.repathAt, m.time + 0.5);
+      return;
+    }
+    turn.n += via ? 2 : 1;
+    this.wish = null;
     const nav = m.nav;
     const s = nav.nearest(p.move.pos);
     const g = nav.nearest(goal, 4);
     this.goal = { ...goal };
     this.repathAt = m.time + 4 + this.rnd() * 3;
-    const raw = nav.findPath(s, g);
+    let raw = nav.findPath(s, g);
+    if (via && raw) {
+      const v = nav.nearest(via, 2), there = nav.findPath(s, v), on = there && nav.findPath(v, g);
+      // (round the enemy, not round the map)
+      if (there && on && there.length + on.length < raw.length * 2.4 + 12) {
+        raw = [...there, ...on.slice(1)];
+        this.repathAt += 5;
+      }
+    }
     if (!raw) {
       this.path = [];
       this.pathIdx = 0;
@@ -644,7 +936,8 @@ export class BotBrain {
     return best;
   }
 
-  get stanceHint(): Stance {
-    return Stance.Stand;
+  /** What it is about right now (measurements and tests). */
+  get doing(): 'hide' | 'peek' | Part | State {
+    return this.post ? (this.post.out ? 'peek' : 'hide') : this.state === 'search' ? this.part : this.state;
   }
 }
