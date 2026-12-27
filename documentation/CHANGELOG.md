@@ -2,6 +2,14 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.19.0 — The others, and what one hits (in work)
+
+- **Others move like people.** Their steps keep pace with the ground in every direction, their feet point where the body goes, and hands work before
+  the chest. Climbing, ladder, zipline, sprint, plate, bandage and grenades look the same online, in the same moment.
+- **They are heard when it is seen**: steps, hands on edges, cloth and gear sound where they are.
+- **Online, what is under the sights is what gets hit.** Before, a line with a little jitter let almost every shot at somebody running go astray.
+- **Metal and concrete stop more than wood**, and a sniper or marksman round goes on through one body.
+
 ## 0.18.0 — One's own body, steady on the phone (2026-12-26)
 
 - **Climbing with one's hands.** Whoever goes up a wall sees both hands take the edge, the body follow and the weapon come back up. Over something low

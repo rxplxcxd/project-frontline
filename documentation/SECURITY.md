@@ -16,7 +16,7 @@
 | Malformed messages | `sanitizeInput` clamps and type-checks every field; unknown/garbage dropped | ✅ tested |
 | Fire-rate / ammo hacks | fire timing, magazines, reloads simulated on the server | ✅ |
 | Hit fabrication | hits traced on the server; client never reports hits | ✅ |
-| Lag-switch abuse of lag compensation | rewind capped at 250 ms; RTT from server-observed pings (median) | ✅ |
+| Lag-switch abuse of lag compensation | the moment a client says it was showing is never taken as the future, never behind one it had already shown at a shot, and the rewind is capped at 400 ms (`MAX_REWIND`) | ✅ |
 | Wallhacks (ESP) | per-client snapshots: only self, teammates, players within 10 m, in line of sight (with peek margin and velocity lead) or audibly firing; positional events filtered the same way (`relevance.ts`) | ✅ tested (unit + `test:mp`: 40 of 55 snapshots withheld players) — radar-style info from loud gunfire remains by design |
 | Aimbots | none (server-side statistical detection planned) | ⚠ open |
 | Name injection (XSS) | `sanitizeName` strips to letters/digits/` ._-`, 16 chars; UI builds DOM via text nodes | ✅ tested |

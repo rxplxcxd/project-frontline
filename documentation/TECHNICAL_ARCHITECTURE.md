@@ -40,7 +40,7 @@ content/               asset license database
 - Where a shot goes: the client sends the point under its sights with the trigger (`PlayerInput.at`), the simulation shoots from the eye to
   that point if it lies within 37° of the view, spread is added afterwards. [WEAPON_HANDLING.md](WEAPON_HANDLING.md).
 - Lag compensation: each player keeps a short position history; a shot from a human is traced
-  against targets rewound by that shooter's `rewind` time (server-capped at 250 ms).
+  against targets rewound by that shooter's `rewind` time (the moment the shooter's picture showed, sent with the trigger; server-capped at 400 ms).
 - `BotBrain`: perception (FOV cone + LOS raycast + hearing radius + teammate callouts),
   states roam/engage/search/retreat, aim model (reaction delay, error that decays while
   tracking, headshot bias), burst discipline, strafing, cover, objective play. Bots produce
@@ -157,7 +157,7 @@ client                                   server (Colyseus room 'frontline', filt
                                           input credit budget (refill 1/tick, cap 10)
   ◀───────────────────────────── 'snap' @ 20 Hz {t, acks, players (quantised), events}
   ◀───────────────────────────── 'roster' @ 1 Hz + on join/leave {names, teams, scores}
-  'ping' t ─────────────────────────────▶ 'pong' t;  'rtt' ms (median of 5) → rewind
+  'ping' t ─────────────────────────────▶ 'pong' t;  'rtt' ms (median of 5) → shown ping
   'loadout' ────────────────────────────▶ validated against weapon/attachment tables
 ```
 - Inputs are quantised (`encodeInput`) and the client predicts with the *decoded* input, so

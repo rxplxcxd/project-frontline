@@ -28,8 +28,11 @@ VX-9 0.35, P9 0.3, M-12 0.2.
 ## 3. Damage model
 - Linear falloff from `max` at `rangeStart` to `min` at `rangeEnd`, constant beyond.
 - Hit zones: head sphere (× headMult), torso box (×1), leg box (× legMult 0.8–0.9), scaled to stance height.
-- Wall penetration: each surface costs penetration by material (thin metal < wood < concrete);
-  a kill through a surface awards *Through and Through*, two kills with one round *Collateral*.
+- Penetration: a bullet goes through one thin surface. Metal takes 1.4 times as much out of it as wood and may be that much thinner, sand 1.6 times,
+  concrete 1.8 times; the M-12 goes through nothing. A kill behind it awards *Through and Through*.
+- A round of the SR-3 or LR-50 goes on through **one body** with 65 % of what it had; two kills with one round are a *Collateral*.
+- Every weapon is fired against this table in a real match (`tests/unit/weapon-numbers.test.ts`): damage by distance and zone, shots and time to
+  kill, rate, magazine, attachments.
 - Fall damage: none (arcade movement pillar). Going overboard kills ("overboard" in the feed).
 
 ## 4. Accuracy & recoil
@@ -76,8 +79,10 @@ its colour can be chosen (red, green, amber, cyan). The LR-50 fills the picture 
 ## 6. Hit registration & fairness
 - The server is authoritative. Shots are traced from the shooter's **eye**, never from the
   third-person camera.
-- Lag compensation rewinds targets by min(250 ms, RTT/2 + interpolation delay + half a
-  snapshot) per shooter; RTT is the median of the last five pings.
+- **What is under the sights is what gets hit.** With the trigger pulled the client sends the moment of the match its picture shows; the server holds
+  the shot (and the blow in melee) against where everybody was then, at most 400 ms back, never in the future, never behind what was already shown.
+  Measured on two clients and the real room up to 200 ms ± 40 ms: over 90 % of the shots at a running, weaving, jumping or ducking head hit
+  (`tests/unit/hits-online.test.ts`).
 - Spawn protection (1.6 s) blocks damage *to* a fresh spawn and ends the moment they fire.
 - The client predicts its own shots (muzzle flash, tracer, ammo, sound) for zero-latency feel,
   but damage, hit markers on others, kills and XP come only from server events.

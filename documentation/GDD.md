@@ -20,7 +20,7 @@ credits, medals, "next goal") → play again (one click, focused) or tweak loado
 ## 3. Combat ✅ (see WEAPON_AND_COMBAT_BIBLE.md)
 Hitscan with per-weapon spread, first-shot accuracy, recoil patterns + recovery, damage
 falloff, head/leg multipliers, wall penetration by material, lag-compensated hit detection
-(server rewinds ≤ 250 ms). Feedback: hit marker, kill marker, directional damage, chromatic
+(server rewinds ≤ 400 ms). Feedback: hit marker, kill marker, directional damage, chromatic
 flash, kill feed, medal popups, killer health on death screen.
 
 ## 4. Perspective ✅

@@ -77,8 +77,6 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   solid is the same for all).
 - 🟡 Delay up to 200 ms and jitter up to 80 ms are tested without a network (`tests/unit/online.test.ts`: reloads, shots, rounds left). Lost
   connections and a match under such conditions in a browser are not (V28).
-- 🟡 The rounds a client counts in its own weapon are never compared with the server's. No difference was found in 28 combinations of
-  weapon, delay, jitter and frame rate; a safety net is missing (K9).
 
 ## Content & features
 - 🟠 Two arena maps (Blackwater, Dead Freight). Meridian Island is playable offline with bots, but
