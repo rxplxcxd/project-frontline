@@ -105,6 +105,33 @@ try {
       }, INDEX);
       check(`every clip starts where the index says (${rate} Hz)`, cut.bad.length === 0, `decoder delay ${cut.skew} ms, slowest start ${cut.latest} ms ${cut.bad.slice(0, 4).join('; ')}`);
     }
+    const guns = await page.waitForFunction(() => document.documentElement.dataset.gunSounds, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => 'timeout');
+    check(`sounds of the weapons decoded at ${rate} Hz`, Number(guns) > 100, `${guns} clips`);
+    if (Number(guns) > 0) {
+      // each clip a buffer of its own: it begins at once, is loud enough, and is what plays for that weapon
+      const cut = await page.evaluate(() => {
+        const A = window.__frontline.audio, bad = [], loud = {};
+        let n = 0, latest = 0;
+        for (const [k, list] of A.buffers) {
+          if (!/_(kv7|vx9|m12|lr50|sr3|p9)$/.test(k)) continue;
+          for (const b of list) {
+            const x = b.getChannelData(0);
+            let top = 0, sum = 0;
+            for (let i = 0; i < x.length; i++) (top = Math.max(top, Math.abs(x[i])), (sum += x[i] * x[i]));
+            const on = x.findIndex((v) => Math.abs(v) > top * 0.1) / b.sampleRate;
+            n++;
+            latest = Math.max(latest, on);
+            (loud[k] ??= []).push(Math.sqrt(sum / b.sampleRate));
+            if (top < 0.05 || on > 0.03) bad.push(`${k} peak ${top.toFixed(2)} starts ${Math.round(on * 1000)} ms`);
+          }
+        }
+        // the shots of one weapon are of one loudness
+        const even = Object.entries(loud).filter(([k]) => /^(shot|far|sup)_/.test(k)).map(([k, l]) => [k, 20 * Math.log10(Math.max(...l) / Math.min(...l))]).sort((a, b) => b[1] - a[1]);
+        return { n, latest: Math.round(latest * 1000), bad, even: even[0], own: ['shot', 'far', 'sup', 'draw', 'dry'].every((k) => A.of(k, 'kv7') === `${k}_kv7`) };
+      });
+      check(`every weapon's own sounds begin at once and are what is played (${rate} Hz)`, cut.bad.length === 0 && cut.own, `${cut.n} clips, slowest start ${cut.latest} ms ${cut.bad.slice(0, 4).join('; ')}`);
+      check(`the shots of one weapon are equally loud (${rate} Hz)`, cut.even[1] < 6, `most apart: ${cut.even[0]}, ${cut.even[1].toFixed(1)} dB`);
+    }
     if (rate === 48000) {
       // a real match: a wall is shot at, a grenade goes off
       await page.evaluate(() => void window.__frontline.startMatch({ mode: 'tdm', difficulty: 'recruit', bots: 1, mixed: false, map: 'dead_freight' }));

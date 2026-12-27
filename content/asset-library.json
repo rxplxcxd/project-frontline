@@ -11596,6 +11596,45 @@
    ]
   },
   {
+   "id": "oga:2-gun-reloads",
+   "source": "oga",
+   "title": "2 Gun Reloads",
+   "author": "StarNinjas",
+   "url": "https://opengameart.org/content/2-gun-reloads",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 35543,
+   "downloads": [
+    {
+     "name": "gun_reload_-_starninjas.zip",
+     "bytes": 35543,
+     "sha256": "b370f6fde0792fd72b7651aa80dd831f419f82b59c824691dc6f8e0ef72bbacd"
+    }
+   ],
+   "counts": {
+    ".ogg": 2
+   },
+   "unpackedBytes": 38232,
+   "files": [
+    {
+     "path": "unpacked/gun_reload_-_starninjas/gun_reload.1.ogg",
+     "bytes": 16152,
+     "sha256": "3cea05268ae56be30937d325fb246eeaebe9a22ce792e6561486122cc2acb496"
+    },
+    {
+     "path": "unpacked/gun_reload_-_starninjas/gun_reload.2.ogg",
+     "bytes": 22080,
+     "sha256": "3f880581d0d7100173a0a693b572d85f0ef42be8a8c1a1af4f6979aa46f65df7"
+    }
+   ],
+   "models": null,
+   "submitter": "starninjas",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:20-rustles-dry-leaves",
    "source": "oga",
    "title": "20 Rustles of dry leaves",
@@ -12326,6 +12365,246 @@
    "usedIn": [
     "public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:42-snow-and-gravel-footsteps",
+   "source": "oga",
+   "title": "42 Snow and Gravel Footsteps",
+   "author": "Corsica_S",
+   "url": "https://opengameart.org/content/42-snow-and-gravel-footsteps",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 4041779,
+   "downloads": [
+    {
+     "name": "corsica_s-walking_in_snow.7z",
+     "bytes": 4041779,
+     "sha256": "206306b51f8eeedf82043d6628174ec8ff9b16230dffb5192a5c74688e62abd4"
+    }
+   ],
+   "counts": {
+    ".flac": 42,
+    ".txt": 1
+   },
+   "unpackedBytes": 4031975,
+   "files": [
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_01.flac",
+     "bytes": 76096,
+     "sha256": "d635d9bed8a5d69d4b95638bae51914717e69eece5982550a52c14cf23a10b00"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_02.flac",
+     "bytes": 108901,
+     "sha256": "799c07881c8a49f618401b66403938966c73b2374a19f41dfe6117e89589e7ea"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_03.flac",
+     "bytes": 103146,
+     "sha256": "74a6d589884caa34f44390a90522852d8503ba9b6a9750294f1e2de025cb32e6"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_04.flac",
+     "bytes": 108268,
+     "sha256": "8473c7f83251a263065936ab6c0a06d93a188d60af41bdd2dcc116742ddf1c54"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_05.flac",
+     "bytes": 101893,
+     "sha256": "5848213c9f5c27827b2f502d2d9e5ffdbdcacb069a56a9c92b80d4ec50b92440"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_06.flac",
+     "bytes": 106300,
+     "sha256": "8eca849ddb6a5d084cf530fd0abb4e3706f9bb626a05e7cfc40bed2a3109e64f"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_07.flac",
+     "bytes": 110287,
+     "sha256": "eece1d322315ed8eca24b5d5c19d48106d513b006f3c39a1b3bbe8f3a6b8e32b"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_08.flac",
+     "bytes": 99592,
+     "sha256": "a82edcea0c9149d9b309a710841fd2fa13410e37d73195ef487a608565bcf3cd"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_09.flac",
+     "bytes": 98950,
+     "sha256": "6b79064b83f4f3ca150ea43d9c78e9d47f82a5285fe2afa1d087c5c3d70ce9da"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_10.flac",
+     "bytes": 106924,
+     "sha256": "70c3a1c596dd565deba9659d2d37aa631929b334977775b580d8aba70a47f40f"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_11.flac",
+     "bytes": 101823,
+     "sha256": "157b045c20bdbb926e53c6c8d5459a99a0f0a2f842c488c4414b8defb2f3f5be"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_12.flac",
+     "bytes": 89559,
+     "sha256": "db1b95e25b00a25e6d6f557798c6adb4521481e2fe5e63d5d69d336e1107c5a4"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_13.flac",
+     "bytes": 116329,
+     "sha256": "c56a4c63d54add25e3eb73f347311178bc973825004394339d5efc7fd9c37e2a"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_14.flac",
+     "bytes": 108452,
+     "sha256": "c156b1b3cefff07df57086acf113824f79978720f070fb32a9edee2a46fb2af6"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_15.flac",
+     "bytes": 95018,
+     "sha256": "a06638d1b6b43aaca84df918c27ec490d60bb8faf3f773671a87f77c33d1229f"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_16.flac",
+     "bytes": 94223,
+     "sha256": "7f936cfa8b597e3e07f8cba571fd727c82e5332f7a6cc2f459c58cec1f7d6d40"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_17.flac",
+     "bytes": 113616,
+     "sha256": "09ba95c17bd87395d75d973ed7be5800a5af4c03536580453902b7a65bc22124"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_18.flac",
+     "bytes": 72716,
+     "sha256": "8d6f4a3c80034c994a7dc060e76ba8a175a6fd9ed2bed671d5c7181cb26b2bcf"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_01.flac",
+     "bytes": 68886,
+     "sha256": "5cafa1340f3c981c6c624c15f925373d0bb9c44a2e1c806ac1d7dc31cdb8cdfe"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_02.flac",
+     "bytes": 92657,
+     "sha256": "a801a7bd981281625d92c41ac1b88f4760bf7d287f21348208a91fb8c2726f47"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_03.flac",
+     "bytes": 101566,
+     "sha256": "17b53cd24dc83ef457206e6dfa03d51be6197cd7b5fd33f6dbdf49fdf76ded48"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_04.flac",
+     "bytes": 95382,
+     "sha256": "b10c0da38f85a76bf04246fac369b651dee07be4dac0ea97ffc49b040da954ff"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_05.flac",
+     "bytes": 98620,
+     "sha256": "93632520360c42e125cab0994de4c5b0e4a9ec6bbe6f8ce3a528f00ca0d6329e"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_06.flac",
+     "bytes": 106301,
+     "sha256": "77d64aada72f0965547ea8744ad4dd82c66abfe27f263ac32275b93a1e95619e"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_07.flac",
+     "bytes": 96768,
+     "sha256": "373672ae4e496c3f4fcb8e01a799a84531959678bd81886d9e9f045fd4a7edc0"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_08.flac",
+     "bytes": 85985,
+     "sha256": "e16cad153e6db877f0a04b1bd25fc6bbb38b5f3e454fab157da4387694c376a0"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_09.flac",
+     "bytes": 91921,
+     "sha256": "7d68e74ba91b9933d29ec419b69f15f3a22986da4b525bdec48e5117805fbb7f"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_10.flac",
+     "bytes": 103599,
+     "sha256": "ccb65d5241043253d136d0db064aa91fd67200284dcfb9f5318399d634aa0e98"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_11.flac",
+     "bytes": 94306,
+     "sha256": "506a1b675bea894da27c4d7702ab738f4ff93585b557c6d9d42c6fb1845feea0"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_12.flac",
+     "bytes": 91932,
+     "sha256": "1399d38fe2f2675e4a69310a10e1f6952ca73b18c21253179d4b81c72e81b37f"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_13.flac",
+     "bytes": 91583,
+     "sha256": "10e1ba999e2b4b46db2a2c07d7e919165991d30ff4fd82e91736f0f85b11dd45"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_14.flac",
+     "bytes": 86308,
+     "sha256": "86465e61b20d9e9d2bd765e7e96340de765f7afc7b99f650db147fe9cea1a706"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_15.flac",
+     "bytes": 78882,
+     "sha256": "89e4614011a0b8e34effd5a69fdd6cb003bec42d8800479a889198efd02a668c"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_16.flac",
+     "bytes": 105561,
+     "sha256": "1b338d1337eefc46490dc767d0d50a126951cb97dbe0d411a1af03173a564b9c"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_17.flac",
+     "bytes": 86581,
+     "sha256": "e01818f40021d698190ab8aaae86ddc7bfd12f286f614b2792ce5f6cc81dcd58"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_18.flac",
+     "bytes": 108752,
+     "sha256": "a3156f6fd3aedac17d91cab26474cf50c88dc0125d6ca24c5c70afccca7bf7d8"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_19.flac",
+     "bytes": 90552,
+     "sha256": "d40abea337e224ebdfbe7cbe7888e91b074cbd2c520538e2a0905e58217be6ba"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_20.flac",
+     "bytes": 83537,
+     "sha256": "ac025aa447b8fda6381bdc257d3dbbf01b73fe36e55c5d451d4af202dc0c014c"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_21.flac",
+     "bytes": 107015,
+     "sha256": "05801190ed1a08d79d49025fadd2d3b129fff9af6567d7a1cfa0a06987c9b0c0"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_22.flac",
+     "bytes": 102429,
+     "sha256": "18e78365d1df72c566cfa81f13100b87c3066b8130139b98523671474d442abb"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_23.flac",
+     "bytes": 82691,
+     "sha256": "78ab0cc5b69cf1f09f5b15e8958718829f5aada7b407a610c72a7cd052b40d17"
+    },
+    {
+     "path": "unpacked/corsica_s-walking_in_snow/Corsica_S-Walking_in_Snow/Corsica_S-Walking_on_snow_covered_gravel_and_ice_24.flac",
+     "bytes": 67601,
+     "sha256": "638281d3019537cee22290dfc3fbd7f56c93787adcf6d4a4660676b45ff3b4bf"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "downloaded"
   },
   {
    "id": "oga:5-break-crunch-impacts",
@@ -13084,6 +13363,107 @@
    ]
   },
   {
+   "id": "oga:amb-morning-sounds-perfect-loop",
+   "source": "oga",
+   "title": "AMB Morning Sounds (Perfect Loop)",
+   "author": "Kresiek The Furry",
+   "url": "https://opengameart.org/content/amb-morning-sounds-perfect-loop",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 51792140,
+   "downloads": [
+    {
+     "name": "amb_morning.wav",
+     "bytes": 48562992,
+     "sha256": "87b2142e10b3c09cead2caf2f70c9ba7b6bbc5a2f14143f54500f6a44452753b"
+    },
+    {
+     "name": "amb_morning_0.ogg",
+     "bytes": 3229148,
+     "sha256": "f49f9470038fcbd75742ca88a9914de0e7fe515340cfddaf3a7614e42678b4a7"
+    }
+   ],
+   "counts": {
+    ".wav": 1,
+    ".ogg": 1
+   },
+   "unpackedBytes": 51792140,
+   "files": [
+    {
+     "path": "amb_morning.wav",
+     "bytes": 48562992,
+     "sha256": "87b2142e10b3c09cead2caf2f70c9ba7b6bbc5a2f14143f54500f6a44452753b"
+    },
+    {
+     "path": "amb_morning_0.ogg",
+     "bytes": 3229148,
+     "sha256": "f49f9470038fcbd75742ca88a9914de0e7fe515340cfddaf3a7614e42678b4a7"
+    }
+   ],
+   "models": null,
+   "submitter": "kresiek-the-furry",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:amb-outside-1",
+   "source": "oga",
+   "title": "AMB Outside 1",
+   "author": "Kresiek The Furry",
+   "url": "https://opengameart.org/content/amb-outside-1",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 5965595,
+   "downloads": [
+    {
+     "name": "amb_outdoor1_loop.wav",
+     "bytes": 5268832,
+     "sha256": "c0a4b0e5b981bd15c3463b75a4fd2067a70a54a917ff9f7a9de6dd984af95883"
+    },
+    {
+     "name": "amb_outdoor1_loop.ogg",
+     "bytes": 289001,
+     "sha256": "5af2486b996457462cebb0f50beeb7014a9ca973b00605171c05b11671124fc6"
+    },
+    {
+     "name": "amb_outdoor1_loop_0.mp3",
+     "bytes": 407762,
+     "sha256": "c3ddd0d3afa9e20605673d8639ef79536f1b96a68da8714aa9f0a146cc010d2a"
+    }
+   ],
+   "counts": {
+    ".ogg": 1,
+    ".wav": 1,
+    ".mp3": 1
+   },
+   "unpackedBytes": 5965595,
+   "files": [
+    {
+     "path": "amb_outdoor1_loop.ogg",
+     "bytes": 289001,
+     "sha256": "5af2486b996457462cebb0f50beeb7014a9ca973b00605171c05b11671124fc6"
+    },
+    {
+     "path": "amb_outdoor1_loop.wav",
+     "bytes": 5268832,
+     "sha256": "c0a4b0e5b981bd15c3463b75a4fd2067a70a54a917ff9f7a9de6dd984af95883"
+    },
+    {
+     "path": "amb_outdoor1_loop_0.mp3",
+     "bytes": 407762,
+     "sha256": "c3ddd0d3afa9e20605673d8639ef79536f1b96a68da8714aa9f0a146cc010d2a"
+    }
+   ],
+   "models": null,
+   "submitter": "kresiek-the-furry",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:breaking-rock",
    "source": "oga",
    "title": "Breaking Rock",
@@ -13284,6 +13664,40 @@
    "usedIn": [
     "public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:crickets-ambient-noise-loopable",
+   "source": "oga",
+   "title": "Crickets Ambient Noise - loopable",
+   "author": "Wolfgang_",
+   "url": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 184393,
+   "downloads": [
+    {
+     "name": "crickets_1.mp3",
+     "bytes": 184393,
+     "sha256": "5b5bd1f744087888c5623543c3ff80be9c2ce106093993e7c8a8492b0280b2c0"
+    }
+   ],
+   "counts": {
+    ".mp3": 1
+   },
+   "unpackedBytes": 184393,
+   "files": [
+    {
+     "path": "crickets_1.mp3",
+     "bytes": 184393,
+     "sha256": "5b5bd1f744087888c5623543c3ff80be9c2ce106093993e7c8a8492b0280b2c0"
+    }
+   ],
+   "models": null,
+   "submitter": "wolfgang",
+   "status": "downloaded"
   },
   {
    "id": "oga:different-steps-on-wood-stone-leaves-gravel-and-mud",
@@ -13690,6 +14104,156 @@
    ]
   },
   {
+   "id": "oga:fantozzis-footsteps-grasssand-stone",
+   "source": "oga",
+   "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "author": "Fantozzi",
+   "url": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 476363,
+   "downloads": [
+    {
+     "name": "Fantozzi-footsteps.7z",
+     "bytes": 476363,
+     "sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd"
+    }
+   ],
+   "counts": {
+    ".flac": 12,
+    ".ogg": 12
+   },
+   "unpackedBytes": 517635,
+   "files": [
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-SandL1.flac",
+     "bytes": 40317,
+     "sha256": "93a2630579a82507e3c6ceab9b012f71a50cf8922f4beadb14057dcc0636b099"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-SandL2.flac",
+     "bytes": 30870,
+     "sha256": "9bb57478cc96e1410cae27d926aa8d77d5f2d368d9776822f63cf0b37c6d2faf"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-SandL3.flac",
+     "bytes": 29250,
+     "sha256": "042820e65cc947d8bb8adf18524ffff7cdf5fc310f9412cbf8bdf7a139984c21"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-SandR1.flac",
+     "bytes": 36934,
+     "sha256": "3514d12f3369297233e915814364ed02902003d4103b010371c2ac15c2aa48fe"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-SandR2.flac",
+     "bytes": 30328,
+     "sha256": "0356f659313887f01a9f21fd5bedf57a77073d0d74d57b5621279ee453a80f3c"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-SandR3.flac",
+     "bytes": 32496,
+     "sha256": "7535306b6ff3b9e071256f12789eb53fb90769a913ff7e00b271298727e0f521"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-StoneL1.flac",
+     "bytes": 37045,
+     "sha256": "7cfa4a2f500ae2bd19a961022296611d837c34ca2e556fe68deb692388f49971"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-StoneL2.flac",
+     "bytes": 33441,
+     "sha256": "dcbd6be44af4b3206daa36c5398035ca527bb057c51ce00482b9ca6356be2468"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-StoneL3.flac",
+     "bytes": 34318,
+     "sha256": "37a25f4254cf8f2e56d271912b0569f3bb15c57bf3fde9de492466eb23853b0d"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-StoneR1.flac",
+     "bytes": 36412,
+     "sha256": "7073bddd2e3ba432e15a83844180c0ebc52835c2c6bab0fa902ee5952499c729"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-StoneR2.flac",
+     "bytes": 34323,
+     "sha256": "d66330b4a32e93b0dfdcb8c53667654de8702a0fa48b2d06c48d94dc66b3e1cc"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-StoneR3.flac",
+     "bytes": 35929,
+     "sha256": "b98f2c4b932242739ce8687206f7eb3313ce30afd4af7b7e148507c5cbd26787"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandL1.ogg",
+     "bytes": 10440,
+     "sha256": "fe6ec00cbe8790be0f37540cb8db8d245ca062337b121003685b6a96700cd0ae"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandL2.ogg",
+     "bytes": 8922,
+     "sha256": "68ba66063efa32b3a83979194582b1420f808cd217ccb5839c382d0e08522e18"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandL3.ogg",
+     "bytes": 8246,
+     "sha256": "0a526053424687c18735bca107b7234e48aceeb6bf12eec1f182d89aaf792b71"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandR1.ogg",
+     "bytes": 9796,
+     "sha256": "439ffe4d6fdf38194caf87e103897354756d69607bd4e48cef923e1ade68ee70"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandR2.ogg",
+     "bytes": 8716,
+     "sha256": "5eec48117da8fa433963ba06a93f67705f0bbd86ac3f473ab7b3bd120bf55fce"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandR3.ogg",
+     "bytes": 8635,
+     "sha256": "7498c4e50282acc4e7e0442a9f2e551fae685898f8261152dbc627f04901ddbe"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneL1.ogg",
+     "bytes": 8889,
+     "sha256": "2d85768f04a85b6068f3548b33d6e0b0424c5e62b0941042d593affd3a9555d4"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneL2.ogg",
+     "bytes": 8516,
+     "sha256": "1cdd36f02590d2b968b1dd311334e71db8514d7c276e62ad474d01c26b37d4de"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneL3.ogg",
+     "bytes": 8207,
+     "sha256": "6e008bba3c24c6adc20151126768eba8c9259ec9f40b7c0b8399d60a9ca67812"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneR1.ogg",
+     "bytes": 8855,
+     "sha256": "d6949efd0255d50efe4853cc077b18e3ee96b155707ccf4199fd530aaac82d58"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneR2.ogg",
+     "bytes": 8346,
+     "sha256": "075c27afbf29b7771cb01a7bf51530b835e82c56698ca5551318fa0c6b7adb9f"
+    },
+    {
+     "path": "unpacked/Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneR3.ogg",
+     "bytes": 8404,
+     "sha256": "73bbdfc3d9e891bc1afbab7050de3bd59adf13cf5145ff3fb2f1fa7b251d6d82"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:fireplace-sound-loop",
    "source": "oga",
    "title": "Fireplace Sound loop",
@@ -13728,6 +14292,90 @@
    ]
   },
   {
+   "id": "oga:footsteps-0",
+   "source": "oga",
+   "title": "Footsteps",
+   "author": "GboxMikeFozzy",
+   "url": "https://opengameart.org/content/footsteps-0",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 73077,
+   "downloads": [
+    {
+     "name": "01-footstep_0.ogg",
+     "bytes": 9715,
+     "sha256": "33c9bef5e8aeb1069455699a34a0c5e1ef1787fd3f61594b0859d7e6bb9f9dec"
+    },
+    {
+     "name": "02-footstep.ogg",
+     "bytes": 10531,
+     "sha256": "f05396c807eb8eaecffb2a1ead611ec971c5a7914d1d081c91d7796e852692a2"
+    },
+    {
+     "name": "03-footstep.ogg",
+     "bytes": 14136,
+     "sha256": "9817cc93897ed1de5da87675b26be4196bfda3daa6f1de9dc4398a68d250cdb9"
+    },
+    {
+     "name": "04-footstep.ogg",
+     "bytes": 13771,
+     "sha256": "b373ff981e44d6f7ba2291225a4803078771029615ed81606136fdb9599906d5"
+    },
+    {
+     "name": "05-footstep.ogg",
+     "bytes": 13595,
+     "sha256": "f1b4893dd3cebe23438567a0dcaf047848a52b594e7eb03e5c212d99e83d2298"
+    },
+    {
+     "name": "06-footstep.ogg",
+     "bytes": 11329,
+     "sha256": "39147cc1b98abb4b5378ad07b15d50d18f2aa0f0fd2f5514f078c1e574d14773"
+    }
+   ],
+   "counts": {
+    ".ogg": 6
+   },
+   "unpackedBytes": 73077,
+   "files": [
+    {
+     "path": "01-footstep_0.ogg",
+     "bytes": 9715,
+     "sha256": "33c9bef5e8aeb1069455699a34a0c5e1ef1787fd3f61594b0859d7e6bb9f9dec"
+    },
+    {
+     "path": "02-footstep.ogg",
+     "bytes": 10531,
+     "sha256": "f05396c807eb8eaecffb2a1ead611ec971c5a7914d1d081c91d7796e852692a2"
+    },
+    {
+     "path": "03-footstep.ogg",
+     "bytes": 14136,
+     "sha256": "9817cc93897ed1de5da87675b26be4196bfda3daa6f1de9dc4398a68d250cdb9"
+    },
+    {
+     "path": "04-footstep.ogg",
+     "bytes": 13771,
+     "sha256": "b373ff981e44d6f7ba2291225a4803078771029615ed81606136fdb9599906d5"
+    },
+    {
+     "path": "05-footstep.ogg",
+     "bytes": 13595,
+     "sha256": "f1b4893dd3cebe23438567a0dcaf047848a52b594e7eb03e5c212d99e83d2298"
+    },
+    {
+     "path": "06-footstep.ogg",
+     "bytes": 11329,
+     "sha256": "39147cc1b98abb4b5378ad07b15d50d18f2aa0f0fd2f5514f078c1e574d14773"
+    }
+   ],
+   "models": null,
+   "submitter": "gboxmikefozzy",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:glass-break",
    "source": "oga",
    "title": "Glass Break",
@@ -13764,6 +14412,128 @@
    "usedIn": [
     "public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:gun-reload-lock-or-click-sound",
+   "source": "oga",
+   "title": "Gun reload, lock or click sound",
+   "author": "pauliuw",
+   "url": "https://opengameart.org/content/gun-reload-lock-or-click-sound",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 17664,
+   "downloads": [
+    {
+     "name": "gun_reload_lock_or_click_sound.mp3",
+     "bytes": 17664,
+     "sha256": "007d6e142eebff2d4fea0d80370a9c42e5c1dbcacfa3fdbbcee28d6d2c8c06d9"
+    }
+   ],
+   "counts": {
+    ".mp3": 1
+   },
+   "unpackedBytes": 17664,
+   "files": [
+    {
+     "path": "gun_reload_lock_or_click_sound.mp3",
+     "bytes": 17664,
+     "sha256": "007d6e142eebff2d4fea0d80370a9c42e5c1dbcacfa3fdbbcee28d6d2c8c06d9"
+    }
+   ],
+   "models": null,
+   "submitter": "pauliuw",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:gun-reload-sounds",
+   "source": "oga",
+   "title": "Gun reload sounds",
+   "author": "SpringySpringo",
+   "url": "https://opengameart.org/content/gun-reload-sounds",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 636676,
+   "downloads": [
+    {
+     "name": "gunreload1.wav",
+     "bytes": 278572,
+     "sha256": "685cac6a184e3cc3ec09a25b6ddb1d6feffd86d469778f339aa423d384035c50"
+    },
+    {
+     "name": "assaultriflereload1_0.wav",
+     "bytes": 274476,
+     "sha256": "efb2d724d634eabe6ba8d3065686abca848bb7497d4d43a5e4aed5e5ea23016f"
+    },
+    {
+     "name": "shotguncock_0.wav",
+     "bytes": 83628,
+     "sha256": "33e007321ba83301c861aef573f2c40b70bc62f8f24c0164877e6dd123e24371"
+    }
+   ],
+   "counts": {
+    ".wav": 3
+   },
+   "unpackedBytes": 636676,
+   "files": [
+    {
+     "path": "assaultriflereload1_0.wav",
+     "bytes": 274476,
+     "sha256": "efb2d724d634eabe6ba8d3065686abca848bb7497d4d43a5e4aed5e5ea23016f"
+    },
+    {
+     "path": "gunreload1.wav",
+     "bytes": 278572,
+     "sha256": "685cac6a184e3cc3ec09a25b6ddb1d6feffd86d469778f339aa423d384035c50"
+    },
+    {
+     "path": "shotguncock_0.wav",
+     "bytes": 83628,
+     "sha256": "33e007321ba83301c861aef573f2c40b70bc62f8f24c0164877e6dd123e24371"
+    }
+   ],
+   "models": null,
+   "submitter": "springyspringo",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:handgun-reload-sound-effect",
+   "source": "oga",
+   "title": "Handgun Reload Sound Effect",
+   "author": "zer0_sol",
+   "url": "https://opengameart.org/content/handgun-reload-sound-effect",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 280620,
+   "downloads": [
+    {
+     "name": "reload.wav",
+     "bytes": 280620,
+     "sha256": "091399145b174ac3b2e0df245b4712a13ce85df072e37256b0fc32658718be53"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 280620,
+   "files": [
+    {
+     "path": "reload.wav",
+     "bytes": 280620,
+     "sha256": "091399145b174ac3b2e0df245b4712a13ce85df072e37256b0fc32658718be53"
+    }
+   ],
+   "models": null,
+   "submitter": "zer0sol",
+   "status": "downloaded"
   },
   {
    "id": "oga:impact",
@@ -14068,6 +14838,160 @@
    ]
   },
   {
+   "id": "oga:metal-footsteps-on-concrete",
+   "source": "oga",
+   "title": "Metal footsteps on concrete",
+   "author": "Thimras",
+   "url": "https://opengameart.org/content/metal-footsteps-on-concrete",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 672381,
+   "downloads": [
+    {
+     "name": "metal_steps_48k24b.7z",
+     "bytes": 672381,
+     "sha256": "3df6f81f669dd2f5bf83b8dab46cd0942bd86e7d33cc4409f1ba8470a9df488d"
+    }
+   ],
+   "counts": {
+    ".wav": 25
+   },
+   "unpackedBytes": 972694,
+   "files": [
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_01.wav",
+     "bytes": 37552,
+     "sha256": "5ff917bbdcb6277aac9639e1692d91002b08c607dfd59973a4f9562294e91336"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_02.wav",
+     "bytes": 29290,
+     "sha256": "cbab43c70af458eb2278fe870d9351bf9fa9d250cfcfd439d430beacaccfb8b8"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_03.wav",
+     "bytes": 23950,
+     "sha256": "b3acc922de124e47e9af039b01af4152c5950d9845b120deabaddab767629114"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_04.wav",
+     "bytes": 39940,
+     "sha256": "2c073ad3c562aeed7d16b604200a2a91b8bcc4eadaf294e9c3e219e0e7a5eb8c"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_05.wav",
+     "bytes": 39058,
+     "sha256": "735a560e69f50a2f995d3393176d6bccb066f03d90f639899a9fcabc8d7f13c5"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_06.wav",
+     "bytes": 41410,
+     "sha256": "7ba8e86f10be3b90c249c81f4320d4fa7de77750fee111942ae34f62e3416192"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_07.wav",
+     "bytes": 41254,
+     "sha256": "9f283f49b55d0c648916bd8e216538215facf95937e87e66a50016c9cfdc8293"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_08.wav",
+     "bytes": 34636,
+     "sha256": "8f1c942a25a4c52e116175a022edfc1884871445edd2e302698b92b63da22a63"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_09.wav",
+     "bytes": 49168,
+     "sha256": "447b630da90ccebf9baaeaec287c4652c13a757c6fcf795fb45498801cd2cf32"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_10.wav",
+     "bytes": 42364,
+     "sha256": "7f5cc3e916008cce969b133a806b331797e45699e195a1a32a00d5f3750d78c9"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_11.wav",
+     "bytes": 44182,
+     "sha256": "cdd03d26b2d7be8f250f76e5ce619461db2109e4bde41509166a3ed494a9573f"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_12.wav",
+     "bytes": 38362,
+     "sha256": "cfbcec15123cee332bfa26670dfed1b88ef132d2130aacbf5d2b485db5505a37"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_13.wav",
+     "bytes": 29590,
+     "sha256": "e468e50a58a658a40049182918b511de1f57d143b8f1eeecb65c13bed493b06b"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_14.wav",
+     "bytes": 33826,
+     "sha256": "e7ddf8625bb73ebf02fa870262b8634a17c5c21c46a910e4c2d82b8977745623"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_15.wav",
+     "bytes": 34792,
+     "sha256": "13abc38fcb83647f26ef050a11cdc8d189b782c8431ae5afee31da2660ca2513"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_16.wav",
+     "bytes": 39064,
+     "sha256": "551a5a10aac3f14ad09495a9f3d16c3057903076074ebf972356b86c8ab882a7"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_17.wav",
+     "bytes": 29590,
+     "sha256": "f12ad2db0ee93c55c51c93e3805f1429b41734da68facc5862bba49923b71053"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_18.wav",
+     "bytes": 37528,
+     "sha256": "3c5df993e00182863b38cfb52746e8d682505fecea146e23ac55da7c0273561a"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_19.wav",
+     "bytes": 29950,
+     "sha256": "7d2a4102c34ca280b1022f0d181e86ec991929c47f6e3d98a0bbf553777e35b3"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_20.wav",
+     "bytes": 37492,
+     "sha256": "71964ddec92dda72f099e6ad7a191940fbe392e4e16104c24a3345bad36fa160"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_21.wav",
+     "bytes": 37078,
+     "sha256": "c1fd532da501c0cf36ab823ea0442f2b0c9f04461d9a16833b37c53c829f7d70"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_22.wav",
+     "bytes": 41560,
+     "sha256": "0aa40fab54621da8f05a0f4533efc39060f70c929e06262995452d22b1a01303"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_23.wav",
+     "bytes": 39868,
+     "sha256": "7e0699d45a914492f7d377b767e32234b50eac2137e0a852f410e3cbcb2f91d6"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_24.wav",
+     "bytes": 53686,
+     "sha256": "78d8490ba9b394461304d652cc9cdc6ce8490fd40c4042d719d99443b314615c"
+    },
+    {
+     "path": "unpacked/metal_steps_48k24b/metal_steps_25.wav",
+     "bytes": 67504,
+     "sha256": "9a7b60a96b3c7a718ca82daebf485577af0f5deaad09d15abdeb5e3c5c23acc4"
+    }
+   ],
+   "models": null,
+   "submitter": "thimras",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:metal-impact-sounds",
    "source": "oga",
    "title": "Metal Impact Sounds",
@@ -14294,6 +15218,99 @@
    "reason": "looked at as spectrograms, not needed so far"
   },
   {
+   "id": "oga:rain-gutter-loop",
+   "source": "oga",
+   "title": "Rain in the Gutter Loop",
+   "author": "Ogrebane",
+   "url": "https://opengameart.org/content/rain-gutter-loop",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 1482418,
+   "downloads": [
+    {
+     "name": "rain-gutter-loop_0.mp3",
+     "bytes": 1482418,
+     "sha256": "216f57eebace492b1d56226c13a728582735de7282c5cca43059cd3c960f083e"
+    }
+   ],
+   "counts": {
+    ".mp3": 1
+   },
+   "unpackedBytes": 1482418,
+   "files": [
+    {
+     "path": "rain-gutter-loop_0.mp3",
+     "bytes": 1482418,
+     "sha256": "216f57eebace492b1d56226c13a728582735de7282c5cca43059cd3c960f083e"
+    }
+   ],
+   "models": null,
+   "submitter": "ogrebane",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:shotgun-reload-sound-effects",
+   "source": "oga",
+   "title": "Shotgun Reload Sound effects",
+   "author": "zer0_sol",
+   "url": "https://opengameart.org/content/shotgun-reload-sound-effects",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 324193,
+   "downloads": [
+    {
+     "name": "shotgunsounds.zip",
+     "bytes": 324193,
+     "sha256": "31128a93eee729cadcd1cdeabca6b6b1f655578101109b59c0fb5dd4b96e6079"
+    }
+   ],
+   "counts": {
+    ".mp3": 6
+   },
+   "unpackedBytes": 330989,
+   "files": [
+    {
+     "path": "unpacked/shotgunsounds/ShotgunSounds/4 Shell Reload.mp3",
+     "bytes": 84329,
+     "sha256": "ac86ce820257475105a97125500f865623eb54f15a5a0aec688cf264b11ce3bc"
+    },
+    {
+     "path": "unpacked/shotgunsounds/ShotgunSounds/5 Shell Reload.mp3",
+     "bytes": 98422,
+     "sha256": "1d1d16370dda7011c834c70f0a25d1179d69571c873def09237d495923ba023a"
+    },
+    {
+     "path": "unpacked/shotgunsounds/ShotgunSounds/First Shell.mp3",
+     "bytes": 51412,
+     "sha256": "0e3a8da11bb98a92700b30b809e939bfd2002a629176269ce24b8a9291bdd095"
+    },
+    {
+     "path": "unpacked/shotgunsounds/ShotgunSounds/Rack.mp3",
+     "bytes": 17743,
+     "sha256": "c97f10056f123dce481e249457263329aa95237ecd7a77ee1fa96f8eaed0bf91"
+    },
+    {
+     "path": "unpacked/shotgunsounds/ShotgunSounds/Shell in Chamber.mp3",
+     "bytes": 27822,
+     "sha256": "ca91beab4d3f05ea536e420583a91df316711833c3d474338103d9b2ba3080a7"
+    },
+    {
+     "path": "unpacked/shotgunsounds/ShotgunSounds/Subsequent Shells.mp3",
+     "bytes": 51261,
+     "sha256": "47bae369718bfe74979dbc419ee11c561b53a66385c9b0281a0a3d588719ca1e"
+    }
+   ],
+   "models": null,
+   "submitter": "zer0sol",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:small-metal-clasp-open-close-switching",
    "source": "oga",
    "title": "small metal clasp (open, close, switching)",
@@ -14330,6 +15347,240 @@
    "usedIn": [
     "apps/game-client/public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:solo-seagull-sound-effects",
+   "source": "oga",
+   "title": "Solo Seagull Sound Effects",
+   "author": "Rango Mango",
+   "url": "https://opengameart.org/content/solo-seagull-sound-effects",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 5677712,
+   "downloads": [
+    {
+     "name": "Seagull_Ambient_1.wav",
+     "bytes": 686636,
+     "sha256": "3e891a8cf944797b2f16e0c19b1167e7eea7a20c8c7693487dcfdcfa0eb5621c"
+    },
+    {
+     "name": "Seagull_Ambient_2.wav",
+     "bytes": 274476,
+     "sha256": "477246beafe31569b5937483b34b97043f4331a0639358fdcb3a55347d3d7a3a"
+    },
+    {
+     "name": "Seagull_Ambient_3.wav",
+     "bytes": 198764,
+     "sha256": "f9e5e283197945d3df148082a9c2110154bc5a1c7ff2b58c951134c182c61788"
+    },
+    {
+     "name": "Seagull_Ambient_4.wav",
+     "bytes": 181484,
+     "sha256": "14b6fcd3f05376a75bb4a01f1cf60ba10499e43e4d62eec59290409a92b93613"
+    },
+    {
+     "name": "Seagull_Ambient_5.wav",
+     "bytes": 256044,
+     "sha256": "3c8fed4e1f9c43f8a91a4db776fa34e3f7d7c51ea190a18243aeade4b0908cac"
+    },
+    {
+     "name": "Seagull_Ambient_6.wav",
+     "bytes": 190124,
+     "sha256": "a3accbd61bf8d5b2aca82ef5ca5f3d0b9af66258fa9f27d37f2b5d88b05f0dba"
+    },
+    {
+     "name": "Seagull_Ambient_7.wav",
+     "bytes": 155564,
+     "sha256": "4624277714b53ca8ec502389d5ff7a772c215429b4f51fda158b69667c1479b2"
+    },
+    {
+     "name": "Seagull_Big_Ambient_2.wav",
+     "bytes": 851084,
+     "sha256": "db96581c0c029daf2ec63e1c5d1092a22abe7b81a4d6b4a8f7f2a787856dceac"
+    },
+    {
+     "name": "Seagull_Big_Ambient.wav",
+     "bytes": 100396,
+     "sha256": "2b3530bd573010a40b32129a61a665e91bb6659f3e562e5e8c704219df515a31"
+    },
+    {
+     "name": "Seaguall_Hit_1.wav",
+     "bytes": 138796,
+     "sha256": "590fc6c3a67d63212131ba5b9dd57f25c6eb2c635b3a44cd87d712e81c1f89af"
+    },
+    {
+     "name": "Seagull_Hit_2.wav",
+     "bytes": 86444,
+     "sha256": "d9a79d0aa2422df345b40628b92870650b0123e8f92111df6b4ee5a8353541a4"
+    },
+    {
+     "name": "Seagull_Hit_3.wav",
+     "bytes": 88108,
+     "sha256": "536d107194fcaefb2c5280a16927e797bc8a4068cd42f0614f05c739ac436ea3"
+    },
+    {
+     "name": "Seagull_Hit_4.wav",
+     "bytes": 86444,
+     "sha256": "d31c5f39ea832167d2018ae034b27ee13111dd3c296f1ebfa91eb485d2263114"
+    },
+    {
+     "name": "Seagull_Hit_5.wav",
+     "bytes": 153644,
+     "sha256": "4e2ba026637d3d3f78220d060be40845f24e1f8acb25a947b37c3e810997c7f6"
+    },
+    {
+     "name": "Seagull_Big_Hit.wav",
+     "bytes": 774188,
+     "sha256": "82c58a5992950f0c1ac5043df5a79db639bb8a2021be6c22476848049ba5a2c3"
+    },
+    {
+     "name": "Seagull_Big_Hit_2.wav",
+     "bytes": 413740,
+     "sha256": "cc407b9d77a75f1723ed47943b905b336a0e2a50a1e234af91de8c38c68d7f3b"
+    },
+    {
+     "name": "Seagull_Death_1.wav",
+     "bytes": 198960,
+     "sha256": "5673c99b0cf6d82304fae932f716dfdd68a1add042be49260bdb866e85c34259"
+    },
+    {
+     "name": "Seagull_Death_2.wav",
+     "bytes": 308924,
+     "sha256": "032fd575357f414dfed9f2378784b18ff1b460d9a76bf2acba53d49158122b77"
+    },
+    {
+     "name": "Seagull_Death_3.wav",
+     "bytes": 99404,
+     "sha256": "a5504e1ba8f452b58dc6c60896d78af9bafcffdbb1c56b3362aee8ff0a44e57a"
+    },
+    {
+     "name": "Seagull_Death_4.wav",
+     "bytes": 280844,
+     "sha256": "2e70d9f407f3d7bb8f543a0c57e22edba82940b0df016e442d43d0574cd25ef1"
+    },
+    {
+     "name": "Seagull_Hit_5_0.wav",
+     "bytes": 153644,
+     "sha256": "4e2ba026637d3d3f78220d060be40845f24e1f8acb25a947b37c3e810997c7f6"
+    }
+   ],
+   "counts": {
+    ".wav": 21
+   },
+   "unpackedBytes": 5677712,
+   "files": [
+    {
+     "path": "Seaguall_Hit_1.wav",
+     "bytes": 138796,
+     "sha256": "590fc6c3a67d63212131ba5b9dd57f25c6eb2c635b3a44cd87d712e81c1f89af"
+    },
+    {
+     "path": "Seagull_Ambient_1.wav",
+     "bytes": 686636,
+     "sha256": "3e891a8cf944797b2f16e0c19b1167e7eea7a20c8c7693487dcfdcfa0eb5621c"
+    },
+    {
+     "path": "Seagull_Ambient_2.wav",
+     "bytes": 274476,
+     "sha256": "477246beafe31569b5937483b34b97043f4331a0639358fdcb3a55347d3d7a3a"
+    },
+    {
+     "path": "Seagull_Ambient_3.wav",
+     "bytes": 198764,
+     "sha256": "f9e5e283197945d3df148082a9c2110154bc5a1c7ff2b58c951134c182c61788"
+    },
+    {
+     "path": "Seagull_Ambient_4.wav",
+     "bytes": 181484,
+     "sha256": "14b6fcd3f05376a75bb4a01f1cf60ba10499e43e4d62eec59290409a92b93613"
+    },
+    {
+     "path": "Seagull_Ambient_5.wav",
+     "bytes": 256044,
+     "sha256": "3c8fed4e1f9c43f8a91a4db776fa34e3f7d7c51ea190a18243aeade4b0908cac"
+    },
+    {
+     "path": "Seagull_Ambient_6.wav",
+     "bytes": 190124,
+     "sha256": "a3accbd61bf8d5b2aca82ef5ca5f3d0b9af66258fa9f27d37f2b5d88b05f0dba"
+    },
+    {
+     "path": "Seagull_Ambient_7.wav",
+     "bytes": 155564,
+     "sha256": "4624277714b53ca8ec502389d5ff7a772c215429b4f51fda158b69667c1479b2"
+    },
+    {
+     "path": "Seagull_Big_Ambient.wav",
+     "bytes": 100396,
+     "sha256": "2b3530bd573010a40b32129a61a665e91bb6659f3e562e5e8c704219df515a31"
+    },
+    {
+     "path": "Seagull_Big_Ambient_2.wav",
+     "bytes": 851084,
+     "sha256": "db96581c0c029daf2ec63e1c5d1092a22abe7b81a4d6b4a8f7f2a787856dceac"
+    },
+    {
+     "path": "Seagull_Big_Hit.wav",
+     "bytes": 774188,
+     "sha256": "82c58a5992950f0c1ac5043df5a79db639bb8a2021be6c22476848049ba5a2c3"
+    },
+    {
+     "path": "Seagull_Big_Hit_2.wav",
+     "bytes": 413740,
+     "sha256": "cc407b9d77a75f1723ed47943b905b336a0e2a50a1e234af91de8c38c68d7f3b"
+    },
+    {
+     "path": "Seagull_Death_1.wav",
+     "bytes": 198960,
+     "sha256": "5673c99b0cf6d82304fae932f716dfdd68a1add042be49260bdb866e85c34259"
+    },
+    {
+     "path": "Seagull_Death_2.wav",
+     "bytes": 308924,
+     "sha256": "032fd575357f414dfed9f2378784b18ff1b460d9a76bf2acba53d49158122b77"
+    },
+    {
+     "path": "Seagull_Death_3.wav",
+     "bytes": 99404,
+     "sha256": "a5504e1ba8f452b58dc6c60896d78af9bafcffdbb1c56b3362aee8ff0a44e57a"
+    },
+    {
+     "path": "Seagull_Death_4.wav",
+     "bytes": 280844,
+     "sha256": "2e70d9f407f3d7bb8f543a0c57e22edba82940b0df016e442d43d0574cd25ef1"
+    },
+    {
+     "path": "Seagull_Hit_2.wav",
+     "bytes": 86444,
+     "sha256": "d9a79d0aa2422df345b40628b92870650b0123e8f92111df6b4ee5a8353541a4"
+    },
+    {
+     "path": "Seagull_Hit_3.wav",
+     "bytes": 88108,
+     "sha256": "536d107194fcaefb2c5280a16927e797bc8a4068cd42f0614f05c739ac436ea3"
+    },
+    {
+     "path": "Seagull_Hit_4.wav",
+     "bytes": 86444,
+     "sha256": "d31c5f39ea832167d2018ae034b27ee13111dd3c296f1ebfa91eb485d2263114"
+    },
+    {
+     "path": "Seagull_Hit_5.wav",
+     "bytes": 153644,
+     "sha256": "4e2ba026637d3d3f78220d060be40845f24e1f8acb25a947b37c3e810997c7f6"
+    },
+    {
+     "path": "Seagull_Hit_5_0.wav",
+     "bytes": 153644,
+     "sha256": "4e2ba026637d3d3f78220d060be40845f24e1f8acb25a947b37c3e810997c7f6"
+    }
+   ],
+   "models": null,
+   "submitter": "rango-mango",
+   "status": "downloaded"
   },
   {
    "id": "oga:sound-effects-pack",
@@ -14390,6 +15641,40 @@
    ]
   },
   {
+   "id": "oga:storm-arwen-2022",
+   "source": "oga",
+   "title": "Storm Arwen 2022",
+   "author": "Tsorthan Grove",
+   "url": "https://opengameart.org/content/storm-arwen-2022",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 22791504,
+   "downloads": [
+    {
+     "name": "storm_arwen_2022.flac",
+     "bytes": 22791504,
+     "sha256": "ca24175b6ee7e180d64f393988d07c7d48e89714072cd1ffde6af768bbbab1df"
+    }
+   ],
+   "counts": {
+    ".flac": 1
+   },
+   "unpackedBytes": 22791504,
+   "files": [
+    {
+     "path": "storm_arwen_2022.flac",
+     "bytes": 22791504,
+     "sha256": "ca24175b6ee7e180d64f393988d07c7d48e89714072cd1ffde6af768bbbab1df"
+    }
+   ],
+   "models": null,
+   "submitter": "tsorthan-grove",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:tape-recorder-opening-and-closing-sound-effects",
    "source": "oga",
    "title": "Tape Recorder Opening and Closing Sound Effects",
@@ -14436,6 +15721,153 @@
    "usedIn": [
     "apps/game-client/public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:the-free-firearm-sound-library",
+   "source": "oga",
+   "title": "The Free Firearm Sound Library",
+   "author": "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "url": "https://opengameart.org/content/the-free-firearm-sound-library",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 193954738,
+   "downloads": [
+    {
+     "name": "Prepared_SFX_Library.7z",
+     "bytes": 193954738,
+     "sha256": "cc1ab5a99a0a365105c7c5dd783f4b0b1fe90938114d3ceec53856bfe005f7d6"
+    }
+   ],
+   "counts": {
+    "": 23,
+    ".wav": 56,
+    ".csv": 1,
+    ".ini": 1
+   },
+   "unpackedBytes": 344578562,
+   "files": [
+    {
+     "path": "unpacked/Prepared SFX Library/AK-47/C_28P.wav",
+     "bytes": 7188780,
+     "sha256": "e0934c1d79192d2216db62fdf6ab57bf9d5d585267af367a1cfb21f0972a537d"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/AK-47/C_31P.wav",
+     "bytes": 5059512,
+     "sha256": "5c3261c3bdd7657fd07c141f1f683bef06c2e03da475f43f3943f755360a4994"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/AR-15/D_24P.wav",
+     "bytes": 3739958,
+     "sha256": "4c6a54ca0583150bbb32b7f658bc64da9ad9ba42fd3aca769c6120b44af8d3f0"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/AR-15/D_32P.wav",
+     "bytes": 5889684,
+     "sha256": "acee9d2106b68fe5956225a19d7aedf943d97793817f9bda9d486a2b74b0a812"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Arisaka/E_18P.wav",
+     "bytes": 4846058,
+     "sha256": "ce83ec421593cf55e6b2598b31cdb414ab5003de4287110de7d3bbc629bc6ea1"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Bersa/F_41P.wav",
+     "bytes": 4824608,
+     "sha256": "2367edb76f3f6f78e76a5ae346ca930421795b16991e3211cf8da9ae9997c9e9"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/CD/H_21P.wav",
+     "bytes": 3473324,
+     "sha256": "29d1565cf449bc0e61e5d4b8090a1212faa3d1060df243bffb3ccc1d21cbc26a"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Carl Gustav M45/G_20P.wav",
+     "bytes": 5109268,
+     "sha256": "137630298417203c83f885402f1b5d10913c1b96ca0ad31fde50d30314bf3223"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Carl Gustav M45/G_31P.wav",
+     "bytes": 5294180,
+     "sha256": "5982c6c2fa44545b750ba6217ed57797a6a15c02f5c9943ac0e99e5f3ab2b158"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Model 12/K_17P.wav",
+     "bytes": 5910056,
+     "sha256": "df18e60e5742bc18373ff46e5c471ef71849b138120d165f26104b249679ace0"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Model 12/K_22P.wav",
+     "bytes": 6141774,
+     "sha256": "ea19e9a0be4686054847a58b0a43f6be82fbe65345489f41aa02dbcf166d34d0"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Mosin Nagant/M_21P.wav",
+     "bytes": 9864044,
+     "sha256": "970ed2322ba61579dc8afaefb4f25e6ae791a3acb1e6e23372ea948cfe2a97b3"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Mosin Nagant/M_26P.wav",
+     "bytes": 8863514,
+     "sha256": "51261c62c8c1dce64cd700e948dda4794473797753457621b480eff54ba30445"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Mossberg/N_30P.wav",
+     "bytes": 4940968,
+     "sha256": "b5a28243e16f8cb10adfc5225d96e90f108d24393fcfffcaa6dcf203af03634a"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Nova/O_17P.wav",
+     "bytes": 3799488,
+     "sha256": "878bdcaaa96ecbf04f7841b75219de57c41e38189f3c8371d52d68026f4e9d2c"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Nova/O_21P.wav",
+     "bytes": 3931936,
+     "sha256": "5661d0625e4634f19e6e316c13693b80c8e28cd9f716cf9c75c465153ae40815"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/PPSh/P_30P.wav",
+     "bytes": 10529940,
+     "sha256": "75621034e31c390edc44c963e00d44c995fb62ebcb11bec36ad7a752fafd4346"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/PPSh/P_32P.wav",
+     "bytes": 5214642,
+     "sha256": "68fd99fc973b111d6d4c10aa907e142a21510dea693480ebd5d5ef5abac9fcdf"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/SKS/U_14P.wav",
+     "bytes": 12482484,
+     "sha256": "ad33d11af79d73ec8b7a527a8aed948a086a0d764cec5a54d2e86887351d6c96"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/SKS/U_19P.wav",
+     "bytes": 10185038,
+     "sha256": "90078733c0821922073717a0a656919227ba381e794f70a43a35df9cb4f3a445"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Tikka/W_24P.wav",
+     "bytes": 5345648,
+     "sha256": "dceb44954c7308e86b15f5f52608643ca66adb977937794a860a6037de303bb4"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Walther PPQ/X_31P.wav",
+     "bytes": 5461338,
+     "sha256": "b6439228ca46b37c00463265028094559ae5c9896c796b5d40ea4f33247f149c"
+    },
+    {
+     "path": "unpacked/Prepared SFX Library/Walther PPQ/X_39P.wav",
+     "bytes": 9069762,
+     "sha256": "d679a3cd87eae2898d984159f83544392932e6b77526045b672e3aaa9c2dda9f"
+    }
+   ],
+   "models": null,
+   "submitter": "bart",
+   "status": "downloaded"
   },
   {
    "id": "oga:tree-chop-fall-thud",
@@ -14648,6 +16080,105 @@
    "usedIn": [
     "apps/game-client/public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:water-splash-and-sand-footsteps",
+   "source": "oga",
+   "title": "Water Splash and sand footsteps",
+   "author": "Peludo",
+   "url": "https://opengameart.org/content/water-splash-and-sand-footsteps",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 1368623,
+   "downloads": [
+    {
+     "name": "splash1_0.wav",
+     "bytes": 225378,
+     "sha256": "e45d466f7e63e5d566f8a822a7a1a3f7d5131319d17ca0436dcc615b251e9277"
+    },
+    {
+     "name": "splash2_0.wav",
+     "bytes": 150572,
+     "sha256": "ad9472b711666de2d43c3b102d155a5d1118b1fcd0ecd29cb63177256ab63f31"
+    },
+    {
+     "name": "drowning_0.wav",
+     "bytes": 659352,
+     "sha256": "8abfc4a03cd993ecc70a8ce7de59abdaa827f8475a4266c44d9b23c8f97bdf24"
+    },
+    {
+     "name": "sand_footsteps_0.mp3",
+     "bytes": 333321,
+     "sha256": "f61ed2653df85f23485a4a4ecc57dfdd6f4bf77301fa7cc67fdd1c993a9979d6"
+    }
+   ],
+   "counts": {
+    ".wav": 3,
+    ".mp3": 1
+   },
+   "unpackedBytes": 1368623,
+   "files": [
+    {
+     "path": "drowning_0.wav",
+     "bytes": 659352,
+     "sha256": "8abfc4a03cd993ecc70a8ce7de59abdaa827f8475a4266c44d9b23c8f97bdf24"
+    },
+    {
+     "path": "sand_footsteps_0.mp3",
+     "bytes": 333321,
+     "sha256": "f61ed2653df85f23485a4a4ecc57dfdd6f4bf77301fa7cc67fdd1c993a9979d6"
+    },
+    {
+     "path": "splash1_0.wav",
+     "bytes": 225378,
+     "sha256": "e45d466f7e63e5d566f8a822a7a1a3f7d5131319d17ca0436dcc615b251e9277"
+    },
+    {
+     "path": "splash2_0.wav",
+     "bytes": 150572,
+     "sha256": "ad9472b711666de2d43c3b102d155a5d1118b1fcd0ecd29cb63177256ab63f31"
+    }
+   ],
+   "models": null,
+   "submitter": "peludo",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:windy-ambient-noise",
+   "source": "oga",
+   "title": "windy ambient noise",
+   "author": "Some Weirdo",
+   "url": "https://opengameart.org/content/windy-ambient-noise",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-27",
+   "downloadBytes": 8245184,
+   "downloads": [
+    {
+     "name": "windy_ambiance_0.ogg",
+     "bytes": 8245184,
+     "sha256": "3ae3bcf15ae9d698eaad4effe4f76f245f9d25650eab7b082460e22975f9eee2"
+    }
+   ],
+   "counts": {
+    ".ogg": 1
+   },
+   "unpackedBytes": 8245184,
+   "files": [
+    {
+     "path": "windy_ambiance_0.ogg",
+     "bytes": 8245184,
+     "sha256": "3ae3bcf15ae9d698eaad4effe4f76f245f9d25650eab7b082460e22975f9eee2"
+    }
+   ],
+   "models": null,
+   "submitter": "some-weirdo",
+   "status": "downloaded"
   },
   {
    "id": "oga:wood-and-metal-sound-effects-volume-2",
@@ -23259,5 +24790,5 @@
    "reason": "CC0 (Readme). Downloaded and checked; the bindings screen uses text key labels for now. Brand logo and PlayStation-shape images are not to be used."
   }
  ],
- "updated": "2026-12-25"
+ "updated": "2026-12-27"
 }

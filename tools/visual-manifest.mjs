@@ -51,14 +51,14 @@ for (const f of files(`${A}/maps`)) add(f, `map-${f.split('/').pop().replace(/\.
 for (const f of files(`${A}/nav`)) add(f, `nav-${f.split('/').pop().split('.')[0].replaceAll('_', '-')}`, 'navigation', null, 'tools/nav/build.ts: worked out from the map');
 for (const f of files(`${A}/light`)) add(f, `light-${f.split('/').pop().replace('.', '-')}`, 'light', null, 'tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise');
 
-{
-  // the sounds of the world: one file layered from many CC0 recordings (tools/audio/bank.py)
-  const path = 'apps/game-client/public/audio/world/bank.mp3', buf = readFileSync(path), from = Object.values(json('tools/audio/sources.json')).map((s) => lib.get(s.id));
+// the sounds: one file each for the world and for the weapons, layered from many CC0 recordings
+for (const [what, id, recipe] of [['world', 'audio-world-bank', 'bank'], ['guns', 'audio-guns-bank', 'guns']]) {
+  const path = `apps/game-client/public/audio/${what}/bank.mp3`, buf = readFileSync(path), from = Object.values(json(`tools/audio/${what === 'world' ? 'sources' : 'guns'}.json`)).map((s) => lib.get(s.id));
   for (const l of from) if (l?.license !== 'CC0-1.0') throw new Error(`${l?.id}: ${l?.license}`);
   const by = [...new Set(from.map((l) => l.author))].sort((a, b) => a.localeCompare(b));
   mine.set(path, {
-    id: 'audio-world-bank', path, type: 'audio', origin: 'third-party+derived', generator: 'tools/audio/bank.py: cut, layered, filtered, levelled by loudness, MP3', license: 'CC0-1.0', author: by.join(', '),
-    source: 'https://opengameart.org', sourceTitle: from.map((l) => l.title).sort().join('; '), attribution: `${from.length} recordings by ${by.join(', ')} (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/world/SOURCE.md`,
+    id, path, type: 'audio', origin: 'third-party+derived', generator: `tools/audio/${recipe}.py: cut, layered, filtered, levelled by loudness, MP3`, license: 'CC0-1.0', author: by.join(', '),
+    source: 'https://opengameart.org', sourceTitle: from.map((l) => l.title).sort().join('; '), attribution: `${from.length} recordings by ${by.join(', ')} (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/${what}/SOURCE.md`,
     sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length,
   });
 }
@@ -125,7 +125,7 @@ writeFileSync('content/asset-manifest.json', JSON.stringify(manifest, null, 2) +
 const scans = new Map();
 for (const e of manifest.assets)
   if (/\/(textures|sky|hall)\//.test(e.path) && e.source?.startsWith('http') && !scans.has(e.source)) scans.set(e.source, { title: e.sourceTitle, author: e.author.replace(' / Poly Haven', ' (Poly Haven)'), url: e.source, kind: e.path.includes('/sky/') ? 'sky' : 'surface' });
-for (const s of Object.values(json('tools/audio/sources.json'))) {
+for (const s of ['sources', 'guns'].flatMap((f) => Object.values(json(`tools/audio/${f}.json`)))) {
   const l = lib.get(s.id);
   scans.set(l.url, { title: l.title, author: `${l.author} (OpenGameArt)`, url: l.url, kind: 'sound' });
 }

@@ -1,0 +1,9 @@
+{
+  "ff": { "id": "oga:the-free-firearm-sound-library", "cache": "oga__the-free-firearm-sound-library" },
+  "gr": { "id": "oga:gun-reload-sounds", "cache": "oga__gun-reload-sounds" },
+  "sn": { "id": "oga:2-gun-reloads", "cache": "oga__2-gun-reloads" },
+  "sh": { "id": "oga:shotgun-reload-sound-effects", "cache": "oga__shotgun-reload-sound-effects" },
+  "hr": { "id": "oga:handgun-reload-sound-effect", "cache": "oga__handgun-reload-sound-effect" },
+  "lk": { "id": "oga:gun-reload-lock-or-click-sound", "cache": "oga__gun-reload-lock-or-click-sound" },
+  "ec": { "id": "oga:equipment-clicks-iii", "cache": "oga__equipment-clicks-iii" }
+}

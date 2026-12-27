@@ -82,7 +82,10 @@ export class Signs {
     return { way: w.way, ...at, caught: w.slipTo > 0 && !w.loaded };
   }
 
-  private click(p: PlayerState, key: string, vol: number, rate = 1): void {
+  private click(p: PlayerState, kind: string, vol: number, rate = 1): void {
+    const key = audio.of(kind, p.weapons[p.current]!.id);
+    // (one's own has its pitch already)
+    if (key !== kind) rate = 1;
     if (p.id === this.s.localId) audio.play2d(key, vol, rate);
     else if (this.s.isVisible(p.id)) audio.play3d(key, { x: p.move.pos.x, y: p.move.pos.y + 1.2, z: p.move.pos.z }, { vol: vol * 0.8, ref: 1.5, rate, maxDist: NEAR });
   }

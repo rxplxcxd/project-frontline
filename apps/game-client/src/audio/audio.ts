@@ -1,6 +1,7 @@
 import { WEAPONS, type FactionDef } from '@frontline/game-core';
 import { getBytes } from '../core/files';
 import * as S from './synth';
+import { loadGuns, nearFar } from './gunSounds';
 import { WorldSounds, type Emit, type Voice } from './worldSounds';
 
 type Vec = { x: number; y: number; z: number };
@@ -109,8 +110,26 @@ export class AudioEngine {
     this.buildBank();
     this.ready = true;
     void this.loadSamples().then(() => this.world.load(`${this.sampleBase}audio/world/bank.mp3`));
+    void this.loadGunSounds(ctx);
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
+  }
+
+  private async loadGunSounds(ctx: AudioContext): Promise<void> {
+    const mark = document.documentElement.dataset;
+    try {
+      const bank = await loadGuns(ctx, `${this.sampleBase}audio/guns/bank.mp3`, S.SR);
+      for (const [key, list] of bank) this.buffers.set(key, list);
+      mark.gunSounds = String([...bank.values()].reduce((s, l) => s + l.length, 0));
+    } catch (e) {
+      console.warn('gun sounds unavailable, synthesised ones play instead:', e);
+      mark.gunSounds = 'failed';
+    }
+  }
+
+  /** The sound of one weapon if there is one of its own, the common one otherwise. */
+  of(key: string, weapon: string): string {
+    return this.buffers.has(`${key}_${weapon}`) ? `${key}_${weapon}` : key;
   }
 
   setQualityHrtf(on: boolean): void {
@@ -247,8 +266,13 @@ export class AudioEngine {
   private pick(key: string): AudioBuffer | null {
     const l = this.buffers.get(key);
     if (!l || !l.length) return null;
-    return l[Math.floor(Math.random() * l.length)]!;
+    if (l.length < 3) return l[Math.floor(Math.random() * l.length)]!;
+    // never the same twice running: the ear hears that at once in a burst
+    const last = this.lastPick.get(key) ?? -1, i = last < 0 ? Math.floor(Math.random() * l.length) : (last + 1 + Math.floor(Math.random() * (l.length - 1))) % l.length;
+    this.lastPick.set(key, i);
+    return l[i]!;
   }
+  private readonly lastPick = new Map<string, number>();
 
   /** Where the listener is. */
   get ear(): Vec {
@@ -433,7 +457,11 @@ export class AudioEngine {
       this.play2d(key, suppressed ? 0.7 : 0.95);
       return;
     }
-    this.play3d(key, pos, { vol: suppressed ? 0.6 : 1.1, ref: suppressed ? 3 : 9, far: suppressed ? undefined : `far_${weaponId}`, farDist: 50, maxDist: suppressed ? 60 : 500 });
+    if (suppressed) return this.play3d(key, pos, { vol: 0.6, ref: 3, maxDist: 60 });
+    // near one hears the crack and the action, far off the rumble that rolls over the place, in between both
+    const l = this.listener, [near, far] = nearFar(Math.hypot(pos.x - l.x, pos.y - l.y, pos.z - l.z));
+    if (near > 0.08) this.play3d(key, pos, { vol: 1.1 * near, ref: 9, maxDist: 500 });
+    if (far > 0.08) this.play3d(`far_${weaponId}`, pos, { vol: 1.1 * far, ref: 9, maxDist: 500 });
   }
 
   // ------------------------------------------------------------------ ambience

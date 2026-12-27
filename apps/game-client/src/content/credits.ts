@@ -19,7 +19,7 @@ const SCANNED: Credit[] = SCANS.map((s) => ({
   author: s.author,
   license: 'CC0 1.0',
   url: s.url,
-  use: s.kind === 'sky' ? 'Sky and daylight' : s.kind === 'sound' ? 'Sounds of hits, breakage, blasts and fire, and of hands at work' : 'Surfaces of ships, buildings, ground and furniture',
+  use: s.kind === 'sky' ? 'Sky and daylight' : s.kind === 'sound' ? 'Sounds of shots, hits, breakage, blasts and fire, and of hands at work' : 'Surfaces of ships, buildings, ground and furniture',
   changes: s.kind === 'sky' ? 'Turned to the map, sun taken out, light and picture packed separately.' : s.kind === 'sound' ? 'Cut, layered, filtered and levelled into one file.' : 'Resized, levelled in brightness, maps packed; colour and wear come from the material.',
 }));
 
