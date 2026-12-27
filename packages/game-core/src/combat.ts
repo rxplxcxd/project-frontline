@@ -111,14 +111,21 @@ export interface TraceResult {
   impacts: Impact[];
   /** Damage multiplier from penetrated surfaces. */
   damageMult: number;
+  /** Who stood behind the one hit, when the bullet went on through; what it had left, and how far away. */
+  behind?: { hit: PlayerHit; mult: number; dist: number };
   /** World boxes the shot struck, in order, and where: what the destruction system damages. */
   struck: { box: Box; point: Vec3 }[];
   /** Glass and railings it went through on the way (`t`: distance from the muzzle). */
   passed: { t: number; box: Box }[];
 }
 
+/** How much harder than wood something is to shoot through: it takes that much more out of the bullet and may be that much thinner. */
+const HARD: Partial<Record<SurfaceMaterial, number>> = { metal: 1.4, grate: 1.4, concrete: 1.8, asphalt: 1.8, sand: 1.6, carpet: 0.7 };
+/** From this penetration on a bullet goes on through a body, and this is what it has left behind it. */
+const THROUGH_BODY = { from: 0.7, left: 0.65, deep: 0.5 };
+
 /**
- * Hitscan trace with single-surface penetration through PENETRABLE boxes.
+ * Hitscan trace with single-surface penetration through PENETRABLE boxes. A rifle round goes through one body as well.
  */
 export function traceShot(world: CollisionWorld, origin: Vec3, dir: Vec3, range: number, targets: HitTarget[], shooterId: string, penetration: number): TraceResult {
   const impacts: Impact[] = [];
@@ -133,44 +140,55 @@ export function traceShot(world: CollisionWorld, origin: Vec3, dir: Vec3, range:
   let travelled = 0;
   let mult = 1;
   let pens = 0;
-  for (let iter = 0; iter < 3; iter++) {
+  let first = null as { hit: PlayerHit; mult: number; dist: number } | null;
+  const done = (end: Vec3, dist: number): TraceResult => ({ end, dist: first ? first.dist : dist, hit: first ? first.hit : null, impacts, damageMult: first ? first.mult : mult, struck, passed });
+  for (let iter = 0; iter < 4; iter++) {
     const remaining = range - travelled;
     const wh = world.raycast(o, dir, remaining, BoxFlag.SHOOT_THROUGH | BoxFlag.INVISIBLE, seen);
     const wallT = wh ? wh.t : remaining;
     // players
     let best: PlayerHit | null = null;
     for (const tg of targets) {
-      if (!tg.alive || tg.id === shooterId) continue;
+      if (!tg.alive || tg.id === shooterId || tg.id === first?.hit.id) continue;
       const ph: PlayerHit | null = tg.prone != null ? rayProne(o, dir, tg.pos, tg.prone, best ? best.t : wallT) : rayPlayer(o, dir, tg.pos, tg.height, best ? best.t : wallT);
       if (ph) best = { ...ph, id: tg.id };
     }
     if (best) {
       const end = { x: o.x + dir.x * best.t, y: o.y + dir.y * best.t, z: o.z + dir.z * best.t };
       pass(best.t);
-      return { end, dist: travelled + best.t, hit: best, impacts, damageMult: mult, struck, passed };
+      if (first) return { ...done(end, 0), behind: { hit: best, mult, dist: travelled + best.t } };
+      first = { hit: best, mult, dist: travelled + best.t };
+      if (penetration < THROUGH_BODY.from) return done(end, 0);
+      mult *= THROUGH_BODY.left;
+      // out of the body, but not into the wall right behind it
+      const on = Math.min(best.t + THROUGH_BODY.deep, Math.max(best.t, wallT - 0.01));
+      travelled += on;
+      o = { x: o.x + dir.x * on, y: o.y + dir.y * on, z: o.z + dir.z * on };
+      continue;
     }
     pass(wallT);
     if (!wh) {
       const end = { x: o.x + dir.x * remaining, y: o.y + dir.y * remaining, z: o.z + dir.z * remaining };
-      return { end, dist: range, hit: null, impacts, damageMult: mult, struck, passed };
+      return done(end, range);
     }
     const canPen = (wh.box.flags & BoxFlag.PENETRABLE) !== 0 && penetration > 0.25 && pens === 0;
     impacts.push({ point: wh.point, normal: wh.normal, mat: wh.box.mat, pen: canPen });
     struck.push({ box: wh.box, point: wh.point });
-    if (!canPen) return { end: wh.point, dist: travelled + wh.t, hit: null, impacts, damageMult: mult, struck, passed };
+    if (!canPen) return done(wh.point, travelled + wh.t);
     // find exit point through the box
     const far = { x: wh.point.x + dir.x * 8, y: wh.point.y + dir.y * 8, z: wh.point.z + dir.z * 8 };
     const back = { x: -dir.x, y: -dir.y, z: -dir.z };
     const ex = raySlab(far, back, wh.box.min, wh.box.max, 8);
     const thickness = ex ? Math.max(0, 8 - ex.t) : 1;
-    if (thickness > 0.6 + penetration * 0.6) return { end: wh.point, dist: travelled + wh.t, hit: null, impacts, damageMult: mult, struck, passed };
+    const hard = HARD[wh.box.mat] ?? 1;
+    if (thickness > (0.6 + penetration * 0.6) / hard) return done(wh.point, travelled + wh.t);
     pens++;
-    mult *= 0.45 + penetration * 0.35;
+    mult *= 1 - (0.55 - penetration * 0.35) * hard;
     const exitT = wh.t + thickness + 0.01;
     travelled += exitT;
     o = { x: o.x + dir.x * exitT, y: o.y + dir.y * exitT, z: o.z + dir.z * exitT };
   }
-  return { end: o, dist: travelled, hit: null, impacts, damageMult: mult, struck, passed };
+  return done(o, travelled);
 }
 
 /**

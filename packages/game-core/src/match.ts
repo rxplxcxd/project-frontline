@@ -839,14 +839,16 @@ export class Match {
       const tr = traceShot(this.world, origin, dir, w.def.range, targets, p.id, w.def.penetration);
       ends.push(tr.end);
       if (k < 3) imps.push(...tr.impacts);
-      if (this.own) this.destruction.shot(origin, dir, tr.dist, tr.struck, tr.passed, damageAt(w.def, tr.dist, 'torso') * (k === 0 ? 1 : 0.8), w.def.penetration);
-      if (tr.hit) {
-        const dmg = damageAt(w.def, tr.dist, tr.hit.zone) * tr.damageMult;
-        const prev = dmgByVictim.get(tr.hit.id);
+      if (this.own) this.destruction.shot(origin, dir, Math.hypot(tr.end.x - origin.x, tr.end.y - origin.y, tr.end.z - origin.z), tr.struck, tr.passed, damageAt(w.def, tr.dist, 'torso') * (k === 0 ? 1 : 0.8), w.def.penetration);
+      const met = tr.hit ? [{ hit: tr.hit, mult: tr.damageMult, dist: tr.dist, wall: tr.damageMult < 1 }] : [];
+      if (tr.behind) met.push({ ...tr.behind, wall: tr.impacts.some((i) => i.pen) });
+      for (const h of met) {
+        const dmg = damageAt(w.def, h.dist, h.hit.zone) * h.mult;
+        const prev = dmgByVictim.get(h.hit.id);
         if (prev) {
           prev.dmg += dmg;
-          if (tr.hit.zone === 'head') prev.zone = 'head';
-        } else dmgByVictim.set(tr.hit.id, { dmg, zone: tr.hit.zone, dist: tr.dist, pen: tr.damageMult < 1 });
+          if (h.hit.zone === 'head') prev.zone = 'head';
+        } else dmgByVictim.set(h.hit.id, { dmg, zone: h.hit.zone, dist: h.dist, pen: h.wall });
       }
     }
     if (this.own) {
