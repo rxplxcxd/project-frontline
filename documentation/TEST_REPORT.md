@@ -1,4 +1,4 @@
-# Test Report — 2026-12-25 (earlier runs from 2026-12-18 below)
+# Test Report — 2026-12-26 (earlier runs from 2026-12-18 below)
 
 Environment: Linux container, 4 vCPU, 15 GB RAM, **no GPU**; Node 22.23, npm 10.9;
 Chromium (Playwright 1.63) with SwiftShader software WebGL2. All results below come from
@@ -17,6 +17,45 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
+
+## Run of 2026-12-26 (0.18.0: one's own body, a steady picture on the phone)
+What went wrong on the way:
+- results: 90 of 91 in the first run. The tabs of the results were 36 points high under a finger instead of 44. Corrected in the style sheet, run again: 91 of 91.
+- touch: did not start at first, because of a name declared twice in the test. Corrected, run again: 52 of 52. Earlier, a simulated hand with several
+  fingers had lifted the wrong one; that was a fault of the test as well, not of the game.
+- handling: cut off twice, once by a restart of the machine, once (part `items`) because other work beside it had used up the memory. The parts were run again from the start.
+- The part `pictures` found a real fault: after coming back to life the weapon of the last life was put away first, and the test measured the rifle where
+  it meant the pistol. Corrected in the game; the test now checks which weapon the hands hold.
+- **State of the evidence.** On the published code: type check, unit tests, multiplayer test and the whole of handling. The other browser tests passed on
+  the build before that last correction and are being repeated on this one; the search for stalls has not been finished on it.
+
+**Faults the owner reported on an iPhone, before and after** (imitated phone; "before" is 0.17.0)
+
+| Fault | Before | After |
+|---|---|---|
+| Black pictures in between while the resolution changes | 5 of 40 pictures | ✅ 0 of 40 |
+| Last step of the loading bar | 20.0 s | ✅ 0.8 s |
+| Phone turned upright and back in a match | broken off or cut off | ✅ a hint to turn it, the same match goes on (`viewport`, 9 / 9) |
+| A file that does not arrive | the match did not start | ✅ up to four attempts; without a network, or in the background, none is used up |
+
+**The body, measured in the running game** (`npm run test:handling`, whole acceptance test with the new part `body`)
+
+| Check | Result |
+|---|---|
+| Over a crate, up a wall and a ladder, lying down, crawling, getting up, sliding, the end of a sprint, changing weapons, at 30, 60 and 120 pictures a second: every shot against the picture the player saw | ✅ at most 0.002° off |
+| Down from a wall, firing all the way, also in the picture of the landing (was up to 0.3° off) | ✅ at most 0.000004° off |
+| Together, with weapons, sights, breath, strain, items, phone and controller | ✅ 118 / 118 |
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 734 / 734, 25 / 25 |
+| touch, controls, tracers, camera, online | ✅ 52 / 52, 16 / 16, 7 / 7, 19 / 19, 14 / 14 |
+| smoke, results, brand, loading, island | ✅ 28 / 28, 91 / 91, 12 / 12, 30 / 30, 20 / 20 |
+| pictures, weaponfx, audio, viewport | ✅ 29 / 29, 7 / 7, 11 / 11, 9 / 9 |
+| menu | ✅ 130 / 130 |
+
+Not measured: a real iPhone (black pictures, turning and loading are proven only on an imitated one), a real controller, frame rates on real graphics
+hardware. The new sounds were checked as curves, nobody has listened to them yet.
 
 ## Run of 2026-12-25, third (0.17.0: things in the hands)
 All of it on the build that was published. Two of the five parts of the handling test (the movements, the phone) were cut off in the first run

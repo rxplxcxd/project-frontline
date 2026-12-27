@@ -1,4 +1,4 @@
-# Current State — 2026-12-25
+# Current State — 2026-12-26
 
 **Playable:** https://rxplxcxd.github.io/project-frontline/ (GitHub Pages, deployed on every
 push to `main`). Offline vs bots works fully in the browser; online needs a running server.
@@ -28,7 +28,7 @@ push to `main`). Offline vs bots works fully in the browser; online needs a runn
 | Own hands | scanned hands, forearms, gloves and sleeves, for each of the 27 people their own; 30 grips on weapons, magazines, bolts and shells, 20 on gear, worked out finger by finger; arms with shoulder, elbow and wrist; blow with butt or pistol — see CHARACTER_ANIMATION_PIPELINE.md section 7 |
 | Aiming | every weapon with every sight and muzzle device gives a free, centred view of the target (checked by a test over all combinations, three screen formats, three fields of view); lit marks along the line of fire in four colours; sniper scope with ranging marks |
 | Characters | 27 people, three for each side, with a face, a job and clothes of their own; recorded movements at real speed for women and men, the stance of a shooter, small steps when turning, both hands closed round the true shape of every weapon, eyes that look and blink, Havok ragdoll, shadow of their own and contact shade under the feet — see CHARACTER_ANIMATION_PIPELINE.md |
-| Tests | @UNIT@ unit, 25 multiplayer, @HAND@ weapon handling and own body in the running game, 140 menu, 91 results, 28 browser smoke, 52 touch, 16 controls, 14 online, 11 audio, 20 island, 19 camera, 7 tracer, 7 weapon effect, 7 full screen, 29 picture, 30 loading, 12 brand checks; a walk through every place of both arenas with four pictures each (see TEST_REPORT.md) |
+| Tests | 734 unit, 25 multiplayer, 118 weapon handling and own body in the running game, 130 menu, 91 results, 28 browser smoke, 52 touch, 16 controls, 14 online, 11 audio, 20 island, 19 camera, 7 tracer, 7 weapon effect, 9 full screen, 29 picture, 30 loading, 12 brand checks; a walk through every place of both arenas with four pictures each (see TEST_REPORT.md) |
 | CI/CD | GitHub Actions: typecheck → unit → multiplayer → build → Pages |
 
 ## What does not exist yet

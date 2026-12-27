@@ -25,6 +25,7 @@ All dates 2026-12-18 (first development run) unless noted. Newest first.
 - Fixed: a shot in the very picture of a hard landing went up to 0.3° beside the sights; now it goes where they point, at every frame rate.
 - Fixed: the rope of the zipline hung up to 60 cm below the line one rides along.
 - Fixed: a jump sounded of metal on every ground.
+- Fixed: after coming back to life one first saw the weapon of the last life being put away.
 
 ## 0.17.0 — Things in the hands (2026-12-25)
 
