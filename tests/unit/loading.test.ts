@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@colyseus/core', () => import('./loopbackRoom'));
 
-import { beatsOf, Lack, reloadLength, reloadPhase, WEAPONS, type Loadout, type PlayerInput, type WeaponState } from '@frontline/game-core';
+import { beatsOf, Lack, reloadLength, reloadPhase, WEAPONS, type Loadout, type PlayerInput, type WeaponState, makeBox } from '@frontline/game-core';
 import { field, type Field } from './field';
 import { Loopback } from './loopback';
 
@@ -277,7 +277,9 @@ describe('a bolt that is worked by hand', () => {
 
 describe('opponents', () => {
   it('load by the same rules: nothing is lost, nobody is left with an open weapon', () => {
-    const { m } = field('kv7'), odd: string[] = [], open = new Map<string, number>();
+    const { m, w: ground } = field('kv7'), odd: string[] = [], open = new Map<string, number>();
+    // the starting points of one side lie beyond the bare floor: without more of it that side falls out of the world as soon as it stands there
+    ground.add(makeBox(-200, -1, -200, 200, -0.001, 200, 'concrete'));
     const bots = ['kv7', 'm12', 'lr50', 'sr3', 'vx9'].map((primary, i) => m.addPlayer({ id: `b${i}`, name: `B${i}`, isBot: true, team: i % 2, primary, difficulty: 'elite' }));
     let loads = 0;
     for (let k = 0; k < 60 * 70; k++) {
