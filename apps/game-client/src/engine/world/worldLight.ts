@@ -688,6 +688,17 @@ function lightOf(m: AbstractMesh, place: PlaceLight): Light8 {
   return s.l;
 }
 
+/** Gives the copies of a mesh room for a light of their own each. That is another shader, so it is done before the first copy is drawn. */
+export function copiesCarryLight(src: Mesh): void {
+  if (src.instancedBuffers?.wlI0) return;
+  for (const k of ['wlI0', 'wlI1']) {
+    src.registerInstancedBuffer(k, 4);
+    src.instancedBuffers[k] = new Vector4(0.8, 0.8, 0.8, 1);
+    for (const i of src.instances) i.instancedBuffers[k] = new Vector4(0.8, 0.8, 0.8, 1);
+  }
+  for (const s of src.subMeshes ?? []) worldPlugin(s.getMaterial()!)?.markAllDefinesAsDirty();
+}
+
 /**
  * Hands an instance the light of a place (terrain maps; on arenas the shader reads the probes by
  * itself). All instances of one source are drawn at once, so each has to bring its own.
@@ -695,14 +706,7 @@ function lightOf(m: AbstractMesh, place: PlaceLight): Light8 {
 export function carryLight(inst: InstancedMesh, x: number, y: number, z: number, light?: Light8): void {
   const place = worldLight.place, src = inst.sourceMesh;
   if (!place && !src.instancedBuffers?.wlI0) return;
-  if (!src.instancedBuffers?.wlI0) {
-    for (const k of ['wlI0', 'wlI1']) {
-      src.registerInstancedBuffer(k, 4);
-      src.instancedBuffers[k] = new Vector4(0.8, 0.8, 0.8, 1);
-      for (const i of src.instances) i.instancedBuffers[k] = new Vector4(0.8, 0.8, 0.8, 1);
-    }
-    for (const s of src.subMeshes ?? []) worldPlugin(s.getMaterial()!)?.markAllDefinesAsDirty();
-  }
+  copiesCarryLight(src);
   const l = light ?? (place ? place.at(x, y, z, want) : want);
   const a = (inst.instancedBuffers.wlI0 ??= new Vector4()) as Vector4, b = (inst.instancedBuffers.wlI1 ??= new Vector4()) as Vector4;
   a.set(l[0]!, l[1]!, l[2]!, l[3]!);

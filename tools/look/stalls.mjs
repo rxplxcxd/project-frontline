@@ -2,7 +2,7 @@
  * Finds what still has to be built in the middle of a match. A shader that is not ready when it is
  * needed stops the picture for 50 to 500 ms on a phone, so all of them belong behind the loading
  * screen (stage.warm). This plays what happens in a match, chapter by chapter, and lists the shaders
- * each one had to wait for, and its longest frame (script only; the picture is drawn in software).
+ * a picture had to wait for in each one, and its longest frame (script only; the picture is drawn in software).
  *
  *   node tools/look/stalls.mjs <map> [--variant id] [--quality mobile-balanced] [--size 480x270]
  *                              [--port 4170] [--app dir] [--diff] [--only match,weapons,…]
@@ -129,7 +129,9 @@ try {
     window.step = async (n) => {
       for (let i = 0; i < n; i++) {
         const t = performance.now();
+        window.__drawing = true;
         window.__frame();
+        window.__drawing = false;
         most = Math.max(most, performance.now() - t);
         e._gl.readPixels(0, 0, 1, 1, e._gl.RGBA, e._gl.UNSIGNED_BYTE, px);
         if (i % 3 === 2) await new Promise((r) => setTimeout(r, 0));
@@ -150,7 +152,7 @@ try {
       if (l.length) window.__notes.push(l.join(' | '));
       out.push(`${n} (${((performance.now() - t) / 1000).toFixed(0)} s, longest frame ${most.toFixed(0)} ms): ${window.__notes.join('\n    ') || '-'}`);
     }
-    out.push(`shaders in all: ${Object.keys(e._compiledEffects).length}`);
+    out.push(`shaders in all: ${Object.keys(e._compiledEffects).length}, ${window.__beside} of them built beside the game`);
     return out;
   }, [places, diff, names, Object.fromEntries(names.map((n) => [n, CHAPTERS[n].toString()]))]);
   console.log(`${map} ${variant ?? ''} ${quality}\n  ${r.join('\n  ')}`);

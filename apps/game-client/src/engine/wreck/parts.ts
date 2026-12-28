@@ -275,9 +275,9 @@ export class Parts {
   }
 
   /** A crumb of a material, never shown, so that its shader is ready when something made of it breaks. */
-  crumb(material: Material, lit: boolean): Mesh {
+  crumb(material: Material, lit: boolean, painted = true): Mesh {
     const none = new Float32Array(4);
-    return this.drawn({ material, rel: new Float32Array(9), uv: new Float32Array(6), col: new Float32Array(12) }, lit ? [none, none] : null).mesh;
+    return this.drawn({ material, rel: new Float32Array(9), uv: new Float32Array(6), col: painted ? new Float32Array(12) : null }, lit ? [none, none] : null).mesh;
   }
 
   add(b: Broken, o: Throw): void {

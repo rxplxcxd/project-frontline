@@ -17,7 +17,7 @@ import type { QualityProfile } from './quality';
 import { Char } from './wreck/char';
 import { footShade, type FootShade } from './world/footShade';
 import { LIGHT, Layout, attach, blank, boundsOf, dress, twin, weave } from './world/pages';
-import { carryLight, worldLight } from './world/worldLight';
+import { carryLight, copiesCarryLight, worldLight } from './world/worldLight';
 import type { Light8 } from './world/placeLight';
 
 /** Cells (m): outdoors, and for halls too large to be one group. */
@@ -239,7 +239,8 @@ export class LibraryRenderer {
       if (this.loading.size >= limit) return;
       if (this.ready.has(model) || this.loading.has(model)) continue;
       this.loading.add(model);
-      void this.loader.load(this.data.ids[model]!).then((m) => {
+      void this.loader.load(this.data.ids[model]!).then(async (m) => {
+        await this.settle(model, m);
         this.loading.delete(model);
         if (this.disposed) return;
         // null: the place is furnished without it
@@ -249,6 +250,48 @@ export class LibraryRenderer {
         this.pump(least);
       });
     }
+  }
+
+  /**
+   * A textured model brings its own surfaces, and some of them a shader nobody else has. It is only put on the
+   * map once its copies can be drawn: until then the driver works on it beside the game instead of in the
+   * middle of a picture.
+   */
+  private async settle(model: number, m: LibModel | null): Promise<void> {
+    const own = m?.variants.flatMap((v) => [...v.lod0, ...v.lod1]).flatMap((p) => p.mesh ?? []) ?? [];
+    // (pieces of it are no copies: that is a shader without room for them)
+    const shards = m ? this.shards(model, m) : [], waits = (list: Mesh[], copies: boolean) => list.some((x) => !x.isDisposed() && !x.isReady(true, copies));
+    if (worldLight.place) own.forEach(copiesCarryLight);
+    const end = performance.now() + 5000;
+    while (!this.disposed && (waits(own, true) || waits(shards, false)) && performance.now() < end) await new Promise((r) => setTimeout(r, 12));
+  }
+
+  /** Makes a crumb of a surface the way it is drawn in pieces (wreck/parts.ts); null as long as nothing can break. */
+  private broken: ((m: Material, painted: boolean) => Mesh) | null = null;
+  private readonly crumbsOf = new Map<number, Mesh[]>();
+  /** From now on every textured model comes with the shaders of its own pieces, those that are here already too. */
+  readyToBreak(make: (m: Material, painted: boolean) => Mesh): void {
+    this.broken = make;
+    for (const [model, m] of this.ready) if (m) this.shards(model, m);
+  }
+  private shards(model: number, m: LibModel): Mesh[] {
+    const make = this.broken, had = this.crumbsOf.get(model);
+    if (!make || had) return had ?? [];
+    const seen = new Set<string>(), out: Mesh[] = [];
+    for (const p of m.variants.flatMap((v) => [...v.lod0, ...v.lod1])) {
+      const own = p.mesh?.material, key = `${own?.uniqueId}${p.shape.painted}`;
+      if (!own || seen.has(key)) continue;
+      seen.add(key);
+      const c = make(own, p.shape.painted);
+      c.setEnabled(false);
+      out.push(c);
+    }
+    this.crumbsOf.set(model, out);
+    return out;
+  }
+  private sweep(model: number): void {
+    for (const c of this.crumbsOf.get(model) ?? []) c.dispose();
+    this.crumbsOf.delete(model);
   }
 
   /** Models whose file got lost on the way, and when to ask for them again. */
@@ -554,6 +597,7 @@ export class LibraryRenderer {
       sum -= size(this.ready.get(m));
       this.lastUsed.delete(m);
       this.ready.delete(m);
+      this.sweep(m);
       this.loader.unload(this.data.ids[m]!);
     }
   }
@@ -697,6 +741,7 @@ export class LibraryRenderer {
     this.disposed = true;
     for (const g of this.groups) this.clear(g);
     this.char.dispose();
+    for (const m of [...this.crumbsOf.keys()]) this.sweep(m);
     this.groups.length = 0;
     this.queue.length = 0;
     this.loader.dispose();

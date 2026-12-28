@@ -91,6 +91,11 @@ export async function openMap({ map, variant, quality = 'pc-high', port = 4170, 
     await page.goto(`${pv.url}?assumeGpu=1${pics ? `&pics=${pics}` : ''}`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__frontline?.startMatch, null, { timeout: 240000 });
     if (loaded) await loaded(page);
+    // the match loads with this weather, as if it were the one of the week: changed afterwards it would need other shaders than those that were made ready
+    if (variant) await page.evaluate((v) => {
+      const p = Object.getPrototypeOf(window.__frontline.stage), set = p.setVariant;
+      p.setVariant = function (id) { return set.call(this, this.map.variants[v] ? v : id); };
+    }, variant);
     await page.evaluate((map) => void window.__frontline.startMatch({ mode: 'tdm', difficulty: 'recruit', bots: 1, mixed: false, map }), map);
     await page.waitForFunction((map) => window.__frontline.game?.me?.alive && window.__frontline.stage.map.id === map, map, { timeout: 280000 });
     await page.addStyleTag({ content: '#ui{visibility:hidden!important}' });

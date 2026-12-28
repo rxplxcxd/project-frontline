@@ -131,6 +131,7 @@ export class Pieces {
   /** Lamps lose their glow when they break: a surface that is nowhere on the map until then. */
   prime(): Mesh[] {
     const lib = this.o.renderer.library;
+    lib?.readyToBreak((m, painted) => this.parts.crumb(this.char.off(m), !!worldLight.place, painted));
     return lib ? [this.parts.crumb(this.char.off(lib.glow), !!worldLight.place)] : [];
   }
 
