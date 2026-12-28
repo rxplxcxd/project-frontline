@@ -228,6 +228,25 @@ draws only while an eye is behind such a glass, takes its list from what the mai
 | Longwatch | 4-12x | marksman rifle |
 | LR-50's own, Horizon | 4-12x, 6-18x | sniper |
 
+## 7c. Sights that see more than the eye (K15)
+
+**Two sights in one.** `Latch 1-3x` is a holographic sight with a three-power glass on a hinge behind it, `Ridge 4x + Reflex` a four-power sight with
+an open dot on its roof. Each half is a part of its own in `optics2.glb` with its own pane (`SECOND` in `engine/sightLine.ts`). The same keys that turn
+a glass change between them; the eye needs 0.3 s from one to the other and is behind neither on the way (`Viewmodel.near`, `twin`). Their marks stand on
+the same line, so a shot goes to the same place through either.
+
+**Thermal** (`Ember`). The picture of the second camera is shown in 260 lines of grey made from its brightness. What is warm is known from the fourth
+channel of that picture: the materials of people leave it empty, and only in the view of that camera (`engine/bodyHeat.ts`). Whatever is drawn over
+them fills it again. **So smoke hides people from it as it does from the eye.** That is a rule of the game, not physics: smoke has to stay an answer.
+**Night vision** (`Owl`) lifts what is dark about eight times and what is bright hardly at all, draws outlines after, and has the grain of an amplifier.
+By day it is washed out. Both are the same program as every other glass, so nothing is built in a match.
+
+**Price.** Both need a high mastery on the weapon (14 and 20 of 20) and are then bought once, for credits earned by playing (9,000 and 15,000;
+`buyAttachment`). They are slow to the eye (26 and 34 %) and heavy. There is no other way to get them, and no real money anywhere.
+
+**What stands in the glass** is chosen in Settings → HUD, or below the optics of a weapon: colour, brightness, one mark for open sights (dot, ring,
+chevron, beam) and one for those that magnify (posts, fine lines, chevron, beam, dot), white or black for warm, green or white for night vision.
+
 ## 8. Known limits
 
 - Recorded with an emulated controller and emulated fingers. How it feels on a real phone and pad has to be tried there.

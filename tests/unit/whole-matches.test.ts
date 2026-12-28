@@ -1,0 +1,68 @@
+/**
+ * Whole matches, from the first second to the result: every mode on every arena, fought out by bots as the game fills it up. A match has to end,
+ * by points or by time, with a winner that fits the points; nobody falls out of the world, hangs somewhere for long, or stays dead.
+ */
+import { describe, expect, it } from 'vitest';
+import { getMap, Match, MODES, outcomeOf, selectScenario, type ModeId } from '@frontline/game-core';
+
+const STEP = 1 / 60, MAPS = ['blackwater', 'dead_freight'] as const, PLAYED: ModeId[] = ['tdm', 'ffa', 'kc', 'dom'];
+
+/** One match, and everything that must not happen in it. */
+function whole(mapId: string, mode: ModeId, seed: number) {
+  const map = getMap(mapId), def = MODES[mode], count = def.defaultBots + 1;
+  const m = new Match(map, { mapId, mode, botDifficulty: 'regular', seed, scenario: selectScenario(mapId, mode, seed) });
+  for (let i = 0; i < count; i++) m.addPlayer({ id: `b${i}`, name: `B${i}`, team: def.teams ? i % 2 : i, isBot: true, difficulty: 'regular', primary: ['kv7', 'vx9', 'm12', 'sr3', 'lr50'][i % 5]!, secondary: 'p9' });
+  const bad: string[] = [], seen = new Map([...m.players.values()].map((p) => [p.id, { x: 0, z: 0, since: 0, dead: 0 }]));
+  let quiet = 0, last = 0, stuck = 0, ends = 0, steps = 0;
+  const { min, max } = map.bounds;
+  while (!m.ended && m.time < def.timeLimit + 5) {
+    m.step(STEP);
+    steps++;
+    for (const e of m.drainEvents()) {
+      if (e.t === 'end') ends++;
+      if (e.t === 'kill') (quiet = Math.max(quiet, m.time - last)), (last = m.time);
+    }
+    if (steps % 30) continue;
+    for (const p of m.players.values()) {
+      const s = seen.get(p.id)!, q = p.move.pos;
+      if (![q.x, q.y, q.z, p.yaw, p.pitch, p.hp].every(Number.isFinite)) bad.push(`${p.id}: not a number at ${m.time.toFixed(0)} s`);
+      if (!p.alive) {
+        s.dead += 0.5;
+        if (s.dead > def.respawnDelay + 6) (bad.push(`${p.id} stays dead at ${m.time.toFixed(0)} s`), (s.dead = 0));
+        s.since = m.time;
+        continue;
+      }
+      s.dead = 0;
+      if (q.x < min.x || q.x > max.x || q.z < min.z || q.z > max.z || q.y < min.y - 1) bad.push(`${p.id} outside at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`);
+      if (Math.hypot(q.x - s.x, q.z - s.z) > 1.5) Object.assign(s, { x: q.x, z: q.z, since: m.time });
+      else if (m.time - s.since > 45) (stuck++, bad.push(`${p.id} in one place for 45 s at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`), (s.since = m.time));
+    }
+  }
+  return { m, def, bad, quiet: Math.max(quiet, m.time - last), stuck, ends };
+}
+
+describe('whole matches', () => {
+  for (const mapId of MAPS) for (const mode of PLAYED) it(`${mapId}, ${mode}: ends with a result that fits, and nobody is lost on the way`, () => {
+    const { m, def, bad, quiet, ends } = whole(mapId, mode, 11), rank = m.ranking(), score = m.teamScore, text = `${m.time.toFixed(0)} s, ${def.teams ? score.join(':') : rank[0]!.stats.kills}, longest quiet ${quiet.toFixed(0)} s`;
+    if (process.env.SAY) console.log(mapId, mode, text, bad.slice(0, 4));
+    expect(bad, text).toEqual([]);
+    expect(m.ended, text).toBe(true);
+    expect(ends, 'said once').toBe(1);
+    expect(quiet, text).toBeLessThan(75);
+    if (def.teams) {
+      expect(m.winner, text).toBe(score[0] === score[1] ? -1 : score[0]! > score[1]! ? 0 : 1);
+      // both sides have a hand in it
+      expect(Math.min(...score), text).toBeGreaterThan(0);
+    } else expect(m.winnerId, text).toBe(rank[0]!.id);
+    // everybody gets a result, and it is the right one
+    rank.forEach((p, i) => {
+      const r = m.result(p.id)!;
+      expect(r.outcome).toBe(outcomeOf(def.teams, m.winner, p.team, i + 1, rank.length));
+      expect(r.stats.xp).toBeGreaterThan(0);
+    });
+    // and after it nothing counts any more
+    const was = JSON.stringify([score, rank.map((p) => p.stats.kills)]);
+    for (let i = 0; i < 120; i++) m.step(STEP);
+    expect(JSON.stringify([m.teamScore, rank.map((p) => p.stats.kills)])).toBe(was);
+  }, 120000);
+});

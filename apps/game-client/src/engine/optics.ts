@@ -44,11 +44,15 @@ vec3 onScreen(vec2 uv){
   float l = dot(s.rgb, vec3(0.2126, 0.7152, 0.0722)) * sense.w, v; vec3 c = vec3(1.0);
   if (heat) {
     float body = smoothstep(0.3, 0.9, 1.0 - s.a);
-    v = mix(0.05 + 0.3 * l / (l + 0.5) + 0.6 * smoothstep(5.0, 14.0, l), 0.74 + 0.26 * min(1.0, l * 2.5), body) + 0.035 * speck(floor(uv * 260.0));
+    v = mix(0.04 + 0.38 * l / (l + 0.35) + 0.6 * smoothstep(5.0, 14.0, l), 0.74 + 0.26 * min(1.0, l * 2.5), body) + 0.035 * speck(floor(uv * 260.0));
     v = mix(v, 0.62 - 0.6 * v, sense.y);
   } else {
     // eight times the light where there is next to none, and less and less the more there is
-    v = pow(l / (l + 0.24), 0.85);
+    v = 1.3 * pow(l / (l + 0.24), 1.35);
+    // outlines are drawn after, as such devices do: somebody dark before a dark wall is still somebody
+    vec2 o = vec2(0.0035, 0.0); vec3 near = texture2D(picture, uv + o.xy).rgb + texture2D(picture, uv - o.xy).rgb + texture2D(picture, uv + o.yx).rgb + texture2D(picture, uv - o.yx).rgb;
+    float mean = dot(near, vec3(0.2126, 0.7152, 0.0722)) * 0.25 * sense.w;
+    v *= 1.0 + clamp(1.6 * (l - mean) / (mean + 0.02), -0.6, 0.9);
     v = 0.035 + 0.95 * v + (0.2 - 0.13 * v) * speck(floor(uv * 520.0));
     c = mix(vec3(0.2, 1.0, 0.3), vec3(0.72, 0.93, 1.0), sense.y);
   }
