@@ -37,7 +37,23 @@ and online servers may restrict perspective per mode (`ModeDef.perspective`, cur
 | Kill Confirmed (tags) | ✅ | 40 / 10 min |
 | Domination (A/B/C) | ✅ | 150 / 12 min |
 | Private matches | 🟡 | own server URL in the Online dialog; no invite codes yet |
-| Search & Destroy, King of the Hill, Capture the Flag | ⬜ | next modes after second map |
+| Search and Destroy (one life a round) | ✅ | first to 4 rounds; sides change after 3 |
+| King of the Hill, Capture the Flag | ⬜ | V2 |
+
+### Search and Destroy (`rounds.ts`)
+| | |
+|---|---|
+| Sides | five against five; the attackers set a charge at A or B, the defenders keep them from it |
+| A round | 8 s to get ready (nobody leaves their place, nobody can be hurt), 1:45 to play, 6 s until the next one |
+| The charge | one attacker carries it, visible on their back; everybody's turn comes. Whoever falls loses it, any attacker picks it up |
+| Setting it | 4 s with both hands at a site, taking it apart 7 s; letting go or being hit out of it starts anew. It goes off after 40 s and beeps ever faster |
+| Won by | attackers: explosion, or nobody of the others left before it is set; defenders: taken apart, time over, or nobody left before it is set |
+| Out | until the next round, looking over the shoulder of one's own people; fire or "Next" for the next one |
+| Knowing | the defenders learn who carries the charge and who works on it only when one of them sees it; the server sends it accordingly |
+| Online | whoever comes in later plays from the next round on; people are shared out between the sides, bots fill up |
+| Bots | attackers gather out of sight, go in together or as soon as they are more, two of them a little later; defenders share the sites, watch the way the others come, and help where it starts |
+
+Bots against bots on the skill "Regular" (more than 170 rounds): the attackers win 64 % on Blackwater and 53 % on Dead Freight; the charge is set in about every fourth round.
 
 ## 6. Bots ✅ (`bots.ts`, `nav.ts`)
 Five difficulties — Recruit, Regular, Veteran, Elite, Specialist — differ in reaction time

@@ -160,6 +160,22 @@
       "bytes": 397200
     },
     {
+      "id": "charge",
+      "path": "apps/game-client/public/assets/props/charge.glb",
+      "type": "model/gltf-binary",
+      "origin": "third-party+derived",
+      "generator": "blender/importers/charge.py",
+      "license": "CC0-1.0",
+      "author": "3dassets.dev contributors (AI-generated model)",
+      "source": [
+        "https://3dassets.dev/assets/mega-weapon-pack-demolition-charge-69fe4f85"
+      ],
+      "sourceFile": "blender/vendor/3dassets/ (hashes in SOURCE.md)",
+      "attribution": "Demolition Charge (Mega Weapon Pack) from 3dassets.dev, CC0 1.0 (no attribution required; credited in Settings -> Credits). Modified: enlarged, darkened, lamp separated, second version for the back.",
+      "sha256": "39298ca05423f2af8025df185422293b2ea728d233cc8ed3bb61c5b9143cd6be",
+      "bytes": 131576
+    },
+    {
       "id": "tex-terrain-grass",
       "path": "apps/game-client/public/assets/textures/terrain/grass.jpg",
       "type": "texture",

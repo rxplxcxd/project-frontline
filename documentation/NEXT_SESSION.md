@@ -12,9 +12,9 @@
 5. Whoever builds a map or a mode reads its bible first: [MAP_BIBLE](MAP_BIBLE.md), [ZOMBIES](ZOMBIES_MODE_BIBLE.md), [EXTRACTION](EXTRACTION_MODE_BIBLE.md); order and packages: "Dependencies" in the roadmap.
 
 ## Next in line
-1. **P1, V1**: rounds, roles and Search and Destroy (rules, bots and server written and tested, the display is being built).
+1. **P1, V2**: King of the Hill and Capture the Flag (rules and bots written, places on both maps chosen; display, server and tests come next).
 2. **P0, K17**: the iPhone, waits for the owner. The Night Watch documents are written ([bible](ZOMBIES_MODE_BIBLE.md), overview at its top).
-3. **P1**: rounds and objectives, kit for maps, then maps and modes side by side; accounts; the comparison of servers.
+3. **P1**: kit for maps, then maps and modes side by side; accounts; the comparison of servers.
    **Book nothing without the owner's approval.**
 
 Cosmetics and seasons (P3) rest until then, everything made for them is kept.

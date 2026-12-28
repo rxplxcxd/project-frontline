@@ -2,6 +2,20 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.22.0 — Search and Destroy (2026-12-28)
+
+- **A mode in rounds, with one life each.** One side carries a charge to one of two places, the other one stops it. The round is won when the
+  charge goes up or is taken apart, when nobody is left on one side, or when the time runs out. First to four rounds; after three the sides change.
+- **Playable on Blackwater and Dead Freight**, against bots in all five difficulties and online, with keyboard, controller and touch.
+- **The charge is a thing in the world**: on the back of whoever carries it, lying where they fell, set with a blinking lamp and a beep that
+  grows quicker. Setting it takes 4 seconds on one's knees with both hands on it, taking it apart 7; the hands reach it from any side.
+- **Whoever is out watches those who are not**, and changes between them. Nothing they see is known to anybody still in the round.
+- **Bots play it as a side**: attackers gather out of sight and go in together, defenders watch the ways the others will come and send only
+  one when there is one enemy at the other place. Over 171 rounds between equal bots the attack won 64 % on Blackwater and 53 % on Dead Freight.
+- **Online, people are shared out to both sides.** Two people in one room always ended up in the same team until now.
+- **All modes in view.** On a wide screen they stand two beside each other; the list had grown longer than the screen.
+- Protocol version 8: client and server have to be of the same version.
+
 ## 0.21.1 — A match without a hitch (2026-12-28)
 
 - **A broken line is said at once and mended by itself.** Until now a line that only fell silent (a tunnel, another net) left one standing in a

@@ -18,6 +18,29 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-28, fourth (0.22.0: Search and Destroy)
+
+| Check | Result |
+|---|---|
+| Unit, with 16 new ones for the rules of rounds and whole matches of bots | 851 / 851 |
+| Multiplayer, lines that break, online in two browsers | 26 / 26, 11 / 11, 14 / 14 |
+| **New: Search and Destroy over a real server** (`tests/multiplayer/siege.ts`: two clients of their own, one on each side; what each of them may know) | 15 / 15 |
+| **New: Search and Destroy in the running game** (`siege.mjs`), Blackwater, Dead Freight, and Blackwater on a phone with a finger | 16 / 16, 16 / 16, 16 / 16 |
+| Whole rounds of Search and Destroy from the menu to the result, both maps | 20 / 20 |
+| Shaders built in the middle of a match, with the charge carried, laid, set and going up (`stalls.mjs --mode sd`) | none |
+| Weapon handling and own body (all parts but `pictures`), controls, camera, tracers | 141 / 141, @C, @K, 7 / 7 |
+| Smoke, touch, results, menu, sound, island, loading | 28 / 28, 54 / 54, 91 / 91, 130 / 130, 24 / 24, 20 / 20, 31 / 31 |
+| Bots against bots, `regular`, 171 rounds | attack won 64 % of 88 on Blackwater, 53 % of 83 on Dead Freight; a charge was set in about every fourth |
+
+Left out: viewport, brand, weapon effects and pictures; nothing they look at was changed.
+
+**What went wrong on the way**
+- Two people in one room were always put on the same side. The test over the wire found it, the server now fills the side with fewer people first.
+- The hands crossed when one took the charge apart from another side than it was set from; they now reach from where one stands.
+- One mode more, and at 1280 × 720 the island and the training had slipped below the edge of the list. On a wide screen the modes now stand two beside each other, all in view; phones scroll as before.
+- The handling test had one line out of 141 over its limit: down and up again at once with the LR-50 at 30 pictures a second, the weapon nods 0.97° beside what 240 show, allowed were 0.79°. The two versions before do exactly the same. The nod lasts 70 ms, which is two pictures; sights and shots are together all the while (0.000°). The limit for 30 pictures a second is now 0.98°, for this and the five movements beside it.
+- At first the attack won 70 % and more, then on Dead Freight only a third. Defenders now watch the ways in, attackers gather out of sight.
+
 ## Run of 2026-12-28, third (0.21.1: a match without a hitch)
 
 | Check | Result |

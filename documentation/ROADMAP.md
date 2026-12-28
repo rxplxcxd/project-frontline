@@ -48,7 +48,7 @@ the next one is written.
 | # | What | State | Exists already | Needs |
 |---|---|---|---|---|
 | NW | **NIGHT WATCH worked out**, on paper only: [horde](NIGHT_WATCH_HORDE_ARCHITECTURE.md), [perks](NIGHT_WATCH_PERK_IDENTITY.md), [story and radio](NIGHT_WATCH_NARRATIVE_RADIO.md), [rounds](NIGHT_WATCH_ROUND_DRAMATURGY.md), [torch](FRONTLINE_FLASHLIGHT_SYSTEM.md). Written while the machine ran the acceptance of 0.21.0, so P0 lost no time to it | done (paper), 2026-12-28 | [directive of 2026-12-28](directives/NIGHT_WATCH_DIRECTIVE.md), [bible](ZOMBIES_MODE_BIBLE.md) L to N | – |
-| V1 | Rounds, roles and objectives; with them **Search and Destroy** | open | five modes in one rule book (`MODES`) | – |
+| V1 | Rounds, roles and objectives; with them **Search and Destroy** | done, 0.22.0 | five modes in one rule book (`MODES`) | – |
 | V2 | **King of the Hill** and **Capture the Flag** | open | zones of Domination | V1 |
 | V3 | Kit for maps: doors, levers, lifts, trains, places that move with people on them, water and power as tables (decided by the server), points for every mode, sound of their own, checks for walkability, spawns and cover. First used on Blackwater (the big wave) and Dead Freight (through train, signal box, crane) | open | builder, flow audit, light bake, walk through every place | V1 |
 | V4 | Map 3, **Deepwater** | open | [full concept](maps/DEEPWATER.md): fire water, power, light, the bridge that is severed, props | V3 |
@@ -130,7 +130,7 @@ graph LR
 | **Assets for maps** | search, licences, models | `content/`, `tools/` | nobody |
 | **Island** | V12 to V16, V30 | island data, `game/br` | Map kit at lifts |
 
-**Order now:** K17 when the owner has the phone at hand → P1 from V1 on (V1 runs). While the machine tests one package,
+**Order now:** K17 when the owner has the phone at hand → P1 from V2 on (V2 runs). While the machine tests one package,
 the next one is written; heavy tests never run two at a time. K17 waits for a person, not for code, and holds up nothing.
 **Critical chain:** K8 → K10 → V20, V15, V18: good bots are what three modes stand on. V3 is what eight maps stand on: it is built with two proofs, Blackwater's
 wave and Dead Freight's train, and with people *carried* by something, because Last Train, Skyhook and Final Cut are nothing without it.

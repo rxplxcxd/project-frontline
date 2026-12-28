@@ -50,6 +50,7 @@ Each operation chooses a variant (see FACTIONS_AND_OPERATIONS_BIBLE.md).
   ~10 s sprinting, so first contact happens around Bays C/D.
 - Domination: A and C are near spawns (defensible), B is the contested centre with the hold
   stairs S2–S5 as flanks.
+- Search and Destroy: A in Bay B on deck, B in the aft hold below it: two storeys, joined by the hold stairs; the attackers come from the bow.
 - Kill Confirmed: tags dropping in the alleys pull players off the safe walkways.
 
 ## Open items
