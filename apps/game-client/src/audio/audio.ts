@@ -258,6 +258,10 @@ export class AudioEngine {
     this.add('ui_confirm', () => S.uiConfirm());
     this.add('heal_done', () => S.healDone());
     this.add('denied', () => S.denied());
+    this.add('charge_beep', () => S.beep(1960, 0.055));
+    this.add('charge_beep_fast', () => S.beep(2350, 0.045));
+    this.add('charge_set', () => S.chargeSet());
+    this.add('round_go', () => S.roundGo());
     this.add('heartbeat', () => S.heartbeat());
     this.add('hurt', (i) => S.damageThump(30 + i), 2);
     this.add('rain', () => S.rainLoop(6, 1));

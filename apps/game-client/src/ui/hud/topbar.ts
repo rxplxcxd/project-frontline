@@ -15,6 +15,9 @@ export interface ScoreState {
   timeLeft: number;
   mode: string;
   objective: string;
+  /** In place of mode and limit, and whether the time is running out for somebody. */
+  line?: string;
+  late?: boolean;
   points: PointState[];
   myTeam: number;
 }
@@ -61,8 +64,8 @@ export class TopBar {
     this.el2.style.transform = k(s.e);
     setText(this.clock, s.timeLeft > 0 ? fmtTime(s.timeLeft) : 'NO LIMIT');
     this.clock.classList.toggle('none', s.timeLeft <= 0);
-    this.clock.classList.toggle('late', s.timeLeft > 0 && s.timeLeft <= 30);
-    setText(this.lim, s.limit > 0 ? `${s.mode} ${s.limit}` : s.mode);
+    this.clock.classList.toggle('late', s.late ?? (s.timeLeft > 0 && s.timeLeft <= 30));
+    setText(this.lim, s.line ? s.line : s.limit > 0 ? `${s.mode} ${s.limit}` : s.mode);
     // the objective line explains the mode for a while, then gets out of the way
     if (s.objective !== this.objText) {
       this.objText = s.objective;

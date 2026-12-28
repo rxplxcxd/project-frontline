@@ -33,6 +33,7 @@ import {
   tallyKill,
   tallyXp,
   type CapturePointState,
+  type Rounds,
   type CollisionWorld,
   type Destruction,
   type DifficultyId,
@@ -333,6 +334,9 @@ export class NetSession implements Session {
   get tags(): KcTag[] {
     return this.tagsNet;
   }
+  get rounds(): Rounds | null {
+    return this.match.rounds;
+  }
   get points(): CapturePointState[] {
     return this.pointsNet;
   }
@@ -543,6 +547,7 @@ export class NetSession implements Session {
     }
     if (s.tags) this.tagsNet = s.tags.map((t) => ({ id: t.id, pos: { x: t.x, y: t.y, z: t.z }, team: t.team, victim: '', expires: Infinity }));
     if (s.pts) this.pointsNet = s.pts;
+    if (s.rd && this.match.rounds) this.match.rounds.state = s.rd;
     const me = this.match.players.get(this.localId);
     for (const e of s.ev) {
       if (PREDICTED.has(e.t) && 'id' in e && e.id === this.localId) {
@@ -560,7 +565,7 @@ export class NetSession implements Session {
           v.alive = false;
           v.hp = 0;
           v.deathTime = this.match.time;
-          v.respawnAt = this.match.time + this.match.mode.respawnDelay;
+          v.respawnAt = this.match.rounds ? Infinity : this.match.time + this.match.mode.respawnDelay;
           v.lastKiller = e.k || null;
         }
         if (me && e.k === this.localId && e.v !== e.k) tallyKill(me.stats, e.w, e.hs, e.dist);
@@ -632,7 +637,7 @@ export class NetSession implements Session {
       if (me.alive) {
         me.alive = false;
         me.deathTime = this.match.time;
-        me.respawnAt = this.match.time + this.match.mode.respawnDelay;
+        me.respawnAt = this.match.rounds ? Infinity : this.match.time + this.match.mode.respawnDelay;
       }
       this.pending.length = 0;
       return;

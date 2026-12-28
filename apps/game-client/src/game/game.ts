@@ -1,3 +1,4 @@
+import { DIP, Siege } from './siege';
 import { Color3, Matrix, Vector3, Viewport } from '../engine/babylon';
 import {
   canTake,
@@ -153,6 +154,14 @@ export class Game {
   private dealtLog = new Map<string, { dmg: number; hits: number }>();
   private death: DeathScreen;
   private killerId: string | null = null;
+  private siege: Siege | null = null;
+  /** Out of the round: whom one looks at, and the smoothed way they look. */
+  private watched: PlayerState | null = null;
+  private shown = '';
+  private lookYaw = 0;
+  private lookPitch = 0;
+  private nextPlease = false;
+  private fireWas = false;
   private deathInfo: { killer: PlayerState | null; weapon: string; hs: boolean; dist: number } | null = null;
   private steps = new Map<string, { dist: number; last: { x: number; z: number } }>();
   /** enemy id → until when it shows on the minimap, and where it fired from */
@@ -236,6 +245,7 @@ export class Game {
     void stage.setVariant(weatherFor(session.scenario.operation, session.map.id));
     stage.objectives.clear();
     if (session.mode.id === 'dom') stage.objectives.setupBeacons(session.map.capture);
+    this.siege = session.rounds ? new Siege(session, stage, this.hud) : null;
     const v = stage.atmosphere.variant;
     audio.beds.rate = stage.renderer.quality.family === 'mobile' ? 24000 : 0;
     audio.startAmbience(session.map.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' });
@@ -374,6 +384,11 @@ export class Game {
       const ride = this.climb.step(dt, this.lastAim.fire && !!w && w.def.fireMode === 'auto' && w.mag > 0 && !w.reloading, this.turnPitch, w?.def.recoil.recovery ?? 6);
       this.yaw += this.turnYaw + ride.yaw;
       this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + this.turnPitch + ride.pitch));
+      if (this.siege) {
+        const [yaw, down] = this.siege.bend(dt, this.yaw, this.pitch);
+        this.yaw += yaw;
+        this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + down));
+      }
     } else this.turnYaw = this.turnPitch = 0;
     const prevSlot = this.slot;
     if (btn.swap && me) this.slot = me.current === 0 ? 1 : 0;
@@ -406,7 +421,10 @@ export class Game {
     this.input.setTouchState({ ads: aim.ads, crouch: stance.crouch, prone: stance.prone, sprint: sprintNow });
     // context action (zipline, ladder, pouch): the interact control does what the prompt says
     const ctx = me?.alive ? this.contextAction(me) : null;
-    const act = btn.interact && !this.paused ? (ctx?.input ?? null) : null;
+    // the charge wants the control held; pouches and ladders a push
+    const act = (this.siege && ctx?.icon.startsWith('c-') ? btn.interactHeld : btn.interact) && !this.paused ? (ctx?.input ?? null) : null;
+    this.nextPlease = btn.fire && !this.fireWas;
+    this.fireWas = btn.fire;
     // on a gamepad the reload button interacts while something is offered
     if (act && btn.device === 'gamepad') btn.reload = false;
     const gear = me ? this.gearInput(me, btn) : null;
@@ -478,6 +496,7 @@ export class Game {
         this.stage.objectives.setBeacon(p.id, c, p.contested || (p.progress > 0 && p.capTeam !== p.owner));
       }
     }
+    this.siege?.view(dt, this.rigs, (t) => this.teamColor(t));
     const fwd = cam.getDirection(Vector3.Forward());
     audio.setListener(cam.position, fwd, zone?.reverb ?? 'outdoor', !!zone?.indoor);
     audio.stand({ covered: !!zone?.indoor || this.stage.mapRenderer.openAt(cam.position) === false, indoor: !!zone?.indoor, height: cam.position.y, shore: this.shoreAt(cam.position, dt) });
@@ -487,7 +506,10 @@ export class Game {
     // HUD + death screen
     this.updateHud(dt, zone?.name ?? '', this.boardOpen);
     if (this.hud.bigMapOpen && me) this.hud.drawBigMap(me.move.pos.x, me.move.pos.z, this.yaw);
-    if (me && !me.alive && this.deathInfo && !this.ended) this.death.update(s.time, me.respawnAt);
+    if (me && !me.alive && this.deathInfo && !this.ended) {
+      if (this.watched) this.death.hide();
+      else this.death.update(s.time, me.respawnAt);
+    }
     // end of match
     if (s.ended && !this.ended) {
       this.ended = true;
@@ -600,7 +622,8 @@ export class Game {
    * The HUD shows the text with the bound key; touch shows a button with the short label.
    */
   private contextAction(me: PlayerState): ContextAction | null {
-    const m = me.move;
+    const m = me.move, siege = this.siege?.context(me);
+    if (siege) return siege;
     if (m.zip) return { label: 'Drop', text: 'Drop from the zipline', icon: 'arrow-down', act: true, input: 'crouch' };
     if (m.ladder) return { label: 'Let go', text: 'Let go of the ladder', icon: 'arrow-down', act: true, input: 'jump' };
     if (m.mantle) return null;
@@ -935,6 +958,10 @@ export class Game {
         audio.play2d(mine ? 'ui_confirm' : 'denied', 0.6, 1, 'ui');
         break;
       }
+      case 'round':
+      case 'case':
+        this.siege?.event(ev);
+        break;
       case 'end': {
         if (!me) break;
         const won = s.mode.teams ? ev.winner === me.team : ev.winnerId === myId;
@@ -1082,6 +1109,7 @@ export class Game {
       const now = local ? s.own.time : s.time, pos = s.renderPos(p.id, this.tmp);
       rig.carry(w.id, local ? this.stage.camo(this.profile.camos[w.id]) : null, p.equipEnd - now);
       this.figures.get(p.id)!.update(p, {
+        work: s.rounds?.state.work.find((w) => w.id === p.id) ?? null,
         pos, yaw: local ? this.yaw : p.yaw, pitch: local ? this.pitch : p.pitch, now, step: s.time, dt, load, bare: w.lack === Lack.Mag, eye: local ? s.own.eye : undefined, jumps: !local && s.kind === 'online',
         hold: local ? this.inOwnHands : undefined,
       });
@@ -1200,11 +1228,12 @@ export class Game {
     const sprintFov = me.move.sprinting ? 1.06 : 1;
     let fov = hipFov * zoom * sprintFov;
     if (me.alive) {
+      this.watched = null;
       const eyeY = pos.y + own.eye, rise = Number.isFinite(this.eyeY) ? (eyeY - this.eyeY) / Math.max(1e-3, dt) : 0;
       this.eyeY = eyeY;
-      const fpp = this.perspective === 'fpp', sh = this.shake(dt);
+      const fpp = this.perspective === 'fpp', sh = this.shake(dt), dip = (this.siege?.kneel ?? 0) * DIP;
       // from behind only a share of a landing is seen, and the horizon stays fixed
-      const eye = fpp ? new Vector3(pos.x + cy * mo.x, eyeY + mo.y, pos.z - sy * mo.x) : new Vector3(pos.x, eyeY + Math.min(0, mo.y) * 0.35, pos.z);
+      const eye = fpp ? new Vector3(pos.x + cy * mo.x, eyeY + mo.y - dip, pos.z - sy * mo.x) : new Vector3(pos.x, eyeY + Math.min(0, mo.y) * 0.35, pos.z);
       if (fpp) {
         cam.position.copyFrom(eye);
         // roll comes only from CameraMotion, which clamps it and always returns it to zero
@@ -1228,12 +1257,12 @@ export class Game {
         vm.setHidden(true);
       }
       // (without the head's own movement, which is worked out ahead by its own rules)
-      const right = fpp ? 0 : this.tppSide, up = fpp ? 0 : this.shoulder(eye).y - eye.y, turned = this.nodTpp !== !fpp;
+      const right = fpp ? 0 : this.tppSide, up = fpp ? -dip : this.shoulder(eye).y - eye.y, turned = this.nodTpp !== !fpp;
       this.nodV.right = dt > 1e-3 && !turned ? (right - this.nodAt.right) / dt : 0;
       this.nodV.up = dt > 1e-3 && !turned ? (up - this.nodAt.up) / dt : 0;
       Object.assign(this.nodAt, { right, up });
       this.nodTpp = !fpp;
-      const grasp = fpp ? this.grasps.at(me, own.time, s.time, eye, dt) : null;
+      const held = this.grasps.at(me, own.time, s.time, eye, dt), grasp = fpp ? this.siege?.grasp ?? held : null;
       this.bodySounds.update(dt, me, grasp, mo.stepped);
       vm.update(
         {
@@ -1285,6 +1314,9 @@ export class Game {
           this.stage.effects.smoke(vm.muzzleWorld(), new Vector3(0, 1, 0), 0.3 + this.barrelHeat * 0.5);
         }
       }
+    } else if ((this.watched = this.siege?.watched(this.nextPlease) ?? null)) {
+      fov = hipFov;
+      this.overTheShoulder(this.watched, soft);
     } else {
       // death cam: rise behind the body and look at the killer
       const t = s.time - me.deathTime;
@@ -1351,6 +1383,20 @@ export class Game {
       if (p.alive && p.id !== me.id && s.isVisible(p.id)) others.push({ id: p.id, pos: s.renderPos(p.id, { x: 0, y: 0, z: 0 }), height: p.move.height, alive: true, prone: p.move.stance === Stance.Prone ? p.yaw : null });
     }
     return traceShot(s.world, from, dir, Math.max(300, def.range), others, me.id, 0).end;
+  }
+
+  /** Rounds: over the shoulder of somebody who is still in, looking where they look. */
+  private overTheShoulder(p: PlayerState, soft: (rate: number) => number): void {
+    const s = this.session, cam = this.stage.renderer.camera, at = s.renderPos(p.id, { x: 0, y: 0, z: 0 }), new_ = this.shown !== p.id;
+    this.shown = p.id;
+    this.lookYaw = new_ ? p.yaw : lerpAngle(this.lookYaw, p.yaw, soft(14));
+    this.lookPitch = new_ ? p.pitch : this.lookPitch + (p.pitch - this.lookPitch) * soft(14);
+    const eye = new Vector3(at.x, at.y + p.move.eye + 0.12, at.z), dir = dirOf(this.lookYaw, this.lookPitch), side = new Vector3(Math.cos(this.lookYaw), 0, -Math.sin(this.lookYaw));
+    const wall = s.world.raycast(eye, { x: side.x, y: 0, z: side.z }, 0.72, 1 | 2), from = eye.add(side.scale(wall ? Math.max(0, wall.t - 0.22) : 0.5));
+    const hit = s.world.raycast(from, dir.scale(-1), 2.7, 1 | 2);
+    cam.position.copyFrom(from.subtract(dir.scale(hit ? Math.max(0.3, hit.t - 0.25) : 2.4)));
+    cam.rotation.set(this.lookPitch, this.lookYaw, 0);
+    this.stage.viewmodel.setHidden(true);
   }
 
   /** Unit vector the local view looks along. */
@@ -1431,7 +1477,7 @@ export class Game {
     }
     if (teams && !this.announcedMatchPoint && s.scoreLimit > 0) {
       for (const t of [0, 1]) {
-        if ((s.teamScore[t] ?? 0) >= s.scoreLimit - 5 && (this.lastTeamScore[t] ?? 0) < s.scoreLimit - 5) {
+        if (!s.rounds && (s.teamScore[t] ?? 0) >= s.scoreLimit - 5 && (this.lastTeamScore[t] ?? 0) < s.scoreLimit - 5) {
           this.hud.callout('Match point', t === myTeam ? 'Close it out' : 'Hold the line', t === myTeam ? 'var(--h-friend)' : 'var(--h-enemy)');
           this.announcedMatchPoint = true;
         }
@@ -1462,7 +1508,7 @@ export class Game {
       const visible = s.isVisible(p.id);
       // a withheld enemy pings where it fired from, never where it is now
       if (!friendly && p.alive && loud && heard > 0) blips.push(visible ? { x: p.move.pos.x, z: p.move.pos.z, kind: 'enemy', a: heard } : { x: loud.x, z: loud.z, kind: 'enemy', a: heard });
-      if (!p.alive || !me || !visible) continue;
+      if (!p.alive || !me || !visible || p === this.watched) continue;
       const head = new Vector3(p.move.pos.x, p.move.pos.y + p.move.height + 0.35, p.move.pos.z);
       const toP = head.subtract(cam.position);
       const d = toP.length();
@@ -1498,6 +1544,8 @@ export class Game {
       const sp = project(new Vector3(def.pos.x, def.pos.y + 2.6, def.pos.z));
       if (sp) tags.push({ key: 'cp' + def.id, x: sp.x, y: sp.y, text: def.id, sub: `${Math.round(Vector3.Distance(cam.position, new Vector3(def.pos.x, def.pos.y, def.pos.z)))} m`, cls: `obj${own}` });
     }
+    const siege = this.siege?.marks(project, cam.position, col);
+    if (siege) tags.push(...siege.tags), blips.push(...siege.blips), marks.push(...siege.marks);
     for (const t of s.tags) {
       blips.push({ x: t.pos.x, z: t.pos.z, kind: 'tag', color: t.team === myTeam ? col.friend : '#f0c15a' });
       const d = Math.hypot(t.pos.x - cam.position.x, t.pos.z - cam.position.z);
@@ -1541,6 +1589,7 @@ export class Game {
       this.input.setNow('reload', stuck);
       this.input.setCooldown('melee', me?.alive ? (me.meleeNext - s.time) / MELEE.cooldown : 0);
     }
+    const clock = this.siege?.clock;
     const frame: HudFrame = {
       me,
       weapon: w,
@@ -1558,8 +1607,12 @@ export class Game {
       scoreF,
       scoreE,
       scoreLimit: s.scoreLimit,
-      timeLeft: s.timeLimit > 0 ? s.timeLimit - s.time : -1,
-      objective: s.mode.id === 'dom' ? 'Capture and hold the beacons' : s.mode.id === 'kc' ? 'Collect enemy tags · deny yours' : s.mode.id === 'training' ? 'Training · no limits' : '',
+      timeLeft: clock ? clock.left : s.timeLimit > 0 ? s.timeLimit - s.time : -1,
+      line: clock?.line,
+      late: clock?.late,
+      work: this.siege?.work ?? null,
+      watching: this.watched?.name ?? null,
+      objective: this.siege ? this.siege.objective : s.mode.id === 'dom' ? 'Capture and hold the beacons' : s.mode.id === 'kc' ? 'Collect enemy tags · deny yours' : s.mode.id === 'training' ? 'Training · no limits' : '',
       zoneName,
       yaw: this.yaw,
       pos: { x: me?.move.pos.x ?? 0, z: me?.move.pos.z ?? 0 },
@@ -1613,6 +1666,7 @@ export class Game {
     this.stage.contact?.clear();
     this.hud.el.remove();
     this.death.dispose();
+    this.siege?.dispose();
     this.stage.objectives.clear();
     this.input.enabled = false;
     this.input.showMapButton(false);

@@ -10,6 +10,7 @@ import {
   MODES,
   selectScenario,
   type CapturePointState,
+  type Rounds,
   type Drop,
   type KitId,
   type Smoke,
@@ -118,6 +119,8 @@ export interface Session {
   readonly winnerId: string | null;
   readonly tags: KcTag[];
   readonly points: CapturePointState[];
+  /** Rounds, roles and the charge; null in modes without them. Online its state is what the server lets this player know. */
+  readonly rounds: Rounds | null;
   /** Pouches on the ground and standing smoke clouds. */
   readonly drops: readonly Drop[];
   readonly smokes: readonly Smoke[];
@@ -241,6 +244,9 @@ export class LocalSession implements Session {
   }
   get tags(): KcTag[] {
     return this.match.tags;
+  }
+  get rounds(): Rounds | null {
+    return this.match.rounds;
   }
   get points(): CapturePointState[] {
     return this.match.points;

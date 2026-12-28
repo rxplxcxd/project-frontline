@@ -32,6 +32,7 @@ const GROUPS: { name: string; note: string; modes: Entry[] }[] = [
     mode('tdm', 'mode-tdm', (n) => `First team to ${n} kills`), mode('ffa', 'k-skull', (n) => `First to ${n} kills, three win`),
     mode('kc', 'mode-kc', (n) => `Collect ${n} tags of the fallen`), mode('dom', 'flag', (n) => `Hold three points, up to ${n}`),
   ] },
+  { name: 'Rounds', note: 'One life each', modes: [mode('sd', 'c-charge', (n) => `Set the charge or stop it, first to ${n}`)] },
   { name: 'Large scale', note: 'Battle Royale is being built', modes: [{ id: 'roam', name: 'Explore the island', line: '7.8 square kilometres, alone', desc: 'Walk 7.8 square kilometres alone. No opponents, no clock.', icon: 'map', tag: '' }] },
   { name: 'Training', note: '', modes: [{ ...mode('training', 'target', () => 'Every weapon, no end'), tag: 'Endless ammo' }] },
 ];
@@ -106,7 +107,7 @@ export class PlayPage implements Page {
 
   // ---------------------------------------------------------------- what
   private modes(): Node[] {
-    const rows = GROUPS.flatMap((g) => [
+    const rows = GROUPS.map((g) => h('div', { class: `mn-grp${g.modes.length > 1 ? ' many' : ''}` },
       h('h3', {}, g.name, g.note ? h('span', {}, g.note) : null),
       ...g.modes.map((e) => h('button', {
         class: `mn-row${e.id === this.pick ? ' on' : ''}`, type: 'button', 'data-mode': e.id, 'aria-pressed': String(e.id === this.pick),
@@ -117,7 +118,7 @@ export class PlayPage implements Page {
           this.render();
         },
       }, icon(e.icon), h('span', { class: 'tx' }, h('b', {}, e.name), h('span', {}, e.line)), h('span', { class: 'tg' }, e.tag))),
-    ]);
+    ));
     const where = titleCase(this.maps.find((x) => x.id === this.map)?.name ?? '');
     const daily = this.m.profile.challenges.filter((c) => c.kind === 'daily'), sc = selectScenario(this.map, this.mode), op = sc.operation, mine = FACTIONS[sc.teamFactions[0]]!, theirs = FACTIONS[sc.teamFactions[1]]!;
     const news = [
@@ -127,7 +128,7 @@ export class PlayPage implements Page {
       h('h3', {}, 'Today', h('span', {}, 'Every mode counts')), ...daily.map(challengeRow),
     ], wide = this.m.fit === 'wide';
     return [
-      h('section', { class: 'mn-p a-main', 'aria-label': 'Modes' }, wide ? h('h2', {}, 'Play') : null, list('', ...rows, ...(wide ? [] : news)),
+      h('section', { class: 'mn-p a-main', 'aria-label': 'Modes' }, wide ? h('h2', {}, 'Play') : null, list('', h('div', { class: 'mn-grps' }, ...rows), ...(wide ? [] : news)),
         h('div', { class: 'mn-go' }, this.deploy(`${this.entry.name}${this.pick === 'roam' ? '' : `, ${where}`}`))),
       h('div', { class: 'mn-free', 'data-free': '' }),
       ...(wide ? [h('section', { class: 'mn-p a-more', 'aria-label': 'This week and today' }, list('', ...news))] : []),
@@ -140,7 +141,7 @@ export class PlayPage implements Page {
     const sc = selectScenario(this.map, this.mode), op = sc.operation, side = op.factions[0] === sc.teamFactions[0] ? 0 : 1, info = MAP_LIST.find((x) => x.id === this.map)!;
     const mine = FACTIONS[sc.teamFactions[0]]!, theirs = FACTIONS[sc.teamFactions[1]]!;
     const facts = roam ? [['Alone', 'no opponents'], ['Any time', 'leave when you like']]
-      : [training ? ['No end', 'leave when you like'] : [String(m.scoreLimit), this.pick === 'dom' ? 'points to win' : this.pick === 'kc' ? 'tags to win' : 'kills to win'], ...(training ? [] : [[`${m.timeLimit / 60} min`, 'at most']]), m.teams ? ['Teams', 'side against side'] : ['Alone', 'against everyone']];
+      : [training ? ['No end', 'leave when you like'] : [String(m.scoreLimit), this.pick === 'dom' ? 'points to win' : this.pick === 'kc' ? 'tags to win' : m.rounds ? 'rounds to win' : 'kills to win'], ...(training ? [] : m.rounds ? [['One life', 'until the next round'], ['Sides', `change after ${m.rounds.half}`]] : [[`${m.timeLimit / 60} min`, 'at most']]), m.teams ? ['Teams', 'side against side'] : ['Alone', 'against everyone']];
     const about = h('p', { class: 'dim' }, DIFFICULTIES[st.difficulty as DifficultyId]?.desc ?? '');
     const max = m.maxPlayers - 1, counts: [string, string][] = [['-1', `Auto (${m.defaultBots})`], ...[1, 3, 5, 7, 9, 11].filter((n) => n <= max).map((n) => [String(n), String(n)] as [string, string])];
     const foes = roam ? [] : [

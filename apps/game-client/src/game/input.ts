@@ -45,6 +45,8 @@ export interface Buttons {
   pause: boolean;
   perspective: boolean;
   interact: boolean;
+  /** … and as long as it is held down: for what takes a while. */
+  interactHeld: boolean;
   /** Grenade control held: ready it (and aim); letting go throws. */
   throwHeld: boolean;
   /** Put a readied grenade away. */
@@ -798,6 +800,7 @@ export class Input {
       perspective: edge(m.perspective),
       // reload also interacts while the game offers something (it has no button of its own by default)
       interact: m.interact >= 0 ? edge(m.interact) : edge(m.reload),
+      interactHeld: btn(m.interact >= 0 ? m.interact : m.reload),
       throwHeld: btn(m.throw),
       cancel: false,
       nextNade: edge(m.nextNade),
@@ -860,6 +863,7 @@ export class Input {
       pause: tap('pause'),
       perspective: tap('perspective'),
       interact: tap('interact'),
+      interactHeld: held('interact'),
       throwHeld: held('throw'),
       cancel: false,
       nextNade: tap('nextNade'),
@@ -908,6 +912,7 @@ export class Input {
       this.dragged = 0;
       b.inspect ||= T.has('T_inspect');
       b.interact ||= T.has('T_interact');
+      b.interactHeld ||= down('interact');
       b.perspective ||= T.has('T_perspective');
       b.pause ||= T.has('T_pause');
       b.scoreboardTap ||= T.has('T_score');
@@ -925,7 +930,7 @@ export class Input {
         b.fwd = g.fwd;
         b.right = g.right;
       }
-      for (const k of ['jump', 'jumpTap', 'crouchHeld', 'crouchTap', 'proneHeld', 'proneTap', 'sprint', 'breath', 'adsHeld', 'adsTap', 'fire', 'reload', 'swap', 'melee', 'inspect', 'scoreboard', 'pause', 'perspective', 'interact', 'throwHeld', 'nextNade', 'heal', 'nextMed', 'plate', 'map'] as const) {
+      for (const k of ['jump', 'jumpTap', 'crouchHeld', 'crouchTap', 'proneHeld', 'proneTap', 'sprint', 'breath', 'adsHeld', 'adsTap', 'fire', 'reload', 'swap', 'melee', 'inspect', 'scoreboard', 'pause', 'perspective', 'interact', 'throwHeld', 'nextNade', 'heal', 'nextMed', 'plate', 'map', 'interactHeld'] as const) {
         if (g[k]) b[k] = true;
       }
       if (g.slot >= 0) b.slot = g.slot;

@@ -33,7 +33,15 @@ https://3dassets.dev/packs/wipe-day-survival-island, licence label "CC0 1.0 Univ
 | `wipe-day-survival-island-tall-grass-clump-99fa2311.glb` | Tall Grass Clump (Wipe Day Survival Island) | https://3dassets.dev/assets/wipe-day-survival-island-tall-grass-clump-99fa2311 | yes | 11472 | `0f26f763efc6be0086cc01543c5d1998cd2a556d67d783e3175429de4f470af6` |
 | `wipe-day-survival-island-tree-stump-8a1f9d3f.glb` | Tree Stump (Wipe Day Survival Island) | https://3dassets.dev/assets/wipe-day-survival-island-tree-stump-8a1f9d3f | yes | 9456 | `9bb10c7e7b824548ed869fa14a6a7c1a392123422c2890807e4e2d8e1d0f8f1d` |
 
-Modifications: front turned to +X, animations dropped, vertices welded, UVs of untextured meshes removed,
+Search and Destroy's charge, downloaded 2026-12-28 from the pack "Mega Weapon Pack" (mega-weapon-pack), licence label "CC0 1.0 Universal"; used by
+`blender/importers/charge.py`, output `props/charge.glb` (enlarged by 1.35, brown darkened, lamp as a surface of its own, a second copy without
+cable and box for the back):
+
+| File | Title | Page | AI-generated | Bytes | SHA-256 |
+|---|---|---|---|---|---|
+| `mega-weapon-pack-demolition-charge-69fe4f85.glb` | Demolition Charge (Mega Weapon Pack) | https://3dassets.dev/assets/mega-weapon-pack-demolition-charge-69fe4f85 | yes | 337496 | `6945c9ecb2ee6a50a8fa28e5b0aafaa01a53c44795d08a4dd6ccec1abc7be82f` |
+
+Modifications (all others): front turned to +X, animations dropped, vertices welded, UVs of untextured meshes removed,
 vehicle body paint recoloured per variant (oxblood sedan, olive-grey SUV, fleet-white van).
 Vegetation and rocks: renamed to tree_pine, tree_broad, tree_dead, rock, rock_small, rock_shore, bush,
 grass_clump, log and stump; geometry otherwise unchanged (the client tints each instance).

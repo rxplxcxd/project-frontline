@@ -3,11 +3,14 @@ import { Vector3 } from '../engine/babylon';
 import type { CharacterRig, RigState } from '../engine/characters';
 import type { HoldState } from '../engine/viewmodel';
 import { Grasps, ladderAt } from './grasp';
+import { handsOn, reach } from './siege';
 import { BodySounds } from './bodySounds';
 import { InHand } from './inHand';
 
 /** What a picture knows of a player besides what the rules say. */
 export interface Seen {
+  /** Hands on the charge: where it is. */
+  work?: { at: Vec3; yaw: number } | null;
   pos: Vec3;
   yaw: number;
   pitch: number;
@@ -31,6 +34,8 @@ const EASE = 15;
 /** One player as others see them: reads off the rules what the body does, and has the figure do it. */
 export class Figure {
   private readonly grasps: Grasps;
+  private busy = 0;
+  private spot: { at: Vec3; yaw: number } | null = null;
   private readonly inHand = new InHand();
   private eye = NaN;
   private eyeV = 0;
@@ -71,7 +76,11 @@ export class Figure {
       this.eye = eye;
       this.eyeV = 0;
     }
-    const grasp = this.grasps.at(p, now, step, { x: pos.x, y: pos.y + eye, z: pos.z }, dt), o = m.mantle, lad = m.ladder && p.alive ? ladderAt(this.world, m.pos) : null, z = m.zip;
+    const held = this.grasps.at(p, now, step, { x: pos.x, y: pos.y + eye, z: pos.z }, dt);
+    // both hands on the charge of Search and Destroy
+    if (s.work) this.spot = { at: s.work.at, yaw: reach(pos, s.work.at, s.yaw) };
+    this.busy = p.alive ? Math.min(1, Math.max(0, this.busy + (s.work ? dt / 0.38 : -dt / 0.28))) : 0;
+    const grasp = this.busy > 0 && this.spot ? handsOn(this.spot, this.busy * this.busy * (3 - 2 * this.busy), now) : held, o = m.mantle, lad = m.ladder && p.alive ? ladderAt(this.world, m.pos) : null, z = m.zip;
     const far = o ? Math.hypot(o.toX - o.fromX, o.toZ - o.fromZ) || 1 : 1, long = z ? Math.hypot(z.bx - z.ax, z.bz - z.az) || 1 : 1;
     this.rig.update({
       pos: this.at.set(pos.x, pos.y, pos.z), yaw: s.yaw, pitch: s.pitch, vel: this.vel.set(m.vel.x, m.vel.y, m.vel.z), onGround: m.onGround, stance: m.stance, sprinting: m.sprinting, ads: p.adsT,

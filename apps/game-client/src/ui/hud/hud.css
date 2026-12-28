@@ -393,3 +393,15 @@ html[data-ui="MAP_OPEN"] .hud > :not(.bigmap) { opacity: 0; }
   .hud .co .big, .hud .kc, .hud .kc-chain, .hud .pop-l, .hud .pop-n, .hud .rl, .hud .kf, .hud .pop-sum.bump, .hud .score b.bump, .scoreboard.enter { animation: none !important; }
 }
 body.reduce-motion .hud * { animation-iteration-count: 1 !important; }
+/* rounds: the charge, and whom one watches while one is out */
+.hud .wtag.obj.hot .n { animation: hot .9s steps(2, jump-none) infinite; }
+@keyframes hot { from { opacity: 1; } to { opacity: .45; } }
+.hud .wtag.charge .ico { width: calc(var(--u) * 19); height: calc(var(--u) * 19); }
+.hud .watch { position: absolute; left: 50%; bottom: calc(var(--u) * 96); transform: translateX(-50%); display: none; align-items: baseline; gap: calc(var(--u) * 7); padding: calc(var(--u) * 7) calc(var(--u) * 14); border: 0; background: rgba(9, 12, 16, .62); color: rgba(236, 242, 246, .82); font: inherit; font-size: calc(var(--u) * 12); white-space: nowrap; pointer-events: auto; cursor: pointer; }
+.hud .watch.on { display: flex; }
+.touch-ui .hud .watch { bottom: calc(var(--u) * 26 + var(--safe-b)); }
+/* on a low screen what is called out lies over the name of a medal: it says the same */
+@media (max-height: 520px) { .hud:has(.callout .co) .medal .nm { opacity: 0; } }
+.hud .watch b { color: var(--h-friend); font-size: calc(var(--u) * 15); font-weight: 650; }
+.hud .watch .k { display: flex; align-items: center; gap: calc(var(--u) * 5); margin-left: calc(var(--u) * 8); align-self: center; }
+.hud .watch .k .ico { width: calc(var(--u) * 13); height: calc(var(--u) * 13); }

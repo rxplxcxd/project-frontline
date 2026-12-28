@@ -96,7 +96,14 @@ export class DeathScreen {
 
   update(time: number, respawnAt: number): void {
     if (!this.visible) return;
-    const left = respawnAt - time;
+    const left = respawnAt - time, out = !Number.isFinite(left);
+    if (out) {
+      // rounds: nobody comes back before the next one
+      setText(this.label, 'Back with the next round');
+      setText(this.left, '');
+      this.fill.style.transform = 'scaleX(0)';
+      return;
+    }
     setText(this.label, left > 0 ? 'Back in' : 'Deploying');
     setText(this.left, left > 0 ? left.toFixed(1) : '');
     this.fill.style.transform = `scaleX(${Math.min(1, Math.max(0, 1 - left / this.delay)).toFixed(3)})`;

@@ -69,6 +69,12 @@ export interface HudFrame {
   scoreLimit: number;
   timeLeft: number;
   objective: string;
+  /** Modes in rounds: what the clock counts, and hands that are busy with the charge. */
+  line?: string;
+  late?: boolean;
+  work?: { icon: string; text: string; k: number; left: number } | null;
+  /** Out of the round: over whose shoulder one looks. */
+  watching?: string | null;
   zoneName: string;
   yaw: number;
   pos: { x: number; z: number };
@@ -180,7 +186,7 @@ export class Hud {
       h('div', { class: 'mid' }, this.hits.arcs, this.threatHost, this.xh, this.airEl, this.glassEl, this.hits.marker, this.ring, this.rewards.pops, this.rewards.picks),
       h('div', { class: 'tl' }, this.minimap.el, this.zoneEl),
       this.top.el, this.dockEl, h('div', { class: 'bl' }, this.vitals.el), this.feed.el,
-      this.rewards.kill, this.rewards.medals, this.calloutEl, this.hint, this.useEl, this.prompt,
+      this.rewards.kill, this.rewards.medals, this.calloutEl, this.watchEl, this.hint, this.useEl, this.prompt,
       this.radioEl, this.prot, this.perf, this.net, this.boardView.el);
     root.appendChild(this.el);
   }
@@ -304,7 +310,7 @@ export class Hud {
     // crosshair
     const gap = Math.max(3, (Math.tan(f.spread) / Math.tan(f.fov / 2)) * (view.w / 2));
     const hands = !!me?.gear?.use || !!me?.gear?.ready;
-    const xhVis = f.ads < 0.6 && !f.sprinting && alive && !me?.gear?.use;
+    const xhVis = f.ads < 0.6 && !f.sprinting && alive && !me?.gear?.use && !f.work;
     this.xh.style.opacity = xhVis ? '1' : '0';
     this.xh.classList.toggle('throwing', !!me?.gear?.ready);
     if (xhVis) {
@@ -326,7 +332,7 @@ export class Hud {
     this.rewards.update(dt);
     this.feed.update(dt);
     this.vitals.update(me, f.time, dt);
-    this.top.update({ f: f.scoreF, e: f.scoreE, limit: f.scoreLimit, timeLeft: f.timeLeft, mode: f.modeShort, objective: f.objective, points: f.points, myTeam: f.myTeam }, dt);
+    this.top.update({ f: f.scoreF, e: f.scoreE, limit: f.scoreLimit, timeLeft: f.timeLeft, mode: f.modeShort, objective: f.objective, line: f.line, late: f.late, points: f.points, myTeam: f.myTeam }, dt);
     this.compass.el.style.display = f.compass ? '' : 'none';
     if (f.compass) this.compass.draw(f.yaw, f.marks);
     setText(this.zoneEl, f.zoneName);
@@ -335,11 +341,12 @@ export class Hud {
     const blind = g && alive && g.flashUntil > f.time ? (g.flashUntil - f.time) / Math.max(0.3, g.flashDur) : 0;
     this.whiteout.style.opacity = blind > 0 ? Math.min(1, blind * 1.6).toFixed(3) : '0';
     this.updateDock(f);
-    this.updateUse(f, hands);
+    this.updateUse(f, hands || !!f.work);
     this.updateHints(f, alive);
     this.updateThreats(f);
     this.prot.style.display = f.protect ? '' : 'none';
     this.updateTags(f.tags);
+    this.updateWatch(f);
     this.minimap.draw(f.pos, f.yaw, f.fov, f.blips, this.col);
     this.perf.style.display = this.showPerf ? '' : 'none';
     if (this.showPerf) setText(this.perf, perfText);
@@ -400,11 +407,16 @@ export class Hud {
       left = THROWS[r.item].fuse - (f.time - r.since);
       k = 1 - left / THROWS[r.item].fuse;
     }
+    const w = f.work;
+    if (w) (key = `w-${w.icon}`), (k = w.k), (left = w.left);
     if (key !== this.useKey) {
       this.useKey = key;
       this.useEl.classList.toggle('on', key !== '');
       this.useEl.classList.toggle('cook', key.startsWith('t-'));
-      if (key) {
+      if (w) {
+        this.usePic.replaceChildren(icon(w.icon));
+        setText(this.useName, w.text);
+      } else if (key) {
         this.usePic.replaceChildren(icon(key.startsWith('t-') ? `g-${key.slice(2)}` : itemIcon(u!.item)));
         setText(this.useName, key.startsWith('t-') ? 'Release to throw' : useLabel(u!.item));
       }
@@ -447,7 +459,7 @@ export class Hud {
       if (hk) this.hint.replaceChildren(...one(hk === 'reload' || hk === 'slip' ? actionGlyph('reload', f.prompts) : null), t!);
     }
     // interaction
-    const it = alive ? f.interact : null;
+    const it = alive && !f.work ? f.interact : null;
     const pk = it ? `${it.text}|${it.act}|${it.icon}` : '';
     if (pk !== this.promptKey) {
       this.promptKey = pk;
@@ -472,6 +484,22 @@ export class Hud {
       el.style.setProperty('--na', `${(-a).toFixed(3)}rad`);
       el.classList.toggle('near', t.dist < 4);
     });
+  }
+
+  /** Whose shoulder one looks over; the next one with a click, a tap on it or the fire control. */
+  onWatchNext: (() => void) | null = null;
+  private readonly watchName = h('b');
+  private readonly watchKey = h('span', { class: 'k' });
+  private readonly watchEl = h('button', { class: 'watch', type: 'button', 'aria-label': 'Next teammate', onclick: () => this.onWatchNext?.() }, h('span', {}, 'Watching'), this.watchName, this.watchKey);
+  private watchSaid = '';
+  private updateWatch(f: HudFrame): void {
+    const said = f.watching === undefined || f.watching === null ? '' : `${f.watching}|${f.prompts.device}`;
+    if (said === this.watchSaid) return;
+    this.watchSaid = said;
+    this.watchEl.classList.toggle('on', !!said);
+    if (!said) return;
+    setText(this.watchName, f.watching!);
+    this.watchKey.replaceChildren(...(f.prompts.device === 'touch' ? [icon('refresh')] : one(actionGlyph('fire', f.prompts))), 'Next');
   }
 
   private updateTags(tags: WorldTag[]): void {

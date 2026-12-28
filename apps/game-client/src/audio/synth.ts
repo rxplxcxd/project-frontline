@@ -377,6 +377,16 @@ export function uiHover(): Mono {
 export function uiConfirm(): Mono {
   return tone([880, 1320], 0.12, { decay: 0.05, gap: 0.04, wave: 'tri', vol: 0.4 });
 }
+/** The lamp of a charge: a small piezo, one plain tone with a hard edge. */
+export function beep(f: number, len: number): Mono {
+  return tone([f, f * 2.01], len + 0.02, { decay: len, gap: 0, attack: 0.001, wave: 'square', vol: 0.42 });
+}
+export function chargeSet(): Mono {
+  return tone([1960, 1960, 2350], 0.14, { decay: 0.05, gap: 0.11, wave: 'square', vol: 0.34 });
+}
+export function roundGo(): Mono {
+  return tone([392, 392, 587], 0.34, { decay: 0.13, gap: 0.09, wave: 'tri', vol: 0.5 });
+}
 export function denied(): Mono {
   return tone([220, 185], 0.12, { decay: 0.06, gap: 0.06, wave: 'square', vol: 0.3 });
 }
