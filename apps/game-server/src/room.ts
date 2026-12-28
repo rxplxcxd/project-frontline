@@ -177,7 +177,7 @@ export class FrontlineRoom extends Room {
     const { primary, secondary, loadouts } = validLoadout(options?.primary, options?.secondary, options?.loadouts);
     const id = client.sessionId;
     // nobody stands in the match while their device still builds the map: see 'ready'
-    this.match.addPlayer({ id, name: sanitizeName(options?.name), primary, secondary, loadouts, look: Number(options?.look) | 0, kit: validKit(options?.kit) }).respawnAt = Infinity;
+    this.match.addPlayer({ id, name: sanitizeName(options?.name), team: this.sideFor(), primary, secondary, loadouts, look: Number(options?.look) | 0, kit: validKit(options?.kit) }).respawnAt = Infinity;
     this.humans.set(id, { client, id, queue: [], lastSeq: 0, seen: 0, credits: 10, rtt: 80, lastMsg: Date.now(), on: false, away: false, result: null });
     this.balanceBots();
     this.broadcastRoster();
@@ -243,11 +243,25 @@ export class FrontlineRoom extends Room {
     client.send('roster', this.roster());
   }
 
-  /** Keeps the room at TARGET_PLAYERS with bots; bots leave as humans arrive. */
+  /** People play against people as far as there are any: to the side with fewer of them, a bot makes room there. */
+  private sideFor(): number | undefined {
+    if (!this.match.mode.teams) return undefined;
+    const n = [0, 0];
+    for (const h of this.humans.values()) n[this.match.players.get(h.id)?.team ?? 0]!++;
+    return n[0]! > n[1]! ? 1 : n[0]! < n[1]! ? 0 : undefined;
+  }
+
+  /**
+   * Keeps the room at TARGET_PLAYERS with bots; bots leave as humans arrive. Once a round has begun that waits
+   * for the next one: nobody wins because a bot was taken off the map, and nobody new comes in on the other side.
+   */
   private balanceBots(): void {
+    const r = this.match.rounds?.state;
+    if (r?.n && r.phase !== 'prep') return;
     const bots = [...this.match.players.values()].filter((p) => p.isBot);
     let total = this.match.players.size;
-    while (total > TARGET_PLAYERS && bots.length) {
+    const most = Math.min(TARGET_PLAYERS, this.match.mode.maxPlayers);
+    while (total > most && bots.length) {
       // remove from the bigger team first
       const t0 = [...this.match.players.values()].filter((p) => p.team === 0).length;
       const t1 = [...this.match.players.values()].filter((p) => p.team === 1).length;
@@ -258,7 +272,7 @@ export class FrontlineRoom extends Room {
       total--;
     }
     const prim = ['kv7', 'vx9', 'm12', 'lr50', 'sr3'];
-    while (total < TARGET_PLAYERS) {
+    while (total < most) {
       const i = this.botSeq++;
       const taken = new Set([...this.match.players.values()].map((p) => p.name));
       this.match.addPlayer({ id: `bot${i}`, name: botName(i, this.seed, taken), isBot: true, difficulty: this.difficulty, primary: prim[i % prim.length], secondary: 'p9', look: i });
@@ -295,6 +309,7 @@ export class FrontlineRoom extends Room {
     for (const e of m.drainEvents()) {
       this.evBuf.push(e);
       this.relevance.observe(e);
+      if (e.t === 'round' && e.phase === 'prep') this.balanceBots();
     }
     this.tick++;
     if (this.tick % SNAP_EVERY === 0) this.sendSnapshot();
@@ -355,6 +370,7 @@ export class FrontlineRoom extends Room {
       const snap: NetSnapshot = { ...base, players, ev: this.relevance.filterEvents(viewer, this.evBuf, vis) };
       if (tags) snap.tags = tags;
       if (pts) snap.pts = pts;
+      if (m.rounds) snap.rd = m.rounds.known(viewer);
       h.client.send('snap', snap);
     }
     this.evBuf = [];
