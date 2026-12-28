@@ -76,10 +76,10 @@ Binding order: A, B, C, E, F, then D (P0) again.
 | CG3 | Weapons with characters of their own, convincing handling | 🔨 in part | rows C1 to C5; real hands and a heavy blow (0.15.0); six ways to load (0.16.0); plate, bandage, medicine, grenades (0.17.0); climbing, ladder, zipline, lying down, sliding, changing the weapon (0.18.0) | more classes of weapons: I2 to I4 |
 | CG4 | Bots: cover, flanks, working together, believable | 🔨 in part | five difficulties, gear, navigation | K10 |
 | CG5 | Hits, damage and rules one can rely on | 🔨 in part | tests of zones, sights, lag compensation | K9: every weapon against its numbers |
-| CG6 | Classic multiplayer with working matches | 🔨 in part | six modes, authoritative server, 26 checks | hosted server (V22), V28 |
+| CG6 | Classic multiplayer with working matches | 🔨 in part | eight modes, authoritative server, 26 checks | hosted server (V22), V28 |
 | CG7 | Extraction: loot, stash, exits, whole course | 📝 conceived | [EXTRACTION_MODE_BIBLE](EXTRACTION_MODE_BIBLE.md) | V17, V18 |
 | CG8 | Prop Hunt: hiding and seeking that work | ⬜ not begun | – | V19 |
-| CG9 | Search and Destroy, King of the Hill, Capture the Flag | 🔨 in part | Search and Destroy in 0.22.0: played through in the running game on both maps, with a finger and online by separate clients (`siege.mjs`, `siege.ts`) | V2 |
+| CG9 | Search and Destroy, King of the Hill, Capture the Flag | ✅ | Search and Destroy in 0.22.0 (`siege.mjs`, `siege.ts`), the other two in 0.23.0 (`goals.mjs`, `goals.test.ts`): played through in the running game on both maps and with a finger, and between a real room and two real sessions | – |
 | CG10 | Zombies: enemies, waves, survival | 📝 conceived | [ZOMBIES_MODE_BIBLE](ZOMBIES_MODE_BIBLE.md) | plan first, V20, V21 |
 | CG11 | Reliable saving | 🔨 in part | versioned profile, export, matches booked once | V25 |
 | CG12 | About thirty weapons, each different, with models, attachments, movements of their own | 🔨 in part | six | I2 to I5 |

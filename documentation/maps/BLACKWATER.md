@@ -51,6 +51,8 @@ Each operation chooses a variant (see FACTIONS_AND_OPERATIONS_BIBLE.md).
 - Domination: A and C are near spawns (defensible), B is the contested centre with the hold
   stairs S2–S5 as flanks.
 - Search and Destroy: A in Bay B on deck, B in the aft hold below it: two storeys, joined by the hold stairs; the attackers come from the bow.
+- King of the Hill, in this order: Plaza on the containers, Bay B, Bay E, the pump room in the hold.
+- Capture the Flag: one flag on the apron at the stern, the other on the fore deck.
 - Kill Confirmed: tags dropping in the alleys pull players off the safe walkways.
 
 ## Open items

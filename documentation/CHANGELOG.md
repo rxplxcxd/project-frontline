@@ -2,6 +2,17 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.23.0 — King of the Hill and Capture the Flag (2026-12-28)
+
+- **King of the Hill**: one zone at a time, a point a second for the side that stands in it alone, and after a minute it moves. The next place is
+  named while the old one still counts. First to 150.
+- **Capture the Flag**: touch theirs, carry it on your back, bring it to your own while that is at home. Whoever falls loses it where they fall;
+  a touch sends one's own back. If both sides sit on the other's flag for 45 seconds, both carriers are shown to everybody.
+- **The flags are real things**: a pole with a waving cloth that bears the emblem of the side it belongs to, standing at home, on a back, or lying on the ground.
+- Both on Blackwater and Dead Freight, against bots in all five difficulties and online, with keyboard, controller and touch.
+- **Bots know what is wanted**: they take hills together and leave them when the next one opens; one guards the flag, the others fetch theirs, cover whoever carries it, and hunt whoever has their own.
+- The line that says what to do gives way to medals and to the tip after a fall instead of lying over them.
+
 ## 0.22.0 — Search and Destroy (2026-12-28)
 
 - **A mode in rounds, with one life each.** One side carries a charge to one of two places, the other one stops it. The round is won when the

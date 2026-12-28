@@ -27,7 +27,8 @@ step up to the hall roof. The load stops above people and waits. If nobody choos
 - Hall gates (switch, 3 s) · turntable in the engine shed: turns with the locomotive on it, opens one of three doors · buffer lamp switch: the lights of a hall.
 
 **Places of the modes today** (before the wave of section 3): Domination at the water tower, the level crossing and the fuel depot; Search and Destroy
-with A among the trucks in the south and B in the engine shed in the north, the trains between them; the attackers come from the west.
+with A among the trucks in the south and B in the engine shed in the north, the trains between them; the attackers come from the west. King of the Hill, in this
+order: level crossing, loading dock, engine shed, south yard. Capture the Flag: one flag in the wagon works in the west, the other in the east yard beside the diesel depot.
 
 ## 5. Secrets
 Wagon 0417 with the seal of Container 7-Bravo · the signalman's radio, on which one can hear the crane driver and learn the next place 10 s early · a dog's kennel with a bowl that is full in one match and empty in the next · the timetable in the signal box is correct to the second, and lists a train at 00:00 that never comes (zombie quest).

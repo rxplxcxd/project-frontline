@@ -35,6 +35,7 @@
 | `hands/*.py` (then `tools/pack-hands.mjs`) | `hands/*.glb`, `hands/tone/`, `hands/grips.json` | one's own hands, forearms, gloves and sleeves from five scans (CC BY 4.0), dyed and painted for each of the 27 people; 24 grips on weapons and 18 on gear for two sizes of hand. The scans are not in the repository, see `blender/hands/SOURCE.md` |
 | `people/build.py`, `clips.py`, `portraits.py` (then `tools/pack-people.mjs`) | `people/*.glb`, `people/fine/`, `people/moves.gz`, `people/face/` | the 27 people from the figures of the Microsoft Rocketbox library (MIT): real marks off, own ones on, dyed, one page each, on our skeleton; their recorded movements; their portraits. The originals are not in the repository, see `blender/people/SOURCE.md` and `CHARACTER_ANIMATION_PIPELINE.md` |
 | `generators/props.py` | `props/props.glb` | 20/40 ft containers (closed/open), barrels, crates, chairs, monitors, lifebuoys, extinguishers, toolboxes, bottles, cups … |
+| `generators/field_flag.py` | `props/flag.glb` | the pole, its foot and the finely divided cloth of Capture the Flag; the emblem is painted in the game, the cloth waves in the shader |
 
 ### Current budgets (from the generator reports)
 | Asset | Triangles | Bytes |

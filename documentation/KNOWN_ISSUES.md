@@ -91,7 +91,7 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Vehicles are static props: wheels do not turn and there is no suspension, because nothing
   can be driven yet. A car is now about 13.7–15.4k triangles (sedan 10.6k before the new
   wheels); a lower-detail wheel for distant cars is not built yet.
-- 🟠 Modes King of the Hill, Capture the Flag, Prop Hunt, Zombies, Extraction not implemented. Zombies and Extraction have their bibles.
+- 🟠 Modes Prop Hunt, Zombies, Extraction not implemented. Zombies and Extraction have their bibles.
 - 🟡 Search and Destroy: between equal bots the attack wins 64 % of the rounds on Blackwater (88 rounds counted). How it is between people nobody knows yet.
 - 🟠 None of the ten maps has its mechanic yet; doors, trains, water levels and lifts are missing in the rules (V3).
 - 🟠 Destruction works, but the weapons for heavy walls do not exist yet (rocket launcher, grenade

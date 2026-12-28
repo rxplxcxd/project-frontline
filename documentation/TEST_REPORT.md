@@ -18,6 +18,26 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-28, fifth (0.23.0: King of the Hill and Capture the Flag)
+
+| Check | Result |
+|---|---|
+| Unit, with 15 new ones for hills, flags and whole matches of bots | 866 / 866 |
+| Multiplayer, Search and Destroy over a real server, lines that break, online in two browsers | 26 / 26, 15 / 15, 11 / 11, 14 / 14 |
+| **New: both modes in the running game** (`goals.mjs`): Blackwater, Dead Freight, and Dead Freight on a phone | 16 / 16, 16 / 16, 16 / 16 |
+| Whole rounds from the menu to the result, nine modes and maps | 58 / 58 |
+| Search and Destroy in the browser | 16 / 16 |
+| Shaders built in the middle of a match, with hills moving and flags taken, lost and brought home (`stalls.mjs --mode koth`, `ctf`) | none |
+| Smoke, loading, touch, results, menu | 28 / 28, 31 / 31, 54 / 54, 91 / 91, 130 / 130 |
+
+Left out, because nothing they look at was changed: weapon handling, controls, camera, tracers, weapon effects, sound, island, viewport, brand, pictures.
+
+**What went wrong on the way**
+- Two checks failed in the full run because of what they expected, not of what the game did, and were put right and repeated: the wire test of Search and Destroy counted
+  who is told of hands on the charge and did not allow for somebody who really sees them; and "whoever plays hits" counted hits, of which a round with one life has few. It counts the damage now.
+- On Dead Freight one flag lay in the open and the other behind cover. Both now stand so that each side has as far to go and as much to hide behind.
+- The cloth stood still in the first picture of a match; its picture was handed to the graphics card too early.
+
 ## Run of 2026-12-28, fourth (0.22.0: Search and Destroy)
 
 | Check | Result |

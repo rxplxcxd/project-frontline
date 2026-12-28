@@ -38,7 +38,8 @@ and online servers may restrict perspective per mode (`ModeDef.perspective`, cur
 | Domination (A/B/C) | ✅ | 150 / 12 min |
 | Private matches | 🟡 | own server URL in the Online dialog; no invite codes yet |
 | Search and Destroy (one life a round) | ✅ | first to 4 rounds; sides change after 3 |
-| King of the Hill, Capture the Flag | ⬜ | V2 |
+| King of the Hill (one zone that moves) | ✅ | 150 / 10 min |
+| Capture the Flag | ✅ | 3 flags / 12 min |
 
 ### Search and Destroy (`rounds.ts`)
 | | |
@@ -54,6 +55,27 @@ and online servers may restrict perspective per mode (`ModeDef.perspective`, cur
 | Bots | attackers gather out of sight, go in together or as soon as they are more, two of them a little later; defenders share the sites, watch the way the others come, and help where it starts |
 
 Bots against bots on the skill "Regular" (more than 170 rounds): the attackers win 64 % on Blackwater and 53 % on Dead Freight; the charge is set in about every fourth round.
+
+### King of the Hill (`hill.ts`)
+| | |
+|---|---|
+| The hill | one zone at a time, four on each map, always in the same order; it stays 60 s and the next one is named beforehand. The first opens 10 s after the start |
+| Counting | a point a second for the side that is in it alone; more people in it are no faster; both sides in it count for nobody |
+| Coming back | 4 s after falling, on one's own side |
+| Experience | for taking a hill once per hill, for every 5 s in it, and for whoever stops somebody who holds it |
+
+### Capture the Flag (`flags.ts`)
+| | |
+|---|---|
+| Taking | touching theirs is enough; it is carried on the back, for everybody to see, and whoever takes it can be hurt at once |
+| Counting | bringing it to one's own, and only while one's own is at home |
+| Falling | it lies where its carrier fell. One of theirs goes on with it, one of its own sends it home by a touch, and after 25 s it goes home by itself |
+| Knowing | where a carrier is, only those know who see them. If both flags are away for 45 s, both carriers are shown to everybody |
+| Coming back | 5 s after falling, always on one's own side |
+| Bots | one stays with the flag, two when the side leads; the others go for theirs, with the carrier, or after whoever has the own one |
+
+Bots against bots on "Regular": King of the Hill 1,543 to 1,551 points over 12 matches on both maps, first to 150 after five to seven minutes;
+Capture the Flag 30 to 27 flags over 14 matches on Blackwater, 20 to 16 over ten longer ones on Dead Freight.
 
 ## 6. Bots ✅ (`bots.ts`, `nav.ts`)
 Five difficulties — Recruit, Regular, Veteran, Elite, Specialist — differ in reaction time
