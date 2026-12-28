@@ -34,7 +34,8 @@ export function setText(el: HTMLElement, v: string): void {
   if (el.textContent !== v) el.textContent = v;
 }
 
-export function toast(text: string, kind: '' | 'gold' = '', ms = 3200): void {
+/** A line of text over everything for `ms`; with Infinity it stays until whoever asked for it takes it away. */
+export function toast(text: string, kind: '' | 'gold' = '', ms = 3200): HTMLElement {
   let host = document.querySelector('.toasts') as HTMLElement | null;
   if (!host) {
     host = h('div', { class: 'toasts' });
@@ -42,11 +43,12 @@ export function toast(text: string, kind: '' | 'gold' = '', ms = 3200): void {
   }
   const t = h('div', { class: `toast ${kind}` }, text);
   host.appendChild(t);
-  setTimeout(() => {
+  if (ms < Infinity) setTimeout(() => {
     t.style.transition = 'opacity .4s';
     t.style.opacity = '0';
     setTimeout(() => t.remove(), 450);
   }, ms);
+  return t;
 }
 
 /** "OPERATION SALT LINE" as a line of text: "Operation Salt Line". */

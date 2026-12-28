@@ -267,7 +267,7 @@ export class WeaponsPage implements Page {
     const p = this.m.profile, left = p.credits - (a.price ?? 0);
     if (left < 0) {
       audio.play2d('denied', 0.4);
-      return toast(`${a.name} costs ${nf(a.price ?? 0)} credits. You have ${nf(p.credits)}`);
+      return void toast(`${a.name} costs ${nf(a.price ?? 0)} credits. You have ${nf(p.credits)}`);
     }
     this.m.root.appendChild(modal(`Buy ${a.name}?`, [
       h('p', { class: 'fall' }, `${nf(a.price ?? 0)} of your ${nf(p.credits)} credits. ${nf(left)} are left. It then fits every weapon with mastery ${a.mastery}.`),

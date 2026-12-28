@@ -270,6 +270,23 @@ const during = async (name, brk, told) => {
 await part('graphics', () => during('graphics-lost', () => window.__frontline.stage.renderer.engine._gl.getExtension('WEBGL_lose_context').loseContext(), /graphics stopped/i));
 await part('frame', () => during('broken-frame', () => { window.__frontline.stage.scene.render = () => { throw new Error('test'); }; }, /something went wrong/i));
 
+// ------------------------------------------------------------------ the match is there and cannot be put on the screen
+await part('entry', async () => {
+  const o = await open({ phone: true }), { page } = o;
+  const gone = page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 240000 });
+  gone.catch(() => {});
+  await page.evaluate(() => {
+    window.__frontline.stage.beginMatch = () => { throw new Error('test'); };
+    void window.__frontline.startMatch({ mode: 'tdm', difficulty: 'regular', bots: 3, mixed: false, map: 'blackwater' });
+  });
+  await page.waitForSelector('.deploying.over', { timeout: 200000 });
+  const text = await page.textContent('.deploying.over');
+  await gone;
+  await o.menu();
+  check('a match that cannot be shown does not leave the card up for ever', /something went wrong/i.test(text) && /Start again/.test(text), text);
+  await o.close();
+});
+
 await browser.close();
 preview?.stop();
 const bad = results.filter((r) => !r.ok);

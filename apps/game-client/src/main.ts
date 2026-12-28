@@ -272,14 +272,14 @@ async function boot(): Promise<void> {
     }
     const dtMs = engine.getDeltaTime();
     const dt = Math.min(0.1, dtMs / 1000);
-    // held upright there is nothing to see: a match alone stands still, one with others goes on
-    if (view.upright || !stage.renderer.ready) {
-      if (game && game.session.kind !== 'offline') game.frame(dt);
-      return;
-    }
     // a phone rests while somebody reads: every second picture is enough for a camera that only hovers
     if (hall.active && hall.resting && thrifty && (odd = !odd)) return;
     try {
+      // held upright there is nothing to see: a match alone stands still, one with others goes on
+      if (view.upright || !stage.renderer.ready) {
+        if (game && game.session.kind !== 'offline') game.frame(dt);
+        return;
+      }
       if (game) game.frame(dt);
       else if (ending.active) ending.update(dt);
       else {
@@ -344,6 +344,10 @@ async function startMatch(r: PlayRequest): Promise<void> {
   starting = true;
   try {
     await enterMatch(r);
+  } catch (e) {
+    // the match was there and could not be put on the screen: nothing behind the card would ever lift it
+    console.error(e);
+    startOver(`error on the way into the match: ${e instanceof Error ? e.message : String(e)}`, 'Something went wrong', plainly(e));
   } finally {
     starting = false;
   }
@@ -519,7 +523,12 @@ async function join(r: PlayRequest, url: string): Promise<Session> {
     await deploy(map, getOperation(operation), { x: mean('x'), y: mean('y'), z: mean('z') }, l, personOf(faction, look));
     await l.step('join');
   }, l.signal));
-  s.onLine = (up) => toast(up ? 'Connection restored' : 'Connection interrupted. Reconnecting…');
+  let sign: HTMLElement | null = null;
+  s.onLine = (is) => {
+    sign?.remove();
+    sign = is === 'down' ? toast('Connection interrupted. Reconnecting…', '', Infinity) : null;
+    if (is === 'up') toast('Connection restored');
+  };
   s.onDisconnect = (reason, idle) => {
     toast(reason);
     if (game?.session !== s || s.ended) return;
