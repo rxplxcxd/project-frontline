@@ -37,7 +37,7 @@ for (const id of weapons ?? [...core.PRIMARY_IDS, ...core.SECONDARY_IDS]) {
     const fit = Object.values(core.ATTACHMENTS).filter((a) => a.slot === slot && a.classes.includes(w.class) && w.slots.includes(slot));
     sets = sets.flatMap((s) => [s, ...fit.map((a) => ({ ...s, [slot]: a.id }))]);
   }
-  for (const s of sets) if (!only || only.every(([k, v]) => (s[k] ?? 'none') === v)) list.push({ id, s, second: core.SECONDARY_IDS.includes(id) });
+  for (const s of sets) if (!only || only.every(([k]) => only.some(([a, v]) => a === k && (s[k] ?? 'none') === v))) list.push({ id, s, second: core.SECONDARY_IDS.includes(id) });
 }
 const { page, close } = await openMap({ map, variant, quality, port, app, size, gun: true, ads: true });
 let code = 0;

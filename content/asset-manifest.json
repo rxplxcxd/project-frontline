@@ -37,6 +37,17 @@
       "bytes": 701216
     },
     {
+      "id": "optics2",
+      "path": "apps/game-client/public/assets/weapons/optics2.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural",
+      "generator": "blender/generators/kit.py (SET=optics2)",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE contributors",
+      "sha256": "ecbc066d6da250d0d31437123796268bd4681fb162f5bb23dcd8685c38532875",
+      "bytes": 444500
+    },
+    {
       "id": "w_kv7",
       "path": "apps/game-client/public/assets/weapons/w_kv7.glb",
       "type": "model/gltf-binary",
@@ -3924,6 +3935,39 @@
       "bytes": 67202
     },
     {
+      "id": "weapon-1024-optics2-colour",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/optics2_colour.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "8a85257e363e9eaa891e937df94b2250539e612ce5e683a434fa50ae58720e07",
+      "bytes": 77982
+    },
+    {
+      "id": "weapon-1024-optics2-normal",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/optics2_normal.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "e8ab002b92f5c3c3400cfbc4f9fad3ef0f20f10a89855af02634ee7674b9d774",
+      "bytes": 131176
+    },
+    {
+      "id": "weapon-1024-optics2-orm",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/optics2_orm.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "9a8e9761f5e6cd2c69f71ed44d6debb645a4f00af899c15feb5c087658ec26dd",
+      "bytes": 74158
+    },
+    {
       "id": "weapon-1024-optics-colour",
       "path": "apps/game-client/public/assets/weapons/fine/1024/optics_colour.webp",
       "type": "texture",
@@ -4219,6 +4263,39 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "5d6d57fc004381af6f569756570d7ee9dcd146f1a39a3601a57acb416231c69a",
       "bytes": 164650
+    },
+    {
+      "id": "weapon-2048-optics2-colour",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/optics2_colour.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "f38b72cf604247b994bd9563d99d8adf93019c542380b99e31349eeb6e662327",
+      "bytes": 266356
+    },
+    {
+      "id": "weapon-2048-optics2-normal",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/optics2_normal.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "0c88108493dc82bc8b67f367cf980e956bf7f96650ae4cf6ecb6f7789e2efd77",
+      "bytes": 442988
+    },
+    {
+      "id": "weapon-2048-optics2-orm",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/optics2_orm.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "04f266a6cf87f8c5382b8665527f828e64dbbc22372085063d3eac5d5731bd4b",
+      "bytes": 185874
     },
     {
       "id": "weapon-2048-optics-colour",
