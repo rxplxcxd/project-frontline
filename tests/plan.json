@@ -27,6 +27,8 @@
     "results": { "run": "node tests/browser/results.mjs", "on": ["ui", "apps/game-client/src/game/resultScene.ts", "packages/game-core/src/progression.ts", "packages/game-core/src/medals.ts"], "base": true },
     "menu": { "run": "node tests/browser/menu.mjs", "on": ["ui", "view", "apps/game-client/src/game/hall/", "packages/game-core/src/progression.ts", "packages/game-core/src/people.ts", "packages/game-core/src/weapons.ts"], "base": true },
     "brand": { "run": "node tests/browser/brand.mjs", "on": ["apps/game-client/public/brand/", "apps/game-client/public/icons/", "apps/game-client/index.html", "apps/game-client/src/ui/", "apps/game-client/src/engine/hall/"], "base": true },
-    "pictures": { "run": "node tests/browser/pictures.mjs", "on": ["view", "packages/game-core/src/maps/"], "base": true }
+    "pictures": { "run": "node tests/browser/pictures.mjs", "on": ["view", "packages/game-core/src/maps/"], "base": true },
+    "rounds": { "run": "node tests/browser/rounds.mjs", "on": ["rules", "play", "ui"], "base": false },
+    "lines": { "run": "node tests/browser/lines.mjs", "on": ["rules", "server"], "base": false }
   }
 }

@@ -2,6 +2,17 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.21.1 — A match without a hitch (2026-12-28)
+
+- **A broken line is said at once and mended by itself.** Until now a line that only fell silent (a tunnel, another net) left one standing in a
+  frozen match. The game notices within three seconds, says so, and brings the same player back into the same match; after 25 seconds without
+  an answer it ends the match, keeps what was earned, and leads to the menu, from where a match against bots starts right away.
+- **Coming back works every time.** The server refused some players their own seat after a short break.
+- **"Removed for inactivity" no longer appears for a line that broke**, which would have cost what was earned.
+- **No error without a way out.** If a picture or a match cannot be made, the game says so, keeps the kills and experience so far, and starts again by itself.
+- **Things appear when the graphics card has finished with them.** Furniture and other things with pictures of their own had their shaders built
+  the first time they were seen or blown to pieces, a small stop each time. That now happens beside the game, before they are put on the map.
+
 ## 0.21.0 — Night is night (2026-12-28)
 
 - **Night is dark.** Blackwater in the storm is nearly black now: what one sees is what a lamp, a muzzle, a fire, lightning or the moon behind the clouds lights.

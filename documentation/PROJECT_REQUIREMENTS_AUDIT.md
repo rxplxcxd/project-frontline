@@ -22,7 +22,7 @@ and what depends on what stands in [ROADMAP.md](ROADMAP.md); maps in [MAP_PRODUC
 
 | Section below | Priority | Roadmap |
 |---|---|---|
-| Stage B, M: stability, menu, results | P0/P1 | K16, K17, V26, V27 |
+| Stage B, M: stability, menu, results | P0/P1 | K17, V26, V27 |
 | Stage C: weapon handling | **P0** | K2, K3 |
 | Stage D: animations | **P0** | K4 to K8 |
 | Stage E: sound | **P0** | K11 to K13 |
@@ -76,7 +76,7 @@ Binding order: A, B, C, E, F, then D (P0) again.
 | CG3 | Weapons with characters of their own, convincing handling | 🔨 in part | rows C1 to C5; real hands and a heavy blow (0.15.0); six ways to load (0.16.0); plate, bandage, medicine, grenades (0.17.0); climbing, ladder, zipline, lying down, sliding, changing the weapon (0.18.0) | more classes of weapons: I2 to I4 |
 | CG4 | Bots: cover, flanks, working together, believable | 🔨 in part | five difficulties, gear, navigation | K10 |
 | CG5 | Hits, damage and rules one can rely on | 🔨 in part | tests of zones, sights, lag compensation | K9: every weapon against its numbers |
-| CG6 | Classic multiplayer with working matches | 🔨 in part | five modes, authoritative server, 24 checks | hosted server (V22), K16, V28 |
+| CG6 | Classic multiplayer with working matches | 🔨 in part | five modes, authoritative server, 26 checks | hosted server (V22), V28 |
 | CG7 | Extraction: loot, stash, exits, whole course | 📝 conceived | [EXTRACTION_MODE_BIBLE](EXTRACTION_MODE_BIBLE.md) | V17, V18 |
 | CG8 | Prop Hunt: hiding and seeking that work | ⬜ not begun | – | V19 |
 | CG9 | Search and Destroy, King of the Hill, Capture the Flag | ⬜ not begun | – | V1, V2 |

@@ -40,7 +40,7 @@ the next one is written.
 | K14 | Optics I: only the glass magnifies, eye relief, smooth zoom, the whole row of scopes | done (0.19.0) | clear view through every sight, one prism, one scope | K2 |
 | K15 | Optics II: thermal, night vision, magnifiers that flip away, hybrids, reticles to choose | done (0.20.0) | four sights, marks and pictures to choose, bought with credits | K14 |
 | N | **Real night**: nearly black but for the moon, lamps, muzzle fire and blasts; stars, meteors, northern lights where they belong; rule for every night map and Night Watch | done (0.21.0); a night for the island comes with its map work | baked light split into lamps and sky | K15 |
-| K16 | Matches without a hitch: every mode from the first second to the result on every map, stalls, lost connections, every error with a way out | open | stall finder, loading card, crash help | – |
+| K16 | Matches without a hitch: every mode from the first second to the result on every map, stalls, lost connections, every error with a way out | done, 0.21.1 | stall finder, loading card, crash help | – |
 | K17 | iPhone: dark bar at the bottom, island loads and stays | waits for the owner | fixed in 0.9.3 and 0.9.4, tested in emulation | the owner's phone |
 
 ### P1: a complete game
@@ -130,7 +130,7 @@ graph LR
 | **Assets for maps** | search, licences, models | `content/`, `tools/` | nobody |
 | **Island** | V12 to V16, V30 | island data, `game/br` | Map kit at lifts |
 
-**Order now:** K16 → K17 when the owner has the phone at hand → NW → P1 from V1 on. While the machine tests one package,
+**Order now:** K17 when the owner has the phone at hand → P1 from V1 on (V1 runs). While the machine tests one package,
 the next one is written; heavy tests never run two at a time. K17 waits for a person, not for code, and holds up nothing.
 **Critical chain:** K8 → K10 → V20, V15, V18: good bots are what three modes stand on. V3 is what eight maps stand on: it is built with two proofs, Blackwater's
 wave and Dead Freight's train, and with people *carried* by something, because Last Train, Skyhook and Final Cut are nothing without it.

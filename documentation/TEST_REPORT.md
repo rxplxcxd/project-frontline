@@ -18,6 +18,24 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-28, third (0.21.1: a match without a hitch)
+
+| Check | Result |
+|---|---|
+| Unit | 835 of 835: 798 in one go; 37 failed because the rebuilt server of the tests (`tests/unit/loopback.ts`) did not know the parts of the line the game now looks at. After adding them 123 of 123 in those files |
+| Multiplayer | 26 / 26 (new: a seat is still there after a short break) |
+| **New: lines that break** (`lines.mjs`: cut, silent, another net, server gone, on to a match against bots) | 11 / 11 |
+| Loading, with the new part "errors with a way out" | 31 / 31 |
+| Stutters, from the start of a match over weather, weapons, gear, opponents, explosions and a walk round | nine weathers of both maps on the phone's quality and Blackwater's storm at night on the PC's high one: no shader built in the middle of a match |
+| Smoke, island, results, online, touch, whole rounds (Kill Confirmed on Blackwater, Domination on Dead Freight) | 28 / 28, 20 / 20, 91 / 91, 14 / 14, 54 / 54, 20 / 20 |
+
+Left out, because nothing they look at was changed: viewport, controls, handling, tracers, weapon effects, camera, audio, brand, pictures.
+
+**What went wrong on the way**
+- The warning sign and the dartboard on Blackwater still stopped the picture when they were blown to pieces, although their shader had been asked for beforehand. It had
+  been asked for in the version for *copies*; single pieces use another. Found by comparing what was prepared with what was built.
+- The run on the PC's high quality came to its time limit once (the computer was busy with other tests) and was repeated for the start and the explosions only.
+
 ## Run of 2026-12-28, second (0.21.0: night; whole rounds in the browser)
 
 | Check | Result |

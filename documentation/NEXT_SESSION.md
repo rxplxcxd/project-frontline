@@ -12,8 +12,7 @@
 5. Whoever builds a map or a mode reads its bible first: [MAP_BIBLE](MAP_BIBLE.md), [ZOMBIES](ZOMBIES_MODE_BIBLE.md), [EXTRACTION](EXTRACTION_MODE_BIBLE.md); order and packages: "Dependencies" in the roadmap.
 
 ## Next in line
-1. **P0, K16**: matches without a hitch. `npm run test:rounds` plays every mode on both arenas to the result in the running game; still to do: searches for
-   stalls on every weather, a lost connection and every error with a way out.
+1. **P1, V1**: rounds, roles and Search and Destroy (rules, bots and server written and tested, the display is being built).
 2. **P0, K17**: the iPhone, waits for the owner. The Night Watch documents are written ([bible](ZOMBIES_MODE_BIBLE.md), overview at its top).
 3. **P1**: rounds and objectives, kit for maps, then maps and modes side by side; accounts; the comparison of servers.
    **Book nothing without the owner's approval.**
