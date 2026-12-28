@@ -29,6 +29,7 @@
     "brand": { "run": "node tests/browser/brand.mjs", "on": ["apps/game-client/public/brand/", "apps/game-client/public/icons/", "apps/game-client/index.html", "apps/game-client/src/ui/", "apps/game-client/src/engine/hall/"], "base": true },
     "pictures": { "run": "node tests/browser/pictures.mjs", "on": ["view", "packages/game-core/src/maps/"], "base": true },
     "rounds": { "run": "node tests/browser/rounds.mjs", "on": ["rules", "play", "ui"], "base": false },
-    "lines": { "run": "node tests/browser/lines.mjs", "on": ["rules", "server"], "base": false }
+    "lines": { "run": "node tests/browser/lines.mjs", "on": ["rules", "server"], "base": false },
+    "siege": { "run": "npx tsx tests/multiplayer/siege.ts && node tests/browser/siege.mjs --map=blackwater && node tests/browser/siege.mjs --map=dead_freight --touch", "on": ["rules", "play", "server"], "base": false }
   }
 }

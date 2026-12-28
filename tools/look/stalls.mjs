@@ -2,9 +2,10 @@
  * Finds what still has to be built in the middle of a match. A shader that is not ready when it is
  * needed stops the picture for 50 to 500 ms on a phone, so all of them belong behind the loading
  * screen (stage.warm). This plays what happens in a match, chapter by chapter, and lists the shaders
- * a picture had to wait for in each one, and its longest frame (script only; the picture is drawn in software).
+ * each one had to wait for, and its longest frame (script only; the picture is drawn in software).
  *
  *   node tools/look/stalls.mjs <map> [--variant id] [--quality mobile-balanced] [--size 480x270]
+ *                              [--mode tdm|sd|koth|ctf]
  *                              [--port 4170] [--app dir] [--diff] [--only match,weapons,…]
  */
 import { readFileSync } from 'node:fs';
@@ -13,13 +14,39 @@ import { watchShaders } from './shaders.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args.splice(i, 2)[1]; };
-const quality = opt('quality', 'mobile-balanced'), variant = opt('variant'), port = +opt('port', 4170), app = opt('app'), only = opt('only')?.split(',');
+const quality = opt('quality', 'mobile-balanced'), variant = opt('variant'), port = +opt('port', 4170), app = opt('app'), only = opt('only')?.split(','), mode = opt('mode', 'tdm');
 const diff = args.includes('--diff') && !!args.splice(args.indexOf('--diff'), 1);
 const size = opt('size', '480x270').split('x').map(Number), [map] = args;
 const places = Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL('./places.json', import.meta.url), 'utf8'))[map] ?? {}).filter(([, v]) => !v.startsWith('room:')).map(([n, v]) => [n, v.split(',').map(Number)]));
-const { page, close } = await openMap({ map, variant, quality, port, app, size, gun: true, loaded: watchShaders });
+const { page, close } = await openMap({ map, mode, variant, quality, port, app, size, gun: true, loaded: watchShaders });
 const CHAPTERS = {
   match: async () => { await step(20); },
+  // what the mode brings with it: the charge on a back, on the ground, set, and going up; the hills; the flags at home, on a back, lying about
+  goals: async ({ F, M }) => {
+    const me = F.game.me, o = [...M.players.values()].find((p) => p !== me), at = { x: me.move.pos.x + Math.sin(F.game.yaw) * 4, y: me.move.pos.y, z: me.move.pos.z + Math.cos(F.game.yaw) * 4 };
+    const near = () => Object.assign(o.move.pos, at);
+    if (M.rounds) {
+      const s = M.rounds.state;
+      for (const st of [{ phase: 'live', carrier: o.id, at: null }, { phase: 'live', carrier: '', at }, { phase: 'live', carrier: me.id, at: null, work: [{ id: me.id, since: M.time, at, yaw: 0 }] }, { phase: 'armed', carrier: '', at, site: 'A', work: [] }]) {
+        Object.assign(s, st, { until: M.time + 30 });
+        near();
+        await step(10);
+      }
+      M.explode('charge', { ...at, y: at.y + 0.3 }, me.id);
+      await step(30);
+    } else if (M.hill) {
+      for (const p of M.hill.places) {
+        Object.assign(M.points[0], { id: p.id, until: M.time + 5, owner: 1, progress: 1 });
+        await step(10);
+      }
+    } else if (M.flags) {
+      for (const f of M.flags.state) for (const st of [{ home: true, carrier: '', at }, { home: false, carrier: o.id, at: null }, { home: false, carrier: '', at, until: M.time + 20 }]) {
+        Object.assign(f, st);
+        near();
+        await step(10);
+      }
+    }
+  },
   weather: async () => { await step(4); },
   weapons: async ({ F, S, M }) => {
     const core = window.__core, vm = S.viewmodel, g = F.game;
@@ -129,9 +156,7 @@ try {
     window.step = async (n) => {
       for (let i = 0; i < n; i++) {
         const t = performance.now();
-        window.__drawing = true;
         window.__frame();
-        window.__drawing = false;
         most = Math.max(most, performance.now() - t);
         e._gl.readPixels(0, 0, 1, 1, e._gl.RGBA, e._gl.UNSIGNED_BYTE, px);
         if (i % 3 === 2) await new Promise((r) => setTimeout(r, 0));
@@ -152,7 +177,7 @@ try {
       if (l.length) window.__notes.push(l.join(' | '));
       out.push(`${n} (${((performance.now() - t) / 1000).toFixed(0)} s, longest frame ${most.toFixed(0)} ms): ${window.__notes.join('\n    ') || '-'}`);
     }
-    out.push(`shaders in all: ${Object.keys(e._compiledEffects).length}, ${window.__beside} of them built beside the game`);
+    out.push(`shaders in all: ${Object.keys(e._compiledEffects).length}`);
     return out;
   }, [places, diff, names, Object.fromEntries(names.map((n) => [n, CHAPTERS[n].toString()]))]);
   console.log(`${map} ${variant ?? ''} ${quality}\n  ${r.join('\n  ')}`);

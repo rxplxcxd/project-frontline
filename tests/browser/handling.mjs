@@ -124,7 +124,7 @@ const helpers = () => {
     if (gun) {
       const slot = gun === 'p9' ? 1 : 0;
       M.setLoadout(S.localId, slot ? 'kv7' : gun, 'p9', { [gun]: parts }, undefined);
-      M.spawn(me);
+      M.respawn(me);
       for (const e of S.drainEvents()) G.onEvent(e);
       G.slot = me.current = slot;
     }
@@ -718,7 +718,8 @@ const body = async ({ open }) => {
       for (const [fps, pace] of Object.entries(FINE)) runs[fps] = await play({ start, acts: acts('kbd'), secs, pace });
       const pad = await play({ start, acts: acts('pad'), secs, pace: 60 }), ref = runs[240], q = ref.pictures.map(own), wide = AXES.map((_, i) => max(q, (x) => x[i]) - Math.min(...q.map((x) => x[i])));
       const far = Object.fromEntries(Object.keys(PACES).map((k) => [k, stray(runs[k], ref)])), odd = [], coarse = steps(runs[60]), fine = steps(ref);
-      for (const [k, f] of Object.entries(far)) f.forEach((x, i) => { if (x.d > Math.max(LEAST[i], wide[i] * 0.065) * (k === 'uneven' ? 1.6 : 1)) odd.push(`${name} ${k}: ${AXES[i]} ${pc(x.d, 2)} of ${pc(wide[i], 1)} at ${pc(x.t, 2)} s`); });
+      // (30 pictures a second have two of them for the nod of a heavy weapon that lasts 70 ms: they cannot show the same top of it)
+      for (const [k, f] of Object.entries(far)) f.forEach((x, i) => { if (x.d > Math.max(LEAST[i], wide[i] * 0.065) * (k === 'uneven' ? 1.6 : +k === 30 ? 1.24 : 1)) odd.push(`${name} ${k}: ${AXES[i]} ${pc(x.d, 2)} of ${pc(wide[i], 1)} at ${pc(x.t, 2)} s`); });
       const jumps = AXES.map((n, i) => [n, fine[i], coarse[i]]).filter(([n, f, c]) => f.d > (n.endsWith('mm') ? 2.5 : 0.25) && f.d > 0.45 * c.d).map(([n, f]) => `${name}: ${n} by ${pc(f.d, 2)} at ${pc(f.t, 2)} s`);
       ways.push({ name, did: [...Object.values(runs), pad].every(did), same: max(pad.pictures, (p) => p.eyeH) - max(runs[60].pictures, (p) => p.eyeH), odd, jumps, w: [Math.max(...Object.values(far).flatMap((f) => f.slice(0, 3).map((x) => x.d))), Math.max(...Object.values(far).flatMap((f) => [f[3].d, f[4].d]))] });
     }

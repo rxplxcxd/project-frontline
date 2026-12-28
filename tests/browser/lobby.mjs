@@ -11,7 +11,13 @@ const find = ({ sel, text }) => {
       e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
       r = e.getBoundingClientRect();
     }
-    const x = r.left + r.width / 2, y = r.top + r.height / 2, top = document.elementFromPoint(x, y);
+    let x = r.left + r.width / 2, y = r.top + r.height / 2, top = document.elementFromPoint(x, y);
+    // farther down in its own list: one scrolls there
+    if (top && !e.contains(top) && !(top.tagName === 'LABEL' && top.contains(e))) {
+      e.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      r = e.getBoundingClientRect();
+      (x = r.left + r.width / 2), (y = r.top + r.height / 2), (top = document.elementFromPoint(x, y));
+    }
     if (top && (e.contains(top) || (top.tagName === 'LABEL' && top.contains(e)))) return { x, y, w: r.width, h: r.height, text: (e.textContent ?? '').trim() };
     return { over: top ? `${top.tagName}.${top.className}` : 'nothing', x, y, w: r.width, h: r.height };
   }
