@@ -1,5 +1,5 @@
 import { clamp, pitchTo, rng, vdist, vdist2d, wrapAngle, yawTo, type Vec3 } from './math.js';
-import { ladderPush, Stance } from './movement.js';
+import { ladderPush, PLAYER_RADIUS, Stance } from './movement.js';
 import { LinkType } from './nav.js';
 import type { Match, PlayerState } from './match.js';
 import { targetPoints } from './combat.js';
@@ -135,6 +135,8 @@ export class BotBrain {
   readonly stuckAt: Vec3[] = [];
   private lastPos: Vec3 = { x: 0, y: 0, z: 0 };
   private jumpUntil = 0;
+  /** where it was when it last got on by a metre on its way, and when it last asked for the way */
+  private mark = { pos: { x: 0, y: 0, z: 0 } as Vec3, t: 0, seen: -9 };
   private aimHead = false;
   /** Grenade being thrown: view angles to reach, and the earliest release. */
   private nade: { item: ThrowId; yaw: number; pitch: number; from: number; until: number } | null = null;
@@ -893,6 +895,23 @@ export class BotBrain {
     const dx = np.x - p.move.pos.x, dz = np.z - p.move.pos.z;
     const d = Math.hypot(dx, dz);
     const dy = np.y - p.move.pos.y;
+    // Getting on is what counts, not moving: trembling in one place or up and down a ladder is movement as well. A metre in 2.5 s, or the way is given up.
+    const q = p.move.pos, k = this.mark;
+    if (m.time - k.seen > 0.5 || vdist(q, k.pos) > 1) (k.pos = { ...q }), (k.t = m.time);
+    k.seen = m.time;
+    const above = d < 0.35 && Math.abs(dy) > 1.4 && p.move.onGround && !p.move.ladder; // on another floor than the way
+    if (m.time - k.t > 2.5 || (above && m.time > this.rerouteAt)) {
+      const goal = this.goal;
+      this.path = [];
+      k.t = m.time;
+      this.rerouteAt = m.time + 1;
+      if (above && goal) this.setGoal(m, p, goal);
+      else {
+        if (this.stuckAt.length < 40) this.stuckAt.push({ ...q });
+        this.goal = null;
+      }
+      return null;
+    }
     if (d < 0.7 && Math.abs(dy) < (p.move.ladder ? 0.4 : 1.4)) {
       // move on early only if the next leg is clear from where we actually are: cutting
       // toward it from beside the node clipped door frames and container corners
@@ -912,6 +931,13 @@ export class BotBrain {
     const lp = ladderPush(m.world, p.move, dy);
     if (lp) return { x: lp.x, y: 0, z: lp.z };
     if (d < 1e-3) return null;
+    // a ladder that is not on the way: past it along its wall. Whoever walks into it takes hold, lets go at the foot, and takes hold again, for ever
+    const on = then !== undefined ? nav.linkType(node, then) : LinkType.Walk;
+    const lad = link !== LinkType.Ladder && on !== LinkType.Ladder ? m.world.volumeAt('ladder', p.move.pos.x, p.move.pos.y, p.move.pos.z, PLAYER_RADIUS, 0.3) : null;
+    if (lad?.normal && dx * lad.normal.x + dz * lad.normal.z < -0.3 * d) {
+      const tx = -lad.normal.z, tz = lad.normal.x, side = dx * tx + dz * tz >= 0 ? 1 : -1;
+      return { x: tx * side, y: 0, z: tz * side };
+    }
     return { x: dx / d, y: 0, z: dz / d };
   }
 

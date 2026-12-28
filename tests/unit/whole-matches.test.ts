@@ -8,10 +8,10 @@ import { getMap, Match, MODES, outcomeOf, selectScenario, type ModeId } from '@f
 const STEP = 1 / 60, MAPS = ['blackwater', 'dead_freight'] as const, PLAYED: ModeId[] = ['tdm', 'ffa', 'kc', 'dom'];
 
 /** One match, and everything that must not happen in it. */
-function whole(mapId: string, mode: ModeId, seed: number) {
+function whole(mapId: string, mode: ModeId, seed: number, turn = 0) {
   const map = getMap(mapId), def = MODES[mode], count = def.defaultBots + 1;
   const m = new Match(map, { mapId, mode, botDifficulty: 'regular', seed, scenario: selectScenario(mapId, mode, seed) });
-  for (let i = 0; i < count; i++) m.addPlayer({ id: `b${i}`, name: `B${i}`, team: def.teams ? i % 2 : i, isBot: true, difficulty: 'regular', primary: ['kv7', 'vx9', 'm12', 'sr3', 'lr50'][i % 5]!, secondary: 'p9' });
+  for (let i = 0; i < count; i++) m.addPlayer({ id: `b${i}`, name: `B${i}`, team: def.teams ? i % 2 : i, isBot: true, difficulty: 'regular', primary: ['kv7', 'vx9', 'm12', 'sr3', 'lr50'][(i + seed * turn) % 5]!, secondary: 'p9' });
   const bad: string[] = [], seen = new Map([...m.players.values()].map((p) => [p.id, { x: 0, z: 0, since: 0, dead: 0 }]));
   let quiet = 0, last = 0, stuck = 0, ends = 0, steps = 0;
   const { min, max } = map.bounds;
@@ -35,7 +35,7 @@ function whole(mapId: string, mode: ModeId, seed: number) {
       s.dead = 0;
       if (q.x < min.x || q.x > max.x || q.z < min.z || q.z > max.z || q.y < min.y - 1) bad.push(`${p.id} outside at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`);
       if (Math.hypot(q.x - s.x, q.z - s.z) > 1.5) Object.assign(s, { x: q.x, z: q.z, since: m.time });
-      else if (m.time - s.since > 45) (stuck++, bad.push(`${p.id} in one place for 45 s at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`), (s.since = m.time));
+      else if (m.time - s.since > 30) (stuck++, bad.push(`${p.id} in one place for 30 s at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`), (s.since = m.time));
     }
   }
   return { m, def, bad, quiet: Math.max(quiet, m.time - last), stuck, ends };
@@ -65,4 +65,8 @@ describe('whole matches', () => {
     for (let i = 0; i < 120; i++) m.step(STEP);
     expect(JSON.stringify([m.teamScore, rank.map((p) => p.stats.kills)])).toBe(was);
   }, 120000);
+
+  // Each of these hung once for as long as the match went on: past a ladder within reach of it, and on the deck above the next step of the way.
+  for (const [mapId, mode, seed, what] of [['dead_freight', 'tdm', 10, 'the ladder of a mast beside the way'], ['blackwater', 'dom', 1, 'a deck above the way']] as const)
+    it(`${mapId}, ${mode}, seed ${seed}: ${what} holds nobody`, () => expect(whole(mapId, mode, seed, 1).bad).toEqual([]), 120000);
 });

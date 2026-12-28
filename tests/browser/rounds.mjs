@@ -24,7 +24,7 @@ const check = (name, ok, detail = '') => { n++; if (!ok) bad++; console.log(`${o
 const play = () => {
   const F = window.__frontline, T = window.__clock, G = F.game, S = G.session, M = S.match, scene = F.stage.renderer.scene, cam = F.stage.renderer.camera, draw = scene.render.bind(scene);
   scene.render = (...a) => (window.__dry ? void cam.getViewMatrix(true) : draw(...a));
-  const key = (t, code) => window.dispatchEvent(new KeyboardEvent(t, { code, bubbles: true, cancelable: true })), mouse = (t, button) => window.dispatchEvent(new MouseEvent(t, { button, bubbles: true, cancelable: true }));
+  const key = (t, code) => window.dispatchEvent(new KeyboardEvent(t, { code, bubbles: true, cancelable: true })), mouse = (t, button) => (t === 'mousedown' ? F.stage.renderer.engine.getRenderingCanvas() : window).dispatchEvent(new MouseEvent(t, { button, bubbles: true, cancelable: true }));
   let seed = 7;
   const dice = () => (seed = (seed * 48271) % 2147483647) / 2147483647, held = new Map(), R = { ticks: 0, deaths: 0, back: 0, odd: [], shots: 0, slow: 0, longest: 0 };
   const KEYS = [['KeyW', 2.5, 5], ['KeyW', 3, 5], ['ShiftLeft', 2, 3], ['KeyA', 0.8, 2], ['KeyD', 0.8, 2], ['KeyS', 0.6, 1], ['Space', 0.1, 2], ['ControlLeft', 0.8, 1.5], ['KeyR', 0.1, 2], ['Digit1', 0.1, 1], ['Digit2', 0.1, 1], ['KeyG', 0.6, 1], ['KeyE', 0.3, 1], ['KeyF', 0.3, 1], ['KeyV', 0.1, 0.7], ['Tab', 0.5, 0.6], ['KeyQ', 0.1, 0.6], ['KeyH', 0.4, 0.7], ['KeyX', 0.1, 0.6], ['KeyB', 0.1, 0.4]];
@@ -44,8 +44,8 @@ const play = () => {
       }
       // looks at the nearest opponent now and then, wanders otherwise
       if (me?.alive) {
-        const foe = R.ticks % 60 < 25 && [...M.players.values()].filter((p) => p.alive && p.id !== me.id && (!M.mode.teams || p.team !== me.team)).sort((a, b) => Math.hypot(a.move.pos.x - me.move.pos.x, a.move.pos.z - me.move.pos.z) - Math.hypot(b.move.pos.x - me.move.pos.x, b.move.pos.z - me.move.pos.z))[0];
-        if (foe) { const w = Math.atan2(foe.move.pos.x - me.move.pos.x, foe.move.pos.z - me.move.pos.z), d = Math.atan2(Math.sin(w - G.yaw), Math.cos(w - G.yaw)); G.yaw += Math.max(-0.25, Math.min(0.25, d)); G.pitch *= 0.8; } else G.yaw += Math.sin(t * 0.7) * 0.05;
+        const foe = R.ticks % 100 < 60 && [...M.players.values()].filter((p) => p.alive && p.id !== me.id && (!M.mode.teams || p.team !== me.team)).sort((a, b) => Math.hypot(a.move.pos.x - me.move.pos.x, a.move.pos.z - me.move.pos.z) - Math.hypot(b.move.pos.x - me.move.pos.x, b.move.pos.z - me.move.pos.z))[0];
+        if (foe) { const w = Math.atan2(foe.move.pos.x - me.move.pos.x, foe.move.pos.z - me.move.pos.z), d = Math.atan2(Math.sin(w - G.yaw), Math.cos(w - G.yaw)); G.yaw += Math.max(-0.25, Math.min(0.25, d)); G.pitch += (Math.atan2(me.move.pos.y - foe.move.pos.y + 0.3, Math.hypot(foe.move.pos.x - me.move.pos.x, foe.move.pos.z - me.move.pos.z)) - G.pitch) * 0.5; } else G.yaw += Math.sin(t * 0.7) * 0.05;
       }
       window.__dry = R.ticks % 40 !== 0;
       const a = performance.timeOrigin + performance.now();
@@ -73,7 +73,7 @@ const play = () => {
   };
   R.report = () => {
     const ps = [...M.players.values()], bots = ps.filter((p) => p.id !== S.localId).map((p) => places.get(p.id));
-    return { deaths: R.deaths, back: R.back, odd: R.odd, scores: [...M.teamScore], limit: M.scoreLimit ?? M.mode.scoreLimit, time: M.time, timeLimit: M.timeLimit, kills: ps.reduce((a, p) => a + p.stats.kills, 0), died: ps.reduce((a, p) => a + p.stats.deaths, 0), players: ps.length, best: Math.max(...ps.map((p) => p.stats.score)), least: Math.min(...bots.map((b) => b.far)), stood: Math.max(...bots.map((b) => b.worst)), mine: { kills: M.players.get(S.localId).stats.kills } };
+    return { deaths: R.deaths, back: R.back, odd: R.odd, scores: [...M.teamScore], limit: M.scoreLimit ?? M.mode.scoreLimit, time: M.time, timeLimit: M.timeLimit, kills: ps.reduce((a, p) => a + p.stats.kills, 0), died: ps.reduce((a, p) => a + p.stats.deaths, 0), players: ps.length, best: Math.max(...ps.map((p) => p.stats.score)), least: Math.min(...bots.map((b) => b.far)), stood: Math.max(...bots.map((b) => b.worst)), mine: (({ shots, hits, damage, kills }) => ({ shots, hits, damage: Math.round(damage), kills }))(M.players.get(S.localId).stats) };
   };
 };
 
@@ -112,7 +112,8 @@ try {
       const r = await page.evaluate(() => window.__round.report());
       check(`${name}: played to the end`, s.ended, `${r.time.toFixed(0)} s of at most ${r.timeLimit}, ${mode === 'ffa' ? `best ${r.best}` : r.scores.map((x) => Math.floor(x)).join(' : ')}, ${r.kills} kills, ${((Date.now() - from) / 1000).toFixed(0)} s here`);
       check(`${name}: nothing impossible on the way`, !r.odd.length, r.odd.slice(0, 3).join(' | '));
-      check(`${name}: whoever dies comes back`, r.deaths > 0 && r.deaths - r.back <= 1, `${r.deaths} times down, ${r.back} times back, ${r.mine.kills} kills`);
+      check(`${name}: whoever dies comes back`, r.deaths > 0 && r.deaths - r.back <= 1, `${r.deaths} times down, ${r.back} times back`);
+      check(`${name}: whoever plays shoots and hits`, r.mine.shots > 20 && r.mine.hits > 0, JSON.stringify(r.mine));
       check(`${name}: every other player is on the move`, r.least > 60 && r.stood < 60, `least ${r.least.toFixed(0)} m, longest in one place ${r.stood.toFixed(0)} s`);
       check(`${name}: it was a fight`, r.kills >= r.players && r.died >= r.kills, `${r.kills} kills, ${r.died} deaths`);
       // the ending has its own clockwork: wind on until the results stand
@@ -121,6 +122,7 @@ try {
       const [text, next] = i % 2 ? ['Main menu', 'menu'] : ['Play again', 'match'];
       const went = await page.evaluate(async ([text, next]) => {
         const F = window.__frontline, until = Date.now() + 280000, ok = () => (next === 'match' ? F.game?.me?.alive && F.game.session.time < 60 : !F.game && F.hall.active && !document.querySelector('.results'));
+        window.__dry = false; // loading waits for drawn pictures
         // while the rewards are still being counted a first press only hurries them: pressed again until it leads away
         for (let k = 0; !ok() && Date.now() < until; k++) {
           if (k % 40 === 0) [...document.querySelectorAll('.r-foot .btn')].find((b) => b.textContent.includes(text))?.click();
