@@ -1,7 +1,10 @@
-import { WEAPONS, type FactionDef } from '@frontline/game-core';
+import { WEAPONS, type FactionDef, type SurfaceMaterial } from '@frontline/game-core';
 import { getBytes } from '../core/files';
 import * as S from './synth';
-import { loadGuns, nearFar } from './gunSounds';
+import { Beds, FAR_CLIPS, layersOf, type Place, type Weather } from './beds';
+import { loadClips, type Clips } from './clipBank';
+import { GROUND_CLIPS, tread } from './groundSounds';
+import { GUN_CLIPS, nearFar } from './gunSounds';
 import { WorldSounds, type Emit, type Voice } from './worldSounds';
 
 type Vec = { x: number; y: number; z: number };
@@ -28,7 +31,6 @@ export class AudioEngine {
   private ambFilter!: BiquadFilterNode;
   private reverbs = new Map<string, { conv: ConvolverNode; send: GainNode }>();
   private buffers = new Map<string, AudioBuffer[]>();
-  private loops = new Map<string, { src: AudioBufferSourceNode; gain: GainNode }>();
   private ambTimers = new Set<number>();
   private listener = { x: 0, y: 0, z: 0 };
   private zone = 'outdoor';
@@ -46,6 +48,8 @@ export class AudioEngine {
   private ears!: BiquadFilterNode;
   /** Hits, breakage, blasts, fire. */
   readonly world: WorldSounds = new WorldSounds(this);
+  /** Sea, wind, rain, birds, machines. */
+  readonly beds: Beds = new Beds(this, () => this.amb, () => this.sfx);
 
   /** Must be called from a user gesture. */
   async unlock(): Promise<void> {
@@ -110,20 +114,33 @@ export class AudioEngine {
     this.buildBank();
     this.ready = true;
     void this.loadSamples().then(() => this.world.load(`${this.sampleBase}audio/world/bank.mp3`));
-    void this.loadGunSounds(ctx);
+    void this.loadBank(ctx, 'guns/bank', 'gunSounds', GUN_CLIPS);
+    void this.loadBank(ctx, 'ground/bank', 'groundSounds', GROUND_CLIPS);
+    // dull by nature: half the rate holds all of it
+    void this.loadBank(ctx, 'beds/far', 'farSounds', FAR_CLIPS, 24000);
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
   }
 
-  private async loadGunSounds(ctx: AudioContext): Promise<void> {
+  /** A step or a landing. Without a place it is one's own. `wet` 0..1: the water on the ground there. */
+  tread(mat: SurfaceMaterial, how: 'step' | 'land', wet: number, vol: number, at?: Vec, maxDist = 32, rate = 1): void {
+    const t = tread(mat, how, wet, (k) => this.buffers.has(k));
+    for (const [key, v] of [[t.key, vol], [t.wet, vol * t.splash]] as const) {
+      if (!key || v < 0.02) continue;
+      if (at) this.play3d(key, at, { vol: v, ref: 2.2, maxDist, rate });
+      else this.play2d(key, v, rate);
+    }
+  }
+
+  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds', clips: Clips, rate: number = S.SR): Promise<void> {
     const mark = document.documentElement.dataset;
     try {
-      const bank = await loadGuns(ctx, `${this.sampleBase}audio/guns/bank.mp3`, S.SR);
+      const bank = await loadClips(ctx, `${this.sampleBase}audio/${name}.mp3`, rate, clips);
       for (const [key, list] of bank) this.buffers.set(key, list);
-      mark.gunSounds = String([...bank.values()].reduce((s, l) => s + l.length, 0));
+      mark[tag] = String([...bank.values()].reduce((s, l) => s + l.length, 0));
     } catch (e) {
-      console.warn('gun sounds unavailable, synthesised ones play instead:', e);
-      mark.gunSounds = 'failed';
+      console.warn(`${name} sounds unavailable, synthesised ones play instead:`, e);
+      mark[tag] = 'failed';
     }
   }
 
@@ -231,7 +248,7 @@ export class AudioEngine {
     this.add('yard', () => S.yardLoop(10, 5));
     this.add('trainhorn', (i) => S.trainHorn(600 + i), 2);
     this.add('clank', (i) => S.clank(620 + i), 3);
-    this.add('birds', (i) => S.birds(640 + i), 3);
+    this.add('gull', (i) => S.birds(640 + i), 3);
   }
 
   /** Base URL of the public folder (set by main before the first unlock). */
@@ -465,19 +482,19 @@ export class AudioEngine {
   }
 
   // ------------------------------------------------------------------ ambience
-  startAmbience(rain: number, wind: number, indoorHum: boolean, env: 'sea' | 'land' | 'island' | 'hall' = 'sea', dawn = false): void {
+  startAmbience(env: 'sea' | 'land' | 'island' | 'hall', w: Weather): void {
     if (!this.ctx || !this.ready) return;
     this.stopAmbience();
     // distant one-shots: ship creaks and the foghorn at sea, horns, couplers and birds in the yard
     // the island: birds over the surf and a far-off ship's horn
     const events: [string, number, number, number][] = env === 'land'
-      ? [['trainhorn', 35, 70, 0.32], ['clank', 10, 26, 0.3], ...(dawn ? [['birds', 6, 16, 0.22] as [string, number, number, number]] : [])]
+      ? [['trainhorn', 35, 70, 0.32], ['clank', 10, 26, 0.3]]
       : env === 'island'
-        ? [['birds', 5, 14, 0.24], ['foghorn', 70, 140, 0.12]]
+        ? [['gull', 9, 26, 0.2], ['foghorn', 70, 140, 0.12]]
         // the menu's hall: somebody works at the far end, and the harbour is outside
         : env === 'hall'
           ? [['clank', 16, 46, 0.1], ['creak', 24, 70, 0.08], ['foghorn', 80, 170, 0.06]]
-          : [['creak', 12, 28, 0.22], ['foghorn', 45, 90, 0.25]];
+          : [['creak', 12, 28, 0.22], ...(w.night || w.rain > 0.5 ? [] : [['gull', 14, 40, 0.13] as [string, number, number, number]]), ['foghorn', 45, 90, 0.25]];
     for (const [key, min, max, vol] of events) {
       const fire = () => {
         this.ambTimers.delete(t);
@@ -492,29 +509,21 @@ export class AudioEngine {
       };
       schedule();
     }
-    const loop = (key: string, vol: number, bus: GainNode = this.amb) => {
-      const b = this.pick(key);
-      if (!b || vol <= 0) return;
-      const src = this.ctx!.createBufferSource();
-      src.buffer = b;
-      src.loop = true;
-      const g = this.ctx!.createGain();
-      g.gain.value = 0;
-      g.gain.setTargetAtTime(vol, this.ctx!.currentTime, 1.5);
-      src.connect(g).connect(bus);
-      src.start();
-      this.loops.set(key, { src, gain: g });
-    };
-    loop('rain', rain * 0.55);
-    loop('wind', env === 'hall' ? 0.05 : 0.12 + wind * 0.25);
-    if (env === 'land') loop('yard', 0.3);
-    else if (env !== 'hall') loop('sea', env === 'island' ? 0.22 : 0.35);
-    if (indoorHum) loop('hum', env === 'hall' ? 0.09 : 0.05, this.sfx);
+    this.beds.start(layersOf(env, w));
+    this.beds.update(this.place);
   }
 
-  setHum(v: number): void {
-    const l = this.loops.get('hum');
-    if (l && this.ctx) l.gain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.4);
+  private place: Place = { covered: false, indoor: false, height: 0, shore: 1000 };
+
+  /** Where the player stands, for the bed of sound. */
+  stand(p: Place): void {
+    this.place = p;
+    this.beds.update(p);
+  }
+
+  /** A synthesised loop, until its recording is there. */
+  loop(key: string): AudioBuffer | null {
+    return this.pick(key);
   }
 
   /** Non-positional far sound on the ambience bus, randomly panned. */
@@ -537,12 +546,7 @@ export class AudioEngine {
     for (const t of this.ambTimers) clearTimeout(t);
     this.ambTimers.clear();
     if (!this.ctx) return;
-    for (const l of this.loops.values()) {
-      l.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.4);
-      const s = l.src;
-      setTimeout(() => s.stop(), 1500);
-    }
-    this.loops.clear();
+    this.beds.stop();
   }
 
   thunder(delay: number, power: number): void {
@@ -551,7 +555,7 @@ export class AudioEngine {
     if (!b) return;
     const src = this.ctx.createBufferSource();
     src.buffer = b;
-    src.playbackRate.value = 0.85 + Math.random() * 0.25;
+    src.playbackRate.value = 0.92 + Math.random() * 0.14;
     const g = this.ctx.createGain();
     g.gain.value = 0.9 * power;
     src.connect(g).connect(this.amb);

@@ -60,6 +60,12 @@ export class RoofMap {
     ];
   }
 
+  /** Height of what lies on top at a place. */
+  over(x: number, z: number): number {
+    const { min } = this.map.bounds, i = Math.floor((x - min.x) / this.cell), j = Math.floor((z - min.z) / this.cell);
+    return i < 0 || j < 0 || i >= this.width || j >= this.height ? -1e4 : this.top[j * this.width + i]!;
+  }
+
   private cover(ax: number, az: number, bx: number, bz: number, y: number): void {
     const [i0, i1, j0, j1] = this.places(ax, az, bx, bz), { top, width } = this;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (top[j * width + i]! < y) top[j * width + i] = y;

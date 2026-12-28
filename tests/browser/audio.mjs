@@ -132,6 +132,25 @@ try {
       check(`every weapon's own sounds begin at once and are what is played (${rate} Hz)`, cut.bad.length === 0 && cut.own, `${cut.n} clips, slowest start ${cut.latest} ms ${cut.bad.slice(0, 4).join('; ')}`);
       check(`the shots of one weapon are equally loud (${rate} Hz)`, cut.even[1] < 6, `most apart: ${cut.even[0]}, ${cut.even[1].toFixed(1)} dB`);
     }
+    const ground = await page.waitForFunction(() => document.documentElement.dataset.groundSounds, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => 'timeout');
+    const steps = await page.evaluate(() => {
+      const A = window.__frontline.audio, loud = {}, late = [];
+      for (const [k, list] of A.buffers) {
+        if (!/^(step|land)_/.test(k) || list.length < 2) continue;
+        loud[k] = list.map((b) => {
+          const x = b.getChannelData(0), n = Math.round(b.sampleRate * 0.12), top = x.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
+          if (x.findIndex((v) => Math.abs(v) > top * 0.08) / b.sampleRate > 0.05) late.push(k);
+          let best = 0, sum = 0;
+          for (let i = 0; i < x.length; i++) { sum += x[i] * x[i] - (i >= n ? x[i - n] * x[i - n] : 0); best = Math.max(best, sum); }
+          return 10 * Math.log10(best / n);
+        });
+      }
+      const spread = Object.entries(loud).map(([k, l]) => [k, Math.max(...l) - Math.min(...l)]).sort((a, b) => b[1] - a[1]);
+      return { n: Object.keys(loud).length, late, most: spread[0] };
+    });
+    check(`a step and a landing of its own on every ground, at once and equally loud (${rate} Hz)`, Number(ground) > 120 && steps.n === 32 && !steps.late.length && steps.most[1] < 7, `${ground} clips, ${steps.n} kinds, most apart: ${steps.most[0]} ${steps.most[1].toFixed(1)} dB ${steps.late.join(' ')}`);
+    const farOnes = await page.waitForFunction(() => document.documentElement.dataset.farSounds, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => 'timeout');
+    check(`the sounds from far off decoded at ${rate} Hz`, Number(farOnes) >= 19, `${farOnes} clips`);
     if (rate === 48000) {
       // a real match: a wall is shot at, a grenade goes off
       await page.evaluate(() => void window.__frontline.startMatch({ mode: 'tdm', difficulty: 'recruit', bots: 1, mixed: false, map: 'dead_freight' }));
@@ -145,6 +164,9 @@ try {
         m.applyDamage = () => false;
         m.kill = () => {};
         await wait(500);
+        // the bed of sound: its recordings take over from the stand-ins, and it follows where one stands
+        for (let i = 0; i < 80 && !document.documentElement.dataset.beds; i++) await wait(250);
+        window.__beds = { ready: document.documentElement.dataset.beds, now: structuredClone(F.audio.beds.state) };
         w.played.clear();
         // grenades in front of the nearest thin walls, until one gives way
         const near = [];
@@ -175,6 +197,8 @@ try {
         return { mat: hit?.mat, d: Math.round(hit?.d ?? 0), broken: broken() - was, thrown, played: [...w.played] };
       });
       const kinds = heard.played.map(([k]) => k), list = heard.played.map(([k, n]) => `${k}×${n}`).join(' ');
+      const beds = await page.evaluate(() => window.__beds), on = Object.entries(beds.now);
+      check('the bed of sound plays from its recordings', beds.ready !== 'failed' && on.length >= 4 && on.every(([, l]) => l.recorded) && on.some(([, l]) => l.vol > 0.1), on.map(([k, l]) => `${k} ${l.vol.toFixed(2)}${l.recorded ? '' : ' (stand-in)'}`).join(', '));
       check('a grenade in a match is heard', kinds.some((k) => k.startsWith('blast')), list);
       check('and so is what it breaks', heard.broken > 0 && kinds.some((k) => /^(metal|wood|plaster|stone|glass|ceramic|plastic|soft|wire)_/.test(k)), `${heard.mat} wall, ${heard.d} m away, grenade ${heard.thrown}, ${heard.broken} things broken: ${list}`);
     }

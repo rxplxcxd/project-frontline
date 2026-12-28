@@ -43,6 +43,7 @@ import { audio } from '../audio/audio';
 import type { Settings } from '../core/store';
 import { view } from '../core/viewport';
 import type { CharacterRig, JointName } from '../engine/characters';
+import { worldLight } from '../engine/world/worldLight';
 import { renderMinimap } from '../engine/mapRenderer';
 import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
@@ -235,7 +236,8 @@ export class Game {
     stage.objectives.clear();
     if (session.mode.id === 'dom') stage.objectives.setupBeacons(session.map.capture);
     const v = stage.atmosphere.variant;
-    audio.startAmbience(v.rain, v.wind, true, session.map.env ?? 'sea', v.id === 'fog_dawn');
+    audio.beds.rate = stage.renderer.quality.family === 'mobile' ? 24000 : 0;
+    audio.startAmbience(session.map.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' });
     audio.setMusic('match', FACTIONS[this.me?.faction ?? 'pmpd'] ?? null);
     audio.occlusionTest = (a, b) => !session.world.raycast(a, norm(b, a), dist(a, b) - 0.3, 1 | 2);
     stage.atmosphere.onThunder = (delay, power) => audio.thunder(delay, power);
@@ -473,7 +475,7 @@ export class Game {
     }
     const fwd = cam.getDirection(Vector3.Forward());
     audio.setListener(cam.position, fwd, zone?.reverb ?? 'outdoor', !!zone?.indoor);
-    audio.setHum(cam.position.y < -1 ? 0.12 : zone?.indoor ? 0.05 : 0);
+    audio.stand({ covered: !!zone?.indoor || this.stage.mapRenderer.openAt(cam.position) === false, indoor: !!zone?.indoor, height: cam.position.y, shore: this.shoreAt(cam.position, dt) });
     audio.world.update();
     // footsteps
     this.footsteps();
@@ -896,17 +898,17 @@ export class Game {
           const sp = ev.ls ?? p.move.landSpeed;
           if (ev.id === myId) {
             this.pendingLand = Math.max(this.pendingLand, sp);
-            audio.play2d('land', Math.min(1, 0.3 + sp / 14));
+            this.stepSound(p, true, 'land', Math.min(0.9, 0.2 + sp / 16));
           } else {
             this.rigs.get(ev.id)?.land(sp);
-            audio.play3d('land', pos, { vol: 0.7, ref: 2, maxDist: 35 });
+            this.stepSound(p, false, 'land', 0.7);
           }
         }
         if (ev.ev & MoveEvent.Vault && ev.id === myId) this.vaulting = true;
         if (ev.ev & MoveEvent.SlideStart) {
           if (ev.id !== myId) audio.play3d('slide', pos, { vol: 0.6, ref: 2, maxDist: 30 });
         }
-        if (ev.ev & MoveEvent.Jump && ev.id === myId) audio.play2d(this.stepKey(p), 0.35, 0.9);
+        if (ev.ev & MoveEvent.Jump && ev.id === myId) this.stepSound(p, true, 'step', 0.35, 0.9);
         break;
       }
       case 'tagTaken':
@@ -1173,7 +1175,7 @@ export class Game {
       this.vaulting = false;
       if (me.alive && me.move.onGround) {
         this.pendingLand = Math.max(this.pendingLand, 5.5);
-        audio.play2d('land', 0.4);
+        this.stepSound(me, true, 'land', 0.4);
       }
     }
     const mo = me.alive
@@ -1361,12 +1363,29 @@ export class Game {
     return out;
   }
 
-  /** What a boot sounds like on the ground somebody stands on. */
-  private stepKey(p: PlayerState): string {
-    const gm = p.move.groundMat as string;
-    const mat = gm === 'grate' ? 'grate' : gm === 'wood' ? 'wood' : gm === 'water' ? 'water' : gm === 'concrete' || gm === 'asphalt' ? 'concrete' : gm === 'gravel' || gm === 'sand' || gm === 'mud' ? 'gravel' : 'metal';
-    const wet = this.stage.atmosphere.variant?.rain > 0 && !this.stage.atmosphere.indoor && mat === 'metal' && Math.random() < 0.4;
-    return `step_${wet ? 'water' : mat}`;
+  /** Metres to the nearest open water on a map with land; looked for twice a second, further apart the further away. */
+  private shoreAt(p: Vec3, dt: number): number {
+    const t = this.session.world.terrain;
+    if (!t) return 1000;
+    if ((this.shoreIn -= dt) > 0) return this.shore;
+    this.shoreIn = 0.5;
+    for (const r of [0, 8, 16, 28, 45, 70, 100, 140]) {
+      for (let k = 0; k < (r ? 12 : 1); k++) {
+        const x = p.x + Math.cos((k * Math.PI) / 6) * r, z = p.z + Math.sin((k * Math.PI) / 6) * r;
+        if (t.heightAt(x, z) < t.waterAt(x, z) - 0.05) return (this.shore = r);
+      }
+    }
+    return (this.shore = 1000);
+  }
+  private shore = 1000;
+  private shoreIn = 0;
+
+  /** The water on the ground somebody stands on, 0..1: rain and fog wet what lies open. */
+  private wetAt(p: PlayerState): number {
+    const wet = worldLight.wet;
+    if (!wet) return 0;
+    const at = p.move.pos, open = this.stage.mapRenderer?.openAt(at) ?? !this.session.map.zones.some((z) => z.indoor && at.x > z.min.x && at.x < z.max.x && at.y > z.min.y && at.y < z.max.y && at.z > z.min.z && at.z < z.max.z);
+    return open ? wet : 0;
   }
 
   /** Hands, elbows and gear of somebody else, from where they are; how far each carries (m). */
@@ -1377,9 +1396,9 @@ export class Game {
     audio.world.other(key, id, { x: p.move.pos.x, y: p.move.pos.y + (low ? 0.2 : key === 'wheels' ? 2.2 : 1.2), z: p.move.pos.z }, vol * 1.3, rate, CARRIES[key] ?? 10);
   }
 
-  private stepSound(p: PlayerState, local: boolean): void {
-    if (local) audio.play2d(this.stepKey(p), p.move.sprinting ? 0.42 : 0.3);
-    else audio.play3d(this.stepKey(p), { x: p.move.pos.x, y: p.move.pos.y, z: p.move.pos.z }, { vol: p.move.sprinting ? 1 : 0.7, ref: 2.2, maxDist: 32 });
+  private stepSound(p: PlayerState, local: boolean, how: 'step' | 'land' = 'step', vol = p.move.sprinting ? (local ? 0.42 : 1) : local ? 0.3 : 0.7, rate = 1): void {
+    const at = p.move.pos;
+    audio.tread(p.move.groundMat, how, this.wetAt(p), vol, local ? undefined : { x: at.x, y: at.y, z: at.z }, how === 'land' ? 35 : 32, rate);
   }
 
   // ------------------------------------------------------------------ HUD

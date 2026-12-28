@@ -150,7 +150,7 @@ async function intoHall(l: Loading, first: boolean, at: StationId = 'home'): Pro
 function hallSound(): void {
   if (!hall.active) return;
   audio.occlusionTest = null;
-  audio.startAmbience(0, 0, true, 'hall');
+  audio.startAmbience('hall', { rain: 0, wind: 0, waves: 0, night: false, dawn: false });
   menuMusic();
 }
 

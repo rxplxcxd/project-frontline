@@ -178,6 +178,11 @@ export class MapRenderer {
     });
   }
 
+  /** Whether the open sky is over a place; null where nobody has worked that out (the island). */
+  openAt(p: { x: number; y: number; z: number }): boolean | null {
+    return this.roof ? this.roof.map.over(p.x, p.z) < p.y + 0.4 : null;
+  }
+
   private roof: { map: RoofMap; pictures: [RawTexture, ArrayBufferView][]; stale: boolean } | null = null;
 
   /** Something broke or fell in `a`: rain reaches other places now. */
