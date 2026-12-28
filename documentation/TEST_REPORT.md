@@ -30,16 +30,18 @@ What went wrong on the way:
 
 | Check | Result |
 |---|---|
-| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 828 / 828 (one after the correction above), 25 / 25 |
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 831 / 831, 25 / 25 |
 | eight whole rounds (4 modes × 2 maps) from the start to the result (`whole-matches.test.ts`) | ✅ 8 / 8, part of `npm test` |
-| handling: every weapon, turning glass, moves, pictures | HANDLING |
+| handling: every weapon, turning glass, moves, pictures | ✅ 42 / 42, 29 / 29, 18 / 18 |
 | audio (steps, surroundings, walls, corners, volumes) | ✅ 24 / 24 |
 | menu: weapons, settings, shop | ✅ 18 / 18, 12 / 12, 8 / 8 |
-| touch, controls, smoke | OTHERS |
-| search for stalls (weapons, scopes) | STALLS |
+| touch, controls, smoke, online | ✅ 54 / 54, 18 / 18, 28 / 28, 14 / 14 |
+| pictures, island, weaponfx, tracers, viewport | ✅ 29 / 29, 20 / 20, 7 / 7, 7 / 7, 9 / 9 |
+| loading, brand, camera, results | ✅ 30 / 30, 12 / 12, 19 / 19, 91 / 91 |
+| search for stalls (weapons, scopes) | ✅ no shader built in the middle of a match |
 
-Not run again, because nothing they look at has changed: online in the browser, results, brand, loading, island, tracers, camera, viewport, weaponfx,
-the other parts of handling and menu. Last passed with 0.19.0. Not measured: a real iPhone, real graphics hardware; nobody has listened to the new sounds yet.
+Not run again, because nothing they look at has changed: the other parts of handling (things in the hands, body, strain, phone, controller) and of the menu.
+Last passed with 0.19.0. Audio, controls, touch, online, viewport, tracers and the menu ran before the correction of the glass, the rest after it. Not measured: a real iPhone, real graphics hardware; nobody has listened to the new sounds yet.
 
 ## Run of 2026-12-28 (0.19.0: the others, hits, bots, real shots, real glass)
 What went wrong on the way:
