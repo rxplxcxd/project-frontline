@@ -48,6 +48,13 @@ export interface Settings {
   crosshair: string;
   /** Colour of the lit mark in optics and scopes. */
   reticle: string;
+  /** The mark in open sights and in magnifying ones ('own': the one each sight comes with), and how bright it is. */
+  markOpen: string;
+  markDeep: string;
+  markBright: number;
+  /** What a thermal sight shows warm things as, and the phosphor of night vision. */
+  heatLook: 'white' | 'black';
+  nightLook: 'green' | 'white';
   hudScale: number;
   /** Calmer menus and transitions (CSS); switching it on also picks the 'reduced' camera preset. */
   reduceMotion: boolean;
@@ -122,6 +129,11 @@ export const DEFAULT_SETTINGS: Settings = {
   colorblind: false,
   crosshair: '#ffffff',
   reticle: '#ff3b30',
+  markOpen: 'own',
+  markDeep: 'own',
+  markBright: 1,
+  heatLook: 'white',
+  nightLook: 'green',
   hudScale: 1,
   reduceMotion: false,
   motionPreset: 'balanced',

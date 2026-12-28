@@ -729,6 +729,26 @@ def fitting(part, rot=(0, 0, 90), without=(), file="kit"):
     return build
 
 
+def both(*parts):
+    """Two sights in one: their parts have one foot."""
+
+    def build():
+        objs = unpacked("weapons/optics2.glb")
+        keep = []
+        for o in objs:
+            if o.name.split(".")[0] in [f"a_{p}" for p in parts]:
+                keep += [o, *o.children_recursive]
+        for o in objs:
+            if o not in keep:
+                bpy.data.objects.remove(o)
+            elif o.type == "MESH" and ("glass_front" in o.name or "lens" in o.name):
+                o.hide_render = True
+        turn(keep, (0, 0, 90))
+        return [o for o in keep if o.type == "MESH"]
+
+    return build
+
+
 def b_mag(kind):
     """A curved steel magazine with pressed ribs, base plate and the top rounds: `ext` with room for more,
     `fast` with a loop to pull at."""
@@ -891,6 +911,10 @@ RECIPES = {
     "x-meridian": recipe(fitting("meridian", without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
     "x-pilot": recipe(fitting("pilot", without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
     "x-longwatch": recipe(fitting("longwatch", without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
+    "x-latch3x": recipe(both("latch", "latch_glass"), square=True, line=11, crease=0.0, step=0.04),
+    "x-ridge4x": recipe(both("ridge", "ridge_top"), square=True, line=11, crease=0.0, step=0.04),
+    "x-ember": recipe(fitting("ember", without=("glass", "lens"), file="optics2"), square=True, line=11, crease=0.0, step=0.04),
+    "x-owl": recipe(fitting("owl", without=("glass", "lens"), file="optics2"), square=True, line=11, crease=0.0, step=0.04),
     "x-horizon": recipe(fitting("horizon", without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
     "x-comp": recipe(fitting("comp", rot=(0, 0, 66)), square=True, line=12, crease=0.0, step=0.05),
     "x-flashhider": recipe(fitting("flash", rot=(0, 0, 66)), square=True, line=12, crease=0.0, step=0.05),

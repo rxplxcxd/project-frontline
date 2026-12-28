@@ -2,10 +2,10 @@ import { ATTACHMENTS, WEAPONS, type Loadout, type WeaponDef } from '@frontline/g
 import type { BakedPart, Templates, WeaponTemplate } from './assets';
 import { Vector3 } from './babylon';
 import type { MuzzleDevice } from './muzzleFx';
-import { IRONS, opticPart, SIGHTS, type Sight } from './sightLine';
+import { IRONS, opticPart, SECOND, SIGHTS, type Sight } from './sightLine';
 
-/** What a part is fixed to: the weapon itself, its magazine, what moves with every shot, or what a finger moves. */
-export type Holder = 'gun' | 'mag' | 'bolt' | 'trigger' | 'charge';
+/** What a part is fixed to: the weapon itself, its magazine, what moves with every shot, what a finger moves, or a glass on a hinge. */
+export type Holder = 'gun' | 'mag' | 'bolt' | 'trigger' | 'charge' | 'flap';
 export interface Mounted {
   part: BakedPart;
   on: Holder;
@@ -22,6 +22,8 @@ export interface Assembly {
   look: Sight;
   sight: Vector3;
   lens: { part: BakedPart; on: Holder; at: Vector3 } | null;
+  /** The other sight of two in one. What is on the `flap` hangs on the hinge, and is up where it was built. */
+  other: { look: Sight; sight: Vector3; lens: { part: BakedPart; on: Holder; at: Vector3 }; hinge: Vector3 | null } | null;
   muzzle: Vector3;
   device: MuzzleDevice;
   eject: Vector3;
@@ -59,6 +61,14 @@ export function assemble(tpl: Templates, id: string, loadout: Loadout | undefine
   put(optic ? (cut ?? t).folded : (cut ?? t).irons, holder);
   put(optic?.body ?? [], holder, seat);
   const foot = (optic ? seat : at.iron_rear) ?? Vector3.Zero(), lens = optic ? optic.lens : t.lens;
+  // two in one: the second glass is a part of its own
+  const two = optic && seat ? SECOND[name] : undefined, second = two && tpl.attachments.get(two.part);
+  let other: Assembly['other'] = null;
+  if (second?.lens) {
+    const on: Holder = two!.swings ? 'flap' : holder;
+    put(second.body, on, seat);
+    other = { look: SIGHTS[two!.part]!, sight: seat!.add(second.points.sight!), lens: { part: second.lens, on, at: seat! }, hinge: two!.swings ? seat!.add(optic!.points.hinge!) : null };
+  }
   // the muzzle: its own device, or another in its place
   const device = part(model('muzzle'), at.muzzle_mount), dev = loadout?.muzzle, mount = (at.muzzle_mount ?? at.muzzle ?? Vector3.Zero()).add(by);
   put(device ? device.body : t.tip, 'gun', device ? mount : cut ? by : undefined);
@@ -70,6 +80,7 @@ export function assemble(tpl: Templates, id: string, loadout: Loadout | undefine
     sight: optic?.points.sight ? foot.add(optic.points.sight) : (at.sight ?? new Vector3(0, 0.06, 0.1)).clone(),
     lens: lens ? { part: lens, on: holder, at: foot } : null,
     muzzle: device?.points.muzzle ? mount.add(device.points.muzzle) : (at.muzzle ?? new Vector3(0, 0, 0.6)).add(by),
+    other,
     device: dev === 'suppressor' || dev === 'flashhider' || dev === 'comp' ? dev : null,
     eject: (at.eject ?? new Vector3(0.03, 0.03, 0.05)).clone(),
     gripR: (at.grip_R ?? Vector3.Zero()).clone(),

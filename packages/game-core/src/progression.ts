@@ -416,7 +416,7 @@ export function applyMatch(p: Profile, r: MatchResult, now = new Date()): Progre
     while (m.level < to.level) {
       m.level++;
       for (const a of unlocksAt(wid, m.level)) rewards.push('slot' in a
-        ? { kind: 'attachment', title: a.name, detail: w.name, weapon: wid, item: a.id, weight: 2 }
+        ? { kind: 'attachment', title: a.name, detail: a.price && !isAttachmentUnlocked(p, wid, a.id) ? `${w.name}, now for sale` : w.name, weapon: wid, item: a.id, weight: 2 }
         : { kind: 'camo', title: a.name, detail: w.name, weapon: wid, item: a.id, weight: a.rarity === 'legendary' ? 3 : 2 });
     }
     mastery.push({ weapon: wid, gained, before, after: m.xp, levelBefore: lb, levelAfter: m.level });
@@ -529,7 +529,22 @@ export function nextGoals(p: Profile, weapon = p.primary): Goal[] {
 export function isAttachmentUnlocked(p: Profile, weapon: string, attachment: string): boolean {
   const a = ATTACHMENTS[attachment];
   if (!a) return false;
-  return (p.mastery[weapon]?.level ?? 1) >= a.mastery;
+  return (p.mastery[weapon]?.level ?? 1) >= a.mastery && (!a.price || p.owned.includes(boughtAs(attachment)));
+}
+/** How a bought attachment stands in the list of what somebody owns, next to camos, cards and titles. */
+const boughtAs = (attachment: string): string => `fit:${attachment}`;
+
+/** Buys an attachment, once for all weapons. Only for a weapon that is used well enough to carry it. */
+export function buyAttachment(p: Profile, weapon: string, attachment: string): { ok: boolean; reason?: string } {
+  const a = ATTACHMENTS[attachment], w = WEAPONS[weapon];
+  if (!a || !w || !a.classes.includes(w.class)) return { ok: false, reason: 'Unknown item' };
+  if (!a.price) return { ok: false, reason: 'Not for sale – earn it in game' };
+  if (p.owned.includes(boughtAs(attachment))) return { ok: false, reason: 'Already owned' };
+  if ((p.mastery[weapon]?.level ?? 1) < a.mastery) return { ok: false, reason: `Needs ${w.name} mastery ${a.mastery}` };
+  if (p.credits < a.price) return { ok: false, reason: 'Not enough credits' };
+  p.credits -= a.price;
+  p.owned.push(boughtAs(attachment));
+  return { ok: true };
 }
 
 export function isWeaponUnlocked(p: Profile, weapon: string): boolean {

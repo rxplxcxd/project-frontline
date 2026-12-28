@@ -5,10 +5,12 @@
  * It runs only while an eye is behind such a glass, draws only what stands in the narrow view, and takes its list from what the main
  * camera has in sight already. No shader is built for it: the picture is of the same kind as the one the main camera draws into.
  */
-import { Camera, Constants, FreeCamera, Frustum, Matrix, Plane, Quaternion, RenderTargetTexture, Vector3, type AbstractMesh, type Observer, type Scene } from './babylon';
+import { Camera, Color4, Constants, FreeCamera, Frustum, Matrix, Plane, Quaternion, RenderTargetTexture, Vector3, type AbstractMesh, type Observer, type Scene } from './babylon';
 
 /** How many times closer the glass in front of the eye brings what is seen through it (1: none). Read by whoever saves work on far things. */
 export const closer = { by: 1 };
+/** The camera that sees warmth instead of light, while there is one (bodyHeat.ts). */
+export const thermal: { eye: Camera | null } = { eye: null };
 
 /** The view of the second camera is a little wider than the pane, which moves about before the eye. */
 const ROOM = 1.12;
@@ -21,6 +23,7 @@ export class ScopeView {
   private readonly turn = new Quaternion();
   private readonly dir = new Vector3(0, 0, 1);
   private readonly watch: Observer<Camera>;
+  private readonly clear = new Color4();
   private on = false;
   /** Tangent of half of what the second camera sees. */
   private tan = 0.1;
@@ -40,6 +43,8 @@ export class ScopeView {
     t.renderParticles = true;
     t.renderSprites = true;
     t.renderList = null;
+    // where nothing is drawn nothing is warm
+    t.onClearObservable.add((e) => e.clear(this.clear.copyFrom(scene.clearColor).set(scene.clearColor.r, scene.clearColor.g, scene.clearColor.b, 1), true, true, true));
     t.getCustomRenderList = (_face, all, count) => this.seen(all as readonly AbstractMesh[] | null, count);
     this.watch = scene.onBeforeCameraRenderObservable.add((c) => c === this.main && this.on && this.follow())!;
   }
@@ -50,7 +55,8 @@ export class ScopeView {
   }
 
   /** `by`: how many times closer; `dir`: where the barrel points, as the eye sees it; `half`: tangent of half the pane. Returns the scale for the shader. */
-  show(by: number, dir: Vector3, half: number): number {
+  show(by: number, dir: Vector3, half: number, heat = false): number {
+    thermal.eye = heat ? this.cam : null;
     closer.by = Math.max(1, by);
     this.dir.copyFrom(dir).normalize();
     this.tan = Math.max(0.004, (half * ROOM) / closer.by);
@@ -63,6 +69,7 @@ export class ScopeView {
 
   hide(): void {
     closer.by = 1;
+    thermal.eye = null;
     if (!this.on) return;
     this.on = false;
     const l = this.main.customRenderTargets, i = l.indexOf(this.picture);

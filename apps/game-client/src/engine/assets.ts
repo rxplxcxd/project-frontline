@@ -333,7 +333,7 @@ function fitIrons(tpl: Templates): void {
 }
 
 /** Everything that can be in somebody's hands. */
-export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'optics'].map((n) => `weapons/${n}`);
+export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'optics', 'optics2'].map((n) => `weapons/${n}`);
 export const ITEM_FILES = ['weapons/items', 'weapons/bags', 'weapons/rope'];
 const PROP_FILES = ['props/props', 'props/props_ext'];
 
@@ -376,7 +376,7 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
     if (name.startsWith('w_')) {
       const t = weaponTemplate(findNode(root, name) ?? root, name);
       tpl.weapons.set(t.id, t);
-    } else if (name === 'kit' || name === 'optics') {
+    } else if (/^(kit|optics2?)$/.test(name)) {
       // sights, muzzle devices, grips and lasers, one node each
       for (const d of root.getDescendants(false).filter((n) => /^a_/.test(n.name) && !(n instanceof Mesh))) {
         const t = weaponTemplate(d, cleanName(d.name));

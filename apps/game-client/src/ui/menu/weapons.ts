@@ -1,5 +1,5 @@
 import {
-  applyAttachments, ATTACHMENTS, COSMETICS, isAttachmentUnlocked, isCosmeticOwned, isWeaponUnlocked, KIT_IDS, KITS, masteryXpForLevel, MAX_MASTERY, MEDS, nextUnlock, PLATE, PRIMARY_IDS, SECONDARY_IDS, THROWS, ttkMs, WEAPONS,
+  applyAttachments, ATTACHMENTS, buyAttachment, COSMETICS, isAttachmentUnlocked, isCosmeticOwned, isWeaponUnlocked, KIT_IDS, KITS, masteryXpForLevel, MAX_MASTERY, MEDS, nextUnlock, PLATE, PRIMARY_IDS, SECONDARY_IDS, THROWS, ttkMs, WEAPONS,
   type AttachmentDef, type AttachmentSlot, type GearId, type Loadout, type StatMods, type WeaponDef,
 } from '@frontline/game-core';
 import { audio } from '../../audio/audio';
@@ -8,6 +8,8 @@ import { nf } from '../count';
 import { h, toast } from '../dom';
 import { itemIcon } from '../hud';
 import { icon } from '../icons';
+import { buildSightRows } from '../settingsRows';
+import { modal } from '../widgets';
 import { click, list, meter, tabs, type Page, type Shell, type Turntable } from './page';
 
 type TabId = 'arms' | 'attach' | 'camo' | 'kit';
@@ -54,7 +56,7 @@ function effects(a: AttachmentDef): HTMLElement {
   if (a.mods.suppressed) out.append(h('i', { class: 'up' }, 'Not on the minimap when firing'));
   if (a.glass) {
     const { steps, turns } = a.glass, most = steps[steps.length - 1]!;
-    out.append(h('i', { class: 'up' }, `${steps[0] === most ? most : `${steps[0]} to ${most}`}x inside the glass${turns ? ', turned freely' : steps.length > 1 ? ', in steps' : ''}`));
+    out.append(h('i', { class: 'up' }, `${steps[0] === most ? most : a.glass.two ? `${steps[0]} or ${most}` : `${steps[0]} to ${most}`}x inside the glass${a.glass.two ? ', two sights in one' : turns ? ', turned freely' : steps.length > 1 ? ', in steps' : ''}`));
   }
   for (const [k, what, more] of SAYS) {
     const v = a.mods[k] as number | undefined;
@@ -241,14 +243,43 @@ export class WeaponsPage implements Page {
         if (lock) {
           see(id);
           audio.play2d('denied', 0.4);
-          toast(`${name} is unlocked at ${d.name} mastery ${ATTACHMENTS[id!]!.mastery}`);
+          const a = ATTACHMENTS[id!]!;
+          if (a.price && (p.mastery[this.id]?.level ?? 1) >= a.mastery) this.buy(slot, a);
+          else toast(`${name} is unlocked at ${d.name} mastery ${a.mastery}${a.price ? `, then costs ${nf(a.price)} credits` : ''}`);
           return;
         }
         this.fit(slot, id);
       },
     }, pic, h('span', { class: 'tx' }, h('b', {}, name), typeof about === 'string' ? h('span', {}, about) : about), h('span', { class: 'tg' }, lock ? h('span', { class: 'lk' }, icon('lock'), lock) : id === now ? 'On' : ''));
     return [opt(undefined, icon(`x-${BARE[slot]}`, 'ico none'), slot === 'optic' ? 'Iron sights' : 'Standard', slot === 'optic' ? 'What the weapon comes with' : 'Nothing extra', null),
-      ...all.map((a) => opt(a.id, icon(`x-${a.id}`), a.name, effects(a), isAttachmentUnlocked(p, this.id, a.id) ? null : `Mastery ${a.mastery}`))];
+      ...all.map((a) => opt(a.id, icon(`x-${a.id}`), a.name, effects(a), isAttachmentUnlocked(p, this.id, a.id) ? null : (p.mastery[this.id]?.level ?? 1) >= a.mastery ? `${nf(a.price ?? 0)} credits` : `Mastery ${a.mastery}`)),
+      ...(slot === 'optic' ? [this.marksIn()] : [])];
+  }
+
+  /** What stands in the glass, right where the glass is chosen. */
+  private marksIn(): HTMLElement {
+    const rows = h('div', { class: 'mn-marks' }, h('h3', {}, 'In the glass'));
+    buildSightRows(rows, this.m.settings, (k, v) => this.m.set(k, v));
+    return rows;
+  }
+
+  private buy(slot: AttachmentSlot, a: AttachmentDef): void {
+    const p = this.m.profile, left = p.credits - (a.price ?? 0);
+    if (left < 0) {
+      audio.play2d('denied', 0.4);
+      return toast(`${a.name} costs ${nf(a.price ?? 0)} credits. You have ${nf(p.credits)}`);
+    }
+    this.m.root.appendChild(modal(`Buy ${a.name}?`, [
+      h('p', { class: 'fall' }, `${nf(a.price ?? 0)} of your ${nf(p.credits)} credits. ${nf(left)} are left. It then fits every weapon with mastery ${a.mastery}.`),
+    ], [['Cancel', () => true], ['Buy', () => {
+      const r = buyAttachment(p, this.id, a.id);
+      if (r.ok) {
+        audio.play2d('medal2', 0.6);
+        toast(`${a.name} is yours`, 'gold');
+        this.fit(slot, a.id);
+      } else toast(r.reason ?? 'That did not work');
+      return true;
+    }, true]]));
   }
 
   private fit(slot: AttachmentSlot, id: string | undefined): void {

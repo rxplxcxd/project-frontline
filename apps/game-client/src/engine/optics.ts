@@ -35,6 +35,25 @@ uniform vec4 axis;   // where the mark stands (tangents), half the size of its p
 uniform vec4 glass;  // aimed 0..1, how much the glass hides from the side, how square it is (2 = round, a scope), how wide its dark rim
 uniform vec4 edge;   // eye off the middle (x, y), whether the mark shows from the side, how dark the rim is
 uniform vec3 ink; uniform vec3 sky;
+uniform vec4 sense;  // 1 warmth or 2 the last bit of light, which of its two colours, time, exposure of the picture
+float speck(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + sense.z * 41.7) * 43758.5453) - 0.5; }
+// a screen instead of the world: warm or cold in 260 lines, or light from an amplifier with its grain
+vec3 onScreen(vec2 uv){
+  bool heat = sense.x < 1.5;
+  vec4 s = texture2D(picture, heat ? (floor(uv * 260.0) + 0.5) / 260.0 : uv);
+  float l = dot(s.rgb, vec3(0.2126, 0.7152, 0.0722)) * sense.w, v; vec3 c = vec3(1.0);
+  if (heat) {
+    float body = smoothstep(0.3, 0.9, 1.0 - s.a);
+    v = mix(0.05 + 0.3 * l / (l + 0.5) + 0.6 * smoothstep(5.0, 14.0, l), 0.74 + 0.26 * min(1.0, l * 2.5), body) + 0.035 * speck(floor(uv * 260.0));
+    v = mix(v, 0.62 - 0.6 * v, sense.y);
+  } else {
+    // eight times the light where there is next to none, and less and less the more there is
+    v = pow(l / (l + 0.24), 0.85);
+    v = 0.035 + 0.95 * v + (0.2 - 0.13 * v) * speck(floor(uv * 520.0));
+    c = mix(vec3(0.2, 1.0, 0.3), vec3(0.72, 0.93, 1.0), sense.y);
+  }
+  return c * max(v, 0.0) * 0.8 / sense.w;
+}
 void main(){
   vec3 t = texture2D(mark, (vP.xy / vP.z - axis.xy) / axis.z * 0.5 + 0.5).rgb;
   vec2 q = abs(vQ + edge.xy);
@@ -46,8 +65,11 @@ void main(){
   if (glass.z < 3.0) shine = 0.12 * shine + 0.75 * smoothstep(0.25, 1.0, length(vQ + vec2(0.35, -0.45))) * smoothstep(-0.2, 1.0, vQ.y - 0.5 * vQ.x);
   vec3 c = sky * mix(vec3(0.035, 0.05, 0.07) + vec3(0.2, 0.25, 0.32) * shine * shine, vec3(0.32, 0.46, 0.5), aim) * a;
   // behind a magnifying glass the eye sees the picture of a second camera, never the world itself
-  vec3 near = texture2D(picture, clamp((vP.xy / vP.z - axis.xy) / through.x * 0.5 + 0.5, 0.0, 1.0)).rgb;
+  vec2 at = clamp((vP.xy / vP.z - axis.xy) / through.x * 0.5 + 0.5, 0.0, 1.0);
+  vec3 near = sense.x > 0.5 ? onScreen(at) : texture2D(picture, at).rgb;
   c = mix(c, near, through.y); a = mix(a, 1.0, through.y);
+  // on a screen the whole mark is lit: black lines would be lost in the dark
+  if (sense.x > 0.5) { t.r = max(t.r, t.b * 0.3); t.b = 0.0; }
   float black = max(t.b * show, smoothstep(1.0 - glass.w, 1.02, e) * edge.w);
   c *= 1.0 - black;
   a += (1.0 - a) * black;
@@ -94,9 +116,9 @@ const bar = (g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1
 };
 
 const DRAWINGS: Record<Mark, Drawing> = {
-  dot: { px: 128, deg: 0.72, draw: (g, k) => spot(g, 0.15 * k, 0.65 * k) },
+  dot: { px: 128, deg: 0.72, grow: 1.7, draw: (g, k) => spot(g, 0.15 * k, 0.65 * k) },
   ring: {
-    px: 512, deg: 1.75, draw: (g, k) => {
+    px: 512, deg: 1.75, grow: 2.6, draw: (g, k) => {
       glow(g, 0.07 * k, () => { g.beginPath(); g.arc(0, 0, 1.12 * k, 0, 7); });
       for (let i = 0; i < 4; i++) {
         const c = Math.cos((i * Math.PI) / 2), s = Math.sin((i * Math.PI) / 2);
@@ -116,6 +138,20 @@ const DRAWINGS: Record<Mark, Drawing> = {
       spot(g, 0.066 * k, 0.24 * k);
     },
   },
+  // a roof with its tip on the point of aim: nothing covers what stands above it
+  chevron: {
+    px: 256, deg: 1.2, grow: 2.4, draw: (g, k) => {
+      g.lineJoin = 'miter';
+      glow(g, 0.085 * k, () => { g.beginPath(); g.moveTo(-0.46 * k, 0.6 * k); g.lineTo(0, 0.06 * k); g.lineTo(0.46 * k, 0.6 * k); });
+    },
+  },
+  // a dot with a beam to either side and a foot: shows a tilted weapon at once
+  tee: {
+    px: 512, deg: 1.9, grow: 2.2, draw: (g, k) => {
+      for (const [x, y] of [[1, 0], [-1, 0], [0, 1]] as const) glow(g, 0.06 * k, () => { g.beginPath(); g.moveTo(x * 0.5 * k, y * 0.5 * k); g.lineTo(x * 1.35 * k, y * 1.35 * k); });
+      spot(g, 0.08 * k, 0.28 * k);
+    },
+  },
   // for long shots: thin lines with a tick for every so much, heavy posts outside, a small lit cross in the middle. One unit is a hundredth of the radius
   fine: {
     px: 1024, deg: 100, grow: 0.185, draw: (g, k) => {
@@ -133,30 +169,41 @@ const DRAWINGS: Record<Mark, Drawing> = {
     },
   },
 };
-/** Marks of glasses that magnify. */
-const deep = (m: Mark): boolean => m === 'cross' || m === 'fine';
+/** Marks to choose from, for sights one looks through as through a window and for those that magnify. */
+export const OPEN_MARKS: readonly Mark[] = ['dot', 'ring', 'chevron', 'tee'];
+export const DEEP_MARKS: readonly Mark[] = ['cross', 'fine', 'chevron', 'tee', 'dot'];
+
+/** One glass on the weapon. Two in one have two of them. */
+interface Pane {
+  mats: Record<Mark, ShaderMaterial>;
+  sight: Sight;
+  pane: Mesh | null;
+  clear: Mesh | null;
+  axis: Vector4;
+  glass: Vector4;
+  edge: Vector4;
+  size: Vector4;
+  sense: Vector4;
+  through: Vector2;
+}
 
 export class SightGlass {
-  private readonly mats = {} as Record<Mark, ShaderMaterial>;
+  private readonly panes: Pane[];
   private readonly clearMat: ShaderMaterial;
-  private pane: Mesh | null = null;
-  private clear: Mesh | null = null;
-  private sight: Sight | null = null;
   private readonly ink = new Color3(1, 0.07, 0.035);
-  private readonly axis = new Vector4();
-  private readonly glass = new Vector4();
-  private readonly edge = new Vector4();
-  private readonly size = new Vector4(0, 0, 1, 1);
-
-  private readonly through = new Vector2(1, 0);
+  private bright = 1;
+  /** Marks the player chose in place of those a sight comes with: for windows, and for what magnifies. */
+  private chosen: { open: Mark | null; deep: Mark | null } = { open: null, deep: null };
+  private palette = { heat: 0, night: 0 };
 
   constructor(scene: Scene, private readonly view: ScopeView) {
     const make = (name: string, blend: boolean) => {
-      const m = new ShaderMaterial(name, scene, { vertex: 'sight', fragment: 'sight' }, { attributes: ['position'], uniforms: ['worldView', 'projection', 'pane', 'axis', 'glass', 'edge', 'ink', 'sky', 'through'], samplers: ['mark'], needAlphaBlending: blend });
+      const m = new ShaderMaterial(name, scene, { vertex: 'sight', fragment: 'sight' }, { attributes: ['position'], uniforms: ['worldView', 'projection', 'pane', 'axis', 'glass', 'edge', 'ink', 'sky', 'through', 'sense'], samplers: ['mark', 'picture'], needAlphaBlending: blend });
       m.backFaceCulling = false;
+      m.setTexture('picture', view.picture);
       return m;
     };
-    for (const k of Object.keys(DRAWINGS) as Mark[]) {
+    const marks = Object.keys(DRAWINGS) as Mark[], pictures = marks.map((k) => {
       const d = DRAWINGS[k], tex = new DynamicTexture(`mark_${k}`, d.px, scene, true, Texture.TRILINEAR_SAMPLINGMODE), g = tex.getContext() as CanvasRenderingContext2D;
       g.fillStyle = '#000';
       g.fillRect(0, 0, d.px, d.px);
@@ -166,18 +213,23 @@ export class SightGlass {
       tex.wrapU = tex.wrapV = Texture.CLAMP_ADDRESSMODE;
       tex.anisotropicFilteringLevel = 1;
       tex.update();
-      const m = (this.mats[k] = make(`sight_${k}`, true));
-      m.alphaMode = Constants.ALPHA_PREMULTIPLIED;
-      m.disableDepthWrite = true;
-      m.setTexture('mark', tex);
-      m.setTexture('picture', view.picture);
-      this.send(m);
-    }
+      return tex;
+    });
+    this.panes = [0, 1].map((n) => {
+      const mats = {} as Record<Mark, ShaderMaterial>, p: Pane = { mats, sight: { r: 1, share: 1 }, pane: null, clear: null, axis: new Vector4(), glass: new Vector4(), edge: new Vector4(), size: new Vector4(0, 0, 1, 1), sense: new Vector4(), through: new Vector2(1, 0) };
+      marks.forEach((k, i) => {
+        const m = (mats[k] = make(`sight${n}_${k}`, true));
+        m.alphaMode = Constants.ALPHA_PREMULTIPLIED;
+        m.disableDepthWrite = true;
+        m.setTexture('mark', pictures[i]!);
+        this.send(m, p);
+      });
+      return p;
+    });
     this.clearMat = make(CLEAR, false);
     this.clearMat.disableColorWrite = true;
-    this.clearMat.setTexture('mark', this.mats.dot.getActiveTextures()[0]!);
-    this.clearMat.setTexture('picture', view.picture);
-    this.send(this.clearMat);
+    this.clearMat.setTexture('mark', pictures[0]!);
+    this.send(this.clearMat, this.panes[0]!);
     // the free way comes before everything it has to hold back; the rest stays sorted by material
     scene.setRenderingOrder(1, (a, b) => {
       const p = a.getMesh(), q = b.getMesh(), first = Number(q.name === CLEAR) - Number(p.name === CLEAR);
@@ -185,12 +237,13 @@ export class SightGlass {
     });
   }
 
-  private send(m: ShaderMaterial): void {
-    m.setVector4('axis', this.axis);
-    m.setVector2('through', this.through);
-    m.setVector4('glass', this.glass);
-    m.setVector4('edge', this.edge);
-    m.setVector4('pane', this.size);
+  private send(m: ShaderMaterial, p: Pane): void {
+    m.setVector4('axis', p.axis);
+    m.setVector2('through', p.through);
+    m.setVector4('glass', p.glass);
+    m.setVector4('edge', p.edge);
+    m.setVector4('pane', p.size);
+    m.setVector4('sense', p.sense);
     m.setColor3('ink', this.ink);
     m.setColor3('sky', Color3.White());
   }
@@ -201,13 +254,27 @@ export class SightGlass {
     this.ink.set(c.r / top, c.g / top, c.b / top);
   }
 
-  /** Puts the glass of a sight on the weapon. `src`: its pane as the kit has it. */
-  fit(src: Mesh, sight: Sight, parent: TransformNode, at: Vector3): void {
-    this.remove();
+  /** What the player wants to see in the glass. A mark that is not known leaves the one the sight comes with. */
+  prefer(p: { open: string; deep: string; bright: number; heat: string; night: string }): void {
+    this.chosen.open = OPEN_MARKS.find((m) => m === p.open) ?? null;
+    this.chosen.deep = DEEP_MARKS.find((m) => m === p.deep) ?? null;
+    this.bright = p.bright;
+    this.palette.heat = Number(p.heat === 'black');
+    this.palette.night = Number(p.night === 'white');
+  }
+  private markOf(s: Sight): Mark {
+    return (s.deep ? this.chosen.deep : this.chosen.open) ?? s.mark!;
+  }
+
+  /** Puts the glass of a sight on the weapon. `src`: its pane as the kit has it; `n`: 1 for the second of two in one. */
+  fit(src: Mesh, sight: Sight, parent: TransformNode, at: Vector3, n = 0): void {
+    if (!n) this.remove();
     if (!sight.mark) return;
-    this.sight = sight;
+    const p = this.panes[n]!;
+    p.sight = sight;
+    p.sense.set(sight.sense === 'heat' ? 1 : sight.sense === 'night' ? 2 : 0, 0, 0, 1);
     const { minimum: lo, maximum: hi } = src.getBoundingInfo().boundingBox;
-    this.size.set((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (hi.x - lo.x) / 2, (hi.y - lo.y) / 2);
+    p.size.set((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (hi.x - lo.x) / 2, (hi.y - lo.y) / 2);
     const pane = (name: string, material: ShaderMaterial): Mesh => {
       const m = src.clone(name, parent, true, false) as Mesh;
       m.setEnabled(true);
@@ -219,54 +286,67 @@ export class SightGlass {
       m.alwaysSelectAsActiveMesh = true;
       return m;
     };
-    this.pane = pane('sightPane', this.mats[sight.mark]);
-    this.clear = pane(CLEAR, this.clearMat);
-    this.clear.setEnabled(false);
+    p.pane = pane('sightPane', p.mats[this.markOf(sight)]);
+    p.clear = pane(CLEAR, this.clearMat);
+    p.clear.setEnabled(false);
   }
 
   remove(): void {
-    this.pane?.dispose();
-    this.clear?.dispose();
-    this.pane = this.clear = null;
-    this.sight = null;
+    for (const p of this.panes) {
+      p.pane?.dispose();
+      p.clear?.dispose();
+      p.pane = p.clear = null;
+    }
     this.view.hide();
   }
 
   get fitted(): boolean {
-    return !!this.pane;
+    return !!this.panes[0]!.pane;
   }
-  /** What it is fixed to. */
-  get on(): TransformNode | null {
-    return this.pane ? (this.pane.parent as TransformNode) : null;
+  /** What the first or second glass is fixed to. */
+  on(n = 0): TransformNode | null {
+    return (this.panes[n]!.pane?.parent as TransformNode | undefined) ?? null;
   }
   /** For panes that lie ready until they are needed: their program is built while the map loads, not when somebody aims for the first time. */
   get blank(): ShaderMaterial {
-    return this.mats.dot;
+    return this.panes[0]!.mats.dot;
   }
 
   /**
-   * `aim`: 0 at the hip, 1 with the eye behind the glass. `dir`: where the weapon points, `middle`: the centre
-   * of the pane, both as the eye sees them. `exposure`: of the picture, so that the mark is equally bright by
+   * `aims`: for the first and second glass, 0 seen from outside, 1 with the eye behind it. `dir`: where the weapon points, `middles`:
+   * the centres of the panes, all as the eye sees them. `exposure`: of the picture, so that the mark is equally bright by
    * day and by night. `by`: how many times closer the glass brings what is behind it.
    */
-  update(aim: number, dir: Vector3, middle: Vector3, sky: Color3, exposure: number, by = 1): void {
-    const s = this.sight, pane = this.pane;
-    if (!s?.mark || !pane) return;
-    const d = DRAWINGS[s.mark], cross = deep(s.mark), k = Math.max(0, Math.min(1, (aim - 0.5) / 0.4)), open = k * k * (3 - 2 * k), m = this.mats[s.mark];
-    this.clear!.setEnabled(aim > 0.5);
+  update(aims: readonly [number, number], dir: Vector3, middles: readonly [Vector3, Vector3], sky: Color3, exposure: number, by = 1): void {
     // the mark stands where the weapon points, at the hip and behind the glass: that is where the shot goes
     const z = dir.z > 0.05 ? dir.z : 1e-4, x = dir.x / z, y = dir.y / z;
-    // one that magnifies is dark until the eye is near enough to see the picture in it
-    const seen = cross ? Math.max(0, Math.min(1, (aim - 0.62) / 0.26)) : 0;
-    if (seen > 0) this.through.x = this.view.show(by, dir, s.r / Math.max(0.03, middle.z));
-    else this.view.hide();
-    this.through.y = seen;
-    this.axis.set(x, y, Math.tan((d.deg * (d.grow ?? 1) * Math.PI) / 180), 2.6 / Math.max(0.05, exposure));
-    this.glass.set(open, cross ? 0.94 : 0.15, cross ? 2 : 7, cross ? 0.2 : 0.07);
-    // an eye beside the line through a scope sees its shade come in from the side
-    const off = cross ? (2.2 * open) / s.r : 0;
-    this.edge.set((middle.x - x * middle.z) * off, (middle.y - y * middle.z) * off, cross ? 0 : 1, cross ? 0.35 + 0.65 * open : 0.4);
-    this.send(m);
-    m.setColor3('sky', sky);
+    let picture = false;
+    this.panes.forEach((p, n) => {
+      if (!p.pane) return;
+      const s = p.sight, aim = aims[n]!, middle = middles[n]!, mark = this.markOf(s), d = DRAWINGS[mark], far = !!s.deep, m = p.mats[mark];
+      const k = Math.max(0, Math.min(1, (aim - 0.5) / 0.4)), open = k * k * (3 - 2 * k);
+      if (p.pane.material !== m) p.pane.material = m;
+      p.clear!.setEnabled(aim > 0.5);
+      // one that magnifies is dark until the eye is near enough to see the picture in it
+      const seen = far ? Math.max(0, Math.min(1, (aim - 0.62) / 0.26)) : 0;
+      if (seen > 0) {
+        picture = true;
+        p.through.x = this.view.show(by, dir, s.r / Math.max(0.03, middle.z), s.sense === 'heat');
+      }
+      p.through.y = seen;
+      p.axis.set(x, y, Math.tan((d.deg * (far ? d.grow ?? 1 : 1) * Math.PI) / 180), (2.6 * this.bright) / Math.max(0.05, exposure));
+      p.glass.set(open, far ? 0.94 : 0.15, far ? 2 : 7, far ? 0.2 : 0.07);
+      // an eye beside the line through a scope sees its shade come in from the side
+      const off = far ? (2.2 * open) / s.r : 0;
+      p.edge.set((middle.x - x * middle.z) * off, (middle.y - y * middle.z) * off, far ? 0 : 1, far ? 0.35 + 0.65 * open : 0.4);
+      if (s.sense) {
+        p.sense.y = this.palette[s.sense];
+        p.sense.z = (performance.now() / 1000) % 60;
+        p.sense.w = Math.max(0.05, exposure);
+      }
+      this.send(m, p);
+      m.setColor3('sky', sky);
+    });
+    if (!picture) this.view.hide();
   }
 }

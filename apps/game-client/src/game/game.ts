@@ -289,7 +289,9 @@ export class Game {
   /** Settings → HUD (also while the match runs). */
   applyHudSettings(): void {
     applyHudPrefs(this.settings, this.hud);
-    this.stage.viewmodel.glass.setInk(this.settings.reticle);
+    const st = this.settings, glass = this.stage.viewmodel.glass;
+    glass.setInk(st.reticle);
+    glass.prefer({ open: st.markOpen, deep: st.markDeep, bright: st.markBright, heat: st.heatLook, night: st.nightLook });
   }
 
   get me(): PlayerState | null {
@@ -1101,6 +1103,8 @@ export class Game {
   /** What the glass before the eye magnifies, for the display ('' without one that can be turned). */
   private glassText = '';
   private glassOf = '';
+  /** What it is set to; the picture may still be on its way there. */
+  private glassTo = 1;
   /** Turns the glass: by steps, or smoothly where it can. Each weapon keeps its own setting for the match. */
   private turnGlass(w: WeaponState | undefined, ads: number, btn: Buttons, dt: number): void {
     const g = w?.def.glass, key = g ? `${w!.id} ${g.steps.join()}` : '';
@@ -1121,9 +1125,10 @@ export class Game {
       if (to !== was) {
         this.turned.set(key, to);
         // the ring clicks at its steps, and where it comes to an end
-        if (btn.zoom || g.steps.some((x) => (was < x && to >= x) || (was > x && to <= x))) audio.play2d('slip', 0.16, 1.5, 'sfx', 0.05);
+        if (btn.zoom || g.steps.some((x) => (was < x && to >= x) || (was > x && to <= x))) g.two ? audio.play2d('clack', 0.14, 1.35, 'sfx', 0.05) : audio.play2d('slip', 0.16, 1.5, 'sfx', 0.05);
       }
     }
+    this.glassTo = to;
     // the picture follows the ring, it does not jump
     this.closeBy = key === this.glassOf ? this.closeBy * (to / this.closeBy) ** (1 - Math.exp(-dt * 16)) : to;
     this.glassOf = key;
@@ -1205,7 +1210,10 @@ export class Game {
         // roll comes only from CameraMotion, which clamps it and always returns it to zero
         cam.rotation.set(this.pitch + mo.pitch + sh.x, this.yaw + mo.yaw + sh.y, mo.roll + sh.z);
         vm.setHidden(false);
-        vm.by = this.closeBy;
+        // two sights in one: the glass is always as strong as it is, the eye goes from one to the other
+        const g = me.weapons[me.current]?.def.glass, two = g?.two ? g.steps[g.steps.length - 1]! : 0;
+        vm.by = two || this.closeBy;
+        vm.near = !!two && this.glassTo < 2;
       } else {
         const back = this.viewDir().scaleInPlace(-1);
         // lying down the body stretches out behind the head: lift the camera over it

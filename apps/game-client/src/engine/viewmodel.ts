@@ -16,7 +16,7 @@ import {
   type Scene,
 } from './babylon';
 import { Lack, SLIP_SHELL, SLIP_TIME, stowTime, type Loadout, type ReloadWay, type WeaponClass, type WeaponDef } from '@frontline/game-core';
-import { assemble, type Mounted } from './assemble';
+import { assemble, type Assembly, type Mounted } from './assemble';
 import { partsOf, type BakedPart, type Templates, type WeaponTemplate } from './assets';
 import { Bands, clothOf } from './band';
 import { copyMaterial } from './copyMaterial';
@@ -87,6 +87,8 @@ export { BLOW_LANDS, BLOW_TIME } from './blow';
 /** What falls: a magazine, a shell, a thing of metal, one of plastic or cloth. */
 export type Fallen = 'mag' | 'shell' | 'metal' | 'plastic';
 
+/** A glass on a hinge: how far it swings aside (rad), and how long it takes from one sight to the other (s). */
+const FLAP = 1.72, CHANGE = 0.3;
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 const smooth = (a: number, b: number, x: number): number => {
   const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -131,6 +133,7 @@ export class Viewmodel {
   /** Turns about the pin of the trigger. */
   private triggerNode: TransformNode;
   private chargeNode: TransformNode;
+  private flapNode: TransformNode;
   /** A shell in the hand. */
   private shellNode: TransformNode;
   private meshes: Mesh[] = [];
@@ -207,6 +210,8 @@ export class Viewmodel {
     this.triggerNode.parent = this.gun;
     this.chargeNode = new TransformNode('vm_charge', scene);
     this.chargeNode.parent = this.gun;
+    this.flapNode = new TransformNode('vm_flap', scene);
+    this.flapNode.parent = this.gun;
     this.shellNode = new TransformNode('vm_shell', scene);
     this.shellNode.parent = this.gun;
     for (const n of [this.magNode, this.boltNode, this.shellNode]) n.rotationQuaternion = Quaternion.Identity();
@@ -446,7 +451,7 @@ export class Viewmodel {
     this.move = this.cycle = null;
     this.moveOn = this.tilted = this.off = 0;
     this.boltT = 9;
-    const a = assemble(this.tpl, id, loadout, def), node = { gun: this.gun, mag: this.magNode, bolt: this.boltNode, trigger: this.triggerNode, charge: this.chargeNode };
+    const a = assemble(this.tpl, id, loadout, def), node = { gun: this.gun, mag: this.magNode, bolt: this.boltNode, trigger: this.triggerNode, charge: this.chargeNode, flap: this.flapNode };
     this.t = a.t;
     this.def = def;
     this.works = WORKS[a.t.id] ?? WORKS.kv7!;
@@ -456,7 +461,9 @@ export class Viewmodel {
     this.motion.take(def);
     this.triggerNode.position.copyFrom(a.t.points.trigger ?? Vector3.ZeroReadOnly);
     this.triggerNode.rotation.x = this.pull = 0;
-    for (const m of a.parts) this.addClone(m.part, node[m.on], m.on === 'trigger' ? a.t.points.trigger?.negate() : m.at);
+    const hinge = a.other?.hinge ?? Vector3.ZeroReadOnly, onFlap = (at: Vector3): Vector3 => at.subtract(hinge);
+    this.flapNode.position.copyFrom(hinge);
+    for (const m of a.parts) this.addClone(m.part, node[m.on], m.on === 'trigger' ? a.t.points.trigger?.negate() : m.on === 'flap' ? onFlap(m.at!) : m.at);
     for (const p of a.t.shell) this.addClone(p, this.shellNode);
     this.shellNode.setEnabled(false);
     if (a.laser) {
@@ -467,6 +474,12 @@ export class Viewmodel {
     this.sight = a.sight;
     if (a.lens) this.glass.fit(this.pristine.get(a.lens.part.mesh.name) ?? a.lens.part.mesh, a.look, node[a.lens.on], a.lens.at);
     else this.glass.remove();
+    this.twin = a.other;
+    if (a.other) {
+      const { part, on, at } = a.other.lens;
+      this.glass.fit(this.pristine.get(part.mesh.name) ?? part.mesh, a.other.look, node[on], on === 'flap' ? onFlap(at) : at, 1);
+    }
+    this.across = this.wanted();
     this.gripR = a.gripR;
     this.under = Object.values(loadout ?? {}).find((x) => x === 'vgrip' || x === 'agrip') ?? 'left';
     this.muzzle = a.muzzle;
@@ -485,14 +498,32 @@ export class Viewmodel {
   private throughGlass(aim: number, sky: Color3): void {
     if (!this.glass.fitted) return;
     const q = this.gun.rotationQuaternion!;
-    this.toEye.copyFrom(this.sight);
-    if (this.glass.on === this.boltNode) this.toEye.addInPlace(this.boltNode.position);
-    this.toEye.rotateByQuaternionToRef(q, this.toEye).addInPlace(this.gun.position);
+    const eye = (at: Vector3, n: 0 | 1): void => {
+      const v = this.toEye[n].copyFrom(at);
+      if (this.glass.on(n) === this.boltNode) v.addInPlace(this.boltNode.position);
+      v.rotateByQuaternionToRef(q, v).addInPlace(this.gun.position);
+    };
+    eye(this.sight, 0);
+    if (this.twin) eye(this.twin.sight, 1);
+    // between two sights the eye is behind neither
+    const over = this.twin ? this.across : 0;
+    this.aims[0] = aim * Math.max(0, 1 - 2 * over);
+    this.aims[1] = aim * Math.max(0, 2 * over - 1);
     Vector3.Forward().rotateByQuaternionToRef(q, this.bore);
-    this.glass.update(aim, this.bore, this.toEye, sky, this.scene.imageProcessingConfiguration.exposure, this.by);
+    this.glass.update(this.aims, this.bore, this.toEye, sky, this.scene.imageProcessingConfiguration.exposure, this.by);
   }
-  private toEye = new Vector3();
+  private toEye: [Vector3, Vector3] = [new Vector3(), new Vector3()];
+  private aims: [number, number] = [0, 0];
+  /** Two sights in one: the other of them, whether the one for near things is wanted, and how far the eye (and the glass on its hinge) is on the way to it. */
+  private twin: Assembly['other'] = null;
+  near = false;
+  private across = 0;
   private bore = new Vector3();
+
+  /** 1: the eye belongs behind the other one of two sights. */
+  private wanted(): number {
+    return this.twin && this.near !== !!this.twin.look.deep ? 1 : 0;
+  }
 
   setHidden(h: boolean): void {
     this.hidden = h;
@@ -578,8 +609,18 @@ export class Viewmodel {
     let roll = (lerp(hip.turn[2], run.turn[2], sp) + m.roll - this.crouchBlend * 0.055 + near * 0.16) * loose;
     // ---- aimed: the sights stay in line with the eye. The weapon turns around the eye, by a little, and the shot goes where it points
     // (a shot brings it back along its own line, and never so far that the sight goes past the eye)
-    const eyeTo = eyeDistance(this.look, s.tan), room = Math.max(0.004, eyeTo - 0.047) * 0.8;
-    this.aimed.set(-this.sight.x, -this.sight.y, eyeTo - room * Math.tanh(m.back / room) - this.sight.z);
+    let eyeTo = eyeDistance(this.look, s.tan);
+    this.view.copyFrom(this.sight);
+    if (this.twin) {
+      const to = this.wanted();
+      this.across += Math.max(-dt / CHANGE, Math.min(dt / CHANGE, to - this.across));
+      const o = smooth(0, 1, this.across);
+      eyeTo = lerp(eyeTo, eyeDistance(this.twin.look, s.tan), o);
+      Vector3.LerpToRef(this.sight, this.twin.sight, o, this.view);
+      this.flapNode.rotation.z = -FLAP * (1 - o);
+    }
+    const room = Math.max(0.004, eyeTo - 0.047) * 0.8;
+    this.aimed.set(-this.view.x, -this.view.y, eyeTo - room * Math.tanh(m.back / room) - this.view.z);
     this.aimed.rotateByQuaternionToRef(Quaternion.RotationYawPitchRollToRef(m.line.yaw, m.line.pitch, m.cant, this.turn), this.aimed);
     this.line.yaw = m.line.yaw * e;
     this.line.pitch = m.line.pitch * e;
@@ -683,6 +724,8 @@ export class Viewmodel {
 
   hiddenFlash = false;
   private aimed = new Vector3();
+  /** The point the eye is behind, on its way from one sight to the other. */
+  private view = new Vector3();
   private turn = new Quaternion();
   private held = new Vector3();
   private at = new Vector3();

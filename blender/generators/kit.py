@@ -8,7 +8,8 @@ puts the eye behind them; tests/unit/sights.test.ts looks through every one of t
 
 Run: SIZE=2048 /home/user/.venv-blender/bin/python blender/generators/kit.py, then
 node tools/pack-glb.mjs --weapon apps/game-client/public/assets/weapons/kit.glb
-With SET=optics the same for the second file, optics.glb: the magnifying sights and the closed reflex.
+With SET=optics the same for the second file, optics.glb: the magnifying sights and the closed reflex; with SET=optics2 for the third:
+sights with two ways to look, thermal and night vision.
 (OUT=<dir> writes elsewhere, PREVIEW=<dir> also renders pictures, SIZE=512 SAMPLES=4 bakes a quick draft)
 
 Every part is a node `a_<name>` with its foot at the origin (the top of a rail, or the rear end of a muzzle
@@ -67,6 +68,13 @@ def finishes(where):
         dict(image=smart.stencil(os.path.join(TMP, "hush2.png"), "HUSH-9", size=(512, 128)), at=(-0.054, 90), size=(0.0320, 0.0080), round=0.019, flip=1, colour="#b9bcbd", origin=(where["suppressor"] * STEP, 0, 0)),
     ]
     small = dict(ao=0.010, fine=2.6)
+    if SET == "optics2":
+        marks = [
+            label("latch", "LATCH  1-3x", "latch", (-0.0440, 0.0135), (0.0240, 0.0050), beyond=0.0168),
+            label("ridge", "RIDGE  4x", "ridge", (-0.0100, 0.0300), (0.0240, 0.0050), beyond=0.0175),
+            label("ember", "EMBER  THERMAL", "ember", (-0.0230, 0.0548), (0.0420, 0.0056), beyond=0.0225),
+            label("owl", "OWL  NIGHT", "owl", (-0.0050, 0.0445), (0.0300, 0.0056), beyond=0.0235),
+        ]
     if SET == "optics":
         marks = [
             label("porthole", "PORTHOLE", "closed", (0.0040, 0.0150), (0.0260, 0.0056), beyond=0.0158),
@@ -688,6 +696,146 @@ BUILD = [
 WEIGHT = {"reddot": 1.5, "reddot_low": 1.4, "holo": 1.35, "ranger": 1.25, "longscope": 0.62, "flip_rear": 1.7, "flip_front": 1.3, "flip_rear_dn": 0.8, "flip_front_dn": 0.8, "ghost_rear": 1.7, "ghost_rear_dn": 0.8,
           "bead_front": 1.1, "notch_rear": 1.7, "post_front": 1.4, "suppressor": 0.8, "comp": 1.0, "flash": 1.0, "pull": 0.7,
           "vgrip": 0.7, "agrip": 0.75, "laser": 0.95, "laser_low": 0.9}
+
+
+def latch():
+    """A holographic sight with a 3x glass behind it that swings out of the way. This is its foot; the glass is a part of its own, built where
+    it stands when it is up, and turns about the pin `hinge`."""
+    r = part("latch")
+    z, w, h, y0, y1 = 0.0425, 0.0364, 0.0272, -0.0660, -0.0290
+    frame("hood", w, h, 0.0036, 0.0024, y0, y1, z, F["coat"], r, 0.0006, ro=0.0076)
+    for i in range(3):
+        fl.box(f"rib{i}", (0.0200, 0.0024, 0.0010), (0, y0 + 0.0080 + i * 0.0080, z + h / 2 + 0.0026), F["coat"], 0.0003, r)
+    lo = z - h / 2 - 0.0024
+    side("body", [(y0 - 0.0012, 0.0066), (0.0060, 0.0066), (0.0075, 0.0085), (0.0075, 0.0200), (0.0040, lo + 0.0002), (-0.0250, lo + 0.0012), (y0 - 0.0012, lo + 0.0012)], 0.0338, F["coat"], r, 0.0013)
+    clamp(r, -0.0600, 0.0040, 0.0072, screws=2)
+    fl.cyl("battery", 0.0084, 0.0330, (0, y0 - 0.0030, 0.0152), F["coat"], axis="X", verts=28, parent=r, bevel=0.0008)
+    knob("battery_cap", 0.0082, 0.0052, (0.0188, y0 - 0.0030, 0.0152), "X", F["steel"], r, 16)
+    for sx in (-1, 1):
+        fl.box(f"button{sx}", (0.0096, 0.0018, 0.0058), (sx * 0.0078, 0.0081, 0.0146), F["rubber"], 0.0008, r, segments=2)
+        for y in (-0.0560, -0.0040):
+            screw(f"fix{sx}{y}", 0.0017, (sx * 0.0172, y, 0.0115), "X", r, sx, 0.0012)
+    # the foot of the glass: a plate on the rail with two ears on the right, a spring under a cap between them
+    side("plate", [(0.0110, 0.0062), (0.0440, 0.0062), (0.0440, 0.0098), (0.0400, 0.0118), (0.0150, 0.0118), (0.0110, 0.0098)], 0.0300, F["coat"], r, 0.0008)
+    clamp(r, 0.0110, 0.0440, 0.0072, screws=1)
+    for y in (0.0150, 0.0400):
+        slab(f"ear{y}", [(-0.0125, 0.0070), (-0.0215, 0.0092), (-0.0258, 0.0130), (-0.0252, 0.0180), (-0.0212, 0.0200), (-0.0172, 0.0180), (-0.0125, 0.0116)], y - 0.0024, y + 0.0024, F["coat"], r, 0.0006)
+    fl.cyl("pin", 0.0024, 0.0340, (-0.0212, 0.0275, 0.0150), F["steel"], axis="Y", verts=20, parent=r)
+    yl = y1 - 0.0068
+    lens("lens", rrect(w + 0.0008, h + 0.0008, 0.0040), yl, z, r, F["lens"])
+    fl.empty("sight", (0, yl, z), r)
+    fl.empty("hinge", (-0.0212, 0.0275, 0.0150), r)
+
+
+def latch_glass():
+    r = part("latch_glass")
+    z = 0.0425
+    turned("tube", [(-0.0130, 0.0176), (-0.0114, 0.0192), (0.0040, 0.0192), (0.0070, 0.0182), (0.0440, 0.0182), (0.0450, 0.0190), (0.0560, 0.0190), (0.0560, 0.0164), (-0.0090, 0.0164), (-0.0130, 0.0166)], z, F["coat"], r)
+    rev("focus", [(0.0440, 0.0188), (0.0448, 0.0200), (0.0530, 0.0200), (0.0538, 0.0188)], (0, 0, z), F["steel"], 96, r, "Y", (False, False), lambda a: 1 - 0.03 * (math.cos(a * 24) > 0.1))
+    turned("eyecup", [(0.0545, 0.0184), (0.0562, 0.0198), (0.0660, 0.0202), (0.0678, 0.0192), (0.0682, 0.0180), (0.0670, 0.0167), (0.0630, 0.0161), (0.0545, 0.0161)], z, F["rubber"], r)
+    for y in (0.0165, 0.0385):
+        ring(f"band{y}", 0.0180, 0.0026, y - 0.0046, y + 0.0046, z, F["coat"], r, 0.0006, 44)
+    # the arm it hangs on, down to the pin, and the stop it comes to rest on
+    slab("arm", [(-0.0172, 0.0165), (-0.0250, 0.0165), (-0.0252, 0.0220), (-0.0206, 0.0330), (-0.0160, 0.0330), (-0.0130, 0.0270)], 0.0182, 0.0368, F["coat"], r, 0.0010)
+    fl.cyl("knuckle", 0.0046, 0.0190, (-0.0212, 0.0275, 0.0150), F["coat"], axis="Y", verts=24, parent=r, bevel=0.0005)
+    slab("stop", [(-0.0040, 0.0119), (0.0040, 0.0119), (0.0066, 0.0262), (-0.0066, 0.0262)], 0.0225, 0.0325, F["coat"], r, 0.0008)
+    knob("thumb", 0.0050, 0.0040, (0.0202, 0.0275, z), "X", F["steel"], r, 12)
+    ye = 0.0630
+    lens("lens", circle(0.0163, 56), ye, z, r, F["lens"])
+    f = lens("glass_front", circle(0.0168, 40), -0.0100, z, r, F["glass"])
+    f.data.flip_normals()
+    fl.empty("sight", (0, ye, z), r)
+
+
+def ridge():
+    """Fixed 4x with a small open dot on its roof: the head comes up for whatever is near."""
+    r = part("ridge")
+    z = 0.0410
+    turned("tube", [(-0.0820, 0.0206), (-0.0804, 0.0222), (-0.0640, 0.0222), (-0.0540, 0.0204), (-0.0250, 0.0180), (0.0220, 0.0172), (0.0310, 0.0178), (0.0480, 0.0190), (0.0480, 0.0164), (0.0200, 0.0160), (-0.0770, 0.0194), (-0.0820, 0.0196)], z, F["coat"], r)
+    b, q = 0.0188, 0.0124
+    slab("prism", [(-b, -q), (-b, q), (-q, b), (q, b), (b, q), (b, -q), (q, -b), (-q, -b)], -0.0330, 0.0230, F["coat"], r, 0.0016, z)
+    turned("eyecup", [(0.0440, 0.0186), (0.0460, 0.0204), (0.0610, 0.0210), (0.0634, 0.0200), (0.0640, 0.0186), (0.0626, 0.0170), (0.0580, 0.0163), (0.0440, 0.0163)], z, F["rubber"], r)
+    turret(r, "wind", (-b, -0.0040, z), "X", -1, 0.0078, 0.0066)
+    turret(r, "up", (b, -0.0040, z), "X", 1, 0.0078, 0.0066)
+    side("mount", [(-0.0420, 0.0062), (0.0300, 0.0062), (0.0300, 0.0110), (0.0215, z - 0.0165), (-0.0320, z - 0.0165), (-0.0420, 0.0110)], 0.0200, F["coat"], r, 0.0014)
+    clamp(r, -0.0420, 0.0310, 0.0072, screws=2, thumb=True)
+    ye = 0.0575
+    lens("lens", circle(0.0166, 56), ye, z, r, F["lens"])
+    f = lens("glass_front", circle(0.0200, 44), -0.0775, z, r, F["glass"])
+    f.data.flip_normals()
+    fl.empty("sight", (0, ye, z), r)
+
+
+def ridge_top():
+    """The small one on the roof of `ridge`: a part of its own, for it has its own glass."""
+    r = part("ridge_top")
+    top = 0.0410 + 0.0188
+    zr = top + 0.0170
+    side("deck", [(-0.0260, top - 0.0010), (0.0190, top - 0.0010), (0.0190, top + 0.0030), (0.0150, top + 0.0042), (-0.0260, top + 0.0042)], 0.0244, F["coat"], r, 0.0008)
+    frame("window", 0.0232, 0.0180, 0.0044, 0.0019, -0.0220, -0.0150, zr, F["coat"], r, 0.0005, 0.0062)
+    fl.box("emitter", (0.0050, 0.0060, 0.0024), (0, 0.0060, top + 0.0050), F["dark"], 0.0006, r)
+    for sx in (-1, 1):
+        fl.box(f"button{sx}", (0.0016, 0.0070, 0.0030), (sx * 0.0126, 0.0080, top + 0.0014), F["rubber"], 0.0006, r, segments=2)
+        screw(f"fix{sx}", 0.0015, (sx * 0.0086, 0.0130, top + 0.0042), "Z", r, 1, 0.0010)
+    lens("lens", rrect(0.0240, 0.0188, 0.0048), -0.0168, zr, r, F["lens"])
+    fl.empty("sight", (0, -0.0168, zr), r)
+
+
+def screen(r, z, ye, rad=0.0162):
+    """The eyepiece of a sight with a screen in it."""
+    turned("eyepiece", [(ye - 0.0330, 0.0186), (ye - 0.0310, 0.0200), (ye - 0.0060, 0.0200), (ye - 0.0060, rad + 0.0004), (ye - 0.0330, rad + 0.0004)], z, F["coat"], r)
+    rev("focus", [(ye - 0.0260, 0.0198), (ye - 0.0252, 0.0210), (ye - 0.0160, 0.0210), (ye - 0.0152, 0.0198)], (0, 0, z), F["steel"], 96, r, "Y", (False, False), lambda a: 1 - 0.03 * (math.cos(a * 24) > 0.1))
+    turned("eyecup", [(ye - 0.0112, 0.0186), (ye - 0.0090, 0.0198), (ye + 0.0030, 0.0200), (ye + 0.0052, 0.0192), (ye + 0.0056, 0.0181), (ye + 0.0044, 0.0168), (ye + 0.0004, rad + 0.0002), (ye - 0.0112, rad + 0.0002)], z, F["rubber"], r)
+    lens("lens", circle(rad + 0.0003, 56), ye, z, r, F["lens"])
+    fl.empty("sight", (0, ye, z), r)
+
+
+def ember():
+    """Thermal: a milled box with ribs that lead its own warmth away, a dark lens of germanium in front, a screen for the eye."""
+    r = part("ember")
+    z, y0, y1 = 0.0425, -0.0720, 0.0260
+    b, q = 0.0236, 0.0170
+    slab("box", [(-b, -q), (-b, q), (-q, b), (q, b), (b, q), (b, -q), (q, -b), (-q, -b)], y0, y1, F["coat"], r, 0.0018, z)
+    for i in range(7):
+        y = y0 + 0.0180 + i * 0.0076
+        for sx in (-1, 1):
+            fl.box(f"rib{i}{sx}", (0.0022, 0.0030, 0.0260), (sx * (b + 0.0006), y, z), F["coat"], 0.0006, r)
+    turned("nose", [(y0 - 0.0210, 0.0212), (y0 - 0.0194, 0.0232), (y0 - 0.0040, 0.0232), (y0 + 0.0010, 0.0222), (y0 + 0.0010, 0.0190), (y0 - 0.0210, 0.0198)], z, F["steel"], r)
+    turned("germanium", [(y0 - 0.0150, 0.0010), (y0 - 0.0156, 0.0100), (y0 - 0.0140, 0.0194), (y0 - 0.0100, 0.0194), (y0 - 0.0100, 0.0010)], z, F["dark"], r)
+    # controls on top: three keys and a wheel; the battery on the left
+    for i in range(3):
+        fl.box(f"key{i}", (0.0080, 0.0070, 0.0022), (0, -0.0440 + i * 0.0110, z + b + 0.0006), F["rubber"], 0.0008, r, segments=2)
+    knob("wheel", 0.0078, 0.0050, (0, 0.0060, z + b + 0.0024), "Z", F["steel"], r, 18)
+    fl.cyl("cell", 0.0096, 0.0460, (0.0268, -0.0250, z - 0.0080), F["coat"], axis="Y", verts=30, parent=r, bevel=0.0010)
+    knob("cell_cap", 0.0098, 0.0060, (0.0268, 0.0010, z - 0.0080), "Y", F["steel"], r, 18)
+    side("mount", [(-0.0560, 0.0062), (0.0260, 0.0062), (0.0260, 0.0110), (0.0215, z - b + 0.0010), (-0.0500, z - b + 0.0010), (-0.0560, 0.0110)], 0.0220, F["coat"], r, 0.0012)
+    clamp(r, -0.0550, 0.0250, 0.0072, screws=2, thumb=True)
+    screen(r, z, 0.0590)
+
+
+def owl():
+    """Night vision: a fat objective that drinks light, the tube that multiplies it, a screen for the eye."""
+    r = part("owl")
+    z = 0.0445
+    turned("objective", [(-0.0930, 0.0246), (-0.0912, 0.0264), (-0.0560, 0.0264), (-0.0520, 0.0250), (-0.0430, 0.0230), (-0.0430, 0.0200), (-0.0900, 0.0232), (-0.0930, 0.0234)], z, F["coat"], r, 60)
+    rev("range", [(-0.0850, 0.0262), (-0.0842, 0.0276), (-0.0700, 0.0276), (-0.0692, 0.0262)], (0, 0, z), F["steel"], 120, r, "Y", (False, False), lambda a: 1 - 0.03 * (math.cos(a * 30) > 0.1))
+    turned("tube", [(-0.0440, 0.0214), (-0.0430, 0.0224), (0.0240, 0.0224), (0.0270, 0.0206), (0.0280, 0.0190), (-0.0440, 0.0190)], z, F["coat"], r, 60)
+    side("saddle", [(-0.0260, z - 0.0190), (0.0160, z - 0.0190), (0.0160, z + 0.0190), (-0.0260, z + 0.0190)], 0.0480, F["coat"], r, 0.0056)
+    knob("switch", 0.0092, 0.0080, (-0.0280, -0.0050, z), "X", F["steel"], r, 14)
+    fl.box("pointer", (0.0006, 0.0020, 0.0080), (-0.0322, -0.0050, z + 0.0030), F["rubber"], 0, r)
+    fl.cyl("cell", 0.0088, 0.0340, (0.0238, -0.0050, z + 0.0160), F["coat"], axis="Y", verts=28, parent=r, bevel=0.0010)
+    knob("cell_cap", 0.0090, 0.0056, (0.0238, 0.0145, z + 0.0160), "Y", F["steel"], r, 16)
+    turret(r, "up", (0, -0.0050, z + 0.0190), "Z", 1, 0.0084, 0.0066)
+    side("mount", [(-0.0460, 0.0062), (0.0260, 0.0062), (0.0260, 0.0110), (0.0215, z - 0.0195), (-0.0380, z - 0.0195), (-0.0460, 0.0110)], 0.0210, F["coat"], r, 0.0012)
+    clamp(r, -0.0450, 0.0250, 0.0072, screws=2, thumb=True)
+    f = lens("glass_front", circle(0.0238, 48), -0.0860, z, r, F["glass"])
+    f.data.flip_normals()
+    screen(r, z, 0.0600)
+
+
+if SET == "optics2":
+    BUILD = [("latch", latch), ("latch_glass", latch_glass), ("ridge", ridge), ("ridge_top", ridge_top), ("ember", ember), ("owl", owl)]
+    WEIGHT = {"latch": 1.2, "latch_glass": 1.2, "ridge": 1.0, "ridge_top": 1.4, "ember": 0.95, "owl": 0.95}
 
 
 if SET == "optics":

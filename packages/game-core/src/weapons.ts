@@ -361,6 +361,8 @@ export const SECONDARY_IDS = ['p9'];
 export interface Glass {
   steps: readonly number[];
   turns?: boolean;
+  /** Two sights in one, for near and for far: the eye changes from one to the other, nothing is turned. */
+  two?: boolean;
 }
 
 /** Looking through this takes a steady hand: the breath can be held, and the hands' trembling shows. */
@@ -396,6 +398,8 @@ export interface AttachmentDef {
   glass?: Glass;
   /** Mastery level needed on the weapon. */
   mastery: number;
+  /** What has to be paid once, in credits earned by playing, on top of that; it then fits every weapon that is far enough. */
+  price?: number;
   /** What it adds to the weapon: kg, and metres at the muzzle. */
   mass: number;
   longer?: number;
@@ -416,6 +420,10 @@ export const ATTACHMENTS: Record<string, AttachmentDef> = {
   pilot: { id: 'pilot', name: 'Pilot 1-8x', slot: 'optic', desc: 'The widest range there is on a rifle, and the weight to go with it.', mods: { adsTime: 1.3, moveSpeed: 0.97 }, classes: ['AR', 'DMR', 'LMG'], model: 'a_pilot', glass: { steps: [1, 4, 8], turns: true }, mastery: 19, mass: 0.74 },
   longwatch: { id: 'longwatch', name: 'Longwatch 4-12x', slot: 'optic', desc: 'Turns a marksman rifle into a long rifle. Of no use indoors.', mods: { adsTime: 1.32, moveSpeed: 0.96 }, classes: ['DMR'], model: 'a_longwatch', glass: { steps: [4, 8, 12], turns: true }, mastery: 17, mass: 0.88 },
   horizon: { id: 'horizon', name: 'Horizon 6-18x', slot: 'optic', desc: 'In place of the scope the rifle comes with: for the far end of the map.', mods: { adsTime: 1.12, moveSpeed: 0.98 }, classes: ['SNIPER'], model: 'a_horizon', glass: { steps: [6, 12, 18], turns: true }, mastery: 10, mass: 0.42 },
+  latch3x: { id: 'latch3x', name: 'Latch 1-3x', slot: 'optic', desc: 'A holographic sight, and behind it a three-power glass on a hinge. Swing it out for rooms, back in for the street.', mods: { adsTime: 1.14, moveSpeed: 0.98 }, classes: ['AR', 'SMG', 'LMG'], model: 'a_latch', glass: { steps: [1, 3], two: true }, mastery: 10, mass: 0.58 },
+  ridge4x: { id: 'ridge4x', name: 'Ridge 4x + Reflex', slot: 'optic', desc: 'Four-power sight with a small open dot on its roof. Lift the head for whoever is close.', mods: { adsTime: 1.22, moveSpeed: 0.98 }, classes: ['AR', 'DMR', 'LMG'], model: 'a_ridge', glass: { steps: [1, 4], two: true }, mastery: 18, mass: 0.57 },
+  owl: { id: 'owl', name: 'Owl Night Vision', slot: 'optic', desc: 'Turns starlight into a picture. Washed out by day, and by every lamp it meets.', mods: { adsTime: 1.26, moveSpeed: 0.97 }, classes: ['AR', 'SMG', 'DMR', 'LMG'], model: 'a_owl', glass: { steps: [3] }, mastery: 14, price: 9000, mass: 0.83 },
+  ember: { id: 'ember', name: 'Ember Thermal', slot: 'optic', desc: 'Shows what is warm, by day and by night. Coarse, slow to the eye, and blind through smoke.', mods: { adsTime: 1.34, moveSpeed: 0.96 }, classes: ['AR', 'DMR', 'LMG'], model: 'a_ember', glass: { steps: [2, 4] }, mastery: 20, price: 15000, mass: 0.92 },
   comp: { id: 'comp', name: 'Tidewater Compensator', slot: 'muzzle', desc: 'Tames vertical kick at the cost of a bigger flash.', mods: { recoilV: 0.85, recoilH: 1.05 }, classes: LONG_GUNS.concat(['PISTOL']), model: 'a_comp', mastery: 3, mass: 0.1, longer: 0.04 },
   suppressor: { id: 'suppressor', name: 'Hush-9 Suppressor', slot: 'muzzle', desc: 'Keeps you off the radar when firing. Slight range penalty.', mods: { suppressed: true, damageRange: 0.92, adsTime: 1.04 }, classes: ALL_GUNS, model: 'a_suppressor', mastery: 9, mass: 0.48, longer: 0.16 },
   flashhider: { id: 'flashhider', name: 'Gale Flash Hider', slot: 'muzzle', desc: 'Reduces horizontal wander.', mods: { recoilH: 0.8 }, classes: LONG_GUNS, model: 'a_flash', mastery: 5, mass: 0.08, longer: 0.03 },

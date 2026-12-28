@@ -114,7 +114,8 @@ function buildHudRows(rows: HTMLElement, st: Settings, set: <K extends keyof Set
   const c = h('input', { type: 'color', value: st.crosshair, 'aria-label': 'Crosshair colour' }) as HTMLInputElement;
   c.addEventListener('input', () => set('crosshair', c.value));
   rows.appendChild(setRow('Crosshair colour', '', c));
-  rows.appendChild(setRow('Sight colour', 'The lit mark in optics and scopes.', seg([['#ff3b30', 'Red'], ['#48ff62', 'Green'], ['#ffb224', 'Amber'], ['#3fdcff', 'Cyan']], st.reticle, (v) => set('reticle', v))));
+  rows.appendChild(h('h3', {}, 'Sights'));
+  buildSightRows(rows, st, set);
   rows.appendChild(h('h3', {}, 'Minimap'));
   slide('Size', '', 0.7, 1.5, 0.05, () => st.hud.mapSize, (v) => put('mapSize', v));
   slide('Opacity', '', 0.3, 1, 0.05, () => st.hud.mapOpacity, (v) => put('mapOpacity', v));
@@ -125,6 +126,16 @@ function buildHudRows(rows: HTMLElement, st: Settings, set: <K extends keyof Set
   rows.appendChild(setRow('Hit marker', 'Hits, headshots, armour and kills each have their own mark.', seg([['all', 'All hits'], ['kills', 'Kills only'], ['off', 'Off']], st.hud.marker, (v) => put('marker', v as HudPrefs['marker']))));
   slide('Hit marker sound', '', 0, 1, 0.05, () => st.hud.markerSound, (v) => put('markerSound', v));
   slide('Damage direction', 'Strength of the arcs that point to whoever hit you.', 0, 1, 0.05, () => st.hud.damage, (v) => put('damage', v));
+}
+
+/** What stands in the glass of every sight: also shown where optics are chosen. */
+export function buildSightRows(rows: HTMLElement, st: Settings, set: <K extends keyof Settings>(k: K, v: Settings[K]) => void): void {
+  rows.appendChild(setRow('Sight colour', 'The lit mark in optics and scopes.', seg([['#ff3b30', 'Red'], ['#48ff62', 'Green'], ['#ffb224', 'Amber'], ['#3fdcff', 'Cyan']], st.reticle, (v) => set('reticle', v))));
+  rows.appendChild(setRow('Mark in open sights', 'Reflex and holographic sights.', seg([['own', 'As built'], ['dot', 'Dot'], ['ring', 'Ring'], ['chevron', 'Chevron'], ['tee', 'Beam']], st.markOpen, (v) => set('markOpen', v))));
+  rows.appendChild(setRow('Mark in scopes', 'Everything that magnifies.', seg([['own', 'As built'], ['cross', 'Posts'], ['fine', 'Fine lines'], ['chevron', 'Chevron'], ['tee', 'Beam'], ['dot', 'Dot']], st.markDeep, (v) => set('markDeep', v))));
+  rows.appendChild(setRow('Mark brightness', '', seg([['0.45', 'Low'], ['1', 'Normal'], ['1.8', 'High']], String(st.markBright), (v) => set('markBright', Number(v)))));
+  rows.appendChild(setRow('Thermal picture', 'What is warm stands out in this.', seg([['white', 'White'], ['black', 'Black']], st.heatLook, (v) => set('heatLook', v as Settings['heatLook']))));
+  rows.appendChild(setRow('Night vision picture', '', seg([['green', 'Green'], ['white', 'White']], st.nightLook, (v) => set('nightLook', v as Settings['nightLook']))));
 }
 
 /** Attributions of the model library. The list is long, so it loads when the page is opened. */

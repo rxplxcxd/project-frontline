@@ -6,10 +6,11 @@
  *   node tools/look/sights.mjs [--map dead_freight] [--variant id] [--view x,z,yaw,pitch[,eyeY]] [--out dir]
  *                              [--quality pc-high] [--size 640x360] [--port 4170] [--app dir] [--ui]
  *                              [--weapons kv7,p9] [--slots optic,muzzle] [--turn rad/s] [--ads 0.5] [--only optic=reddot]
- *                              [--ink #48ff62]
+ *                              [--ink #48ff62] [--each] [--target 25] [--prefer '{"heat":"black"}']
  *
  * --slots: which slots are varied (every combination of what fits; default optic, then muzzle on iron sights).
  * --turn: the player turns while aiming. --ads: how far the weapon is raised (default 1). --ui: with the HUD. --ink: colour of the lit marks.
+ * --each: one picture for every step of a glass that magnifies. --target: somebody stands so many metres ahead. --prefer: the settings for what is in the glass.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -23,7 +24,7 @@ const flag = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 && !!args.
 const map = opt('map', 'dead_freight'), variant = opt('variant'), view = opt('view', '10,3.5,-1.571,0,1.62').split(',').map(Number);
 const out = resolve(opt('out', 'tests/browser/out/sights')), quality = opt('quality', 'pc-high'), port = +opt('port', 4170), app = opt('app');
 const size = opt('size', '640x360').split('x').map(Number), weapons = opt('weapons')?.split(','), slots = opt('slots', 'optic,muzzle').split(',');
-const ink = opt('ink');
+const ink = opt('ink'), each = flag('each'), target = +opt('target', 0), prefer = opt('prefer');
 const turn = +opt('turn', 0), ads = +opt('ads', 1), ui = flag('ui'), only = opt('only')?.split(',').map((s) => s.split('='));
 mkdirSync(out, { recursive: true });
 // what fits on what, from the game's own tables
@@ -43,15 +44,16 @@ let code = 0;
 try {
   if (ui) await page.addStyleTag({ content: '#ui{visibility:visible!important}' });
   if (ink) await page.evaluate((ink) => window.__frontline.stage.viewmodel.glass.setInk(ink), ink);
+  if (prefer) await page.evaluate((p) => window.__frontline.stage.viewmodel.glass.prefer({ open: 'own', deep: 'own', bright: 1, heat: 'white', night: 'green', ...JSON.parse(p) }), prefer);
   await page.evaluate((view) => {
     window.__run(false);
     window.__frontline.stage.scene.getEngine().getDeltaTime = () => 16;
     window.__view = { x: view[0], z: view[1], yaw: view[2], pitch: view[3], y: (view[4] ?? 1.62) - 1.62 };
     window.__btn = { adsHeld: true };
   }, view);
-  for (const { id, s, second } of list) {
-    const name = [id, ...Object.values(s)].join('-');
-    await page.evaluate(async ([id, s, second, turn, ads]) => {
+  for (const { id, s, second } of list) for (const step of (each && core.ATTACHMENTS[s.optic]?.glass?.steps) || [0]) {
+    const name = [id, ...Object.values(s), ...(step ? [`${step}x`] : [])].join('-');
+    await page.evaluate(async ([id, s, second, turn, ads, step, target]) => {
       const F = window.__frontline, g = F.game, m = g.session.match, me = g.me;
       m.setLoadout(me.id, second ? 'kv7' : id, second ? id : 'p9', { [id]: s }, me.kit);
       window.__btn.slot = me.current = g.slot = second ? 1 : 0;
@@ -59,7 +61,9 @@ try {
       // settle without drawing: the picture is what takes the time here
       const sc = F.stage.scene, draw = sc.render;
       sc.render = () => {};
-      const poll = g.input.poll;
+      const poll = g.input.poll, v = window.__view;
+      if (target) window.__enemy = { x: v.x + Math.sin(v.yaw) * target, y: v.y, z: v.z + Math.cos(v.yaw) * target, yaw: v.yaw + 2.6 };
+      if (step) g.turned.set(`${id} ${me.weapons[me.current].def.glass.steps.join()}`, step);
       const hold = () => {
         me.equipEnd = me.sprintEnd = 0;
         me.adsT = ads;
@@ -74,7 +78,7 @@ try {
       sc.render = draw;
       for (let i = 0; i < 3; i++) (hold(), window.__frame(), await new Promise((r) => setTimeout(r, 20)));
       g.input.poll = poll;
-    }, [id, s, second, turn, ads]);
+    }, [id, s, second, turn, ads, step, target]);
     await page.waitForTimeout(60);
     await page.screenshot({ path: join(out, `${name}.jpg`), type: 'jpeg', quality: 90, timeout: 90000 });
     console.log(name);

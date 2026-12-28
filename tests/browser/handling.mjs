@@ -108,11 +108,11 @@ const helpers = () => {
     const c = cam.getWorldMatrix(), own = S.own, me = G.me, tpp = G.perspective === 'tpp';
     vm.gun.computeWorldMatrix(true);
     // what a lit sight draws is read from what its glass is told to draw
-    const g = vm.gun.getWorldMatrix(), sight = vm.sight.clone(), mark = vm.glass.fitted ? vm.glass.pane.material._vectors4.axis : null;
-    if (vm.glass.fitted && vm.glass.on === vm.boltNode) sight.addInPlace(vm.boltNode.position);
+    const g = vm.gun.getWorldMatrix(), sight = vm.view.clone(), mark = vm.glass.fitted ? vm.glass.panes[0].axis : null;
+    if (vm.glass.fitted && vm.glass.on() === vm.boltNode) sight.addInPlace(vm.boltNode.position);
     return {
       eye: v3(cam.globalPosition), cam: v3(cam.globalPosition), ahead: dir(c, 0, 0, 1), right: dir(c, 1, 0, 0), up: dir(c, 0, 1, 0), yaw: G.yaw, pitch: G.pitch, bore: dir(g, 0, 0, 1), mark: mark && [mark.x, mark.y], sight: at(g, sight), muzzle: at(g, vm.muzzle),
-      ads: own.ads, loading: vm.loading, slip: own.time >= me.weapons[me.current].slipFrom && own.time < me.weapons[me.current].slipTo, body: [me.body.effort, me.body.stress, me.body.cold], breaths: vm.motion.breaths, busy: me.weapons[me.current].reloading, vis: G.visAds, hidden: vm.hidden, scoped: vm.scope.running, by: vm.by, glass: vm.scope.running ? (vm.scope.follow(), Array.from(vm.scope.cam.getTransformationMatrix().m)) : null, roll: cam.rotation.z, time: own.time, tpp, pos: v3(S.renderPos(S.localId, { x: 0, y: 0, z: 0 })), eyes: own.eye, stance: me.move.stance, ground: me.move.onGround, fov: cam.fov, sprint: me.move.sprinting, eyeH: own.eye, stance: me.move.stance, on: G.grasps.out ? Math.max(G.grasps.out.L.on, G.grasps.out.R.on) : 0, over: me.move.mantle ? 'over' : me.move.ladder ? 'ladder' : me.move.zip ? 'zip' : '', gun: me.weapons[me.current].id, drawn: vm.meshes[0]?.uniqueId ?? 0, ready: me.equipEnd,
+      ads: own.ads, loading: vm.loading, slip: own.time >= me.weapons[me.current].slipFrom && own.time < me.weapons[me.current].slipTo, body: [me.body.effort, me.body.stress, me.body.cold], breaths: vm.motion.breaths, busy: me.weapons[me.current].reloading, vis: G.visAds, hidden: vm.hidden, scoped: vm.scope.running, by: vm.near ? 1 : vm.by, glass: vm.scope.running ? (vm.scope.follow(), Array.from(vm.scope.cam.getTransformationMatrix().m)) : null, roll: cam.rotation.z, time: own.time, tpp, pos: v3(S.renderPos(S.localId, { x: 0, y: 0, z: 0 })), eyes: own.eye, stance: me.move.stance, ground: me.move.onGround, fov: cam.fov, sprint: me.move.sprinting, eyeH: own.eye, stance: me.move.stance, on: G.grasps.out ? Math.max(G.grasps.out.L.on, G.grasps.out.R.on) : 0, over: me.move.mantle ? 'over' : me.move.ladder ? 'ladder' : me.move.zip ? 'zip' : '', gun: me.weapons[me.current].id, drawn: vm.meshes[0]?.uniqueId ?? 0, ready: me.equipEnd,
     };
   };
   H.tick = (ms) => {
@@ -546,16 +546,16 @@ const body = async ({ open }) => {
 
   // ---------------------------------------------------------------- the picture in the telescope: it breathes, and holding the breath steadies it
   // ---------------------------------------------------------------- a glass that is turned: what it magnifies, and the hit under its mark at every step
-  if (want('zoom')) for (const [gun, optic, steps] of [['lr50', undefined, [4, 8, 12]], ['lr50', 'horizon', [6, 12, 18]], ['sr3', 'pilot', [1, 4, 8]], ['kv7', 'bastion4x', [4]], ['vx9', 'skiff2x', [2]]]) {
+  if (want('zoom')) for (const [gun, optic, steps] of [['lr50', undefined, [4, 8, 12]], ['lr50', 'horizon', [6, 12, 18]], ['sr3', 'pilot', [1, 4, 8]], ['kv7', 'bastion4x', [4]], ['vx9', 'skiff2x', [2]], ['vx9', 'latch3x', [1, 3]], ['sr3', 'ridge4x', [1, 4]], ['sr3', 'ember', [2, 4]], ['kv7', 'owl', [3]]].filter(([g, o]) => !arg('optic') || arg('optic').split(',').includes(o ?? g))) {
     const acts = [[0.1, 'Mouse2', true]], at = [];
     for (let i = 0; i <= steps.length; i++) {
       const t = 1 + i * 2.4;
       at.push([t + 0.8, steps[i % steps.length]]);
       acts.push([t + 0.8, 'Mouse0', true], [t + 0.84, 'Mouse0', false], [t + 1.9, 'KeyB', true], [t + 1.95, 'KeyB', false]);
     }
-    const lines = await paces({ start: { ...P.run, gun, parts: optic ? { optic } : {} }, acts, secs: 1 + 2.4 * at.length }), name = optic ?? gun;
+    const lines = await paces({ start: { ...P.run, gun, parts: optic ? { optic } : {} }, acts, secs: 1 + 2.4 * at.length }), name = optic ?? gun, two = ['latch3x', 'ridge4x'].includes(optic);
     check(`${name}: the glass turns through its steps and back to the first`, lines.every((l) => at.every(([t, by]) => { const p = l.r.pictures[l.r.times.findIndex((x) => x > t - 0.05)]; return Math.abs(p.by / by - 1) < 0.01; })), each(lines, (l) => at.map(([t]) => pc(l.r.pictures[l.r.times.findIndex((x) => x > t - 0.05)]?.by ?? 0, 2)).join(", ")));
-    check(`${name}: seen through the glass, every hit lies under the mark`, lines.every((l) => l.shots.length >= at.length && l.shots.every((x) => x.seen !== null && x.seen < 0.012)), each(lines, (l) => `${l.shots.length} shots, off by ≤ ${pc(max(l.shots, (x) => x.seen ?? 9) * 100, 2)} % of the glass`));
+    check(`${name}: seen through the glass, every hit lies under the mark`, lines.every((l) => l.shots.length >= at.length && l.shots.every((x) => (two && x.by === 1 ? x.seen === null : x.seen !== null && x.seen < 0.012))), each(lines, (l) => `${l.shots.length} shots, off by ≤ ${pc(max(l.shots, (x) => x.seen ?? 9) * 100, 2)} % of the glass`));
     hits(`${name} at every step`, lines, at.length);
   }
 

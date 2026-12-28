@@ -24,6 +24,7 @@ import {
 import { CROUCH_HEIGHT, hashString, PRONE_BOXES, SLIDE_HEIGHT, STAND_HEIGHT, stowTime, WEAPONS, type ReloadWay, type Vec3 } from '@frontline/game-core';
 import { tintCopies, type Templates, type WeaponTemplate } from './assets';
 import { BLOW_TIME, blowAt } from './blow';
+import { warm } from './bodyHeat';
 import { copyMaterial } from './copyMaterial';
 import { frame, fromTo, wrapA } from './frames';
 import { closeOn, handguard, otherHand, pistolGrip, type Bar, type Held } from './grip';
@@ -400,6 +401,7 @@ export class CharacterRig {
       const m = copyMaterial(src, `${src.name}_${id}`);
       m.usePhysicalLightFalloff = false;
       limitLights(m, 4);
+      warm(m);
       // an opponent in the darkest corner is still a shape one can see
       const w = worldPlugin(m);
       if (w) w.lift = 1.9;

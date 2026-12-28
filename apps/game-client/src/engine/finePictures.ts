@@ -12,7 +12,7 @@ const ROLES = [
 /** Models that have finer pictures than the ones inside them. */
 export const FINE = ['kv7', 'vx9', 'p9', 'm12', 'sr3', 'lr50'];
 /** Sights, grips and muzzle devices share one set, some of them are on every weapon; and so does what else comes into the hands. */
-const KIT = ['kit', 'optics', 'items', 'bags'];
+const KIT = ['kit', 'optics', 'optics2', 'items', 'bags'];
 /** So many weapons keep theirs: both of a match, and one more while looking around on the bench. */
 const KEEP = 3;
 

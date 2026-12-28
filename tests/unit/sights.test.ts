@@ -4,7 +4,7 @@ import { ITEM_FILES, loadParts, WEAPON_FILES, type Templates } from '../../apps/
 import { Color3, Vector3, VertexBuffer, type Mesh, type Scene } from '../../apps/game-client/src/engine/babylon';
 import { flashFor, type MuzzleDevice } from '../../apps/game-client/src/engine/muzzleFx';
 import { Wardrobe } from '../../apps/game-client/src/engine/hands/wear';
-import { halfHeight, IRONS, opticPart, SIGHTS } from '../../apps/game-client/src/engine/sightLine';
+import { halfHeight, IRONS, opticPart, SECOND, SIGHTS, type Sight } from '../../apps/game-client/src/engine/sightLine';
 import { Viewmodel, type ViewState } from '../../apps/game-client/src/engine/viewmodel';
 import { headlessScene, PUBLIC } from './headless';
 
@@ -45,9 +45,11 @@ const STILL: Omit<ViewState, 'tan'> = {
 const GREY = new Color3(0.5, 0.5, 0.5);
 
 /** Takes a weapon up and aims it; what comes back is the tangent of half the picture's height. */
+let near = false;
 function aim(w: string, loadout: Loadout, fov = 75, width = 1280, height = 720, s: Partial<ViewState> = {}, frames = 40): number {
   resize(width, height);
   const def = applyAttachments(WEAPONS[w]!, loadout), tan = halfHeight(fov * DEG, def.adsZoom, width, height);
+  vm.near = near;
   vm.setWeapon(w, loadout, def);
   for (let i = 0; i < frames; i++) vm.update({ ...STILL, ...s, tan }, GREY);
   return tan;
@@ -144,13 +146,17 @@ describe('aiming: what one sees through every sight', () => {
     const report: string[] = [];
     let looked = 0;
     for (const w of GUNS) for (const optic of fits(w, 'optic')) {
-      const part = optic ? opticPart(ATTACHMENTS[optic]!.model.slice(2), WEAPONS[w]!.class) : IRONS[w]!.rear, s = SIGHTS[part]!;
-      if (!s.mark) continue;
-      for (const end of ends(w)) for (const [name, W, H] of named(end) ? SCREENS.slice(0, 1) : SCREENS) for (const fov of named(end) ? [75] : [60, 75, 105]) {
-        const label = `${w} ${optic ?? 'own scope'} ${named(end)} ${name} ${fov}°`;
+      const part = optic ? opticPart(ATTACHMENTS[optic]!.model.slice(2), WEAPONS[w]!.class) : IRONS[w]!.rear, own = SIGHTS[part]!;
+      if (!own.mark) continue;
+      // two sights in one: once through each of them
+      const views: [string, Sight, boolean][] = [part, ...(SECOND[part] ? [SECOND[part]!.part] : [])].map((n) => [n, SIGHTS[n]!, !SIGHTS[n]!.deep]);
+      for (const [which, s, close] of SECOND[part] ? views : [[part, own, false] as (typeof views)[number]]) for (const end of ends(w)) for (const [name, W, H] of named(end) ? SCREENS.slice(0, 1) : SCREENS) for (const fov of named(end) ? [75] : [60, 75, 105]) {
+        const label = `${w} ${which} ${named(end)} ${name} ${fov}°`;
         const rest = { underbarrel: fits(w, 'underbarrel')[1], laser: fits(w, 'laser')[1], magazine: fits(w, 'magazine')[1] };
+        near = close;
         const ty = aim(w, { optic, ...end, ...rest } as Loadout, fov, W, H), tx = (ty * W) / H, pw = 320, ph = Math.round((pw * H) / W);
         const p = look(tx, ty, pw, ph);
+        near = false;
         // the glass, as it stands before the eye
         const pane = scene.meshes.find((m) => m.name === 'sightClear' && m.isEnabled())!;
         const { minimumWorld: lo, maximumWorld: hi } = (pane.computeWorldMatrix(true), pane.refreshBoundingInfo(), pane.getBoundingInfo().boundingBox), z = (lo.z + hi.z) / 2;
@@ -163,7 +169,7 @@ describe('aiming: what one sees through every sight', () => {
         if (cov.share > 0.004) report.push(`${label}: ${(cov.share * 100).toFixed(1)} % covered by ${cov.by}`);
         if (Math.abs(l + r) > 0.02 || Math.abs(b + t) > 0.02) report.push(`${label}: the glass is not in the middle (${((l + r) / 2).toFixed(3)}, ${((b + t) / 2).toFixed(3)})`);
         // the enclosed sight is the smallest window by design, and cannot come nearer than the near plane allows
-        const height = (t - b) / 2, least = part.endsWith('_low') ? 0.18 : part === 'closed' ? 0.27 : 0.3;
+        const height = (t - b) / 2, least = part.endsWith('_low') ? 0.18 : which === 'closed' ? 0.27 : which === 'ridge_top' ? 0.21 : 0.3;
         if (height < least) report.push(`${label}: the glass takes only ${(height * 100).toFixed(0)} % of the picture's height`);
       }
     }
@@ -271,6 +277,29 @@ describe('aiming: what one sees through every sight', () => {
     expect(report).toEqual([]);
     expect(far, 'the sights do move in this').toBeGreaterThan(0.3);
   }, 60000);
+
+  it('changing between two sights in one swings the glass aside and brings the eye behind the other, on one line with the barrel', () => {
+    for (const optic of ['latch3x', 'ridge4x']) {
+      const w = GUNS.find((g) => fits(g, 'optic').includes(optic))!, tan = aim(w, { optic } as Loadout), pane = scene.getMeshByName('sightPane')!, sees = (): [number, number] => {
+        const open = scene.meshes.filter((m) => m.name === 'sightClear' && m.isEnabled());
+        expect(open.length, `${optic}: one glass is looked through`).toBe(1);
+        const c = open[0]!.computeWorldMatrix(true) && open[0]!.getBoundingInfo().boundingBox.centerWorld;
+        return [c.x, c.y];
+      };
+      void pane;
+      const far = sees();
+      vm.near = true;
+      let least = 9;
+      for (let i = 0; i < 40; i++) {
+        vm.update({ ...STILL, tan }, GREY);
+        least = Math.min(least, scene.meshes.filter((m) => m.name === 'sightClear' && m.isEnabled()).length);
+      }
+      const close = sees();
+      vm.near = false;
+      expect(least, `${optic}: on the way it is behind neither`).toBe(0);
+      for (const [x, y] of [far, close]) expect(Math.hypot(x, y), optic).toBeLessThan(0.0005);
+    }
+  });
 
   it('a long and a short barrel can be seen, and what is at its end goes along', () => {
     for (const w of GUNS) {
