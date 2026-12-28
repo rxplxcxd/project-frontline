@@ -318,6 +318,14 @@ export class ObjectiveVisuals {
     }
   }
 
+  /** Of several places only those that count stand there. */
+  showBeacon(id: string, on: boolean): void {
+    const b = this.beacons.get(id);
+    if (!b || b.ring.isEnabled() === on) return;
+    b.node.setEnabled(on);
+    b.ring.setEnabled(on);
+  }
+
   setBeacon(id: string, c: Color3, pulse: boolean): void {
     const b = this.beacons.get(id);
     if (!b) return;

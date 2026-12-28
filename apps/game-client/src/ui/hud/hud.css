@@ -394,6 +394,8 @@ html[data-ui="MAP_OPEN"] .hud > :not(.bigmap) { opacity: 0; }
 }
 body.reduce-motion .hud * { animation-iteration-count: 1 !important; }
 /* rounds: the charge, and whom one watches while one is out */
+.hud .wtag.obj .n .ico { width: calc(var(--u) * 13); height: calc(var(--u) * 13); filter: none; color: var(--tc, #e6ecf1); } .hud .wtag.obj.later { opacity: .6; }
+.hud .point b .ico { width: calc(var(--u) * 14); height: calc(var(--u) * 14); display: block; }
 .hud .wtag.obj.hot .n { animation: hot .9s steps(2, jump-none) infinite; }
 @keyframes hot { from { opacity: 1; } to { opacity: .45; } }
 .hud .wtag.charge .ico { width: calc(var(--u) * 19); height: calc(var(--u) * 19); }

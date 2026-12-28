@@ -79,5 +79,6 @@ square removed (as in the package), colour set by the interface theme. Credited 
 | `mode-tdm.svg` | Team Deathmatch in the menu: two crossed KV-7 silhouettes (from our own `w-kv7.svg`) |
 | `mode-kc.svg` | Kill Confirmed in the menu: dog tags |
 | `x-cancel.svg` | cancel a throw |
+| `mode-koth.svg`, `mode-ctf.svg` | the two modes in the menu, made for this project |
 | `c-charge.svg` | Search and Destroy: the charge (menu, site, bar, whoever carries it) |
 | `c-cut.svg` | Search and Destroy: taking the charge apart |

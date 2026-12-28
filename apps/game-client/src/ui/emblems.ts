@@ -4,7 +4,7 @@ import { h } from './dom';
 type Faction = (typeof FACTIONS)[string];
 
 /** One pictogram per emblem shape, drawn on a 24 grid with a single colour. */
-const SHAPE: Record<Faction['emblem']['shape'], string> = {
+export const SHAPE: Record<Faction['emblem']['shape'], string> = {
   shield: '<path d="M12 2.5l8 2.8v6.2c0 5-3.4 8.2-8 10.2-4.6-2-8-5.2-8-10.2V5.3z"/><path class="k" d="M12 6l1.6 3.6 3.9.4-2.9 2.6.8 3.8L12 14.5l-3.4 1.9.8-3.8L6.500 10l3.900-.4z"/>',
   crown: '<path d="M3 7l4.700 3.400L12 4l4.300 6.400L21 7l-1.700 9.500H4.700zM4.700 18h14.600v2.200H4.700z"/>',
   star: '<path d="M12 2.400l2.800 6.300 6.800.7-5.100 4.500 1.500 6.700-6-3.500-6 3.500 1.500-6.700-5.100-4.500 6.800-.7z"/>',

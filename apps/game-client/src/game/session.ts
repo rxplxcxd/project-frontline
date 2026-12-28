@@ -10,7 +10,7 @@ import {
   MODES,
   selectScenario,
   type CapturePointState,
-  type Rounds,
+  type Flags, type Hill, type Rounds,
   type Drop,
   type KitId,
   type Smoke,
@@ -121,6 +121,9 @@ export interface Session {
   readonly points: CapturePointState[];
   /** Rounds, roles and the charge; null in modes without them. Online its state is what the server lets this player know. */
   readonly rounds: Rounds | null;
+  /** King of the Hill and Capture the Flag; null in every other mode. */
+  readonly hill: Hill | null;
+  readonly flags: Flags | null;
   /** Pouches on the ground and standing smoke clouds. */
   readonly drops: readonly Drop[];
   readonly smokes: readonly Smoke[];
@@ -247,6 +250,12 @@ export class LocalSession implements Session {
   }
   get rounds(): Rounds | null {
     return this.match.rounds;
+  }
+  get hill(): Hill | null {
+    return this.match.hill;
+  }
+  get flags(): Flags | null {
+    return this.match.flags;
   }
   get points(): CapturePointState[] {
     return this.match.points;

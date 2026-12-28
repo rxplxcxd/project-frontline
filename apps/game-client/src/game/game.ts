@@ -1,4 +1,5 @@
 import { DIP, Siege } from './siege';
+import { goalsOf, type Goals } from './goals';
 import { Color3, Matrix, Vector3, Viewport } from '../engine/babylon';
 import {
   canTake,
@@ -155,6 +156,7 @@ export class Game {
   private death: DeathScreen;
   private killerId: string | null = null;
   private siege: Siege | null = null;
+  private goals: Goals | null = null;
   /** Out of the round: whom one looks at, and the smoothed way they look. */
   private watched: PlayerState | null = null;
   private shown = '';
@@ -246,6 +248,7 @@ export class Game {
     stage.objectives.clear();
     if (session.mode.id === 'dom') stage.objectives.setupBeacons(session.map.capture);
     this.siege = session.rounds ? new Siege(session, stage, this.hud) : null;
+    this.goals = goalsOf(session, stage, this.hud);
     const v = stage.atmosphere.variant;
     audio.beds.rate = stage.renderer.quality.family === 'mobile' ? 24000 : 0;
     audio.startAmbience(session.map.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' });
@@ -497,6 +500,7 @@ export class Game {
       }
     }
     this.siege?.view(dt, this.rigs, (t) => this.teamColor(t));
+    this.goals?.view(dt, this.rigs, (t) => this.teamColor(t));
     const fwd = cam.getDirection(Vector3.Forward());
     audio.setListener(cam.position, fwd, zone?.reverb ?? 'outdoor', !!zone?.indoor);
     audio.stand({ covered: !!zone?.indoor || this.stage.mapRenderer.openAt(cam.position) === false, indoor: !!zone?.indoor, height: cam.position.y, shore: this.shoreAt(cam.position, dt) });
@@ -952,7 +956,15 @@ export class Game {
       case 'rubble':
         this.stage.wreck.event(ev);
         break;
+      case 'hill':
+      case 'flag':
+        this.goals?.event(ev);
+        break;
       case 'capture': {
+        if (this.goals) {
+          this.goals.event(ev);
+          break;
+        }
         const mine = ev.team === me?.team;
         this.hud.callout(`${ev.point} ${mine ? 'captured' : 'lost'}`, mine ? 'Hold it' : 'Take it back', mine ? 'var(--h-friend)' : 'var(--h-enemy)');
         audio.play2d(mine ? 'ui_confirm' : 'denied', 0.6, 1, 'ui');
@@ -1476,8 +1488,9 @@ export class Game {
       scoreE = best?.stats.kills ?? 0;
     }
     if (teams && !this.announcedMatchPoint && s.scoreLimit > 0) {
+      const near = s.flags ? 1 : s.hill ? 10 : 5;
       for (const t of [0, 1]) {
-        if (!s.rounds && (s.teamScore[t] ?? 0) >= s.scoreLimit - 5 && (this.lastTeamScore[t] ?? 0) < s.scoreLimit - 5) {
+        if (!s.rounds && (s.teamScore[t] ?? 0) >= s.scoreLimit - near && (this.lastTeamScore[t] ?? 0) < s.scoreLimit - near) {
           this.hud.callout('Match point', t === myTeam ? 'Close it out' : 'Hold the line', t === myTeam ? 'var(--h-friend)' : 'var(--h-enemy)');
           this.announcedMatchPoint = true;
         }
@@ -1534,7 +1547,7 @@ export class Game {
     const marks: CompassMark[] = [];
     const col = this.hud.colors;
     const px = me?.move.pos.x ?? 0, pz = me?.move.pos.z ?? 0;
-    for (const cp of s.points) {
+    if (!this.goals) for (const cp of s.points) {
       const def = s.map.capture.find((c) => c.id === cp.id);
       if (!def) continue;
       const own = cp.owner < 0 ? '' : cp.owner === myTeam ? ' own' : ' foe';
@@ -1544,7 +1557,7 @@ export class Game {
       const sp = project(new Vector3(def.pos.x, def.pos.y + 2.6, def.pos.z));
       if (sp) tags.push({ key: 'cp' + def.id, x: sp.x, y: sp.y, text: def.id, sub: `${Math.round(Vector3.Distance(cam.position, new Vector3(def.pos.x, def.pos.y, def.pos.z)))} m`, cls: `obj${own}` });
     }
-    const siege = this.siege?.marks(project, cam.position, col);
+    const siege = (this.siege ?? this.goals)?.marks(project, cam.position, col);
     if (siege) tags.push(...siege.tags), blips.push(...siege.blips), marks.push(...siege.marks);
     for (const t of s.tags) {
       blips.push({ x: t.pos.x, z: t.pos.z, kind: 'tag', color: t.team === myTeam ? col.friend : '#f0c15a' });
@@ -1608,17 +1621,17 @@ export class Game {
       scoreE,
       scoreLimit: s.scoreLimit,
       timeLeft: clock ? clock.left : s.timeLimit > 0 ? s.timeLimit - s.time : -1,
-      line: clock?.line,
+      line: clock?.line ?? this.goals?.line,
       late: clock?.late,
       work: this.siege?.work ?? null,
       watching: this.watched?.name ?? null,
-      objective: this.siege ? this.siege.objective : s.mode.id === 'dom' ? 'Capture and hold the beacons' : s.mode.id === 'kc' ? 'Collect enemy tags · deny yours' : s.mode.id === 'training' ? 'Training · no limits' : '',
+      objective: this.siege ? this.siege.objective : this.goals ? this.goals.objective : s.mode.id === 'dom' ? 'Capture and hold the beacons' : s.mode.id === 'kc' ? 'Collect enemy tags · deny yours' : s.mode.id === 'training' ? 'Training · no limits' : '',
       zoneName,
       yaw: this.yaw,
       pos: { x: me?.move.pos.x ?? 0, z: me?.move.pos.z ?? 0 },
       blips,
       tags,
-      points: s.points,
+      points: this.goals ? this.goals.chips : s.points,
       myTeam,
       protect: !!me && me.alive && s.time < me.protectUntil,
       reloading,
@@ -1667,6 +1680,7 @@ export class Game {
     this.hud.el.remove();
     this.death.dispose();
     this.siege?.dispose();
+    this.goals?.dispose();
     this.stage.objectives.clear();
     this.input.enabled = false;
     this.input.showMapButton(false);

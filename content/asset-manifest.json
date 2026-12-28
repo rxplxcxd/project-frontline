@@ -15,6 +15,17 @@
       "bytes": 1142840
     },
     {
+      "id": "flag",
+      "path": "apps/game-client/public/assets/props/flag.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural",
+      "generator": "blender/generators/field_flag.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE contributors",
+      "sha256": "a23e09c41fafa5a197f3ec224921feaddcd92d93f05b0094b84dd64a6bd0ef2d",
+      "bytes": 52340
+    },
+    {
       "id": "kit",
       "path": "apps/game-client/public/assets/weapons/kit.glb",
       "type": "model/gltf-binary",

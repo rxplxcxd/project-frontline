@@ -31,6 +31,7 @@ const GROUPS: { name: string; note: string; modes: Entry[] }[] = [
   { name: 'Quick play', note: 'Against bots, or on a server', modes: [
     mode('tdm', 'mode-tdm', (n) => `First team to ${n} kills`), mode('ffa', 'k-skull', (n) => `First to ${n} kills, three win`),
     mode('kc', 'mode-kc', (n) => `Collect ${n} tags of the fallen`), mode('dom', 'flag', (n) => `Hold three points, up to ${n}`),
+    mode('koth', 'mode-koth', (n) => `One hill at a time, first to ${n}`), mode('ctf', 'mode-ctf', (n) => `Bring their flag home ${n} times`),
   ] },
   { name: 'Rounds', note: 'One life each', modes: [mode('sd', 'c-charge', (n) => `Set the charge or stop it, first to ${n}`)] },
   { name: 'Large scale', note: 'Battle Royale is being built', modes: [{ id: 'roam', name: 'Explore the island', line: '7.8 square kilometres, alone', desc: 'Walk 7.8 square kilometres alone. No opponents, no clock.', icon: 'map', tag: '' }] },
@@ -141,7 +142,7 @@ export class PlayPage implements Page {
     const sc = selectScenario(this.map, this.mode), op = sc.operation, side = op.factions[0] === sc.teamFactions[0] ? 0 : 1, info = MAP_LIST.find((x) => x.id === this.map)!;
     const mine = FACTIONS[sc.teamFactions[0]]!, theirs = FACTIONS[sc.teamFactions[1]]!;
     const facts = roam ? [['Alone', 'no opponents'], ['Any time', 'leave when you like']]
-      : [training ? ['No end', 'leave when you like'] : [String(m.scoreLimit), this.pick === 'dom' ? 'points to win' : this.pick === 'kc' ? 'tags to win' : m.rounds ? 'rounds to win' : 'kills to win'], ...(training ? [] : m.rounds ? [['One life', 'until the next round'], ['Sides', `change after ${m.rounds.half}`]] : [[`${m.timeLimit / 60} min`, 'at most']]), m.teams ? ['Teams', 'side against side'] : ['Alone', 'against everyone']];
+      : [training ? ['No end', 'leave when you like'] : [String(m.scoreLimit), this.pick === 'dom' ? 'points to win' : this.pick === 'koth' ? 'seconds to win' : this.pick === 'ctf' ? 'flags to win' : this.pick === 'kc' ? 'tags to win' : m.rounds ? 'rounds to win' : 'kills to win'], ...(training ? [] : m.rounds ? [['One life', 'until the next round'], ['Sides', `change after ${m.rounds.half}`]] : [[`${m.timeLimit / 60} min`, 'at most']]), m.teams ? ['Teams', 'side against side'] : ['Alone', 'against everyone']];
     const about = h('p', { class: 'dim' }, DIFFICULTIES[st.difficulty as DifficultyId]?.desc ?? '');
     const max = m.maxPlayers - 1, counts: [string, string][] = [['-1', `Auto (${m.defaultBots})`], ...[1, 3, 5, 7, 9, 11].filter((n) => n <= max).map((n) => [String(n), String(n)] as [string, string])];
     const foes = roam ? [] : [

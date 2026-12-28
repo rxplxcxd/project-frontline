@@ -12,6 +12,8 @@ export interface MinimapBlip {
   color?: string;
   /** 0..1, for blips that fade out (last known enemy positions). */
   a?: number;
+  /** An objective drawn as a flag in place of a letter. */
+  flag?: boolean;
   /** Speaking or firing: a ring around a teammate. */
   loud?: boolean;
 }
@@ -177,7 +179,10 @@ export class Minimap {
         ctx.font = "700 16px 'Barlow FL', sans-serif";
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(b.label ?? '', 0, 1);
+        if (b.flag) {
+          ctx.fillRect(-5, -7, 2, 14.5);
+          ctx.fillRect(-3, -7, 8.5, 7);
+        } else ctx.fillText(b.label ?? '', 0, 1);
         return;
       }
       case 'ping': {

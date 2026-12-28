@@ -332,7 +332,7 @@ export class Hud {
     this.rewards.update(dt);
     this.feed.update(dt);
     this.vitals.update(me, f.time, dt);
-    this.top.update({ f: f.scoreF, e: f.scoreE, limit: f.scoreLimit, timeLeft: f.timeLeft, mode: f.modeShort, objective: f.objective, line: f.line, late: f.late, points: f.points, myTeam: f.myTeam }, dt);
+    this.top.update({ f: f.scoreF, e: f.scoreE, limit: f.scoreLimit, timeLeft: f.timeLeft, mode: f.modeShort, objective: f.objective, busy: !f.me?.alive || this.rewards.medals.childElementCount > 0, line: f.line, late: f.late, points: f.points, myTeam: f.myTeam }, dt);
     this.compass.el.style.display = f.compass ? '' : 'none';
     if (f.compass) this.compass.draw(f.yaw, f.marks);
     setText(this.zoneEl, f.zoneName);
@@ -519,8 +519,10 @@ export class Hud {
         // built from text nodes: names come from players
         e.html = sig;
         clear(e.el);
-        if (t.icon) e.el.appendChild(icon(t.icon));
-        e.el.appendChild(h('span', { class: 'n' }, t.text));
+        // an objective has its sign inside the diamond, everything else above its name
+        const inside = !!t.icon && t.cls.startsWith('obj');
+        if (t.icon && !inside) e.el.appendChild(icon(t.icon));
+        e.el.appendChild(h('span', { class: 'n' }, inside ? icon(t.icon!) : t.text));
         if (t.hp !== undefined) e.el.appendChild(h('span', { class: 'hpm' }, h('i', { style: { width: `${Math.max(0, Math.min(100, t.hp))}%` } })));
         if (t.sub) e.el.appendChild(h('span', { class: 'd' }, t.sub));
       }

@@ -42,7 +42,7 @@ export function matchPanel(r: MatchReport): HTMLElement {
       h('dl', {}, ...([
         ['Time played', fmtTime(r.duration)], ['Kills per minute', (st.kills / min).toFixed(1)], ['Damage per minute', nf(st.damage / min)], ['Score per minute', nf(st.score / min)],
         ['Shots fired', nf(st.shots)], ['Shots that hit', nf(st.hits)], ['Share of headshots', st.kills ? `${Math.round((st.headshots / st.kills) * 100)}%` : '–'], ['Kills while sliding', nf(st.slideKills)],
-        [r.mode.id === 'sd' ? 'Charges set or disarmed' : 'Points captured', nf(st.captures)], ['Tags collected', nf(st.confirms)],
+        [r.mode.id === 'sd' ? 'Charges set or disarmed' : r.mode.id === 'koth' ? 'Hills taken' : r.mode.id === 'ctf' ? 'Flags brought home' : 'Points captured', nf(st.captures)], ['Tags collected', nf(st.confirms)],
       ] as const).flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))),
     medals.length ? h('h4', { class: 'r-h' }, 'Medals', h('span', {}, String(total))) : null,
     medals.length ? h('div', { class: 'm-medals' }, ...medals.map(([id, n]) => {

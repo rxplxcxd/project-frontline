@@ -33,7 +33,7 @@ import {
   tallyKill,
   tallyXp,
   type CapturePointState,
-  type Rounds,
+  type Flags, type Hill, type Rounds,
   type CollisionWorld,
   type Destruction,
   type DifficultyId,
@@ -337,6 +337,12 @@ export class NetSession implements Session {
   get rounds(): Rounds | null {
     return this.match.rounds;
   }
+  get hill(): Hill | null {
+    return this.match.hill;
+  }
+  get flags(): Flags | null {
+    return this.match.flags;
+  }
   get points(): CapturePointState[] {
     return this.pointsNet;
   }
@@ -546,7 +552,11 @@ export class NetSession implements Session {
       this.onLine?.('up');
     }
     if (s.tags) this.tagsNet = s.tags.map((t) => ({ id: t.id, pos: { x: t.x, y: t.y, z: t.z }, team: t.team, victim: '', expires: Infinity }));
-    if (s.pts) this.pointsNet = s.pts;
+    if (s.pts) this.pointsNet = this.match.points = s.pts;
+    if (s.fl && this.match.flags) {
+      this.match.flags.state = s.fl.f;
+      this.match.flags.shown = s.fl.shown;
+    }
     if (s.rd && this.match.rounds) this.match.rounds.state = s.rd;
     const me = this.match.players.get(this.localId);
     for (const e of s.ev) {
