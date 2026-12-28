@@ -52,7 +52,8 @@ export interface RoundState {
 /** From how far away one can pick the charge up, and take it apart (m). */
 const PICK = 1.3, REACH = 1.6;
 
-const within = (p: Vec3, c: Vec3, r: number, up = 2): boolean => Math.abs(p.y - c.y) < up && Math.hypot(p.x - c.x, p.z - c.z) < r;
+/** Within so many metres on the ground, and not on another floor. */
+export const within = (p: Vec3, c: Vec3, r: number, up = 2): boolean => Math.abs(p.y - c.y) < up && Math.hypot(p.x - c.x, p.z - c.z) < r;
 
 export class Rounds {
   state: RoundState = { n: 0, phase: 'over', until: 0, attack: 0, carrier: '', at: null, yaw: 0, site: '', work: [], winner: -1, why: null };

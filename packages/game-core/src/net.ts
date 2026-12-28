@@ -3,6 +3,7 @@
  * Transport: Colyseus room messages (msgpack) – state is sent as compact snapshots,
  * not schema patches, so prediction/interpolation stays fully under our control.
  */
+import type { FlagState } from './flags.js';
 import type { RoundState } from './rounds.js';
 import { GEAR_WIRE, MEDS, PLATE, THROW_RECOVER, type Drop, type MedId, type KitId } from './gear.js';
 import type { GameEvent, PlayerInput, PlayerResult, PlayerState } from './match.js';
@@ -140,6 +141,8 @@ export interface NetSnapshot {
   ev: GameEvent[];
   tags?: { id: number; x: number; y: number; z: number; team: number }[];
   pts?: { id: string; owner: number; capTeam: number; progress: number; contested: boolean }[];
+  /** Capture the Flag: both flags, and whether everybody may know where their carriers are. */
+  fl?: { f: FlagState[]; shown: boolean };
   /** Modes in rounds: as much of it as this player may know. */
   rd?: RoundState;
 }

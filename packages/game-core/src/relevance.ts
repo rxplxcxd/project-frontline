@@ -97,6 +97,7 @@ export class RelevanceTracker {
     if (o.id === v.id || !o.alive) return true;
     if (this.match.mode.teams && o.team === v.team) return true;
     if (!v.alive && v.lastKiller === o.id) return true;
+    if (this.match.flags?.shown && this.match.flags.carried(o.id)) return true;
     // who is out of the round looks over the shoulders of those who are not
     if (!v.alive && this.match.rounds) {
       for (const f of this.match.players.values()) if (f.alive && f.team === v.team && this.relevantNow(f, o)) return true;

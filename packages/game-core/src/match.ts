@@ -1,12 +1,14 @@
 import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
 import { createMoveState, emptyInput, lies, MoveEvent, PLAYER_RADIUS as PLAYER_R, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
-import { buildCollision, type MapDef, type MapVariant, type SpawnPoint } from './maps/types.js';
+import { buildCollision, type CapturePoint, type MapDef, type MapVariant, type SpawnPoint } from './maps/types.js';
 import { Destruction, type BreakEvent } from './destruction/system.js';
 import type { BlastId } from './destruction/materials.js';
 import { damageAt, fireInterval, isSuppressed, stowTime, type HitZone, type Loadout } from './weapons.js';
 import { beginReload, fumble, newWeapon, refill, workReload, type WeaponState } from './reload.js';
 import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
+import { Flags } from './flags.js';
+import { Hill } from './hill.js';
 import { Rounds, type RoundEnd } from './rounds.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
 import { MEDALS } from './medals.js';
@@ -218,6 +220,8 @@ export interface CapturePointState {
   capTeam: number;
   progress: number;
   contested: boolean;
+  /** King of the Hill: match time at which another place counts. */
+  until?: number;
 }
 
 export type GameEvent =
@@ -236,6 +240,10 @@ export type GameEvent =
   | { t: 'tag'; tag: KcTag }
   | { t: 'tagTaken'; tagId: number; by: string; confirm: boolean }
   | { t: 'capture'; point: string; team: number; by: string[] }
+  /** Another place counts from now on. */
+  | { t: 'hill'; id: string }
+  /** The flag of `team`; `id`: by whom (empty: it went home by itself). */
+  | { t: 'flag'; how: 'taken' | 'dropped' | 'returned' | 'scored'; team: number; id: string; at?: Vec3 }
   /** A round: everybody is at their start, it is on, or it is over (`winner`, `why`). */
   | { t: 'round'; n: number; phase: 'prep' | 'live' | 'over'; winner?: number; why?: RoundEnd }
   /** The charge was picked up, lost, set or taken apart. */
@@ -348,6 +356,8 @@ export class Match {
   readonly gear: GearSystem;
   /** Rounds, roles and the charge; null in modes where everybody comes back. */
   readonly rounds: Rounds | null;
+  readonly hill: Hill | null;
+  readonly flags: Flags | null;
   private tagSeq = 1;
   private firstBlood = false;
   private domAccum = 0;
@@ -368,6 +378,8 @@ export class Match {
     this.rand = rng(cfg.seed);
     this.gear = new GearSystem(this);
     this.rounds = this.mode.rounds && map.siege ? new Rounds(this, this.mode.rounds) : null;
+    this.hill = this.mode.id === 'koth' && map.hills?.length ? new Hill(this, map.hills) : null;
+    this.flags = this.mode.id === 'ctf' && map.flags ? new Flags(this, map.flags) : null;
     const d = (this.destruction = new Destruction(map, this.world));
     d.emit = (e) => this.events.push(e);
     d.bodies = {
@@ -464,9 +476,17 @@ export class Match {
     return p;
   }
 
+  /** A place that is held or fought for, by the id in `points`. */
+  placeOf(id: string): CapturePoint | undefined {
+    return (this.hill?.places ?? this.map.capture).find((c) => c.id === id);
+  }
+
   removePlayer(id: string): void {
     const gone = this.players.get(id);
-    if (gone) this.rounds?.left(gone);
+    if (gone) {
+      this.rounds?.left(gone);
+      this.flags?.fell(gone);
+    }
     this.players.delete(id);
     this.bots.delete(id);
     this.history.delete(id);
@@ -498,7 +518,7 @@ export class Match {
 
   // ------------------------------------------------------------------ spawning
   private chooseSpawn(p: PlayerState): SpawnPoint {
-    const early = this.time < 4 || !!this.rounds, side = this.rounds?.side(p) ?? p.team;
+    const early = this.time < 4 || !!this.rounds || !!this.flags, side = this.rounds?.side(p) ?? p.team;
     let cands = this.map.spawns.filter((s) => (this.mode.teams ? (early ? s.team === side : s.team === side || s.team === -1) : true));
     if (!cands.length) cands = this.map.spawns;
     let best = cands[0]!;
@@ -969,9 +989,11 @@ export class Match {
   private kill(v: PlayerState, k: PlayerState | null, weapon: string, hs: boolean, dist: number, pen: boolean): void {
     v.alive = false;
     v.hp = 0;
+    const bore = !!this.flags?.carried(v.id);
     v.deathTime = this.time;
     v.respawnAt = this.rounds ? Infinity : this.time + this.mode.respawnDelay;
     this.rounds?.fell(v);
+    this.flags?.fell(v);
     v.stats.deaths++;
     v.stats.deathsSinceKill++;
     const victimStreak = v.stats.streak;
@@ -1040,15 +1062,14 @@ export class Match {
             break;
           }
         }
-        if (this.mode.id === 'dom') {
-          for (const cp of this.points) {
-            const def = this.map.capture.find((c) => c.id === cp.id)!;
-            if (cp.owner === k.team && vdist(def.pos, v.move.pos) < def.radius * 2.5) {
-              medals.push('defender');
-              break;
-            }
+        for (const cp of this.points) {
+          const def = this.placeOf(cp.id)!;
+          if (cp.owner === k.team && vdist(def.pos, v.move.pos) < def.radius * 2.5) {
+            medals.push('defender');
+            break;
           }
         }
+        if (bore) medals.push('flag_stop');
       }
       k.stats.deathsSinceKill = 0;
       for (const m of medals) this.awardMedal(k, m);
@@ -1098,6 +1119,8 @@ export class Match {
 
   private tickMode(dt: number): void {
     this.rounds?.tick();
+    this.hill?.tick(dt);
+    this.flags?.tick();
     if (this.mode.id === 'kc') {
       for (let i = this.tags.length - 1; i >= 0; i--) {
         const tag = this.tags[i]!;

@@ -10,6 +10,8 @@ export * from './factions.js';
 export * from './people.js';
 export * from './operations.js';
 export * from './modes.js';
+export * from './flags.js';
+export * from './hill.js';
 export * from './rounds.js';
 export * from './medals.js';
 export * from './gear.js';

@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { getMap, Match, MODES, outcomeOf, selectScenario, type ModeId } from '@frontline/game-core';
 
-const STEP = 1 / 60, MAPS = ['blackwater', 'dead_freight'] as const, PLAYED: ModeId[] = ['tdm', 'ffa', 'kc', 'dom'];
+const STEP = 1 / 60, MAPS = ['blackwater', 'dead_freight'] as const, PLAYED: ModeId[] = ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf'];
 
 /** One match, and everything that must not happen in it. */
 function whole(mapId: string, mode: ModeId, seed: number, turn = 0) {
@@ -13,6 +13,7 @@ function whole(mapId: string, mode: ModeId, seed: number, turn = 0) {
   const m = new Match(map, { mapId, mode, botDifficulty: 'regular', seed, scenario: selectScenario(mapId, mode, seed) });
   for (let i = 0; i < count; i++) m.addPlayer({ id: `b${i}`, name: `B${i}`, team: def.teams ? i % 2 : i, isBot: true, difficulty: 'regular', primary: ['kv7', 'vx9', 'm12', 'sr3', 'lr50'][(i + seed * turn) % 5]!, secondary: 'p9' });
   const bad: string[] = [], seen = new Map([...m.players.values()].map((p) => [p.id, { x: 0, z: 0, since: 0, dead: 0 }]));
+  const took = [0, 0];
   let quiet = 0, last = 0, stuck = 0, ends = 0, steps = 0;
   const { min, max } = map.bounds;
   while (!m.ended && m.time < def.timeLimit + 5) {
@@ -20,6 +21,7 @@ function whole(mapId: string, mode: ModeId, seed: number, turn = 0) {
     steps++;
     for (const e of m.drainEvents()) {
       if (e.t === 'end') ends++;
+      if (e.t === 'flag' && e.how === 'taken') took[1 - e.team]!++;
       if (e.t === 'kill') (quiet = Math.max(quiet, m.time - last)), (last = m.time);
     }
     if (steps % 30) continue;
@@ -35,15 +37,16 @@ function whole(mapId: string, mode: ModeId, seed: number, turn = 0) {
       s.dead = 0;
       if (q.x < min.x || q.x > max.x || q.z < min.z || q.z > max.z || q.y < min.y - 1) bad.push(`${p.id} outside at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`);
       if (Math.hypot(q.x - s.x, q.z - s.z) > 1.5) Object.assign(s, { x: q.x, z: q.z, since: m.time });
-      else if (m.time - s.since > 30) (stuck++, bad.push(`${p.id} in one place for 30 s at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`), (s.since = m.time));
+      // (whoever holds a hill stands in it as long as it counts)
+      else if (m.time - s.since > (mode === 'koth' ? 62 : 30)) (stuck++, bad.push(`${p.id} in one place for 30 s at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`), (s.since = m.time));
     }
   }
-  return { m, def, bad, quiet: Math.max(quiet, m.time - last), stuck, ends };
+  return { m, def, bad, quiet: Math.max(quiet, m.time - last), stuck, ends, took };
 }
 
 describe('whole matches', () => {
   for (const mapId of MAPS) for (const mode of PLAYED) it(`${mapId}, ${mode}: ends with a result that fits, and nobody is lost on the way`, () => {
-    const { m, def, bad, quiet, ends } = whole(mapId, mode, 11), rank = m.ranking(), score = m.teamScore, text = `${m.time.toFixed(0)} s, ${def.teams ? score.join(':') : rank[0]!.stats.kills}, longest quiet ${quiet.toFixed(0)} s`;
+    const { m, def, bad, quiet, ends, took } = whole(mapId, mode, 11), rank = m.ranking(), score = m.teamScore, text = `${m.time.toFixed(0)} s, ${def.teams ? score.join(':') : rank[0]!.stats.kills}, longest quiet ${quiet.toFixed(0)} s`;
     if (process.env.SAY) console.log(mapId, mode, text, bad.slice(0, 4));
     expect(bad, text).toEqual([]);
     expect(m.ended, text).toBe(true);
@@ -52,7 +55,7 @@ describe('whole matches', () => {
     if (def.teams) {
       expect(m.winner, text).toBe(score[0] === score[1] ? -1 : score[0]! > score[1]! ? 0 : 1);
       // both sides have a hand in it
-      expect(Math.min(...score), text).toBeGreaterThan(0);
+      expect(Math.min(...(mode === 'ctf' ? took : score)), text).toBeGreaterThan(0);
     } else expect(m.winnerId, text).toBe(rank[0]!.id);
     // everybody gets a result, and it is the right one
     rank.forEach((p, i) => {

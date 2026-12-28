@@ -540,6 +540,16 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
       { id: 'A', name: 'Truck Lot', pos: { x: 28, y: 0, z: -26 }, radius: 3.6 },
       { id: 'B', name: 'Engine Shed', pos: { x: 14, y: BAL, z: 22.6 }, radius: 3.6 },
     ] },
+    hills: [
+      { id: '1', name: 'Level Crossing', pos: { x: 1.5, y: 0, z: 4.75 }, radius: 5 },
+      { id: '2', name: 'Loading Dock', pos: { x: -10, y: DK, z: -19 }, radius: 5 },
+      { id: '3', name: 'Engine Shed', pos: { x: 14, y: BAL, z: 22.6 }, radius: 5 },
+      { id: '4', name: 'South Yard', pos: { x: 2, y: 0, z: -9 }, radius: 5 },
+    ],
+    flags: [
+      { team: 0, name: 'Wagon Works', pos: { x: -53, y: BAL, z: 8 } },
+      { team: 1, name: 'East Yard', pos: { x: 44, y: BAL, z: -6 } },
+    ],
     hotspots: m.hotspots,
     routes: m.routes,
     stairs: m.stairList,

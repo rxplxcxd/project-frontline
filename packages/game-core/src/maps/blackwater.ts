@@ -460,6 +460,17 @@ export function buildBlackwater(o: { bare?: boolean } = {}): MapDef {
       { id: 'A', name: 'Bay B', pos: { x: -28, y: 0, z: 0 }, radius: 3.6 },
       { id: 'B', name: 'Aft Hold', pos: { x: -46, y: HOLD, z: 0 }, radius: 3.6 },
     ] },
+    // amidships, then once on either side of it, then below: over all of them nobody has the longer way
+    hills: [
+      { id: '1', name: 'Plaza', pos: { x: 2.6, y: HT, z: 0 }, radius: 5 },
+      { id: '2', name: 'Bay B', pos: { x: -28, y: 0, z: 0 }, radius: 4.5 },
+      { id: '3', name: 'Bay E', pos: { x: 33, y: 0, z: 0 }, radius: 4.5 },
+      { id: '4', name: 'Pump Room', pos: { x: 3, y: HOLD, z: 0 }, radius: 4.5 },
+    ],
+    flags: [
+      { team: 0, name: 'Apron', pos: { x: -52, y: 0, z: 0 } },
+      { team: 1, name: 'Fore Deck', pos: { x: 62, y: 0, z: 0 } },
+    ],
     hotspots: m.hotspots,
     navCell: 0.5,
     routes: m.routes,

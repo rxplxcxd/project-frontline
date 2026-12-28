@@ -3,7 +3,7 @@
  */
 import type { RoundRule } from './rounds.js';
 
-export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'sd' | 'training';
+export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'koth' | 'ctf' | 'sd' | 'training';
 
 export interface ModeDef {
   id: ModeId;
@@ -86,6 +86,36 @@ export const MODES: Record<ModeId, ModeDef> = {
     xpMult: 1.2,
     perspective: 'any',
     icon: '⬢',
+  },
+  koth: {
+    id: 'koth',
+    name: 'King of the Hill',
+    short: 'KOTH',
+    desc: 'One place counts at a time. Stand in it alone and every second scores; after a minute the next one counts.',
+    teams: true,
+    scoreLimit: 150,
+    timeLimit: 600,
+    respawnDelay: 4,
+    maxPlayers: 12,
+    defaultBots: 9,
+    xpMult: 1.2,
+    perspective: 'any',
+    icon: '♛',
+  },
+  ctf: {
+    id: 'ctf',
+    name: 'Capture the Flag',
+    short: 'CTF',
+    desc: 'Take their flag and bring it to yours. It only counts while your own is at home.',
+    teams: true,
+    scoreLimit: 3,
+    timeLimit: 720,
+    respawnDelay: 5,
+    maxPlayers: 12,
+    defaultBots: 9,
+    xpMult: 1.25,
+    perspective: 'any',
+    icon: '⚑',
   },
   sd: {
     id: 'sd',

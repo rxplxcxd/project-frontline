@@ -6,6 +6,7 @@ import { targetPoints } from './combat.js';
 import { strainOf } from './body.js';
 import { BoxFlag } from './world.js';
 import { canTake, MED_IDS, nearestDrop, THROW_IDS, THROW_WINDUP, throwArc, THROWS, type ThrowId } from './gear.js';
+import { within } from './rounds.js';
 
 export type DifficultyId = 'recruit' | 'regular' | 'veteran' | 'elite' | 'specialist';
 
@@ -166,6 +167,8 @@ export class BotBrain {
   /** The other site is the one they came to: that is where one is needed for a while. */
   private alarm: { site: number; until: number } | null = null;
   private waits: { of: Vec3; at: Vec3 } | null = null;
+  /** King of the Hill: where one stands in it. */
+  private spot: { id: string; at: Vec3; until: number } | null = null;
   private guard: { of: Vec3; at: Vec3; look: Vec3; until: number } | null = null;
   private hurtAt = -10;
   private part: Part = 'push';
@@ -198,6 +201,7 @@ export class BotBrain {
     this.post = null;
     this.guard = this.waits = this.alarm = null;
     this.ways = [];
+    this.spot = null;
     this.part = 'push';
     this.partFor = null;
     this.yawVel = this.pitchVel = 0;
@@ -242,7 +246,7 @@ export class BotBrain {
     }
 
     // ---------------- what the round asks of one
-    const duty = m.rounds ? this.duty(m, p) : null;
+    const duty = m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : null;
 
     // ---------------- decide
     const tgt = this.target ? m.players.get(this.target) : undefined;
@@ -749,6 +753,67 @@ export class BotBrain {
     return d;
   }
 
+  /** King of the Hill: two of three stand in it, the others see to whoever comes; when it is about to move, some are off to the next one. */
+  private onHill(m: Match, p: PlayerState): Duty {
+    const h = m.hill!, left = h.state.until! - m.time, us = [...m.players.values()].filter((o) => o.team === p.team), mine = us.findIndex((o) => o.id === p.id);
+    const to = left < 9 && mine % 3 === 1 && h.state.owner !== 1 - p.team ? h.next : h.place, way = this.approach(m, p, to.pos);
+    if (mine % 3 === 2 && h.state.owner === p.team) {
+      const g = this.standGuard(m, p, to.pos, to.radius + 1.5, way);
+      return { goal: g.at, base: to.pos, leash: 22, firm: false, close: 1, look: g.look };
+    }
+    // a place of one's own in it, with something to hide behind if there is one
+    let s = this.spot;
+    if (!s || s.id !== to.id || m.time > s.until) {
+      let at = to.pos, best = -1;
+      if (m.navReady) for (let i = 0; i < 10; i++) {
+        const a = this.rnd() * Math.PI * 2, r = to.radius * Math.sqrt(this.rnd()) * 0.85, k = m.nav.nearest({ x: to.pos.x + Math.sin(a) * r, y: to.pos.y, z: to.pos.z + Math.cos(a) * r }, 2);
+        if (k < 0) continue;
+        const c = m.nav.pos(k);
+        if (!within(c, to.pos, to.radius * 0.9, 1.5)) continue;
+        let q = this.rnd() * 2;
+        for (const o of us) if (o.id !== p.id && o.alive && vdist(o.move.pos, c) < 2) q -= 2;
+        for (const b of way) if (!m.los({ x: c.x, y: c.y + 0.9, z: c.z }, { x: b.x, y: b.y + 1.5, z: b.z })) q += 0.6;
+        if (q > best) (best = q), (at = c);
+      }
+      s = this.spot = { id: to.id, at: { ...at }, until: m.time + 9 + this.rnd() * 12 };
+    }
+    const inIt = to === h.place && h.inside(p);
+    return { goal: s.at, base: s.at, leash: inIt ? 9 : 14, firm: false, close: 0.9, look: way[mine % Math.max(1, way.length)] };
+  }
+
+  /**
+   * Capture the Flag: two stay with their own flag, the others go for the other one; who has it runs home, the nearest
+   * go with them. When their own is gone they cut its way off, or follow whoever they have seen with it.
+   */
+  private atFlags(m: Match, p: PlayerState): Duty {
+    const f = m.flags!, now = m.time, us = [...m.players.values()].filter((o) => o.alive && o.team === p.team), mine = us.findIndex((o) => o.id === p.id);
+    const own = f.state[p.team]!, theirs = f.state[1 - p.team]!, home = f.stand(p.team).pos, there = f.stand(1 - p.team).pos;
+    const go = (goal: Vec3, close: number): Duty => ({ goal, base: goal, leash: 0, firm: true, close });
+    const hold = (of: Vec3, leash: number, least = 3.5): Duty => {
+      const g = this.standGuard(m, p, of, least, this.approach(m, p, of));
+      return { goal: g.at, base: of, leash, firm: false, close: 1, look: g.look };
+    };
+    const nearest = (to: Vec3, n: number): boolean => us.filter((o) => o.isBot && !f.carried(o.id)).sort((a, b) => vdist(a.move.pos, to) - vdist(b.move.pos, to)).slice(0, n).some((o) => o.id === p.id);
+    if (theirs.carrier === p.id) return own.home ? go(home, 0.4) : { ...hold(home, 0, 6), firm: true };
+    if (!own.home && own.at && nearest(own.at, 2)) return go(own.at, 0.3);
+    if (!theirs.home && theirs.at && nearest(theirs.at, 2)) return go(theirs.at, 0.3);
+    if (own.carrier) {
+      const seen = this.memory.get(own.carrier), sure = f.shown ? m.players.get(own.carrier)!.move.pos : seen && now - seen.t < 7 ? seen.pos : null;
+      if (sure) return { ...go(sure, 1), firm: false, leash: 12 };
+      if (mine % 2 === 0) return hold(there, 26, 5);
+    }
+    const mate = theirs.carrier ? m.players.get(theirs.carrier) : undefined;
+    if (mate && (nearest(mate.move.pos, 2) || mine % 5 > 1)) {
+      const k = mate.move.vel, at = { x: mate.move.pos.x - Math.sign(k.x) * 2.5, y: mate.move.pos.y, z: mate.move.pos.z - Math.sign(k.z) * 1.5 };
+      return { goal: at, base: at, leash: 16, firm: false, close: 3 };
+    }
+    // ahead they guard it with two, otherwise with one
+    if (mine % 5 < (m.teamScore[p.team]! > m.teamScore[1 - p.team]! ? 2 : 1)) return hold(home, 20, 5);
+    // one of them goes a way of their own for a while and comes when they are not looked for
+    if (mine % 5 === 4 && (now + mine * 7) % 40 < 14) return { goal: this.stage(m, p, there, 30), base: there, leash: 40, firm: false, close: 2 };
+    return go(there, 0.4);
+  }
+
   /** Where one waits on the way to `to` until all are there: so many metres of the way before it. */
   private stage(m: Match, p: PlayerState, to: Vec3, short: number): Vec3 {
     const w = this.waits;
@@ -769,7 +834,7 @@ export class BotBrain {
   private approach(m: Match, p: PlayerState, of: Vec3): Vec3[] {
     const known = this.ways.find((w) => vdist(w.of, of) < 0.5);
     if (known) return known.by;
-    const by: Vec3[] = [], side = 1 - m.rounds!.side(p), from = m.map.spawns.filter((x) => x.team === side);
+    const by: Vec3[] = [], side = 1 - (m.rounds?.side(p) ?? p.team), from = m.map.spawns.filter((x) => x.team === side);
     if (!m.navReady || !from.length) return by;
     const a = from[Math.floor(this.rnd() * from.length)]!, way = m.nav.findPath(m.nav.nearest(a.pos), m.nav.nearest(of)) ?? [];
     for (let i = way.length - 1, d = 0, next = 6; i > 0 && by.length < 5; i--) {

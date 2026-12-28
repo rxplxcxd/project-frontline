@@ -201,6 +201,13 @@ export interface CapturePoint {
   radius: number;
 }
 
+/** Where the flag of a side stands in Capture the Flag, and which way it looks. */
+export interface FlagStand {
+  team: 0 | 1;
+  name: string;
+  pos: Vec3;
+}
+
 /** A place the attackers of Search and Destroy want to blow up. */
 export interface SiegeSite {
   id: string;
@@ -326,6 +333,10 @@ export interface MapDef {
   capture: CapturePoint[];
   /** Attack and defence (Search and Destroy); maps without it do not offer the mode. */
   siege?: SiegeDef;
+  /** King of the Hill: the places that count, in their order. */
+  hills?: CapturePoint[];
+  /** Capture the Flag. */
+  flags?: FlagStand[];
   bounds: { min: Vec3; max: Vec3 };
   killY: number;
   waterY: number;
