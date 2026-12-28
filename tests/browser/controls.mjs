@@ -117,7 +117,8 @@ try {
   await frames(2);
   await g(() => { window.__frontline.game.input.locked = true; });
   const time = () => g(() => window.__frontline.game.session.time);
-  // rebound melee key
+  // rebound melee key; no blow while the weapon is still being drawn after the start
+  await waitT(() => window.__frontline.game.session.time > window.__frontline.game.me.equipEnd, null, 6000);
   await page.keyboard.press('KeyK');
   const meleeOk = await waitT(() => window.__frontline.game.me.meleeNext > window.__frontline.game.session.time, null, 1500);
   check('rebound key works in the match (K strikes)', meleeOk, '');

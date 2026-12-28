@@ -1,4 +1,4 @@
-# Test Report — 2026-12-26 (earlier runs from 2026-12-18 below)
+# Test Report — 2026-12-28 (earlier runs from 2026-12-18 below)
 
 Environment: Linux container, 4 vCPU, 15 GB RAM, **no GPU**; Node 22.23, npm 10.9;
 Chromium (Playwright 1.63) with SwiftShader software WebGL2. All results below come from
@@ -17,6 +17,38 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
+
+## Run of 2026-12-28 (0.19.0: the others, hits, bots, real shots, real glass)
+What went wrong on the way:
+- handling, parts `flick`, `pictures` and those beside them: 31 of 34 in the first run. The tests still measured the scope as it was before (a painted black
+  screen, a cross in the middle of the picture). They now find the cross where the glass shows it. Run again on the code of this version.
+- controls: 16 of 18 at first. The test held the d-pad for two seconds; with one picture a second and at most 50 ms of turning per picture the ring
+  had hardly moved. It now waits for pictures instead of seconds. Once more 17 of 18: the test struck
+  while the weapon was still being drawn after the start, when no blow is possible. It now waits for that. Run again.
+- pictures: broken off once after 20 checks, when the development server had to rebuild its store of modules. Alone, and in the second run, 29 of 29.
+
+**Found by these tests and corrected in the game**
+
+| Fault | Before | After |
+|---|---|---|
+| Online, firing at somebody who runs, with a little jitter in the line | most shots went astray | ✅ what is under the sights is hit, up to 200 ms |
+| Grenades | the thrown one left the line that was shown, flew differently at 120 pictures a second, and could be thrown twice | ✅ one throw, on the line, at any frame rate |
+| Online clock after a large jump | could stay wrong | ✅ finds its way back |
+
+**The whole acceptance test**
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 797 / 797, 25 / 25 |
+| handling (weapons, moves, glass, items, phone, controller, pictures) | ✅ 132 / 132 |
+| touch, controls, tracers, camera, online | ✅ 54 / 54, 18 / 18, 7 / 7, 19 / 19, 14 / 14 |
+| smoke, results, brand, loading, island | ✅ 28 / 28, 91 / 91, 12 / 12, 30 / 30, 20 / 20 |
+| pictures, weaponfx, audio, viewport | ✅ 29 / 29, 7 / 7, 17 / 17, 9 / 9 |
+| menu | ✅ 130 / 130 |
+| search for stalls (weapons, scopes, gear, an opponent) | ✅ no shader built and no long frame in 284 seconds of play |
+
+Not measured: a real iPhone, a real controller, frame rates on real graphics hardware. The recorded shots were checked as curves and levels;
+nobody has listened to them yet.
 
 ## Run of 2026-12-26 (0.18.0: one's own body, a steady picture on the phone)
 What went wrong on the way:
