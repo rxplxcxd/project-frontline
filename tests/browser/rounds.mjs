@@ -16,7 +16,7 @@ import { quietMouse, startPreview } from './preview.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3), out = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out');
-const ROUNDS = ['blackwater', 'dead_freight'].flatMap((map) => ['tdm', 'ffa', 'kc', 'dom', 'sd'].map((mode) => ({ map, mode }))).filter((r) => !arg('only') || arg('only').split(',').includes(`${r.map}/${r.mode}`));
+const ROUNDS = ['blackwater', 'dead_freight'].flatMap((map) => ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf', 'sd'].map((mode) => ({ map, mode }))).filter((r) => !arg('only') || arg('only').split(',').includes(`${r.map}/${r.mode}`));
 let bad = 0, n = 0;
 const check = (name, ok, detail = '') => { n++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  — ${detail}` : ''}`); };
 
@@ -113,7 +113,7 @@ try {
       check(`${name}: played to the end`, s.ended, `${r.time.toFixed(0)} s of at most ${r.timeLimit}, ${mode === 'ffa' ? `best ${r.best}` : r.scores.map((x) => Math.floor(x)).join(' : ')}, ${r.kills} kills, ${((Date.now() - from) / 1000).toFixed(0)} s here`);
       check(`${name}: nothing impossible on the way`, !r.odd.length, r.odd.slice(0, 3).join(' | '));
       check(`${name}: whoever dies comes back`, r.deaths > 0 && r.deaths - r.back <= 1, `${r.deaths} times down, ${r.back} times back`);
-      check(`${name}: whoever plays shoots and hits`, r.mine.shots > 20 && r.mine.hits > 0, JSON.stringify(r.mine));
+      check(`${name}: whoever plays shoots and does damage`, r.mine.shots > 20 && r.mine.damage > 0, JSON.stringify(r.mine));
       check(`${name}: every other player is on the move`, r.least > 60 && r.stood < 60, `least ${r.least.toFixed(0)} m, longest in one place ${r.stood.toFixed(0)} s`);
       check(`${name}: it was a fight`, r.kills >= r.players && r.died >= r.kills, `${r.kills} kills, ${r.died} deaths`);
       // the ending has its own clockwork: wind on until the results stand
