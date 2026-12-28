@@ -22,18 +22,6 @@
 }
 .hud .flash { opacity: 0; background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(255, 58, 40, .5)); }
 .hud .whiteout { opacity: 0; background: #f7f9fb; }
-.hud .scope {
-  position: absolute; inset: 0; opacity: 0; transition: opacity .08s;
-  background: radial-gradient(circle at center, transparent 0, transparent calc(var(--vmin, 1vmin) * 38), rgba(0, 0, 0, .3) calc(var(--vmin, 1vmin) * 41), rgba(0, 0, 0, .78) calc(var(--vmin, 1vmin) * 42.6), rgba(0, 0, 0, .97) calc(var(--vmin, 1vmin) * 43.4));
-}
-.hud .scope svg { position: absolute; left: 50%; top: 50%; width: calc(var(--vmin, 1vmin) * 87); height: calc(var(--vmin, 1vmin) * 87); margin: calc(var(--vmin, 1vmin) * -43.5); }
-.hud .scope path { fill: none; stroke: rgba(4, 5, 6, .94); stroke-width: 1.3px; vector-effect: non-scaling-stroke; }
-.hud .scope path.e { stroke: rgba(255, 255, 255, .26); stroke-width: 3.1px; }
-.hud .scope path.p { stroke-width: 1.9; vector-effect: none; }
-.hud .scope path.e.p { stroke-width: 2.6; }
-.hud .scope .d { fill: var(--reticle, #ff3b30); }
-.hud .scope .g { fill: var(--reticle, #ff3b30); opacity: .28; }
-
 /* ---------------------------------------------------------------- centre */
 .hud .mid { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .hud .xh { position: absolute; left: 0; top: 0; transition: opacity .1s; }
@@ -52,6 +40,8 @@
 .hud .breath .r { left: calc(var(--u) * 7); transform-origin: 0 50%; }
 .hud .breath.held i { opacity: 1; background: var(--h-accent); }
 .hud .breath.low i { background: var(--h-crit); }
+.hud .glass-by { position: absolute; right: calc(var(--vmin, 1vmin) * 31); top: calc(var(--vmin, 1vmin) * 30); display: flex; align-items: center; gap: calc(var(--u) * 6); font-size: calc(var(--u) * 13); text-shadow: var(--h-shadow); white-space: nowrap; opacity: 0; transition: opacity var(--t-mid); }
+.hud .glass-by.on { opacity: .92; }
 .hud .breath .tip { position: absolute; left: 0; top: calc(var(--u) * 9); transform: translateX(-50%); display: flex; align-items: center; gap: calc(var(--u) * 6); padding: 0 calc(var(--u) * 6); font-size: calc(var(--u) * 11.5); white-space: nowrap; text-shadow: var(--h-shadow); }
 
 .hud .hm { position: absolute; left: 0; top: 0; width: calc(var(--u) * 42); height: calc(var(--u) * 42); opacity: 0; overflow: visible; }

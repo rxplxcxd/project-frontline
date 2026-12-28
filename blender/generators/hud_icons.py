@@ -711,11 +711,11 @@ def held(thing, rot=(0, 0, 0), lean=0, file="items", without=()):
     return build
 
 
-def fitting(part, rot=(0, 0, 90), without=()):
+def fitting(part, rot=(0, 0, 90), without=(), file="kit"):
     """An attachment on its own; the muzzle end points to the right."""
 
     def build():
-        objs = unpacked("weapons/kit.glb")
+        objs = unpacked(f"weapons/{file}.glb")
         root = next(o for o in objs if o.name.split(".")[0] == f"a_{part}")
         keep = [root, *root.children_recursive]
         for o in objs:
@@ -884,6 +884,14 @@ RECIPES = {
     "x-reddot": recipe(fitting("reddot", rot=(0, 0, 128)), square=True, line=12, crease=0.1, step=0.05),
     "x-holo": recipe(fitting("holo", rot=(0, 0, 128)), square=True, line=12, crease=0.1, step=0.05),
     "x-ranger3x": recipe(fitting("ranger"), square=True, line=11, crease=0.0, step=0.04),
+    "x-closed": recipe(fitting("closed", rot=(0, 0, 128), without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
+    "x-skiff2x": recipe(fitting("skiff", without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
+    "x-bastion4x": recipe(fitting("bastion", without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
+    "x-tideline": recipe(fitting("tideline", without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
+    "x-meridian": recipe(fitting("meridian", without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
+    "x-pilot": recipe(fitting("pilot", without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
+    "x-longwatch": recipe(fitting("longwatch", without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
+    "x-horizon": recipe(fitting("horizon", without=("glass", "lens"), file="optics"), square=True, line=11, crease=0.0, step=0.04),
     "x-comp": recipe(fitting("comp", rot=(0, 0, 66)), square=True, line=12, crease=0.0, step=0.05),
     "x-flashhider": recipe(fitting("flash", rot=(0, 0, 66)), square=True, line=12, crease=0.0, step=0.05),
     "x-suppressor": recipe(fitting("suppressor", rot=(0, 0, 74)), square=True, line=11, crease=0.0, step=0.05),

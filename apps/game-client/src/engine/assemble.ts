@@ -55,10 +55,10 @@ export function assemble(tpl: Templates, id: string, loadout: Loadout | undefine
   const beam = part(def.class === 'PISTOL' && tpl.attachments.has(`${model('laser')}_low`) ? `${model('laser')}_low` : model('laser'), at.laser_mount);
   put(beam?.body ?? [], 'gun', at.laser_mount);
   // the sights: an optic, or the weapon's own. On a pistol both travel with the slide
-  const irons = IRONS[t.id], holder: Holder = irons?.slide ? 'bolt' : 'gun', name = opticPart(model('optic'), def.class), optic = part(name, at.optic_mount);
+  const irons = IRONS[t.id], holder: Holder = irons?.slide ? 'bolt' : 'gun', name = opticPart(model('optic'), def.class), seat = at.optic_mount ?? at.iron_rear, optic = part(name, seat);
   put(optic ? (cut ?? t).folded : (cut ?? t).irons, holder);
-  put(optic?.body ?? [], holder, at.optic_mount);
-  const foot = (optic ? at.optic_mount : at.iron_rear) ?? Vector3.Zero(), lens = optic ? optic.lens : t.lens;
+  put(optic?.body ?? [], holder, seat);
+  const foot = (optic ? seat : at.iron_rear) ?? Vector3.Zero(), lens = optic ? optic.lens : t.lens;
   // the muzzle: its own device, or another in its place
   const device = part(model('muzzle'), at.muzzle_mount), dev = loadout?.muzzle, mount = (at.muzzle_mount ?? at.muzzle ?? Vector3.Zero()).add(by);
   put(device ? device.body : t.tip, 'gun', device ? mount : cut ? by : undefined);

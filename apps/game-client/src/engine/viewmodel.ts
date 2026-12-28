@@ -31,6 +31,7 @@ import { LimbView, type Grasp, SHOULDERS } from './limbs';
 import { SightGlass } from './optics';
 import { Inspection } from './inspect';
 import { Postures } from './postures';
+import { ScopeView } from './scopeView';
 import { eyeDistance, SIGHTS, type Sight } from './sightLine';
 import { paintWith, type Paint } from './paint';
 import type { Stop } from './paths';
@@ -139,6 +140,10 @@ export class Viewmodel {
   private sight = new Vector3(0, 0, 0);
   private look: Sight = SIGHTS.flip_rear!;
   readonly glass: SightGlass;
+  /** The picture in a magnifying glass. */
+  readonly scope: ScopeView;
+  /** How many times closer it brings what is behind it, now. */
+  by = 1;
   private gripR = new Vector3();
   /** Both arms, once it is known whose; how these hands hold every weapon, and what the left one holds on to. */
   private arms: { R: Arm; L: Arm } | null = null;
@@ -188,7 +193,7 @@ export class Viewmodel {
   private readonly swap = new SwapView();
   /** The weapon comes back from the player's side, not from the back: it is not drawn anew. */
 
-  constructor(private scene: Scene, private camera: Camera, private tpl: Templates) {
+  constructor(private scene: Scene, private camera: Camera, private tpl: Templates, samples = 1) {
     this.root = new TransformNode('vm', scene);
     this.root.parent = camera;
     this.gun = new TransformNode('vm_gun', scene);
@@ -214,7 +219,8 @@ export class Viewmodel {
     // pristine copies of everything that comes into the hands, made before third-person rigs register
     // instanced buffers on the templates. They wear what the real ones will wear and stand in the same
     // light, so that nothing has to be built when a weapon is drawn for the first time.
-    this.glass = new SightGlass(scene);
+    this.scope = new ScopeView(scene, camera, ScopeView.side(scene.getEngine().getRenderHeight()), samples);
+    this.glass = new SightGlass(scene, this.scope);
     const guns = [...tpl.weapons.values(), ...tpl.attachments.values()].flatMap(partsOf), items = [...tpl.items.values()].flatMap((t) => [...t.parts.values()].flat());
     for (const p of [...guns, ...items]) {
       if (this.pristine.has(p.mesh.name)) continue;
@@ -483,7 +489,7 @@ export class Viewmodel {
     if (this.glass.on === this.boltNode) this.toEye.addInPlace(this.boltNode.position);
     this.toEye.rotateByQuaternionToRef(q, this.toEye).addInPlace(this.gun.position);
     Vector3.Forward().rotateByQuaternionToRef(q, this.bore);
-    this.glass.update(aim, this.bore, this.toEye, sky, this.scene.imageProcessingConfiguration.exposure);
+    this.glass.update(aim, this.bore, this.toEye, sky, this.scene.imageProcessingConfiguration.exposure, this.by);
   }
   private toEye = new Vector3();
   private bore = new Vector3();
@@ -491,6 +497,7 @@ export class Viewmodel {
   setHidden(h: boolean): void {
     this.hidden = h;
     this.root.setEnabled(!h);
+    if (h) this.scope.hide();
   }
 
   /** A shot; `left`: how many rounds are left behind it. */

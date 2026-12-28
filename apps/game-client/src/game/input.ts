@@ -33,6 +33,10 @@ export interface Buttons {
   swap: boolean;
   slot: number; // -1 none
   melee: boolean;
+  /** Turn the glass before the eye to its next step (round and round), or one up or down. */
+  zoom: 'next' | 'more' | 'less' | null;
+  /** Turn it smoothly: how many doublings, down with a minus. */
+  turn: number;
   inspect: boolean;
   /** Scoreboard held (keyboard Tab, gamepad Back): shown while held. */
   scoreboard: boolean;
@@ -178,7 +182,10 @@ export class Input {
       this.lookY += e.movementY * k * st.sensY * (st.invertY ? -1 : 1);
     });
     window.addEventListener('wheel', (e) => {
-      if (this.enabled && this.locked && e.deltaY !== 0) this.pressed.add(e.deltaY < 0 ? 'WheelUp' : 'WheelDown');
+      if (!this.enabled || !this.locked || e.deltaY === 0) return;
+      // a notch of a wheel is 100 or 120, a touchpad sends many small ones
+      if (this.scope) this.notches += Math.max(-1, Math.min(1, -e.deltaY / 100));
+      else this.pressed.add(e.deltaY < 0 ? 'WheelUp' : 'WheelDown');
     }, { passive: true });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('pointerlockchange', () => {
@@ -315,6 +322,18 @@ export class Input {
     this.stickId = null;
     if (root) this.buildTouch(root);
     if (this.touchUi) (this.touchUi as HTMLElement).style.display = display;
+  }
+
+  /** What the glass before the eye magnifies right now, where it can be turned ('' where not). While it can, the wheel and the D-pad turn it. */
+  private scope = '';
+  setScope(text: string): void {
+    if (text === this.scope) return;
+    this.scope = text;
+    const el = this.btnEls.get('zoom');
+    if (!el) return;
+    el.classList.toggle('hidden', !text);
+    const tl = el.querySelector('.tl');
+    if (tl && text) tl.textContent = text;
   }
 
   /** Shows the context buttons the game currently offers (interaction, camera switch, cancel a throw). */
@@ -495,6 +514,7 @@ export class Input {
       if (def.context === 'interact') el.classList.toggle('hidden', !this.context.interact);
       if (def.context === 'tpp') el.classList.toggle('hidden', !this.context.tpp);
       if (def.context === 'throw') el.classList.toggle('hidden', !this.context.throwing);
+      if (def.context === 'scope') el.classList.toggle('hidden', !this.scope);
     }
     // menu buttons live in the top-right corner, clear of the score bar and the thumbs
     const corner = (id: string, ico: string, aria: string, right: number) => {
@@ -551,8 +571,10 @@ export class Input {
         // fire and grenade buttons double as a look pad: drag to aim while holding them
         if (lookK > 0) this.lookTouches.set(t.identifier, { x: t.clientX, y: t.clientY, k: lookK });
       }
+      if (first && id === 'zoom') this.zoomTouch = { id: e.changedTouches[0]!.identifier, y: e.changedTouches[0]!.clientY, moved: false };
       if (first) {
-        this.pressed.add('T_' + id);
+        // the zoom button waits: a tap goes on to the next step, drawing it up or down turns the glass
+        if (id !== 'zoom') this.pressed.add('T_' + id);
         this.pressAt.set(id, performance.now());
         if (mode === 'toggle') {
           if (this.fireLatch.has(id)) this.fireLatch.delete(id);
@@ -573,6 +595,10 @@ export class Input {
       for (const t of Array.from(e.changedTouches)) {
         p?.touches.delete(t.identifier);
         this.lookTouches.delete(t.identifier);
+        if (this.zoomTouch?.id === t.identifier) {
+          if (!this.zoomTouch.moved && e.type === 'touchend') this.pressed.add('T_zoom');
+          this.zoomTouch = null;
+        }
       }
       if (p && p.touches.size === 0) {
         this.presses.delete(id);
@@ -628,6 +654,12 @@ export class Input {
       const st = this.settings;
       for (const t of Array.from(e.changedTouches)) {
         if (t.identifier === this.stickId) this.updateStick(t.clientX, t.clientY);
+        const z = this.zoomTouch;
+        if (z?.id === t.identifier && (z.moved || Math.abs(t.clientY - z.y) > 9)) {
+          if (z.moved) this.dragged += (z.y - t.clientY) / 80;
+          z.moved = true;
+          z.y = t.clientY;
+        }
         const lt = this.lookTouches.get(t.identifier);
         if (lt) {
           const k = 0.0045 * st.sens * st.touchSens * lt.k;
@@ -757,6 +789,8 @@ export class Input {
       swap: edge(m.swap),
       slot: edge(m.slot1) ? 0 : edge(m.slot2) ? 1 : -1,
       melee: btn(m.melee),
+      zoom: edge(m.zoom) ? 'next' : null,
+      turn: 0,
       inspect: edge(m.inspect),
       scoreboard: btn(m.scoreboard),
       scoreboardTap: false,
@@ -778,6 +812,12 @@ export class Input {
     this.gpPrev = gp.buttons.map((x, i) => (isTrigger(i) ? x.value > 0.3 : x.pressed));
     return b;
   }
+
+  private notches = 0;
+  /** How far a finger has drawn the zoom button since the last picture (doublings). */
+  private dragged = 0;
+  private zoomTouch: { id: number; y: number; moved: boolean } | null = null;
+  private padTurn: { way: number; at: number; last: number; turned: boolean } | null = null;
 
   /** Reads and clears per-frame state. */
   poll(): Buttons {
@@ -812,6 +852,8 @@ export class Input {
       swap: tap('swap'),
       slot: tap('slot1') ? 0 : tap('slot2') ? 1 : -1,
       melee: held('melee'),
+      zoom: tap('zoom') ? 'next' : null,
+      turn: 0,
       inspect: tap('inspect'),
       scoreboard: held('scoreboard'),
       scoreboardTap: false,
@@ -861,6 +903,9 @@ export class Input {
       if (T.has('T_slot1')) b.slot = 0;
       if (T.has('T_slot2')) b.slot = 1;
       b.melee ||= down('melee');
+      if (T.has('T_zoom')) b.zoom = 'next';
+      b.turn += this.dragged;
+      this.dragged = 0;
       b.inspect ||= T.has('T_inspect');
       b.interact ||= T.has('T_interact');
       b.perspective ||= T.has('T_perspective');
@@ -884,8 +929,32 @@ export class Input {
         if (g[k]) b[k] = true;
       }
       if (g.slot >= 0) b.slot = g.slot;
+      b.zoom ??= g.zoom;
       if (this.profile === 'gamepad') b.device = 'gamepad';
     }
+    if (this.scope) {
+      b.turn += this.notches * 0.3;
+      if (g) {
+        // D-pad: a tap for the next step, held it turns
+        const pads = (navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
+        const held = (i: number) => !!pads?.buttons[i]?.pressed, way = Number(held(15)) - Number(held(14)), now = performance.now();
+        if (way && !this.padTurn) this.padTurn = { way, at: now, last: now, turned: false };
+        const p = this.padTurn;
+        if (p) {
+          if (!way) {
+            // whatever has not turned it yet was a tap, however long the picture took
+            if (!p.turned) b.zoom = p.way > 0 ? 'more' : 'less';
+            this.padTurn = null;
+          } else if (now - p.at >= 250) {
+            b.turn += (way * Math.min(50, now - p.last)) / 450;
+            p.turned = true;
+          }
+          p.last = now;
+        }
+        b.nextNade = b.nextMed = false;
+      }
+    } else this.padTurn = null;
+    this.notches = 0;
     this.pressed.clear();
     return b;
   }

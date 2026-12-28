@@ -112,7 +112,7 @@ const helpers = () => {
     if (vm.glass.fitted && vm.glass.on === vm.boltNode) sight.addInPlace(vm.boltNode.position);
     return {
       eye: v3(cam.globalPosition), cam: v3(cam.globalPosition), ahead: dir(c, 0, 0, 1), right: dir(c, 1, 0, 0), up: dir(c, 0, 1, 0), yaw: G.yaw, pitch: G.pitch, bore: dir(g, 0, 0, 1), mark: mark && [mark.x, mark.y], sight: at(g, sight), muzzle: at(g, vm.muzzle),
-      ads: own.ads, loading: vm.loading, slip: own.time >= me.weapons[me.current].slipFrom && own.time < me.weapons[me.current].slipTo, body: [me.body.effort, me.body.stress, me.body.cold], breaths: vm.motion.breaths, busy: me.weapons[me.current].reloading, vis: G.visAds, hidden: vm.hidden, scoped: G.scoped, roll: cam.rotation.z, time: own.time, tpp, pos: v3(S.renderPos(S.localId, { x: 0, y: 0, z: 0 })), eyes: own.eye, stance: me.move.stance, ground: me.move.onGround, fov: cam.fov, sprint: me.move.sprinting, eyeH: own.eye, stance: me.move.stance, on: G.grasps.out ? Math.max(G.grasps.out.L.on, G.grasps.out.R.on) : 0, over: me.move.mantle ? 'over' : me.move.ladder ? 'ladder' : me.move.zip ? 'zip' : '', gun: me.weapons[me.current].id, drawn: vm.meshes[0]?.uniqueId ?? 0, ready: me.equipEnd,
+      ads: own.ads, loading: vm.loading, slip: own.time >= me.weapons[me.current].slipFrom && own.time < me.weapons[me.current].slipTo, body: [me.body.effort, me.body.stress, me.body.cold], breaths: vm.motion.breaths, busy: me.weapons[me.current].reloading, vis: G.visAds, hidden: vm.hidden, scoped: vm.scope.running, by: vm.by, glass: vm.scope.running ? (vm.scope.follow(), Array.from(vm.scope.cam.getTransformationMatrix().m)) : null, roll: cam.rotation.z, time: own.time, tpp, pos: v3(S.renderPos(S.localId, { x: 0, y: 0, z: 0 })), eyes: own.eye, stance: me.move.stance, ground: me.move.onGround, fov: cam.fov, sprint: me.move.sprinting, eyeH: own.eye, stance: me.move.stance, on: G.grasps.out ? Math.max(G.grasps.out.L.on, G.grasps.out.R.on) : 0, over: me.move.mantle ? 'over' : me.move.ladder ? 'ladder' : me.move.zip ? 'zip' : '', gun: me.weapons[me.current].id, drawn: vm.meshes[0]?.uniqueId ?? 0, ready: me.equipEnd,
     };
   };
   H.tick = (ms) => {
@@ -185,6 +185,7 @@ const helpers = () => {
     G.perspective = tpp ? 'tpp' : 'fpp';
     G.yaw = yaw;
     G.pitch = pitch;
+    G.turned.clear();
     G.applyLocalWeapon(me);
     if (gun && !!(parts.optic || me.weapons[me.current].def.scope) !== vm.glass.fitted) throw new Error(`${gun}: the sight asked for is not on the weapon`);
     // nobody brings anything along from the scene before; `body` is how one starts, `keep` that it stays so
@@ -271,8 +272,8 @@ const turned = (v, yaw, dyaw, dpitch) => {
   const cp = Math.cos(dpitch), sp = Math.sin(dpitch), d = dot(r, w), x = cross(r, w);
   return [0, 1, 2].map((i) => w[i] * cp + x[i] * sp + r[i] * d * (1 - cp));
 };
-/** Where a picture says a shot will go: aimed under the lit mark or along the iron sights, else through the middle (crosshair, telescope). Null on the way between the two, and while loading. */
-const says = (p) => (p.loading > 0.0005 ? null : p.tpp || p.scoped || p.ads <= 0.0005 ? p.ahead : p.ads < 0.9995 ? null : p.mark ? unit(p.ahead.map((v, i) => v + p.right[i] * p.mark[0] + p.up[i] * p.mark[1])) : p.bore);
+/** Where a picture says a shot will go: aimed under the lit mark or along the iron sights, else through the middle (crosshair). Null on the way between the two, and while loading. */
+const says = (p) => (p.loading > 0.0005 ? null : p.tpp || p.ads <= 0.0005 ? p.ahead : p.ads < 0.9995 ? null : p.mark ? unit(p.ahead.map((v, i) => v + p.right[i] * p.mark[0] + p.up[i] * p.mark[1])) : p.bore);
 
 /**
  * Holds every shot against the pictures around it.
@@ -288,8 +289,10 @@ const judge = ({ pictures, shots }) => shots.map((s) => {
   const moved = turned(sa, a.yaw, s.yaw - a.yaw, s.pitch - a.pitch), way = sub(s.at, s.from), hit = sub(s.to, s.from);
   // from over the shoulder the line of the crosshair starts at the camera
   const from = b.tpp ? b.cam : b.eye, to = unit(sub(s.at, from)), short = len(way) - len(hit) > 0.02;
-  return { ...s, aim: angle(to, moved), line: angle(way, hit), miss: short ? 0 : angle(unit(sub(s.to, from)), moved), short, dist: len(sub(s.to, from)), aimed: a.ads > 0.9, tpp: b.tpp, scoped: b.scoped };
+  return { ...s, aim: angle(to, moved), line: angle(way, hit), by: a.by, seen: a.glass && Math.hypot(...through(a.glass, s.to)), miss: short ? 0 : angle(unit(sub(s.to, from)), moved), short, dist: len(sub(s.to, from)), aimed: a.ads > 0.9, tpp: b.tpp, scoped: b.scoped };
 }).filter(Boolean);
+/** Where a point lies in the picture of a magnifying glass (0: under the mark, 1: at its edge). */
+const through = (m, [x, y, z]) => { const w = x * m[3] + y * m[7] + z * m[11] + m[15]; return [(x * m[0] + y * m[4] + z * m[8] + m[12]) / w, (x * m[1] + y * m[5] + z * m[9] + m[13]) / w]; };
 /** On the mark: within a thirtieth of a degree, or within a centimetre where something is right in front of the player. */
 const sits = (x) => { const off = Math.max(x.aim, x.miss); return x.line < 0.01 && (off < 0.03 || off * DEG * x.dist < 0.01); };
 /** Aimed through its own sights: how far the eye is off the line of the weapon (mm). */
@@ -423,7 +426,7 @@ const body = async ({ open }) => {
     const lines = [];
     for (const [fps, pace] of Object.entries(list)) {
       const r = await play({ ...o, pace }), all = judge(r), shots = all.filter((x) => !x.between);
-      lines.push({ fps, r, all, shots, n: shots.length, aim: max(shots, (x) => Math.max(x.aim, x.miss)), line: max(shots, (x) => x.line), short: shots.filter((x) => x.short).length, eye: max(r.pictures.filter((p) => p.ads > 0.9995 && !p.busy && !p.scoped && !p.tpp), offLine) });
+      lines.push({ fps, r, all, shots, n: shots.length, aim: max(shots, (x) => Math.max(x.aim, x.miss)), line: max(shots, (x) => x.line), short: shots.filter((x) => x.short).length, eye: max(r.pictures.filter((p) => p.ads > 0.9995 && !p.busy && !p.tpp), offLine) });
     }
     return lines;
   };
@@ -542,12 +545,26 @@ const body = async ({ open }) => {
   }
 
   // ---------------------------------------------------------------- the picture in the telescope: it breathes, and holding the breath steadies it
+  // ---------------------------------------------------------------- a glass that is turned: what it magnifies, and the hit under its mark at every step
+  if (want('zoom')) for (const [gun, optic, steps] of [['lr50', undefined, [4, 8, 12]], ['lr50', 'horizon', [6, 12, 18]], ['sr3', 'pilot', [1, 4, 8]], ['kv7', 'bastion4x', [4]], ['vx9', 'skiff2x', [2]]]) {
+    const acts = [[0.1, 'Mouse2', true]], at = [];
+    for (let i = 0; i <= steps.length; i++) {
+      const t = 1 + i * 2.4;
+      at.push([t + 0.8, steps[i % steps.length]]);
+      acts.push([t + 0.8, 'Mouse0', true], [t + 0.84, 'Mouse0', false], [t + 1.9, 'KeyB', true], [t + 1.95, 'KeyB', false]);
+    }
+    const lines = await paces({ start: { ...P.run, gun, parts: optic ? { optic } : {} }, acts, secs: 1 + 2.4 * at.length }), name = optic ?? gun;
+    check(`${name}: the glass turns through its steps and back to the first`, lines.every((l) => at.every(([t, by]) => { const p = l.r.pictures[l.r.times.findIndex((x) => x > t - 0.05)]; return Math.abs(p.by / by - 1) < 0.01; })), each(lines, (l) => at.map(([t]) => pc(l.r.pictures[l.r.times.findIndex((x) => x > t - 0.05)]?.by ?? 0, 2)).join(", ")));
+    check(`${name}: seen through the glass, every hit lies under the mark`, lines.every((l) => l.shots.length >= at.length && l.shots.every((x) => x.seen !== null && x.seen < 0.012)), each(lines, (l) => `${l.shots.length} shots, off by ≤ ${pc(max(l.shots, (x) => x.seen ?? 9) * 100, 2)} % of the glass`));
+    hits(`${name} at every step`, lines, at.length);
+  }
+
   if (want('breath')) {
     const lines = [];
     for (const [fps, pace] of Object.entries(PACES)) {
-      const r = await play({ start: { ...P.run, gun: 'lr50' }, secs: 15, pace, acts: [[0.2, 'Mouse2', true], [6, 'ShiftLeft', true], [14.8, 'ShiftLeft', false]] }), o = r.pictures.map(own);
-      const wide = (a, b) => { const q = o.filter((_, i) => r.times[i] > a && r.times[i] < b), span = (i) => Math.max(...q.map((x) => x[i])) - Math.min(...q.map((x) => x[i])); return Math.hypot(span(8), span(9)); };
-      lines.push({ fps, scoped: r.pictures.at(-1).scoped, free: wide(1.5, 6), held: wide(6.8, 10), out: wide(10.8, 14.8), still: max(o.filter((_, i) => r.times[i] > 1.5), (x) => Math.hypot(x[8], x[9])) });
+      const r = await play({ start: { ...P.run, gun: 'lr50' }, secs: 15, pace, acts: [[0.2, 'Mouse2', true], [6, 'ShiftLeft', true], [14.8, 'ShiftLeft', false]] }), o = r.pictures.map((p) => { const v = says(p) ?? p.ahead; return [(-Math.asin(v[1]) - p.pitch) / DEG, wrap(Math.atan2(v[0], v[2]) - p.yaw) / DEG]; });
+      const wide = (a, b) => { const q = o.filter((_, i) => r.times[i] > a && r.times[i] < b), span = (i) => Math.max(...q.map((x) => x[i])) - Math.min(...q.map((x) => x[i])); return Math.hypot(span(0), span(1)); };
+      lines.push({ fps, scoped: r.pictures.at(-1).scoped, free: wide(1.5, 6), held: wide(6.8, 10), out: wide(10.8, 14.8), still: max(o.filter((_, i) => r.times[i] > 1.5), (x) => Math.hypot(...x)) });
     }
     if (TABLE) for (const l of lines) console.log(`   ${JSON.stringify(l)}`);
     check('telescope: the picture breathes, a held breath steadies it, and the air runs out', lines.every((l) => l.scoped && l.free > 0.05 && l.free < 0.6 && l.held < l.free * 0.45 && l.out > l.held * 1.5), each(lines, (l) => `free ${pc(l.free, 2)}°, held ${pc(l.held, 2)}°, out of air ${pc(l.out, 2)}°`));
@@ -960,8 +977,8 @@ const pictures = async ({ open }) => {
       const hit = await page.evaluate(() => { const a = window.__H.look().eye, r = window.__H.go(1.6), s = r.shots[0], b = r.pictures[s.k].eye; window.__H.end(); return window.__eye(s.to.map((v, i) => v - b[i] + a[i])); });
       if (touch) await hand.clear();
       // the lit dot: the small patch of red light around the middle (rings and hairs are larger)
-      const lit = parts.optic && how !== 'shoulder', dot = lit ? await spot(png, 60) : null, seen = lit ? dot : [size[0] / 2, size[1] / 2], off = seen ? Math.hypot(hit.x - seen[0], hit.y - seen[1]) : 999;
-      const kind = lit ? 'the lit mark' : how || gun === 'lr50' ? 'the middle' : null, away = seen ? Math.hypot(seen[0] - size[0] / 2, seen[1] - size[1] / 2) : 0;
+      const lit = (parts.optic || gun === 'lr50') && how !== 'shoulder' && how !== 'hip', dot = lit ? await spot(png, 60) : null, seen = lit ? dot : [size[0] / 2, size[1] / 2], off = seen ? Math.hypot(hit.x - seen[0], hit.y - seen[1]) : 999;
+      const kind = lit ? 'the lit mark' : how ? 'the middle' : null, away = seen ? Math.hypot(seen[0] - size[0] / 2, seen[1] - size[1] / 2) : 0;
       if (kind) marks.push({ name, kind, off, away, moving, deg: off * hit.deg });
       // for the eye: where it hit, drawn over the picture
       const c = 150, x0 = Math.max(0, Math.round(hit.x - c)), y0 = Math.max(0, Math.round(hit.y - c));

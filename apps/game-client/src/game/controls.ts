@@ -236,7 +236,7 @@ export class StanceController {
 export type Action =
   | 'fwd' | 'back' | 'left' | 'right'
   | 'jump' | 'crouch' | 'prone' | 'sprint'
-  | 'fire' | 'ads' | 'reload' | 'swap' | 'slot1' | 'slot2' | 'melee'
+  | 'fire' | 'ads' | 'reload' | 'swap' | 'slot1' | 'slot2' | 'melee' | 'zoom'
   | 'throw' | 'nextNade' | 'heal' | 'nextMed' | 'plate'
   | 'interact' | 'inspect' | 'perspective' | 'map' | 'scoreboard' | 'pause';
 
@@ -256,6 +256,7 @@ export const ACTIONS: { id: Action; label: string; group: 'Movement' | 'Combat' 
   { id: 'slot1', label: 'Primary weapon', group: 'Combat' },
   { id: 'slot2', label: 'Secondary weapon', group: 'Combat' },
   { id: 'melee', label: 'Melee', group: 'Combat' },
+  { id: 'zoom', label: 'Scope magnification', group: 'Combat' },
   { id: 'inspect', label: 'Inspect weapon', group: 'Combat' },
   { id: 'throw', label: 'Throw grenade (hold to aim)', group: 'Gear' },
   { id: 'nextNade', label: 'Next grenade type', group: 'Gear' },
@@ -288,6 +289,7 @@ export const KBM_BINDS: Binds = {
   slot1: ['Digit1'],
   slot2: ['Digit2'],
   melee: ['KeyE'],
+  zoom: ['KeyB'],
   inspect: ['KeyI'],
   throw: ['KeyG'],
   nextNade: ['Digit3'],
@@ -312,6 +314,7 @@ export const TOUCHPAD_BINDS: Binds = {
   ads: ['Mouse2', 'KeyX'],
   melee: ['KeyG'],
   throw: ['KeyB'],
+  zoom: ['KeyN'],
 };
 
 export const DEFAULT_BINDS: Record<'kbm' | 'touchpad', Binds> = { kbm: KBM_BINDS, touchpad: TOUCHPAD_BINDS };
@@ -362,7 +365,7 @@ export function keyLabel(code: string): string {
  * Standard-mapping gamepad buttons per action (-1 = none). Sticks: left moves, right looks.
  * `PAD_HOLD + n` means holding button n (0.35 s); a button with a tap and a hold action fires the
  * tap when it is let go early. `interact` has no button of its own: reload does it while the game
- * offers an interaction.
+ * offers an interaction. Behind a scope that can be turned, D-pad left and right turn it (input.ts).
  */
 export type PadBinds = Record<Action, number>;
 export const PAD_HOLD = 100;
@@ -374,7 +377,7 @@ export const PAD_BINDS: PadBinds = {
   scoreboard: 8, pause: 9, sprint: 10, melee: 11,
   plate: 12, prone: 13, nextNade: 14, nextMed: 15,
   map: PAD_HOLD + 12, inspect: PAD_HOLD + 14, perspective: PAD_HOLD + 15,
-  interact: -1, slot1: -1, slot2: -1,
+  interact: -1, slot1: -1, slot2: -1, zoom: -1,
 };
 export const PAD_BUTTON_LABEL = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'];
 export function padLabel(i: number): string {

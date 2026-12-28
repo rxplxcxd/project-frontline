@@ -12,7 +12,6 @@ import { KillFeed, killIcon, Rewards, type KillInfo } from './hud/feed';
 import { HitFeedback, type HitKind } from './hud/hits';
 import type { MapImage } from '../engine/islandMap';
 import { Minimap, type HudColors, type MinimapBlip } from './hud/minimap';
-import { scopeView } from './hud/scope';
 import { actionGlyph, promptKey, type PromptSource } from './hud/prompts';
 import { TopBar, type PointState } from './hud/topbar';
 import { Vitals } from './hud/vitals';
@@ -59,7 +58,8 @@ export interface HudFrame {
   fov: number;
   ads: number;
   sprinting: boolean;
-  scoped: boolean;
+  /** What the glass before the eye magnifies ("4x"), where it can be turned. */
+  glass: string;
   /** Behind a magnifying sight: how much air is left (0..1), whether the breath is held, and whether to say how to. */
   breath: { air: number; held: boolean; tip: '' | 'hold' | 'release' } | null;
   modeShort: string;
@@ -116,7 +116,9 @@ export class Hud {
   private calloutEl = h('div', { class: 'callout' });
   private tagsEl = h('div', { class: 'tags' });
   private tagEls = new Map<string, { el: HTMLElement; html: string }>();
-  private scope: HTMLElement;
+  /** What a glass that can be turned magnifies, and the key for it. */
+  private readonly glassEl = h('div', { class: 'glass-by' });
+  private glassSaid = '';
   private readonly air = [h('i', { class: 'l' }), h('i', { class: 'r' })];
   private readonly airTip = h('span', { class: 'tip' });
   private readonly airEl = h('div', { class: 'breath' }, ...this.air, this.airTip);
@@ -153,7 +155,6 @@ export class Hud {
   constructor(root: HTMLElement) {
     this.xhParts = ['t', 'b', 'l', 'r', 'd'].map((c) => h('i', { class: c }));
     this.xh = h('div', { class: 'xh' }, ...this.xhParts);
-    this.scope = scopeView();
     const ns = 'http://www.w3.org/2000/svg';
     this.ring = document.createElementNS(ns, 'svg');
     this.ring.setAttribute('viewBox', '0 0 46 46');
@@ -175,8 +176,8 @@ export class Hud {
     this.dock.main.el.appendChild(this.dock.nick);
     this.useEl = h('div', { class: 'usebar' }, this.usePic, h('div', { class: 'u-c' }, h('div', { class: 'u-h' }, this.useName, this.useLeft), h('div', { class: 'u-b' }, this.useBar)));
     this.el = h('div', { class: 'hud' },
-      this.scope, this.hits.vignette, this.hits.flashEl, this.whiteout, this.tagsEl,
-      h('div', { class: 'mid' }, this.hits.arcs, this.threatHost, this.xh, this.airEl, this.hits.marker, this.ring, this.rewards.pops, this.rewards.picks),
+      this.hits.vignette, this.hits.flashEl, this.whiteout, this.tagsEl,
+      h('div', { class: 'mid' }, this.hits.arcs, this.threatHost, this.xh, this.airEl, this.glassEl, this.hits.marker, this.ring, this.rewards.pops, this.rewards.picks),
       h('div', { class: 'tl' }, this.minimap.el, this.zoneEl),
       this.top.el, this.dockEl, h('div', { class: 'bl' }, this.vitals.el), this.feed.el,
       this.rewards.kill, this.rewards.medals, this.calloutEl, this.hint, this.useEl, this.prompt,
@@ -313,7 +314,13 @@ export class Hud {
       l.style.left = `${-gap - 9}px`;
       r.style.left = `${gap}px`;
     }
-    this.scope.style.opacity = f.scoped ? '1' : '0';
+    // on a phone the button that turns it says so itself
+    const glass = alive && f.prompts.device !== 'touch' ? f.glass : '';
+    if (glass !== this.glassSaid) {
+      this.glassEl.classList.toggle('on', !!glass);
+      if (glass) this.glassEl.replaceChildren(h('b', {}, glass), ...(f.prompts.device === 'touch' ? [] : [h('span', {}, ...one(actionGlyph('zoom', f.prompts)))]));
+      this.glassSaid = glass;
+    }
     this.updateBreath(alive ? f.breath : null, f.prompts);
     this.hits.update(dt, f.yaw, f.lowHp);
     this.rewards.update(dt);

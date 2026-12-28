@@ -8,6 +8,7 @@ puts the eye behind them; tests/unit/sights.test.ts looks through every one of t
 
 Run: SIZE=2048 /home/user/.venv-blender/bin/python blender/generators/kit.py, then
 node tools/pack-glb.mjs --weapon apps/game-client/public/assets/weapons/kit.glb
+With SET=optics the same for the second file, optics.glb: the magnifying sights and the closed reflex.
 (OUT=<dir> writes elsewhere, PREVIEW=<dir> also renders pictures, SIZE=512 SAMPLES=4 bakes a quick draft)
 
 Every part is a node `a_<name>` with its foot at the origin (the top of a rail, or the rear end of a muzzle
@@ -32,6 +33,8 @@ from smart import cut, plate, rev  # noqa: E402
 OUT = os.environ.get("OUT") or os.path.join(os.path.dirname(__file__), "..", "..", "apps", "game-client", "public", "assets", "weapons")
 TMP = tempfile.mkdtemp(prefix="kit_")
 SIZE = int(os.environ.get("SIZE", "1024"))
+# the parts come in two files with a picture each: `kit`, and with SET=optics the magnifying sights and the closed reflex
+SET = os.environ.get("SET", "kit")
 RAD = math.radians
 STEP = 0.6  # the parts stand this far apart while they are baked
 
@@ -47,13 +50,13 @@ F = {}
 
 def finishes(where):
     """Finishes of the family: hard-coated aluminium, blackened steel, moulded plastic, rubber, bare screws."""
-    S = smart.Set("kit", SIZE)
+    S = smart.Set(SET, SIZE)
 
     def label(name, text, part, at, size, side="+x", beyond=0.0, colour="#b9bcbd"):
         return dict(image=smart.stencil(os.path.join(TMP, name + ".png"), text, size=(512, max(48, int(512 * size[1] / size[0])))), at=at, size=size, side=side, beyond=beyond,
                     flip=1 if side == "+x" else -1, colour=colour, origin=(where[part] * STEP, 0, 0))
 
-    marks = [
+    marks = [] if SET != "kit" else [
         label("holo", "HALO", "holo", (0.0165, 0.0165), (0.020, 0.0058), beyond=0.0165),
         label("ranger", "RANGER  3x", "ranger", (-0.003, 0.0445), (0.030, 0.0058), beyond=0.0178),
         label("reflex", "PINPOINT", "reddot", (-0.0058, 0.0165), (0.0200, 0.0046), beyond=0.0146),
@@ -64,6 +67,17 @@ def finishes(where):
         dict(image=smart.stencil(os.path.join(TMP, "hush2.png"), "HUSH-9", size=(512, 128)), at=(-0.054, 90), size=(0.0320, 0.0080), round=0.019, flip=1, colour="#b9bcbd", origin=(where["suppressor"] * STEP, 0, 0)),
     ]
     small = dict(ao=0.010, fine=2.6)
+    if SET == "optics":
+        marks = [
+            label("porthole", "PORTHOLE", "closed", (0.0040, 0.0150), (0.0260, 0.0056), beyond=0.0158),
+            label("skiff", "SKIFF  2x", "skiff", (-0.0030, 0.0445), (0.0240, 0.0052), beyond=0.0168),
+            label("bastion", "BASTION  4x", "bastion", (-0.0040, 0.0400), (0.0400, 0.0066), beyond=0.0170),
+            label("tideline", "TIDELINE  1-4x", "tideline", (0.0585, 0.0455), (0.0250, 0.0040), beyond=0.0190),
+            label("meridian", "MERIDIAN  1-6x", "meridian", (0.0585, 0.0455), (0.0260, 0.0040), beyond=0.0190),
+            label("pilot", "PILOT  1-8x", "pilot", (0.0585, 0.0455), (0.0240, 0.0040), beyond=0.0190),
+            label("longwatch", "LONGWATCH  4-12x", "longwatch", (-0.0980, 0.0455), (0.0420, 0.0056), beyond=0.0215),
+            label("horizon", "HORIZON  6-18x", "horizon", (-0.2200, 0.0500), (0.0560, 0.0072), beyond=0.0270),
+        ]
     F.update(
         coat=S.finish("coat", "#1c1d1f", 0.50, 0.35, bare="#8e9195", bare_rough=0.33, wear=0.55, dirt=0.4, dust=0.05, bump=0.22, edge=0.0006, scratch=0.32, marks=marks, **small),
         steel=S.finish("steel", "#232427", 0.38, 0.85, bare="#9b9ea2", bare_rough=0.28, wear=0.5, dirt=0.45, dust=0.04, bump=0.2, edge=0.0005, scratch=0.4, marks=marks, **small),
@@ -325,6 +339,144 @@ def long_scope():
     fl.empty("sight", (0, ye, z), r)
 
 
+def closed():
+    """Enclosed reflex: the same dot, but glass at both ends and the light in between, sealed against rain and dirt."""
+    r = part("closed")
+    z, w, h, y0, y1 = 0.0400, 0.0282, 0.0232, -0.0270, 0.0230
+    frame("tunnel", w, h, 0.0056, 0.0026, y0, y1, z, F["coat"], r, 0.0007, 0.0078)
+    for nm, a, b in (("lip_front", y0 - 0.0016, y0 + 0.0040), ("lip_rear", y1 - 0.0040, y1 + 0.0012)):
+        frame(nm, w + 0.0008, h + 0.0008, 0.0058, 0.0032, a, b, z, F["rubber"], r, 0.0005, 0.0084)
+    lo = z - h / 2 - 0.0026
+    side("body", [(y0 + 0.0030, 0.0062), (y1 - 0.0020, 0.0062), (y1 - 0.0020, lo + 0.0010), (y0 + 0.0030, lo + 0.0010)], 0.0300, F["coat"], r, 0.0012)
+    clamp(r, -0.0215, 0.0195, 0.0072, screws=2)
+    # battery under a cap on the right, two buttons on the left, a rib over the roof
+    knob("battery", 0.0080, 0.0034, (-0.0162, -0.0080, 0.0165), "X", F["steel"], r, 16)
+    fl.box("coin", (0.0004, 0.0100, 0.0011), (-0.0181, -0.0080, 0.0165), F["dark"], 0, r)
+    for i, y in enumerate((-0.0140, -0.0050)):
+        fl.box(f"button{i}", (0.0018, 0.0066, 0.0046), (0.0156, y, 0.0160), F["rubber"], 0.0008, r, segments=2)
+    for sx in (-1, 1):
+        for y in (-0.0190, 0.0140):
+            screw(f"cap{sx}{y}", 0.0014, (sx * 0.0100, y, z + h / 2 + 0.0026), "Z", r, 1, 0.0010)
+    fl.box("rib", (0.0100, 0.0320, 0.0012), (0, -0.0020, z + h / 2 + 0.0028), F["coat"], 0.0005, r)
+    fl.box("eye", (0.0040, 0.0010, 0.0012), (0, 0.0060, z - h / 2 + 0.0006), F["dark"], 0, r)
+    ye = y1 - 0.0030
+    lens("lens", rrect(w + 0.0008, h + 0.0008, 0.0058), ye, z, r, F["lens"])
+    fl.empty("sight", (0, ye, z), r)
+
+
+def turret(parent, nm, at, ax, d, rad=0.0092, high=0.0095, open_=False):
+    """A turret: foot, drum (milled all around where it is turned by hand), cap with a slot."""
+    def off(k):
+        return tuple(a + (d * k if "XYZ"[i] == ax else 0) for i, a in enumerate(at))
+    knob(nm + "_foot", rad + 0.0010, 0.0034, off(0.0010), ax, F["coat"], parent, 1)
+    knob(nm + "_drum", rad, high, off(0.0027 + high / 2), ax, F["steel"], parent, 18 if open_ else 12)
+    screw(nm + "_slot", rad * 0.42, off(0.0029 + high), ax, parent, d, 0.0010)
+
+
+def skiff():
+    """Light 2x prism: hardly longer than a reflex sight."""
+    r = part("skiff")
+    z = 0.0425
+    turned("tube", [(-0.0440, 0.0184), (-0.0426, 0.0198), (-0.0330, 0.0198), (-0.0300, 0.0182), (0.0260, 0.0180), (0.0270, 0.0186), (0.0360, 0.0186), (0.0360, 0.0162), (-0.0400, 0.0166), (-0.0440, 0.0170)], z, F["coat"], r)
+    b, q = 0.0178, 0.0112
+    slab("prism", [(-b, -q), (-b, q), (-q, b), (q, b), (b, q), (b, -q), (q, -b), (-q, -b)], -0.0210, 0.0180, F["coat"], r, 0.0010, z)
+    rev("focus", [(0.0230, 0.0180), (0.0236, 0.0192), (0.0316, 0.0192), (0.0322, 0.0180)], (0, 0, z), F["steel"], 96, r, "Y", (False, False), lambda a: 1 - 0.03 * (math.cos(a * 24) > 0.1))
+    turned("eyecup", [(0.0348, 0.0180), (0.0366, 0.0194), (0.0450, 0.0198), (0.0466, 0.0190), (0.0470, 0.0178), (0.0458, 0.0166), (0.0420, 0.0160), (0.0348, 0.0160)], z, F["rubber"], r)
+    turret(r, "up", (0, -0.0020, z + b), "Z", 1, 0.0070, 0.0050)
+    turret(r, "wind", (-b, -0.0020, z), "X", -1, 0.0070, 0.0050)
+    side("mount", [(-0.0210, 0.0062), (0.0210, 0.0062), (0.0210, 0.0105), (0.0165, z - 0.0158), (-0.0170, z - 0.0158), (-0.0210, 0.0105)], 0.0190, F["coat"], r, 0.0010)
+    clamp(r, -0.0225, 0.0225, 0.0072, screws=2)
+    ye = 0.0415
+    lens("lens", circle(0.0162, 56), ye, z, r, F["lens"])
+    f = lens("glass_front", circle(0.0172, 40), -0.0400, z, r, F["glass"])
+    f.data.flip_normals()
+    fl.empty("sight", (0, ye, z), r)
+
+
+def bastion():
+    """Fixed 4x: one forged housing from the wide front lens down to the eye, a light rod along the spine."""
+    r = part("bastion")
+    z = 0.0410
+    turned("tube", [(-0.0860, 0.0218), (-0.0842, 0.0234), (-0.0660, 0.0234), (-0.0560, 0.0214), (-0.0250, 0.0182), (0.0220, 0.0172), (0.0310, 0.0178), (0.0480, 0.0190), (0.0480, 0.0164), (0.0200, 0.0160), (-0.0800, 0.0206), (-0.0860, 0.0208)], z, F["coat"], r, 56)
+    b, q = 0.0186, 0.0120
+    slab("prism", [(-b, -q), (-b, q), (-q, b), (q, b), (b, q), (b, -q), (q, -b), (-q, -b)], -0.0330, 0.0230, F["coat"], r, 0.0016, z)
+    # the rod that lights the mark by day
+    fl.box("spine", (0.0086, 0.0480, 0.0050), (0, -0.0560, z + 0.0225), F["coat"], 0.0012, r)
+    fl.box("rod", (0.0032, 0.0380, 0.0014), (0, -0.0560, z + 0.0252), F["dark"], 0.0004, r)
+    turned("eyecup", [(0.0440, 0.0186), (0.0460, 0.0204), (0.0610, 0.0210), (0.0634, 0.0200), (0.0640, 0.0186), (0.0626, 0.0170), (0.0580, 0.0163), (0.0440, 0.0163)], z, F["rubber"], r)
+    turret(r, "up", (0, -0.0040, z + b), "Z", 1, 0.0078, 0.0066)
+    turret(r, "wind", (-b, -0.0040, z), "X", -1, 0.0078, 0.0066)
+    side("mount", [(-0.0420, 0.0062), (0.0300, 0.0062), (0.0300, 0.0110), (0.0215, z - 0.0165), (-0.0320, z - 0.0165), (-0.0420, 0.0110)], 0.0200, F["coat"], r, 0.0014)
+    clamp(r, -0.0420, 0.0310, 0.0072, screws=2, thumb=True)
+    ye = 0.0575
+    lens("lens", circle(0.0166, 56), ye, z, r, F["lens"])
+    f = lens("glass_front", circle(0.0212, 44), -0.0815, z, r, F["glass"])
+    f.data.flip_normals()
+    fl.empty("sight", (0, ye, z), r)
+
+
+def variable(name, front, bell, t=0.0152, height=0.0445, rear=0.0900, drums=False):
+    """A sight whose magnification is turned: straight tube, thick eyepiece with the ring in front of it, on a one-piece mount that
+    reaches forward. `front`: where it ends, `bell`: how wide it is there."""
+    r = part(name)
+    z = height
+    flare = 0.0200 + (bell - t) * 1.2
+    turned("tube", [(front, bell - 0.0014), (front + 0.0016, bell), (front + 0.0330, bell), (front + 0.0330 + flare * 0.6, t), (0.0330, t), (0.0440, 0.0192), (rear - 0.0040, 0.0204), (rear - 0.0030, 0.0198), (rear - 0.0030, 0.0190),
+                    (rear - 0.0140, 0.0184), (front + 0.0060, bell - 0.0028), (front, bell - 0.0026)], z, F["coat"], r, 56)
+    rev("zoom", [(0.0350, 0.0186), (0.0360, 0.0206), (0.0470, 0.0210), (0.0480, 0.0196)], (0, 0, z), F["steel"], 96, r, "Y", (False, False), lambda a: 1 - 0.035 * (math.cos(a * 24) > 0.1))
+    # the lever one turns it with
+    fl.box("lever", (0.0050, 0.0076, 0.0110), (0.0128, 0.0416, z + 0.0212), F["steel"], 0.0012, r)
+    turned("eyecup", [(rear - 0.0140, 0.0202), (rear - 0.0120, 0.0216), (rear + 0.0010, 0.0218), (rear + 0.0024, 0.0206), (rear + 0.0010, 0.0190), (rear - 0.0140, 0.0190)], z, F["rubber"], r, 56)
+    side("saddle", [(-0.0200, z - 0.0174), (0.0130, z - 0.0174), (0.0130, z + 0.0174), (-0.0200, z + 0.0174)], 0.0348, F["coat"], r, 0.0046)
+    for nm, at, ax, d in (("up", (0, -0.0035, z + 0.0172), "Z", 1), ("wind", (-0.0172, -0.0035, z), "X", -1)) + ((("focus", (0.0172, -0.0035, z), "X", 1),) if drums else ()):
+        turret(r, nm, at, ax, d, 0.0108 if drums else 0.0088, 0.0118 if drums else 0.0070, drums)
+    # one-piece mount: foot on the rail, two split rings
+    back, fwd = 0.0250, -0.0560
+    side("mount", [(-0.0560, 0.0062), (0.0230, 0.0062), (0.0330, z - t - 0.0050), (0.0330, z - t + 0.0010), (-0.0660, z - t + 0.0010), (-0.0660, z - t - 0.0050)], 0.0170, F["coat"], r, 0.0012)
+    clamp(r, -0.0540, 0.0220, 0.0072, screws=2)
+    for i, y in enumerate((fwd, back)):
+        ring(f"ring{i}", t - 0.0002, 0.0032, y - 0.0080, y + 0.0080, z, F["coat"], r, 0.0007, 40)
+        for sx in (-1, 1):
+            fl.box(f"ear{i}{sx}", (0.0056, 0.0160, 0.0064), (sx * (t + 0.0044), y, z), F["coat"], 0.0008, r)
+            for dy in (-0.0045, 0.0045):
+                screw(f"rs{i}{sx}{dy}", 0.0017, (sx * (t + 0.0048), y + dy, z + 0.0038), "Z", r, 1, 0.0014)
+    ye = rear - 0.0040
+    lens("lens", circle(0.0192, 56), ye, z, r, F["lens"])
+    f = lens("glass_front", circle(bell - 0.0024, 44), front + 0.0050, z, r, F["glass"])
+    f.data.flip_normals()
+    fl.empty("sight", (0, ye, z), r)
+
+
+def horizon():
+    """6-18x for the LR-50, on the rail its own scope stands on: longer, a wider bell under a sunshade, high open drums."""
+    r = part("horizon")
+    z, t, b = 0.0500, 0.0170, 0.0312
+    turned("tube", [(-0.3100, b - 0.0012), (-0.3080, b), (-0.1900, b), (-0.1820, b - 0.0012), (-0.1330, t), (0.0800, t), (0.0960, 0.0204), (0.1700, 0.0216), (0.1712, 0.0210), (0.1712, 0.0198), (0.1600, 0.0192), (-0.2900, b - 0.0028), (-0.3100, b - 0.0024)], z, F["coat"], r, 64)
+    for y in (-0.2560, -0.1990):
+        turned(f"band{y}", [(y, b - 0.0004), (y + 0.0008, b + 0.0008), (y + 0.0042, b + 0.0008), (y + 0.0050, b - 0.0004)], z, F["steel"], r, 64)
+    turned("eyecup", [(0.1560, 0.0218), (0.1580, 0.0228), (0.1770, 0.0230), (0.1785, 0.0216), (0.1770, 0.0196), (0.1560, 0.0196)], z, F["rubber"], r, 56)
+    rev("zoom", [(0.0900, 0.0202), (0.0910, 0.0224), (0.1080, 0.0228), (0.1090, 0.0214)], (0, 0, z), F["steel"], 96, r, "Y", (False, False), lambda a: 1 - 0.035 * (math.cos(a * 24) > 0.1))
+    fl.box("lever", (0.0050, 0.0080, 0.0120), (0.0136, 0.0990, z + 0.0230), F["steel"], 0.0012, r)
+    side("saddle", [(-0.0440, z - 0.0200), (0.0080, z - 0.0200), (0.0080, z + 0.0200), (-0.0440, z + 0.0200)], 0.0400, F["coat"], r, 0.0054)
+    for nm, at, ax, d in (("up", (0, -0.0180, z + 0.0200), "Z", 1), ("wind", (-0.0200, -0.0180, z), "X", -1), ("focus", (0.0200, -0.0180, z), "X", 1)):
+        turret(r, nm, at, ax, d, 0.0136, 0.0160 if nm == "up" else 0.0120, True)
+    fl.box("rail", (0.0210, 0.1900, 0.0060), (0, -0.0150, 0.0010), F["coat"], 0.0006, r)
+    for i in range(18):
+        fl.box(f"tooth{i}", (0.0220, 0.0054, 0.0030), (0, -0.1050 + i * 0.0106, 0.0050), F["coat"], 0.0004, r)
+    for i, y in enumerate((-0.0900, 0.0520)):
+        ring(f"ring{i}", t - 0.0002, 0.0036, y - 0.0100, y + 0.0100, z, F["coat"], r, 0.0007, 40)
+        slab(f"post{i}", [(-0.0120, 0.0030), (-0.0136, 0.0060), (-0.0100, 0.0130), (-0.0080, z - t), (0.0080, z - t), (0.0100, 0.0130), (0.0136, 0.0060), (0.0120, 0.0030)], y - 0.0100, y + 0.0100, F["coat"], r, 0.0007)
+        for sx in (-1, 1):
+            fl.box(f"ear{i}{sx}", (0.0062, 0.0200, 0.0074), (sx * (t + 0.0048), y, z), F["coat"], 0.0008, r)
+            for dy in (-0.0055, 0.0055):
+                screw(f"rs{i}{sx}{dy}", 0.0020, (sx * (t + 0.0052), y + dy, z + 0.0044), "Z", r, 1, 0.0016)
+    ye = 0.1700
+    lens("lens", circle(0.0199, 56), ye, z, r, F["lens"])
+    f = lens("glass_front", circle(b - 0.0022, 44), -0.2920, z, r, F["glass"])
+    f.data.flip_normals()
+    fl.empty("sight", (0, ye, z), r)
+
+
 def flip_rear(name, folded):
     """Rear sight on a rail: a thin ring on a slim arm. Folded it lies flat along the rail."""
     r = part(name)
@@ -538,6 +690,14 @@ WEIGHT = {"reddot": 1.5, "reddot_low": 1.4, "holo": 1.35, "ranger": 1.25, "longs
           "vgrip": 0.7, "agrip": 0.75, "laser": 0.95, "laser_low": 0.9}
 
 
+if SET == "optics":
+    BUILD = [
+        ("closed", closed), ("skiff", skiff), ("bastion", bastion), ("tideline", lambda: variable("tideline", -0.0850, 0.0168)), ("meridian", lambda: variable("meridian", -0.1050, 0.0172)),
+        ("pilot", lambda: variable("pilot", -0.1180, 0.0190, 0.0166, 0.0455)), ("longwatch", lambda: variable("longwatch", -0.1600, 0.0245, 0.0152, 0.0460, drums=True)), ("horizon", horizon),
+    ]
+    WEIGHT = {"closed": 1.5, "skiff": 1.25, "bastion": 1.1, "tideline": 1.0, "meridian": 1.0, "pilot": 0.95, "longwatch": 0.85, "horizon": 0.6}
+
+
 def settle(root):
     """Applies all transforms below a part and joins what gets baked into one mesh; glass and lit marks stay their own."""
     ms = [o for o in fl.descendants(root) if o.type == "MESH"]
@@ -598,8 +758,8 @@ def main():
         r.location.x = 0
     bpy.context.view_layer.update()
     rep = [{"asset": r.name, "tris": fl.tri_count([o for o in fl.descendants(r)])} for r in PARTS]
-    size = fl.export_glb(os.path.join(OUT, "kit.glb"), {"parts": [r.name for r in PARTS]})
-    print(f"  kit.glb: {sum(r['tris'] for r in rep)} tris, {size // 1024} KB", " ".join(f"{r['asset'][2:]}:{r['tris']}" for r in rep))
+    size = fl.export_glb(os.path.join(OUT, SET + ".glb"), {"parts": [r.name for r in PARTS]})
+    print(f"  {SET}.glb: {sum(r['tris'] for r in rep)} tris, {size // 1024} KB", " ".join(f"{r['asset'][2:]}:{r['tris']}" for r in rep))
     if os.environ.get("PREVIEW"):
         preview(os.environ["PREVIEW"])
 

@@ -35,6 +35,7 @@ import { handBuild, HandPool, isPistol, OtherHands, type HandBuild } from './oth
 import { isPaintable, paintWith, type Paint } from './paint';
 import type { Body, People } from './people';
 import { movementOf, WORKS } from './reloads';
+import { closer } from './scopeView';
 import { unseen } from './unseen';
 import type { HoldState } from './viewmodel';
 import { carryLight, worldLight, worldPlugin } from './world/worldLight';
@@ -521,7 +522,7 @@ export class CharacterRig {
   private judgeDistance(): void {
     const cam = this.scene.activeCamera, e = this.scene.getEngine();
     if (!cam) return;
-    const high = Math.tan(cam.fov / 2) * (cam.fovMode === Camera.FOVMODE_HORIZONTAL_FIXED ? e.getRenderHeight() / Math.max(1, e.getRenderWidth()) : 1);
+    const high = (Math.tan(cam.fov / 2) / closer.by) * (cam.fovMode === Camera.FOVMODE_HORIZONTAL_FIXED ? e.getRenderHeight() / Math.max(1, e.getRenderWidth()) : 1);
     this.afar = Vector3.Distance(cam.globalPosition, this.root.position) * high * 2 > (this.afar ? 8 : 9);
   }
 

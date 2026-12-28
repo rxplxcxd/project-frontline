@@ -92,7 +92,7 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
       el.classList.toggle('active', w.active);
     }
     if (def.face === 'item' && sample.items) face.item?.set(def.id === 'nade' ? sample.items.nade : def.id === 'heal' ? sample.items.med : sample.items.plate);
-    if (def.context) el.append(h('em', { class: 'te-ctx' }, def.context === 'interact' ? 'near things' : def.context === 'throw' ? 'grenade in hand' : 'third person'));
+    if (def.context) el.append(h('em', { class: 'te-ctx' }, def.context === 'interact' ? 'near things' : def.context === 'throw' ? 'grenade in hand' : def.context === 'scope' ? 'behind a scope' : 'third person'));
     els.set(def.id, el);
     stage.appendChild(el);
     dragMove(el, def.id);
@@ -397,7 +397,7 @@ export function openTouchEditor(st: Settings, save: (r: TouchEditorResult) => vo
       );
     }
     if (def.context) {
-      selCtl.append(h('span', { class: 'te-note' }, { interact: 'Shows only near ziplines, ladders and pouches on the ground.', tpp: 'Shows only where third person is allowed.', throw: 'Shows while a grenade is in your hand.' }[def.context]));
+      selCtl.append(h('span', { class: 'te-note' }, { interact: 'Shows only near ziplines, ladders and pouches on the ground.', tpp: 'Shows only where third person is allowed.', throw: 'Shows while a grenade is in your hand.', scope: 'Shows behind a scope that can be turned. Tap for the next step, draw up or down for anything in between.' }[def.context]));
     }
   }
 

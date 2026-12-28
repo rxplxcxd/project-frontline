@@ -26,6 +26,7 @@ import {
   THROWS,
   WEAPONS,
   weatherFor,
+  magnifies,
   zoneAt,
   type GameEvent,
   type GearId,
@@ -36,6 +37,7 @@ import {
   type PlayerStats,
   type Profile,
   type Vec3,
+  type WeaponState,
 } from '@frontline/game-core';
 import { audio } from '../audio/audio';
 import type { Settings } from '../core/store';
@@ -112,7 +114,9 @@ export class Game {
   private readonly nodV = { right: 0, up: 0 };
   private nodTpp = false;
   private eyeY = NaN;
-  private scoped = false;
+  /** How far the glasses of both weapons are turned (times), and what the eye sees of that already. */
+  private readonly turned = new Map<string, number>();
+  private closeBy = 1;
   private breath = new Breath();
   /** How often the breath was held on purpose, and whether it is right now. After the second time nobody has to be told. */
   private breaths = 0;
@@ -354,8 +358,8 @@ export class Game {
     // look: hip sensitivity, aim sensitivity for sights, scope sensitivity for magnified scopes
     const ads = me ? me.adsT : 0;
     const w = me?.weapons[me.current];
-    const zoom = w ? 1 - (1 - w.def.adsZoom) * ads : 1;
-    const aimMul = w?.def.scope ? this.settings.scopeSens : this.settings.adsSens;
+    const zoom = w ? 1 - (1 - w.def.adsZoom / (w.def.glass ? this.closeBy : 1)) * ads : 1;
+    const aimMul = w && magnifies(w.def) ? this.settings.scopeSens : this.settings.adsSens;
     const sensK = (1 - ads) + ads * aimMul * zoom;
     if (!this.paused && alive) {
       this.turnYaw = look.dx * sensK;
@@ -372,7 +376,8 @@ export class Game {
       this.perspective = this.perspective === 'fpp' ? 'tpp' : 'fpp';
     }
     // behind a magnifying sight the sprint control holds the breath; on glass it is held by itself while the player stands still
-    const magnified = !!w && !!me && w.def.adsZoom < 0.66 && me.adsT > 0.55, touch = btn.device === 'touch';
+    this.turnGlass(w, ads, btn, dt);
+    const magnified = !!w && !!me && magnifies(w.def) && me.adsT > 0.55, touch = btn.device === 'touch';
     const holding = magnified && alive && !w!.reloading && (touch ? Math.hypot(btn.fwd, btn.right) < 0.15 : btn.breath);
     if (holding && !this.holding && !touch) this.breaths++;
     this.holding = holding;
@@ -868,7 +873,7 @@ export class Game {
         break;
       }
       case 'empty':
-        if (ev.id === myId) audio.play2d('dry', 0.6, 1, 'sfx', 0.25);
+        if (ev.id === myId) audio.play2d(me ? audio.of('dry', me.weapons[me.current]!.id) : 'dry', 0.6, 1, 'sfx', 0.25);
         break;
       case 'xp':
         if (ev.id === myId) {
@@ -1088,13 +1093,46 @@ export class Game {
     }
   }
 
+  /** What the glass before the eye magnifies, for the display ('' without one that can be turned). */
+  private glassText = '';
+  private glassOf = '';
+  /** Turns the glass: by steps, or smoothly where it can. Each weapon keeps its own setting for the match. */
+  private turnGlass(w: WeaponState | undefined, ads: number, btn: Buttons, dt: number): void {
+    const g = w?.def.glass, key = g ? `${w!.id} ${g.steps.join()}` : '';
+    if (!g) {
+      this.closeBy = 1;
+      this.glassOf = this.glassText = '';
+      return this.input.setScope('');
+    }
+    const least = g.steps[0]!, most = g.steps[g.steps.length - 1]!, was = this.turned.get(key) ?? least;
+    let to = was;
+    const live = most > least && this.perspective === 'fpp' && ads > 0.5 && !this.paused;
+    if (live) {
+      if (g.turns && btn.turn) to = Math.max(least, Math.min(most, to * 2 ** btn.turn));
+      const above = g.steps.find((x) => x > to * 1.02), below = [...g.steps].reverse().find((x) => x < to / 1.02);
+      if (btn.zoom === 'next') to = above ?? least;
+      else if (btn.zoom === 'more') to = above ?? most;
+      else if (btn.zoom === 'less') to = below ?? least;
+      if (to !== was) {
+        this.turned.set(key, to);
+        // the ring clicks at its steps, and where it comes to an end
+        if (btn.zoom || g.steps.some((x) => (was < x && to >= x) || (was > x && to <= x))) audio.play2d('slip', 0.16, 1.5, 'sfx', 0.05);
+      }
+    }
+    // the picture follows the ring, it does not jump
+    this.closeBy = key === this.glassOf ? this.closeBy * (to / this.closeBy) ** (1 - Math.exp(-dt * 16)) : to;
+    this.glassOf = key;
+    this.glassText = live ? `${to < 9.95 ? to.toFixed(1).replace(/\.0$/, '') : Math.round(to)}x` : '';
+    this.input.setScope(this.glassText);
+  }
+
   /** Where the breath of a body comes out: below the middle of the picture for whoever looks through its eyes, at the figure's mouth for the rest. */
   private mouthOf(p: PlayerState): Vector3 | null {
     if (p.id !== this.session.localId) return this.rigs.get(p.id)?.headPos.addInPlace(dirOf(p.yaw, p.pitch).scaleInPlace(0.13)) ?? null;
     if (this.perspective === 'tpp') return this.rigs.get(p.id)?.headPos.addInPlace(this.viewDir().scaleInPlace(0.13)) ?? null;
     const cam = this.stage.renderer.camera;
     // through a telescope one sees nothing of it
-    return this.scoped ? null : cam.position.add(cam.getDirection(new Vector3(0, -0.13, 0.2)));
+    return this.stage.viewmodel.scope.running ? null : cam.position.add(cam.getDirection(new Vector3(0, -0.13, 0.2)));
   }
 
   // ------------------------------------------------------------------ camera
@@ -1155,15 +1193,14 @@ export class Game {
       const eyeY = pos.y + own.eye, rise = Number.isFinite(this.eyeY) ? (eyeY - this.eyeY) / Math.max(1e-3, dt) : 0;
       this.eyeY = eyeY;
       const fpp = this.perspective === 'fpp', sh = this.shake(dt);
-      this.scoped = fpp && !!w.def.scope && own.ads > 0.92 && aim > 0.85;
       // from behind only a share of a landing is seen, and the horizon stays fixed
       const eye = fpp ? new Vector3(pos.x + cy * mo.x, eyeY + mo.y, pos.z - sy * mo.x) : new Vector3(pos.x, eyeY + Math.min(0, mo.y) * 0.35, pos.z);
       if (fpp) {
         cam.position.copyFrom(eye);
         // roll comes only from CameraMotion, which clamps it and always returns it to zero
         cam.rotation.set(this.pitch + mo.pitch + sh.x, this.yaw + mo.yaw + sh.y, mo.roll + sh.z);
-        vm.setHidden(this.scoped);
-        if (this.scoped) fov = hipFov * w.def.adsZoom;
+        vm.setHidden(false);
+        vm.by = this.closeBy;
       } else {
         const back = this.viewDir().scaleInPlace(-1);
         // lying down the body stretches out behind the head: lift the camera over it
@@ -1215,17 +1252,17 @@ export class Game {
       );
       const at = this.sights, { line, motion: { head } } = vm;
       if (fpp) {
-        // the head feels a little of every shot; through a scope it is the picture that wanders with the weapon
+        // the head feels a little of every shot
         const k = this.settings.motion.shake;
-        cam.rotation.x += head.pitch * k + (this.scoped ? line.pitch : 0);
-        cam.rotation.y += head.yaw * k + (this.scoped ? line.yaw : 0);
+        cam.rotation.x += head.pitch * k;
+        cam.rotation.y += head.yaw * k;
         cam.rotation.z += head.roll * k;
       }
       at.yaw = cam.rotation.y - this.yaw;
       at.pitch = cam.rotation.x - this.pitch;
       at.roll = cam.rotation.z;
-      at.right = fpp && !this.scoped ? line.yaw : 0;
-      at.down = fpp && !this.scoped ? line.pitch : 0;
+      at.right = fpp ? line.yaw : 0;
+      at.down = fpp ? line.pitch : 0;
       // barrel smoke: wisps rise from a hot barrel once the shooting stops
       this.barrelHeat = coolBarrel(this.barrelHeat, dt);
       if (fpp && this.barrelHeat > 0.25 && s.time - this.lastShotT > 0.35) {
@@ -1236,7 +1273,6 @@ export class Game {
         }
       }
     } else {
-      this.scoped = false;
       // death cam: rise behind the body and look at the killer
       const t = s.time - me.deathTime;
       const body = new Vector3(pos.x, pos.y + 1.0, pos.z);
@@ -1484,8 +1520,8 @@ export class Game {
       // first person aims through the sight; over the shoulder the crosshair has to stay
       ads: this.perspective === 'fpp' && me ? s.own.ads : 0,
       sprinting: !!me?.move.sprinting,
-      scoped: this.scoped && !!me?.alive,
-      breath: this.perspective === 'fpp' && me && w && w.def.adsZoom < 0.66 && s.own.ads > 0.9
+      glass: me?.alive ? this.glassText : '',
+      breath: this.perspective === 'fpp' && me && w && magnifies(w.def) && s.own.ads > 0.9
         ? { air: this.breath.air, held: this.holding && !this.breath.spent, tip: this.lastAim.waiting && this.letGo < 2 ? 'release' : this.breaths < 2 && this.breath.air > 0.99 && this.input.prompts.device !== 'touch' ? 'hold' : '' } : null,
       modeShort: s.mode.short,
       teams,

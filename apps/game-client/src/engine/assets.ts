@@ -16,7 +16,7 @@ import {
 import { loadModel } from './models';
 import { paintable } from './paint';
 import { limitLights } from './lightLimit';
-import { IRONS } from './sightLine';
+import { IRONS, SIGHTS } from './sightLine';
 import { bakeOwn } from './winding';
 
 export const HIDDEN_Y = -5000;
@@ -318,8 +318,8 @@ function fitIrons(tpl: Templates): void {
     const stands = (kind: string, folded: boolean, by = 0) => mounted(set.map((s, i) => ({ part: (folded ? kit.get(`${s.name}_dn`) : undefined) ?? kit.get(s.name)!, at: i && by ? s.at.add(new Vector3(0, 0, by)) : s.at })), `w_${t.id}_${kind}`);
     const folds = set.some((s) => kit.has(`${s.name}_dn`));
     t.irons = stands('irons', false);
-    // what cannot be folded down looks the same with an optic: the same meshes. A slide has room for one of both
-    t.folded = irons.slide ? [] : folds ? stands('folded', true) : t.irons;
+    // what cannot be folded down looks the same with an optic: the same meshes. A slide has room for one of both, and a scope makes way for another one
+    t.folded = irons.slide || SIGHTS[irons.rear]?.mark ? [] : folds ? stands('folded', true) : t.irons;
     const onBarrel = !!irons.front && !!t.points.barrel_b && t.points.iron_front!.z > t.points.barrel_b.z;
     for (const [kind, o] of Object.entries(t.other)) {
       o.irons = onBarrel ? stands(`irons_${kind}`, false, o.by) : t.irons;
@@ -333,7 +333,7 @@ function fitIrons(tpl: Templates): void {
 }
 
 /** Everything that can be in somebody's hands. */
-export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit'].map((n) => `weapons/${n}`);
+export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'optics'].map((n) => `weapons/${n}`);
 export const ITEM_FILES = ['weapons/items', 'weapons/bags', 'weapons/rope'];
 const PROP_FILES = ['props/props', 'props/props_ext'];
 
@@ -376,7 +376,7 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
     if (name.startsWith('w_')) {
       const t = weaponTemplate(findNode(root, name) ?? root, name);
       tpl.weapons.set(t.id, t);
-    } else if (name === 'kit') {
+    } else if (name === 'kit' || name === 'optics') {
       // sights, muzzle devices, grips and lasers, one node each
       for (const d of root.getDescendants(false).filter((n) => /^a_/.test(n.name) && !(n instanceof Mesh))) {
         const t = weaponTemplate(d, cleanName(d.name));

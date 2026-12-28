@@ -154,7 +154,7 @@ describe('aiming: what one sees through every sight', () => {
         // the glass, as it stands before the eye
         const pane = scene.meshes.find((m) => m.name === 'sightClear' && m.isEnabled())!;
         const { minimumWorld: lo, maximumWorld: hi } = (pane.computeWorldMatrix(true), pane.refreshBoundingInfo(), pane.getBoundingInfo().boundingBox), z = (lo.z + hi.z) / 2;
-        const l = lo.x / z / tx, r = hi.x / z / tx, b = lo.y / z / ty, t = hi.y / z / ty, round = s.mark === 'cross';
+        const l = lo.x / z / tx, r = hi.x / z / tx, b = lo.y / z / ty, t = hi.y / z / ty, round = s.w === undefined;
         const cov = inside(p, (x, y) => {
           const u = (x - (l + r) / 2) / ((r - l) / 2), v = (y - (b + t) / 2) / ((t - b) / 2);
           return round ? Math.hypot(u, v) < 0.96 : Math.abs(u) ** 6 + Math.abs(v) ** 6 < 0.72;
@@ -162,7 +162,8 @@ describe('aiming: what one sees through every sight', () => {
         looked++;
         if (cov.share > 0.004) report.push(`${label}: ${(cov.share * 100).toFixed(1)} % covered by ${cov.by}`);
         if (Math.abs(l + r) > 0.02 || Math.abs(b + t) > 0.02) report.push(`${label}: the glass is not in the middle (${((l + r) / 2).toFixed(3)}, ${((b + t) / 2).toFixed(3)})`);
-        const height = (t - b) / 2, least = part.endsWith('_low') ? 0.18 : 0.3;
+        // the enclosed sight is the smallest window by design, and cannot come nearer than the near plane allows
+        const height = (t - b) / 2, least = part.endsWith('_low') ? 0.18 : part === 'closed' ? 0.27 : 0.3;
         if (height < least) report.push(`${label}: the glass takes only ${(height * 100).toFixed(0)} % of the picture's height`);
       }
     }

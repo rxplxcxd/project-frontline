@@ -1,6 +1,6 @@
 # Weapons and what one carries
 
-`w_*.glb` and `kit.glb` (sights, muzzles, grips) are our own models, built by `blender/generators/guns.py` and `kit.py`.
+`w_*.glb`, `kit.glb` (sights, muzzles, grips) and `optics.glb` (further sights, `SET=optics`) are our own models, built by `blender/generators/guns.py` and `kit.py`.
 Every maker, name and marking on them is made up.
 
 `items.glb` (grenades, can, jar with tablets, auto-injector, bandage, compress) is our own, built by `blender/generators/items.py`.

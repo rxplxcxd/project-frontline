@@ -52,7 +52,10 @@ const SAYS: [keyof StatMods, string, boolean][] = [['damageRange', 'range', true
 function effects(a: AttachmentDef): HTMLElement {
   const out = h('span', { class: 'fx' });
   if (a.mods.suppressed) out.append(h('i', { class: 'up' }, 'Not on the minimap when firing'));
-  if (a.mods.adsZoom && a.mods.adsZoom < 0.9) out.append(h('i', { class: 'up' }, `${a.id === 'ranger3x' ? '3' : (1 / a.mods.adsZoom).toFixed(1)}x magnification`));
+  if (a.glass) {
+    const { steps, turns } = a.glass, most = steps[steps.length - 1]!;
+    out.append(h('i', { class: 'up' }, `${steps[0] === most ? most : `${steps[0]} to ${most}`}x inside the glass${turns ? ', turned freely' : steps.length > 1 ? ', in steps' : ''}`));
+  }
   for (const [k, what, more] of SAYS) {
     const v = a.mods[k] as number | undefined;
     if (!v || v === 1) continue;

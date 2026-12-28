@@ -197,6 +197,41 @@ try {
   await g(() => window.__setPad(13, false));
   const padProne = await waitT(() => window.__frontline.game.me.move.stance === 3, null, 1500);
   check('controller: D-pad down goes prone', padProne, '');
+  // a scope that turns: the d-pad behind it, by steps and held; the wheel and its key on the keyboard
+  await g(() => {
+    const G = window.__frontline.game, m = G.session.match, me = G.me;
+    m.setLoadout(me.id, 'sr3', 'p9', { sr3: { optic: 'pilot' } }, me.kit);
+    me.current = G.slot = 0;
+    G.applyLocalWeapon(me);
+  });
+  const by = () => g(() => window.__frontline.stage.viewmodel.by), near = (v) => waitT((v) => Math.abs(window.__frontline.stage.viewmodel.by / v - 1) < 0.03, v, 3000);
+  await waitT(() => window.__frontline.game.session.time > window.__frontline.game.me.equipEnd, null, 6000);
+  await g(() => window.__setPad(6, true));
+  await waitT(() => window.__frontline.game.me.adsT > 0.95, null, 3000);
+  // let go in the very picture that saw it: at one picture a second everything longer is a hold
+  const tapPad = () => g(() => new Promise((ok) => { window.__setPad(15, true); const f = () => (window.__frontline.game.input.padTurn ? (window.__setPad(15, false), ok(null)) : requestAnimationFrame(f)); requestAnimationFrame(f); }));
+  const first = await by();
+  await tapPad();
+  const second = await near(4);
+  await g(() => window.__setPad(14, true)); // held: turns back smoothly, all the way
+  const low = await near(1);
+  await g(() => window.__setPad(14, false));
+  check('controller: behind a scope the d-pad turns it, by a step or smoothly', Math.abs(first - 1) < 0.01 && second && low, JSON.stringify({ first, second, low }));
+  await g(() => window.__setPad(6, false));
+  await waitT(() => window.__frontline.game.me.adsT < 0.2, null, 3000);
+  // back from the touchpad's keys to those of the mouse; a headless page cannot hold the mouse, so it is told it does
+  await g(() => { const F = window.__frontline; F.settings.inputProfile = 'kbm'; localStorage.setItem('frontline.settings.v1', JSON.stringify(F.settings)); F.game.input.refreshBinds(); F.game.input.locked = true; });
+  await page.dispatchEvent('canvas', 'mousedown', { button: 2 });
+  await waitT(() => window.__frontline.game.me.adsT > 0.95, null, 3000);
+  const gun = await g(() => window.__frontline.game.me.current);
+  for (let i = 0; i < 3; i++) await g(() => window.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true })));
+  await waitT(() => window.__frontline.stage.viewmodel.by > 1.7, null, 3000);
+  await frames(12);
+  const wheeled = await by(), told = await g(() => document.querySelector('.glass-by').textContent);
+  await page.keyboard.press('KeyB');
+  const step = await near(4), same = (await g(() => window.__frontline.game.me.current)) === gun;
+  await g(() => window.dispatchEvent(new MouseEvent('mouseup', { button: 2 })));
+  check('behind a scope the wheel turns it smoothly, B goes on to the next step, and the weapon stays', Math.abs(wheeled / 2 ** 0.9 - 1) < 0.05 && step && same && /1\.9x/.test(told), JSON.stringify({ wheeled: +wheeled.toFixed(2), told, step, same }));
   check('no uncaught page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   // settings survive a reload

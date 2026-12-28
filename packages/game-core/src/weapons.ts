@@ -113,6 +113,8 @@ export interface WeaponDef {
   adsTime: number;
   /** Field of view multiplier while aiming (lower = more zoom). */
   adsZoom: number;
+  /** What its glass magnifies; without one there is none, or none that does. */
+  glass?: Glass;
   /** Optional scope overlay (sniper). */
   scope?: boolean;
   /**
@@ -270,8 +272,9 @@ export const WEAPONS: Record<string, WeaponDef> = {
     spread: { hip: 6 * DEG, ads: 0.0, moveAdd: 2.5 * DEG, airAdd: 6 * DEG, perShot: 0, maxBloom: 0, recovery: 10 },
     recoil: { vertical: 4.5 * DEG, horizontal: 0.6 * DEG, bias: 0.2, recovery: 4, visualKick: 2.8, firstShot: 1 },
     adsTime: 0.38,
-    adsZoom: 0.28,
+    adsZoom: 0.88,
     scope: true,
+    glass: { steps: [4, 8, 12], turns: true },
     moveSpeedMult: 0.9,
     sprintToFire: 0.32,
     equipTime: 0.6,
@@ -280,7 +283,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     model: 'w_lr50',
     sound: { body: 55, crack: 1900, tail: 2.0, power: 1.0, mech: 0.8 },
     ui: { damage: 5, fireRate: 1, range: 5, accuracy: 5, mobility: 1, control: 2 },
-    slots: ['muzzle', 'barrel', 'magazine'],
+    slots: ['optic', 'muzzle', 'barrel', 'magazine'],
     unlockLevel: 5,
     build: { mass: 9.4, length: 1.47, reach: 1.135, balance: 0.27, stock: true },
   },
@@ -354,6 +357,15 @@ export const PRIMARY_IDS = ['kv7', 'vx9', 'm12', 'sr3', 'lr50'];
 export const SECONDARY_IDS = ['p9'];
 
 // ---------------------------------------------------------------- Attachments
+/** A glass that brings things closer. `steps`: how many times, from least to most; `turns`: everything between them as well. */
+export interface Glass {
+  steps: readonly number[];
+  turns?: boolean;
+}
+
+/** Looking through this takes a steady hand: the breath can be held, and the hands' trembling shows. */
+export const magnifies = (w: Pick<WeaponDef, 'glass'>): boolean => !!w.glass && w.glass.steps[w.glass.steps.length - 1]! >= 2;
+
 export type AttachmentSlot = 'optic' | 'muzzle' | 'barrel' | 'underbarrel' | 'magazine' | 'laser';
 
 export interface StatMods {
@@ -381,6 +393,7 @@ export interface AttachmentDef {
   /** Which weapon classes can mount it. */
   classes: WeaponClass[];
   model: string;
+  glass?: Glass;
   /** Mastery level needed on the weapon. */
   mastery: number;
   /** What it adds to the weapon: kg, and metres at the muzzle. */
@@ -394,7 +407,15 @@ const LONG_GUNS: WeaponClass[] = ['AR', 'SMG', 'DMR', 'LMG'];
 export const ATTACHMENTS: Record<string, AttachmentDef> = {
   reddot: { id: 'reddot', name: 'Pinpoint Reflex', slot: 'optic', desc: 'Clean red dot. Slightly faster sight picture than iron sights.', mods: { adsTime: 0.95 }, classes: ['AR', 'SMG', 'SHOTGUN', 'DMR', 'LMG', 'PISTOL'], model: 'a_reddot', mastery: 2, mass: 0.11 },
   holo: { id: 'holo', name: 'Halo Holographic', slot: 'optic', desc: 'Wide window, ring reticle. Great for tracking targets up close.', mods: { adsTime: 0.97, adsZoom: 0.98 }, classes: ['AR', 'SMG', 'SHOTGUN', 'DMR', 'LMG'], model: 'a_holo', mastery: 6, mass: 0.34 },
-  ranger3x: { id: 'ranger3x', name: 'Ranger 3x', slot: 'optic', desc: 'Magnified optic for mid-range lanes. Slower to aim.', mods: { adsTime: 1.15, adsZoom: 0.62, moveSpeed: 0.98 }, classes: ['AR', 'DMR', 'LMG'], model: 'a_ranger', mastery: 12, mass: 0.46 },
+  ranger3x: { id: 'ranger3x', name: 'Ranger 3x', slot: 'optic', desc: 'Magnified optic for mid-range lanes. Slower to aim.', mods: { adsTime: 1.15, moveSpeed: 0.98 }, classes: ['AR', 'DMR', 'LMG'], model: 'a_ranger', glass: { steps: [3] }, mastery: 12, mass: 0.46 },
+  closed: { id: 'closed', name: 'Porthole Enclosed', slot: 'optic', desc: 'The same red dot, sealed between two panes. Rain and dirt stay outside.', mods: { adsTime: 0.98 }, classes: ['AR', 'SMG', 'SHOTGUN', 'DMR', 'LMG'], model: 'a_closed', mastery: 4, mass: 0.2 },
+  skiff2x: { id: 'skiff2x', name: 'Skiff 2x', slot: 'optic', desc: 'Hardly heavier than a reflex sight, and twice as close.', mods: { adsTime: 1.08, moveSpeed: 0.99 }, classes: ['AR', 'SMG', 'DMR', 'LMG'], model: 'a_skiff', glass: { steps: [2] }, mastery: 8, mass: 0.29 },
+  bastion4x: { id: 'bastion4x', name: 'Bastion 4x', slot: 'optic', desc: 'Fixed four-power combat sight. Nothing to turn, nothing to break.', mods: { adsTime: 1.2, moveSpeed: 0.98 }, classes: ['AR', 'DMR', 'LMG'], model: 'a_bastion', glass: { steps: [4] }, mastery: 15, mass: 0.5 },
+  tideline: { id: 'tideline', name: 'Tideline 1-4x', slot: 'optic', desc: 'One-power for rooms, four for the street. Turns without steps.', mods: { adsTime: 1.18, moveSpeed: 0.98 }, classes: ['AR', 'DMR', 'LMG'], model: 'a_tideline', glass: { steps: [1, 2, 4], turns: true }, mastery: 13, mass: 0.56 },
+  meridian: { id: 'meridian', name: 'Meridian 1-6x', slot: 'optic', desc: 'From one to six. Heavier and slower to the eye.', mods: { adsTime: 1.24, moveSpeed: 0.975 }, classes: ['AR', 'DMR', 'LMG'], model: 'a_meridian', glass: { steps: [1, 3, 6], turns: true }, mastery: 16, mass: 0.64 },
+  pilot: { id: 'pilot', name: 'Pilot 1-8x', slot: 'optic', desc: 'The widest range there is on a rifle, and the weight to go with it.', mods: { adsTime: 1.3, moveSpeed: 0.97 }, classes: ['AR', 'DMR', 'LMG'], model: 'a_pilot', glass: { steps: [1, 4, 8], turns: true }, mastery: 19, mass: 0.74 },
+  longwatch: { id: 'longwatch', name: 'Longwatch 4-12x', slot: 'optic', desc: 'Turns a marksman rifle into a long rifle. Of no use indoors.', mods: { adsTime: 1.32, moveSpeed: 0.96 }, classes: ['DMR'], model: 'a_longwatch', glass: { steps: [4, 8, 12], turns: true }, mastery: 17, mass: 0.88 },
+  horizon: { id: 'horizon', name: 'Horizon 6-18x', slot: 'optic', desc: 'In place of the scope the rifle comes with: for the far end of the map.', mods: { adsTime: 1.12, moveSpeed: 0.98 }, classes: ['SNIPER'], model: 'a_horizon', glass: { steps: [6, 12, 18], turns: true }, mastery: 10, mass: 0.42 },
   comp: { id: 'comp', name: 'Tidewater Compensator', slot: 'muzzle', desc: 'Tames vertical kick at the cost of a bigger flash.', mods: { recoilV: 0.85, recoilH: 1.05 }, classes: LONG_GUNS.concat(['PISTOL']), model: 'a_comp', mastery: 3, mass: 0.1, longer: 0.04 },
   suppressor: { id: 'suppressor', name: 'Hush-9 Suppressor', slot: 'muzzle', desc: 'Keeps you off the radar when firing. Slight range penalty.', mods: { suppressed: true, damageRange: 0.92, adsTime: 1.04 }, classes: ALL_GUNS, model: 'a_suppressor', mastery: 9, mass: 0.48, longer: 0.16 },
   flashhider: { id: 'flashhider', name: 'Gale Flash Hider', slot: 'muzzle', desc: 'Reduces horizontal wander.', mods: { recoilH: 0.8 }, classes: LONG_GUNS, model: 'a_flash', mastery: 5, mass: 0.08, longer: 0.03 },
@@ -406,6 +427,9 @@ export const ATTACHMENTS: Record<string, AttachmentDef> = {
   fastmag: { id: 'fastmag', name: 'Quickdraw Mag', slot: 'magazine', desc: 'Faster reloads.', mods: { reloadTime: 0.82 }, classes: ['AR', 'SMG', 'DMR', 'LMG', 'PISTOL', 'SNIPER'], model: 'a_fastmag', mastery: 14, mass: 0.05 },
   laser: { id: 'laser', name: 'Tac Laser', slot: 'laser', desc: 'Tighter hip-fire. Visible beam.', mods: { spreadHip: 0.72 }, classes: ['AR', 'SMG', 'SHOTGUN', 'LMG', 'PISTOL'], model: 'a_laser', mastery: 13, mass: 0.12 },
 };
+
+/** How much narrower the view gets while one looks into a magnifying glass. */
+const AROUND = 0.88;
 
 export type Loadout = Partial<Record<AttachmentSlot, string>>;
 
@@ -457,6 +481,11 @@ export function applyAttachments(base: WeaponDef, loadout: Loadout | undefined):
       w.reloadEmptyTime *= m.reloadTime;
     }
     if (m.adsZoom) w.adsZoom *= m.adsZoom;
+    if (a.glass) {
+      w.glass = a.glass;
+      // only what is in the glass comes closer; what is around it stays as far away as over any other sight
+      w.adsZoom = AROUND;
+    }
     if (m.sprintToFire) w.sprintToFire *= m.sprintToFire;
   }
   return w;

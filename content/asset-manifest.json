@@ -26,6 +26,17 @@
       "bytes": 709448
     },
     {
+      "id": "optics",
+      "path": "apps/game-client/public/assets/weapons/optics.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural",
+      "generator": "blender/generators/kit.py (SET=optics)",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE contributors",
+      "sha256": "0176d3c0c06d989bd3b3770bcfc6d67fbcef3a855571f3a3a93274e8b66fed12",
+      "bytes": 701216
+    },
+    {
       "id": "w_kv7",
       "path": "apps/game-client/public/assets/weapons/w_kv7.glb",
       "type": "model/gltf-binary",
@@ -3913,6 +3924,39 @@
       "bytes": 67202
     },
     {
+      "id": "weapon-1024-optics-colour",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/optics_colour.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "56d2b085599c42c27f7567aa2f6b6af47f038101034c7a8863772c3474832e5a",
+      "bytes": 76626
+    },
+    {
+      "id": "weapon-1024-optics-normal",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/optics_normal.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "2476143f336f7b3fd44ecc1f961de7b7731d69ead06ad077ddb90a343b3d04bc",
+      "bytes": 149238
+    },
+    {
+      "id": "weapon-1024-optics-orm",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/optics_orm.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "19251b434e9f4edc63245ff8f313c539d2e6d15211050698213179304317def0",
+      "bytes": 91742
+    },
+    {
       "id": "weapon-1024-p9-colour",
       "path": "apps/game-client/public/assets/weapons/fine/1024/p9_colour.webp",
       "type": "texture",
@@ -4175,6 +4219,39 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "5d6d57fc004381af6f569756570d7ee9dcd146f1a39a3601a57acb416231c69a",
       "bytes": 164650
+    },
+    {
+      "id": "weapon-2048-optics-colour",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/optics_colour.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "60100feef4f04327aae2162ab96e95f9a7048686026cf98134f84a29af0a705d",
+      "bytes": 249180
+    },
+    {
+      "id": "weapon-2048-optics-normal",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/optics_normal.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "00c94297026267f81c96d2a7338792ad75f79cfa453ef2a41e499f8d29a55908",
+      "bytes": 470118
+    },
+    {
+      "id": "weapon-2048-optics-orm",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/optics_orm.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "fc17c72562ff05997d11d143be32d691884ea4f391f4347549927f3c936ce5e3",
+      "bytes": 235188
     },
     {
       "id": "weapon-2048-p9-colour",
@@ -4739,6 +4816,20 @@
       "attribution": "33 recordings by AntumDeluge, BMacZero, Independent.nu, Iochi Glaucus, Joth, JumboSizedFish, Kenney, kheetor, LFA, Luckius, NenadSimic, Ogrebane, OwlishMedia, PagDev, pauliuw, qubodup, rubberduck, sinny, Spring Spring, StarNinjas, themightyglider, Till Behrend, TinyWorlds (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/world/SOURCE.md",
       "sha256": "5701a44d5235f421b4e013c82df7e63e3a1b360803fce9b286a7add71b4cf9dd",
       "bytes": 1923493
+    },
+    {
+      "id": "audio-guns-bank",
+      "path": "apps/game-client/public/audio/guns/bank.mp3",
+      "type": "audio",
+      "origin": "third-party+derived",
+      "generator": "tools/audio/guns.py: cut, layered, filtered, levelled by loudness, MP3",
+      "license": "CC0-1.0",
+      "author": "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, LFA, pauliuw, SpringySpringo, StarNinjas, zer0_sol",
+      "source": "https://opengameart.org",
+      "sourceTitle": "2 Gun Reloads; Gun reload sounds; Gun reload, lock or click sound; Handgun Reload Sound Effect; Shotgun Reload Sound effects; The Free Firearm Sound Library; equipment clicks III",
+      "attribution": "7 recordings by Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, LFA, pauliuw, SpringySpringo, StarNinjas, zer0_sol (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/guns/SOURCE.md",
+      "sha256": "97e41dff14fe97d785812adaf8852803de4ca719684a329c92e9f94e3f4779c2",
+      "bytes": 1052570
     },
     {
       "id": "hall-air",

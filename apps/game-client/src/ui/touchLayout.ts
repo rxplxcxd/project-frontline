@@ -20,7 +20,7 @@ export type Side = 'l' | 'r' | 'c';
 /** hold: active while touched · tap: one press · toggle: on / off · ads / stance: follow the aim and stance settings. */
 export type TouchKind = 'hold' | 'tap' | 'toggle' | 'ads' | 'stance';
 /** Shown only when the game says so: an interaction is possible, third person is allowed, a grenade is in the hand. */
-export type TouchContext = 'interact' | 'tpp' | 'throw';
+export type TouchContext = 'interact' | 'tpp' | 'throw' | 'scope';
 /** What is drawn on it: a pictogram, a weapon card or an item with its count. */
 export type TouchFace = 'icon' | 'weapon' | 'item';
 /** Fire buttons: fire while held · tap on, tap off · fire when the finger lifts (aim with it first). */
@@ -75,6 +75,7 @@ export const TOUCH_BUTTONS: TouchButtonDef[] = [
   { id: 'interact', label: 'Use', name: 'Interact / pick up', icon: 'x-hand', d: 44, kind: 'tap', side: 'c', x: 90, y: 168, pill: true, context: 'interact', cls: 'ctx' },
   { id: 'cancel', label: 'Cancel', name: 'Cancel throw', icon: 'x-cancel', d: 44, kind: 'tap', side: 'c', x: -90, y: 168, pill: true, context: 'throw', cls: 'ctx cancel' },
   { id: 'perspective', label: 'VIEW', name: 'First / third person', icon: 'visible', d: 44, kind: 'tap', side: 'r', x: 110, y: 214, context: 'tpp' },
+  { id: 'zoom', label: '4x', name: 'Scope magnification (tap, or draw up and down)', icon: 'search', d: 48, kind: 'tap', side: 'r', x: 168, y: 222, context: 'scope', cls: 'zoom' },
   { id: 'swap', label: 'SWAP', name: 'Next weapon', icon: 'switch', d: 46, kind: 'tap', side: 'r', x: 232, y: 134, off: true },
   { id: 'sprint', label: 'SPRINT', name: 'Sprint', icon: 's-sprint', d: 48, kind: 'toggle', side: 'l', x: 218, y: 134, off: true },
   { id: 'inspect', label: 'INSPECT', name: 'Inspect weapon', icon: 'search', d: 44, kind: 'tap', side: 'r', x: 232, y: 82, off: true },
@@ -158,6 +159,7 @@ export function presetSlot(id: PresetId, name: string): TouchLayoutSlot {
   set('ads', { side: 'r', x: 38, y: 188 });
   set('melee', { side: 'r', x: 36, y: 120 });
   set('perspective', { side: 'r', x: 154, y: 232 });
+  set('zoom', { side: 'r', x: 210, y: 232 });
   set('fireL', { side: 'l', x: 58, y: 190, s: 1.05 });
   if (id === 'four') return s;
   // left index finger also aims, the thumb keeps reload and melee close

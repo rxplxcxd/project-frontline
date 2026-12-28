@@ -9,7 +9,8 @@
  * lies behind it gets drawn any more. So no front sight, barrel or suppressor can stand in the picture, on no
  * weapon and with no combination of attachments.
  */
-import { Color3, Constants, DynamicTexture, Effect, ShaderMaterial, Texture, Vector4, type Mesh, type Scene, type TransformNode, type Vector3 } from './babylon';
+import { Color3, Constants, DynamicTexture, Effect, ShaderMaterial, Texture, Vector2, Vector4, type Mesh, type Scene, type TransformNode, type Vector3 } from './babylon';
+import type { ScopeView } from './scopeView';
 import type { Mark, Sight } from './sightLine';
 
 const CLEAR = 'sightClear';
@@ -28,7 +29,8 @@ void main(){
 Effect.ShadersStore['sightFragmentShader'] = `
 precision highp float;
 varying vec3 vP; varying vec2 vQ;
-uniform sampler2D mark;
+uniform sampler2D mark; uniform sampler2D picture;
+uniform vec2 through; // half of what the picture in a magnifying glass shows (tangent), how much of it is seen
 uniform vec4 axis;   // where the mark stands (tangents), half the size of its picture (tangent), how bright it is
 uniform vec4 glass;  // aimed 0..1, how much the glass hides from the side, how square it is (2 = round, a scope), how wide its dark rim
 uniform vec4 edge;   // eye off the middle (x, y), whether the mark shows from the side, how dark the rim is
@@ -43,6 +45,9 @@ void main(){
   // a scope is a dark tube behind its lens: only a crescent of sky shows in it
   if (glass.z < 3.0) shine = 0.12 * shine + 0.75 * smoothstep(0.25, 1.0, length(vQ + vec2(0.35, -0.45))) * smoothstep(-0.2, 1.0, vQ.y - 0.5 * vQ.x);
   vec3 c = sky * mix(vec3(0.035, 0.05, 0.07) + vec3(0.2, 0.25, 0.32) * shine * shine, vec3(0.32, 0.46, 0.5), aim) * a;
+  // behind a magnifying glass the eye sees the picture of a second camera, never the world itself
+  vec3 near = texture2D(picture, clamp((vP.xy / vP.z - axis.xy) / through.x * 0.5 + 0.5, 0.0, 1.0)).rgb;
+  c = mix(c, near, through.y); a = mix(a, 1.0, through.y);
   float black = max(t.b * show, smoothstep(1.0 - glass.w, 1.02, e) * edge.w);
   c *= 1.0 - black;
   a += (1.0 - a) * black;
@@ -51,7 +56,7 @@ void main(){
 }`;
 
 /** Marks are drawn once at load: red = lit, green = its glow, blue = etched black. `deg` is the angle from the middle to the border of the picture. */
-interface Drawing { px: number; deg: number; draw: (g: CanvasRenderingContext2D, k: number) => void }
+interface Drawing { px: number; deg: number; grow?: number; draw: (g: CanvasRenderingContext2D, k: number) => void }
 
 const glow = (g: CanvasRenderingContext2D, w: number, path: () => void): void => {
   for (const [f, a] of [[7, 0.05], [4.4, 0.09], [2.7, 0.16], [1.7, 0.25]] as const) {
@@ -101,7 +106,7 @@ const DRAWINGS: Record<Mark, Drawing> = {
     },
   },
   cross: {
-    px: 512, deg: 2.6, draw: (g, k) => {
+    px: 512, deg: 2.6, grow: 2.6, draw: (g, k) => {
       for (const [x, y] of [[1, 0], [-1, 0], [0, 1]] as const) {
         bar(g, x * 0.95 * k, y * 0.95 * k, x * 1.75 * k, y * 1.75 * k, 0.034 * k);
         bar(g, x * 1.75 * k, y * 1.75 * k, x * 3 * k, y * 3 * k, 0.105 * k);
@@ -111,7 +116,25 @@ const DRAWINGS: Record<Mark, Drawing> = {
       spot(g, 0.066 * k, 0.24 * k);
     },
   },
+  // for long shots: thin lines with a tick for every so much, heavy posts outside, a small lit cross in the middle. One unit is a hundredth of the radius
+  fine: {
+    px: 1024, deg: 100, grow: 0.185, draw: (g, k) => {
+      for (const [x, y] of [[1, 0], [-1, 0], [0, 1]] as const) {
+        bar(g, x * 3.4 * k, y * 3.4 * k, x * 62 * k, y * 62 * k, 0.36 * k);
+        bar(g, x * 62 * k, y * 62 * k, x * 104 * k, y * 104 * k, 1.7 * k);
+        for (let i = 1; i <= 5; i++) {
+          const d = i * 10 * k, l = (i % 2 ? 1.3 : 2.4) * k;
+          bar(g, x * d - y * l, y * d - x * l, x * d + y * l, y * d + x * l, 0.36 * k);
+        }
+        glow(g, 0.34 * k, () => { g.beginPath(); g.moveTo(x * 1 * k, y * 1 * k); g.lineTo(x * 5 * k, y * 5 * k); });
+      }
+      bar(g, 0, -3.4 * k, 0, -104 * k, 0.36 * k);
+      spot(g, 0.3 * k, 1.1 * k);
+    },
+  },
 };
+/** Marks of glasses that magnify. */
+const deep = (m: Mark): boolean => m === 'cross' || m === 'fine';
 
 export class SightGlass {
   private readonly mats = {} as Record<Mark, ShaderMaterial>;
@@ -125,9 +148,11 @@ export class SightGlass {
   private readonly edge = new Vector4();
   private readonly size = new Vector4(0, 0, 1, 1);
 
-  constructor(scene: Scene) {
+  private readonly through = new Vector2(1, 0);
+
+  constructor(scene: Scene, private readonly view: ScopeView) {
     const make = (name: string, blend: boolean) => {
-      const m = new ShaderMaterial(name, scene, { vertex: 'sight', fragment: 'sight' }, { attributes: ['position'], uniforms: ['worldView', 'projection', 'pane', 'axis', 'glass', 'edge', 'ink', 'sky'], samplers: ['mark'], needAlphaBlending: blend });
+      const m = new ShaderMaterial(name, scene, { vertex: 'sight', fragment: 'sight' }, { attributes: ['position'], uniforms: ['worldView', 'projection', 'pane', 'axis', 'glass', 'edge', 'ink', 'sky', 'through'], samplers: ['mark'], needAlphaBlending: blend });
       m.backFaceCulling = false;
       return m;
     };
@@ -145,11 +170,13 @@ export class SightGlass {
       m.alphaMode = Constants.ALPHA_PREMULTIPLIED;
       m.disableDepthWrite = true;
       m.setTexture('mark', tex);
+      m.setTexture('picture', view.picture);
       this.send(m);
     }
     this.clearMat = make(CLEAR, false);
     this.clearMat.disableColorWrite = true;
     this.clearMat.setTexture('mark', this.mats.dot.getActiveTextures()[0]!);
+    this.clearMat.setTexture('picture', view.picture);
     this.send(this.clearMat);
     // the free way comes before everything it has to hold back; the rest stays sorted by material
     scene.setRenderingOrder(1, (a, b) => {
@@ -160,6 +187,7 @@ export class SightGlass {
 
   private send(m: ShaderMaterial): void {
     m.setVector4('axis', this.axis);
+    m.setVector2('through', this.through);
     m.setVector4('glass', this.glass);
     m.setVector4('edge', this.edge);
     m.setVector4('pane', this.size);
@@ -201,6 +229,7 @@ export class SightGlass {
     this.clear?.dispose();
     this.pane = this.clear = null;
     this.sight = null;
+    this.view.hide();
   }
 
   get fitted(): boolean {
@@ -218,16 +247,21 @@ export class SightGlass {
   /**
    * `aim`: 0 at the hip, 1 with the eye behind the glass. `dir`: where the weapon points, `middle`: the centre
    * of the pane, both as the eye sees them. `exposure`: of the picture, so that the mark is equally bright by
-   * day and by night.
+   * day and by night. `by`: how many times closer the glass brings what is behind it.
    */
-  update(aim: number, dir: Vector3, middle: Vector3, sky: Color3, exposure: number): void {
+  update(aim: number, dir: Vector3, middle: Vector3, sky: Color3, exposure: number, by = 1): void {
     const s = this.sight, pane = this.pane;
     if (!s?.mark || !pane) return;
-    const cross = s.mark === 'cross', k = Math.max(0, Math.min(1, (aim - 0.5) / 0.4)), open = k * k * (3 - 2 * k), m = this.mats[s.mark];
+    const d = DRAWINGS[s.mark], cross = deep(s.mark), k = Math.max(0, Math.min(1, (aim - 0.5) / 0.4)), open = k * k * (3 - 2 * k), m = this.mats[s.mark];
     this.clear!.setEnabled(aim > 0.5);
     // the mark stands where the weapon points, at the hip and behind the glass: that is where the shot goes
     const z = dir.z > 0.05 ? dir.z : 1e-4, x = dir.x / z, y = dir.y / z;
-    this.axis.set(x, y, Math.tan((DRAWINGS[s.mark].deg * Math.PI) / 180), 2.6 / Math.max(0.05, exposure));
+    // one that magnifies is dark until the eye is near enough to see the picture in it
+    const seen = cross ? Math.max(0, Math.min(1, (aim - 0.62) / 0.26)) : 0;
+    if (seen > 0) this.through.x = this.view.show(by, dir, s.r / Math.max(0.03, middle.z));
+    else this.view.hide();
+    this.through.y = seen;
+    this.axis.set(x, y, Math.tan((d.deg * (d.grow ?? 1) * Math.PI) / 180), 2.6 / Math.max(0.05, exposure));
     this.glass.set(open, cross ? 0.94 : 0.15, cross ? 2 : 7, cross ? 0.2 : 0.07);
     // an eye beside the line through a scope sees its shade come in from the side
     const off = cross ? (2.2 * open) / s.r : 0;

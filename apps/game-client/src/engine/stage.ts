@@ -120,7 +120,7 @@ export class Stage {
     this.factory = new CharacterFactory(scene, this.tpl, this.people);
     await load.until(person);
     // viewmodel clones the weapon templates before any instanced buffers get registered
-    this.viewmodel = new Viewmodel(scene, this.renderer.camera, this.tpl);
+    this.viewmodel = new Viewmodel(scene, this.renderer.camera, this.tpl, this.renderer.msaa ? 4 : 1);
     this.fine = new FinePictures(scene, base, this.tpl.materials, q.weaponPics);
     this.viewmodel.onWeapon = (id) => this.fine.want(id);
     this.viewmodel.setHidden(true);

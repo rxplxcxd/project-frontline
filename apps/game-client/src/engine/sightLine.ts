@@ -17,15 +17,23 @@ export interface Sight {
   mark?: Mark;
 }
 
-export type Mark = 'dot' | 'ring' | 'cross';
+export type Mark = 'dot' | 'ring' | 'cross' | 'fine';
 
-/** Openings of the parts in weapons/kit.glb (blender/generators/kit.py). */
+/** Openings of the parts in weapons/kit.glb and optics.glb (blender/generators/kit.py). */
 export const SIGHTS: Record<string, Sight> = {
   reddot: { r: 0.0126, w: 0.0156, share: 0.37, mark: 'dot' },
   reddot_low: { r: 0.0116, w: 0.015, share: 0.21, mark: 'dot' },
   holo: { r: 0.0136, w: 0.0182, share: 0.42, mark: 'ring' },
   ranger: { r: 0.0159, share: 0.84, mark: 'cross' },
-  longscope: { r: 0.0194, share: 0.9, mark: 'cross' },
+  longscope: { r: 0.0194, share: 0.9, mark: 'fine' },
+  closed: { r: 0.0116, w: 0.0141, share: 0.37, mark: 'dot' },
+  skiff: { r: 0.016, share: 0.78, mark: 'cross' },
+  bastion: { r: 0.0163, share: 0.85, mark: 'cross' },
+  tideline: { r: 0.0189, share: 0.86, mark: 'cross' },
+  meridian: { r: 0.0189, share: 0.86, mark: 'cross' },
+  pilot: { r: 0.0189, share: 0.87, mark: 'cross' },
+  longwatch: { r: 0.0189, share: 0.9, mark: 'fine' },
+  horizon: { r: 0.0196, share: 0.9, mark: 'fine' },
   flip_rear: { r: 0.009, share: 0.3 },
   ghost_rear: { r: 0.0088, share: 0.3 },
   // a notch: held out at arm's length, so that the slide stays small under the target

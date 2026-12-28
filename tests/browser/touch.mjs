@@ -608,6 +608,36 @@ try {
   await tapBtn('.touch .tbtn[data-id="perspective"]');
   await play(800);
   check('VIEW button returns to first person', (await view()).mode === 'fpp');
+  // a scope that turns has a button of its own, only while one looks through it
+  await waitT(() => window.__frontline.game.me.alive, null, 12000);
+  await g(() => {
+    const G = window.__frontline.game, m = G.session.match, me = G.me;
+    m.setLoadout(me.id, 'sr3', 'p9', { sr3: { optic: 'pilot' } }, me.kit);
+    me.current = G.slot = 0;
+    G.applyLocalWeapon(me);
+  });
+  const glass = () => page.evaluate(() => { const b = document.querySelector('.touch .tbtn[data-id="zoom"]'), r = b.getBoundingClientRect(); return { on: !b.classList.contains('hidden') && r.width > 0, says: b.textContent, by: +window.__frontline.stage.viewmodel.by.toFixed(2), size: Math.round(Math.min(r.width, r.height)) }; });
+  await waitT(() => window.__frontline.game.session.time > window.__frontline.game.me.equipEnd, null, 6000);
+  if (await g(() => window.__frontline.game.me.adsT > 0.3)) { await tapBtn('.touch .tbtn[data-id="ads"]'); await waitT(() => window.__frontline.game.me.adsT < 0.1, null, 4000); }
+  const g0 = await glass();
+  await tapBtn('.touch .tbtn[data-id="ads"]');
+  await waitT(() => window.__frontline.game.me.adsT > 0.95 && !document.querySelector('.touch .tbtn[data-id="zoom"]').classList.contains('hidden'), null, 5000);
+  const g1 = await glass(), pz = await centre('.touch .tbtn[data-id="zoom"]');
+  await tapBtn('.touch .tbtn[data-id="zoom"]');
+  await waitT(() => window.__frontline.stage.viewmodel.by > 3.9, null, 4000);
+  const g2 = await glass();
+  await down(1, pz.x, pz.y);
+  await move(1, pz.x, pz.y + 80, 5);
+  await waitT(() => window.__frontline.stage.viewmodel.by < 2.2, null, 4000);
+  await play(400);
+  await up(1);
+  await play(400);
+  const g3 = await glass();
+  // the buttons on the screen behind the scope: none lies on another
+  const over = await page.evaluate(() => { const z = document.querySelector('.touch .tbtn[data-id="zoom"]').getBoundingClientRect(); return [...document.querySelectorAll('.touch .tbtn:not(.hidden)')].filter((b) => { const r = b.getBoundingClientRect(); return b.dataset.id !== 'zoom' && r.width && getComputedStyle(b).display !== 'none' && Math.hypot(r.x + r.width / 2 - z.x - z.width / 2, r.y + r.height / 2 - z.y - z.height / 2) < (r.width + z.width) / 2 - 2; }).map((b) => b.dataset.id); });
+  await tapBtn('.touch .tbtn[data-id="ads"]');
+  check('scope button: there only behind a scope, says what it magnifies, a tap goes a step on, drawing it turns the glass', !g0.on && g1.on && /1x/.test(g1.says) && g1.size >= 44 && Math.abs(g2.by - 4) < 0.15 && g3.by > 1.95 && g3.by < 2.4, JSON.stringify([g0, g1, g2, g3]));
+  check('scope button lies on no other button', over.length === 0, over.join(', '));
 
   check('no uncaught page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } catch (e) {

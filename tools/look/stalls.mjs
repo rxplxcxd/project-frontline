@@ -37,6 +37,22 @@ const CHAPTERS = {
       await step(4);
     }
   },
+  // the first look through a glass that magnifies: a second picture of the place, none of it new
+  scopes: async ({ F, M }) => {
+    const g = F.game, me = g.me;
+    for (const [id, optic] of [['sr3', 'pilot'], ['kv7', 'skiff2x'], ['lr50', 'horizon'], ['vx9', 'closed']]) {
+      M.setLoadout(me.id, id, 'p9', { [id]: { optic } }, me.kit);
+      me.current = g.slot = 0;
+      g.applyLocalWeapon(me);
+      await step(20);
+      window.__btn = { adsHeld: true };
+      await step(25);
+      window.__btn = { adsHeld: true, fire: true };
+      await step(6);
+      window.__btn = null;
+      await step(12);
+    }
+  },
   gear: async ({ F, M }) => {
     const me = F.game.me;
     for (const kind of ['frag', 'smoke', 'flash']) {
