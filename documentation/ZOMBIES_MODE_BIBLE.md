@@ -4,6 +4,16 @@ Design of the cooperative survival mode (owner's directive of 25 December 2026, 
 [roadmap](ROADMAP.md) and starts after rounds and objectives (V1), the kit for maps (V3) and better bots (K10). Numbers are starting values for the simulation that comes first,
 not results. Names, models, sounds, stations and stories are our own; from the genre we take what belongs to nobody: waves, points, doors, crates, repairs.
 
+**This page is the overview.** Since 28 December 2026 five documents go deeper; where they differ from a line here, *they* are right, and section L says what changed and why.
+
+| | Document | Replaces here |
+|---|---|---|
+| Horde | [NIGHT_WATCH_HORDE_ARCHITECTURE](NIGHT_WATCH_HORDE_ARCHITECTURE.md): tiers, director, ways, budgets, first measurement | J |
+| Perks | [NIGHT_WATCH_PERK_IDENTITY](NIGHT_WATCH_PERK_IDENTITY.md): twelve with product, body, look, sound | table in E |
+| Story | [NIGHT_WATCH_NARRATIVE_RADIO](NIGHT_WATCH_NARRATIVE_RADIO.md): the Authority, voices, 118 lines, finds, chapters | extends G |
+| Rounds | [NIGHT_WATCH_ROUND_DRAMATURGY](NIGHT_WATCH_ROUND_DRAMATURGY.md): tension, events, rounds 1 to 15, bosses, evacuation | special rounds and health in A, extends H |
+| Torch | [FRONTLINE_FLASHLIGHT_SYSTEM](FRONTLINE_FLASHLIGHT_SYSTEM.md): for the whole game | the lamp in A |
+
 **Story.** A pressure wave from well 6 of Halden Deep ran through every place of Port Meridian that touches the same water. Those who were there and died got up again in the night, and go on with what they did last. People call them **the Tide**. The harbour authority has no word for it and
 pays a night watch: four people, one lamp each, until morning.
 
@@ -18,22 +28,22 @@ pays a night watch: four people, one lamp each, until morning.
 | Start | P9 with 3 magazines, knife blow, lamp, 500 points; no loadout from the menu: everybody begins equal. One operator bonus: 20 more reserve rounds, or a bandage, or 5 boards |
 | Round | a number of infected that is known to the server; ends when all are down. A bell of the map's own marks end and beginning |
 | Pause | 18 s after a round, 30 s after every fifth. Whoever wants more time leaves one crawling: allowed, but after 90 s the last one starts to run |
-| Special rounds | every 5th: elite; every 7th: quick or crawling only, darker; boss at 12, 24, 36 … |
+| Special rounds | within windows, not at fixed numbers: first dark one 5 to 7, first boss 11 to 13, then 23 to 25, 35 to 37 (L 3) |
 | End | everyone down at the same time, or evacuation (H), from round 10 on |
 | Continue later | alone: state saved at each round's end on the device; not for records |
 | Result | rounds, downs, revivals, points earned and spent, quest steps; XP by time and rounds, not by kills (no farming): `40 × rounds + 5 × rounds²`, at most as much each minute as a normal match |
 | Records | per map, version and number of players, kept on the device; public tables only with accounts on a server (V24) |
 
-**Growth.** Number `n(r, p) = (5 + 2.2 r) × (1 + 0.55 (p − 1))`; health `90 + 45 (r − 1)` up to round 10, then 8 % more each round.
+**Growth.** Number `n(r, p) = (5 + 2.2 r) × (1 + 0.55 (p − 1))`; health `90 + 38 (r − 1)` up to round 12, then 3 % more each round, at most 1,000 (L 4).
 
-| Round | alone | 2 | 4 players | health | shots of the KV-7 body / head | in the world at once (phone / computer) |
+| Round | alone | 2 | 4 players | health | shots of the KV-7 body / head | in the world at once with 4, at most (goal, same on every device) |
 |---|---|---|---|---|---|---|
-| 1 | 7 | 11 | 19 | 90 | 4 / 3 | 7 |
-| 5 | 16 | 25 | 42 | 270 | 10 / 7 | 16 |
-| 10 | 27 | 42 | 72 | 495 | 19 / 13 | 24 / 28 |
-| 15 | 38 | 59 | 101 | 727 | 27 / 19 | 24 / 32 |
-| 20 | 49 | 76 | 130 | 1069 | 40 / 28 | 24 / 32 |
-| 30 | 71 | 110 | 188 | 2307 | 86 / 60 | 24 / 32 |
+| 1 | 7 | 11 | 19 | 90 | 4 / 3 | 19 |
+| 5 | 16 | 25 | 42 | 242 | 9 / 7 | 42 |
+| 10 | 27 | 42 | 72 | 432 | 16 / 12 | 72 |
+| 15 | 38 | 59 | 101 | 555 | 21 / 15 | 100 |
+| 20 | 49 | 76 | 130 | 644 | 24 / 17 | 100 |
+| 30 | 71 | 110 | 188 | 865 | 33 / 23 | 100, aim 188 |
 
 From round 15 improved weapons are needed, from 25 a team that uses the map. Difficulty rises by *kinds and habits* first (B), by health second; speed: walking 1.6 m/s, from round 4 a third jogs at 3.2, from round 9 some run at 5.4. Nobody is faster than a sprinting player (7.7), everybody is faster than one walking backwards.
 
@@ -113,6 +123,8 @@ The chances are shown on the crate. No weapon twice in a row; whoever got "used"
 Handling stays what it is in the game: weight, breath, malfunctions under stress. Improving never makes a weapon a laser.
 
 ## E. Perks and their stations
+
+> First version, kept for comparison. In force: the twelve in [NIGHT_WATCH_PERK_IDENTITY](NIGHT_WATCH_PERK_IDENTITY.md) (Night Eyes is now *Tapetum*, Carpenter *Union Card*; new *Phosphor* and *Dinner Bell*; the first perk taken stays when one is lost).
 
 At most **four** at once (a fifth as quest reward). Lost when lost, not when revived in time. Taken with a gesture of the hands, 2.5 s, interruptible.
 
@@ -200,11 +212,13 @@ Common: start area, 5 to 7 doors, power as in F, one crate, 6 to 8 stations' pla
 | **9 Paper Wings** "Final Boarding" ★★ | hulls, drains, dunes behind the fence | hull doors, hangar gate | slide, wing | hangar, tower, bus | SR-3 cockpit, KV-7 hangar | ground power unit | **the engine** | hangar, hull, tower | recorder | later | dust front: they lose sight as well |
 | **10 Skyhook** "Top Floor" ★★ | hoist shaft, scaffold, ceilings | stairs of the cores, bridge | gondolas, chute, nets | sites offices, lift lobbies | VX-9 41, LR-50 roof | site transformer | gust with open panes, concrete pump | each floor one | 42½ | later | the horde falls; what falls comes back by the shaft |
 
-★★★ natural · ★★ needs the care named in its document. This is a judgement by design; the proof is the walk with 24 followers.
+★★★ natural · ★★ needs the care named in its document. This is a judgement by design; the proof is the walk with 100 followers.
 
 **Order:** first complete version on **one** map, the one that is furthest then (Dead Freight or Blackwater, as they are built), then High Stakes and Final Cut.
 
 ## J. Performance and technology
+
+> First version, kept for comparison. In force: [NIGHT_WATCH_HORDE_ARCHITECTURE](NIGHT_WATCH_HORDE_ARCHITECTURE.md). The limits 24 and 32 are withdrawn.
 
 | Question | Answer |
 |---|---|
@@ -224,6 +238,74 @@ Common: start area, 5 to 7 doors, power as in F, one crate, 6 to 8 stations' pla
 ## K. Finished when
 - [ ] Simulation of 1,000 matches: income and prices give the pace of section C ±15 %, no combination makes round 40 a routine
 - [ ] Round 1 to 15 alone and with four over a bad line, played through in the finished build on the first map
-- [ ] 24 infected on the phone profile at 30 pictures a second, **on a real iPhone** 📱
+- [ ] 100 infected in the match, on the phone profile at 30 pictures a second, **on a real iPhone** 📱
 - [ ] No infected ever appeared in sight, stuck for more than 5 s or out of reach (counted in each test match)
 - [ ] The quest was solved by somebody who had not read this page
+
+## K.1 Stock-taking before the change (28 December 2026)
+
+| Area | Already conceived here | Partly or wholly in the game | Missing or contradictory |
+|---|---|---|---|
+| Horde | flow field, crowd figure, limits | navigation, movement, destruction, hits set back in time ✅; crowd figure ❌ | limit "from the weakest device" would let one phone decide for everybody |
+| Perks | ten effects, eight kinds of station | hands, medicine's movements, night vision, thermal ✅ | products, bodies, drawbacks; "Quick Hands: no jam" and the match rule on jams under stress were never put together (now: jams off) |
+| Story | the Tide, three layers of secrets, one per map | radio subtitles of the factions ✅; voices ❌ | who pays the watch, and why four, was open |
+| Rounds | fixed rhythm, formulas | – | rounds 35 and 60 with two specials at once; health faster than any weapon |
+| Torch | "one lamp each" in the start kit | lamps with cones, dark nights, bots that see less in the dark ✅ (0.21.0); a torch ❌ | no control, no battery, no rule for other modes |
+| Saved finds | "remembered on the device" | profile on the device ✅ | the book itself |
+
+## L. What changed on 28 December 2026, and what is open
+
+| # | Before | Now | Why |
+|---|---|---|---|
+| 1 | at most 24 (phone) / 32 (PC) at once, set by the weakest device | 100, later 200, the same for everybody; devices only *draw* less | the number mixed thinking with drawing. Measured: walking of 100 costs 0.27 ms in the middle step |
+| 2 | one field of ways "4 times a second" | twice a second, spread over 5 to 8 steps | measured: 9 to 10 ms at once would be a stutter |
+| 3 | elite every 5th, quick every 7th, boss every 12th | windows and a sentence for each round | everybody would have counted along |
+| 4 | + 8 % health a round | + 3 %, at most 1,000 | 86 hits for one body in round 30 are no fight |
+| 5 | ten perks, all lost when lost | twelve with drawbacks, the first one stays | numbers alone are no character; the order of buying becomes a decision |
+| 6 | evacuation: 90 s, for everybody the same | a call everybody puts a hand on, ten different ones, what one *carries* is at stake | it was a button |
+| 7 | a lamp in the start kit | torch system for the whole game, V32 before V20 | needed in every night |
+| 8 | story in three layers of finds | five truths, radio, chapters | owner's wish |
+
+**Unchanged:** kinds of infected (B), points and prices (C), weapons and improvements (D), power (F), secrets (G), bosses and their phases (H), maps (I). Nothing was dropped.
+
+**Open decisions:** voices (recorded people with a release, or subtitles and noise first) · German lines · income against the new number at once (simulation, first step of V20) · whether the phone draws 100 (H.2 of the horde document) · how much "the night's share" may be in credits.
+
+## M. Every map with the new systems
+
+Not every map uses all of it equally: the first column says what it leans on. Entrances, stations and secrets in full are in table I; evacuation in [rounds](NIGHT_WATCH_ROUND_DRAMATURGY.md) H, finds in [story](NIGHT_WATCH_NARRATIVE_RADIO.md) E.
+
+| Map, leans on | Radio events | Light and dark | Stations with a character | Finds (3 of 12) | How the horde comes in | Event of its own | Staging of the evacuation | Boss, quest |
+|---|---|---|---|---|---|---|---|---|
+| **1 Blackwater** · water, list | the empty bridge sets a course; bad reception below deck 2 | deck pitch dark, seconds of lightning; hold without any light until power | supply cabinet in the mess with the last meal still on the table; bosun's store (Union Card) | log with four entries after the crew had left; Karl's jacket; key to 7-Bravo | over the sea rail out of the wave, always four at once; chain locker | wave clears the deck, 8 s | lifeboat, lowered by two at the same pace | Stoker; four scratches lead to 7-Bravo |
+| **2 Dead Freight** · timetable | announcement of trains that do not run; one runs | islands under masts, tracks black; the engine's headlamp sweeps everything | samovar in the signal box; cabinet in hall 2 | watch 19's arrows; waybill of wagon 0417; the seven notches | out of boxcars when a train stops; culverts | the train 00:00 | jump on the 04:04 while it rolls | Stoker; the unlisted train |
+| **3 Deepwater** · light, sound | control room answers questions nobody asked | only flare, red light and lamps; the flame is the clock | cabinet beside the diving bell with *Brine* | drilling log with "time" for depth; diver's slate; roster with three names | up the legs, water runs off them for 3 s | the flare turns red, 90 s | basket of the crane, one stays outside until last | Diver; well 6 |
+| **4 High Stakes** · splitting up | the lobby's music plays requests | neon in colour, hotel corridors black, chandelier as the big lamp | gum machine that winks; minibar with a bill for room 208 | ledger; watch 23's chips; a wedding speech | as guests: they come in at the front door and hand over a coat | lockdown: four areas, 60 s | roof terrace, the helicopter blows lamps down | Croupier; the ledger |
+| **5 Sunfall** · tide | the bar's jukebox, one song too late | moon on water, fires on the beach, cave without light | bar's machine makes ice without current | postcards that were never sent; paper rolls; a dry mitten | with the water: line of wet footprints first | ebb uncovers a way for two rounds | fishing boat, floats only at high water | later: *The Harbourmaster*; paper rolls |
+| **6 Cold Storage** · warmth | static in fours; Gauge is in a very good mood here | northern lights outside, inside emergency light; breath shows | samovar of 1958, still warm | sample list with one more than there are; watch 7's stove | out of the snow, under the windows | minus 40, 60 s | snowcat has to warm up and draws them | later: *The Cook*; the sample |
+| **7 Last Train** · space, time | timetable voice counts the players in | tunnel lamps run past in the ride; station bright, tunnel black | chocolate slot of 1928 | lantern of watch 1; four names, one scratched out; ticket for tomorrow | out of the tunnel behind the last wagon | the train leaves, with whoever is in it | line 9 stops for 20 s, whatever happens | Inspector; line 9 |
+| **8 Final Cut** · order | the director's voice, "quiet, please" | searchlights somebody else moves; sets with false daylight | props' elixirs with stage thunder | script that knows the last sentence; clapper of take 31 | as extras who stand still until one is past them | "Take two": the last 30 s again, exactly | gate opens when the scene is played to its end | Leading Lady; the film |
+| **9 Paper Wings** · sight | captain: "number four for departure" | blinking wing lights as landmarks; dust swallows the beam | galley trolley that rolls when the floor tilts | recorder; boarding cards for four; seat 31 A | down the slides, politely, in rows | dust front: nobody sees anything | taxi with the aircraft, they run alongside (by quest) | later: *The Captain*; the recorder |
+| **10 Skyhook** · height | lift announces floors that do not exist | town below, nothing above; gusts swing the lamps | hologram that bows past one | key 42½; helmet number 31; photo with five shadows | climb outside, behind the glass; what falls comes back by the shaft | gust with open panes | gondola sinks with four, needs weights with three | later: *The Foreman*; floor 42½ |
+
+"Later" bosses have a name and a place, no phases yet: they are worked out with their map.
+
+## N. The owner's fourteen questions
+
+Status of every answer: **theoretical, not verified**, because nothing of the mode is built. The only exception is marked.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Different from ordinary wave modes? | Yes, by design: the infected go to work instead of hunting, one can walk among them, an old office with forms pays for it, a night can be survived by standing still. Proof: people who play it |
+| 2 | Does every perk have a personality? | Twelve with maker, slogan, bodily reaction, drawback and sound; the first one built (Phosphor) decides whether the level can be held |
+| 3 | Animations and effects realistic to build? | Hand movements: yes, the medicine's pack system does the same kind of thing today. Fire on many figures and light on walls: bounded, not measured |
+| 4 | A large horde without calculating every model? | Four tiers. **Walking measured**: 100 in full 0.27 ms in the middle step on one core. Drawing 100 on a phone: open, first test of V20 |
+| 5 | Server and client cleanly apart? | Table F of the horde: the server decides everything that counts, the device only looks |
+| 6 | Tension over several rounds? | Clock of tension, sentences, boss in five acts; to be proved with 1,000 simulated matches and with people |
+| 7 | Evacuation a real decision? | What one carries is lost or grows; aim: 35 to 65 % go at the first chance |
+| 8 | Story felt while playing? | A third of the finds changes the match (short cut, door, known entrance), infected at posts, a boss's lunch box |
+| 9 | Does the radio have a personality? | Six voices with a wish and a secret each, 118 lines. Voices themselves: undecided |
+| 10 | Torch useful in all modes that need it? | Yes at night in all; by day it is not offered |
+| 11 | Battery and resources sensibly spread? | Battery only in Night Watch, Battle Royale and Extraction, never blind without one |
+| 12 | Light fast enough on weak devices? | **Open.** Constant number of lights, no shadow on phones, a second way if it does not hold. Must be measured on a real phone |
+| 13 | Compatible with what exists? | Uses movement, hits, destruction, sound, navigation and hands of today; needed changes are named in each document. One conflict found and solved: all controller buttons are taken (hold D-pad up) |
+| 14 | Open questions and risks written down honestly? | L here; J of the horde; J of the perks; H of the story; I and O of the torch |
