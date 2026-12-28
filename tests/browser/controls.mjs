@@ -213,7 +213,8 @@ try {
   const first = await by();
   await tapPad();
   const second = await near(4);
-  await g(() => window.__setPad(14, true)); // held: turns back smoothly, all the way
+  await g(() => window.__setPad(14, true)); // held: turns back smoothly, all the way; no picture turns it by more than 50 ms, so what counts is pictures
+  await frames(24);
   const low = await near(1);
   await g(() => window.__setPad(14, false));
   check('controller: behind a scope the d-pad turns it, by a step or smoothly', Math.abs(first - 1) < 0.01 && second && low, JSON.stringify({ first, second, low }));

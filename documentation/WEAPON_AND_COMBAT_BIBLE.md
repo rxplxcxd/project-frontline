@@ -48,21 +48,30 @@ VX-9 0.35, P9 0.3, M-12 0.2.
 ## 5. Attachments (unlock by weapon mastery)
 | ID | Name | Slot | Mastery | Effect |
 |---|---|---|---|---|
-| reddot | Pinpoint Reflex | optic | 2 | ADS time ×0.95 |
+| reddot | Pinpoint Reflex | optic | 2 | ADS time ×0.95 (KV-7, VX-9, M-12, SR-3, P9) |
 | comp | Tidewater Compensator | muzzle | 3 | vertical recoil ×0.85, horizontal ×1.05 |
 | vgrip | Vertical Grip | underbarrel | 4 | vertical recoil ×0.88, ADS ×1.03 |
+| closed | Porthole Enclosed | optic | 4 | ADS time ×0.98 (KV-7, VX-9, M-12, SR-3) |
 | flashhider | Gale Flash Hider | muzzle | 5 | horizontal recoil ×0.8 |
-| holo | Halo Holographic | optic | 6 | ADS ×0.97, zoom ×0.98 |
+| holo | Halo Holographic | optic | 6 | ADS time ×0.97, zoom ×0.98 (KV-7, VX-9, M-12, SR-3) |
 | longbarrel | Extended Barrel | barrel | 7 | damage range ×1.25, ADS ×1.08, move ×0.98 |
 | agrip | Angled Grip | underbarrel | 8 | ADS ×0.9, vertical recoil ×0.97 |
+| skiff2x | Skiff 2x | optic | 8 | 2× in the glass, ADS time ×1.08, move ×0.99 (KV-7, VX-9, SR-3) |
 | suppressor | Hush-9 Suppressor | muzzle | 9 | no minimap ping or muzzle light, bots hear it at 30 % range; range ×0.92, ADS ×1.04 |
 | shortbarrel | CQB Barrel | barrel | 10 | range ×0.85, ADS ×0.9, move ×1.02, sprint-to-fire ×0.85 |
+| horizon | Horizon 6-18x | optic | 10 | 6, 12, 18× in the glass, ADS time ×1.12, move ×0.98 (LR-50) |
 | extmag | Extended Mag | magazine | 11 | mag ×1.34, reload ×1.12, ADS ×1.03 |
-| ranger3x | Ranger 3x | optic | 12 | 3× zoom, ADS ×1.15, move ×0.98 |
+| ranger3x | Ranger 3x | optic | 12 | 3× in the glass, ADS time ×1.15, move ×0.98 (KV-7, SR-3) |
 | laser | Tac Laser | laser | 13 | hip spread ×0.72, visible beam |
+| tideline | Tideline 1-4x | optic | 13 | 1, 2, 4× in the glass, ADS time ×1.18, move ×0.98 (KV-7, SR-3) |
 | fastmag | Quickdraw Mag | magazine | 14 | reload ×0.82 |
+| bastion4x | Bastion 4x | optic | 15 | 4× in the glass, ADS time ×1.2, move ×0.98 (KV-7, SR-3) |
+| meridian | Meridian 1-6x | optic | 16 | 1, 3, 6× in the glass, ADS time ×1.24, move ×0.975 (KV-7, SR-3) |
+| longwatch | Longwatch 4-12x | optic | 17 | 4, 8, 12× in the glass, ADS time ×1.32, move ×0.96 (SR-3) |
+| pilot | Pilot 1-8x | optic | 19 | 1, 4, 8× in the glass, ADS time ×1.3, move ×0.97 (KV-7, SR-3) |
 Slots per weapon: KV-7/VX-9 all six; SR-3 no laser; M-12 optic/muzzle/barrel/laser;
-LR-50 muzzle/barrel/magazine (fixed scope); P9 optic/muzzle/magazine/laser.
+LR-50 optic/muzzle/barrel/magazine (its own telescope: 4 to 12×); P9 optic/muzzle/magazine/laser.
+A sight magnifies inside its glass alone, the picture around it stays as it is. Sights with several steps turn from step to step, or smoothly.
 Attachments are separate meshes mounted at named sockets on the weapon; long and short barrels come with the weapon, with the
 handguard and front sight that fit them (`fitBarrels`, `fitIrons` in `engine/assets.ts`).
 
