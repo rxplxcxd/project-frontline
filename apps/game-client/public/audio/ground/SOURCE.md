@@ -1,7 +1,7 @@
-# Steps
+# Steps, blows and thrown things
 
-`bank.mp3` holds a boot on each of the fifteen grounds of the game (six steps, two landings each), what water adds to them, and the
-slide. `src/content/groundSounds.json` says where in it each clip lies, `audio/groundSounds.ts` chooses. Built by
+`bank.mp3` holds a boot on each of the fifteen grounds of the game (six steps, two landings each), what water adds to them, the
+slide, and what bodies and thrown things do in a fight. `src/content/groundSounds.json` says where in it each clip lies, `audio/groundSounds.ts` chooses. Built by
 `tools/audio/ground.py` from the recordings below: cut, filtered, layered, levelled by loudness; mono MP3. Nothing in it is
 synthesised.
 
@@ -21,3 +21,8 @@ Downloads and checksums: `content/asset-library.json`, entries `oga:*`.
 | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | rubberduck | CC0 1.0 | water, wet ground |
 | [Glass Break](https://opengameart.org/content/glass-break) | Till Behrend | CC0 1.0 | splinters under the sole |
 | [Fabric Rustling](https://opengameart.org/content/fabric-rustling) | Iochi Glaucus | CC0 1.0 | carpet, clothes in a slide |
+| [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) | artisticdude | CC0 1.0 | a blow with the weapon |
+| [37 hits/punches](https://opengameart.org/content/37-hitspunches) | Independent.nu | CC0 1.0 | blows that land |
+| [Impact](https://opengameart.org/content/impact) | qubodup | CC0 1.0 | bullets on bodies, a plate that breaks |
+| [Steam release sounds](https://opengameart.org/content/steam-release-sounds) | bart | CC0 1.0 | the smoke can |
+| [25 CC0 bang / firework SFX](https://opengameart.org/content/25-cc0-bang-firework-sfx) | rubberduck | CC0 1.0 | the flash grenade |

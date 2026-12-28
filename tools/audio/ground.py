@@ -137,6 +137,21 @@ for kind, db in DB.items():
 # a body sliding over the ground in its kit: cloth, and grit that is dragged along
 CLIPS["slide"] = [finish(mix([L("fr/" + of(FABRIC, i), 0.7, 0, 0.8, 0.7, lo=5000), L(of(SAND, i), 0.7, 0.02, 0.5, 0.6, lo=4500), L(of(SAND, i + 1), 0.55, 0.3, 0.45, 0.6, lo=3500), L(of(SOFT, i), 0.6, 0, 0.7, lo=700)]), 1) for i in range(3)]
 
+# what bodies and thrown things do in a fight
+BANG = ["cannon_05", "bang_06"]
+SWISH = [f"sw/swish-{i}" for i in (3, 5, 7, 9)]
+CLIPS["melee_swing"] = [finish(mix([L(of(SWISH, i), 1.0, 0, 0.8), L("fr/" + of(FABRIC, i), 0.35, 0.03, 1.1, 0.25, lo=5000)]), 3) for i in range(4)]
+CLIPS["melee_hit"] = [finish(mix([L(f"hp/hit{n}.mp3", 1.0, 0, 0.95, 0.4, lo=6000), L(of(["mw/misc_15", "mi/thud3"], i), 0.35, 0.002, 0.8, 0.2, lo=3500), L("fr/" + of(FABRIC, i), 0.2, 0.05, 1, 0.2)]), 9) for i, n in enumerate(("10", "14", "17", "15"))]
+CLIPS["imp_flesh"] = [finish(mix([L(m, 1.0, 0, v, 0.3, lo=5000), L(f"hp/hit{n}.mp3", 0.5, 0, 1.2, 0.2, lo=2500)]), 6) for m, v, n in (("im/qubodupImpactMeat01", 1.1, "12"), ("im/qubodupImpactMeat02", 1.1, "13"), ("im/qubodupImpactMeat01", 0.95, "18"), ("im/qubodupImpactMeat02", 1.25, "11"))]
+CLIPS["armor_break"] = [finish(mix([L("im/qubodupImpactStone", 0.9, 0, 1.15), L("gb/glass_breaking", 0.35, 0.01, 0.8, 0.3, lo=4500, hi=700), L("mw/misc_15", 0.5, 0.004, 0.8, 0.3)]), 8)]
+# steel on the ground, rolling out
+CLIPS["nade_bounce"] = [finish(mix([L("mi/" + of(["clink3", "clink1_0", "clink2"], i), 0.8, 0, 0.7 + 0.06 * i, lo=6000), L("mi/thud3", 0.6, 0.001, 0.95, 0.2, lo=2500)]), 5) for i in range(3)]
+CLIPS["pouch"] = [finish(mix([L("rp/" + of(["handleSmallLeather", "handleSmallLeather2", "clothBelt"], i), 1.0), L("fr/" + of(FABRIC, i), 0.5, 0.06, 1, 0.3)]), 0) for i in range(3)]
+# a can that empties itself: one breath of steam after the other, each weaker
+CLIPS["smoke_hiss"] = [finish(mix([L(f"sh/steam hisses - Marker #{1 + (i + k) % 4}", 0.9 ** k, 0.42 * k, 0.72, lo=7000, hi=500) for k in range(9)]), 2) for i in range(2)]
+# no fire in it, all edge: the crack of a banger in a closed place
+CLIPS["flashbang"] = [finish(mix([L(f"fw/{n}", 1.0, 0, 1.1, 1.2), L("im/qubodupImpactStone", 0.5, 0, 0.7), L("gb/glass_breaking", 0.12, 0.03, 1.5, 0.4, hi=2500)]), 13) for n in BANG]
+
 GAP = 0.05
 pcm, index, at = [np.zeros(int(0.1 * SR))], {}, 0.1
 for key, list_ in CLIPS.items():

@@ -12313,6 +12313,220 @@
    ]
   },
   {
+   "id": "oga:37-hitspunches",
+   "source": "oga",
+   "title": "37 hits/punches",
+   "author": "Independent.nu",
+   "url": "https://opengameart.org/content/37-hitspunches",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 1684480,
+   "downloads": [
+    {
+     "name": "independent_nu_ljudbank-hits_and_punches.7z",
+     "bytes": 1684480,
+     "sha256": "641c65d2e1a00002171c23e2c6fa14e925ae4c12db09d3f79d130a4538916032"
+    }
+   ],
+   "counts": {
+    ".flac": 37
+   },
+   "unpackedBytes": 2027752,
+   "files": [
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit01.mp3.flac",
+     "bytes": 73876,
+     "sha256": "bdab6cd6c1d261efc363da24e205372daa88718b98bb149677d74459b24245d8"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit02.mp3.flac",
+     "bytes": 77634,
+     "sha256": "31fe92be9bf7dccf2428ade7b680ee09e2f70c2aa2a3cbec502f4a9ff932249f"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit03.mp3.flac",
+     "bytes": 65846,
+     "sha256": "b97c1246a9b3c02f1d0e0ce6ce0f36a407de32ff912c00c1ddadcf0b8196235e"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit04.mp3.flac",
+     "bytes": 71727,
+     "sha256": "729d8301e133c3038ec5818b73965c7f2364dd49ba1347c7a057d74e3ffe8e10"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit05.mp3.flac",
+     "bytes": 59025,
+     "sha256": "f4185c56500bfdd48a09c1606d87a2262a90907e95f7d2a37000746bbb0f2cbf"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit06.mp3.flac",
+     "bytes": 57924,
+     "sha256": "e51601e681630928329da90b299e813b53be23b76a9db44716235ee3496f8174"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit07.mp3.flac",
+     "bytes": 71574,
+     "sha256": "fd0bddacf2daf2041be7196d1569b91cec2188ebdc66dc8bbf508f58c4d9baa4"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit08.mp3.flac",
+     "bytes": 75913,
+     "sha256": "1a1b39efc06ac641e80aec7ca78956d351aa9b0a9cdc89428688b8560c96bcdc"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit09.mp3.flac",
+     "bytes": 52079,
+     "sha256": "97666669bdb698ee5a9061a8dbe78fa6cb873f3158899f3689d5e9efdde8cf0a"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit10.mp3.flac",
+     "bytes": 55828,
+     "sha256": "1a1f4bec8fed5a1b785b9d43b335fa1cf99efcb85cf37507482f32e75a052265"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit11.mp3.flac",
+     "bytes": 72060,
+     "sha256": "106a25515b9c9183103a693d4b66070280324c1887557b0c273130abc0d31825"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit12.mp3.flac",
+     "bytes": 57718,
+     "sha256": "52525f064961a3bd752da87fb80a61399a05850a48976733ff623e0c3a91e444"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit13.mp3.flac",
+     "bytes": 61723,
+     "sha256": "8d9b26e5828db19d372bfcbe4c5bfaab1fd62f03529e02a3dc016abfe4e6f56f"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit14.mp3.flac",
+     "bytes": 67621,
+     "sha256": "cd2f5fe64cd3302fdf9a9f49f6e466cf6aae8719df388c589db7814d8c980638"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit15.mp3.flac",
+     "bytes": 58538,
+     "sha256": "17ae3b96c30b5da6dcd734e7735f7e62825c4a27f8ffdc24fd98c6a5f51cc334"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit16.mp3.flac",
+     "bytes": 69809,
+     "sha256": "dbadfea3b5900283e2368102baa7faef5d7721ad670ac865dd8a2fbc1b5c31cd"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit17.mp3.flac",
+     "bytes": 62368,
+     "sha256": "400d2064230b4fd8fb43b8f8692f3829688f58e3b5f61c8cc676601cd6bdbfb2"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit18.mp3.flac",
+     "bytes": 57851,
+     "sha256": "cdf99ae759f57199c9b6fce92666d5b63878c841ffa5f10522c7095143069afd"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit19.mp3.flac",
+     "bytes": 50521,
+     "sha256": "ef5773159eec3b6bc59f613acf7b7c8f0d7ff68d306f00f53dfa116f8c5bb438"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit20.mp3.flac",
+     "bytes": 51912,
+     "sha256": "661c38f1d5441ec0a24e191ba73af99d0a81db20fe2b528276a45e7e5d26f207"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit21.mp3.flac",
+     "bytes": 37898,
+     "sha256": "a06bbc200da3feaac635a29e9078a6a09d08d99ba11ca0f887b1f3a53fe745b3"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit22.mp3.flac",
+     "bytes": 31477,
+     "sha256": "7f84fafb6330910f960c2d9d5283fa1aef6e1d1737642c78d5bc57f9c556f313"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit23.mp3.flac",
+     "bytes": 34915,
+     "sha256": "68df3fb44642bf6a772024c563f5e7295a70f461fe2eb855984091f1acd29654"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit24.mp3.flac",
+     "bytes": 43640,
+     "sha256": "54cede756d133f5593f90dec636029841bb9a1cf294e97b18f159543d51c8469"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit25.mp3.flac",
+     "bytes": 33716,
+     "sha256": "054ba0631239bf8a9ea046632feeb3c499238e223d7960027576ef7f6590dafe"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit26.mp3.flac",
+     "bytes": 48599,
+     "sha256": "97372b2bf004556466355678ab64839fcf3ed5f9aed79cd23b79be321171ea77"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit27.mp3.flac",
+     "bytes": 42045,
+     "sha256": "7a59e325b59404f58128df58f0ec9af76dd80e68d47e81fe6755cd0736acccd5"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit28.mp3.flac",
+     "bytes": 34003,
+     "sha256": "7cdde53493ed3a19cb7bf2cb26551601fd07ed0c2c161e52bca47f97d16c47d3"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit29.mp3.flac",
+     "bytes": 51090,
+     "sha256": "19a08b9f12941475a0a234a6604cce44fb35f3cb2052c964f98d9ef2282077b3"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit30.mp3.flac",
+     "bytes": 50892,
+     "sha256": "b947ddabe1fa1f41668878326dee5988bf5e9a5f53f1b98624d3bbd40d18701f"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit31.mp3.flac",
+     "bytes": 46737,
+     "sha256": "fd7d981ec9e7a5af4d5b2048f74e3c0a9a6310e131e636e2cf80d50d586b0b1f"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit32.mp3.flac",
+     "bytes": 46930,
+     "sha256": "5ea032a535fc7e29ef16b5e1b7ad591b5f73b2b1fb502a405dc456df47bfc640"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit33.mp3.flac",
+     "bytes": 66649,
+     "sha256": "013094a9bb67e416b85768152b40b9fd166ce2b2f6d030623834bcac5e0a9917"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit34.mp3.flac",
+     "bytes": 60679,
+     "sha256": "3e9419b1229f014ba170ca268d973a9cbc6b8c572974f0c4140f6afd03745750"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit35.mp3.flac",
+     "bytes": 45165,
+     "sha256": "cc8bc4a1a8afa77cd7302486445b30d0632999a63e4b4237d3e22eed5eafedb3"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit36.mp3.flac",
+     "bytes": 43940,
+     "sha256": "0bd9a7c6230a1b23f581d638ea24ed5ec95dc83c05846aea8f8a0d81b50f4b06"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-hits_and_punches/hits/hit37.mp3.flac",
+     "bytes": 37830,
+     "sha256": "c851594349aeca38b64a7520ba70841dae415a321e43da5e5a9b146c8814216d"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:40-cc0-water-splash-slime-sfx",
    "source": "oga",
    "title": "40 CC0 water / splash / slime SFX",
@@ -14844,6 +15058,41 @@
    ]
   },
   {
+   "id": "oga:foghorn-kinda-gross",
+   "source": "oga",
+   "title": "Foghorn Kinda Gross",
+   "author": "Musheran",
+   "url": "https://opengameart.org/content/foghorn-kinda-gross",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 19912,
+   "downloads": [
+    {
+     "name": "foghorn_kinda_gross.mp3",
+     "bytes": 19912,
+     "sha256": "791fd64d4eeedc29bd07f9ec28a60cf8d44c093cc8aac60742a62f2c09de9fe3"
+    }
+   ],
+   "counts": {
+    ".mp3": 1
+   },
+   "unpackedBytes": 19912,
+   "files": [
+    {
+     "path": "foghorn_kinda_gross.mp3",
+     "bytes": 19912,
+     "sha256": "791fd64d4eeedc29bd07f9ec28a60cf8d44c093cc8aac60742a62f2c09de9fe3"
+    }
+   ],
+   "models": null,
+   "submitter": "musheran",
+   "status": "rejected",
+   "reason": "by its own description a bad imitation of a cartoon sound, not a horn"
+  },
+  {
    "id": "oga:footsteps-0",
    "source": "oga",
    "title": "Footsteps",
@@ -16227,6 +16476,104 @@
    ]
   },
   {
+   "id": "oga:steam-release-sounds",
+   "source": "oga",
+   "title": "Steam release sounds",
+   "author": "bart",
+   "url": "https://opengameart.org/content/steam-release-sounds",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 622313,
+   "downloads": [
+    {
+     "name": "steam_hisses.zip",
+     "bytes": 622313,
+     "sha256": "7dc5ae6f43ef0e9a47b8333e1e1508463cb64877ab06baa0259c643a9ab4677f"
+    }
+   ],
+   "counts": {
+    ".wav": 5
+   },
+   "unpackedBytes": 1629788,
+   "files": [
+    {
+     "path": "unpacked/steam_hisses/steam hisses - Marker #1.wav",
+     "bytes": 325956,
+     "sha256": "1dd3462e1320c9a620c35328fee71d4ca30a5284dd9948b24da0faecb476817c"
+    },
+    {
+     "path": "unpacked/steam_hisses/steam hisses - Marker #2.wav",
+     "bytes": 325960,
+     "sha256": "e0f94117729588440da6f56fec934fc637b299266556fd6a27df68a03277ef6a"
+    },
+    {
+     "path": "unpacked/steam_hisses/steam hisses - Marker #3.wav",
+     "bytes": 325956,
+     "sha256": "f064442e7f7974f7f526f5d7dafc62015ea2d0ad7b1ca252e2841df4709ebe24"
+    },
+    {
+     "path": "unpacked/steam_hisses/steam hisses - Marker #4.wav",
+     "bytes": 325960,
+     "sha256": "f3e7573a11cc6403974eaba2467b19fd10c14bf712f879db84ee597934048398"
+    },
+    {
+     "path": "unpacked/steam_hisses/steam hisses - Marker #5.wav",
+     "bytes": 325956,
+     "sha256": "eef1eaa97198ae5abf4f9961116658e60575eb10fd77aa3dae9cad05313f14c5"
+    }
+   ],
+   "models": null,
+   "submitter": "bart",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:steam-whistle",
+   "source": "oga",
+   "title": "Steam whistle",
+   "author": "bart",
+   "url": "https://opengameart.org/content/steam-whistle",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 781918,
+   "downloads": [
+    {
+     "name": "steamwhistle_0.wav",
+     "bytes": 372482,
+     "sha256": "7325f18c0c43193f3c1a27b7d8f67173bbb0cff8bd49041e865c71195c27800c"
+    },
+    {
+     "name": "steam_whistle.wav",
+     "bytes": 409436,
+     "sha256": "0c8c1115767140baa19adee9ce131b7b00555cc62907049d1ee918a5aa4ab5d4"
+    }
+   ],
+   "counts": {
+    ".wav": 2
+   },
+   "unpackedBytes": 781918,
+   "files": [
+    {
+     "path": "steam_whistle.wav",
+     "bytes": 409436,
+     "sha256": "0c8c1115767140baa19adee9ce131b7b00555cc62907049d1ee918a5aa4ab5d4"
+    },
+    {
+     "path": "steamwhistle_0.wav",
+     "bytes": 372482,
+     "sha256": "7325f18c0c43193f3c1a27b7d8f67173bbb0cff8bd49041e865c71195c27800c"
+    }
+   ],
+   "models": null,
+   "submitter": "bart",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:steamboat-engine-sound",
    "source": "oga",
    "title": "Steamboat Engine Sound",
@@ -16292,6 +16639,167 @@
    ],
    "models": null,
    "submitter": "tsorthan-grove",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:swishes-sound-pack",
+   "source": "oga",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "url": "https://opengameart.org/content/swishes-sound-pack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 385150,
+   "downloads": [
+    {
+     "name": "swishes.zip",
+     "bytes": 385150,
+     "sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693"
+    }
+   ],
+   "counts": {
+    ".ds_store": 1,
+    ".wav": 26,
+    "(none)": 1
+   },
+   "unpackedBytes": 465466,
+   "files": [
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-1.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-10.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-11.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-12.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-13.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-2.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-3.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-4.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-5.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-6.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-7.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-8.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/__MACOSX/swishes/._swish-9.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-1.wav",
+     "bytes": 34138,
+     "sha256": "9a15c881345c1ce1c39cc31f52f081c8c4dc81fa41111e0079400f39d3ba0e45"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-10.wav",
+     "bytes": 33862,
+     "sha256": "4f7381a76f280d3f36f962ac3f44f16f77eec44797f30715d063c81ea3859024"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-11.wav",
+     "bytes": 28346,
+     "sha256": "9e81d548d8215fbb36f7a41b5771d4b52c2fd02fbb9b5ff9a4c65118fd88ee4d"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-12.wav",
+     "bytes": 20892,
+     "sha256": "0513a86d428d9ed8601e93b8554580a5932c6c1a82d39d81a8f48883f1807a67"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-13.wav",
+     "bytes": 19516,
+     "sha256": "698230ba3fe05a68c18d68cd6b3a07fb98e6c1198bb1a4238592ee9912c02c77"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-2.wav",
+     "bytes": 26136,
+     "sha256": "1ce7752cce3d43f16fc222ad7f7ffb69d9a5fc01e64b93d205765fc37b8e9b0d"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-3.wav",
+     "bytes": 39390,
+     "sha256": "55b100e2c67fa43dad8510e31e85bbd51a68d5ce84a6e0259e21e19030083e24"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-4.wav",
+     "bytes": 39384,
+     "sha256": "0060f4a7040edce4cc50d1daa10a9cb76764128a942e4688339e69cd1d5d784c"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-5.wav",
+     "bytes": 34414,
+     "sha256": "4db41f2d2f97caf94627be05ff2870217fecc86534cf30f2aab413b847a0d50a"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-6.wav",
+     "bytes": 37310,
+     "sha256": "edcaacf008da7ae692566f4fe0d6023ea68d0a014149889e95209be7ee0b746d"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-7.wav",
+     "bytes": 50420,
+     "sha256": "e6de737a34de16afed094d6170d7679149022f149e0a8356d2f029b0e8f4a4d7"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-8.wav",
+     "bytes": 41456,
+     "sha256": "113a3709ad889ad2fcf38eaceaf4eb9d67ffe1e96713fed93a6f0aed08769980"
+    },
+    {
+     "path": "unpacked/swishes/swishes/swish-9.wav",
+     "bytes": 52906,
+     "sha256": "123883f006ce55feecbff11eea5f87c4493df4399989983037144570a23723c1"
+    }
+   ],
+   "models": null,
+   "submitter": "artisticdude",
    "status": "downloaded"
   },
   {

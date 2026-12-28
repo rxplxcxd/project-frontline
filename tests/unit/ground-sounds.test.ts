@@ -44,6 +44,14 @@ describe('steps', () => {
   });
 });
 
+describe('bodies and thrown things', () => {
+  it('a blow, a hit, a can of smoke: recordings for each', () => {
+    for (const k of ['melee_swing', 'melee_hit', 'imp_flesh', 'armor_break', 'nade_bounce', 'pouch', 'smoke_hiss', 'flashbang']) expect(GROUND_CLIPS[k]?.length, k).toBeGreaterThanOrEqual(1);
+    expect(GROUND_CLIPS.smoke_hiss![0]![1]).toBeGreaterThan(2);
+    expect(GROUND_CLIPS.nade_bounce![0]![1]).toBeLessThan(0.8);
+  });
+});
+
 describe('the bed of sound', () => {
   it('every loop has its file, and the sounds from far off are there', () => {
     for (const k of Object.keys(BEDS.loops)) expect(statSync(`apps/game-client/public/audio/beds/${k}.mp3`).size, k).toBeGreaterThan(100_000);

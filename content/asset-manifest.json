@@ -4838,12 +4838,12 @@
       "origin": "third-party+derived",
       "generator": "tools/audio/ground.py: cut, layered, filtered, levelled by loudness, MP3",
       "license": "CC0-1.0",
-      "author": "BMacZero, Corsica_S, Fantozzi, Iochi Glaucus, Kenney, qubodup, rubberduck, Thimras, Till Behrend, TinyWorlds",
+      "author": "artisticdude, bart, BMacZero, Corsica_S, Fantozzi, Independent.nu, Iochi Glaucus, Kenney, qubodup, rubberduck, Thimras, Till Behrend, TinyWorlds",
       "source": "https://opengameart.org",
-      "sourceTitle": "100 CC0 metal and wood SFX; 20 Rustles of dry leaves; 40 CC0 water / splash / slime SFX; 42 Snow and Gravel Footsteps; 50 RPG sound effects; Different steps on wood, stone, leaves, gravel and mud; Fabric Rustling; Fantozzi's Footsteps (Grass/Sand & Stone); Glass Break; Metal Impact Sounds; Metal footsteps on concrete",
-      "attribution": "11 recordings by BMacZero, Corsica_S, Fantozzi, Iochi Glaucus, Kenney, qubodup, rubberduck, Thimras, Till Behrend, TinyWorlds (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/ground/SOURCE.md",
-      "sha256": "9560a3813f6837c7f873b3c29dde3e17a4e5af7a0c58828a98ac17e10a570aaa",
-      "bytes": 568678
+      "sourceTitle": "100 CC0 metal and wood SFX; 20 Rustles of dry leaves; 25 CC0 bang / firework SFX; 37 hits/punches; 40 CC0 water / splash / slime SFX; 42 Snow and Gravel Footsteps; 50 RPG sound effects; Different steps on wood, stone, leaves, gravel and mud; Fabric Rustling; Fantozzi's Footsteps (Grass/Sand & Stone); Glass Break; Impact; Metal Impact Sounds; Metal footsteps on concrete; Steam release sounds; Swishes Sound Pack",
+      "attribution": "16 recordings by artisticdude, bart, BMacZero, Corsica_S, Fantozzi, Independent.nu, Iochi Glaucus, Kenney, qubodup, rubberduck, Thimras, Till Behrend, TinyWorlds (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/ground/SOURCE.md",
+      "sha256": "8cad168a86f65f895a4ac9131024804d8a43091f3d021b148709e09687709aeb",
+      "bytes": 763656
     },
     {
       "id": "audio-beds-birds",

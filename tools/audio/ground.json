@@ -9,5 +9,10 @@
   "rl": {"id": "oga:20-rustles-dry-leaves", "cache": "oga__20-rustles-dry-leaves", "use": "grass"},
   "wa": {"id": "oga:40-cc0-water-splash-slime-sfx", "cache": "oga__40-cc0-water-splash-slime-sfx", "use": "water, wet ground"},
   "gb": {"id": "oga:glass-break", "cache": "oga__glass-break", "use": "splinters under the sole"},
-  "fr": {"id": "oga:fabric-rustling", "cache": "oga__fabric-rustling", "use": "carpet, clothes in a slide"}
+  "fr": {"id": "oga:fabric-rustling", "cache": "oga__fabric-rustling", "use": "carpet, clothes in a slide"},
+  "sw": {"id": "oga:swishes-sound-pack", "cache": "oga__swishes-sound-pack", "use": "a blow with the weapon"},
+  "hp": {"id": "oga:37-hitspunches", "cache": "oga__37-hitspunches", "use": "blows that land"},
+  "im": {"id": "oga:impact", "cache": "oga__impact", "use": "bullets on bodies, a plate that breaks"},
+  "sh": {"id": "oga:steam-release-sounds", "cache": "oga__steam-release-sounds", "use": "the smoke can"},
+  "fw": {"id": "oga:25-cc0-bang-firework-sfx", "cache": "oga__25-cc0-bang-firework-sfx", "use": "the flash grenade"}
 }
