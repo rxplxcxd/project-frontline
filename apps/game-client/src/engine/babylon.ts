@@ -48,6 +48,7 @@ export { ShaderStore } from '@babylonjs/core/Engines/shaderStore';
 export { Effect } from '@babylonjs/core/Materials/effect';
 export { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 export { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+export { FresnelParameters } from '@babylonjs/core/Materials/fresnelParameters';
 export { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
 export { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase';
 export { RegisterClass } from '@babylonjs/core/Misc/typeStore';

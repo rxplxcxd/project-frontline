@@ -3,10 +3,11 @@ Bakes the light of a map for one weather with Cycles: sky, lamps and every bounc
 included. The sun's own light stays out of the picture (the game adds it with real shadows); where it
 reaches is written beside it for devices that draw no shadows.
 
-  python -I tools/light/bake.py <dir from export.ts> <sky id | lamps> <sky dir> <textures dir> [samples] [probes only]
+  python -I tools/light/bake.py <dir from export.ts> <sky id | lamps | floods> <sky dir> <textures dir> [samples] [probes only]
 
 The lamps are their own bake, the same for every weather: how strong they are beside the sky is decided
-later, in look.json. Writes <dir>/<sky id>_raw.npz (light, sun, probes) for tools/light/pack.py.
+later, in look.json. `floods` is the floodlights once more by themselves, for the nights (look.json `floods`).
+Writes <dir>/<sky id>_raw.npz (light, sun, probes) for tools/light/pack.py.
 """
 import json, os, sys, time
 import numpy as np
@@ -70,7 +71,7 @@ def main():
     spp = int(sys.argv[5]) if len(sys.argv) > 5 else 64
     only_probes = len(sys.argv) > 6
     J = json.load(open(os.path.join(d, 'scene.json')))
-    lit = sky == 'lamps'; S = J['skies'][next(iter(J['skies'])) if lit else sky]; TR = J.get('terrain'); W, H = J['width'], J['height']
+    lit = sky in ('lamps', 'floods'); S = J['skies'][next(iter(J['skies'])) if lit else sky]; TR = J.get('terrain'); W, H = J['width'], J['height']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'; c = sc.cycles
@@ -141,7 +142,7 @@ def main():
 
     # ---- light, in units of "open white ground under this sky = 1"
     w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True; nt = w.node_tree
-    env = nt.nodes.new('ShaderNodeTexEnvironment'); im = bpy.data.images.load(os.path.abspath(os.path.join(skydir, (next(iter(J['skies'])) if lit else sky) + '_ibl.hdr')))
+    env = nt.nodes.new('ShaderNodeTexEnvironment'); im = bpy.data.images.load(os.path.abspath(os.path.join(skydir, (next(k for k in J['skies'] if os.path.exists(os.path.join(skydir, k + '_ibl.hdr'))) if lit else sky) + '_ibl.hdr')))
     a = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(a); a = a.reshape(im.size[1], im.size[0], 4)
     a = np.roll(a, im.size[0] // 4, 1); e2 = bpy.data.images.new('env', im.size[0], im.size[1], float_buffer=True); e2.colorspace_settings.name = im.colorspace_settings.name if im.colorspace_settings.name else 'Non-Color'
     e2.pixels.foreach_set(a.ravel()); e2.update(); env.image = e2
@@ -155,7 +156,7 @@ def main():
     lamps = []
     so.hide_render = lit
     for l in J['lamps'] if lit else []:
-        if l.get('flicker'): continue
+        if l.get('flicker') or (sky == 'floods' and l.get('fixture') != 'flood'): continue
         spot = l['kind'] == 'spot' and l.get('dir'); fix = l.get('fixture'); tube = fix == 'tube'; shade = fix == 'hanging'
         la = bpy.data.lights.new('l', 'AREA' if tube else 'SPOT' if spot or shade else 'POINT'); lo = bpy.data.objects.new('l', la); sc.collection.objects.link(lo)
         co = hexlin(l['color']); la.color = tuple(co / co.max()); la.shadow_soft_size = 0.12

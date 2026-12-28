@@ -40,7 +40,9 @@ Rule 3 above is for days and for lit rooms; a picture of a night is allowed to b
 2. **What no photograph shows sharply is worked out for every pixel** (`src/engine/world/nightSky.ts`): stars, the moon with its glow and its trail on
    the water, now and then a falling star, northern lights where the place lies far enough north. `night: {…}` of a look switches them on.
    Behind thick cloud there are only a few stars in the gaps, in clear nights all of them.
-3. **The lamps keep their full strength.** A pool of light under each, and black between them.
+3. **The lamps keep their full strength.** A pool of light under each, and black between them. Floodlights on masts get more than
+   by day (`floods` in `tools/light/look.json`, a bake of its own: `bake.py <dir> floods …`), because they stand 10 to 15 m up. What is painted for
+   daylight, such as the town behind a fence, is turned down (`stage.ts`), otherwise it stands chalk white under the moon.
 4. **Bots are in the dark as well.** `packages/game-core/src/dark.ts` works out how much light falls on a figure; far from a lamp a bot sees it
    only near by, unless it shoots, runs through light or stands near an explosion. A shot-out lamp makes a dark place for everybody.
 5. **Night vision and thermal sights are worth their price here**, and by day they are not.

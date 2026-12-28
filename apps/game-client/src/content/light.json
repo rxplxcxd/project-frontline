@@ -51,11 +51,11 @@
   "key": 1947571486
  },
  "bw_night": {
-  "range": 4.796,
+  "range": 4.8,
   "width": 2048,
   "height": 2281,
   "key": 1947571486,
-  "probeRange": 4.931,
+  "probeRange": 5.007,
   "grid": {
    "x": -77.45,
    "y": -6.5,
@@ -68,10 +68,10 @@
   }
  },
  "bw_storm": {
-  "range": 4.797,
+  "range": 4.802,
   "width": 2048,
   "height": 2281,
-  "probeRange": 4.931,
+  "probeRange": 5.007,
   "grid": {
    "x": -77.45,
    "y": -6.5,
@@ -134,6 +134,23 @@
    "nz": 32
   },
   "key": 1220641063
+ },
+ "df_night": {
+  "range": 8.872,
+  "width": 2048,
+  "height": 1927,
+  "key": 1220641063,
+  "probeRange": 4.424,
+  "grid": {
+   "x": -57.45,
+   "y": -2.5,
+   "z": -31.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 58,
+   "ny": 12,
+   "nz": 32
+  }
  },
  "mi_day": {
   "range": 7.03,

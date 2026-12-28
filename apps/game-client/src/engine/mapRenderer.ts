@@ -10,6 +10,7 @@ import {
   Quaternion,
   RawTexture,
   SpotLight,
+  FresnelParameters,
   StandardMaterial,
   Texture,
   TransformNode,
@@ -101,6 +102,7 @@ export class MapRenderer {
   /** Where every surface sits in the map's baked light picture (arenas). */
   private layout: LightLayout | null = null;
   private solid!: SolidGrid;
+  private dust = 1;
   /** Fake volumetric beams; only visible when the sky is dark enough to justify them. */
   private beams: { mesh: Mesh; mat: StandardMaterial; base: Color3; lamp: Fixture }[] = [];
   private darkness = 1;
@@ -870,6 +872,8 @@ export class MapRenderer {
     m.diffuseColor = Color3.Black();
     m.specularColor = Color3.Black();
     m.opacityTexture = dt;
+    // lit dust has no outline: seen edge-on there is less of it, down to nothing
+    m.opacityFresnelParameters = new FresnelParameters({ leftColor: Color3.Black(), rightColor: Color3.White(), power: 4, bias: 0 });
     m.alphaMode = Constants.ALPHA_ADD;
     m.disableDepthWrite = true;
     m.backFaceCulling = false;
@@ -889,12 +893,13 @@ export class MapRenderer {
     this.beams.push({ mesh: cone, mat: m, base: m.emissiveColor.clone(), lamp });
   }
 
-  /** Scales the fake beams with how dark the sky is (0 = full daylight, 1 = night). */
-  setDarkness(k: number): void {
+  /** Scales the fake beams with how dark the sky is (0 = full daylight, 1 = night) and how much there is in the air to light up. */
+  setDarkness(k: number, air = this.dust): void {
     this.darkness = k;
+    this.dust = air;
     for (const b of this.beams) {
       b.mesh.setEnabled(k > 0.02 && !b.lamp.gone);
-      b.mat.emissiveColor.copyFrom(b.base).scaleInPlace(k);
+      b.mat.emissiveColor.copyFrom(b.base).scaleInPlace(k * air);
     }
   }
 

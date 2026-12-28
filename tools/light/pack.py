@@ -34,10 +34,13 @@ def main():
     os.makedirs(out, exist_ok=True)
     J = json.load(open(os.path.join(d, 'scene.json'))); W, H = J['width'], J['height']; G = J['grid']; TR = J.get('terrain')
     R = dict(np.load(os.path.join(d, sky + '_raw.npz')))
-    lamp = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'look.json')))[sky]['lamps']
+    look = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'look.json')))[sky]; lamp = look['lamps']
     P = np.load(os.path.join(d, 'lamps_raw.npz')); k = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sky', 'skies.json')))[sky].get('night', 1)
     R['light'] = k * R['light'].astype(np.float32) + lamp * P['light'].astype(np.float32); R['probe'] = k * R['probe'] + lamp * P['probe']
     if TR: R['ground'] = k * R['ground'].astype(np.float32) + lamp * P['ground'].astype(np.float32)
+    # floodlights on their masts light the ground only at real night: what they give on top of the lamps' bake
+    if look.get('floods'):
+        F = np.load(os.path.join(d, 'floods_raw.npz')); R['light'] += look['floods'] * F['light'].astype(np.float32); R['probe'] = R['probe'] + look['floods'] * F['probe']
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'apps', 'game-client', 'src', 'content', 'light.json'); info = json.load(open(f)) if os.path.exists(f) else {}
     me = info.setdefault(sky, {})
     if 'light' in R:

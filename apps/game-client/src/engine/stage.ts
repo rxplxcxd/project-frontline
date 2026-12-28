@@ -393,7 +393,10 @@ export class Stage {
     this.mapRenderer.relight();
     this.wreck?.relight();
     const dark = skyDarkness(v.sky.top);
-    this.mapRenderer.setDarkness(dark);
+    this.mapRenderer.setDarkness(dark, Math.min(1, 0.12 + v.fog.density * 60));
+    // the town beyond the fence is painted for daylight (see `tone`): under the moon it would stand there chalk white
+    const far = this.atmosphere.info?.look.night ? 0.3 : 1;
+    for (const f of FAR_SURFACES) if (this.mats.has(f)) Object.assign(this.mats.get(f), { directIntensity: far, environmentIntensity: far });
     this.mapRenderer.lampGain = 0.7 + dark * 1.9;
     this.syncSmokeLight();
   }

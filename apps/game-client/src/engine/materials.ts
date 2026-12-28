@@ -290,6 +290,10 @@ export class MaterialLibrary {
     for (const [tex, p] of [...this.scans]) if ((await p.catch(() => null))?.every((t) => !shown.has(t)) ?? true) this.scans.delete(tex);
   }
 
+  has(vis: string): boolean {
+    return this.mats.has(vis);
+  }
+
   get(vis: string): PBRMaterial {
     return this.mats.get(vis) ?? this.mats.get('steel_dark')!;
   }

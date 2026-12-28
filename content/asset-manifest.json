@@ -3312,8 +3312,8 @@
       "source": "https://polyhaven.com/a/qwantani_night_puresky",
       "sourceTitle": "Qwantani Night (Pure Sky)",
       "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "36e970480ba017c5863ed519ac1c448b9c39edf8efe7dce52bcdbd336677febb",
-      "bytes": 141480
+      "sha256": "67d3f93c60615544f85a33ffbd1d0c61f84e8ff60c4c014da9e6f88e7b8c7bd9",
+      "bytes": 138824
     },
     {
       "id": "sky-bw_night-webp",
@@ -3326,8 +3326,8 @@
       "source": "https://polyhaven.com/a/qwantani_night_puresky",
       "sourceTitle": "Qwantani Night (Pure Sky)",
       "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "7044be221efbb82977e624b61e12884f919898b26e281f5ba82c3500bc9904f3",
-      "bytes": 324718
+      "sha256": "a6a1b1de0ef6017cb540b6d16030a0c4baa25e076d57b4f09350434720c8da8a",
+      "bytes": 365662
     },
     {
       "id": "sky-bw_night_s-webp",
@@ -3340,8 +3340,8 @@
       "source": "https://polyhaven.com/a/qwantani_night_puresky",
       "sourceTitle": "Qwantani Night (Pure Sky)",
       "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "716534b5e215157bfcf7c689fe912e5449bbc7d9b176051d935ad7d00d8cab58",
-      "bytes": 62832
+      "sha256": "1f8700aeae10a916259687071c68362e2a4e2505b34eed3d51b1652be3f48347",
+      "bytes": 64858
     },
     {
       "id": "sky-bw_dawn-env",
@@ -3522,8 +3522,8 @@
       "source": "https://polyhaven.com/a/qwantani_night_puresky",
       "sourceTitle": "Qwantani Night (Pure Sky)",
       "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "d06d9f10ba828ee38f1d97c7f759ed21faaccbcd5686a5377e384e10f85a376e",
-      "bytes": 138268
+      "sha256": "7865ded36e70cd79af404dcdda9b283edbef7887875787695d7c0cda22fdb202",
+      "bytes": 135092
     },
     {
       "id": "sky-df_night-webp",
@@ -3536,8 +3536,8 @@
       "source": "https://polyhaven.com/a/qwantani_night_puresky",
       "sourceTitle": "Qwantani Night (Pure Sky)",
       "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "e8299f9c019dbb208068aacd0983143ec11552167ddb70a6131a05e604b4f09f",
-      "bytes": 329384
+      "sha256": "0b1b2a96e36483deaadf81cda0b4c4b6411cd2dd81521c955ca0f5e9b9f66273",
+      "bytes": 364598
     },
     {
       "id": "sky-df_night_s-webp",
@@ -3550,8 +3550,8 @@
       "source": "https://polyhaven.com/a/qwantani_night_puresky",
       "sourceTitle": "Qwantani Night (Pure Sky)",
       "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "6d5c5dbef74c04391679441ac262a7708c7889fe0e8d7249d7fa96b4b44b7b40",
-      "bytes": 63150
+      "sha256": "3067a1c714630957cae5eb56114c01ce0dc33ea5e3274744322beb2c0928eca8",
+      "bytes": 66178
     },
     {
       "id": "sky-df_day-env",
@@ -4712,6 +4712,39 @@
       "bytes": 37798
     },
     {
+      "id": "light-bw_night_l-webp",
+      "path": "apps/game-client/public/assets/light/bw_night_l.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "4085bf280649230d151479f286873f4781058b6c94be14c1ed1f95d788030a4d",
+      "bytes": 206736
+    },
+    {
+      "id": "light-bw_night_p-webp",
+      "path": "apps/game-client/public/assets/light/bw_night_p.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "c5fdce5cdeadc1a96a3780951e911a917a5eb48c8cec7118c5d412712558d2e4",
+      "bytes": 148864
+    },
+    {
+      "id": "light-bw_night_s-webp",
+      "path": "apps/game-client/public/assets/light/bw_night_s.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "985927cdaf7071f336c60235e2f793557760f6885f73dfab88901b6d53112574",
+      "bytes": 52448
+    },
+    {
       "id": "light-bw_storm_l-webp",
       "path": "apps/game-client/public/assets/light/bw_storm_l.webp",
       "type": "light",
@@ -4719,8 +4752,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "910a3ac4d65d456311c86aeaede06770c7f0dd03921dc2e5f15574855c0b8879",
-      "bytes": 204194
+      "sha256": "ef4cc1808bef0a2ab52d3a6c9b740a650b8ddae5ab1672d768f622fd2e97d631",
+      "bytes": 208282
     },
     {
       "id": "light-bw_storm_p-webp",
@@ -4730,8 +4763,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "7e834ead9776f58b1cf83a89f4b5603637fae51720300299ede099cee49f0fcb",
-      "bytes": 152046
+      "sha256": "22987e655994b22662c859060c0aa78f660cd926ae77b3a818d0d05cc4e90224",
+      "bytes": 151544
     },
     {
       "id": "light-bw_storm_s-webp",
@@ -4842,6 +4875,39 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "5e14413285367a42bd6cffa3f69217d9738428854ab3cb1459b32f7beb637ccc",
       "bytes": 36060
+    },
+    {
+      "id": "light-df_night_l-webp",
+      "path": "apps/game-client/public/assets/light/df_night_l.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "565cfb886da410532d83d705340b858382d8dfffe36e2bc9f802a73b224110bb",
+      "bytes": 195682
+    },
+    {
+      "id": "light-df_night_p-webp",
+      "path": "apps/game-client/public/assets/light/df_night_p.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "ebed5b002d2b9dfa63dc9d0e868def7dda88862438f28154e81ec05344bc6864",
+      "bytes": 128682
+    },
+    {
+      "id": "light-df_night_s-webp",
+      "path": "apps/game-client/public/assets/light/df_night_s.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "3c6906349bb8ebe3a6215d935b5eec2cb1e1100dcedbb7d37f0c3691cbf128c6",
+      "bytes": 69552
     },
     {
       "id": "light-meridian_island-faces.gz",
