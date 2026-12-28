@@ -2,6 +2,19 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.21.0 — Night is night (2026-12-28)
+
+- **Night is dark.** Blackwater in the storm is nearly black now: what one sees is what a lamp, a muzzle, a fire, lightning or the moon behind the clouds lights.
+- **Two new nights**: Blackwater under a clear sky, with northern lights, and Dead Freight, where the floodlights on their masts throw warm pools on the tracks
+  and the town behind the fence is a few lit windows.
+- **A real sky**: a moon with its seas, stars of every size, the Milky Way, now and then a falling star. In a storm they show in the gaps of the clouds.
+- **Bots see badly in the dark**, by the same lamps as the picture: beyond 24 m only who stands in light, or who fires. Whoever stays in the dark is harder to find.
+- **Night vision turns itself up at night**, and thermal shows people against the cold. Both are now worth their price.
+- Beams of floodlights have no hard outline any more.
+- **Fixed: bots got stuck in two places** and stayed there for up to a minute and a half: past the ladder of a mast in Dead Freight, and on the deck above
+  their way in Blackwater. Whoever does not get on by a metre in 2.5 seconds now looks for another way, wherever it is.
+- NIGHT WATCH is worked out on paper (horde, perks, story and radio, rounds, torch). Nothing of it can be played yet.
+
 ## 0.20.0 — What one walks on, what lies behind walls, and sights that see more (2026-12-28)
 
 - **One hears what one walks on.** Recorded steps on fifteen grounds, from grating and wood to snow and puddles; wet ground sounds wet, and landing

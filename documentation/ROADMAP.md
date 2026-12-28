@@ -39,7 +39,7 @@ the next one is written.
 | K13 | Sound III: distance, direction, walls that muffle, rooms that answer, priority, central events, 500 to 1,000 recordings with licence list | done (0.20.0) | 566 sounds from 915 recordings, listed; the way of a sound worked out by rays | K11, K12 |
 | K14 | Optics I: only the glass magnifies, eye relief, smooth zoom, the whole row of scopes | done (0.19.0) | clear view through every sight, one prism, one scope | K2 |
 | K15 | Optics II: thermal, night vision, magnifiers that flip away, hybrids, reticles to choose | done (0.20.0) | four sights, marks and pictures to choose, bought with credits | K14 |
-| N | **Real night**: nearly black but for the moon, lamps, muzzle fire and blasts; stars, meteors, northern lights where they belong; rule for every night map and Night Watch | ▶ next | baked light split into lamps and sky | K15 |
+| N | **Real night**: nearly black but for the moon, lamps, muzzle fire and blasts; stars, meteors, northern lights where they belong; rule for every night map and Night Watch | done (0.21.0); a night for the island comes with its map work | baked light split into lamps and sky | K15 |
 | K16 | Matches without a hitch: every mode from the first second to the result on every map, stalls, lost connections, every error with a way out | open | stall finder, loading card, crash help | – |
 | K17 | iPhone: dark bar at the bottom, island loads and stays | waits for the owner | fixed in 0.9.3 and 0.9.4, tested in emulation | the owner's phone |
 
@@ -47,7 +47,7 @@ the next one is written.
 
 | # | What | State | Exists already | Needs |
 |---|---|---|---|---|
-| NW | **NIGHT WATCH worked out**, on paper only: horde architecture, perks, story and radio, course of the rounds, the torch for every mode; the zombies bible refers to them. First thing after P0 | open | [directive of 2026-12-28](directives/NIGHT_WATCH_DIRECTIVE.md), [bible](ZOMBIES_MODE_BIBLE.md) | P0 |
+| NW | **NIGHT WATCH worked out**, on paper only: [horde](NIGHT_WATCH_HORDE_ARCHITECTURE.md), [perks](NIGHT_WATCH_PERK_IDENTITY.md), [story and radio](NIGHT_WATCH_NARRATIVE_RADIO.md), [rounds](NIGHT_WATCH_ROUND_DRAMATURGY.md), [torch](FRONTLINE_FLASHLIGHT_SYSTEM.md). Written while the machine ran the acceptance of 0.21.0, so P0 lost no time to it | done (paper), 2026-12-28 | [directive of 2026-12-28](directives/NIGHT_WATCH_DIRECTIVE.md), [bible](ZOMBIES_MODE_BIBLE.md) L to N | – |
 | V1 | Rounds, roles and objectives; with them **Search and Destroy** | open | five modes in one rule book (`MODES`) | – |
 | V2 | **King of the Hill** and **Capture the Flag** | open | zones of Domination | V1 |
 | V3 | Kit for maps: doors, levers, lifts, trains, places that move with people on them, water and power as tables (decided by the server), points for every mode, sound of their own, checks for walkability, spawns and cover. First used on Blackwater (the big wave) and Dead Freight (through train, signal box, crane) | open | builder, flow audit, light bake, walk through every place | V1 |
@@ -67,7 +67,7 @@ the next one is written.
 | V17 | **Extraction** 1/2: raid with loot, stash, what one risks to lose | open | [bible](EXTRACTION_MODE_BIBLE.md) | V13 |
 | V18 | Extraction 2/2: guards, tasks, exits, whole course | open | – | V17, K10 |
 | V19 | **Prop Hunt**: hide as a thing, search, rounds | open | 1,614 models with sizes | V1 |
-| V20 | **Zombies** 1/2: simulation of the numbers, crowd figure, the infected (models, movement, behaviour), waves | open | [bible](ZOMBIES_MODE_BIBLE.md), skeleton, navigation, destruction | NW, V32, V1, V3, K10 |
+| V20 | **Zombies** 1/2: first the two proofs (100 infected with attacks on the server, 100 baked figures on a real phone), then crowd figure, the infected (models, movement, behaviour), waves | open | [bible](ZOMBIES_MODE_BIBLE.md), skeleton, navigation, destruction | NW, V32, V1, V3, K10 |
 | V21 | Zombies 2/2: points, barricades, weapons to buy, whole course alone and together | open | – | V20 |
 | V22 | Server for matches with other people: comparison with costs, a proposal (**nothing is booked without the owner's yes**) | open | server runs, eight players tested | the owner's decision |
 | V23 | Accounts with Google and e-mail | open | public configuration received | settings only the owner can make |
@@ -79,7 +79,8 @@ the next one is written.
 | V29 | Interiors with character, no unexplained dark, story in the rooms | open | library furniture, baked light | V3 (doors) |
 | V30 | Island: facades, roofs, trees, sky, roads | open | light and ground | – |
 | V31 | Walk through every map in every version, same quality everywhere; real names on foreign models painted over | open | `walk.mjs`, both arenas done | V4 to V11 |
-| V32 | **Torch for the whole game**: in the hand and on the weapon, moves with what carries it, quality steps, seen by others; without a battery in the ordinary modes, with one in Night Watch, Battle Royale and Extraction | open | – (attachments, gear and light profiles to build on) | NW, K14 |
+| V32 | **Torch for the whole game**: in the hand and on the weapon, moves with what carries it, quality steps, seen by others; without a battery in the ordinary modes, with one in Night Watch, Battle Royale and Extraction | open | [design and six steps](FRONTLINE_FLASHLIGHT_SYSTEM.md) | NW, K14 |
+| V33 | **Chapters and seasons**: one frame for four calendars (Night Watch, Extraction, Battle Royale, ordinary modes), watch book, finds kept on the device; no story ever expires | open | [story](NIGHT_WATCH_NARRATIVE_RADIO.md) G | V21; accounts not needed |
 
 ### Dependencies and parallel packages
 
@@ -129,7 +130,7 @@ graph LR
 | **Assets for maps** | search, licences, models | `content/`, `tools/` | nobody |
 | **Island** | V12 to V16, V30 | island data, `game/br` | Map kit at lifts |
 
-**Order now:** N (real night, wish of the owner of 2026-12-28) → K16 → K17 when the owner has the phone at hand → NW → P1 from V1 on. While the machine tests one package,
+**Order now:** K16 → K17 when the owner has the phone at hand → NW → P1 from V1 on. While the machine tests one package,
 the next one is written; heavy tests never run two at a time. K17 waits for a person, not for code, and holds up nothing.
 **Critical chain:** K8 → K10 → V20, V15, V18: good bots are what three modes stand on. V3 is what eight maps stand on: it is built with two proofs, Blackwater's
 wave and Dead Freight's train, and with people *carried* by something, because Last Train, Skyhook and Final Cut are nothing without it.

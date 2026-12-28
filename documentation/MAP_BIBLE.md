@@ -60,7 +60,7 @@ off for modes that need it.
   before anything appears.
 - **The map's mechanic works**, for and against the players.
 - **Navigation follows every change** within one second; whoever stands where a way has closed is led out, not stuck.
-- **Room for numbers**: at most 24 figures at once on a phone, 32 on a computer ([ZOMBIES_MODE_BIBLE.md](ZOMBIES_MODE_BIBLE.md) J).
+- **Room for numbers**: 100 infected at once is the aim for Night Watch, doors at least 1.4 m wide, 14 to 22 entrances for them ([horde](NIGHT_WATCH_HORDE_ARCHITECTURE.md) D, E).
 
 Suitability as the owner's directive sees it: very good for Blackwater, Dead Freight, High Stakes, Sunfall, Cold Storage, Last Train and Final Cut; good with
 extra care for Deepwater (each platform needs its own loop), Paper Wings (hangars and hulls, not the open desert) and Skyhook (a vertical loop, falls

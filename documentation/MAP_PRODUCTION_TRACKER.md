@@ -17,8 +17,8 @@ game. 📱 (verified on real hardware) has nobody earned yet. ✅ means checked 
 
 | # | Map | Setting | What it is known for | Versions planned |
 |---|---|---|---|---|
-| 1 | **Blackwater** | container freighter in a storm | the ship lists: wave, loose cargo, water in the hold, ballast | Storm night ✅ · Fog at dawn ✅ · Clear dusk ✅ · Overcast day ✅ · Icebound (winter) |
-| 2 | **Dead Freight** | freight rail yard in the harbour | shunting: trains by timetable, points, and the only container crane | Fog at dawn ✅ · Clear dusk ✅ · Overcast day ✅ · Snowed in (night) · Steam age (1950) |
+| 1 | **Blackwater** | container freighter in a storm | the ship lists: wave, loose cargo, water in the hold, ballast | Storm night ✅ · Clear night ✅ · Fog at dawn ✅ · Clear dusk ✅ · Overcast day ✅ · Icebound (winter) |
+| 2 | **Dead Freight** | freight rail yard in the harbour | shunting: trains by timetable, points, and the only container crane | Clear night ✅ · Fog at dawn ✅ · Clear dusk ✅ · Overcast day ✅ · Snowed in (night) · Steam age (1950) |
 | 3 | **Deepwater** | offshore platform, two rigs and a bridge | fire water, power, flare; the bridge can be severed | Flare night · Calm dawn · Gale · Decommissioned |
 | 4 | **High Stakes** | casino on the Strip | lockdown: shutters fall, the vault opens; jackpot, chandelier, balconies | Gala night · Morning after · Grand opening 1962 · Masquerade (Halloween) |
 | 5 | **Sunfall** | resort island in warm water | the tide, 1.4 m in five minutes | Noon · Sunset · Monsoon night · Summer '74 |

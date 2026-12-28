@@ -36,7 +36,7 @@ Level 1: a crane driver in his cab, forklifts in the distance, trucks at the gat
 Couplings running through the train like dominoes, brakes, rail singing, bell, loudspeaker with codes, distant port, dog. Halls 2.6 s, tunnel 1.8 s. **Find** (CC0): freight train passing, couplings, brakes, bell; **have:** metal, chains, gate.
 
 ## 8. Versions
-Fog at Dawn, Clear Dusk, Overcast Day (built).
+Fog at Dawn, Clear Dusk, Overcast Day, Clear Night (built).
 **Steam Age 1950**, consistent and not the same yard in sepia: steam locomotives and wagons of wood and riveted iron, semaphores with wires, lever frame, coal stage and water tower (with a spout one can open: a curtain of water), lorries, handcarts and jute sacks of the time, enamel signs, uniforms, gas lamps, office with
 typewriter and telephone. The crane is a steam crane on rails with a hook and a wooden crate, same three places. No containers: stacks of crates and sleepers of the same size. **Sound:** steam, whistle, shovelling coal, clicking of the frame, block brakes.
 **Snowed in** (night, winter): drifts as cover, a snow plough as the first train, breath, muffled steps.

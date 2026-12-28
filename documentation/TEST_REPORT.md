@@ -18,6 +18,37 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-28, second (0.21.0: night; whole rounds in the browser)
+
+| Check | Result |
+|---|---|
+| Unit | 834 of 835 in one go; the last one (sights) ran into its time limit on an overloaded computer and passed alone, 9 / 9 in its file |
+| Multiplayer | 25 / 25 |
+| **New: whole rounds in the running game**, four modes on both arenas, from the menu to the result, "Play again" and "Main menu" | 80 / 80 (eight rounds of ten checks), after the change to the bots |
+| Pictures of all sights and sheets | 29 / 29 |
+| Weapon handling (guns, zoom) | 34 / 34, 29 / 29 |
+| Stutters on a clear night (both maps) | nothing above the limit after loading |
+| Loading, called off, broken line | 30 / 30 |
+| Island 20, smoke 28, touch 54, tracers 7, weapon effects 7 | all passed |
+
+Not run again, as nothing they look at was changed since 0.20.0: audio, brand, controls, full screen, menu, online, results, camera, movement on ledges.
+Unit, multiplayer, rounds, loading and the stutters in Dead Freight were run after the last change (the bots); sights, handling, island, smoke, touch, tracers and effects
+before it, as none of them looks at the way a bot takes.
+Night pictures of both maps were looked at by eye: storm, clear night, floodlights, night vision and thermal.
+
+**What went wrong on the way**
+- The new round test had three faults of its own: its player never fired (clicks went to the window, the game listens on the canvas), it pressed "Play again" while
+  drawing was switched off, and it asked for a map that does not exist. It failed each time, as it should; now it also demands that whoever plays shoots and hits.
+- **It found a real fault:** one bot in Dead Freight stood in one place for 70 s. Its way led past a mast within reach of the ladder: it took hold, let go at the foot, took hold
+  again. Looking for the same in 20 whole matches without pictures showed a second one: a bot on the deck exactly above the next step of its way in Blackwater, 92 s.
+  Both came from the same gap: the guard asked whether somebody *moves*, not whether they *get on*. After the repair: 36 whole matches, nobody in one place for longer
+  than 30 s. The two seeds are tests now, and the limit in the other whole matches went from 45 to 30 s.
+- The picture test failed once with a module the development server had rebuilt meanwhile; alone it passed.
+- Far town and beams of the lamps were too bright at night in the first pictures; the light of the masts was ten times too weak for what a floodlight does. All three were
+  corrected and looked at again.
+
+Measured for NIGHT WATCH: `tools/bench/horde.ts`, numbers in [NIGHT_WATCH_HORDE_ARCHITECTURE](NIGHT_WATCH_HORDE_ARCHITECTURE.md) H.1.
+
 ## Run of 2026-12-28 (0.20.0: steps, surroundings, sound through walls, heat and night sights)
 What went wrong on the way:
 - handling, part `zoom`: called alone it measured nothing and still said "passed" (its name was missing in the list that starts the match). In the acceptance
