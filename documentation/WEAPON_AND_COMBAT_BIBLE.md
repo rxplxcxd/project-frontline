@@ -59,16 +59,20 @@ VX-9 0.35, P9 0.3, M-12 0.2.
 | skiff2x | Skiff 2x | optic | 8 | 2× in the glass, ADS time ×1.08, move ×0.99 (KV-7, VX-9, SR-3) |
 | suppressor | Hush-9 Suppressor | muzzle | 9 | no minimap ping or muzzle light, bots hear it at 30 % range; range ×0.92, ADS ×1.04 |
 | shortbarrel | CQB Barrel | barrel | 10 | range ×0.85, ADS ×0.9, move ×1.02, sprint-to-fire ×0.85 |
+| latch3x | Latch 1-3x | optic | 10 | open at 1×, a glass on a hinge for 3×, ADS time ×1.14, move ×0.98 (KV-7, VX-9) |
 | horizon | Horizon 6-18x | optic | 10 | 6, 12, 18× in the glass, ADS time ×1.12, move ×0.98 (LR-50) |
 | extmag | Extended Mag | magazine | 11 | mag ×1.34, reload ×1.12, ADS ×1.03 |
 | ranger3x | Ranger 3x | optic | 12 | 3× in the glass, ADS time ×1.15, move ×0.98 (KV-7, SR-3) |
 | laser | Tac Laser | laser | 13 | hip spread ×0.72, visible beam |
 | tideline | Tideline 1-4x | optic | 13 | 1, 2, 4× in the glass, ADS time ×1.18, move ×0.98 (KV-7, SR-3) |
 | fastmag | Quickdraw Mag | magazine | 14 | reload ×0.82 |
+| owl | Owl Night Vision | optic | 14, 9,000 credits | 3× in the glass, lifts the dark, ADS time ×1.26, move ×0.97 (KV-7, VX-9, SR-3) |
 | bastion4x | Bastion 4x | optic | 15 | 4× in the glass, ADS time ×1.2, move ×0.98 (KV-7, SR-3) |
 | meridian | Meridian 1-6x | optic | 16 | 1, 3, 6× in the glass, ADS time ×1.24, move ×0.975 (KV-7, SR-3) |
 | longwatch | Longwatch 4-12x | optic | 17 | 4, 8, 12× in the glass, ADS time ×1.32, move ×0.96 (SR-3) |
+| ridge4x | Ridge 4x + Reflex | optic | 18 | 4× in the glass, a dot at 1× on its roof, ADS time ×1.22, move ×0.98 (KV-7, SR-3) |
 | pilot | Pilot 1-8x | optic | 19 | 1, 4, 8× in the glass, ADS time ×1.3, move ×0.97 (KV-7, SR-3) |
+| ember | Ember Thermal | optic | 20, 15,000 credits | 2, 4× in the glass, shows what is warm but not through smoke, ADS time ×1.34, move ×0.96 (KV-7, SR-3) |
 Slots per weapon: KV-7/VX-9 all six; SR-3 no laser; M-12 optic/muzzle/barrel/laser;
 LR-50 optic/muzzle/barrel/magazine (its own telescope: 4 to 12×); P9 optic/muzzle/magazine/laser.
 A sight magnifies inside its glass alone, the picture around it stays as it is. Sights with several steps turn from step to step, or smoothly.

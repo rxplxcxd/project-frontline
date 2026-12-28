@@ -13,6 +13,10 @@ type Vec = { x: number; y: number; z: number };
 export interface AudioSettings {
   master: number;
   sfx: number;
+  /** Wind, water, machines: what a place sounds like by itself. */
+  ambience: number;
+  /** Everybody's steps, one's own and those of others alike; 1 is the full strength, there is no louder. */
+  steps: number;
   music: number;
   voice: number;
 }
@@ -29,6 +33,8 @@ export class AudioEngine {
   private ui!: GainNode;
   private music!: GainNode;
   private amb!: GainNode;
+  /** What plays inside a room: not dulled by its walls. */
+  private ambIn!: GainNode;
   private ambFilter!: BiquadFilterNode;
   /** `send`: the room one stands in. `own`: rooms others make a noise in, heard from outside them. */
   private reverbs = new Map<string, { conv: ConvolverNode; send: GainNode; own: GainNode }>();
@@ -49,7 +55,7 @@ export class AudioEngine {
   private musicMode: 'off' | 'menu' | 'match' | 'tension' = 'off';
   private musicFaction: FactionDef | null = null;
   private nextNote = 0;
-  private settings: AudioSettings = { master: 0.8, sfx: 0.9, music: 0.45, voice: 0.8 };
+  private settings: AudioSettings = { master: 0.8, sfx: 0.9, ambience: 0.9, steps: 1, music: 0.45, voice: 0.8 };
   private lastPlay = new Map<string, number>();
   ready = false;
   private hrtf = true;
@@ -58,7 +64,7 @@ export class AudioEngine {
   /** Hits, breakage, blasts, fire. */
   readonly world: WorldSounds = new WorldSounds(this);
   /** Sea, wind, rain, birds, machines. */
-  readonly beds: Beds = new Beds(this, () => this.amb, () => this.sfx);
+  readonly beds: Beds = new Beds(this, () => this.amb, () => this.ambIn);
 
   /** Must be called from a user gesture. */
   async unlock(): Promise<void> {
@@ -100,6 +106,8 @@ export class AudioEngine {
     this.ambFilter.frequency.value = 20000;
     this.amb = ctx.createGain();
     this.amb.connect(this.ambFilter).connect(this.ears);
+    this.ambIn = ctx.createGain();
+    this.ambIn.connect(this.ears);
     for (const k of ['outdoor', 'room', 'hall', 'corridor'] as const) {
       const conv = ctx.createConvolver();
       const [l, r] = S.impulse(k, 77);
@@ -137,6 +145,7 @@ export class AudioEngine {
   /** A step or a landing. Without a place it is one's own. `wet` 0..1: the water on the ground there. */
   tread(mat: SurfaceMaterial, how: 'step' | 'land', wet: number, vol: number, at?: Vec, maxDist = 32, rate = 1): void {
     const t = tread(mat, how, wet, (k) => this.buffers.has(k));
+    vol *= this.settings?.steps ?? 1;
     for (const [key, v] of [[t.key, vol], [t.wet, vol * t.splash]] as const) {
       if (!key || v < 0.02) continue;
       if (at) this.play3d(key, at, { vol: v, ref: 2.2, maxDist, rate, weight: 3 });
@@ -173,7 +182,8 @@ export class AudioEngine {
     this.sfx.gain.setTargetAtTime(s.sfx, t, 0.05);
     this.ui.gain.setTargetAtTime(s.sfx * 0.8, t, 0.05);
     this.music.gain.setTargetAtTime(s.music * 0.5, t, 0.2);
-    this.amb.gain.setTargetAtTime(s.sfx * 0.7, t, 0.2);
+    this.amb.gain.setTargetAtTime(s.ambience * 0.7, t, 0.2);
+    this.ambIn.gain.setTargetAtTime(s.ambience, t, 0.2);
   }
 
   private buf(mono: Float32Array): AudioBuffer {

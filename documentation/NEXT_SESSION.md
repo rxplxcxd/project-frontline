@@ -12,9 +12,10 @@
 5. Whoever builds a map or a mode reads its bible first: [MAP_BIBLE](MAP_BIBLE.md), [ZOMBIES](ZOMBIES_MODE_BIBLE.md), [EXTRACTION](EXTRACTION_MODE_BIBLE.md); order and packages: "Dependencies" in the roadmap.
 
 ## Next in line
-1. **P0, K12**: steps by ground and wetness, a bed of sound for every map. Recordings under CC0 are fetched already (`oga:*footsteps*`, `oga:storm-arwen-2022`,
-   `oga:rain-gutter-loop`, ... in `content/asset-library.json`); build them as `tools/audio/bank.py` and `guns.py` do.
-2. **P0, K13, K15, K16, K17**: distance and walls, thermal and night vision, matches without a hitch, the iPhone.
+1. **P0, N: real night** (owner, 2026-12-28): Blackwater's night looks like dusk. Nearly black, moon, stars, meteors; the lamps of the map, fire and
+   blasts light it. Night vision is tuned again after it. A rule for every night map and for Night Watch.
+2. **P0, K16, K17**: matches without a hitch (`whole-matches.test.ts` is the beginning), the iPhone. Then the Night Watch documents
+   (`documentation/directives/NIGHT_WATCH_DIRECTIVE.md`).
 3. **P1**: rounds and objectives, kit for maps, then maps and modes side by side; accounts; the comparison of servers.
    **Book nothing without the owner's approval.**
 

@@ -152,10 +152,10 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 ### Stage E: sound
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| T1 | 500 to 1,000 licensed recordings with source, licence, category, use | 🔨 in part | 24 packs, 169 clips in the game | several hundred more, catalogue |
-| T2 | Steps by surface and wetness, combinations (puddle on grating is not puddle on concrete) | ⬜ not begun | synthesized steps | all |
+| T1 | 500 to 1,000 licensed recordings with source, licence, category, use | 🎮 checked | 566 sounds from 915 recordings, each with source and licence: AUDIO_ASSET_CATALOG.md (0.20.0) | – |
+| T2 | Steps by surface and wetness, combinations (puddle on grating is not puddle on concrete) | 🎮 checked, not judged by ear yet | fifteen grounds, step and landing, water laid over by how much the ground keeps; `ground-sounds.test.ts`, `test:audio` (0.20.0) | – |
 | T3 | Layered gun sounds per weapon, suppressed ones of their own, variation, distance, no machine-gun effect of equal samples | 🎮 checked, not judged by ear yet | near, far and suppressed per weapon from recordings of real ones, 4 to 6 variants, never the same twice in a row; `gun-sounds.test.ts`, `test:audio` (0.19.0) | a suppressed recording with a clear licence |
-| T4 | Direction, distance, occlusion by walls and material, rooms, rays with caching | 🔨 in part | positions, HRTF, zone reverb | occlusion, propagation |
+| T4 | Direction, distance, occlusion by walls and material, rooms, rays with caching | 🎮 checked | through walls by thickness and material, round corners, duller with distance; `audio/propagation.ts`, `propagation.test.ts` (0.20.0) | – |
 | T5 | Echo and reverb of each map's own | 🔨 in part | reverb per zone | reflections, per map |
 | T6 | Explosions and destruction in layers and variations | 🎮 checked | recorded clips per material and size, `world-sounds.test.ts`, `test:audio` | – |
 | T7 | Central sound events with profiles, no playback logic scattered | ⬜ not begun | – | all |
@@ -170,10 +170,10 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 | O3 | Only the picture inside the optic is magnified | 🎮 checked | second camera at the eye, its picture on the pane only: `engine/scopeView.ts`; hits measured in the glass at every step (0.19.0) | – |
 | O4 | Own eye relief and position for every optic | 🎮 checked | `sightLine.ts`, `sights.test.ts` | – |
 | O5 | Changing magnification in steps and smoothly, on every device | 🎮 checked | steps and smoothly with keyboard, wheel, controller and finger; `controls`, `touch`, `handling --only=zoom` (0.19.0) | – |
-| O6 | Reticles: patterns, colour, brightness, scale | 🔨 in part | five colours, own drawing per optic | patterns, brightness |
-| O7 | Thermal (white hot, black hot) and night vision (green, white), expensive | ⬜ not begun | – | all |
-| O8 | Flip-to-side magnifiers, hybrid sights | ⬜ not begun | – | all |
-| O9 | Attachment screen: preview, slots, compatibility, magnification, reticle, unlocks, prices, loadouts | 🔨 in part | gunsmith with preview, slots, locks | the rest |
+| O6 | Reticles: patterns, colour, brightness, scale | 🎮 checked | five colours, brightness, four forms for open sights, five for magnifying ones (0.20.0) | scale |
+| O7 | Thermal (white hot, black hot) and night vision (green, white), expensive | 🎮 checked | `Ember` 15,000 and `Owl` 9,000 credits at mastery 20 and 14; `bought-optics.test.ts`, `sights.test.ts`, pictures (0.20.0) | shown on the weapons of others |
+| O8 | Flip-to-side magnifiers, hybrid sights | 🎮 checked | `Latch 1-3x`, `Ridge 4x + Reflex` (0.20.0) | – |
+| O9 | Attachment screen: preview, slots, compatibility, magnification, reticle, unlocks, prices, loadouts | 🎮 checked | gunsmith with preview, slots, locks, prices with a question before buying, marks (0.20.0) | several loadouts per weapon |
 
 ### Stage G: maps
 | # | Requirement | Status | Evidence | Open |
@@ -469,17 +469,17 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | A4 | Professional FPS camera: sensitivity, smoothing, recoil, sway, ADS | ✅ | sensitivity per device and per sight, ADS transition styles, recoil springs, weapon sway by weight | — | `controls.test.ts`, `test:controls` | P0 |
 | A5 | Realistic, varied, enterable buildings with interiors, stairs, doors, furniture from free packs | 🟡 | 1,409 furnished rooms, plaster and floors per use, door frames, window reveals, lamps | no moving doors; facades flat | screenshots | P1 |
 | A6 | Better weapon models | ✅ | see V5 | — | — | P1 |
-| A7 | Realistic optics: red dot, holo, ACOG, LPVO, scopes; glass and reticle aligned to the aim | 🟡 | close-range sights, fixed and variable scopes from 1x to 18x, only the glass magnifies, mark and hit agree at every step (0.19.0) | thermal, night vision, flip-away magnifiers (K15) | `sights.test.ts` (all combinations), pictures with `tools/look/sights.mjs` | P1 |
+| A7 | Realistic optics: red dot, holo, ACOG, LPVO, scopes; glass and reticle aligned to the aim | 🟡 | close-range sights, fixed and variable scopes from 1x to 18x, only the glass magnifies, mark and hit agree at every step (0.19.0) | seen on the weapons of others | `sights.test.ts` (all combinations), pictures with `tools/look/sights.mjs` | P1 |
 | A8 | Attachments with real effects | ✅ | `applyAttachments` changes recoil, ADS time, range, suppression | — | `npm test` weapons | P1 |
 | A9 | Better weapon animations | 🟡 | loading of its own for each weapon, equip, inspect, melee, sprint, slide poses, taking up, changing and looking at a weapon with real hands and arms (viewmodel) | charms and straps that swing (S9) | `test:handling` | P1 |
 | A10 | Loot across the island, pickup (E, touch button, controller), recognisable models | ⬜ | loot spot data only | needs an item system first | — | P1 |
 | A11 | Inventory (slots, icons, backpack) | ⬜ | — | — | — | P1 |
 | A12 | Muzzle flash per class; smoke, tracers, impacts, casings; scaled by device | ✅ | `engine/muzzleFx.ts`, `impacts.ts`, `bulletMarks.ts`, `sparks.ts`, tracer lifecycle, casings capped by profile | — | `test:weaponfx` 7/7, `test:tracers` 7/7, pictures per material | P1 |
-| A13 | Audio from CC0 libraries with per-file licence check | 🟡 | weapons, hits, breakage, blasts, fire, hands and body: CC0 recordings in two banks; interface sounds | footsteps, ambience, music still synthesized | `world-sounds.test.ts`, `test:audio` | P0 |
+| A13 | Audio from CC0 libraries with per-file licence check | 🟡 | weapons, hits, breakage, blasts, fire, hands and body: CC0 recordings in two banks; interface sounds | music still synthesized | `world-sounds.test.ts`, `test:audio` | P0 |
 | A14 | Surface footsteps by movement type | 🟡 | 6 surfaces (metal, grate, wood, concrete, gravel, water), walk/sprint volume, crouch silent, now on the camera's footfalls; knees, elbows, cloth and straps of one's own body (0.18.0) | no separate sounds per movement type (walk vs sprint vs land per surface) | listening | P0 |
 | A15 | Environmental soundscape, spatial audio with occlusion and reverb | ✅ | ambience beds, HRTF panning, occlusion test, zone reverb | — | `npm run test:audio` | P0 |
 | A16 | Per-weapon audio | ✅ | `audio.shot` per weapon id, suppressed variant | — | `test:audio` | P0 |
-| A17 | Audio settings: master, music, effects, environment, voice, footsteps | 🟡 | master, effects, music, voice | environment and footsteps sliders missing | menu | P0 |
+| A17 | Audio settings: master, music, effects, environment, voice, footsteps | 🟡 | master, effects, steps, surroundings, music, voice (0.20.0) | – | menu | P0 |
 | A18 | Audio works on iOS Safari | 🔍 | unlock on first touch, rate-matched buffers (fixed 48 kHz bug) | not tested on a real iPhone | owner's device | P0 |
 | A19 | Character animations and blending; FPP/TPP consistency | 🟡 | see Q7 | prone/vault/slide clips missing in TPP | — | P1 |
 | A20 | 1,500 validated assets with exact inventory | ✅ | see C1 | — | — | P1 |

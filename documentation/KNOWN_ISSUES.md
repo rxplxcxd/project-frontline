@@ -32,7 +32,8 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Prop colliders have not been audited against their meshes by script.
 
 - 🟡 No recording of a suppressed weapon with a clear licence was found: suppressed shots are filtered from the open ones. Nobody has
-  judged the new sounds of the weapons by ear yet; they were checked by measurement.
+  judged the new sounds (weapons, steps, places) by ear yet; they were checked by measurement. No free recording of a real ship's or train's horn was found.
+- 🟡 Sights and other attachments on the weapons of other players are not shown yet.
 
 - 🟡 One's own body: going over a crate of 1 m the left hand is at the lower edge for about three pictures; on 16:9 the planted hand is mostly below
   the picture while lying down; climbing 2 m there is for a moment neither hand nor weapon in the picture.

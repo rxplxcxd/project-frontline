@@ -35,10 +35,11 @@ the next one is written.
 | K9 | Hits and damage: zones, penetration, distance, armour, delay online, every weapon checked against its numbers | done (0.19.0) | tests for zones, sights, lag compensation | – |
 | K10 | Opponents: cover, flanking, working together, different characters, believable aim | done (0.19.0) | five difficulties, gear, navigation on all maps | – |
 | K11 | Sound I: shots of every weapon from recorded layers, near, far, inside, suppressed; reloads, bolts, gear | done (0.19.0), not judged by ear yet | 169 recorded sounds of the world; list of 109 CC0 packs | K5 |
-| K12 | Sound II: steps by ground and wetness, a bed of sound for every map | open | synthesized steps | – |
-| K13 | Sound III: distance, direction, walls that muffle, rooms that answer, priority, central events, 500 to 1,000 recordings with licence list | open | HRTF, zone reverb | K11, K12 |
+| K12 | Sound II: steps by ground and wetness, a bed of sound for every map | done (0.20.0) | fifteen grounds, twelve loops, nineteen far sounds, all CC0; not judged by ear yet | – |
+| K13 | Sound III: distance, direction, walls that muffle, rooms that answer, priority, central events, 500 to 1,000 recordings with licence list | done (0.20.0) | 566 sounds from 915 recordings, listed; the way of a sound worked out by rays | K11, K12 |
 | K14 | Optics I: only the glass magnifies, eye relief, smooth zoom, the whole row of scopes | done (0.19.0) | clear view through every sight, one prism, one scope | K2 |
-| K15 | Optics II: thermal, night vision, magnifiers that flip away, hybrids, reticles to choose | open | – | K14 |
+| K15 | Optics II: thermal, night vision, magnifiers that flip away, hybrids, reticles to choose | done (0.20.0) | four sights, marks and pictures to choose, bought with credits | K14 |
+| N | **Real night**: nearly black but for the moon, lamps, muzzle fire and blasts; stars, meteors, northern lights where they belong; rule for every night map and Night Watch | ▶ next | baked light split into lamps and sky | K15 |
 | K16 | Matches without a hitch: every mode from the first second to the result on every map, stalls, lost connections, every error with a way out | open | stall finder, loading card, crash help | – |
 | K17 | iPhone: dark bar at the bottom, island loads and stays | waits for the owner | fixed in 0.9.3 and 0.9.4, tested in emulation | the owner's phone |
 
@@ -128,7 +129,7 @@ graph LR
 | **Assets for maps** | search, licences, models | `content/`, `tools/` | nobody |
 | **Island** | V12 to V16, V30 | island data, `game/br` | Map kit at lifts |
 
-**Order now:** K12 → K13 → K15 → K16 → K17 when the owner has the phone at hand → NW → P1 from V1 on. While the machine tests one package,
+**Order now:** N (real night, wish of the owner of 2026-12-28) → K16 → K17 when the owner has the phone at hand → NW → P1 from V1 on. While the machine tests one package,
 the next one is written; heavy tests never run two at a time. K17 waits for a person, not for code, and holds up nothing.
 **Critical chain:** K8 → K10 → V20, V15, V18: good bots are what three modes stand on. V3 is what eight maps stand on: it is built with two proofs, Blackwater's
 wave and Dead Freight's train, and with people *carried* by something, because Last Train, Skyhook and Final Cut are nothing without it.

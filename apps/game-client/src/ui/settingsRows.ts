@@ -68,7 +68,9 @@ export function buildSettingsRows(
       break;
     case 'audio':
       slider('master', 'Master volume', '', 0, 1, 0.01, pct);
-      slider('sfx', 'Effects', 'Weapons, footsteps, impacts.', 0, 1, 0.01, pct);
+      slider('sfx', 'Effects', 'Weapons, impacts, everything in a match.', 0, 1, 0.01, pct);
+      slider('steps', 'Steps', 'Your own and those of others, as a share of the effects.', 0, 1, 0.01, pct);
+      slider('ambience', 'Surroundings', 'Wind, rain, water and machines, outside and within.', 0, 1, 0.01, pct);
       slider('music', 'Music', 'Generative score, follows the action.', 0, 1, 0.01, pct);
       slider('voice', 'Voice & radio', 'Callouts and announcer.', 0, 1, 0.01, pct);
       break;

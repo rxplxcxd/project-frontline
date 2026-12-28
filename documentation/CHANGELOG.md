@@ -2,6 +2,20 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.20.0 — What one walks on, what lies behind walls, and sights that see more (2026-12-28)
+
+- **One hears what one walks on.** Recorded steps on fifteen grounds, from grating and wood to snow and puddles; wet ground sounds wet, and landing
+  sounds like landing.
+- **Every place has a sound of its own**: wind, rain on steel, water at the hull, machines, inside another one than outside, and now and then
+  something far off: a gull, a hull that creaks, thunder that comes after the lightning by as much as it is away.
+- **Sound comes the way sound comes.** Thin walls let more through than thick ones, what is round a corner is heard from the corner, distance takes
+  the high notes, and the rooms at both ends answer.
+- **Four new sights.** `Latch 1-3x`: a holographic sight with a glass on a hinge. `Ridge 4x + Reflex`: a dot on the roof of a scope. `Owl`: night
+  vision, green or white. `Ember`: thermal, warm in white or in black. The last two are bought with credits earned by playing, once per weapon.
+- **What stands in the glass can be chosen**: form of the mark, brightness, and how the special pictures look.
+- Settings: "Steps" and "Surroundings" have a volume of their own.
+- A catalog lists every recording with its source and licence (AUDIO_ASSET_CATALOG.md).
+
 ## 0.19.0 — The others, what one hits, real shots and real glass (2026-12-27)
 
 - **Others move like people.** Their steps keep pace with the ground in every direction, their feet point where the body goes, and hands work before

@@ -40,6 +40,8 @@ export interface Settings {
   autoSprint: boolean;
   master: number;
   sfx: number;
+  ambience: number;
+  steps: number;
   music: number;
   voice: number;
   showFps: boolean;
@@ -122,6 +124,8 @@ export const DEFAULT_SETTINGS: Settings = {
   autoSprint: false,
   master: 0.8,
   sfx: 0.9,
+  ambience: 0.9,
+  steps: 1,
   music: 0.45,
   voice: 0.8,
   showFps: false,
@@ -234,7 +238,9 @@ export function loadSettings(): Settings {
   const raw = safeGet(SETTINGS_KEY);
   if (!raw) return defaultSettings();
   try {
-    const s = upgradeSettings(JSON.parse(raw) as Partial<Settings>);
+    const had = JSON.parse(raw) as Partial<Settings>, s = upgradeSettings(had);
+    // until 0.19 the surroundings hung on the effects: whoever turned those down keeps it that way
+    s.ambience = had.ambience ?? had.sfx ?? s.ambience;
     // Profiles were renamed twice (potato/low/medium -> performance/competitive -> the six
     // mobile/pc profiles); old render scales below 0.75 only made the 3D view blurry and are reset.
     const mobile = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
