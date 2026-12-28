@@ -51,9 +51,10 @@ for (const f of files(`${A}/maps`)) add(f, `map-${f.split('/').pop().replace(/\.
 for (const f of files(`${A}/nav`)) add(f, `nav-${f.split('/').pop().split('.')[0].replaceAll('_', '-')}`, 'navigation', null, 'tools/nav/build.ts: worked out from the map');
 for (const f of files(`${A}/light`)) add(f, `light-${f.split('/').pop().replace('.', '-')}`, 'light', null, 'tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise');
 
-// the sounds: one file each for the world and for the weapons, layered from many CC0 recordings
-for (const [what, id, recipe] of [['world', 'audio-world-bank', 'bank'], ['guns', 'audio-guns-bank', 'guns']]) {
-  const path = `apps/game-client/public/audio/${what}/bank.mp3`, buf = readFileSync(path), from = Object.values(json(`tools/audio/${what === 'world' ? 'sources' : 'guns'}.json`)).map((s) => lib.get(s.id));
+// the sounds: one file each for the world, the weapons and the steps, one for every loop of the beds, layered from many CC0 recordings
+const SOUNDS = [['world', 'bank', 'sources'], ['guns', 'guns', 'guns'], ['ground', 'ground', 'ground'], ['beds', 'beds', 'beds']];
+for (const [what, recipe, list] of SOUNDS) for (const path of files(`apps/game-client/public/audio/${what}`).filter((f) => f.endsWith('.mp3'))) {
+  const id = `audio-${what}-${path.split('/').pop().replace('.mp3', '').replaceAll('_', '-')}`, buf = readFileSync(path), from = Object.values(json(`tools/audio/${list}.json`)).map((s) => lib.get(s.id));
   for (const l of from) if (l?.license !== 'CC0-1.0') throw new Error(`${l?.id}: ${l?.license}`);
   const by = [...new Set(from.map((l) => l.author))].sort((a, b) => a.localeCompare(b));
   mine.set(path, {
@@ -125,7 +126,7 @@ writeFileSync('content/asset-manifest.json', JSON.stringify(manifest, null, 2) +
 const scans = new Map();
 for (const e of manifest.assets)
   if (/\/(textures|sky|hall)\//.test(e.path) && e.source?.startsWith('http') && !scans.has(e.source)) scans.set(e.source, { title: e.sourceTitle, author: e.author.replace(' / Poly Haven', ' (Poly Haven)'), url: e.source, kind: e.path.includes('/sky/') ? 'sky' : 'surface' });
-for (const s of ['sources', 'guns'].flatMap((f) => Object.values(json(`tools/audio/${f}.json`)))) {
+for (const s of SOUNDS.map(([, , list]) => list).flatMap((f) => Object.values(json(`tools/audio/${f}.json`)))) {
   const l = lib.get(s.id);
   scans.set(l.url, { title: l.title, author: `${l.author} (OpenGameArt)`, url: l.url, kind: 'sound' });
 }

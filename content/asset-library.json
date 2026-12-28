@@ -11926,6 +11926,185 @@
    ]
   },
   {
+   "id": "oga:30-cc0-sfx-loops",
+   "source": "oga",
+   "title": "30 CC0 SFX loops",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/30-cc0-sfx-loops",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 3526706,
+   "downloads": [
+    {
+     "name": "sfx_loops.zip",
+     "bytes": 3526706,
+     "sha256": "9c013474c7e56192a0d1b2840535a1e1d8b93166948d4a9f7136bb6c3d5421cd"
+    }
+   ],
+   "counts": {
+    ".ogg": 30
+   },
+   "unpackedBytes": 3729915,
+   "files": [
+    {
+     "path": "unpacked/sfx_loops/alarm_01.ogg",
+     "bytes": 115981,
+     "sha256": "c610a2e85119e9637680a2a48cc0d74e330c52cf7dee9a88362fbb53df11598f"
+    },
+    {
+     "path": "unpacked/sfx_loops/alarm_02.ogg",
+     "bytes": 22650,
+     "sha256": "26f1a445657e35c2639a0fecb2535c19a890cf3d70f65606d5729429efa95c1f"
+    },
+    {
+     "path": "unpacked/sfx_loops/alarm_03.ogg",
+     "bytes": 67749,
+     "sha256": "eb34cc19e782d6cefa033878e06819743a16d8d8b8e05b1cd19555d820c8017b"
+    },
+    {
+     "path": "unpacked/sfx_loops/ambient_01.ogg",
+     "bytes": 258149,
+     "sha256": "4dca0e4890c0f7658b3e67c624416cdb8379f195ee68915cc076a0ed329b6c8f"
+    },
+    {
+     "path": "unpacked/sfx_loops/ambient_02.ogg",
+     "bytes": 165771,
+     "sha256": "a04dc87827cc9b02d072ee1ebb8511a466564e643a30ec01d9ac977ac129f4af"
+    },
+    {
+     "path": "unpacked/sfx_loops/ambient_03.ogg",
+     "bytes": 344716,
+     "sha256": "f92568d52d3462454379fe8584155e816d3d44dc797ca055c97c6ee12f3abe8a"
+    },
+    {
+     "path": "unpacked/sfx_loops/machine_01.ogg",
+     "bytes": 56095,
+     "sha256": "06bef91dcdb0a7e034f29196d36ba4d5a55e51038df4b299178d457fb978e6fb"
+    },
+    {
+     "path": "unpacked/sfx_loops/machine_02.ogg",
+     "bytes": 28176,
+     "sha256": "8cade134b4dc17b2037933f74a85c4e1fe25b56465dd472fece68ecb2509a78d"
+    },
+    {
+     "path": "unpacked/sfx_loops/machine_03.ogg",
+     "bytes": 31880,
+     "sha256": "761022102cd41c7dded743f1ee144024fd4e0591dbb6cf994cf41e8d35782843"
+    },
+    {
+     "path": "unpacked/sfx_loops/machine_04.ogg",
+     "bytes": 28418,
+     "sha256": "8fe4917b24ea85ee54273fcef2c024057214db7b8468eface5ea8a602f292bb9"
+    },
+    {
+     "path": "unpacked/sfx_loops/machine_05.ogg",
+     "bytes": 52518,
+     "sha256": "a894d8986bd38e9b708deeee3f659f0f75018c74de3646fb6bdecda09ca11295"
+    },
+    {
+     "path": "unpacked/sfx_loops/machine_06.ogg",
+     "bytes": 141035,
+     "sha256": "ed60a902c2bb889d9a34c85651a6967e0a27d09c100b58ffacc9406f76ab92f2"
+    },
+    {
+     "path": "unpacked/sfx_loops/machine_07.ogg",
+     "bytes": 53482,
+     "sha256": "b06cc36d9be4398e99a203b085a75ba779ecadbf981ab65d3ea5ec45d77842c3"
+    },
+    {
+     "path": "unpacked/sfx_loops/machine_08.ogg",
+     "bytes": 165814,
+     "sha256": "b663b3bf386f36317deb3a4ba03aa2b154cf4e594b772ee9e59021958299e429"
+    },
+    {
+     "path": "unpacked/sfx_loops/machine_09.ogg",
+     "bytes": 106129,
+     "sha256": "d19a9b0c9683ba862df54ee5a8bfe1abf4db48c084c47a4d96b18112624c249f"
+    },
+    {
+     "path": "unpacked/sfx_loops/machine_10.ogg",
+     "bytes": 67988,
+     "sha256": "a9aa0a0de4665619274d3d6020100cf97d9948fcc033ec49f59bae52a8fef802"
+    },
+    {
+     "path": "unpacked/sfx_loops/machine_11.ogg",
+     "bytes": 283898,
+     "sha256": "ca9c20c27e8d5c47911e02992662b8ad44afd54fecee20bb523e25fdb2b8080a"
+    },
+    {
+     "path": "unpacked/sfx_loops/noise_01.ogg",
+     "bytes": 274225,
+     "sha256": "1daaaaa63889d840e810ccb10bd32d0288e1b071a89878da97daf0ec97ffeccf"
+    },
+    {
+     "path": "unpacked/sfx_loops/noise_02.ogg",
+     "bytes": 146990,
+     "sha256": "b1cb867f85c2735023943686e8d4976f1c29c094c5951cf1f6ce91ce70cac5ba"
+    },
+    {
+     "path": "unpacked/sfx_loops/noise_03.ogg",
+     "bytes": 110117,
+     "sha256": "b8c173748a2e07634c549127fbad757d85c83ee4430a58c981c99a8b84518d6d"
+    },
+    {
+     "path": "unpacked/sfx_loops/pump_01.ogg",
+     "bytes": 119419,
+     "sha256": "e2bd71e64889b7471154538b5401692e81dde4df398b72db9ed1dd7496583913"
+    },
+    {
+     "path": "unpacked/sfx_loops/pump_02.ogg",
+     "bytes": 81808,
+     "sha256": "4942a848792a20f10e69a82b68bb4fadbab4d4c1e65c3df2055fb9a780f6009e"
+    },
+    {
+     "path": "unpacked/sfx_loops/rain.ogg",
+     "bytes": 189015,
+     "sha256": "8d153f3f6ee266484f679d7149c80a1afcf4dcfeb9f2c1b6206ed780a12273fb"
+    },
+    {
+     "path": "unpacked/sfx_loops/rolling.ogg",
+     "bytes": 51513,
+     "sha256": "24b5fd290b2008de9b087687ae41db833068a86ef7c0f1b230ce8bf0859b7291"
+    },
+    {
+     "path": "unpacked/sfx_loops/saw.ogg",
+     "bytes": 95942,
+     "sha256": "395788a09e2916c25caa1e45a06e955ff4429d811a3d63d3bed2a7b3764bf261"
+    },
+    {
+     "path": "unpacked/sfx_loops/water_boiling.ogg",
+     "bytes": 208960,
+     "sha256": "e75fb982ec50cca628ba18845e81211e12ed4cdc5080609d55ee2d60873320af"
+    },
+    {
+     "path": "unpacked/sfx_loops/water_flowing.ogg",
+     "bytes": 74344,
+     "sha256": "1a431f77d61661becdc87a5b1832d47f83a12a5c0b001077e41a202e739797a7"
+    },
+    {
+     "path": "unpacked/sfx_loops/weird_01.ogg",
+     "bytes": 63734,
+     "sha256": "b2032cce5242b2c451c9404701fa62ec56c25ec707dea115343666be75914c99"
+    },
+    {
+     "path": "unpacked/sfx_loops/weird_02.ogg",
+     "bytes": 126267,
+     "sha256": "d9c741e3ef3a5bfe1418d6e59916c4a02af72b52874db72497255fe4905bcddb"
+    },
+    {
+     "path": "unpacked/sfx_loops/weird_03.ogg",
+     "bytes": 197132,
+     "sha256": "c03c74bc98dff8c93618b686896ff11f3d7f7feead0bf98bba023bcfa9d47e17"
+    }
+   ],
+   "models": null,
+   "submitter": "rubberduck",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:35-wooden-crackshitsdestructions",
    "source": "oga",
    "title": "35 wooden cracks/hits/destructions",
@@ -13464,6 +13643,294 @@
    "status": "downloaded"
   },
   {
+   "id": "oga:amb-rain-loop-1",
+   "source": "oga",
+   "title": "AMB Rain Loop 1",
+   "author": "Kresiek The Furry",
+   "url": "https://opengameart.org/content/amb-rain-loop-1",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 15984034,
+   "downloads": [
+    {
+     "name": "amb_rain_loop_1.wav",
+     "bytes": 13275340,
+     "sha256": "8e4bef0c92af416d8c31461914fb943b50076ee3c52f3da1684e5f7816ba6a4b"
+    },
+    {
+     "name": "amb_rain_loop_1_0.mp3",
+     "bytes": 1114953,
+     "sha256": "5c812131998517a979b89d6c62d5394c230d6723375d2b1788211cb4e06e9f73"
+    },
+    {
+     "name": "amb_rain_loop_1.ogg",
+     "bytes": 1593741,
+     "sha256": "ae578791d46218d180a0e3aebefb5d621dbdd3f1627899c25210379f57d480b0"
+    }
+   ],
+   "counts": {
+    ".ogg": 1,
+    ".wav": 1,
+    ".mp3": 1
+   },
+   "unpackedBytes": 15984034,
+   "files": [
+    {
+     "path": "amb_rain_loop_1.ogg",
+     "bytes": 1593741,
+     "sha256": "ae578791d46218d180a0e3aebefb5d621dbdd3f1627899c25210379f57d480b0"
+    },
+    {
+     "path": "amb_rain_loop_1.wav",
+     "bytes": 13275340,
+     "sha256": "8e4bef0c92af416d8c31461914fb943b50076ee3c52f3da1684e5f7816ba6a4b"
+    },
+    {
+     "path": "amb_rain_loop_1_0.mp3",
+     "bytes": 1114953,
+     "sha256": "5c812131998517a979b89d6c62d5394c230d6723375d2b1788211cb4e06e9f73"
+    }
+   ],
+   "models": null,
+   "submitter": "kresiek-the-furry",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:ambient-bird-sounds",
+   "source": "oga",
+   "title": "Ambient Bird Sounds",
+   "author": "isaiah658",
+   "url": "https://opengameart.org/content/ambient-bird-sounds",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 544669,
+   "downloads": [
+    {
+     "name": "birds-isaiah658_0.ogg",
+     "bytes": 544669,
+     "sha256": "359e4e3f9da9d75aac64cede511c7e3ef8b461f9d9f8c230f8f80e44c4b3e35f"
+    }
+   ],
+   "counts": {
+    ".ogg": 1
+   },
+   "unpackedBytes": 544669,
+   "files": [
+    {
+     "path": "birds-isaiah658_0.ogg",
+     "bytes": 544669,
+     "sha256": "359e4e3f9da9d75aac64cede511c7e3ef8b461f9d9f8c230f8f80e44c4b3e35f"
+    }
+   ],
+   "models": null,
+   "submitter": "isaiah658",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:battle-at-sea",
+   "source": "oga",
+   "title": "Battle at sea",
+   "author": "Thimras",
+   "url": "https://opengameart.org/content/battle-at-sea",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 4102435,
+   "downloads": [
+    {
+     "name": "cannon_fire_1.ogg",
+     "bytes": 179939,
+     "sha256": "2b21ffa41e5c3be4eecdfbd3490544f5aa8b6d1581787265863e13de1a8e599d"
+    },
+    {
+     "name": "cannon_hit_1.ogg",
+     "bytes": 327787,
+     "sha256": "fd116464dda58e5c94436d17f0e76437b475b5f773603d4aaf8fa21c5f2d3b9e"
+    },
+    {
+     "name": "cannon_hit_cannon_1.ogg",
+     "bytes": 195015,
+     "sha256": "4b4f7eba89368d9495a2d880d6a68bc6a75a85465e2cb165ba036f904bd3d7e0"
+    },
+    {
+     "name": "cannon_hit_ship_short.ogg",
+     "bytes": 240795,
+     "sha256": "24bdd9841ad964491b52e536cf191de15b59543076b60f1accbe0e44edd68ffe"
+    },
+    {
+     "name": "cannon_hit_wall_1.ogg",
+     "bytes": 181628,
+     "sha256": "6d15cf2ded4e8b868eefd59f683b788e7a57ef7de68cb448244544083208fa20"
+    },
+    {
+     "name": "cannon_hit_wall_no_splash.ogg",
+     "bytes": 114065,
+     "sha256": "7ae0a35447ca22ec446db9a6aa3e96be51c32814da1bf11fc6ce718367d7f4dd"
+    },
+    {
+     "name": "cannon_miss_1.ogg",
+     "bytes": 81058,
+     "sha256": "d91a1effc2964673033fa9f8d22093029fa0b500aea0bafb86724738c0e89fe3"
+    },
+    {
+     "name": "ship_destroyed_1.ogg",
+     "bytes": 1162649,
+     "sha256": "c1d8ee6d4b2a39afa7566d9706360400c594ed98e35f5738c3dc4ddbf523a9cc"
+    },
+    {
+     "name": "ship_destroyed_short.ogg",
+     "bytes": 709984,
+     "sha256": "2baa66871484b5545f2215b723e140e65a6ee6e82ed103d7798e8742543b2ff2"
+    },
+    {
+     "name": "ship_ram_ship_1.ogg",
+     "bytes": 554048,
+     "sha256": "77f185e2210bb5ad0dcaba8f0e7f7b0b31b9110f152f033363c6981f6e2cb841"
+    },
+    {
+     "name": "ship_ram_ship_shortened.ogg",
+     "bytes": 355467,
+     "sha256": "ae611c487c538752ed69b387b97464c9d3864313592b445cc8aac864d0db1fe8"
+    }
+   ],
+   "counts": {
+    ".ogg": 11
+   },
+   "unpackedBytes": 4102435,
+   "files": [
+    {
+     "path": "cannon_fire_1.ogg",
+     "bytes": 179939,
+     "sha256": "2b21ffa41e5c3be4eecdfbd3490544f5aa8b6d1581787265863e13de1a8e599d"
+    },
+    {
+     "path": "cannon_hit_1.ogg",
+     "bytes": 327787,
+     "sha256": "fd116464dda58e5c94436d17f0e76437b475b5f773603d4aaf8fa21c5f2d3b9e"
+    },
+    {
+     "path": "cannon_hit_cannon_1.ogg",
+     "bytes": 195015,
+     "sha256": "4b4f7eba89368d9495a2d880d6a68bc6a75a85465e2cb165ba036f904bd3d7e0"
+    },
+    {
+     "path": "cannon_hit_ship_short.ogg",
+     "bytes": 240795,
+     "sha256": "24bdd9841ad964491b52e536cf191de15b59543076b60f1accbe0e44edd68ffe"
+    },
+    {
+     "path": "cannon_hit_wall_1.ogg",
+     "bytes": 181628,
+     "sha256": "6d15cf2ded4e8b868eefd59f683b788e7a57ef7de68cb448244544083208fa20"
+    },
+    {
+     "path": "cannon_hit_wall_no_splash.ogg",
+     "bytes": 114065,
+     "sha256": "7ae0a35447ca22ec446db9a6aa3e96be51c32814da1bf11fc6ce718367d7f4dd"
+    },
+    {
+     "path": "cannon_miss_1.ogg",
+     "bytes": 81058,
+     "sha256": "d91a1effc2964673033fa9f8d22093029fa0b500aea0bafb86724738c0e89fe3"
+    },
+    {
+     "path": "ship_destroyed_1.ogg",
+     "bytes": 1162649,
+     "sha256": "c1d8ee6d4b2a39afa7566d9706360400c594ed98e35f5738c3dc4ddbf523a9cc"
+    },
+    {
+     "path": "ship_destroyed_short.ogg",
+     "bytes": 709984,
+     "sha256": "2baa66871484b5545f2215b723e140e65a6ee6e82ed103d7798e8742543b2ff2"
+    },
+    {
+     "path": "ship_ram_ship_1.ogg",
+     "bytes": 554048,
+     "sha256": "77f185e2210bb5ad0dcaba8f0e7f7b0b31b9110f152f033363c6981f6e2cb841"
+    },
+    {
+     "path": "ship_ram_ship_shortened.ogg",
+     "bytes": 355467,
+     "sha256": "ae611c487c538752ed69b387b97464c9d3864313592b445cc8aac864d0db1fe8"
+    }
+   ],
+   "models": null,
+   "submitter": "thimras",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:beach-ocean-waves",
+   "source": "oga",
+   "title": "Beach Ocean Waves",
+   "author": "jasinski",
+   "url": "https://opengameart.org/content/beach-ocean-waves",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 1990128,
+   "downloads": [
+    {
+     "name": "wave_01_cc0-18363__jasinski__alkaibeach.flac",
+     "bytes": 626248,
+     "sha256": "fcfca178eca2eac536e8c2a4ed5cf8096e44c921acd587047b3d9f1d7845435c"
+    },
+    {
+     "name": "wave_02_cc0-18363__jasinski__alkaibeach.flac",
+     "bytes": 404529,
+     "sha256": "53b5c28c0edc36f049e77e65f2cf8a86135103328c44c1507c416e6469d18096"
+    },
+    {
+     "name": "wave_03_cc0-18363__jasinski__alkaibeach.flac",
+     "bytes": 367584,
+     "sha256": "fc795f95f352b354867d69a587daecb8815334e28e3b56a7798c5f3005349054"
+    },
+    {
+     "name": "wave_04_cc0-18363__jasinski__alkaibeach.flac",
+     "bytes": 591767,
+     "sha256": "3c490e736365fdd617ce8405470d8878fc6146d9a8dba448d622addb01cfff3b"
+    }
+   ],
+   "counts": {
+    ".flac": 4
+   },
+   "unpackedBytes": 1990128,
+   "files": [
+    {
+     "path": "wave_01_cc0-18363__jasinski__alkaibeach.flac",
+     "bytes": 626248,
+     "sha256": "fcfca178eca2eac536e8c2a4ed5cf8096e44c921acd587047b3d9f1d7845435c"
+    },
+    {
+     "path": "wave_02_cc0-18363__jasinski__alkaibeach.flac",
+     "bytes": 404529,
+     "sha256": "53b5c28c0edc36f049e77e65f2cf8a86135103328c44c1507c416e6469d18096"
+    },
+    {
+     "path": "wave_03_cc0-18363__jasinski__alkaibeach.flac",
+     "bytes": 367584,
+     "sha256": "fc795f95f352b354867d69a587daecb8815334e28e3b56a7798c5f3005349054"
+    },
+    {
+     "path": "wave_04_cc0-18363__jasinski__alkaibeach.flac",
+     "bytes": 591767,
+     "sha256": "3c490e736365fdd617ce8405470d8878fc6146d9a8dba448d622addb01cfff3b"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:breaking-rock",
    "source": "oga",
    "title": "Breaking Rock",
@@ -13538,6 +14005,91 @@
    "usedIn": [
     "public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min",
+   "source": "oga",
+   "title": "CC0 Nature, Rain & Water Ambiences (11 Long Field Recordings · 52 min)",
+   "author": "yorgen",
+   "url": "https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 81551750,
+   "downloads": [
+    {
+     "name": "australwaves_cc0_ambience_pack.zip",
+     "bytes": 81551750,
+     "sha256": "0c68fff106689aa62317f1428361564ebc54b32284d07465e76947d5c8a9985d"
+    }
+   ],
+   "counts": {
+    ".mp3": 11,
+    ".txt": 1
+   },
+   "unpackedBytes": 84801678,
+   "files": [
+    {
+     "path": "unpacked/australwaves_cc0_ambience_pack/AustralWaves_CC0_Ambience_Pack/01_Rainy_Morning_Wyoming.mp3",
+     "bytes": 9173907,
+     "sha256": "6d4654260c2b699c08e5394185681a2a5df884d16bed874574ccfc2c23971c23"
+    },
+    {
+     "path": "unpacked/australwaves_cc0_ambience_pack/AustralWaves_CC0_Ambience_Pack/02_River_High_Flow.mp3",
+     "bytes": 9343296,
+     "sha256": "e35671a7cba52545701a1995c897f175c2010d697f128d64eb54402aa85a3ee7"
+    },
+    {
+     "path": "unpacked/australwaves_cc0_ambience_pack/AustralWaves_CC0_Ambience_Pack/03_Coastal_Rain_Forest_Night.mp3",
+     "bytes": 12884544,
+     "sha256": "c311fdcf9b20c91969707d68158a4074bcbd3af12fe2d4c745e46d488d3bfd44"
+    },
+    {
+     "path": "unpacked/australwaves_cc0_ambience_pack/AustralWaves_CC0_Ambience_Pack/04_Rainforest_Night_Guatemala.mp3",
+     "bytes": 15247104,
+     "sha256": "a8f72029c682f5a304a8d8b9922717bca45f827bd60e05545a983dc9855311c9"
+    },
+    {
+     "path": "unpacked/australwaves_cc0_ambience_pack/AustralWaves_CC0_Ambience_Pack/05_Ocean_Surf_Chuburna.mp3",
+     "bytes": 10097725,
+     "sha256": "e30dbb24bc33c6f991e28d74f9f8fb42cfe37752887354d2e2c864a9c6f3dbdb"
+    },
+    {
+     "path": "unpacked/australwaves_cc0_ambience_pack/AustralWaves_CC0_Ambience_Pack/06_Cavern_Waves_Pico.mp3",
+     "bytes": 5278033,
+     "sha256": "16630c29d63e4fbf3bd533e8bc03a474831e53eff4c96a7e8f7c9a1dc051e4c9"
+    },
+    {
+     "path": "unpacked/australwaves_cc0_ambience_pack/AustralWaves_CC0_Ambience_Pack/07_Fire_After_Rain_Forest.mp3",
+     "bytes": 7524864,
+     "sha256": "f14486546aeaa33b44da64086fc64ff2bff79c945b875d457629728ff13591a2"
+    },
+    {
+     "path": "unpacked/australwaves_cc0_ambience_pack/AustralWaves_CC0_Ambience_Pack/08_Autumn_Forest_Morasko.mp3",
+     "bytes": 7445986,
+     "sha256": "ad2bda7b30205300f0f1e84258841f0bcff991ebf4de9af7b9adc91bd40f0831"
+    },
+    {
+     "path": "unpacked/australwaves_cc0_ambience_pack/AustralWaves_CC0_Ambience_Pack/09_Night_River_Crickets_Frogs.mp3",
+     "bytes": 3944928,
+     "sha256": "04790b9f19dc5d36d587227eaeb706cc30132ce38dc95c35ada160373ab8a6cb"
+    },
+    {
+     "path": "unpacked/australwaves_cc0_ambience_pack/AustralWaves_CC0_Ambience_Pack/10_Footsteps_On_Sand.mp3",
+     "bytes": 1981152,
+     "sha256": "2255806493d609716ff02a9b566ed0c24d1128a66726267aaeb7af915c85daed"
+    },
+    {
+     "path": "unpacked/australwaves_cc0_ambience_pack/AustralWaves_CC0_Ambience_Pack/11_Footsteps_In_Forest.mp3",
+     "bytes": 1878502,
+     "sha256": "fbc44f505eb8974d7bb88093fb437ca5e4359f95c8192850321a6e75c310f7ef"
+    }
+   ],
+   "models": null,
+   "submitter": "yorgen",
+   "status": "downloaded"
   },
   {
    "id": "oga:chips-bag-sounds",
@@ -15252,6 +15804,40 @@
    "status": "downloaded"
   },
   {
+   "id": "oga:rain-long-thunder",
+   "source": "oga",
+   "title": "Rain + Long Thunder",
+   "author": "WuxiaScrub",
+   "url": "https://opengameart.org/content/rain-long-thunder",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 875624,
+   "downloads": [
+    {
+     "name": "rain-thunder.ogg",
+     "bytes": 875624,
+     "sha256": "9499fd1aefa3b5d8ba3764ea46d15c00ab449be7e19c029290a1f52228f1434c"
+    }
+   ],
+   "counts": {
+    ".ogg": 1
+   },
+   "unpackedBytes": 875624,
+   "files": [
+    {
+     "path": "rain-thunder.ogg",
+     "bytes": 875624,
+     "sha256": "9499fd1aefa3b5d8ba3764ea46d15c00ab449be7e19c029290a1f52228f1434c"
+    }
+   ],
+   "models": null,
+   "submitter": "wuxiascrub",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:shotgun-reload-sound-effects",
    "source": "oga",
    "title": "Shotgun Reload Sound effects",
@@ -15639,6 +16225,40 @@
    "usedIn": [
     "apps/game-client/public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:steamboat-engine-sound",
+   "source": "oga",
+   "title": "Steamboat Engine Sound",
+   "author": "Spring Spring",
+   "url": "https://opengameart.org/content/steamboat-engine-sound",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 2742502,
+   "downloads": [
+    {
+     "name": "steamboat_engine.wav",
+     "bytes": 2742502,
+     "sha256": "6f96a92170ec7bccffde3236b7ce020b9e692bd607c398441dcbdbaf2db90677"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 2742502,
+   "files": [
+    {
+     "path": "steamboat_engine.wav",
+     "bytes": 2742502,
+     "sha256": "6f96a92170ec7bccffde3236b7ce020b9e692bd607c398441dcbdbaf2db90677"
+    }
+   ],
+   "models": null,
+   "submitter": "spring-spring",
+   "status": "downloaded"
   },
   {
    "id": "oga:storm-arwen-2022",
@@ -24790,5 +25410,5 @@
    "reason": "CC0 (Readme). Downloaded and checked; the bindings screen uses text key labels for now. Brand logo and PlayStation-shape images are not to be used."
   }
  ],
- "updated": "2026-12-27"
+ "updated": "2026-12-28"
 }

@@ -87,6 +87,11 @@ export async function politeFetch(url, opts = {}, gapMs = 350) {
 }
 
 export async function download(url, dest, opts = {}) {
+  // a large file that was fetched beforehand (with resuming, say) is taken if it is as long as the one on the server
+  if (existsSync(dest)) {
+    const h = await politeFetch(url, { ...opts, method: 'HEAD' }), size = Number(h.headers.get('content-length'));
+    if (h.ok && size && size === statSync(dest).size) return { bytes: size, sha256: sha256(readFileSync(dest)) };
+  }
   const r = await politeFetch(url, opts);
   if (!r.ok) throw new Error(`${r.status} ${r.statusText} for ${url}`);
   const buf = Buffer.from(await r.arrayBuffer());

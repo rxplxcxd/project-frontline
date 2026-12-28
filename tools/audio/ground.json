@@ -1,0 +1,13 @@
+{
+  "rp": {"id": "oga:50-rpg-sound-effects", "cache": "oga__50-rpg-sound-effects", "use": "steps on hard ground"},
+  "sn": {"id": "oga:42-snow-and-gravel-footsteps", "cache": "oga__42-snow-and-gravel-footsteps", "use": "snow, gravel"},
+  "fa": {"id": "oga:fantozzis-footsteps-grasssand-stone", "cache": "oga__fantozzis-footsteps-grasssand-stone", "use": "grass, sand, stone"},
+  "ms": {"id": "oga:metal-footsteps-on-concrete", "cache": "oga__metal-footsteps-on-concrete", "use": "boots on concrete"},
+  "st": {"id": "oga:different-steps-on-wood-stone-leaves-gravel-and-mud", "cache": "oga__different-steps-on-wood-stone-leaves-gravel-and-mud", "use": "wood, mud, gravel"},
+  "mw": {"id": "oga:100-cc0-metal-and-wood-sfx", "cache": "oga__100-cc0-metal-and-wood-sfx", "use": "sheet metal, planks"},
+  "mi": {"id": "oga:metal-impact-sounds", "cache": "oga__metal-impact-sounds", "use": "gratings"},
+  "rl": {"id": "oga:20-rustles-dry-leaves", "cache": "oga__20-rustles-dry-leaves", "use": "grass"},
+  "wa": {"id": "oga:40-cc0-water-splash-slime-sfx", "cache": "oga__40-cc0-water-splash-slime-sfx", "use": "water, wet ground"},
+  "gb": {"id": "oga:glass-break", "cache": "oga__glass-break", "use": "splinters under the sole"},
+  "fr": {"id": "oga:fabric-rustling", "cache": "oga__fabric-rustling", "use": "carpet, clothes in a slide"}
+}
