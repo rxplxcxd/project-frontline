@@ -28,7 +28,7 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | **New: Search and Destroy in the running game** (`siege.mjs`), Blackwater, Dead Freight, and Blackwater on a phone with a finger | 16 / 16, 16 / 16, 16 / 16 |
 | Whole rounds of Search and Destroy from the menu to the result, both maps | 20 / 20 |
 | Shaders built in the middle of a match, with the charge carried, laid, set and going up (`stalls.mjs --mode sd`) | none |
-| Weapon handling and own body (all parts but `pictures`), controls, camera, tracers | 141 / 141, @C, @K, 7 / 7 |
+| Weapon handling and own body (all parts but `pictures`), controls, camera, tracers | 141 / 141, 18 / 18, 19 / 19, 7 / 7 |
 | Smoke, touch, results, menu, sound, island, loading | 28 / 28, 54 / 54, 91 / 91, 130 / 130, 24 / 24, 20 / 20, 31 / 31 |
 | Bots against bots, `regular`, 171 rounds | attack won 64 % of 88 on Blackwater, 53 % of 83 on Dead Freight; a charge was set in about every fourth |
 

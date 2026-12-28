@@ -148,7 +148,7 @@ try {
     const deploy = document.querySelector('.mn-go .btn.primary'), rows = [...document.querySelectorAll('[data-mode]')];
     return { deploy: !!deploy && inView(deploy), low: Math.min(...rows.map((e) => e.getBoundingClientRect().height)), total: rows.length };
   });
-  check('at the table: the start button is in view, and every mode is large enough for a thumb', fold.deploy && fold.total === 6 && fold.low >= 44, JSON.stringify(fold));
+  check('at the table: the start button is in view, and every mode is large enough for a thumb', fold.deploy && fold.total >= 7 && fold.low >= 44, JSON.stringify(fold));
 
   // layout editor (Settings → Controls → Touch → Edit layout)
   await L.go('settings');

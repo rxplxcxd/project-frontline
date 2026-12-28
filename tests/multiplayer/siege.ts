@@ -88,8 +88,9 @@ try {
   await sleep(300);
   att.buttons = Btn.TAKE;
   await sleep(1200);
-  const w = R.state.work.length, know = rd(def).work.length;
-  check('hands on the charge: the server says so to the own side, and to the others only if they see it', w === 1 && rd(att).work.length === 1 && know === 0, `${w}, ${rd(att).work.length}, ${know}`);
+  // (a defending bot may stand within sight of it: then the defenders do know)
+  const w = R.state.work.length, know = rd(def).work.length, seen = [...m.players.values()].some((p) => p.team === of(def).team && Math.hypot(p.move.pos.x - site.pos.x, p.move.pos.z - site.pos.z) < 30 && m.los(m.eyePos(p), { ...site.pos, y: site.pos.y + 1.2 }));
+  check('hands on the charge: the server says so to the own side, and to the others only if they see it', w === 1 && rd(att).work.length === 1 && know === +seen, `${w}, ${rd(att).work.length}, ${know}${seen ? ', a bot sees it' : ''}`);
   await until(() => R.state.phase === 'armed', 6000);
   att.buttons = 0;
   await sleep(200);
