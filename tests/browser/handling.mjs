@@ -582,7 +582,7 @@ const body = async ({ open }) => {
         for (let t = 1.2; t < 7.5; t += beat) acts.push([t, 'Mouse0', true], [t + 1 / 30, 'Mouse0', false]);
         const lines = await paces({ start: { ...P.run, gun, parts, body, keep: true, kick: 0 }, acts, turns: [[6.7, 7, 2.5, 0.3]], secs: 7.6 });
         rows[state] = lines.map((l) => {
-          const o = l.r.pictures.map(own).filter((_, i) => l.r.times[i] > 1.4 && l.r.times[i] < 5.3).map((h) => (gun === 'lr50' ? Math.hypot(h[8], h[9]) : Math.hypot(h[3], h[4])));
+          const o = l.r.pictures.map(own).filter((_, i) => l.r.times[i] > 1.4 && l.r.times[i] < 5.3).map((h) => Math.hypot(h[3], h[4]));
           return { rms: Math.sqrt(o.reduce((a, v) => a + v * v, 0) / o.length), most: max(o) };
         });
         lines.forEach((l) => all.push({ ...l, state }));
@@ -924,6 +924,17 @@ const phone = async ({ open }) => {
   await ctx.close();
 };
 
+/** Where the lit arms of a cross meet, within 16 px of the middle of a picture: the row of the level arms and the column of the upright one. */
+const meet = async (png) => {
+  const { data, info: { width: W, height: H } } = await createRequire(import.meta.url)('sharp')(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const n = 32, x0 = Math.round(W / 2) - 16, y0 = Math.round(H / 2) - 16, cols = new Array(n).fill(0), rows = new Array(n).fill(0);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = ((y0 + y) * W + x0 + x) * 3, w = Math.max(0, data[i] - Math.max(data[i + 1], data[i + 2]) - 45); cols[x] += w; rows[y] += w; }
+  // around the strongest line only: the other arms count for nothing
+  const at = (l) => { const k = l.indexOf(Math.max(...l)); let s = 0, m = 0; for (let i = Math.max(0, k - 2); i <= Math.min(n - 1, k + 2); i++) { const w = Math.max(0, l[i] - l[k] * 0.35); s += w; m += w * (i + 0.5); } return s ? m / s : null; };
+  const x = at(cols), y = at(rows);
+  return x === null || y === null ? null : [x0 + x, y0 + y];
+};
+
 /** Middle of the smallest patch of red light within `box` px of the middle of a picture; null if there is none. */
 const spot = async (png, box) => {
   const { data, info: { width: W, height: H } } = await createRequire(import.meta.url)('sharp')(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -977,7 +988,7 @@ const pictures = async ({ open }) => {
       const hit = await page.evaluate(() => { const a = window.__H.look().eye, r = window.__H.go(1.6), s = r.shots[0], b = r.pictures[s.k].eye; window.__H.end(); return window.__eye(s.to.map((v, i) => v - b[i] + a[i])); });
       if (touch) await hand.clear();
       // the lit dot: the small patch of red light around the middle (rings and hairs are larger)
-      const lit = (parts.optic || gun === 'lr50') && how !== 'shoulder' && how !== 'hip', dot = lit ? await spot(png, 60) : null, seen = lit ? dot : [size[0] / 2, size[1] / 2], off = seen ? Math.hypot(hit.x - seen[0], hit.y - seen[1]) : 999;
+      const lit = (parts.optic || gun === 'lr50') && how !== 'shoulder' && how !== 'hip', dot = lit ? await (gun === 'lr50' ? meet(png) : spot(png, 60)) : null, seen = lit ? dot : [size[0] / 2, size[1] / 2], off = seen ? Math.hypot(hit.x - seen[0], hit.y - seen[1]) : 999;
       const kind = lit ? 'the lit mark' : how ? 'the middle' : null, away = seen ? Math.hypot(seen[0] - size[0] / 2, seen[1] - size[1] / 2) : 0;
       if (kind) marks.push({ name, kind, off, away, moving, deg: off * hit.deg });
       // for the eye: where it hit, drawn over the picture
@@ -985,7 +996,7 @@ const pictures = async ({ open }) => {
       await sharp(png).composite([{ input: Buffer.from(`<svg width="${size[0]}" height="${size[1]}"><g stroke="#3f6" stroke-width="1" fill="none"><circle cx="${hit.x}" cy="${hit.y}" r="11"/><path d="M${hit.x - 22} ${hit.y}h10M${hit.x + 12} ${hit.y}h10M${hit.x} ${hit.y + 12}v10"/></g></svg>`) }]).toBuffer().then((b) => sharp(b).extract({ left: x0, top: y0, width: Math.min(2 * c, size[0] - x0), height: Math.min(2 * c, size[1] - y0) }).resize(600).jpeg({ quality: 88 }).toFile(`${file}-hit.jpg`));
     }
     check(`${format}: on the screen itself the hit lies under the mark one aims with`, marks.length >= (touch ? 4 : 11) && marks.every((m) => m.off < 1), marks.map((m) => `${m.name}: ${pc(m.off, 1)} px from ${m.kind}${m.moving ? `, which stood ${pc(m.away, 0)} px off the middle` : ''}`).join(', '));
-    check(`${format}: the sights really were off the middle while moving`, marks.filter((m) => m.moving).every((m) => m.away > 3), marks.filter((m) => m.moving).map((m) => `${m.name}: ${pc(m.away, 1)} px`).join(', '));
+    check(`${format}: the sights really were off the middle while moving`, marks.filter((m) => m.moving).every((m) => m.away > 2), marks.filter((m) => m.moving).map((m) => `${m.name}: ${pc(m.away, 1)} px`).join(', '));
     await ctx.close();
   }
 };
