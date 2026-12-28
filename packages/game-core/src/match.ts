@@ -7,6 +7,7 @@ import type { BlastId } from './destruction/materials.js';
 import { damageAt, fireInterval, isSuppressed, stowTime, type HitZone, type Loadout } from './weapons.js';
 import { beginReload, fumble, newWeapon, refill, workReload, type WeaponState } from './reload.js';
 import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
+import { Rounds, type RoundEnd } from './rounds.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
 import { MEDALS } from './medals.js';
 import { GearSystem, KITS, newGear, type Drop, type GearId, type GearState, type KitId, type MedId, type ThrowId } from './gear.js';
@@ -235,6 +236,10 @@ export type GameEvent =
   | { t: 'tag'; tag: KcTag }
   | { t: 'tagTaken'; tagId: number; by: string; confirm: boolean }
   | { t: 'capture'; point: string; team: number; by: string[] }
+  /** A round: everybody is at their start, it is on, or it is over (`winner`, `why`). */
+  | { t: 'round'; n: number; phase: 'prep' | 'live' | 'over'; winner?: number; why?: RoundEnd }
+  /** The charge was picked up, lost, set or taken apart. */
+  | { t: 'case'; how: 'taken' | 'lost' | 'armed' | 'disarmed'; id: string; at?: Vec3; site?: string }
   | { t: 'end'; winner: number; winnerId: string | null; reason: 'score' | 'time' }
   | { t: 'swap'; id: string; slot: number }
   /** Melee strike; `v` is the player struck, if any. */
@@ -341,6 +346,8 @@ export class Match {
     this.destruction.authority = v;
   }
   readonly gear: GearSystem;
+  /** Rounds, roles and the charge; null in modes where everybody comes back. */
+  readonly rounds: Rounds | null;
   private tagSeq = 1;
   private firstBlood = false;
   private domAccum = 0;
@@ -360,6 +367,7 @@ export class Match {
     this.timeLimit = cfg.timeLimit ?? this.mode.timeLimit;
     this.rand = rng(cfg.seed);
     this.gear = new GearSystem(this);
+    this.rounds = this.mode.rounds && map.siege ? new Rounds(this, this.mode.rounds) : null;
     const d = (this.destruction = new Destruction(map, this.world));
     d.emit = (e) => this.events.push(e);
     d.bodies = {
@@ -457,6 +465,8 @@ export class Match {
   }
 
   removePlayer(id: string): void {
+    const gone = this.players.get(id);
+    if (gone) this.rounds?.left(gone);
     this.players.delete(id);
     this.bots.delete(id);
     this.history.delete(id);
@@ -488,8 +498,8 @@ export class Match {
 
   // ------------------------------------------------------------------ spawning
   private chooseSpawn(p: PlayerState): SpawnPoint {
-    const early = this.time < 4;
-    let cands = this.map.spawns.filter((s) => (this.mode.teams ? (early ? s.team === p.team : s.team === p.team || s.team === -1) : true));
+    const early = this.time < 4 || !!this.rounds, side = this.rounds?.side(p) ?? p.team;
+    let cands = this.map.spawns.filter((s) => (this.mode.teams ? (early ? s.team === side : s.team === side || s.team === -1) : true));
     if (!cands.length) cands = this.map.spawns;
     let best = cands[0]!;
     let bestScore = -Infinity;
@@ -516,7 +526,7 @@ export class Match {
       let blocked = false;
       for (const o of this.players.values()) if (o.alive && vdist(o.move.pos, s.pos) < 1.2) blocked = true;
       if (blocked) continue;
-      const score = Math.min(minEnemy, 40) * 1.0 - seen * 30 + mates * 4 + this.rand() * 6 + (s.team === p.team ? 3 : 0);
+      const score = Math.min(minEnemy, 40) * 1.0 - seen * 30 + mates * 4 + this.rand() * 6 + (s.team === side ? 3 : 0);
       if (score > bestScore) {
         bestScore = score;
         best = s;
@@ -525,7 +535,8 @@ export class Match {
     return best;
   }
 
-  private spawn(p: PlayerState): void {
+  /** Back in the match, or into the next round. */
+  respawn(p: PlayerState): void {
     if (p.since < 0) p.since = this.time;
     const s = this.chooseSpawn(p);
     p.move = createMoveState(s.pos);
@@ -555,7 +566,8 @@ export class Match {
 
   /** Lets in at once whoever is due, before the first step: what stands around them has to be loaded by then. */
   open(): void {
-    for (const p of this.players.values()) if (!p.alive && this.time >= p.respawnAt) this.spawn(p);
+    if (this.rounds) return this.rounds.open();
+    for (const p of this.players.values()) if (!p.alive && this.time >= p.respawnAt) this.respawn(p);
   }
 
   /** Full fixed step: bots think, every player moves/fires, mode logic runs. */
@@ -568,7 +580,7 @@ export class Match {
     while (this.noises.length && this.noises[0]!.t < this.time - 1.0) this.noises.shift();
     for (const p of this.players.values()) {
       if (!p.alive) {
-        if (this.time >= p.respawnAt) this.spawn(p);
+        if (!this.rounds && this.time >= p.respawnAt) this.respawn(p);
         continue;
       }
       if (p.isBot) {
@@ -606,6 +618,7 @@ export class Match {
   /** Advances one player by one input frame (used by server for queued inputs and by offline step). */
   stepPlayer(p: PlayerState, inp: PlayerInput, dt: number): void {
     if (!p.alive) return;
+    if (this.rounds) inp = this.rounds.hands(p, inp);
     p.yaw = inp.yaw;
     p.pitch = clamp(inp.pitch, -1.45, 1.45);
     this.gear.step(p, inp, dt);
@@ -932,7 +945,7 @@ export class Match {
   /** Returns true if the victim died. */
   applyDamage(v: PlayerState, a: PlayerState | null, dmg: number, zone: HitZone, weapon: string, dist: number, from: Vec3, pen: boolean, countHit: boolean): boolean {
     if (!v.alive) return false;
-    if (a && this.time < v.protectUntil) return false;
+    if (a && (this.time < v.protectUntil || this.rounds?.peace)) return false;
     if (this.own) {
       fright(v.body, hitFright(dmg), this.time);
       // a fight one wins is one all the same
@@ -957,7 +970,8 @@ export class Match {
     v.alive = false;
     v.hp = 0;
     v.deathTime = this.time;
-    v.respawnAt = this.time + this.mode.respawnDelay;
+    v.respawnAt = this.rounds ? Infinity : this.time + this.mode.respawnDelay;
+    this.rounds?.fell(v);
     v.stats.deaths++;
     v.stats.deathsSinceKill++;
     const victimStreak = v.stats.streak;
@@ -1083,6 +1097,7 @@ export class Match {
   }
 
   private tickMode(dt: number): void {
+    this.rounds?.tick();
     if (this.mode.id === 'kc') {
       for (let i = this.tags.length - 1; i >= 0; i--) {
         const tag = this.tags[i]!;
@@ -1161,6 +1176,8 @@ export class Match {
 
   private checkEnd(): void {
     if (this.mode.id === 'training') return;
+    // the last round is seen to its end
+    if (this.rounds && this.time < this.rounds.state.until - 2) return;
     let winner = -1;
     let winnerId: string | null = null;
     let reason: 'score' | 'time' | null = null;

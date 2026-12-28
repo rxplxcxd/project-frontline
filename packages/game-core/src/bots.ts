@@ -4,6 +4,7 @@ import { LinkType } from './nav.js';
 import type { Match, PlayerState } from './match.js';
 import { targetPoints } from './combat.js';
 import { strainOf } from './body.js';
+import { BoxFlag } from './world.js';
 import { canTake, MED_IDS, nearestDrop, THROW_IDS, THROW_WINDUP, throwArc, THROWS, type ThrowId } from './gear.js';
 
 export type DifficultyId = 'recruit' | 'regular' | 'veteran' | 'elite' | 'specialist';
@@ -57,6 +58,21 @@ interface Memory {
   pos: Vec3;
   t: number;
   visible: boolean;
+}
+
+/** What a round asks of somebody (Search and Destroy). */
+interface Duty {
+  goal: Vec3;
+  /** What one stays near to, and how far away (m) an enemy may be to go after them. */
+  base: Vec3;
+  leash: number;
+  /** Nothing but an enemy in sight keeps one from it. */
+  firm: boolean;
+  /** Arrived within this many metres. */
+  close: number;
+  look?: Vec3;
+  /** Hands on the charge: when nobody is in sight, or whatever happens. */
+  work?: 'free' | 'now';
 }
 
 /** A place to fight from: out of the enemy's sight at `hide`, in it a step further on (or by standing up). */
@@ -145,6 +161,12 @@ export class BotBrain {
   private lookAround = 0;
   private post: Post | null = null;
   private nextPost = 0;
+  /** Where one stands guard in a mode with a place to hold, what one looks at from there, and what it is for. */
+  private ways: { of: Vec3; by: Vec3[] }[] = [];
+  /** The other site is the one they came to: that is where one is needed for a while. */
+  private alarm: { site: number; until: number } | null = null;
+  private waits: { of: Vec3; at: Vec3 } | null = null;
+  private guard: { of: Vec3; at: Vec3; look: Vec3; until: number } | null = null;
   private hurtAt = -10;
   private part: Part = 'push';
   private partFor: string | null = null;
@@ -174,6 +196,8 @@ export class BotBrain {
     this.repathAt = m.time;
     this.wish = null;
     this.post = null;
+    this.guard = this.waits = this.alarm = null;
+    this.ways = [];
     this.part = 'push';
     this.partFor = null;
     this.yawVel = this.pitchVel = 0;
@@ -217,6 +241,9 @@ export class BotBrain {
       this.perceive(m, p, eye);
     }
 
+    // ---------------- what the round asks of one
+    const duty = m.rounds ? this.duty(m, p) : null;
+
     // ---------------- decide
     const tgt = this.target ? m.players.get(this.target) : undefined;
     const tMem = this.target ? this.memory.get(this.target) : undefined;
@@ -232,6 +259,8 @@ export class BotBrain {
       for (const [id, mem] of this.memory) {
         const o = m.players.get(id);
         if (!o || !o.alive) continue;
+        // whoever has something to do does not run after a sound, and whoever holds a place does not leave it for one far away
+        if (duty && (duty.firm || vdist(mem.pos, duty.base) > duty.leash)) continue;
         if (m.time - mem.t < 5 && (!newest || mem.t > newest.t)) {
           newest = mem;
           newestId = id;
@@ -355,12 +384,22 @@ export class BotBrain {
       if (p.hp > 80) this.state = 'roam';
     } else {
       // roam / search
-      if (!this.goal || m.time > this.repathAt || (this.path.length && this.pathIdx >= this.path.length)) {
+      const there = duty && this.state === 'roam' && !this.post ? duty : null;
+      if (there) {
+        if (!this.goal || vdist(this.goal, there.goal) > 1.2 || m.time > this.repathAt || (this.pathIdx >= this.path.length && vdist2d(p.move.pos, there.goal) > there.close)) this.setGoal(m, p, there.goal);
+      } else if (!this.goal || m.time > this.repathAt || (this.path.length && this.pathIdx >= this.path.length)) {
         if (this.state === 'roam' && !this.post) this.setGoal(m, p, this.pickRoamGoal(m, p));
       }
       moveDir = this.followPath(m, p);
       inp.sprint = this.state === 'roam' && !!moveDir;
       if (moveDir) desiredYaw = Math.atan2(moveDir.x, moveDir.z);
+      if (there && vdist2d(p.move.pos, there.goal) < there.close && Math.abs(p.move.pos.y - there.goal.y) < 1.5) {
+        // there: stand, keep an eye on the way they will come, look about now and then
+        moveDir = null;
+        inp.sprint = false;
+        inp.crouch = this.d.cover > 0.6 && !there.firm;
+        if (there.look) desiredYaw = yawTo(eye, there.look) + Math.sin(m.time * 0.7 + this.d.reaction * 40) * 0.45;
+      }
       if (this.state === 'search') {
         const mem = this.target ? this.memory.get(this.target) : undefined;
         if (mem && vdist(mem.pos, p.move.pos) < 18) {
@@ -434,6 +473,13 @@ export class BotBrain {
         this.nade = null;
         this.nextNade = m.time + 13 + this.rnd() * 14;
       }
+    }
+
+    // both hands on the charge: nothing else, unless somebody is there who has to be dealt with first
+    if (duty?.work && !flee && (!tMem?.visible || duty.work === 'now')) {
+      moveDir = null;
+      this.nade = null;
+      Object.assign(inp, { take: true, fire: false, throwing: false, melee: false, ads: false, sprint: false, crouch: true, heal: false, equip: false, slot: p.current });
     }
 
     // ---------------- aim smoothing
@@ -631,6 +677,134 @@ export class BotBrain {
     const mem = this.memory.get(enemyId);
     if (mem?.visible) return;
     this.memory.set(enemyId, { pos: { ...pos }, t, visible: false });
+  }
+
+  /**
+   * Attack and defence: where this bot belongs right now. Everybody works it out from what all of their side know
+   * (who is alive, who has the charge, where it lies), so nobody has to be told, and nobody knows what the other side does.
+   */
+  private duty(m: Match, p: PlayerState): Duty | null {
+    const r = m.rounds!, s = r.state, now = m.time;
+    if (s.phase === 'over' || !r.sites.length) return null;
+    const us = [...m.players.values()].filter((o) => o.alive && o.team === p.team), mine = us.findIndex((o) => o.id === p.id);
+    const left = s.until - now, hold = (of: Vec3, leash: number): Duty => {
+      const g = this.standGuard(m, p, of, 3.5, this.approach(m, p, of));
+      return { goal: g.at, base: of, leash, firm: false, close: 1, look: g.look };
+    };
+    const go = (goal: Vec3, close: number): Duty => ({ goal, base: goal, leash: 0, firm: true, close });
+    const nearest = (to: Vec3, n: number): boolean => us.filter((o) => o.isBot).sort((a, b) => vdist(a.move.pos, to) - vdist(b.move.pos, to)).slice(0, n).some((o) => o.id === p.id);
+
+    if (s.phase === 'armed') {
+      const at = s.at!, doing = s.work.some((w) => w.id === p.id);
+      // too late for it, or nothing more to be done: away from there
+      if (left < 4 && !doing && vdist(at, p.move.pos) < 12) return go(this.standGuard(m, p, at, 15).at, 1);
+      if (r.attacks(p)) return hold(at, 24);
+      const other = s.work.some((w) => w.id !== p.id);
+      if (doing || (!other && nearest(at, 1) && left > r.rule.disarm)) {
+        const d = go(at, 1);
+        if (r.may(p) === 'disarm') d.work = left < r.rule.disarm + 2.5 || (doing && r.progress(p.id) > 0.75) ? 'now' : 'free';
+        return d;
+      }
+      return hold(at, 20);
+    }
+
+    if (r.attacks(p)) {
+      if (s.at) return nearest(s.at, 2) ? go(s.at, 0.4) : hold(s.at, 26);
+      const site = r.sites.find((x) => x.id === r.plan) ?? r.sites[0]!;
+      // more of us than of them: no more waiting
+      let them = 0;
+      for (const o of m.players.values()) if (o.alive && o.team !== p.team) them++;
+      const since = r.rule.time - left + (us.length > them ? 60 : 0);
+      if (s.carrier === p.id) {
+        // behind the others, and in once they are, unless time runs short
+        if (since < r.when + 2.5 && us.length > 1) return { ...go(this.stage(m, p, site.pos, 36), 2), firm: false, leash: 14 };
+        const d = go({ ...site.pos }, site.radius * 0.55);
+        if (r.may(p) === 'arm' && vdist2d(p.move.pos, site.pos) < site.radius * 0.8) d.work = 'free';
+        return d;
+      }
+      // one goes a way of their own for a while, as long as there are enough of them
+      if (us.length > 3 && mine === s.n % us.length && left > r.rule.time * 0.55) return null;
+      // two come a little later, and from where they waited: whoever holds the site has more than one way to watch
+      if (since < r.when + (mine % 5 > 2 ? 4 : 0)) {
+        const at = this.stage(m, p, site.pos, 24 + (mine % 3) * 3), g = this.standGuard(m, p, at, 1.5);
+        return { goal: g.at, base: at, leash: 16, firm: false, close: 1.2, look: site.pos };
+      }
+      return hold(site.pos, 26);
+    }
+
+    // defenders: half of them each, until they know better. They let the others come, and look where those are heard.
+    // One of theirs seen at the other site may be a trick: one goes there. Two of them, or one of one's own lost there, is no trick.
+    const known = r.sites.map((x) => [...this.memory].filter(([id, k]) => m.players.get(id)?.alive && now - k.t < 6 && vdist(k.pos, x.pos) < 24).length);
+    const lost = r.sites.map((x) => [...m.players.values()].some((o) => !o.alive && o.team === p.team && now - o.deathTime < 10 && vdist(o.move.pos, x.pos) < 16));
+    const own = (mine + s.n) % r.sites.length, first = us.findIndex((_, i) => (i + s.n) % r.sites.length === own) === mine;
+    const there = known.findIndex((n, i) => i !== own && !known[own] && (n >= 2 || lost[i] || (n === 1 && first)));
+    if (there >= 0) this.alarm = { site: there, until: now + 14 };
+    else if (known[own]) this.alarm = null;
+    const d = hold(r.sites[this.alarm && now < this.alarm.until ? this.alarm.site : own]!.pos, 22);
+    let near = 30;
+    for (const [id, k] of this.memory) {
+      const far = vdist(k.pos, p.move.pos);
+      if (now - k.t < 4 && far < near && m.players.get(id)?.alive) (near = far), (d.look = k.pos);
+    }
+    return d;
+  }
+
+  /** Where one waits on the way to `to` until all are there: so many metres of the way before it. */
+  private stage(m: Match, p: PlayerState, to: Vec3, short: number): Vec3 {
+    const w = this.waits;
+    if (w && vdist(w.of, to) < 0.5) return w.at;
+    let at = p.move.pos;
+    const way = m.navReady ? m.nav.findPath(m.nav.nearest(p.move.pos), m.nav.nearest(to)) : null;
+    for (let i = (way?.length ?? 0) - 1, d = 0; i > 0; i--) {
+      d += vdist(m.nav.pos(way![i]!), m.nav.pos(way![i - 1]!));
+      at = m.nav.pos(way![i - 1]!);
+      // (out of sight of the place, if there is such a spot not much farther back)
+      if (d >= short + 14 || (d >= short && !m.los({ x: at.x, y: at.y + 1.5, z: at.z }, { x: to.x, y: to.y + 1.4, z: to.z }))) break;
+    }
+    this.waits = { of: { ...to }, at: { ...at } };
+    return at;
+  }
+
+  /** Where the others will most likely come from on their way from their side to `of`: the last places of that way, the nearest first. */
+  private approach(m: Match, p: PlayerState, of: Vec3): Vec3[] {
+    const known = this.ways.find((w) => vdist(w.of, of) < 0.5);
+    if (known) return known.by;
+    const by: Vec3[] = [], side = 1 - m.rounds!.side(p), from = m.map.spawns.filter((x) => x.team === side);
+    if (!m.navReady || !from.length) return by;
+    const a = from[Math.floor(this.rnd() * from.length)]!, way = m.nav.findPath(m.nav.nearest(a.pos), m.nav.nearest(of)) ?? [];
+    for (let i = way.length - 1, d = 0, next = 6; i > 0 && by.length < 5; i--) {
+      const c = m.nav.pos(way[i - 1]!);
+      d += vdist(m.nav.pos(way[i]!), c);
+      if (d >= next) by.push({ ...c }), (next = d + 4);
+    }
+    this.ways.push({ of: { ...of }, by });
+    return by;
+  }
+
+  /** A place some way off `of` from which one sees it and the way the others come, looking there. */
+  private standGuard(m: Match, p: PlayerState, of: Vec3, least = 3.5, by: Vec3[] = []): { of: Vec3; at: Vec3; look: Vec3; until: number } {
+    const g = this.guard;
+    if (g && vdist(g.of, of) < 0.5 && m.time < g.until && vdist2d(g.at, of) >= least - 1.5) return g;
+    let at = of, far = -1;
+    if (m.navReady) for (let i = 0; i < 9; i++) {
+      const a = this.rnd() * Math.PI * 2, r = least + this.rnd() * 7.5, k = m.nav.nearest({ x: of.x + Math.sin(a) * r, y: of.y, z: of.z + Math.cos(a) * r }, 3);
+      if (k < 0) continue;
+      const c = m.nav.pos(k), d = vdist2d(c, of);
+      if (d < least - 1 || Math.abs(c.y - of.y) > 4) continue;
+      let q = this.rnd() * 3 + (m.los({ x: c.x, y: c.y + 1.5, z: c.z }, { x: of.x, y: of.y + 0.8, z: of.z }) ? 5 : 0);
+      for (const o of m.players.values()) if (o.id !== p.id && o.alive && o.team === p.team && vdist(o.move.pos, c) < 3.5) q -= 3;
+      // the more of the way one overlooks, and from the farther off, the better
+      for (const b of by) if (m.los({ x: c.x, y: c.y + 1.1, z: c.z }, { x: b.x, y: b.y + 1.2, z: b.z })) q += 1 + Math.min(1.5, vdist2d(c, b) / 12);
+      if (q > far) (far = q), (at = c);
+    }
+    let look = of, long = 0;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2, d = { x: Math.sin(a), y: 0, z: Math.cos(a) }, hit = m.world.raycast({ x: at.x, y: at.y + 1.5, z: at.z }, d, 30, BoxFlag.SHOOT_THROUGH | BoxFlag.INVISIBLE), t = (hit?.t ?? 30) * (0.7 + this.rnd() * 0.6);
+      if (t > long) (long = t), (look = { x: at.x + d.x * 8, y: at.y + 1.4, z: at.z + d.z * 8 });
+    }
+    // (the farthest place of the way that can be seen from here: there one sees them first)
+    for (const b of by) if (m.los({ x: at.x, y: at.y + 1.1, z: at.z }, { x: b.x, y: b.y + 1.2, z: b.z })) look = { x: b.x, y: b.y + 1.2, z: b.z };
+    return (this.guard = { of: { ...of }, at: { ...at }, look, until: m.time + 8 + this.rnd() * 14 });
   }
 
   private pickRoamGoal(m: Match, p: PlayerState): Vec3 {

@@ -3,13 +3,14 @@
  * Transport: Colyseus room messages (msgpack) – state is sent as compact snapshots,
  * not schema patches, so prediction/interpolation stays fully under our control.
  */
+import type { RoundState } from './rounds.js';
 import { GEAR_WIRE, MEDS, PLATE, THROW_RECOVER, type Drop, type MedId, type KitId } from './gear.js';
 import type { GameEvent, PlayerInput, PlayerResult, PlayerState } from './match.js';
 import type { BreakState } from './destruction/system.js';
 import type { Vec3 } from './math.js';
 import type { MantleState, ZipState } from './movement.js';
 
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 8;
 /** Server simulation rate (Hz); clients predict at the same fixed step. */
 export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
@@ -139,6 +140,8 @@ export interface NetSnapshot {
   ev: GameEvent[];
   tags?: { id: number; x: number; y: number; z: number; team: number }[];
   pts?: { id: string; owner: number; capTeam: number; progress: number; contested: boolean }[];
+  /** Modes in rounds: as much of it as this player may know. */
+  rd?: RoundState;
 }
 
 export interface NetRoster {

@@ -201,6 +201,21 @@ export interface CapturePoint {
   radius: number;
 }
 
+/** A place the attackers of Search and Destroy want to blow up. */
+export interface SiegeSite {
+  id: string;
+  name: string;
+  pos: Vec3;
+  /** The charge can be set within this radius (m). */
+  radius: number;
+}
+
+/** What a map needs for attack and defence: whose places the attackers start from, and their two goals. */
+export interface SiegeDef {
+  attackFrom: 0 | 1;
+  sites: SiegeSite[];
+}
+
 export interface MapVariant {
   id: MapVariantId;
   name: string;
@@ -309,6 +324,8 @@ export interface MapDef {
   /** Ladders, ziplines and named triggers (non-solid). */
   volumes: Volume[];
   capture: CapturePoint[];
+  /** Attack and defence (Search and Destroy); maps without it do not offer the mode. */
+  siege?: SiegeDef;
   bounds: { min: Vec3; max: Vec3 };
   killY: number;
   waterY: number;

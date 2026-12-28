@@ -97,6 +97,11 @@ export class RelevanceTracker {
     if (o.id === v.id || !o.alive) return true;
     if (this.match.mode.teams && o.team === v.team) return true;
     if (!v.alive && v.lastKiller === o.id) return true;
+    // who is out of the round looks over the shoulders of those who are not
+    if (!v.alive && this.match.rounds) {
+      for (const f of this.match.players.values()) if (f.alive && f.team === v.team && this.relevantNow(f, o)) return true;
+      return false;
+    }
     const d = Math.hypot(o.move.pos.x - v.move.pos.x, o.move.pos.y - v.move.pos.y, o.move.pos.z - v.move.pos.z);
     if (d < RELEVANCE.near) return true;
     const shot = this.shots.get(o.id);
@@ -156,6 +161,9 @@ export class RelevanceTracker {
         case 'empty':
         case 'swap':
           if (e.id !== viewer.id && visible.has(e.id)) out.push(e);
+          break;
+        case 'case':
+          if (!this.match.rounds || this.match.rounds.tells(viewer, e.how)) out.push(e);
           break;
         case 'xp':
           if (e.id === viewer.id) out.push(e);

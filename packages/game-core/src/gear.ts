@@ -468,6 +468,13 @@ export class GearSystem {
     }
   }
 
+  /** A new round: nothing lies about or hangs in the air any more. */
+  clear(): void {
+    this.thrown.length = this.smokes.length = 0;
+    for (const d of this.drops) this.m.events.push({ t: 'taken', did: d.did, by: '', item: d.item, n: 0 });
+    this.drops.length = 0;
+  }
+
   private explode(pr: Projectile): void {
     const m = this.m;
     const at = { x: pr.pos.x, y: pr.pos.y + 0.12, z: pr.pos.z };

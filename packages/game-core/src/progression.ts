@@ -209,7 +209,7 @@ const WEEKLY: ChallengeTemplate[] = [
   { text: 'Play {n} matches', stat: 'matches', min: 10, max: 15, reward: 1200, xp: 6000 },
   { text: 'Get {n} kills', stat: 'kills', min: 120, max: 200, reward: 1500, xp: 8000 },
   { text: 'Get {n} multi-kills', stat: 'multikills', min: 10, max: 20, reward: 1200, xp: 6000 },
-  { text: 'Capture or confirm {n} objectives', stat: 'captures', min: 15, max: 25, reward: 1300, xp: 7000 },
+  { text: 'Complete {n} objectives (points, tags, charges)', stat: 'captures', min: 15, max: 25, reward: 1300, xp: 7000 },
   { text: 'Get {n} longshots', stat: 'longshots', min: 8, max: 15, reward: 1300, xp: 7000 },
 ];
 

@@ -455,6 +455,11 @@ export function buildBlackwater(o: { bare?: boolean } = {}): MapDef {
     zones: m.zones,
     volumes: m.volumes,
     capture: m.capture,
+    // from the bow: one goal on deck, one below it, with a hatch and two stairs between them
+    siege: { attackFrom: 1, sites: [
+      { id: 'A', name: 'Bay B', pos: { x: -28, y: 0, z: 0 }, radius: 3.6 },
+      { id: 'B', name: 'Aft Hold', pos: { x: -46, y: HOLD, z: 0 }, radius: 3.6 },
+    ] },
     hotspots: m.hotspots,
     navCell: 0.5,
     routes: m.routes,

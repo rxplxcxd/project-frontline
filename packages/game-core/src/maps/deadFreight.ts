@@ -535,6 +535,11 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
     zones: m.zones,
     volumes: m.volumes,
     capture: m.capture,
+    // from the west: the trucks in the south, the engine shed in the north, the trains between them
+    siege: { attackFrom: 0, sites: [
+      { id: 'A', name: 'Truck Lot', pos: { x: 28, y: 0, z: -26 }, radius: 3.6 },
+      { id: 'B', name: 'Engine Shed', pos: { x: 14, y: BAL, z: 22.6 }, radius: 3.6 },
+    ] },
     hotspots: m.hotspots,
     routes: m.routes,
     stairs: m.stairList,

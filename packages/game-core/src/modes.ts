@@ -1,7 +1,9 @@
 /**
  * Match framework: each mode is declarative data + hooks inside Match.
  */
-export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'training';
+import type { RoundRule } from './rounds.js';
+
+export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'sd' | 'training';
 
 export interface ModeDef {
   id: ModeId;
@@ -17,6 +19,8 @@ export interface ModeDef {
   xpMult: number;
   /** How often reloads go wrong under heavy pressure, as a share of the usual (left out: 1). 0 where every round counts. */
   slips?: number;
+  /** Played in rounds with one life each (rounds.ts); `scoreLimit` is then the number of rounds to win. */
+  rounds?: RoundRule;
   /** Ranked playlists lock perspective to first person. */
   perspective: 'fpp' | 'any';
   icon: string;
@@ -82,6 +86,24 @@ export const MODES: Record<ModeId, ModeDef> = {
     xpMult: 1.2,
     perspective: 'any',
     icon: '⬢',
+  },
+  sd: {
+    id: 'sd',
+    name: 'Search and Destroy',
+    short: 'SD',
+    desc: 'One life a round. The attackers set a charge at one of two sites, the defenders keep them from it. Sides change after three rounds.',
+    teams: true,
+    scoreLimit: 4,
+    timeLimit: 0,
+    respawnDelay: 0,
+    maxPlayers: 10,
+    defaultBots: 9,
+    xpMult: 1.6,
+    // one life, and every round counts: no bad luck with the hands
+    slips: 0,
+    rounds: { win: 4, half: 3, prep: 8, time: 105, over: 6, arm: 4, disarm: 7, fuse: 40 },
+    perspective: 'any',
+    icon: '⌖',
   },
   training: {
     id: 'training',
