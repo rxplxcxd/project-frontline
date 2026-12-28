@@ -357,7 +357,7 @@ export class FrontlineRoom extends Room {
     for (const p of m.players.values()) all.set(p.id, netPlayer(p, m.time));
     const base = { t: r3(m.time), tick: this.tick, score: [m.teamScore[0] ?? 0, m.teamScore[1] ?? 0] as [number, number] };
     const tags = m.mode.id === 'kc' ? m.tags.map((t) => ({ id: t.id, x: r2(t.pos.x), y: r2(t.pos.y), z: r2(t.pos.z), team: t.team })) : undefined;
-    const pts = m.mode.id === 'dom' ? m.points.map((p) => ({ ...p, progress: r3(p.progress) })) : undefined;
+    const pts = m.points.length ? m.points.map((p) => ({ ...p, progress: r3(p.progress) })) : undefined;
     for (const h of this.humans.values()) {
       const viewer = m.players.get(h.id);
       if (!viewer || !h.on || h.away) continue;
@@ -371,6 +371,7 @@ export class FrontlineRoom extends Room {
       if (tags) snap.tags = tags;
       if (pts) snap.pts = pts;
       if (m.rounds) snap.rd = m.rounds.known(viewer);
+      if (m.flags) snap.fl = { f: m.flags.state, shown: m.flags.shown };
       h.client.send('snap', snap);
     }
     this.evBuf = [];
