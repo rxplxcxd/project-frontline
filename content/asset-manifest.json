@@ -3266,12 +3266,12 @@
       "origin": "third-party+derived",
       "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
       "license": "CC0-1.0",
-      "author": "Jarod Guest, Sergej Majboroda / Poly Haven",
-      "source": "https://polyhaven.com/a/overcast_soil_puresky",
-      "sourceTitle": "Overcast Soil (Pure Sky)",
-      "attribution": "\"Overcast Soil (Pure Sky)\" by Jarod Guest, Sergej Majboroda, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "f63a0e68bc0a923efc4716a439b58ea73a3f1e23f821938f0bce5a03a496fc1a",
-      "bytes": 122184
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/kloppenheim_07_puresky",
+      "sourceTitle": "Kloppenheim 07 (Pure Sky)",
+      "attribution": "\"Kloppenheim 07 (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "f5bf5722971a2170ce3f8b03c267b4d6cffde54405fe12cebd35060546f5c7de",
+      "bytes": 161417
     },
     {
       "id": "sky-bw_storm-webp",
@@ -3280,12 +3280,12 @@
       "origin": "third-party+derived",
       "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
       "license": "CC0-1.0",
-      "author": "Jarod Guest, Sergej Majboroda / Poly Haven",
-      "source": "https://polyhaven.com/a/overcast_soil_puresky",
-      "sourceTitle": "Overcast Soil (Pure Sky)",
-      "attribution": "\"Overcast Soil (Pure Sky)\" by Jarod Guest, Sergej Majboroda, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "6416ceb5a8e04290761013443e7233f653226068b2313661a351c4839cb45fda",
-      "bytes": 74468
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/kloppenheim_07_puresky",
+      "sourceTitle": "Kloppenheim 07 (Pure Sky)",
+      "attribution": "\"Kloppenheim 07 (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "5ee844c030361ef24a7c8579693ed883255d02d5b7c4f868e01134ad1afa74b4",
+      "bytes": 85662
     },
     {
       "id": "sky-bw_storm_s-webp",
@@ -3294,12 +3294,54 @@
       "origin": "third-party+derived",
       "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
       "license": "CC0-1.0",
-      "author": "Jarod Guest, Sergej Majboroda / Poly Haven",
-      "source": "https://polyhaven.com/a/overcast_soil_puresky",
-      "sourceTitle": "Overcast Soil (Pure Sky)",
-      "attribution": "\"Overcast Soil (Pure Sky)\" by Jarod Guest, Sergej Majboroda, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
-      "sha256": "bdc25f3f11133ae69241ca4ea3126dcce9817f2e18f7d5b729a1b214a8df4d28",
-      "bytes": 27230
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/kloppenheim_07_puresky",
+      "sourceTitle": "Kloppenheim 07 (Pure Sky)",
+      "attribution": "\"Kloppenheim 07 (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "a71218ed776590430faa6f80ba64b91764b7e5132c0eafb66c31a38431a0ba73",
+      "bytes": 30302
+    },
+    {
+      "id": "sky-bw_night-env",
+      "path": "apps/game-client/public/assets/sky/bw_night.env",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "36e970480ba017c5863ed519ac1c448b9c39edf8efe7dce52bcdbd336677febb",
+      "bytes": 141480
+    },
+    {
+      "id": "sky-bw_night-webp",
+      "path": "apps/game-client/public/assets/sky/bw_night.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "7044be221efbb82977e624b61e12884f919898b26e281f5ba82c3500bc9904f3",
+      "bytes": 324718
+    },
+    {
+      "id": "sky-bw_night_s-webp",
+      "path": "apps/game-client/public/assets/sky/bw_night_s.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "716534b5e215157bfcf7c689fe912e5449bbc7d9b176051d935ad7d00d8cab58",
+      "bytes": 62832
     },
     {
       "id": "sky-bw_dawn-env",
@@ -3468,6 +3510,48 @@
       "attribution": "\"Drackenstein Quarry (Pure Sky)\" by Andreas Mischok, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
       "sha256": "63b2ab374257aa00fe68b1d91c7526b2b69bf9dadd09ca9abc0215a221e427ea",
       "bytes": 27630
+    },
+    {
+      "id": "sky-df_night-env",
+      "path": "apps/game-client/public/assets/sky/df_night.env",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "d06d9f10ba828ee38f1d97c7f759ed21faaccbcd5686a5377e384e10f85a376e",
+      "bytes": 138268
+    },
+    {
+      "id": "sky-df_night-webp",
+      "path": "apps/game-client/public/assets/sky/df_night.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "e8299f9c019dbb208068aacd0983143ec11552167ddb70a6131a05e604b4f09f",
+      "bytes": 329384
+    },
+    {
+      "id": "sky-df_night_s-webp",
+      "path": "apps/game-client/public/assets/sky/df_night_s.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "6d5c5dbef74c04391679441ac262a7708c7889fe0e8d7249d7fa96b4b44b7b40",
+      "bytes": 63150
     },
     {
       "id": "sky-df_day-env",
@@ -4635,8 +4719,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "cf9755ab739cee1a1400fb32d76b7184f37e381a504461a25bb2db4b4b9c585b",
-      "bytes": 246350
+      "sha256": "910a3ac4d65d456311c86aeaede06770c7f0dd03921dc2e5f15574855c0b8879",
+      "bytes": 204194
     },
     {
       "id": "light-bw_storm_p-webp",
@@ -4646,8 +4730,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "2a97b9dc1bb5262681bf57855d1b5bec941e5651dbc46ad811edef422d27556d",
-      "bytes": 153708
+      "sha256": "7e834ead9776f58b1cf83a89f4b5603637fae51720300299ede099cee49f0fcb",
+      "bytes": 152046
     },
     {
       "id": "light-bw_storm_s-webp",
@@ -4657,8 +4741,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "d5ffbc2caa3ab2411f0c370bb299d9a77455bd8fafdf1f52fb92f20a5c0801fe",
-      "bytes": 41002
+      "sha256": "88b9b4e3c77c97015feb68296b309e935e1e0200de3a67b207995ba3e1f20d2c",
+      "bytes": 30860
     },
     {
       "id": "light-df_dawn_l-webp",

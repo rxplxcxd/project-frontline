@@ -217,6 +217,8 @@ export interface MapVariant {
   clouds?: number;
   /** Temperature of the air outside (°C). */
   air: number;
+  /** A night: how much of what is to be seen by day is lost away from the lamps, 0..1. */
+  dark?: number;
 }
 
 /** Points just off both ends of a flight, at floor height. */

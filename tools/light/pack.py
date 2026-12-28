@@ -3,7 +3,7 @@ Turns a raw light bake into the pictures the game loads.
 
   python -I tools/light/pack.py <dir from export.ts> <sky id> <out dir> [preview dir]
 
-Adds the lamps' bake (lamps_raw.npz) in the strength look.json gives them in this weather.
+Adds the lamps' bake (lamps_raw.npz) in the strength look.json gives them in this weather, and at night dims the sky (`night` in sky/skies.json).
 
   <sky id>_l.webp   light: value = (light / range) ^ (1/3)
   <sky id>_s.webp   where the sun reaches, half size (devices without shadow maps)
@@ -35,8 +35,9 @@ def main():
     J = json.load(open(os.path.join(d, 'scene.json'))); W, H = J['width'], J['height']; G = J['grid']; TR = J.get('terrain')
     R = dict(np.load(os.path.join(d, sky + '_raw.npz')))
     lamp = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'look.json')))[sky]['lamps']
-    P = np.load(os.path.join(d, 'lamps_raw.npz')); R['light'] = R['light'].astype(np.float32) + lamp * P['light'].astype(np.float32); R['probe'] = R['probe'] + lamp * P['probe']
-    if TR: R['ground'] = R['ground'].astype(np.float32) + lamp * P['ground'].astype(np.float32)
+    P = np.load(os.path.join(d, 'lamps_raw.npz')); k = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sky', 'skies.json')))[sky].get('night', 1)
+    R['light'] = k * R['light'].astype(np.float32) + lamp * P['light'].astype(np.float32); R['probe'] = k * R['probe'] + lamp * P['probe']
+    if TR: R['ground'] = k * R['ground'].astype(np.float32) + lamp * P['ground'].astype(np.float32)
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'apps', 'game-client', 'src', 'content', 'light.json'); info = json.load(open(f)) if os.path.exists(f) else {}
     me = info.setdefault(sky, {})
     if 'light' in R:

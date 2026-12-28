@@ -150,6 +150,7 @@ One symbol and colour for each perk everywhere, so that nobody has to learn it a
 
 Real tasks, not switches for decoration:
 - **Power** in three parts on every map: *find* (2 to 3 fuses or a crank, in places that change by the seed), *carry* (one hand busy: pistol only), *hold* (30 s while it starts and is loud). It then feeds two of three **circuits**: stations, traps, lifts and lights. Which two is up to the team, changeable for 500.
+- **Dark is the normal state.** Every map is played at real night (nearly black, moon and stars, light only from lamps, fire and one's own torch: [LIGHT_AND_MATERIALS.md](LIGHT_AND_MATERIALS.md), "Night"). Power therefore changes what one *sees*: the circuit "lights" brings the lamps of whole ways back.
 - **Boards**: 6 to each window or door, 1.2 s each, with real hands and hammer; a Breaker takes them at once. Built from the destruction system: walls that were shot through do not count as closed.
 - **Doors** once bought stay open; four emergency doors can be shut for 20 s (700).
 - **Traps** 25 s of effect, 60 s of rest, hurt players a little too: steam, current, chandelier, engine.

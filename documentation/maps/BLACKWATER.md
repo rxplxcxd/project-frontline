@@ -38,7 +38,8 @@ the forecastle, with a cargo hold underneath.* Source: `packages/game-core/src/m
 ## Weather variants
 | Variant | Mood | Rain | Lightning | Fog density | Exposure |
 |---|---|---|---|---|---|
-| Storm · Night | moonlit storm, sodium deck lights | 1.0 | yes | 0.0115 | 1.5 |
+| Storm · Night | nearly black; the moon behind driving cloud, stars in the gaps, sodium deck lights | 1.0 | yes | 0.0115 | 1.5 |
+| Clear · Night | nearly black; full sky of stars, high moon with its trail on the sea, now and then a falling star; deck lamps | 0 | no | 0.0035 | 1.5 |
 | Fog · Dawn | warm low sun through thick fog | 0 | no | 0.016 | 1.0 |
 | Clear · Dusk | orange horizon, long sightlines | 0 | no | 0.0055 | 1.0 |
 | Overcast · Day | flat grey light, drizzle | 0.25 | no | 0.007 | 1.0 |

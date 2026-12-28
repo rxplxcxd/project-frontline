@@ -32,6 +32,9 @@ document of its own with the same twelve sections; how far each one is built sta
 6. **Versions that are places of their own time**: another era changes models, signs, vehicles, tools, light *and* sound, not the colours alone.
 7. **Room for zombies**, checked when the layout is drawn (section 3).
 8. **Proof**: frame rate, memory and the same world for everybody, measured before it counts as finished.
+9. **Night is night.** A version that plays at night, and every map in the zombies mode, is nearly black away from the lamps: moon and stars
+   above, light only from lamps, screens, fire, muzzles and explosions, never a day dyed blue. So the lamps are part of the layout: a lit way,
+   a dark way beside it, and no place where one must fight without any light near. Rules and figures: [LIGHT_AND_MATERIALS.md](LIGHT_AND_MATERIALS.md), "Night".
 
 ## 2. Three levels of a living world
 

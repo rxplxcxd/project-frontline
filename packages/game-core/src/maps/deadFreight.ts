@@ -550,6 +550,14 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
         moon: { dir: { x: -0.75, y: -0.3, z: 0.28 }, color: '#ffcf9e', intensity: 1.5 },
         rain: 0, lightning: false, wind: 0.35, waves: 0, air: 1, exposure: 1.0,
       },
+      clear_night: {
+        id: 'clear_night', name: 'Clear · Night',
+        sky: { top: '#04060a', horizon: '#0d131b', sun: '#a9bfdc' },
+        fog: { color: '#0a0e14', density: 0.004 },
+        ambient: 0.5,
+        moon: { dir: { x: -0.5, y: -0.6, z: 0.6 }, color: '#a9bfdc', intensity: 0.6 },
+        rain: 0, lightning: false, wind: 0.25, waves: 0, air: 3, exposure: 1.5, dark: 0.7,
+      },
       overcast_day: {
         id: 'overcast_day', name: 'Overcast · Day',
         sky: { top: '#7d8a97', horizon: '#c6ccd1', sun: '#f3f1ea' },

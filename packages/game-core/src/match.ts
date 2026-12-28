@@ -13,6 +13,7 @@ import { GearSystem, KITS, newGear, type Drop, type GearId, type GearState, type
 import { NavGrid, type NavData } from './nav.js';
 import { BotBrain, type DifficultyId } from './bots.js';
 import { weatherFor, type Scenario } from './operations.js';
+import { Dark } from './dark.js';
 import { blastFright, chillAt, fright, hitFright, nearMiss, newBody, slipChance, stepBody, tire, TOLL, type BodyState } from './body.js';
 
 export interface PlayerInput extends MoveInput {
@@ -190,6 +191,8 @@ export interface PlayerState {
   recoilP: number;
   /** Earliest time of the next melee strike, and whether melee was held last frame. */
   meleeNext: number;
+  /** Until then the light of one's own muzzle shows where one is. */
+  flashUntil: number;
   meleeHeld: boolean;
   /** Grenades, medicine, plates and their timers (see gear.ts). */
   gear: GearState;
@@ -311,6 +314,8 @@ export class Match {
   readonly cfg: MatchConfig;
   /** The weather it is played in. */
   readonly weather: MapVariant | undefined;
+  /** Who is to be seen at night. */
+  readonly dark: Dark;
   readonly players = new Map<string, PlayerState>();
   readonly bots = new Map<string, BotBrain>();
   time = 0;
@@ -350,6 +355,7 @@ export class Match {
     this.world = buildCollision(map);
     this.mode = MODES[cfg.mode];
     this.weather = map.variants[weatherFor(cfg.scenario.operation, map.id)] ?? Object.values(map.variants)[0];
+    this.dark = new Dark(map, this.weather, this.world);
     this.scoreLimit = cfg.scoreLimit ?? this.mode.scoreLimit;
     this.timeLimit = cfg.timeLimit ?? this.mode.timeLimit;
     this.rand = rng(cfg.seed);
@@ -368,6 +374,7 @@ export class Match {
       },
     };
     d.onChange = (a, th) => {
+      this.dark?.forget();
       if (th?.kind !== 'tree') this.navGrid?.touch(a.min, a.max);
     };
     d.onBurst = (k, at, by) => {
@@ -437,6 +444,7 @@ export class Match {
       secondWind: false,
       recoilP: 0,
       meleeNext: 0,
+      flashUntil: 0,
       meleeHeld: false,
       gear: newGear(o.kit),
       kit: o.kit ?? 'assault',
@@ -857,6 +865,7 @@ export class Match {
     }
     if (this.own) for (let k = 0; k < Math.min(3, ends.length); k++) this.felt(p, origin, ends[k]!, dmgByVictim);
     const sup = isSuppressed(w.loadout);
+    if (!sup) p.flashUntil = this.time + 0.7;
     this.events.push({ t: 'shot', id: p.id, w: w.id, o: origin, e: ends, imp: imps, sup });
     this.noises.push({ pos: origin, t: this.time, id: p.id, sup });
     let hitAny = false;

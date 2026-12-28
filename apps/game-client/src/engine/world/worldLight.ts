@@ -48,6 +48,8 @@ export const worldLight = {
   ring: [[0.5, 0.55, 0.6], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]] as V3[],
   hazeSun: [0.4, 0.3, 0.2] as V3,
   density: 0.008,
+  /** 1 at real night: light amplifiers turn themselves up. */
+  dark: 0,
   hazeHeight: 30,
   /** Towards the sun. */
   sunDir: [0.3, 0.8, 0.3] as V3,

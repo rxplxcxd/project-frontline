@@ -4,7 +4,7 @@ import { hashString, rng } from './math.js';
  * Operations are content packages: a narrative situation that decides which factions
  * fight where, under which atmosphere. The Scenario Director picks one per match.
  */
-export type MapVariantId = 'storm_night' | 'fog_dawn' | 'clear_dusk' | 'overcast_day';
+export type MapVariantId = 'storm_night' | 'clear_night' | 'fog_dawn' | 'clear_dusk' | 'overcast_day';
 
 export interface OperationDef {
   id: string;
@@ -74,6 +74,18 @@ export const OPERATIONS: OperationDef[] = [
     challenge: { id: 'op_grey_ledger', text: 'Get 5 slide kills', target: 5, stat: 'slideKills', reward: 700 },
   },
   {
+    id: 'dead_reckoning',
+    codename: 'OPERATION DEAD RECKONING',
+    map: 'blackwater',
+    variant: 'clear_night',
+    factions: ['fcig', 'northstar'],
+    sideBrief: ['Go aboard without lights and find the logbook.', 'Nobody is meant to find this ship. Keep it that way.'],
+    briefing: 'The Halcyon Star switched off her transponder and drifted north under a clear sky. Someone followed her by the stars.',
+    modes: ['tdm', 'ffa', 'kc', 'dom', 'training'],
+    weight: 2,
+    challenge: { id: 'op_dead_reckoning', text: 'Get 12 kills in the dark aboard the Halcyon Star', target: 12, stat: 'kills', reward: 600 },
+  },
+  {
     id: 'harbor_lights',
     codename: 'OPERATION HARBOR LIGHTS',
     map: 'dead_freight',
@@ -96,6 +108,18 @@ export const OPERATIONS: OperationDef[] = [
     modes: ['tdm', 'ffa', 'kc', 'dom', 'training'],
     weight: 1,
     challenge: { id: 'op_cold_front', text: 'Get 3 longshots (40m+)', target: 3, stat: 'longshots', reward: 700 },
+  },
+  {
+    id: 'graveyard_shift',
+    codename: 'OPERATION GRAVEYARD SHIFT',
+    map: 'dead_freight',
+    variant: 'clear_night',
+    factions: ['aegis', 'blackwake'],
+    sideBrief: ['The night train carries our client\'s property. See it off.', 'Uncouple the last wagon before the lights come back on.'],
+    briefing: 'Half the lamps of Meridian South have been out for a week. Tonight it turned out why.',
+    modes: ['tdm', 'ffa', 'kc', 'dom', 'training'],
+    weight: 2,
+    challenge: { id: 'op_graveyard_shift', text: 'Land 8 headshots at Dead Freight', target: 8, stat: 'headshots', reward: 600 },
   },
   {
     id: 'first_light',

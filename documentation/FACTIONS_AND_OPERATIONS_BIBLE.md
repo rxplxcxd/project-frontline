@@ -123,8 +123,10 @@ The armed branch of Meridian Customs. Their inspectors know every container code
 | OPERATION IRON MANIFEST | blackwater · fog_dawn | FCIG vs DOCKSIDE | tdm, ffa, kc, dom, training | Federal agents impounded the Halcyon Star at anchor. At dawn, Dockside crews came back for the account books hidden between the containers. |
 | OPERATION SALT LINE | blackwater · clear_dusk | ATLAS vs NORTHSTAR | tdm, ffa, kc, dom, training | Two contractors were hired to escort the same vessel. Nobody called legal. At dusk, the rivalry turned live-fire. |
 | OPERATION GREY LEDGER | blackwater · overcast_day | CUSTOMS vs BLACKWAKE | tdm, ffa, kc, dom, training | A routine customs inspection at the outer anchorage. Then container 7-Bravo opened from the inside. |
+| OPERATION DEAD RECKONING | blackwater · clear_night | FCIG vs NORTHSTAR | tdm, ffa, kc, dom, training | The Halcyon Star switched off her transponder and drifted north under a clear sky. Someone followed her by the stars. |
 | OPERATION HARBOR LIGHTS | dead_freight · fog_dawn | PMPD SRD vs DOCKSIDE | tdm, ffa, kc, dom, training | Dockside crews hijacked a freight consist at Meridian South yard. SRD has a narrow window at first light. |
 | OPERATION COLD FRONT | dead_freight · overcast_day | ATLAS vs NORTHSTAR | tdm, ffa, kc, dom, training | The rivalry continues on land: competing escort contracts for a sealed rail shipment. |
+| OPERATION GRAVEYARD SHIFT | dead_freight · clear_night | AEGIS vs BLACKWAKE | tdm, ffa, kc, dom, training | Half the lamps of Meridian South have been out for a week. Tonight it turned out why. |
 
 ## Scenario Director
 `selectScenario(map, mode, seed = weekSeed())` deterministically picks an operation for the

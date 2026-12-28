@@ -470,7 +470,7 @@ export function buildBlackwater(o: { bare?: boolean } = {}): MapDef {
         fog: { color: '#121a22', density: 0.0115 },
         ambient: 0.62,
         moon: { dir: { x: 0.35, y: -0.8, z: 0.45 }, color: '#9bb4d6', intensity: 0.9 },
-        rain: 1, lightning: true, wind: 1, waves: 1, air: 4, exposure: 1.5,
+        rain: 1, lightning: true, wind: 1, waves: 1, air: 4, exposure: 1.5, dark: 0.75,
       },
       fog_dawn: {
         id: 'fog_dawn', name: 'Fog · Dawn',
@@ -487,6 +487,14 @@ export function buildBlackwater(o: { bare?: boolean } = {}): MapDef {
         ambient: 0.7,
         moon: { dir: { x: -0.8, y: -0.25, z: -0.2 }, color: '#ffb278', intensity: 2.2 },
         rain: 0, lightning: false, wind: 0.3, waves: 0.5, air: 9, exposure: 1.0,
+      },
+      clear_night: {
+        id: 'clear_night', name: 'Clear · Night',
+        sky: { top: '#04060a', horizon: '#0d131b', sun: '#a9bfdc' },
+        fog: { color: '#0a0e14', density: 0.004 },
+        ambient: 0.5,
+        moon: { dir: { x: -0.5, y: -0.6, z: 0.6 }, color: '#a9bfdc', intensity: 0.6 },
+        rain: 0, lightning: false, wind: 0.25, waves: 0.35, air: 4, exposure: 1.5, dark: 0.75,
       },
       overcast_day: {
         id: 'overcast_day', name: 'Overcast · Day',

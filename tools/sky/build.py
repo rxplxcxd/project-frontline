@@ -11,7 +11,8 @@ Per sky:
                         the light bake
   apps/game-client/src/content/skies.json   sun direction, colours of the haze, range and light levels
 Every sky is scaled so that open, level, white ground under it has the radiance `level`; the sun adds
-`sun` times that on a surface facing it.
+`sun` times that on a surface facing it. `night` says how bright open ground is beside the lamps, whose light is the same
+at every hour: by day it is left out (1), at night it is a few hundredths (used by the game and by tools/light/pack.py).
 """
 import json, math, os, sys
 import bpy
@@ -73,6 +74,10 @@ def main():
         a = load(os.path.join(cache, f"polyhaven__{s['src']}", f"{s['src']}_4k.hdr"))
         H, W = a.shape[:2]
         el = 90 - (np.arange(H) + 0.5) * 180 / H
+        if s.get('calm'):
+            # towns below a night sky: nothing near the horizon stays much brighter than the rest of it
+            l = a @ LUM; low = el < 30; med = np.median(l[(el > 0) & low])
+            a[low] *= np.minimum(1, (1.3 * med) / np.maximum(l[low], 1e-6))[..., None]
         # the sun: centre of the brightest spot of a small version
         small = resize(a, 512, 256); L = small @ LUM; L[128:] = 0
         big = a @ LUM; big[H // 2:] = 0
@@ -140,7 +145,7 @@ def main():
         zen = sky[el > 60].mean((0, 1))
         d = [math.sin(yaw) * math.cos(math.radians(elev)), math.sin(math.radians(elev)), math.cos(yaw) * math.cos(math.radians(elev))]
         r = lambda v: [round(float(x), 4) for x in v]
-        res[sid] = {'map': s['map'], 'variant': s['variant'], 'source': f"polyhaven:{s['src']}", 'range': round(rng, 4), 'low': LOW, 'level': s['level'], 'sun': r(sc * s['sun'] * s['level']), 'sunFrom': r(d), 'haze': r(hz), 'hazeSun': r(hs), 'ring': [r(v) for v in ring], 'zenith': r(zen), 'ambient': r(E * g), 'ground': r(ground)}
+        res[sid] = {'map': s['map'], 'variant': s['variant'], 'source': f"polyhaven:{s['src']}", 'range': round(rng, 4), 'low': LOW, **({'night': s['night']} if 'night' in s else {}), 'level': s['level'], 'sun': r(sc * s['sun'] * s['level']), 'sunFrom': r(d), 'haze': r(hz), 'hazeSun': r(hs), 'ring': [r(v) for v in ring], 'zenith': r(zen), 'ambient': r(E * g), 'ground': r(ground)}
         print(sid, 'sun elevation %.1f -> %.1f' % (sun_el, elev), 'range %.2f' % rng, 'haze', r(hz), os.path.getsize(os.path.join(out, f'{sid}.webp')) // 1024, 'KB', flush=True)
         json.dump(res, open(dst, 'w'), indent=1)
 

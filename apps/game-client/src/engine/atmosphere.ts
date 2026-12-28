@@ -27,6 +27,7 @@ import type { TerrainRenderer } from './terrainRenderer';
 import { HAZE_RING, hazeAt, hazeGlsl } from './world/haze';
 import { LightAssets } from './world/lightAssets';
 import { skyFor, type SkyInfo } from './world/look';
+import { NIGHT_UNIFORMS, nightGlsl } from './world/nightSky';
 import { Rain } from './world/rain';
 import { SWELL } from './world/sea';
 import { refreshWorldLight, worldLight } from './world/worldLight';
@@ -46,6 +47,7 @@ varying vec3 vDir;
 uniform sampler2D pano;
 uniform vec4 info; // range, lowest elevation (rad), drift, time
 ${hazeGlsl('haze', 'haze', 'hazeSun', 'vec3')}
+${nightGlsl}
 uniform vec3 sunDir; uniform float flash; uniform float hazeBand;
 vec3 shot(vec3 d){
   float el = asin(clamp(d.y, -1.0, 1.0));
@@ -64,6 +66,9 @@ void main(){
     w *= 1.0 - smoothstep(0.86, 0.99, dot(d, sunDir));
     col = mix(shot(normalize(d + w * (a - 0.5))), shot(normalize(d + w * (b - 0.5))), abs(a * 2.0 - 1.0));
   } else col = shot(d);
+#ifdef NIGHT
+  col = nightAt(d, col, sunDir);
+#endif
   col += vec3(0.75, 0.82, 1.0) * flash * (0.35 + dot(col, vec3(0.6)));
   col = mix(col, hazeAt(d, sunDir), (1.0 - smoothstep(0.0, hazeBand, d.y)) * 0.92);
   gl_FragColor = vec4(min(col, vec3(40.0)), 1.0);
@@ -193,7 +198,7 @@ export class Atmosphere {
     this.sky.parent = this.horizon;
     this.skyMat = new ShaderMaterial('skyMat', scene, { vertex: 'sky', fragment: 'sky' }, {
       attributes: ['position'],
-      uniforms: ['worldViewProjection', 'info', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'sunDir', 'flash', 'hazeBand'],
+      uniforms: ['worldViewProjection', 'info', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'sunDir', 'flash', 'hazeBand', ...NIGHT_UNIFORMS],
       samplers: ['pano'],
     });
     this.skyMat.backFaceCulling = false;
@@ -522,6 +527,7 @@ export class Atmosphere {
     w.ring = i.ring;
     w.hazeSun = glow;
     w.density = L.haze;
+    w.dark = L.night ? 1 : 0;
     w.hazeHeight = L.hazeHeight;
     w.sunDir = i.sunFrom;
     w.rain = v.rain;
@@ -556,6 +562,14 @@ export class Atmosphere {
     this.sky.setEnabled(!!this.pano);
     if (this.pano) sm.setTexture('pano', this.pano);
     mist(sm);
+    const n = L.night;
+    sm.setDefine('NIGHT', !!n);
+    if (n) {
+      sm.setDefine('AURORA', this.q.family === 'mobile' ? '5' : '12');
+      sm.setVector4('nightA', new Vector4(n.stars, n.clouds[0], n.clouds[1], n.meteors));
+      sm.setVector3('nightB', new Vector3(n.moon[0], n.moon[1], n.aurora));
+      sm.setFloat('clock', 0);
+    }
     sm.setVector3('sunDir', sun);
     sm.setFloat('hazeBand', Math.min(0.22, 0.03 + L.haze * 9));
     sm.setFloat('flash', 0);
@@ -564,7 +578,8 @@ export class Atmosphere {
       wm.setFloat('envLevel', 1 / i.level);
       wm.setColor3('deep', new Color3(...L.water.deep));
       wm.setColor3('shallow', new Color3(...L.water.shallow));
-      wm.setColor3('sunCol', new Color3(...i.sun).scale(L.sun));
+      // the moon's own disc is far brighter than what it gives the ground: that is what lies on the water as its trail
+      wm.setColor3('sunCol', new Color3(...i.sun).scale(L.sun * (L.night ? 7 : 1)));
       wm.setVector3('sunDir', sun);
       mist(wm);
       wm.setColor3('amb', new Color3(...i.ambient));
@@ -613,6 +628,7 @@ export class Atmosphere {
     this.horizon.position.y = Math.sin(this.time * 0.43) * SWELL.heave * w * this.rock;
     worldLight.time = this.time;
     worldLight.eye = [camPos.x, camPos.y, camPos.z];
+    this.skyMat.setFloat('clock', this.time);
     this.skyMat.setVector4('info', new Vector4(this.info?.range ?? 1, ((this.info?.low ?? -7) * Math.PI) / 180, this.info?.look.drift ?? 0, this.time));
     this.adaptEye(dt, camPos);
     for (const wm of this.waterMats) {

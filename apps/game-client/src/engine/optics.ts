@@ -11,6 +11,7 @@
  */
 import { Color3, Constants, DynamicTexture, Effect, ShaderMaterial, Texture, Vector2, Vector4, type Mesh, type Scene, type TransformNode, type Vector3 } from './babylon';
 import type { ScopeView } from './scopeView';
+import { worldLight } from './world/worldLight';
 import type { Mark, Sight } from './sightLine';
 
 const CLEAR = 'sightClear';
@@ -48,12 +49,13 @@ vec3 onScreen(vec2 uv){
     v = mix(v, 0.62 - 0.6 * v, sense.y);
   } else {
     // eight times the light where there is next to none, and less and less the more there is
-    v = 1.3 * pow(l / (l + 0.24), 1.35);
+    // (at real night it turns itself up: sense.x above 2)
+    v = 1.3 * pow(l / (l + mix(0.24, 0.022, sense.x - 2.0)), mix(1.35, 0.9, sense.x - 2.0));
     // outlines are drawn after, as such devices do: somebody dark before a dark wall is still somebody
     vec2 o = vec2(0.0035, 0.0); vec3 near = texture2D(picture, uv + o.xy).rgb + texture2D(picture, uv - o.xy).rgb + texture2D(picture, uv + o.yx).rgb + texture2D(picture, uv - o.yx).rgb;
     float mean = dot(near, vec3(0.2126, 0.7152, 0.0722)) * 0.25 * sense.w;
     v *= 1.0 + clamp(1.6 * (l - mean) / (mean + 0.02), -0.6, 0.9);
-    v = 0.035 + 0.95 * v + (0.2 - 0.13 * v) * speck(floor(uv * 520.0));
+    v = 0.035 + 0.95 * v + (0.2 - 0.13 * v) * mix(1.0, 0.62, clamp(sense.x - 2.0, 0.0, 1.0)) * speck(floor(uv * 520.0));
     c = mix(vec3(0.2, 1.0, 0.3), vec3(0.72, 0.93, 1.0), sense.y);
   }
   return c * max(v, 0.0) * 0.8 / sense.w;
@@ -344,6 +346,7 @@ export class SightGlass {
       const off = far ? (2.2 * open) / s.r : 0;
       p.edge.set((middle.x - x * middle.z) * off, (middle.y - y * middle.z) * off, far ? 0 : 1, far ? 0.35 + 0.65 * open : 0.4);
       if (s.sense) {
+        if (s.sense === 'night') p.sense.x = 2 + worldLight.dark;
         p.sense.y = this.palette[s.sense];
         p.sense.z = (performance.now() / 1000) % 60;
         p.sense.w = Math.max(0.05, exposure);

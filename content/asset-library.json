@@ -20314,6 +20314,36 @@
    "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
+   "id": "polyhaven:kloppenheim_07_puresky",
+   "source": "polyhaven",
+   "title": "Kloppenheim 07 (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/kloppenheim_07_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 19356904,
+   "downloads": [
+    {
+     "name": "kloppenheim_07_puresky_4k.hdr",
+     "bytes": 19356904,
+     "sha256": "98a94dc8c290a89de0147642750beb9dae4c791ee33c1689bebbf58126e97f22"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 19356904,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, skies, nature, night, overcast, low contrast, natural light, artificial light, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
    "id": "polyhaven:laminate_floor_02",
    "source": "polyhaven",
    "title": "Laminate Floor 02",
@@ -21119,8 +21149,7 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, skies, natural light, nature, low contrast, overcast, morning-afternoon, pure skies",
-   "status": "integrated",
-   "usedAs": "apps/game-client/public/assets/sky/"
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:painted_concrete_02",
@@ -21478,6 +21507,36 @@
    "category": "wall, plaster",
    "status": "integrated",
    "usedAs": "apps/game-client/public/assets/textures/plaster/, apps/game-client/public/assets/textures/plaster/512/"
+  },
+  {
+   "id": "polyhaven:qwantani_night_puresky",
+   "source": "polyhaven",
+   "title": "Qwantani Night (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/qwantani_night_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 21221482,
+   "downloads": [
+    {
+     "name": "qwantani_night_puresky_4k.hdr",
+     "bytes": 21221482,
+     "sha256": "7f064792a1b9108f4aacd004e8ee86364e98faf2e0a0ee5dfb33a9593da28db3"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 21221482,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, natural light, nature, skies, clear, low contrast, night, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:red_brick_03",

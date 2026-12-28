@@ -494,7 +494,9 @@ export class BotBrain {
       const dx = o.move.pos.x - p.move.pos.x, dz = o.move.pos.z - p.move.pos.z;
       const d = Math.hypot(dx, dz);
       const mem = this.memory.get(o.id);
-      if (d > this.d.viewDist) {
+      // at night one sees far only who stands in the light, or whose muzzle flashes; whom one looks at is not lost so soon
+      const reach = m.weather?.dark && m.time > o.flashUntil ? Math.max(9, this.d.viewDist * (m.dark.at(o.move.pos) ** 1.4 + (mem?.visible ? 0.12 : 0))) : this.d.viewDist;
+      if (d > Math.min(reach, this.d.viewDist)) {
         if (mem) mem.visible = false;
         continue;
       }

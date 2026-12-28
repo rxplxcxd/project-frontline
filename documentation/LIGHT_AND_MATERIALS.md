@@ -30,6 +30,21 @@ it gets the sun's shadow from the baked picture.
    0.18–0.28 in rooms, with less than about 5 % of a picture below 0.08.
 4. Walk the whole map (below), in at least two weathers.
 
+## Night
+
+Decided by the owner on 28 December: at night it is nearly black, and only the lamps of the map, torches, fire and explosions give light.
+Rule 3 above is for days and for lit rooms; a picture of a night is allowed to be dark, as long as the lit places in it can be read.
+
+1. **The sky is a photograph of a night**, never a day turned down. `night` in `tools/sky/skies.json` says how little light it gives: a few
+   hundredths of a day. The bake (`pack.py`) and the sky in the game (`look.ts`) take the same number, so ground and sky stay a pair.
+2. **What no photograph shows sharply is worked out for every pixel** (`src/engine/world/nightSky.ts`): stars, the moon with its glow and its trail on
+   the water, now and then a falling star, northern lights where the place lies far enough north. `night: {…}` of a look switches them on.
+   Behind thick cloud there are only a few stars in the gaps, in clear nights all of them.
+3. **The lamps keep their full strength.** A pool of light under each, and black between them.
+4. **Bots are in the dark as well.** `packages/game-core/src/dark.ts` works out how much light falls on a figure; far from a lamp a bot sees it
+   only near by, unless it shoots, runs through light or stands near an explosion. A shot-out lamp makes a dark place for everybody.
+5. **Night vision and thermal sights are worth their price here**, and by day they are not.
+
 ## Checking a map
 
 ```bash

@@ -2,6 +2,9 @@
  "bw_storm": {
   "lamps": 3.4
  },
+ "bw_night": {
+  "lamps": 3.4
+ },
  "bw_dawn": {
   "lamps": 3.0
  },
@@ -13,6 +16,9 @@
  },
  "df_dawn": {
   "lamps": 2.4
+ },
+ "df_night": {
+  "lamps": 3.2
  },
  "df_day": {
   "lamps": 2.6

@@ -22,8 +22,8 @@ export interface MapInfo {
 }
 
 export const MAP_LIST: MapInfo[] = [
-  { id: 'blackwater', name: 'BLACKWATER', subtitle: 'Container freighter', blurb: 'A diverted container freighter riding out a storm off Cape Varden. Three lanes: open deck, container canyon and the flooded hold below.', available: true, build: buildBlackwater, weathers: { storm_night: 'Storm · Night', fog_dawn: 'Fog · Dawn', clear_dusk: 'Clear · Dusk', overcast_day: 'Overcast · Day' } },
-  { id: 'dead_freight', name: 'DEAD FREIGHT', subtitle: 'Freight yard', blurb: 'A freight yard in morning fog. Climb through boxcars, hold the signal box, crawl the inspection pit under the engine shed.', available: true, build: buildDeadFreight, weathers: { fog_dawn: 'Fog · Dawn', overcast_day: 'Overcast · Day', clear_dusk: 'Clear · Dusk' } },
+  { id: 'blackwater', name: 'BLACKWATER', subtitle: 'Container freighter', blurb: 'A diverted container freighter riding out a storm off Cape Varden. Three lanes: open deck, container canyon and the flooded hold below.', available: true, build: buildBlackwater, weathers: { storm_night: 'Storm · Night', clear_night: 'Clear · Night', fog_dawn: 'Fog · Dawn', clear_dusk: 'Clear · Dusk', overcast_day: 'Overcast · Day' } },
+  { id: 'dead_freight', name: 'DEAD FREIGHT', subtitle: 'Freight yard', blurb: 'A freight yard in morning fog. Climb through boxcars, hold the signal box, crawl the inspection pit under the engine shed.', available: true, build: buildDeadFreight, weathers: { fog_dawn: 'Fog · Dawn', overcast_day: 'Overcast · Day', clear_dusk: 'Clear · Dusk', clear_night: 'Clear · Night' } },
   { id: 'meridian_island', name: 'MERIDIAN ISLAND', subtitle: 'Island · 7.8 km² of land', blurb: 'Vulcan Ridge, Ridgelake Dam, Harborview City on the river, the airport and Southbay Port. Battle Royale and Extraction.', available: true, large: true, build: buildMeridianIsland, weathers: { overcast_day: 'Bright · Day', clear_dusk: 'Clear · Dusk' } },
   { id: 'deepwater', name: 'DEEPWATER', subtitle: 'Offshore platform (planned)', available: false },
   { id: 'high_stakes', name: 'HIGH STAKES', subtitle: 'Casino · night (planned)', available: false },
