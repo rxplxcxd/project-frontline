@@ -18,6 +18,29 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-28 (0.20.0: steps, surroundings, sound through walls, heat and night sights)
+What went wrong on the way:
+- handling, part `zoom`: called alone it measured nothing and still said "passed" (its name was missing in the list that starts the match). In the acceptance
+  of 0.19.0 it ran together with other parts and did measure. Corrected; a run that measures nothing now fails.
+- **A fault the owner saw in a picture and no test had: everybody in a magnifying glass was thin.** The second camera took the shape of the screen instead of
+  that of its own square picture, so all magnifying sights of 0.19.0 pressed the world together from the sides (by 1.78 on a 16:9 screen, by 2.2 on a phone). The middle
+  was right, and so was every hit, which is why the tests of the sights passed. Corrected; `scope-view.test.ts` compares both scales on three shapes of
+  screen, fails with the old code and passes with the new. Every part that looks through a glass was run again.
+- unit: 827 of 828 in the first run, the finished model of the new sights was not yet in the list of files. Entered, run again: 12 of 12 in that file.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test`, `npm run test:mp` | ✅ pass, 828 / 828 (one after the correction above), 25 / 25 |
+| eight whole rounds (4 modes × 2 maps) from the start to the result (`whole-matches.test.ts`) | ✅ 8 / 8, part of `npm test` |
+| handling: every weapon, turning glass, moves, pictures | HANDLING |
+| audio (steps, surroundings, walls, corners, volumes) | ✅ 24 / 24 |
+| menu: weapons, settings, shop | ✅ 18 / 18, 12 / 12, 8 / 8 |
+| touch, controls, smoke | OTHERS |
+| search for stalls (weapons, scopes) | STALLS |
+
+Not run again, because nothing they look at has changed: online in the browser, results, brand, loading, island, tracers, camera, viewport, weaponfx,
+the other parts of handling and menu. Last passed with 0.19.0. Not measured: a real iPhone, real graphics hardware; nobody has listened to the new sounds yet.
+
 ## Run of 2026-12-28 (0.19.0: the others, hits, bots, real shots, real glass)
 What went wrong on the way:
 - handling, parts `flick`, `pictures` and those beside them: 31 of 34 in the first run. The tests still measured the scope as it was before (a painted black

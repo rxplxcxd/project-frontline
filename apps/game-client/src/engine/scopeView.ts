@@ -92,9 +92,14 @@ export class ScopeView {
     cam.fov = 2 * Math.atan(this.tan);
     cam.minZ = main.minZ;
     cam.maxZ = main.maxZ;
-    Frustum.GetPlanesToRef(cam.getViewMatrix(true).multiplyToRef(cam.getProjectionMatrix(true), this.both), this.planes);
+    // its picture is square: left to itself the engine would take the shape of the screen, and everybody in the glass would be drawn thin
+    const e = this.scene.getEngine();
+    Matrix.PerspectiveFovLHToRef(cam.fov, 1, cam.minZ, cam.maxZ, this.lens, true, e.isNDCHalfZRange, 0, e.useReverseDepthBuffer);
+    cam.freezeProjectionMatrix(this.lens);
+    Frustum.GetPlanesToRef(cam.getViewMatrix(true).multiplyToRef(this.lens, this.both), this.planes);
   }
   private readonly both = new Matrix();
+  private readonly lens = new Matrix();
 
   /** What stands in the narrow view; never the weapon itself. */
   private seen(all: readonly AbstractMesh[] | null, count: number): AbstractMesh[] {

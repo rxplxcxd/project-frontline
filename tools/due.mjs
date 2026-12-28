@@ -24,7 +24,7 @@ const files = new Map(git('ls-files', '-s').split('\n').filter(Boolean).map((l) 
 for (const l of git('status', '--porcelain', '-uall').split('\n').filter(Boolean)) {
   const f = l.slice(3).split(' -> ').pop().replace(/^"|"$/g, '');
   if (!existsSync(join(root, f))) files.delete(f);
-  else if (!f.startsWith('.asset-cache')) files.set(f, createHash('sha1').update(readFileSync(join(root, f))).digest('hex') + '*');
+  else if (!f.startsWith('.asset-cache') && !f.endsWith('node_modules')) files.set(f, createHash('sha1').update(readFileSync(join(root, f))).digest('hex') + '*');
 }
 
 const looksAt = (name) => {

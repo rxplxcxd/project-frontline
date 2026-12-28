@@ -1,7 +1,7 @@
 /**
  * Weapon handling in the finished game: does what one sees, how one moves and what one hits belong together, at every frame rate?
  *
- *   npm run build && node tests/browser/handling.mjs [--only=guns,moves,times,views,breath,strain,pad,flick,items,body,phone,pictures] [--table]
+ *   npm run build && node tests/browser/handling.mjs [--only=guns,moves,times,views,breath,strain,pad,flick,items,body,zoom,phone,pictures] [--table]
  *
  * The real game runs here with a clock of the test's own: a second is cut into exactly 30, 60 or 120 pictures (or into uneven ones), whatever
  * this machine manages. Everything happens as in a match, only the graphics card is spared most of the drawing. Keys, mouse, fingers and a
@@ -326,9 +326,10 @@ const run = async () => {
     return { ctx, page };
   };
   try {
-    if (['guns', 'moves', 'times', 'views', 'breath', 'strain', 'pad', 'flick', 'items', 'body'].some(want)) await body({ open });
+    if (['guns', 'moves', 'times', 'views', 'breath', 'strain', 'pad', 'flick', 'items', 'body', 'zoom'].some(want)) await body({ open });
     if (want('phone')) await phone({ open });
     if (want('pictures')) await pictures({ open });
+    check('something was measured', results.length > 0, ONLY?.join(','));
     check('no errors in the page', !errors.length, errors.slice(0, 3).join(' | '));
   } finally {
     writeFileSync(join(out, 'handling-report.json'), JSON.stringify(results, null, 1));
@@ -555,7 +556,7 @@ const body = async ({ open }) => {
     }
     const lines = await paces({ start: { ...P.run, gun, parts: optic ? { optic } : {} }, acts, secs: 1 + 2.4 * at.length }), name = optic ?? gun, two = ['latch3x', 'ridge4x'].includes(optic);
     check(`${name}: the glass turns through its steps and back to the first`, lines.every((l) => at.every(([t, by]) => { const p = l.r.pictures[l.r.times.findIndex((x) => x > t - 0.05)]; return Math.abs(p.by / by - 1) < 0.01; })), each(lines, (l) => at.map(([t]) => pc(l.r.pictures[l.r.times.findIndex((x) => x > t - 0.05)]?.by ?? 0, 2)).join(", ")));
-    check(`${name}: seen through the glass, every hit lies under the mark`, lines.every((l) => l.shots.length >= at.length && l.shots.every((x) => (two && x.by === 1 ? x.seen === null : x.seen !== null && x.seen < 0.012))), each(lines, (l) => `${l.shots.length} shots, off by ≤ ${pc(max(l.shots, (x) => x.seen ?? 9) * 100, 2)} % of the glass`));
+    check(`${name}: seen through the glass, every hit lies under the mark`, lines.every((l) => l.shots.length >= at.length && l.shots.every((x) => (two && x.by === 1 ? x.seen === null : x.seen !== null && x.seen < 0.012))), each(lines, (l) => `${l.shots.length} shots, off by ≤ ${pc(max(l.shots, (x) => x.seen ?? (two && x.by === 1 ? 0 : 9)) * 100, 2)} % of the glass${two ? ' (swung aside: none)' : ''}`));
     hits(`${name} at every step`, lines, at.length);
   }
 

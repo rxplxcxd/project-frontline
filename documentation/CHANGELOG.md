@@ -13,6 +13,8 @@ All dates 2026-12-18 (first development run) unless noted. Newest first.
 - **Four new sights.** `Latch 1-3x`: a holographic sight with a glass on a hinge. `Ridge 4x + Reflex`: a dot on the roof of a scope. `Owl`: night
   vision, green or white. `Ember`: thermal, warm in white or in black. The last two are bought with credits earned by playing, once per weapon.
 - **What stands in the glass can be chosen**: form of the mark, brightness, and how the special pictures look.
+- **Fixed: people in a magnifying glass were thin.** Since 0.19.0 the picture behind every magnifying sight was pressed together from the sides, on a phone
+  by more than half. It now has the right shape on every screen. Where a shot goes was right all along.
 - Settings: "Steps" and "Surroundings" have a volume of their own.
 - A catalog lists every recording with its source and licence (AUDIO_ASSET_CATALOG.md).
 
