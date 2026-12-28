@@ -36,6 +36,20 @@ and what depends on what stands in [ROADMAP.md](ROADMAP.md); maps in [MAP_PRODUC
 | Operators, arsenal, customisation, economy | P2 | I2 to I8 |
 | Seasons, finishes, charms, things that swing | P3 | S1 to S11 |
 
+### Continuation directive and NIGHT WATCH (28 December 2026)
+Word for word: [continuation](directives/CONTINUATION_DIRECTIVE.md) (in force now), [NIGHT WATCH](directives/NIGHT_WATCH_DIRECTIVE.md) (after P0, on paper first).
+
+| # | Requirement | Status | Evidence | Open |
+|---|---|---|---|---|
+| CD1 | P0 first, in the order laid down; nothing pulled forward | ✅ rule | "Order now" in [ROADMAP.md](ROADMAP.md) | – |
+| CD2 | Tests where something changed; a result stays valid until something it rests on changes | ✅ rule | `tools/due.mjs`, [TEST_STRATEGY.md](TEST_STRATEGY.md) | – |
+| NW1 | Horde architecture: four tiers of simulation, Horde Director, budgets, benchmark with 100 and more | ⬜ open | – | NW, then V20 |
+| NW2 | Perk identity: 17 points for every perk | ⬜ open | – | NW, then V21 |
+| NW3 | Story and radio: history, people, dialogues, Watch Archives, weapons with a past; seasons for each mode of its own | ⬜ open | – | NW, then V21 |
+| NW4 | Course of the rounds: first 15 rounds, events, bosses, extraction as a decision | ⬜ open | – | NW, then V20, V21 |
+| NW5 | Torch for every mode; battery only in Night Watch, Battle Royale, Extraction | ⬜ open | – | NW, then V32 |
+| NW6 | Each of the ten maps with its own radio, light, stations, finds, entries, events, way out | ⬜ open | – | NW, then V4 to V11, V21 |
+
 ### Master development directive (25 December 2026)
 Binding order: A, B, C, E, F, then D (P0) again.
 
@@ -133,14 +147,14 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 | A2 | Melee strike with the weapon that looks and feels heavy | 🎮 checked | drawn back beside the shoulder, the butt comes across, follows through; a pistol is whipped with one hand (0.15.0); pictures of all six weapons; jolt and sound in the moment it lands (0.17.0) | – |
 | A3 | Armour plate: reach, grab a real plate, bring it to the carrier, insert | 🎮 checked | the pocket of the vest is opened, a real plate comes from the belt, is set to it, pushed in, the flap closed; no hand in the plate, none away from it (0.17.0): `gear-motion*.test.ts`, `npm run test:handling` part `items`, pictures of the running game | – |
 | A4 | Bandage wound around the arm in step with the healing; own handling for every medicine | 🎮 checked | cloth that grows on the real shape of the arm while the roll goes round it, torn and pressed down; five medicines, five movements; health comes in the picture in which the hands are done, at 30, 60 and 120 pictures a second (0.17.0): tests as A3 | – |
-| A5 | First and third person, transitions, interruption, in step online | 🔨 in part | third-person clips, two-hand grip | upper body actions for others to see (K8) |
+| A5 | First and third person, transitions, interruption, in step online | 🎮 checked | others climb, load, bandage, throw and use plates in the same moment online (0.19.0) | – |
 
 ### Stage E: sound
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
 | T1 | 500 to 1,000 licensed recordings with source, licence, category, use | 🔨 in part | 24 packs, 169 clips in the game | several hundred more, catalogue |
 | T2 | Steps by surface and wetness, combinations (puddle on grating is not puddle on concrete) | ⬜ not begun | synthesized steps | all |
-| T3 | Layered gun sounds per weapon, suppressed ones of their own, variation, distance, no machine-gun effect of equal samples | ⬜ not begun | synthesized shots | all |
+| T3 | Layered gun sounds per weapon, suppressed ones of their own, variation, distance, no machine-gun effect of equal samples | 🎮 checked, not judged by ear yet | near, far and suppressed per weapon from recordings of real ones, 4 to 6 variants, never the same twice in a row; `gun-sounds.test.ts`, `test:audio` (0.19.0) | a suppressed recording with a clear licence |
 | T4 | Direction, distance, occlusion by walls and material, rooms, rays with caching | 🔨 in part | positions, HRTF, zone reverb | occlusion, propagation |
 | T5 | Echo and reverb of each map's own | 🔨 in part | reverb per zone | reflections, per map |
 | T6 | Explosions and destruction in layers and variations | 🎮 checked | recorded clips per material and size, `world-sounds.test.ts`, `test:audio` | – |
@@ -151,11 +165,11 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 ### Stage F: optics
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| O1 | Close range: red dot, holographic, open and enclosed reflex, pistol optics | 🔨 in part | red dot, holo, micro reflex with lit marks along the line of fire | more kinds |
-| O2 | 2x, 3x, 4x, combat optics; 1–4x, 1–6x, 1–8x; 4–12x, 6–18x | 🔨 in part | 3x prism, sniper scope | all variable ones |
-| O3 | Only the picture inside the optic is magnified | ⬜ not begun | the field of view of the whole screen changes | all |
-| O4 | Own eye relief and position for every optic | 🎮 checked | `sightLine.ts`, `sights.test.ts` | new optics |
-| O5 | Changing magnification in steps and smoothly, on every device | ⬜ not begun | – | all |
+| O1 | Close range: red dot, holographic, open and enclosed reflex, pistol optics | 🎮 checked | red dot, holo, enclosed reflex, low reflex for the pistol, lit marks along the line of fire (0.19.0) | – |
+| O2 | 2x, 3x, 4x, combat optics; 1–4x, 1–6x, 1–8x; 4–12x, 6–18x | 🎮 checked | 2x, 3x, 4x, 1-4x, 1-6x, 1-8x, 4-12x, 6-18x (0.19.0) | – |
+| O3 | Only the picture inside the optic is magnified | 🎮 checked | second camera at the eye, its picture on the pane only: `engine/scopeView.ts`; hits measured in the glass at every step (0.19.0) | – |
+| O4 | Own eye relief and position for every optic | 🎮 checked | `sightLine.ts`, `sights.test.ts` | – |
+| O5 | Changing magnification in steps and smoothly, on every device | 🎮 checked | steps and smoothly with keyboard, wheel, controller and finger; `controls`, `touch`, `handling --only=zoom` (0.19.0) | – |
 | O6 | Reticles: patterns, colour, brightness, scale | 🔨 in part | five colours, own drawing per optic | patterns, brightness |
 | O7 | Thermal (white hot, black hot) and night vision (green, white), expensive | ⬜ not begun | – | all |
 | O8 | Flip-to-side magnifiers, hybrid sights | ⬜ not begun | – | all |
@@ -402,7 +416,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | C9 | Drivable vehicles | ⬜ | 3 CC0 vehicle models with validated wheel assemblies, placed as props | not drivable | `validate:wheels` | P1 |
 | C10 | Extraction mode | ⬜ | see V14 | — | — | P1 |
 | C11 | Character and animation expansion | 🟡 | see Q7 | — | — | P1 |
-| C12 | Weapons and attachments | 🟡 | 6 weapons, 13 attachments in 6 slots with stat effects (`ATTACHMENTS`) | LPVO, more optics, more weapons missing | `npm test` weapons | P1 |
+| C12 | Weapons and attachments | 🟡 | 6 weapons, 21 attachments in 6 slots with stat effects (`ATTACHMENTS`) | more weapons missing | `npm test` weapons | P1 |
 | C13 | Natural object placement, destruction and interaction | ✅ | slope-aware vegetation; everything on every map can be damaged (phase 1 above) | — | `destruction.test.ts` | P1 |
 | C14 | Mobile / browser optimisation | 🔍 | see Q9 | — | real devices | P0 |
 | C15 | Documentation and continuity | ✅ | `CURRENT_STATE`, `NEXT_SESSION`, `CHANGELOG`, `KNOWN_ISSUES` | — | — | P1 |
@@ -455,13 +469,13 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | A4 | Professional FPS camera: sensitivity, smoothing, recoil, sway, ADS | ✅ | sensitivity per device and per sight, ADS transition styles, recoil springs, weapon sway by weight | — | `controls.test.ts`, `test:controls` | P0 |
 | A5 | Realistic, varied, enterable buildings with interiors, stairs, doors, furniture from free packs | 🟡 | 1,409 furnished rooms, plaster and floors per use, door frames, window reveals, lamps | no moving doors; facades flat | screenshots | P1 |
 | A6 | Better weapon models | ✅ | see V5 | — | — | P1 |
-| A7 | Realistic optics: red dot, holo, ACOG, LPVO, scopes; glass and reticle aligned to the aim | 🟡 | red dot, holo, Ranger 3x with see-through glass, lit marks along the line of fire, scope with ranging marks; the view through every sight is free with every attachment | no LPVO; optics cannot be zoomed | `sights.test.ts` (all combinations), pictures with `tools/look/sights.mjs` | P1 |
+| A7 | Realistic optics: red dot, holo, ACOG, LPVO, scopes; glass and reticle aligned to the aim | 🟡 | close-range sights, fixed and variable scopes from 1x to 18x, only the glass magnifies, mark and hit agree at every step (0.19.0) | thermal, night vision, flip-away magnifiers (K15) | `sights.test.ts` (all combinations), pictures with `tools/look/sights.mjs` | P1 |
 | A8 | Attachments with real effects | ✅ | `applyAttachments` changes recoil, ADS time, range, suppression | — | `npm test` weapons | P1 |
 | A9 | Better weapon animations | 🟡 | loading of its own for each weapon, equip, inspect, melee, sprint, slide poses, taking up, changing and looking at a weapon with real hands and arms (viewmodel) | charms and straps that swing (S9) | `test:handling` | P1 |
 | A10 | Loot across the island, pickup (E, touch button, controller), recognisable models | ⬜ | loot spot data only | needs an item system first | — | P1 |
 | A11 | Inventory (slots, icons, backpack) | ⬜ | — | — | — | P1 |
 | A12 | Muzzle flash per class; smoke, tracers, impacts, casings; scaled by device | ✅ | `engine/muzzleFx.ts`, `impacts.ts`, `bulletMarks.ts`, `sparks.ts`, tracer lifecycle, casings capped by profile | — | `test:weaponfx` 7/7, `test:tracers` 7/7, pictures per material | P1 |
-| A13 | Audio from CC0 libraries with per-file licence check | 🟡 | hits, breakage, blasts, fire: 24 CC0 packs in one bank; interface sounds | weapons, footsteps, ambience, music still synthesized | `world-sounds.test.ts`, `test:audio` | P0 |
+| A13 | Audio from CC0 libraries with per-file licence check | 🟡 | weapons, hits, breakage, blasts, fire, hands and body: CC0 recordings in two banks; interface sounds | footsteps, ambience, music still synthesized | `world-sounds.test.ts`, `test:audio` | P0 |
 | A14 | Surface footsteps by movement type | 🟡 | 6 surfaces (metal, grate, wood, concrete, gravel, water), walk/sprint volume, crouch silent, now on the camera's footfalls; knees, elbows, cloth and straps of one's own body (0.18.0) | no separate sounds per movement type (walk vs sprint vs land per surface) | listening | P0 |
 | A15 | Environmental soundscape, spatial audio with occlusion and reverb | ✅ | ambience beds, HRTF panning, occlusion test, zone reverb | — | `npm run test:audio` | P0 |
 | A16 | Per-weapon audio | ✅ | `audio.shot` per weapon id, suppressed variant | — | `test:audio` | P0 |

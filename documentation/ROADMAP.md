@@ -31,13 +31,13 @@ the next one is written.
 | K5 | Reloads of their own for every weapon: magazine out of the pouch, into the well, bolt; empty and half full; interrupted (0.16.0) | done | [WEAPON_HANDLING.md](WEAPON_HANDLING.md) section 6 | K4 |
 | K6 | Armour plate, bandage, every medicine, grenades: movements of their own; the blow gets its jolt on contact (0.17.0) | done | [CHARACTER_ANIMATION_PIPELINE.md](CHARACTER_ANIMATION_PIPELINE.md) section 8 | K4 |
 | K7 | One's own body: sprint, slide, lie down, climb, vault, ladder, zipline, change and look at the weapon (0.18.0) | done | [CHARACTER_ANIMATION_PIPELINE.md](CHARACTER_ANIMATION_PIPELINE.md) section 9 | K2, K4 |
-| K8 | Others: walking in every direction, sprint, crouch, prone, climb, vault, reload, strike, heal, in step online | ▶ built, whole acceptance open | recorded walking, running, kneeling; grips | K5, K6 |
-| K9 | Hits and damage: zones, penetration, distance, armour, delay online, every weapon checked against its numbers | ▶ built, whole acceptance open | tests for zones, sights, lag compensation | – |
-| K10 | Opponents: cover, flanking, working together, different characters, believable aim | ▶ built, whole acceptance open | five difficulties, gear, navigation on all maps | – |
-| K11 | Sound I: shots of every weapon from recorded layers, near, far, inside, suppressed; reloads, bolts, gear | open | 169 recorded sounds of the world; list of 109 CC0 packs | K5 |
+| K8 | Others: walking in every direction, sprint, crouch, prone, climb, vault, reload, strike, heal, in step online | done (0.19.0) | recorded walking, running, kneeling; grips | K5, K6 |
+| K9 | Hits and damage: zones, penetration, distance, armour, delay online, every weapon checked against its numbers | done (0.19.0) | tests for zones, sights, lag compensation | – |
+| K10 | Opponents: cover, flanking, working together, different characters, believable aim | done (0.19.0) | five difficulties, gear, navigation on all maps | – |
+| K11 | Sound I: shots of every weapon from recorded layers, near, far, inside, suppressed; reloads, bolts, gear | done (0.19.0), not judged by ear yet | 169 recorded sounds of the world; list of 109 CC0 packs | K5 |
 | K12 | Sound II: steps by ground and wetness, a bed of sound for every map | open | synthesized steps | – |
 | K13 | Sound III: distance, direction, walls that muffle, rooms that answer, priority, central events, 500 to 1,000 recordings with licence list | open | HRTF, zone reverb | K11, K12 |
-| K14 | Optics I: only the glass magnifies, eye relief, smooth zoom, the whole row of scopes | open | clear view through every sight, one prism, one scope | K2 |
+| K14 | Optics I: only the glass magnifies, eye relief, smooth zoom, the whole row of scopes | done (0.19.0) | clear view through every sight, one prism, one scope | K2 |
 | K15 | Optics II: thermal, night vision, magnifiers that flip away, hybrids, reticles to choose | open | – | K14 |
 | K16 | Matches without a hitch: every mode from the first second to the result on every map, stalls, lost connections, every error with a way out | open | stall finder, loading card, crash help | – |
 | K17 | iPhone: dark bar at the bottom, island loads and stays | waits for the owner | fixed in 0.9.3 and 0.9.4, tested in emulation | the owner's phone |
@@ -46,6 +46,7 @@ the next one is written.
 
 | # | What | State | Exists already | Needs |
 |---|---|---|---|---|
+| NW | **NIGHT WATCH worked out**, on paper only: horde architecture, perks, story and radio, course of the rounds, the torch for every mode; the zombies bible refers to them. First thing after P0 | open | [directive of 2026-12-28](directives/NIGHT_WATCH_DIRECTIVE.md), [bible](ZOMBIES_MODE_BIBLE.md) | P0 |
 | V1 | Rounds, roles and objectives; with them **Search and Destroy** | open | five modes in one rule book (`MODES`) | – |
 | V2 | **King of the Hill** and **Capture the Flag** | open | zones of Domination | V1 |
 | V3 | Kit for maps: doors, levers, lifts, trains, places that move with people on them, water and power as tables (decided by the server), points for every mode, sound of their own, checks for walkability, spawns and cover. First used on Blackwater (the big wave) and Dead Freight (through train, signal box, crane) | open | builder, flow audit, light bake, walk through every place | V1 |
@@ -65,7 +66,7 @@ the next one is written.
 | V17 | **Extraction** 1/2: raid with loot, stash, what one risks to lose | open | [bible](EXTRACTION_MODE_BIBLE.md) | V13 |
 | V18 | Extraction 2/2: guards, tasks, exits, whole course | open | – | V17, K10 |
 | V19 | **Prop Hunt**: hide as a thing, search, rounds | open | 1,614 models with sizes | V1 |
-| V20 | **Zombies** 1/2: simulation of the numbers, crowd figure, the infected (models, movement, behaviour), waves | open | [bible](ZOMBIES_MODE_BIBLE.md), skeleton, navigation, destruction | V1, V3, K10 |
+| V20 | **Zombies** 1/2: simulation of the numbers, crowd figure, the infected (models, movement, behaviour), waves | open | [bible](ZOMBIES_MODE_BIBLE.md), skeleton, navigation, destruction | NW, V32, V1, V3, K10 |
 | V21 | Zombies 2/2: points, barricades, weapons to buy, whole course alone and together | open | – | V20 |
 | V22 | Server for matches with other people: comparison with costs, a proposal (**nothing is booked without the owner's yes**) | open | server runs, eight players tested | the owner's decision |
 | V23 | Accounts with Google and e-mail | open | public configuration received | settings only the owner can make |
@@ -77,6 +78,7 @@ the next one is written.
 | V29 | Interiors with character, no unexplained dark, story in the rooms | open | library furniture, baked light | V3 (doors) |
 | V30 | Island: facades, roofs, trees, sky, roads | open | light and ground | – |
 | V31 | Walk through every map in every version, same quality everywhere; real names on foreign models painted over | open | `walk.mjs`, both arenas done | V4 to V11 |
+| V32 | **Torch for the whole game**: in the hand and on the weapon, moves with what carries it, quality steps, seen by others; without a battery in the ordinary modes, with one in Night Watch, Battle Royale and Extraction | open | – (attachments, gear and light profiles to build on) | NW, K14 |
 
 ### Dependencies and parallel packages
 
@@ -95,6 +97,8 @@ graph LR
   V1[V1 rounds, S&D] --> V2[V2 KOTH, CTF]
   V1 --> V19[V19 Prop Hunt]
   V3[V3 map kit] --> MAPS[V4 to V11 maps]
+  NW[NW Night Watch on paper] --> V32[V32 torch]
+  V32 --> V20
   V3 --> V20[V20 Zombies]
   V1 --> V20
   K10 --> V20
@@ -124,7 +128,7 @@ graph LR
 | **Assets for maps** | search, licences, models | `content/`, `tools/` | nobody |
 | **Island** | V12 to V16, V30 | island data, `game/br` | Map kit at lifts |
 
-**Order now:** K8 → K9 with K11 beside it → K10 with K12 → K13 with K14 → K15 → K16 → K17 when the owner has the phone at hand. While the machine tests one package,
+**Order now:** K12 → K13 → K15 → K16 → K17 when the owner has the phone at hand → NW → P1 from V1 on. While the machine tests one package,
 the next one is written; heavy tests never run two at a time. K17 waits for a person, not for code, and holds up nothing.
 **Critical chain:** K8 → K10 → V20, V15, V18: good bots are what three modes stand on. V3 is what eight maps stand on: it is built with two proofs, Blackwater's
 wave and Dead Freight's train, and with people *carried* by something, because Last Train, Skyhook and Final Cut are nothing without it.
