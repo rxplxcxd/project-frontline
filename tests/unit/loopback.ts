@@ -88,6 +88,8 @@ export class Peer {
       this.heard.set(type, [...l, f]);
       return () => this.heard.set(type, (this.heard.get(type) ?? []).filter((x) => x !== f));
     },
+    reconnection: { maxDelay: 0, maxRetries: 0 },
+    connection: { transport: {} },
     onDrop: () => undefined,
     onReconnect: () => undefined,
     onLeave: () => undefined,

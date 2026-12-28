@@ -7,10 +7,11 @@
  * Checks: matchmaking into one room, welcome/roster, bot fill, authoritative movement
  * from inputs, input acks, cross-client events (shots/hits), speed-hack budget,
  * malformed input rejection, ping/pong, entering only with the map loaded, a broken line
- * that is mended, leave + bot refill, and on a second server with short matches: the account of
+ * that is mended, one nobody hung up that is taken over by a new one, leave + bot refill, and on a second server with short matches: the account of
  * the match that everyone gets at its end, also someone whose line was dead just then.
  */
 import { spawn } from 'node:child_process';
+import { connect, createServer, type AddressInfo, type Socket } from 'node:net';
 import { Client, type Room } from '@colyseus/sdk';
 import { applyMatch, Btn, encodeInput, newProfile, PROTOCOL_VERSION, type NetResult, type NetRoster, type NetSnapshot, type NetWelcome } from '../../packages/game-core/src/index.ts';
 
@@ -251,6 +252,35 @@ async function main(): Promise<void> {
     await sleep(400);
     const now = me(a), left = b.roster?.players.filter((p) => !p.bot).length ?? 0;
     check('a broken line is mended: same player, same place', backs.length === 1 && a.snaps.length > n0 + 5 && now?.ack === a.seq && left >= 2 && (b.roster?.players.find((p) => p.id === a.welcome.you)?.score ?? -1) >= score, `back after ${backs.length ? backs[0]! - broke : '–'} ms, ${a.snaps.length - n0} snapshots since, ${left} humans in the room`);
+
+    // nobody hung up the old line (from Wi-Fi to mobile data) when the same player knocks over a new one: in at once, not only when the server's
+    // pings have run out
+    const ends: Socket[] = [];
+    const relay = createServer((s) => {
+      const t = connect(PORT, '127.0.0.1');
+      ends.push(s.on('error', () => {}), t.on('error', () => {}));
+      s.pipe(t).pipe(s);
+    }).listen(0, '127.0.0.1');
+    await new Promise((ok) => relay.once('listening', ok));
+    const d = await join('Dora', {}, `ws://127.0.0.1:${(relay.address() as AddressInfo).port}`);
+    await sleep(1300);
+    const people = () => a.roster?.players.filter((p) => !p.bot).length ?? 0, had = people();
+    d.room.reconnection.enabled = false;
+    for (const s of ends) s.unpipe().pause(); // nothing gets through any more, either way, and neither end hears of it
+    // the address the library itself uses for a line of its own accord, only that this one leads past the relay
+    const door = new globalThis.URL((d.room.connection.transport as unknown as { ws: WebSocket }).ws.url);
+    door.port = String(PORT);
+    door.search = String(new URLSearchParams({ sessionId: d.room.sessionId, reconnectionToken: d.room.reconnectionToken.split(':')[1]!, skipHandshake: 'true' }));
+    const knocked = Date.now(), anew = new WebSocket(door);
+    let took = -1;
+    anew.onmessage = () => (took = took < 0 ? Date.now() - knocked : took);
+    for (let i = 0; i < 50 && took < 0; i++) await sleep(100);
+    await sleep(1300);
+    check('a new line takes over from one nobody hung up, at once and in the same place', took >= 0 && took < 2000 && people() === had, `${took} ms, humans ${had} -> ${people()}`);
+    anew.close(4000);
+    await sleep(300);
+    for (const s of ends) s.destroy();
+    relay.close();
 
     // protocol mismatch is refused
     let refused = false;

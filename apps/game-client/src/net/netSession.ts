@@ -1,5 +1,6 @@
-import { Client, type Room } from '@colyseus/sdk';
+import { Client, CloseCode, type Room } from '@colyseus/sdk';
 import {
+  emptyPlayerInput,
   beginReload,
   createMoveState,
   decodeInput,
@@ -60,6 +61,13 @@ import { Own, type Ahead, type Session, type Vec } from '../game/session';
 const STEP = 1 / SERVER_TICK;
 /** Seconds to wait for the server's account of a match that is over, before this device's own has to do. */
 const VERDICT = 2.5;
+/**
+ * Seconds of silence from the server (it speaks 20 times a second) until the line counts as broken, and until a new one is begun; one that is
+ * still being set up gets longer, with a weak signal that takes several goes there and back.
+ */
+const QUIET = 2.5, ANEW = 4.5, SETUP = 8;
+/** Seconds a broken line is worked on: a little longer than the server keeps the place (REJOIN in room.ts). */
+const GIVE_UP = 25;
 /** Event types the client predicts for its own player (server copies are dropped). */
 const PREDICTED = new Set(['shot', 'reload', 'empty', 'swap', 'move', 'pull', 'use', 'used', 'cancel']);
 
@@ -148,8 +156,16 @@ export class NetSession implements Session {
   private lastSnapAt = 0;
   /** The line is gone for good; `idle`: because nobody was playing at this end. */
   onDisconnect: ((reason: string, idle: boolean) => void) | null = null;
-  /** The line broke (false) or is back again (true). The library tries to reconnect by itself. */
-  onLine: ((up: boolean) => void) | null = null;
+  /** The line broke ('down'), is back again ('up'), or it no longer matters ('over'). */
+  onLine: ((is: 'down' | 'up' | 'over') => void) | null = null;
+  /** Seconds since the server was last heard, how long the line has been broken, and when that was last looked at (s). */
+  private quiet = 0;
+  private down = 0;
+  private broken = false;
+  private lookedAt = 0;
+  /** The line in use, and for how long it has brought nothing: each new one starts at 0, whatever was before it. */
+  private ws: WebSocket | undefined;
+  private idle = 0;
 
   /**
    * `load` builds the map the server plays; the player enters the match only after that. When it is
@@ -242,11 +258,14 @@ export class NetSession implements Session {
         this.dropsNet = m.drops ?? [];
       }
     });
-    room.onDrop(() => this.onLine?.(false));
+    // back quickly: a phone out of the lift should not wait five seconds for the next go. How long to go on trying is decided in watchLine.
+    room.reconnection.maxDelay = 1200;
+    room.reconnection.maxRetries = 1000;
+    room.onDrop(() => this.lineBroke());
     room.onReconnect(() => {
       this.clockOffset = null;
+      this.idle = 0;
       room.send('ready', {});
-      this.onLine?.(true);
     });
     room.onMessage('pong', (t: number) => {
       if (typeof t !== 'number' || !Number.isFinite(t)) return;
@@ -259,8 +278,13 @@ export class NetSession implements Session {
       room.send('rtt', Math.round(this.rtt));
     });
     room.onLeave((code: number) => {
+      if (this.closed) return; // one's own goodbye is no lost connection
+      // the library ends a line that is given up with the same number (4000) the server sends the idle away with
+      const idle = code === 4000 && !this.broken;
+      if (this.broken) this.onLine?.('over');
+      this.broken = false;
       this.closed = true;
-      if (!this.rosterEnded) this.onDisconnect?.(code === 4000 ? 'Removed for inactivity' : 'Connection to server lost', code === 4000);
+      if (!this.rosterEnded) this.onDisconnect?.(idle ? 'Removed for inactivity' : 'Connection to server lost', idle);
     });
   }
 
@@ -334,8 +358,41 @@ export class NetSession implements Session {
     return this.clockOffset === null ? this.match.time : performance.now() / 1000 + this.clockOffset;
   }
 
+  private lineBroke(): void {
+    if (this.broken || this.closed || this.rosterEnded) return;
+    this.broken = true;
+    this.down = 0;
+    this.onLine?.('down');
+  }
+
+  /**
+   * Most lines do not break, they fall silent: in a lift, or from Wi-Fi to mobile data nobody hangs up, and the browser hears of it after a
+   * minute at best. So it is the silence that counts. Time in which this page itself stood still (in the background) is no silence.
+   */
+  private watchLine(): void {
+    const now = performance.now() / 1000, gone = this.lookedAt ? Math.min(1, now - this.lookedAt) : 0;
+    this.lookedAt = now;
+    if (this.rosterEnded) return;
+    this.quiet += gone;
+    if (this.broken) this.down += gone;
+    if (this.quiet > QUIET) this.lineBroke();
+    const { connection } = this.room, ws = (connection.transport as { ws?: WebSocket }).ws;
+    const over = this.down > GIVE_UP;
+    if (ws !== this.ws) (this.ws = ws), (this.idle = 0);
+    else this.idle += gone;
+    if (ws && ws.readyState <= WebSocket.OPEN && (over || this.idle > (ws.readyState === WebSocket.OPEN ? ANEW : SETUP))) {
+      // not a goodbye: the server keeps the place, and the library begins a new line at once
+      connection.close(CloseCode.MAY_TRY_RECONNECT);
+    }
+    if (over) void this.room.leave(true).catch(reportError);
+  }
+
   update(dt: number, input: PlayerInput): void {
     if (this.closed) return;
+    this.watchLine();
+    if (this.closed) return;
+    // whoever nobody hears stands still, there as here: otherwise they would be thrown back by as far as they walked meanwhile
+    if (this.broken) input = { ...emptyPlayerInput(), yaw: input.yaw, pitch: input.pitch };
     const me = this.match.players.get(this.localId);
     this.acc += Math.min(dt, 0.1);
     input = mergeInput(this.unused, input);
@@ -479,6 +536,11 @@ export class NetSession implements Session {
     this.recvWindow.push(now);
     while (this.recvWindow.length && this.recvWindow[0]! < now - 2) this.recvWindow.shift();
     this.lastSnapAt = now;
+    this.quiet = this.idle = 0;
+    if (this.broken) {
+      this.broken = false;
+      this.onLine?.('up');
+    }
     if (s.tags) this.tagsNet = s.tags.map((t) => ({ id: t.id, pos: { x: t.x, y: t.y, z: t.z }, team: t.team, victim: '', expires: Infinity }));
     if (s.pts) this.pointsNet = s.pts;
     const me = this.match.players.get(this.localId);
@@ -762,8 +824,11 @@ export class NetSession implements Session {
   }
 
   dispose(): void {
-    if (!this.closed) void this.room.leave(true).catch(() => undefined);
+    if (this.broken) this.onLine?.('over');
+    this.broken = false;
+    if (this.closed) return;
     this.closed = true;
+    void this.room.leave(true).catch(() => undefined);
   }
 }
 

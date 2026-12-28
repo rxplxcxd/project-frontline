@@ -184,6 +184,16 @@ export class FrontlineRoom extends Room {
     console.log(`[room ${this.roomId}] join ${id} (${this.humans.size} humans)`);
   }
 
+  /**
+   * Somebody knocks with their own token while the old line still looks alive (from Wi-Fi to mobile data nobody hangs up): then the old one is
+   * over now, and not only when its pings have run out twenty seconds later. The library lets them in as soon as it is gone.
+   */
+  override hasReservedSeat(sessionId: string, reconnectionToken?: string): boolean {
+    const ok = super.hasReservedSeat(sessionId, reconnectionToken), old = this.clients.get(sessionId);
+    if (ok && reconnectionToken && old?.reconnectionToken === reconnectionToken) setImmediate(() => (old.ref as unknown as { terminate(): void }).terminate());
+    return ok;
+  }
+
   /** The line went dead without a goodbye: the place is kept for a while, the player stands still. */
   override onDrop(client: Client): void {
     const h = this.humans.get(client.sessionId);
