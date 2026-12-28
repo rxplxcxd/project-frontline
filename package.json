@@ -32,6 +32,7 @@
     "test:results": "node tests/browser/results.mjs",
     "test:menu": "node tests/browser/menu.mjs",
     "test:loading": "node tests/browser/loading.mjs",
+    "test:rounds": "node tests/browser/rounds.mjs",
     "test:handling": "node tests/browser/handling.mjs"
   },
   "devDependencies": {

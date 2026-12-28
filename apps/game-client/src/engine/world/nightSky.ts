@@ -29,7 +29,15 @@ float vn(vec2 p){
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h1(vec3(i, 1.0)), h1(vec3(i + vec2(1.0, 0.0), 1.0)), f.x), mix(h1(vec3(i + vec2(0.0, 1.0), 1.0)), h1(vec3(i + vec2(1.0), 1.0)), f.x), f.y);
 }
-vec3 starsAt(vec3 d, float px){
+// how near a direction is to the Milky Way, and how it is torn by dust
+float milky(vec3 d){
+  const vec3 pole = vec3(0.62, 0.34, -0.707);
+  float off = dot(d, pole), band = exp(-off * off * 26.0);
+  vec2 q = d.xz / (abs(d.y) + 0.6) * 3.0;
+  float dust = vn(q * 1.7 + 3.0) * 0.6 + vn(q * 4.3) * 0.3 + vn(q * 9.0) * 0.1;
+  return band * smoothstep(0.22, 0.72, dust + 0.25 * band);
+}
+vec3 starsAt(vec3 d, float px, float many){
   // the sky as the six sides of a box, each cut into cells with at most one star
   vec3 a = abs(d); float side; vec2 q;
   if (a.y >= a.x && a.y >= a.z) { side = d.y > 0.0 ? 1.0 : 2.0; q = d.xz / a.y; }
@@ -40,12 +48,13 @@ vec3 starsAt(vec3 d, float px){
   // the point stays off the edges of its cell, so that it is never cut
   vec2 at = c + 0.2 + 0.6 * h.xy;
   float r = length(g - at) / 46.0, m = h1(vec3(c.yx, side + 9.0));
-  float mag = pow(m, 14.0) * 4.0 + 0.16 * pow(m, 4.0) + 0.02;
+  // a handful of bright ones, many that are only just seen, and more of them along the Milky Way
+  float mag = pow(m, 34.0) * 5.0 + 0.3 * pow(m, 9.0) + 0.05 * m;
   float size = px * (0.4 + 0.3 * clamp(mag, 0.0, 1.0));
   float glow = exp(-r * r / (size * size));
   float tw = 1.0 - 0.28 * smoothstep(0.55, 0.0, d.y) * (0.5 + 0.5 * sin(clock * (2.0 + 5.0 * h.z) + h.x * 50.0));
   vec3 tint = mix(vec3(1.0, 0.82, 0.66), vec3(0.74, 0.86, 1.0), smoothstep(0.1, 0.6, h.z));
-  return tint * (glow * mag * tw * step(0.35, h.z + 0.2 * m));
+  return tint * (glow * mag * tw * step(0.62 - 0.5 * many, h.z + 0.2 * m));
 }
 vec3 fallingStar(vec3 d){
   float slot = floor(clock / 11.0), t = clock - slot * 11.0;
@@ -86,7 +95,8 @@ vec3 nightAt(vec3 d, vec3 photo, vec3 moonDir){
   float dim = open * low * smoothstep(nightB.x, nightB.x * 9.0 + 0.1, toMoon);
   // in a storm they stand only in the holes of the clouds, which wander with the wind
   if (nightA.y < 50.0) dim *= smoothstep(0.52, 0.74, vn(d.xz * (2.6 / (d.y + 0.35)) + vec2(clock * 0.012, 0.0)));
-  c += starsAt(d, px) * (nightA.x * dim);
+  float way = nightA.y < 50.0 ? 0.0 : milky(d);
+  c += (starsAt(d, px, way) + vec3(0.8, 0.88, 1.0) * way * 0.011) * (nightA.x * dim);
   if (nightA.w > 0.0) c += fallingStar(d) * (open * low);
   if (nightB.z > 0.0) c += northernLights(d) * (nightB.z * open);
   // the air around it is lit, and in a storm the clouds before it are

@@ -77,7 +77,8 @@ def main():
         if s.get('calm'):
             # towns below a night sky: nothing near the horizon stays much brighter than the rest of it
             l = a @ LUM; low = el < 30; med = np.median(l[(el > 0) & low])
-            a[low] *= np.minimum(1, (1.3 * med) / np.maximum(l[low], 1e-6))[..., None]
+            tame, up = np.minimum(1, (1.3 * med) / np.maximum(l, 1e-6)), np.clip((el - 15) / 45, 0, 1)[:, None]
+            a *= (tame + (1 - tame) * up * up * (3 - 2 * up))[..., None]
         # the sun: centre of the brightest spot of a small version
         small = resize(a, 512, 256); L = small @ LUM; L[128:] = 0
         big = a @ LUM; big[H // 2:] = 0
