@@ -123,6 +123,7 @@ PlayStation shapes for PlayStation pads.
 | Sprint; hold the breath behind a scope | Shift | L3 |
 | Reload, melee | R, E | X, R3 |
 | Next weapon; weapon 1 / 2 | Q or wheel; 1 / 2 | Y |
+| Behind a scope that turns: next step; smoothly | B (touchpad N); wheel | d-pad left / right tapped; held |
 | Grenade (hold, let go to throw); next type | G; 3 | RB; D-pad left |
 | Heal; next medicine | H; 4 | LB; D-pad right |
 | Armour plate | T | D-pad up |

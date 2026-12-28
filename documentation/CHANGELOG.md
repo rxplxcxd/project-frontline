@@ -2,7 +2,7 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
-## 0.19.0 — The others, and what one hits (in work)
+## 0.19.0 — The others, what one hits, real shots and real glass (2026-12-27)
 
 - **Others move like people.** Their steps keep pace with the ground in every direction, their feet point where the body goes, and hands work before
   the chest. Climbing, ladder, zipline, sprint, plate, bandage and grenades look the same online, in the same moment.
@@ -10,6 +10,14 @@ All dates 2026-12-18 (first development run) unless noted. Newest first.
 - **Online, what is under the sights is what gets hit.** Before, a line with a little jitter let almost every shot at somebody running go astray.
 - **Bots fight like people.** They load and bandage behind cover and look out again, one holds the enemy in place while others go round, they stay
   with their mates, do not shoot through them, and lose somebody who turns on their heel for a moment. Five natures act differently at the same skill.
+- **Every weapon sounds like one.** The shots are recordings of real weapons: hard and dry beside one, the crack first and then the roll of the
+  land from far away, dull behind a suppressor. No shot sounds like the one before it. Magazines, bolts, slides, the pump, shells and the empty
+  chamber are recordings, too, and every weapon has its own.
+- **Only the glass magnifies.** Behind a scope the world around it stays where it is; only the picture inside comes closer. The black screen with
+  the painted scope is gone, and one sees the weapon and the room beside the glass.
+- **Eight new sights**: an enclosed reflex, a light 2x, a fixed 4x, 1-4x, 1-6x and 1-8x for rifles, 4-12x for the marksman rifle, 6-18x for the
+  sniper. The scopes that turn do so by steps (`B`) or smoothly with the wheel, the d-pad or a finger on the button; each weapon keeps its setting.
+- Changed: the Ranger 3x now magnifies three times (it was about 1.7 before). The LR-50 starts at 4x and goes up to 12x.
 - **Metal and concrete stop more than wood**, and a sniper or marksman round goes on through one body.
 
 ## 0.18.0 — One's own body, steady on the phone (2026-12-26)

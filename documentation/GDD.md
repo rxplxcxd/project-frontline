@@ -88,5 +88,5 @@ team colours, reduced motion, camera shake slider, HUD scale, crosshair colour, 
 - Tier 3 ⬜: scripted structural events per operation.
 
 ## 12. Audio ✅
-3D positional sound: recorded clips for the world, one's own body and gear; still synthesized until K11 to K13: gunshots by
-class, footsteps by surface, beds of the maps, music (impacts are recorded), weather beds per variant, faction music motifs, radio barks.
+3D positional sound: recorded clips for the weapons (near, far, suppressed, what the hands do), the world, one's own body and gear; still
+synthesized until K12 and K13: footsteps by surface, beds of the maps, music (impacts are recorded), weather beds per variant, faction music motifs, radio barks.

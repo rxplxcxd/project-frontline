@@ -12,23 +12,20 @@
 5. Whoever builds a map or a mode reads its bible first: [MAP_BIBLE](MAP_BIBLE.md), [ZOMBIES](ZOMBIES_MODE_BIBLE.md), [EXTRACTION](EXTRACTION_MODE_BIBLE.md); order and packages: "Dependencies" in the roadmap.
 
 ## Next in line
-1. **P0, K8**: others in movement: walking in every direction, sprint, crouch, prone, climb, vault, ladder, zipline, loading, blow, medicine,
-   in step online. One's own body (K7) and hands (K4 to K6) are done: CHARACTER_ANIMATION_PIPELINE.md sections 7 to 9. The means are there:
-   `mantleAt()` (where the body is while climbing), `limbs.ts` (hands on edges and rungs), `gearMoves.ts` and `reloads.ts` (tables of movements),
-   `tests/unit/loopback.ts` (online play without a network). Noted for it: `netSession.ts` does not use `lz` (ladder, zipline) of others yet,
-   others change weapons by `equipTime` alone, their steps while prone and their slides still sound as before.
-2. **P0, K9 to K16**: hits checked against the numbers, bots, sound, optics, matches without a hitch.
+1. **P0, K12**: steps by ground and wetness, a bed of sound for every map. Recordings under CC0 are fetched already (`oga:*footsteps*`, `oga:storm-arwen-2022`,
+   `oga:rain-gutter-loop`, ... in `content/asset-library.json`); build them as `tools/audio/bank.py` and `guns.py` do.
+2. **P0, K13, K15, K16, K17**: distance and walls, thermal and night vision, matches without a hitch, the iPhone.
 3. **P1**: rounds and objectives, kit for maps, then maps and modes side by side; accounts; the comparison of servers.
    **Book nothing without the owner's approval.**
 
 Cosmetics and seasons (P3) rest until then, everything made for them is kept.
 
 Needs the owner: whether the island loads and stays on the iPhone, whether the bar at the bottom of the installed
-app stays gone, whether 0.18.0 ended the black flashes, the restart on turning, the long last step of loading and the VX-9 in the picture (close the app and open it again after the update), frame rate and touch layout on real phones.
+app stays gone, how the new sounds of the weapons are to the ear, whether 0.18.0 ended the black flashes, the restart on turning, the long last step of loading and the VX-9 in the picture (close the app and open it again after the update), frame rate and touch layout on real phones.
 
 ## Gotchas
 - After any run of `tools/materials`, `tools/sky`, `tools/light`, `tools/fx/bullets.py`, `blender/hall` or
-  `tools/audio/bank.py`: `node tools/visual-manifest.mjs`, after other changed assets
+  `tools/audio/bank.py` or `guns.py`: `node tools/visual-manifest.mjs`, after other changed assets
   `node tools/manifest-sync.mjs`. Otherwise `assets.test.ts` fails.
 - After any change to a map: `node tools/look/cards.mjs <map>` (menu picture) and, if something solid of the island
   changed, `npx tsx tools/nav/build.ts`, then `node tools/visual-manifest.mjs`. Unit tests name what is due.

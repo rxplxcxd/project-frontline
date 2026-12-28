@@ -20,8 +20,8 @@ fictional port city, where every match — win or lose — leaves you with somet
 ## Tone & look
 - "Grounded realism": wet steel, rust, salt grime, sodium and LED light, rain and fog.
 - UI: dark glass panels, warm amber accent (#ffb35a), team blue / enemy red, generous type.
-- Audio: recordings under CC0 wherever there are good ones; what is still made by the synthesizer (shots, steps, beds of
-  the maps, music) is replaced with K11 to K13. Places the owner wants real recordings for get no synthetic stand-in.
+- Audio: recordings under CC0 wherever there are good ones; what is still made by the synthesizer (steps, beds of
+  the maps, music) is replaced with K12 and K13. Places the owner wants real recordings for get no synthetic stand-in.
 - Humour lives in flavour text and medal names ("Legend of the Deck", "Ghost of Cape Varden"),
   never in mocking the player.
 

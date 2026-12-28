@@ -206,8 +206,28 @@ Online the same is checked in milliseconds without a network: `tests/unit/loopba
 session talk in a time of their own, over a line with any delay and jitter (`tests/unit/online.test.ts`: a slip lasts as long on both ends,
 every shot fired here is fired there, the same rounds are left after loading).
 
+## 7b. Looking through a glass (K14)
+
+Only what is seen through the pane is magnified (`engine/scopeView.ts`): a second camera stands at the eye, looks along the barrel with a view as
+narrow as the glass makes it, and its picture is laid on the pane (`engine/optics.ts`). The view around it narrows to 0.88 at most. The camera
+draws only while an eye is behind such a glass, takes its list from what the main camera has in sight, and needs no shader of its own.
+
+- The mark stands where the barrel points, so sway, breath and recoil move it across the picture, and the bullet goes where it stands: at 1x as at 18x.
+- `Glass { steps, turns }` in `weapons.ts`: the steps for `B`, d-pad and button; `turns` allows everything between them. The setting is kept per
+  weapon until the match ends. The picture follows the ring within an eighth of a second.
+- Look speed falls with the magnification; the scope sensitivity of the settings applies from 2x on.
+- People far away are drawn in as much detail as they appear through the glass (`closer.by`).
+
+| Sight | Magnification | For |
+|---|---|---|
+| Red dot, holographic, enclosed reflex | 1x | everything with a rail; the pistol's sits on the slide |
+| Skiff | 2x | rifles, SMG, LMG |
+| Ranger | 3x | rifles, LMG |
+| Bastion | 4x | rifles, LMG |
+| Tideline, Meridian, Pilot | 1-4x, 1-6x, 1-8x | rifles, LMG |
+| Longwatch | 4-12x | marksman rifle |
+| LR-50's own, Horizon | 4-12x, 6-18x | sniper |
+
 ## 8. Known limits
 
-- When the telescope of the LR-50 closes, the picture changes and the camera jumps back by the offset of the sights (up to 0.43° in the
-  moment after a landing). It goes with the new optics (K14).
 - Recorded with an emulated controller and emulated fingers. How it feels on a real phone and pad has to be tried there.

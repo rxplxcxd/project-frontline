@@ -31,8 +31,8 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   slab and parapet).
 - 🟡 Prop colliders have not been audited against their meshes by script.
 
-- 🟡 When the telescope of the LR-50 closes, the camera jumps by the offset of the sights (up to 0.43° right after a landing). Goes with
-  the new optics (K14).
+- 🟡 No recording of a suppressed weapon with a clear licence was found: suppressed shots are filtered from the open ones. Nobody has
+  judged the new sounds of the weapons by ear yet; they were checked by measurement.
 
 - 🟡 One's own body: going over a crate of 1 m the left hand is at the lower edge for about three pictures; on 16:9 the planted hand is mostly below
   the picture while lying down; climbing 2 m there is for a moment neither hand nor weapon in the picture.
