@@ -39,6 +39,7 @@ import {
   type Vec3,
   type WeaponState,
 } from '@frontline/game-core';
+import { hear } from '../audio/propagation';
 import { audio } from '../audio/audio';
 import type { Settings } from '../core/store';
 import { view } from '../core/viewport';
@@ -239,7 +240,9 @@ export class Game {
     audio.beds.rate = stage.renderer.quality.family === 'mobile' ? 24000 : 0;
     audio.startAmbience(session.map.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' });
     audio.setMusic('match', FACTIONS[this.me?.faction ?? 'pmpd'] ?? null);
-    audio.occlusionTest = (a, b) => !session.world.raycast(a, norm(b, a), dist(a, b) - 0.3, 1 | 2);
+    audio.pathOf = (ear, src) => hear(session.world, ear, src);
+    audio.zoneOf = (p) => zoneAt(session.map, p)?.reverb ?? 'outdoor';
+    audio.most = stage.renderer.quality.family === 'mobile' ? 22 : 40;
     stage.atmosphere.onThunder = (delay, power) => audio.thunder(delay, power);
     this.input.enabled = true;
     this.input.resetToggles();

@@ -167,6 +167,13 @@ try {
         // the bed of sound: its recordings take over from the stand-ins, and it follows where one stands
         for (let i = 0; i < 80 && !document.documentElement.dataset.beds; i++) await wait(250);
         window.__beds = { ready: document.documentElement.dataset.beds, now: structuredClone(F.audio.beds.state) };
+        // the way of a sound: through a wall it arrives quieter and duller than in the open, and a crowd of sounds keeps to the voices there are
+        const A = F.audio, eye = { ...A.ear }, b0 = A.buffers.get('step_concrete')[0], paths = [];
+        for (let i = 0; i < 64; i++) { const r = 6 + (i % 4) * 6, p = { x: eye.x + Math.cos(i / 10) * r, y: eye.y - 1, z: eye.z + Math.sin(i / 10) * r }; paths.push([A.pathOf(eye, p), p]); }
+        const before = { ...A.spared };
+        let started = 0;
+        for (let i = 0; i < 120; i++) if (A.emit(b0, paths[i % 64][1], { vol: 0.5, weight: 1 + (i % 3) })) started++;
+        window.__ways = { open: Math.max(...paths.map(([p]) => p.gain)), shut: Math.min(...paths.map(([p]) => p.gain)), dull: Math.min(...paths.map(([p]) => p.cut)), bent: paths.filter(([p, s]) => p.at !== s).length, most: A.most, now: A.voices.length, started, stopped: A.spared.stopped - before.stopped, hushed: A.spared.hushed - before.hushed };
         w.played.clear();
         // grenades in front of the nearest thin walls, until one gives way
         const near = [];
@@ -199,6 +206,9 @@ try {
       const kinds = heard.played.map(([k]) => k), list = heard.played.map(([k, n]) => `${k}×${n}`).join(' ');
       const beds = await page.evaluate(() => window.__beds), on = Object.entries(beds.now);
       check('the bed of sound plays from its recordings', beds.ready !== 'failed' && on.length >= 4 && on.every(([, l]) => l.recorded) && on.some(([, l]) => l.vol > 0.1), on.map(([k, l]) => `${k} ${l.vol.toFixed(2)}${l.recorded ? '' : ' (stand-in)'}`).join(', '));
+      const ways = await page.evaluate(() => window.__ways);
+      check('sounds behind walls are quieter and duller, and some come round a corner', ways.open === 1 && ways.shut < 0.5 && ways.shut > 0.02 && ways.dull < 5000 && ways.bent > 0, JSON.stringify(ways));
+      check('a crowd of sounds keeps to its voices, the weightier ones stay', ways.now <= ways.most && ways.stopped + ways.hushed > 0, `${ways.now} of ${ways.most} voices`);
       check('a grenade in a match is heard', kinds.some((k) => k.startsWith('blast')), list);
       check('and so is what it breaks', heard.broken > 0 && kinds.some((k) => /^(metal|wood|plaster|stone|glass|ceramic|plastic|soft|wire)_/.test(k)), `${heard.mat} wall, ${heard.d} m away, grenade ${heard.thrown}, ${heard.broken} things broken: ${list}`);
     }

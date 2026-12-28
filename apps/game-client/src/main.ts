@@ -149,7 +149,7 @@ async function intoHall(l: Loading, first: boolean, at: StationId = 'home'): Pro
 /** The hall is heard: far-off work, a hum, the harbour outside. */
 function hallSound(): void {
   if (!hall.active) return;
-  audio.occlusionTest = null;
+  audio.pathOf = audio.zoneOf = null;
   audio.startAmbience('hall', { rain: 0, wind: 0, waves: 0, night: false, dawn: false });
   menuMusic();
 }

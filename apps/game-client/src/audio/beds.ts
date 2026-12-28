@@ -107,6 +107,7 @@ export class Beds {
     this.stop();
     if (!ctx) return;
     const turn = ++this.turn;
+    delete document.documentElement.dataset.beds;
     // what the last place had and this one has not is given back
     for (const k of [...this.files.keys()]) if (!layers.some((l) => l.bed === k)) this.files.delete(k);
     for (const layer of layers) {

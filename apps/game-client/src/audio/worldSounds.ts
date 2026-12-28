@@ -25,6 +25,8 @@ export interface Emit {
   from?: number;
   dur?: number;
   loop?: boolean;
+  /** How much it matters to be heard among many (1; the steps and shots of others more). */
+  weight?: number;
 }
 
 export interface Voice {
@@ -32,6 +34,8 @@ export interface Voice {
   /** Context time at which it is over. */
   end: number;
   move(p: Vec): void;
+  /** The way it takes to the ear, asked for again: one of the two has moved, or a wall is gone. */
+  again(): void;
   stop(fade?: number): void;
 }
 
@@ -108,7 +112,7 @@ export class WorldSounds {
   private wishes: Wish[] = [];
   private voices: { v: Voice; loud: number }[] = [];
   private last = new Map<string, number>();
-  private fires = new Map<object, { v: Voice; seen: boolean }>();
+  private fires = new Map<object, { v: Voice; seen: boolean; asked: number }>();
   /** Voices at once; phones get fewer. */
   most = 16;
   /** Rate the file is decoded at (0: the device's own): phones save memory with a lower one. */
@@ -202,10 +206,11 @@ export class WorldSounds {
     if (!f) {
       const [from, dur] = CLIPS.fire![0]!, v = this.o.emit(this.bank, at, { vol: 0, ref: 3.5, from: from + this.skew + 0.01, dur: dur - 0.02, loop: true, maxDist: 70 });
       if (!v) return;
-      this.fires.set(id, (f = { v, seen: true }));
+      this.fires.set(id, (f = { v, seen: true, asked: this.o.ctx!.currentTime }));
     }
     f.seen = true;
     f.v.move(at);
+    if (this.o.ctx!.currentTime - f.asked > 0.3) (f.asked = this.o.ctx!.currentTime), f.v.again();
     f.v.gain.gain.setTargetAtTime(Math.min(1.4, power * 1.3), this.o.ctx!.currentTime, 0.25);
   }
 

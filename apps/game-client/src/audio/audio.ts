@@ -1,6 +1,7 @@
 import { WEAPONS, type FactionDef, type SurfaceMaterial } from '@frontline/game-core';
 import { getBytes } from '../core/files';
 import * as S from './synth';
+import { air, echo, type Path } from './propagation';
 import { Beds, FAR_CLIPS, layersOf, type Place, type Weather } from './beds';
 import { loadClips, type Clips } from './clipBank';
 import { GROUND_CLIPS, tread } from './groundSounds';
@@ -29,12 +30,20 @@ export class AudioEngine {
   private music!: GainNode;
   private amb!: GainNode;
   private ambFilter!: BiquadFilterNode;
-  private reverbs = new Map<string, { conv: ConvolverNode; send: GainNode }>();
+  /** `send`: the room one stands in. `own`: rooms others make a noise in, heard from outside them. */
+  private reverbs = new Map<string, { conv: ConvolverNode; send: GainNode; own: GainNode }>();
   private buffers = new Map<string, AudioBuffer[]>();
   private ambTimers = new Set<number>();
   private listener = { x: 0, y: 0, z: 0 };
   private zone = 'outdoor';
-  occlusionTest: ((a: Vec, b: Vec) => boolean) | null = null;
+  /** The way from a source to the ear (propagation.ts), and the zone a place lies in. Without them everything is heard straight. */
+  pathOf: ((ear: Vec, src: Vec) => Path) | null = null;
+  zoneOf: ((p: Vec) => string) | null = null;
+  /** Sounds of the world at once; phones get fewer. The one that matters least makes room. */
+  most = 40;
+  private voices: { v: Voice; loud: number }[] = [];
+  /** How many had to make room or were not worth a voice (read by the tests). */
+  readonly spared = { stopped: 0, hushed: 0 };
   private musicTimer: number | null = null;
   private musicStep = 0;
   private musicMode: 'off' | 'menu' | 'match' | 'tension' = 'off';
@@ -99,15 +108,18 @@ export class AudioEngine {
       b.copyToChannel(r as Float32Array<ArrayBuffer>, 1);
       const send = ctx.createGain();
       send.gain.value = k === 'outdoor' ? 0.35 : 0;
+      const own = ctx.createGain();
+      own.gain.value = k === 'outdoor' ? 0 : 0.4;
       try {
         conv.buffer = b;
         send.connect(conv).connect(this.sfx);
+        own.connect(conv);
       } catch (e) {
         // should not happen any more (same rate); if a browser still refuses, play dry rather
         // than lose all sound, and say so
         console.warn(`reverb "${k}" unavailable:`, e);
       }
-      this.reverbs.set(k, { conv, send });
+      this.reverbs.set(k, { conv, send, own });
     }
     this.applySettings(this.settings);
     await new Promise((r) => setTimeout(r, 0));
@@ -127,7 +139,7 @@ export class AudioEngine {
     const t = tread(mat, how, wet, (k) => this.buffers.has(k));
     for (const [key, v] of [[t.key, vol], [t.wet, vol * t.splash]] as const) {
       if (!key || v < 0.02) continue;
-      if (at) this.play3d(key, at, { vol: v, ref: 2.2, maxDist, rate });
+      if (at) this.play3d(key, at, { vol: v, ref: 2.2, maxDist, rate, weight: 3 });
       else this.play2d(key, v, rate);
     }
   }
@@ -403,19 +415,34 @@ export class AudioEngine {
   }
 
   /** Positional one-shot with distance delay, occlusion and distance-based variant. */
-  play3d(key: string, pos: Vec, opts: { vol?: number; ref?: number; rate?: number; far?: string; farDist?: number; maxDist?: number } = {}): void {
+  play3d(key: string, pos: Vec, opts: { vol?: number; ref?: number; rate?: number; far?: string; farDist?: number; maxDist?: number; weight?: number } = {}): void {
     if (!this.ctx || !this.ready) return;
     const l = this.listener, useFar = opts.far && Math.hypot(pos.x - l.x, pos.y - l.y, pos.z - l.z) > (opts.farDist ?? 45);
     const b = this.pick(useFar ? opts.far! : key);
     if (b) this.emit(b, pos, opts);
   }
 
-  /** A sound at a place in the world: panned, dull behind walls, late from far away. */
+  /** A sound at a place in the world: it comes the way sound comes, late from far off, and the rooms at both ends answer. */
   emit(b: AudioBuffer, pos: Vec, opts: Emit = {}): Voice | null {
     const ctx = this.ctx;
     if (!ctx || !this.ready) return null;
-    const dist = Math.hypot(pos.x - this.listener.x, pos.y - this.listener.y, pos.z - this.listener.z);
+    const ear = this.listener, dist = Math.hypot(pos.x - ear.x, pos.y - ear.y, pos.z - ear.z), ref = opts.ref ?? 4;
     if (dist > (opts.maxDist ?? 400)) return null;
+    const ask = (p: Vec): Path => (dist > 1.5 && this.pathOf ? this.pathOf(ear, p) : { gain: 1, cut: air(dist), at: p, way: dist });
+    let where = pos, path = ask(pos);
+    // is it worth one of the voices?
+    const arrives = (opts.vol ?? 1) * path.gain * Math.min(1, ref / Math.max(ref, path.way)), loud = arrives * (opts.weight ?? 1), now = ctx.currentTime;
+    if (!opts.loop) {
+      if (arrives < 0.004) return this.spared.hushed++, null;
+      this.voices = this.voices.filter((x) => x.v.end > now);
+      if (this.voices.length >= this.most) {
+        const least = this.voices.reduce((x, y) => (y.loud < x.loud ? y : x));
+        if (least.loud >= loud) return this.spared.hushed++, null;
+        least.v.stop(0.06);
+        this.voices.splice(this.voices.indexOf(least), 1);
+        this.spared.stopped++;
+      }
+    }
     const src = ctx.createBufferSource();
     src.buffer = b;
     const rate = opts.loop ? (opts.rate ?? 1) : (opts.rate ?? 1) * (0.97 + Math.random() * 0.06);
@@ -423,32 +450,32 @@ export class AudioEngine {
     const panner = ctx.createPanner();
     panner.panningModel = this.hrtf && dist < 30 ? 'HRTF' : 'equalpower';
     panner.distanceModel = 'inverse';
-    panner.refDistance = opts.ref ?? 4;
+    panner.refDistance = ref;
     panner.rolloffFactor = 1;
     panner.maxDistance = 1000;
-    const move = (p: Vec) => {
+    const put = (p: Vec) => {
       if (panner.positionX) {
         panner.positionX.value = p.x;
         panner.positionY.value = p.y;
         panner.positionZ.value = -p.z;
       } else (panner as unknown as { setPosition: (x: number, y: number, z: number) => void }).setPosition(p.x, p.y, -p.z);
     };
-    move(pos);
-    const g = ctx.createGain();
+    put(path.at);
+    const g = ctx.createGain(), wall = ctx.createGain(), dull = ctx.createBiquadFilter();
     g.gain.value = opts.vol ?? 1;
-    let node: AudioNode = src;
-    if (dist > 2 && this.occlusionTest && !this.occlusionTest(this.listener, pos)) {
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 650;
-      node.connect(lp);
-      node = lp;
-      g.gain.value *= 0.6;
-    }
-    node.connect(panner).connect(g).connect(this.sfx);
-    const r = this.reverbs.get(this.zone);
-    if (r) g.connect(r.send);
-    const at = ctx.currentTime + (dist > 60 ? dist / 343 : 0), from = opts.from ?? 0, dur = opts.dur ?? b.duration - from;
+    wall.gain.value = path.gain;
+    dull.type = 'lowpass';
+    dull.Q.value = 0.4;
+    dull.frequency.value = Math.min(path.cut, ctx.sampleRate * 0.45);
+    src.connect(dull).connect(wall).connect(panner).connect(g).connect(this.sfx);
+    // the farther it has come, the more of what one hears is the place
+    const here = this.reverbs.get(this.zone), room = this.zoneOf?.(pos), there = room && room !== this.zone && room !== 'outdoor' ? this.reverbs.get(room) : null;
+    const wet = ctx.createGain();
+    wet.gain.value = 2 * echo(path.way);
+    g.connect(wet);
+    if (here) wet.connect(here.send);
+    if (there) wet.connect(there.own);
+    const at = now + (path.way > 60 ? path.way / 343 : 0), from = opts.from ?? 0, dur = opts.dur ?? b.duration - from;
     if (opts.loop) {
       src.loop = true;
       src.loopStart = from;
@@ -456,16 +483,29 @@ export class AudioEngine {
       src.start(at, from);
     } else if (opts.dur === undefined) src.start(at);
     else src.start(at, from, dur);
-    return {
+    const v: Voice = {
       gain: g,
       end: opts.loop ? Infinity : at + dur / rate,
-      move,
+      move: (p) => {
+        // round a corner it stays at the corner until the way is asked for again
+        if (path.at === where) put((path = { ...path, at: p }).at);
+        where = p;
+      },
+      again: () => {
+        const e = this.listener, d = Math.hypot(where.x - e.x, where.y - e.y, where.z - e.z);
+        path = d > 1.5 && this.pathOf ? this.pathOf(e, where) : { gain: 1, cut: air(d), at: where, way: d };
+        put(path.at);
+        wall.gain.setTargetAtTime(path.gain, ctx.currentTime, 0.12);
+        dull.frequency.setTargetAtTime(Math.min(path.cut, ctx.sampleRate * 0.45), ctx.currentTime, 0.12);
+      },
       stop: (fade = 0.05) => {
         g.gain.cancelScheduledValues(ctx.currentTime);
         g.gain.setTargetAtTime(0, ctx.currentTime, fade / 3);
         src.stop(ctx.currentTime + fade * 1.4);
       },
     };
+    if (!opts.loop) this.voices.push({ v, loud });
+    return v;
   }
 
   shot(weaponId: string, pos: Vec, local: boolean, suppressed: boolean): void {
@@ -474,11 +514,11 @@ export class AudioEngine {
       this.play2d(key, suppressed ? 0.7 : 0.95);
       return;
     }
-    if (suppressed) return this.play3d(key, pos, { vol: 0.6, ref: 3, maxDist: 60 });
+    if (suppressed) return this.play3d(key, pos, { vol: 0.6, ref: 3, maxDist: 60, weight: 2 });
     // near one hears the crack and the action, far off the rumble that rolls over the place, in between both
     const l = this.listener, [near, far] = nearFar(Math.hypot(pos.x - l.x, pos.y - l.y, pos.z - l.z));
-    if (near > 0.08) this.play3d(key, pos, { vol: 1.1 * near, ref: 9, maxDist: 500 });
-    if (far > 0.08) this.play3d(`far_${weaponId}`, pos, { vol: 1.1 * far, ref: 9, maxDist: 500 });
+    if (near > 0.08) this.play3d(key, pos, { vol: 1.1 * near, ref: 9, maxDist: 500, weight: 2 });
+    if (far > 0.08) this.play3d(`far_${weaponId}`, pos, { vol: 1.1 * far, ref: 9, maxDist: 500, weight: 2 });
   }
 
   // ------------------------------------------------------------------ ambience
