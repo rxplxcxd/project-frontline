@@ -1,9 +1,10 @@
 """
 The portal crane over the level crossing of the rail yard: what stands and what runs on it. An own design.
 
-  p_yard_crane     four legs, two box girders and their end beams, walkway and ladder, two desks at the feet;
+  p_yard_crane     four legs, two box girders and their end beams, walkway and ladder, two desks at the feet (game: the legs at -x +z and +x -z);
                    origin on the ground under the middle, legs at x +-3.65, y +-8.55, top of the girders at 10.9 m
   p_crane_trolley  the frame that runs along the girders with winch, motor and lamps; origin on the ground
+  p_crane_lever, p_crane_start   what moves at a desk: a T-handle in its slot and the green button over it, each with its origin where it turns or stands
   p_crane_spreader the frame that holds a 20 ft container, origin at the foot of the container (2.6 m high)
 
 Run: python -I blender/generators/yard_crane.py && node tools/pack-glb.mjs apps/game-client/public/assets/props/crane.glb
@@ -112,19 +113,22 @@ for i in range(29):
 for i in range(6):
     z = 4.6 + i * 1.05
     fl.torus(f"cage{i}", 0.36, 0.014, (-LX - 0.62, ly, z), S, crane, seg=16, mseg=5)
-# desks at two feet: a box at the leg with a lever, three buttons and a hood (game z = -y)
-for dx, dy in ((-LX, -LY), (LX, LY)):
+# desks at two feet: a box at the leg with a slot for the lever, lamps and a hood (game x = -x, z = -y)
+for dx, dy in ((LX, -LY), (-LX, LY)):
     s = 1 if dx < 0 else -1
     x = dx + s * 0.26
     t = f"{dx}"
     fl.box("dbox" + t, (0.2, 0.42, 0.62), (x, dy, 1.18), D, 0.014, crane)
     fl.box("dface" + t, (0.03, 0.36, 0.5), (x + s * 0.105, dy, 1.2), S, 0.006, crane)
     fl.box("dhood" + t, (0.34, 0.48, 0.03), (x + s * 0.05, dy, 1.52), Y, 0.006, crane, (0, s * 0.2, 0))
-    for i, m in enumerate((R, W, W)):
-        fl.cyl(f"btn{t}{i}", 0.026, 0.03, (x + s * 0.13, dy - 0.11 + i * 0.11, 1.34), m, "X", 14, crane, bevel=0.004)
-    fl.box("slot" + t, (0.012, 0.05, 0.2), (x + s * 0.122, dy, 1.13), D, 0.0, crane)
-    rod("lev" + t, (x + s * 0.11, dy, 1.1), (x + s * 0.24, dy, 1.2), 0.012, S, crane, 8)
-    fl.sphere("ball" + t, 0.03, (x + s * 0.25, dy, 1.208), R, (1, 1, 1), 14, 8, crane)
+    for i, m in enumerate((R, None, W)):
+        y = dy - 0.11 + i * 0.11
+        fl.cyl(f"ring{t}{i}", 0.034, 0.02, (x + s * 0.124, y, 1.36), D, "X", 18, crane, bevel=0.003)
+        if m:
+            fl.cyl(f"btn{t}{i}", 0.024, 0.03, (x + s * 0.136, y, 1.36), m, "X", 16, crane, bevel=0.005)
+    fl.box("gate" + t, (0.014, 0.1, 0.17), (x + s * 0.124, dy, 1.13), D, 0.004, crane)
+    for z in (1.062, 1.198):
+        fl.box(f"stop{t}{z}", (0.03, 0.07, 0.016), (x + s * 0.132, dy, z), Y, 0.004, crane)
     rod("cond" + t, (x, dy + 0.12, 0.87), (x, dy + 0.12, 0.2), 0.02, D, crane, 8)
 
 trolley = fl.empty("p_crane_trolley")
@@ -179,7 +183,15 @@ for sx in (-2.4, 2.4):
 fl.box("hyd", (0.8, 0.5, 0.3), (0.5, 0, H + 0.44), S, 0.02, spreader)
 fl.cyl("cable", 0.05, 0.5, (-0.5, 0, H + 0.5), D, "Z", 12, spreader)
 
-for r in (crane, trolley, spreader):
+# the handle: an arm out of the slot and a bar across it, for the whole fist; front -y
+lever = fl.empty("p_crane_lever")
+fl.box("arm", (0.022, 0.2, 0.022), (0, -0.09, 0), S, 0.005, lever)
+fl.cyl("tee", 0.0165, 0.145, (0, -0.2, 0), D, "X", 16, lever, bevel=0.004)
+fl.cyl("hub", 0.02, 0.05, (0, -0.19, 0), S, "X", 14, lever, bevel=0.004)
+start = fl.empty("p_crane_start")
+fl.cyl("cap", 0.025, 0.034, (0, -0.012, 0), fl.mat("green", "#1d8a3e", 0.45, 0.1), "Y", 18, start, bevel=0.006)
+
+for r in (crane, trolley, spreader, lever, start):
     fl.consolidate(r, ())
 print("tris", fl.tri_count())
 print(fl.export_glb(OUT, {"source": "blender/generators/yard_crane.py"}))

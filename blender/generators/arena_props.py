@@ -323,6 +323,34 @@ def mast(m, name, h, radar=True):
 
 # --------------------------------------------------------------------------- rail yard
 
+def frame_lever(m, name, colour):
+    """One lever of the frame that can be pulled, beside the still ones: origin where it turns, the way it stands at rest."""
+    r = root(name)
+    fl.box("blade", (0.026, 0.044, 0.7), (0, 0, 0.33), m[colour], bevel=0.007, segments=2, parent=r)
+    fl.box("neck", (0.022, 0.032, 0.07), (0, 0, 0.705), m["dark"], bevel=0.006, segments=2, parent=r)
+    rod("handle", (0, 0, 0.7), (0, 0, 0.94), 0.0155, m["tag"], r, 14)
+    fl.sphere("knob", 0.0185, (0, 0, 0.945), m["tag"], segs=14, rings=8, parent=r)
+    # the plate with its number, screwed to the front
+    fl.box("plate", (0.05, 0.006, 0.07), (0, -0.0255, 0.52), m["white"], bevel=0.003, parent=r)
+    for z in (0.495, 0.545):
+        fl.cyl(f"screw{z}", 0.004, 0.004, (0, -0.030, z), m["steel"], axis="Y", verts=8, parent=r)
+    # the rod from the catch down to the bolt that holds it
+    rod("pull", (0, -0.034, 0.06), (0, -0.034, 0.66), 0.0055, m["tag"], r, 8)
+    for z in (0.12, 0.4):
+        fl.box(f"eye{z}", (0.018, 0.018, 0.022), (0, -0.030, z), m["dark"], bevel=0.003, parent=r)
+    return r
+
+
+def lever_catch(m):
+    """What one squeezes to the handle before the lever comes free: origin where it turns."""
+    r = root("lever_catch")
+    fl.box("lug", (0.02, 0.026, 0.03), (0, 0.006, 0), m["dark"], bevel=0.004, parent=r)
+    rod("grip", (0, 0, 0), (0, -0.026, 0.05), 0.0065, m["tag"], r, 10)
+    rod("grip2", (0, -0.026, 0.05), (0, -0.026, 0.21), 0.0065, m["tag"], r, 10)
+    fl.sphere("end", 0.009, (0, -0.026, 0.212), m["tag"], segs=10, rings=6, parent=r)
+    return r
+
+
 def lever_frame(m):
     """The signal box's lever frame, 4.2 x 0.6 x 0.9 m, levers a little taller."""
     r = root("lever_frame")
@@ -333,6 +361,10 @@ def lever_frame(m):
     cols = ["red", "red", "blue", "steel", "red", "yellow", "steel", "blue", "blue", "red", "white", "white", "steel", "red", "yellow", "red", "steel", "blue", "white", "red", "steel", "yellow", "red", "blue", "steel", "red"]
     thrown = {3, 9, 10, 17, 20}
     for i, c in enumerate(cols):
+        # (two are models of their own, `frame_lever`: the points, and the signal that asks for a train)
+        if i in (9, 16):
+            fl.box(f"num{i}", (0.07, 0.012, 0.055), (-1.95 + i * 0.156, -0.185, 0.56), m["white"], bevel=0.004, parent=r)
+            continue
         x = -1.95 + i * 0.156
         s = 0.32 if i in thrown else -0.16
         a, b = (x, 0.02, 0.62), (x, 0.02 - math.sin(s) * 0.78, 0.62 + math.cos(s) * 0.74)
@@ -481,6 +513,6 @@ def builders(m):
         lambda: console(m, "bridge_console", "a"), lambda: console(m, "bridge_console_b", "b"), lambda: helm(m), lambda: chart_table(m),
         lambda: winch(m, "winch", 1.4, 1.4, 0.9), lambda: winch(m, "winch_large", 2.4, 1.6, 1.4), lambda: winch(m, "windlass", 2.4, 1.6, 1.2, chain=True),
         lambda: pump(m), lambda: vent_house(m), lambda: mast(m, "mast_radar", 4.6), lambda: mast(m, "mast_fore", 12.0, radar=False),
-        lambda: lever_frame(m), lambda: rack_bay(m), lambda: road_trailer(m),
+        lambda: lever_frame(m), lambda: frame_lever(m, "frame_lever", "steel"), lambda: frame_lever(m, "frame_lever_red", "red"), lambda: lever_catch(m), lambda: rack_bay(m), lambda: road_trailer(m),
         lambda: relay_cabinet(m, "relay_cabinet", 1.6, 0.8, 1.2), lambda: relay_cabinet(m, "relay_small", 0.6, 0.6, 1.0), lambda: light_mast(m),
     ]
