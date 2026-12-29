@@ -2,6 +2,17 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.30.0 — Last Train (2026-12-29)
+
+- **A seventh map to fight on: Last Train**, the deepest station of the Port Meridian metro, two platforms over each other. Arcade with kiosks, ticket hall, vaulted lower platform, signal room,
+  substation, a maintenance tunnel. Seven modes, two settings: *Last Service* and *After Closing*, when only a lamp here and there is still lit.
+- **A train one rides, fighting inside.** It stops with open doors, shuts them after three tones and runs through the tunnel to the other platform, 7 m further down, with everybody and everything in it.
+  Whoever stands on the track is warned; the front of the train kills. Bots take it, too.
+- **The signal** holds the train at the platform for 20 s longer.
+- **Choose the setting yourself in matches against bots.** After the map the play page shows its settings, each with a picture of its own: noon, night, storm, white-out … "This week's" stays the first choice
+  and is what every online match plays.
+- **Bots whose goal cannot be reached for the moment** (a flag riding through the tunnel) do something else until it can, instead of standing still.
+
 ## 0.29.0 — Cold Storage (2026-12-29)
 
 - **A sixth map to fight on: Cold Storage**, a research station above the polar circle. Laboratories, a deep store of two storeys with a ring corridor round it, control room and boiler house, a vehicle bay,

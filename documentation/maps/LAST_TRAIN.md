@@ -1,6 +1,6 @@
 # Last Train: the last connection
 
-Map 7 · 📝 conceived. Standard: [MAP_BIBLE](../MAP_BIBLE.md).
+Map 7 · ▶ built with 0.30.0; what is still open stands under "As built". Standard: [MAP_BIBLE](../MAP_BIBLE.md).
 
 ## 1. Story and identity
 **Kronplatz**, deepest station of the Port Meridian metro, two platforms on two levels that belong to two different lines. The last train of the night still runs, though the network is closed. It runs by itself.
@@ -24,6 +24,29 @@ Three coaches, 38 m, walk-through, six doors on each side.
 | Next platform | | the same again |
 
 One round 98 s: at each platform every 98 s, half a round apart. Inside, the train's own axes count: aiming and walking as on firm ground, with a light sway of the picture. Whoever is on the track is warned for 10 s and can step into niches every 8 m; the front of the train kills.
+
+### As built (0.30.0)
+Rules in `packages/game-core/src/metro.ts` (a machine of the map kit), map in `maps/lastTrain.ts`, picture in `engine/world/metroView.ts` and `worldLight.ts` (`WL_CAR`: the light of the coaches travels with them), models from `blender/generators/metro.py`, sounds from `tools/audio/metro.json`, words and sounds in `game/metroWorks.ts`.
+
+| What | How it is |
+|---|---|
+| **The train** | three coaches one walks through, 38 m, six doors on each side. 14 s open, 3 s closing, 24 s under way: at each platform every 82 s, half a round apart |
+| **Aboard** | one stands, walks, shoots and lies on it as on firm ground; bots ride too. What lies on its floor (weapons, flags, bags, grenades) goes along |
+| **Between the levels** | it always runs the same way. Far down in the dark the whole train is put from one tunnel into the other, with everybody in it: both look the same from inside |
+| **Track** | whoever stands on it is told so 8 s before; the front of the train kills |
+| **Signal** in the signal room | 2 s: a train that stands with open doors stays 20 s longer; again after 60 s |
+| **Doors** | they push whoever stands in them gently aside |
+| **Without it** | two escalators (they stand), stairs, maintenance tunnel |
+| **What breaks** | the thin partitions between staff rooms, kiosks and arcade; everything else has rock behind it and holds |
+| **Flags** | West Staff Rooms (upper level) and Pump Room (lower level): by train or on foot about equally far |
+| ***After Closing*** | a lamp here and there, the rest is dark: weapon lamps count, bots see less, and the coaches are the brightest thing in the station |
+
+**Changed against the plan**
+- A round takes 82 s instead of 98, the levels lie 7.2 m over each other instead of 12.
+- No curve and slope, no niches beside the track, no emergency handle, no roof hatch, no doors between the coaches one could shut.
+- The signal holds the train; it does not send it early. Escalators stand still; ticket gates and kiosk shutters do nothing.
+- Secrets, animals and passengers are not built. *High Water* is not built. *Opening Day 1928* belongs to P3.
+- No free recording of a real metro was found: its sounds are layered from recordings of other trains, doors and motors.
 
 ## 4. Things to use and other ways
 - **Signal room**: hold the train back for 20 s, or send it early; once per round. · **Switch box**: escalators stop (or run the wrong way). · Emergency handle in the coach: stops it in the tunnel for 10 s, side doors open into the niches. · Kiosk shutters. · Ticket gates that beep.

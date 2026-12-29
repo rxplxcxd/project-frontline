@@ -133,7 +133,7 @@ model stand in `blender/hall/sources.json` and in the credits.
 | Place | In the hall | What it does |
 |---|---|---|
 | Home | under the crane: logo on the bridge, six signs on the load beam | leads to the six others and does nothing else |
-| Play | planning table and big screen: the plan of the chosen map lies on the table, a photo of it hangs behind | modes in three groups (quick play, large scale, training), then map, opponents, start. Only what can be played is listed; Battle Royale is announced as being built and cannot be chosen |
+| Play | planning table and big screen: the plan of the chosen map lies on the table, a photo of it hangs behind | the match as it stands in cards: mode (in groups), map with its setting, opponents; each opens its choice over the whole width. Against bots the setting (day, night, weather) can be chosen, always with a picture (`tools/look/photos.mjs --settings`); online it is the one of the week. Only what can be played is listed; Battle Royale is announced as being built and cannot be chosen |
 | Operators | ready platform in front of the gear racks | nine sides with three people each, their portraits, four stances, turning, coming closer up to the face; the same figure and movements as in a match |
 | Weapons | work bench | six weapons, attachments by slot with lines to the place on the weapon, camos, field kits. The weapon is put together by the same function as the one in the player's hands (`engine/assemble.ts`), so what is seen is what is carried. Pointing at a part or a camo tries it on, pressing keeps it |
 | Shop | counter in front of the high racks | camos, cards, titles; owned, affordable, too expensive and "earned, not sold" look and read differently; a purchase is confirmed first |

@@ -2,6 +2,10 @@
 
 Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file every session.
 
+## Last Train (0.30.0)
+- 🟡 Niches beside the track, emergency handle, roof hatch, secrets, passengers and the setting *High Water* of the concept are not built ([LAST_TRAIN](maps/LAST_TRAIN.md), "As built").
+- 🟡 No free recording of a real metro was found: its sounds are layered from other recordings. They are measured, nobody has listened to them yet.
+
 ## Cold Storage (0.29.0)
 - 🟡 Portable heaters, polar fox, radio voices, robot arm and some secrets of the concept are not built ([COLD_STORAGE](maps/COLD_STORAGE.md), "As built").
 - 🟡 Its valves, ice, doors and compressors are measured, nobody has listened to them yet.

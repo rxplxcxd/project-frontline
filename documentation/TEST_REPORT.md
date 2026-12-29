@@ -18,6 +18,28 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-29, sixth (0.30.0: Last Train, choice of the setting)
+
+| Check | Result |
+|---|---|
+| Unit, with the new ones for the station, the train and whole matches there | 1062 / 1063; the one was the free view through every sight, which ran out of time with the computer full (on its own 9 / 9) |
+| Multiplayer, Search and Destroy over a real server, lines that break, online in two browsers | 26 / 26, 15 / 15, 11 / 11, 14 / 14 |
+| **New: Last Train in the running game** (`metro.mjs`): train, doors, boards, riding, the tunnel | 10 / 10 on a desktop, 10 / 10 on a phone |
+| Cold Storage's machines; Sunfall's tide; Blackwater's wave; Dead Freight's machines; Deepwater's; High Stakes' | 17 / 17; 12 / 12 and 12 / 12; 15 / 15 on a phone; 13 / 13; 15 / 15; 14 / 14 |
+| King of the Hill and Capture the Flag in the browser on Last Train and four more maps | 16 / 16 five times, on Last Train again with a finger after the last change to its walls |
+| Search and Destroy in the browser on Last Train | 16 / 16 |
+| Whole rounds from the menu to the result: Last Train in all seven modes; two and three modes on other maps | 68 / 68; 20 / 20; 30 / 30; three of them again after the last change to its walls: 30 / 30 |
+| Weapon handling and own body | 141 / 141 |
+| Smoke, loading, touch, controls, results | 28 / 28, 31 / 31, 54 / 54, 18 / 18, 91 / 91 |
+| Menu, with the choice of the setting | every part passed; two checks still knew the old order of the page (corrected, keys and play run again without a failure) |
+| Camera, tracers, weapon effects, sound, island, viewport, brand, pictures | 19 / 19, 7 / 7, 7 / 7, 24 / 24, 20 / 20, 9 / 9, 12 / 12, 29 / 29 |
+
+**What went wrong on the way**
+- **A bot whose goal could not be reached stood still.** Found in whole rounds on Last Train; it now does something else and tries again later.
+- **Shots opened walls behind which there is nothing.** The station's outer walls have rock behind them now; only the thin partitions break.
+
+**Not looked at:** nobody has listened to the new sounds, they are measured only. No real phone has run this version.
+
 ## Run of 2026-12-29, fifth (0.29.0: Cold Storage, play menu)
 
 | Check | Result |
