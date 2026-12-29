@@ -55,6 +55,7 @@ export type VisualMat =
   | 'casino_carpet'
   | 'damask'
   | 'wood_panel'
+  | 'pine_board'
   | 'veneer'
   | 'velvet'
   | 'coffer'
@@ -67,7 +68,23 @@ export type VisualMat =
   | 'bamboo'
   | 'coral'
   | 'terrazzo'
-  | 'rock';
+  | 'rock'
+  // a polar station (Cold Storage)
+  | 'panel'
+  | 'panel_frost'
+  // walls and floors of its three heating loops: a band in the loop's colour, rime and ice while it is cold
+  | 'panel_a'
+  | 'panel_b'
+  | 'panel_c'
+  | 'vinyl_a'
+  | 'vinyl_b'
+  | 'slab_c'
+  | 'cladding'
+  | 'roofing'
+  | 'vinyl'
+  | 'floor_steel'
+  | 'crust'
+  | 'ice';
 
 /** Faces of a box, named by their outward direction. */
 export type Face = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
@@ -102,6 +119,8 @@ export interface MapBox extends Box {
   /** Part of a library piece or of a prop (index into the placements or MapDef.props). */
   piece?: number;
   prop?: number;
+  /** A pane that frosts over while this loop of the station is cold (thermal.ts). */
+  frost?: 0 | 1 | 2;
   /** Own index in MapDef.boxes, filled in by the destruction plan. */
   idx?: number;
   /**
@@ -222,6 +241,8 @@ export interface Zone {
   indoor: boolean;
   /** Temperature of the air in it (°C), for rooms that are heated or cold on purpose; otherwise it follows from the weather. */
   air?: number;
+  /** Heated by one of the station's loops, or the store itself: its air changes while one plays (thermal.ts). */
+  loop?: 0 | 1 | 2 | 'store';
 }
 
 export interface CapturePoint {
@@ -261,6 +282,8 @@ export interface MapVariant {
   ambient: number;
   moon: { dir: Vec3; color: string; intensity: number };
   rain: number;
+  /** Snow in the air, 0..1; it only shows. */
+  snow?: number;
   lightning: boolean;
   wind: number;
   waves: number;
@@ -341,7 +364,7 @@ export interface MapDef {
    *  'island' the terrain heightfield with the sea around it. */
   env?: 'sea' | 'land' | 'island';
   /** What one hears there, where the surroundings alone do not say it: a lagoon, a street of a town. */
-  around?: 'shore' | 'town';
+  around?: 'shore' | 'town' | 'snow';
   /** Where a house with a band has its loudspeakers and how loud each is, its slot machines and its alarm bells. */
   sound?: { band?: { at: Vec3; vol: number }[]; slots?: Vec3[]; bells?: Vec3[] };
   /** Heightfield ground (large outdoor maps). Shared, never mutated. */
@@ -686,8 +709,8 @@ export class MapBuilder {
     this.spawns.push({ pos: { x, y, z }, yaw, team });
   }
 
-  zone(name: string, minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number, reverb: ReverbKind, indoor: boolean): void {
-    this.zones.push({ name, min: { x: minX, y: minY, z: minZ }, max: { x: maxX, y: maxY, z: maxZ }, reverb, indoor });
+  zone(name: string, minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number, reverb: ReverbKind, indoor: boolean, loop?: Zone['loop']): void {
+    this.zones.push({ name, min: { x: minX, y: minY, z: minZ }, max: { x: maxX, y: maxY, z: maxZ }, reverb, indoor, ...(loop !== undefined ? { loop } : {}) });
   }
 }
 

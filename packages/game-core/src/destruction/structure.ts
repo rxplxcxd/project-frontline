@@ -172,7 +172,7 @@ export interface Contact {
 // ------------------------------------------------------------------------------------ materials
 
 /** Never breaks: ground, hull and the like. */
-const SOLID: ReadonlySet<VisualMat> = new Set<VisualMat>(['deck', 'deck_wet', 'hull', 'hull_red', 'hatch', 'gravel', 'ballast', 'asphalt', 'rock']);
+const SOLID: ReadonlySet<VisualMat> = new Set<VisualMat>(['deck', 'deck_wet', 'hull', 'hull_red', 'hatch', 'gravel', 'ballast', 'asphalt', 'rock', 'ice', 'crust']);
 
 const BY_LOOK: Partial<Record<VisualMat, MaterialId>> = {
   glass: 'glass',
@@ -203,7 +203,7 @@ const BY_LOOK: Partial<Record<VisualMat, MaterialId>> = {
   marble_dark: 'ceramic',
   casino_carpet: 'fabric',
   damask: 'plaster',
-  wood_panel: 'wood',
+  wood_panel: 'wood', pine_board: 'wood',
   veneer: 'wood',
   velvet: 'fabric',
   coffer: 'plaster',
@@ -215,6 +215,18 @@ const BY_LOOK: Partial<Record<VisualMat, MaterialId>> = {
   bamboo: 'wood',
   coral: 'brick',
   terrazzo: 'ceramic',
+  panel: 'sheet',
+  panel_a: 'sheet',
+  panel_b: 'sheet',
+  panel_c: 'sheet',
+  vinyl_a: 'plastic',
+  vinyl_b: 'plastic',
+  slab_c: 'concrete',
+  panel_frost: 'sheet',
+  cladding: 'sheet',
+  roofing: 'steel',
+  vinyl: 'plastic',
+  floor_steel: 'steel',
 };
 
 /** What a box is made of, from how it looks, sounds and how thick it is. */

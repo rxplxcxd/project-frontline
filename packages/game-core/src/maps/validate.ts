@@ -26,7 +26,7 @@ export interface MapReport {
 }
 
 /** Props that are meant to hang from ceilings or walls (no ground needed). */
-const HANGING_PROPS = new Set(['lifeboat', 'fx_hanging', 'fx_bulkhead', 'fx_nav', 'fx_flood', 'winch', 'jackpot', 'painting0', 'painting1', 'painting2', 'painting3', 'beacon', 'crane_jib', 'crane_base', 'lifebuoy', 'signal']);
+const HANGING_PROPS = new Set(['lifeboat', 'polar_rope', 'polar_lever', 'polar_oil_lamp', 'polar_lamp', 'fx_hanging', 'fx_bulkhead', 'fx_nav', 'fx_flood', 'winch', 'jackpot', 'painting0', 'painting1', 'painting2', 'painting3', 'beacon', 'crane_jib', 'crane_base', 'lifebuoy', 'signal']);
 
 const EPS = 1e-3;
 
@@ -65,7 +65,7 @@ export function validateMap(map: MapDef, world: CollisionWorld = buildCollision(
     if (Math.abs(c.length - 6.06) > 0.01 && Math.abs(c.length - 12.19) > 0.01) err('container-length', `container ${i} has a non-ISO length ${c.length}`, c);
     // support: ground (any collidable surface) under its footprint within 5 cm
     const hx = c.length / 2 - 0.3, hz = CONTAINER_W / 2 - 0.3;
-    const g = world.groundHeight(c.x, c.z, c.y + 0.02, 0.2, Math.min(hx, hz));
+    const g = world.groundHeight(c.x, c.z, c.y + (map.ground ? 0.25 : 0.02), 0.45, Math.min(hx, hz)); // (on natural ground it may have sunk in a little)
     const supported = g !== null && c.y - g < 0.06;
     if (!supported) {
       // a container on top of another one is supported by that one's roof (which is at c.y)

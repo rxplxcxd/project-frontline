@@ -14,6 +14,7 @@ export type SurfaceMaterial =
   | 'grass'
   | 'gravel'
   | 'snow'
+  | 'ice'
   | 'mud'
   | 'glass'
   | 'rubber';
@@ -167,6 +168,8 @@ export class CollisionWorld {
   readonly dynamic: Box[] = [];
   /** Trains, lifts, loads of cranes: each is asked as a whole first, then its boxes. */
   movers: readonly Mover[] = [];
+  /** Where floors have iced over for the time being (thermal.ts). */
+  ice: { min: Vec3; max: Vec3 }[] = [];
 
   /** The world without anything that moves: for what is worked out once and holds for the whole match. */
   still<T>(f: () => T): T {
@@ -232,6 +235,11 @@ export class CollisionWorld {
     if (this.off.has(box)) return;
     this.off.add(box);
     this.unlist(box);
+  }
+
+  /** Does this box of the map still stand as it was built? */
+  stands(box: Box): boolean {
+    return !this.off.has(box);
   }
 
   /** Takes out a box that was added while playing (what is left of a broken wall, a heap of rubble). */

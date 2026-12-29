@@ -553,6 +553,11 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
         s.slippery = (b.flags & BoxFlag.SLIPPERY) !== 0;
       }
     }
+    // floors that have iced over for the time being
+    for (const q of world.ice) if (!s.slippery && s.pos.x > q.min.x && s.pos.x < q.max.x && s.pos.y > q.min.y && s.pos.y < q.max.y && s.pos.z > q.min.z && s.pos.z < q.max.z) {
+      s.slippery = true;
+      s.groundMat = 'ice';
+    }
     if (world.terrain && world.terrain.floorAt(s.pos.x, s.pos.z) >= Math.max(top, s.pos.y - 0.1) - 0.01) {
       s.groundMat = world.terrain.matAt(s.pos.x, s.pos.z);
       s.slippery = false;

@@ -1,3 +1,4 @@
+import type { Machines } from './machines.js';
 import { clamp, type Vec3 } from './math.js';
 import { zoneAt, type MapDef, type MapVariant } from './maps/types.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
@@ -118,19 +119,20 @@ export const chillOf = (felt: number): number => clamp((10 - felt) / 35, 0, 1);
 const ROOM = (out: number): number => Math.max(out + 5, Math.min(9, out + 20));
 
 /** The air somebody stands in (°C): beside a fire, in a room, or outside. */
-function airOf(map: MapDef, v: MapVariant, pos: Vec3): { air: number; inside: boolean } {
+function airOf(map: MapDef, v: MapVariant, pos: Vec3, mc?: Machines | null): { air: number; inside: boolean } {
   for (const h of map.heat ?? []) if (Math.hypot(h.pos.x - pos.x, h.pos.y - pos.y, h.pos.z - pos.z) < h.r) return { air: 21, inside: true };
   const zone = zoneAt(map, { x: pos.x, y: pos.y + 1, z: pos.z });
+  if (mc && zone?.loop !== undefined) return { air: mc.air(zone.loop), inside: true };
   return zone?.indoor ? { air: zone.air ?? ROOM(v.air), inside: true } : { air: v.air, inside: false };
 }
 
 /** How clearly one sees one's breath there: not at all above ten degrees, fully from two below zero. */
-export const mistAt = (map: MapDef, v: MapVariant | undefined, pos: Vec3): number => (v ? clamp((10 - airOf(map, v, pos).air) / 12, 0, 1) : 0);
+export const mistAt = (map: MapDef, v: MapVariant | undefined, pos: Vec3, mc?: Machines | null): number => (v ? clamp((10 - airOf(map, v, pos, mc).air) / 12, 0, 1) : 0);
 
 /** What a place takes from somebody who stands there. A roof keeps the rain off and half of the wind. */
-export function chillAt(map: MapDef, v: MapVariant | undefined, world: CollisionWorld, pos: Vec3): number {
+export function chillAt(map: MapDef, v: MapVariant | undefined, world: CollisionWorld, pos: Vec3, mc?: Machines | null): number {
   if (!v) return 0;
-  const { air, inside } = airOf(map, v, pos);
+  const { air, inside } = airOf(map, v, pos, mc);
   if (inside) return chillOf(air);
   const roof = world.raycast({ x: pos.x, y: pos.y + 1.9, z: pos.z }, { x: 0, y: 1, z: 0 }, 14, BoxFlag.INVISIBLE | BoxFlag.SHOOT_THROUGH);
   return chillOf(roof ? feltAir(air, v.wind * 0.5, 0) : feltAir(air, v.wind, v.rain));

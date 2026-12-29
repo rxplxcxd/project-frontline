@@ -39,8 +39,10 @@ export const TERRAIN_MATS: SurfaceMaterial[] = [
   'sand', 'grass', 'gravel', 'mud', 'asphalt', 'concrete',
   // basalt, lava crust, forest floor, ploughed field, crop field, ballast, dirt track
   'gravel', 'gravel', 'grass', 'mud', 'grass', 'gravel', 'mud',
+  // powder snow, wind-packed crust, bare ice
+  'snow', 'snow', 'ice',
 ];
-export const TMAT = { sand: 0, grass: 1, rock: 2, mud: 3, road: 4, pad: 5, basalt: 6, lava: 7, forest: 8, field: 9, crop: 10, ballast: 11, dirt: 12 } as const;
+export const TMAT = { sand: 0, grass: 1, rock: 2, mud: 3, road: 4, pad: 5, basalt: 6, lava: 7, forest: 8, field: 9, crop: 10, ballast: 11, dirt: 12, snow: 13, crust: 14, ice: 15 } as const;
 
 const TILE = 8; // samples per coarse tile for ray skipping
 /** Feet depth of a swimming player below the sea surface. */

@@ -13,6 +13,7 @@ export * from './modes.js';
 export * from './flags.js';
 export * from './machines.js';
 export * from './tide.js';
+export * from './thermal.js';
 export * from './rig.js';
 export { front, lean, list as listing, sideOf, waveAt, type StormDef } from './storm.js';
 export * from './hill.js';

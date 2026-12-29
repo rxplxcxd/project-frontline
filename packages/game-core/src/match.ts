@@ -830,7 +830,7 @@ export class Match {
     const b = p.body, v = p.move, speed = Math.hypot(v.vel.x, v.vel.z);
     if (this.time - b.looked > 0.5) {
       b.looked = this.time;
-      b.chill = chillAt(this.map, this.weather, this.world, v.pos);
+      b.chill = chillAt(this.map, this.weather, this.world, v.pos, this.machines);
     }
     stepBody(b, { sprinting: v.sprinting && speed > 3, speed, hard: v.ladder && Math.abs(v.vel.y) > 0.5, resting: speed < 0.5 || v.stance === Stance.Prone, load: p.weapons[p.current]!.def.build.mass, hp: p.hp }, this.time, dt);
   }
@@ -1356,7 +1356,7 @@ export class Match {
 
   /** Line of sight that smoke clouds block too (what a bot can see). */
   sight(a: Vec3, b: Vec3): boolean {
-    return this.los(a, b) && !this.gear.blocks(a, b);
+    return this.los(a, b) && !this.gear.blocks(a, b) && !(this.machines && this.machines.heating >= 0 && this.machines.veiled(a, b));
   }
 
   aimDir(p: PlayerState): Vec3 {

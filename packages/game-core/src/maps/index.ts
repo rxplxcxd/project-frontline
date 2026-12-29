@@ -2,6 +2,7 @@ import { buildBlackwater } from './blackwater.js';
 import { buildDeadFreight } from './deadFreight.js';
 import { buildDeepwater } from './deepwater.js';
 import { buildSunfall } from './sunfall.js';
+import { buildColdStorage } from './coldStorage.js';
 import { buildHighStakes } from './highStakes.js';
 import { buildMeridianIsland } from './meridianIsland.js';
 import { buildCollision, type MapDef } from './types.js';
@@ -31,7 +32,7 @@ export const MAP_LIST: MapInfo[] = [
   { id: 'deepwater', name: 'DEEPWATER', subtitle: 'Offshore platform', blurb: 'Two drilling platforms in a black sea, joined by one bridge. Four levels from the splash deck to the helideck, and light that belongs to nobody.', available: true, weathers: { clear_night: 'Flare · Night', fog_dawn: 'Calm · Dawn', overcast_day: 'Gale · Day' }, build: () => buildDeepwater() },
   { id: 'high_stakes', name: 'HIGH STAKES', subtitle: 'Casino on the Strip', blurb: 'The Meridian Crown on a gala night: a gaming hall under a glass dome, a gallery that sees everything, a vault below. Now and then the house closes its doors.', available: true, weathers: { clear_night: 'Gala · Night', clear_dusk: 'Golden Hour · Dusk', storm_night: 'Neon Rain · Night' }, build: () => buildHighStakes() },
   { id: 'sunfall', name: 'SUNFALL', subtitle: 'Resort lagoon', blurb: 'A resort on stilts round a turquoise lagoon. At low water a second storey opens under the jetties and a sandbank leads north; at high water both are gone.', available: true, build: buildSunfall, weathers: { overcast_day: 'Noon · Day', clear_dusk: 'Sunset · Dusk', storm_night: 'Monsoon · Night' } },
-  { id: 'cold_storage', name: 'COLD STORAGE', subtitle: 'Research complex (planned)', available: false },
+  { id: 'cold_storage', name: 'COLD STORAGE', subtitle: 'Polar station', blurb: 'A research station above the polar circle. The heating can hold only two of three parts: whoever stands at the board decides which corridor ices over, which windows go blind and whether the tunnel under the ice can be walked.', available: true, build: buildColdStorage, weathers: { overcast_day: 'Polar Day', clear_night: 'Aurora Night', storm_night: 'White-out' } },
 ];
 
 /**

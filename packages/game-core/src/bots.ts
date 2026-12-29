@@ -8,6 +8,12 @@ import { BoxFlag } from './world.js';
 import { canTake, MED_IDS, nearestDrop, THROW_IDS, THROW_WINDUP, throwArc, THROWS, type ThrowId } from './gear.js';
 import { within } from './rounds.js';
 import { dazzles } from './lamp.js';
+import type { GateDef } from './thermal.js';
+import { zoneAt } from './maps/types.js';
+
+/** How far one sees somebody in driving snow (m). */
+const WHITE_OUT = 24;
+const indoors = (m: Match, p: PlayerState): boolean => !!zoneAt(m.map, { x: p.move.pos.x, y: p.move.pos.y + 1, z: p.move.pos.z })?.indoor;
 
 export type DifficultyId = 'recruit' | 'regular' | 'veteran' | 'elite' | 'specialist';
 
@@ -274,7 +280,7 @@ export class BotBrain {
     }
 
     // ---------------- what the round asks of one
-    const duty = m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : (m.mode.id === 'dom' ? this.atPoints(m, p) : null) ?? (m.machines ? this.errand(m, p) : null);
+    const duty = this.flee(m, p) ?? (m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : (m.mode.id === 'dom' ? this.atPoints(m, p) : null) ?? (m.machines ? this.errand(m, p) : null));
 
     // ---------------- decide
     const tgt = this.target ? m.players.get(this.target) : undefined;
@@ -600,6 +606,7 @@ export class BotBrain {
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
     let best: PlayerState | null = null;
     let bestScore = Infinity;
+    const snow = (m.weather?.snow ?? 0) > 0.5, shut = snow && indoors(m, p);
     for (const o of m.players.values()) {
       if (!o.alive || !m.isEnemy(p, o)) continue;
       const dx = o.move.pos.x - p.move.pos.x, dz = o.move.pos.z - p.move.pos.z;
@@ -607,7 +614,9 @@ export class BotBrain {
       const mem = this.memory.get(o.id);
       // at night one sees far only who stands in the light, or whose muzzle flashes; whom one looks at is not lost so soon
       const reach = m.weather?.dark && m.time > o.flashUntil ? Math.max(9, this.d.viewDist * (Math.max(m.dark.at(o.move.pos), m.beams.on(o, m.players.values(), m.time)) ** 1.4 + (mem?.visible ? 0.12 : 0))) : this.d.viewDist;
-      if (d > Math.min(reach, this.d.viewDist)) {
+      // in driving snow nobody sees farther than a player does, unless both are indoors
+      const murk = snow && !(shut && indoors(m, o)) ? WHITE_OUT : Infinity;
+      if (d > Math.min(reach, this.d.viewDist, murk)) {
         if (mem) mem.visible = false;
         continue;
       }
@@ -745,6 +754,29 @@ export class BotBrain {
   private readonly anchor = { x: 0, z: 0, t: 0 };
   private shiftUntil = 0;
 
+  /** Out of the store before it is frozen; whoever is shut in goes for the lever of the nearest door. */
+  private flee(m: Match, p: PlayerState): Duty | null {
+    const mc = m.machines, f = mc && mc.store >= 0 && mc.inStore(p.move.pos) ? mc.frozen() : null;
+    if (!mc || !f || !(f.phase === 'shut' || (f.phase === 'warn' && f.left < 7.5))) return null;
+    const mid = { x: (f.def.room.min.x + f.def.room.max.x) / 2, z: (f.def.room.min.z + f.def.room.max.z) / 2 };
+    let best: { d: GateDef; i: number } | null = null, far = Infinity;
+    mc.defs.forEach((d, i) => {
+      if (d.kind !== 'gate') return;
+      // (a door on the other level is further than it looks)
+      const r = Math.hypot(d.at.x - p.move.pos.x, d.at.z - p.move.pos.z) + 4 * Math.abs(d.at.y - p.move.pos.y);
+      if (r < far) (far = r), (best = { d, i });
+    });
+    if (!best) return null;
+    const { d, i } = best as { d: GateDef; i: number }, across = d.axis === 'x' ? 'z' : 'x', way = Math.sign(d.at[across] - mid[across]);
+    if (mc.gateOpen(d, mc.state[i]!)) {
+      const out = { ...d.at, [across]: d.at[across] + way * 1.7 };
+      return { goal: out, base: out, leash: 0, firm: true, close: 0.5 };
+    }
+    const c = d.controls[0]!, node = m.nav.nearest({ x: c.at.x, y: d.at.y, z: c.at.z - (across === 'z' ? way * 0.7 : 0) }, 2.5), goal = node >= 0 ? m.nav.pos(node) : { ...d.at, [across]: d.at[across] - way };
+    const near = mc.near(p);
+    return { goal, base: goal, leash: 0, firm: true, close: 0.4, look: c.at, work: near?.i === i && mc.free(i) ? 'now' : undefined };
+  }
+
   /** Now and then somebody who has nobody to fight sends the next train round the other side, or has the crane close another gap. */
   private errand(m: Match, p: PlayerState): Duty | null {
     const mc = m.machines!, now = m.time;
@@ -760,7 +792,7 @@ export class BotBrain {
         mc.defs.forEach((d, i) => {
           if (!mc.free(i) || mc.taken(i) || (i === this.lastJob && mc.defs.length > 2)) return;
           d.controls.forEach((c, k) => {
-            if (vdist(c.at, p.move.pos) > JOB_WAY) return;
+            if (vdist(c.at, p.move.pos) > JOB_WAY || !mc.free(i, k)) return;
             const node = m.nav.nearest({ x: c.at.x, y: c.at.y - 1, z: c.at.z }, 2.5), at = node >= 0 ? m.nav.pos(node) : null;
             if (!at || Math.hypot(at.x - c.at.x, at.z - c.at.z) > (c.reach ?? 1.5) - 0.4 || Math.abs(c.at.y - 1 - at.y) > 0.9) return;
             // (as far as one walks, not as the crow flies: up into the signal box it is a good way round)

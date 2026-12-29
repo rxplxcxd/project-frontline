@@ -11,6 +11,7 @@ import { BoxFlag, emptyMover, type Box, type CollisionWorld, type Mover } from '
 import { depth, list as listOf, pull, sideOf, wading, waveAt, type StormDef } from './storm.js';
 import { doorPos, passable, phaseAt, QUIET, type HouseDef, type HousePhase } from './house.js';
 import { floatPos, settle, standOf, tideAt, type TideDef } from './tide.js';
+import { airOfLoop, BLIND, coldStart, drilled, fogAt, freezeAt, gateAt, ICY, inRoom, melted, storeAir, switchTo, warmAt, type ColdDef, type FreezeDef, type FreezePhase, type GateDef, type Loop, type Room3, type ThermalDef } from './thermal.js';
 import { bridgeAt, flareAt, flareLight, flarePos, NEVER, type RigDef, type VentDef } from './rig.js';
 
 /** One step of the simulation (s): a part's own speed is how far it comes in one. */
@@ -41,7 +42,7 @@ interface Base {
 export interface ShuttleDef extends Base {
   kind: 'shuttle';
   /** `cargo`: breaks loose in a storm. */
-  what: 'door' | 'lift' | 'raft' | 'crane' | 'cargo';
+  what: 'door' | 'lift' | 'raft' | 'crane' | 'cargo' | 'rack';
   part: PartDef;
   /** Runs above it and does not go up and down with it (the trolley of a crane). Seen only. */
   trolley?: PartDef;
@@ -73,11 +74,11 @@ export interface TrainDef extends Base {
   warn: number;
 }
 
-export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef | TideDef;
+export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef | TideDef | ColdDef;
 
 /** What of a machine is solid and moves, in the order of its movers. */
 export function partsOf(d: MachineDef): PartDef[] {
-  return d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : d.kind === 'house' ? d.doors.map((o) => o.part) : d.kind === 'tide' ? d.floats.map((f) => f.part) : [];
+  return d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : d.kind === 'house' ? d.doors.map((o) => o.part) : d.kind === 'thermal' ? d.plugs.map((o) => o.part) : d.kind === 'gate' || d.kind === 'drill' ? [d.part] : d.kind === 'tide' ? d.floats.map((f) => f.part) : [];
 }
 
 /**
@@ -85,7 +86,7 @@ export function partsOf(d: MachineDef): PartDef[] {
  * Train: the one that comes takes track `a`, the points stand for `b` since `t`.
  * Flare: `a` 1 when one was sent up by hand, at `t`. Power: `a` 1 while it is off, since `t`. Bridge: `a` 1 since the keys were turned at `t`.
  * Vent: opened `a` times, last at `t`.
- * House: see house.ts. Tide: see tide.ts.
+ * House: see house.ts. Tide: see tide.ts. Thermal, freeze, gate, drill: see thermal.ts.
  * Storm: the waves throw it to one side and the other in turn, turned round when `b` is 1; the pumps ran last after wave `h`, at `t`, and up to that wave `a` counts.
  */
 export interface MachineState {
@@ -139,6 +140,25 @@ const held = (d: TrainDef): number => Math.max(d.warn, (d.far - d.yard) / d.spee
 
 const A: Vec3 = { x: 0, y: 0, z: 0 }, B: Vec3 = { x: 0, y: 0, z: 0 };
 
+/** Does the way from `a` to `b` go through this box? */
+const PANES: Box[] = [];
+/** Does the way from a to b lead through this box? */
+function crosses(q: Room3, a: Vec3, b: Vec3): boolean {
+  let lo = 0, hi = 1;
+  for (const k of ['x', 'y', 'z'] as const) {
+    const d = b[k] - a[k];
+    if (Math.abs(d) < 1e-9) {
+      if (a[k] < q.min[k] || a[k] > q.max[k]) return false;
+      continue;
+    }
+    const u = (q.min[k] - a[k]) / d, v = (q.max[k] - a[k]) / d;
+    lo = Math.max(lo, Math.min(u, v));
+    hi = Math.min(hi, Math.max(u, v));
+    if (lo > hi) return false;
+  }
+  return true;
+}
+
 const CALM = { slow: 1, push: 0 } as const;
 
 export class Machines {
@@ -153,18 +173,25 @@ export class Machines {
   readonly storm: number;
   /** The number of the tide among them, or −1. */
   readonly sea: number;
+  /** The numbers of the heating and of the store that is frozen, or −1. */
+  readonly heating: number;
+  readonly store: number;
   private readonly work = new Map<string, { i: number; c: number; since: number; done: boolean }>();
 
   constructor(readonly defs: readonly MachineDef[], private readonly world: CollisionWorld) {
-    this.state = defs.map((d) => (d.kind === 'storm' ? { a: 0, b: 0, t: 0, h: -9 } : { a: 0, b: 0, t: d.kind === 'tide' ? -d.start : 0, h: -1 }));
+    this.heating = defs.findIndex((d) => d.kind === 'thermal');
+    this.store = defs.findIndex((d) => d.kind === 'freeze');
+    this.state = defs.map((d) => (d.kind === 'thermal' ? coldStart(d) : d.kind === 'storm' ? { a: 0, b: 0, t: 0, h: -9 } : { a: 0, b: 0, t: d.kind === 'tide' ? -d.start : 0, h: -1 }));
     this.sea = defs.findIndex((d) => d.kind === 'tide');
     this.storm = defs.findIndex((d) => d.kind === 'storm');
     this.clearAt = defs.map(() => 0);
     for (const d of defs) {
       const list = partsOf(d).map((p, k) => {
-        const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' || d.kind === 'house' || d.kind === 'tide' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train');
+        const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' || d.kind === 'house' || d.kind === 'tide' || d.kind === 'thermal' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train');
         m.steady = d.kind === 'bridge';
         if (d.kind === 'house') (m.thin = d.doors[k]!.axis === 'x' ? 'z' : 'x'), (m.cap = d.doors[k]!.kind === 'shutter' ? d.doors[k]!.at.y + d.doors[k]!.h : Infinity);
+        const way = d.kind === 'thermal' ? d.plugs[k]! : d.kind === 'gate' || d.kind === 'drill' ? d : null;
+        if (way) m.thin = way.axis === 'x' ? 'z' : 'x';
         this.movers.push(m);
         return m;
       });
@@ -190,6 +217,18 @@ export class Machines {
     }
     if (d.kind === 'house') return doorPos(d, d.doors[k]!, s, now, out);
     if (d.kind === 'tide') return floatPos(d, d.floats[k]!, s, now, out);
+    if (d.kind === 'gate') {
+      out.x = out.y = out.z = 0;
+      out[d.axis] = d.by * gateAt(this.defs[this.store] as FreezeDef, s, now);
+      return true;
+    }
+    if (d.kind === 'thermal' || d.kind === 'drill') {
+      // ice sinks into the ground it stands on
+      const k1 = d.kind === 'drill' ? drilled(s, now) : melted(warmAt(d, s, d.plugs[k]!.loop, now));
+      out.x = out.z = 0;
+      out.y = -2.9 * k1;
+      return k1 < 1;
+    }
     if (d.kind !== 'train') return false;
     const tr = trainAt(d, now), track = d.tracks[s.a]!;
     let lead = 0;
@@ -206,6 +245,7 @@ export class Machines {
   place(now: number): void {
     this.clock = now;
     if (this.sea >= 0 && this.world.terrain) this.world.terrain.seaY = this.tide(now)!.level;
+    if (this.heating >= 0) this.freezeOver(now);
     this.defs.forEach((d, i) => {
       const turn = d.kind === 'train' ? trainAt(d, now).dir : 1;
       this.of[i]!.forEach((m, k) => {
@@ -286,9 +326,21 @@ export class Machines {
           const o = d.floats[k]!;
           list.push({ min: { x: b.min.x + o.at.x - 0.4, y: d.low - 2, z: b.min.z + o.at.z - 0.4 }, max: { x: b.max.x + o.at.x + 0.4, y: d.high + 0.2, z: b.max.z + o.at.z + 0.4 }, cost: Infinity });
         }
+      } else if (d.kind === 'thermal' || d.kind === 'drill' || d.kind === 'gate') {
+        for (const [k, o] of (d.kind === 'thermal' ? d.plugs : [d]).entries()) {
+          const open = d.kind === 'gate' ? this.gateOpen(d, s) : !this.where(i, k, this.clock, A);
+          key += open ? 1 : 0;
+          const x = o.axis === 'x' ? o.w / 2 + 0.3 : 0.6, z = o.axis === 'x' ? 0.6 : o.w / 2 + 0.3;
+          if (!open) list.push({ min: { x: o.at.x - x, y: o.at.y - 0.5, z: o.at.z - z }, max: { x: o.at.x + x, y: o.at.y + 1, z: o.at.z + z }, cost: Infinity });
+        }
+      } else if (d.kind === 'freeze') {
+        // nobody sets out through it once the lamps are amber
+        const f = freezeAt(d, this.clock), shun = (f.phase === 'warn' && f.left < 14) || f.phase === 'shut';
+        key += shun ? 'f' : '-';
+        if (shun) list.push({ ...d.room, cost: 4 });
       } else if (d.kind !== 'shuttle') {
         key += '.';
-      } else if (d.what === 'crane' || d.what === 'cargo') {
+      } else if (d.what === 'crane' || d.what === 'cargo' || d.what === 'rack') {
         const o = d.stops[s.b]!.at;
         key += s.b;
         // (as wide as a body is: a place at the very edge cannot be stood on)
@@ -343,6 +395,60 @@ export class Machines {
     return d?.kind === 'tide' ? tideAt(d, this.state[this.sea]!, now) : null;
   }
 
+  // ---------------------------------------------------------------- heat
+  /** How warm a loop is (0..1); 1 where nothing is heated by turns. */
+  warm(l: Loop, now = this.clock): number {
+    const d = this.defs[this.heating];
+    return d?.kind === 'thermal' ? warmAt(d, this.state[this.heating]!, l, now) : 1;
+  }
+
+  /** The air of a room that hangs on a loop, and of the store (°C). */
+  air(of: Loop | 'store'): number {
+    const d = this.defs[of === 'store' ? this.store : this.heating];
+    if (d?.kind === 'freeze') return storeAir(d, this.clock);
+    return d?.kind === 'thermal' ? airOfLoop(d, this.state[this.heating]!, of as Loop, this.clock) : 16;
+  }
+
+  /** What the store is doing, and how thick the fog in it is. */
+  frozen(now = this.clock): { phase: FreezePhase; since: number; left: number; n: number; fog: number; def: FreezeDef } | null {
+    const d = this.defs[this.store];
+    return d?.kind === 'freeze' ? { ...freezeAt(d, now), fog: fogAt(d, now), def: d } : null;
+  }
+
+  /** Is this place in the store? */
+  inStore(p: Vec3): boolean {
+    const d = this.defs[this.store];
+    return d?.kind === 'freeze' && inRoom(d.room, p);
+  }
+
+  /** Which loops are cold enough for ice on the floor and for blind panes, as bits; the fourth is the store. */
+  private iced = 0;
+  private blind: Room3[] = [];
+  private freezeOver(now: number): void {
+    const d = this.defs[this.heating] as ThermalDef, f = this.frozen(now);
+    let on = 0, dim = 0;
+    for (const l of [0, 1, 2] as const) {
+      const k = this.warm(l, now);
+      if (k < ICY) on |= 1 << l;
+      if (k < BLIND) dim |= 1 << l;
+    }
+    if (f && f.fog > 0.5) on |= 8;
+    const key = on | (dim << 4) | 256;
+    if (key === this.iced) return;
+    this.iced = key;
+    this.world.ice = d.floors.filter((q) => on & (1 << q.loop));
+    if (on & 8) this.world.ice.push(f!.def.room);
+    this.blind = d.panes.filter((q) => dim & (1 << q.loop));
+  }
+
+  /** Does a pane white with frost, or the fog in the store, stand between these two? */
+  veiled(a: Vec3, b: Vec3): boolean {
+    const f = this.store >= 0 ? this.frozen()! : null;
+    if (f && f.fog > 0.5 && (inRoom(f.def.room, a) || inRoom(f.def.room, b)) && Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > f.def.sight) return true;
+    // (a pane that has been shot out hides nobody)
+    return this.blind.some((q) => crosses(q, a, b) && this.world.query(q.min.x, q.min.y, q.min.z, q.max.x, q.max.y, q.max.z, PANES).some((g) => g.mat === 'glass' && crosses(g, a, b)));
+  }
+
   // ---------------------------------------------------------------- the server's part
   tick(m: Match): void {
     const now = m.time;
@@ -366,6 +472,7 @@ export class Machines {
         return;
       }
       if (d.kind === 'tide') return settle(d, s, now);
+      if (d.kind === 'freeze') return this.bite(d, m);
       if (d.kind === 'power') {
         if (s.a && now - s.t > d.back) this.turn(m, i, 0, '');
         return;
@@ -410,8 +517,17 @@ export class Machines {
       }
       if (w.done || now - w.since < this.secs(w.i, w.c)) continue;
       w.done = true;
-      this.use(w.i, p.id, m);
+      this.use(w.i, p.id, m, w.c);
     }
+  }
+
+  /** Nobody stays in the store while it is frozen. */
+  private bit = 0;
+  private bite(d: FreezeDef, m: Match): void {
+    const f = freezeAt(d, m.time);
+    if (f.phase !== 'shut' || f.since < d.after || m.time - this.bit < 0.5) return;
+    this.bit = m.time;
+    for (const p of m.players.values()) if (p.alive && inRoom(d.room, p.move.pos)) m.applyDamage(p, null, d.hurt / 2, 'torso', 'cold', 0, { x: p.move.pos.x, y: p.move.pos.y + 1, z: p.move.pos.z }, false, false);
   }
 
   /** The wave that has been seen to, and what it is about to tear loose. */
@@ -431,7 +547,12 @@ export class Machines {
   /** Something that is on or off. */
   private turn(m: Match, i: number, a: number, by: string): void {
     Object.assign(this.state[i]!, { a, t: m.time });
-    if (this.defs[i]!.kind === 'power') m.dark?.forget();
+    if (this.defs[i]!.kind === 'power') {
+      m.dark?.forget();
+      // without the generator no pump runs, and nothing is heated
+      const h = this.defs[this.heating], s = this.state[this.heating];
+      if (h?.kind === 'thermal') switchTo(h, s!, (s!.a % 3) + (a ? 3 : 0), m.time);
+    }
     m.events.push({ t: 'machine', id: this.defs[i]!.id, to: a, by });
   }
 
@@ -440,9 +561,17 @@ export class Machines {
     this.defs.forEach((d, i) => {
       if (d.kind === 'power' || d.kind === 'bridge' || d.kind === 'flare') this.state[i]!.a = 0;
       if (d.kind === 'house') Object.assign(this.state[i]!, { a: 0, t: QUIET, h: -1 });
+      if (d.kind === 'gate' || d.kind === 'drill') this.state[i]!.a = 0;
+      if (d.kind === 'thermal') Object.assign(this.state[i]!, coldStart(d), { t: m.time });
     });
     m.dark?.forget();
     this.place(this.clock);
+  }
+
+  /** Can one walk through this door, and still in a moment? */
+  gateOpen(d: GateDef, s: MachineState): boolean {
+    const f = this.frozen();
+    return !f || (gateAt(f.def, s, this.clock) > 0.85 && !(f.phase === 'warn' && f.left < 1));
   }
 
   // ---------------------------------------------------------------- the house
@@ -500,8 +629,8 @@ export class Machines {
   }
 
   /** What a control does: the next place, or the other track. */
-  use(i: number, by: string, m: Match): boolean {
-    if (!this.free(i)) return false;
+  use(i: number, by: string, m: Match, c = 0): boolean {
+    if (!this.free(i, c)) return false;
     const d = this.defs[i]!, s = this.state[i]!;
     if (d.kind === 'train') {
       s.b = (s.b + 1) % d.tracks.length;
@@ -516,7 +645,14 @@ export class Machines {
       Object.assign(s, { a: 1, b: s.b + 1, h: standOf(d, s, m.time) });
       return m.events.push({ t: 'machine', id: d.id, to: s.h % 2, by }), true;
     } else if (d.kind === 'power') return this.turn(m, i, 1 - s.a, by), true;
-    else if (d.kind === 'flare' || d.kind === 'bridge') return this.turn(m, i, 1, by), true;
+    else if (d.kind === 'flare' || d.kind === 'bridge' || d.kind === 'drill') return this.turn(m, i, 1, by), true;
+    else if (d.kind === 'gate') return this.turn(m, i, s.a + 1, by), true;
+    else if (d.kind === 'freeze') return false;
+    else if (d.kind === 'thermal') {
+      switchTo(d, s, c + (s.a >= 3 ? 3 : 0), m.time);
+      s.h = m.time;
+      return m.events.push({ t: 'machine', id: d.id, to: c, by }), true;
+    }
     else if (d.kind === 'house') {
       // while it is suspicious one calms it, otherwise one shuts it
       const calm = phaseAt(d, s, m.time).phase === 'suspicion';
@@ -552,8 +688,16 @@ export class Machines {
 
   // ---------------------------------------------------------------- hands on it
   /** Can it be used right now? A train that has been announced keeps its track, a load on its way is not called back. */
-  free(i: number): boolean {
+  free(i: number, c?: number): boolean {
     const d = this.defs[i]!, s = this.state[i]!;
+    // the board: a loop that is cold already cannot be shut off again
+    if (d.kind === 'thermal') return s.a < 3 && s.a !== c && (s.h < 0 || this.clock - s.h > d.rest);
+    if (d.kind === 'gate') {
+      const f = this.frozen();
+      return f?.phase === 'shut' && f.since > 1 && f.left > 1 && gateAt(f.def, s, this.clock) < 0.2;
+    }
+    if (d.kind === 'drill') return !s.a;
+    if (d.kind === 'freeze') return false;
     if (d.kind === 'storm') return s.h !== waveAt(d, this.clock).n;
     if (d.kind === 'tide') {
       const n = standOf(d, s, this.clock);
@@ -575,7 +719,7 @@ export class Machines {
   /** The control this player could take hold of. */
   may(p: PlayerState): { i: number; c: number } | null {
     const at = this.near(p);
-    return at && this.free(at.i) ? at : null;
+    return at && this.free(at.i, at.c) ? at : null;
   }
 
   /** The control before this player, whether it can be moved now or not. */
