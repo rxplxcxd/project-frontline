@@ -3,6 +3,7 @@ import {
   emptyPlayerInput,
   beginReload,
   createMoveState,
+  ride,
   decodeInput,
   encodeInput,
   eyeHeight,
@@ -28,6 +29,8 @@ import {
   Match,
   outcomeOf,
   PROTOCOL_VERSION,
+  type Machines,
+  holdOn,
   stepMovement,
   stowTime,
   tallyKill,
@@ -90,9 +93,15 @@ interface Pending {
   /** Movement factor of that step (weapon weight, items in use), for the replay. */
   mult: number;
   sprint: boolean;
+  /** Where that step led, told from what one stood on. */
   x: number;
   y: number;
   z: number;
+  on: number;
+  /** The time at which trains and lifts stood where they did in that step. */
+  clock: number;
+  /** How far ahead of the match that was. */
+  lead: number;
   /** The weapon in the hands after that step: which one, its rounds, and what it is without. */
   arms: Arms;
 }
@@ -308,6 +317,9 @@ export class NetSession implements Session {
   get players(): Map<string, PlayerState> {
     return this.match.players;
   }
+  /** The largest correction of the own place so far (m), for the tests. */
+  corrected = 0;
+
   /** One clock for everything (weapon timers, death cam, match clock): the local
    *  simulation clock, continuously steered towards the server's. */
   get time(): number {
@@ -339,6 +351,9 @@ export class NetSession implements Session {
   }
   get hill(): Hill | null {
     return this.match.hill;
+  }
+  get machines(): Machines | null {
+    return this.match.machines;
   }
   get flags(): Flags | null {
     return this.match.flags;
@@ -413,7 +428,7 @@ export class NetSession implements Session {
     while (this.acc >= STEP && steps < 6) {
       this.acc -= STEP;
       steps++;
-      const ni = encodeInput(++this.seq, input.fwd, input.right, input.yaw, input.pitch, inputButtons({ ...input, reload: input.reload && first }), input.slot, input.nade, input.med, input.at, input.fire || input.melee ? this.shown : undefined);
+      const ni = encodeInput(++this.seq, input.fwd, input.right, input.yaw, input.pitch, inputButtons({ ...input, reload: input.reload && first }), input.slot, input.nade, input.med, input.at, input.fire || input.melee ? this.shown : undefined, this.machines && this.clock > 0 ? this.clock : undefined);
       first = false;
       this.outbox.push(ni);
       const inp = decodeInput(ni);
@@ -422,9 +437,12 @@ export class NetSession implements Session {
         this.prevLocal.y = me.move.pos.y;
         this.prevLocal.z = me.move.pos.z;
         this.own.keep(me);
+        const clock = inp.clock ?? this.clock;
+        this.machines?.place(clock);
         if (me.alive && !this.ended) this.match.stepPlayer(me, inp, STEP);
+        else if (!me.alive) ride(me.move, this.match.world);
         const busy = this.match.gear.busy(me);
-        this.pending.push({ seq: ni.s, inp, mult: me.weapons[me.current]!.def.moveSpeedMult * this.match.gear.speed(me), sprint: inp.sprint && !inp.fire && !busy, x: me.move.pos.x, y: me.move.pos.y, z: me.move.pos.z, arms: armsOf(me) });
+        this.pending.push({ seq: ni.s, inp, mult: me.weapons[me.current]!.def.moveSpeedMult * this.match.gear.speed(me), sprint: inp.sprint && !inp.fire && !busy, ...this.placeOf(me), clock, lead: this.lead, arms: armsOf(me) });
         if (this.pending.length > 120) this.pending.shift();
       }
       this.match.time += STEP;
@@ -434,6 +452,8 @@ export class NetSession implements Session {
       }
     }
     this.syncClock();
+    // (the step before the last one is what is shown at the start of the way to the next)
+    this.machines?.look(this.clock - STEP * (2 - Math.min(1, this.acc / STEP)));
     if (me) this.own.at(me, this.match.time, Math.min(1, this.acc / STEP));
     if (this.outbox.length) {
       this.room.send('in', this.outbox);
@@ -445,6 +465,20 @@ export class NetSession implements Session {
       this.pingTimer = 1;
       this.room.send('ping', performance.now());
     }
+  }
+
+  /**
+   * What moves is where it will be when the server gets this very input: only so does one stand on a train over there
+   * as one does here. So much later than the clock of the match (s), measured on every answer.
+   */
+  private lead = 0;
+  private led = false;
+  private get clock(): number {
+    return this.match.time + this.lead;
+  }
+  private placeOf(me: PlayerState): { on: number; x: number; y: number; z: number } {
+    const on = me.move.mantle ? me.move.mantle.on ?? -1 : me.move.on;
+    return { on, ...(this.machines?.local(on, me.move.pos) ?? { x: me.move.pos.x, y: me.move.pos.y, z: me.move.pos.z }) };
   }
 
   ahead(dt: number, input: PlayerInput): Ahead | null {
@@ -553,6 +587,7 @@ export class NetSession implements Session {
     }
     if (s.tags) this.tagsNet = s.tags.map((t) => ({ id: t.id, pos: { x: t.x, y: t.y, z: t.z }, team: t.team, victim: '', expires: Infinity }));
     if (s.pts) this.pointsNet = this.match.points = s.pts;
+    if (s.mc) this.machines?.read(s.mc);
     if (s.fl && this.match.flags) {
       this.match.flags.state = s.fl.f;
       this.match.flags.shown = s.fl.shown;
@@ -617,10 +652,10 @@ export class NetSession implements Session {
     }
     // own player: authority on life, health and (when we drift) position
     const np = s.players.find((p) => p.id === this.localId);
-    if (np && me) this.reconcile(me, np);
+    if (np && me) this.reconcile(me, np, s.t);
   }
 
-  private reconcile(me: PlayerState, np: NetPlayer): void {
+  private reconcile(me: PlayerState, np: NetPlayer, sent: number): void {
     me.hp = np.hp;
     // own counts are predicted: older snapshots must not bring a thrown grenade back for a moment
     if (np.gc && this.match.time - me.gear.changedAt > 0.4 + this.rtt / 1000) unpackGear(me, np.gc);
@@ -630,7 +665,7 @@ export class NetSession implements Session {
       if (me.since < 0) me.since = this.match.time;
       // (re)spawn: take the server state wholesale
       me.alive = true;
-      me.move = createMoveState({ x: np.x, y: np.y, z: np.z });
+      me.move = createMoveState(this.machines?.world3((np.on ?? 0) - 1, np) ?? { x: np.x, y: np.y, z: np.z });
       me.move.onGround = true;
       me.yaw = np.yaw;
       me.pitch = 0;
@@ -657,13 +692,31 @@ export class NetSession implements Session {
     while (this.pending.length && this.pending[0]!.seq <= np.ack) at = this.pending.shift();
     if (!at) return;
     this.count(me, np, at.arms);
-    const err = Math.hypot(at.x - np.x, at.y - np.y, at.z - np.z);
+    const mc = this.machines, on = (np.on ?? 0) - 1;
+    if (mc) {
+      // (the step before the one the snapshot tells of was the last that input met)
+      // What the lead should have been then, not how much was missing: answers to inputs from before it was put right
+      // would add the same again and again until it runs away.
+      const late = sent - STEP - at.clock + at.lead - this.lead;
+      this.lead += this.led && Math.abs(late) < 0.25 ? late * 0.06 : late;
+      this.led = true;
+      if (on !== at.on) mc.place(at.clock);
+    }
+    const then = mc && on !== at.on ? mc.world3(at.on, at) : at, there = mc && on !== at.on ? mc.world3(on, np) : np;
+    const err = Math.hypot(then.x - there.x, then.y - there.y, then.z - there.z);
     const mantling = !!me.move.mantle || np.mt > 0 || !!me.move.zip || !!np.lz;
-    if (err < 0.06 || (mantling && err < 1.5)) return;
+    if (err < 0.06 || (mantling && err < 1.5)) {
+      if (mc && on !== at.on) mc.place(this.clock);
+      return;
+    }
     // rewind to the server state and replay everything it has not seen yet
-    me.move.pos.x = np.x;
-    me.move.pos.y = np.y;
-    me.move.pos.z = np.z;
+    this.corrected = Math.max(this.corrected, err);
+    if (mc) {
+      mc.place(at.clock);
+      Object.assign(me.move.pos, mc.world3(on, np));
+      me.move.on = on;
+      holdOn(me.move, this.match.world);
+    } else Object.assign(me.move.pos, { x: np.x, y: np.y, z: np.z });
     me.move.vel.x = np.vx;
     me.move.vel.y = np.vy;
     me.move.vel.z = np.vz;
@@ -675,10 +728,9 @@ export class NetSession implements Session {
     // (the eyes went through these steps before: they stay where they are)
     const { eye, eyeV } = me.move;
     for (const p of this.pending) {
+      mc?.place(p.clock);
       stepMovement(me.move, { ...p.inp, sprint: p.sprint }, STEP, this.match.world, p.mult);
-      p.x = me.move.pos.x;
-      p.y = me.move.pos.y;
-      p.z = me.move.pos.z;
+      Object.assign(p, this.placeOf(me));
     }
     Object.assign(me.move, { eye, eyeV });
   }
@@ -741,11 +793,12 @@ export class NetSession implements Session {
       const p = this.match.players.get(nb.id);
       if (!p) continue;
       const na = amap.get(nb.id) ?? nb;
-      const jump = na.al !== nb.al || Math.abs(na.x - nb.x) + Math.abs(na.z - nb.z) > 5;
+      const mc = this.machines, pa = mc?.world3((na.on ?? 0) - 1, na, true) ?? na, pb = mc?.world3((nb.on ?? 0) - 1, nb, true) ?? nb;
+      const jump = na.al !== nb.al || Math.abs(pa.x - pb.x) + Math.abs(pa.z - pb.z) > 5;
       const t = jump ? 1 : k;
-      p.move.pos.x = na.x + (nb.x - na.x) * t;
-      p.move.pos.y = na.y + (nb.y - na.y) * t;
-      p.move.pos.z = na.z + (nb.z - na.z) * t;
+      p.move.pos.x = pa.x + (pb.x - pa.x) * t;
+      p.move.pos.y = pa.y + (pb.y - pa.y) * t;
+      p.move.pos.z = pa.z + (pb.z - pa.z) * t;
       p.move.vel.x = nb.vx;
       p.move.vel.y = nb.vy;
       p.move.vel.z = nb.vz;
@@ -758,7 +811,10 @@ export class NetSession implements Session {
       p.move.sprinting = src.sp === 1;
       // what goes on is told whole, so it runs on by the clock between two snapshots, and is right after one that got lost
       const late = rt - (src === na ? a.t : b.t);
-      p.move.mantle = src.mo ? unpackMantle(src.mo, late, p.move.mantle) : null;
+      const from = src.on ? mc?.movers[src.on - 1]?.show : undefined;
+      p.move.mantle = src.mo ? unpackMantle(src.mo, late, from ? null : p.move.mantle) : null;
+      if (p.move.mantle && from) for (const [k, d] of [['fromX', 'x'], ['fromY', 'y'], ['fromZ', 'z'], ['toX', 'x'], ['toY', 'y'], ['toZ', 'z'], ['topY', 'y']] as const) p.move.mantle[k] += from[d];
+      p.move.on = (src.on ?? 0) - 1;
       p.move.ladder = src.lz === 1;
       p.move.zip = src.zo ? unpackZip(src.zo, p.move.zip) : null;
       p.move.eye = p.move.mantle ? mantleAt(p.move.mantle, p.move.mantle.t / p.move.mantle.dur).eye : eyeHeight(src.st);

@@ -1,0 +1,218 @@
+import type { ControlDef, GameEvent, Machines, PlayerState, ShuttleDef, TrainDef, Vec3 } from '@frontline/game-core';
+import { audio } from '../audio/audio';
+import type { Voice } from '../audio/worldSounds';
+import { REACH, type Grasp, type HandOn, type Place } from '../engine/limbs';
+import type { Hud } from '../ui/hud';
+import type { MinimapBlip } from '../ui/hud/minimap';
+import type { Session } from './session';
+
+/** Gaps in the rails lie so far apart, and the axles of a wagon so far from its ends and from each other (m). */
+const RAIL = 12, BOGIE = 2.3, AXLE = 0.9;
+/** A joint is heard from so near (m). */
+const NEAR = 42;
+/** Strokes of the bell and beeps of the crane (s). */
+const STROKE = 0.8, BEEP = 1.15;
+/** After so long in the yard the slack runs through the train: from wagon to wagon within `SLACK` (s). */
+const JOLTS = [1.5, 13.5], SLACK = 0.26;
+const FREE: HandOn = { at: null, from: null, k: 1, on: 0 };
+
+/** A loop at a place that moves, louder and softer. */
+class Drone {
+  private v: Voice | null = null;
+  private asked = 0;
+  constructor(private readonly key: string, private readonly ref: number) {}
+
+  set(vol: number, at: Vec3 | null, dt: number, rate = 1): void {
+    const ctx = audio.ctx;
+    if (!ctx || !at || vol < 0.004) return this.stop(0.5);
+    if (!this.v) {
+      const b = audio.has(this.key) ? audio.loop(this.key) : null;
+      if (!b) return;
+      this.v = audio.emit(b, at, { loop: true, vol: 0, ref: this.ref, rate });
+      if (!this.v) return;
+    }
+    this.v.move(at);
+    this.v.gain.gain.setTargetAtTime(vol, ctx.currentTime, 0.12);
+    if ((this.asked += dt) > 0.3) (this.asked = 0), this.v.again();
+  }
+  stop(fade = 0.3): void {
+    this.v?.stop(fade);
+    this.v = null;
+  }
+}
+
+/**
+ * What drives on a map, as the player meets it: levers and desks and what the hand does there, what is said and
+ * drawn on the map, and everything one hears of it. All of it follows from where the parts are and from the clock,
+ * so it is the same for everybody and nothing of it goes over the line.
+ */
+export class Works {
+  private train: TrainDef | null = null;
+  private ti: number = -1;
+  private crane: ShuttleDef | null = null;
+  private ci: number = -1;
+  private readonly roll = new Drone('loop_roll', 7);
+  private readonly motor = new Drone('loop_motor', 9);
+  private readonly sing = new Drone('loop_sing', 5);
+  private readonly hoist = new Drone('loop_hoist', 6);
+  /** Behind which joint each axle was, and which stroke, beep and jolt came last. */
+  private readonly axles: number[] = [];
+  private stroke = -1;
+  private beep = -1;
+  private jolt = Infinity;
+  private moved = false;
+  private told = -1;
+  private warned = false;
+  private held = false;
+
+  constructor(private readonly s: Session, private readonly m: Machines, private readonly hud: Hud) {
+    m.defs.forEach((d, i) => {
+      if (d.kind === 'train') (this.train = d), (this.ti = i);
+      else if (d.what === 'crane') (this.crane = d), (this.ci = i);
+    });
+    audio.needWorks();
+  }
+
+  // ---------------------------------------------------------------- what is said
+  event(ev: GameEvent): void {
+    if (ev.t !== 'machine') return;
+    const i = this.m.defs.findIndex((d) => d.id === ev.id), d = this.m.defs[i];
+    if (!d) return;
+    const who = this.s.players.get(ev.by), at = this.nearest(d.controls, who?.move.pos);
+    if (at) audio.play3d(d.kind === 'train' ? 'lever' : 'switch', at, { vol: 0.8, ref: 3, maxDist: 45 });
+    if (ev.by !== this.s.localId) return;
+    if (d.kind === 'train') this.hud.callout('Points set', `The next train takes the ${d.tracks[ev.to]!.name}`);
+    else this.hud.callout(`${d.name} under way`, d.stops[ev.to]!.name);
+  }
+  private nearest(list: readonly ControlDef[], p?: Vec3): Vec3 | null {
+    if (!p) return list[0]?.at ?? null;
+    return list.reduce<Vec3 | null>((a, c) => (a && Math.hypot(a.x - p.x, a.z - p.z) <= Math.hypot(c.at.x - p.x, c.at.z - p.z) ? a : c.at), null);
+  }
+
+  // ---------------------------------------------------------------- what a hand can do
+  context(me: PlayerState): { label: string; text: string; icon: string; act: boolean; input: 'take' | null; held: boolean } | null {
+    const at = this.m.near(me);
+    if (!at) return null;
+    const d = this.m.defs[at.i]!, s = this.m.state[at.i]!, free = this.m.free(at.i), icon = d.kind === 'train' ? 'c-lever' : d.what === 'crane' ? 'c-crane' : 'c-lever';
+    if (!free) return { label: '', text: d.kind === 'train' ? 'The points are locked: a train is coming' : `${d.name} is moving`, icon, act: false, input: null, held: false };
+    const n = (s.b + 1) % (d.kind === 'train' ? d.tracks.length : d.stops.length);
+    return d.kind === 'train' ? { label: 'Points', text: `Hold to send the next train over the ${d.tracks[n]!.name}`, icon, act: true, input: 'take', held: true }
+      : { label: d.name, text: d.what === 'crane' ? `Hold to set the container down in the ${d.stops[n]!.name}` : `Hold to move it: ${d.stops[n]!.name}`, icon, act: true, input: 'take', held: true };
+  }
+
+  /** The bar while the hand is on it. */
+  get work(): { icon: string; text: string; k: number; left: number } | null {
+    const w = this.m.doing(this.s.localId, this.s.time);
+    if (!w) return (this.held = false), null;
+    const d = this.m.defs[w.i]!, train = d.kind === 'train';
+    if (!this.held) audio.play2d('clack', 0.4);
+    this.held = true;
+    return { icon: train ? 'c-lever' : 'c-crane', text: train ? 'Setting the points' : 'Starting the crane', k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
+  }
+
+  private on = 0;
+  private place: Place | null = null;
+  /** The left hand on the lever, the right one keeps the weapon. */
+  grasp(me: PlayerState, eye: Vec3, dt: number): Grasp | null {
+    const w = me.alive ? this.m.doing(this.s.localId, this.s.time) : null, at = w ? this.m.defs[w.i]!.controls[w.c]!.at : null;
+    if (at) {
+      const dx = at.x - eye.x, dz = at.z - eye.z, far = Math.hypot(dx, dz) || 1, dy = at.y - eye.y, all = Math.hypot(far, dy), k = Math.min(1, (REACH - 0.06) / all);
+      // (it goes over with the hand on it)
+      const pull = this.train && w!.i === this.ti ? (w!.k - 0.5) * 0.16 : 0;
+      this.place = { p: { x: eye.x + dx * k - (dx / far) * pull, y: eye.y + dy * k, z: eye.z + dz * k - (dz / far) * pull }, up: { x: 0, y: 1, z: 0 }, to: { x: dx / far, y: 0, z: dz / far }, as: 'rung' };
+    }
+    this.on = Math.min(1, Math.max(0, this.on + (w ? dt / 0.22 : -dt / 0.18)));
+    if (!this.on || !this.place) return null;
+    const k = this.on * this.on * (3 - 2 * this.on);
+    return { R: FREE, L: { at: this.place, from: null, k: 1, on: k }, hang: 0, lower: k };
+  }
+
+  // ---------------------------------------------------------------- where it is
+  blips(): MinimapBlip[] {
+    const out: MinimapBlip[] = [];
+    for (const v of this.m.movers) {
+      if (!v.shown) continue;
+      const w = v.hi.x - v.lo.x, d = v.hi.z - v.lo.z;
+      out.push({ x: v.show.x + (v.lo.x + v.hi.x) / 2 - v.at.x, z: v.show.z + (v.lo.z + v.hi.z) / 2 - v.at.z, kind: 'block', w, d, color: this.m.of[this.ti]?.includes(v) ? '#a3aab0' : '#c98a3c' });
+    }
+    return out;
+  }
+
+  update(dt: number, me: PlayerState | null, ear: Vec3): void {
+    if (this.train) this.trainOn(this.train, dt, me, ear);
+    if (this.crane) this.craneOn(this.crane, dt);
+  }
+
+  private trainOn(d: TrainDef, dt: number, me: PlayerState | null, ear: Vec3): void {
+    const cars = this.m.of[this.ti]!, now = this.s.time, c = this.m.coming(this.ti), seen = cars.filter((v) => v.shown);
+    // the bell and the signals tell of it, then the rail begins to sing
+    if (c && c.left > 0) {
+      const n = Math.ceil(c.left / STROKE), post = d.controls[0]?.at;
+      if (n !== this.stroke && post) audio.play3d('bell', { x: post.x, y: post.y + 3.2, z: post.z + 3 }, { vol: 0.8, ref: 9, maxDist: 160, weight: 2 });
+      this.stroke = n;
+      if (Math.round(now + c.left) !== this.told) {
+        this.told = Math.round(now + c.left);
+        this.hud.callout('Train coming', d.tracks[c.track]!.name, 'var(--h-warn)');
+      }
+    }
+    const tr = d.tracks[c?.track ?? 0]!, along: Vec3 = { x: Math.max(-d.yard, Math.min(d.yard, ear.x)), y: tr.y + 0.2, z: tr.z };
+    this.sing.set(c && c.left > 0 ? 0.5 * (1 - c.left / d.warn) ** 1.5 : 0, along, dt);
+    // somebody on that track is told so, once for each train
+    if (me?.alive && c && c.left < 5 && this.m.danger(me.move.pos, 4)) {
+      if (!this.warned) this.hud.callout('Get off the track', '', 'var(--h-enemy)');
+      this.warned = true;
+    } else if (!c) this.warned = false;
+    if (!seen.length) {
+      this.roll.stop(1);
+      this.motor.stop(1);
+      this.axles.length = 0;
+      return;
+    }
+    const first = cars[0]!;
+    this.motor.set(first.shown ? 0.85 : 0, { x: first.show.x, y: first.show.y + 2, z: first.show.z }, dt);
+    // the wheels nearest to the ear
+    let near: Vec3 | null = null, far = Infinity;
+    for (const v of seen) {
+      const x = Math.max(v.show.x - 6, Math.min(v.show.x + 6, ear.x)), dist = Math.hypot(x - ear.x, v.show.z - ear.z);
+      if (dist < far) (far = dist), (near = { x, y: v.show.y + 0.5, z: v.show.z });
+    }
+    this.roll.set(0.9, near, dt);
+    // every axle over every gap in the rail
+    cars.forEach((v, i) => {
+      const half = d.cars[i]!.len / 2 - BOGIE;
+      [half + AXLE, half - AXLE, -half + AXLE, -half - AXLE].forEach((o, k) => {
+        const x = v.show.x + o, n = Math.floor(x / RAIL), key = i * 4 + k, was = this.axles[key];
+        this.axles[key] = n;
+        if (!v.shown || was === undefined || Math.abs(n - was) !== 1) return;
+        const at = { x: Math.max(n, was) * RAIL, y: v.show.y + 0.2, z: v.show.z };
+        if (Math.hypot(at.x - ear.x, at.z - ear.z) < NEAR) audio.play3d('joint', at, { vol: i ? 0.55 : 0.75, ref: 4, maxDist: NEAR + 10, rate: i ? 1 : 0.86 });
+      });
+    });
+    // the slack runs through it
+    if (c && c.left < 0) {
+      for (const t of JOLTS)
+        for (let i = 1; i < cars.length; i++) {
+          const when = t + i * SLACK;
+          if (this.jolt < when && -c.left >= when && cars[i]!.shown) audio.play3d('couple', { x: (cars[i]!.show.x + cars[i - 1]!.show.x) / 2, y: cars[i]!.show.y + 1, z: cars[i]!.show.z }, { vol: 0.75 - i * 0.05, ref: 8, maxDist: 120 });
+        }
+      this.jolt = -c.left;
+    } else this.jolt = c ? 0 : Infinity;
+  }
+
+  private craneOn(d: ShuttleDef, dt: number): void {
+    const s = this.m.state[this.ci]!, v = this.m.of[this.ci]![0]!, going = s.a !== s.b && s.h < 0, top: Vec3 = { x: v.show.x, y: (d.ropes?.top ?? v.show.y) + 0.5, z: v.show.z };
+    if (going !== this.moved) {
+      const at = going ? top : { x: v.show.x, y: v.show.y + 0.3, z: v.show.z };
+      if (this.s.time > 1) audio.play3d(going ? 'start' : s.h < 0 ? 'down' : 'switch', at, { vol: 0.9, ref: 7, maxDist: 110 });
+      this.moved = going;
+    }
+    this.hoist.set(going ? 0.7 : 0, top, dt);
+    const n = going ? Math.floor((this.s.time - s.t) / BEEP) : -1;
+    if (going && n !== this.beep) audio.play3d('warn', top, { vol: 0.5, ref: 7, maxDist: 90 });
+    this.beep = n;
+  }
+
+  dispose(): void {
+    for (const x of [this.roll, this.motor, this.sing, this.hoist]) x.stop(0.2);
+  }
+}

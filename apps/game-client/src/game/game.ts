@@ -1,5 +1,6 @@
 import { DIP, Siege } from './siege';
 import { goalsOf, type Goals } from './goals';
+import { Works } from './works';
 import { Color3, Matrix, Vector3, Viewport } from '../engine/babylon';
 import {
   canTake,
@@ -78,7 +79,7 @@ const CHAINS: Record<string, number> = { double: 2, triple: 3, fury: 4, frenzy: 
 
 /** A context action: what the prompt says and which simulation input carries it out. */
 const CARRIES: Record<string, number> = { wheels: 34, skid: 24, rung: 20, edge: 18, heave: 14, down: 16, drag: 12, stow: 10, draw: 10, kit: 10, cloth: 6 };
-type ContextAction = InteractInfo & { input: 'jump' | 'crouch' | 'take' | null };
+type ContextAction = InteractInfo & { input: 'jump' | 'crouch' | 'take' | null; held?: boolean };
 
 /** How heavy a bullet is, for the hole it makes (1 = assault rifle). */
 const CALIBRE: Record<string, number> = { PISTOL: 0.8, SMG: 0.82, SHOTGUN: 0.62, AR: 1, LMG: 1.08, DMR: 1.2, SNIPER: 1.5 };
@@ -157,6 +158,7 @@ export class Game {
   private killerId: string | null = null;
   private siege: Siege | null = null;
   private goals: Goals | null = null;
+  private works: Works | null = null;
   /** Out of the round: whom one looks at, and the smoothed way they look. */
   private watched: PlayerState | null = null;
   private shown = '';
@@ -249,6 +251,7 @@ export class Game {
     if (session.mode.id === 'dom') stage.objectives.setupBeacons(session.map.capture);
     this.siege = session.rounds ? new Siege(session, stage, this.hud) : null;
     this.goals = goalsOf(session, stage, this.hud);
+    this.works = session.machines ? new Works(session, session.machines, this.hud) : null;
     const v = stage.atmosphere.variant;
     audio.beds.rate = stage.renderer.quality.family === 'mobile' ? 24000 : 0;
     audio.startAmbience(session.map.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' });
@@ -424,8 +427,8 @@ export class Game {
     this.input.setTouchState({ ads: aim.ads, crouch: stance.crouch, prone: stance.prone, sprint: sprintNow });
     // context action (zipline, ladder, pouch): the interact control does what the prompt says
     const ctx = me?.alive ? this.contextAction(me) : null;
-    // the charge wants the control held; pouches and ladders a push
-    const act = (this.siege && ctx?.icon.startsWith('c-') ? btn.interactHeld : btn.interact) && !this.paused ? (ctx?.input ?? null) : null;
+    // the charge, a lever want the control held; pouches and ladders a push
+    const act = (ctx?.held ? btn.interactHeld : btn.interact) && !this.paused ? (ctx?.input ?? null) : null;
     this.nextPlease = btn.fire && !this.fireWas;
     this.fireWas = btn.fire;
     // on a gamepad the reload button interacts while something is offered
@@ -475,6 +478,7 @@ export class Game {
     this.updateCamera(dt);
     const cam = this.stage.renderer.camera;
     if (me?.alive && !offlinePause && !this.ended) this.signs.own(dt, me, this.stage.viewmodel.motion.breaths, this.mouthOf(me), this.viewDir());
+    this.stage.mapRenderer.movers?.update(dt, s.machines);
     this.stage.mapRenderer.update(dt, this.stage.atmosphere.lightningFlash, cam.position);
     this.stage.staticWorld?.update(cam.position);
     const zone = zoneAt(s.map, { x: cam.position.x, y: cam.position.y, z: cam.position.z });
@@ -501,6 +505,7 @@ export class Game {
     }
     this.siege?.view(dt, this.rigs, (t) => this.teamColor(t));
     this.goals?.view(dt, this.rigs, (t) => this.teamColor(t));
+    this.works?.update(dt, this.me ?? null, cam.position);
     const fwd = cam.getDirection(Vector3.Forward());
     audio.setListener(cam.position, fwd, zone?.reverb ?? 'outdoor', !!zone?.indoor);
     audio.stand({ covered: !!zone?.indoor || this.stage.mapRenderer.openAt(cam.position) === false, indoor: !!zone?.indoor, height: cam.position.y, shore: this.shoreAt(cam.position, dt) });
@@ -627,7 +632,7 @@ export class Game {
    */
   private contextAction(me: PlayerState): ContextAction | null {
     const m = me.move, siege = this.siege?.context(me);
-    if (siege) return siege;
+    if (siege) return { ...siege, held: true };
     if (m.zip) return { label: 'Drop', text: 'Drop from the zipline', icon: 'arrow-down', act: true, input: 'crouch' };
     if (m.ladder) return { label: 'Let go', text: 'Let go of the ladder', icon: 'arrow-down', act: true, input: 'jump' };
     if (m.mantle) return null;
@@ -648,6 +653,8 @@ export class Game {
         ? { label: 'Take', text: `Take ${name.toLowerCase()}`, icon: itemIcon(d.item), act: true, input: 'take' }
         : { label: '', text: `${name}: you cannot carry more`, icon: itemIcon(d.item), act: false, input: null };
     }
+    const lever = this.works?.context(me);
+    if (lever) return lever;
     if (w.volumeAt('ladder', p.x, p.y, p.z, 0.6, 0.2)) return { label: '', text: 'Walk into the ladder to climb', icon: 'arrow-up', act: false, input: null };
     return null;
   }
@@ -789,10 +796,13 @@ export class Game {
         if (rig && this.stage.renderer.quality.ragdolls && this.stage.staticWorld?.ready(v.move.pos.x, v.move.pos.z)) {
           const from = k ? new Vector3(k.move.pos.x, k.move.pos.y + 1.4, k.move.pos.z) : new Vector3(v.move.pos.x, v.move.pos.y + 3, v.move.pos.z);
           const to = new Vector3(v.move.pos.x, v.move.pos.y + 1.2, v.move.pos.z);
-          const dir = to.subtract(from).normalize();
+          const rolling = ev.w === 'train' ? this.rolling(v.move.pos) : null;
+          const dir = rolling ?? to.subtract(from).normalize();
           const power = (WEAPONS[ev.w]?.class === 'SHOTGUN' || WEAPONS[ev.w]?.class === 'SNIPER' ? 90 : 45) * (ev.hs ? 0.8 : 1);
           const joint: JointName = ev.hs ? 'j_head' : 'j_chest';
-          const vel = new Vector3(v.move.vel.x, Math.max(0, v.move.vel.y), v.move.vel.z);
+          const vel = new Vector3(v.move.vel.x, Math.max(0, v.move.vel.y), v.move.vel.z), wagon = s.world.movers[v.move.on];
+          // (who stood on a wagon was as fast as the wagon)
+          if (wagon?.on) vel.addInPlaceFromFloats((wagon.d.x * 60) / 0.7, 0, (wagon.d.z * 60) / 0.7);
           try {
             rig.startRagdoll(dir.scale(power).add(new Vector3(0, 12, 0)), joint, vel);
           } catch (e) {
@@ -970,6 +980,9 @@ export class Game {
         audio.play2d(mine ? 'ui_confirm' : 'denied', 0.6, 1, 'ui');
         break;
       }
+      case 'machine':
+        this.works?.event(ev);
+        break;
       case 'round':
       case 'case':
         this.siege?.event(ev);
@@ -1274,7 +1287,7 @@ export class Game {
       this.nodV.up = dt > 1e-3 && !turned ? (up - this.nodAt.up) / dt : 0;
       Object.assign(this.nodAt, { right, up });
       this.nodTpp = !fpp;
-      const held = this.grasps.at(me, own.time, s.time, eye, dt), grasp = fpp ? this.siege?.grasp ?? held : null;
+      const held = this.grasps.at(me, own.time, s.time, eye, dt), grasp = fpp ? this.siege?.grasp ?? this.works?.grasp(me, eye, dt) ?? held : null;
       this.bodySounds.update(dt, me, grasp, mo.stepped);
       vm.update(
         {
@@ -1340,6 +1353,12 @@ export class Game {
       let want = body.add(back.scale(2.2 * k)).add(new Vector3(0, 0.6 + 1.6 * k, 0));
       const hit = s.world.raycast(body, norm(want, body), dist(want, body), 1 | 2);
       if (hit) want = new Vector3(hit.point.x, hit.point.y, hit.point.z).subtract(norm3(want, body).scale(0.3));
+      // whoever was run over lies under the wagons: one looks on from beside the track
+      const beside = this.deathInfo?.weapon === 'train' ? this.beside(body) : null;
+      if (beside) {
+        want = beside;
+        if (this.besideAt !== me.deathTime) (this.besideAt = me.deathTime), cam.position.copyFrom(beside);
+      }
       cam.position = Vector3.Lerp(cam.position, want, soft(4));
       const dir = focus.subtract(cam.position);
       const ty = Math.atan2(dir.x, dir.z);
@@ -1355,6 +1374,32 @@ export class Game {
     const pp = this.stage.renderer.pipeline;
     if (pp && pp.chromaticAberration.aberrationAmount > 0) pp.chromaticAberration.aberrationAmount = Math.max(0, pp.chromaticAberration.aberrationAmount - dt * 120);
   }
+
+  private besideAt = -1;
+
+  /** Which way whatever drives over this place is going. */
+  private rolling(p: Vec3): Vector3 | null {
+    for (const m of this.session.world.movers) {
+      const v = Math.hypot(m.d.x, m.d.z);
+      if (m.runs && m.on && v > 1e-4 && p.x > m.lo.x - 2 && p.x < m.hi.x + 2 && p.z > m.lo.z - 2 && p.z < m.hi.z + 2) return new Vector3(m.d.x / v, 0, m.d.z / v);
+    }
+    return null;
+  }
+
+  /** A free place next to the track from which one sees this one (trains between them do not count). */
+  private beside(body: Vector3): Vector3 | null {
+    const w = this.session.world, along = this.rolling(body) ?? this.along;
+    this.along = along;
+    if (!along) return null;
+    for (const far of [5.5, 4.5, 3.6, 2.8]) for (const side of [1, -1]) {
+      const p = new Vector3(body.x - along.z * far * side - along.x * 1.5, body.y + 1.3, body.z + along.x * far * side - along.z * 1.5);
+      if (w.query(p.x - 0.3, p.y - 0.3, p.z - 0.3, p.x + 0.3, p.y + 0.3, p.z + 0.3, []).length) continue;
+      const hit = w.raycast(p, norm(body, p), dist(body, p), 1 | 2);
+      if (!hit || hit.box.mover !== undefined) return p;
+    }
+    return null;
+  }
+  private along: Vector3 | null = null;
 
   // ------------------------------------------------------------------ audio steps
   private footsteps(): void {
@@ -1557,6 +1602,7 @@ export class Game {
       const sp = project(new Vector3(def.pos.x, def.pos.y + 2.6, def.pos.z));
       if (sp) tags.push({ key: 'cp' + def.id, x: sp.x, y: sp.y, text: def.id, sub: `${Math.round(Vector3.Distance(cam.position, new Vector3(def.pos.x, def.pos.y, def.pos.z)))} m`, cls: `obj${own}` });
     }
+    if (this.works) blips.push(...this.works.blips());
     const siege = (this.siege ?? this.goals)?.marks(project, cam.position, col);
     if (siege) tags.push(...siege.tags), blips.push(...siege.blips), marks.push(...siege.marks);
     for (const t of s.tags) {
@@ -1623,7 +1669,7 @@ export class Game {
       timeLeft: clock ? clock.left : s.timeLimit > 0 ? s.timeLimit - s.time : -1,
       line: clock?.line ?? this.goals?.line,
       late: clock?.late,
-      work: this.siege?.work ?? null,
+      work: this.siege?.work ?? this.works?.work ?? null,
       watching: this.watched?.name ?? null,
       objective: this.siege ? this.siege.objective : this.goals ? this.goals.objective : s.mode.id === 'dom' ? 'Capture and hold the beacons' : s.mode.id === 'kc' ? 'Collect enemy tags · deny yours' : s.mode.id === 'training' ? 'Training · no limits' : '',
       zoneName,
@@ -1681,6 +1727,7 @@ export class Game {
     this.death.dispose();
     this.siege?.dispose();
     this.goals?.dispose();
+    this.works?.dispose();
     this.stage.objectives.clear();
     this.input.enabled = false;
     this.input.showMapButton(false);

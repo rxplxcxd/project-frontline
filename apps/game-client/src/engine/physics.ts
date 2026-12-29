@@ -15,7 +15,7 @@ import {
 } from './babylon';
 import HavokPhysics from '@babylonjs/havok';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
-import { isTerrain, type Aabb, type Box, type CollisionWorld, type MapDef } from '@frontline/game-core';
+import { isTerrain, type Aabb, type Box, type CollisionWorld, type MapDef, type Mover } from '@frontline/game-core';
 
 /**
  * Havok is used for cosmetic physics only (ragdolls). What breaks and flies about is worked out by
@@ -65,6 +65,7 @@ interface Cell {
 export class StaticWorld {
   private readonly live = new Map<string, Cell>();
   private job: Cell | null = null;
+  private readonly parts = new Map<Mover, MovingBody>();
   private readonly reach: number;
 
   constructor(private scene: Scene, private map: MapDef, private world: CollisionWorld) {
@@ -75,6 +76,7 @@ export class StaticWorld {
   setWorld(w: CollisionWorld): void {
     if (w === this.world) return;
     this.world = w;
+    this.clearParts();
     for (const c of this.live.values()) c.stale = 1;
     if (this.job) this.job.stale = 1;
   }
@@ -91,6 +93,11 @@ export class StaticWorld {
   }
 
   update(cam: Vector3): void {
+    for (const m of this.world.movers) {
+      let b = this.parts.get(m);
+      if (!b && m.shown) this.parts.set(m, (b = new MovingBody(this.scene, m)));
+      b?.update();
+    }
     if (this.job) {
       const c = this.job, k = `${c.x},${c.z}`;
       this.fill(c, PER_FRAME);
@@ -118,7 +125,7 @@ export class StaticWorld {
       }
     if (!best) return;
     const { x, z } = best;
-    this.job = { body: null, shapes: [], container: null, todo: this.world.query(x * CELL, -500, z * CELL, (x + 1) * CELL, 2000, (z + 1) * CELL, []), x, z, stale: 0 };
+    this.job = { body: null, shapes: [], container: null, todo: this.world.query(x * CELL, -500, z * CELL, (x + 1) * CELL, 2000, (z + 1) * CELL, []).filter((b) => b.mover === undefined), x, z, stale: 0 };
   }
 
   private away(c: Cell, p: Vector3): number {
@@ -177,10 +184,61 @@ export class StaticWorld {
     c.shapes.length = 0;
   }
 
+  private clearParts(): void {
+    for (const b of this.parts.values()) b.dispose();
+    this.parts.clear();
+  }
+
   dispose(): void {
+    this.clearParts();
     for (const c of this.live.values()) this.free(c);
     if (this.job) this.free(this.job);
     this.job = null;
     this.live.clear();
+  }
+}
+
+/** A wagon, a container on its ropes: whoever falls on it lies on it and goes along, whoever falls before it is pushed. */
+class MovingBody {
+  private readonly node: TransformNode;
+  private readonly body: PhysicsBody;
+  private readonly shape: PhysicsShapeContainer;
+  private readonly shapes: PhysicsShapeBox[];
+  private readonly at = new Vector3();
+  private readonly way = new Quaternion();
+  private there = false;
+
+  constructor(scene: Scene, private readonly m: Mover) {
+    this.node = new TransformNode('movingWorld', scene);
+    this.node.rotationQuaternion = new Quaternion();
+    this.shape = new PhysicsShapeContainer(scene);
+    this.shapes = m.home.map((b) => new PhysicsShapeBox(new Vector3((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2), Quaternion.Identity(), new Vector3(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z), scene));
+    for (const s of this.shapes) (s.material = { friction: 0.9, restitution: 0.05 }), this.shape.addChild(s);
+    this.body = new PhysicsBody(this.node, PhysicsMotionType.ANIMATED, false, scene);
+    this.body.shape = this.shape;
+  }
+
+  update(): void {
+    const m = this.m, p = m.show, far = Math.hypot(p.x - this.at.x, p.y - this.at.y, p.z - this.at.z);
+    if (!m.shown && !this.there) return;
+    this.at.set(p.x, m.shown ? p.y : -400, p.z);
+    Quaternion.RotationYawPitchRollToRef(m.turn < 0 ? Math.PI : 0, 0, 0, this.way);
+    // it goes there and takes along what lies on it, but it does not sweep through the map to where it begins
+    if (m.shown && this.there && far < 1.5) this.body.setTargetTransform(this.at, this.way);
+    else {
+      this.body.disablePreStep = false;
+      this.node.position.copyFrom(this.at);
+      this.node.rotationQuaternion!.copyFrom(this.way);
+      this.body.setLinearVelocity(Vector3.Zero());
+      this.node.getScene().onAfterPhysicsObservable.addOnce(() => (this.body.disablePreStep = true));
+    }
+    this.there = m.shown;
+  }
+
+  dispose(): void {
+    this.body.dispose();
+    this.shape.dispose();
+    for (const s of this.shapes) s.dispose();
+    this.node.dispose();
   }
 }

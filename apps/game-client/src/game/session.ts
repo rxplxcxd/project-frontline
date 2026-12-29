@@ -10,7 +10,7 @@ import {
   MODES,
   selectScenario,
   type CapturePointState,
-  type Flags, type Hill, type Rounds,
+  type Flags, type Hill, type Machines, type Rounds,
   type Drop,
   type KitId,
   type Smoke,
@@ -123,6 +123,7 @@ export interface Session {
   readonly rounds: Rounds | null;
   /** King of the Hill and Capture the Flag; null in every other mode. */
   readonly hill: Hill | null;
+  readonly machines: Machines | null;
   readonly flags: Flags | null;
   /** Pouches on the ground and standing smoke clouds. */
   readonly drops: readonly Drop[];
@@ -254,6 +255,9 @@ export class LocalSession implements Session {
   get hill(): Hill | null {
     return this.match.hill;
   }
+  get machines(): Machines | null {
+    return this.match.machines;
+  }
   get flags(): Flags | null {
     return this.match.flags;
   }
@@ -291,6 +295,7 @@ export class LocalSession implements Session {
       // one-shot buttons only on the first sub-step
       input = { ...input, reload: false };
     }
+    this.match.machines?.look(this.match.time - STEP * (1 - Math.min(1, this.acc / STEP)));
     if (me) this.own.at(me, this.match.time, Math.min(1, this.acc / STEP));
   }
 

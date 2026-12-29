@@ -82,3 +82,4 @@ square removed (as in the package), colour set by the interface theme. Credited 
 | `mode-koth.svg`, `mode-ctf.svg` | the two modes in the menu, made for this project |
 | `c-charge.svg` | Search and Destroy: the charge (menu, site, bar, whoever carries it) |
 | `c-cut.svg` | Search and Destroy: taking the charge apart |
+| `c-train.svg`, `c-lever.svg`, `c-crane.svg` | what drives on a map: the train (kill feed, death screen), its points, the crane |

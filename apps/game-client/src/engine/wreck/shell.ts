@@ -147,7 +147,7 @@ export class Shell {
     if (end) (a[ax] = th.max[ax] + 0.004), (b[ax] = th.max[ax] + 0.09);
     else (a[ax] = th.min[ax] - 0.09), (b[ax] = th.min[ax] - 0.004);
     if (ax === 'y' && !end && this.map.terrain && this.map.terrain.heightAt((a.x + b.x) / 2, (a.z + b.z) / 2) > th.min.y - 0.3) return true;
-    return world.query(a.x, a.y, a.z, b.x, b.y, b.z, near).some((o) => this.carries(o));
+    return world.query(a.x, a.y, a.z, b.x, b.y, b.z, near).some((o) => o.mover === undefined && this.carries(o));
   }
 
   /** Part of the building: not furniture, not a heap. */
@@ -230,7 +230,7 @@ export class Shell {
   private touches(q: Aabb, world: CollisionWorld): boolean {
     const e = 0.055, T = this.map.terrain;
     if (T && T.heightAt((q.min.x + q.max.x) / 2, (q.min.z + q.max.z) / 2) > q.min.y - e) return true;
-    return world.query(q.min.x - e, q.min.y - e, q.min.z - e, q.max.x + e, q.max.y + e, q.max.z + e, near).some((o) => this.carries(o));
+    return world.query(q.min.x - e, q.min.y - e, q.min.z - e, q.max.x + e, q.max.y + e, q.max.z + e, near).some((o) => o.mover === undefined && this.carries(o));
   }
 
   /** Whether a bar or trim is still as it was built. */

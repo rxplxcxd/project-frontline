@@ -1,7 +1,7 @@
 import type { MapImage } from '../../engine/islandMap';
 import { h } from '../dom';
 
-export type BlipKind = 'friend' | 'enemy' | 'self' | 'obj' | 'tag' | 'drop' | 'ping' | 'vehicle' | 'nade';
+export type BlipKind = 'friend' | 'enemy' | 'self' | 'obj' | 'tag' | 'drop' | 'ping' | 'vehicle' | 'nade' | 'block';
 
 export interface MinimapBlip {
   x: number;
@@ -10,6 +10,9 @@ export interface MinimapBlip {
   yaw?: number;
   label?: string;
   color?: string;
+  /** Of a block, which stands along the axes of the map: how long it is that way (m). */
+  w?: number;
+  d?: number;
   /** 0..1, for blips that fade out (last known enemy positions). */
   a?: number;
   /** An objective drawn as a flag in place of a letter. */
@@ -93,8 +96,22 @@ export class Minimap {
     ctx.arc(M, M, M * 0.86, up - half, up + half);
     ctx.closePath();
     ctx.fill();
-    for (const pass of [0, 1] as const) {
+    for (const pass of [-1, 0, 1] as const) {
       for (const b of blips) {
+        if ((b.kind === 'block') !== (pass < 0)) continue;
+        if (pass < 0) {
+          const dx = b.x - pos.x, dz = b.z - pos.z, w = b.w! * k, d = b.d! * k;
+          ctx.save();
+          ctx.translate(M + k * (dx * cy - dz * sy), M - k * (dx * sy + dz * cy));
+          ctx.rotate(-view);
+          ctx.fillStyle = b.color ?? '#8b949c';
+          ctx.strokeStyle = 'rgba(6,9,12,.7)';
+          ctx.lineWidth = 1.6;
+          ctx.fillRect(-w / 2, -d / 2, w, d);
+          ctx.strokeRect(-w / 2, -d / 2, w, d);
+          ctx.restore();
+          continue;
+        }
         // teammates, objectives and the player stay on top
         if ((b.kind === 'self' || b.kind === 'friend' || b.kind === 'obj') !== (pass === 1)) continue;
         const dx = b.x - pos.x, dz = b.z - pos.z;

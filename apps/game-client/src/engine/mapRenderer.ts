@@ -18,11 +18,12 @@ import {
   Vector4,
   VertexBuffer,
   VertexData,
+  type AbstractMesh,
   type InstancedMesh,
   type Light,
   type Scene,
 } from './babylon';
-import { BoxFlag, CONTAINER_H, CONTAINER_W, PROP_BODIES, type Aabb, type CollisionWorld, type ContainerPlacement, type Face, type LightDef, type MapBox, type MapDef } from '@frontline/game-core';
+import { BoxFlag, CollisionWorld, CONTAINER_H, CONTAINER_W, PROP_BODIES, type Aabb, type ContainerPlacement, type Face, type LightDef, type MapBox, type MapDef, type PartDef, type PropPlacement } from '@frontline/game-core';
 import { HIDDEN_Y, linColor, tintCopies, type BakedPart, type Templates } from './assets';
 import { LibraryRenderer, type PieceSurface } from './libraryRenderer';
 import { Char } from './wreck/char';
@@ -38,6 +39,7 @@ import { BARE, Chunk, SKIN, SLIM, layoutFor, pushFace, uploadChunk, type FaceSki
 import { Pages, zeros } from './world/pages';
 import { Pace } from '../core/pace';
 import { FACES, LIGHT_MAPS, SolidGrid, bareSpan, containerKind, faceBits, faceHidden, faceSize, freeEdges, lightLayout, type FaceSlot, type LightLayout } from './world/layout';
+import { MoverView } from './world/movers';
 import { SIDE_OF, TINTED } from './world/materialTable';
 import { skinContainer, skinProp } from './world/containerSkin';
 import { RoomLampRenderer, lampMaterials, lampModel } from './world/lampModels';
@@ -62,6 +64,9 @@ const CONTAINER_COLORS: Record<string, string> = {
 
 /** Fictional shipping lines only – no real-world brands. */
 export const BRANDS = ['HALCYON', 'ORELIA LINE', 'TIDEWRIGHT', 'NORVANE', 'SALTGATE', 'KORVIN BULK', 'ALDERSEA', 'MERIDIAN FREIGHT'];
+
+/** Materials of the parts of a container. */
+const SKIN_OF: Record<string, string> = { container: 'container', container_frame: 'container', wood: 'crate', dark: 'steel_dark' };
 
 const WHITE = new Color3(1, 1, 1);
 
@@ -151,6 +156,7 @@ export class MapRenderer {
     this.buildCables();
     this.buildNosings();
     this.buildLights();
+    if (this.map.machines?.length) this.movers = new MoverView(this.scene, this.map, (p, name) => this.buildPart(p, name), this.root);
     if (this.map.library?.items.length) this.library = new LibraryRenderer(this.scene, this.mats.base, this.map, this.map.library, this.q);
     if (this.terrain && this.map.rooms?.length) {
       this.lamps = new RoomLampRenderer(this.scene, this.map);
@@ -158,6 +164,8 @@ export class MapRenderer {
     }
   }
   private lamps: RoomLampRenderer | null = null;
+  /** Trains, lifts, the load of a crane. */
+  movers: MoverView | null = null;
 
   /** What keeps the rain off which floor (wet weather on the arenas). */
   private buildRoof(): void {
@@ -329,7 +337,7 @@ export class MapRenderer {
     const below = b.far ? 'f' : b.max.y <= 0.3 && b.min.y < -1.5 ? 'h' : 'u';
     // large maps: 2D cells, and big parts (walls, towers, decks) apart from small ones so the
     // small ones can be dropped first with distance
-    const cell = big ? place + (b.finish ? 'S' : Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 14 || b.max.y - b.min.y > 9 ? 'L' : 'S') : String(Math.floor((b.min.x + b.max.x) / 2 / CHUNK));
+    const cell = this.whole ? '' : big ? place + (b.finish ? 'S' : Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 14 || b.max.y - b.min.y > 9 ? 'L' : 'S') : String(Math.floor((b.min.x + b.max.x) / 2 / CHUNK));
     for (let k = 0; k < 6; k++) {
       const f = FACES[k]!;
       // faces inside other solids are never seen
@@ -350,6 +358,36 @@ export class MapRenderer {
       to.faces.push(i * 6 + k, first);
       this.faceLen[i * 6 + k] = to.c.n - first;
     }
+  }
+
+  /** All of one material in one mesh: for the parts of a thing that moves. */
+  private whole = false;
+  /**
+   * A part that moves, around a node of its own: in the same materials as the rest of the map. It has no place in the
+   * baked light picture, so it is lit like people are, by the light at the place where it is.
+   */
+  private buildPart(p: PartDef, name: string): { node: TransformNode; casters: AbstractMesh[] } {
+    const node = new TransformNode('mover_' + name, this.scene), casters: AbstractMesh[] = [];
+    const own = { ...this.map, id: 'part', boxes: p.boxes, containers: p.containers ?? [], props: [] } as MapDef;
+    const r = new MapRenderer(this.scene, own, this.mats, this.tpl, this.q, new CollisionWorld());
+    r.whole = true;
+    r.solid = new SolidGrid(p.boxes, own.containers);
+    r.faceLen = new Uint16Array(p.boxes.length * 6);
+    const chunks = new Map<string, { c: Chunk; faces: number[] }>();
+    p.boxes.forEach((b, i) => void (b.vis !== 'invisible' && r.dressBox(i, '', chunks)));
+    for (const { c } of chunks.values()) {
+      const m = mapMesh(`mover_${name}_${c.vis}`, this.scene);
+      uploadChunk(m, c, false);
+      m.material = this.mats.get(c.vis);
+      m.isPickable = false;
+      m.receiveShadows = true;
+      m.parent = node;
+      if (c.vis !== 'glass' && c.vis !== 'grate' && c.vis !== 'chainlink') casters.push(m);
+    }
+    r.root.dispose();
+    for (const c of own.containers) casters.push(...this.placeContainer(c, own.containers, node, null));
+    for (const q of p.props ?? []) casters.push(...this.placeProp(q, node)!.insts);
+    return { node, casters };
   }
 
   /** A face as it was built: boards on crates, of a reveal the part one sees. */
@@ -574,12 +612,11 @@ export class MapRenderer {
 
   // ------------------------------------------------------------------ containers
   private buildContainers(): void {
-    const decals = this.makeBrandDecals();
+    this.decals = this.makeBrandDecals();
     // paint, frame, floor and gaskets in the map's own materials, lit by the light picture
-    const skin: Record<string, string> = { container: 'container', container_frame: 'container', wood: 'crate', dark: 'steel_dark' };
     for (const kind of ['c20', 'c40', 'c20_open', 'c40_open', 'c20_room', 'c40_room'])
       for (const p of this.tpl.props.get(kind) ?? []) {
-        const vis = skin[p.mat] ?? 'steel_dark';
+        const vis = SKIN_OF[p.mat] ?? 'steel_dark';
         p.mesh.material = this.mats.get(vis);
         skinContainer(p.mesh, kind, this.mats.metres(vis), this.layout);
         if (!p.mesh.instancedBuffers?.lmtile) {
@@ -587,32 +624,60 @@ export class MapRenderer {
           p.mesh.instancedBuffers.lmtile = new Vector4(0, 0, 0, 0);
         }
       }
-    let ci = -1;
-    for (const c of this.map.containers) {
-      ci++;
+    this.map.containers.forEach((c, ci) => this.containerCasters.push(...this.placeContainer(c, this.map.containers, this.root, this.layout?.containers[ci] ?? { x: 0, y: 0 })));
+  }
+  private decals: Mesh[] = [];
+  /** Container models without a place in the light picture. */
+  private readonly loneKinds = new Map<string, Mesh[]>();
+
+  private lonely(kind: string, parts: readonly BakedPart[]): Mesh[] {
+    let l = this.loneKinds.get(kind);
+    if (!l) {
+      l = parts.map((p) => {
+        const m = p.mesh.clone(p.mesh.name + '_lone', null, true);
+        m.makeGeometryUnique();
+        m.instancedBuffers = null as never;
+        const vis = SKIN_OF[p.mat] ?? 'steel_dark';
+        skinContainer(m, kind, this.mats.metres(vis), null);
+        m.removeVerticesData('lmuv');
+        m.position.y = HIDDEN_Y;
+        m.receiveShadows = true;
+        this.owned.push(m);
+        return tintCopies(m);
+      });
+      this.loneKinds.set(kind, l);
+    }
+    return l;
+  }
+
+  /** `at`: its place in the light picture; null: it moves. Answers what throws a shadow. */
+  private placeContainer(c: ContainerPlacement, all: readonly ContainerPlacement[], root: TransformNode, at: { x: number; y: number } | null): InstancedMesh[] {
+    const casters: InstancedMesh[] = [];
+    {
       const long = c.length > 8;
       const kind = containerKind(c);
       const parts = this.tpl.props.get(kind);
-      if (!parts) continue;
+      if (!parts) return casters;
+      const lone = at ? null : this.lonely(kind, parts);
       const node = new TransformNode('cont', this.scene);
-      node.parent = this.root;
+      node.parent = root;
       node.position.set(c.x, c.y, c.z);
       node.rotation.y = c.flip ? Math.PI : 0;
       const paint = linColor(CONTAINER_COLORS[c.color] ?? '#777777');
       const painted = new Color4(paint.r, paint.g, paint.b, 1), frame = new Color4(paint.r * 0.75, paint.g * 0.75, paint.b * 0.75, 1), plain = new Color4(1, 1, 1, 1);
-      const at = this.layout?.containers[ci], seed = Math.floor((Math.abs(Math.sin(c.x * 3.7 + c.z * 9.1 + c.y) * 917.3) % 1) * 990);
-      const tile = new Vector4(at ? at.x / this.layout!.width : 0, at ? at.y / this.layout!.height : 0, seed, 0);
-      for (const p of parts) {
-        const inst = this.instance(p, node, p.mat === 'container' ? painted : p.mat === 'container_frame' ? frame : plain);
-        inst.instancedBuffers.lmtile = tile;
-        if (p.mat === 'container') this.containerCasters.push(inst);
-      }
+      const seed = Math.floor((Math.abs(Math.sin(c.x * 3.7 + c.z * 9.1 + c.y) * 917.3) % 1) * 990);
+      const tile = new Vector4(at && this.layout ? at.x / this.layout.width : 0, at && this.layout ? at.y / this.layout.height : 0, seed, 0);
+      parts.forEach((p, k) => {
+        const inst = this.instance(lone ? { ...p, mesh: lone[k]! } : p, node, p.mat === 'container' ? painted : p.mat === 'container_frame' ? frame : plain);
+        if (!lone) inst.instancedBuffers.lmtile = tile;
+        if (p.mat === 'container') casters.push(inst);
+      });
       // brand decal on each long side that is actually exposed. Containers in a row touch, so a
       // decal on a covered side sits 1.5 cm inside the neighbour and shows through its walls when
       // that neighbour is an open tunnel container. A turned container has its sides swapped.
-      const dec = decals[c.brand % decals.length]!;
+      const dec = this.decals[c.brand % this.decals.length]!;
       for (const side of [-1, 1]) {
-        if (sideCovered(this.map.containers, c, c.flip ? -side : side)) continue;
+        if (sideCovered(all, c, c.flip ? -side : side)) continue;
         const d = dec.createInstance('brand');
         d.parent = node;
         d.position.set(0, CONTAINER_H * 0.58, side * (CONTAINER_W / 2 + 0.045));
@@ -621,8 +686,9 @@ export class MapRenderer {
         d.scaling.set(w, w * 0.25, 1);
         d.instancedBuffers.color = new Color4(1, 1, 1, 1);
       }
-      node.freezeWorldMatrix();
+      if (at) node.freezeWorldMatrix();
     }
+    return casters;
   }
 
   private makeBrandDecals(): Mesh[] {
@@ -671,16 +737,9 @@ export class MapRenderer {
   private buildProps(): void {
     for (const [n, p] of this.map.props.entries()) {
       if ((this.terrain && VEGETATION.has(p.type)) || isFar(p.type)) continue; // thin instances, see TerrainRenderer; buildSkyline
-      const parts = this.tpl.props.get(p.type);
-      if (!parts) continue;
-      const node = new TransformNode('prop_' + p.type, this.scene);
-      node.position.set(p.pos.x, p.pos.y, p.pos.z);
-      node.rotation.y = p.rotY;
-      if (p.scale) node.scaling.setAll(p.scale);
-      const col = new Color4(1, 1, 1, 1);
-      for (const part of parts) if (!part.mesh.material?.getActiveTextures().length || part.mesh.material.name.startsWith('m_prop_')) skinProp(part.mesh, part.mat, this.mats);
-      const insts = parts.map((part) => this.instance(part, node, col));
-      node.parent = this.root;
+      const put = this.placeProp(p, this.root);
+      if (!put) continue;
+      const { node, insts } = put;
       node.freezeWorldMatrix();
       if (!this.terrain) this.propCasters.push(...insts);
       else this.standing.push({ node, insts });
@@ -689,6 +748,20 @@ export class MapRenderer {
       // the black of a wreck is mixed now and not in the middle of the explosion
       if (PROP_BODIES[p.type]!.wreck) for (const i of insts) this.char.of(i.sourceMesh.material!);
     }
+  }
+
+  private placeProp(p: PropPlacement, root: TransformNode): { node: TransformNode; insts: InstancedMesh[] } | null {
+    const parts = this.tpl.props.get(p.type);
+    if (!parts) return null;
+    const node = new TransformNode('prop_' + p.type, this.scene);
+    node.position.set(p.pos.x, p.pos.y, p.pos.z);
+    node.rotation.y = p.rotY;
+    if (p.scale) node.scaling.setAll(p.scale);
+    const col = new Color4(1, 1, 1, 1);
+    for (const part of parts) if (!part.mesh.material?.getActiveTextures().length || part.mesh.material.name.startsWith('m_prop_')) skinProp(part.mesh, part.mat, this.mats);
+    const insts = parts.map((part) => this.instance(part, node, col));
+    node.parent = root;
+    return { node, insts };
   }
 
   private readonly char = new Char();
@@ -971,7 +1044,7 @@ export class MapRenderer {
       const md = c.metadata as { vis: string; far: boolean };
       return md.vis !== 'glass' && md.vis !== 'grate' && md.vis !== 'chainlink' && !md.far;
     });
-    return [...walls, ...(this.propCasters as unknown as Mesh[]), ...(this.containerCasters as unknown as Mesh[])];
+    return [...walls, ...(this.propCasters as unknown as Mesh[]), ...(this.containerCasters as unknown as Mesh[]), ...((this.movers?.casters ?? []) as Mesh[])];
   }
 
   /** Removes everything this map built (shared materials and prop templates stay). */
@@ -981,6 +1054,9 @@ export class MapRenderer {
     this.library?.dispose();
     this.library = null;
     this.lamps?.dispose();
+    this.movers?.dispose();
+    this.movers = null;
+    this.loneKinds.clear();
     this.lamps = null;
     this.standing.length = 0;
     this.culled.length = 0;

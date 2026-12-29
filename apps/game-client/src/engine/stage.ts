@@ -342,6 +342,7 @@ export class Stage {
     });
     const copied = [...[this.effects, this.litter, this.trolleys, this.blasts, this.objectives, this.charge, this.flags, this.factory].flatMap((x) => x.sources), ...this.viewmodel.gear.loose.map((p) => tintCopies(p.mesh))], sun = this.atmosphere;
     // every one is asked every time: asking is what sets a shader going
+    this.mapRenderer.movers?.all(true);
     const waiting = () => copied.filter((m) => !m.isReady(true, true)).length + this.factory.sources.filter((m) => !sun.castReady(m, true)).length + this.doubles.filter((r) => !sun.castReady(r.caster, false)).length > 0;
     waiting();
     let all = false, end = performance.now() + 20000, had = 0;
@@ -359,6 +360,7 @@ export class Stage {
       }
       await new Promise((r) => setTimeout(r, 24));
     }
+    this.mapRenderer.movers?.all(false);
     for (const r of last) r.dispose();
   }
 
@@ -463,7 +465,8 @@ export class Stage {
 function visualsOf(map: MapDef): string[] {
   // terrain maps also lay roads and rail on the ground with these
   const ground = map.terrain ? ['asphalt', 'gravel', 'ballast', 'sleeper', 'steel_dark'] : [];
-  return [...new Set([...map.boxes.flatMap((b) => (b.faces ? [b.vis, ...Object.values(b.faces)] : [b.vis])), ...ground, ...(map.props.some((p) => isFar(p.type)) ? FAR_SURFACES : [])])];
+  const parts = (map.machines ?? []).flatMap((d) => (d.kind === 'train' ? d.cars.map((c) => c.part) : [d.part, ...(d.trolley ? [d.trolley] : [])]));
+  return [...new Set([...[...map.boxes, ...parts.flatMap((p) => p.boxes)].flatMap((b) => (b.faces ? [b.vis, ...Object.values(b.faces)] : [b.vis])), ...ground, ...(map.props.some((p) => isFar(p.type)) ? FAR_SURFACES : [])])];
 }
 
 /** The map's signature weather: Blackwater's storm, otherwise the first variant listed. */
