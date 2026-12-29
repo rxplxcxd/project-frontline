@@ -142,6 +142,7 @@ export const SURFACES: Record<string, SurfaceSpec> = {
   floor_steel: { tex: 'hatch', metres: 1, tone: [2.6, 2.7, 2.75], macro: 0.4, wet: 0.6, panel: { w: 2.5, h: 1.25, seam: 0.008, shift: 0.5, dark: 0.5, vary: 0.12 } },
   glazed: { tex: 'paint_smooth', metres: 2.4, paint: '#ffffff', dado: { h: 1.2, paint: '#5f8f7c' }, chips: 0.05, even: 0.8, bump: 0.25, rough: 0.42, grime: 0.22, macro: 0.14, bevel: 0.01, panel: { w: 0.3, h: 0.15, seam: 0.005, shift: 0.5, dark: 0.42, vary: 0.07 } },
   crust: { tex: 'snow_packed', metres: 2.6, macro: 0.25, bevel: 0.05 },
+  sand_steps: { tex: 'dune', metres: 1.6, tone: [0.93, 0.83, 0.7], macro: 0.3, bevel: 0.05 },
   ice: { tex: 'ice', metres: 3.4, macro: 0.3, bevel: 0.05 },
   // what comes to light when something breaks (engine/wreck)
   core_concrete: { tex: 'core_concrete', metres: 1.1 },

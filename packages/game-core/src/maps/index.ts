@@ -5,6 +5,7 @@ import { buildSunfall } from './sunfall.js';
 import { buildColdStorage } from './coldStorage.js';
 import { buildLastTrain } from './lastTrain.js';
 import { buildFinalCut } from './finalCut.js';
+import { buildPaperWings } from './paperWings.js';
 import { buildHighStakes } from './highStakes.js';
 import { buildMeridianIsland } from './meridianIsland.js';
 import { buildCollision, type MapDef } from './types.js';
@@ -37,6 +38,7 @@ export const MAP_LIST: MapInfo[] = [
   { id: 'cold_storage', name: 'COLD STORAGE', subtitle: 'Polar station', blurb: 'A research station above the polar circle. The heating can hold only two of three parts: whoever stands at the board decides which corridor ices over, which windows go blind and whether the tunnel under the ice can be walked.', available: true, build: buildColdStorage, weathers: { overcast_day: 'Polar Day', clear_night: 'Aurora Night', storm_night: 'White-out' } },
   { id: 'last_train', name: 'LAST TRAIN', subtitle: 'Metro station', blurb: 'The deepest station of the metro, two platforms over each other, shut since midnight. One train still runs: it stops, opens its doors and takes the fight along to the other level.', available: true, build: buildLastTrain, weathers: { clear_night: 'Last Service', closed_night: 'After Closing' } },
   { id: 'final_cut', name: 'FINAL CUT', subtitle: 'Film studio', blurb: 'The last film studio of the coast. In its big hall four sets stand on one round floor: a bell, then everything on it goes round by a quarter, walls, cover and people.', available: true, build: buildFinalCut, weathers: { clear_dusk: 'Dust over Varden · Golden Hour', clear_night: 'Dust over Varden · Night Shoot' } },
+  { id: 'paper_wings', name: 'PAPER WINGS', subtitle: 'Aircraft graveyard', blurb: 'Forty airliners in the desert that nobody fetched. An engine on its stand blows a lane through the field for whoever starts it, and every few minutes a wall of dust takes everybody\'s sight.', available: true, build: buildPaperWings, weathers: { overcast_day: 'Field 9 · High Noon', clear_dusk: 'Field 9 · Golden Evening', clear_night: 'Field 9 · Full Moon' } },
 ];
 
 /**

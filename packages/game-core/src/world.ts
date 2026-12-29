@@ -237,6 +237,8 @@ export class CollisionWorld {
   riding = false;
   /** Where floors have iced over for the time being (thermal.ts). */
   ice: { min: Vec3; max: Vec3 }[] = [];
+  /** How hard an engine blows at a place (0..1), towards -z (desert.ts). */
+  gust: ((p: Vec3) => number) | null = null;
 
   /** The world without anything that moves: for what is worked out once and holds for the whole match. */
   still<T>(f: () => T): T {

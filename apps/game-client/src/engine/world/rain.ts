@@ -57,6 +57,8 @@ void main(){
   float f = exp(-dist * dist * fall.z * fall.z);
   vCol = vec4(lightAt(p, to / max(dist, 0.01)) * f, info.z * edge * min(1.0, w / wide * 1.5) * smoothstep(0.5, 1.5, dist) * f);
   vAt = position.xy;
+  // sand
+  if (info.w > 0.9) vCol.rgb *= vec3(1.25, 0.86, 0.5);
   gl_Position = hide > 0.5 || vCol.a < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : viewProjection * vec4(at, 1.0);
 }`;
 
@@ -175,7 +177,27 @@ export class Rain {
     });
   }
 
+  /** Sand in the air instead of drops (0..1), on top of whatever the weather is. */
+  sand = 0;
+  /** What has to be ready before the first dust comes. */
+  get sources(): Mesh[] {
+    return this.meshes.slice(0, 1);
+  }
+
   update(dt: number, cam: Camera): void {
+    if (this.sand > 0 || this.sanded) {
+      this.sanded = this.sand > 0;
+      const s = this.meshes[0]?.subMeshes[0];
+      if (s) s.indexCount = Math.round(this.q.rain * Math.min(1, 0.25 + (this.sand || this.amount) * 0.75)) * 6;
+    }
+    const base = [this.amount, this.wind, this.snow] as const;
+    if (this.sand > 0) (this.amount = this.sand), (this.wind = 1.05), (this.snow = true);
+    this.fall(dt, cam);
+    [this.amount, this.wind, this.snow] = base;
+  }
+  private sanded = false;
+
+  private fall(dt: number, cam: Camera): void {
     // terrain maps have no picture of their roofs yet: no weather with rain there either
     const on = this.amount > 0 && !!worldLight.roofTop;
     this.meshes.forEach((m, i) => {
@@ -187,7 +209,7 @@ export class Rain {
     const w = worldLight, g = w.grid, s = this.scene, eng = s.getEngine(), eye = cam.globalPosition;
     const px = (2 * Math.tan(cam.fov / 2)) / eng.getRenderHeight(), fog = s.fogDensity;
     const n = this.num;
-    n.info.set(this.time, px, this.snow ? 0.85 : 0.34 + 0.2 * this.amount, 0.5 + 0.25 * this.amount);
+    n.info.set(this.time, px, this.snow ? 0.85 : 0.34 + 0.2 * this.amount, this.sand > 0 ? 1 : 0.5 + 0.25 * this.amount);
     if (this.snow) n.fall.set(-13 * this.wind * this.wind - 0.5, 4.5 * this.wind * this.wind, fog, 1);
     else n.fall.set(-3.6 * this.wind, 1.3 * this.wind, fog, 0);
     n.rect.set(...w.roofRect);

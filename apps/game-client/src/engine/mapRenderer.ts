@@ -41,6 +41,7 @@ import { Pace } from '../core/pace';
 import { FACES, LIGHT_MAPS, SolidGrid, bareSpan, containerKind, faceBits, faceHidden, faceSize, freeEdges, lightLayout, type FaceSlot, type LightLayout } from './world/layout';
 import { MoverView } from './world/movers';
 import { ColdView } from './world/coldView';
+import { DesertView } from './world/desertView';
 import { MetroView } from './world/metroView';
 import { RigView } from './world/rigView';
 import { HouseView } from './world/houseView';
@@ -185,6 +186,7 @@ export class MapRenderer {
     if (this.map.machines?.some((d) => d.kind === 'house')) this.house = new HouseView(this.map, (p) => this.placeProp(p, this.root), this.scene, this.root);
     if (this.map.machines?.some((d) => d.kind === 'metro')) this.metro = new MetroView(this.scene, this.map, this.root);
     if (this.map.machines?.some((d) => d.kind === 'thermal')) this.cold = new ColdView(this.scene, this.map, this.mats.get('panel_frost'), this.root);
+    if (this.map.machines?.some((d) => d.kind === 'front')) this.desert = new DesertView(this.scene, this.map, (p) => this.placeProp(p, this.root), this.root);
     if (this.map.pools?.length) this.pools = new PoolView(this.scene, this.map, this.mats.get('glass'), this.ripple, this.root);
     if (this.map.library?.items.length) this.library = new LibraryRenderer(this.scene, this.mats.base, this.map, this.map.library, this.q);
     if (this.terrain && this.map.rooms?.length) {
@@ -204,6 +206,8 @@ export class MapRenderer {
   /** Rime, ice, frost and fog of a station that cannot be warm everywhere. */
   cold: ColdView | null = null;
   metro: MetroView | null = null;
+  /** Dust, and the engine on its stand. */
+  desert: DesertView | null = null;
   /** Swimming pools of a house. */
   pools: PoolView | null = null;
   /** The sea's ripples, when there is a ship in it (stage.ts). */
@@ -1157,6 +1161,8 @@ export class MapRenderer {
     this.metro = null;
     this.cold?.dispose();
     this.cold = null;
+    this.desert?.dispose();
+    this.desert = null;
     this.pools = null;
     this.loneKinds.clear();
     this.lamps = null;

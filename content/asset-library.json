@@ -17520,6 +17520,40 @@
    "status": "downloaded"
   },
   {
+   "id": "oga:sound-effect-large-fan-loop",
+   "source": "oga",
+   "title": "Sound Effect Large Fan Loop",
+   "author": "Kresiek The Furry",
+   "url": "https://opengameart.org/content/sound-effect-large-fan-loop",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 5287896,
+   "downloads": [
+    {
+     "name": "sfx_zonec_largefanloop.wav",
+     "bytes": 5287896,
+     "sha256": "f2c01f8db2a91d8373519f9b06a88cac48dd4b182095f87e0ea6e57a5060e2b3"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 5287896,
+   "files": [
+    {
+     "path": "sfx_zonec_largefanloop.wav",
+     "bytes": 5287896,
+     "sha256": "f2c01f8db2a91d8373519f9b06a88cac48dd4b182095f87e0ea6e57a5060e2b3"
+    }
+   ],
+   "models": null,
+   "submitter": "kresiek-the-furry",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:sound-effects-pack",
    "source": "oga",
    "title": "Sound Effects Pack",
@@ -23586,6 +23620,35 @@
    "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
+   "id": "polyhaven:qwantani_late_afternoon_puresky",
+   "source": "polyhaven",
+   "title": "Qwantani Late Afternoon (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/qwantani_late_afternoon_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 1115880,
+   "downloads": [
+    {
+     "name": "qwantani_late_afternoon_puresky_1k.hdr",
+     "bytes": 1115880,
+     "sha256": "9ac3609a3b1381c1c5f0775abf65835ac4215739b5860c60883cf0b215132dfd"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 1115880,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, natural light, nature, skies, high contrast, morning-afternoon, clear, pure skies",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:qwantani_night_puresky",
    "source": "polyhaven",
    "title": "Qwantani Night (Pure Sky)",
@@ -23614,6 +23677,35 @@
    "category": "outdoor, natural light, nature, skies, clear, low contrast, night, pure skies",
    "status": "integrated",
    "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
+   "id": "polyhaven:qwantani_noon_puresky",
+   "source": "polyhaven",
+   "title": "Qwantani Noon (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/qwantani_noon_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 1089069,
+   "downloads": [
+    {
+     "name": "qwantani_noon_puresky_1k.hdr",
+     "bytes": 1089069,
+     "sha256": "7b51637c363377f25bcd1df8ab679127353de7f7ee0622b046f392e822e2ec76"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 1089069,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, natural light, nature, skies, high contrast, midday, clear, pure skies",
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:red_brick_03",

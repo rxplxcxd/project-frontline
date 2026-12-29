@@ -20,6 +20,8 @@ import { sunfallGround } from '../../packages/game-core/src/maps/sunfallGround.j
 import { buildColdStorage } from '../../packages/game-core/src/maps/coldStorage.js';
 import { coldGround } from '../../packages/game-core/src/maps/coldGround.js';
 import { buildFinalCut } from '../../packages/game-core/src/maps/finalCut.js';
+import { desertGround } from '../../packages/game-core/src/maps/desertGround.js';
+import { buildPaperWings } from '../../packages/game-core/src/maps/paperWings.js';
 import { buildLastTrain } from '../../packages/game-core/src/maps/lastTrain.js';
 import { buildDeadFreight } from '../../packages/game-core/src/maps/deadFreight.js';
 import { loadCatalog, ROOT, type Item } from './catalog.js';
@@ -682,6 +684,53 @@ function dress(name: string, map: MapDef, rows: Row[]): Placed[] {
 
 // ------------------------------------------------------------------ Kronplatz
 const LO = -7.2, TKT = 3.8;
+const F9G = 0.08, F9H = 0.45, F9T = 0.62;
+const desert = (rows: [string, number, number, number?][]): Row[] => rows.map(([id, x, z, rot = 0]) => [id, x, Math.round(desertGround(x, z).h * 100) / 100 - 0.02, z, rot, { sand: true }]);
+/** Beyond the last dune: what nobody walks to stands half in the sand. */
+const parked = (id: string, x: number, y: number, z: number, rot: number): Row => [id, x, y, z, rot, { hang: true, solid: false }];
+const paperWings: Row[] = [
+  // ---- out there, row upon row
+  parked('td_regional_jet_airliner', -67, 0.6, 26, 62), parked('td_regional_jet_airliner', -68, 0.4, -6, 58), parked('td_midsize_business_jet', -66, 0.6, -34, 74),
+  parked('td_regional_jet_airliner', 67, 0.4, 24, 298), parked('td_regional_jet_airliner', 68, 0.6, -8, 303), parked('td_twin_engine_business_jet', 65, 0.6, -38, 285),
+  parked('td_regional_jet_airliner', -14, 0.6, 56, 172), parked('td_regional_jet_airliner', 18, 0.8, 57, 186), parked('td_tiltrotor_transport_aircraft', 46, 0.8, 55, 200),
+  parked('td_regional_jet_airliner', 4, 0.6, -57, 8), parked('td_regional_jet_airliner', -26, 0.8, -57, 352), parked('td_midsize_business_jet', 34, 0.6, -56, 14),
+  // ---- the apron: what still has its wings
+  ...desert([['td_very_light_personal_jet', -10.4, -4.6, 200], ['td_radial_engine_biplane', 9.0, 5.6, 90], ['td_ground_power_unit_cart', -7.2, 11.6, 15], ['td_aircraft_tug_with_tow_bar', -22.4, 7.8, 172]]),
+  ...desert([['td_site_fuel_bowser', 9.6, -11.2, 65], ['td_fuel_drums_on_a_pallet', -8.4, -13.8, 20], ['td_luggage_cart', -23.6, 11.0, 70], ['td_luggage_cart', -24.0, -10.8, 110]]),
+  // ---- behind the big hull
+  ...desert([['td_aviation_fuel_bowser', -44.6, 14.6, 8], ['td_stack_of_five_tyres_on_a_pallet', -38.2, 5.0, 0], ['td_tyre_stack', -38.0, -4.4, 30], ['td_cargo_pallet_with_crates', -45.6, -15.6, 12]]),
+  ...desert([['td_expedition_camper_van', -36.4, -31.6, 40], ['td_towable_fuel_bowser', -42.4, 25.4, 330]]),
+  // ---- the wing field
+  ...desert([['td_stack_of_timber_pallets', 18.0, -12.8, 5], ['td_light_piston_helicopter', 28.6, -29.6, 35], ['td_aviation_fuel_bowser', 30.0, 23.0, 82]]),
+  ...desert([['td_ground_power_unit_cart', 39.6, 5.6, 0], ['td_flatbed_platform_trolley', 39.4, -7.4, 80], ['td_step_ladder', 21.8, 9.0, 200]]),
+  // ---- the hangar: engines come here to be mended, or to be sold
+  ...back('-z', 37.4, F9G, [['td_tool_repair_bench_with_vice', -8.2], ['td_tool_pegboard_panel', -5.6], ['td_workbench_with_engineer_s_vice', 8.2], ['td_oil_and_grease_shelf', 5.4], ['td_staff_locker_bank_four_doors', -17.4], ['td_paint_base_and_tint_shelf', 17.6]]),
+  ...back('+x', -20, F9G, [['td_belt_drive_air_compressor_200_litr', 34.8], ['td_gas_bottle_rack', 26.4]]),
+  ...back('-x', 20, F9G, [['td_collection_rack_with_tagged_tools', 34.6], ['td_oil_and_additive_shelf_unit', 26.6]]),
+  ...list(F9G, [['td_folding_engine_hoist_2_tonne', 3.6, 31.0, 90], ['td_rolling_tool_chest_with_seven_draw', -3.4, 32.8, 200], ['ph_tool_cart', 13.2, 30.6, 20], ['td_engine_block', 13.6, 33.2, 0], ['td_fuel_drums_on_a_pallet', -13.4, 32.6, 0], ['td_hand_pallet_truck', -8.4, 27.6, 60]]),
+  ...list(F9G, [['td_stock_picking_safety_ladder', 6.6, 27.4, 180], ['ph_old_military_compressor', -18.4, 28.2, 0]]),
+  // its control room
+  ...back('-x', 4.1, F9G, [['td_switch_panel_console', 24.0]]),
+  ...list(F9G, [['td_office_task_chair', -2.6, 25.9, 200]]),
+  // ---- the tower
+  ...back('-x', -12.3, F9G, [['td_staff_kitchenette_run', -35.4]]),
+  ...back('+z', -37, F9G, [['td_filing_cabinet_four_drawer', -15.0]]),
+  ...list(F9G, [['td_document_desk', -16.0, -32.6, 90], ['td_office_task_chair', -14.8, -32.4, 270]]),
+  ...back('-z', -29, 3.7, [['td_radio_and_comms_desk', -13.0]]),
+  ...list(3.7, [['td_supervisor_chair', -13.2, -30.9, 10], ['td_document_desk', -15.6, -34.0, 0], ['ph_vintage_radio_transceiver', -15.4, -34.0, 0, { under: 5 }], ['td_supervisor_chair', -15.8, -35.2, 190]]),
+  // ---- the hut of whoever stayed
+  ...back('+x', 12, F9G, [['ph_barrel_stove', -35.8]]),
+  ...back('-x', 16.92, F9G, [['ph_wooden_bookshelf_worn', -31.6]]),
+  ...list(F9G, [['ph_rockingchair_01', 14.2, -35.6, 60], ['ph_vintage_suitcase', 13.0, -31.4, 90]]),
+  ...back('-x', 22, F9G, [['ph_vintage_day_bed', -31.4]]),
+  ...back('+z', -37, F9G, [['ph_electric_stove', 21.4], ['ph_shelf_01', 17.9]]),
+  ...list(F9G, [['ph_painted_wooden_stool', 20.2, -33.4, 0], ['ph_chess_set', 20.2, -33.4, 10, { under: 1 }], ['ph_wine_barrel_01', 21.4, -34.2, 0], ['ph_vintage_oil_lamp', 21.4, -34.2, 0, { under: 2 }]]),
+  // behind it, his garden
+  ...desert([['ph_barrel_03', 23.4, -36.0, 0], ['td_solar_dryer', 24.6, -33.6, 270]]),
+  // ---- what people left in the hold and in the hulls
+  ...list(F9H, [['td_luggage_cart', -31.0, 16.6, 4], ['ph_vintage_suitcase', -28.7, 13.8, 80], ['ph_vintage_suitcase', -28.7, 12.9, 95], ['td_cargo_pallet_with_crates', -30.9, -17.0, 90], ['ph_vintage_suitcase', -28.7, -14.0, 85], ['td_crate_of_oil_bottles', -28.6, -7.4, 90]]),
+  ...list(F9T, [['ph_vintage_suitcase', 24.0, 16.1, 178], ['td_canteen_stacking_chair', 33.6, 14.2, 20], ['ph_vintage_suitcase', 22.6, -16.1, 2], ['ph_metal_toolbox', 32.8, -14.0, 40], ['ph_vintage_suitcase', 46.3, 3.8, 92], ['td_oil_drum', 46.2, -5.2, 0]]),
+];
 const finalCut: Row[] = [
   // ---- gate yard: what brought everybody here
   ...list(0, [['td_classic_saloon', -36.4, 30.6, 90], ['td_executive_saloon', -29.6, 30.8, 84]]),
@@ -817,7 +866,7 @@ const lastTrain: Row[] = [
 
 const ARENAS: [name: string, map: MapDef, rows: Row[]][] = [
   ['blackwater', buildBlackwater({ bare: true }), blackwater], ['dead_freight', buildDeadFreight({ bare: true }), deadFreight], ['deepwater', buildDeepwater({ bare: true }), deepwater],
-  ['high_stakes', buildHighStakes({ bare: true }), highStakes], ['sunfall', buildSunfall({ bare: true }), sunfall], ['cold_storage', buildColdStorage({ bare: true }), station], ['last_train', buildLastTrain({ bare: true }), lastTrain], ['final_cut', buildFinalCut({ bare: true }), finalCut],
+  ['high_stakes', buildHighStakes({ bare: true }), highStakes], ['sunfall', buildSunfall({ bare: true }), sunfall], ['cold_storage', buildColdStorage({ bare: true }), station], ['last_train', buildLastTrain({ bare: true }), lastTrain], ['final_cut', buildFinalCut({ bare: true }), finalCut], ['paper_wings', buildPaperWings({ bare: true }), paperWings],
 ];
 const done = ARENAS.map(([name, map, rows]) => [name, map, dress(name, map, rows)] as const);
 if (!DRY && !process.exitCode) {

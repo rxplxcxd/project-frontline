@@ -6,7 +6,7 @@ vi.mock('@colyseus/core', () => import('./loopbackRoom'));
 import { emptyPlayerInput, FLAG, getMap, HILL, Match, RelevanceTracker, selectScenario, type GameEvent, type ModeId, type PlayerState, type Vec3 } from '@frontline/game-core';
 import { Loopback } from './loopback';
 
-const DT = 1 / 60, MAPS = ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train', 'final_cut'] as const;
+const DT = 1 / 60, MAPS = ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train', 'final_cut', 'paper_wings'] as const;
 
 /** Two people against two: nobody moves on their own. */
 function four(mode: ModeId, mapId = 'blackwater') {

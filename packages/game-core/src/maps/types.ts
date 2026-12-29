@@ -85,6 +85,7 @@ export type VisualMat =
   | 'floor_steel'
   // a metro station (Last Train): small glazed tiles, in the colour of the box
   | 'glazed'
+  | 'sand_steps'
   | 'crust'
   | 'ice';
 
@@ -370,7 +371,7 @@ export interface MapDef {
    *  'island' the terrain heightfield with the sea around it. */
   env?: 'sea' | 'land' | 'island';
   /** What one hears there, where the surroundings alone do not say it: a lagoon, a street of a town. */
-  around?: 'shore' | 'town' | 'snow';
+  around?: 'shore' | 'town' | 'snow' | 'desert';
   /** Where a house with a band has its loudspeakers and how loud each is, its slot machines and its alarm bells. */
   sound?: { band?: { at: Vec3; vol: number }[]; slots?: Vec3[]; bells?: Vec3[] };
   /** Heightfield ground (large outdoor maps). Shared, never mutated. */

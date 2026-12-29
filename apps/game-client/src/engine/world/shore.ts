@@ -39,6 +39,13 @@ const SOIL: Record<number, Soil> = {
   [TMAT.pad]: { a: hex('#b6b0a2'), b: hex('#a39d90'), s: [0, 0, 0.6, 0] },
 };
 
+/** Field 9 (Paper Wings): red dust in the sand, and concrete the sun has bleached. */
+const DESERT: Record<number, Soil> = {
+  [TMAT.sand]: { a: hex('#dcbf90'), b: hex('#c39f6b'), s: [0, 0, 1, 0] },
+  [TMAT.dirt]: { a: hex('#b89463'), b: hex('#977547'), s: [0, 0, 0.6, 0.4] },
+  [TMAT.pad]: { a: hex('#a79c89'), b: hex('#8c8171'), s: [0, 0, 0.6, 0] },
+};
+
 /** Snow lies on it: other photographs (materials.ts), no sea, and what is steep is a drift and no rock. */
 export const snowy = (t: Heightfield): boolean => t.m.includes(TMAT.snow);
 
@@ -68,11 +75,14 @@ export class ShoreView {
   private tide: TideDef | null = null;
   private readonly mat: PBRMaterial;
   private readonly snow: boolean;
+  private readonly soils: Record<number, Soil>;
   private readonly owned: { dispose(): void }[] = [];
 
   constructor(private readonly scene: Scene, map: MapDef, mats: MaterialLibrary, private readonly q: QualityProfile, parent: TransformNode) {
     const T = (this.t = map.ground!);
     this.snow = snowy(T);
+    worldLight.dusty = map.around === 'desert';
+    this.soils = worldLight.dusty ? { ...SOIL, ...DESERT } : SOIL;
     this.root = new TransformNode('shore', scene);
     this.root.parent = parent;
     this.level = this.wet = T.seaY;
@@ -177,7 +187,7 @@ export class ShoreView {
     let sum = 0;
     for (let dj = -2; dj <= 2; dj++)
       for (let di = -2; di <= 2; di++) {
-        const w = 1 / (1 + di * di + dj * dj), ii = Math.max(0, Math.min(T.nx - 1, i + di)), jj = Math.max(0, Math.min(T.nz - 1, j + dj)), p = SOIL[T.m[jj * T.nx + ii]!] ?? SAND;
+        const w = 1 / (1 + di * di + dj * dj), ii = Math.max(0, Math.min(T.nx - 1, i + di)), jj = Math.max(0, Math.min(T.nz - 1, j + dj)), p = this.soils[T.m[jj * T.nx + ii]!] ?? SAND;
         sum += w;
         for (let q = 0; q < 3; q++) c[q]! += w * (p.a[q]! + (p.b[q]! - p.a[q]!) * n);
         for (let q = 0; q < 4; q++) s[q]! += w * p.s[q]!;
@@ -211,6 +221,7 @@ export class ShoreView {
 
   dispose(): void {
     worldLight.sea = null;
+    worldLight.dusty = false;
     this.root.dispose(false, false);
     for (const o of this.owned) o.dispose();
   }

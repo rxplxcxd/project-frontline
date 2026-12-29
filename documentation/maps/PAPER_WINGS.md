@@ -1,6 +1,6 @@
 # Paper Wings: the graveyard of aircraft
 
-Map 9 · 📝 conceived. Standard: [MAP_BIBLE](../MAP_BIBLE.md). **No crane**: the hull that a crane carried away in the first draft is gone; container and load belong to Dead Freight.
+Map 9 · 🔨 built, on its way into a release. Standard: [MAP_BIBLE](../MAP_BIBLE.md). **No crane**: the hull that a crane carried away in the first draft is gone; container and load belong to Dead Freight.
 
 ## 1. Story and identity
 **Field 9**, desert inland of Port Meridian: 40 airliners parked in a crisis and never fetched. A small crew still starts one engine every day, to prove to an insurance that it works.
@@ -21,6 +21,26 @@ Fighting area 100 × 76 m, closed in by hulls, hangar and dunes; the open desert
 | 21–28 | runs down, ticks |
 
 In the dust front the engine cuts a clear lane through the storm: 12 s of sight for the side that thought of it. Standing in front of the inlet is prevented by a grid.
+
+### As built (0.32.0)
+Rules in `packages/game-core/src/desert.ts` (two machines of the map kit: the front and the engine), map in `maps/paperWings.ts`, ground in `maps/desertGround.ts`, picture in `engine/world/desertView.ts`, `engine/atmosphere.ts` (`dust`) and `worldLight.ts` (`fogRoom`: the clear lane), models from `blender/generators/wings.py`, sounds from `tools/audio/desert.json`, words and sounds in `game/desertWorks.ts`.
+
+| What | How it is |
+|---|---|
+| **Dust front** | the first is seen at 75 s, then one every 240 s: 40 s on the horizon, 15 s of rising wind, 35 s in it, 12 s until it has passed |
+| **Sight in it** | 9 m outside, 20 m under a roof. It is haze in the light of every surface, the same on every quality setting; what flies about comes on top. Bots see no farther than that either |
+| **The engine** | the desk in the hangar, 2 s: 6 s of horn and lamps, 3 s light-off, 12 s full thrust, 7 s running down; again after 90 s |
+| **Its lane** | whoever stands in it is pushed along it at up to 7 m/s and cannot walk against it; shots pass. Nothing in the lane shields from it: it is calm only beside it |
+| **In the dust** | the lane stays clear while the engine runs |
+| **Sand** | two ways under the big hull are open and shut by turns, each front changes them; the hatch to the last section is buried until the engine blows it free, and after the next front it is buried again |
+| **Small map** | sand that shuts a way is drawn on it |
+
+**Changed against the plan**
+- The front always comes from the east. Nobody is thrown off their feet; grenades and light things are not blown away.
+- Drifts change in three places instead of the whole ground having two shapes.
+- No emergency slide, no stairs one could push, no hangar gate, no false alarm. Secrets, animals and the two mechanics are not built.
+- High Noon, Golden Evening and Full Moon are built; *Dust Season* belongs to P3.
+- No free recording of a jet engine starting was found: its sound is layered from CC0 recordings of a large fan, steam, flame and a storm.
 
 ## 4. Things to use and other ways
 Whole hull with cargo hold: from its nose to the other side of the hangar · cut-off **cockpit** as a high post, with two ways up · wing as a narrow bridge, 1.2 m, bends under steps · emergency exit and its slide (once, 5 s to inflate, then a way down) · maintenance walkway on the tail · airport bus half in the sand · hangar gate (6 s) · fuselage stairs that can be pushed · siren test, a false alarm.

@@ -670,7 +670,7 @@ export class Match {
 
   /** One step of these feet, with what the ship does to them: a wave that pushes, water one wades through. */
   tread(body: MoveState, inp: MoveInput, dt: number, mult: number): number {
-    const w = this.machines && this.machines.storm >= 0 ? this.machines.weather(body.pos, body.height) : null;
+    const w = this.machines && (this.machines.storm >= 0 || this.machines.jet >= 0) ? this.machines.weather(body.pos, body.height) : null;
     if (w?.push && !body.mantle && !body.zip && !body.ladder) shove(body, this.world, 0, w.push * dt);
     return stepMovement(body, inp, dt, this.world, mult * (w?.slow ?? 1) * wade(this.map, body.pos));
   }

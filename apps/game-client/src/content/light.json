@@ -427,6 +427,57 @@
   "probeRange": 3.641,
   "probes": 45114
  },
+ "pw_dusk": {
+  "range": 3.868,
+  "width": 2048,
+  "height": 395,
+  "key": 3676404264,
+  "probeRange": 3.621,
+  "grid": {
+   "x": -50.45,
+   "y": -3.5,
+   "z": -39.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 51,
+   "ny": 13,
+   "nz": 40
+  }
+ },
+ "pw_night": {
+  "range": 4.161,
+  "width": 2048,
+  "height": 395,
+  "key": 3676404264,
+  "probeRange": 3.467,
+  "grid": {
+   "x": -50.45,
+   "y": -3.5,
+   "z": -39.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 51,
+   "ny": 13,
+   "nz": 40
+  }
+ },
+ "pw_noon": {
+  "range": 7.422,
+  "width": 2048,
+  "height": 395,
+  "key": 3676404264,
+  "probeRange": 6.626,
+  "grid": {
+   "x": -50.45,
+   "y": -3.5,
+   "z": -39.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 51,
+   "ny": 13,
+   "nz": 40
+  }
+ },
  "sf_day": {
   "range": 3.992,
   "width": 2048,

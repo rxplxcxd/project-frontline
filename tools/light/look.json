@@ -85,19 +85,28 @@
  },
  "cs_day": {
   "lamps": 2.4,
-  "fill": [2.2, 0.12],
+  "fill": [
+   2.2,
+   0.12
+  ],
   "out": true,
   "quality": 90
  },
  "cs_night": {
   "lamps": 1.8,
-  "fill": [1.8, 0.1],
+  "fill": [
+   1.8,
+   0.1
+  ],
   "out": true,
   "quality": 90
  },
  "cs_white": {
   "lamps": 2.4,
-  "fill": [2.0, 0.12],
+  "fill": [
+   2.0,
+   0.12
+  ],
   "out": true,
   "quality": 90
  },
@@ -116,6 +125,22 @@
  },
  "fc_night": {
   "lamps": 2.8,
+  "quality": 90
+ },
+ "pw_noon": {
+  "lamps": 4.6,
+  "fill": [
+   2.4,
+   0.12
+  ],
+  "quality": 90
+ },
+ "pw_dusk": {
+  "lamps": 2.4,
+  "quality": 90
+ },
+ "pw_night": {
+  "lamps": 2.6,
   "quality": 90
  }
 }

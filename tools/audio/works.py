@@ -9,6 +9,7 @@ machines big ones.
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/house apps/game-client/src/content/houseSounds.json house
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/cold apps/game-client/src/content/coldSounds.json cold
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/metro apps/game-client/src/content/metroSounds.json metro
+  python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/desert apps/game-client/src/content/desertSounds.json desert
 
 The fourth builds a casino that locks down: shutters, the vault, the alarm, slot machines and the piano. The third builds a drilling platform: the horn, the flare, the generator, the bridge that is blown, steam and the raft. The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
 
@@ -350,6 +351,32 @@ if SET == "studio":
         # 60 t on forty wheels, right under one's feet
         "loop_table": (lambda: strewn(["lo/rolling"], 9, 0.3, 0.9, (0.38, 0.48), None, 1100, 45) + strewn(["lo/machine_06"], 9, 0.9, 0.45, (0.6, 0.605), None, 1800, 80) + strewn(BOARD, 9, 0.9, 0.16, (0.5, 0.75), 1.1, 3000, 100), 5, 1),
         "loop_fog": (lambda: strewn(HISS, 8, 0.4, 0.8, (0.7, 0.95), None, 8000, 400), 4, -4),
+    }
+
+if SET == "desert":
+    HISS = [f"sr/steam hisses - Marker #{i}" for i in (1, 2, 3, 4, 5)]
+    SAND = [f"sa/Fantozzi-Sand{s}{i}" for s in "LR" for i in (1, 2, 3)]
+    FAN, STORM = "fa/sfx_zonec_largefanloop", "aw/storm_arwen_2022"
+    CLIPS = {
+        # three strokes of a horn: whoever stands in the lane has six seconds
+        "jet_horn": [[L("st/steamwhistle_0", g, 0.62 * i, s, 0.42, 3000, 110) for i in range(3) for g, s in ((1, 0.5), (0.6, 0.375))]],
+        "jet_light": [[L("fi/ignition", 1, 0, 0.34, 2.2, 2600, 45), L("mi/thud3", 1, 0.12, 0.34, 1.4, 500), L(HISS[2], 0.7, 0.1, 0.45, 2, 5000, 90)]],
+        "jet_lever": [[L("mw/metal_open_01", 0.8, 0, 0.72, 0.9, 5500), L("mw/lock_open_01", 0.8, 0.28, 0.7, 0.6), L("mi/thud3", 0.5, 0.4, 0.8, 0.6, 1200)]],
+        # sand that is swept off a hatch, or that slides down where it has piled up
+        "sand_blown": [[L(SAND[i % 6], 0.5 * (1 - i / 26), 0.1 * i * (0.7 + 0.6 * rng.random()), 0.42 + 0.3 * rng.random(), 0.6, 7000, 250) for i in range(24)] + [L(HISS[3], 0.6, 0.05, 0.6, 2, 4200, 160)]],
+        # a gust gets hold of loose sheet metal
+        "sheet_rattle": [[L("mw/metal_slam_01", 0.35 * (1 - 0.12 * i), t, 0.75 + 0.1 * (i % 3), 0.4, 4200, 160) for i, t in enumerate(ts)] + [L(STORM, 0.5, 0, 1, 1.8, 2400, 160, skip=k)] for ts, k in (((0.2, 0.34, 0.43, 0.7, 0.81), 20), ((0.1, 0.42, 0.5, 0.62, 1.1, 1.18), 47))],
+    }
+    LEVEL = {"jet_horn": 1, "jet_light": 5, "jet_lever": -3, "sand_blown": -2, "sheet_rattle": -6}
+    LOOPS = {
+        # the exhaust: steam and flame, slowed until they are as big as an engine
+        "loop_jet_roar": (lambda: strewn(HISS, 9, 0.16, 0.8, (0.3, 0.42), None, 3600, 45) + strewn(["fi/ignition"], 9, 0.3, 0.8, (0.26, 0.36), None, 1500, 40) + strewn(["lo/noise_03"], 9, 0.6, 0.7, (0.55, 0.7), None, 900, 40), 6, 5),
+        # its fan and what turns behind it; the player raises its pitch with the revolutions
+        "loop_jet_whine": (lambda: strewn([FAN], 9, 1.6, 0.8, (1.55, 1.56), 3.2, 9000, 350) + strewn([FAN], 9, 1.7, 0.45, (3.1, 3.12), 1.6, 12000, 1400) + strewn(["lo/machine_02"], 9, 0.9, 0.35, (1.9, 1.92), None, 6000, 500), 5, -1),
+        # inside the dust: the storm, with grains against cloth and metal in it
+        "loop_dust": (lambda: [L(STORM, 1, 0, 1, 12, 5200, 60, skip=30)] + strewn(SAND, 11, 0.09, 0.2, (0.8, 1.5), 0.3, 11000, 1600) + strewn(HISS, 11, 0.8, 0.14, (0.9, 1.2), None, 9000, 1800), 9, 2),
+        # far off, while one only sees it come: hardly more than a rumble
+        "loop_front": (lambda: [L(STORM, 1, 0, 0.62, 12, 420, 40, skip=60)] + strewn(["lo/noise_03"], 11, 0.8, 0.5, (0.4, 0.5), None, 300, 40), 8, 0),
     }
 
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}

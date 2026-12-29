@@ -13,5 +13,6 @@
   "terrazzo": { "src": null, "note": "ground and polished floor of pale cement with chips of coral, shell and green stone (Sunfall)" },
   "ice": { "src": null, "note": "clear blue ice with cracks, veils and air in it (Cold Storage)" },
   "rime": { "src": null, "note": "hoarfrost on the walls of the deep store" },
-  "snow": { "src": "snow_02", "note": "wind-laid snow: the scan's grain under ripples of our own" }
+  "snow": { "src": "snow_02", "note": "wind-laid snow: the scan's grain under ripples of our own" },
+  "dune": { "src": "coast_sand_01", "note": "sand combed by the wind: the scan's grain under ripples of our own (Paper Wings)" }
 }

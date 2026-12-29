@@ -69,7 +69,7 @@ export const worldLight = {
   /** Added sky light of a lightning flash or a flare, and its colour. */
   flash: 0,
   flashCol: [1, 1, 1] as V3,
-  /** How thick rime and ice lie in the rooms of each heating loop (0..1), and a room full of fog: its corners, how thick (per metre), its colour. */
+  /** How thick rime and ice lie in the rooms of each heating loop (0..1), and a room full of fog: its corners, how thick (per metre), its colour. Below zero: a lane without haze, -1 quite clear. */
   rime: [0, 0, 0] as V3,
   fogRoom: null as { min: V3; max: V3; k: number; col: V3 } | null,
   /** A train with its lights on, wherever it is now: its corners inside, its light, how much of that falls out of its windows. */
@@ -107,6 +107,8 @@ export const worldLight = {
   roofSpan: [0, 1] as [number, number],
   /** How high the sea stands on this map, and up to where things are still wet from it (world/shore.ts). */
   sea: null as [number, number] | null,
+  /** A desert (maps with a ground of their own): what lies on things and at their feet is sand. */
+  dusty: false,
   /** Fewer texture reads for weak GPUs. */
   lite: false,
 };
@@ -285,7 +287,7 @@ export class WorldPlugin extends MaterialPluginBase {
     }
     if (w.mapSun) e.setTexture('wlMapSun', w.mapSun);
     if (w.noise) e.setTexture('wlNoise', w.noise);
-    if (w.sea) e.setFloat4('wlSea', w.sea[0], w.sea[1], 0, 0);
+    if (w.sea) e.setFloat4('wlSea', w.sea[0], w.sea[1], w.dusty ? 1 : 0, 0);
     if (w.roof) {
       e.setFloat4('wlR0', ...w.roofRect);
       e.setFloat4('wlR1', w.roofSpan[0], w.roofSpan[1], 0, 0);
@@ -547,19 +549,24 @@ vec3 wlFog(vec3 c, vec3 p, vec3 eye){
   // mean density along the way: the haze thins out with height
   float h0=max(eye.y,0.0)/wlHazeSun.w, h1=max(p.y,0.0)/wlHazeSun.w;
   float dy=h1-h0; float mean=abs(dy)<0.01?exp(-h0):(exp(-h0)-exp(-h1))/dy;
-  float t=d*wlHaze.w*mean; t=pow(t,1.35);
+  float gone=0.0;
+#ifdef WL_BOX
+  // a room full of fog (or, below zero, a lane that is blown clear of it): as much of it as the look goes through
+  float len=0.0;
+  if(wlBx0.w!=0.0){
+    vec3 iv=1.0/(v+vec3(1e-5)), ta=(wlBx0.xyz-eye)*iv, tb=(wlBx1.xyz-eye)*iv, tn=min(ta,tb), tx=max(ta,tb);
+    len=max(0.0,min(min(tx.x,min(tx.y,tx.z)),d)-max(max(tn.x,max(tn.y,tn.z)),0.0));
+    gone=len*max(0.0,-wlBx0.w);
+  }
+#endif
+  float t=max(d-gone,0.0)*wlHaze.w*mean; t=pow(t,1.35);
   float f=1.0-exp(-t);
 #ifdef WL_TORCH
   // one's own beam in the haze before one
   { float g=dot(v,wlTd[0].xyz); c+=WL_LAMPCOL*(wlTd[0].w*wlHaze.w*3.0*smoothstep(0.955,0.995,g)*(1.0-exp(-d*0.12))); }
 #endif
 #ifdef WL_BOX
-  // a room full of fog: as much of it as the look goes through
-  if(wlBx0.w>0.0){
-    vec3 iv=1.0/(v+vec3(1e-5)), ta=(wlBx0.xyz-eye)*iv, tb=(wlBx1.xyz-eye)*iv, tn=min(ta,tb), tx=max(ta,tb);
-    float len=max(0.0,min(min(tx.x,min(tx.y,tx.z)),d)-max(max(tn.x,max(tn.y,tn.z)),0.0));
-    c=mix(wlBxC.rgb*wlEnv.w,c,exp(-len*wlBx0.w));
-  }
+  if(wlBx0.w>0.0) c=mix(wlBxC.rgb*wlEnv.w,c,exp(-len*wlBx0.w));
 #endif
   // haze in a room only has the room's light
   return mix(c,hazeAt(v,wlSun.xyz)*wlEnv.w*wlOpen,f);
@@ -758,9 +765,20 @@ surfaceAlbedo=mix(surfaceAlbedo,surfaceAlbedo*wlPaint.rgb,surfaceMetallicOrRefle
     float td=max(vEdge.w,0.0);
     float streak=smoothstep(0.62,0.97,run)*smoothstep(0.55,0.9,spot)*exp(-td*(1.7-1.3*spot))*0.75;
     float g=clamp((foot+streak)*wlSurf.y,0.0,0.88);
+#ifdef WL_SEA
+    base=mix(base,mix(base*vec3(0.30,0.25,0.20)+vec3(0.010,0.008,0.006),vec3(0.52,0.37,0.20)*(0.8+0.4*nd.r),wlSea.z),g*(1.0-0.25*wlSea.z));
+#else
     base=mix(base,base*vec3(0.30,0.25,0.20)+vec3(0.010,0.008,0.006),g);
+#endif
     metallicRoughness.g=mix(metallicRoughness.g,0.92,g*0.7);
   }
+#ifdef WL_SEA
+  // blown sand lies in patches on whatever is flat
+  if(wlSea.z>0.5&&wlTop>0.5&&vNormalW.y>0.5){
+    float sd=smoothstep(0.34,0.86,texture2D(wlNoise,wlSt*0.11+vec2(wlSeed,0.43)).g*0.6+texture2D(wlNoise,wlSt*0.57+vec2(0.2,wlSeed)).r*0.4)*0.5;
+    base=mix(base,vec3(0.52,0.37,0.20),sd); metallicRoughness.r*=1.0-sd; metallicRoughness.g=mix(metallicRoughness.g,0.95,sd);
+  }
+#endif
 #ifdef WL_WEAR
   base=mix(base,wlBare.rgb*(0.75+0.5*wlLow),wlWearK);
   metallicRoughness.r=mix(metallicRoughness.r,wlBare.a,wlWearK);
@@ -808,7 +826,7 @@ surfaceAlbedo=mix(surfaceAlbedo,surfaceAlbedo*wlPaint.rgb,surfaceMetallicOrRefle
   vec4 sn=texture2D(wlNoise,vec2(ap.x+ap.z,ap.y)*mix(0.0,0.31,step(0.5,steep))+ap.xz*mix(0.23,0.0,step(0.5,steep)));
   float por=1.0-metallicRoughness.r, wt=1.0-smoothstep(wlSea.y-0.06,wlSea.y+0.2,ap.y+(sn.g-0.5)*0.28), under=1.0-smoothstep(-0.03,0.02,up);
   float weed=steep*(1.0-smoothstep(0.55,1.2,ap.y+(sn.r-0.5)*0.9))*por;
-  surfaceAlbedo=mix(surfaceAlbedo,surfaceAlbedo*vec3(0.34,0.36,0.2)+vec3(0.004,0.007,0.002),weed*0.8);
+  surfaceAlbedo=mix(surfaceAlbedo,surfaceAlbedo*vec3(0.34,0.36,0.2)+vec3(0.004,0.007,0.002),weed*0.8*(1.0-wlSea.z));
   surfaceAlbedo*=1.0-0.42*wt*por;
   metallicRoughness.g=mix(metallicRoughness.g,metallicRoughness.g*0.42,wt*(1.0-under)*(0.6+0.4*sn.b));
   if(under>0.0){

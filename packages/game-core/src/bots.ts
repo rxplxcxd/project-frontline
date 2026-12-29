@@ -620,6 +620,7 @@ export class BotBrain {
     let best: PlayerState | null = null;
     let bestScore = Infinity;
     const snow = (m.weather?.snow ?? 0) > 0.5, shut = snow && indoors(m, p);
+    const dust = (m.machines?.front()?.k ?? 0) > 0, roof = dust && indoors(m, p);
     for (const o of m.players.values()) {
       if (!o.alive || !m.isEnemy(p, o)) continue;
       const dx = o.move.pos.x - p.move.pos.x, dz = o.move.pos.z - p.move.pos.z;
@@ -629,7 +630,7 @@ export class BotBrain {
       const reach = m.weather?.dark && m.time > o.flashUntil ? Math.max(9, this.d.viewDist * (Math.max(m.dark.at(o.move.pos), m.beams.on(o, m.players.values(), m.time)) ** 1.4 + (mem?.visible ? 0.12 : 0))) : this.d.viewDist;
       // in driving snow nobody sees farther than a player does, unless both are indoors
       const murk = snow && !(shut && indoors(m, o)) ? WHITE_OUT : Infinity;
-      if (d > Math.min(reach, this.d.viewDist, murk)) {
+      if (d > Math.min(reach, this.d.viewDist, murk) || (dust && m.machines!.dusty(eye, o.move.pos, roof))) {
         if (mem) mem.visible = false;
         continue;
       }

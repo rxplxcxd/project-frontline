@@ -172,7 +172,7 @@ export interface Contact {
 // ------------------------------------------------------------------------------------ materials
 
 /** Never breaks: ground, hull and the like. */
-const SOLID: ReadonlySet<VisualMat> = new Set<VisualMat>(['deck', 'deck_wet', 'hull', 'hull_red', 'hatch', 'gravel', 'ballast', 'asphalt', 'rock', 'ice', 'crust']);
+const SOLID: ReadonlySet<VisualMat> = new Set<VisualMat>(['deck', 'deck_wet', 'hull', 'hull_red', 'hatch', 'gravel', 'ballast', 'asphalt', 'rock', 'ice', 'crust', 'sand_steps']);
 
 const BY_LOOK: Partial<Record<VisualMat, MaterialId>> = {
   glass: 'glass',

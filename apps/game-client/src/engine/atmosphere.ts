@@ -16,6 +16,7 @@ import {
   Vector3,
   Vector4,
   VertexData,
+  type Camera,
   type Scene,
   Texture,
   type AbstractMesh,
@@ -51,6 +52,23 @@ uniform vec4 info; // range, lowest elevation (rad), drift, time
 ${hazeGlsl('haze', 'haze', 'hazeSun', 'vec3')}
 ${nightGlsl}
 uniform vec3 sunDir; uniform float flash; uniform vec3 flare; uniform float hazeBand;
+#ifdef WALL
+// a front of dust that comes over the horizon: from where, how high it stands there, how clearly one sees it; its colour
+uniform vec4 wall; uniform vec3 wallCol;
+float wh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 4375.85); }
+float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wh(i), wh(i + vec2(1.0, 0.0)), f.x), mix(wh(i + vec2(0.0, 1.0)), wh(i + vec2(1.0, 1.0)), f.x), f.y); }
+float wb(vec2 p){ return 0.5 * wn(p) + 0.28 * wn(p * 2.1 + 3.7) + 0.14 * wn(p * 4.3 + 1.9) + 0.08 * wn(p * 8.7); }
+vec3 walled(vec3 d, vec3 col){
+  float a = dot(normalize(d.xz + vec2(1e-4)), wall.xy), side = acos(clamp(a, -1.0, 1.0)) * sign(d.x * wall.y - d.z * wall.x);
+  float reach = wall.z * smoothstep(-0.35, 0.8, a), rel = max(d.y, 0.0) / max(length(d.xz), 0.05) / max(reach, 1e-3);
+  float big = wb(vec2(side * 3.2, rel * 1.3 - info.w * 0.05)), top = 0.62 + 0.62 * big, in1 = 1.0 - smoothstep(top - 0.09, top + 0.03, rel);
+  // billows: lit from above and from the sun's side, dark in their folds and near the ground
+  vec2 q = vec2(side * 7.0, rel * 3.4 - info.w * 0.11);
+  float b = wb(q), up = b - wb(q + vec2(0.0, 0.35));
+  float shade = (0.5 + 0.5 * smoothstep(0.0, 1.0, rel)) * (0.8 + 1.15 * up + 0.28 * (b - 0.5));
+  return mix(col, wallCol * max(shade, 0.12), in1 * wall.w * smoothstep(0.0, 0.02, reach));
+}
+#endif
 vec3 shot(vec3 d){
   float el = asin(clamp(d.y, -1.0, 1.0));
   vec2 uv = vec2(atan(d.x, d.z) * 0.15915494 + 0.5, clamp((el - info.y) / (1.5707963 - info.y), 0.002, 0.998));
@@ -74,6 +92,9 @@ void main(){
   col += vec3(0.75, 0.82, 1.0) * flash * (0.35 + dot(col, vec3(0.6)));
   // a flare lights the haze over the sea and the bellies of the clouds
   col += flare * (0.25 + 0.75 * exp(-max(d.y, 0.0) * 5.0)) * (0.5 + min(dot(col, vec3(4.0)), 1.0));
+#ifdef WALL
+  if (wall.w > 0.0) col = walled(d, col);
+#endif
   col = mix(col, hazeAt(d, sunDir), (1.0 - smoothstep(0.0, hazeBand, d.y)) * 0.92);
   gl_FragColor = vec4(min(col, vec3(40.0)), 1.0);
 }`;
@@ -239,6 +260,9 @@ void main(){
 /** What a flare gives open ground at its brightest (open white ground under the sky by day: 1). */
 const FLARE_POWER = 1.5;
 
+/** The colour of dust in the air, as bright as white (linear). */
+const DUST_TINT = [1.3, 0.94, 0.55] as const;
+
 export class Atmosphere {
   readonly moon: DirectionalLight;
   shadows: ShadowGenerator | null = null;
@@ -297,7 +321,7 @@ export class Atmosphere {
     this.sky.parent = this.horizon;
     this.skyMat = new ShaderMaterial('skyMat', scene, { vertex: 'sky', fragment: 'sky' }, {
       attributes: ['position'],
-      uniforms: ['worldViewProjection', 'info', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'sunDir', 'flash', 'flare', 'hazeBand', ...NIGHT_UNIFORMS],
+      uniforms: ['worldViewProjection', 'info', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'sunDir', 'flash', 'flare', 'hazeBand', 'wall', 'wallCol', ...NIGHT_UNIFORMS],
       samplers: ['pano'],
     });
     this.skyMat.backFaceCulling = false;
@@ -648,7 +672,7 @@ export class Atmosphere {
       m.setColor3('hazeSun', new Color3(...glow));
     };
     w.ring = i.ring;
-    w.hazeSun = glow;
+    w.hazeSun = this.glow = glow;
     w.density = L.haze;
     w.dark = L.night ? 1 : 0;
     w.hazeHeight = L.hazeHeight;
@@ -697,6 +721,7 @@ export class Atmosphere {
     sm.setVector3('sunDir', sun);
     sm.setFloat('hazeBand', Math.min(0.22, 0.03 + L.haze * 9));
     sm.setFloat('flash', 0);
+    if (this.map.around === 'desert') sm.setDefine('WALL', true), sm.setVector4('wall', this.wall), sm.setColor3('wallCol', Color3.Black());
     sm.setColor3('flare', Color3.Black());
     this.lit = false;
     for (const wm of this.waterMats) {
@@ -719,7 +744,7 @@ export class Atmosphere {
 
   private setEye(k: number): void {
     this.eye = k;
-    this.expose((this.info?.look.exposure ?? 1) * k);
+    this.expose((this.info?.look.exposure ?? 1) * k * (1 - 0.18 * this.dusty));
   }
 
   /** The eye is already used to the place (spawn, cut to another camera). */
@@ -748,6 +773,50 @@ export class Atmosphere {
   get waves(): number {
     return this.variant?.waves ?? 0.5;
   }
+
+  private dusty = 0;
+  /** What has to be ready before the first dust comes. */
+  get sand(): Mesh[] {
+    return this.rain.sources;
+  }
+  /**
+   * Dust over a desert map: `k` 0..1 how much of it is here, `rho` how thick it is where the eye is (1/m), and the front as one sees it
+   * come: how clearly, and how high it stands over the horizon (its height over its distance).
+   */
+  dust(k: number, rho: number, seen: number, high: number): void {
+    const i = this.info, L = i?.look, s = this.scene, w = worldLight, sm = this.skyMat;
+    if (!i || !L || (!k && !seen && !this.dusted)) return;
+    this.dusted = k > 0 || seen > 0;
+    this.dusty = k;
+    this.rain.sand = k;
+    // as bright as the horizon all round (the ring is a mean and four waves, haze.ts), in the colour of the ground it was torn from
+    const mean = i.ring[0]!, lum = 0.2126 * mean[0] + 0.7152 * mean[1] + 0.0722 * mean[2], col = DUST_TINT.map((c) => c * lum * 0.8) as [number, number, number], q = k * k * (3 - 2 * k);
+    w.ring = i.ring.map((c, h) => c.map((v, n) => v + ((h ? 0 : col[n]!) - v) * q)) as typeof w.ring;
+    w.hazeSun = this.glow.map((g) => g * (1 - 0.8 * q)) as typeof w.hazeSun;
+    w.density = L.haze + rho;
+    w.hazeHeight = L.hazeHeight + (90 - L.hazeHeight) * q;
+    s.fogDensity = L.haze * 0.8 + rho * 0.55;
+    s.fogColor.set(i.haze[0] + (col[0] - i.haze[0]) * q, i.haze[1] + (col[1] - i.haze[1]) * q, i.haze[2] + (col[2] - i.haze[2]) * q);
+    // the sun behind it is a pale disc, and nothing throws a shadow
+    this.moon.intensity = Math.max(...i.sun) * Math.PI * L.sun * (1 - 0.9 * q);
+    w.ring.forEach((c, n) => sm.setColor3(n ? `haze${HAZE_RING[n - 1]}` : 'haze', this.tones[n]!.copyFromFloats(c[0], c[1], c[2])));
+    sm.setColor3('hazeSun', this.tones[5]!.copyFromFloats(w.hazeSun[0], w.hazeSun[1], w.hazeSun[2]));
+    sm.setFloat('hazeBand', Math.min(0.22, 0.03 + L.haze * 9) * 160 ** q);
+    sm.setVector4('wall', this.wall.set(1, 0, high, seen));
+    sm.setColor3('wallCol', this.tones[6]!.copyFromFloats(col[0] * 1.3, col[1] * 1.3, col[2] * 1.3));
+    this.setEye(this.eye);
+  }
+  /** Draws sand once, unseen, so that its shader is there. */
+  prime(cam: Camera): void {
+    this.rain.sand = 0.01;
+    this.rain.update(0, cam);
+    this.rain.sand = 0;
+  }
+  private dusted = false;
+  private glow: [number, number, number] = [0, 0, 0];
+  private readonly wall = new Vector4(1, 0, 0, 0);
+  /** (a shader material keeps the colour it is given, not a copy of it) */
+  private readonly tones = Array.from({ length: 7 }, () => new Color3());
 
   update(dt: number, camPos: Vector3, groundY: number): void {
     this.time += dt;

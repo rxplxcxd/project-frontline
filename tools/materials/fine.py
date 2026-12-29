@@ -307,6 +307,14 @@ def make(name, cache, src):
         w = noise(121, 2, 9, 1.4, 0.45); r = noise(122, 10, 34, 1.2, 0.25); h = w * 0.8 + r * 0.35
         a = rgb('#eef2f6') * (l * (1 + 0.035 * h))[..., None]
         return a, both(bumps(h, 0.0022), n * np.array([0.6, 0.6, 1])), pack(1, 0.88 - 0.05 * smooth(h, 0.4, 2))
+    if name == 'dune':
+        # sand the wind has combed: long crests that fork and run out, over the grain of the scan
+        b, n, o = scan(cache, src)
+        l = b @ LUM; l = l / blur(l, 9); l = np.clip(l, 0.88, 1.1)
+        f = warp(np.sin(2 * np.pi * 9 * Y), noise(131, 1, 6, 1.3) * 0.05, noise(132, 1, 6, 1.3) * 0.028)
+        w = np.sign(f) * np.abs(f) ** 0.8 * smooth(noise(133, 1, 5, 1.2), -1.6, 0.4)
+        a = rgb('#dccdac') * (l * (1 + 0.05 * w))[..., None]
+        return a, both(bumps(blur(w, 2), 0.0035), n * np.array([0.7, 0.7, 1])), pack(1 - 0.12 * smooth(-w, 0, 1), 0.93)
     raise KeyError(name)
 
 

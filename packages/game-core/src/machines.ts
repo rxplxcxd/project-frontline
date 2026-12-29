@@ -14,6 +14,7 @@ import { floatPos, settle, standOf, tideAt, type TideDef } from './tide.js';
 import { airOfLoop, BLIND, coldStart, drilled, fogAt, freezeAt, gateAt, ICY, inRoom, melted, storeAir, switchTo, warmAt, type ColdDef, type FreezeDef, type FreezePhase, type GateDef, type Loop, type Room3, type ThermalDef } from './thermal.js';
 import { hold, holdable, metroAt, metroDue, metroLeap, metroPos, metroSpeed, type MetroAt, type MetroDef } from './metro.js';
 import { call, callable, onStage, stageAt, strike, type StageAt, type StageDef } from './stage.js';
+import { blast, driftAt, dustSight, frontAt, jetAt, jetFree, shareIn, type DesertDef, type FrontAt, type FrontDef, type JetDef } from './desert.js';
 import { bridgeAt, flareAt, flareLight, flarePos, NEVER, type RigDef, type VentDef } from './rig.js';
 
 /** One step of the simulation (s): a part's own speed is how far it comes in one. */
@@ -76,11 +77,11 @@ export interface TrainDef extends Base {
   warn: number;
 }
 
-export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef | TideDef | ColdDef | MetroDef | StageDef;
+export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef | TideDef | ColdDef | MetroDef | StageDef | DesertDef;
 
 /** What of a machine is solid and moves, in the order of its movers. */
 export function partsOf(d: MachineDef): PartDef[] {
-  return d.kind === 'stage' ? [d.floor, d.sets] : d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : d.kind === 'house' ? d.doors.map((o) => o.part) : d.kind === 'thermal' ? d.plugs.map((o) => o.part) : d.kind === 'gate' || d.kind === 'drill' ? [d.part] : d.kind === 'tide' ? d.floats.map((f) => f.part) : d.kind === 'metro' ? [d.body, ...d.leaves.map((l) => l.part)] : [];
+  return d.kind === 'stage' ? [d.floor, d.sets] : d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : d.kind === 'house' ? d.doors.map((o) => o.part) : d.kind === 'thermal' ? d.plugs.map((o) => o.part) : d.kind === 'gate' || d.kind === 'drill' ? [d.part] : d.kind === 'tide' ? d.floats.map((f) => f.part) : d.kind === 'metro' ? [d.body, ...d.leaves.map((l) => l.part)] : d.kind === 'front' ? d.drifts.map((o) => o.part) : [];
 }
 
 /**
@@ -90,6 +91,7 @@ export function partsOf(d: MachineDef): PartDef[] {
  * Vent: opened `a` times, last at `t`.
  * Metro: held back `a` times, last at `t`, and before that it had lost `b` seconds.
  * Stage: called `a` times, last at `t`; so many seconds were cut out of the takes by that: `b`.
+ * Jet: started `a` times, last at `t`. Front: nothing, the clock alone moves it (desert.ts).
  * House: see house.ts. Tide: see tide.ts. Thermal, freeze, gate, drill: see thermal.ts.
  * Storm: the waves throw it to one side and the other in turn, turned round when `b` is 1; the pumps ran last after wave `h`, at `t`, and up to that wave `a` counts.
  */
@@ -180,6 +182,9 @@ export class Machines {
   /** The numbers of the heating and of the store that is frozen, or −1. */
   readonly heating: number;
   readonly store: number;
+  /** The numbers of the dust and of the engine, or −1. */
+  readonly dust: number;
+  readonly jet: number;
   private readonly work = new Map<string, { i: number; c: number; since: number; done: boolean }>();
 
   constructor(readonly defs: readonly MachineDef[], private readonly world: CollisionWorld) {
@@ -188,14 +193,18 @@ export class Machines {
     this.state = defs.map((d) => (d.kind === 'thermal' ? coldStart(d) : d.kind === 'storm' ? { a: 0, b: 0, t: 0, h: -9 } : { a: 0, b: 0, t: d.kind === 'tide' ? -d.start : 0, h: -1 }));
     this.sea = defs.findIndex((d) => d.kind === 'tide');
     this.storm = defs.findIndex((d) => d.kind === 'storm');
+    this.dust = defs.findIndex((d) => d.kind === 'front');
+    this.jet = defs.findIndex((d) => d.kind === 'jet');
+    if (this.jet >= 0) world.gust = (p) => blast(defs[this.jet] as JetDef, this.state[this.jet]!, p, this.clock);
     this.clearAt = defs.map(() => 0);
     for (const d of defs) {
       const list = partsOf(d).map((p, k) => {
-        const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' || d.kind === 'house' || d.kind === 'tide' || d.kind === 'thermal' || d.kind === 'metro' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train' || (d.kind === 'metro' && !k));
+        const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' || d.kind === 'house' || d.kind === 'tide' || d.kind === 'thermal' || d.kind === 'metro' || d.kind === 'front' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train' || (d.kind === 'metro' && !k));
         m.steady = d.kind === 'bridge';
         if (d.kind === 'house') (m.thin = d.doors[k]!.axis === 'x' ? 'z' : 'x'), (m.cap = d.doors[k]!.kind === 'shutter' ? d.doors[k]!.at.y + d.doors[k]!.h : Infinity);
         if (d.kind === 'stage') m.round = !k;
         if (d.kind === 'metro') (m.far = true), (m.thin = k ? 'z' : undefined);
+        if (d.kind === 'front') m.thin = d.drifts[k]!.axis === 'x' ? 'z' : 'x';
         const way = d.kind === 'thermal' ? d.plugs[k]! : d.kind === 'gate' || d.kind === 'drill' ? d : null;
         if (way) m.thin = way.axis === 'x' ? 'z' : 'x';
         this.movers.push(m);
@@ -236,6 +245,12 @@ export class Machines {
       out.x = out.z = 0;
       out.y = -2.9 * k1;
       return k1 < 1;
+    }
+    if (d.kind === 'front') {
+      const lies = driftAt(d, d.drifts[k]!, now, this.jet >= 0 ? (this.defs[this.jet] as JetDef) : null, this.jet >= 0 ? this.state[this.jet]! : null);
+      out.x = out.z = 0;
+      out.y = -d.low * (1 - lies);
+      return lies > 0;
     }
     if (d.kind !== 'train') return false;
     const tr = trainAt(d, now), track = d.tracks[s.a]!;
@@ -436,6 +451,18 @@ export class Machines {
           const x = o.axis === 'x' ? o.w / 2 + 0.3 : 0.6, z = o.axis === 'x' ? 0.6 : o.w / 2 + 0.3;
           if (!open) list.push({ min: { x: o.at.x - x, y: o.at.y - 0.5, z: o.at.z - z }, max: { x: o.at.x + x, y: o.at.y + 1, z: o.at.z + z }, cost: Infinity });
         }
+      } else if (d.kind === 'front') {
+        for (const [k, o] of d.drifts.entries()) {
+          // (one that is only just coming is walked over)
+          const open = !this.where(i, k, this.clock, A) || A.y < -0.85 * d.low;
+          key += open ? 1 : 0;
+          const x = o.axis === 'x' ? o.w / 2 + 0.3 : 0.7, z = o.axis === 'x' ? 0.7 : o.w / 2 + 0.3;
+          if (!open) list.push({ min: { x: o.at.x - x, y: o.at.y - 0.5, z: o.at.z - z }, max: { x: o.at.x + x, y: o.at.y + 1, z: o.at.z + z }, cost: Infinity });
+        }
+      } else if (d.kind === 'jet') {
+        const { phase } = jetAt(d, s, this.clock), on = phase !== 'off' && phase !== 'down';
+        key += on ? 'j' : '-';
+        if (on) list.push({ min: { ...d.lane.min, y: d.lane.min.y - 0.5 }, max: { ...d.lane.max }, cost: 60 });
       } else if (d.kind === 'freeze') {
         // nobody sets out through it once the lamps are amber
         const f = freezeAt(d, this.clock), shun = (f.phase === 'warn' && f.left < 14) || f.phase === 'shut';
@@ -467,7 +494,12 @@ export class Machines {
   // ---------------------------------------------------------------- the storm
   /** What the ship does to somebody in this step: how much of their speed is left, and how fast they are pushed to the side (m/s). */
   weather(p: Vec3, height: number): { slow: number; push: number } {
-    const d = this.defs[this.storm];
+    const d = this.defs[this.storm], j = this.defs[this.jet];
+    if (j?.kind === 'jet') {
+      const k = blast(j, this.state[this.jet]!, p, this.clock);
+      // whoever is behind something as high as a man has it easier
+      return k > 0.02 && !this.world.raycast({ x: p.x, y: p.y + Math.min(height, 1.3) * 0.7, z: p.z }, { x: 0, y: 0, z: 1 }, 3, BoxFlag.INVISIBLE) ? { slow: 1 - 0.25 * k, push: -k * j.speed } : CALM;
+    }
     if (d?.kind !== 'storm') return CALM;
     const s = this.state[this.storm]!, k = pull(d, p, this.clock), slow = wading(d, s, p, this.clock);
     if (!k) return slow === 1 ? CALM : { slow, push: 0 };
@@ -666,7 +698,7 @@ export class Machines {
       if (d.kind === 'power' || d.kind === 'bridge' || d.kind === 'flare') this.state[i]!.a = 0;
       if (d.kind === 'stage') strike(this.state[i]!, m.time);
       if (d.kind === 'house') Object.assign(this.state[i]!, { a: 0, t: QUIET, h: -1 });
-      if (d.kind === 'gate' || d.kind === 'drill') this.state[i]!.a = 0;
+      if (d.kind === 'gate' || d.kind === 'drill' || d.kind === 'jet') this.state[i]!.a = 0;
       if (d.kind === 'thermal') Object.assign(this.state[i]!, coldStart(d), { t: m.time });
     });
     m.dark?.forget();
@@ -753,7 +785,8 @@ export class Machines {
     else if (d.kind === 'stage') call(d, s, m.time);
     else if (d.kind === 'power') return this.turn(m, i, 1 - s.a, by), true;
     else if (d.kind === 'flare' || d.kind === 'bridge' || d.kind === 'drill') return this.turn(m, i, 1, by), true;
-    else if (d.kind === 'gate') return this.turn(m, i, s.a + 1, by), true;
+    else if (d.kind === 'gate' || d.kind === 'jet') return this.turn(m, i, s.a + 1, by), true;
+    else if (d.kind === 'front') return false;
     else if (d.kind === 'freeze') return false;
     else if (d.kind === 'thermal') {
       switchTo(d, s, c + (s.a >= 3 ? 3 : 0), m.time);
@@ -775,6 +808,25 @@ export class Machines {
     } else this.send(i, (s.b + 1) % d.stops.length, m.time);
     m.events.push({ t: 'machine', id: d.id, to: d.kind === 'metro' || d.kind === 'stage' ? s.a : s.b, by });
     return true;
+  }
+
+  // ---------------------------------------------------------------- the desert
+  /** What the dust front does, or null on a map without one. */
+  front(now = this.clock): (FrontAt & { def: FrontDef }) | null {
+    const d = this.defs[this.dust];
+    return d?.kind === 'front' ? { ...frontAt(d, now), def: d } : null;
+  }
+  /** What the engine on its stand does. */
+  engine(now = this.clock): (ReturnType<typeof jetAt> & { def: JetDef }) | null {
+    const d = this.defs[this.jet];
+    return d?.kind === 'jet' ? { ...jetAt(d, this.state[this.jet]!, now), def: d } : null;
+  }
+  /** Is this too much dust for an eye at `a` (under a roof?) to make out what is at `b`? Where the engine blows there is none. */
+  dusty(a: Vec3, b: Vec3, roof: boolean): boolean {
+    const f = this.front();
+    if (!f || f.k <= 0) return false;
+    const e = this.engine(), clear = e && e.k > 0.3 ? shareIn(e.def.lane, a, b) : 0;
+    return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) * (1 - clear) > dustSight(f.def, f.k, roof);
   }
 
   /** Is anybody (but for those who ride on it) where it will be in a moment? */
@@ -801,6 +853,8 @@ export class Machines {
     if (d.kind === 'thermal') return s.a < 3 && s.a !== c && (s.h < 0 || this.clock - s.h > d.rest);
     if (d.kind === 'metro') return holdable(d, s, this.clock);
     if (d.kind === 'stage') return callable(d, s, this.clock);
+    if (d.kind === 'jet') return jetFree(d, s, this.clock);
+    if (d.kind === 'front') return false;
     if (d.kind === 'gate') {
       const f = this.frozen();
       return f?.phase === 'shut' && f.since > 1 && f.left > 1 && gateAt(f.def, s, this.clock) < 0.2;

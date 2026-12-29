@@ -200,6 +200,8 @@ export interface Projectile {
 
 /** One physics step of a grenade: gravity, bounces off everything solid. Returns the impact speed of a bounce, or 0. */
 export function stepProjectile(world: CollisionWorld, p: Projectile, dt: number, corners?: Vec3[]): number {
+  const gust = world.gust?.(p.pos) ?? 0;
+  if (gust > 0.15) p.rest = false;
   if (p.rest) {
     const m = p.on === undefined ? null : world.movers[p.on];
     if (!m) return 0;
@@ -213,6 +215,7 @@ export function stepProjectile(world: CollisionWorld, p: Projectile, dt: number,
     p.rest = false;
     p.on = undefined;
   }
+  if (gust) p.vel.z -= gust * 55 * dt;
   p.vel.y -= GRENADE_G * dt;
   let left = dt;
   let impact = 0;
@@ -490,6 +493,8 @@ export class GearSystem {
       }
     }
     for (let i = this.smokes.length - 1; i >= 0; i--) if (m.time > this.smokes[i]!.until) this.smokes.splice(i, 1);
+    // the engine blows a cloud apart
+    if (m.world.gust) for (const s of this.smokes) if (m.world.gust(s.pos) > 0.3) s.until = Math.min(s.until, m.time + 1.2);
     m.machines?.drift(this.smokes);
     m.machines?.spin([...this.smokes, ...this.drops].map((q) => q.pos));
     for (let i = this.drops.length - 1; i >= 0; i--) {

@@ -1,0 +1,47 @@
+{
+  "mw": {
+    "id": "oga:100-cc0-metal-and-wood-sfx",
+    "cache": "oga__100-cc0-metal-and-wood-sfx",
+    "use": "levers, loose sheet metal"
+  },
+  "mi": {
+    "id": "oga:metal-impact-sounds",
+    "cache": "oga__metal-impact-sounds",
+    "use": "the engine lights"
+  },
+  "lo": {
+    "id": "oga:30-cc0-sfx-loops",
+    "cache": "oga__30-cc0-sfx-loops",
+    "use": "the core of the engine"
+  },
+  "sr": {
+    "id": "oga:steam-release-sounds",
+    "cache": "oga__steam-release-sounds",
+    "use": "the roar of the exhaust"
+  },
+  "st": {
+    "id": "oga:steam-whistle",
+    "cache": "oga__steam-whistle",
+    "use": "the horns before it runs"
+  },
+  "fi": {
+    "id": "oga:flare-ignition",
+    "cache": "oga__flare-ignition",
+    "use": "the flame"
+  },
+  "fa": {
+    "id": "oga:sound-effect-large-fan-loop",
+    "cache": "oga__sound-effect-large-fan-loop",
+    "use": "the fan of the engine"
+  },
+  "aw": {
+    "id": "oga:storm-arwen-2022",
+    "cache": "oga__storm-arwen-2022",
+    "use": "the storm of dust"
+  },
+  "sa": {
+    "id": "oga:fantozzis-footsteps-grasssand-stone",
+    "cache": "oga__fantozzis-footsteps-grasssand-stone",
+    "use": "sand that runs and flies"
+  }
+}

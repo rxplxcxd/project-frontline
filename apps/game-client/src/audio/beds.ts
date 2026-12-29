@@ -38,7 +38,7 @@ export interface Weather {
 
 const clamp = (v: number): number => Math.max(0, Math.min(1, v));
 
-export type Surroundings = 'sea' | 'land' | 'island' | 'hall' | 'shore' | 'town' | 'snow';
+export type Surroundings = 'sea' | 'land' | 'island' | 'hall' | 'shore' | 'town' | 'snow' | 'desert';
 
 /** The layers of a map in a weather. */
 export function layersOf(env: Surroundings, w: Weather): Layer[] {
@@ -76,6 +76,8 @@ export function layersOf(env: Surroundings, w: Weather): Layer[] {
     add({ bed: 'yard', standIn: 'yard', vol: () => 0.3 });
     if (w.night) add({ bed: 'crickets', standIn: null, vol: () => 0.06 });
   }
+  // nothing but wind, and something that chirps once the ground cools
+  if (env === 'desert' && w.night) add({ bed: 'crickets', standIn: null, vol: () => 0.07 });
   if (env === 'land') {
     add({ bed: 'yard', standIn: 'yard', vol: () => 0.3 });
     if (w.dawn) add({ bed: 'birds', standIn: null, vol: () => 0.26 });

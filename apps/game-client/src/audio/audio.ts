@@ -9,6 +9,7 @@ import RIG from '../content/rigSounds.json';
 import COLD from '../content/coldSounds.json';
 import METRO from '../content/metroSounds.json';
 import STUDIO from '../content/studioSounds.json';
+import DESERT from '../content/desertSounds.json';
 import HOUSE from '../content/houseSounds.json';
 import STORM from '../content/stormSounds.json';
 import { GROUND_CLIPS, tread } from './groundSounds';
@@ -152,6 +153,7 @@ export class AudioEngine {
     if (this.cold) this.needCold();
     if (this.metro) this.needMetro();
     if (this.studio) this.needStudio();
+    if (this.desert) this.needDesert();
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
   }
@@ -205,6 +207,13 @@ export class AudioEngine {
   }
   private studio = false;
 
+  /** An airfield in the desert: the same. */
+  needDesert(): void {
+    this.desert = true;
+    if (this.ctx && this.ready && !this.has('loop_dust')) void this.loadBank(this.ctx, 'desert/bank', 'desertSounds', (DESERT as unknown as { clips: Clips }).clips, 32000);
+  }
+  private desert = false;
+
   /** A step or a landing. Without a place it is one's own. `wet` 0..1: the water on the ground there. */
   tread(mat: SurfaceMaterial, how: 'step' | 'land', wet: number, vol: number, at?: Vec, maxDist = 32, rate = 1): void {
     const t = tread(mat, how, wet, (k) => this.buffers.has(k));
@@ -216,7 +225,7 @@ export class AudioEngine {
     }
   }
 
-  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds' | 'coldSounds' | 'metroSounds' | 'studioSounds', clips: Clips, rate: number = S.SR): Promise<void> {
+  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds' | 'coldSounds' | 'metroSounds' | 'studioSounds' | 'desertSounds', clips: Clips, rate: number = S.SR): Promise<void> {
     const mark = document.documentElement.dataset;
     try {
       const bank = await loadClips(ctx, `${this.sampleBase}audio/${name}.mp3`, rate, clips);
