@@ -29,6 +29,19 @@
  "df_dusk": {
   "lamps": 2.8
  },
+ "dw_night": {
+  "lamps": 3.0,
+  "floods": 7,
+  "out": true
+ },
+ "dw_dawn": {
+  "lamps": 2.8,
+  "out": true
+ },
+ "dw_day": {
+  "lamps": 2.6,
+  "out": true
+ },
  "mi_day": {
   "lamps": 1.3
  },

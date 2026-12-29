@@ -1,0 +1,16 @@
+{
+  "mw": {"id": "oga:100-cc0-metal-and-wood-sfx", "cache": "oga__100-cc0-metal-and-wood-sfx", "use": "steel that gives way, breaker, relays, valve"},
+  "mi": {"id": "oga:metal-impact-sounds", "cache": "oga__metal-impact-sounds", "use": "blows"},
+  "rp": {"id": "oga:50-rpg-sound-effects", "cache": "oga__50-rpg-sound-effects", "use": "steel that bends"},
+  "lo": {"id": "oga:30-cc0-sfx-loops", "cache": "oga__30-cc0-sfx-loops", "use": "the generator"},
+  "s2": {"id": "oga:100-cc0-sfx-2", "cache": "oga__100-cc0-sfx-2", "use": "the bridge as it strikes the water"},
+  "ow": {"id": "oga:beach-ocean-waves", "cache": "oga__beach-ocean-waves", "use": "the bridge as it strikes the water"},
+  "wa": {"id": "oga:40-cc0-water-splash-slime-sfx", "cache": "oga__40-cc0-water-splash-slime-sfx", "use": "splashes, water under the raft"},
+  "sb": {"id": "oga:steamboat-engine-sound", "cache": "oga__steamboat-engine-sound", "use": "the generator"},
+  "wi": {"id": "oga:chain-winch-sounds", "cache": "oga__chain-winch-sounds", "use": "the raft's winch"},
+  "sr": {"id": "oga:steam-release-sounds", "cache": "oga__steam-release-sounds", "use": "steam, the flare on its way up"},
+  "st": {"id": "oga:steam-whistle", "cache": "oga__steam-whistle", "use": "the horn"},
+  "fw": {"id": "oga:25-cc0-bang-firework-sfx", "cache": "oga__25-cc0-bang-firework-sfx", "use": "the flare, bolts"},
+  "fi": {"id": "oga:flare-ignition", "cache": "oga__flare-ignition", "use": "the flare as it catches and burns"},
+  "el": {"id": "oga:electricity-sound-effects-0", "cache": "oga__electricity-sound-effects-0", "use": "breaker, relays"}
+}

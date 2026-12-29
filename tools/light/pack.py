@@ -31,18 +31,27 @@ def fill(a, ok):
 def main():
     d, sky, out = sys.argv[1:4]
     prev = sys.argv[4] if len(sys.argv) > 4 else None
+    pack(d, sky, out, prev)
+    look = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'look.json')))[sky]
+    # a map whose lamps can fail gets the same pictures once more without current, lit by the lamps that have a battery (a bake of its own): _lo and _po
+    if look.get('out'): pack(d, sky, out, None, True)
+
+
+def pack(d, sky, out, prev, dark=False):
+    o_ = 'o' if dark else ''
     os.makedirs(out, exist_ok=True)
     J = json.load(open(os.path.join(d, 'scene.json'))); W, H = J['width'], J['height']; G = J['grid']; TR = J.get('terrain')
     R = dict(np.load(os.path.join(d, sky + '_raw.npz')))
     look = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'look.json')))[sky]; lamp = look['lamps']
-    P = np.load(os.path.join(d, 'lamps_raw.npz')); k = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sky', 'skies.json')))[sky].get('night', 1)
+    P = np.load(os.path.join(d, ('battery' if dark else 'lamps') + '_raw.npz')); k = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sky', 'skies.json')))[sky].get('night', 1)
     R['light'] = k * R['light'].astype(np.float32) + lamp * P['light'].astype(np.float32); R['probe'] = k * R['probe'] + lamp * P['probe']
     if TR: R['ground'] = k * R['ground'].astype(np.float32) + lamp * P['ground'].astype(np.float32)
     # floodlights on their masts light the ground only at real night: what they give on top of the lamps' bake
-    if look.get('floods'):
+    if look.get('floods') and not dark:
         F = np.load(os.path.join(d, 'floods_raw.npz')); R['light'] += look['floods'] * F['light'].astype(np.float32); R['probe'] = R['probe'] + look['floods'] * F['probe']
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'apps', 'game-client', 'src', 'content', 'light.json'); info = json.load(open(f)) if os.path.exists(f) else {}
     me = info.setdefault(sky, {})
+    if dark: me = me.setdefault('out', {})
     if 'light' in R:
         L = np.maximum(R['light'].astype(np.float32), 0); S = np.clip(R['sun'].astype(np.float32), 0, 4)
         mask = np.fromfile(os.path.join(d, 'mask.bin'), np.uint8).reshape(H, W)
@@ -68,10 +77,10 @@ def main():
         L = tidy(D); S = tidy(S[..., None])[..., 0]
         rng = float(np.clip(np.percentile(L[mask == 1].max(-1), 99.95), 1, 12))
         e = np.round(np.clip(L / rng, 0, 1) ** (1 / 3) * 255).astype(np.uint8)[::-1]
-        Image.fromarray(e).save(os.path.join(out, sky + '_l.webp'), quality=86, method=6)
+        Image.fromarray(e).save(os.path.join(out, sky + f'_l{o_}.webp'), quality=86, method=6)
         s8 = Image.fromarray(np.round(S * 255).astype(np.uint8)[::-1]).resize((W // 2, H // 2), Image.BOX)
-        s8.convert('RGB').save(os.path.join(out, sky + '_s.webp'), quality=70, method=6)
-        me.update(range=round(rng, 3), width=W, height=H, key=J.get('key', 0))
+        if not dark: s8.convert('RGB').save(os.path.join(out, sky + '_s.webp'), quality=70, method=6)
+        me.update(range=round(rng, 3), **({} if dark else dict(width=W, height=H, key=J.get('key', 0))))
         if prev:
             os.makedirs(prev, exist_ok=True)
             Image.fromarray(np.round(np.clip(L, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)[::-1]).save(os.path.join(prev, sky + '_light.png'))
@@ -93,10 +102,10 @@ def main():
     per = max(1, 1024 // nx); lines = -(-len(rows) // per)
     pic = np.zeros((lines, per * nx, 3), np.uint8)
     for r, line in enumerate(rows): pic[r // per, (r % per) * nx:(r % per + 1) * nx] = line
-    Image.fromarray(pic).save(os.path.join(out, sky + '_p.webp'), lossless=True, method=6)
-    me.update(probeRange=round(pr, 3), grid=G)
+    Image.fromarray(pic).save(os.path.join(out, sky + f'_p{o_}.webp'), lossless=True, method=6)
+    me.update(probeRange=round(pr, 3), **({} if dark else dict(grid=G)))
     info = dict(sorted(info.items())); json.dump(info, open(f, 'w'), indent=1)
-    print(sky, {k: v for k, v in me.items() if k != 'grid'}, {x: os.path.getsize(os.path.join(out, sky + x)) // 1024 for x in ('_l.webp', '_s.webp', '_p.webp') if os.path.exists(os.path.join(out, sky + x))}, 'KB', flush=True)
+    print(sky, {k: v for k, v in me.items() if k not in ('grid', 'out')}, {x: os.path.getsize(os.path.join(out, sky + x)) // 1024 for x in ('_l.webp', '_s.webp', '_p.webp') if os.path.exists(os.path.join(out, sky + x))}, 'KB', flush=True)
 
 
 def terrain(d, sky, out, J, TR, R, me, info, f):

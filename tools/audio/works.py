@@ -5,8 +5,9 @@ machines big ones.
 
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/works apps/game-client/src/content/workSounds.json
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/storm apps/game-client/src/content/stormSounds.json storm
+  python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/rig apps/game-client/src/content/rigSounds.json rig
 
-The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
+The third builds a drilling platform: the horn, the flare, the generator, the bridge that is blown, steam and the raft. The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
 
 Clips whose name begins with `loop_` are cut so that their end goes over into their beginning. apps/game-client/src/audio/works.ts plays them.
 A layer is (recording, gain, start s, speed, length s, low-pass Hz, high-pass Hz).
@@ -138,7 +139,7 @@ def coupling(i):
             L(f"wm/metal{1 + i * 2}", 0.3, 0.09 + 0.03 * i, 0.7, 0.7, 6000, 300), L("mw/metal_falling_01", 0.16, 0.14, 0.75 + 0.05 * i, 0.8, 7000, 500)]
 
 
-CLIPS = {
+CLIPS = {} if SET != "works" else {
     "joint": [joint(i) for i in range(6)],
     "couple": [coupling(i) for i in range(4)],
     # a small bell, slowed down until it is one of those over a level crossing
@@ -190,6 +191,39 @@ if SET == "storm":
         "loop_pump": (lambda: strewn(["lo/pump_01"], 8, 0.7, 0.8, (0.7, 0.74), None, 2600) + strewn(["lo/machine_02"], 8, 1.1, 0.4, (0.6, 0.66), None, 900), 4, -4),
     }
     CLIPS, LEVEL, LOOPS = STORM_CLIPS, STORM_LEVEL, STORM_LOOPS
+
+if SET == "rig":
+    HISS = [f"sr/steam hisses - Marker #{i}" for i in (1, 2, 3, 4, 5)]
+    SPARK = "el/continuousspark"
+    # the horn is a real steam whistle with several pipes, slowed down until it has the pipes of an air horn
+    horn = lambda n: [L("st/steamwhistle_0", 1.0, 0, n, None, 2600, 90), L("st/steam_whistle", 0.45, 0.01, n * 0.62, 1.9 / n * 0.62, 2200, 90), L("mi/thud2", 0.12, 0, 0.5, 0.5, 500)]
+    RIG_CLIPS = {
+        "horn": [horn(0.52)],
+        "tone": [[L("st/steamwhistle_0", 1.0, 0, 0.86, 0.36, 4200, 200, 0.5)]],
+        # the flare: out of its tube, up, and the light catches
+        "launch": [[L("fw/fw_01", 1.0, 0, 0.8, None, 5200, 60), L("mi/thud3", 0.6, 0, 0.7, 0.6, 900), L(HISS[0], 0.8, 0.03, 0.9, None, 9000, 500), L("fw/fw_02", 0.5, 0.1, 0.6, None, 8000, 400)]],
+        "catch": [[L("fw/fw_01", 0.9, 0, 0.62, None, 2600, 50), L("fi/ignition", 0.7, 0.02, 0.8, None, 9000, 300), L("fw/fw_04", 0.35, 0.1, 0.9, None, 7000, 500)]],
+        # the breaker of the generator, and the relays as the light comes back
+        "breaker": [[L("mw/metal_close_01", 0.9, 0, 0.6, 0.7, 5000), L("mi/thud3", 0.9, 0.01, 0.5, 0.7, 700), L(SPARK, 0.35, 0.02, 1, 0.12, 9000, 900), L("mw/lock_open_01", 0.5, 0.18, 0.7, 0.5)]],
+        "relay": [[L("mw/lock_open_01", 0.8, 0, 0.8, 0.5), L(SPARK, 0.28, 0.03, 1, 0.1, 9000, 1200)], [L("mw/metal_hit_02", 0.5, 0, 0.8, 0.3, 5000), L(SPARK, 0.3, 0.01, 0.9, 0.16, 9000, 1200)]],
+        "spool": [[L("sb/steamboat_engine", 0.8, 0, 0.42, 2.6, 900, 40), L("sb/steamboat_engine", 0.8, 1.3, 0.62, 2.2, 1300, 40), L("mi/thud2", 0.6, 0, 0.5, 0.6, 700)]],
+        # bolts that are blown out, steel that gives way, and what falls into the sea
+        "bolts": [[L("mi/thud3", 1, 0, 0.6, 0.6, 1200), L("fw/fw_01", 0.6, 0, 1.0, 0.5, 6000, 200), L(f"mw/metal_hit_0{i}", 0.7, 0.01, 0.8, 0.8, 7000, 300)] for i in (1, 3, 5)],
+        "tear": [[L("rp/creak1", 0.9, 0, 0.3, None, 2600, 60), L("mw/metal_sheet_01", 0.8, 0.2, 0.3, 2.6, 2600), L("mw/metal_sheet_03", 0.7, 0.6, 0.36, 2, 3000), L("mw/metal_slam_01", 1, 1.5, 0.4, 1.8, 3500), L("mi/thud3", 1, 1.5, 0.3, 1.6, 600), L("mi/bong1", 0.5, 1.52, 0.35, 2.4, 1400)]],
+        "plunge": [[L("s2/sfx100v2_thunder_01", 0.7, 0, 0.9, 2, 700), L("mi/thud3", 0.9, 0, 0.28, 1.6, 500), L("wa/splash_09", 1.0, 0.02, 0.42, None, 5200), L("wa/splash_12", 0.9, 0.3, 0.4, None, 5200), L("ow/wave_01_cc0-18363__jasinski__alkaibeach", 0.7, 0.3, 0.8, 4, 4200)]],
+        # the red mushroom of the emergency stop, the wheel of the steam valve
+        "stop": [[L("mw/metal_hit_01", 0.6, 0, 0.7, 0.3, 4000), L("mw/lock_open_01", 0.8, 0.02, 0.7, 0.5), L("mi/thud2", 0.5, 0, 0.8, 0.4, 900)]],
+        "wheel": [[L("mw/metal_open_01", 0.6, 0, 0.7, 0.9, 6000), L("rp/creak2", 0.4, 0.1, 0.8, 0.9, 5000), L(HISS[2], 0.7, 0.55, 0.8, None, 9000, 400)]],
+    }
+    RIG_LEVEL = {"horn": 3, "tone": -3, "launch": 3, "catch": 2, "breaker": 2, "relay": -9, "spool": -1, "bolts": 5, "tear": 6, "plunge": 5, "stop": -4, "wheel": -3}
+    RIG_LOOPS = {
+        # a large diesel in a steel room
+        "loop_diesel": (lambda: strewn(["sb/steamboat_engine"], 9, 0.9, 1.0, (0.60, 0.63), 2.6, 1500, 40) + strewn(["lo/machine_02"], 9, 1.0, 0.45, (0.62, 0.66), None, 1300) + strewn(["lo/pump_01"], 9, 0.8, 0.3, (0.8, 0.84), None, 2600, 300), 5, -2),
+        "loop_steam": (lambda: strewn(HISS, 7, 0.3, 0.8, (0.6, 0.85), None, 8500, 350), 4, -1),
+        "loop_burn": (lambda: strewn(["fi/ignition"], 7, 0.24, 0.8, (0.4, 0.7), None, 6500, 300), 4, -6),
+        "loop_raft": (lambda: strewn([f"wi/winch - Marker #{i}" for i in (3, 5, 6, 7)], 8, 0.75, 0.8, (0.5, 0.65), None, 3600, 90) + strewn(["wa/loop_water_02"], 8, 0.9, 0.6, (0.7, 0.9), None, 2600), 5, -6),
+    }
+    CLIPS, LEVEL, LOOPS = RIG_CLIPS, RIG_LEVEL, RIG_LOOPS
 
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}
 ready |= {k: [loop(make(), secs, db)] for k, (make, secs, db) in LOOPS.items()}

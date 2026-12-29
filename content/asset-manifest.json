@@ -37,6 +37,17 @@
       "bytes": 709448
     },
     {
+      "id": "lamp",
+      "path": "apps/game-client/public/assets/weapons/lamp.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural",
+      "generator": "blender/generators/kit.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE contributors",
+      "sha256": "ce566bfec8ee0fe1beebaa3972af78e48f068451319fa76614be623b70e0a74e",
+      "bytes": 289296
+    },
+    {
       "id": "optics",
       "path": "apps/game-client/public/assets/weapons/optics.glb",
       "type": "model/gltf-binary",
@@ -1689,6 +1700,17 @@
       "author": "PROJECT: FRONTLINE contributors",
       "sha256": "b7f9101adcb9adc359c082755d5989ecef3e5c5fad4ba0779786d664f93e75ef",
       "bytes": 170600
+    },
+    {
+      "id": "rig",
+      "path": "apps/game-client/public/assets/props/rig.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural",
+      "generator": "blender/generators/offshore.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE contributors",
+      "sha256": "4cacc1233c3298083d5aed96ff38b6bde65dcb03658b5610c493a8127ef0df11",
+      "bytes": 143732
     },
     {
       "id": "tex-paint_plate-512-albedo",
@@ -3676,6 +3698,132 @@
       "bytes": 15952
     },
     {
+      "id": "sky-dw_night-env",
+      "path": "apps/game-client/public/assets/sky/dw_night.env",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "f0d0fddbcee8646d18f2f40923d4e0461f6f7290fc67a0cd7cac60a47ab45f5a",
+      "bytes": 139686
+    },
+    {
+      "id": "sky-dw_night-webp",
+      "path": "apps/game-client/public/assets/sky/dw_night.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "5fa46f1a5a0f770cb272cf7140154d1fe39134a528c91388db3a5df61c1be22b",
+      "bytes": 376278
+    },
+    {
+      "id": "sky-dw_night_s-webp",
+      "path": "apps/game-client/public/assets/sky/dw_night_s.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "3b046862d2e516930357e6f546f8c256855209218ede5c2a7f3bb8eb7baad9d8",
+      "bytes": 66802
+    },
+    {
+      "id": "sky-dw_dawn-env",
+      "path": "apps/game-client/public/assets/sky/dw_dawn.env",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/rosendal_park_sunset_puresky",
+      "sourceTitle": "Rosendal Park Sunset (Pure Sky)",
+      "attribution": "\"Rosendal Park Sunset (Pure Sky)\" by Dimitrios Savva, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "38276ee59b2251af2f63511c72c03df4a7aa2c854fff6752196e7c69a030de02",
+      "bytes": 134096
+    },
+    {
+      "id": "sky-dw_dawn-webp",
+      "path": "apps/game-client/public/assets/sky/dw_dawn.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/rosendal_park_sunset_puresky",
+      "sourceTitle": "Rosendal Park Sunset (Pure Sky)",
+      "attribution": "\"Rosendal Park Sunset (Pure Sky)\" by Dimitrios Savva, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "9d1415c13a8051794159f7986d6d2cee1c5c4fd4c387ac9a9b2fd588f3f64043",
+      "bytes": 24472
+    },
+    {
+      "id": "sky-dw_dawn_s-webp",
+      "path": "apps/game-client/public/assets/sky/dw_dawn_s.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/rosendal_park_sunset_puresky",
+      "sourceTitle": "Rosendal Park Sunset (Pure Sky)",
+      "attribution": "\"Rosendal Park Sunset (Pure Sky)\" by Dimitrios Savva, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "b20cb04482816839c966e94a56e119cb87a9e0ff2ec4fb8ea7c15b2524b9ab64",
+      "bytes": 7082
+    },
+    {
+      "id": "sky-dw_day-env",
+      "path": "apps/game-client/public/assets/sky/dw_day.env",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Jarod Guest, Sergej Majboroda / Poly Haven",
+      "source": "https://polyhaven.com/a/overcast_soil_puresky",
+      "sourceTitle": "Overcast Soil (Pure Sky)",
+      "attribution": "\"Overcast Soil (Pure Sky)\" by Jarod Guest, Sergej Majboroda, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "27b655ae466b56b9caa6f855d04c3670c7d529b457b823611efe9a563956deb0",
+      "bytes": 154597
+    },
+    {
+      "id": "sky-dw_day-webp",
+      "path": "apps/game-client/public/assets/sky/dw_day.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Jarod Guest, Sergej Majboroda / Poly Haven",
+      "source": "https://polyhaven.com/a/overcast_soil_puresky",
+      "sourceTitle": "Overcast Soil (Pure Sky)",
+      "attribution": "\"Overcast Soil (Pure Sky)\" by Jarod Guest, Sergej Majboroda, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "71375a30c4773aeaa0bbb23dd77b565bd1ef192b08852045776baa13792a6fae",
+      "bytes": 75250
+    },
+    {
+      "id": "sky-dw_day_s-webp",
+      "path": "apps/game-client/public/assets/sky/dw_day_s.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Jarod Guest, Sergej Majboroda / Poly Haven",
+      "source": "https://polyhaven.com/a/overcast_soil_puresky",
+      "sourceTitle": "Overcast Soil (Pure Sky)",
+      "attribution": "\"Overcast Soil (Pure Sky)\" by Jarod Guest, Sergej Majboroda, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "1fb108629710f0aadac903c32dab7b043e48c41d41c97b4833b63f5d4199f8c8",
+      "bytes": 26488
+    },
+    {
       "id": "sky-mi_day-env",
       "path": "apps/game-client/public/assets/sky/mi_day.env",
       "type": "sky",
@@ -3989,6 +4137,39 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "5a7b8d459a04ddf046c1039ec97e377e0a7b827ac1bc6eca535dde11a7af2667",
       "bytes": 93378
+    },
+    {
+      "id": "weapon-1024-lamp-colour",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/lamp_colour.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "60b8d06ae6d60322275149ff35cea865c5e49b9b757b78bd34c6271f7d857a2b",
+      "bytes": 68158
+    },
+    {
+      "id": "weapon-1024-lamp-normal",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/lamp_normal.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "1cf57f121608b14c1077519d9f6a32028eaf4276cdef6eca4a01de6326a8852f",
+      "bytes": 147676
+    },
+    {
+      "id": "weapon-1024-lamp-orm",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/lamp_orm.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "848dd0ef981fc9113a4f99307ecc878eb2dc6f4cea2e0410b5e9fe81655c0613",
+      "bytes": 61630
     },
     {
       "id": "weapon-1024-lr50-colour",
@@ -4321,6 +4502,39 @@
       "bytes": 239212
     },
     {
+      "id": "weapon-2048-lamp-colour",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/lamp_colour.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "a11c45b847ca50b6d0a31f68b1cc66e9ba3d49a6ef66b9784e9ffaf5977415c0",
+      "bytes": 216398
+    },
+    {
+      "id": "weapon-2048-lamp-normal",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/lamp_normal.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "46f16faf7ca51014ec39820d5d02f1a6f8b8ca0f7fa5d9d8617a92e191642814",
+      "bytes": 467830
+    },
+    {
+      "id": "weapon-2048-lamp-orm",
+      "path": "apps/game-client/public/assets/weapons/fine/2048/lamp_orm.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "5d8e2827732a570eef10a428b931cf334e4a23cf0540396460cb03c715eff360",
+      "bytes": 160622
+    },
+    {
       "id": "weapon-2048-lr50-colour",
       "path": "apps/game-client/public/assets/weapons/fine/2048/lr50_colour.webp",
       "type": "texture",
@@ -4596,6 +4810,28 @@
       "bytes": 4136
     },
     {
+      "id": "map-deepwater-view",
+      "path": "apps/game-client/public/assets/maps/deepwater.view.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/photos.mjs: photographed in the game",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "10a138ebf023e4acff40a02d1694b1852796e123de6c3ce49a257cb6b0e6edf6",
+      "bytes": 61866
+    },
+    {
+      "id": "map-deepwater",
+      "path": "apps/game-client/public/assets/maps/deepwater.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "fee60ed47137c2a8f354d135bff463f9823c1c3580cad494ac36d4258647c1aa",
+      "bytes": 7256
+    },
+    {
       "id": "map-meridian-island-library",
       "path": "apps/game-client/public/assets/maps/meridian_island.library.gz",
       "type": "placements",
@@ -4603,7 +4839,7 @@
       "generator": "tools/world/furnish.ts: where the pieces of the model library stand",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "cf97542d452bada66ce5015130f5b570f0d892bbfdac59738260d21e4639312f",
+      "sha256": "8b1eb6d644e9164b45a6094039a9386f45cb0aa8f051d68e194b710abb01911b",
       "bytes": 341443
     },
     {
@@ -4946,6 +5182,171 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "aaedf2d24f88272dc05e3582932261a8c7686cdc9ca52dfa1399e96452c7ae74",
       "bytes": 88764
+    },
+    {
+      "id": "light-dw_dawn_l-webp",
+      "path": "apps/game-client/public/assets/light/dw_dawn_l.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "22318bc5d29a9741a03141647b3dac2fa9efc0be66089d0b81a04f85c037b3a6",
+      "bytes": 349006
+    },
+    {
+      "id": "light-dw_dawn_lo-webp",
+      "path": "apps/game-client/public/assets/light/dw_dawn_lo.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "77e58b7a5f0dc3b940f37bb6ecc94e4863559acee8e2dc16b199f38dc22f7071",
+      "bytes": 301722
+    },
+    {
+      "id": "light-dw_dawn_p-webp",
+      "path": "apps/game-client/public/assets/light/dw_dawn_p.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "c22f1af2b116a2c5c61cd35a222cbcb589c37d454d4fe5241ec260bd4385fab4",
+      "bytes": 149040
+    },
+    {
+      "id": "light-dw_dawn_po-webp",
+      "path": "apps/game-client/public/assets/light/dw_dawn_po.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "3dcedd18377c8ed92ed732066d80e81f47711e976abaa129d00d518ce67e8f5e",
+      "bytes": 157686
+    },
+    {
+      "id": "light-dw_dawn_s-webp",
+      "path": "apps/game-client/public/assets/light/dw_dawn_s.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "de74aea0f7a5f1ca9d2d77b93871aa999f887a8bf6ccf1344fed5737d94a6803",
+      "bytes": 69530
+    },
+    {
+      "id": "light-dw_day_l-webp",
+      "path": "apps/game-client/public/assets/light/dw_day_l.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "8459d7bd9eaf15828f5449992c0903f33f70940689b9580ff84a82c59abffa85",
+      "bytes": 306326
+    },
+    {
+      "id": "light-dw_day_lo-webp",
+      "path": "apps/game-client/public/assets/light/dw_day_lo.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "ddcc8467e07481234ee2a5e44d3f9d83c9d332ef5bdca9478d3ef54b9386ea01",
+      "bytes": 240118
+    },
+    {
+      "id": "light-dw_day_p-webp",
+      "path": "apps/game-client/public/assets/light/dw_day_p.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "c2741125007f14a74bce2a53dcaeb1a22791948c8e56da46fc58b3bf5b951415",
+      "bytes": 140290
+    },
+    {
+      "id": "light-dw_day_po-webp",
+      "path": "apps/game-client/public/assets/light/dw_day_po.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "de4c8449685efaaf8fb80b29b6b55c426e59ed77ab0b69788d4c5d5c701d1f52",
+      "bytes": 138864
+    },
+    {
+      "id": "light-dw_day_s-webp",
+      "path": "apps/game-client/public/assets/light/dw_day_s.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "62ab4c86c11ded15efccec19b371011c2b630a486715d4393794d580bb9d1896",
+      "bytes": 64648
+    },
+    {
+      "id": "light-dw_night_l-webp",
+      "path": "apps/game-client/public/assets/light/dw_night_l.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "3bf18e59a6890441127872d68a85003884806b196f17601ae92f40a75aef5af7",
+      "bytes": 363678
+    },
+    {
+      "id": "light-dw_night_lo-webp",
+      "path": "apps/game-client/public/assets/light/dw_night_lo.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "c332e8e53653d17ef0cba6e4a0aa2cbfe5f8de7122af64f6d2512c4b54d0fdfa",
+      "bytes": 206778
+    },
+    {
+      "id": "light-dw_night_p-webp",
+      "path": "apps/game-client/public/assets/light/dw_night_p.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "cc566a2f260c8d6087a4f5e4d0b88fc9eb0a57889c81c7cd1d1899b035a28220",
+      "bytes": 151086
+    },
+    {
+      "id": "light-dw_night_po-webp",
+      "path": "apps/game-client/public/assets/light/dw_night_po.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "d1dbe85d74cb4aacaffcc8768eb0c68dec0033ba84b736cabece052a7f8b270a",
+      "bytes": 135864
+    },
+    {
+      "id": "light-dw_night_s-webp",
+      "path": "apps/game-client/public/assets/light/dw_night_s.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "f168b7a2b8858140ba0113fcd16163cd98a00737be21f206a23bc46e5e5eb938",
+      "bytes": 74024
     },
     {
       "id": "light-meridian_island-faces.gz",
@@ -5319,6 +5720,20 @@
       "attribution": "9 recordings by BMacZero, jasinski, Kenney, Ogrebane, rubberduck (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/storm/SOURCE.md",
       "sha256": "39d91b7f8e73b93da23067b1642d123cc163f3064c0e3089aa8ebf61d01cdec8",
       "bytes": 407555
+    },
+    {
+      "id": "audio-rig-bank",
+      "path": "apps/game-client/public/audio/rig/bank.mp3",
+      "type": "audio",
+      "origin": "third-party+derived",
+      "generator": "tools/audio/rig.py: cut, layered, filtered, levelled by loudness, MP3",
+      "license": "CC0-1.0",
+      "author": "bart, BMacZero, jasinski, Kenney, qubodup, rubberduck, Spring Spring",
+      "source": "https://opengameart.org",
+      "sourceTitle": "100 CC0 SFX #2; 100 CC0 metal and wood SFX; 25 CC0 bang / firework SFX; 30 CC0 SFX loops; 40 CC0 water / splash / slime SFX; 50 RPG sound effects; Beach Ocean Waves; Chain winch sounds; Electricity Sound Effects; Flare ignition; Metal Impact Sounds; Steam release sounds; Steam whistle; Steamboat Engine Sound",
+      "attribution": "14 recordings by bart, BMacZero, jasinski, Kenney, qubodup, rubberduck, Spring Spring (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/rig/SOURCE.md",
+      "sha256": "8bb44129cf9a11619f856b9fe425c3198056779259ec3337ec180c3f53f9d722",
+      "bytes": 512880
     },
     {
       "id": "hall-air",

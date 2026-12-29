@@ -52,7 +52,7 @@ for (const f of files(`${A}/nav`)) add(f, `nav-${f.split('/').pop().split('.')[0
 for (const f of files(`${A}/light`)) add(f, `light-${f.split('/').pop().replace('.', '-')}`, 'light', null, 'tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise');
 
 // the sounds: one file each for the world, the weapons and the steps, one for every loop of the beds, layered from many CC0 recordings
-const SOUNDS = [['world', 'bank', 'sources'], ['guns', 'guns', 'guns'], ['ground', 'ground', 'ground'], ['beds', 'beds', 'beds'], ['works', 'works', 'works'], ['storm', 'storm', 'storm']];
+const SOUNDS = [['world', 'bank', 'sources'], ['guns', 'guns', 'guns'], ['ground', 'ground', 'ground'], ['beds', 'beds', 'beds'], ['works', 'works', 'works'], ['storm', 'storm', 'storm'], ['rig', 'rig', 'rig']];
 for (const [what, recipe, list] of SOUNDS) for (const path of files(`apps/game-client/public/audio/${what}`).filter((f) => f.endsWith('.mp3'))) {
   const id = `audio-${what}-${path.split('/').pop().replace('.mp3', '').replaceAll('_', '-')}`, buf = readFileSync(path), from = Object.values(json(`tools/audio/${list}.json`)).map((s) => lib.get(s.id));
   for (const l of from) if (l?.license !== 'CC0-1.0') throw new Error(`${l?.id}: ${l?.license}`);

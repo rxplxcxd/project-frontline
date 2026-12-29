@@ -9,7 +9,7 @@ puts the eye behind them; tests/unit/sights.test.ts looks through every one of t
 Run: SIZE=2048 /home/user/.venv-blender/bin/python blender/generators/kit.py, then
 node tools/pack-glb.mjs --weapon apps/game-client/public/assets/weapons/kit.glb
 With SET=optics the same for the second file, optics.glb: the magnifying sights and the closed reflex; with SET=optics2 for the third:
-sights with two ways to look, thermal and night vision.
+sights with two ways to look, thermal and night vision. SET=lamp: the light on the weapon.
 (OUT=<dir> writes elsewhere, PREVIEW=<dir> also renders pictures, SIZE=512 SAMPLES=4 bakes a quick draft)
 
 Every part is a node `a_<name>` with its foot at the origin (the top of a rail, or the rear end of a muzzle
@@ -74,6 +74,11 @@ def finishes(where):
             label("ridge", "RIDGE  4x", "ridge", (-0.0100, 0.0300), (0.0240, 0.0050), beyond=0.0175),
             label("ember", "EMBER  THERMAL", "ember", (-0.0230, 0.0548), (0.0420, 0.0056), beyond=0.0225),
             label("owl", "OWL  NIGHT", "owl", (-0.0050, 0.0445), (0.0300, 0.0056), beyond=0.0235),
+        ]
+    if SET == "lamp":
+        marks = [
+            label("wick", "WICK-3", "lamp", (0.0010, -0.0030), (0.0200, 0.0052), "-x", beyond=-0.0205),
+            label("wick_low", "WICK-3", "lamp_low", (0.0010, -0.0170), (0.0180, 0.0046), beyond=0.0090),
         ]
     if SET == "optics":
         marks = [
@@ -833,6 +838,38 @@ def owl():
     screen(r, z, 0.0600)
 
 
+def lamp(name, roll, low=False):
+    """The light on the weapon: a short tube with a deep bowl behind glass, teeth round its mouth, a switch at the back."""
+    r = part(name)
+    e = turned_over(r, roll)
+    k = 0.80 if low else 1.0
+    z, y0, y1 = (0.0170, -0.0300, 0.0230) if low else (0.0215, -0.0420, 0.0330)
+    clamp(e, y0 + 0.0150, y1 - 0.0080, 0.0066, screws=1, thumb=True)
+    side("saddle", [(y0 + 0.0150, 0.0060), (y1 - 0.0080, 0.0060), (y1 - 0.0120, z - 0.0060 * k), (y0 + 0.0190, z - 0.0060 * k)], 0.0130 * k, F["coat"], e, 0.0009)
+    # head, waist and tube in one turning; the bowl inside is a surface of its own
+    ro, rt, y = 0.0134 * k, 0.0100 * k, y0
+    turned("tube", [(y, ro - 0.0016), (y, ro - 0.0003), (y + 0.0008, ro), (y + 0.0125, ro), (y + 0.0165, ro - 0.0014), (y + 0.0215, rt), (y1 - 0.0070, rt), (y1 - 0.0070, rt - 0.0030), (y + 0.0150, rt - 0.0030), (y + 0.0040, ro - 0.0016)], z, F["coat"], e)
+    for i in range(3):
+        ring(f"fin{i}", ro, 0.0012, y + 0.0040 + i * 0.0030, y + 0.0054 + i * 0.0030, z, F["coat"], e, 0.0003, 44)
+    for i in range(8):
+        a = 2 * math.pi * i / 8
+        fl.box(f"tooth{i}", (0.0040 * k, 0.0018, 0.0016), (math.sin(a) * (ro - 0.0009), y - 0.0006, z + math.cos(a) * (ro - 0.0009)), F["steel"], 0.0004, e).rotation_euler = (0, a, 0)
+    rev("bowl", [(0.0044, ro - 0.0018), (0.0070, ro - 0.0030), (0.0100, ro - 0.0058), (0.0118, 0.0022)], (0, y, z), F["screw"], 40, e)
+    d = fl.cyl("led", ro - 0.0024, 0.0004, (0, y + 0.0036, z), F["beam"], axis="Y", verts=36, parent=e)
+    d.name = "led"
+    # knurls to turn the cap by, the cap and its rubber button
+    rev("cap", [(-0.0075, rt), (-0.0068, rt + 0.0010), (0.0010, rt + 0.0010), (0.0018, rt), (0.0018, 0.0062 * k)], (0, y1, z), F["steel"], 72, e, "Y", (False, False), lambda a: 1 - 0.035 * (math.cos(a * 24) > 0.1))
+    rev("button", [(0.0012, 0.0062 * k), (0.0040, 0.0060 * k), (0.0050, 0.0046 * k), (0.0053, 0.0010)], (0, y1, z), F["rubber"], 28, e)
+    # the lever a finger finds without looking
+    fl.box("lever", (0.0046, 0.0150, 0.0024), (rt * 0.72, y1 - 0.0190, z + rt * 0.72), F["rubber"], 0.0009, e, segments=2)
+    a = RAD(roll)
+    p = (0, y0 - 0.0020, z)
+    fl.empty("beam", (p[2] * math.sin(a), p[1], p[2] * math.cos(a)), r)
+
+
+if SET == "lamp":
+    BUILD = [("lamp", lambda: lamp("lamp", -90)), ("lamp_left", lambda: lamp("lamp_left", 90)), ("lamp_low", lambda: lamp("lamp_low", 180, True))]
+    WEIGHT = {"lamp": 1, "lamp_left": 1, "lamp_low": 0.8}
 if SET == "optics2":
     BUILD = [("latch", latch), ("latch_glass", latch_glass), ("ridge", ridge), ("ridge_top", ridge_top), ("ember", ember), ("owl", owl)]
     WEIGHT = {"latch": 1.2, "latch_glass": 1.2, "ridge": 1.0, "ridge_top": 1.4, "ember": 0.95, "owl": 0.95}
@@ -884,6 +921,7 @@ def main():
         glass=fl.mat("wpn_glass", "#141c2b", rough=0.04, metal=0.3, alpha=0.8),
         lens=fl.mat("lens", "#20303a", rough=0.05, alpha=0.2),
         front=fl.mat("wpn_sightdot", "#ffb347", rough=0.4, emission="#ff9a2e", emission_strength=2.5),
+        beam=fl.mat("wpn_lamp", "#dfe6ee", rough=0.08, metal=0.0, emission="#ffffff", emission_strength=1.0),
         glow=fl.mat("wpn_glow", "#ff2b2b", rough=0.5, emission="#ff2b2b", emission_strength=3.0),
         rear=fl.mat("wpn_sightdot2", "#d6ffe2", rough=0.4, emission="#9dffc0", emission_strength=0.9),
     )

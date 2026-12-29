@@ -14722,6 +14722,50 @@
    ]
   },
   {
+   "id": "oga:electricity-sound-effects-0",
+   "source": "oga",
+   "title": "Electricity Sound Effects",
+   "author": "BMacZero",
+   "url": "https://opengameart.org/content/electricity-sound-effects-0",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 48984,
+   "downloads": [
+    {
+     "name": "continuousspark.wav",
+     "bytes": 19244,
+     "sha256": "4ec24045b4fb6a88b958d00f16cc39b8aa992cd6e6a5edb4ecb0f34b36ddb18b"
+    },
+    {
+     "name": "spark.wav",
+     "bytes": 29740,
+     "sha256": "9a3d987bdf7f405570aa015f6da42596ce84c5073c18c0561be7cd3ae401bc97"
+    }
+   ],
+   "counts": {
+    ".wav": 2
+   },
+   "unpackedBytes": 48984,
+   "files": [
+    {
+     "path": "continuousspark.wav",
+     "bytes": 19244,
+     "sha256": "4ec24045b4fb6a88b958d00f16cc39b8aa992cd6e6a5edb4ecb0f34b36ddb18b"
+    },
+    {
+     "path": "spark.wav",
+     "bytes": 29740,
+     "sha256": "9a3d987bdf7f405570aa015f6da42596ce84c5073c18c0561be7cd3ae401bc97"
+    }
+   ],
+   "models": null,
+   "submitter": "bmaczero",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:equipment-click",
    "source": "oga",
    "title": "Equipment Click",
@@ -15130,6 +15174,40 @@
    "usedIn": [
     "public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:flare-ignition",
+   "source": "oga",
+   "title": "Flare ignition",
+   "author": "qubodup",
+   "url": "https://opengameart.org/content/flare-ignition",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 236884,
+   "downloads": [
+    {
+     "name": "ignition.flac",
+     "bytes": 236884,
+     "sha256": "bd8281bcee65bc705755fd36bdf40d04fadddd474f52fd481233523e178b4ea1"
+    }
+   ],
+   "counts": {
+    ".flac": 1
+   },
+   "unpackedBytes": 236884,
+   "files": [
+    {
+     "path": "ignition.flac",
+     "bytes": 236884,
+     "sha256": "bd8281bcee65bc705755fd36bdf40d04fadddd474f52fd481233523e178b4ea1"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
+   "status": "downloaded"
   },
   {
    "id": "oga:foghorn-kinda-gross",
@@ -21223,7 +21301,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, skies, natural light, nature, low contrast, overcast, morning-afternoon, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:painted_concrete_02",
@@ -22011,7 +22090,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, natural light, nature, clear, skies, low contrast, sunrise-sunset, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:rough_linen",
@@ -26051,5 +26131,5 @@
    "reason": "CC0 (Readme). Downloaded and checked; the bindings screen uses text key labels for now. Brand logo and PlayStation-shape images are not to be used."
   }
  ],
- "updated": "2026-12-28"
+ "updated": "2026-12-29"
 }
