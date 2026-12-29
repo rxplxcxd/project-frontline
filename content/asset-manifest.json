@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "policy": "documentation/ASSET_PIPELINE.md",
   "assets": [
     {
@@ -1678,6 +1678,17 @@
       "bytes": 74456,
       "source": "https://polyhaven.com/a/rough_linen",
       "attribution": "\"Rough Linen\" by colormass, Rico Cilliers (Poly Haven), CC0 1.0"
+    },
+    {
+      "id": "crane",
+      "path": "apps/game-client/public/assets/props/crane.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural",
+      "generator": "blender/generators/yard_crane.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE contributors",
+      "sha256": "b7f9101adcb9adc359c082755d5989ecef3e5c5fad4ba0779786d664f93e75ef",
+      "bytes": 170600
     },
     {
       "id": "tex-paint_plate-512-albedo",
@@ -4581,8 +4592,8 @@
       "generator": "tools/look/cards.mjs: drawn from the map",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "4049fa787ec9b2d42f6136ea46e672357d15996a62275574734a60887f762818",
-      "bytes": 3952
+      "sha256": "21a80c2f84b04764167f0239c3ac061aef77a12518984ac2293df7080f5b1cba",
+      "bytes": 4136
     },
     {
       "id": "map-meridian-island-library",
@@ -4812,8 +4823,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "df39721035c50d87fc61bc5efdafa8aef8a128025579fbebdd698ec431d0d767",
-      "bytes": 240272
+      "sha256": "4de9fd9e59793e0f80a05e8bf44a82ec67cc567c8463735a5d2754962e2be8ef",
+      "bytes": 240048
     },
     {
       "id": "light-df_dawn_p-webp",
@@ -4823,8 +4834,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "c0bb2daf4e44015fefd764427e3f976e79000e218c3c73986e430bcf13c325b5",
-      "bytes": 151290
+      "sha256": "9d3905a4905f768c6c4d1c98cadb5ffbeee4e221e2fa3a096fa5802fc00e1984",
+      "bytes": 137916
     },
     {
       "id": "light-df_dawn_s-webp",
@@ -4834,8 +4845,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "570bdad9aa80ae2671e5bcdbbc7d36780d9bba69c0c4d7110b1518604b492536",
-      "bytes": 62238
+      "sha256": "1a1e819974bb39db8b90b8ec3edd024cafc5299a13e52a9456be3461e1b8b4a3",
+      "bytes": 72914
     },
     {
       "id": "light-df_day_l-webp",
@@ -4845,8 +4856,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "7211014afd701bcab8f092d694236c4ccade3ec60f1c1610ad4df7369d2b9596",
-      "bytes": 225618
+      "sha256": "d83451a9744e174ba7a3caea867aaf292cbc620435fc934ca5c1412e19c61015",
+      "bytes": 228222
     },
     {
       "id": "light-df_day_p-webp",
@@ -4856,8 +4867,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "c5d93c5cd9bb867df5dc12a41288454966d53bc03cd488c7e7083f9d4a3e43f1",
-      "bytes": 136706
+      "sha256": "05088e964c4f14bac73efa64852d18016163cc87db6b91dc576286775707aa5e",
+      "bytes": 125192
     },
     {
       "id": "light-df_day_s-webp",
@@ -4867,8 +4878,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "75a487b9ab62558e5c0445843ee38f837b008ebb2512e10c04a064de22ec5656",
-      "bytes": 73820
+      "sha256": "e9b20e13c7bd282c5c37ca628e05a8ae37359bcd4a94d488214ae554ca85b8ba",
+      "bytes": 96016
     },
     {
       "id": "light-df_dusk_l-webp",
@@ -4878,8 +4889,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "7aff13d88fb5de86e1676aaae286b1aa86394cc3683ff5df7886cdbc3758ca86",
-      "bytes": 258762
+      "sha256": "90c7c200dd565b48b18bbcb4edb21bc8113ce8d872772d6c2fb3d47f3936fe13",
+      "bytes": 264492
     },
     {
       "id": "light-df_dusk_p-webp",
@@ -4889,8 +4900,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "9043c912ad3b3f7199bc8b12873de11767364af08971526dce5ecf58cf09a4f2",
-      "bytes": 161958
+      "sha256": "d56aedbef3e641048e82a4ddd67222f234b928ffe4153c259c40e118db57416d",
+      "bytes": 147596
     },
     {
       "id": "light-df_dusk_s-webp",
@@ -4900,8 +4911,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "5e14413285367a42bd6cffa3f69217d9738428854ab3cb1459b32f7beb637ccc",
-      "bytes": 36060
+      "sha256": "cd3601761ba2f422ac15bc5c9ef6d934179b277bfa9ab8e0a1ce0afa9b0abd52",
+      "bytes": 42638
     },
     {
       "id": "light-df_night_l-webp",
@@ -4911,8 +4922,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "565cfb886da410532d83d705340b858382d8dfffe36e2bc9f802a73b224110bb",
-      "bytes": 195682
+      "sha256": "a04ae972845d5dd163638b41e66b237cc2a31c840269b99484475ec8b43ccf1f",
+      "bytes": 217514
     },
     {
       "id": "light-df_night_p-webp",
@@ -4922,8 +4933,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "ebed5b002d2b9dfa63dc9d0e868def7dda88862438f28154e81ec05344bc6864",
-      "bytes": 128682
+      "sha256": "ab0978d5a743a07abef6681379b42fdff467eee2bf41237567610e1e73b726ed",
+      "bytes": 127074
     },
     {
       "id": "light-df_night_s-webp",
@@ -4933,8 +4944,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "3c6906349bb8ebe3a6215d935b5eec2cb1e1100dcedbb7d37f0c3691cbf128c6",
-      "bytes": 69552
+      "sha256": "aaedf2d24f88272dc05e3582932261a8c7686cdc9ca52dfa1399e96452c7ae74",
+      "bytes": 88764
     },
     {
       "id": "light-meridian_island-faces.gz",
@@ -5280,6 +5291,20 @@
       "attribution": "12 recordings by BMacZero, Kenney, Kresiek The Furry, Ogrebane, Rango Mango, rubberduck, Tsorthan Grove, WuxiaScrub, yorgen (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/beds/SOURCE.md",
       "sha256": "7b31c791e8c588cb1eef256727d8e5d3b62832fc749b370f363ba6283aad8bd3",
       "bytes": 265710
+    },
+    {
+      "id": "audio-works-bank",
+      "path": "apps/game-client/public/audio/works/bank.mp3",
+      "type": "audio",
+      "origin": "third-party+derived",
+      "generator": "tools/audio/works.py: cut, layered, filtered, levelled by loudness, MP3",
+      "license": "CC0-1.0",
+      "author": "bart, BMacZero, Kenney, Ogrebane, rubberduck, Spring Spring",
+      "source": "https://opengameart.org",
+      "sourceTitle": "100 CC0 SFX; 100 CC0 SFX #2; 100 CC0 metal and wood SFX; 30 CC0 SFX loops; 50 RPG sound effects; Chain winch sounds; Metal Impact Sounds; Steamboat Engine Sound; Wood and Metal Sound Effects: Volume 2",
+      "attribution": "9 recordings by bart, BMacZero, Kenney, Ogrebane, rubberduck, Spring Spring (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/works/SOURCE.md",
+      "sha256": "295c7b0e76950f4d13b2bb2a0ebff1f01fbce3a91bc4d705653679beba3a3178",
+      "bytes": 440783
     },
     {
       "id": "hall-air",

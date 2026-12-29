@@ -126,8 +126,8 @@ const blackwater: Row[] = [
 // ------------------------------------------------------------------ Meridian South freight yard
 const BAL = 0.15, DK = 1.2, UP = 3.6, CAR = 1.25;
 const teamShed = (s: 1 | -1): Row[] => list(BAL, [
-  ['td_ventilation_skid', s * 54.8, -6.4, 0], ['td_workbench_with_engineer_s_vice', s * 50.15, -6.8, 0], ['td_collection_rack_with_tagged_tools', s * 50.15, 9.86, 180],
-  ['ph_metal_trash_can', s * 51.6, 9.6, 30, { v: 0 }], ['ph_rusted_wheel_rim_01', s * 47.2, -6.7, 40, { solid: false }], ['ph_metal_jerrycan', s * 55.2, 7.2, 100],
+  ['td_ventilation_skid', s * 54.8, -5.9, 0], ['td_workbench_with_engineer_s_vice', s * 50.15, -6.3, 0], ['td_collection_rack_with_tagged_tools', s * 50.15, 9.86, 180],
+  ['ph_metal_trash_can', s * 51.6, 9.6, 30, { v: 0 }], ['ph_rusted_wheel_rim_01', s * 47.2, -6.2, 40, { solid: false }], ['ph_metal_jerrycan', s * 55.2, 7.2, 100],
 ]);
 const deadFreight: Row[] = [
   // ---- engine shed: workshop along the yard wall
@@ -138,8 +138,8 @@ const deadFreight: Row[] = [
     ['ph_pipe_wrench', 7.7, 15.6, 60, { under: 1.6 }], ['ph_plastic_thermos', -11.9, 15.7, 0, { under: 1.6 }],
   ]),
   // ---- signal box over the crossing
-  ...list(UP, [['ph_barrel_stove', -0.5, -13.45], ['ph_wooden_stool_01', 4.4, -12, 30]]),
-  ['ph_wall_clock', -0.86, UP + 2.35, -12, 90, { hang: true }],
+  ...list(UP, [['ph_barrel_stove', -0.5, -14.15], ['ph_wooden_stool_01', 4.4, -12.7, 30]]),
+  ['ph_wall_clock', -0.86, UP + 2.35, -12.7, 90, { hang: true }],
   // ---- loading dock and warehouse
   ...list(DK, [
     ['ph_industrial_storage_cart', -22.2, -18.5, 8], ['td_hand_pallet_truck', -11.6, -19.6, 100], ['td_shrink_wrapped_pallet_of_cartons', -22.2, -21.35], ['td_stack_of_timber_pallets', -18, -21.35, 90], ['td_cargo_pallet_with_crates', 3.2, -21.2], ['td_cement_bag_pallet', -32.2, -21.2],
@@ -162,13 +162,13 @@ const deadFreight: Row[] = [
   ]),
   ['td_evidence_board_with_pinned_photogr', -51.82, 1.4, -16.6, 90, { hang: true }], ['td_wall_clock', -47.86, 2.35, -20.9, 90, { hang: true }],
   // ---- fuel depot and pump house
-  ...list(0, [['td_twin_hose_dispenser', 39.5, -13.75, 270], ['td_first_aid_and_fire_point', 46, -19.4, 0], ['td_fuel_drums_on_a_pallet', 48.9, -14.2, 90]]),
+  ...list(0, [['td_twin_hose_dispenser', 39.5, -16.65, 270], ['td_first_aid_and_fire_point', 46, -22.3, 0], ['td_fuel_drums_on_a_pallet', 48.9, -17.1, 90]]),
   ...list(0.15, [['td_valve_handwheel_bank', 54.2, -17.3], ['ph_metal_jerrycan', 52.6, -13.5, 200]]),
   // ---- crew hut and foreman's cabin
   ...list(0.45, [
-    ['td_bunk_double_tier', 49.48, 15.24], ['ph_wooden_table_02', 47, 15.95], ['ph_painted_wooden_chair_01', 47.1, 15.25, 0], ['ph_barrel_stove', 44.55, 15.95], ['td_staff_locker', 49.6, 12.6, 270],
-    ['td_document_desk_with_monitor', -48, 15.94, 180], ['td_office_task_chair', -48.1, 15.05, 10], ['td_filing_cabinet_four_drawer', -50.6, 15.95, 180], ['ph_barrel_stove', -45.55, 15.95], ['td_staff_locker', -50.6, 12.6, 90],
-    ['ph_boombox', 47.25, 16.05, 190, { under: 1.5 }], ['ph_tea_set_01', 46.75, 15.95, 0, { under: 1.5 }],
+    ['td_bunk_double_tier', 49.48, 17.64], ['ph_wooden_table_02', 47, 18.35], ['ph_painted_wooden_chair_01', 47.1, 17.65, 0], ['ph_barrel_stove', 44.55, 18.35], ['td_staff_locker', 49.6, 15, 270],
+    ['td_document_desk_with_monitor', -48, 18.34, 180], ['td_office_task_chair', -48.1, 17.45, 10], ['td_filing_cabinet_four_drawer', -50.6, 18.35, 180], ['ph_barrel_stove', -45.55, 18.35], ['td_staff_locker', -50.6, 15, 90],
+    ['ph_boombox', 47.25, 18.45, 190, { under: 1.5 }], ['ph_tea_set_01', 46.75, 18.35, 0, { under: 1.5 }],
   ]),
   ...teamShed(1), ...teamShed(-1),
   // ---- the hijacked freight: opened crates in the boxcars' ends, clear of their doors
