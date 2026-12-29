@@ -2,6 +2,14 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.31.0 — Final Cut (2026-12-29)
+
+- **An eighth map to fight on: Final Cut**, a film studio at night: Stage 1 with a western town on it, Stage 2 with a water tank, a prop store, workshop, wardrobe, canteen, the backlot street and what lies under the stage.
+  Seven modes, two settings: *Golden Evening* and *Night Shoot*.
+- **The stage turns.** A bell and red lamps, then saloon, jail, bank and stable go round by a quarter in twelve seconds with everybody on them. Doors open to other rooms, lines of sight close.
+  Shots hit what the sight shows while it turns, one goes on looking where one looked, bots plan their ways anew, and the walls turn on the small map, too.
+- **Two desks** call the next take early; a fog machine and a snow machine each hide one side of the hall for 14 seconds.
+
 ## 0.30.0 — Last Train (2026-12-29)
 
 - **A seventh map to fight on: Last Train**, the deepest station of the Port Meridian metro, two platforms over each other. Arcade with kiosks, ticket hall, vaulted lower platform, signal room,

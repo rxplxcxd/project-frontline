@@ -1,5 +1,5 @@
 import { clamp, type Vec3 } from './math.js';
-import { BoxFlag, type CollisionWorld, type Mover, type SurfaceMaterial } from './world.js';
+import { BoxFlag, off, onto, went, type CollisionWorld, type Mover, type SurfaceMaterial } from './world.js';
 
 export const PLAYER_RADIUS = 0.34;
 export const STAND_HEIGHT = 1.8;
@@ -143,7 +143,7 @@ export interface MoveState {
   /** What moves under the feet (its number in `CollisionWorld.movers`), -1: firm ground or the air. Speeds are told from it. */
   on: number;
   /** Where that was when it last took one along; null: nowhere. */
-  was: Vec3 | null;
+  was: (Vec3 & { a?: number }) | null;
   /** What the last step ran into the body: 0 nothing, 1 it was thrown aside, 2 it went under. */
   struck: 0 | 1 | 2;
 }
@@ -579,8 +579,14 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
 /** The feet leave one thing and are on another: the body keeps its speed over the ground, told from the new one. */
 function step(s: MoveState, world: CollisionWorld, to: number): void {
   const a = world.movers[s.on], b = world.movers[to];
-  if (a?.on) (s.vel.x += a.d.x * RATE), (s.vel.z += a.d.z * RATE), (s.vel.y += to < 0 && !s.onGround ? a.d.y * RATE : 0);
-  if (b?.on) (s.vel.x -= b.d.x * RATE), (s.vel.z -= b.d.z * RATE);
+  if (a?.on) {
+    const d = went(a, s.pos);
+    (s.vel.x += d.x * RATE), (s.vel.z += d.z * RATE), (s.vel.y += to < 0 && !s.onGround ? a.d.y * RATE : 0);
+  }
+  if (b?.on) {
+    const d = went(b, s.pos);
+    (s.vel.x -= d.x * RATE), (s.vel.z -= d.z * RATE);
+  }
   s.on = to;
 }
 /** Steps a second: what moves tells how far it came in one. */
@@ -594,6 +600,11 @@ const GO: Vec3 = { x: 0, y: 0, z: 0 };
 function gone(s: MoveState, own: Mover | undefined, k: number): Vec3 {
   const w = s.was;
   if (!own) GO.x = GO.y = GO.z = 0;
+  // round the middle of a turntable, from where it was to where it is
+  else if (w && w.a !== undefined && w.a !== own.angle) {
+    const m = s.mantle, p = m ? { x: m.toX, y: m.toY, z: m.toZ } : s.pos, q = off(own, onto(own, p, w.a));
+    (GO.x = q.x - p.x), (GO.y = 0), (GO.z = q.z - p.z);
+  } else if (own.da && !w) Object.assign(GO, went(own, s.pos));
   else if (w && (own.far || Math.abs(own.at.x - w.x) + Math.abs(own.at.y - w.y) + Math.abs(own.at.z - w.z) < 3)) (GO.x = own.at.x - w.x), (GO.y = own.at.y - w.y), (GO.z = own.at.z - w.z);
   else (GO.x = own.d.x * k), (GO.y = own.d.y * k), (GO.z = own.d.z * k);
   return GO;
@@ -614,7 +625,7 @@ function tow(m: MantleState, go: Vec3): void {
 /** Remembers where what one stands on is now. */
 export function holdOn(s: MoveState, world: CollisionWorld): void {
   const own = world.movers[s.mantle ? s.mantle.on ?? -1 : s.on];
-  s.was = own?.on ? { x: own.at.x, y: own.at.y, z: own.at.z } : null;
+  s.was = own?.on ? { x: own.at.x, y: own.at.y, z: own.at.z, a: own.round === undefined ? undefined : own.angle } : null;
 }
 
 /** What moves was put somewhere else in time: whoever stands on it is still in the same place on it. */
@@ -668,6 +679,7 @@ function carry(s: MoveState, world: CollisionWorld, dt: number): number {
       }
     }
   }
+  if (world.movers.some((o) => o.slant && s.pos.x > o.lo.x - 1 && s.pos.x < o.hi.x + 1 && s.pos.z > o.lo.z - 1 && s.pos.z < o.hi.z + 1)) loosen(s, world);
   const r = PLAYER_RADIUS - 0.03;
   for (const o of world.movers) {
     if (!o.on || o.index === s.on || !(o.d.x || o.d.y || o.d.z)) continue;
@@ -701,6 +713,18 @@ function carry(s: MoveState, world: CollisionWorld, dt: number): number {
     if (Math.hypot(x - s.pos.x, z - s.pos.z) < 0.6 && fits(world, x, s.pos.y + 0.002, z, s.height)) (s.pos.x = x), (s.pos.z = z);
   }
   return 0;
+}
+
+/** A wall that turns with one leans into the body, which does not turn: out of it, the shortest way there is. */
+function loosen(s: MoveState, world: CollisionWorld): void {
+  const { x, y, z } = s.pos;
+  if (fits(world, x, y + 0.002, z, s.height)) return;
+  for (let r = 0.04; r < 0.6; r += r < 0.2 ? 0.04 : 0.08) for (let k = 0; k < 12; k++) {
+    const nx = x + Math.cos((k * Math.PI) / 6) * r, nz = z + Math.sin((k * Math.PI) / 6) * r;
+    if (!fits(world, nx, y + 0.002, nz, s.height)) continue;
+    (s.pos.x = nx), (s.pos.z = nz);
+    return;
+  }
 }
 
 /** To firm ground beside something long that runs along x: the nearer side if there is room, or else the other. */

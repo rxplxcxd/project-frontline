@@ -1,6 +1,6 @@
 # Final Cut: the studio that changes
 
-Map 8 · 📝 conceived. Standard: [MAP_BIBLE](../MAP_BIBLE.md).
+Map 8 · 🔨 built, on its way into a release. Standard: [MAP_BIBLE](../MAP_BIBLE.md).
 
 ## 1. Story and identity
 **Varden Pictures**, the last film studio of the coast, bankrupt twice, still shooting. The director finishes his film whatever happens on the set, and takes a firefight for good improvisation.
@@ -19,6 +19,22 @@ Map 8 · 📝 conceived. Standard: [MAP_BIBLE](../MAP_BIBLE.md).
 | 110 | next bell |
 
 Four sets on the turntable in fixed order: so the player learns which wall is where in the next take. Each position keeps two ways across the stage and the way round it (gantry, backstage corridor). The **assistant director's desk** calls the next take early, once each round.
+
+### As built (0.31.0)
+Rules in `packages/game-core/src/stage.ts` (a machine of the map kit), map in `maps/finalCut.ts`, models from `blender/generators/studio.py`, sounds from `tools/audio/studio.json`, words and sounds in `game/stageWorks.ts`.
+
+| What | How it is |
+|---|---|
+| **The revolving stage** | 26 m across, walls 5 m high: saloon, jail, bank and stable, each a quarter. First turn at 60 s, then every 110 s: 8 s of bell and red lamps, 12 s turning |
+| **On it** | one is taken along and goes on looking at what one looked at; shots hit what the sight shows while it turns. Bots plan their ways round it while it moves |
+| **The desk** (one on each side of the hall) | 2 s: calls the next take early, again after 20 s |
+| **Walls on the small map** | turn with it |
+| **Fog machine, snow machine** | each fills one side of the hall for 14 s, again after 45 s |
+
+**Changed against the plan**
+- The galleries are 5.4 m up instead of 8. No rain rig, no wind that blows flats over, no camera crane one rides, no trapdoor, no rolling shelves; the water tank on Stage 2 is dry.
+- Secrets and people are not built.
+- One production, *Western*. *Winter Musical*, *Haunted House* and *Space 2099* belong to P3.
 
 ## 4. Things to use and other ways
 **Rain rig** over a quarter of the stage (sight, sound, wet floor) · **wind machine**: blows light flats over (they are canvas: shots pass) · **snow machine**: 12 s of white · **camera crane**, rides along its rail over the hall with one person on it (a dolly on rails, moves nobody else's cover) · **spotlights** to aim · trapdoor.

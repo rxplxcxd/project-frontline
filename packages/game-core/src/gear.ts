@@ -11,7 +11,7 @@ import type { GameEvent, Match, PlayerInput, PlayerState } from './match.js';
 import { swims } from './tide.js';
 import { clamp, dirFromYawPitch, type Vec3 } from './math.js';
 import { Stance } from './movement.js';
-import { BoxFlag, type CollisionWorld } from './world.js';
+import { BoxFlag, went, type CollisionWorld } from './world.js';
 import { fright, relieve, tire, TOLL } from './body.js';
 import { BLASTS, type BlastId } from './destruction/materials.js';
 
@@ -204,9 +204,10 @@ export function stepProjectile(world: CollisionWorld, p: Projectile, dt: number,
     const m = p.on === undefined ? null : world.movers[p.on];
     if (!m) return 0;
     if (m.on) {
-      p.pos.x += m.d.x;
-      p.pos.y += m.d.y;
-      p.pos.z += m.d.z;
+      const d = went(m, p.pos);
+      p.pos.x += d.x;
+      p.pos.y += d.y;
+      p.pos.z += d.z;
       return 0;
     }
     p.rest = false;
@@ -238,7 +239,7 @@ export function stepProjectile(world: CollisionWorld, p: Projectile, dt: number,
     p.pos.z += d.z * go;
     left -= go / speed;
     // off something that moves it bounces as seen from there
-    const mv = hit.box.mover === undefined ? null : world.movers[hit.box.mover]!, ux = mv ? mv.d.x * 60 : 0, uz = mv ? mv.d.z * 60 : 0;
+    const mv = hit.box.mover === undefined ? null : world.movers[hit.box.mover]!, by = mv && went(mv, p.pos), ux = by ? by.x * 60 : 0, uz = by ? by.z * 60 : 0;
     p.vel.x -= ux;
     p.vel.z -= uz;
     const vn = p.vel.x * n.x + p.vel.y * n.y + p.vel.z * n.z;
@@ -270,7 +271,7 @@ export function stepProjectile(world: CollisionWorld, p: Projectile, dt: number,
 export function launch(p: PlayerState, kind: ThrowId, world?: CollisionWorld): { o: Vec3; v: Vec3 } {
   const def = THROWS[kind];
   const d = dirFromYawPitch(p.yaw, Math.max(-1.35, p.pitch - 0.12));
-  const rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw), ride = world?.movers[p.move.on]?.d;
+  const rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw), under = world?.movers[p.move.on], ride = under && went(under, p.move.pos);
   return {
     o: { x: p.move.pos.x + rx * 0.16 + d.x * 0.25, y: p.move.pos.y + p.move.eye - 0.05, z: p.move.pos.z + rz * 0.16 + d.z * 0.25 },
     v: { x: d.x * def.speed + p.move.vel.x * 0.5 + (ride?.x ?? 0) * 60, y: d.y * def.speed + Math.max(0, p.move.vel.y) * 0.3, z: d.z * def.speed + p.move.vel.z * 0.5 + (ride?.z ?? 0) * 60 },
@@ -490,6 +491,7 @@ export class GearSystem {
     }
     for (let i = this.smokes.length - 1; i >= 0; i--) if (m.time > this.smokes[i]!.until) this.smokes.splice(i, 1);
     m.machines?.drift(this.smokes);
+    m.machines?.spin([...this.smokes, ...this.drops].map((q) => q.pos));
     for (let i = this.drops.length - 1; i >= 0; i--) {
       if (m.time <= this.drops[i]!.until && !m.gone(this.drops[i]!.pos)) continue;
       m.events.push({ t: 'taken', did: this.drops[i]!.did, by: '', item: this.drops[i]!.item, n: 0 });

@@ -109,5 +109,13 @@
   "lamps": 2.6,
   "bake": "work",
   "quality": 90
+ },
+ "fc_dusk": {
+  "lamps": 2.6,
+  "quality": 90
+ },
+ "fc_night": {
+  "lamps": 2.8,
+  "quality": 90
  }
 }

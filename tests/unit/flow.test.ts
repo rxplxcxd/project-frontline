@@ -5,7 +5,7 @@ import { auditFlow, getMap } from '@frontline/game-core';
 // staircase and ladder, and checks every spawn (documentation/MAP_FLOW_AUDIT.md). These maps
 // must stay clean: a change that blocks a route, a stair or a spawn fails here.
 describe('map flow (simulated player movement)', () => {
-  for (const id of ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train']) {
+  for (const id of ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train', 'final_cut']) {
     it(`${id}: every route, stair, ladder and spawn passes`, () => {
       const r = auditFlow(getMap(id));
       expect(r.errors).toEqual([]);

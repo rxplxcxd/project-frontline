@@ -65,6 +65,10 @@ export class Rounds {
   private carried = new Map<string, number>();
   /** The last firm ground under the charge: over the side it is not lost. */
   private ground: Vec3 | null = null;
+  /** The same for a floor that turns. */
+  lying(): (Vec3 | null)[] {
+    return [this.state.at, this.ground];
+  }
   private armedBy = '';
 
   constructor(private m: Match, readonly rule: RoundRule) {}

@@ -4,6 +4,7 @@ import { buildDeepwater } from './deepwater.js';
 import { buildSunfall } from './sunfall.js';
 import { buildColdStorage } from './coldStorage.js';
 import { buildLastTrain } from './lastTrain.js';
+import { buildFinalCut } from './finalCut.js';
 import { buildHighStakes } from './highStakes.js';
 import { buildMeridianIsland } from './meridianIsland.js';
 import { buildCollision, type MapDef } from './types.js';
@@ -35,6 +36,7 @@ export const MAP_LIST: MapInfo[] = [
   { id: 'sunfall', name: 'SUNFALL', subtitle: 'Resort lagoon', blurb: 'A resort on stilts round a turquoise lagoon. At low water a second storey opens under the jetties and a sandbank leads north; at high water both are gone.', available: true, build: buildSunfall, weathers: { overcast_day: 'Noon · Day', clear_dusk: 'Sunset · Dusk', storm_night: 'Monsoon · Night' } },
   { id: 'cold_storage', name: 'COLD STORAGE', subtitle: 'Polar station', blurb: 'A research station above the polar circle. The heating can hold only two of three parts: whoever stands at the board decides which corridor ices over, which windows go blind and whether the tunnel under the ice can be walked.', available: true, build: buildColdStorage, weathers: { overcast_day: 'Polar Day', clear_night: 'Aurora Night', storm_night: 'White-out' } },
   { id: 'last_train', name: 'LAST TRAIN', subtitle: 'Metro station', blurb: 'The deepest station of the metro, two platforms over each other, shut since midnight. One train still runs: it stops, opens its doors and takes the fight along to the other level.', available: true, build: buildLastTrain, weathers: { clear_night: 'Last Service', closed_night: 'After Closing' } },
+  { id: 'final_cut', name: 'FINAL CUT', subtitle: 'Film studio', blurb: 'The last film studio of the coast. In its big hall four sets stand on one round floor: a bell, then everything on it goes round by a quarter, walls, cover and people.', available: true, build: buildFinalCut, weathers: { clear_dusk: 'Dust over Varden · Golden Hour', clear_night: 'Dust over Varden · Night Shoot' } },
 ];
 
 /**

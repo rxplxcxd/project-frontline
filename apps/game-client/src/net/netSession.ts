@@ -438,6 +438,7 @@ export class NetSession implements Session {
         this.own.keep(me);
         const clock = inp.clock ?? this.clock;
         this.machines?.place(clock);
+        this.machines?.spin([...this.dropsNet, ...this.smokesNet].map((q) => q.pos));
         if (me.alive && !this.ended) this.match.stepPlayer(me, inp, STEP);
         else if (!me.alive) ride(me.move, this.match.world);
         const busy = this.match.gear.busy(me);

@@ -105,7 +105,7 @@ export class MoverView {
         if (n.isEnabled() !== mv.shown) n.setEnabled(mv.shown);
         if (!mv.shown) return;
         n.position.set(mv.show.x, mv.show.y, mv.show.z);
-        n.rotation.y = mv.turn < 0 ? Math.PI : 0;
+        n.rotation.y = mv.turn < 0 ? Math.PI : mv.showAngle;
       });
       const s = this.shuttles.get(i);
       if (s) {

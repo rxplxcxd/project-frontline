@@ -177,6 +177,15 @@ export class Game {
   private flinched = 0;
   /** The player's own turn of the view in this picture, right and down (rad). */
   private turnYaw = 0;
+  /** How far the turntable under one's feet was turned in the picture before this one. */
+  private table: number | null = null;
+  private carried(me: PlayerState | null | undefined): number {
+    const on = me && !me.move.mantle ? this.session!.world.movers[me.move.on] : undefined, was = this.table;
+    this.table = on && (on.slant || on.showAngle) ? on.showAngle : null;
+    if (was === null || this.table === null) return 0;
+    const d = this.table - was;
+    return d - Math.round(d / (Math.PI * 2)) * Math.PI * 2;
+  }
   private turnPitch = 0;
   private tmp = { x: 0, y: 0, z: 0 };
   private hadFirstSpawn = false;
@@ -392,7 +401,8 @@ export class Game {
       this.turnYaw = look.dx * sensK;
       this.turnPitch = look.dy * sensK;
       const ride = this.climb.step(dt, this.lastAim.fire && !!w && w.def.fireMode === 'auto' && w.mag > 0 && !w.reloading, this.turnPitch, w?.def.recoil.recovery ?? 6);
-      this.yaw += this.turnYaw + ride.yaw;
+      // the stage goes round and whoever stands on it with it: they go on looking at what they were looking at
+      this.yaw += this.turnYaw + ride.yaw + this.carried(me);
       this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + this.turnPitch + ride.pitch));
       if (this.siege) {
         const [yaw, down] = this.siege.bend(dt, this.yaw, this.pitch);

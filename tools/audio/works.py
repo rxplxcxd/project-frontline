@@ -329,6 +329,29 @@ if SET == "metro":
         "loop_current": (lambda: strewn(["lo/machine_02"], 8, 0.9, 0.9, (0.5, 0.505), None, 900, 60) + strewn(["lo/machine_02"], 8, 0.7, 0.4, (1.0, 1.01), None, 1600, 200), 5, -10),
     }
 
+if SET == "studio":
+    HISS = [f"sr/steam hisses - Marker #{i}" for i in (1, 2, 3, 4, 5)]
+    WINCH = [f"wi/winch - Marker #{i}" for i in (3, 5, 6, 7)]
+    BOARD = [f"mw/wood_squeak_0{i}" for i in (1, 2)] + ["rp/creak1", "rp/creak2"]
+    ring = lambda n, s: [L("bd/bell_ding1", 0.8 * (0.85 + 0.3 * rng.random()), 0.075 * i, s * (1 + 0.004 * (i % 2)), 0.5, 7500, 300) for i in range(n)]
+    CLIPS = {
+        # a hammer on a gong, twice: quiet, please
+        "studio_bell": [ring(16, 1.35) + [(a, t + 1.75) for a, t in ring(16, 1.35)]],
+        # two slats meet
+        "studio_clap": [[L(f"mw/wood_hit_0{i}", 1, 0, 1.5, 0.3, None, 260), L(f"mw/wood_slam_0{j}", 0.5, 0.002, 1.5, 0.25, 9000, 200)] for i, j in ((1, 1), (3, 2))],
+        "studio_go": [[L(WINCH[0], 0.6, 0, 0.7, 1.4, 3200, 90), L("mi/thud3", 0.9, 0.05, 0.5, 0.8, 900), L(BOARD[2], 0.5, 0.4, 0.55, 1.2, 2600, 90)]],
+        "studio_lock": [[L("mi/thud3", 1, 0, 0.42, 1.1, 800), L("mw/metal_slam_01", 0.6, 0.02, 0.55, 1, 3600), L(BOARD[3], 0.4, 0.16, 0.5, 1, 2600, 90), L("mw/wood_falling_01", 0.25, 0.3, 0.9, 0.6, 5000)]],
+        "studio_creak": [[L(b, 0.9, 0, 0.6 + 0.08 * i, 1.4, 3600, 110)] for i, b in enumerate(BOARD)],
+        "studio_fog": [[L(HISS[1], 0.9, 0, 0.8, 1.2, 7000, 300), L("mw/metal_open_01", 0.5, 0, 0.9, 0.5, 6000)]],
+        "studio_lever": [[L("mw/metal_open_01", 0.7, 0, 0.9, 0.8, 7000), L("mw/wood_hit_02", 0.5, 0.35, 0.9, 0.3, 5000)]],
+    }
+    LEVEL = {"studio_bell": -2, "studio_clap": 0, "studio_go": 0, "studio_lock": 2, "studio_creak": -5, "studio_fog": -1, "studio_lever": -4}
+    LOOPS = {
+        # 60 t on forty wheels, right under one's feet
+        "loop_table": (lambda: strewn(["lo/rolling"], 9, 0.3, 0.9, (0.38, 0.48), None, 1100, 45) + strewn(["lo/machine_06"], 9, 0.9, 0.45, (0.6, 0.605), None, 1800, 80) + strewn(BOARD, 9, 0.9, 0.16, (0.5, 0.75), 1.1, 3000, 100), 5, 1),
+        "loop_fog": (lambda: strewn(HISS, 8, 0.4, 0.8, (0.7, 0.95), None, 8000, 400), 4, -4),
+    }
+
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}
 ready |= {k: [loop(make(), secs, *db)] for k, (make, secs, *db) in LOOPS.items()}
 click = np.zeros(int(0.1 * SR))

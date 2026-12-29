@@ -624,6 +624,8 @@ export class Match {
       this.machines.place(this.time);
       const l = this.machines.leapt(this.time - dt, this.time);
       if (l) this.gear.leap(l);
+      // (online every side reckons it for itself: that is less than to send it all the time)
+      this.machines.spin([...(this.flags?.lying() ?? []), ...(this.rounds?.lying() ?? [])]);
     }
     while (this.noises.length && this.noises[0]!.t < this.time - 1.0) this.noises.shift();
     for (const p of this.players.values()) {

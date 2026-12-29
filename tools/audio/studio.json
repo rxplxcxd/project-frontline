@@ -1,0 +1,37 @@
+{
+  "mw": {
+    "id": "oga:100-cc0-metal-and-wood-sfx",
+    "cache": "oga__100-cc0-metal-and-wood-sfx",
+    "use": "the clapper, boards and locks"
+  },
+  "mi": {
+    "id": "oga:metal-impact-sounds",
+    "cache": "oga__metal-impact-sounds",
+    "use": "the stage falls into its lock"
+  },
+  "rp": {
+    "id": "oga:50-rpg-sound-effects",
+    "cache": "oga__50-rpg-sound-effects",
+    "use": "sets that creak"
+  },
+  "lo": {
+    "id": "oga:30-cc0-sfx-loops",
+    "cache": "oga__30-cc0-sfx-loops",
+    "use": "the turntable and its motor"
+  },
+  "sr": {
+    "id": "oga:steam-release-sounds",
+    "cache": "oga__steam-release-sounds",
+    "use": "fog machines"
+  },
+  "bd": {
+    "id": "oga:bell-dingschimes",
+    "cache": "oga__bell-dingschimes",
+    "use": "the bell"
+  },
+  "wi": {
+    "id": "oga:chain-winch-sounds",
+    "cache": "oga__chain-winch-sounds",
+    "use": "the gear under the stage"
+  }
+}

@@ -366,7 +366,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | M6 | Blender headless pipeline for own models | ✅ | `blender/generators/*.py`, bpy 5.3.1 in a venv | — | `python blender/generators/guns.py` regenerates the weapons | P1 |
 | M7 | Documentation, decision log, asset licence database | ✅ | `documentation/`, `content/` | `CURRENT_STATE` / `NEXT_SESSION` are updated at the end of each run | — | P1 |
 | M8 | GitHub Pages via Actions so the owner can play every version | ✅ | `.github/workflows`, last runs green | — | Actions tab | P1 |
-| M9 | Maps: Blackwater, Dead Freight, more planned | 🟡 | 8 playable (Blackwater, Dead Freight, Deepwater, High Stakes, Sunfall, Cold Storage, Last Train, Meridian Island) | three maps not built | map list in the menu | P1 |
+| M9 | Maps: Blackwater, Dead Freight, more planned | 🟡 | 9 playable (Blackwater, Dead Freight, Deepwater, High Stakes, Sunfall, Cold Storage, Last Train, Final Cut, Meridian Island) | two maps not built | map list in the menu | P1 |
 
 ## 3. Critical Quality & Asset Integration
 

@@ -118,7 +118,7 @@ export class Minimap {
           const dx = b.x - pos.x, dz = b.z - pos.z, w = b.w! * k, d = b.d! * k;
           ctx.save();
           ctx.translate(M + k * (dx * cy - dz * sy), M - k * (dx * sy + dz * cy));
-          ctx.rotate(-view);
+          ctx.rotate((b.yaw ?? 0) - view);
           ctx.fillStyle = b.color ?? '#8b949c';
           ctx.strokeStyle = 'rgba(6,9,12,.7)';
           ctx.lineWidth = 1.6;

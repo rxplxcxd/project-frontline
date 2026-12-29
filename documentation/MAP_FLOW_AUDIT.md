@@ -209,6 +209,12 @@ The train is never the only way between the levels: stairs, escalators and the m
 
 ---
 
+## Final Cut (0.31.0)
+
+Every route walkable without a jump; 0 errors, 0 warnings. First contact after about 5.9 s. Audited with the stage as it stands first; at each of its four quarters the test of the rules walks through every door that opens.
+
+---
+
 ## Not audited
 
 No part of this audit was played by hand on a phone. First- and third-person camera behaviour is

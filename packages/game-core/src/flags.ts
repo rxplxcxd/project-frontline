@@ -36,6 +36,10 @@ export class Flags {
   shown = false;
   private bothSince = -1;
   private ground = new Map<string, Vec3>();
+  /** What lies about and what would, for a floor that turns. */
+  lying(): (Vec3 | null)[] {
+    return [...this.state.map((f) => (f.home ? null : f.at)), ...this.ground.values()];
+  }
 
   constructor(private readonly m: Match, readonly stands: readonly FlagStand[]) {
     this.state = [0, 1].map((t) => this.atHome(t));

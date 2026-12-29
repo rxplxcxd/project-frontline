@@ -92,25 +92,36 @@ export interface Mover {
   readonly at: Vec3;
   turn: 1 | -1;
   readonly d: Vec3;
+  /** A turntable (stage.ts): how far it is turned round its middle, as a yaw is, and how far in the last step (rad). */
+  angle: number;
+  da: number;
+  /** Is round itself: its boxes stay as they are while it turns. */
+  round?: boolean;
+  /** Stands between two quarters: its boxes only say roughly where it is (see `slices` and `slantRay`). */
+  slant: boolean;
   /** Where it is in the picture, between two steps, and whether it is in it. */
   readonly show: Vec3;
+  showAngle: number;
   shown: boolean;
   /** Around all of it. */
   readonly lo: Vec3;
   readonly hi: Vec3;
   /** Runs over whoever is in its way (a train); others wait. */
   readonly runs: boolean;
-  move(to: Vec3, turn: 1 | -1): void;
+  move(to: Vec3, turn: 1 | -1, angle?: number): void;
 }
 
 export function emptyMover(index: number, id: string, home: readonly Box[], runs: boolean): Mover {
   const zero = (): Vec3 => ({ x: 0, y: 0, z: 0 });
   const m: Mover = {
-    index, id, home, runs, on: false, set: false, at: zero(), turn: 1, d: zero(), show: zero(), shown: false, lo: zero(), hi: zero(),
+    index, id, home, runs, on: false, set: false, at: zero(), turn: 1, d: zero(), angle: 0, da: 0, slant: false, show: zero(), showAngle: 0, shown: false, lo: zero(), hi: zero(),
     boxes: home.map((b) => ({ min: { ...b.min }, max: { ...b.max }, mat: b.mat, flags: b.flags, mover: index })),
-    move(to, turn) {
+    move(to, turn, angle = 0) {
       Object.assign(m.at, to);
       m.turn = turn;
+      m.angle = angle;
+      const q = angle / (Math.PI / 2), sin = Math.sin(angle), cos = Math.cos(angle);
+      m.slant = !m.round && Math.abs(q - Math.round(q)) > 1e-6;
       m.set = true;
       m.lo.x = m.lo.y = m.lo.z = Infinity;
       m.hi.x = m.hi.y = m.hi.z = -Infinity;
@@ -120,6 +131,11 @@ export function emptyMover(index: number, id: string, home: readonly Box[], runs
         b.max.x = to.x + (turn > 0 ? h.max.x : -h.min.x);
         b.min.z = to.z + (turn > 0 ? h.min.z : -h.max.z);
         b.max.z = to.z + (turn > 0 ? h.max.z : -h.min.z);
+        if (angle && !m.round) {
+          const x = (h.min.x + h.max.x) / 2, z = (h.min.z + h.max.z) / 2, a = (h.max.x - h.min.x) / 2, c = (h.max.z - h.min.z) / 2;
+          const mx = to.x + x * cos + z * sin, mz = to.z - x * sin + z * cos, ex = Math.abs(a * cos) + Math.abs(c * sin), ez = Math.abs(a * sin) + Math.abs(c * cos);
+          (b.min.x = mx - ex), (b.max.x = mx + ex), (b.min.z = mz - ez), (b.max.z = mz + ez);
+        }
         b.min.y = to.y + h.min.y;
         b.max.y = Math.min(to.y + h.max.y, m.cap ?? Infinity);
         m.lo.x = Math.min(m.lo.x, b.min.x);
@@ -134,6 +150,50 @@ export function emptyMover(index: number, id: string, home: readonly Box[], runs
   return m;
 }
 
+/** From a place in the world to one on a turntable that stands at `angle`, and back. */
+export function onto(m: Mover, p: Vec3, angle = m.angle, at: Vec3 = m.at): Vec3 {
+  const x = p.x - at.x, z = p.z - at.z, y = p.y - at.y;
+  if (!angle) return { x, y, z };
+  const s = Math.sin(angle), c = Math.cos(angle);
+  return { x: x * c - z * s, y, z: x * s + z * c };
+}
+export function off(m: Mover, p: Vec3, angle = m.angle, at: Vec3 = m.at): Vec3 {
+  if (!angle) return { x: p.x + at.x, y: p.y + at.y, z: p.z + at.z };
+  const s = Math.sin(angle), c = Math.cos(angle);
+  return { x: at.x + p.x * c + p.z * s, y: at.y + p.y, z: at.z - p.x * s + p.z * c };
+}
+/** How far what is at this place on it came in the last step (m). */
+export function went(m: Mover, p: Vec3): Vec3 {
+  if (!m.da) return m.d;
+  const s = Math.sin(m.da), c = Math.cos(m.da), x = p.x - m.at.x, z = p.z - m.at.z;
+  return { x: m.d.x + x * c + z * s - x, y: m.d.y, z: m.d.z - x * s + z * c - z };
+}
+
+/** So wide are the strips a slanting thing is made of, for whoever stands or walks beside it (m). */
+const STRIP = 0.08;
+/**
+ * What of a box that stands slanting lies between these corners, as upright strips that together have its shape to a few centimetres.
+ * Only what is asked for is cut: that is a handful of strips for one person, and nothing at all while the stage stands.
+ */
+function slices(m: Mover, i: number, minX: number, minZ: number, maxX: number, maxZ: number, out: Box[]): void {
+  const h = m.home[i]!, b = m.boxes[i]!, s = Math.sin(m.angle), c = Math.cos(m.angle);
+  const from = Math.max(minX, b.min.x), to = Math.min(maxX, b.max.x), w = Math.max(STRIP, (to - from) / 40);
+  for (let k = Math.floor(from / w); k * w < to; k++) {
+    // the line x = k + ½ through it: where it goes in and out, in the box's own terms
+    const x = (k + 0.5) * w - m.at.x;
+    let a = -Infinity, e = Infinity;
+    for (const [d, o, lo, hi] of [[-s, x * c, h.min.x, h.max.x], [c, x * s, h.min.z, h.max.z]] as const) {
+      const p = (lo - o) / d, q = (hi - o) / d;
+      a = Math.max(a, Math.min(p, q));
+      e = Math.min(e, Math.max(p, q));
+    }
+    a += m.at.z;
+    e += m.at.z;
+    if (e - a < 1e-3 || e <= minZ || a >= maxZ) continue;
+    out.push({ min: { x: k * w, y: b.min.y, z: a }, max: { x: (k + 1) * w, y: b.max.y, z: e }, mat: b.mat, flags: b.flags, mover: m.index });
+  }
+}
+
 export interface RayHit {
   t: number;
   point: Vec3;
@@ -142,6 +202,7 @@ export interface RayHit {
 }
 
 const CELL = 4;
+const NIL: Vec3 = { x: 0, y: 0, z: 0 };
 /** Stands in `CollisionWorld.boxes` where a box was taken out: too small and far away to matter. */
 const GONE: Box = { min: { x: 0, y: -1e9, z: 0 }, max: { x: 0, y: -1e9, z: 0 }, mat: 'metal', flags: 64 };
 
@@ -316,7 +377,12 @@ export class CollisionWorld {
     }
     for (const m of this.movers) {
       if (!m.on || m.hi.x <= minX || m.lo.x >= maxX || m.hi.z <= minZ || m.lo.z >= maxZ || m.hi.y <= minY || m.lo.y >= maxY) continue;
-      for (const b of m.boxes) if (b.max.x > minX + e && b.min.x < maxX - e && b.max.y > minY + e && b.min.y < maxY - e && b.max.z > minZ + e && b.min.z < maxZ - e) out.push(b);
+      for (let i = 0; i < m.boxes.length; i++) {
+        const b = m.boxes[i]!;
+        if (!(b.max.x > minX + e && b.min.x < maxX - e && b.max.y > minY + e && b.min.y < maxY - e && b.max.z > minZ + e && b.min.z < maxZ - e)) continue;
+        if (m.slant) slices(m, i, minX + e, minZ + e, maxX - e, maxZ - e, out);
+        else out.push(b);
+      }
     }
     return out;
   }
@@ -401,18 +467,22 @@ export class CollisionWorld {
     }
     for (const m of this.movers) {
       if (!m.on || !raySlab(origin, dir, m.lo, m.hi, bestT)) continue;
-      for (const b of m.boxes) {
+      // (a turntable between two quarters is asked in its own terms)
+      const o = m.slant ? onto(m, origin) : origin, v = m.slant ? onto(m, dir, m.angle, NIL) : dir;
+      if (m.slant) (o.y = origin.y), (v.y = dir.y);
+      for (let i = 0; i < m.boxes.length; i++) {
+        const b = m.boxes[i]!, h = m.slant ? m.home[i]! : b, min = m.slant ? { x: h.min.x, y: b.min.y, z: h.min.z } : b.min, max = m.slant ? { x: h.max.x, y: b.max.y, z: h.max.z } : b.max;
         if (b.flags & skipFlags) {
           if (passed && b.flags & BoxFlag.SHOOT_THROUGH && !(b.flags & BoxFlag.INVISIBLE)) {
-            const r = raySlab(origin, dir, b.min, b.max, bestT);
+            const r = raySlab(o, v, min, max, bestT);
             if (r) passed.push({ t: r.t, box: b });
           }
           continue;
         }
-        const r = raySlab(origin, dir, b.min, b.max, bestT);
+        const r = raySlab(o, v, min, max, bestT);
         if (r && r.t < bestT) {
           bestT = r.t;
-          best = { t: r.t, normal: r.n, point: { x: origin.x + dir.x * r.t, y: origin.y + dir.y * r.t, z: origin.z + dir.z * r.t }, box: b };
+          best = { t: r.t, normal: m.slant ? off(m, r.n, m.angle, NIL) : r.n, point: { x: origin.x + dir.x * r.t, y: origin.y + dir.y * r.t, z: origin.z + dir.z * r.t }, box: b };
         }
       }
     }

@@ -56,7 +56,7 @@ the next one is written.
 | V6 | Map 5, **Sunfall** | ✅ 0.28.0 | [full concept](maps/SUNFALL.md): tide | V3 |
 | V7 | Map 6, **Cold Storage** | ✅ 0.29.0 | [full concept](maps/COLD_STORAGE.md): thermal network, freeze cycle | V3, K3 (cold) |
 | V8 | Map 7, **Last Train** | ✅ 0.30.0 | [full concept](maps/LAST_TRAIN.md): the train one rides between two platforms | V3 |
-| V9 | Map 8, **Final Cut** | open | [full concept](maps/FINAL_CUT.md): revolving stage | V3 |
+| V9 | Map 8, **Final Cut** | ✅ 0.31.0 | [full concept](maps/FINAL_CUT.md): revolving stage | V3 |
 | V10 | Map 9, **Paper Wings** | open | [full concept](maps/PAPER_WINGS.md): dust front and engine | V3 |
 | V11 | Map 10, **Skyhook** | open | [full concept](maps/SKYHOOK.md): lifts, gondolas, gusts | V3 |
 | V12 | **Battle Royale** 1/5: plane, jump, parachute | open | island, models of plane and parachute accepted | – |

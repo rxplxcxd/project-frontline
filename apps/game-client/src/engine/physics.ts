@@ -222,7 +222,7 @@ class MovingBody {
     const m = this.m, p = m.show, far = Math.hypot(p.x - this.at.x, p.y - this.at.y, p.z - this.at.z);
     if (!m.shown && !this.there) return;
     this.at.set(p.x, m.shown ? p.y : -400, p.z);
-    Quaternion.RotationYawPitchRollToRef(m.turn < 0 ? Math.PI : 0, 0, 0, this.way);
+    Quaternion.RotationYawPitchRollToRef(m.turn < 0 ? Math.PI : m.showAngle, 0, 0, this.way);
     // it goes there and takes along what lies on it, but it does not sweep through the map to where it begins
     if (m.shown && this.there && far < 1.5) this.body.setTargetTransform(this.at, this.way);
     else {

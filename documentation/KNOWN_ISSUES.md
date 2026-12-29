@@ -2,6 +2,10 @@
 
 Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file every session.
 
+## Final Cut (0.31.0)
+- 🟡 Rain rig, camera crane to ride, trapdoor, rolling shelves, water in the tank, secrets and people of the concept are not built ([FINAL_CUT](maps/FINAL_CUT.md), "As built").
+- 🟡 Light is worked out for the stage as it stands first; when it has turned, the sets keep the light they had (lamps hang evenly over them, so that hardly shows).
+
 ## Last Train (0.30.0)
 - 🟡 Niches beside the track, emergency handle, roof hatch, secrets, passengers and the setting *High Water* of the concept are not built ([LAST_TRAIN](maps/LAST_TRAIN.md), "As built").
 - 🟡 No free recording of a real metro was found: its sounds are layered from other recordings. They are measured, nobody has listened to them yet.

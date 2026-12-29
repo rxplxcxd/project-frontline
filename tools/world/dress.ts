@@ -19,6 +19,7 @@ import { buildSunfall } from '../../packages/game-core/src/maps/sunfall.js';
 import { sunfallGround } from '../../packages/game-core/src/maps/sunfallGround.js';
 import { buildColdStorage } from '../../packages/game-core/src/maps/coldStorage.js';
 import { coldGround } from '../../packages/game-core/src/maps/coldGround.js';
+import { buildFinalCut } from '../../packages/game-core/src/maps/finalCut.js';
 import { buildLastTrain } from '../../packages/game-core/src/maps/lastTrain.js';
 import { buildDeadFreight } from '../../packages/game-core/src/maps/deadFreight.js';
 import { loadCatalog, ROOT, type Item } from './catalog.js';
@@ -681,6 +682,60 @@ function dress(name: string, map: MapDef, rows: Row[]): Placed[] {
 
 // ------------------------------------------------------------------ Kronplatz
 const LO = -7.2, TKT = 3.8;
+const finalCut: Row[] = [
+  // ---- gate yard: what brought everybody here
+  ...list(0, [['td_classic_saloon', -36.4, 30.6, 90], ['td_executive_saloon', -29.6, 30.8, 84]]),
+  ...list(0, [['td_waste_bin_set', -36.6, 5.0, 0], ['td_road_cone_rack', -25.0, 19.6, 0]]),
+  ...list(0, [['ph_wooden_picnic_table', -27.0, 6.4, 90], ['td_110_v_site_transformer_with_festoo', -26.4, 15.4, 0], ['ph_portable_generator', -34.4, 20.6, 60]]),
+  // ---- backlot
+  ...list(0, [['ph_painted_wooden_bench', -12.6, 28.0, 180], ['ph_painted_wooden_bench', 12.6, 22.2, 0], ['td_four_door_saloon', 7.6, 23.4, 92]]),
+  ...list(0.14, [['ph_wine_barrel_01', -20.4, 21.2, 0], ['td_plastic_produce_crate', -18.4, 29.6, 10], ['td_newspaper_and_magazine_rack', -8.4, 29.6, 180]]),
+  // the café, the cutting room, the wardrobe
+  ...list(0, [['td_club_terrace_table_and_chairs', -16.2, 32.2, 20], ['td_shop_counter_with_till', -12.8, 32.0, 90]]),
+  ...back('-z', 36, 0, [['td_back_bar_glass_shelf_run', -12.6], ['td_coffee_machine_station', -14.6]]),
+  ...back('-z', 36, 0, [['td_records_shelf', -1.6], ['td_records_shelf', 3.4]]),
+  ...list(0, [['td_document_desk', 0.8, 32.0, 180], ['td_office_task_chair', 0.8, 33.2, 0]]),
+  ...list(0, [['td_rolling_garment_rail', 13.8, 32.0, 90], ['td_rolling_garment_rail', 16.4, 32.4, 90], ['td_rolling_garment_rail', 19.2, 32.0, 90], ['td_garment_steamer_cabinet', 20.3, 35.4, 180]]),
+  // ---- canteen: hot food behind the hatch, tables in the room
+  ...back('+x', -44.9, 0, [['td_convection_bakery_oven', -4.0], ['td_freestanding_fridge_freezer_600', -5.4], ['td_crockery_shelf_unit', -8.0], ['td_sheet_pan_rack', -10.4]]),
+  ...back('-x', -39.5, 0, [['td_undercounter_bottle_fridge', -2.6]]),
+  ...back('+x', -39.3, 0, [['td_heated_servery_cabinet', -6.6]]),
+  ...list(0, [['td_mess_table_and_chairs', -36.8, -15.4, 90], ['td_mess_table_and_chairs', -36.6, -10.4, 90], ['td_food_court_table_and_chair_set', -29.0, 0.6, 0], ['td_food_court_table_and_chair_set', -26.6, -2.2, 40], ['td_food_court_table_and_chair_set', -27.4, -13.6, 0]]),
+  ...back('-x', -22.4, 0, [['td_drinks_vending_machine', -5.2], ['td_snack_vending_machine', -6.3], ['td_drinks_vending_machine', -14.8]]),
+  ...back('+x', -44.9, 0, [['td_staff_locker_bank_six_door', -15.4], ['td_staff_locker_bank_six_door', -16.7], ['td_cleaning_trolley', 1.6]]),
+  ...list(0, [['td_mess_table_and_chairs', -24.8, -10.0, 0], ['ph_potted_plant_02', -44.2, -19.2, 40], ['td_waste_bin_set', -39.0, -19.4, 0]]),
+  // ---- make-up and dressing rooms
+  ...list(0, [['td_rolling_garment_rail', -38.6, -30.6, 90], ['td_rolling_garment_rail', -36.6, -31.0, 90], ['td_garment_steamer_cabinet', -41.4, -30.4, 0], ['td_two_seat_soft_sofa', -34.4, -27.8, 0], ['td_supervisor_chair', -43.4, -24.4, 90]]),
+  ...back('+x', -44.9, 0, [['td_bathroom_double_vanity_unit_1200', -22.4], ['td_bathroom_double_vanity_unit_1200', -24.4]]),
+  ...back('-z', -20.4, 0, [['td_rolling_garment_rail', -43.0], ['td_vanity_trough_with_two_basins', -34.6]]),
+  ...list(0, [['td_supervisor_chair', -43.4, -22.4, 90], ['td_lobby_sofa', -31.0, -21.2, 180], ['ph_potted_plant_01', -29.6, -25.8, 0]]),
+  ...back('+z', -36, 0, [['td_bathroom_double_vanity_unit_1200', -43.0], ['td_two_seat_soft_sofa', -39.6], ['td_rolling_garment_rail', -33.4], ['td_wrapped_garment_a_frame', -31.0]]),
+  ...back('+z', -36, 0, [['td_heated_waiting_bench', -25.4]]),
+  ...back('-x', -22.4, 0, [['td_visitor_bench', -30.8]]),
+  // ---- prop store: what does not fit on shelves
+  ...back('+z', -36, 0, [['ph_painted_wooden_cabinet', -20.6], ['ph_gothic_statue', -11.0], ['ph_horse_statue_01', 5.0], ['td_arcade_cabinet_pair', 12.8]]),
+  ...list(0, [['ph_chinese_sofa', -11.0, -24.0, 90], ['ph_wine_barrel_01', -1.8, -23.6, 0], ['ph_wine_barrel_01', -2.0, -32.4, 30], ['td_flatbed_warehouse_trolley', 12.9, -30.8, 90], ['ph_old_military_crate', 20.8, -31.4, 90], ['ph_wooden_crate_01', 20.6, -24.4, 10]]),
+  // ---- workshop
+  ...list(0, [['td_salvage_workbench', 35.4, -13.6, 90]]),
+  ...back('-x', 44.9, 0, [['td_tool_repair_bench_with_vice', -8.4], ['td_paint_base_and_tint_shelf', -23.0], ['td_paint_tinting_dispenser', -25.2], ['td_component_drawer_cabinet', -29.6]]),
+  ...back('+z', -36, 0, [['td_sticker_timber_stack', 27.0], ['td_tool_pegboard_panel', 33.0], ['td_workbench_with_engineer_s_vice', 35.4]]),
+  ...list(0, [['td_banded_timber_bundle', 34.0, -28.4, 90], ['td_offcut_bin', 27.4, -20.4, 0], ['td_airless_paint_spray_rig', 36.6, -22.4, 30], ['td_stack_of_timber_pallets', 25.0, -18.4, 0]]),
+  ...list(0, [['td_salvage_workbench', 30.6, -19.4, 0], ['td_banded_timber_bundle', 40.2, -31.4, 0], ['td_stack_of_timber_pallets', 38.6, -12.6, 20], ['td_two_shelf_tool_trolley', 33.4, -10.2, 90], ['td_sticker_timber_stack', 30.2, -24.4, 90], ['td_goods_trolley', 38.0, -26.6, 0]]),
+  // ---- tank stage
+  ...list(0, [['td_cable_reel', 41.6, 18.6, 40], ['td_shrink_wrapped_pallet_of_cartons', 34.6, 20.2, 0], ['td_goods_trolley', 28.6, -1.6, 90]]),
+  ...list(0, [['ph_portable_searchlight', 32.0, 19.8, 200], ['td_tripod_light', 43.8, 1.4, 320]]),
+  ...back('+z', -3.7, 0, [['td_cooling_pump', 41.2], ['td_warehouse_shelf_trolley', 30.6]]),
+  ...back('+x', 22.4, 0, [['td_staff_locker_bank_six_door', 2.4], ['td_stack_of_storage_crates', 15.6]]),
+  // ---- old sets
+  ...list(0, [['td_stack_of_storage_crates', 33.6, 34.6, 0], ['ph_barrel_stove', 24.2, 24.0, 0], ['td_floodlight_mast', 43.0, 34.4, 30], ['td_cargo_pallet_with_crates', 34.6, 24.4, 20]]),
+  // ---- the two rooms behind glass, and under the stage
+  ...back('+z', -17, 5.4, [['td_lobby_sofa', -26.6]]),
+  ...list(5.4, [['td_document_desk', -24.4, -10.2, 270], ['td_office_task_chair', -25.4, -10.2, 90], ['ph_television_01', -28.6, -4.0, 180, { solid: false }]]),
+  ...back('-z', 17, 5.4, [['td_records_shelf', 26.6]]),
+  ...list(5.4, [['td_radio_and_comms_desk', 24.2, 10.2, 90], ['td_office_task_chair', 25.6, 10.2, 270]]),
+  ...list(-3.4, [['td_cable_reel', -5.2, 5.2, 20], ['td_component_drawer_cabinet', 5.6, -5.9, 0], ['ph_barrel_03', 5.8, 5.6, 0]]),
+];
+
 const lastTrain: Row[] = [
   // ---- upper platforms: what people wait on, along the walls between the arches
   ...back('-z', 8.75, 0, [['td_heated_waiting_bench', -20], ['td_heated_waiting_bench', -12], ['td_heated_waiting_bench', 3.8], ['td_drinks_vending_machine', 11.4], ['td_snack_vending_machine', 12.5], ['td_waste_bin_set', -5.0]]),
@@ -762,7 +817,7 @@ const lastTrain: Row[] = [
 
 const ARENAS: [name: string, map: MapDef, rows: Row[]][] = [
   ['blackwater', buildBlackwater({ bare: true }), blackwater], ['dead_freight', buildDeadFreight({ bare: true }), deadFreight], ['deepwater', buildDeepwater({ bare: true }), deepwater],
-  ['high_stakes', buildHighStakes({ bare: true }), highStakes], ['sunfall', buildSunfall({ bare: true }), sunfall], ['cold_storage', buildColdStorage({ bare: true }), station], ['last_train', buildLastTrain({ bare: true }), lastTrain],
+  ['high_stakes', buildHighStakes({ bare: true }), highStakes], ['sunfall', buildSunfall({ bare: true }), sunfall], ['cold_storage', buildColdStorage({ bare: true }), station], ['last_train', buildLastTrain({ bare: true }), lastTrain], ['final_cut', buildFinalCut({ bare: true }), finalCut],
 ];
 const done = ARENAS.map(([name, map, rows]) => [name, map, dress(name, map, rows)] as const);
 if (!DRY && !process.exitCode) {

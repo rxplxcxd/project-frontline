@@ -24,7 +24,7 @@ game. 📱 (verified on real hardware) has nobody earned yet. ✅ means checked 
 | 5 | **Sunfall** | resort island in warm water | the tide, 1.4 m in five minutes | Noon ✅ · Sunset ✅ · Monsoon night ✅ · Summer '74 |
 | 6 | **Cold Storage** | polar research station and deep-freeze store | thermal network: two of three loops warm; freeze cycle | Polar day ✅ · Aurora night ✅ · White-out ✅ · Expedition 1958 |
 | 7 | **Last Train** | underground station with arcade | the train one rides from one platform to the other, fighting inside | Last service ✅ · After closing ✅ · Opening day 1928 · High water |
-| 8 | **Final Cut** | film studio with sets in halls | the next take: the stage turns, another set | Western · Haunted house (Halloween) · Space 2099 · Winter musical |
+| 8 | **Final Cut** | film studio with sets in halls | the next take: the stage turns, another set | Western ✅ · Haunted house (Halloween) · Space 2099 · Winter musical |
 | 9 | **Paper Wings** | aircraft graveyard in the desert | dust front and the engine test stand (no crane) | High noon · Golden evening · Full moon · Dust season |
 | 10 | **Skyhook** | high-rise under construction downtown | mast lifts, swinging gondolas, gusts (no crane mechanic) | Morning mist · Blue hour · Thunderstorm · Finished 2042 |
 | L | **Meridian Island** | 7.8 km² island | zones, parachute, the dam, the city's power | Overcast day ✅ · Clear dusk ✅ · First snow · Night |
@@ -43,7 +43,7 @@ complex). Maps 7 to 10 were proposals; the owner took them over and shaped all t
 | Sunfall | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ tide, wading and swimming, sluice, floating boats | 📝 | 🔶 sea, birds, cicadas, sluice; no people | 🔷 no real phones yet | ✅ | ⬜ |
 | Cold Storage | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ three loops, freeze cycle, doors, generator, drill, racks | 📝 | 🔶 ice, valves, doors, compressors; no voice | 🔷 no real phones yet | ✅ | ⬜ |
 | Last Train | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ train, signal | 📝 | 🔶 train, doors, gong, hum, tunnel; no voice | 🔷 no real phones yet | ✅ | ⬜ |
-| Final Cut | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
+| Final Cut | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ revolving stage, fog, snow | 📝 | 🔶 stage, bell, machines; no voice | 🔷 no real phones yet | ✅ | ⬜ |
 | Paper Wings | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
 | Skyhook | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
 | Meridian Island | ✅ | 🔶 flat facades | 🔶 trees, bare ground | ✅ | 🔶 | ✅ | ⬜ zones | ⬜ | ⬜ | 🔶 crashes on phones (stage B) | ⬜ | ⬜ |

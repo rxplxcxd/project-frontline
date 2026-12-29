@@ -8,6 +8,7 @@ import WORKS from '../content/workSounds.json';
 import RIG from '../content/rigSounds.json';
 import COLD from '../content/coldSounds.json';
 import METRO from '../content/metroSounds.json';
+import STUDIO from '../content/studioSounds.json';
 import HOUSE from '../content/houseSounds.json';
 import STORM from '../content/stormSounds.json';
 import { GROUND_CLIPS, tread } from './groundSounds';
@@ -150,6 +151,7 @@ export class AudioEngine {
     if (this.house) this.needHouse();
     if (this.cold) this.needCold();
     if (this.metro) this.needMetro();
+    if (this.studio) this.needStudio();
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
   }
@@ -196,6 +198,13 @@ export class AudioEngine {
   }
   private metro = false;
 
+  /** A film studio: the same. */
+  needStudio(): void {
+    this.studio = true;
+    if (this.ctx && this.ready && !this.has('loop_table')) void this.loadBank(this.ctx, 'studio/bank', 'studioSounds', (STUDIO as unknown as { clips: Clips }).clips, 32000);
+  }
+  private studio = false;
+
   /** A step or a landing. Without a place it is one's own. `wet` 0..1: the water on the ground there. */
   tread(mat: SurfaceMaterial, how: 'step' | 'land', wet: number, vol: number, at?: Vec, maxDist = 32, rate = 1): void {
     const t = tread(mat, how, wet, (k) => this.buffers.has(k));
@@ -207,7 +216,7 @@ export class AudioEngine {
     }
   }
 
-  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds' | 'coldSounds' | 'metroSounds', clips: Clips, rate: number = S.SR): Promise<void> {
+  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds' | 'coldSounds' | 'metroSounds' | 'studioSounds', clips: Clips, rate: number = S.SR): Promise<void> {
     const mark = document.documentElement.dataset;
     try {
       const bank = await loadClips(ctx, `${this.sampleBase}audio/${name}.mp3`, rate, clips);

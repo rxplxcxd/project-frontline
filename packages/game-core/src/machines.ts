@@ -7,12 +7,13 @@
 import type { MapBox, ContainerPlacement, PropPlacement } from './maps/types.js';
 import type { Match, PlayerInput, PlayerState } from './match.js';
 import type { Vec3 } from './math.js';
-import { BoxFlag, emptyMover, type Box, type CollisionWorld, type Mover } from './world.js';
+import { BoxFlag, emptyMover, off as fromTable, onto, went, type Box, type CollisionWorld, type Mover } from './world.js';
 import { depth, list as listOf, pull, sideOf, wading, waveAt, type StormDef } from './storm.js';
 import { doorPos, passable, phaseAt, QUIET, type HouseDef, type HousePhase } from './house.js';
 import { floatPos, settle, standOf, tideAt, type TideDef } from './tide.js';
 import { airOfLoop, BLIND, coldStart, drilled, fogAt, freezeAt, gateAt, ICY, inRoom, melted, storeAir, switchTo, warmAt, type ColdDef, type FreezeDef, type FreezePhase, type GateDef, type Loop, type Room3, type ThermalDef } from './thermal.js';
 import { hold, holdable, metroAt, metroDue, metroLeap, metroPos, metroSpeed, type MetroAt, type MetroDef } from './metro.js';
+import { call, callable, onStage, stageAt, strike, type StageAt, type StageDef } from './stage.js';
 import { bridgeAt, flareAt, flareLight, flarePos, NEVER, type RigDef, type VentDef } from './rig.js';
 
 /** One step of the simulation (s): a part's own speed is how far it comes in one. */
@@ -75,11 +76,11 @@ export interface TrainDef extends Base {
   warn: number;
 }
 
-export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef | TideDef | ColdDef | MetroDef;
+export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef | TideDef | ColdDef | MetroDef | StageDef;
 
 /** What of a machine is solid and moves, in the order of its movers. */
 export function partsOf(d: MachineDef): PartDef[] {
-  return d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : d.kind === 'house' ? d.doors.map((o) => o.part) : d.kind === 'thermal' ? d.plugs.map((o) => o.part) : d.kind === 'gate' || d.kind === 'drill' ? [d.part] : d.kind === 'tide' ? d.floats.map((f) => f.part) : d.kind === 'metro' ? [d.body, ...d.leaves.map((l) => l.part)] : [];
+  return d.kind === 'stage' ? [d.floor, d.sets] : d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : d.kind === 'house' ? d.doors.map((o) => o.part) : d.kind === 'thermal' ? d.plugs.map((o) => o.part) : d.kind === 'gate' || d.kind === 'drill' ? [d.part] : d.kind === 'tide' ? d.floats.map((f) => f.part) : d.kind === 'metro' ? [d.body, ...d.leaves.map((l) => l.part)] : [];
 }
 
 /**
@@ -88,6 +89,7 @@ export function partsOf(d: MachineDef): PartDef[] {
  * Flare: `a` 1 when one was sent up by hand, at `t`. Power: `a` 1 while it is off, since `t`. Bridge: `a` 1 since the keys were turned at `t`.
  * Vent: opened `a` times, last at `t`.
  * Metro: held back `a` times, last at `t`, and before that it had lost `b` seconds.
+ * Stage: called `a` times, last at `t`; so many seconds were cut out of the takes by that: `b`.
  * House: see house.ts. Tide: see tide.ts. Thermal, freeze, gate, drill: see thermal.ts.
  * Storm: the waves throw it to one side and the other in turn, turned round when `b` is 1; the pumps ran last after wave `h`, at `t`, and up to that wave `a` counts.
  */
@@ -192,6 +194,7 @@ export class Machines {
         const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' || d.kind === 'house' || d.kind === 'tide' || d.kind === 'thermal' || d.kind === 'metro' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train' || (d.kind === 'metro' && !k));
         m.steady = d.kind === 'bridge';
         if (d.kind === 'house') (m.thin = d.doors[k]!.axis === 'x' ? 'z' : 'x'), (m.cap = d.doors[k]!.kind === 'shutter' ? d.doors[k]!.at.y + d.doors[k]!.h : Infinity);
+        if (d.kind === 'stage') m.round = !k;
         if (d.kind === 'metro') (m.far = true), (m.thin = k ? 'z' : undefined);
         const way = d.kind === 'thermal' ? d.plugs[k]! : d.kind === 'gate' || d.kind === 'drill' ? d : null;
         if (way) m.thin = way.axis === 'x' ? 'z' : 'x';
@@ -219,6 +222,7 @@ export class Machines {
       return gone < 0;
     }
     if (d.kind === 'metro') return metroPos(d, s, k, now, out), true;
+    if (d.kind === 'stage') return Object.assign(out, d.at), true;
     if (d.kind === 'house') return doorPos(d, d.doors[k]!, s, now, out);
     if (d.kind === 'tide') return floatPos(d, d.floats[k]!, s, now, out);
     if (d.kind === 'gate') {
@@ -256,21 +260,48 @@ export class Machines {
         m.on = this.where(i, k, now, A);
         if (!m.on) return;
         const was = this.where(i, k, now - STEP, B);
-        const same = m.set && turn === m.turn && A.x === m.at.x && A.y === m.at.y && A.z === m.at.z;
+        const angle = d.kind === 'stage' ? stageAt(d, this.state[i]!, now).angle : 0, a0 = d.kind === 'stage' ? stageAt(d, this.state[i]!, now - STEP).angle : 0;
+        m.da = Math.abs(angle - a0) > Math.PI ? angle - a0 + 2 * Math.PI : angle - a0;
+        // (a new round puts it back at once)
+        if (Math.abs(m.da) > 0.1) m.da = 0;
+        const same = m.set && angle === m.angle && turn === m.turn && A.x === m.at.x && A.y === m.at.y && A.z === m.at.z;
         m.d.x = was ? A.x - B.x : 0;
         m.d.y = was ? A.y - B.y : 0;
         m.d.z = was ? A.z - B.z : 0;
         if (leap) (m.d.x -= leap.x), (m.d.y -= leap.y), (m.d.z -= leap.z);
         // (a train that turns round out there has not driven the way between)
         if (Math.hypot(m.d.x, m.d.y, m.d.z) > 1) m.d.x = m.d.y = m.d.z = 0;
-        if (!same) m.move(A, turn);
+        if (!same) m.move(A, turn, angle);
       });
     });
   }
 
   /** Where everything is in the picture that is drawn now, between two steps. */
   look(now: number): void {
-    this.defs.forEach((_, i) => this.of[i]!.forEach((m, k) => void (m.shown = this.where(i, k, now, m.show))));
+    this.defs.forEach((d, i) => {
+      const a = d.kind === 'stage' ? stageAt(d, this.state[i]!, now).angle : 0;
+      this.of[i]!.forEach((m, k) => ((m.shown = this.where(i, k, now, m.show)), (m.showAngle = a)));
+    });
+  }
+
+  // ---------------------------------------------------------------- the stage that turns
+  /** The revolving stage and what it is doing, or null on a map without one. */
+  stage(now = this.clock): { i: number; def: StageDef; at: StageAt } | null {
+    const i = this.defs.findIndex((d) => d.kind === 'stage'), d = this.defs[i];
+    return d?.kind === 'stage' ? { i, def: d, at: stageAt(d, this.state[i]!, now) } : null;
+  }
+  onStage(p: Vec3, wide = 0): boolean {
+    return this.defs.some((d) => d.kind === 'stage' && onStage(d, p, wide));
+  }
+  /** What lies on the stage goes round with it: called once a step with all that lies about. */
+  spin(list: Iterable<Vec3 | null | undefined>): void {
+    const st = this.stage();
+    if (!st || st.at.phase !== 'turn') return;
+    const m = this.of[st.i]![0]!;
+    for (const p of list) if (p && onStage(st.def, p)) {
+      const d = went(m, p);
+      (p.x += d.x), (p.z += d.z);
+    }
   }
 
   // ---------------------------------------------------------------- the train one rides on
@@ -360,6 +391,19 @@ export class Machines {
           if (there) box(Infinity, d.half + 0.6);
           if (there || soon) box(12, d.half + 30);
         }
+      } else if (d.kind === 'stage') {
+        // each quarter has ways of its own; nobody sets foot on it once the bell has rung
+        const a = stageAt(d, s, this.clock), busy = a.phase === 'turn' || (a.phase === 'bell' && a.since > 1), k = a.phase === 'turn' ? a.n + 1 : a.n, set = k % d.names.length;
+        key += `s${set}${busy ? 'x' : ''}`;
+        const q = (set * Math.PI) / 2, sn = Math.round(Math.sin(q)), cs = Math.round(Math.cos(q));
+        for (const b of d.sets.boxes) {
+          if (b.noCollide || b.min.y > 1.7 || b.max.y < 0.3) continue;
+          const x = (b.min.x + b.max.x) / 2, z = (b.min.z + b.max.z) / 2, w = (b.max.x - b.min.x) / 2, l = (b.max.z - b.min.z) / 2;
+          const cx = d.at.x + x * cs + z * sn, cz = d.at.z - x * sn + z * cs, ex = (cs ? w : l) + 0.36, ez = (cs ? l : w) + 0.36;
+          list.push({ min: { x: cx - ex, y: d.at.y - 0.5, z: cz - ez }, max: { x: cx + ex, y: d.at.y + 0.5, z: cz + ez }, cost: Infinity });
+        }
+        const e = d.r * 0.92;
+        if (busy) list.push({ min: { x: d.at.x - e, y: d.at.y - 0.5, z: d.at.z - e }, max: { x: d.at.x + e, y: d.at.y + 0.5, z: d.at.z + e }, cost: 6 });
       } else if (d.kind === 'storm') {
         // the open bow while the wave comes, and the wet side of the hold
         const w = waveAt(d, this.clock), out = !d.wake && (w.next - this.clock < 5 || (w.n >= 0 && this.clock - w.at < 4)), l = listOf(d, s, this.clock), wet = l.k > 0.5;
@@ -620,6 +664,7 @@ export class Machines {
   round(m: Match): void {
     this.defs.forEach((d, i) => {
       if (d.kind === 'power' || d.kind === 'bridge' || d.kind === 'flare') this.state[i]!.a = 0;
+      if (d.kind === 'stage') strike(this.state[i]!, m.time);
       if (d.kind === 'house') Object.assign(this.state[i]!, { a: 0, t: QUIET, h: -1 });
       if (d.kind === 'gate' || d.kind === 'drill') this.state[i]!.a = 0;
       if (d.kind === 'thermal') Object.assign(this.state[i]!, coldStart(d), { t: m.time });
@@ -705,6 +750,7 @@ export class Machines {
       Object.assign(s, { a: 1, b: s.b + 1, h: standOf(d, s, m.time) });
       return m.events.push({ t: 'machine', id: d.id, to: s.h % 2, by }), true;
     } else if (d.kind === 'metro') hold(d, s, m.time);
+    else if (d.kind === 'stage') call(d, s, m.time);
     else if (d.kind === 'power') return this.turn(m, i, 1 - s.a, by), true;
     else if (d.kind === 'flare' || d.kind === 'bridge' || d.kind === 'drill') return this.turn(m, i, 1, by), true;
     else if (d.kind === 'gate') return this.turn(m, i, s.a + 1, by), true;
@@ -727,7 +773,7 @@ export class Machines {
       else for (const at of d.at) m.gear.cloud(at, d.lasts, by);
       return this.turn(m, i, s.a + 1, by), true;
     } else this.send(i, (s.b + 1) % d.stops.length, m.time);
-    m.events.push({ t: 'machine', id: d.id, to: d.kind === 'metro' ? s.a : s.b, by });
+    m.events.push({ t: 'machine', id: d.id, to: d.kind === 'metro' || d.kind === 'stage' ? s.a : s.b, by });
     return true;
   }
 
@@ -754,6 +800,7 @@ export class Machines {
     // the board: a loop that is cold already cannot be shut off again
     if (d.kind === 'thermal') return s.a < 3 && s.a !== c && (s.h < 0 || this.clock - s.h > d.rest);
     if (d.kind === 'metro') return holdable(d, s, this.clock);
+    if (d.kind === 'stage') return callable(d, s, this.clock);
     if (d.kind === 'gate') {
       const f = this.frozen();
       return f?.phase === 'shut' && f.since > 1 && f.left > 1 && gateAt(f.def, s, this.clock) < 0.2;
@@ -849,18 +896,19 @@ export class Machines {
   /** A place on a part, told from the part itself: it stays the same while both move. */
   local(on: number, p: Vec3): Vec3 {
     const m = this.movers[on];
-    return m ? { x: p.x - m.at.x, y: p.y - m.at.y, z: p.z - m.at.z } : { x: p.x, y: p.y, z: p.z };
+    return m ? onto(m, p) : { x: p.x, y: p.y, z: p.z };
   }
   /** And back. `seen`: in the picture, not in the last step. */
   world3(on: number, p: Vec3, seen = false): Vec3 {
-    const m = this.movers[on], at = seen ? m?.show : m?.at;
-    return at ? { x: p.x + at.x, y: p.y + at.y, z: p.z + at.z } : { x: p.x, y: p.y, z: p.z };
+    const m = this.movers[on];
+    return m ? fromTable(m, p, seen ? m.showAngle : m.angle, seen ? m.show : m.at) : { x: p.x, y: p.y, z: p.z };
   }
 
   /** Where something that falls from here comes to lie for good: not on what drives away, but beside it. */
   firm(p: Vec3): Vec3 {
     const m = this.under(p, 1.2) ?? this.movers.find((m) => m.on && p.x > m.lo.x && p.x < m.hi.x && p.z > m.lo.z && p.z < m.hi.z && p.y >= m.lo.y - 0.1 && p.y < m.hi.y);
-    if (!m || m.steady) return { ...p };
+    // (what lies on the stage goes round with it, see `spin`)
+    if (!m || m.steady || this.onStage(p)) return { ...p };
     // out of the train: on the platform it stands at, or comes to next
     const t = m.far && this.metro();
     if (t) {
