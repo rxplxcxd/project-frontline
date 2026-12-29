@@ -7,6 +7,7 @@ import { loadClips, type Clips } from './clipBank';
 import WORKS from '../content/workSounds.json';
 import RIG from '../content/rigSounds.json';
 import COLD from '../content/coldSounds.json';
+import METRO from '../content/metroSounds.json';
 import HOUSE from '../content/houseSounds.json';
 import STORM from '../content/stormSounds.json';
 import { GROUND_CLIPS, tread } from './groundSounds';
@@ -148,6 +149,7 @@ export class AudioEngine {
     if (this.rig) this.needRig();
     if (this.house) this.needHouse();
     if (this.cold) this.needCold();
+    if (this.metro) this.needMetro();
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
   }
@@ -187,6 +189,13 @@ export class AudioEngine {
   }
   private cold = false;
 
+  /** A station under the ground: the same. */
+  needMetro(): void {
+    this.metro = true;
+    if (this.ctx && this.ready && !this.has('loop_wheels')) void this.loadBank(this.ctx, 'metro/bank', 'metroSounds', (METRO as unknown as { clips: Clips }).clips, 32000);
+  }
+  private metro = false;
+
   /** A step or a landing. Without a place it is one's own. `wet` 0..1: the water on the ground there. */
   tread(mat: SurfaceMaterial, how: 'step' | 'land', wet: number, vol: number, at?: Vec, maxDist = 32, rate = 1): void {
     const t = tread(mat, how, wet, (k) => this.buffers.has(k));
@@ -198,7 +207,7 @@ export class AudioEngine {
     }
   }
 
-  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds' | 'coldSounds', clips: Clips, rate: number = S.SR): Promise<void> {
+  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds' | 'coldSounds' | 'metroSounds', clips: Clips, rate: number = S.SR): Promise<void> {
     const mark = document.documentElement.dataset;
     try {
       const bank = await loadClips(ctx, `${this.sampleBase}audio/${name}.mp3`, rate, clips);
@@ -561,6 +570,7 @@ export class AudioEngine {
         wall.gain.setTargetAtTime(path.gain, ctx.currentTime, 0.12);
         dull.frequency.setTargetAtTime(Math.min(path.cut, ctx.sampleRate * 0.45), ctx.currentTime, 0.12);
       },
+      pace: (r) => void src.playbackRate.setTargetAtTime(r, ctx.currentTime, 0.12),
       stop: (fade = 0.05) => {
         g.gain.cancelScheduledValues(ctx.currentTime);
         g.gain.setTargetAtTime(0, ctx.currentTime, fade / 3);

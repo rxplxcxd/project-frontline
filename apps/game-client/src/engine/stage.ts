@@ -324,6 +324,7 @@ export class Stage {
     this.map = map;
     this.world = buildCollision(map);
     this.mapRenderer = new MapRenderer(scene, map, this.mats, tpl, q, this.world, await load.until(loadFaceBits(base, map)));
+    this.mapRenderer.closed = !!map.variants[variant]?.closed;
     if (!this.ripple) {
       const px = generate('water_normal', q.texSize >= 1024 ? 512 : 256);
       this.ripple = RawTexture.CreateRGBATexture(px.normal, px.size, px.size, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
@@ -451,6 +452,7 @@ export class Stage {
     const rig = this.mapRenderer.rig, air = this.atmosphere, v = this.map.variants[this.variant as MapVariantId];
     air.flare = rig?.flare ?? null;
     this.mapRenderer.pools?.update(now);
+    this.mapRenderer.metro?.update(m);
     this.mapRenderer.cold?.update(dt, m, (b) => this.world.stands(b));
     const house = this.mapRenderer.house;
     if (house) {

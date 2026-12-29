@@ -36,6 +36,8 @@ export interface Voice {
   move(p: Vec): void;
   /** The way it takes to the ear, asked for again: one of the two has moved, or a wall is gone. */
   again(): void;
+  /** How fast it plays: a motor that speeds up. */
+  pace(rate: number): void;
   stop(fade?: number): void;
 }
 

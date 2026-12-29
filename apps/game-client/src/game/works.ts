@@ -9,6 +9,7 @@ import { HouseWorks } from './houseWorks';
 import { nearestOf, RigWorks } from './rigWorks';
 import type { Session } from './session';
 import { Storm } from './storm';
+import { MetroWorks } from './metroWorks';
 import { TideWorks } from './tideWorks';
 
 /** Gaps in the rails lie so far apart, and the axles of a wagon so far from its ends and from each other (m). */
@@ -37,6 +38,7 @@ export class Works {
   private house: HouseWorks | null = null;
   private tide: TideWorks | null = null;
   private cold: ColdWorks | null = null;
+  private metro: MetroWorks | null = null;
   private readonly roll = new Drone('loop_roll', 7);
   private readonly motor = new Drone('loop_motor', 9);
   private readonly sing = new Drone('loop_sing', 5);
@@ -56,6 +58,7 @@ export class Works {
       if (d.kind === 'train') (this.train = d), (this.ti = i);
       else if (d.kind === 'storm') this.storm = new Storm(s, m, hud, d, i);
       else if (d.kind === 'house') this.house = new HouseWorks(s, m, hud);
+      else if (d.kind === 'metro') this.metro = new MetroWorks(s, m, hud);
       else if (d.kind === 'tide') this.tide = new TideWorks(m, hud, d);
       else if (coldKind(d)) this.cold ??= new ColdWorks(s, m, hud);
       else if (d.kind !== 'shuttle') {
@@ -75,6 +78,7 @@ export class Works {
     const who = this.s.players.get(ev.by), at = nearestOf(d.controls, who?.move.pos);
     if (d.kind === 'storm') return ev.by ? this.storm?.used(at, ev.by === this.s.localId) : undefined;
     if (d.kind === 'tide') return ev.by ? this.tide?.used(at) : undefined;
+    if (d.kind === 'metro') return ev.by ? this.metro?.used(at, ev.by === this.s.localId) : undefined;
     if (coldKind(d)) return ev.by ? this.cold?.used(i, ev.to, at, ev.by === this.s.localId) : undefined;
     if (this.house && d.kind !== 'shuttle') return ev.by ? this.house.used(i, at, ev.by === this.s.localId) : undefined;
     if (d.kind !== 'train' && d.kind !== 'shuttle') return ev.by ? this.rig?.used(i, at, ev.by === this.s.localId) : undefined;
@@ -91,7 +95,7 @@ export class Works {
     if (!at) return null;
     const d = this.m.defs[at.i]!, s = this.m.state[at.i]!, free = this.m.free(at.i, at.c), icon = d.kind === 'shuttle' && d.what === 'crane' ? 'c-crane' : 'c-lever';
     if (d.kind !== 'train' && d.kind !== 'shuttle' && d.kind !== 'storm') {
-      const o = coldKind(d) ? this.cold!.offer(at.i, at.c, free) : d.kind === 'tide' ? this.tide!.offer(free) : this.house ? this.house.offer(at.i, free) : this.rig!.offer(at.i, free);
+      const o = coldKind(d) ? this.cold!.offer(at.i, at.c, free) : d.kind === 'tide' ? this.tide!.offer(free) : d.kind === 'metro' ? this.metro!.offer(free) : this.house ? this.house.offer(at.i, free) : this.rig!.offer(at.i, free);
       return { ...o, icon, act: free, input: free ? 'take' : null, held: free };
     }
     if (!free) return { label: '', text: d.kind === 'train' ? 'The points are locked: a train is coming' : d.kind === 'storm' ? 'The pumps are running' : `${d.name} is moving`, icon, act: false, input: null, held: false };
@@ -108,7 +112,7 @@ export class Works {
     const d = this.m.defs[w.i]!, train = d.kind === 'train';
     if (!this.held) audio.play2d('clack', 0.4);
     this.held = true;
-    return { icon: d.kind === 'shuttle' ? 'c-crane' : 'c-lever', text: train ? 'Setting the points' : d.kind === 'storm' ? 'Starting the pumps' : d.kind === 'shuttle' ? 'Starting the crane' : coldKind(d) ? this.cold!.doing(w.i) : d.kind === 'tide' ? this.tide!.doing : this.house ? this.house.doing(w.i) : this.rig!.doing(w.i), k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
+    return { icon: d.kind === 'shuttle' ? 'c-crane' : 'c-lever', text: train ? 'Setting the points' : d.kind === 'storm' ? 'Starting the pumps' : d.kind === 'shuttle' ? 'Starting the crane' : coldKind(d) ? this.cold!.doing(w.i) : d.kind === 'tide' ? this.tide!.doing : d.kind === 'metro' ? this.metro!.doing : this.house ? this.house.doing(w.i) : this.rig!.doing(w.i), k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
   }
 
   private on = 0;
@@ -147,6 +151,7 @@ export class Works {
     this.house?.update(dt, me, ear);
     this.tide?.update(me);
     this.cold?.update(dt, me, ear);
+    this.metro?.update(dt, me, ear);
   }
 
   private trainOn(d: TrainDef, dt: number, me: PlayerState | null, ear: Vec3): void {
@@ -228,6 +233,7 @@ export class Works {
     this.rig?.dispose();
     this.house?.dispose();
     this.cold?.dispose();
+    this.metro?.dispose();
     for (const x of [this.roll, this.motor, this.sing, this.hoist]) x.stop(0.2);
   }
 }

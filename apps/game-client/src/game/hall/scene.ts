@@ -254,8 +254,8 @@ export class HallScene {
   }
 
   /** The map that is talked about: on the table and on the big screen. */
-  plan(map: string, mode: string): void {
-    void this.briefing?.show(map, mode);
+  plan(map: string, mode: string, operation = ''): void {
+    void this.briefing?.show(map, mode, operation);
   }
 
   /** What the controls of the present place leave free (null: all of it). */

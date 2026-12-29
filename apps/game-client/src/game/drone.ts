@@ -6,6 +6,7 @@ import type { Voice } from '../audio/worldSounds';
 export class Drone {
   private v: Voice | null = null;
   private asked = 0;
+  private rate = 1;
   constructor(private readonly key: string, private readonly ref: number) {}
 
   set(vol: number, at: Vec3 | null, dt: number, rate = 1): void {
@@ -15,9 +16,11 @@ export class Drone {
       const b = audio.has(this.key) ? audio.loop(this.key) : null;
       if (!b) return;
       this.v = audio.emit(b, at, { loop: true, vol: 0, ref: this.ref, rate });
+      this.rate = rate;
       if (!this.v) return;
     }
     this.v.move(at);
+    if (rate !== this.rate) this.v.pace((this.rate = rate));
     this.v.gain.gain.setTargetAtTime(vol, ctx.currentTime, 0.12);
     if ((this.asked += dt) > 0.3) (this.asked = 0), this.v.again();
   }

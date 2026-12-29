@@ -341,6 +341,40 @@
    "probeRange": 7.656
   }
  },
+ "lt_closed": {
+  "range": 5.972,
+  "width": 2048,
+  "height": 2327,
+  "key": 3700670483,
+  "probeRange": 3.475,
+  "grid": {
+   "x": -44.45,
+   "y": -9.7,
+   "z": -20.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 45,
+   "ny": 13,
+   "nz": 21
+  }
+ },
+ "lt_night": {
+  "range": 6.265,
+  "width": 2048,
+  "height": 2327,
+  "key": 3700670483,
+  "probeRange": 6.564,
+  "grid": {
+   "x": -44.45,
+   "y": -9.7,
+   "z": -20.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 45,
+   "ny": 13,
+   "nz": 21
+  }
+ },
  "mi_day": {
   "range": 7.03,
   "width": 3072,

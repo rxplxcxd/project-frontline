@@ -72,6 +72,8 @@ export const worldLight = {
   /** How thick rime and ice lie in the rooms of each heating loop (0..1), and a room full of fog: its corners, how thick (per metre), its colour. */
   rime: [0, 0, 0] as V3,
   fogRoom: null as { min: V3; max: V3; k: number; col: V3 } | null,
+  /** A train with its lights on, wherever it is now: its corners inside, its light, how much of that falls out of its windows. */
+  car: null as { min: V3; max: V3; col: V3; out: number } | null,
   /** Brightness of the ambient light, for fades and tests. */
   gain: 1,
   /** Whether the sun is drawn with shadow maps; otherwise the baked reach of the sun is used. */
@@ -109,7 +111,7 @@ export const worldLight = {
   lite: false,
 };
 
-const UNIFORMS = ['wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1', 'wlSea', 'wlFit', 'wlFlash', 'wlTp', 'wlTd', 'wlIce', 'wlBx0', 'wlBx1', 'wlBxC'];
+const UNIFORMS = ['wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1', 'wlSea', 'wlFit', 'wlFlash', 'wlTp', 'wlTd', 'wlIce', 'wlBx0', 'wlBx1', 'wlBxC', 'wlCar0', 'wlCar1', 'wlCarC'];
 
 export interface SurfaceParams {
   spec: SurfaceSpec;
@@ -143,7 +145,7 @@ export class WorldPlugin extends MaterialPluginBase {
   lift = 1;
   /** Vertex-shaded geometry without a place in the light picture reads the probes instead. */
   constructor(material: Material) {
-    super(material, 'WorldLight', 190, { WL: false, WL_HAZE: false, WL_SEA: false, WL_TORCH: false, WL_TORCHES: 0, WL_PANEL: false, WL_ICE: false, WL_BAND: false, WL_BOX: false, WL_MAP: false, WL_MAPSUN: false, WL_VOL: false, WL_VOLSUN: false, WL_SURF: false, WL_PAINT: false, WL_PAINTCOL: false, WL_DADO: false, WL_WEAR: false, WL_WET: false, WL_ROOF: false, WL_LITE: false, WL_TILE: false, WL_PLACE: false, WL_GROUND: false, WL_INST: false, WL_OBJ: false, WL_FAR: false });
+    super(material, 'WorldLight', 190, { WL: false, WL_HAZE: false, WL_SEA: false, WL_TORCH: false, WL_TORCHES: 0, WL_PANEL: false, WL_ICE: false, WL_BAND: false, WL_BOX: false, WL_CAR: false, WL_MAP: false, WL_MAPSUN: false, WL_VOL: false, WL_VOLSUN: false, WL_SURF: false, WL_PAINT: false, WL_PAINTCOL: false, WL_DADO: false, WL_WEAR: false, WL_WET: false, WL_ROOF: false, WL_LITE: false, WL_TILE: false, WL_PLACE: false, WL_GROUND: false, WL_INST: false, WL_OBJ: false, WL_FAR: false });
     // textures and the weather are bound for every draw
     this.registerForExtraEvents = true;
     this._enable(true);
@@ -191,6 +193,7 @@ export class WorldPlugin extends MaterialPluginBase {
     d['WL_ICE'] = surf && this.surface!.spec.loop !== undefined;
     d['WL_BAND'] = surf && !!this.surface!.band;
     d['WL_BOX'] = !!w.fogRoom;
+    d['WL_CAR'] = !!w.car;
     d['WL_PAINT'] = !!this.surface?.paint;
     d['WL_PAINTCOL'] = !!this.surface?.spec.colour;
     d['WL_DADO'] = surf && !!this.surface!.paint2;
@@ -258,6 +261,11 @@ export class WorldPlugin extends MaterialPluginBase {
       e.setFloat4('wlBx0', b.min[0], b.min[1], b.min[2], b.k);
       e.setFloat4('wlBx1', b.max[0], b.max[1], b.max[2], 0);
       e.setFloat4('wlBxC', b.col[0], b.col[1], b.col[2], 0);
+    }
+    if (w.car) {
+      e.setFloat4('wlCar0', w.car.min[0], w.car.min[1], w.car.min[2], w.car.out);
+      e.setFloat4('wlCar1', w.car.max[0], w.car.max[1], w.car.max[2], 0);
+      e.setFloat4('wlCarC', w.car.col[0], w.car.col[1], w.car.col[2], 0);
     }
     e.setFloat4('wlFlash', w.flash * w.flashCol[0], w.flash * w.flashCol[1], w.flash * w.flashCol[2], w.sky);
     if (w.dark && w.torches) {
@@ -390,6 +398,9 @@ uniform vec4 wlIce; float wlUp=0.0;
 #endif
 #ifdef WL_BOX
 uniform vec4 wlBx0; uniform vec4 wlBx1; uniform vec4 wlBxC;
+#endif
+#ifdef WL_CAR
+uniform vec4 wlCar0; uniform vec4 wlCar1; uniform vec4 wlCarC;
 #endif
 vec3 wlAmb=vec3(1.0); vec3 wlLeast=vec3(0.0); float wlShade=1.0; vec3 wlP=vec3(0.0);
 float wlLum(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}
@@ -676,6 +687,14 @@ wlShade=c.a;
   wlShade=wlReach(a.a); }
 #elif defined(USESPHERICALFROMREFLECTIONMAP)
 wlAmb=max(computeEnvironmentIrradiance(normalW),vec3(0.0))*vReflectionInfos.x;
+#endif
+#ifdef WL_CAR
+{ // in a lit train, and beside its windows
+  vec3 q=clamp(vPositionW,wlCar0.xyz,wlCar1.xyz)-vPositionW; float d=length(q);
+  float in1=1.0-smoothstep(0.0,0.06,d);
+  wlAmb=mix(wlAmb,max(wlAmb*0.6,wlCarC.rgb*(0.72+0.28*normalW.y)),in1);
+  wlAmb+=wlCarC.rgb*((1.0-in1)*wlCar0.w*max(dot(q,normalW)/max(d,0.01),0.0)*exp(-d*0.55)*smoothstep(-1.6,0.4,vPositionW.y-wlCar0.y+0.5));
+}
 #endif
 // nobody has to fight in pitch black: a trace of light reaches every corner, and people catch more of it
 { float dk=1.0-clamp(wlLum(wlAmb)*2.2,0.0,1.0); wlLeast=vec3(0.098,0.104,0.116)*dk*dk*(0.84+0.16*normalW.y)*wlSurf2.z; wlAmb+=wlLeast; }

@@ -14,7 +14,7 @@ const TEX_METRES: Record<string, number> = { glass: 3, rubber: 1, grate: 2, chai
 
 /** What the painter offers when a scan did not load. */
 const STAND_IN: Record<string, string> = {
-  panel: 'superstructure', panel_frost: 'superstructure', panel_a: 'superstructure', panel_b: 'superstructure', panel_c: 'superstructure', vinyl_a: 'floor_inner', vinyl_b: 'floor_inner', slab_c: 'concrete', cladding: 'corrugated', roofing: 'steel_dark', vinyl: 'floor_inner', floor_steel: 'hatch', crust: 'superstructure', ice: 'floor_inner',
+  glazed: 'superstructure', panel: 'superstructure', panel_frost: 'superstructure', panel_a: 'superstructure', panel_b: 'superstructure', panel_c: 'superstructure', vinyl_a: 'floor_inner', vinyl_b: 'floor_inner', slab_c: 'concrete', cladding: 'corrugated', roofing: 'steel_dark', vinyl: 'floor_inner', floor_steel: 'hatch', crust: 'superstructure', ice: 'floor_inner',
   plank: 'crate', planking: 'superstructure', pile: 'crate', bamboo: 'crate', coral: 'brick', terrazzo: 'floor_inner', rock: 'concrete', thatch: 'crate',
   marble: 'floor_inner', marble_floor: 'floor_inner', marble_dark: 'floor_inner', casino_carpet: 'floor_inner', damask: 'superstructure', wood_panel: 'crate', pine_board: 'crate', veneer: 'crate', velvet: 'floor_inner', coffer: 'superstructure', brass: 'steel_dark', steel_fine: 'steel_dark',
   plaster: 'superstructure', floor_wood: 'crate', floor_parquet: 'crate', floor_tile: 'floor_inner', floor_checker: 'floor_inner', floor_white: 'superstructure', floor_lino: 'floor_inner', floor_carpet: 'floor_inner', concrete_wall: 'concrete', container: 'container_paint',

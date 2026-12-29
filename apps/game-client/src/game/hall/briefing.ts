@@ -1,4 +1,4 @@
-import { MAP_LIST, selectScenario } from '@frontline/game-core';
+import { MAP_LIST, scenarioOf } from '@frontline/game-core';
 import { getFile } from '../../core/files';
 import { DynamicTexture, Texture, type Scene } from '../../engine/babylon';
 import type { Hall } from '../../engine/hall/hall';
@@ -37,15 +37,15 @@ export class Briefing {
   }
 
   /** Draws them when their pictures have arrived; an older choice that arrives later is not drawn any more. */
-  async show(map: string, mode: string): Promise<void> {
-    const key = `${map} ${mode}`, info = MAP_LIST.find((x) => x.id === map);
+  async show(map: string, mode: string, operation = ''): Promise<void> {
+    const key = `${map} ${mode} ${operation}`, info = MAP_LIST.find((x) => x.id === map);
     if (key === this.shown || !info) return;
     this.shown = key;
     const dir = `${this.base}assets/maps/`, get = async (f: string): Promise<ImageBitmap> => createImageBitmap(await getFile(dir + f));
     try {
-      const [plan, view] = await Promise.all([get(info.large ? `${map}.plan.webp` : `${map}.webp`), get(`${map}.view.webp`), document.fonts.load(`700 40px ${FONT}`), document.fonts.load(`600 40px ${FONT}`)]);
+      const [plan, view] = await Promise.all([get(info.large ? `${map}.plan.webp` : `${map}.webp`), get(operation ? `${map}.${scenarioOf(map, mode, operation).operation.variant}.webp` : `${map}.view.webp`), document.fonts.load(`700 40px ${FONT}`), document.fonts.load(`600 40px ${FONT}`)]);
       if (this.shown !== key) return;
-      const op = selectScenario(map, mode).operation, sky = (info.weathers?.[op.variant] ?? '').replace(' · ', ', ');
+      const op = scenarioOf(map, mode, operation).operation, sky = (info.weathers?.[op.variant] ?? '').replace(' · ', ', ');
       const text = { name: titleCase(info.name), what: info.subtitle, op: titleCase(op.codename), sky };
       this.drawSheet(plan, text, !!info.large);
       this.drawScreen(view, text);

@@ -140,6 +140,7 @@ export const SURFACES: Record<string, SurfaceSpec> = {
   roofing: { tex: 'paint_plate', metres: 3, paint: '#5c666c', chips: 0.3, wear: 0.3, bare: STEEL, macro: 0.5, wet: 0.5, panel: { w: 1, h: 6, seam: 0.02, raised: true, dark: 0.3 } },
   vinyl: { tex: 'floor_lino', metres: 2, tone: [1.05, 1.16, 1.2], macro: 0.25, rough: 0.8, panel: { w: 2, h: 8, seam: 0.005, dark: 0.35, vary: 0.05 } },
   floor_steel: { tex: 'hatch', metres: 1, tone: [2.6, 2.7, 2.75], macro: 0.4, wet: 0.6, panel: { w: 2.5, h: 1.25, seam: 0.008, shift: 0.5, dark: 0.5, vary: 0.12 } },
+  glazed: { tex: 'paint_smooth', metres: 2.4, paint: '#ffffff', dado: { h: 1.2, paint: '#5f8f7c' }, chips: 0.05, even: 0.8, bump: 0.25, rough: 0.42, grime: 0.22, macro: 0.14, bevel: 0.01, panel: { w: 0.3, h: 0.15, seam: 0.005, shift: 0.5, dark: 0.42, vary: 0.07 } },
   crust: { tex: 'snow_packed', metres: 2.6, macro: 0.25, bevel: 0.05 },
   ice: { tex: 'ice', metres: 3.4, macro: 0.3, bevel: 0.05 },
   // what comes to light when something breaks (engine/wreck)
@@ -157,4 +158,4 @@ export const BREAK_MATS = ['core_concrete', 'core_plaster', 'core_wood', 'core_s
 export const SIDE_OF: Record<string, string> = { concrete: 'concrete_wall' };
 
 /** Materials whose vertex colour is a wall paint or a fabric colour. */
-export const TINTED = new Set(['plaster', 'floor_lino', 'floor_carpet']);
+export const TINTED = new Set(['plaster', 'glazed', 'floor_lino', 'floor_carpet']);

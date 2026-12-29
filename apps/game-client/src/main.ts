@@ -1,5 +1,5 @@
 import './styles.css';
-import { availableMapId, crewOf, FACTIONS, getMap, getOperation, isLargeMap, MAP_LIST, MODES, personOf, selectScenario, weatherFor, type ModeId, type OperationDef, type Profile } from '@frontline/game-core';
+import { availableMapId, crewOf, FACTIONS, getMap, getOperation, isLargeMap, MAP_LIST, MODES, personOf, scenarioOf, selectScenario, weatherFor, type ModeId, type OperationDef, type Profile } from '@frontline/game-core';
 import { audio } from './audio/audio';
 import { diary } from './core/diary';
 import { FileLost, getCode } from './core/files';
@@ -127,7 +127,7 @@ function dressHall(): void {
   const p = profile;
   for (const at of [hall.bench, hall.counter]) at?.set(p.primary, p.loadouts[p.primary], p.camos[p.primary]);
   hall.ready?.set(shownFaction(p, settings.map, settings.mode), lookOf(p, shownFaction(p, settings.map, settings.mode)), p.primary, p.camos[p.primary]);
-  hall.plan(chosen(), settings.mode);
+  hall.plan(chosen(), settings.mode, String(profile.settings[`set.${chosen()}`] ?? ''));
 }
 
 /** Puts the player into the hall: everything in it is there, with its shaders, before it is seen. */
@@ -459,7 +459,7 @@ const briefing = (mapId: string, o: OperationDef | undefined): void => {
 
 /** A match against bots on this device. */
 async function local(r: PlayRequest): Promise<Session> {
-  const mapId = availableMapId(r.map, true), op = getOperation(r.operation ?? ''), sc = op?.map === mapId ? { operation: op, teamFactions: op.factions } : selectScenario(mapId, r.mode), since = performance.now();
+  const mapId = availableMapId(r.map, true), sc = scenarioOf(mapId, r.mode, r.operation), since = performance.now();
   briefing(mapId, sc.operation);
   const l = wait(mapId);
   // the card has to be on the screen before the work begins

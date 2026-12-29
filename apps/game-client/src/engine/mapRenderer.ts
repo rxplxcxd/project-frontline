@@ -41,6 +41,7 @@ import { Pace } from '../core/pace';
 import { FACES, LIGHT_MAPS, SolidGrid, bareSpan, containerKind, faceBits, faceHidden, faceSize, freeEdges, lightLayout, type FaceSlot, type LightLayout } from './world/layout';
 import { MoverView } from './world/movers';
 import { ColdView } from './world/coldView';
+import { MetroView } from './world/metroView';
 import { RigView } from './world/rigView';
 import { HouseView } from './world/houseView';
 import { PoolView } from './world/poolView';
@@ -95,6 +96,8 @@ export interface Fixture {
   shine: { m: InstancedMesh; c: Color4 }[];
   /** Burns red from its battery without current. */
   battery: boolean;
+  /** Out, because the place has closed (MapVariant.closed). */
+  out: boolean;
   /** Turns red in a lockdown. */
   alarm?: boolean;
   pos: Vector3;
@@ -128,6 +131,8 @@ export class MapRenderer {
   /** Fake volumetric beams; only visible when the sky is dark enough to justify them. */
   private beams: { mesh: Mesh; mat: StandardMaterial; base: Color3; lamp: Fixture }[] = [];
   private darkness = 1;
+  /** Only the work lamps burn (MapVariant.closed); to be said before it is built. */
+  closed = false;
   /** Resources not parented to root (decal sources, generated materials/textures). */
   private owned: { dispose(): void }[] = [];
   /** Ground, water, roads and vegetation of a terrain map (Meridian Island). */
@@ -178,6 +183,7 @@ export class MapRenderer {
     this.map.machines?.forEach((d, i) => void (d.kind === 'storm' && (this.surge = new SurgeView(this.scene, this.q, d, i, this.ripple))));
     if (this.map.machines?.some((d) => d.kind === 'power' || d.kind === 'flare' || d.kind === 'bridge')) this.rig = new RigView(this.scene, this.q, this.map, (p, name) => this.buildPart(p, name), this.root);
     if (this.map.machines?.some((d) => d.kind === 'house')) this.house = new HouseView(this.map, (p) => this.placeProp(p, this.root), this.scene, this.root);
+    if (this.map.machines?.some((d) => d.kind === 'metro')) this.metro = new MetroView(this.scene, this.map, this.root);
     if (this.map.machines?.some((d) => d.kind === 'thermal')) this.cold = new ColdView(this.scene, this.map, this.mats.get('panel_frost'), this.root);
     if (this.map.pools?.length) this.pools = new PoolView(this.scene, this.map, this.mats.get('glass'), this.ripple, this.root);
     if (this.map.library?.items.length) this.library = new LibraryRenderer(this.scene, this.mats.base, this.map, this.map.library, this.q);
@@ -197,6 +203,7 @@ export class MapRenderer {
   house: HouseView | null = null;
   /** Rime, ice, frost and fog of a station that cannot be warm everywhere. */
   cold: ColdView | null = null;
+  metro: MetroView | null = null;
   /** Swimming pools of a house. */
   pools: PoolView | null = null;
   /** The sea's ripples, when there is a ship in it (stage.ts). */
@@ -877,7 +884,7 @@ export class MapRenderer {
     for (const ld of this.map.lights) {
       const pos = new Vector3(ld.pos.x, ld.pos.y, ld.pos.z);
       // steady lamps are baked; only a flickering one is worked out while playing
-      if (ld.flicker) this.flickerLamp(ld, pos);
+      if (ld.flicker && (!this.closed || ld.work)) this.flickerLamp(ld, pos);
       // fixture mesh
       if (ld.fixture === 'tube') this.tubeLamp(ld, pos);
       const fx = ld.fixture && fixtureMap[ld.fixture] ? this.tpl.props.get(fixtureMap[ld.fixture]!) : null;
@@ -896,13 +903,14 @@ export class MapRenderer {
           const c = isLamp ? new Color4(lc.r * 1.2, lc.g * 1.2, lc.b * 1.2, 1) : new Color4(0.6, 0.6, 0.6, 1), i = this.instance(part, node, c);
           own.push(i);
           if (isLamp) shine.push({ m: i, c });
+          if (isLamp && this.closed && !ld.work) i.instancedBuffers.color = DEAD;
         }
         node.freezeWorldMatrix();
         const post = ld.fixture === 'bulkhead' || ld.fixture === 'nav' ? this.lampPost(pos) : null;
         if (post) own.push(post);
-        const lamp: Fixture = { meshes: own, shine, battery: !!ld.battery, alarm: ld.alarm, pos, gone: false, ...(post ? { floor: post.position.y - post.scaling.y / 2 } : {}) };
+        const lamp: Fixture = { meshes: own, shine, battery: !!ld.battery, out: !!this.closed && !ld.work, alarm: ld.alarm, pos, gone: false, ...(post ? { floor: post.position.y - post.scaling.y / 2 } : {}) };
         this.fixtures.push(lamp);
-        if (ld.fixture === 'flood' && ld.dir && q.texSize >= 512) this.makeBeam(pos, new Vector3(ld.dir.x, ld.dir.y, ld.dir.z), ld.angle ?? 1, ld.range, lc, lamp);
+        if (ld.fixture === 'flood' && ld.dir && q.texSize >= 512 && !lamp.out) this.makeBeam(pos, new Vector3(ld.dir.x, ld.dir.y, ld.dir.z), ld.angle ?? 1, ld.range, lc, lamp);
       }
     }
   }
@@ -958,13 +966,13 @@ export class MapRenderer {
         this.tubeSrc.push(g[k]);
       }
     }
-    const lamp: Fixture = { meshes: [], shine: [], battery: !!ld.battery, alarm: ld.alarm, pos, gone: false };
+    const lamp: Fixture = { meshes: [], shine: [], battery: !!ld.battery, out: !!this.closed && !ld.work, alarm: ld.alarm, pos, gone: false };
     this.fixtures.push(lamp);
     for (const src of this.tubeSrc) {
       const i = src.createInstance('tube');
       lamp.meshes.push(i);
       if (src === this.tubeSrc[1]) {
-        i.instancedBuffers.color = LIT;
+        i.instancedBuffers.color = lamp.out ? DEAD : LIT;
         lamp.shine.push({ m: i, c: LIT });
       }
       i.parent = this.root;
@@ -1055,7 +1063,7 @@ export class MapRenderer {
       return;
     }
     for (const f of this.fixtures)
-      for (const { m, c } of f.shine) m.instancedBuffers.color = on ? c : f.battery ? RED : DEAD;
+      for (const { m, c } of f.shine) m.instancedBuffers.color = f.out ? DEAD : on ? c : f.battery ? RED : DEAD;
     this.setDarkness(this.darkness);
   }
 
@@ -1145,6 +1153,8 @@ export class MapRenderer {
     this.rig?.dispose();
     this.rig = null;
     this.house = null;
+    this.metro?.dispose();
+    this.metro = null;
     this.cold?.dispose();
     this.cold = null;
     this.pools = null;
