@@ -694,6 +694,17 @@ export class NavGrid {
       }
   }
 
+  /** Where one gets to from a place in one go, as the map was built. */
+  neighbours(i: number): number[] {
+    const out: number[] = [], to = this.to;
+    for (let k = this.adjStart[i]!; k < this.adjStart[i + 1]!; k++) {
+      const v = to[k]!;
+      if ((v & 7) !== FAR) out.push(i + (v >> 3));
+      else out.push(((v >> 3) & 0x1fff) | (((to[++k]! >> 3) & 0x1fff) << 13));
+    }
+    return out;
+  }
+
   pos(i: number): Vec3 {
     return { x: this.px[i]!, y: this.py[i]!, z: this.pz[i]! };
   }

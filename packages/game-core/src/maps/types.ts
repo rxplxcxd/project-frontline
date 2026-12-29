@@ -47,7 +47,19 @@ export type VisualMat =
   | 'floor_white'
   | 'floor_lino'
   | 'floor_carpet'
-  | 'invisible';
+  | 'invisible'
+  // fine rooms (High Stakes)
+  | 'marble'
+  | 'marble_floor'
+  | 'marble_dark'
+  | 'casino_carpet'
+  | 'damask'
+  | 'wood_panel'
+  | 'veneer'
+  | 'velvet'
+  | 'coffer'
+  | 'brass'
+  | 'steel_fine';
 
 /** Faces of a box, named by their outward direction. */
 export type Face = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
@@ -164,6 +176,8 @@ export interface PropPlacement {
 
 /** What a lamp on its battery gives: its colour, and its share of the lamp's strength. */
 export const EMERGENCY = { color: '#ff3a24', share: 0.4 } as const;
+/** The same of a lamp in a lockdown. */
+export const ALARM = { color: '#ff2a18', share: 0.8 } as const;
 
 export interface LightDef {
   kind: 'point' | 'spot';
@@ -176,8 +190,10 @@ export interface LightDef {
   flicker?: boolean;
   /** Goes on burning from a battery when the current is gone, weak and red (`EMERGENCY`). */
   battery?: boolean;
-  /** visible fixture mesh */
-  fixture?: 'flood' | 'bulkhead' | 'hanging' | 'tube' | 'nav' | 'none';
+  /** Turns red while the house is locked down (house.ts). */
+  alarm?: boolean;
+  /** visible fixture mesh ('opal' and 'sconce', a lamp on a wall turned to `dir`, come with the casino) */
+  fixture?: 'flood' | 'bulkhead' | 'hanging' | 'tube' | 'nav' | 'opal' | 'sconce' | 'none';
   /** Tubes: turned to run along z instead of x. */
   along?: 'x' | 'z';
 }
@@ -316,6 +332,8 @@ export interface MapDef {
   /** 'sea' renders the ocean around the map, 'land' a ground plane and a distant skyline,
    *  'island' the terrain heightfield with the sea around it. */
   env?: 'sea' | 'land' | 'island';
+  /** Where a house with a band has its loudspeakers and how loud each is, its slot machines and its alarm bells. */
+  sound?: { band?: { at: Vec3; vol: number }[]; slots?: Vec3[]; bells?: Vec3[] };
   /** Heightfield ground (large outdoor maps). Shared, never mutated. */
   terrain?: Heightfield;
   /** Named places (large maps). */
@@ -346,9 +364,13 @@ export interface MapDef {
   bounds: { min: Vec3; max: Vec3 };
   killY: number;
   waterY: number;
+  /** Basins one can wade through: the floor of each and its water. */
+  pools?: { min: Vec3; max: Vec3 }[];
   /** Rooms below the waterline, seen from above: the sea leaves this rectangle out (the inside of a ship's hull). */
   dry?: { x0: number; x1: number; z0: number; z1: number };
   variants: Partial<Record<MapVariantId, MapVariant>>;
+  /** Floors that lie over each other, from the lowest up (m): the small map shows the one the player is on. */
+  storeys?: number[];
   /** Ways too low to stand up in (along x): whoever is on their way through ducks. */
   low?: { min: Vec3; max: Vec3 }[];
   /** Square legs in the sea, for the foam round them: at ±(x ± dx), ±z, so many metres from the middle to the side. */
@@ -358,6 +380,7 @@ export interface MapDef {
   /** Strategic points bots like to visit. */
   /** What moves in it (machines.ts). */
   machines?: MachineDef[];
+  /** Strategic points bots like to visit. */
   hotspots: Vec3[];
   /** Nav grid cell size in metres (default 1; tight interiors want 0.5). */
   navCell?: number;
@@ -388,6 +411,8 @@ export class MapBuilder {
   hotspots: Vec3[] = [];
   routes: RouteDef[] = [];
   stairList: StairDef[] = [];
+  /** What railings are made of here. */
+  railVis: VisualMat = 'rail';
 
   /** Declares a designed route (see RouteDef). Points are [x, y, z] floor positions. */
   route(id: string, name: string, tier: RouteTier, purpose: string, pts: [number, number, number][]): void {
@@ -508,8 +533,8 @@ export class MapBuilder {
     const len = Math.hypot(x1 - x0, z1 - z0);
     const alongX = Math.abs(x1 - x0) >= Math.abs(z1 - z0);
     const bar = (ya: number, yb: number, r: number) => {
-      if (alongX) this.box(Math.min(x0, x1) - r, ya, z0 - r, Math.max(x0, x1) + r, yb, z0 + r, 'rail', 'metal', 0, { noCollide: true });
-      else this.box(x0 - r, ya, Math.min(z0, z1) - r, x0 + r, yb, Math.max(z0, z1) + r, 'rail', 'metal', 0, { noCollide: true });
+      if (alongX) this.box(Math.min(x0, x1) - r, ya, z0 - r, Math.max(x0, x1) + r, yb, z0 + r, this.railVis, 'metal', 0, { noCollide: true });
+      else this.box(x0 - r, ya, Math.min(z0, z1) - r, x0 + r, yb, Math.max(z0, z1) + r, this.railVis, 'metal', 0, { noCollide: true });
     };
     bar(y + h - 0.06, y + h, 0.03);
     bar(y + h * 0.5 - 0.025, y + h * 0.5 + 0.025, 0.02);
@@ -518,7 +543,7 @@ export class MapBuilder {
     for (let i = 0; i <= posts; i++) {
       const k = i / posts;
       const px = x0 + (x1 - x0) * k, pz = z0 + (z1 - z0) * k;
-      this.box(px - 0.025, y, pz - 0.025, px + 0.025, y + h - 0.06, pz + 0.025, 'rail', 'metal', 0, { noCollide: true });
+      this.box(px - 0.025, y, pz - 0.025, px + 0.025, y + h - 0.06, pz + 0.025, this.railVis, 'metal', 0, { noCollide: true });
     }
   }
 
@@ -661,6 +686,15 @@ export function buildCollision(map: MapDef, whole = false): CollisionWorld {
   for (const v of map.volumes ?? []) w.addVolume(v);
   return w;
 }
+
+/** How deep one stands in a basin here (m). */
+export function poolAt(map: MapDef, p: Vec3): number {
+  for (const q of map.pools ?? []) if (p.x > q.min.x && p.x < q.max.x && p.z > q.min.z && p.z < q.max.z && p.y < q.max.y && p.y > q.min.y - 0.5) return q.max.y - p.y;
+  return 0;
+}
+
+/** How much of one's speed the water in a basin leaves. */
+export const wade = (map: MapDef, p: Vec3): number => (map.pools ? 1 - 0.45 * Math.min(1, poolAt(map, p) / 0.7) : 1);
 
 export function zoneAt(map: MapDef, p: Vec3): Zone | null {
   let best: Zone | null = null;

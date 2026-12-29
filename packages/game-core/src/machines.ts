@@ -9,7 +9,8 @@ import type { Match, PlayerInput, PlayerState } from './match.js';
 import type { Vec3 } from './math.js';
 import { BoxFlag, emptyMover, type Box, type CollisionWorld, type Mover } from './world.js';
 import { depth, list as listOf, pull, sideOf, wading, waveAt, type StormDef } from './storm.js';
-import { bridgeAt, flareAt, flareLight, flarePos, NEVER, type RigDef } from './rig.js';
+import { doorPos, passable, phaseAt, QUIET, type HouseDef, type HousePhase } from './house.js';
+import { bridgeAt, flareAt, flareLight, flarePos, NEVER, type RigDef, type VentDef } from './rig.js';
 
 /** One step of the simulation (s): a part's own speed is how far it comes in one. */
 const STEP = 1 / 60;
@@ -71,11 +72,11 @@ export interface TrainDef extends Base {
   warn: number;
 }
 
-export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef;
+export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef;
 
 /** What of a machine is solid and moves, in the order of its movers. */
 export function partsOf(d: MachineDef): PartDef[] {
-  return d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : [];
+  return d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : d.kind === 'house' ? d.doors.map((o) => o.part) : [];
 }
 
 /**
@@ -83,6 +84,7 @@ export function partsOf(d: MachineDef): PartDef[] {
  * Train: the one that comes takes track `a`, the points stand for `b` since `t`.
  * Flare: `a` 1 when one was sent up by hand, at `t`. Power: `a` 1 while it is off, since `t`. Bridge: `a` 1 since the keys were turned at `t`.
  * Vent: opened `a` times, last at `t`.
+ * House: see house.ts.
  * Storm: the waves throw it to one side and the other in turn, turned round when `b` is 1; the pumps ran last after wave `h`, at `t`, and up to that wave `a` counts.
  */
 export interface MachineState {
@@ -156,8 +158,9 @@ export class Machines {
     this.clearAt = defs.map(() => 0);
     for (const d of defs) {
       const list = partsOf(d).map((p, k) => {
-        const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train');
+        const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' || d.kind === 'house' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train');
         m.steady = d.kind === 'bridge';
+        if (d.kind === 'house') (m.thin = d.doors[k]!.axis === 'x' ? 'z' : 'x'), (m.cap = d.doors[k]!.kind === 'shutter' ? d.doors[k]!.at.y + d.doors[k]!.h : Infinity);
         this.movers.push(m);
         return m;
       });
@@ -181,6 +184,7 @@ export class Machines {
       out.y = -sag;
       return gone < 0;
     }
+    if (d.kind === 'house') return doorPos(d, d.doors[k]!, s, now, out);
     if (d.kind !== 'train') return false;
     const tr = trainAt(d, now), track = d.tracks[s.a]!;
     let lead = 0;
@@ -262,6 +266,12 @@ export class Machines {
         const gone = !!s.a && bridgeAt(d, s, this.clock).gone >= 0;
         key += gone ? 2 : s.a;
         if (s.a) for (const m of this.of[i]!) for (const b of m.home) if (b.max.y - b.min.y < 0.5) list.push({ min: { x: b.min.x, y: b.max.y - 0.6, z: b.min.z }, max: { x: b.max.x, y: b.max.y + 0.6, z: b.max.z }, cost: gone ? Infinity : 40 });
+      } else if (d.kind === 'house') {
+        for (const o of d.doors) {
+          const p = passable(d, o, s, this.clock), x = o.axis === 'x' ? o.w / 2 + 0.3 : 0.55, z = o.axis === 'x' ? 0.55 : o.w / 2 + 0.3;
+          key += p;
+          if (p < 2) list.push({ min: { x: o.at.x - x, y: o.at.y - 0.5, z: o.at.z - z }, max: { x: o.at.x + x, y: o.at.y + 1, z: o.at.z + z }, cost: p ? 14 : Infinity });
+        }
       } else if (d.kind !== 'shuttle') {
         key += '.';
       } else if (d.what === 'crane' || d.what === 'cargo') {
@@ -364,6 +374,12 @@ export class Machines {
       this.loose.splice(k, 1);
       if (s.a === s.b) this.send(l.i, (s.b + 1) % (this.defs[l.i] as ShuttleDef).stops.length, now);
     }
+    // coins and bells: heard like shots as long as they last
+    for (let k = this.din.length; k--; ) {
+      const q = this.din[k]!, d = this.defs[q.i] as VentDef;
+      if (now - this.state[q.i]!.t > d.lasts) this.din.splice(k, 1);
+      else if (now >= q.at) (q.at = now + 1.2), m.noises.push({ pos: { ...d.at[0]! }, t: now, id: q.by, sup: false });
+    }
     for (const [id, w] of this.work) {
       const p = m.players.get(id);
       if (!p?.alive) {
@@ -379,6 +395,8 @@ export class Machines {
   /** The wave that has been seen to, and what it is about to tear loose. */
   private broke = -1;
   private readonly loose: { i: number; at: number }[] = [];
+  /** Slot machines that pay out, for whom, and when they are heard next. */
+  private readonly din: { i: number; by: string; at: number }[] = [];
 
   /** How long a hand has to stay on it (s): two at the keys of a bridge need less, a generator starts slower than it stops. */
   secs(i: number, c: number): number {
@@ -399,9 +417,37 @@ export class Machines {
   round(m: Match): void {
     this.defs.forEach((d, i) => {
       if (d.kind === 'power' || d.kind === 'bridge' || d.kind === 'flare') this.state[i]!.a = 0;
+      if (d.kind === 'house') Object.assign(this.state[i]!, { a: 0, t: QUIET, h: -1 });
     });
     m.dark?.forget();
     this.place(this.clock);
+  }
+
+  // ---------------------------------------------------------------- the house
+  /** What state the house is in, if this map has one. */
+  house(now = this.clock): { phase: HousePhase; since: number; left: number } | null {
+    const i = this.defs.findIndex((d) => d.kind === 'house'), d = this.defs[i];
+    return d?.kind === 'house' ? phaseAt(d, this.state[i]!, now) : null;
+  }
+
+  /** A charge has been set: the house locks down at once. */
+  alarm(m: Match): void {
+    this.defs.forEach((d, i) => d.kind === 'house' && this.lock(d, i, m, ''));
+  }
+
+  private lock(d: HouseDef, i: number, m: Match, by: string): void {
+    Object.assign(this.state[i]!, { a: 1, t: m.time - d.open - d.suspect });
+    m.events.push({ t: 'machine', id: d.id, to: 1, by });
+  }
+
+  /** Something half shut over this place: whoever goes on has to duck. */
+  duck(p: Vec3): boolean {
+    for (let i = 0; i < this.defs.length; i++) {
+      const d = this.defs[i]!;
+      if (d.kind !== 'house') continue;
+      for (const v of this.of[i]!) if (v.on && v.lo.y > p.y + 0.5 && v.lo.y < p.y + 1.85 && p.x > v.lo.x - 1.1 && p.x < v.hi.x + 1.1 && p.z > v.lo.z - 1.1 && p.z < v.hi.z + 1.1) return true;
+    }
+    return false;
   }
 
   // ---------------------------------------------------------------- the platform
@@ -446,8 +492,17 @@ export class Machines {
       s.h = waveAt(d, m.time).n;
     } else if (d.kind === 'power') return this.turn(m, i, 1 - s.a, by), true;
     else if (d.kind === 'flare' || d.kind === 'bridge') return this.turn(m, i, 1, by), true;
-    else if (d.kind === 'vent') {
-      for (const at of d.at) m.gear.cloud(at, d.lasts, by);
+    else if (d.kind === 'house') {
+      // while it is suspicious one calms it, otherwise one shuts it
+      const calm = phaseAt(d, s, m.time).phase === 'suspicion';
+      s.b++;
+      s.h = m.time;
+      if (!calm) return this.lock(d, i, m, by), true;
+      Object.assign(s, { a: 0, t: m.time });
+      return m.events.push({ t: 'machine', id: d.id, to: 0, by }), true;
+    } else if (d.kind === 'vent') {
+      if (d.what === 'jackpot') this.din.push({ i, by, at: m.time });
+      else for (const at of d.at) m.gear.cloud(at, d.lasts, by);
       return this.turn(m, i, s.a + 1, by), true;
     } else this.send(i, (s.b + 1) % d.stops.length, m.time);
     m.events.push({ t: 'machine', id: d.id, to: s.b, by });
@@ -479,6 +534,10 @@ export class Machines {
     if (d.kind === 'flare') return !s.a && d.first < NEVER && this.clock > 1 && flareAt(d, s, this.clock) === null;
     if (d.kind === 'bridge') return !s.a && !this.pinned;
     if (d.kind === 'vent') return !s.a || this.clock - s.t > d.lasts + d.rest;
+    if (d.kind === 'house') {
+      const { phase } = phaseAt(d, s, this.clock);
+      return s.t < QUIET && (phase === 'open' || phase === 'suspicion') && (s.h < 0 || this.clock - s.h > d.rest);
+    }
     if (d.kind !== 'train') return s.a === s.b;
     const left = trainAt(d, this.clock).at - this.clock;
     return left > held(d) || (left < 0 && !this.coming(i));

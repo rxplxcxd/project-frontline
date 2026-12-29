@@ -249,6 +249,7 @@ export class Rounds {
         const site = this.siteAt(p)!;
         m.awardMedal(p, 'charge_set');
         Object.assign(s, { phase: 'armed', until: now + rule.fuse, carrier: '', site: site.id, work: [], at: { ...w.at }, yaw: w.yaw });
+        m.machines?.alarm(m);
         this.armedBy = p.id;
         m.events.push({ t: 'case', how: 'armed', id: p.id, at: s.at!, site: site.id });
       } else {

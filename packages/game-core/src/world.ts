@@ -73,6 +73,10 @@ export interface Mover {
   readonly id: string;
   /** Stands where it is until it is gone for good (a bridge): ways are planned over it like over anything that is built. */
   steady?: boolean;
+  /** A sheet that stands in a wall: whoever it comes down on is put to one side of it, through this axis. */
+  thin?: 'x' | 'z';
+  /** Goes into a slot above here: nothing of it is solid higher up. */
+  cap?: number;
   /** Its boxes while the offset is nought, and where they are now. */
   readonly home: readonly Box[];
   readonly boxes: Box[];
@@ -112,7 +116,7 @@ export function emptyMover(index: number, id: string, home: readonly Box[], runs
         b.min.z = to.z + (turn > 0 ? h.min.z : -h.max.z);
         b.max.z = to.z + (turn > 0 ? h.max.z : -h.min.z);
         b.min.y = to.y + h.min.y;
-        b.max.y = to.y + h.max.y;
+        b.max.y = Math.min(to.y + h.max.y, m.cap ?? Infinity);
         m.lo.x = Math.min(m.lo.x, b.min.x);
         m.lo.y = Math.min(m.lo.y, b.min.y);
         m.lo.z = Math.min(m.lo.z, b.min.z);

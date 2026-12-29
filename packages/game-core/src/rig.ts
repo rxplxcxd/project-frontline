@@ -40,10 +40,10 @@ export interface BridgeDef extends Base {
   both: number;
 }
 
-/** Mist or steam, for so long; then it has to fill up again. */
+/** Mist or steam, for so long; then it has to fill up again. A slot machine that pays out does the same with noise: whoever hunts the one at it comes looking. */
 export interface VentDef extends Base {
   kind: 'vent';
-  what: 'mist' | 'steam';
+  what: 'mist' | 'steam' | 'jackpot';
   at: Vec3[];
   lasts: number;
   rest: number;

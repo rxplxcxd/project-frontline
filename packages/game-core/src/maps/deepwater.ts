@@ -393,6 +393,7 @@ export function buildDeepwater(o: { bare?: boolean } = {}): MapDef {
     subtitle: 'Halden Deep · 140 nautical miles off Cape Varden',
     lore: 'Two drilling platforms and a bridge in a sea without a horizon. The crew was taken off when the pressure in well 6 began to rise. Somebody left the lamps on; somebody else will put them out.',
     machines, flame: FLARE.tip,
+    storeys: [SPLASH, LOW, MAIN, ROOF],
     low: [{ min: { x: -X0, y: LOW, z: DZ0 }, max: { x: X0, y: LOW + 1.45, z: DZ1 } }],
     legs: { x: 32, dx: 16.4, z: 14.4, half: LEG },
     boxes: m.boxes, containers: m.containers, props: m.props, lights: m.lights, spawns: m.spawns, zones: m.zones, volumes: m.volumes, capture: m.capture,

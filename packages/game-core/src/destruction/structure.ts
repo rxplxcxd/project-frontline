@@ -198,6 +198,17 @@ const BY_LOOK: Partial<Record<VisualMat, MaterialId>> = {
   floor_white: 'ceramic',
   floor_lino: 'plastic',
   floor_carpet: 'fabric',
+  marble: 'ceramic',
+  marble_floor: 'ceramic',
+  marble_dark: 'ceramic',
+  casino_carpet: 'fabric',
+  damask: 'plaster',
+  wood_panel: 'wood',
+  veneer: 'wood',
+  velvet: 'fabric',
+  coffer: 'plaster',
+  brass: 'railing',
+  steel_fine: 'sheet',
 };
 
 /** What a box is made of, from how it looks, sounds and how thick it is. */
@@ -251,6 +262,8 @@ export const PROP_BODIES: Record<string, PropBody> = {
   toolbox: { mat: 'sheet', half: [0.25, 0.14, 0.11], cy: 0.14, mass: 5 },
   lifebuoy: { mat: 'plastic', half: [0.36, 0.36, 0.08], cy: 0.36, mass: 3 },
   rope: { mat: 'fabric', half: [0.3, 0.12, 0.3], cy: 0.12, mass: 8 },
+  // pictures on a wall, back at the wall: they come down with it
+  ...Object.fromEntries([0, 1, 2, 3].map((k) => [`painting${k}`, { mat: 'wood', half: [0.6, 0.6, 0.06], cy: 0.6, mass: 9 } as PropBody])),
   // the models drive along x
   van: { mat: 'vehicle', half: [2.65, 1.17, 1.18], cy: 1.17, mass: 2200, wreck: true },
   car_sedan: { mat: 'vehicle', half: [2.5, 0.75, 0.97], cy: 0.75, mass: 1500, wreck: true },

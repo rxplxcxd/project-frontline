@@ -665,6 +665,17 @@ function carry(s: MoveState, world: CollisionWorld, dt: number): number {
       if (!getOff(s, world, o)) s.struck = 2;
       return MoveEvent.Struck;
     }
+    if (o.thin) {
+      const near = s.pos[o.thin] >= (b.min[o.thin] + b.max[o.thin]) / 2 ? 1 : -1;
+      for (const side of [near, -near]) {
+        const at = side > 0 ? b.max[o.thin] + PLAYER_RADIUS + 1e-3 : b.min[o.thin] - PLAYER_RADIUS - 1e-3, x = o.thin === 'x' ? at : s.pos.x, z = o.thin === 'z' ? at : s.pos.z;
+        if (!fits(world, x, s.pos.y + 0.002, z, s.height)) continue;
+        s.pos.x = x;
+        s.pos.z = z;
+        break;
+      }
+      continue;
+    }
     // everything else shoves, as far as there is room
     const px = o.d.x > 0 ? b.max.x + PLAYER_RADIUS + 1e-3 : b.min.x - PLAYER_RADIUS - 1e-3, pz = o.d.z > 0 ? b.max.z + PLAYER_RADIUS + 1e-3 : b.min.z - PLAYER_RADIUS - 1e-3;
     const along = Math.abs(o.d.x) >= Math.abs(o.d.z), x = along ? px : s.pos.x, z = along ? s.pos.z : pz;

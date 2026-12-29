@@ -26,7 +26,7 @@ export interface MapReport {
 }
 
 /** Props that are meant to hang from ceilings or walls (no ground needed). */
-const HANGING_PROPS = new Set(['lifeboat', 'fx_hanging', 'fx_bulkhead', 'fx_nav', 'fx_flood', 'beacon', 'crane_jib', 'crane_base', 'lifebuoy', 'signal']);
+const HANGING_PROPS = new Set(['lifeboat', 'fx_hanging', 'fx_bulkhead', 'fx_nav', 'fx_flood', 'winch', 'jackpot', 'painting0', 'painting1', 'painting2', 'painting3', 'beacon', 'crane_jib', 'crane_base', 'lifebuoy', 'signal']);
 
 const EPS = 1e-3;
 
@@ -138,6 +138,17 @@ export function validateMap(map: MapDef, world: CollisionWorld = buildCollision(
   const vis = map.boxes.filter((b) => b.vis !== 'invisible' && !b.far);
   let zf = 0;
   const axes = ['x', 'y', 'z'] as const;
+  /** Is any of what the two have in common open to the eye? What a ceiling or a wall lies against is seen by nobody. */
+  const open = (a: MapBox, b: MapBox, ax: 'x' | 'y' | 'z', u: 'x' | 'y' | 'z', w: 'x' | 'y' | 'z', at: number): boolean => {
+    const u0 = Math.max(a.min[u], b.min[u]), u1 = Math.min(a.max[u], b.max[u]), w0 = Math.max(a.min[w], b.min[w]), w1 = Math.min(a.max[w], b.max[w]);
+    return [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]].some(([k, l]) => {
+      const p = { x: 0, y: 0, z: 0 };
+      p[ax] = at;
+      p[u] = u0 + (u1 - u0) * k!;
+      p[w] = w0 + (w1 - w0) * l!;
+      return !vis.some((q) => axes.every((n) => q.min[n] < p[n] && q.max[n] > p[n]));
+    });
+  };
   for (let i = 0; i < vis.length; i++) {
     const a = vis[i]!;
     for (let j = i + 1; j < vis.length; j++) {
@@ -151,7 +162,7 @@ export function validateMap(map: MapDef, world: CollisionWorld = buildCollision(
         // same-facing faces on one plane: max/max or min/min. Bottom faces (y min) are skipped:
         // walls and floors that start at the same ground level are never seen from below.
         if (Math.abs(a.max[ax] - b.max[ax]) < EPS || (ax !== 'y' && Math.abs(a.min[ax] - b.min[ax]) < EPS)) {
-          if (a.vis !== b.vis) zf++;
+          if (a.vis !== b.vis && [Math.abs(a.max[ax] - b.max[ax]) < EPS ? a.max[ax] + 0.01 : null, ax !== 'y' && Math.abs(a.min[ax] - b.min[ax]) < EPS ? a.min[ax] - 0.01 : null].some((at) => at !== null && open(a, b, ax, u, w, at))) zf++;
           break;
         }
       }

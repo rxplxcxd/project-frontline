@@ -1,6 +1,6 @@
 import type { Vec3 } from '../math.js';
 import { MoveEvent, PLAYER_RADIUS, STAND_HEIGHT, createMoveState, emptyInput, ladderPush, stepMovement } from '../movement.js';
-import { LinkType, NavGrid } from '../nav.js';
+import { ducks, LinkType, NavGrid } from '../nav.js';
 import { BoxFlag, type CollisionWorld } from '../world.js';
 import { buildCollision, stairEnds, type MapBox, type MapDef, type RouteDef, type RouteTier, type StairDef } from './types.js';
 
@@ -46,6 +46,8 @@ export interface WalkOpts {
    * with open terrain, whose nav covers only built surfaces (the result says it was needed).
    */
   direct?: boolean;
+  /** Ways one has to duck through. */
+  map?: MapDef;
 }
 
 /**
@@ -107,7 +109,8 @@ export function walk(world: CollisionWorld, nav: NavGrid, from: Vec3, to: Vec3, 
     inp.yaw = lp ? Math.atan2(lp.x, lp.z) : Math.atan2(dx, dz);
     inp.fwd = lp || d > 0.05 ? 1 : 0;
     inp.right = 0;
-    inp.sprint = o.sprint !== false && !s.ladder;
+    inp.crouch = !!o.map && ducks(o.map, s.pos);
+    inp.sprint = o.sprint !== false && !s.ladder && !inp.crouch;
     let jump = false;
     if (s.onGround && !s.ladder && link !== LinkType.Ladder) {
       if ((link === LinkType.Jump && d < 1.6) || (dy > 0.9 && d < 1.4)) jump = true;
@@ -157,13 +160,13 @@ export function walk(world: CollisionWorld, nav: NavGrid, from: Vec3, to: Vec3, 
 /**
  * Clear width across a walking direction at a floor point: wall-to-wall distance measured at
  * knee (just above step height), chest and head height, the narrowest of the three. Capped at
- * 2 × `cap` (open deck).
+ * 2 × `cap` (open deck). `low`: a way one ducks through has no head height.
  */
-export function widthAt(world: CollisionWorld, p: Vec3, dirX: number, dirZ: number, cap = 6): number {
+export function widthAt(world: CollisionWorld, p: Vec3, dirX: number, dirZ: number, cap = 6, low = false): number {
   const l = Math.hypot(dirX, dirZ) || 1;
   const nx = -dirZ / l, nz = dirX / l;
   let w = Infinity;
-  for (const h of [0.62, 1.15, 1.7]) {
+  for (const h of low ? [0.62, 1.15] : [0.62, 1.15, 1.7]) {
     const o = { x: p.x, y: p.y + h, z: p.z };
     const a = world.raycast(o, { x: nx, y: 0, z: nz }, cap)?.t ?? cap;
     const b = world.raycast(o, { x: -nx, y: 0, z: -nz }, cap)?.t ?? cap;
@@ -225,7 +228,7 @@ export function auditRoute(map: MapDef, world: CollisionWorld, nav: NavGrid, r: 
   for (let i = 1; i < r.pts.length; i++) {
     const a = r.pts[i - 1]!, b = r.pts[i]!;
     straight += Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
-    const w = walk(world, nav, a, b, { killY: map.killY });
+    const w = walk(world, nav, a, b, { killY: map.killY, map });
     out.time += w.time;
     out.dist += w.dist;
     out.jumps += w.jumps;
@@ -249,7 +252,7 @@ export function auditRoute(map: MapDef, world: CollisionWorld, nav: NavGrid, r: 
     const p = tr[i]!, a = tr[i - 1]!, b = tr[i + 1]!;
     const dx = b.x - a.x, dz = b.z - a.z;
     if (Math.hypot(dx, dz) < 0.3) continue;
-    const w = widthAt(world, p, dx, dz);
+    const w = widthAt(world, p, dx, dz, 6, map.low?.some((q) => p.x > q.min.x - 0.4 && p.x < q.max.x + 0.4 && p.z > q.min.z && p.z < q.max.z && Math.abs(p.y - q.min.y) < 0.5));
     widths.push(w);
     if (w < out.minWidth) out.minWidth = w;
     if (w < min - 0.02) {

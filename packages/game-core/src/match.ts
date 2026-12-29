@@ -1,7 +1,7 @@
 import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
 import { createMoveState, emptyInput, lies, MoveEvent, PLAYER_RADIUS as PLAYER_R, ride, shove, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
-import { buildCollision, type CapturePoint, type MapDef, type MapVariant, type SpawnPoint } from './maps/types.js';
+import { buildCollision, wade, type CapturePoint, type MapDef, type MapVariant, type SpawnPoint } from './maps/types.js';
 import { Destruction, type BreakEvent } from './destruction/system.js';
 import type { BlastId } from './destruction/materials.js';
 import { damageAt, fireInterval, isSuppressed, stowTime, type HitZone, type Loadout } from './weapons.js';
@@ -633,7 +633,7 @@ export class Match {
         if (brain) {
           brain.update(this, p, dt);
           // through what is too low to stand up in
-          if (this.map.low && ducks(this.map, p.move.pos)) (p.input.crouch = true), (p.input.sprint = p.input.jump = false);
+          if ((this.map.low && ducks(this.map, p.move.pos)) || this.machines?.duck(p.move.pos)) (p.input.crouch = true), (p.input.sprint = p.input.jump = false);
         }
         this.stepPlayer(p, p.input, dt);
       } else if (stepHumans) {
@@ -665,7 +665,7 @@ export class Match {
   tread(body: MoveState, inp: MoveInput, dt: number, mult: number): number {
     const w = this.machines && this.machines.storm >= 0 ? this.machines.weather(body.pos, body.height) : null;
     if (w?.push && !body.mantle && !body.zip && !body.ladder) shove(body, this.world, 0, w.push * dt);
-    return stepMovement(body, inp, dt, this.world, mult * (w?.slow ?? 1));
+    return stepMovement(body, inp, dt, this.world, mult * (w?.slow ?? 1) * wade(this.map, body.pos));
   }
 
   /** Can a shot come of this input: from the trigger as it is now, or from a pull that is still waiting? */
