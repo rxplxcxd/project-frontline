@@ -21,7 +21,8 @@ import { Impacts } from './impacts';
 import { loadIslandMap, type MapImage } from './islandMap';
 import { PuffSystem } from './puffs';
 import { MapRenderer } from './mapRenderer';
-import { MaterialLibrary } from './materials';
+import { MaterialLibrary, type GroundSet } from './materials';
+import { snowy } from './world/shore';
 import { holdLightLimits } from './lightLimit';
 import { initPhysics, StaticWorld } from './physics';
 import { Renderer } from './renderer';
@@ -298,7 +299,7 @@ export class Stage {
     this.lit = null;
     if (this.plan && 'close' in this.plan.canvas) this.plan.canvas.close();
     this.plan = null;
-    await this.mats.release(next ? visualsOf(next) : [], !!(next?.terrain || next?.ground));
+    await this.mats.release(next ? visualsOf(next) : [], next && groundOf(next));
   }
 
   /** All that throws a shadow in the sun. */
@@ -316,7 +317,8 @@ export class Stage {
     const plan = map.terrain ? loadIslandMap(map, base) : null;
     await load.until(this.mats.ensure(visualsOf(map), load.done));
     await load.until(own);
-    if (map.terrain || map.ground) await load.until(this.mats.ensureTerrain());
+    const soil = groundOf(map);
+    if (soil) await load.until(this.mats.ensureTerrain(soil));
     this.plan = plan && (await load.until(plan));
     await load.step('walls');
     this.map = map;
@@ -362,6 +364,7 @@ export class Stage {
     this.mapRenderer.surge?.all(true);
     this.mapRenderer.rig?.all(true);
     this.mapRenderer.house?.all(true);
+    this.mapRenderer.cold?.all(true);
     this.torches?.all(true);
     const waiting = () => copied.filter((m) => !m.isReady(true, true)).length + this.factory.sources.filter((m) => !sun.castReady(m, true)).length + this.doubles.filter((r) => !sun.castReady(r.caster, false)).length > 0;
     waiting();
@@ -384,6 +387,7 @@ export class Stage {
     this.mapRenderer.surge?.all(false);
     this.mapRenderer.rig?.all(false);
     this.mapRenderer.house?.all(false);
+    this.mapRenderer.cold?.all(false);
     this.torches?.all(false);
     for (const r of last) r.dispose();
   }
@@ -447,6 +451,7 @@ export class Stage {
     const rig = this.mapRenderer.rig, air = this.atmosphere, v = this.map.variants[this.variant as MapVariantId];
     air.flare = rig?.flare ?? null;
     this.mapRenderer.pools?.update(now);
+    this.mapRenderer.cold?.update(dt, m, (b) => this.world.stands(b));
     const house = this.mapRenderer.house;
     if (house) {
       house.update(m, now);
@@ -521,6 +526,9 @@ export class Stage {
 }
 
 /** Visual materials a map's geometry uses (so only those get painted). */
+/** Which photographs a map's ground needs. */
+const groundOf = (map: MapDef): GroundSet | null => (map.ground && snowy(map.ground) ? 'snow' : map.terrain || map.ground ? 'land' : null);
+
 function visualsOf(map: MapDef): string[] {
   // terrain maps also lay roads and rail on the ground with these
   const ground = map.terrain ? ['asphalt', 'gravel', 'ballast', 'sleeper', 'steel_dark'] : [];

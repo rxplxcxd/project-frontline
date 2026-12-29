@@ -19,7 +19,7 @@ export interface Path {
 /** What a wall takes (dB): for being there at all, and for every 10 cm of it. */
 const WALL: Record<SurfaceMaterial, [number, number]> = {
   glass: [5, 6], wood: [6, 2.5], carpet: [3, 2], rubber: [5, 3], metal: [9, 1.2], grate: [0.5, 0], tile: [9, 3.5], concrete: [12, 3], asphalt: [14, 3],
-  gravel: [14, 3], sand: [14, 3], grass: [14, 3], mud: [14, 3], snow: [8, 1.5], water: [16, 4],
+  gravel: [14, 3], sand: [14, 3], grass: [14, 3], mud: [14, 3], snow: [8, 1.5], ice: [10, 2], water: [16, 4],
 };
 /** More than this is silence, and nothing further is asked about it (dB). */
 const DEAF = 48;

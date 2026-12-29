@@ -14,10 +14,18 @@ const TEX_METRES: Record<string, number> = { glass: 3, rubber: 1, grate: 2, chai
 
 /** What the painter offers when a scan did not load. */
 const STAND_IN: Record<string, string> = {
+  panel: 'superstructure', panel_frost: 'superstructure', panel_a: 'superstructure', panel_b: 'superstructure', panel_c: 'superstructure', vinyl_a: 'floor_inner', vinyl_b: 'floor_inner', slab_c: 'concrete', cladding: 'corrugated', roofing: 'steel_dark', vinyl: 'floor_inner', floor_steel: 'hatch', crust: 'superstructure', ice: 'floor_inner',
   plank: 'crate', planking: 'superstructure', pile: 'crate', bamboo: 'crate', coral: 'brick', terrazzo: 'floor_inner', rock: 'concrete', thatch: 'crate',
-  marble: 'floor_inner', marble_floor: 'floor_inner', marble_dark: 'floor_inner', casino_carpet: 'floor_inner', damask: 'superstructure', wood_panel: 'crate', veneer: 'crate', velvet: 'floor_inner', coffer: 'superstructure', brass: 'steel_dark', steel_fine: 'steel_dark',
+  marble: 'floor_inner', marble_floor: 'floor_inner', marble_dark: 'floor_inner', casino_carpet: 'floor_inner', damask: 'superstructure', wood_panel: 'crate', pine_board: 'crate', veneer: 'crate', velvet: 'floor_inner', coffer: 'superstructure', brass: 'steel_dark', steel_fine: 'steel_dark',
   plaster: 'superstructure', floor_wood: 'crate', floor_parquet: 'crate', floor_tile: 'floor_inner', floor_checker: 'floor_inner', floor_white: 'superstructure', floor_lino: 'floor_inner', floor_carpet: 'floor_inner', concrete_wall: 'concrete', container: 'container_paint',
 };
+
+/** Photographs of the ground (terrainSplat.ts) and what lends it its relief: earth and beach, or snow (tools/materials/snowground.py). */
+const GROUND_SETS = {
+  land: { layers: ['grass', 'rock', 'sand', 'ground'], detail: 'detail_mineral' },
+  snow: { layers: ['powder', 'rock', 'packed', 'ice'], detail: 'detail_snow' },
+};
+export type GroundSet = keyof typeof GROUND_SETS;
 
 /** Scans from before tools/materials/build.py. */
 const OLD_SCANS = new Set(['floor_wood', 'floor_parquet', 'floor_tile', 'floor_checker', 'floor_white', 'floor_carpet']);
@@ -199,24 +207,27 @@ export class MaterialLibrary {
    * Loads the island's ground layers (CC0 Poly Haven scans, see content/asset-library.json):
    * grass, rock, sand, forest ground. Without them the ground keeps its vertex colours.
    */
-  ensureTerrain(): Promise<void> {
-    return (this.ground ??= this.loadTerrain().catch((e) => {
+  ensureTerrain(set: GroundSet = 'land'): Promise<void> {
+    if (set !== this.groundSet) this.ground = null;
+    this.groundSet = set;
+    return (this.ground ??= this.loadTerrain(set).catch((e) => {
       this.ground = null;
       throw e;
     }));
   }
   private ground: Promise<void> | null = null;
+  private groundSet: GroundSet = 'land';
 
-  private async loadTerrain(): Promise<void> {
+  private async loadTerrain(set: GroundSet): Promise<void> {
     const dir = `${this.base}assets/textures/`, near = `${dir}terrain/${this.q.texSize >= 1024 ? '' : '512/'}`;
-    const layers = await together(['grass', 'rock', 'sand', 'ground'].map((n) => loadTex(this.scene, `${near}${n}.jpg`, 'colour', true, Math.max(this.q.aniso, 4)))).catch((e) => {
+    const layers = await together(GROUND_SETS[set].layers.map((n) => loadTex(this.scene, `${near}${n}.jpg`, 'colour', true, Math.max(this.q.aniso, 4)))).catch((e) => {
       if (onTheWay(e)) throw e;
       console.warn('[materials] terrain layers unavailable, plain ground colours', e);
       return [] as Texture[];
     });
     // four channels that have nothing to do with each other: left as they are
     const detail = this.q.detailMaps
-      ? await loadTex(this.scene, `${dir}detail_mineral.png`, null, false, this.q.aniso).catch((e) => {
+      ? await loadTex(this.scene, `${dir}${GROUND_SETS[set].detail}.png`, null, false, this.q.aniso).catch((e) => {
           if (!onTheWay(e)) return console.warn('[materials] detail map unavailable', e), null;
           for (const t of layers) t.dispose();
           throw e;
@@ -272,7 +283,7 @@ export class MaterialLibrary {
   }
 
   /** Frees the materials and pictures the next map has no use for, unless something still shows them. */
-  async release(needed: Iterable<string>, terrain: boolean): Promise<void> {
+  async release(needed: Iterable<string>, terrain: GroundSet | null): Promise<void> {
     const stay = this.wanted(needed), used = new Set<Material | null>(this.scene.meshes.map((m) => m.material)), own: BaseTexture[] = [];
     await Promise.allSettled(this.coming.values());
     for (const [n, m] of this.mats) {
@@ -282,7 +293,7 @@ export class MaterialLibrary {
       this.scanned.delete(n);
       m.dispose(false, false);
     }
-    if (!terrain && this.ground) {
+    if (terrain !== this.groundSet && this.ground) {
       await this.ground.catch(() => {});
       if (this.terrain) own.push(...this.terrain.layers, ...(this.terrain.detail ? [this.terrain.detail] : []));
       this.ground = this.terrain = null;

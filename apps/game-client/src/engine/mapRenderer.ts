@@ -40,6 +40,7 @@ import { Pages, zeros } from './world/pages';
 import { Pace } from '../core/pace';
 import { FACES, LIGHT_MAPS, SolidGrid, bareSpan, containerKind, faceBits, faceHidden, faceSize, freeEdges, lightLayout, type FaceSlot, type LightLayout } from './world/layout';
 import { MoverView } from './world/movers';
+import { ColdView } from './world/coldView';
 import { RigView } from './world/rigView';
 import { HouseView } from './world/houseView';
 import { PoolView } from './world/poolView';
@@ -177,6 +178,7 @@ export class MapRenderer {
     this.map.machines?.forEach((d, i) => void (d.kind === 'storm' && (this.surge = new SurgeView(this.scene, this.q, d, i, this.ripple))));
     if (this.map.machines?.some((d) => d.kind === 'power' || d.kind === 'flare' || d.kind === 'bridge')) this.rig = new RigView(this.scene, this.q, this.map, (p, name) => this.buildPart(p, name), this.root);
     if (this.map.machines?.some((d) => d.kind === 'house')) this.house = new HouseView(this.map, (p) => this.placeProp(p, this.root), this.scene, this.root);
+    if (this.map.machines?.some((d) => d.kind === 'thermal')) this.cold = new ColdView(this.scene, this.map, this.mats.get('panel_frost'), this.root);
     if (this.map.pools?.length) this.pools = new PoolView(this.scene, this.map, this.mats.get('glass'), this.ripple, this.root);
     if (this.map.library?.items.length) this.library = new LibraryRenderer(this.scene, this.mats.base, this.map, this.map.library, this.q);
     if (this.terrain && this.map.rooms?.length) {
@@ -193,6 +195,8 @@ export class MapRenderer {
   rig: RigView | null = null;
   /** Shutters, the door of the vault and the red light of a house that locks down. */
   house: HouseView | null = null;
+  /** Rime, ice, frost and fog of a station that cannot be warm everywhere. */
+  cold: ColdView | null = null;
   /** Swimming pools of a house. */
   pools: PoolView | null = null;
   /** The sea's ripples, when there is a ship in it (stage.ts). */
@@ -1141,6 +1145,8 @@ export class MapRenderer {
     this.rig?.dispose();
     this.rig = null;
     this.house = null;
+    this.cold?.dispose();
+    this.cold = null;
     this.pools = null;
     this.loneKinds.clear();
     this.lamps = null;
@@ -1185,12 +1191,13 @@ export function renderMinimap(map: MapDef, px = 512, floor = map.storeys?.find((
   cv.height = Math.ceil(d * scale);
   const ctx = cv.getContext('2d')!;
   if (map.ground) {
-    // sand, and the water over it as it stands half way between low and high
+    // sand, and the water over it as it stands half way between low and high; or snow, lighter where it lies higher
+    const white = (h: number): number => Math.max(-3, Math.min(2, h));
     const g = map.ground, im = ctx.createImageData(cv.width, cv.height), sea = map.machines?.find((q) => q.kind === 'tide'), level = sea?.kind === 'tide' ? (sea.low + sea.high) / 2 : g.seaY;
     for (let y = 0, i = 0; y < cv.height; y++)
       for (let x = 0; x < cv.width; x++, i += 4) {
         const h = g.heightAt(b.min.x + x / scale, b.min.z + y / scale), deep = Math.min(1, (level - h) / 1.6);
-        const [r, q, l] = h > level ? [96 + 10 * Math.min(1, h - level), 90 + 8 * Math.min(1, h - level), 74] : [58 - 34 * deep, 98 - 40 * deep, 104 - 30 * deep];
+        const [r, q, l] = map.around === 'snow' ? [104 + 10 * white(h), 118 + 10 * white(h), 130 + 9 * white(h)] : h > level ? [96 + 10 * Math.min(1, h - level), 90 + 8 * Math.min(1, h - level), 74] : [58 - 34 * deep, 98 - 40 * deep, 104 - 30 * deep];
         im.data.set([r, q, l, 255], i);
       }
     ctx.putImageData(im, 0, 0);

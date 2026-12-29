@@ -69,6 +69,9 @@ export const worldLight = {
   /** Added sky light of a lightning flash or a flare, and its colour. */
   flash: 0,
   flashCol: [1, 1, 1] as V3,
+  /** How thick rime and ice lie in the rooms of each heating loop (0..1), and a room full of fog: its corners, how thick (per metre), its colour. */
+  rime: [0, 0, 0] as V3,
+  fogRoom: null as { min: V3; max: V3; k: number; col: V3 } | null,
   /** Brightness of the ambient light, for fades and tests. */
   gain: 1,
   /** Whether the sun is drawn with shadow maps; otherwise the baked reach of the sun is used. */
@@ -106,13 +109,14 @@ export const worldLight = {
   lite: false,
 };
 
-const UNIFORMS = ['wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1', 'wlSea', 'wlFit', 'wlFlash', 'wlTp', 'wlTd'];
+const UNIFORMS = ['wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1', 'wlSea', 'wlFit', 'wlFlash', 'wlTp', 'wlTd', 'wlIce', 'wlBx0', 'wlBx1', 'wlBxC'];
 
 export interface SurfaceParams {
   spec: SurfaceSpec;
   /** Linear colours. */
   paint: V3 | null;
   paint2: V3 | null;
+  band: V3 | null;
   bare: V3;
   bareMetal: number;
 }
@@ -128,7 +132,7 @@ export const hexLin = (h: string): V3 => {
 export function surfaceParams(spec: SurfaceSpec): SurfaceParams {
   const bare = hexLin(spec.bare ?? '#8a8781');
   const hi = Math.max(...bare), lo = Math.min(...bare);
-  return { spec, paint: spec.paint ? hexLin(spec.paint) : null, paint2: spec.dado ? hexLin(spec.dado.paint) : null, bare, bareMetal: Math.max(0, 1 - ((hi - lo) / hi) * 3) * 0.8 };
+  return { spec, paint: spec.paint ? hexLin(spec.paint) : null, paint2: spec.dado ? hexLin(spec.dado.paint) : null, band: spec.band ? hexLin(spec.band) : null, bare, bareMetal: Math.max(0, 1 - ((hi - lo) / hi) * 3) * 0.8 };
 }
 
 export class WorldPlugin extends MaterialPluginBase {
@@ -139,7 +143,7 @@ export class WorldPlugin extends MaterialPluginBase {
   lift = 1;
   /** Vertex-shaded geometry without a place in the light picture reads the probes instead. */
   constructor(material: Material) {
-    super(material, 'WorldLight', 190, { WL: false, WL_SEA: false, WL_TORCH: false, WL_TORCHES: 0, WL_PANEL: false, WL_MAP: false, WL_MAPSUN: false, WL_VOL: false, WL_VOLSUN: false, WL_SURF: false, WL_PAINT: false, WL_PAINTCOL: false, WL_DADO: false, WL_WEAR: false, WL_WET: false, WL_ROOF: false, WL_LITE: false, WL_TILE: false, WL_PLACE: false, WL_GROUND: false, WL_INST: false, WL_OBJ: false, WL_FAR: false });
+    super(material, 'WorldLight', 190, { WL: false, WL_HAZE: false, WL_SEA: false, WL_TORCH: false, WL_TORCHES: 0, WL_PANEL: false, WL_ICE: false, WL_BAND: false, WL_BOX: false, WL_MAP: false, WL_MAPSUN: false, WL_VOL: false, WL_VOLSUN: false, WL_SURF: false, WL_PAINT: false, WL_PAINTCOL: false, WL_DADO: false, WL_WEAR: false, WL_WET: false, WL_ROOF: false, WL_LITE: false, WL_TILE: false, WL_PLACE: false, WL_GROUND: false, WL_INST: false, WL_OBJ: false, WL_FAR: false });
     // textures and the weather are bound for every draw
     this.registerForExtraEvents = true;
     this._enable(true);
@@ -166,6 +170,9 @@ export class WorldPlugin extends MaterialPluginBase {
     // it is part of the shader's name, so nearly everything would be built twice
     d['VERTEX_PULLING_INDEX_BUFFER_32BITS'] = false;
     d['WL'] = true;
+    // the haze is all there is in the air: the engine's own fog on top of it, in a colour squared twice, turned everything far away black
+    d['WL_HAZE'] = mesh.applyFog && this._material.fogEnabled;
+    d['FOG'] = false;
     d['WL_MAP'] = map;
     d['WL_TILE'] = map && has('lmtile');
     d['WL_MAPSUN'] = map && (!w.shadows || !!w.place) && !!w.mapSun;
@@ -181,6 +188,9 @@ export class WorldPlugin extends MaterialPluginBase {
     d['WL_VOLSUN'] = vol && !map && (!w.shadows || !mesh.receiveShadows);
     d['WL_SURF'] = surf;
     d['WL_PANEL'] = surf && !!this.surface!.spec.panel;
+    d['WL_ICE'] = surf && this.surface!.spec.loop !== undefined;
+    d['WL_BAND'] = surf && !!this.surface!.band;
+    d['WL_BOX'] = !!w.fogRoom;
     d['WL_PAINT'] = !!this.surface?.paint;
     d['WL_PAINTCOL'] = !!this.surface?.spec.colour;
     d['WL_DADO'] = surf && !!this.surface!.paint2;
@@ -242,6 +252,13 @@ export class WorldPlugin extends MaterialPluginBase {
     e.setFloat4('wlHazeSun', w.hazeSun[0], w.hazeSun[1], w.hazeSun[2], w.hazeHeight);
     e.setFloat4('wlSun', w.sunDir[0], w.sunDir[1], w.sunDir[2], w.mapRange);
     e.setFloat4('wlEnv', w.wet, w.rain, w.time, w.gain);
+    const s = this.surface, b = w.fogRoom;
+    if (s?.spec.loop !== undefined) e.setFloat4('wlIce', s.band?.[0] ?? 0, s.band?.[1] ?? 0, s.band?.[2] ?? 0, w.rime[s.spec.loop]!);
+    if (b) {
+      e.setFloat4('wlBx0', b.min[0], b.min[1], b.min[2], b.k);
+      e.setFloat4('wlBx1', b.max[0], b.max[1], b.max[2], 0);
+      e.setFloat4('wlBxC', b.col[0], b.col[1], b.col[2], 0);
+    }
     e.setFloat4('wlFlash', w.flash * w.flashCol[0], w.flash * w.flashCol[1], w.flash * w.flashCol[2], w.sky);
     if (w.dark && w.torches) {
       e.setArray4('wlTp', w.torchPos);
@@ -358,7 +375,7 @@ if(numLights<0.5) shadow*=wlShade;
 #endif
 aggShadow+=shadow;numLights+=1.0;`,
       CUSTOM_FRAGMENT_BEFORE_FOG: `#ifdef WL
-#if !defined(UNLIT) || defined(FOG)
+#if !defined(UNLIT) || defined(WL_HAZE)
 finalColor.rgb=wlFog(finalColor.rgb, vPositionW, vEyePosition.xyz);
 #endif
 #endif`,
@@ -368,6 +385,12 @@ finalColor.rgb=wlFog(finalColor.rgb, vPositionW, vEyePosition.xyz);
 
 const DEFS = `#ifdef WL
 ${hazeGlsl('wlHaze', 'wlHz', 'wlHazeSun', 'vec4')} uniform vec4 wlSun; uniform vec4 wlEnv; uniform vec4 wlFlash;
+#ifdef WL_ICE
+uniform vec4 wlIce; float wlUp=0.0;
+#endif
+#ifdef WL_BOX
+uniform vec4 wlBx0; uniform vec4 wlBx1; uniform vec4 wlBxC;
+#endif
 vec3 wlAmb=vec3(1.0); vec3 wlLeast=vec3(0.0); float wlShade=1.0; vec3 wlP=vec3(0.0);
 float wlLum(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}
 #ifdef WL_TORCH
@@ -519,6 +542,14 @@ vec3 wlFog(vec3 c, vec3 p, vec3 eye){
   // one's own beam in the haze before one
   { float g=dot(v,wlTd[0].xyz); c+=WL_LAMPCOL*(wlTd[0].w*wlHaze.w*3.0*smoothstep(0.955,0.995,g)*(1.0-exp(-d*0.12))); }
 #endif
+#ifdef WL_BOX
+  // a room full of fog: as much of it as the look goes through
+  if(wlBx0.w>0.0){
+    vec3 iv=1.0/(v+vec3(1e-5)), ta=(wlBx0.xyz-eye)*iv, tb=(wlBx1.xyz-eye)*iv, tn=min(ta,tb), tx=max(ta,tb);
+    float len=max(0.0,min(min(tx.x,min(tx.y,tx.z)),d)-max(max(tn.x,max(tn.y,tn.z)),0.0));
+    c=mix(wlBxC.rgb*wlEnv.w,c,exp(-len*wlBx0.w));
+  }
+#endif
   // haze in a room only has the room's light
   return mix(c,hazeAt(v,wlSun.xyz)*wlEnv.w*wlOpen,f);
 }
@@ -537,6 +568,9 @@ wlNg=wlG;
   vec3 an=abs(wlG);
   wlSt=an.y>0.5?vPositionW.xz:(an.x>an.z?vPositionW.zy:vPositionW.xy);
   wlTop=step(0.7,wlG.y);
+#ifdef WL_ICE
+  wlUp=an.y;
+#endif
   // edge bits and the box's own random number travel in one value
   float fy=floor(vLm.w+0.5), fb=floor(fy/1000.0); wlSeed=fy/1000.0-fb;
 #ifdef WL_PLACE
@@ -599,6 +633,8 @@ wlNg=wlG;
 #ifdef WL_VOL
 wlP=wlCell(vPositionW+wlG*0.55);
 { vec3 u=wlSide(wlP,2.0).rgb; wlOpen=mix(0.05,1.0,smoothstep(0.02*wlFlash.w,0.5*wlFlash.w,wlLum(u*u*u)*wlVol0.w)); }
+// what stands beyond the measured place (mountains, a skyline) stands in the open
+{ float beyond=max(max(-wlP.x,wlP.x-1.0/wlVol2.x),max(-wlP.z,wlP.z-wlVol1.z)); wlOpen=max(wlOpen,smoothstep(0.0,4.0,beyond)); }
 #endif
 #ifdef WL_MAP
 { vec3 c=texture2D(wlMap,vLm.xy*wlFit.xy).rgb; wlAmb=c*c*c*wlSun.w; }
@@ -674,6 +710,9 @@ surfaceAlbedo=mix(surfaceAlbedo,surfaceAlbedo*wlPaint.rgb,surfaceMetallicOrRefle
   pc=mix(wlPaint2.rgb,pc,smoothstep(-dw,dw,dh));
   pc*=1.0-0.55*(1.0-smoothstep(0.012,0.012+dw,abs(dh-0.02)));
 #endif
+#ifdef WL_BAND
+  if(wlUp<0.5){ float bw=max(fwidth(vLm.z),0.002), bh=abs(vLm.z-1.3); pc=mix(wlIce.rgb*2.5,pc,smoothstep(0.055-bw,0.055+bw,bh)); }
+#endif
   pc*=0.94+0.12*wlSeed;
   // the scan's rust spots show only in patches: its few marks must not come back at every step
   float chip=mix(smoothstep(-0.09,0.09,wlPatch-1.0+wlSurf2.w),1.0,mask);
@@ -707,6 +746,26 @@ surfaceAlbedo=mix(surfaceAlbedo,surfaceAlbedo*wlPaint.rgb,surfaceMetallicOrRefle
   base=mix(base,wlBare.rgb*(0.75+0.5*wlLow),wlWearK);
   metallicRoughness.r=mix(metallicRoughness.r,wlBare.a,wlWearK);
   metallicRoughness.g=mix(metallicRoughness.g,wlBare.a>0.4?0.42:0.85,wlWearK);
+#endif
+#ifdef WL_ICE
+  if(wlIce.w>0.0){
+    vec4 ia=texture2D(wlNoise,wlSt*0.19+vec2(0.31,wlSeed)), ib=texture2D(wlNoise,wlSt*0.83+vec2(wlSeed,0.17)), ic=texture2D(wlNoise,mat2(0.8,0.6,-0.6,0.8)*wlSt*1.57+vec2(0.4,0.7));
+    if(wlUp>0.5&&wlTop>0.5){
+      // a floor: a skin of ice with frosted patches in it
+      float k=smoothstep(1.0-wlIce.w*1.25,1.25-wlIce.w*1.25,ia.g*0.6+ib.r*0.4), fz=smoothstep(0.32,0.72,ia.r*0.5+ib.r*0.32+ic.r*0.18)*(0.55+0.45*smoothstep(0.35,0.75,ic.g));
+      base=mix(base,mix(base*0.62+vec3(0.10,0.15,0.18),vec3(0.55,0.63,0.68),fz*0.6),k*0.9);
+      metallicRoughness.g=mix(metallicRoughness.g,mix(0.07,0.55,fz),k); metallicRoughness.r*=1.0-k;
+    } else {
+      // a wall: rime from the floor and the ceiling, along the joints, at last everywhere
+      float hg=max(vLm.z,0.0), edge=max(exp(-hg*1.5),exp(-max(vEdge.w,0.0)*2.2));
+#ifdef WL_PANEL
+      edge=max(edge,exp(-min(abs(wlPd.x),abs(wlPd.y))*9.0)*0.7);
+#endif
+      float fine=texture2D(wlNoise,wlSt*3.7+vec2(0.6,wlSeed)).g, n=ia.g*0.28+ib.g*0.3+ic.r*0.2+fine*0.22, k=smoothstep(0.86-wlIce.w*0.8,1.56-wlIce.w*0.8,n+edge*0.5); // (crystals: no edge one could draw)
+      base=mix(base,vec3(0.72,0.79,0.84)*(0.80+0.16*ib.b+0.12*ic.g+0.16*fine),k*0.9);
+      metallicRoughness.g=mix(metallicRoughness.g,0.62+0.3*ic.r,k); metallicRoughness.r*=1.0-k;
+    }
+  }
 #endif
 #ifdef WL_WET
   // water fills the pores: darker and glossier, puddles mirror

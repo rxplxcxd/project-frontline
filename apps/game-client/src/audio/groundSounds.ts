@@ -10,7 +10,7 @@ export const GROUND_CLIPS = (BANK as unknown as { clips: Clips }).clips;
 
 const STAND_IN: Record<SurfaceMaterial, string> = {
   metal: 'metal', grate: 'grate', concrete: 'concrete', asphalt: 'concrete', wood: 'wood', water: 'water', carpet: 'wood', tile: 'concrete',
-  sand: 'gravel', grass: 'gravel', gravel: 'gravel', snow: 'gravel', mud: 'gravel', glass: 'concrete', rubber: 'concrete',
+  sand: 'gravel', grass: 'gravel', gravel: 'gravel', snow: 'gravel', ice: 'concrete', mud: 'gravel', glass: 'concrete', rubber: 'concrete',
 };
 
 /** How much of the water that lies on a ground one hears underfoot: earth and cloth drink it up. */

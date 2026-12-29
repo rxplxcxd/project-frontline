@@ -36,6 +36,7 @@ const TABLE: Record<SurfaceMaterial, SurfaceFx> = {
   mud: { ...EARTH, dusty: 0.8, color: c(0.09, 0.065, 0.04) },
   gravel: { dust: c(0.42, 0.39, 0.35), dusty: 1.1, shape: 'chunk', color: c(0.24, 0.22, 0.2), sparks: 0.1, loose: true },
   snow: { dust: c(0.8, 0.83, 0.88), dusty: 1.1, shape: 'chunk', color: c(0.75, 0.78, 0.83), sparks: 0, loose: true },
+  ice: { dust: c(0.78, 0.86, 0.92), dusty: 0.75, shape: 'shard', color: c(0.6, 0.74, 0.82), sparks: 0 },
   rubber: { dust: c(0.12, 0.12, 0.12), dusty: 0.4, shape: 'chunk', color: c(0.02, 0.02, 0.02), sparks: 0 },
 };
 

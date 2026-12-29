@@ -575,7 +575,7 @@ export class Atmosphere {
   setVariant(v: MapVariant): Promise<void> {
     this.variant = v;
     const info = skyFor(this.map.id, v.id);
-    this.rain.set(v.rain, v.wind);
+    this.rain.set(v.rain, v.wind, v.snow);
     this.nextLightning = 4 + Math.random() * 6;
     // asked for twice: both wait for the same pictures
     if (this.wanted !== info.id) {

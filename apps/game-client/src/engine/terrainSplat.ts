@@ -25,9 +25,11 @@ export class TerrainSplatPlugin extends MaterialPluginBase {
   /** How strongly the photo layers modulate the vertex colour (0..1). */
   strength = 0.95;
   time = 0;
+  /** Roughness of the fourth layer where it shines (ice). */
+  gloss = 0;
 
   constructor(material: Material) {
-    super(material, 'TerrainSplat', 210, { TERRAINSPLAT: false });
+    super(material, 'TerrainSplat', 210, { TERRAINSPLAT: false, TERRAINGLOSS: false });
     this._enable(true);
   }
 
@@ -41,6 +43,7 @@ export class TerrainSplatPlugin extends MaterialPluginBase {
 
   override prepareDefines(defines: MaterialDefines): void {
     defines['TERRAINSPLAT'] = this.layers.length === 4;
+    defines['TERRAINGLOSS'] = this.layers.length === 4 && this.gloss > 0;
   }
 
   override isReadyForSubMesh(_defines: MaterialDefines, _scene: Scene, _engine: AbstractEngine, _subMesh: SubMesh): boolean {
@@ -76,7 +79,7 @@ uniform vec4 tsScale; uniform vec3 tsInv0; uniform vec3 tsInv1; uniform vec3 tsI
     const m = this.metres;
     ubo.updateFloat4('tsScale', 1 / m[0], 1 / m[1], 1 / m[2], 1 / m[3]);
     this.means.forEach((c, i) => ubo.updateFloat3('tsInv' + i, 1 / c[0], 1 / c[1], 1 / c[2]));
-    ubo.updateFloat4('tsParams', this.strength, this.time, 0, 0);
+    ubo.updateFloat4('tsParams', this.strength, this.time, this.gloss, 0);
     ubo.setTexture('tsGrass', this.layers[0]!);
     ubo.setTexture('tsRock', this.layers[1]!);
     ubo.setTexture('tsSand', this.layers[2]!);
@@ -149,6 +152,9 @@ vec3 tsRel(vec3 c, vec3 inv) {
   terrainGlow = vec3(1.0, 0.28, 0.04) * lava * (0.25 + crack * 3.0) * pulse;
   surfaceAlbedo *= 1.0 - 0.5 * lava;
 }
+#endif`,
+      CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS: `#ifdef TERRAINGLOSS
+metallicRoughness.g=mix(metallicRoughness.g,tsParams.z,smoothstep(0.45,0.9,vSplat.w));
 #endif`,
       CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION: `#ifdef TERRAINSPLAT
 finalEmissive += terrainGlow;

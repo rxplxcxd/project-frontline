@@ -124,7 +124,7 @@ export class Signs {
   }
 
   private mist(p: PlayerState, mouth: Vector3, ahead: Vector3, k: number): void {
-    const cold = mistAt(this.s.map, this.s.map.variants[this.stage.variant], p.move.pos);
+    const cold = mistAt(this.s.map, this.s.map.variants[this.stage.variant], p.move.pos, this.s.machines);
     if (cold < 0.05 || mouth.y < (this.s.world.terrain?.waterAt(mouth.x, mouth.z) ?? -Infinity) + 0.05) return;
     // lying down it goes into the ground
     const down = p.move.stance === Stance.Prone ? 0.6 : 1;

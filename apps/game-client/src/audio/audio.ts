@@ -6,6 +6,7 @@ import { Beds, FAR_CLIPS, layersOf, type Place, type Surroundings, type Weather 
 import { loadClips, type Clips } from './clipBank';
 import WORKS from '../content/workSounds.json';
 import RIG from '../content/rigSounds.json';
+import COLD from '../content/coldSounds.json';
 import HOUSE from '../content/houseSounds.json';
 import STORM from '../content/stormSounds.json';
 import { GROUND_CLIPS, tread } from './groundSounds';
@@ -146,6 +147,7 @@ export class AudioEngine {
     if (this.storm) this.needStorm();
     if (this.rig) this.needRig();
     if (this.house) this.needHouse();
+    if (this.cold) this.needCold();
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
   }
@@ -178,6 +180,13 @@ export class AudioEngine {
   }
   private house = false;
 
+  /** A station in the ice: the same. */
+  needCold(): void {
+    this.cold = true;
+    if (this.ctx && this.ready && !this.has('loop_freeze')) void this.loadBank(this.ctx, 'cold/bank', 'coldSounds', (COLD as unknown as { clips: Clips }).clips, 32000);
+  }
+  private cold = false;
+
   /** A step or a landing. Without a place it is one's own. `wet` 0..1: the water on the ground there. */
   tread(mat: SurfaceMaterial, how: 'step' | 'land', wet: number, vol: number, at?: Vec, maxDist = 32, rate = 1): void {
     const t = tread(mat, how, wet, (k) => this.buffers.has(k));
@@ -189,7 +198,7 @@ export class AudioEngine {
     }
   }
 
-  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds', clips: Clips, rate: number = S.SR): Promise<void> {
+  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds' | 'coldSounds', clips: Clips, rate: number = S.SR): Promise<void> {
     const mark = document.documentElement.dataset;
     try {
       const bank = await loadClips(ctx, `${this.sampleBase}audio/${name}.mp3`, rate, clips);

@@ -4,6 +4,7 @@
  * its place (world/roof.ts): it ends there. So it rains in front of windows and gates but never in
  * a room, and a roof that breaks lets the rain in. Drops burst where they land. The light comes
  * from the light probes, from behind the drops: rain shows around lamps and against the dark.
+ * Snow is the same with other numbers: it falls slowly, drifts, and leaves nothing where it lands.
  */
 import { Constants, Effect, Mesh, ShaderMaterial, Vector4, VertexData, type Camera, type Scene } from '../babylon';
 import type { QualityProfile } from '../quality';
@@ -37,19 +38,19 @@ void main(){
   // half of the drops close by, the rest as a veil further out
   bool near = color.w < 0.5;
   vec3 size = near ? vec3(13.0, 11.0, 13.0) : vec3(42.0, 24.0, 42.0);
-  float sp = 21.0 + 9.0 * fract(color.w * 17.0);
+  float sn = fall.w, sp = mix(21.0 + 9.0 * fract(color.w * 17.0), 1.0 + 0.9 * fract(color.w * 17.0), sn);
   vec3 vel = vec3(fall.x, -sp, fall.y) * vec3(0.7 + 0.6 * color.y, 1.0, 0.7 + 0.6 * color.x);
   vec3 mid = eye + vec3(0.0, size.y * 0.16, 0.0);
-  vec3 p = color.xyz * size + vel * info.x;
+  vec3 p = color.xyz * size + vel * info.x + sn * 0.16 * vec3(sin(info.x * 1.7 + color.y * 40.0), 0.5 * sin(info.x * 2.3 + color.x * 40.0), cos(info.x * 1.3 + color.z * 40.0));
   p = mid + mod(p - mid + size * 0.5, size) - size * 0.5;
   vec3 to = p - eye;
   float dist = length(to), r = roofAt(p.xz);
-  vec3 dir = normalize(vel), b = p - vel * (near ? 0.017 : 0.022);
+  vec3 dir = normalize(vel), b = p - (sn > 0.5 ? dir * (0.011 + 0.012 * length(vel)) : vel * (near ? 0.017 : 0.022));
   float hide = step(b.y, r);
   // the lower end stops where it lands
   vec3 a = p.y < r ? mix(b, p, clamp((b.y - r) / max(b.y - p.y, 0.01), 0.0, 1.0)) : p;
   vec3 at = mix(a, b, position.y);
-  float px = max(length(at - eye), 0.05) * info.y, w = near ? 0.0028 : 0.004, blur = near ? 1.0 + 1.6 * smoothstep(2.6, 0.7, dist) : 1.0, wide = max(w * blur, px * 0.75);
+  float px = max(length(at - eye), 0.05) * info.y, w = sn > 0.5 ? (near ? 0.0055 + 0.004 * color.x : 0.011) : near ? 0.0028 : 0.004, blur = near ? 1.0 + 1.6 * smoothstep(2.6, 0.7, dist) : 1.0, wide = max(w * blur, px * 0.75);
   vec3 across = cross(dir, to / max(dist, 0.01));
   at += across / max(length(across), 0.05) * position.x * wide;
   float edge = near ? smoothstep(6.4, 4.6, length(to.xz)) : smoothstep(20.5, 14.0, length(to.xz)) * smoothstep(3.2, 6.0, length(to.xz));
@@ -139,6 +140,7 @@ export class Rain {
   private readonly mats: ShaderMaterial[] = [];
   private amount = 0;
   private wind = 0;
+  private snow = false;
   private time = 0;
   /** Numbers of the shaders; the materials keep these very objects. */
   private readonly num = Object.fromEntries(['info', 'fall', 'rect', 'vol0', 'vol1', 'vol2', 'sky'].map((k) => [k, new Vector4()])) as Record<'info' | 'fall' | 'rect' | 'vol0' | 'vol1' | 'vol2' | 'sky', Vector4>;
@@ -158,8 +160,10 @@ export class Rain {
     }
   }
 
-  /** `amount` 0 none, 1 a storm. */
-  set(amount: number, wind: number): void {
+  /** `amount` 0 none, 1 a storm; `snow` instead of rain. */
+  set(rain: number, wind: number, snow = 0): void {
+    const amount = snow || rain;
+    this.snow = snow > 0;
     this.amount = amount;
     this.wind = wind;
     // the pictures of the weather before are thrown away, and while it is dry nobody would hand over
@@ -174,14 +178,18 @@ export class Rain {
   update(dt: number, cam: Camera): void {
     // terrain maps have no picture of their roofs yet: no weather with rain there either
     const on = this.amount > 0 && !!worldLight.roofTop;
-    for (const m of this.meshes) if (m.isEnabled() !== on) m.setEnabled(on);
+    this.meshes.forEach((m, i) => {
+      const show = on && !(i && this.snow);
+      if (m.isEnabled() !== show) m.setEnabled(show);
+    });
     if (!on) return;
     this.time += dt;
     const w = worldLight, g = w.grid, s = this.scene, eng = s.getEngine(), eye = cam.globalPosition;
     const px = (2 * Math.tan(cam.fov / 2)) / eng.getRenderHeight(), fog = s.fogDensity;
     const n = this.num;
-    n.info.set(this.time, px, 0.34 + 0.2 * this.amount, 0.5 + 0.25 * this.amount);
-    n.fall.set(-3.6 * this.wind, 1.3 * this.wind, fog, 0);
+    n.info.set(this.time, px, this.snow ? 0.85 : 0.34 + 0.2 * this.amount, 0.5 + 0.25 * this.amount);
+    if (this.snow) n.fall.set(-13 * this.wind * this.wind - 0.5, 4.5 * this.wind * this.wind, fog, 1);
+    else n.fall.set(-3.6 * this.wind, 1.3 * this.wind, fog, 0);
     n.rect.set(...w.roofRect);
     n.sky.set(s.fogColor.r, s.fogColor.g, s.fogColor.b, g && w.vol ? 1 : 0);
     if (g) {

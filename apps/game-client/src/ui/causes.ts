@@ -17,5 +17,6 @@ export const CAUSES: Partial<Record<string, Cause>> = {
   tank: { name: 'Fuel tank', icon: 'c-tank', alone: 'A fuel tank', tip: { k: 'Stay clear of the tank', m: 'It takes a lot to set off a fuel tank, and then nothing nearby stays in one piece.' } },
   vehicle: { name: 'Burning vehicle', icon: 'c-vehicle', alone: 'A burning vehicle', tip: { k: 'A car is poor cover', m: 'Bodywork stops a few rounds, and when it gives way the whole vehicle blows up. Move on before it does.' } },
   train: { name: 'Train', icon: 'c-train', alone: 'A train', tip: { k: 'Mind the track', m: 'The bell rings eight seconds before a train is in the yard, and the signals tell on which track. Jump onto a flat wagon, or stay off the rails.' } },
+  cold: { name: 'Deep cold', icon: 'b-cold', alone: 'Frozen in the deep store', tip: { k: 'Leave on amber', m: 'The deep store freezes by timetable: amber lamps and a horn for twenty seconds, then its doors shut. Whoever is still inside finds a lever beside every door.' } },
   debris: { name: 'Falling debris', icon: 'c-debris', alone: 'Buried by debris', tip: { k: 'Look up', m: 'What loses its support comes down. After a big explosion, keep away from cracked walls and open floors.' } },
 };

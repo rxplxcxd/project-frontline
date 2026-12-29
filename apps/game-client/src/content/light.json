@@ -84,6 +84,69 @@
   },
   "key": 1947571486
  },
+ "cs_day": {
+  "range": 12.0,
+  "width": 2048,
+  "height": 1058,
+  "key": 3225111418,
+  "probeRange": 5.224,
+  "grid": {
+   "x": -46.45,
+   "y": -5.5,
+   "z": -38.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 47,
+   "ny": 14,
+   "nz": 38
+  },
+  "out": {
+   "range": 2.203,
+   "probeRange": 2.834
+  }
+ },
+ "cs_night": {
+  "range": 12.0,
+  "width": 2048,
+  "height": 1058,
+  "key": 3225111418,
+  "probeRange": 3.903,
+  "grid": {
+   "x": -46.45,
+   "y": -5.5,
+   "z": -38.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 47,
+   "ny": 14,
+   "nz": 38
+  },
+  "out": {
+   "range": 1.0,
+   "probeRange": 1.0
+  }
+ },
+ "cs_white": {
+  "range": 12.0,
+  "width": 2048,
+  "height": 1058,
+  "key": 3225111418,
+  "probeRange": 5.208,
+  "grid": {
+   "x": -46.45,
+   "y": -5.5,
+   "z": -38.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 47,
+   "ny": 14,
+   "nz": 38
+  },
+  "out": {
+   "range": 1.079,
+   "probeRange": 1.0
+  }
+ },
  "df_dawn": {
   "range": 6.546,
   "width": 2048,

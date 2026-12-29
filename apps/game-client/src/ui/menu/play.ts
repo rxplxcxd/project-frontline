@@ -26,27 +26,37 @@ const mode = (id: ModeId, pic: string, line: (limit: number) => string): Entry =
   const m = MODES[id], xp = Math.round((m.xpMult - 1) * 100);
   return { id, name: m.name, line: line(m.scoreLimit), desc: m.desc, icon: pic, tag: xp > 0 ? `+${xp}% XP` : '' };
 };
-/** Only what can be played; anything else has no place here until it is finished. */
+/** Only what can be played; anything else has no place here until it is finished. Sorted by what one has to do. */
 const GROUPS: { name: string; note: string; modes: Entry[] }[] = [
-  { name: 'Quick play', note: 'Against bots, or on a server', modes: [
+  { name: 'Fight', note: 'Kills decide', modes: [
     mode('tdm', 'mode-tdm', (n) => `First team to ${n} kills`), mode('ffa', 'k-skull', (n) => `First to ${n} kills, three win`),
-    mode('kc', 'mode-kc', (n) => `Collect ${n} tags of the fallen`), mode('dom', 'flag', (n) => `Hold three points, up to ${n}`),
-    mode('koth', 'mode-koth', (n) => `One hill at a time, first to ${n}`), mode('ctf', 'mode-ctf', (n) => `Bring their flag home ${n} times`),
+    mode('kc', 'mode-kc', (n) => `Collect ${n} tags of the fallen`),
   ] },
-  { name: 'Rounds', note: 'One life each', modes: [mode('sd', 'c-charge', (n) => `Set the charge or stop it, first to ${n}`)] },
-  { name: 'Large scale', note: 'Battle Royale is being built', modes: [{ id: 'roam', name: 'Explore the island', line: '7.8 square kilometres, alone', desc: 'Walk 7.8 square kilometres alone. No opponents, no clock.', icon: 'map', tag: '' }] },
-  { name: 'Training', note: '', modes: [{ ...mode('training', 'target', () => 'Every weapon, no end'), tag: 'Endless ammo' }] },
+  { name: 'Objectives', note: 'The task decides', modes: [
+    mode('dom', 'flag', (n) => `Hold three points, up to ${n}`), mode('koth', 'mode-koth', (n) => `One hill at a time, first to ${n}`),
+    mode('ctf', 'mode-ctf', (n) => `Bring their flag home ${n} times`), mode('sd', 'c-charge', (n) => `One life a round, first to ${n}`),
+  ] },
+  { name: 'On your own', note: 'No clock', modes: [
+    { ...mode('training', 'target', () => 'Every weapon, no end'), tag: 'Endless ammo' },
+    { id: 'roam', name: 'Explore the island', line: '7.8 square kilometres, alone', desc: 'Walk 7.8 square kilometres alone. No opponents, no clock.', icon: 'map', tag: '' },
+  ] },
 ];
 const ENTRIES = GROUPS.flatMap((g) => g.modes);
 const BASE = import.meta.env.BASE_URL;
 
+/** What the number says that has to be reached. */
+const WINS: Partial<Record<Pick, string>> = { dom: 'points to win', koth: 'seconds to win', ctf: 'flags to win', kc: 'tags to win', sd: 'rounds to win' };
+
+type Step = 'match' | 'mode' | 'map' | 'foes';
+
 /**
- * Operations: first what is played, then where. The map that is chosen lies on the table and is on the
- * screens of the hall.
+ * Operations: the match as it stands (what, where, against whom) and the button that starts it. Each of the
+ * three opens its own choice over the whole width, the same on every screen. The map that is chosen lies on
+ * the table and is on the screens of the hall.
  */
 export class PlayPage implements Page {
   readonly el = h('div', { class: 'mn-page p-play' });
-  private step: 'mode' | 'map' = 'mode';
+  private step: Step = 'match';
   private pick: Pick;
   private map: string;
 
@@ -80,10 +90,17 @@ export class PlayPage implements Page {
   }
 
   back(): boolean {
-    if (this.step === 'mode') return false;
-    this.step = 'mode';
-    this.render();
+    if (this.step === 'match') return false;
+    this.show('match');
     return true;
+  }
+
+  /** Opens a choice, or goes back to the match with the focus on what was chosen. */
+  private show(step: Step): void {
+    const from = this.step, keys = this.el.contains(document.activeElement);
+    this.step = step;
+    this.render();
+    if (keys) this.el.querySelector<HTMLElement>(step === 'match' ? `[data-open="${from}"]` : step === 'foes' ? '.seg .on, .seg button' : '.on')?.focus({ preventScroll: step === 'match' });
   }
 
   refresh(): void {
@@ -98,55 +115,83 @@ export class PlayPage implements Page {
   }
 
   private render(): void {
-    const had = this.el.contains(document.activeElement);
     this.el.dataset.step = this.step;
-    this.el.replaceChildren(...(this.step === 'mode' ? this.modes() : this.where()));
+    this.el.replaceChildren(...(this.step === 'mode' ? this.modes() : this.step === 'map' ? this.places() : this.step === 'foes' ? this.foes() : this.match()));
     this.m.hall.plan(this.map, this.mode);
     this.m.layout();
-    if (had) (this.step === 'mode' ? this.el.querySelector<HTMLElement>('.mn-row.on') : this.first())?.focus({ preventScroll: true });
   }
 
-  // ---------------------------------------------------------------- what
+  private get bots(): number {
+    const b = this.m.settings.bots;
+    return b >= 0 ? b : MODES[this.mode].defaultBots;
+  }
+  private weather(x: MapInfo): string {
+    return (x.weathers?.[selectScenario(x.id, this.mode).operation.variant] ?? '').replace(' · ', ', ');
+  }
+
+  // ---------------------------------------------------------------- the match as it stands
+  private match(): Node[] {
+    const st = this.m.settings, e = this.entry, m = MODES[this.mode], roam = this.pick === 'roam', training = this.pick === 'training', wide = this.m.fit === 'wide';
+    const sc = selectScenario(this.map, this.mode), op = sc.operation, side = op.factions[0] === sc.teamFactions[0] ? 0 : 1, info = MAP_LIST.find((x) => x.id === this.map)!;
+    const mine = FACTIONS[sc.teamFactions[0]]!, theirs = FACTIONS[sc.teamFactions[1]]!, several = this.maps.length > 1;
+    const card = (step: Step, what: string, pic: Node, name: string, sub: string, open = true): HTMLElement => h('button', {
+      class: 'mn-pick', type: 'button', 'data-open': step, disabled: !open, 'aria-label': open ? `${what}: ${name}. Change` : `${what}: ${name}`, onclick: () => (click(), this.show(step)),
+    }, h('span', { class: 'pc' }, pic), h('span', { class: 'tx' }, h('i', {}, what), h('b', {}, name), h('span', {}, sub)), open ? h('span', { class: 'go' }, 'Change') : null);
+    const cards = h('div', { class: 'mn-picks' },
+      card('mode', 'Mode', icon(e.icon), e.name, e.line),
+      card('map', 'Map', h('img', { src: `${BASE}assets/maps/${this.map}.view.webp`, alt: '', draggable: 'false', width: '960', height: '540' }), titleCase(info.name), this.weather(info), several),
+      roam ? null : card('foes', 'Opponents', icon('k-skull'), DIFFICULTIES[st.difficulty as DifficultyId]?.name ?? '', `${this.bots} ${this.bots === 1 ? 'bot' : 'bots'}${this.m.profile.settings.mixedBots ? ', mixed skill' : ''}`));
+    const facts = roam ? [['Alone', 'no opponents'], ['Any time', 'leave when you like']]
+      : [training ? ['No end', 'leave when you like'] : [String(m.scoreLimit), WINS[this.pick] ?? (m.rounds ? 'rounds to win' : 'kills to win')], ...(training ? [] : m.rounds ? [['One life', 'until the next round'], ['Sides', `change after ${m.rounds.half}`]] : [[`${m.timeLimit / 60} min`, 'at most']]), m.teams ? ['Teams', 'side against side'] : ['Alone', 'against everyone']];
+    const daily = this.m.profile.challenges.filter((c) => c.kind === 'daily');
+    const news = [
+      h('p', {}, e.desc), h('dl', { class: 'mn-facts' }, ...facts.map(([v, k]) => h('div', {}, h('dt', {}, k!), h('dd', {}, v!)))),
+      h('h3', {}, titleCase(info.name)), h('p', {}, info.blurb ?? ''),
+      ...(roam ? [] : [
+        h('div', { class: 'mn-op' }, titleCase(op.codename)), h('p', {}, op.briefing), h('p', {}, h('b', {}, 'Your side: '), op.sideBrief[side]!),
+        h('div', { class: 'mn-vs' }, emblem(mine), h('span', {}, mine.short), h('i', {}, 'against'), h('span', {}, theirs.short), emblem(theirs)),
+      ]),
+      h('h3', {}, 'Today', h('span', {}, 'Every mode counts')), ...daily.map(challengeRow),
+    ];
+    const go = h('div', { class: 'mn-go' }, this.deploy(''), roam ? null : h('button', { class: 'btn', type: 'button', onclick: () => this.online() }, 'Play on a server'));
+    return [
+      h('section', { class: 'mn-p a-main', 'aria-label': 'Your match' }, wide ? h('h2', {}, 'Your match') : null, wide ? cards : list('', cards, ...news), go),
+      h('div', { class: 'mn-free', 'data-free': '' }),
+      ...(wide ? [h('section', { class: 'mn-p a-more', 'aria-label': 'About this match' }, h('h2', {}, e.name), list('', ...news))] : []),
+    ];
+  }
+
+  // ---------------------------------------------------------------- the three choices
   private modes(): Node[] {
-    const rows = GROUPS.map((g) => h('div', { class: `mn-grp${g.modes.length > 1 ? ' many' : ''}` },
-      h('h3', {}, g.name, g.note ? h('span', {}, g.note) : null),
+    return [h('section', { class: 'mn-p a-main', 'aria-label': 'Choose a mode' }, h('h2', {}, 'Choose a mode'), list('', h('div', { class: 'mn-grps' }, ...GROUPS.map((g) => h('div', { class: 'mn-grp' },
+      h('h3', {}, g.name, h('span', {}, g.note)),
       ...g.modes.map((e) => h('button', {
         class: `mn-row${e.id === this.pick ? ' on' : ''}`, type: 'button', 'data-mode': e.id, 'aria-pressed': String(e.id === this.pick),
         onclick: () => {
           click();
           this.choose(e.id);
-          this.step = 'map';
-          this.render();
+          this.show('match');
         },
-      }, icon(e.icon), h('span', { class: 'tx' }, h('b', {}, e.name), h('span', {}, e.line)), h('span', { class: 'tg' }, e.tag))),
-    ));
-    const where = titleCase(this.maps.find((x) => x.id === this.map)?.name ?? '');
-    const daily = this.m.profile.challenges.filter((c) => c.kind === 'daily'), sc = selectScenario(this.map, this.mode), op = sc.operation, mine = FACTIONS[sc.teamFactions[0]]!, theirs = FACTIONS[sc.teamFactions[1]]!;
-    const news = [
-      h('h3', {}, 'This week', h('span', {}, where)),
-      h('div', { class: 'mn-op' }, titleCase(op.codename)), h('p', {}, op.briefing),
-      h('div', { class: 'mn-vs' }, emblem(mine), h('span', {}, mine.short), h('i', {}, 'against'), h('span', {}, theirs.short), emblem(theirs)),
-      h('h3', {}, 'Today', h('span', {}, 'Every mode counts')), ...daily.map(challengeRow),
-    ], wide = this.m.fit === 'wide';
-    return [
-      h('section', { class: 'mn-p a-main', 'aria-label': 'Modes' }, wide ? h('h2', {}, 'Play') : null, list('', h('div', { class: 'mn-grps' }, ...rows), ...(wide ? [] : news)),
-        h('div', { class: 'mn-go' }, this.deploy(`${this.entry.name}${this.pick === 'roam' ? '' : `, ${where}`}`))),
-      h('div', { class: 'mn-free', 'data-free': '' }),
-      ...(wide ? [h('section', { class: 'mn-p a-more', 'aria-label': 'This week and today' }, list('', ...news))] : []),
-    ];
+      }, icon(e.icon), h('span', { class: 'tx' }, h('b', {}, e.name), h('span', {}, e.line)), h('span', { class: 'tg' }, e.tag.replace(' XP', ''), e.tag.endsWith(' XP') ? h('i', {}, ' XP') : null))),
+    )))))];
   }
 
-  // ---------------------------------------------------------------- where, and against whom
-  private where(): Node[] {
-    const st = this.m.settings, e = this.entry, m = MODES[this.mode], roam = this.pick === 'roam', training = this.pick === 'training';
-    const sc = selectScenario(this.map, this.mode), op = sc.operation, side = op.factions[0] === sc.teamFactions[0] ? 0 : 1, info = MAP_LIST.find((x) => x.id === this.map)!;
-    const mine = FACTIONS[sc.teamFactions[0]]!, theirs = FACTIONS[sc.teamFactions[1]]!;
-    const facts = roam ? [['Alone', 'no opponents'], ['Any time', 'leave when you like']]
-      : [training ? ['No end', 'leave when you like'] : [String(m.scoreLimit), this.pick === 'dom' ? 'points to win' : this.pick === 'koth' ? 'seconds to win' : this.pick === 'ctf' ? 'flags to win' : this.pick === 'kc' ? 'tags to win' : m.rounds ? 'rounds to win' : 'kills to win'], ...(training ? [] : m.rounds ? [['One life', 'until the next round'], ['Sides', `change after ${m.rounds.half}`]] : [[`${m.timeLimit / 60} min`, 'at most']]), m.teams ? ['Teams', 'side against side'] : ['Alone', 'against everyone']];
-    const about = h('p', { class: 'dim' }, DIFFICULTIES[st.difficulty as DifficultyId]?.desc ?? '');
+  private places(): Node[] {
+    return [h('section', { class: 'mn-p a-main', 'aria-label': 'Choose a map' }, h('h2', {}, 'Choose a map', h('span', {}, this.entry.name)), list('', h('div', { class: 'mn-maps', role: 'group', 'aria-label': 'Map' }, ...this.maps.map((x) => h('button', {
+      class: `mn-map${x.id === this.map ? ' on' : ''}`, type: 'button', 'data-map': x.id, 'aria-pressed': String(x.id === this.map),
+      onclick: () => {
+        click();
+        this.setMap(x.id);
+        this.show('match');
+      },
+    }, h('img', { src: `${BASE}assets/maps/${x.id}.view.webp`, alt: '', draggable: 'false', width: '960', height: '540' }),
+    h('span', {}, h('b', {}, titleCase(x.name)), h('span', {}, this.weather(x))))))))];
+  }
+
+  private foes(): Node[] {
+    const st = this.m.settings, m = MODES[this.mode], about = h('p', { class: 'dim' }, DIFFICULTIES[st.difficulty as DifficultyId]?.desc ?? '');
     const max = m.maxPlayers - 1, counts: [string, string][] = [['-1', `Auto (${m.defaultBots})`], ...[1, 3, 5, 7, 9, 11].filter((n) => n <= max).map((n) => [String(n), String(n)] as [string, string])];
-    const foes = roam ? [] : [
-      h('h3', {}, 'Opponents'),
+    return [h('section', { class: 'mn-p a-main', 'aria-label': 'Opponents' }, h('h2', {}, 'Opponents'), list('',
       h('div', { class: 'mn-set' }, h('span', {}, 'Skill'), seg(DIFFICULTY_IDS.map((d) => [d, DIFFICULTIES[d].name]), st.difficulty, (v) => {
         this.m.set('difficulty', v);
         about.textContent = DIFFICULTIES[v as DifficultyId].desc;
@@ -155,32 +200,8 @@ export class PlayPage implements Page {
       h('div', { class: 'mn-set' }, h('span', {}, 'Mixed skill'), toggle(!!this.m.profile.settings.mixedBots, (v) => {
         this.m.profile.settings.mixedBots = v;
         this.m.save();
-      }), h('span', { class: 'dim' }, 'One step above and below')),
-    ];
-    const maps = h('div', { class: 'mn-maps', role: 'group', 'aria-label': 'Map' }, ...this.maps.map((x) => h('button', {
-      class: `mn-map${x.id === this.map ? ' on' : ''}`, type: 'button', 'data-map': x.id, 'aria-pressed': String(x.id === this.map),
-      onclick: () => {
-        if (x.id === this.map) return;
-        click();
-        this.setMap(x.id);
-        this.render();
-        this.el.querySelector<HTMLElement>('.mn-map.on')?.focus({ preventScroll: true });
-      },
-    }, h('img', { src: `${BASE}assets/maps/${x.id}.view.webp`, alt: '', draggable: 'false', width: '960', height: '540' }),
-    h('span', {}, h('b', {}, titleCase(x.name)), h('span', {}, (x.weathers?.[selectScenario(x.id, this.mode).operation.variant] ?? '').replace(' · ', ', '))))));
-    const rules = [h('p', {}, e.desc), h('dl', { class: 'mn-facts' }, ...facts.map(([v, k]) => h('div', {}, h('dt', {}, k!), h('dd', {}, v!))))];
-    const place = [h('p', {}, info.blurb ?? ''), ...(roam ? [] : [
-      h('div', { class: 'mn-op' }, titleCase(op.codename)), h('p', {}, op.briefing), h('p', {}, h('b', {}, 'Your side: '), op.sideBrief[side]!),
-      h('div', { class: 'mn-vs' }, emblem(mine), h('span', {}, mine.short), h('i', {}, 'against'), h('span', {}, theirs.short), emblem(theirs)),
-    ])];
-    const go = h('div', { class: 'mn-go' }, this.deploy(''), roam ? null : h('button', { class: 'btn', type: 'button', onclick: () => this.online() }, 'Play on a server'));
-    const free = h('div', { class: 'mn-free', 'data-free': '' });
-    // on a phone everything about the match is one list, the choice of the map first
-    if (this.m.fit !== 'wide') return [h('section', { class: 'mn-p a-main', 'aria-label': e.name }, h('h2', {}, e.name), list('', maps, ...rules, ...foes, h('h3', {}, titleCase(info.name)), ...place), go), free];
-    return [
-      h('section', { class: 'mn-p a-main', 'aria-label': e.name }, h('h2', {}, e.name), list('', ...rules, ...foes)), free, maps,
-      h('section', { class: 'mn-p a-more', 'aria-label': titleCase(info.name) }, h('h2', {}, titleCase(info.name)), list('', ...place), go),
-    ];
+      }), h('span', { class: 'dim' }, 'One step above and below'))),
+    h('div', { class: 'mn-go' }, h('button', { class: 'btn primary', type: 'button', onclick: () => (click(), this.show('match')) }, navGlyph('select'), h('span', {}, 'Done')))), h('div', { class: 'mn-free', 'data-free': '' })];
   }
 
   private deploy(what: string): HTMLElement {

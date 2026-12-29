@@ -41,6 +41,10 @@ export interface SurfaceSpec {
   panel?: { w: number; h: number; seam: number; shift?: number; raised?: boolean; dark?: number; vary?: number };
   /** Second colour up to this height above the floor (ship corridors). */
   dado?: { h: number; paint: string };
+  /** The heating loop of a room in a polar station: rime grows on its walls and ice on its floors while that is cold (worldLight.rime). */
+  loop?: 0 | 1 | 2;
+  /** Colour of a painted band at the height of the hand, which tells the loop. */
+  band?: string;
 }
 
 const STEEL = '#8a8781', RUST = '#5b3a28';
@@ -108,6 +112,7 @@ export const SURFACES: Record<string, SurfaceSpec> = {
   casino_carpet: { tex: 'casino_carpet', metres: 2.4, tone: [0.6, 0.72, 0.78], macro: 0.2 },
   damask: { tex: 'damask', metres: 1.2, tone: [0.5, 0.7, 0.75], macro: 0.15 },
   wood_panel: { tex: 'wood_panel', metres: 2.4, macro: 0.15, bevel: 0.012 },
+  pine_board: { tex: 'floor_wood', metres: 2.1, tone: [1.5, 1.3, 1.02], macro: 0.2, grime: 0.12, bevel: 0.008 },
   veneer: { tex: 'veneer', metres: 1.6, macro: 0.2, bevel: 0.015 },
   velvet: { tex: 'velvet', metres: 1.6, macro: 0.2, bevel: 0.05 },
   coffer: { tex: 'coffer', metres: 2.4, macro: 0.1 },
@@ -122,6 +127,21 @@ export const SURFACES: Record<string, SurfaceSpec> = {
   terrazzo: { tex: 'terrazzo', metres: 1.1, macro: 0.15, wet: 0.9, bevel: 0.012 },
   rock: { tex: 'rock', metres: 3.4, macro: 0.5, wet: 0.8 },
   thatch: { tex: 'thatch', metres: 1.1, macro: 0.5, wet: 0.5 },
+  // a station on the ice (Cold Storage): sandwich panels, profiled sheet, rubber floors, snow and ice
+  panel: { tex: 'paint_smooth', metres: 3, paint: '#d6dbdb', chips: 0.05, even: 0.85, bump: 0.25, wear: 0.15, bare: '#9aa0a2', grime: 0.14, macro: 0.12, bevel: 0.012, panel: { w: 1.2, h: 6, seam: 0.01, dark: 0.45, vary: 0.05 } },
+  panel_a: { tex: 'paint_smooth', metres: 3, paint: '#d6dbdb', chips: 0.05, even: 0.85, bump: 0.25, wear: 0.15, bare: '#9aa0a2', grime: 0.14, macro: 0.12, bevel: 0.012, panel: { w: 1.2, h: 6, seam: 0.01, dark: 0.45, vary: 0.05 }, loop: 0, band: '#c99a1c' },
+  panel_b: { tex: 'paint_smooth', metres: 3, paint: '#d6dbdb', chips: 0.05, even: 0.85, bump: 0.25, wear: 0.15, bare: '#9aa0a2', grime: 0.14, macro: 0.12, bevel: 0.012, panel: { w: 1.2, h: 6, seam: 0.01, dark: 0.45, vary: 0.05 }, loop: 1, band: '#2b62a3' },
+  panel_c: { tex: 'paint_smooth', metres: 3, paint: '#d6dbdb', chips: 0.05, even: 0.85, bump: 0.25, wear: 0.15, bare: '#9aa0a2', grime: 0.14, macro: 0.12, bevel: 0.012, panel: { w: 1.2, h: 6, seam: 0.01, dark: 0.45, vary: 0.05 }, loop: 2, band: '#c8571a' },
+  vinyl_a: { tex: 'floor_lino', metres: 2, tone: [1.05, 1.16, 1.2], macro: 0.25, rough: 0.8, panel: { w: 2, h: 8, seam: 0.005, dark: 0.35, vary: 0.05 }, loop: 0 },
+  vinyl_b: { tex: 'floor_lino', metres: 2, tone: [1.05, 1.16, 1.2], macro: 0.25, rough: 0.8, panel: { w: 2, h: 8, seam: 0.005, dark: 0.35, vary: 0.05 }, loop: 1 },
+  slab_c: { tex: 'concrete', metres: 2.6, grime: 0.35, macro: 0.6, wear: 0.35, bare: '#b3aca0', wet: 1, bevel: 0.03, panel: { w: 5, h: 5, seam: 0.014, dark: 0.55, vary: 0.1 }, loop: 2 },
+  panel_frost: { tex: 'rime', metres: 2.2, macro: 0.2, bevel: 0.03, panel: { w: 1.2, h: 6, seam: 0.012, dark: 0.2, vary: 0.06 } },
+  cladding: { tex: 'paint_ribbed', metres: 2.6, paint: '#a63a26', chips: 0.18, even: 0.4, wear: 0.25, bare: '#8f9698', grime: 0.12, macro: 0.25, wet: 0.4, bevel: 0.02, panel: { w: 3, h: 6, seam: 0.014, dark: 0.4, vary: 0.08 } },
+  roofing: { tex: 'paint_plate', metres: 3, paint: '#5c666c', chips: 0.3, wear: 0.3, bare: STEEL, macro: 0.5, wet: 0.5, panel: { w: 1, h: 6, seam: 0.02, raised: true, dark: 0.3 } },
+  vinyl: { tex: 'floor_lino', metres: 2, tone: [1.05, 1.16, 1.2], macro: 0.25, rough: 0.8, panel: { w: 2, h: 8, seam: 0.005, dark: 0.35, vary: 0.05 } },
+  floor_steel: { tex: 'hatch', metres: 1, tone: [2.6, 2.7, 2.75], macro: 0.4, wet: 0.6, panel: { w: 2.5, h: 1.25, seam: 0.008, shift: 0.5, dark: 0.5, vary: 0.12 } },
+  crust: { tex: 'snow_packed', metres: 2.6, macro: 0.25, bevel: 0.05 },
+  ice: { tex: 'ice', metres: 3.4, macro: 0.3, bevel: 0.05 },
   // what comes to light when something breaks (engine/wreck)
   core_concrete: { tex: 'core_concrete', metres: 1.1 },
   core_plaster: { tex: 'plaster', metres: 1.2, tone: [2.3, 2.3, 2.25] },

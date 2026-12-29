@@ -32,8 +32,15 @@ const SOIL: Record<number, Soil> = {
   [TMAT.mud]: { a: hex('#6a5a45'), b: hex('#4d4133'), s: [0, 0, 0.3, 0.7] },
   [TMAT.dirt]: { a: hex('#a08a66'), b: hex('#857050'), s: [0, 0, 0.5, 0.5] },
   [TMAT.basalt]: { a: hex('#b8a58c'), b: hex('#7f6a62'), s: [0, 1, 0, 0] },
+  // here the layers are powder, rock, trodden snow and ice
+  [TMAT.snow]: { a: hex('#f3f6f9'), b: hex('#e4eaf0'), s: [1, 0, 0, 0] },
+  [TMAT.crust]: { a: hex('#e3e7ea'), b: hex('#cfd6db'), s: [0, 0, 1, 0] },
+  [TMAT.ice]: { a: hex('#b4ccd5'), b: hex('#93b3c1'), s: [0, 0, 0, 1] },
   [TMAT.pad]: { a: hex('#b6b0a2'), b: hex('#a39d90'), s: [0, 0, 0.6, 0] },
 };
+
+/** Snow lies on it: other photographs (materials.ts), no sea, and what is steep is a drift and no rock. */
+export const snowy = (t: Heightfield): boolean => t.m.includes(TMAT.snow);
 
 const hash = (x: number, z: number): number => {
   const v = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
@@ -60,10 +67,12 @@ export class ShoreView {
   private readonly t: Heightfield;
   private tide: TideDef | null = null;
   private readonly mat: PBRMaterial;
+  private readonly snow: boolean;
   private readonly owned: { dispose(): void }[] = [];
 
   constructor(private readonly scene: Scene, map: MapDef, mats: MaterialLibrary, private readonly q: QualityProfile, parent: TransformNode) {
     const T = (this.t = map.ground!);
+    this.snow = snowy(T);
     this.root = new TransformNode('shore', scene);
     this.root.parent = parent;
     this.level = this.wet = T.seaY;
@@ -76,7 +85,7 @@ export class ShoreView {
     this.heights.name = 'shoreHeights';
     this.owned.push(this.heights);
     this.rect = new Vector4(T.x0 - T.cell / 2, T.z0 - T.cell / 2, T.nx * T.cell, T.nz * T.cell);
-    worldLight.sea = [this.level, this.wet];
+    worldLight.sea = this.snow ? null : [this.level, this.wet];
 
     const m = (this.mat = new PBRMaterial('shoreMat', scene));
     m.albedoColor = Color3.White();
@@ -87,17 +96,22 @@ export class ShoreView {
     const tex = mats.terrain;
     if (tex?.detail && q.detailMaps) {
       const d = tex.detail.clone();
-      d.uScale = d.vScale = 1 / 0.9;
+      d.uScale = d.vScale = 1 / (this.snow ? 2.7 : 0.9);
       m.detailMap.texture = d;
       m.detailMap.isEnabled = true;
-      m.detailMap.diffuseBlendLevel = 0.25;
+      m.detailMap.diffuseBlendLevel = this.snow ? 0.12 : 0.25;
       m.detailMap.roughnessBlendLevel = 0.2;
-      m.detailMap.bumpLevel = 0.8;
+      m.detailMap.bumpLevel = this.snow ? 1.1 : 0.8;
       this.owned.push(d);
     }
     const splat = new TerrainSplatPlugin(m);
     if (tex && tex.layers.length === 4) splat.layers = tex.layers;
     splat.metres = [2.6, 4.2, 2.4, 2.8];
+    if (this.snow) {
+      splat.metres = [3.1, 4.2, 2.6, 3.4];
+      splat.means = [[0.859, 0.89, 0.917], splat.means[1]!, [0.705, 0.72, 0.736], [0.392, 0.542, 0.615]];
+      splat.gloss = 0.16;
+    }
     this.owned.push(m);
     this.build(map);
   }
@@ -169,7 +183,7 @@ export class ShoreView {
         for (let q = 0; q < 4; q++) s[q]! += w * p.s[q]!;
       }
     // too steep for soil: rock
-    const rock = Math.max(0, Math.min(1, (slope - 0.9) / 0.7)), R = SOIL[TMAT.basalt]!;
+    const rock = Math.max(0, Math.min(1, (slope - (this.snow ? 1.5 : 0.9)) / 0.7)), R = SOIL[TMAT.basalt]!;
     // ripples that the sea left in the sand of the lagoon
     const h = T.sample(i, j), v = 0.95 + 0.1 * noise(x * 1.3, z * 1.3), weed = Math.max(0, noise(x * 0.09 + 40, z * 0.09) - 0.62) * 2.2 * (h < -0.7 && h > -3 ? 1 : 0);
     for (let q = 0; q < 3; q++) col[k * 4 + q] = Math.min(1, (((c[q]! / sum) * (1 - rock) + R.b[q]! * rock) * (1 - weed) + [0.07, 0.09, 0.035][q]! * weed) * v);
@@ -181,6 +195,7 @@ export class ShoreView {
   update(dt: number, m: Machines | null): void {
     const t = m?.tide();
     if (t) (this.level = t.level), this.tell(t);
+    if (this.snow) return;
     this.wet = Math.max(this.level, this.wet - DRIES * dt);
     worldLight.sea = [this.level, this.wet];
   }

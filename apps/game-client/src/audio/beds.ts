@@ -38,7 +38,7 @@ export interface Weather {
 
 const clamp = (v: number): number => Math.max(0, Math.min(1, v));
 
-export type Surroundings = 'sea' | 'land' | 'island' | 'hall' | 'shore' | 'town';
+export type Surroundings = 'sea' | 'land' | 'island' | 'hall' | 'shore' | 'town' | 'snow';
 
 /** The layers of a map in a weather. */
 export function layersOf(env: Surroundings, w: Weather): Layer[] {
