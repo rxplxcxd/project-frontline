@@ -31,6 +31,8 @@ export interface MatchReport {
   place: number;
   /** The own side first; empty without teams. */
   teams: { faction: string; score: number }[];
+  /** How a night on the watch went. */
+  night?: { round: number; earned: number };
   /** In the order of the ranking. */
   rows: ReportRow[];
   me: string;
@@ -58,7 +60,8 @@ export function makeReport(m: MatchSummary, progress: ProgressReport, p: Profile
     outcome: m.outcome,
     duration: m.duration,
     place: m.place,
-    teams: s.mode.teams ? [mine, 1 - mine].map((t) => ({ faction: s.scenario.teamFactions[t as 0 | 1], score: Math.floor(s.teamScore[t] ?? 0) })) : [],
+    night: s.horde ? { round: s.horde.round, earned: s.horde.of.get(m.me.id)?.earned ?? 0 } : undefined,
+    teams: s.mode.teams && !s.horde ? [mine, 1 - mine].map((t) => ({ faction: s.scenario.teamFactions[t as 0 | 1], score: Math.floor(s.teamScore[t] ?? 0) })) : [],
     rows: s.ranking().map((x) => {
       const st = x.id === m.me.id ? m.stats : x.stats;
       return { id: x.id, name: x.name, team: x.team, isBot: x.isBot, faction: x.faction, look: x.look, primary: x.weapons[0]?.id ?? 'kv7', stats: { kills: st.kills, deaths: st.deaths, assists: st.assists, score: st.score, damage: Math.round(st.damage), objectives: st.captures + st.confirms } };

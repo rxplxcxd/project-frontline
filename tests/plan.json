@@ -42,6 +42,8 @@
     "desert": { "run": "node tests/browser/desert.mjs && node tests/browser/desert.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
     "facade": { "run": "node tests/browser/facade.mjs && node tests/browser/facade.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
     "royale": { "run": "node tests/browser/royale.mjs && node tests/browser/royale.mjs --touch && node tests/browser/royale.mjs --pad", "on": ["rules", "play", "view", "server"], "base": false },
+    "night": { "run": "node tests/browser/night.mjs && node tests/browser/night.mjs --touch && node tests/browser/night.mjs --pad", "on": ["rules", "play", "view", "server"], "base": false },
+    "hands": { "run": "node tests/browser/hands.mjs && node tests/browser/hands.mjs --touch && node tests/browser/hands.mjs --pad", "on": ["rules", "play", "view", "server"], "base": false },
     "siege": { "run": "npx tsx tests/multiplayer/siege.ts && node tests/browser/siege.mjs --map=blackwater && node tests/browser/siege.mjs --map=dead_freight --touch && node tests/browser/siege.mjs --map=deepwater && node tests/browser/siege.mjs --map=high_stakes && node tests/browser/siege.mjs --map=sunfall && node tests/browser/siege.mjs --map=cold_storage && node tests/browser/siege.mjs --map=last_train --touch && node tests/browser/siege.mjs --map=final_cut && node tests/browser/siege.mjs --map=paper_wings && node tests/browser/siege.mjs --map=skyhook", "on": ["rules", "play", "server"], "base": false }
   }
 }

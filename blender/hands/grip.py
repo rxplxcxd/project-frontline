@@ -424,6 +424,7 @@ GRENADE = {"skip": ("pin",), "view": (-10, -40, 0)}
 KNOB_ = {"index": [2, 40, 30, 14], "middle": [0, 42, 32, 16], "ring": [-2, 52, 46, 26], "pinky": [-6, 58, 54, 30], "thumb": [-20, 22, 0, 10, 12], "ring_00": 3, "pinky_00": 8}
 THIN_ = {**KNOB_, "index": [2, 48, 36, 16], "middle": [0, 50, 40, 18], "ring": [-2, 60, 54, 28]}
 LOOP_ = {"index": [0, 40, 84, 44], "middle": [0, 58, 74, 40], "ring": [-2, 62, 74, 40], "pinky": [-6, 62, 70, 36], "thumb": [-12, 14, 0, 22, 26], "ring_00": 3, "pinky_00": 7}
+POINT = {"index": [0, 6, 14, 8], "middle": [0, 58, 66, 36], "ring": [-2, 62, 68, 38], "pinky": [-5, 64, 66, 36], "thumb": [-10, 24, 0, 20, 26], "ring_00": 3, "pinky_00": 8}
 CUP = {"index": [3, 24, 26, 12], "middle": [0, 28, 28, 14], "ring": [-2, 32, 30, 14], "pinky": [-7, 36, 30, 14], "thumb": [-16, 14, 0, 14, 12], "ring_00": 5, "pinky_00": 12}
 EASY = {"index": [3, 14, 20, 10], "middle": [0, 20, 26, 14], "ring": [-2, 26, 30, 16], "pinky": [-7, 30, 32, 16], "thumb": [-2, 4, 0, 8, 10], "ring_00": 2, "pinky_00": 6}
 HAND = {**RELAXED, "index": [1, 58, 72, 38], "middle": [0, 62, 76, 40], "ring": [-2, 64, 76, 40], "pinky": [-5, 66, 72, 38], "thumb": [-14, 26, 0, 24, 30]}
@@ -478,6 +479,9 @@ ITEMS = {
                  "touch": {"index3": 1.4, "middle3": 1.4, "ring3": 1.3, "pinky3": 1.0, "index2": 0.4, "middle2": 0.4, "row": 0.6, "thumb3": 0.5}},
         "rung": {"rods": [(0.0165, -0.20, 0.20)], "along": 0, "hand": ((-0.04, 0.72, 0.69), (0, 0.69, -0.72)), "at": (0, 0.0117, -0.0117), "by": ["row"], "pose": FIST, "fore": (0.12, 0.52, 0.84), "stay": (20, 18),
                  "touch": {"row": 1.2, "middle": 0.7, "web": 0.4, "thumb3": 1.0, "thumb2": 0.5, **fingers("index", "middle", "ring", "pinky")}},
+        # the tip of the first finger on a button: its face is z = 0, one presses to +z; the others stay in the fist
+        "press": {"slab": ((-0.012, -0.012, 0.0), (0.012, 0.012, 0.03)), "hand": ((0, 0.10, 0.99), (0, 0.99, -0.10)), "at": (0, 0, 0), "by": ["index3"], "pose": POINT, "fore": (0.06, 0.16, 0.98), "stay": (12, 10),
+                  "touch": {"index3": 1.4}, "points": [("index3", (0, 0, 0), 1.8)]},
         "cup": {"open": CUP, "by": ["middle"], "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "fore": (0, 0, 1)},
         "easy": {"open": EASY, "by": ["middle"], "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "fore": (0, 0, 1)},
         "fist": {"open": HAND, "by": ["middle"], "hand": ((0, 0, 1), (0, 1, 0)), "at": (0, 0, 0), "fore": (0, 0, 1)},

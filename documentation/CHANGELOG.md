@@ -2,6 +2,24 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.36.0 — Night Watch (2026-12-29)
+
+- **Night Watch on Dead Freight: the dead come in rounds.** Play → Mode → *Night Watch*, alone or with one to three companions. One starts with a pistol and a lamp in the engine shed, five boards at every window. They get up out of the ground, tear the boards off, climb in.
+- **Six infected**: walkers, runners, crawlers, one in plates, one with a bell that calls the others, one that bursts. Made from models others have given away, with recorded movements; only the crawling is our own.
+- **Marks** for hits, boards and rounds: guns off the wall, a chest with some weapon, a bench that makes a weapon better, supplies, doors, six machines that change what one can do once the power is back.
+- **Down is not out**: one lies, shoots, crawls, and somebody helps one up; alone once by oneself.
+- **The trains run on**, over whoever stands on the track.
+- **Reward by rounds**, never by bodies. The result says which round it was.
+- *First version, offline only*: no bosses, no evacuation, no quests, one map. The whole list: [bible](ZOMBIES_MODE_BIBLE.md), section O.
+- 13 found models (CC BY) and 11 packs of recordings (CC0), named in the credits and in [ASSET_LICENSES](../content/ASSET_LICENSES.md).
+
+## 0.35.0 — Hands on the machines (2026-12-29)
+
+- **Dead Freight, the reference for living worlds.** Whoever works a machine steps up to it, both hands go to it, hold it and move with it: a frame of levers in the signal box, desks at the crane. Letting go half way lets it fall back. Others see it too.
+- **The next train can be called** from the signal box, and comes 22 seconds later on the track that is set.
+- **A little experience for what one sets going**: 10, 10, 5 for the same machine, then nothing; at most 120 in a match. Kept by the match, not by the picture.
+- **The desks of the crane** stood at the wrong leg.
+
 ## 0.34.0 — Battle Royale (2026-12-29)
 
 - **Battle Royale on Meridian Island, against 49 bots.** Play → Mode → *The island*. One plane on another line each time, one jumps when one likes, steers the fall, opens the canopy, lands on any ground, on roofs too. The last one alive wins; a round takes ten to twelve minutes. ([bible](BATTLE_ROYALE_BIBLE.md))

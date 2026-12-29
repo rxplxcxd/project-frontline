@@ -70,7 +70,7 @@ export class TopBar {
     const k = (v: number) => `scaleX(${s.limit > 0 ? Math.min(1, v / s.limit).toFixed(3) : 0})`;
     this.fl.style.transform = k(s.f);
     this.el2.style.transform = k(s.e);
-    setText(this.clock, s.timeLeft > 0 ? fmtTime(s.timeLeft) : 'NO LIMIT');
+    setText(this.clock, s.timeLeft > 0 ? fmtTime(s.timeLeft) : s.counts ? '' : 'NO LIMIT');
     this.clock.classList.toggle('none', s.timeLeft <= 0);
     this.clock.classList.toggle('late', s.late ?? (s.timeLeft > 0 && s.timeLeft <= 30));
     setText(this.lim, s.line ? s.line : s.limit > 0 ? `${s.mode} ${s.limit}` : s.mode);

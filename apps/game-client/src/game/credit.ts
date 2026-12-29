@@ -19,6 +19,7 @@ export function credit(profile: Profile, m: MatchSummary): ProgressReport | null
     stats: m.stats,
     duration: m.duration,
     place: m.place,
+    round: m.session.horde?.stood,
   });
   if (report) saveProfile(profile);
   return report;

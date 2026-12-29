@@ -42,6 +42,8 @@ order: level crossing, loading dock, engine shed, south yard. Capture the Flag: 
 ## 5. Secrets
 Wagon 0417 with the seal of Container 7-Bravo · the signalman's radio, on which one can hear the crane driver and learn the next place 10 s early · a dog's kennel with a bowl that is full in one match and empty in the next · the timetable in the signal box is correct to the second, and lists a train at 00:00 that never comes (zombie quest).
 
+**Built (0.35.0):** frame of levers in the signal box (points, and a second lever that calls the next train, there 22 s later), desks at the crane's three controls; hands that take hold and move with the thing, block lamps, experience with a ceiling.
+
 ## 6. People, animals, vehicles
 Level 1: a crane driver in his cab, forklifts in the distance, trucks at the gate, port cranes far off, crows on the wires, a yard dog that barks from its run when somebody passes (level 2: tells where one is).
 
@@ -55,6 +57,8 @@ typewriter and telephone. The crane is a steam crane on rails with a hook and a 
 **Snowed in** (night, winter): drifts as cover, a snow plough as the first train, breath, muffled steps.
 
 ## 9. Zombies: "Night Shift"
+**Built (0.36.0)** as a first version: [bible](../ZOMBIES_MODE_BIBLE.md), section O. Below the plan.
+
 Excellent. Loop: hall 1 → tunnel → containers → signal box stairs → tracks → hall 1 (165 m). The train changes the ways for 26 s and mows down what stands on the rails, points included (half). Never a dead end: tunnel and footbridge stay open. More: [ZOMBIES_MODE_BIBLE](../ZOMBIES_MODE_BIBLE.md) I.2.
 
 ## 10. Assets

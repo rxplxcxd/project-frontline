@@ -40,6 +40,7 @@ import { Pages, zeros } from './world/pages';
 import { Pace } from '../core/pace';
 import { FACES, LIGHT_MAPS, SolidGrid, bareSpan, containerKind, faceBits, faceHidden, faceSize, freeEdges, lightLayout, type FaceSlot, type LightLayout } from './world/layout';
 import { MoverView } from './world/movers';
+import { ControlView } from './world/controls';
 import { ColdView } from './world/coldView';
 import { DesertView } from './world/desertView';
 import { FacadeView } from './world/facadeView';
@@ -182,6 +183,7 @@ export class MapRenderer {
     this.buildNosings();
     this.buildLights();
     if (this.map.machines?.length) this.movers = new MoverView(this.scene, this.map, (p, name) => this.buildPart(p, name), this.root);
+    if (this.map.machines?.some((d) => d.controls.some((c) => c.as))) this.controls = new ControlView(this.map, (p, name) => this.buildPart(p, name), this.root);
     this.map.machines?.forEach((d, i) => void (d.kind === 'storm' && (this.surge = new SurgeView(this.scene, this.q, d, i, this.ripple))));
     if (this.map.machines?.some((d) => d.kind === 'power' || d.kind === 'flare' || d.kind === 'bridge')) this.rig = new RigView(this.scene, this.q, this.map, (p, name) => this.buildPart(p, name), this.root);
     if (this.map.machines?.some((d) => d.kind === 'house')) this.house = new HouseView(this.map, (p) => this.placeProp(p, this.root), this.scene, this.root);
@@ -218,6 +220,8 @@ export class MapRenderer {
   ripple: Texture | null = null;
   /** Trains, lifts, the load of a crane. */
   movers: MoverView | null = null;
+  /** Levers, handles and buttons that move under a hand. */
+  controls: ControlView | null = null;
 
   /** What keeps the rain off which floor (wet weather on the arenas). */
   private buildRoof(): void {
@@ -1143,7 +1147,7 @@ export class MapRenderer {
       const md = c.metadata as { vis: string; far: boolean };
       return md.vis !== 'glass' && md.vis !== 'grate' && md.vis !== 'chainlink' && !md.far;
     });
-    return [...walls, ...(this.propCasters as unknown as Mesh[]), ...(this.containerCasters as unknown as Mesh[]), ...((this.movers?.casters ?? []) as Mesh[]), ...((this.rig?.casters ?? []) as Mesh[]), ...((this.house?.casters ?? []) as Mesh[])];
+    return [...walls, ...(this.propCasters as unknown as Mesh[]), ...(this.containerCasters as unknown as Mesh[]), ...((this.movers?.casters ?? []) as Mesh[]), ...((this.controls?.casters ?? []) as Mesh[]), ...((this.rig?.casters ?? []) as Mesh[]), ...((this.house?.casters ?? []) as Mesh[])];
   }
 
   /** Removes everything this map built (shared materials and prop templates stay). */
@@ -1156,6 +1160,7 @@ export class MapRenderer {
     this.movers?.dispose();
     this.shore?.dispose();
     this.movers = null;
+    this.controls = null;
     this.surge?.dispose();
     this.surge = null;
     this.rig?.dispose();

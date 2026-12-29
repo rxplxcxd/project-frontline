@@ -12,7 +12,7 @@
 5. Whoever builds a map or a mode reads its bible first: [MAP_BIBLE](MAP_BIBLE.md), [ZOMBIES](ZOMBIES_MODE_BIBLE.md), [EXTRACTION](EXTRACTION_MODE_BIBLE.md); order and packages: "Dependencies" in the roadmap.
 
 ## Next in line
-1. **P1, V3**: the kit for maps drives Dead Freight, Blackwater and Deepwater ([MAP_BUILDING](maps/MAP_BUILDING.md), "Machines"). High Stakes, Sunfall, Cold Storage, Last Train, Final Cut, Paper Wings and Skyhook too: all ten maps are playable. **V12 to V16, Battle Royale**, is in the game against bots ([bible](BATTLE_ROYALE_BIBLE.md)). Next: V37, the audit for living worlds.
+1. **P1, V17 and V18, Extraction ("Salvage")** is being built on the island, offline first. Done before it: all ten maps, Battle Royale (V12 to V16), living worlds on Dead Freight (V38), the first version of Night Watch (V20, V21).
 2. **P0, K17**: the iPhone, waits for the owner. The Night Watch documents are written ([bible](ZOMBIES_MODE_BIBLE.md), overview at its top).
 3. **P1**, order of the owner (2026-12-29): all maps (V11), Battle Royale (V12 to V16), audit for living worlds (V37, written: [LIVING_WORLDS_AUDIT](LIVING_WORLDS_AUDIT.md)), then its first slice (V38, Dead Freight; hands and moving controls are needed by Zombies too), torch (V32), Zombies (V20, V21), Extraction (V17, V18), then the rest, beginning with V34.
    **Book nothing without the owner's approval.**

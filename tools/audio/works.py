@@ -12,6 +12,7 @@ machines big ones.
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/desert apps/game-client/src/content/desertSounds.json desert
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/facade apps/game-client/src/content/facadeSounds.json facade
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/royale apps/game-client/src/content/royaleSounds.json royale
+  python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/night apps/game-client/src/content/nightSounds.json night
 
 The fourth builds a casino that locks down: shutters, the vault, the alarm, slot machines and the piano. The third builds a drilling platform: the horn, the flare, the generator, the bridge that is blown, steam and the raft. The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
 
@@ -438,6 +439,39 @@ if SET == "royale":
         # the wall of the ring: a storm behind glass, and a deep hum
         "loop_edge": (lambda: [L(STORM, 0.9, 0, 0.5, 14, 800, 60, skip=50)] + strewn([FAN], 11, 1.4, 0.7, (0.3, 0.303), 3.5, 420, 40) + strewn(HISS, 11, 0.6, 0.18, (0.4, 0.55), None, 3000, 700), 8, 1),
     }
+
+if SET == "night":
+    Z = lambda n: f"zp/zombie-{n}"
+    BELL = "c1/bell_01"
+    SLIME = [f"sl/slimy_monster_or_murderd_sound_{i}" for i in range(1, 9)]
+    CLIPS = {
+        # those that walk: slowed down, so that no throat sounds young any more
+        "inf_moan": [[L("um/undead-1", 1, 0, 0.86)], [L("um/undead-2", 1, 0, 0.8)], [L("um/undead-3", 1, 0, 0.9)], [L("um/undead-4", 1, 0, 0.78)], [L("zt/ZombieMoans - Track 5 - ZombieMoan1", 1, 0, 0.88)],
+                     [L("zt/ZombieMoans - Track 6 - ZombieMoan2", 1, 0, 0.84)], [L("zt/ZombieMoans - Track 7 - ZombieMoan3", 1, 0, 0.8)], [L("zn/zombienoise1", 1, 0, 0.85)], [L("zn/zombienoise2", 1, 0, 0.9)]]
+                    + [[L("zm/darsycho__zombie-moans_0", 1, 0, 0.9, 2.1, skip=s)] for s in (0.0, 4.2, 9.0)],
+        # those that run
+        "inf_growl": [[L(f"mg/monster.{n}", 1, 0, 0.9), L(Z(z), 0.6, 0.05, 0.85)] for n, z in ((9, 21), (6, 18), (7, 17), (11, 16), (16, 20))],
+        "inf_swing": [[L(Z(n), 1, 0, 0.95), L("fr/rustling", 0.5, 0.04, 1.6, 0.25, 6000, 250, skip=1 + i)] for i, n in enumerate((2, 7, 14, 10, 13, 8))],
+        "inf_die": [[L(Z(n), 1, 0, 0.72), L("mi/thud3", 0.55, 0.75, 0.6, 0.5, 900)] for n in (9, 15, 19, 1, 23)] + [[L(f"ze/0{n}_zombey", 1, 0, 0.75), L("mi/thud3", 0.55, 0.9, 0.55, 0.5, 900)] for n in (1, 3)],
+        "inf_hit": [[L(s, 1, 0, 0.8 + 0.1 * (i % 3), 0.3, 7000), L("mi/thud3", 0.5, 0, 1.3, 0.12, 1500)] for i, s in enumerate(SLIME[:5])],
+        "inf_rise": [[L("fr/rustling", 0.9, 0.1 * i, 0.5 + 0.1 * i, 0.7, 2600, 90, skip=2 + 3 * i) for i in range(3)] + [L(Z(k), 0.5, 0.7, 0.6)] for k in (4, 12)],
+        "inf_bell": [[L("dr/monster_roar", 1, 0, 1.15, 3.2, 5000, 90), L(BELL, 0.8, 0.1, 0.8, 0.9), L(BELL, 0.8, 0.62, 0.8, 0.9), L(BELL, 0.8, 1.1, 0.8, 1.5)]],
+        "inf_burst": [[L("hg/hungry-ghoul_0", 0.7, 0, 0.8, 0.5), *[L(s, 1, 0.35 + 0.04 * i, 0.6, 0.5, 6000) for i, s in enumerate(SLIME[4:])], L("mi/thud3", 1, 0.36, 0.4, 0.9, 700)]],
+        "board_off": [[L("cx/crack12.mp3", 1, 0, 0.9, 0.55, 9000, 120, skip=0.3 + 1.1 * i), L(f"rp/creak{1 + i % 3}", 0.35, 0, 1.3, 0.3), L("mi/thud3", 0.6, 0.05, 0.8, 0.3, 1200), L("mi/thud3", 0.4, 0.55, 0.9, 0.3, 1500)] for i in range(4)],
+        # two strokes of the hammer, and the board sits
+        "board_on": [[L("mi/thud3", 0.7, 0.02, 1.5 + 0.1 * i, 0.12, 4000, 200), L("mw/metal_hit_02", 0.45, 0.02, 1.9, 0.08, 8000, 700), L("mi/thud3", 0.9, 0.3, 1.7 + 0.1 * i, 0.14, 4000, 200), L("mw/metal_hit_02", 0.55, 0.3, 2.1, 0.08, 8000, 700)] for i in range(3)],
+        "door_clear": [[L("cx/crack11.mp3", 1, 0, 0.8, 1.4, 8000, 90, skip=0.5), L("mw/metal_slam_01", 1, 0.5, 0.6, 1.4, 4000), L("mi/thud3", 0.9, 0.55, 0.5, 0.8, 700)]],
+        "pay": [[L("co/coinsplash_0", 0.7, 0, 1.2 + 0.1 * i, 0.35, 10000, 500), L("mw/lock_open_01", 0.6, 0.12, 1.1, 0.3)] for i in range(2)],
+        "perk_out": [[L("co/coinsplash_0", 0.6, 0, 1.3, 0.3, 10000, 500), L("mw/metal_open_01", 0.8, 0.35, 1.1, 0.5), L("mi/thud3", 0.8, 0.95, 1.1, 0.2, 2500), L("mw/metal_hit_02", 0.4, 1.02, 1.5, 0.1, 8000)]],
+        "chest_open": [[L("mw/lock_open_01", 0.9, 0, 0.8, 0.4), L("mw/metal_open_01", 0.7, 0.18, 0.55, 1.3, 5000), L("mi/thud3", 0.5, 0.9, 0.9, 0.3, 1500)]],
+        "chest_shut": [[L("mw/metal_slam_01", 0.8, 0.25, 0.8, 0.8, 4500), L("mi/thud3", 1, 0.25, 0.7, 0.5, 1200), L("mw/lock_open_01", 0.5, 0.6, 1.2, 0.3)]],
+        "bench_work": [[L("mw/metal_hit_02", 0.7, 0.45 * i, 1.0 + 0.15 * (i % 3), 0.2, 9000, 250) for i in range(6)] + [L("mw/lock_open_01", 0.8, 2.75, 1.0, 0.35)]],
+        # the bell of the watch: twice for a round that begins, once and long for one that is over
+        "watch_on": [[L(BELL, 1, 0, 0.5, 2.2, 5000), L(BELL, 1, 0.8, 0.5, 2.6, 5000), L("dr/monster_roar", 0.6, 1.2, 0.7, 3.4, 1300, 50)]],
+        "watch_off": [[L(BELL, 1, 0, 0.72, 3.4, 6000)]],
+    }
+    LEVEL = {"inf_moan": -5, "inf_growl": -2, "inf_swing": -2, "inf_die": -2, "inf_hit": -5, "inf_rise": -4, "inf_bell": 2, "inf_burst": 2, "board_off": 0, "board_on": -2, "door_clear": 2, "pay": -7, "perk_out": -4, "chest_open": -3, "chest_shut": -2, "bench_work": -5, "watch_on": 1, "watch_off": -1}
+    LOOPS = {"loop_power": (lambda: [L("sb/steamboat_engine", 1, 0, 1.5, None, 2600, 60)] + strewn(["lo/noise_03"], 9, 0.7, 0.35, (0.8, 0.85), None, 1400, 60), 5, -2)}
 
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}
 ready |= {k: [loop(make(), secs, *db)] for k, (make, secs, *db) in LOOPS.items()}

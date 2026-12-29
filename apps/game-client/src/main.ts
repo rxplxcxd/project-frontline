@@ -482,6 +482,7 @@ async function local(r: PlayRequest): Promise<Session> {
     scenario: sc,
     look: Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0,
   });
+  stage.horde = s.match.horde;
   try {
     const me = s.players.get(s.localId)!;
     await deploy(mapId, sc.operation, me.move.pos, l, personOf(me.faction, me.look));
@@ -500,6 +501,7 @@ async function local(r: PlayRequest): Promise<Session> {
 /** A match on a server. */
 async function join(r: PlayRequest, url: string): Promise<Session> {
   const mapId = availableMapId(r.map), sc = selectScenario(mapId, r.mode);
+  stage.horde = null;
   briefing(mapId, sc.operation);
   const l = wait(mapId, ['connect'], ['join']);
   await l.step('connect');

@@ -281,6 +281,8 @@ export interface MatchResult {
   duration: number;
   /** 1 = first of all. */
   place?: number;
+  /** Rounds held (Night Watch). */
+  round?: number;
 }
 
 /** What was earned, in the order it is shown: first the points, then what they led to. */
@@ -337,23 +339,25 @@ export function applyMatch(p: Profile, r: MatchResult, now = new Date()): Progre
     p.booked = [r.id, ...p.booked].slice(0, BOOKED);
   }
   refreshChallenges(p, now);
-  const st = r.stats, won = r.outcome === 'win' || r.outcome === 'podium', training = r.outcome === 'training', cut = r.outcome === 'cut';
+  // bodies are no currency: a night brings its rounds, and nothing for the career, the weapon or a challenge that counts kills
+  const st = r.mode === 'nw' ? { ...r.stats, kills: 0, headshots: 0, assists: 0, damage: 0, slideKills: 0, weaponKills: {}, weaponXp: {} } : r.stats, won = r.outcome === 'win' || r.outcome === 'podium', training = r.outcome === 'training', cut = r.outcome === 'cut';
   const rewards: Reward[] = [];
   const levelBefore = p.level, xpBefore = p.xp, creditsBefore = p.credits;
 
   // ---- what the match itself brought
   const by = st.xpBy;
   if (by.combat) rewards.push({ kind: 'xp', item: 'combat', title: 'Combat', detail: [many(st.kills, 'kill'), ...(st.assists ? [many(st.assists, 'assist')] : [])].join(', '), xp: by.combat, weight: 0 });
-  if (by.finish) rewards.push({ kind: 'xp', item: 'finish', title: r.mode === 'br' ? 'Survival' : 'Match finished', detail: r.mode === 'br' ? `Place ${r.place ?? 0}` : 'For staying to the end', xp: by.finish, weight: 0 });
+  if (by.world) rewards.push({ kind: 'xp', item: 'world', title: 'World', detail: 'Machines worked', xp: by.world, weight: 0 });
+  if (by.finish) rewards.push({ kind: 'xp', item: 'finish', title: r.mode === 'br' ? 'Survival' : r.mode === 'nw' ? 'The watch' : 'Match finished', detail: r.mode === 'nw' ? many(r.round ?? 0, 'round') : r.mode === 'br' ? `Place ${r.place ?? 0}` : 'For staying to the end', xp: by.finish, weight: 0 });
   if (by.win) rewards.push({ kind: 'xp', item: 'win', title: r.outcome === 'podium' ? 'Podium bonus' : 'Victory bonus', detail: r.outcome === 'podium' && r.place ? `Place ${r.place}` : '', xp: by.win, weight: 0 });
   const medals = Object.values(st.medals).reduce((a, b) => a + b, 0);
   if (medals) rewards.push({ kind: 'medals', title: many(medals, 'medal'), detail: '', xp: by.medals, weight: 1 });
   // a sum from elsewhere that is not explained by its parts still counts
-  const rest = st.xp - (by.combat + by.finish + by.win + (medals ? by.medals : 0));
+  const rest = st.xp - (by.combat + (by.world ?? 0) + by.finish + by.win + (medals ? by.medals : 0));
   if (rest) rewards.push({ kind: 'xp', title: 'Other', detail: '', xp: rest, weight: 0 });
 
   // the fixed part is for staying: a match that was cut short brings it by the minute
-  const own = Math.round((training ? st.kills * 6 : 150 * (cut ? Math.min(1, r.duration / 300) : r.mode === 'br' && r.place ? Math.max(0, 1 - (r.place - 1) / 49) : 1) + st.kills * 12 + (won ? 250 : 0)) + st.xp * 0.04);
+  const own = Math.round((training ? st.kills * 6 : (r.mode === 'nw' ? 30 * Math.min(20, r.round ?? 0) : 150) * (r.mode === 'nw' ? 1 : cut ? Math.min(1, r.duration / 300) : r.mode === 'br' && r.place ? Math.max(0, 1 - (r.place - 1) / 49) : 1) + st.kills * 12 + (won ? 250 : 0)) + st.xp * 0.04);
   if (own) rewards.push({ kind: 'credits', title: 'Match credits', detail: r.outcome === 'podium' ? 'With the bonus for the podium' : won ? 'With the bonus for winning' : '', credits: own, weight: 0 });
 
   // ---- challenges

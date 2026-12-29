@@ -118,7 +118,7 @@ try {
     await run(0.4);
     const d = await look();
     say('at the desk one is told where the container goes', /Hold to set the container down in the/.test(d.prompt) || /Crane/.test(d.touch), d);
-    await hold(1.5);
+    await hold(2);
     const from = await ask(() => ({ ...window.__w.mc.of[window.__w.crane][0].at }));
     await run(4);
     const e = await ask(() => ({ ...window.__w.look(), at: { ...window.__w.mc.of[window.__w.crane][0].at }, blips: window.__t.G.works.blips().length }));

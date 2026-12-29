@@ -1,6 +1,6 @@
 # Zombies mode bible: "NIGHT WATCH"
 
-Design of the cooperative survival mode (owner's directive of 25 December 2026, section 4.1). Everything here is **conceived** 📝; building it is V20 and V21 in the
+Design of the cooperative survival mode (owner's directive of 25 December 2026, section 4.1). **A first version can be played since 0.36.0, on Dead Freight: section O says what is in it.** All the rest here is **conceived** 📝; building it was V20 and V21 in the
 [roadmap](ROADMAP.md) and starts after rounds and objectives (V1), the kit for maps (V3) and better bots (K10). Numbers are starting values for the simulation that comes first,
 not results. Names, models, sounds, stations and stories are our own; from the genre we take what belongs to nobody: waves, points, doors, crates, repairs.
 
@@ -309,3 +309,23 @@ Status of every answer: **theoretical, not verified**, because nothing of the mo
 | 12 | Light fast enough on weak devices? | **Open.** Constant number of lights, no shadow on phones, a second way if it does not hold. Must be measured on a real phone |
 | 13 | Compatible with what exists? | Uses movement, hits, destruction, sound, navigation and hands of today; needed changes are named in each document. One conflict found and solved: all controller buttons are taken (hold D-pad up) |
 | 14 | Open questions and risks written down honestly? | L here; J of the horde; J of the perks; H of the story; I and O of the torch |
+
+## O. The first version (0.36.0): what is built, and what is not
+
+**Built, on Dead Freight, setting Night Shift.** Rules in `packages/game-core/src/horde.ts` (one seed, one owner of the truth, the same as every other mode), companions in `mate.ts`, places in `maps/deadFreight.ts`; drawing in
+`engine/crowd.ts` (one table of poses, bodies as instances) and `engine/world/nightView.ts`; prompts, signs and sounds in `game/night.ts`.
+
+| | In the game |
+|---|---|
+| Players | one, with 0 to 3 companions who shoot, board up and help up |
+| Rounds | number, health and pauses of section A; the last one alive begins to run after 60 s |
+| Infected | walker, runner (from 4), crawler, hull with plates, bellwether, swollen; six bodies by other makers, joints and recorded movements put on by us, crawling made by us |
+| Place | the engine shed: windows with five boards each, torn off one by one and climbed through; doors that are paid for; the relay room with the generator |
+| Marks | hits, bodies, boards, rounds; guns on the wall, chest with some weapon, bench in three steps, supplies, six machines of the twelve perks |
+| Down | 40 s, shooting and crawling, help or once by oneself; whoever is lost comes back in the next round |
+| The map's own | the trains run on, for both sides |
+| Reward | experience and credits for rounds stood through, never for bodies; falling in the first round brings nothing |
+
+**Not built:** online together, bosses, evacuation, quests, events, traps, breaker, lamplighter, frostbound, dark rounds, the radio's lines, saving at the end of a round, records, operator bonus, the other nine maps, hands that visibly hammer or pull.
+**Different from above:** the lamp of the weapon is on from the start and needs no battery (the torch in the hand is V32); at most 80 at once.
+**Not measured:** nobody has played it on a real phone.

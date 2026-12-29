@@ -398,6 +398,18 @@ export const OPERATIONS: OperationDef[] = [
     challenge: { id: 'op_dead_load', text: 'Get 20 kills at Meridian One', target: 20, stat: 'kills', reward: 650 },
   },
   {
+    id: 'night_shift',
+    codename: 'OPERATION NIGHT SHIFT',
+    map: 'dead_freight',
+    variant: 'clear_night',
+    factions: ['pmpd', 'fcig'],
+    sideBrief: ['Four people, one engine shed. Nobody relieves you before morning.', 'Hold the shed until somebody answers the radio.'],
+    briefing: 'The yard lost its power at eleven. Whoever worked the late shift is still out there, and they come back to the light. Board up the engine shed and see how long the night can be made to last.',
+    modes: ['nw'],
+    weight: 1,
+    challenge: { id: 'op_night_shift', text: 'Play 3 matches in the yard', target: 3, stat: 'matches', reward: 500 },
+  },
+  {
     id: 'first_light',
     codename: 'OPERATION FIRST LIGHT',
     map: 'meridian_island',

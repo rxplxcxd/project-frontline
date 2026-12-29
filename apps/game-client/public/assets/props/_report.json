@@ -1,5 +1,5 @@
 {
- "bytes": 5667520,
+ "bytes": 5755132,
  "assets": [
   {
    "asset": "p_c20",
@@ -183,7 +183,19 @@
   },
   {
    "asset": "p_lever_frame",
-   "tris": 4964
+   "tris": 4820
+  },
+  {
+   "asset": "p_frame_lever",
+   "tris": 680
+  },
+  {
+   "asset": "p_frame_lever_red",
+   "tris": 680
+  },
+  {
+   "asset": "p_lever_catch",
+   "tris": 216
   },
   {
    "asset": "p_rack_bay",

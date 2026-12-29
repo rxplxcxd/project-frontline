@@ -103,7 +103,7 @@ export class FrontlineRoom extends Room {
 
   override onCreate(options: { mode?: string; map?: string; difficulty?: string }): void {
     const m = options?.mode as ModeId;
-    this.modeId = m && m in MODES && m !== 'training' ? m : 'tdm';
+    this.modeId = m && m in MODES && m !== 'training' && m !== 'nw' ? m : 'tdm';
     this.mapId = availableMapId(typeof options?.map === 'string' ? options.map : null);
     const d = options?.difficulty as DifficultyId;
     this.difficulty = DIFFICULTY_IDS.includes(d) ? d : 'regular';
@@ -373,6 +373,8 @@ export class FrontlineRoom extends Room {
       if (pts) snap.pts = pts;
       if (m.rounds) snap.rd = m.rounds.known(viewer);
       if (m.machines) snap.mc = m.machines.wire();
+      const hired = m.machines?.hired();
+      if (hired?.length) snap.mh = hired;
       if (m.flags) snap.fl = { f: m.flags.state, shown: m.flags.shown };
       h.client.send('snap', snap);
     }

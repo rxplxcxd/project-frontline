@@ -84,6 +84,15 @@ export class MoverView {
   /** The signals that stand beside a track show whether something comes on it. */
   private lampsOf(d: Extract<MachineDef, { kind: 'train' }>, i: number): void {
     for (const p of this.map.props as PropPlacement[]) {
+      if (p.type === 'lever_frame') {
+        // under the block instruments over the levers: for each track what the points say, and whether something comes
+        const node = new TransformNode('block_lamps', this.scene);
+        node.parent = this.root;
+        node.position.set(p.pos.x, p.pos.y, p.pos.z);
+        node.rotation.y = p.rotY;
+        d.tracks.forEach((_, k) => this.block.push({ m: this.lamp(`block_${k}`, new Vector3(1.5 - k * 0.75, 2.345, -0.118), 0.026, node), i, k }));
+        continue;
+      }
       if (p.type !== 'signal') continue;
       const track = d.tracks.findIndex((t) => Math.abs(t.z - p.pos.z) < 2.6);
       if (track < 0) continue;
@@ -95,6 +104,9 @@ export class MoverView {
       this.signals.push({ red: this.lamp('signal_red', new Vector3(-0.19, 4.62, 0), 0.105, node), green: this.lamp('signal_green', new Vector3(-0.19, 3.98, 0), 0.105, node), i, track });
     }
   }
+
+  /** The lamps of the signal box. */
+  private readonly block: { m: Mesh; i: number; k: number }[] = [];
 
   update(dt: number, m: Machines | null): void {
     this.t += dt;
@@ -119,6 +131,10 @@ export class MoverView {
         s.lamps.forEach((l, k) => (l.material as StandardMaterial).emissiveColor.copyFrom(moving && Math.sin(this.t * 7 + k * 2.4) > 0.1 ? AMBER : OFF));
       }
     });
+    for (const b of this.block) {
+      const c = m.coming(b.i), here = c?.track === b.k, set = m.state[b.i]!.b === b.k;
+      (b.m.material as StandardMaterial).emissiveColor.copyFrom(here ? (c.left > 0 && Math.sin(this.t * 9) < 0 ? OFF : RED) : set ? (m.called(b.i) && Math.sin(this.t * 5) < 0 ? OFF : AMBER) : OFF);
+    }
     for (const s of this.signals) {
       const c = m.coming(s.i), on = c?.track === s.track;
       (s.green.material as StandardMaterial).emissiveColor.copyFrom(on ? GREEN : OFF);

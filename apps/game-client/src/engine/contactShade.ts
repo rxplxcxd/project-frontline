@@ -116,6 +116,20 @@ export class ContactShade {
     }
   }
 
+  /** One patch under a body of which only the place is known. */
+  spot(x: number, y: number, z: number, half: number, eye: Vector3): void {
+    const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z), seen = Math.min(1, (FAR - far) / 12);
+    if (seen <= 0 || this.n >= BALLS.length * MOST - BALLS.length) return;
+    const i = this.n++, o = i * 16, m = this.mats;
+    m.fill(0, o, o + 16);
+    m[o] = m[o + 10] = 2 * half;
+    m[o + 5] = m[o + 15] = 1;
+    m[o + 12] = x;
+    m[o + 13] = y + 0.006 + far * 0.0006;
+    m[o + 14] = z;
+    this.cols[i * 4 + 3] = 0.62 * seen;
+  }
+
   end(): void {
     if (!this.n) {
       if (this.mesh.thinInstanceCount === 1 && this.cols[3] === 0) return;

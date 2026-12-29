@@ -34,6 +34,10 @@ export interface ControlDef {
   at: Vec3;
   reach?: number;
   secs: number;
+  /** What kind of thing it is: it moves, and the hands move with it (client: engine/world/controls.ts). */
+  as?: 'lever' | 'desk';
+  /** Which way one looks who works it: one steps up to it, `STAND` before it. */
+  yaw?: number;
   /** Moves along with the first part: `at` is told from its middle. */
   aboard?: boolean;
 }
@@ -78,6 +82,8 @@ export interface TrainDef extends Base {
   every: number;
   /** Bell and signal so long before (s); from then on the points are locked. */
   warn: number;
+  /** The second control asks for the next one: it is there so soon after (s). */
+  call?: number;
 }
 
 export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef | TideDef | ColdDef | MetroDef | StageDef | DesertDef | FacadeDef;
@@ -89,7 +95,7 @@ export function partsOf(d: MachineDef): PartDef[] {
 
 /**
  * Shuttle: from stop `a` to stop `b` since `t`; `h` ≥ 0: waiting for somebody in the way, that far on (s).
- * Train: the one that comes takes track `a`, the points stand for `b` since `t`.
+ * Train: the one that comes takes track `a`, the points stand for `b`; asked for last at `t`, and by that they all come `h` seconds sooner than the timetable says.
  * Flare: `a` 1 when one was sent up by hand, at `t`. Power: `a` 1 while it is off, since `t`. Bridge: `a` 1 since the keys were turned at `t`.
  * Vent: opened `a` times, last at `t`.
  * Metro: held back `a` times, last at `t`, and before that it had lost `b` seconds.
@@ -139,7 +145,11 @@ function along(d: ShuttleDef, a: number, b: number, s: number, out: Vec3): Vec3 
 }
 
 /** The number of the train that is on its way or comes next, and when its front gets to the yard. */
-export function trainAt(d: TrainDef, now: number): { n: number; at: number; dir: 1 | -1; len: number } {
+export function trainAt(d: TrainDef, now: number, sooner = 0): { n: number; at: number; dir: 1 | -1; len: number } {
+  if (sooner > 0) {
+    const t = trainAt(d, now + sooner);
+    return { ...t, at: t.at - sooner };
+  }
   const len = d.cars.reduce((s, c) => s + c.len, 0), gone = (d.yard + d.far + len) / d.speed;
   const n = Math.max(0, Math.ceil((now - d.first - gone) / d.every));
   return { n, at: d.first + n * d.every, dir: n % 2 ? -1 : 1, len };
@@ -147,6 +157,12 @@ export function trainAt(d: TrainDef, now: number): { n: number; at: number; dir:
 
 /** So long before it comes the points are locked: from when it can be seen (s). */
 const held = (d: TrainDef): number => Math.max(d.warn, (d.far - d.yard) / d.speed) + 0.5;
+/** A train is asked for only if that brings it so much sooner at least (s). */
+const WORTH = 8;
+
+/** So far from the point the hand goes to one stands who works a control (m), and so near to that place is near enough. */
+export const STAND = 0.6;
+const STOOD = 0.05;
 
 const A: Vec3 = { x: 0, y: 0, z: 0 }, B: Vec3 = { x: 0, y: 0, z: 0 };
 
@@ -267,7 +283,7 @@ export class Machines {
       return lies > 0;
     }
     if (d.kind !== 'train') return false;
-    const tr = trainAt(d, now), track = d.tracks[s.a]!;
+    const tr = trainAt(d, now, s.h), track = d.tracks[s.a]!;
     let lead = 0;
     for (let j = 0; j < k; j++) lead += d.cars[j]!.len;
     // from the front of the train to the middle of this car
@@ -284,7 +300,7 @@ export class Machines {
     if (this.sea >= 0 && this.world.terrain) this.world.terrain.seaY = this.tide(now)!.level;
     if (this.heating >= 0) this.freezeOver(now);
     this.defs.forEach((d, i) => {
-      const turn = d.kind === 'train' ? trainAt(d, now).dir : 1, leap = d.kind === 'metro' ? metroLeap(d, this.state[i]!, now - STEP, now) : null;
+      const turn = d.kind === 'train' ? trainAt(d, now, this.state[i]!.h).dir : 1, leap = d.kind === 'metro' ? metroLeap(d, this.state[i]!, now - STEP, now) : null;
       this.of[i]!.forEach((m, k) => {
         m.on = this.where(i, k, now, A);
         if (!m.on) return;
@@ -402,7 +418,7 @@ export class Machines {
   coming(i: number, now = this.clock): { left: number; track: number; dir: 1 | -1 } | null {
     const d = this.defs[i];
     if (d?.kind !== 'train') return null;
-    const t = trainAt(d, now), left = t.at - now;
+    const t = trainAt(d, now, this.state[i]!.h), left = t.at - now;
     return left <= d.warn && -left < (2 * d.yard + t.len) / d.speed ? { left, track: this.state[i]!.a, dir: t.dir } : null;
   }
 
@@ -631,9 +647,17 @@ export class Machines {
     this.defs.forEach((d, i) => {
       const s = this.state[i]!;
       if (d.kind === 'train') {
-        const t = trainAt(d, now);
+        const t = trainAt(d, now, s.h), left = t.at - now, who = this.sending(i);
         // (one that can be seen already, or still, stays where it is)
-        if (s.a !== s.b && t.at - now > held(d)) s.a = s.b;
+        if (s.a !== s.b && left > held(d)) s.a = s.b;
+        // it comes: whoever sent it here, or sent for it, has moved something
+        if (left <= held(d) && who.n !== t.n) {
+          who.n = t.n;
+          who.last = s.a;
+          who.on = [who.points, who.call].filter((q, k, all) => q && all.indexOf(q) === k);
+          for (const q of who.on) m.deeds.worked(q, d.id, 'Train sent');
+          who.points = who.call = '';
+        }
         return;
       }
       if (d.kind === 'storm') {
@@ -694,7 +718,7 @@ export class Machines {
       }
       if (w.done || now - w.since < this.secs(w.i, w.c)) continue;
       w.done = true;
-      this.use(w.i, p.id, m, w.c);
+      if (this.use(w.i, p.id, m, w.c)) this.paid(w.i, p.id, m);
     }
   }
 
@@ -712,6 +736,30 @@ export class Machines {
   private readonly loose: { i: number; at: number }[] = [];
   /** Slot machines that pay out, for whom, and when they are heard next. */
   private readonly din: { i: number; by: string; at: number }[] = [];
+
+  /** What a hand on a machine is worth. A train pays when it comes (`tick`), a slot machine and a door only make somebody look up. */
+  private paid(i: number, by: string, m: Match): void {
+    const d = this.defs[i]!;
+    if (d.kind === 'train') return;
+    if (d.kind === 'gate' || (d.kind === 'vent' && d.what === 'jackpot')) m.deeds.small(by, d.id, d.name);
+    else m.deeds.worked(by, d.id, d.name);
+  }
+
+  /** Trains: who set the points, who asked for the next one, where the last one went and on whose account. */
+  private readonly sent: { points: string; call: string; n: number; last: number; on: string[] }[] = [];
+  private sending(i: number): { points: string; call: string; n: number; last: number; on: string[] } {
+    return (this.sent[i] ??= { points: '', call: '', n: -1, last: 0, on: [] });
+  }
+  /** A train has been asked for and is not there yet. */
+  called(i: number): boolean {
+    const d = this.defs[i], s = this.state[i];
+    return d?.kind === 'train' && !!s && s.h > 0 && this.clock >= s.t && this.clock - s.t < (d.call ?? 0) + 0.5;
+  }
+  /** Who has sent the train that stands or drives in the yard. */
+  senders(): readonly string[] {
+    for (const [i, d] of this.defs.entries()) if (d.kind === 'train' && this.coming(i)) return this.sent[i]?.on ?? [];
+    return [];
+  }
 
   /** How long a hand has to stay on it (s): two at the keys of a bridge need less, a generator starts slower than it stops. */
   secs(i: number, c: number): number {
@@ -811,9 +859,16 @@ export class Machines {
   use(i: number, by: string, m: Match, c = 0): boolean {
     if (!this.free(i, c)) return false;
     const d = this.defs[i]!, s = this.state[i]!;
-    if (d.kind === 'train') {
-      s.b = (s.b + 1) % d.tracks.length;
+    if (d.kind === 'train' && c === 1) {
+      const left = trainAt(d, m.time, s.h).at - m.time;
+      s.h = Math.max(0, s.h) + left - d.call!;
       s.t = m.time;
+      this.sending(i).call = by;
+      return m.events.push({ t: 'machine', id: d.id, to: -1, by }), true;
+    } else if (d.kind === 'train') {
+      s.b = (s.b + 1) % d.tracks.length;
+      // (back where the last one went: nothing has changed)
+      this.sending(i).points = s.b === this.sending(i).last ? '' : by;
     } else if (d.kind === 'storm') {
       // over to the other side, and what is in the hold now goes sooner
       s.a = s.b;
@@ -936,7 +991,8 @@ export class Machines {
       return s.t < QUIET && (phase === 'open' || phase === 'suspicion') && (s.h < 0 || this.clock - s.h > d.rest);
     }
     if (d.kind !== 'train') return s.a === s.b;
-    const left = trainAt(d, this.clock).at - this.clock;
+    const left = trainAt(d, this.clock, s.h).at - this.clock;
+    if (c === 1) return !this.coming(i) && left > d.call! + WORTH && left < d.every - (2 * d.yard + d.far) / d.speed;
     return left > held(d) || (left < 0 && !this.coming(i));
   }
 
@@ -988,7 +1044,18 @@ export class Machines {
     }
     if (!w || w.i !== can.i || w.c !== can.c) this.work.set(p.id, { ...can, since: m.time, done: false });
     p.weapons[p.current]!.reloading = false;
-    return { ...inp, fwd: 0, right: 0, jump: false, sprint: false, ads: false, reload: false, heal: false, equip: false };
+    // one steps up to it: no arm is longer than an arm
+    const q = this.defs[can.i]!.controls[can.c]!;
+    let fwd = 0, right = 0;
+    if (q.yaw !== undefined) {
+      const at = this.hold(can.i, can.c), dx = at.x - Math.sin(q.yaw) * STAND - p.move.pos.x, dz = at.z - Math.cos(q.yaw) * STAND - p.move.pos.z, far = Math.hypot(dx, dz);
+      if (far > STOOD) {
+        const k = Math.min(1, far / 0.35) / far, sin = Math.sin(inp.yaw), cos = Math.cos(inp.yaw);
+        fwd = (dx * sin + dz * cos) * k;
+        right = (dx * cos - dz * sin) * k;
+      }
+    }
+    return { ...inp, fwd, right, jump: false, sprint: false, ads: false, reload: false, heal: false, equip: false };
   }
 
   /** What this player is doing at a control: which one, and how far (0..1). */
@@ -996,6 +1063,22 @@ export class Machines {
     const w = this.work.get(id);
     if (!w || w.done) return null;
     return { i: w.i, c: w.c, k: Math.min(1, Math.max(0, (now - w.since) / this.secs(w.i, w.c))) };
+  }
+
+  /** Who has a hand on what, since when: for whoever only sees them. */
+  hired(): [string, number, number, number][] {
+    return [...this.work].filter(([, w]) => !w.done).map(([id, w]) => [id, w.i, w.c, Math.round(w.since * 100) / 100]);
+  }
+  /** What the server says of the others; `me` is known better here. */
+  hire(list: readonly (readonly [string, number, number, number])[], me: string): void {
+    for (const id of this.work.keys()) if (id !== me && !list.some((w) => w[0] === id)) this.work.delete(id);
+    for (const [id, i, c, since] of list) if (id !== me && this.defs[i]?.controls[c]) this.work.set(id, { i, c, since, done: false });
+  }
+
+  /** Whoever has a hand on this control, and for how long (s). */
+  at(i: number, c: number, now: number): { id: string; t: number } | null {
+    for (const [id, w] of this.work) if (w.i === i && w.c === c && !w.done) return { id, t: Math.max(0, now - w.since) };
+    return null;
   }
 
   // ---------------------------------------------------------------- over the line

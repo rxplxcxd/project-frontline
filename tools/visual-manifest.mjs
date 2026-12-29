@@ -117,6 +117,18 @@ for (const f of files(HANDS)) {
   });
 }
 
+// found models put together in one file: whose they are stands in content/ASSET_LICENSES.md, one line each
+const lines = readFileSync('content/ASSET_LICENSES.md', 'utf8').split('\n').filter((l) => l.startsWith('| ')).map((l) => l.split('|').map((c) => c.trim()));
+for (const [where, made] of [['props/royale.glb', 'blender/generators/royale_found.py'], ['props/night.glb', 'blender/generators/night_found.py'], ['infected/', 'blender/people/infected.py']]) {
+  const rows = lines.filter((c) => c[5]?.includes(`\`${where}\``)).map((c) => ({ title: c[1], by: c[2].split(',')[0], url: `https://${c[2].split(',').pop().trim()}`, license: c[3], as: c[5].match(/ as (?:one of )?(?:the )?(.*?);/)?.[1] ?? '' }));
+  for (const path of where.endsWith('/') ? files(`${A}/${where.slice(0, -1)}`) : [`${A}/${where}`]) {
+    const name = path.split('/').pop().replace(/(_n)?\.\w+$/, '').replace('hazmat', 'protective suit'), from = rows.filter((r) => !where.endsWith('/') || name === 'index' || r.as.includes(`(${name})`));
+    if (!from.length || from.some((r) => !r.license.startsWith('CC BY 4.0'))) throw new Error(`${path}: no line in content/ASSET_LICENSES.md`);
+    const buf = readFileSync(path);
+    mine.set(path, { id: path.slice(A.length + 1).replace(/^props\//, '').replace(/\.glb$/, '').replaceAll(/[/_.]/g, '-'), path, type: /webp$/.test(path) ? 'texture' : 'model', origin: 'third-party+derived', generator: made, license: 'CC-BY-4.0', author: [...new Set(from.map((r) => r.by))].join(', '), source: from.map((r) => r.url).join(' , '), sourceTitle: from.map((r) => r.title).join(', '), attribution: from.map((r) => `"${r.title}" by ${r.by}, CC BY 4.0, changed`).join('; '), sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length });
+  }
+}
+
 const before = manifest.assets.length;
 const kept = manifest.assets.filter((e) => !mine.has(e.path) && (!e.path.startsWith('apps/') || existsSync(e.path)));
 manifest.assets = [...kept, ...mine.values()];

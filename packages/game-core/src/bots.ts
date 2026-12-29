@@ -816,8 +816,8 @@ export class BotBrain {
   private errand(m: Match, p: PlayerState): Duty | null {
     const mc = m.machines!, now = m.time;
     if (this.job) {
-      const { i, until } = this.job;
-      if (now > until || !mc.free(i) || mc.finished(p) || this.state === 'retreat') (this.lastJob = i), (this.job = null);
+      const { i, c, until } = this.job;
+      if (now > until || !mc.free(i, c) || mc.finished(p) || this.state === 'retreat') (this.lastJob = i), (this.job = null);
     } else if (this.state === 'roam' && now > this.nextJob) {
       if (!this.nextJob) this.nextJob = now + 5 + this.rnd() * 30;
       else {
@@ -847,7 +847,7 @@ export class BotBrain {
     const { i, c, at } = this.job, look = mc.defs[i]!.controls[c]!.at, near = mc.near(p), there = near?.i === i && near.c === c;
     // (within reach is near enough: what stands in front of a panel need not be walked through)
     // (shots somewhere else on the map are no reason to turn round: somebody is always shooting)
-    return { goal: at, base: p.move.pos, leash: there ? 5 : 15, firm: false, close: there ? 2 : 0.45, look, work: there && mc.free(i) ? 'free' : undefined };
+    return { goal: at, base: p.move.pos, leash: there ? 5 : 15, firm: false, close: there ? 2 : 0.45, look, work: there && mc.free(i, c) ? 'free' : undefined };
   }
 
   /** Teammate callout. */

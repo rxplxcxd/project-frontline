@@ -11596,6 +11596,115 @@
    ]
   },
   {
+   "id": "oga:16-monster-growls",
+   "source": "oga",
+   "title": "16 Monster Growls",
+   "author": "StarNinjas",
+   "url": "https://opengameart.org/content/16-monster-growls",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 244777,
+   "downloads": [
+    {
+     "name": "monster_-_starninjas.zip",
+     "bytes": 244777,
+     "sha256": "7542446ebc69892e4267d8b3abd3167193505833692da9624c01c8da392d9065"
+    }
+   ],
+   "counts": {
+    ".ogg": 16
+   },
+   "unpackedBytes": 266660,
+   "files": [
+    {
+     "path": "unpacked/monster_-_starninjas/monster.1.ogg",
+     "bytes": 11123,
+     "sha256": "359540221dad0ceed939a3416c3f525329fb7a5bbb28369a421108b3bc842310"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.10.ogg",
+     "bytes": 17539,
+     "sha256": "08a7990d67d7607fe46d9b0171a0d209ee328ac4a29a5d7fc16985cecf18d106"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.11.ogg",
+     "bytes": 22377,
+     "sha256": "77164b18afdbfc67d6b927bf49e51b42edab638711c39f2636eb805aff506930"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.12.ogg",
+     "bytes": 14097,
+     "sha256": "f729a838ee2ed4bb02feb1a5d15c0104a91d2ca745a36ca96ace1d136111fc1a"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.13.ogg",
+     "bytes": 16485,
+     "sha256": "eb9bafa33e86361e8dfd9afe13293bb49429dd942dd2d85e9492ed5f3d69ba23"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.14.ogg",
+     "bytes": 16530,
+     "sha256": "54e6edeb5f803699ae8baf44aa3c6f540dad2b84a7dd3f986375c97363abe60f"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.15.ogg",
+     "bytes": 16000,
+     "sha256": "e8d9c34c3f83c1c7bd948eaad80459cb493cb07d006d49f86009f89414a40b95"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.16.ogg",
+     "bytes": 17418,
+     "sha256": "0120b5e32b73e275697f2169996c8566396b7b1fd7993d4e76b0341e6d579d59"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.2.ogg",
+     "bytes": 13014,
+     "sha256": "f8e3afb6eb7c7abe3c27a022dfd842bdda784ba179501092c605d1aab8fea3df"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.3.ogg",
+     "bytes": 12684,
+     "sha256": "04c40c3ef82bbe59b165cd593bbe5777756085c29bedc633e865d601569241be"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.4.ogg",
+     "bytes": 13693,
+     "sha256": "c6039463fc74c7fe5a95050c5a6d64ff9c7c049e670067f4173001e9fd6a61aa"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.5.ogg",
+     "bytes": 15315,
+     "sha256": "3e8924adc48ba8c32cc56ffa774ee8ef0b6197ac96af30a777503897752add7c"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.6.ogg",
+     "bytes": 18431,
+     "sha256": "25124d2c6b83c64c33de017bb2c26b486e4cecbb8fe7a49d460c429cc156a467"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.7.ogg",
+     "bytes": 20479,
+     "sha256": "c1d9e628264ac5d3c70e9d80941be152676d997eae7cb0a8184bbd896759ef5f"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.8.ogg",
+     "bytes": 22815,
+     "sha256": "b4758a0e9aff2776aff04651014d26b8293846e0b0c59590b77d1b07b851eac9"
+    },
+    {
+     "path": "unpacked/monster_-_starninjas/monster.9.ogg",
+     "bytes": 18660,
+     "sha256": "0c8611d4d32c2ead9d64b2376e0ae2d440dd1da1141dfc57a64a75cd01636092"
+    }
+   ],
+   "models": null,
+   "submitter": "starninjas",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:2-gun-reloads",
    "source": "oga",
    "title": "2 Gun Reloads",
@@ -11632,6 +11741,45 @@
    ],
    "models": null,
    "submitter": "starninjas",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:2-wooden-squish-splatter-sequences",
+   "source": "oga",
+   "title": "2 wooden squish splatter sequences",
+   "author": "Independent.nu",
+   "url": "https://opengameart.org/content/2-wooden-squish-splatter-sequences",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 818161,
+   "downloads": [
+    {
+     "name": "independent_nu_ljudbank-extreme_splatter.7z",
+     "bytes": 818161,
+     "sha256": "377257e2a68ce629ec330342adf9471283c4229329127eb924e162c6a974f372"
+    }
+   ],
+   "counts": {
+    ".flac": 2
+   },
+   "unpackedBytes": 872463,
+   "files": [
+    {
+     "path": "unpacked/independent_nu_ljudbank-extreme_splatter/extreme_splatter/crack11.mp3.flac",
+     "bytes": 475726,
+     "sha256": "9697f8e36a4ab6f3980cfccb9401b717ef114bc9dd4b0e65c11c19aeb588f8e7"
+    },
+    {
+     "path": "unpacked/independent_nu_ljudbank-extreme_splatter/extreme_splatter/crack12.mp3.flac",
+     "bytes": 396737,
+     "sha256": "9903e0633a07e63799397dedfd7d3c92838a0381a86e02ac46ee2a73389923c3"
+    }
+   ],
+   "models": null,
+   "submitter": "qubodup",
    "status": "downloaded"
   },
   {
@@ -14960,6 +15108,40 @@
    ]
   },
   {
+   "id": "oga:cc0-deep-monster-roar",
+   "source": "oga",
+   "title": "CC0 Deep Monster Roar",
+   "author": "trazzz123",
+   "url": "https://opengameart.org/content/cc0-deep-monster-roar",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 1273958,
+   "downloads": [
+    {
+     "name": "monster_roar.wav",
+     "bytes": 1273958,
+     "sha256": "040d2841619c732098c30a638731317d13d7647e5ce1a75a3246219ce4b162ff"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 1273958,
+   "files": [
+    {
+     "path": "monster_roar.wav",
+     "bytes": 1273958,
+     "sha256": "040d2841619c732098c30a638731317d13d7647e5ce1a75a3246219ce4b162ff"
+    }
+   ],
+   "models": null,
+   "submitter": "trazzz123",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min",
    "source": "oga",
    "title": "CC0 Nature, Rain & Water Ambiences (11 Long Field Recordings · 52 min)",
@@ -16340,6 +16522,40 @@
    "status": "downloaded"
   },
   {
+   "id": "oga:hungry-ghoul",
+   "source": "oga",
+   "title": "Hungry ghoul",
+   "author": "Darsycho",
+   "url": "https://opengameart.org/content/hungry-ghoul",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 355731,
+   "downloads": [
+    {
+     "name": "hungry-ghoul_0.ogg",
+     "bytes": 355731,
+     "sha256": "efe8b72a072b38927a4faea0a5f200d1b4534a9430bae9ec4bccf317a7efad6c"
+    }
+   ],
+   "counts": {
+    ".ogg": 1
+   },
+   "unpackedBytes": 355731,
+   "files": [
+    {
+     "path": "hungry-ghoul_0.ogg",
+     "bytes": 355731,
+     "sha256": "efe8b72a072b38927a4faea0a5f200d1b4534a9430bae9ec4bccf317a7efad6c"
+    }
+   ],
+   "models": null,
+   "submitter": "darsycho",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:ice-breakingshattering",
    "source": "oga",
    "title": "Ice breaking/shattering",
@@ -17245,6 +17461,120 @@
    ],
    "models": null,
    "submitter": "zer0sol",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:slimy-monster-or-murder-sounds9",
+   "source": "oga",
+   "title": "Slimy monster or murder sounds(9)",
+   "author": "pauliuw",
+   "url": "https://opengameart.org/content/slimy-monster-or-murder-sounds9",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 157056,
+   "downloads": [
+    {
+     "name": "slimy_monster_or_murderd_sound_4.mp3",
+     "bytes": 16704,
+     "sha256": "540fcb459d1153c06929c74afcb299035291f67e1fc87fbf6d848ae5211378cd"
+    },
+    {
+     "name": "slimy_monster_or_murderd_sound_1.mp3",
+     "bytes": 14784,
+     "sha256": "bdd0eeddf7cdd1805e0bc65232c6bb3fda2c21228509816b22c0847a3773ce36"
+    },
+    {
+     "name": "slimy_monster_or_murderd_sound_2.mp3",
+     "bytes": 17664,
+     "sha256": "ce1fa4e8d3e0b0feb953f62adc8fee007db8cd9c487bf8a8d0e79ecbdcf000d4"
+    },
+    {
+     "name": "slimy_monster_or_murderd_sound_3.mp3",
+     "bytes": 19584,
+     "sha256": "37e83522a0796d5c17bdd0caf254ab910b1d981b04c7ded45005cb536aca1922"
+    },
+    {
+     "name": "slimy_monster_or_murderd_sound_5.mp3",
+     "bytes": 12864,
+     "sha256": "c0dd61fa1ada83dc805b70fcd94a5ffaff9fb0959d46ba1b2c95f21130a3fc6b"
+    },
+    {
+     "name": "slimy_monster_or_murderd_sound_6.mp3",
+     "bytes": 16704,
+     "sha256": "c93208fdb8fd97921ad1d687c9bc80d253705e437c4546dac71a14f0cf717020"
+    },
+    {
+     "name": "slimy_monster_or_murderd_sound_7.mp3",
+     "bytes": 18624,
+     "sha256": "43bdafb0f9d751029bcfae883af905fb4e2b515f72847fe36a82e8f2b636633e"
+    },
+    {
+     "name": "slimy_monster_or_murderd_sound_8.mp3",
+     "bytes": 19584,
+     "sha256": "a68696d227217230adcdbd3fbaa9e2f7b0dc2c70eca005c072c798073b797acb"
+    },
+    {
+     "name": "slimy_monster_or_murderd_sound.mp3",
+     "bytes": 20544,
+     "sha256": "a70be93da203df9e0262908607dd114a6fc61f01b1b05ddb4672383883812124"
+    }
+   ],
+   "counts": {
+    ".mp3": 9
+   },
+   "unpackedBytes": 157056,
+   "files": [
+    {
+     "path": "slimy_monster_or_murderd_sound.mp3",
+     "bytes": 20544,
+     "sha256": "a70be93da203df9e0262908607dd114a6fc61f01b1b05ddb4672383883812124"
+    },
+    {
+     "path": "slimy_monster_or_murderd_sound_1.mp3",
+     "bytes": 14784,
+     "sha256": "bdd0eeddf7cdd1805e0bc65232c6bb3fda2c21228509816b22c0847a3773ce36"
+    },
+    {
+     "path": "slimy_monster_or_murderd_sound_2.mp3",
+     "bytes": 17664,
+     "sha256": "ce1fa4e8d3e0b0feb953f62adc8fee007db8cd9c487bf8a8d0e79ecbdcf000d4"
+    },
+    {
+     "path": "slimy_monster_or_murderd_sound_3.mp3",
+     "bytes": 19584,
+     "sha256": "37e83522a0796d5c17bdd0caf254ab910b1d981b04c7ded45005cb536aca1922"
+    },
+    {
+     "path": "slimy_monster_or_murderd_sound_4.mp3",
+     "bytes": 16704,
+     "sha256": "540fcb459d1153c06929c74afcb299035291f67e1fc87fbf6d848ae5211378cd"
+    },
+    {
+     "path": "slimy_monster_or_murderd_sound_5.mp3",
+     "bytes": 12864,
+     "sha256": "c0dd61fa1ada83dc805b70fcd94a5ffaff9fb0959d46ba1b2c95f21130a3fc6b"
+    },
+    {
+     "path": "slimy_monster_or_murderd_sound_6.mp3",
+     "bytes": 16704,
+     "sha256": "c93208fdb8fd97921ad1d687c9bc80d253705e437c4546dac71a14f0cf717020"
+    },
+    {
+     "path": "slimy_monster_or_murderd_sound_7.mp3",
+     "bytes": 18624,
+     "sha256": "43bdafb0f9d751029bcfae883af905fb4e2b515f72847fe36a82e8f2b636633e"
+    },
+    {
+     "path": "slimy_monster_or_murderd_sound_8.mp3",
+     "bytes": 19584,
+     "sha256": "a68696d227217230adcdbd3fbaa9e2f7b0dc2c70eca005c072c798073b797acb"
+    }
+   ],
+   "models": null,
+   "submitter": "pauliuw",
    "status": "downloaded"
   },
   {
@@ -18172,6 +18502,56 @@
    ]
   },
   {
+   "id": "oga:undead-moans",
+   "source": "oga",
+   "title": "Undead Moans",
+   "author": "AntumDeluge",
+   "url": "https://opengameart.org/content/undead-moans",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 96239,
+   "downloads": [
+    {
+     "name": "undead-moans.zip",
+     "bytes": 96239,
+     "sha256": "013d2327338585d950e3d55422ec0233b443ed888cdbf9908961502690bbe67e"
+    }
+   ],
+   "counts": {
+    ".txt": 1,
+    ".ogg": 4
+   },
+   "unpackedBytes": 103040,
+   "files": [
+    {
+     "path": "unpacked/undead-moans/undead-1.ogg",
+     "bytes": 28070,
+     "sha256": "6e2f45883c07b00345270e92bd21545dae7caec864045537c65e3eea093dd916"
+    },
+    {
+     "path": "unpacked/undead-moans/undead-2.ogg",
+     "bytes": 23393,
+     "sha256": "c43c01f9264fa91539d8d78ed29f241ff20d4f498e6cf7a2e985fde2bdfe51ce"
+    },
+    {
+     "path": "unpacked/undead-moans/undead-3.ogg",
+     "bytes": 25428,
+     "sha256": "73c60abc7641518dd871ba4abbdfd3e15f93207147ed3bd012e62eff97e35457"
+    },
+    {
+     "path": "unpacked/undead-moans/undead-4.ogg",
+     "bytes": 19101,
+     "sha256": "bb18310d61c8c6d901cf71af35d6d10ec61186784532a688402384b5fa3006e5"
+    }
+   ],
+   "models": null,
+   "submitter": "antumdeluge",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:various-paper-sound-effects",
    "source": "oga",
    "title": "Various Paper Sound Effects",
@@ -18785,6 +19165,497 @@
    "usedIn": [
     "apps/game-client/public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:zombie-moans",
+   "source": "oga",
+   "title": "Zombie moans",
+   "author": "Darsycho",
+   "url": "https://opengameart.org/content/zombie-moans",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 181933,
+   "downloads": [
+    {
+     "name": "darsycho__zombie-moans_0.ogg",
+     "bytes": 181933,
+     "sha256": "49b0bd7a7908f2b3ea61ae93ccf584ab650705d62e8ed6d4c8c9f5b98ad37b05"
+    }
+   ],
+   "counts": {
+    ".ogg": 1
+   },
+   "unpackedBytes": 181933,
+   "files": [
+    {
+     "path": "darsycho__zombie-moans_0.ogg",
+     "bytes": 181933,
+     "sha256": "49b0bd7a7908f2b3ea61ae93ccf584ab650705d62e8ed6d4c8c9f5b98ad37b05"
+    }
+   ],
+   "models": null,
+   "submitter": "darsycho",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:zombie-moans-01-by-emopreben",
+   "source": "oga",
+   "title": "Zombie Moans 01 - By EmoPreben",
+   "author": "EmoPreben",
+   "url": "https://opengameart.org/content/zombie-moans-01-by-emopreben",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 732642,
+   "downloads": [
+    {
+     "name": "zombiemoans_-_wav.zip",
+     "bytes": 732642,
+     "sha256": "013633f44207d221fbf764c4ecfd3f1a7c158423b7410f0e49527dd8c2f13df1"
+    }
+   ],
+   "counts": {
+    ".mp3": 1,
+    ".wav": 3
+   },
+   "unpackedBytes": 1125520,
+   "files": [
+    {
+     "path": "unpacked/zombiemoans_-_wav/Moans_preview.mp3",
+     "bytes": 153268,
+     "sha256": "7c67a7c76cc60e02f16717fe1199ff1dd0d988ad097599be5e0d1805e87893a9"
+    },
+    {
+     "path": "unpacked/zombiemoans_-_wav/ZombieMoans - Track 5 - ZombieMoan1.wav",
+     "bytes": 375828,
+     "sha256": "612d1a9dfc12426027d834e74e88527b84c4396a15a81cc8654091f477e48478"
+    },
+    {
+     "path": "unpacked/zombiemoans_-_wav/ZombieMoans - Track 6 - ZombieMoan2.wav",
+     "bytes": 331728,
+     "sha256": "db16d66451910b4c4413177b3f0f081a9b2d6b32c4bbdfb9b05658d4942c09e6"
+    },
+    {
+     "path": "unpacked/zombiemoans_-_wav/ZombieMoans - Track 7 - ZombieMoan3.wav",
+     "bytes": 264696,
+     "sha256": "f032f6d3963fb9805c7996c67189e2f90cf3c1fecc41581eb6584001a80ea246"
+    }
+   ],
+   "models": null,
+   "submitter": "emopreben",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:zombie-noises-and-moans",
+   "source": "oga",
+   "title": "Zombie noises and moans",
+   "author": "ianzazz",
+   "url": "https://opengameart.org/content/zombie-noises-and-moans",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 223566,
+   "downloads": [
+    {
+     "name": "zombienoises.zip",
+     "bytes": 223566,
+     "sha256": "d2c90ad199ab95396dd7f5d21083b3bb7be7090a9b4a97ce7173233c6fcc72d6"
+    }
+   ],
+   "counts": {
+    ".ogg": 4
+   },
+   "unpackedBytes": 228833,
+   "files": [
+    {
+     "path": "unpacked/zombienoises/fastzombie1.ogg",
+     "bytes": 21662,
+     "sha256": "21b7fb4bd7c588ad67fafcb1d72bdd65312ff22ae60660d552e7477c569111fe"
+    },
+    {
+     "path": "unpacked/zombienoises/zombienoise1.ogg",
+     "bytes": 104642,
+     "sha256": "e3105f5259ad8b17bd1134c5a5cee79fc7f2f3662466d348bc05944cb92f16ae"
+    },
+    {
+     "path": "unpacked/zombienoises/zombienoise2.ogg",
+     "bytes": 70471,
+     "sha256": "f9e23d6545f64798d29f2b7ac767da6208c1dc43b6d0928dc037fae4bca13b13"
+    },
+    {
+     "path": "unpacked/zombienoises/zombienoise3.ogg",
+     "bytes": 32058,
+     "sha256": "968b48b14a83a17b387e7373c83d3b9553bf21d2b0e03a67909ead4fc21f38b1"
+    }
+   ],
+   "models": null,
+   "submitter": "ianzazz",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:zombies-sound-pack",
+   "source": "oga",
+   "title": "Zombies Sound Pack",
+   "author": "artisticdude",
+   "url": "https://opengameart.org/content/zombies-sound-pack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4667201,
+   "downloads": [
+    {
+     "name": "zombies.zip",
+     "bytes": 4667201,
+     "sha256": "8096ceeb4dac35d9eef9bfe0cc6649778d1eebf141b208d394ac338b9e5be314"
+    }
+   ],
+   "counts": {
+    ".ds_store": 1,
+    ".wav": 48,
+    "(none)": 1
+   },
+   "unpackedBytes": 5135512,
+   "files": [
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-1.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-10.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-11.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-12.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-13.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-14.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-15.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-16.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-17.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-18.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-19.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-2.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-20.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-21.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-22.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-23.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-24.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-3.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-4.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-5.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-6.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-7.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-8.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/__MACOSX/zombies/._zombie-9.wav",
+     "bytes": 82,
+     "sha256": "f0d979420055d91dd883ebb75f59df8ef605794c89e76990382a117a78d48b1d"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-1.wav",
+     "bytes": 227056,
+     "sha256": "dad8280256985cadc5745f407c53ebdcf428d55e6369a70847e5b83d60e98c17"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-10.wav",
+     "bytes": 182898,
+     "sha256": "be9223a5c65ad1c1444e6e2153918d8c2a2a1dee59efeb36fa5bbb060c2bfed8"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-11.wav",
+     "bytes": 133220,
+     "sha256": "edbe930f09f61f034c90b80a6f5b06757fbea2a8f2b9ccdc263ed9246b33a400"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-12.wav",
+     "bytes": 210492,
+     "sha256": "2b1984e3485715642a1195393fd35227eadc27b8f7eeb968956e18f4e8cb9400"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-13.wav",
+     "bytes": 149782,
+     "sha256": "b8a64c3a557d7ce0b69492717bc1a88706b69c499a2714f02527d822a8462545"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-14.wav",
+     "bytes": 177376,
+     "sha256": "b1fffbf93fd9cf353a9dd0d519b6cd6e739bd3fb28853a580e018ac73efdda4b"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-15.wav",
+     "bytes": 232570,
+     "sha256": "19d0955dfcca86939dbce76388dad5d3ad4dd8ed70bf7ce457d9a46b555e220b"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-16.wav",
+     "bytes": 381606,
+     "sha256": "637f8d26b186005246a279fb19def56c81eebcf144c2346460ac1e4fc0075fc7"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-17.wav",
+     "bytes": 420242,
+     "sha256": "c954b6173399ed574c1c1350b8da4a5b465e0454cc810d6e49779fe121fafa34"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-18.wav",
+     "bytes": 293286,
+     "sha256": "91c33adaf9efa32d87c364eb2a679833a24ac5586c52f675f3e9cf8cedfde199"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-19.wav",
+     "bytes": 260170,
+     "sha256": "79fa7bb077c0b5c46837a63299a1df3269a2310f25b6a3055dd27a4700c74789"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-2.wav",
+     "bytes": 188414,
+     "sha256": "b8833b90e2f929cb28ce067e10dacc6e807f47f92393b8f2e6fd17d34f207efe"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-20.wav",
+     "bytes": 254650,
+     "sha256": "3a962ea1d8517ad4c2fea8221e6a0e622dcad3ba34bae5a436d4f0971774b56d"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-21.wav",
+     "bytes": 287770,
+     "sha256": "d58c26ae8df808238becc3434cf46778fca4582e9fcda138bdc01f720ecbbefc"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-22.wav",
+     "bytes": 177376,
+     "sha256": "3224f8e3e9e446e5e424a9f6ce11ee78784ebd7bdc2db535306b337c973e6e02"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-23.wav",
+     "bytes": 216012,
+     "sha256": "d467553c380b0c2fb04cd5e5583ec53d0d3620902cf3b90e6aa64438f3e5e84c"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-24.wav",
+     "bytes": 89062,
+     "sha256": "3776a39a471c215f26115290837012084fc07f37e20b4808ce76f5dafe98f2fb"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-3.wav",
+     "bytes": 155298,
+     "sha256": "8097e5c1da76b30ae5a1dca0b85d70fab0e1386170a03acc77f9492047ac4e84"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-4.wav",
+     "bytes": 193940,
+     "sha256": "36b6376649969e11112361afb00e6d161a2433f9db045273d9ed40d6e9b06ab0"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-5.wav",
+     "bytes": 133220,
+     "sha256": "6920b559f953d19737f65a9da5b31f7bb3e1421c48552f52d7a57399d507574b"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-6.wav",
+     "bytes": 144256,
+     "sha256": "2ad9acaccc9bc29f77f89581767699c3ed8d9630c19a11a8bbf6332ce89686a2"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-7.wav",
+     "bytes": 155298,
+     "sha256": "8e63e327c960bfe76d0402f7a54f7629272e6346e5c6b84ac35ad52b9597dec8"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-8.wav",
+     "bytes": 221534,
+     "sha256": "98dadef79f3cdbf120277e24e95919dfc2e853a45a7d72273a1d3c2cbc1ea823"
+    },
+    {
+     "path": "unpacked/zombies/zombies/zombie-9.wav",
+     "bytes": 232570,
+     "sha256": "938c9a75828cda0ec78482e7a969cebc8f989968dcde15326e8c5a2f437fd468"
+    }
+   ],
+   "models": null,
+   "submitter": "artisticdude",
+   "duplicateOf": [
+    "oga:swishes-sound-pack"
+   ],
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:zomby-sfx-pack",
+   "source": "oga",
+   "title": "Zomby sfx pack",
+   "author": "saturn91",
+   "url": "https://opengameart.org/content/zomby-sfx-pack",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 157680,
+   "downloads": [
+    {
+     "name": "01_zombey.mp3",
+     "bytes": 21811,
+     "sha256": "dd6e9291f2bf3f916a2b85f4a80afe8787a3df66205bd88cb5daeb76f96456d7"
+    },
+    {
+     "name": "02_zombey.mp3",
+     "bytes": 21126,
+     "sha256": "5c2b6ebc41bc8a57c16e4d7475f7b3fd196e44a9d787371ed001fa3d1df2df85"
+    },
+    {
+     "name": "03_zombey.mp3",
+     "bytes": 22827,
+     "sha256": "30b05b9f16efc2faaecb22552a821aae522ed0b0d5639173e199e56ed40dacca"
+    },
+    {
+     "name": "04_zombey_0.mp3",
+     "bytes": 21795,
+     "sha256": "4ac5cd1d52c8a8129c10df28b466003afb583a9a23424c033102bc4e630b2995"
+    },
+    {
+     "name": "06_zombey.mp3",
+     "bytes": 39242,
+     "sha256": "38d663ff313830139b848e0dcd2b346ddc7309a44ec51f100565973aa253c852"
+    },
+    {
+     "name": "07_zombey.mp3",
+     "bytes": 30879,
+     "sha256": "b47a60596c8adc5f4b0d7665ee154e349916a21739a811de1801e255e8100ae7"
+    }
+   ],
+   "counts": {
+    ".mp3": 6
+   },
+   "unpackedBytes": 157680,
+   "files": [
+    {
+     "path": "01_zombey.mp3",
+     "bytes": 21811,
+     "sha256": "dd6e9291f2bf3f916a2b85f4a80afe8787a3df66205bd88cb5daeb76f96456d7"
+    },
+    {
+     "path": "02_zombey.mp3",
+     "bytes": 21126,
+     "sha256": "5c2b6ebc41bc8a57c16e4d7475f7b3fd196e44a9d787371ed001fa3d1df2df85"
+    },
+    {
+     "path": "03_zombey.mp3",
+     "bytes": 22827,
+     "sha256": "30b05b9f16efc2faaecb22552a821aae522ed0b0d5639173e199e56ed40dacca"
+    },
+    {
+     "path": "04_zombey_0.mp3",
+     "bytes": 21795,
+     "sha256": "4ac5cd1d52c8a8129c10df28b466003afb583a9a23424c033102bc4e630b2995"
+    },
+    {
+     "path": "06_zombey.mp3",
+     "bytes": 39242,
+     "sha256": "38d663ff313830139b848e0dcd2b346ddc7309a44ec51f100565973aa253c852"
+    },
+    {
+     "path": "07_zombey.mp3",
+     "bytes": 30879,
+     "sha256": "b47a60596c8adc5f4b0d7665ee154e349916a21739a811de1801e255e8100ae7"
+    }
+   ],
+   "models": null,
+   "submitter": "saturn91",
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:aerial_rocks_02",
@@ -23710,6 +24581,36 @@
    "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
+   "id": "polyhaven:qwantani_sunrise_puresky",
+   "source": "polyhaven",
+   "title": "Qwantani Sunrise (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/qwantani_sunrise_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 16880600,
+   "downloads": [
+    {
+     "name": "qwantani_sunrise_puresky_4k.hdr",
+     "bytes": 16880600,
+     "sha256": "832faa8891cf47d5fc55dbd07cc0b6c8f0dedc2ef136a64410cf81ad0c671c99"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 16880600,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, natural light, nature, skies, clear, low contrast, sunrise-sunset, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
    "id": "polyhaven:red_brick_03",
    "source": "polyhaven",
    "title": "Red Brick 03",
@@ -24417,6 +25318,36 @@
    "usedIn": [
     "apps/game-client/public/assets/textures/gravel/"
    ]
+  },
+  {
+   "id": "polyhaven:rocky_ridge_puresky",
+   "source": "polyhaven",
+   "title": "Rocky Ridge (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/rocky_ridge_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 18336135,
+   "downloads": [
+    {
+     "name": "rocky_ridge_puresky_4k.hdr",
+     "bytes": 18336135,
+     "sha256": "82efe60eea01151530c16f841270bfbdb5dd5eafdc3f285fb3cc368d8c0a7501"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 18336135,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, skies, nature, sunrise-sunset, partly cloudy, medium contrast, natural light, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:rosendal_park_sunset_puresky",
@@ -25273,6 +26204,36 @@
    "status": "downloaded"
   },
   {
+   "id": "polyhaven:snow_field_2_puresky",
+   "source": "polyhaven",
+   "title": "Snow Field 2 (Pure Sky)",
+   "author": "Jarod Guest, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/snow_field_2_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 16256019,
+   "downloads": [
+    {
+     "name": "snow_field_2_puresky_4k.hdr",
+     "bytes": 16256019,
+     "sha256": "51fb3b329af2773655bfd40b4456879062d3b3e3d2fd6dada16684ac949d21dc"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 16256019,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "natural light, outdoor, nature, overcast, low contrast, morning-afternoon, skies, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
    "id": "polyhaven:snow_field_puresky",
    "source": "polyhaven",
    "title": "Snow Field (Pure Sky)",
@@ -25359,96 +26320,6 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, skies, nature, sunrise-sunset, partly cloudy, high contrast, natural light, pure skies",
-   "status": "integrated",
-   "usedAs": "apps/game-client/public/assets/sky/"
-  },
-  {
-   "id": "polyhaven:qwantani_sunrise_puresky",
-   "source": "polyhaven",
-   "title": "Qwantani Sunrise (Pure Sky)",
-   "author": "Greg Zaal, Jarod Guest",
-   "url": "https://polyhaven.com/a/qwantani_sunrise_puresky",
-   "license": "CC0-1.0",
-   "licenseUrl": "https://polyhaven.com/license",
-   "attribution": null,
-   "kind": "texture",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 16880600,
-   "downloads": [
-    {
-     "name": "qwantani_sunrise_puresky_4k.hdr",
-     "bytes": 16880600,
-     "sha256": "832faa8891cf47d5fc55dbd07cc0b6c8f0dedc2ef136a64410cf81ad0c671c99"
-    }
-   ],
-   "counts": {
-    ".hdr": 1
-   },
-   "unpackedBytes": 16880600,
-   "files": [],
-   "models": null,
-   "dimensionsMm": null,
-   "category": "outdoor, natural light, nature, skies, clear, low contrast, sunrise-sunset, pure skies",
-   "status": "integrated",
-   "usedAs": "apps/game-client/public/assets/sky/"
-  },
-  {
-   "id": "polyhaven:rocky_ridge_puresky",
-   "source": "polyhaven",
-   "title": "Rocky Ridge (Pure Sky)",
-   "author": "Greg Zaal, Jarod Guest",
-   "url": "https://polyhaven.com/a/rocky_ridge_puresky",
-   "license": "CC0-1.0",
-   "licenseUrl": "https://polyhaven.com/license",
-   "attribution": null,
-   "kind": "texture",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 18336135,
-   "downloads": [
-    {
-     "name": "rocky_ridge_puresky_4k.hdr",
-     "bytes": 18336135,
-     "sha256": "82efe60eea01151530c16f841270bfbdb5dd5eafdc3f285fb3cc368d8c0a7501"
-    }
-   ],
-   "counts": {
-    ".hdr": 1
-   },
-   "unpackedBytes": 18336135,
-   "files": [],
-   "models": null,
-   "dimensionsMm": null,
-   "category": "outdoor, skies, nature, sunrise-sunset, partly cloudy, medium contrast, natural light, pure skies",
-   "status": "integrated",
-   "usedAs": "apps/game-client/public/assets/sky/"
-  },
-  {
-   "id": "polyhaven:snow_field_2_puresky",
-   "source": "polyhaven",
-   "title": "Snow Field 2 (Pure Sky)",
-   "author": "Jarod Guest, Sergej Majboroda",
-   "url": "https://polyhaven.com/a/snow_field_2_puresky",
-   "license": "CC0-1.0",
-   "licenseUrl": "https://polyhaven.com/license",
-   "attribution": null,
-   "kind": "texture",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 16256019,
-   "downloads": [
-    {
-     "name": "snow_field_2_puresky_4k.hdr",
-     "bytes": 16256019,
-     "sha256": "51fb3b329af2773655bfd40b4456879062d3b3e3d2fd6dada16684ac949d21dc"
-    }
-   ],
-   "counts": {
-    ".hdr": 1
-   },
-   "unpackedBytes": 16256019,
-   "files": [],
-   "models": null,
-   "dimensionsMm": null,
-   "category": "natural light, outdoor, nature, overcast, low contrast, morning-afternoon, skies, pure skies",
    "status": "integrated",
    "usedAs": "apps/game-client/public/assets/sky/"
   },
@@ -26384,6 +27255,48 @@
    ]
   },
   {
+   "id": "sketchfab:0a8390f8452646509cffddc304bc95db",
+   "source": "sketchfab",
+   "title": "Ammunition And First Aid Kit Pack",
+   "author": "CGMeller",
+   "url": "https://sketchfab.com/3d-models/ammunition-and-first-aid-kit-pack-0a8390f8452646509cffddc304bc95db",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Ammunition And First Aid Kit Pack\" by CGMeller (https://sketchfab.com/3d-models/ammunition-and-first-aid-kit-pack-0a8390f8452646509cffddc304bc95db), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4453404,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4453404,
+     "sha256": "ba6d825822df30ac44d5c3bc5bdbe43477ac4de6d55fd70b287f725ecc1d099a"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 4453404,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4453404,
+     "sha256": "ba6d825822df30ac44d5c3bc5bdbe43477ac4de6d55fd70b287f725ecc1d099a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 12566,
+    "trianglesMedian": 12566,
+    "trianglesMax": 12566,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
    "id": "sketchfab:145bf7391dab43f28914215f8adf6e32",
    "source": "sketchfab",
    "title": "Hand",
@@ -26430,6 +27343,90 @@
    ]
   },
   {
+   "id": "sketchfab:1706174dc8d54cccb07fe8176f9d53d3",
+   "source": "sketchfab",
+   "title": "cargo aircraft",
+   "author": "RizalHardi",
+   "url": "https://sketchfab.com/3d-models/cargo-aircraft-1706174dc8d54cccb07fe8176f9d53d3",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"cargo aircraft\" by RizalHardi (https://sketchfab.com/3d-models/cargo-aircraft-1706174dc8d54cccb07fe8176f9d53d3), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3386076,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3386076,
+     "sha256": "9f53a181e658667047772735536f5abed711861e2a300f418c4c11b1e44e1090"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3386076,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3386076,
+     "sha256": "9f53a181e658667047772735536f5abed711861e2a300f418c4c11b1e44e1090"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 104040,
+    "trianglesMedian": 104040,
+    "trianglesMax": 104040,
+    "withWarnings": 1,
+    "skinned": 0,
+    "animated": 1
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:176e930e63d144cc8f615b8dd3a8c74f",
+   "source": "sketchfab",
+   "title": "Zombie Soldier",
+   "author": "Peter_D",
+   "url": "https://sketchfab.com/3d-models/zombie-soldier-176e930e63d144cc8f615b8dd3a8c74f",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Zombie Soldier\" by Peter_D (https://sketchfab.com/3d-models/zombie-soldier-176e930e63d144cc8f615b8dd3a8c74f), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3692276,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3692276,
+     "sha256": "4adc75828d1df7a168e245c6ea5f24e4d6c84cedf1b24db27d68cd08a66be6af"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3692276,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3692276,
+     "sha256": "4adc75828d1df7a168e245c6ea5f24e4d6c84cedf1b24db27d68cd08a66be6af"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 7176,
+    "trianglesMedian": 7176,
+    "trianglesMax": 7176,
+    "withWarnings": 0,
+    "skinned": 1,
+    "animated": 1
+   },
+   "status": "downloaded"
+  },
+  {
    "id": "sketchfab:2388cabdbfec4c93aba0ccabd60029b1",
    "source": "sketchfab",
    "title": "Man with leather jacket, jeans and salomon",
@@ -26474,6 +27471,48 @@
    "usedIn": [
     "apps/game-client/public/assets/hands/"
    ]
+  },
+  {
+   "id": "sketchfab:31b78afb6f544b0386d02be2d7aad5d8",
+   "source": "sketchfab",
+   "title": "Ammo Set",
+   "author": "Guy in a Poncho",
+   "url": "https://sketchfab.com/3d-models/ammo-set-31b78afb6f544b0386d02be2d7aad5d8",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Ammo Set\" by Guy in a Poncho (https://sketchfab.com/3d-models/ammo-set-31b78afb6f544b0386d02be2d7aad5d8), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3357000,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3357000,
+     "sha256": "fd624807a546402d48327f3f58bf89fc18cbe51c949dfd8f580deaea930355e1"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3357000,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3357000,
+     "sha256": "fd624807a546402d48327f3f58bf89fc18cbe51c949dfd8f580deaea930355e1"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 8784,
+    "trianglesMedian": 8784,
+    "trianglesMax": 8784,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
   },
   {
    "id": "sketchfab:419ed247481e447095305cd99e8f4a63",
@@ -26532,6 +27571,132 @@
    "reason": "CC BY 4.0 survival prop pack; 25 objects, 19k tris; to be split into loot props for Meridian Island (Milestone D)"
   },
   {
+   "id": "sketchfab:45f93c78e5174036801bfb535c139ac7",
+   "source": "sketchfab",
+   "title": "Old wooden chest",
+   "author": "Yury Misiyuk",
+   "url": "https://sketchfab.com/3d-models/old-wooden-chest-45f93c78e5174036801bfb535c139ac7",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Old wooden chest\" by Yury Misiyuk (https://sketchfab.com/3d-models/old-wooden-chest-45f93c78e5174036801bfb535c139ac7), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4504000,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4504000,
+     "sha256": "bdeacd07d549911b066ab41cc9a933ffd7ca63f9e697fb52fa4ec1bd22ab0318"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 4504000,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4504000,
+     "sha256": "bdeacd07d549911b066ab41cc9a933ffd7ca63f9e697fb52fa4ec1bd22ab0318"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 2558,
+    "trianglesMedian": 2558,
+    "trianglesMax": 2558,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:49b3b4307f6a4d2386fdb02354158d04",
+   "source": "sketchfab",
+   "title": "Zombie Hazmat",
+   "author": "LxNazarov",
+   "url": "https://sketchfab.com/3d-models/zombie-hazmat-49b3b4307f6a4d2386fdb02354158d04",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Zombie Hazmat\" by LxNazarov (https://sketchfab.com/3d-models/zombie-hazmat-49b3b4307f6a4d2386fdb02354158d04), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 9218180,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 9218180,
+     "sha256": "2911f87359a4e9a32bd94f20a731fb112a6c6bfdd9c7f4203b7dba4c86812bab"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 9218180,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 9218180,
+     "sha256": "2911f87359a4e9a32bd94f20a731fb112a6c6bfdd9c7f4203b7dba4c86812bab"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 15521,
+    "trianglesMedian": 15521,
+    "trianglesMax": 15521,
+    "withWarnings": 0,
+    "skinned": 1,
+    "animated": 1
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:5bc03acef0a84451be0b0e6f4f5c087f",
+   "source": "sketchfab",
+   "title": "worker zombie",
+   "author": "Frotaut",
+   "url": "https://sketchfab.com/3d-models/worker-zombie-5bc03acef0a84451be0b0e6f4f5c087f",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"worker zombie\" by Frotaut (https://sketchfab.com/3d-models/worker-zombie-5bc03acef0a84451be0b0e6f4f5c087f), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 1580684,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 1580684,
+     "sha256": "8674401d2a63031de7dd7d76517822310daef657d1c62620b15000a0c221fbcd"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1580684,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 1580684,
+     "sha256": "8674401d2a63031de7dd7d76517822310daef657d1c62620b15000a0c221fbcd"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 6605,
+    "trianglesMedian": 6605,
+    "trianglesMax": 6605,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
    "id": "sketchfab:730e9269cdb647f1898b2b87190d6b4e",
    "source": "sketchfab",
    "title": "REAL Army Jacket",
@@ -26576,6 +27741,48 @@
    "usedIn": [
     "apps/game-client/public/assets/hands/"
    ]
+  },
+  {
+   "id": "sketchfab:73ef58af341e46afba1da53366ed79cf",
+   "source": "sketchfab",
+   "title": "Zombie",
+   "author": "pxltiger",
+   "url": "https://sketchfab.com/3d-models/zombie-73ef58af341e46afba1da53366ed79cf",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Zombie\" by pxltiger (https://sketchfab.com/3d-models/zombie-73ef58af341e46afba1da53366ed79cf), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 6221900,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 6221900,
+     "sha256": "ee748e2f4e10c62dbfb83ea964d8f8f9b0c091a9fcc7b9a61dc01721a0ee8c81"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 6221900,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 6221900,
+     "sha256": "ee748e2f4e10c62dbfb83ea964d8f8f9b0c091a9fcc7b9a61dc01721a0ee8c81"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 4824,
+    "trianglesMedian": 4824,
+    "trianglesMax": 4824,
+    "withWarnings": 0,
+    "skinned": 1,
+    "animated": 1
+   },
+   "status": "downloaded"
   },
   {
    "id": "sketchfab:76c7f128c3fd427ca939c3050ae95e26",
@@ -26624,6 +27831,552 @@
    ]
   },
   {
+   "id": "sketchfab:7769cee68de94d56ab1f15065091e917",
+   "source": "sketchfab",
+   "title": "Ammo Box",
+   "author": "murilojones",
+   "url": "https://sketchfab.com/3d-models/ammo-box-7769cee68de94d56ab1f15065091e917",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Ammo Box\" by murilojones (https://sketchfab.com/3d-models/ammo-box-7769cee68de94d56ab1f15065091e917), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 2440068,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2440068,
+     "sha256": "859e4a395a5484a0b2bfed6174b1af25410cbc5c492f80e605baa005553b5cc2"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2440068,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2440068,
+     "sha256": "859e4a395a5484a0b2bfed6174b1af25410cbc5c492f80e605baa005553b5cc2"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 6413,
+    "trianglesMedian": 6413,
+    "trianglesMax": 6413,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:7c41d35e505c4057abe60f89537408bd",
+   "source": "sketchfab",
+   "title": "Vest Armor Holster LowPoly GameReady Pack",
+   "author": "00amza",
+   "url": "https://sketchfab.com/3d-models/vest-armor-holster-lowpoly-gameready-pack-7c41d35e505c4057abe60f89537408bd",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Vest Armor Holster LowPoly GameReady Pack\" by 00amza (https://sketchfab.com/3d-models/vest-armor-holster-lowpoly-gameready-pack-7c41d35e505c4057abe60f89537408bd), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3528380,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3528380,
+     "sha256": "4518dfab16cdf3b397f3d31cffee08a3599bb20e049bbf542917d289a3def26d"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3528380,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3528380,
+     "sha256": "4518dfab16cdf3b397f3d31cffee08a3599bb20e049bbf542917d289a3def26d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18196,
+    "trianglesMedian": 18196,
+    "trianglesMax": 18196,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:7cab57de2b844a60a43af4fd8b61a4a4",
+   "source": "sketchfab",
+   "title": "Military Armor 3D Model",
+   "author": "Exactly",
+   "url": "https://sketchfab.com/3d-models/military-armor-3d-model-7cab57de2b844a60a43af4fd8b61a4a4",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Military Armor 3D Model\" by Exactly (https://sketchfab.com/3d-models/military-armor-3d-model-7cab57de2b844a60a43af4fd8b61a4a4), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 1905040,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 1905040,
+     "sha256": "e9c7536a2a4c90f03df5ac5a39802d18470aae9f6c456e0e14faf28937cb2f1b"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1905040,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 1905040,
+     "sha256": "e9c7536a2a4c90f03df5ac5a39802d18470aae9f6c456e0e14faf28937cb2f1b"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 21030,
+    "trianglesMedian": 21030,
+    "trianglesMax": 21030,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:7ff4d3d795ab4f199d275a322f557b78",
+   "source": "sketchfab",
+   "title": "Damaged wooden floor | Low-Poly |Game-Ready",
+   "author": "kEam",
+   "url": "https://sketchfab.com/3d-models/damaged-wooden-floor-low-poly-game-ready-7ff4d3d795ab4f199d275a322f557b78",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Damaged wooden floor | Low-Poly |Game-Ready\" by kEam (https://sketchfab.com/3d-models/damaged-wooden-floor-low-poly-game-ready-7ff4d3d795ab4f199d275a322f557b78), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4019208,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4019208,
+     "sha256": "eb8c9138f8a72f43c69062959396eef7a913905991da15d70f3efc1d6ffd5d07"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 4019208,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4019208,
+     "sha256": "eb8c9138f8a72f43c69062959396eef7a913905991da15d70f3efc1d6ffd5d07"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 3936,
+    "trianglesMedian": 3936,
+    "trianglesMax": 3936,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:819ffa35626044608f497dbb6e405afc",
+   "source": "sketchfab",
+   "title": "Military crate (game ready with open system)",
+   "author": "Killian_Delias",
+   "url": "https://sketchfab.com/3d-models/military-crate-game-ready-with-open-system-819ffa35626044608f497dbb6e405afc",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Military crate (game ready with open system)\" by Killian_Delias (https://sketchfab.com/3d-models/military-crate-game-ready-with-open-system-819ffa35626044608f497dbb6e405afc), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3219472,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3219472,
+     "sha256": "76edbd3ca62b5eceb4aae47709092827361254d6913050029d3033c312b6c2c7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3219472,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3219472,
+     "sha256": "76edbd3ca62b5eceb4aae47709092827361254d6913050029d3033c312b6c2c7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 4344,
+    "trianglesMedian": 4344,
+    "trianglesMax": 4344,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:82a59a8d2fed401ea8a9681ce7cfc3b0",
+   "source": "sketchfab",
+   "title": "Brass Bell 3D Scan",
+   "author": "Trey Brown",
+   "url": "https://sketchfab.com/3d-models/brass-bell-3d-scan-82a59a8d2fed401ea8a9681ce7cfc3b0",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Brass Bell 3D Scan\" by Trey Brown (https://sketchfab.com/3d-models/brass-bell-3d-scan-82a59a8d2fed401ea8a9681ce7cfc3b0), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3392708,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3392708,
+     "sha256": "b94aa5ee90a7a42de7692e54ae0f2d9adb7e519c1e65051922234cf9ff0686c1"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3392708,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3392708,
+     "sha256": "b94aa5ee90a7a42de7692e54ae0f2d9adb7e519c1e65051922234cf9ff0686c1"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 4924,
+    "trianglesMedian": 4924,
+    "trianglesMax": 4924,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:95a4fc7300584384b56ce3add58dbc9f",
+   "source": "sketchfab",
+   "title": "Low Poly Game Ready Military Tactical Backpack",
+   "author": "DanlyVostok",
+   "url": "https://sketchfab.com/3d-models/low-poly-game-ready-military-tactical-backpack-95a4fc7300584384b56ce3add58dbc9f",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Low Poly Game Ready Military Tactical Backpack\" by DanlyVostok (https://sketchfab.com/3d-models/low-poly-game-ready-military-tactical-backpack-95a4fc7300584384b56ce3add58dbc9f), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3739532,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3739532,
+     "sha256": "dad36b962ea79600acc8f41f64f9880af18cf964b409208801f105178e1f4b1b"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3739532,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3739532,
+     "sha256": "dad36b962ea79600acc8f41f64f9880af18cf964b409208801f105178e1f4b1b"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 2730,
+    "trianglesMedian": 2730,
+    "trianglesMax": 2730,
+    "withWarnings": 1,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:9634d6a81a494925a909512c8048f446",
+   "source": "sketchfab",
+   "title": "Workbench",
+   "author": "JJ Chalupnik",
+   "url": "https://sketchfab.com/3d-models/workbench-9634d6a81a494925a909512c8048f446",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Workbench\" by JJ Chalupnik (https://sketchfab.com/3d-models/workbench-9634d6a81a494925a909512c8048f446), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3838024,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3838024,
+     "sha256": "f37cbc257e0ff3243f005405cb5f8d622ce87daac5d8c44ccf9d61b40c439ed0"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3838024,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3838024,
+     "sha256": "f37cbc257e0ff3243f005405cb5f8d622ce87daac5d8c44ccf9d61b40c439ed0"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 14878,
+    "trianglesMedian": 14878,
+    "trianglesMax": 14878,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:9fa2da2c42234b58896e8d23393cac24",
+   "source": "sketchfab",
+   "title": "Military Tactical Backpack",
+   "author": "Liam3D",
+   "url": "https://sketchfab.com/3d-models/military-tactical-backpack-9fa2da2c42234b58896e8d23393cac24",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Military Tactical Backpack\" by Liam3D (https://sketchfab.com/3d-models/military-tactical-backpack-9fa2da2c42234b58896e8d23393cac24), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4316080,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4316080,
+     "sha256": "0d0932c9bb48092f1659bdaa88d505650976990ab52226da133febcfb5d37080"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 4316080,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4316080,
+     "sha256": "0d0932c9bb48092f1659bdaa88d505650976990ab52226da133febcfb5d37080"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1474,
+    "trianglesMedian": 1474,
+    "trianglesMax": 1474,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:af52e08feebc4d94a244692212ac25bb",
+   "source": "sketchfab",
+   "title": "Army Parachute",
+   "author": "amaraklov",
+   "url": "https://sketchfab.com/3d-models/army-parachute-af52e08feebc4d94a244692212ac25bb",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Army Parachute\" by amaraklov (https://sketchfab.com/3d-models/army-parachute-af52e08feebc4d94a244692212ac25bb), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3797340,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3797340,
+     "sha256": "baac2617b55050c605b8f335ed2d4a70085aa3a936c69451b8e781e6db3a5733"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3797340,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3797340,
+     "sha256": "baac2617b55050c605b8f335ed2d4a70085aa3a936c69451b8e781e6db3a5733"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 17790,
+    "trianglesMedian": 17790,
+    "trianglesMax": 17790,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:c6208b577e6b4d83a8bd5d5402ee485e",
+   "source": "sketchfab",
+   "title": "Parachute - Low Poly",
+   "author": "calebcram",
+   "url": "https://sketchfab.com/3d-models/parachute-low-poly-c6208b577e6b4d83a8bd5d5402ee485e",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Parachute - Low Poly\" by calebcram (https://sketchfab.com/3d-models/parachute-low-poly-c6208b577e6b4d83a8bd5d5402ee485e), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 424940,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 424940,
+     "sha256": "63f9af1d963509e5a9b440a615b5946fc6ca66c909d000f39cbfc903f7c1f9e6"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 424940,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 424940,
+     "sha256": "63f9af1d963509e5a9b440a615b5946fc6ca66c909d000f39cbfc903f7c1f9e6"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1304,
+    "trianglesMedian": 1304,
+    "trianglesMax": 1304,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:ce037bf3c08e40eea92df46e4ec32b16",
+   "source": "sketchfab",
+   "title": "Zombie (Female 1)",
+   "author": "LokitoBlu",
+   "url": "https://sketchfab.com/3d-models/zombie-female-1-ce037bf3c08e40eea92df46e4ec32b16",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Zombie (Female 1)\" by LokitoBlu (https://sketchfab.com/3d-models/zombie-female-1-ce037bf3c08e40eea92df46e4ec32b16), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 14013164,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 14013164,
+     "sha256": "dda84fb8bc0f943f5d7cb5a9160fbaf11627242828f2735b9de73962512bef8f"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 14013164,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 14013164,
+     "sha256": "dda84fb8bc0f943f5d7cb5a9160fbaf11627242828f2735b9de73962512bef8f"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 24231,
+    "trianglesMedian": 24231,
+    "trianglesMax": 24231,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:d5d50decc3464768ad979bbee29e51af",
+   "source": "sketchfab",
+   "title": "FREE Old war ammo case WW1-WW2",
+   "author": "remidoes3d",
+   "url": "https://sketchfab.com/3d-models/free-old-war-ammo-case-ww1-ww2-d5d50decc3464768ad979bbee29e51af",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"FREE Old war ammo case WW1-WW2\" by remidoes3d (https://sketchfab.com/3d-models/free-old-war-ammo-case-ww1-ww2-d5d50decc3464768ad979bbee29e51af), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3332236,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3332236,
+     "sha256": "6c4f63ee3f0be056ffaab200d5c6f7d6cf2e6b5a3de65d13af180786b2e839a7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3332236,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3332236,
+     "sha256": "6c4f63ee3f0be056ffaab200d5c6f7d6cf2e6b5a3de65d13af180786b2e839a7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 9528,
+    "trianglesMedian": 9528,
+    "trianglesMax": 9528,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
    "id": "sketchfab:e47dd2b1c075455e85962ccc8330170e",
    "source": "sketchfab",
    "title": "Leather driving gloves - 3D Scan",
@@ -26668,6 +28421,174 @@
    "usedIn": [
     "apps/game-client/public/assets/hands/"
    ]
+  },
+  {
+   "id": "sketchfab:eb605bea59574e43a6abc4109798d36d",
+   "source": "sketchfab",
+   "title": "Old Caffee Vending Machine",
+   "author": "gorzi",
+   "url": "https://sketchfab.com/3d-models/old-caffee-vending-machine-eb605bea59574e43a6abc4109798d36d",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Old Caffee Vending Machine\" by gorzi (https://sketchfab.com/3d-models/old-caffee-vending-machine-eb605bea59574e43a6abc4109798d36d), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 2454576,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2454576,
+     "sha256": "043c4188ed53430aea2f0ea7e25aa4e6217c00fa82a64a7bc67f74267ace7c63"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2454576,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2454576,
+     "sha256": "043c4188ed53430aea2f0ea7e25aa4e6217c00fa82a64a7bc67f74267ace7c63"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 7617,
+    "trianglesMedian": 7617,
+    "trianglesMax": 7617,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:eeca52951b2848f79dcef7cc9854fa8f",
+   "source": "sketchfab",
+   "title": "Diesel Generator",
+   "author": "usedm",
+   "url": "https://sketchfab.com/3d-models/diesel-generator-eeca52951b2848f79dcef7cc9854fa8f",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Diesel Generator\" by usedm (https://sketchfab.com/3d-models/diesel-generator-eeca52951b2848f79dcef7cc9854fa8f), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 2610796,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2610796,
+     "sha256": "fd2077200d7db9be7807c8ab4174911f80bb3cd6d0611844b910f5119dbacc07"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2610796,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2610796,
+     "sha256": "fd2077200d7db9be7807c8ab4174911f80bb3cd6d0611844b910f5119dbacc07"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 9924,
+    "trianglesMedian": 9924,
+    "trianglesMax": 9924,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:f40dda49b8b94f2faedf58679f676763",
+   "source": "sketchfab",
+   "title": "Zombie (Male 1)",
+   "author": "LokitoBlu",
+   "url": "https://sketchfab.com/3d-models/zombie-male-1-f40dda49b8b94f2faedf58679f676763",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Zombie (Male 1)\" by LokitoBlu (https://sketchfab.com/3d-models/zombie-male-1-f40dda49b8b94f2faedf58679f676763), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 13999968,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 13999968,
+     "sha256": "1b655936d290622ce3e37908fd4ac032d7e683570f726542721dfb81ee011ec1"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 13999968,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 13999968,
+     "sha256": "1b655936d290622ce3e37908fd4ac032d7e683570f726542721dfb81ee011ec1"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 23890,
+    "trianglesMedian": 23890,
+    "trianglesMax": 23890,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:fbcbbb7fc57f47e3ac52e286fb324c37",
+   "source": "sketchfab",
+   "title": "A.L.I.C.E Backpack with LC-2 Frame Set",
+   "author": "SomeDude",
+   "url": "https://sketchfab.com/3d-models/alice-backpack-with-lc-2-frame-set-fbcbbb7fc57f47e3ac52e286fb324c37",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"A.L.I.C.E Backpack with LC-2 Frame Set\" by SomeDude (https://sketchfab.com/3d-models/alice-backpack-with-lc-2-frame-set-fbcbbb7fc57f47e3ac52e286fb324c37), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3857512,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3857512,
+     "sha256": "f8702315ed778b80beb96371b3e3998478977833ef8860ffb470043a2a43ece0"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3857512,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3857512,
+     "sha256": "f8702315ed778b80beb96371b3e3998478977833ef8860ffb470043a2a43ece0"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 9046,
+    "trianglesMedian": 9046,
+    "trianglesMax": 9046,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
   },
   {
    "id": "url:kenney-interface-sounds",

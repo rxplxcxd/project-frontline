@@ -73,6 +73,8 @@ import type { Ahead, Session } from './session';
 import { CameraMotion, strideFor, type MotionInput } from './cameraMotion';
 import { Signs } from './signs';
 import { RoyalePlay } from './royale';
+import { NightPlay } from './night';
+import { LocalSession } from './session';
 import { Breath } from '../engine/handling';
 import { halfHeight } from '../engine/sightLine';
 import { BLOW_LANDS, BLOW_TIME, type HoldState, type ViewState } from '../engine/viewmodel';
@@ -165,6 +167,7 @@ export class Game {
   private siege: Siege | null = null;
   private goals: Goals | null = null;
   private royale: RoyalePlay | null = null;
+  private night: NightPlay | null = null;
   private bagWas = false;
   /** The bag of Battle Royale is on the screen. */
   get bagOpen(): boolean {
@@ -285,7 +288,9 @@ export class Game {
     this.siege = session.rounds ? new Siege(session, stage, this.hud) : null;
     this.royale = session.royale && stage.royale ? new RoyalePlay(session, stage, this.hud) : null;
     input.bag = !!this.royale;
-    this.goals = this.royale ?? goalsOf(session, stage, this.hud);
+    this.night = session instanceof LocalSession && session.match.horde && stage.night ? new NightPlay(session, stage, this.hud) : null;
+    this.lamp = !!this.night;
+    this.goals = this.royale ?? this.night ?? goalsOf(session, stage, this.hud);
     this.hud.bag.onClose = () => this.showBag(false);
     this.hud.bag.onUse = (id) => {
       this.showBag(false);
@@ -293,7 +298,7 @@ export class Game {
       else this.medPick = { i: MED_IDS.indexOf(id as MedId), until: this.session.time + 1.5 };
     };
     this.hud.onLeave = () => this.royale?.leave();
-    this.works = session.machines ? new Works(session, session.machines, this.hud, () => this.stage.mapRenderer.facade) : null;
+    this.works = session.machines ? new Works(session, session.machines, this.hud, () => this.stage.mapRenderer.facade, () => this.stage.mapRenderer.controls) : null;
     const v = stage.atmosphere.variant;
     audio.beds.rate = stage.renderer.quality.family === 'mobile' ? 24000 : 0;
     audio.startAmbience(session.map.around ?? session.map.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' });
@@ -540,6 +545,7 @@ export class Game {
     const cam = this.stage.renderer.camera;
     if (me?.alive && !offlinePause && !this.ended) this.signs.own(dt, me, this.stage.viewmodel.motion.breaths, this.mouthOf(me), this.viewDir());
     this.stage.mapRenderer.movers?.update(dt, s.machines);
+    if (s.machines) this.stage.mapRenderer.controls?.update(dt, s.machines, s.time);
     this.stage.mapRenderer.shore?.update(dt, s.machines);
     this.stage.mapRenderer.surge?.update(s.machines, s.time, cam);
     this.stage.updateRig(dt, s.machines, s.time);
@@ -702,6 +708,9 @@ export class Game {
   private contextAction(me: PlayerState): ContextAction | null {
     const m = me.move, siege = this.siege?.context(me);
     if (siege) return { ...siege, held: true };
+    const shift = this.night?.context(me);
+    if (shift) return { ...shift, held: true };
+    if (this.night?.down) return null;
     if (this.royale) {
       const thing = this.royale.context(me);
       if (thing || this.royale.aloft) return thing;
@@ -1040,6 +1049,10 @@ export class Game {
       case 'rubble':
         this.stage.wreck.event(ev);
         break;
+      case 'watch':
+        if (this.night) this.night.markerSound = this.settings.hud.markerSound;
+        this.night?.event(ev);
+        break;
       case 'hill':
       case 'flag':
       case 'drop_stage':
@@ -1231,7 +1244,7 @@ export class Game {
       const now = local ? s.own.time : s.time, pos = s.renderPos(p.id, this.tmp);
       rig.carry(w.id, local ? this.stage.camo(this.profile.camos[w.id]) : null, p.equipEnd - now);
       this.figures.get(p.id)!.update(p, {
-        work: s.rounds?.state.work.find((w) => w.id === p.id) ?? null,
+        work: s.rounds?.state.work.find((w) => w.id === p.id) ?? null, control: this.works?.at(p.id, now) ?? null, controls: this.stage.mapRenderer.controls,
         pos, yaw: local ? this.yaw : p.yaw, pitch: local ? this.pitch : p.pitch, now, step: s.time, dt: span, load, bare: w.lack === Lack.Mag, eye: local ? s.own.eye : undefined, jumps: !local && s.kind === 'online',
         hold: local ? this.inOwnHands : undefined, air: up,
       });
@@ -1365,6 +1378,9 @@ export class Game {
       // from behind only a share of a landing is seen, and the horizon stays fixed
       const eye = fpp ? new Vector3(pos.x + cy * mo.x, eyeY + mo.y - dip, pos.z - sy * mo.x) : new Vector3(pos.x, eyeY + Math.min(0, mo.y) * 0.35, pos.z);
       if (fpp) {
+        // (whoever works a lever bends over it)
+        const bent = this.works?.lean(me, eye, this.pitch, dt);
+        if (bent) (eye.x += bent.x), (eye.z += bent.z);
         cam.position.copyFrom(eye);
         // roll comes only from CameraMotion, which clamps it and always returns it to zero
         cam.rotation.set(this.pitch + mo.pitch + sh.x, this.yaw + mo.yaw + sh.y, mo.roll + sh.z);
@@ -1445,7 +1461,7 @@ export class Game {
           this.stage.effects.smoke(vm.muzzleWorld(), new Vector3(0, 1, 0), 0.3 + this.barrelHeat * 0.5);
         }
       }
-    } else if ((this.watched = br ? br.watched(dt, this.nextPlease, this.killerId) : (this.siege?.watched(this.nextPlease) ?? null))) {
+    } else if ((this.watched = br ? br.watched(dt, this.nextPlease, this.killerId) : this.night ? this.night.watched(dt, this.nextPlease) : (this.siege?.watched(this.nextPlease) ?? null))) {
       fov = hipFov;
       this.overTheShoulder(this.watched, soft);
     } else {
@@ -1795,6 +1811,7 @@ export class Game {
       this.input.setCooldown('melee', me?.alive ? (me.meleeNext - s.time) / MELEE.cooldown : 0);
     }
     const clock = this.siege?.clock ?? this.royale?.clock;
+    if (this.night) (scoreF = this.night.round), (scoreE = this.night.marks0);
     const frame: HudFrame = {
       me,
       weapon: w,
@@ -1812,10 +1829,10 @@ export class Game {
       scoreF,
       scoreE,
       scoreLimit: s.scoreLimit,
-      timeLeft: clock ? clock.left : s.timeLimit > 0 ? s.timeLimit - s.time : -1,
+      timeLeft: this.night ? this.night.left : clock ? clock.left : s.timeLimit > 0 ? s.timeLimit - s.time : -1,
       line: this.siege?.clock?.line ?? this.goals?.line,
       late: clock?.late,
-      work: this.siege?.work ?? this.works?.work ?? null,
+      work: this.siege?.work ?? this.night?.work ?? this.works?.work ?? null,
       watching: this.watched?.name ?? null,
       objective: this.siege ? this.siege.objective : this.goals ? this.goals.objective : s.mode.id === 'dom' ? 'Capture and hold the beacons' : s.mode.id === 'kc' ? 'Collect enemy tags · deny yours' : s.mode.id === 'training' ? 'Training · no limits' : '',
       zoneName,
@@ -1836,6 +1853,7 @@ export class Game {
       marks,
       threats,
       prompts: this.input.prompts,
+      ...(this.night ? { counts: ['Round', 'Marks'] as [string, string] } : {}),
       ...(this.royale ? { armorMax: me ? s.royale!.armorMax(me.id) : undefined, air: this.royale.airState(), outside: this.royale.outside(), circles: this.royale.circles(), counts: ['Alive', 'Kills'] as [string, string] } : {}),
     };
     this.hud.placed(this.royale && me && !me.alive && this.deathInfo && !s.ended ? { place: this.royale.place, of: s.players.size, watching: !!this.watched } : null, this.input.prompts);

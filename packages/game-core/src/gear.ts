@@ -569,6 +569,7 @@ export class GearSystem {
   harm(at: Vec3, kind: BlastId, byId: string): void {
     const m = this.m, h = HARM[kind], by = m.players.get(byId) ?? null;
     m.shake(at, h.radius);
+    m.horde?.blast(at, h.near, h.full, h.radius, by, kind);
     for (const v of [...m.players.values()]) {
       if (!v.alive) continue;
       const self = v.id === byId;

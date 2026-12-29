@@ -28,8 +28,8 @@ const mode = (id: ModeId, pic: string, line: (limit: number) => string): Entry =
 };
 /** Only what can be played; anything else has no place here until it is finished. Sorted by what one has to do. */
 const GROUPS: { name: string; note: string; modes: Entry[] }[] = [
-  { name: 'The island', note: 'One life', modes: [
-    mode('br', 'x-parachute', () => 'Jump, search, outlive 49 others'),
+  { name: 'Survive', note: 'How long you last decides', modes: [
+    mode('br', 'x-parachute', () => 'Jump, search, outlive 49 others'), mode('nw', 'k-skull', () => 'The dead come in rounds: hold the shed'),
   ] },
   { name: 'Fight', note: 'Kills decide', modes: [
     mode('tdm', 'mode-tdm', (n) => `First team to ${n} kills`), mode('ffa', 'k-skull', (n) => `First to ${n} kills, three win`),
@@ -47,6 +47,8 @@ const GROUPS: { name: string; note: string; modes: Entry[] }[] = [
 /** What is played on the large map. */
 const wideOpen = (p: Pick): boolean => p === 'roam' || p === 'br';
 const ENTRIES = GROUPS.flatMap((g) => g.modes);
+/** Where Night Watch can be played. */
+const NIGHTS = ['dead_freight'];
 const BASE = import.meta.env.BASE_URL;
 
 /** A map as it looks in one of its weathers. */
@@ -82,14 +84,14 @@ export class PlayPage implements Page {
     return this.pick === 'roam' ? 'training' : this.pick;
   }
   private get maps(): MapInfo[] {
-    return MAP_LIST.filter((x) => x.available && !!x.large === wideOpen(this.pick));
+    return MAP_LIST.filter((x) => x.available && !!x.large === wideOpen(this.pick) && (this.pick !== 'nw' || NIGHTS.includes(x.id)));
   }
 
   private choose(p: Pick): void {
     this.pick = p;
     const as = p === 'roam' ? 'training' : p;
     if (this.m.settings.mode !== as) this.m.set('mode', as);
-    if (!this.maps.some((x) => x.id === this.map)) this.setMap(availableMapId(wideOpen(p) ? 'meridian_island' : (this.m.profile.settings.arena as string), wideOpen(p)));
+    if (!this.maps.some((x) => x.id === this.map)) this.setMap(availableMapId(p === 'nw' ? NIGHTS[0]! : wideOpen(p) ? 'meridian_island' : (this.m.profile.settings.arena as string), wideOpen(p)));
   }
 
   private setMap(id: string): void {
@@ -133,10 +135,12 @@ export class PlayPage implements Page {
   private get bots(): number {
     const b = this.m.settings.bots, m = MODES[this.mode];
     // a number that was picked for a fight in an arena is none for the island, and the other way round
-    return b < 0 || b > 11 !== (this.pick === 'br') ? m.defaultBots : b;
+    return b < 0 || b > 11 !== (this.pick === 'br') ? m.defaultBots : Math.min(b, m.maxPlayers - 1);
   }
   /** The setting that was picked for a map: an operation and its weather; empty: that of the week, as on a server. */
   private chosen(map: string): string {
+    // (the dead come at night)
+    if (this.pick === 'nw') return '';
     const id = String(this.m.profile.settings[`set.${map}`] ?? '');
     // (kept as an operation; another mode has another one in the same light)
     const all = settingsOf(map, this.mode);
@@ -148,7 +152,7 @@ export class PlayPage implements Page {
 
   // ---------------------------------------------------------------- the match as it stands
   private match(): Node[] {
-    const st = this.m.settings, e = this.entry, m = MODES[this.mode], roam = this.pick === 'roam', br = this.pick === 'br', training = this.pick === 'training', wide = this.m.fit === 'wide';
+    const st = this.m.settings, e = this.entry, m = MODES[this.mode], roam = this.pick === 'roam', br = this.pick === 'br', night = this.pick === 'nw', training = this.pick === 'training', wide = this.m.fit === 'wide';
     const set = this.chosen(this.map), sc = scenarioOf(this.map, this.mode, set), op = sc.operation, side = op.factions[0] === sc.teamFactions[0] ? 0 : 1, info = MAP_LIST.find((x) => x.id === this.map)!;
     const mine = FACTIONS[sc.teamFactions[0]]!, theirs = FACTIONS[sc.teamFactions[1]]!, several = this.maps.length > 1;
     const card = (step: Step, what: string, pic: Node, name: string, sub: string, open = true): HTMLElement => h('button', {
@@ -157,10 +161,11 @@ export class PlayPage implements Page {
     const cards = h('div', { class: 'mn-picks' },
       card('mode', 'Mode', icon(e.icon), e.name, e.line),
       card('map', 'Map', h('img', { src: `${BASE}assets/maps/${this.map}.view.webp`, alt: '', draggable: 'false', width: '960', height: '540' }), titleCase(info.name), info.subtitle, several),
-      card('time', 'Setting', photo(this.map, op.variant), this.weather(info), set ? 'Your choice' : 'This week\'s, as online'),
-      roam ? null : card('foes', 'Opponents', icon('k-skull'), DIFFICULTIES[st.difficulty as DifficultyId]?.name ?? '', `${this.bots} ${this.bots === 1 ? 'bot' : 'bots'}${this.m.profile.settings.mixedBots ? ', mixed skill' : ''}`));
+      card('time', 'Setting', photo(this.map, op.variant), this.weather(info), night ? 'They only come at night' : set ? 'Your choice' : 'This week\'s, as online', !night),
+      roam ? null : card('foes', night ? 'With you' : 'Opponents', icon('k-skull'), DIFFICULTIES[st.difficulty as DifficultyId]?.name ?? '', `${this.bots} ${this.bots === 1 ? 'bot' : 'bots'}${this.m.profile.settings.mixedBots ? ', mixed skill' : ''}`));
     const facts = roam ? [['Alone', 'no opponents'], ['Any time', 'leave when you like']]
       : br ? [[`1 of ${this.bots + 1}`, 'is left at the end'], ['One life', 'what you carry is what you find'], [`${RINGS.length} rings`, 'about eleven minutes']]
+      : night ? [['Round after round', 'until nobody stands'], ['Marks', 'buy boards, doors, weapons'], ['Up to 4', 'help each other up']]
       : [training ? ['No end', 'leave when you like'] : [String(m.scoreLimit), WINS[this.pick] ?? (m.rounds ? 'rounds to win' : 'kills to win')], ...(training ? [] : m.rounds ? [['One life', 'until the next round'], ['Sides', `change after ${m.rounds.half}`]] : [[`${m.timeLimit / 60} min`, 'at most']]), m.teams ? ['Teams', 'side against side'] : ['Alone', 'against everyone']];
     const daily = this.m.profile.challenges.filter((c) => c.kind === 'daily');
     const news = [

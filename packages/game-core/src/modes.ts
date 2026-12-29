@@ -3,7 +3,7 @@
  */
 import type { RoundRule } from './rounds.js';
 
-export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'koth' | 'ctf' | 'sd' | 'br' | 'training';
+export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'koth' | 'ctf' | 'sd' | 'br' | 'nw' | 'training';
 
 export interface ModeDef {
   id: ModeId;
@@ -41,6 +41,21 @@ export const MODES: Record<ModeId, ModeDef> = {
     xpMult: 1.3,
     perspective: 'any',
     icon: '⬡',
+  },
+  nw: {
+    id: 'nw',
+    name: 'Night Watch',
+    short: 'NIGHT',
+    desc: 'The dead of the yard come in rounds. Board up, earn marks, open doors, buy weapons, help each other up. How long do you last?',
+    teams: true,
+    scoreLimit: 0,
+    timeLimit: 0,
+    respawnDelay: Infinity,
+    maxPlayers: 4,
+    defaultBots: 2,
+    xpMult: 1,
+    perspective: 'any',
+    icon: '☾',
   },
   tdm: {
     id: 'tdm',

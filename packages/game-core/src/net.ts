@@ -11,7 +11,7 @@ import type { BreakState } from './destruction/system.js';
 import type { Vec3 } from './math.js';
 import type { MantleState, ZipState } from './movement.js';
 
-export const PROTOCOL_VERSION = 10;
+export const PROTOCOL_VERSION = 11;
 /** Server simulation rate (Hz); clients predict at the same fixed step. */
 export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
@@ -151,6 +151,8 @@ export interface NetSnapshot {
   fl?: { f: FlagState[]; shown: boolean };
   /** Trains, lifts, loads: what each of them does (Machines.wire). */
   mc?: number[][];
+  /** Who has a hand on which control, since when; left out while nobody has. */
+  mh?: [string, number, number, number][];
   /** Modes in rounds: as much of it as this player may know. */
   rd?: RoundState;
 }

@@ -386,6 +386,8 @@ export interface MapDef {
   /** Named places (large maps). */
   pois?: Poi[];
   /** Loot spawn spots (large maps). */
+  /** NIGHT WATCH can be played here (horde.ts). */
+  night?: import('../horde.js').NightDef;
   loot?: LootSpot[];
   /** Roads, railways and rivers (large maps). */
   lines?: MapLine[];

@@ -695,7 +695,7 @@ export class NavGrid {
     return Math.abs(Math.floor((this.px[n]! - this.x0) / this.cell) - ix) > 2 || Math.abs(Math.floor((this.pz[n]! - this.z0) / this.cell) - iz) > 2;
   }
 
-  private eachLink(i: number, f: (n: number, t: LinkType) => void): void {
+  eachLink(i: number, f: (n: number, t: LinkType) => void): void {
     const own = this.flag && this.flag[i]! & 1 ? this.relinked!.get(i) : undefined;
     if (own) for (let k = 0; k < own.to.length; k++) f(own.to[k]!, own.type[k]!);
     else if (i + 1 < this.adjStart.length)

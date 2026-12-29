@@ -67,8 +67,8 @@ the next one is written.
 | V17 | **Extraction** 1/2: raid with loot, stash, what one risks to lose | open | [bible](EXTRACTION_MODE_BIBLE.md) | V13 |
 | V18 | Extraction 2/2: guards, tasks, exits, whole course | open | – | V17, K10 |
 | V19 | **Prop Hunt**: hide as a thing, search, rounds | open | 1,614 models with sizes | V1 |
-| V20 | **Zombies** 1/2: first the two proofs (100 infected with attacks on the server, 100 baked figures on a real phone), then crowd figure, the infected (models, movement, behaviour), waves | open | [bible](ZOMBIES_MODE_BIBLE.md), skeleton, navigation, destruction | NW, V32, V1, V3, K10 |
-| V21 | Zombies 2/2: points, barricades, weapons to buy, whole course alone and together | open | – | V20 |
+| V20 | **Zombies** 1/2: first the two proofs (100 infected with attacks on the server, 100 baked figures on a real phone), then crowd figure, the infected (models, movement, behaviour), waves | first version done (0.36.0, offline, Dead Freight; what is left: bible section O) | [bible](ZOMBIES_MODE_BIBLE.md), skeleton, navigation, destruction | NW, V32, V1, V3, K10 |
+| V21 | Zombies 2/2: points, barricades, weapons to buy, whole course alone and together | first version done (0.36.0, offline, Dead Freight; what is left: bible section O) | – | V20 |
 | V22 | Server for matches with other people: comparison with costs, a proposal (**nothing is booked without the owner's yes**) | open | server runs, eight players tested | the owner's decision |
 | V23 | Accounts with Google and e-mail | open | public configuration received | settings only the owner can make |
 | V24 | Progress in the cloud: profile, statistics, inventory, history; rules; two devices | open | local profile with migration and export | V23 |
@@ -85,7 +85,7 @@ the next one is written.
 | V35 | **Play menu**: choosing mode and map clearly sorted, on every screen size (owner, 2026-12-29: too crowded on an iPhone 15 Pro Max with seven modes and seven maps): the match in three cards, each opens its choice | ✅ 0.29.0, proven on three sizes of screen in the browser, not on a real phone | `menu.mjs --only=sizes,keys` | – |
 | V36 | **Setting of the map by choice** in matches against bots (owner, 2026-12-29): day, night, weather, always with a picture; online the game decides week by week | ✅ 0.30.0, proven on three sizes of screen in the browser, not on a real phone | `menu.mjs --only=sizes,play` | V35 |
 | V37 | **Living worlds A and B**: audit of all maps, their interactions, materials, reactivity, XP and performance risks, then a plan in order of weight and a recommended first slice | ✅ 2026-12-29: [LIVING_WORLDS_AUDIT](LIVING_WORLDS_AUDIT.md) | [directive](directives/LIVING_WORLDS_DIRECTIVE.md) | V11, V16 |
-| V38 | **Living worlds C**: one map as the reference: hands that work a real machine, a consequence worth it, sound, XP that cannot be farmed, surroundings that react, on a phone and online. Plan: Dead Freight, the signal box (audit, section 8); its shared parts A1 to A3 before Zombies, which needs the same hands | open | – | V37 |
+| V38 | **Living worlds C**: one map as the reference: hands that work a real machine, a consequence worth it, sound, XP that cannot be farmed, surroundings that react, on a phone and online. Plan: Dead Freight, the signal box (audit, section 8); its shared parts A1 to A3 before Zombies, which needs the same hands | done (0.35.0) | – | V37 |
 | V39 | **Living worlds D and E**: what has proven itself on the other maps, each with its own identity; validation | open | – | V38 |
 
 ### Dependencies and parallel packages

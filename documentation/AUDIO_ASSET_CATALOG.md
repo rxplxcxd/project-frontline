@@ -2,10 +2,10 @@
 
 Written by `node tools/audio/catalog.mjs` from the files themselves; do not edit by hand.
 
-- **In the game: 736 sounds.** Every one is cut, layered or filtered from the recordings below, except those of the interface (see
+- **In the game: 792 sounds.** Every one is cut, layered or filtered from the recordings below, except those of the interface (see
   `public/audio/ui/SOURCE.md`). Several sounds can come from one recording: the suppressed shots, for one, are the open ones filtered.
-- **In the library: 1062 recordings in 81 packs**, all from OpenGameArt, all under CC0 1.0: free to use, change and sell, no credit required.
-  69 packs are in use. Checksums of every download and file: `content/asset-library.json`.
+- **In the library: 1230 recordings in 93 packs**, all from OpenGameArt, all under CC0 1.0: free to use, change and sell, no credit required.
+  80 packs are in use. Checksums of every download and file: `content/asset-library.json`.
 - Still synthesised: the horns of ships and trains (no recording fit to use and free was found), a round that passes close, the
   ringing in the ears, the heartbeat, the tones that tell of a hit or a medal, music. Until a file is
   loaded, or if it cannot be had, synthesised stand-ins play for all the others.
@@ -27,16 +27,19 @@ Written by `node tools/audio/catalog.mjs` from the files themselves; do not edit
 | A desert airfield: engine, wind, sand | 10 | jet_horn 1, jet_light 1, jet_lever 1, sand_blown 1, sheet_rattle 2, loop_jet_roar 1, loop_jet_whine 1, loop_dust 1, loop_front 1 |
 | The outside of a tower: hoists, sheets, pigeons | 14 | sheet_crack 3, gate 2, button 1, hoist_bell 1, hoist_stop 1, pigeons 2, loop_gust 1, loop_flap 1, loop_rack 1, loop_winch 1 |
 | Battle Royale: plane, canopy, the ring, what one takes up | 21 | leap 1, canopy_open 1, canopy_cut 1, ring_set 1, ring_warn 1, ring_close 1, crate_down 1, take_gun 2, take_ammo 3, take_part 2, take_soft 3, loop_plane 1, loop_fall 1, loop_sail 1, loop_edge 1 |
+| Night Watch: the infected, boards, machines | 56 | inf_moan 12, inf_growl 5, inf_swing 6, inf_die 7, inf_hit 5, inf_rise 2, inf_bell 1, inf_burst 1, board_off 4, board_on 3, door_clear 1, pay 2, perk_out 1, chest_open 1, chest_shut 1, bench_work 1, watch_on 1, watch_off 1, loop_power 1 |
 | Beds: loops for places and weather | 14 | wind 26 s, storm 30 s, leaves 24 s, rain 24 s, roof 22 s, sea 30 s, sea_rough 30 s, surf 34 s, birds 36 s, crickets 24 s, cicadas 20 s, jungle 28 s, yard 26 s, room 20 s |
 | Interface | 11 | back, click, close, confirm, drop, error, open, select, switch, tick, toggle |
 
 ## The library
 | Pack | By | Licence | Credit required | Recordings | Format | Used for |
 |---|---|---|---|---|---|---|
-| [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | CC0 1.0 | no | 100 | ogg | world; sheet metal, planks; rail joints, couplings, levers; plates that bend, cargo that slides, the valve; steel that gives way, breaker, relays, valve; slats, bolts, the desk; valves, levers, doors; doors, the lever; the clapper, boards and locks; levers, loose sheet metal; gates of mesh, buttons, a loose board; buckles, weapons taken up, the crate |
-| [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | CC0 1.0 | no | 100 | ogg | world; the bell of the signal box; the ship's bell; the alarm bells; the bell of a hoist |
+| [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | CC0 1.0 | no | 100 | ogg | world; sheet metal, planks; rail joints, couplings, levers; plates that bend, cargo that slides, the valve; steel that gives way, breaker, relays, valve; slats, bolts, the desk; valves, levers, doors; doors, the lever; the clapper, boards and locks; levers, loose sheet metal; gates of mesh, buttons, a loose board; buckles, weapons taken up, the crate; locks, machines, the bench |
+| [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | CC0 1.0 | no | 100 | ogg | world; the bell of the signal box; the ship's bell; the alarm bells; the bell of a hoist; the bell of a Bellwether, the bell of the watch |
 | [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2) | rubberduck | CC0 1.0 | no | 100 | ogg | world; thunder nearer by; machines, the horn of the crane; the blow of the wave, water in the hold; the bridge as it strikes the water; motors |
+| [16 Monster Growls](https://opengameart.org/content/16-monster-growls) | StarNinjas | CC0 1.0 | no | 16 | ogg | growls of those that run |
 | [2 Gun Reloads](https://opengameart.org/content/2-gun-reloads) | StarNinjas | CC0 1.0 | no | 2 | ogg | weapons |
+| [2 wooden squish splatter sequences](https://opengameart.org/content/2-wooden-squish-splatter-sequences) | Independent.nu | CC0 1.0 | no | 2 | flac | boards torn off |
 | [20 Rustles of dry leaves](https://opengameart.org/content/20-rustles-dry-leaves) | qubodup | CC0 1.0 | no | 20 | flac | world; grass |
 | [25 CC0 bang / firework SFX](https://opengameart.org/content/25-cc0-bang-firework-sfx) | rubberduck | CC0 1.0 | no | 25 | ogg | world; the flash grenade; the flare, bolts |
 | [30 CC0 SFX loops](https://opengameart.org/content/30-cc0-sfx-loops) | rubberduck | CC0 1.0 | no | 30 | ogg | machines behind the walls of a room; steel wheels rolling, a motor under load; the ballast pumps, cargo that slides; the generator; motors; compressors, fans, boiler; wheels, motors, the wind in the tunnel; the turntable and its motor; the core of the engine; the engines |
@@ -45,10 +48,11 @@ Written by `node tools/audio/catalog.mjs` from the files themselves; do not edit
 | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | rubberduck | CC0 1.0 | no | 40 | ogg | world; water, wet ground; splashes, water in the hold; splashes, water under the raft |
 | [42 Snow and Gravel Footsteps](https://opengameart.org/content/42-snow-and-gravel-footsteps) | Corsica_S | CC0 1.0 | no | 42 | flac | snow, gravel |
 | [5 break, crunch impacts](https://opengameart.org/content/5-break-crunch-impacts) | Independent.nu | CC0 1.0 | no | 5 | flac | world |
-| [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | Kenney | CC0 1.0 | no | 47 | ogg | world; steps on hard ground; a ship's hull that creaks; wagons that creak; the hull that groans; steel that bends; steel under load; ice and steel under strain; coaches that creak; sets that creak |
+| [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | Kenney | CC0 1.0 | no | 47 | ogg | world; steps on hard ground; a ship's hull that creaks; wagons that creak; the hull that groans; steel that bends; steel under load; ice and steel under strain; coaches that creak; sets that creak; boards that give way |
 | [54 Casino sound effects (cards, dice, chips)](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) | Kenney | CC0 1.0 | no | 55 | ogg | slot machines |
 | [68 Workshop Sounds](https://opengameart.org/content/68-workshop-sounds) | bart | CC0 1.0 | no | 66 | wav | drill, knocking pipes |
 | [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | rubberduck | CC0 1.0 | no | 75 | ogg | world |
+| [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck | CC0 1.0 | no | 80 | ogg | in reserve |
 | [AMB Morning Sounds (Perfect Loop)](https://opengameart.org/content/amb-morning-sounds-perfect-loop) | Kresiek The Furry | CC0 1.0 | no | 1 | wav, ogg | birds |
 | [AMB Outside 1](https://opengameart.org/content/amb-outside-1) | Kresiek The Furry | CC0 1.0 | no | 1 | ogg, wav, mp3 | the yard: a town far off |
 | [AMB Rain Loop 1](https://opengameart.org/content/amb-rain-loop-1) | Kresiek The Furry | CC0 1.0 | no | 2 | ogg, wav, mp3 | rain |
@@ -58,23 +62,24 @@ Written by `node tools/audio/catalog.mjs` from the files themselves; do not edit
 | [Bell dings/chimes](https://opengameart.org/content/bell-dingschimes) | PWL | CC0 1.0 | no | 4 | wav | the chime, slot machines; the gong, the tones of the doors; the bell |
 | [Breaking Rock](https://opengameart.org/content/breaking-rock) | themightyglider | CC0 1.0 | no | 1 | ogg | world |
 | [Cave In](https://opengameart.org/content/cave-in) | StarNinjas | CC0 1.0 | no | 1 | ogg | world |
+| [CC0 Deep Monster Roar](https://opengameart.org/content/cc0-deep-monster-roar) | trazzz123 | CC0 1.0 | no | 1 | wav | the call of a Bellwether, a round begins |
 | [CC0 Nature, Rain & Water Ambiences (11 Long Field Recordings · 52 min)](https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min) | yorgen | CC0 1.0 | no | 11 | mp3 | surf, water at the quay, wind in the trees, crickets by the river, the night of a rain forest |
 | [Chain winch sounds](https://opengameart.org/content/chain-winch-sounds) | bart | CC0 1.0 | no | 9 | wav | the hoist of the crane; the raft's winch; shutters; motors of the pressure doors; the leaves in their rails; the gear under the stage; winches of the gondolas, the rack of the hoists |
 | [Chips Bag Sounds](https://opengameart.org/content/chips-bag-sounds) | JumboSizedFish | CC0 1.0 | no | 6 | wav | world |
 | [Chunky Explosion](https://opengameart.org/content/chunky-explosion) | Joth | CC0 1.0 | no | 1 | mp3 | world |
 | [cicada sounds](https://opengameart.org/content/cicada-sounds) | syncopika | CC0 1.0 | no | 2 | ogg | cicadas in the heat |
-| [Coin Splash](https://opengameart.org/content/coin-splash) | LordTomorrow | CC0 1.0 | no | 1 | ogg | slot machines |
+| [Coin Splash](https://opengameart.org/content/coin-splash) | LordTomorrow | CC0 1.0 | no | 1 | ogg | slot machines; the machines take a mark |
 | [Crickets Ambient Noise - loopable](https://opengameart.org/content/crickets-ambient-noise-loopable) | Wolfgang_ | CC0 1.0 | no | 1 | mp3 | in reserve |
 | [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds | CC0 1.0 | no | 8 | ogg | world; wood, mud, gravel |
 | [Door Lock Sounds](https://opengameart.org/content/door-lock-sounds) | Cough-E | CC0 1.0 | no | 4 | ogg, wav | set aside |
 | [Dull explosion](https://opengameart.org/content/dull-explosion) | qubodup | CC0 1.0 | no | 1 | flac | world |
-| [Electricity Sound Effects](https://opengameart.org/content/electricity-sound-effects-0) | BMacZero | CC0 1.0 | no | 2 | wav | breaker, relays; the light as it changes; sparks at the third rail |
+| [Electricity Sound Effects](https://opengameart.org/content/electricity-sound-effects-0) | BMacZero | CC0 1.0 | no | 2 | wav | breaker, relays; the light as it changes; sparks at the third rail; the lamps as the power comes |
 | [Equipment Click](https://opengameart.org/content/equipment-click) | LFA | CC0 1.0 | no | 1 | wav | world |
 | [Equipment Clicks II](https://opengameart.org/content/equipment-clicks-ii) | LFA | CC0 1.0 | no | 1 | wav | set aside |
 | [equipment clicks III](https://opengameart.org/content/equipment-clicks-iii) | LFA | CC0 1.0 | no | 1 | wav | weapons |
 | [Explosion](https://opengameart.org/content/explosion-0) | TinyWorlds | CC0 1.0 | no | 1 | wav | world |
 | [Explosion somewhere far](https://opengameart.org/content/explosion-somewhere-far) | pauliuw | CC0 1.0 | no | 1 | mp3 | world |
-| [Fabric Rustling](https://opengameart.org/content/fabric-rustling) | Iochi Glaucus | CC0 1.0 | no | 1 | ogg | world; carpet, clothes in a slide; sheets in the wind; the canopy, packs and carriers |
+| [Fabric Rustling](https://opengameart.org/content/fabric-rustling) | Iochi Glaucus | CC0 1.0 | no | 1 | ogg | world; carpet, clothes in a slide; sheets in the wind; the canopy, packs and carriers; cloth of what stirs in the ground |
 | [Fantozzi's Footsteps (Grass/Sand & Stone)](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) | Fantozzi | CC0 1.0 | no | 12 | flac, ogg | grass, sand, stone; sand that runs and flies |
 | [Fireplace Sound loop](https://opengameart.org/content/fireplace-sound-loop) | PagDev | CC0 1.0 | no | 1 | wav | world |
 | [Flare ignition](https://opengameart.org/content/flare-ignition) | qubodup | CC0 1.0 | no | 1 | flac | the flare as it catches and burns; flame in the boiler; the flame; the ring starts to move |
@@ -84,12 +89,13 @@ Written by `node tools/audio/catalog.mjs` from the files themselves; do not edit
 | [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds) | SpringySpringo | CC0 1.0 | no | 3 | wav | weapons |
 | [Gun reload, lock or click sound](https://opengameart.org/content/gun-reload-lock-or-click-sound) | pauliuw | CC0 1.0 | no | 1 | mp3 | weapons |
 | [Handgun Reload Sound Effect](https://opengameart.org/content/handgun-reload-sound-effect) | zer0_sol | CC0 1.0 | no | 1 | wav | weapons |
+| [Hungry ghoul](https://opengameart.org/content/hungry-ghoul) | Darsycho | CC0 1.0 | no | 1 | ogg | the Swollen |
 | [Ice breaking/shattering](https://opengameart.org/content/ice-breakingshattering) | IgnasD | CC0 1.0 | no | 5 | ogg | ice that cracks, grows and falls |
 | [Impact](https://opengameart.org/content/impact) | qubodup | CC0 1.0 | no | 5 | flac, ogg | world; bullets on bodies, a plate that breaks |
 | [Item Shortcut Sound Pack](https://opengameart.org/content/item-shortcut-sound-pack) | qubodup | CC0 1.0 | no | 3 | flac | set aside |
 | [Liquid Bottle Drink Set](https://opengameart.org/content/liquid-bottle-drink-set) | qubodup | CC0 1.0 | no | 28 | flac | world |
 | [Metal footsteps on concrete](https://opengameart.org/content/metal-footsteps-on-concrete) | Thimras | CC0 1.0 | no | 25 | wav | boots on concrete |
-| [Metal Impact Sounds](https://opengameart.org/content/metal-impact-sounds) | BMacZero | CC0 1.0 | no | 7 | wav | world; gratings; metal on metal, far off; couplings; the blow of the wave, the hull; blows; weight of the doors; rails, doors; the stage falls into its lock; the engine lights; a lift that arrives; what lands |
+| [Metal Impact Sounds](https://opengameart.org/content/metal-impact-sounds) | BMacZero | CC0 1.0 | no | 7 | wav | world; gratings; metal on metal, far off; couplings; the blow of the wave, the hull; blows; weight of the doors; rails, doors; the stage falls into its lock; the engine lights; a lift that arrives; what lands; blows on wood, what falls |
 | [Metal Interactions](https://opengameart.org/content/metal-interactions) | qubodup | CC0 1.0 | no | 5 | wav | set aside |
 | [Muffled Distant Explosion](https://opengameart.org/content/muffled-distant-explosion) | NenadSimic | CC0 1.0 | no | 1 | wav | world |
 | [Opening lock and door](https://opengameart.org/content/opening-lock-and-door) | RPG | CC0 1.0 | no | 1 | mp3 | set aside |
@@ -97,6 +103,7 @@ Written by `node tools/audio/catalog.mjs` from the files themselves; do not edit
 | [Rain in the Gutter Loop](https://opengameart.org/content/rain-gutter-loop) | Ogrebane | CC0 1.0 | no | 1 | mp3 | rain on a roof |
 | [Red Heels (piano ver)](https://opengameart.org/content/red-heels-piano-ver) | TAD | CC0 1.0 | no | 1 | wav, mp3 | the piano on the stage of the bar |
 | [Shotgun Reload Sound effects](https://opengameart.org/content/shotgun-reload-sound-effects) | zer0_sol | CC0 1.0 | no | 6 | mp3 | weapons |
+| [Slimy monster or murder sounds(9)](https://opengameart.org/content/slimy-monster-or-murder-sounds9) | pauliuw | CC0 1.0 | no | 1 | mp3 | hits, a Swollen that bursts |
 | [small metal clasp (open, close, switching)](https://opengameart.org/content/small-metal-clasp-open-close-switching) | sinny | CC0 1.0 | no | 1 | mp3 | world |
 | [Solo Seagull Sound Effects](https://opengameart.org/content/solo-seagull-sound-effects) | Rango Mango | CC0 1.0 | no | 7 | wav | gulls |
 | [Sound Effect Large Fan Loop](https://opengameart.org/content/sound-effect-large-fan-loop) | Kresiek The Furry | CC0 1.0 | no | 1 | wav | the fan of the engine; the motor of a hoist; the turbines of the plane |
@@ -104,13 +111,19 @@ Written by `node tools/audio/catalog.mjs` from the files themselves; do not edit
 | [Steam release sounds](https://opengameart.org/content/steam-release-sounds) | bart | CC0 1.0 | no | 5 | wav | the smoke can; steam, the flare on its way up; the store as it freezes and lets go; compressed air; fog machines; the roar of the exhaust; air rushing past |
 | [Steam whistle](https://opengameart.org/content/steam-whistle) | bart | CC0 1.0 | no | 2 | wav | the horn; the horn over the doors; the horns before it runs; the warning before the ring moves |
 | [Steamboat Engine Sound](https://opengameart.org/content/steamboat-engine-sound) | Spring Spring | CC0 1.0 | no | 1 | wav | the engine of the locomotive; the generator; burner of the boiler |
-| [Storm Arwen 2022](https://opengameart.org/content/storm-arwen-2022) | Tsorthan Grove | CC0 1.0 | no | 1 | flac | wind and storm; the storm of dust; gusts; the wind of the fall, the hum of the ring |
+| [Storm Arwen 2022](https://opengameart.org/content/storm-arwen-2022) | Tsorthan Grove | CC0 1.0 | no | 1 | flac | wind and storm; the storm of dust; gusts; the wind of the fall, the hum of the ring; the wind over the yard at night |
 | [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) | artisticdude | CC0 1.0 | no | 26 | wav | a blow with the weapon |
 | [Tape Recorder Opening and Closing Sound Effects](https://opengameart.org/content/tape-recorder-opening-and-closing-sound-effects) | Spring Spring | CC0 1.0 | no | 2 | wav | world |
 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney | CC0 1.0 | no | 23 | wav | weapons |
 | [tree chop fall thud](https://opengameart.org/content/tree-chop-fall-thud) | kheetor | CC0 1.0 | no | 1 | ogg | world |
+| [Undead Moans](https://opengameart.org/content/undead-moans) | AntumDeluge | CC0 1.0 | no | 4 | ogg | moans |
 | [Various Paper Sound Effects](https://opengameart.org/content/various-paper-sound-effects) | Luckius | CC0 1.0 | no | 10 | mp3, wav | world; wings of pigeons, sheets that crack; cartons of rounds |
 | [Water Splash and sand footsteps](https://opengameart.org/content/water-splash-and-sand-footsteps) | Peludo | CC0 1.0 | no | 4 | wav, mp3 | in reserve |
 | [windy ambient noise](https://opengameart.org/content/windy-ambient-noise) | Some Weirdo | CC0 1.0 | no | 1 | ogg | in reserve |
-| [Wood and Metal Sound Effects: Volume 2](https://opengameart.org/content/wood-and-metal-sound-effects-volume-2) | Ogrebane | CC0 1.0 | no | 0 |  | world; sleepers, wagons; the hull; slats; sleepers |
+| [Wood and Metal Sound Effects: Volume 2](https://opengameart.org/content/wood-and-metal-sound-effects-volume-2) | Ogrebane | CC0 1.0 | no | 0 |  | world; sleepers, wagons; the hull; slats; sleepers; planks |
 | [Zipper](https://opengameart.org/content/zipper) | AntumDeluge | CC0 1.0 | no | 1 | wav, ogg | world |
+| [Zombie moans](https://opengameart.org/content/zombie-moans) | Darsycho | CC0 1.0 | no | 1 | ogg | moans |
+| [Zombie Moans 01 - By EmoPreben](https://opengameart.org/content/zombie-moans-01-by-emopreben) | EmoPreben | CC0 1.0 | no | 4 | mp3, wav | moans |
+| [Zombie noises and moans](https://opengameart.org/content/zombie-noises-and-moans) | ianzazz | CC0 1.0 | no | 4 | ogg | moans |
+| [Zombies Sound Pack](https://opengameart.org/content/zombies-sound-pack) | artisticdude | CC0 1.0 | no | 48 | wav | growls, blows, deaths |
+| [Zomby sfx pack](https://opengameart.org/content/zomby-sfx-pack) | saturn91 | CC0 1.0 | no | 6 | mp3 | moans |

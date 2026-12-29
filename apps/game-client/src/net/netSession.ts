@@ -590,6 +590,7 @@ export class NetSession implements Session {
     if (s.tags) this.tagsNet = s.tags.map((t) => ({ id: t.id, pos: { x: t.x, y: t.y, z: t.z }, team: t.team, victim: '', expires: Infinity }));
     if (s.pts) this.pointsNet = this.match.points = s.pts;
     if (s.mc) this.machines?.read(s.mc);
+    if (s.mc) this.machines?.hire(s.mh ?? [], this.localId);
     if (s.fl && this.match.flags) {
       this.match.flags.state = s.fl.f;
       this.match.flags.shown = s.fl.shown;

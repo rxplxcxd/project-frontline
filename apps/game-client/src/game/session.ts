@@ -28,6 +28,7 @@ import {
   type PlayerState,
   type Scenario,
 } from '@frontline/game-core';
+import type { Horde, Infected } from '@frontline/game-core';
 
 export interface Vec {
   x: number;
@@ -140,6 +141,8 @@ export interface Session {
   /** What the match came to for the local player: null while it runs, and online until the server's word is here (`atOnce`: without waiting for it). */
   result(atOnce?: boolean): PlayerResult | null;
   /** interpolated render position */
+  /** The dead of Night Watch, if that is what is played here. */
+  readonly horde?: Horde | null;
   renderPos(id: string, out: Vec): Vec;
   /** The rest of the own player at that same moment. */
   readonly own: Own;
@@ -179,6 +182,7 @@ export class LocalSession implements Session {
   /** Input of frames that ran no simulation step (screens above 60 Hz). */
   private unused: PlayerInput | null = null;
   private prev = new Map<string, Vec>();
+  private readonly prevDead = new Map<number, Vec>();
   readonly own = new Own();
   readonly difficulty: DifficultyId;
   readonly id: string;
@@ -265,6 +269,9 @@ export class LocalSession implements Session {
   get flags(): Flags | null {
     return this.match.flags;
   }
+  get horde(): Horde | null {
+    return this.match.horde;
+  }
   get royale(): Royale | null {
     return this.match.royale;
   }
@@ -295,6 +302,10 @@ export class LocalSession implements Session {
           pv.z = p.move.pos.z;
         } else this.prev.set(p.id, { ...p.move.pos });
       }
+      if (this.match.horde) {
+        this.prevDead.clear();
+        for (const i of this.match.horde.all) this.prevDead.set(i.n, { ...i.move.pos });
+      }
       this.match.setInput(this.localId, input);
       this.match.step(STEP, true);
       this.acc -= STEP;
@@ -314,6 +325,12 @@ export class LocalSession implements Session {
 
   isVisible(_id: string): boolean {
     return true;
+  }
+
+  /** Where one of the infected is between two steps. */
+  renderInfected(i: Infected): Vec {
+    const a = this.prevDead.get(i.n), b = i.move.pos, k = Math.min(1, this.acc / STEP);
+    return !a || Math.abs(a.x - b.x) + Math.abs(a.z - b.z) > 2 ? b : { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k };
   }
 
   renderPos(id: string, out: Vec): Vec {

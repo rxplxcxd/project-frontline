@@ -1,0 +1,112 @@
+{
+  "mw": {
+    "id": "oga:100-cc0-metal-and-wood-sfx",
+    "cache": "oga__100-cc0-metal-and-wood-sfx",
+    "use": "locks, machines, the bench"
+  },
+  "mi": {
+    "id": "oga:metal-impact-sounds",
+    "cache": "oga__metal-impact-sounds",
+    "use": "blows on wood, what falls"
+  },
+  "rp": {
+    "id": "oga:50-rpg-sound-effects",
+    "cache": "oga__50-rpg-sound-effects",
+    "use": "boards that give way"
+  },
+  "wm": {
+    "id": "oga:wood-and-metal-sound-effects-volume-2",
+    "cache": "oga__wood-and-metal-sound-effects-volume-2",
+    "use": "planks"
+  },
+  "sb": {
+    "id": "oga:steamboat-engine-sound",
+    "cache": "oga__steamboat-engine-sound",
+    "use": "the generator"
+  },
+  "lo": {
+    "id": "oga:30-cc0-sfx-loops",
+    "cache": "oga__30-cc0-sfx-loops",
+    "use": "the generator"
+  },
+  "c1": {
+    "id": "oga:100-cc0-sfx",
+    "cache": "oga__100-cc0-sfx",
+    "use": "the bell of a Bellwether, the bell of the watch"
+  },
+  "co": {
+    "id": "oga:coin-splash",
+    "cache": "oga__coin-splash",
+    "use": "the machines take a mark"
+  },
+  "fr": {
+    "id": "oga:fabric-rustling",
+    "cache": "oga__fabric-rustling",
+    "use": "cloth of what stirs in the ground"
+  },
+  "el": {
+    "id": "oga:electricity-sound-effects-0",
+    "cache": "oga__electricity-sound-effects-0",
+    "use": "the lamps as the power comes"
+  },
+  "aw": {
+    "id": "oga:storm-arwen-2022",
+    "cache": "oga__storm-arwen-2022",
+    "use": "the wind over the yard at night"
+  },
+  "zm": {
+    "id": "oga:zombie-moans",
+    "cache": "oga__zombie-moans",
+    "use": "moans"
+  },
+  "um": {
+    "id": "oga:undead-moans",
+    "cache": "oga__undead-moans",
+    "use": "moans"
+  },
+  "zp": {
+    "id": "oga:zombies-sound-pack",
+    "cache": "oga__zombies-sound-pack",
+    "use": "growls, blows, deaths"
+  },
+  "ze": {
+    "id": "oga:zomby-sfx-pack",
+    "cache": "oga__zomby-sfx-pack",
+    "use": "moans"
+  },
+  "hg": {
+    "id": "oga:hungry-ghoul",
+    "cache": "oga__hungry-ghoul",
+    "use": "the Swollen"
+  },
+  "mg": {
+    "id": "oga:16-monster-growls",
+    "cache": "oga__16-monster-growls",
+    "use": "growls of those that run"
+  },
+  "zn": {
+    "id": "oga:zombie-noises-and-moans",
+    "cache": "oga__zombie-noises-and-moans",
+    "use": "moans"
+  },
+  "zt": {
+    "id": "oga:zombie-moans-01-by-emopreben",
+    "cache": "oga__zombie-moans-01-by-emopreben",
+    "use": "moans"
+  },
+  "dr": {
+    "id": "oga:cc0-deep-monster-roar",
+    "cache": "oga__cc0-deep-monster-roar",
+    "use": "the call of a Bellwether, a round begins"
+  },
+  "cx": {
+    "id": "oga:2-wooden-squish-splatter-sequences",
+    "cache": "oga__2-wooden-squish-splatter-sequences",
+    "use": "boards torn off"
+  },
+  "sl": {
+    "id": "oga:slimy-monster-or-murder-sounds9",
+    "cache": "oga__slimy-monster-or-murder-sounds9",
+    "use": "hits, a Swollen that bursts"
+  }
+}

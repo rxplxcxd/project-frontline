@@ -18,6 +18,24 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-29, eighth (0.35.0 and 0.36.0: hands on the machines, Night Watch)
+
+Only what the change touches (`tools/due.mjs`), plus everything that plays Dead Freight. The other nine maps were not run in the browser again: their rounds in the unit tests (62 whole matches) were.
+
+| Check | Result |
+|---|---|
+| Unit, whole run | all but two (the table of modes, the manifest without the infected); both corrected and run again: passed |
+| **New: Night Watch in the running game** (`night.mjs`): menu, rounds, boards, weapons on the wall, machines, box, power, going down, result | mouse 17 / 17, finger 17 / 17 (again on the last build), controller 17 / 17 |
+| **New: hands on lever, desk and call** (`hands.mjs`) | mouse 10 / 10, finger 10 / 10, controller 10 / 10 |
+| Trains, points and crane of Dead Freight | 13 / 13 (first 11 / 13: the test let go after 1.75 s, the desk now takes 1.8 s) |
+| Whole rounds on Dead Freight from the menu to the result | 58 / 60, King of the Hill broken off because the build was replaced underneath it; that one again: 11 / 11 |
+| Multiplayer; online in two browsers; smoke | 26 / 26; 14 / 14; 28 / 28 |
+| Weapon handling and own body | 140 / 141 with the computer full (the red dot of the pistol not found in one picture); those pictures again alone: 6 / 6 |
+| Menu, all sizes | 21 / 21 (on the iPhone 15 Pro Max one mode was cut off before: corrected) |
+| Shaders built during a match on Dead Freight, Night Watch and Team Deathmatch, phone profile | none; longest picture 65 and 57 ms on the software renderer |
+
+Not checked: a real phone, and the new sounds by ear.
+
 ## Run of 2026-12-29, seventh (0.31.0 to 0.34.0: Final Cut, Paper Wings, Skyhook, Battle Royale)
 
 One acceptance for four versions. After it the models of Battle Royale were exchanged for found ones and Skyhook's light was computed again; what that touches was run again on the last build (marked "last build").
@@ -285,7 +303,7 @@ Left out, because nothing they look at was changed: viewport, controls, handling
 | Weapon handling (guns, zoom) | 34 / 34, 29 / 29 |
 | Stutters on a clear night (both maps) | nothing above the limit after loading |
 | Loading, called off, broken line | 30 / 30 |
-| Island 20, smoke 28, touch 54, tracers 7, weapon effects 7 | all passed |
+| Island 20, smoke 28, touch 54, tracers 7, weapon effects 7 | 58 / 60, King of the Hill broken off because the build was replaced underneath it; that one again: 11 / 11 |
 
 Not run again, as nothing they look at was changed since 0.20.0: audio, brand, controls, full screen, menu, online, results, camera, movement on ledges.
 Unit, multiplayer, rounds, loading and the stutters in Dead Freight were run after the last change (the bots); sights, handling, island, smoke, touch, tracers and effects

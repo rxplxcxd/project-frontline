@@ -9,8 +9,8 @@ export interface Place {
   p: Vec3;
   up: Vec3;
   to: Vec3;
-  /** How: the palm on an edge, hung on it by the fingers, or round a bar that runs across. */
-  as: 'ledge' | 'hang' | 'rung';
+  /** How: the palm on an edge, hung on it by the fingers, round a bar that runs across, or the tip of the first finger on it. */
+  as: 'ledge' | 'hang' | 'rung' | 'press';
 }
 
 /** A hand on its way from one place to another. */

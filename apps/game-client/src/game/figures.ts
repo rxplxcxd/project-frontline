@@ -6,11 +6,15 @@ import { Grasps, ladderAt } from './grasp';
 import { handsOn, reach } from './siege';
 import { BodySounds } from './bodySounds';
 import { InHand } from './inHand';
+import { GET, type ControlView } from '../engine/world/controls';
 
 /** What a picture knows of a player besides what the rules say. */
 export interface Seen {
   /** Hands on the charge: where it is. */
   work?: { at: Vec3; yaw: number } | null;
+  /** Hands on a lever or a desk: which, and for how long (s). */
+  control?: { i: number; c: number; t: number } | null;
+  controls?: ControlView | null;
   pos: Vec3;
   yaw: number;
   pitch: number;
@@ -38,6 +42,8 @@ export class Figure {
   private readonly grasps: Grasps;
   private busy = 0;
   private spot: { at: Vec3; yaw: number } | null = null;
+  private pulls: { i: number; c: number; t: number } | null = null;
+  private pull = 0;
   private readonly inHand = new InHand();
   private eye = NaN;
   private eyeV = 0;
@@ -82,7 +88,9 @@ export class Figure {
     // both hands on the charge of Search and Destroy
     if (s.work) this.spot = { at: s.work.at, yaw: reach(pos, s.work.at, s.yaw) };
     this.busy = p.alive ? Math.min(1, Math.max(0, this.busy + (s.work ? dt / 0.38 : -dt / 0.28))) : 0;
-    const grasp = this.busy > 0 && this.spot ? handsOn(this.spot, this.busy * this.busy * (3 - 2 * this.busy), now) : held, o = m.mantle, lad = m.ladder && p.alive ? ladderAt(this.world, m.pos) : null, z = m.zip;
+    if (s.control && s.controls?.has(s.control.i, s.control.c)) this.pulls = s.control;
+    this.pull = p.alive ? Math.min(1, Math.max(0, this.pull + (s.control ? dt / GET : -dt / 0.26))) : 0;
+    const grasp = this.pull > 0 && this.pulls && s.controls ? s.controls.hands(this.pulls.i, this.pulls.c, this.pulls.t, this.pull) : this.busy > 0 && this.spot ? handsOn(this.spot, this.busy * this.busy * (3 - 2 * this.busy), now) : held, o = m.mantle, lad = m.ladder && p.alive ? ladderAt(this.world, m.pos) : null, z = m.zip;
     const far = o ? Math.hypot(o.toX - o.fromX, o.toZ - o.fromZ) || 1 : 1, long = z ? Math.hypot(z.bx - z.ax, z.bz - z.az) || 1 : 1;
     this.rig.update({
       pos: this.at.set(pos.x, pos.y, pos.z), yaw: s.yaw, pitch: s.pitch, vel: this.vel.set(m.vel.x, m.vel.y, m.vel.z), onGround: m.onGround, stance: m.stance, sprinting: m.sprinting, ads: p.adsT,

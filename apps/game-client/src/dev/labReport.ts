@@ -26,19 +26,19 @@ function account(a: LabMatch['amount']): { p: Profile; st: PlayerStats; duration
   p.mastery.p9 = { level: 2, xp: 300, kills: 14 };
   refreshChallenges(p, day);
   if (a === 'few') {
-    Object.assign(st, { kills: 2, deaths: 6, assists: 1, score: 260, shots: 88, hits: 19, damage: 240, bestStreak: 1, longest: 18, xp: 510, xpBy: { combat: 260, medals: 0, finish: 250, win: 0 }, weaponXp: { kv7: 260 }, weaponKills: { kv7: 2 } });
+    Object.assign(st, { kills: 2, deaths: 6, assists: 1, score: 260, shots: 88, hits: 19, damage: 240, bestStreak: 1, longest: 18, xp: 510, xpBy: { combat: 260, medals: 0, world: 0, finish: 250, win: 0 }, weaponXp: { kv7: 260 }, weaponKills: { kv7: 2 } });
     return { p, st, duration: 214 };
   }
   Object.assign(st, {
     kills: 14, deaths: 9, assists: 5, score: 1860, headshots: 4, shots: 312, hits: 97, damage: 1842, bestStreak: 5, longest: 47, slideKills: 1, captures: 2, medals: { headshot: 4, double: 2, streak5: 1, longshot: 2, payback: 1, first_blood: 1, capture: 2 },
-    xp: 2860, xpBy: { combat: 1310, medals: 800, finish: 250, win: 500 }, weaponXp: { kv7: 880, p9: 190 }, weaponKills: { kv7: 10, p9: 2, frag: 1, barrel: 1 },
+    xp: 2860, xpBy: { combat: 1310, medals: 800, world: 0, finish: 250, win: 500 }, weaponXp: { kv7: 880, p9: 190 }, weaponKills: { kv7: 10, p9: 2, frag: 1, barrel: 1 },
   });
   if (a === 'some') return { p, st, duration: 512 };
   const near = (n: number) => p.challenges.slice(0, n).forEach((c) => (c.progress = Math.max(0, c.target - 1)));
   if (a === 'many') {
     near(3);
     p.xp = 2400;
-    Object.assign(st, { kills: 22, headshots: 9, assists: 9, damage: 2912, score: 2740, xp: 4240, xpBy: { combat: 2030, medals: 1460, finish: 250, win: 500 }, weaponXp: { kv7: 2900, p9: 700 }, medals: { ...st.medals, triple: 1, streak3: 2, avenger: 3, comeback: 1, point_blank: 2, wallbang: 1, survivor: 1, slide: 1 } });
+    Object.assign(st, { kills: 22, headshots: 9, assists: 9, damage: 2912, score: 2740, xp: 4240, xpBy: { combat: 2030, medals: 1460, world: 0, finish: 250, win: 500 }, weaponXp: { kv7: 2900, p9: 700 }, medals: { ...st.medals, triple: 1, streak3: 2, avenger: 3, comeback: 1, point_blank: 2, wallbang: 1, survivor: 1, slide: 1 } });
     return { p, st, duration: 598 };
   }
   // the first evening: everything opens at once
@@ -47,7 +47,7 @@ function account(a: LabMatch['amount']): { p: Profile; st: PlayerStats; duration
   p.mastery.p9 = { level: 1, xp: 0, kills: 0 };
   for (const c of p.challenges) c.progress = c.target - 1;
   Object.assign(st, {
-    kills: 38, deaths: 7, assists: 14, score: 5210, headshots: 17, shots: 702, hits: 266, damage: 4620, bestStreak: 11, longest: 71, slideKills: 5, captures: 6, confirms: 0, xp: 9800, xpBy: { combat: 5200, medals: 3850, finish: 250, win: 500 },
+    kills: 38, deaths: 7, assists: 14, score: 5210, headshots: 17, shots: 702, hits: 266, damage: 4620, bestStreak: 11, longest: 71, slideKills: 5, captures: 6, confirms: 0, xp: 9800, xpBy: { combat: 5200, medals: 3850, world: 0, finish: 250, win: 500 },
     weaponXp: { kv7: 14800, vx9: 6400, p9: 3100, m12: 900 }, weaponKills: { kv7: 21, vx9: 9, p9: 4, m12: 2, frag: 1, melee: 1 },
     medals: { headshot: 17, double: 6, triple: 2, fury: 1, streak3: 3, streak5: 2, streak10: 1, longshot: 4, payback: 3, first_blood: 1, capture: 6, defender: 5, avenger: 4, point_blank: 6, slide: 5, survivor: 2, airborne: 1, wallbang: 3, collateral: 1, pistol: 4, frag_out: 1, buzzkill: 2, bounty: 1 },
   });

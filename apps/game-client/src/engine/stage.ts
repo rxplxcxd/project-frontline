@@ -1,7 +1,7 @@
 import { ChargeView } from './charge';
 import { Torches } from './world/torches';
 import { Color3, RawTexture, Texture, Vector3, type AbstractMesh, type Effect, type HavokPlugin } from './babylon';
-import { buildCollision, getMap, partsOf, type Machines, type CollisionWorld, type Destruction, type MapDef, type Drop, type MapVariant, type MapVariantId, type Smoke } from '@frontline/game-core';
+import { type Horde, buildCollision, getMap, partsOf, type Machines, type CollisionWorld, type Destruction, type MapDef, type Drop, type MapVariant, type MapVariantId, type Smoke } from '@frontline/game-core';
 import type { Loading } from '../core/loading';
 import { Pace } from '../core/pace';
 import type { Settings } from '../core/store';
@@ -36,6 +36,8 @@ import { FinePictures } from './finePictures';
 import { Wardrobe } from './hands/wear';
 import { Viewmodel } from './viewmodel';
 import { RoyaleView } from './world/royaleView';
+import { NightView } from './world/nightView';
+import { Crowd } from './crowd';
 import { loadFaceBits } from './world/lightAssets';
 import { FAR_SURFACES, isFar } from './world/skyline';
 import { DestructionView } from './wreck/view';
@@ -93,6 +95,9 @@ export class Stage {
 
   /** Plane, canopies and what lies about: only where Battle Royale is played. */
   royale: RoyaleView | null = null;
+  /** Set before a match of Night Watch is prepared; what one sees of it stands from then on until the next place. */
+  horde: Horde | null = null;
+  night: NightView | null = null;
 
   /** The hall of the main menu, while it is there. */
   hall: Hall | null = null;
@@ -228,6 +233,10 @@ export class Stage {
    */
   async prepare(id: string, variant: MapVariantId, at: { x: number; y: number; z: number } | null, load: Loading, crew: readonly string[], me: string): Promise<void> {
     this.people.keep(crew);
+    this.night?.dispose();
+    this.night = null;
+    const dead = this.horde ? Promise.all([Crowd.load(this.scene, this.mats.base, this.renderer.quality.family === 'mobile'), loadMapParts(this.scene, this.mats.base, '+night', this.tpl)]) : null;
+    dead?.catch(() => {});
     const hands = this.hands(me).catch(() => {});
     const side = metSide(this.renderer.quality), coming = crew.map((k) => this.people.want(k, side).catch((e: unknown) => console.warn(`[people] ${k} did not come:`, e)));
     if (this.standing !== id) {
@@ -264,6 +273,7 @@ export class Stage {
     }
     if (!this.people.kinds.length) throw new Error('The people for this match could not be loaded.');
     await load.until(hands);
+    if (dead) this.night = new NightView(this.scene, this.tpl, this.mats, (await load.until(dead))[0], this.horde!);
     await this.warm(load);
     // so that nothing on the weapon changes before the eyes of whoever holds it; a slow line keeps nobody out
     await load.until(Promise.race([Promise.all([this.fine.settled(), this.people.settled()]), new Promise<void>((ok) => setTimeout(ok, 3000))]));
@@ -367,7 +377,7 @@ export class Stage {
     });
     // (its things are there before the first jump: no shader is made in the air)
     if (this.map.loot?.length && !this.royale) this.royale = new RoyaleView(this.scene, this.tpl, this.map.terrain);
-    const copied = [...(this.royale?.sources ?? []), ...[this.effects, this.litter, this.trolleys, this.blasts, this.objectives, this.charge, this.flags, this.factory].flatMap((x) => x.sources), ...this.viewmodel.gear.loose.map((p) => tintCopies(p.mesh))], sun = this.atmosphere;
+    const copied = [...(this.royale?.sources ?? []), ...(this.night?.sources ?? []), ...[this.effects, this.litter, this.trolleys, this.blasts, this.objectives, this.charge, this.flags, this.factory].flatMap((x) => x.sources), ...this.viewmodel.gear.loose.map((p) => tintCopies(p.mesh))], sun = this.atmosphere;
     // every one is asked every time: asking is what sets a shader going
     this.mapRenderer.movers?.all(true);
     this.mapRenderer.surge?.all(true);

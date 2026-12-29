@@ -1,5 +1,6 @@
 import { BoxFlag } from '../world.js';
 import { DEAD_FREIGHT_LIBRARY } from './data/arenaLibrary.js';
+import type { NightDef } from '../horde.js';
 import type { MachineDef, PartDef } from '../machines.js';
 import { addLibrarySolids } from './library.js';
 import { MapBuilder, type ContainerColor, type MapDef, type VisualMat } from './types.js';
@@ -215,6 +216,8 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
 
   // ------------------------------------------------------------------ south lane: signal box
   const BX0 = -1, BX1 = 5, BZ0 = -14.7, BZ1 = -10.7, UP = 3.6;
+  /** The two levers of the frame that do something: the points, and the signal that asks for a train. */
+  const LEVERS = [1.454, 2.546] as const;
   m.box(BX0, 0, BZ0, BX1, 0.05, BZ1, 'concrete', 'concrete');
   m.wallX(BX0 - 0.125, BX1 + 0.125, BZ0, 0.25, 0, UP - 0.2, 'brick', [{ a: 0.5, b: 2.5, y0: 1.2, y1: 2.2 }], 'concrete');
   m.wallX(BX0 - 0.125, BX1 + 0.125, BZ1, 0.25, 0, UP - 0.2, 'brick', [{ a: 1.5, b: 3.5, y0: 1.2, y1: 2.2 }], 'concrete');
@@ -578,8 +581,8 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
         { part: part((p) => rolling(p).flatcar(-6.5, 6.5, 0, { c: { len: 6.06, at: 2.9, color: 'blue', brand: 2 }, crates: [-1.2, -4.8] })), len: 14.1 },
       ],
       tracks: [{ name: 'Main Track', y: 0, z: MAIN }, { name: 'Loading Track', y: 0, z: LOAD }],
-      far: 150, yard: 54, speed: 6.2, first: 45, every: 110, warn: 8,
-      controls: [{ at: { x: 2, y: UP + 1, z: -14 }, reach: 1.9, secs: 2 }],
+      far: 150, yard: 54, speed: 6.2, first: 45, every: 150, warn: 8, call: 22,
+      controls: LEVERS.map((x) => ({ at: { x, y: UP + 1.449, z: -14.12 }, reach: 1.7, secs: 1.8, as: 'lever', yaw: Math.PI })),
     },
     {
       kind: 'shuttle', id: 'crane', name: 'Crane', what: 'crane', part: load,
@@ -587,7 +590,7 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
       ropes: { at: [-2.4, 2.4].flatMap((x) => [-0.9, 0.9].map((z) => ({ x, y: BAL + 0.27 + 3, z }))), top: CTOP + 0.9 },
       stops: [{ name: 'North Gap', at: { x: CX, y: 0, z: T3 } }, { name: 'Middle Gap', at: { x: CX, y: 0, z: T2 } }, { name: 'South Gap', at: { x: CX, y: 0, z: T1 } }],
       speed: 1.1, up: { by: 6.1, speed: 0.75 }, cycle: 150,
-      controls: [{ at: { x: -1.5, y: 1.15, z: 10.2 }, secs: 1.5 }, { at: { x: 5.3, y: 1.15, z: -6.9 }, secs: 1.5 }],
+      controls: [{ at: { x: -1.227, y: 1.21, z: 10.2 }, secs: 1.8, as: 'desk', yaw: -Math.PI / 2 }, { at: { x: 5.027, y: 1.21, z: -6.9 }, secs: 1.8, as: 'desk', yaw: Math.PI / 2 }],
     },
   ];
 
@@ -626,6 +629,7 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
       { team: 0, name: 'Wagon Works', pos: { x: -53, y: BAL, z: 8 } },
       { team: 1, name: 'East Yard', pos: { x: 44, y: BAL, z: -4.6 } },
     ],
+    night: NIGHT_SHIFT,
     hotspots: m.hotspots,
     routes: m.routes,
     machines,
@@ -669,3 +673,56 @@ export function buildDeadFreight(o: { bare?: boolean } = {}): MapDef {
     },
   };
 }
+
+/**
+ * NIGHT WATCH, "Night Shift": the watch begins in the engine shed. Four windows towards the yard and a wicket in one gate at either end are
+ * what comes in; two doors lead out. The power is in the relay room under the signal box, the bench in the warehouse.
+ */
+const NIGHT_SHIFT: NightDef = (() => {
+  const S = 0.15, D = 1.2, out = Math.PI, W = -Math.PI / 2, E = Math.PI / 2;
+  const window = (x: number, w: number, name: string) => ({ name, at: { x, y: S, z: 15 }, yaw: out, w, sill: 1.15, top: 3.15 });
+  return {
+    name: 'Night Shift',
+    start: [{ at: { x: -1, y: S, z: 17.2 }, yaw: out }, { at: { x: 1.2, y: S, z: 17.4 }, yaw: out }, { at: { x: -3.2, y: S, z: 17.4 }, yaw: out }, { at: { x: 3.4, y: S, z: 17.2 }, yaw: out }],
+    openings: [
+      window(-18.5, 3, 'West Window'), window(-7, 4, 'Bench Window'), window(3, 4, 'Pit Window'), window(17, 4, 'East Window'),
+      { name: 'West Gate', at: { x: -22, y: S, z: 19.5 }, yaw: W, w: 1.8, sill: 0.95, top: 2.6 },
+      { name: 'East Gate', at: { x: 22, y: S, z: 25.5 }, yaw: E, w: 1.8, sill: 0.95, top: 2.6 },
+    ],
+    doors: [
+      { name: 'Yard Door', at: { x: -14.5, y: S, z: 15 }, yaw: out, w: 1.4, h: 2.5, cost: 750 },
+      { name: 'Crossing Door', at: { x: 10.3, y: S, z: 15 }, yaw: out, w: 1.4, h: 2.5, cost: 1000 },
+    ],
+    shut: [
+      { at: { x: -22, y: 0, z: 25.5 }, yaw: W, w: 4.4, h: 5.6 }, { at: { x: 22, y: 0, z: 19.5 }, yaw: E, w: 4.4, h: 5.6 },
+      ...[[-22, 19.5, W], [22, 25.5, E]].flatMap(([x, z, yaw]) => [
+        { at: { x: x!, y: 0, z: z! - 1.55 }, yaw: yaw!, w: 1.3, h: 5.6 }, { at: { x: x!, y: 0, z: z! + 1.55 }, yaw: yaw!, w: 1.3, h: 5.6 },
+        { at: { x: x!, y: S + 2.6, z: z! }, yaw: yaw!, w: 1.8, h: 5.6 - S - 2.6 }, { at: { x: x!, y: S, z: z! }, yaw: yaw!, w: 1.8, h: 0.95 },
+      ]),
+    ],
+    guns: [
+      { id: 'm12', cost: 1000, at: { x: -15.7, y: S, z: 15.3 }, yaw: out },
+      { id: 'vx9', cost: 1300, at: { x: 12.2, y: S, z: 15.3 }, yaw: out },
+      { id: 'kv7', cost: 1600, at: { x: -20.6, y: D, z: -21.85 }, yaw: out },
+      { id: 'sr3', cost: 1900, at: { x: 1.6, y: 3.6, z: -14.63 }, yaw: out },
+    ],
+    perks: [
+      { id: 'second_watch', at: { x: 5.7, y: S, z: 15.55 }, yaw: out },
+      { id: 'sea_legs', at: { x: -4.2, y: D, z: -21.6 }, yaw: out },
+      { id: 'ballast', at: { x: 43.8, y: 0, z: -12.1 }, yaw: out },
+      { id: 'union_card', at: { x: -47.4, y: S, z: 14 }, yaw: 0 },
+      { id: 'tapetum', at: { x: -54.9, y: S, z: -7.5 }, yaw: 0 },
+      { id: 'cold_blood', at: { x: 46.7, y: S, z: 14 }, yaw: 0 },
+    ],
+    crates: [
+      { at: { x: 1.5, y: 0, z: 12.6 }, yaw: 0 }, { at: { x: -29.1, y: D, z: -29 }, yaw: out }, { at: { x: 39.8, y: S, z: -10.2 }, yaw: out }, { at: { x: -36.8, y: 0, z: 15.1 }, yaw: E },
+    ],
+    bench: { at: { x: -22.1, y: D, z: -29.2 }, yaw: out },
+    power: { at: { x: 4, y: 0.05, z: -13.9 }, yaw: out },
+    kit: { at: { x: -5.2, y: D, z: -28.2 }, yaw: out },
+    holes: [
+      [-52, 0, 26], [-40, 0, 27], [-27, 0, 26.5], [-30, 0, 12.6], [-52, 0, 12.6], [-53, 0, -10], [-38, 0, -7.6], [-24, 0, -7.4], [-9, 0, -7.4], [-54, 0, -26], [-42, 0, -27],
+      [12, 0, -7.4], [25, 0, -7.4], [38, 0, 1.8], [52, 0, 12.6], [30, 0, 12.6], [27, 0, 26.5], [40, 0, 27], [52, 0, 26], [53, 0, -9], [36, 0, -18], [27, 0, -21], [8, 0, 4.7], [-10, 0, 4.7],
+    ].map(([x, y, z]) => ({ x: x!, y: y!, z: z! })),
+  };
+})();
