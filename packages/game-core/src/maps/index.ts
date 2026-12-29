@@ -1,6 +1,7 @@
 import { buildBlackwater } from './blackwater.js';
 import { buildDeadFreight } from './deadFreight.js';
 import { buildDeepwater } from './deepwater.js';
+import { buildSunfall } from './sunfall.js';
 import { buildHighStakes } from './highStakes.js';
 import { buildMeridianIsland } from './meridianIsland.js';
 import { buildCollision, type MapDef } from './types.js';
@@ -29,7 +30,7 @@ export const MAP_LIST: MapInfo[] = [
   { id: 'meridian_island', name: 'MERIDIAN ISLAND', subtitle: 'Island · 7.8 km² of land', blurb: 'Vulcan Ridge, Ridgelake Dam, Harborview City on the river, the airport and Southbay Port. Battle Royale and Extraction.', available: true, large: true, build: buildMeridianIsland, weathers: { overcast_day: 'Bright · Day', clear_dusk: 'Clear · Dusk' } },
   { id: 'deepwater', name: 'DEEPWATER', subtitle: 'Offshore platform', blurb: 'Two drilling platforms in a black sea, joined by one bridge. Four levels from the splash deck to the helideck, and light that belongs to nobody.', available: true, weathers: { clear_night: 'Flare · Night', fog_dawn: 'Calm · Dawn', overcast_day: 'Gale · Day' }, build: () => buildDeepwater() },
   { id: 'high_stakes', name: 'HIGH STAKES', subtitle: 'Casino on the Strip', blurb: 'The Meridian Crown on a gala night: a gaming hall under a glass dome, a gallery that sees everything, a vault below. Now and then the house closes its doors.', available: true, weathers: { clear_night: 'Gala · Night', clear_dusk: 'Golden Hour · Dusk', storm_night: 'Neon Rain · Night' }, build: () => buildHighStakes() },
-  { id: 'sunfall', name: 'SUNFALL', subtitle: 'Resort island (planned)', available: false },
+  { id: 'sunfall', name: 'SUNFALL', subtitle: 'Resort lagoon', blurb: 'A resort on stilts round a turquoise lagoon. At low water a second storey opens under the jetties and a sandbank leads north; at high water both are gone.', available: true, build: buildSunfall, weathers: { overcast_day: 'Noon · Day', clear_dusk: 'Sunset · Dusk', storm_night: 'Monsoon · Night' } },
   { id: 'cold_storage', name: 'COLD STORAGE', subtitle: 'Research complex (planned)', available: false },
 ];
 

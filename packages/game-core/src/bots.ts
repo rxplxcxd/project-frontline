@@ -95,6 +95,9 @@ interface Post {
 /** What a team does about an enemy it knows of: one keeps them where they are, the others come from the sides. */
 type Part = 'push' | 'hold' | 'left' | 'right';
 
+/** Steps to the side in which another place to set out from is looked for (m). */
+const BESIDE: readonly [number, number][] = [[1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3], [1.6, 1.6], [-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6]];
+
 type State = 'roam' | 'engage' | 'search' | 'retreat';
 
 const BOT_NAMES = [
@@ -180,6 +183,9 @@ export class BotBrain {
   private spot: { id: string; at: Vec3; until: number } | null = null;
   /** Domination: the point one has taken on, and whether it is only to be watched. */
   claim: { id: string; keep: boolean; until: number } | null = null;
+  /** Since when one fight after the other has kept them from where they were going, and when they last fought. */
+  private heldAt = 0;
+  private foughtAt = -9;
   private againAt = 0;
   private guard: { of: Vec3; at: Vec3; look: Vec3; until: number } | null = null;
   private hurtAt = -10;
@@ -367,7 +373,18 @@ export class BotBrain {
       // a mate in the way: out from behind them
       const blocked = this.mateInLine(m, p, eye, dist);
       const ms = blocked ? this.strafe : this.rnd() < this.d.strafe ? this.strafe * this.d.strafe : 0;
-      if (dist > prefMax + 6) {
+      if (m.time - this.foughtAt > 1.5) this.heldAt = m.time;
+      this.foughtAt = m.time;
+      // on the way to a flag, or home with one: somebody far off does not stop them, and nobody for long: they shoot as they go
+      const onward = m.flags && duty?.firm && dist > (m.time - this.heldAt > 4 ? 9 : 24) && !blocked && vdist2d(p.move.pos, duty.goal) > duty.close ? duty.goal : null;
+      if (onward && (!this.goal || vdist(this.goal, onward) > 1.2 || m.time > this.repathAt || (this.pathIdx >= this.path.length && m.time > this.againAt))) this.setGoal(m, p, onward);
+      const way = onward ? this.followPath(m, p) : null;
+      // Shots give a place away: after a while in one place somebody with a long rifle, too, goes on for a few steps.
+      const at = this.anchor, q = p.move.pos;
+      if (Math.hypot(q.x - at.x, q.z - at.z) > 1.5) (at.x = q.x), (at.z = q.z), (at.t = m.time);
+      if (m.time - at.t > 9) (this.shiftUntil = m.time + 2.2), (at.t = m.time);
+      if (way) moveDir = way;
+      else if (dist > prefMax + 6 || (m.time < this.shiftUntil && dist > 9)) {
         // close the distance via nav
         if (!this.goal || vdist(this.goal, tgt.move.pos) > 6 || m.time > this.repathAt) this.setGoal(m, p, tgt.move.pos);
         moveDir = this.followPath(m, p);
@@ -724,6 +741,10 @@ export class BotBrain {
   /** What was seen to last: there is more to do on a map than one thing. */
   private lastJob = -1;
 
+  /** Where a fight has been fought from since when, and until when the place is being changed. */
+  private readonly anchor = { x: 0, z: 0, t: 0 };
+  private shiftUntil = 0;
+
   /** Now and then somebody who has nobody to fight sends the next train round the other side, or has the crane close another gap. */
   private errand(m: Match, p: PlayerState): Duty | null {
     const mc = m.machines!, now = m.time;
@@ -932,8 +953,8 @@ export class BotBrain {
       const k = mate.move.vel, at = { x: mate.move.pos.x - Math.sign(k.x) * 2.5, y: mate.move.pos.y, z: mate.move.pos.z - Math.sign(k.z) * 1.5 };
       return { goal: at, base: at, leash: 16, firm: false, close: 3 };
     }
-    // ahead they guard it with two, otherwise with one
-    if (mine % 5 < (m.teamScore[p.team]! > m.teamScore[1 - p.team]! ? 2 : 1)) return hold(home, 20, 5);
+    // ahead they guard it with two, and where the flags stand close to each other; otherwise with one
+    if (mine % 5 < (m.teamScore[p.team]! > m.teamScore[1 - p.team]! || vdist(home, there) < 62 ? 2 : 1)) return hold(home, 20, 5);
     // one of them goes a way of their own for a while and comes when they are not looked for
     if (mine % 5 === 4 && (now + mine * 7) % 40 < 14) return { goal: this.stage(m, p, there, 30), base: there, leash: 40, firm: false, close: 2 };
     return go(there, 0.4);
@@ -1235,6 +1256,16 @@ export class BotBrain {
     // (no way there, or not quite: not asked again at every step, a search that finds nothing goes through the whole map)
     this.againAt = m.time + 0.8;
     let raw = nav.findPath(s, g);
+    // The place closest by may lead nowhere: a heap of rubble that lies by itself. Then from one beside it.
+    if (!raw && g >= 0) {
+      const q = p.move.pos, tried = new Set([s]);
+      for (const [dx, dz] of BESIDE) {
+        const o = nav.nearest({ x: q.x + dx, y: q.y, z: q.z + dz }, 1);
+        if (o < 0 || tried.has(o) || tried.size > 4) continue;
+        tried.add(o);
+        if ((raw = nav.findPath(o, g))) break;
+      }
+    }
     if (via && raw) {
       const v = nav.nearest(via, 2), there = nav.findPath(s, v), on = there && nav.findPath(v, g);
       // (round the enemy, not round the map)
@@ -1320,7 +1351,8 @@ export class BotBrain {
     // a ladder that is not on the way: past it along its wall. Whoever walks into it takes hold, lets go at the foot, and takes hold again, for ever
     const on = then !== undefined ? nav.linkType(node, then) : LinkType.Walk;
     const lad = link !== LinkType.Ladder && on !== LinkType.Ladder ? m.world.volumeAt('ladder', p.move.pos.x, p.move.pos.y, p.move.pos.z, PLAYER_RADIUS, 0.3) : null;
-    if (lad?.normal && dx * lad.normal.x + dz * lad.normal.z < -0.3 * d) {
+    // (at its top edge the way goes on over it, not past it)
+    if (lad?.normal && p.move.pos.y < lad.max.y - 0.5 && dx * lad.normal.x + dz * lad.normal.z < -0.3 * d) {
       const tx = -lad.normal.z, tz = lad.normal.x, side = dx * tx + dz * tz >= 0 ? 1 : -1;
       return { x: tx * side, y: 0, z: tz * side };
     }

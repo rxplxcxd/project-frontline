@@ -656,6 +656,7 @@ export function buildHighStakes(o: { bare?: boolean } = {}): MapDef {
     ],
     hotspots: m.hotspots,
     env: 'land',
+    around: 'town',
     sound: {
       band: [{ at: { x: 19.6, y: 1.6, z: 19.6 }, vol: 0.85 }, { at: { x: 0, y: 3.6, z: 0 }, vol: 0.3 }, { at: { x: -30, y: 3.4, z: 14 }, vol: 0.28 }, { at: { x: 30, y: 2.6, z: -8 }, vol: 0.22 }],
       slots: [{ x: -9.6, y: 1.2, z: 7 }, { x: 9.6, y: 1.2, z: 7 }],

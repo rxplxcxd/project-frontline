@@ -1,3 +1,4 @@
+import { SWIMS, WADES } from './tide.js';
 import type { Vec3 } from './math.js';
 import { BoxFlag, type Box, type CollisionWorld } from './world.js';
 import { CROUCH_HEIGHT } from './movement.js';
@@ -120,7 +121,13 @@ export class NavGrid {
     this.nz = Math.ceil((map.bounds.max.z - map.bounds.min.z) / cell);
     this.colStart = data?.colStart ?? new Int32Array(this.nx + 1);
     if (data) this.restore(data);
-    else this.build(map);
+    else {
+      // where the sea comes and goes, ways are laid out at low water; what stands deep now costs more (machines.ts)
+      const t = world.terrain, sea = t?.seaY ?? 0;
+      if (t && map.ground) t.seaY = map.ground.seaY;
+      this.build(map);
+      if (t) t.seaY = sea;
+    }
   }
 
   /** The same grid for another match: shares everything until something of the map breaks there. */
@@ -240,7 +247,7 @@ export class NavGrid {
   private build(map: MapDef): void {
     const w = this.world;
     const terrain = w.terrain;
-    const mask = terrain ? this.builtMask() : null;
+    const mask = map.terrain ? this.builtMask() : null;
     for (let ix = 0; ix < this.nx; ix++) {
       this.colStart[ix] = this.count;
       for (let iz = 0; iz < this.nz; iz++) {
@@ -264,7 +271,7 @@ export class NavGrid {
       more[m++] = b;
       more[m++] = t;
     };
-    if (terrain) this.buildTerrain(mask!, link);
+    if (mask) this.buildTerrain(mask, link);
     this.linkLadders(link);
     if (this.cell > 0.6) for (const st of map.stairs ?? []) this.linkStairs(stairEnds(st), link);
     // in the order of the nodes they start from
@@ -549,6 +556,8 @@ export class NavGrid {
   zones: readonly { min: Vec3; max: Vec3; cost: number }[] = [];
   /** Counts up whenever that changes: whoever is on a way looks for a new one. */
   zoned = 0;
+  /** Height of a sea that comes and goes (tide.ts): what lies deeper is waded through or swum. */
+  sea = -Infinity;
   shut(z: NavGrid['zones']): void {
     this.zones = z;
     this.zoned++;
@@ -618,7 +627,7 @@ export class NavGrid {
   /** The places to stand in one grid cell as it is now. */
   private renode(key: number): void {
     const ix = Math.floor(key / this.nz), iz = key % this.nz, old = this.nodesOf(ix, iz);
-    if (this.world.terrain && !old.length) {
+    if (this.map.terrain && !old.length) {
       // open country has no fine nodes: only next to some may new ones appear
       let near = false;
       for (const [dx, dz] of dirs) near ||= this.span(ix + dx, iz + dz);
@@ -787,7 +796,7 @@ export class NavGrid {
     // across open country a slightly greedy search is as good and expands far fewer nodes
     const greed = this.coarse.length ? 1.15 : 1;
     const h = (i: number) => (Math.hypot(this.px[i]! - gx, this.pz[i]! - gz) + Math.abs(this.py[i]! - gy)) * greed;
-    const low = !!this.map.low;
+    const low = !!this.map.low, wade = this.sea - WADES, swim = this.sea - SWIMS;
     g[start] = 0;
     came[start] = -1;
     seen[start] = id;
@@ -818,7 +827,7 @@ export class NavGrid {
         }
         if (seen[nn] === settled || (flag && flag[nn]! & 2)) continue;
         const step = Math.hypot(this.px[nn]! - this.px[cur]!, this.pz[nn]! - this.pz[cur]!) + Math.abs(this.py[nn]! - this.py[cur]!) * 0.5;
-        const cost = step * (t === LinkType.Jump ? 2.5 : t === LinkType.Swim ? 3 : t === LinkType.Drop ? 1.3 : t === LinkType.Ladder ? 1.6 : 1);
+        const cost = step * (t === LinkType.Jump ? 2.5 : t === LinkType.Swim ? 3 : t === LinkType.Drop ? 1.3 : t === LinkType.Ladder ? 1.6 : 1) * (this.py[nn]! < wade ? (this.py[nn]! < swim ? 2.6 : 1.7) : 1);
         const ng = g[cur]! + (low && this.head(this.px[nn]!, this.py[nn]!, this.pz[nn]!) < 1.5 ? cost * 1.6 : cost) + (this.zones.length ? this.toll(nn) : 0);
         if (seen[nn] !== id || ng < g[nn]!) {
           seen[nn] = id;

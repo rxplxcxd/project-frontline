@@ -308,7 +308,7 @@ export function auditStairs(map: MapDef, world: CollisionWorld, nav: NavGrid): S
     // a flight works if a player gets from one end to the other in about the time the flight
     // takes on foot (no detour through another staircase)
     const budget = 3 + (st.run + 1.8) / 3;
-    const direct = !!world.terrain;
+    const direct = !!map.terrain;
     const u = walk(world, nav, bottom, top, { maxTime: budget, killY: map.killY, direct });
     const dn = walk(world, nav, top, bottom, { maxTime: budget, killY: map.killY, direct });
     r.navLinked = !u.direct && !dn.direct;
@@ -341,7 +341,7 @@ export function auditLadders(map: MapDef, world: CollisionWorld, nav: NavGrid): 
     const budget = 4 + (v.max.y - v.min.y) / 3;
     // on terrain maps the nav covers built surfaces only: there the walker may go straight at
     // the ladder like a player (the result records that bots have no link)
-    const direct = !!world.terrain;
+    const direct = !!map.terrain;
     const u = walk(world, nav, lo, hi, { maxTime: budget, direct });
     const d = walk(world, nav, hi, lo, { maxTime: budget, direct });
     out.push({ at: { x: wx, y: v.min.y, z: wz }, up: u.ok && u.ladders > 0, down: d.ok, navLinked: !u.direct && !d.direct });

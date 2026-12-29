@@ -9,6 +9,7 @@ import { beginReload, fumble, newWeapon, refill, workReload, type WeaponState } 
 import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
 import { Flags } from './flags.js';
 import { Hill } from './hill.js';
+import { swims } from './tide.js';
 import { Machines, TRAIN } from './machines.js';
 import { inWeather } from './storm.js';
 import { Rounds, type RoundEnd } from './rounds.js';
@@ -646,7 +647,7 @@ export class Match {
       this.world.still(() => this.navGrid!.refresh());
       if (this.machines) {
         const z = this.machines.zones();
-        if (z.key !== this.shut) (this.shut = z.key), this.navGrid.shut(z.list);
+        if (z.key !== this.shut) (this.shut = z.key), (this.navGrid.sea = this.machines.tide()?.level ?? -Infinity), this.navGrid.shut(z.list);
       }
     }
     if (this.own) this.machines?.tick(this);
@@ -728,7 +729,7 @@ export class Match {
       if (!p.alive) return;
     }
     // hands that ran, hung on a wall or a ladder have to bring the weapon up first
-    const climbs = p.move.ladder || !!p.move.mantle?.both;
+    const climbs = p.move.ladder || !!p.move.mantle?.both || swims(this.map, this.world, p.move);
     if (p.move.sprinting) p.sprintEnd = this.time;
     else if (climbs) p.sprintEnd = this.time + Math.max(0, RAISE - cw.def.sprintToFire);
     // no hand is left for a magazine: loading waits, and goes on by itself afterwards

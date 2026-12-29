@@ -172,7 +172,7 @@ export interface Contact {
 // ------------------------------------------------------------------------------------ materials
 
 /** Never breaks: ground, hull and the like. */
-const SOLID: ReadonlySet<VisualMat> = new Set<VisualMat>(['deck', 'deck_wet', 'hull', 'hull_red', 'hatch', 'gravel', 'ballast', 'asphalt']);
+const SOLID: ReadonlySet<VisualMat> = new Set<VisualMat>(['deck', 'deck_wet', 'hull', 'hull_red', 'hatch', 'gravel', 'ballast', 'asphalt', 'rock']);
 
 const BY_LOOK: Partial<Record<VisualMat, MaterialId>> = {
   glass: 'glass',
@@ -209,6 +209,12 @@ const BY_LOOK: Partial<Record<VisualMat, MaterialId>> = {
   coffer: 'plaster',
   brass: 'railing',
   steel_fine: 'sheet',
+  plank: 'wood',
+  planking: 'wood',
+  pile: 'timber',
+  bamboo: 'wood',
+  coral: 'brick',
+  terrazzo: 'ceramic',
 };
 
 /** What a box is made of, from how it looks, sounds and how thick it is. */
@@ -432,7 +438,7 @@ export class BreakPlan {
 
   /** Whether people can be under a floor: only then can it be broken through. */
   private roomBelow(b: MapBox): boolean {
-    const t = this.map.terrain, y = b.min.y;
+    const t = this.map.terrain ?? this.map.ground, y = b.min.y;
     let free = 0, n = 0;
     const out: number[] = [];
     for (const kx of [0.2, 0.5, 0.8])
@@ -592,7 +598,7 @@ export class BreakPlan {
   /** A felled trunk: short boxes along the direction it fell in, low enough to step over, following the ground. */
   private logBoxes(t: Thing, pose: Pose): Aabb[] {
     const out: Aabb[] = [], a = (pose.rot * Math.PI) / 180, dx = Math.sin(a), dz = Math.cos(a);
-    const r = Math.min(0.24, (t.max.x - t.min.x) / 2), len = (t.max.y - t.min.y) * 0.72, terrain = this.map.terrain;
+    const r = Math.min(0.24, (t.max.x - t.min.x) / 2), len = (t.max.y - t.min.y) * 0.72, terrain = this.map.terrain ?? this.map.ground;
     for (let s = 1.1; s < len; s += 0.8) {
       const x = pose.x + dx * s, z = pose.z + dz * s, y = terrain ? terrain.heightAt(x, z) : pose.y, k = r * (1 - (0.45 * s) / len);
       out.push({ min: { x: x - 0.4 * Math.abs(dx) - k * Math.abs(dz), y: y - 0.1, z: z - 0.4 * Math.abs(dz) - k * Math.abs(dx) }, max: { x: x + 0.4 * Math.abs(dx) + k * Math.abs(dz), y: y + 2 * k, z: z + 0.4 * Math.abs(dz) + k * Math.abs(dx) } });
@@ -610,7 +616,7 @@ export class BreakPlan {
     l = [];
     this.links.set(t.id, l);
     const T = TOUCH, flat = t.thin === 1 && t.kind !== 'object' && t.kind !== 'post';
-    const terrain = this.map.terrain;
+    const terrain = this.map.terrain ?? this.map.ground;
     if (terrain && t.kind !== 'line') {
       // the ground, cell by cell along the foot
       const [u] = PLANE[t.thin], du = (t.max[u] - t.min[u]) / t.nu;

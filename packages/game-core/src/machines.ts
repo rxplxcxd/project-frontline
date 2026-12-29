@@ -10,6 +10,7 @@ import type { Vec3 } from './math.js';
 import { BoxFlag, emptyMover, type Box, type CollisionWorld, type Mover } from './world.js';
 import { depth, list as listOf, pull, sideOf, wading, waveAt, type StormDef } from './storm.js';
 import { doorPos, passable, phaseAt, QUIET, type HouseDef, type HousePhase } from './house.js';
+import { floatPos, settle, standOf, tideAt, type TideDef } from './tide.js';
 import { bridgeAt, flareAt, flareLight, flarePos, NEVER, type RigDef, type VentDef } from './rig.js';
 
 /** One step of the simulation (s): a part's own speed is how far it comes in one. */
@@ -72,11 +73,11 @@ export interface TrainDef extends Base {
   warn: number;
 }
 
-export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef;
+export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef | TideDef;
 
 /** What of a machine is solid and moves, in the order of its movers. */
 export function partsOf(d: MachineDef): PartDef[] {
-  return d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : d.kind === 'house' ? d.doors.map((o) => o.part) : [];
+  return d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : d.kind === 'house' ? d.doors.map((o) => o.part) : d.kind === 'tide' ? d.floats.map((f) => f.part) : [];
 }
 
 /**
@@ -84,7 +85,7 @@ export function partsOf(d: MachineDef): PartDef[] {
  * Train: the one that comes takes track `a`, the points stand for `b` since `t`.
  * Flare: `a` 1 when one was sent up by hand, at `t`. Power: `a` 1 while it is off, since `t`. Bridge: `a` 1 since the keys were turned at `t`.
  * Vent: opened `a` times, last at `t`.
- * House: see house.ts.
+ * House: see house.ts. Tide: see tide.ts.
  * Storm: the waves throw it to one side and the other in turn, turned round when `b` is 1; the pumps ran last after wave `h`, at `t`, and up to that wave `a` counts.
  */
 export interface MachineState {
@@ -150,15 +151,18 @@ export class Machines {
   private readonly clearAt: number[];
   /** The number of the storm among the machines, or −1. */
   readonly storm: number;
+  /** The number of the tide among them, or −1. */
+  readonly sea: number;
   private readonly work = new Map<string, { i: number; c: number; since: number; done: boolean }>();
 
   constructor(readonly defs: readonly MachineDef[], private readonly world: CollisionWorld) {
-    this.state = defs.map((d) => (d.kind === 'storm' ? { a: 0, b: 0, t: 0, h: -9 } : { a: 0, b: 0, t: 0, h: -1 }));
+    this.state = defs.map((d) => (d.kind === 'storm' ? { a: 0, b: 0, t: 0, h: -9 } : { a: 0, b: 0, t: d.kind === 'tide' ? -d.start : 0, h: -1 }));
+    this.sea = defs.findIndex((d) => d.kind === 'tide');
     this.storm = defs.findIndex((d) => d.kind === 'storm');
     this.clearAt = defs.map(() => 0);
     for (const d of defs) {
       const list = partsOf(d).map((p, k) => {
-        const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' || d.kind === 'house' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train');
+        const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' || d.kind === 'house' || d.kind === 'tide' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train');
         m.steady = d.kind === 'bridge';
         if (d.kind === 'house') (m.thin = d.doors[k]!.axis === 'x' ? 'z' : 'x'), (m.cap = d.doors[k]!.kind === 'shutter' ? d.doors[k]!.at.y + d.doors[k]!.h : Infinity);
         this.movers.push(m);
@@ -185,6 +189,7 @@ export class Machines {
       return gone < 0;
     }
     if (d.kind === 'house') return doorPos(d, d.doors[k]!, s, now, out);
+    if (d.kind === 'tide') return floatPos(d, d.floats[k]!, s, now, out);
     if (d.kind !== 'train') return false;
     const tr = trainAt(d, now), track = d.tracks[s.a]!;
     let lead = 0;
@@ -200,6 +205,7 @@ export class Machines {
   /** Puts everything where it belongs at this time. */
   place(now: number): void {
     this.clock = now;
+    if (this.sea >= 0 && this.world.terrain) this.world.terrain.seaY = this.tide(now)!.level;
     this.defs.forEach((d, i) => {
       const turn = d.kind === 'train' ? trainAt(d, now).dir : 1;
       this.of[i]!.forEach((m, k) => {
@@ -272,6 +278,14 @@ export class Machines {
           key += p;
           if (p < 2) list.push({ min: { x: o.at.x - x, y: o.at.y - 0.5, z: o.at.z - z }, max: { x: o.at.x + x, y: o.at.y + 1, z: o.at.z + z }, cost: p ? 14 : Infinity });
         }
+      } else if (d.kind === 'tide') {
+        // (a step of the sea of a hand's breadth changes nothing about the way)
+        key += Math.round(this.tide()!.level * 4) / 4;
+        // boats lie where they are, up or down
+        for (const [k, m] of this.of[i]!.entries()) for (const b of m.home) {
+          const o = d.floats[k]!;
+          list.push({ min: { x: b.min.x + o.at.x - 0.4, y: d.low - 2, z: b.min.z + o.at.z - 0.4 }, max: { x: b.max.x + o.at.x + 0.4, y: d.high + 0.2, z: b.max.z + o.at.z + 0.4 }, cost: Infinity });
+        }
       } else if (d.kind !== 'shuttle') {
         key += '.';
       } else if (d.what === 'crane' || d.what === 'cargo') {
@@ -322,6 +336,13 @@ export class Machines {
     return d?.kind === 'storm' && p.y > d.hold.min.y - 0.5 && p.y < d.hold.max.y ? Math.max(0, depth(d, this.state[this.storm]!, p.x, p.z, this.clock) - (p.y - d.hold.min.y)) : 0;
   }
 
+  // ---------------------------------------------------------------- the tide
+  /** How the sea stands, if it comes and goes on this map. */
+  tide(now = this.clock): ReturnType<typeof tideAt> | null {
+    const d = this.defs[this.sea];
+    return d?.kind === 'tide' ? tideAt(d, this.state[this.sea]!, now) : null;
+  }
+
   // ---------------------------------------------------------------- the server's part
   tick(m: Match): void {
     const now = m.time;
@@ -344,6 +365,7 @@ export class Machines {
         m.events.push({ t: 'machine', id: d.id, to: sideOf(s, w.n), by: '' });
         return;
       }
+      if (d.kind === 'tide') return settle(d, s, now);
       if (d.kind === 'power') {
         if (s.a && now - s.t > d.back) this.turn(m, i, 0, '');
         return;
@@ -490,6 +512,9 @@ export class Machines {
       s.b = 1 - s.b;
       s.t = m.time;
       s.h = waveAt(d, m.time).n;
+    } else if (d.kind === 'tide') {
+      Object.assign(s, { a: 1, b: s.b + 1, h: standOf(d, s, m.time) });
+      return m.events.push({ t: 'machine', id: d.id, to: s.h % 2, by }), true;
     } else if (d.kind === 'power') return this.turn(m, i, 1 - s.a, by), true;
     else if (d.kind === 'flare' || d.kind === 'bridge') return this.turn(m, i, 1, by), true;
     else if (d.kind === 'house') {
@@ -530,6 +555,10 @@ export class Machines {
   free(i: number): boolean {
     const d = this.defs[i]!, s = this.state[i]!;
     if (d.kind === 'storm') return s.h !== waveAt(d, this.clock).n;
+    if (d.kind === 'tide') {
+      const n = standOf(d, s, this.clock);
+      return n >= 0 && n !== s.h;
+    }
     if (d.kind === 'power') return this.clock - s.t > 2 || !s.t;
     if (d.kind === 'flare') return !s.a && d.first < NEVER && this.clock > 1 && flareAt(d, s, this.clock) === null;
     if (d.kind === 'bridge') return !s.a && !this.pinned;

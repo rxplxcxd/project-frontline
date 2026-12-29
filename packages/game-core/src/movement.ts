@@ -4,6 +4,8 @@ import { BoxFlag, type CollisionWorld, type Mover, type SurfaceMaterial } from '
 export const PLAYER_RADIUS = 0.34;
 export const STAND_HEIGHT = 1.8;
 export const CROUCH_HEIGHT = 1.25;
+/** Water this deep keeps one from lying down, and from crouching (m). */
+const WADE_PRONE = 0.3, WADE_CROUCH = 0.8;
 export const SLIDE_HEIGHT = 1.0;
 export const PRONE_HEIGHT = 0.62;
 export const EYE_STAND = 1.62;
@@ -404,6 +406,9 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
   const speed2d = Math.hypot(s.vel.x, s.vel.z);
   const wantsSprint = inp.sprint && inp.fwd > 0.3 && !inp.ads && s.stance !== Stance.Slide && s.stance !== Stance.Prone;
   let jumpUsed = false;
+  // in the water one keeps one's head above it: nobody lies down in half a metre or crouches in one
+  const deep = world.terrain ? world.terrain.waterAt(s.pos.x, s.pos.z) - s.pos.y : 0;
+  if (deep > WADE_PRONE && (inp.prone || inp.crouch || s.stance !== Stance.Stand)) inp = { ...inp, prone: false, crouch: inp.crouch && deep < WADE_CROUCH };
   if (s.stance === Stance.Prone) {
     // get up when prone is released or jump is pressed: to crouch if crouch is held or there is
     // no room to stand, and stay down if there is not even room to crouch
@@ -419,13 +424,13 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
     s.vel.z *= 0.35;
   } else if (s.stance === Stance.Slide) {
     s.slideT -= dt;
-    const endSlide = s.slideT <= 0 || speed2d < 3.2 || !s.onGround;
+    const endSlide = s.slideT <= 0 || deep > WADE_PRONE || speed2d < 3.2 || !s.onGround;
     if (endSlide) {
       s.stance = inp.crouch ? Stance.Crouch : Stance.Stand;
       if (s.stance === Stance.Stand && !fits(world, s.pos.x, s.pos.y, s.pos.z, STAND_HEIGHT)) s.stance = Stance.Crouch;
       s.slideCd = t.slideCooldown;
     }
-  } else if (crouchPressed && s.onGround && (s.sprinting || speed2d > t.walkSpeed + 0.6) && s.slideCd <= 0 && speed2d >= t.slideMinSpeed * 0.8) {
+  } else if (crouchPressed && deep <= WADE_PRONE && s.onGround && (s.sprinting || speed2d > t.walkSpeed + 0.6) && s.slideCd <= 0 && speed2d >= t.slideMinSpeed * 0.8) {
     // Slide: keep momentum along current velocity and boost.
     s.stance = Stance.Slide;
     s.slideT = t.slideDuration * (s.slippery ? 1.25 : 1);

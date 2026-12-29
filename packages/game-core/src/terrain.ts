@@ -54,7 +54,8 @@ export class Heightfield {
   readonly nz: number;
   readonly h: Float32Array;
   readonly m: Uint8Array;
-  readonly seaY: number;
+  /** The sea, where no lake or river stands above it. A tide moves it (tide.ts). */
+  seaY: number;
   readonly w: Float32Array | null;
   /** Max height per coarse tile (TILE x TILE cells), for ray marching. */
   private tmax: Float32Array;
@@ -92,6 +93,11 @@ export class Heightfield {
       }
     this.maxH = mx;
     this.minH = mn;
+  }
+
+  /** The same ground with a sea of its own, for one match: every round has its own tide. */
+  own(): Heightfield {
+    return Object.assign(Object.create(Heightfield.prototype) as Heightfield, this);
   }
 
   get sizeX(): number {

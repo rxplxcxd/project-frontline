@@ -59,7 +59,15 @@ export type VisualMat =
   | 'velvet'
   | 'coffer'
   | 'brass'
-  | 'steel_fine';
+  | 'steel_fine'
+  // a resort on stilts (Sunfall)
+  | 'plank'
+  | 'planking'
+  | 'pile'
+  | 'bamboo'
+  | 'coral'
+  | 'terrazzo'
+  | 'rock';
 
 /** Faces of a box, named by their outward direction. */
 export type Face = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
@@ -332,10 +340,17 @@ export interface MapDef {
   /** 'sea' renders the ocean around the map, 'land' a ground plane and a distant skyline,
    *  'island' the terrain heightfield with the sea around it. */
   env?: 'sea' | 'land' | 'island';
+  /** What one hears there, where the surroundings alone do not say it: a lagoon, a street of a town. */
+  around?: 'shore' | 'town';
   /** Where a house with a band has its loudspeakers and how loud each is, its slot machines and its alarm bells. */
   sound?: { band?: { at: Vec3; vol: number }[]; slots?: Vec3[]; bells?: Vec3[] };
   /** Heightfield ground (large outdoor maps). Shared, never mutated. */
   terrain?: Heightfield;
+  /**
+   * Natural ground of an arena: beach, rock, sea bed. Boxes stand on it as on `terrain`, but the map is small: fine
+   * nodes for bots everywhere, a picture of its own (engine/shore.ts). Its `seaY` is low water; a tide lifts it.
+   */
+  ground?: Heightfield;
   /** Named places (large maps). */
   pois?: Poi[];
   /** Loot spawn spots (large maps). */
@@ -680,7 +695,7 @@ export class MapBuilder {
 /** `whole`: with what machines hold in its place until somebody takes it away (a bridge); a match moves that itself. */
 export function buildCollision(map: MapDef, whole = false): CollisionWorld {
   const w = new CollisionWorld();
-  w.terrain = map.terrain ?? null;
+  w.terrain = map.terrain ?? map.ground?.own() ?? null;
   for (const b of map.boxes) if (!b.noCollide) w.add(b);
   if (whole) for (const d of map.machines ?? []) if (d.kind === 'bridge') for (const h of d.halves) for (const b of h.boxes) if (!b.noCollide) w.add(b);
   for (const v of map.volumes ?? []) w.addVolume(v);

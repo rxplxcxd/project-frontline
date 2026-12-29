@@ -8,6 +8,7 @@
  * weapon, and leaves projectiles, health and pouches to the server (`Match.authority`).
  */
 import type { GameEvent, Match, PlayerInput, PlayerState } from './match.js';
+import { swims } from './tide.js';
 import { clamp, dirFromYawPitch, type Vec3 } from './math.js';
 import { Stance } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
@@ -366,7 +367,7 @@ export class GearSystem {
     g.heldHeal = heal;
     g.heldEquip = equip;
     g.heldTake = take;
-    const blocked = !!p.move.mantle || !!p.move.zip || p.move.ladder;
+    const blocked = !!p.move.mantle || !!p.move.zip || p.move.ladder || swims(m.map, m.world, p.move);
     // a grenade asked for while the hands are still busy comes as soon as they are free: as long as the button is held, or was let go a moment ago
     if (pThrow) g.asked = now;
     else if (inp.fire || inp.melee || (!thr && now - g.asked > ASKED)) g.asked = -1;
