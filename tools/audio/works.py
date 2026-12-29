@@ -4,6 +4,9 @@ set down). Everything is cut and layered from CC0 recordings (tools/audio/works.
 machines big ones.
 
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/works apps/game-client/src/content/workSounds.json
+  python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/storm apps/game-client/src/content/stormSounds.json storm
+
+The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
 
 Clips whose name begins with `loop_` are cut so that their end goes over into their beginning. apps/game-client/src/audio/works.ts plays them.
 A layer is (recording, gain, start s, speed, length s, low-pass Hz, high-pass Hz).
@@ -17,9 +20,10 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 CACHE, OUT, INDEX = sys.argv[1:4]
+SET = sys.argv[4] if len(sys.argv) > 4 else "works"
 HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 44100
-SRC = json.load(open(f"{HERE}/works.json"))
+SRC = json.load(open(f"{HERE}/{SET}.json"))
 rng = np.random.default_rng(20261228)
 _loaded, used = {}, set()
 
@@ -159,6 +163,33 @@ LOOPS = {
     # hoist and trolley
     "loop_hoist": (lambda: strewn([f"wi/winch - Marker #{i}" for i in (3, 5, 6, 7)], 8, 0.75, 0.9, (0.55, 0.75), 4200, 90) + strewn(["lo/machine_06"], 8, 1.2, 0.22, (0.6, 0.7), 2400, 140), 5, -3),
 }
+
+if SET == "storm":
+    WAVE = [f"ow/wave_0{i}_cc0-18363__jasinski__alkaibeach" for i in (1, 2, 3, 4)]
+    STORM_CLIPS = {
+        "bell": [[L("c1/bell_01", 0.9, 0, 0.4, None, 5200, 260), L("c1/bell_01", 0.3, 0.003, 0.8, None, 7000, 600)]],
+        # long steel plates that bend, somewhere below
+        "groan": [
+            [L("rp/creak1", 0.8, 0, 0.2, None, 1500, 60), L("mw/metal_sheet_01", 0.4, 0.15, 0.2, 2.6, 900), L("mi/bong1", 0.35, 0.1, 0.22, 3, 700)],
+            [L("rp/creak3", 0.8, 0, 0.17, None, 1300, 60), L("mw/metal_sheet_03", 0.4, 0.3, 0.18, 2.6, 800), L("mi/bong1", 0.3, 0.4, 0.18, 3, 600)],
+            [L("rp/creak2", 0.8, 0, 0.18, None, 1700, 60), L("mw/metal_sheet_06", 0.4, 0.1, 0.22, 2.6, 1000), L("wm/metal7", 0.25, 0.6, 0.3, 1.6, 1500)],
+        ],
+        # the wave breaks over the bow: the blow, then all of its water
+        "break": [[L("mi/thud3", 1.1, 0, 0.22, 2, 420), L("s2/sfx100v2_thunder_01", 0.8, 0, 0.8, 2.6, 900), L(WAVE[0], 1.0, 0.05, 0.55, 5.5, 4200), L(WAVE[3], 0.9, 0.3, 0.7, 5, 6500, 150),
+                   L("wa/splash_09", 0.6, 0.1, 0.5, None, 6000), L("wa/splash_12", 0.6, 0.45, 0.45, None, 6000), L("wa/splash_05", 0.4, 1.0, 0.5, None, 6000)]],
+        # something heavy slides over wet steel and stops against its lashing
+        "drag": [[L("mw/metal_sheet_02", 0.7, 0, 0.45, 1.2, 3000, 90), L("lo/rolling", 0.8, 0, 0.5, 1.2, 1600, 70), L("rp/creak2", 0.4, 0.2, 0.5, 1, 3000), L("mw/metal_slam_01", 0.9, 1.15, 0.5, 1.2, 3500), L("mi/thud2", 0.8, 1.15, 0.45, 0.9, 900)]],
+        "valve": [[L("mw/metal_open_01", 0.6, 0, 0.7, 0.9, 6000), L("mw/metal_spring_02", 0.35, 0.15, 0.7, 0.8, 5000, 200), L("mw/lock_open_01", 0.6, 0.6, 0.7, 0.7), L("mi/thud2", 0.4, 0.62, 0.7, 0.5, 900)]],
+    }
+    STORM_LEVEL = {"bell": -1, "groan": 0, "break": 7, "drag": 1, "valve": -3}
+    STORM_LOOPS = {
+        # the front as it runs over the deck
+        "loop_rush": (lambda: strewn(WAVE, 8, 0.8, 0.9, (0.6, 0.85), 3.2, 5200) + strewn(["wa/loop_water_01", "wa/loop_water_03"], 8, 0.5, 0.5, (0.6, 0.9), None, 3600), 3.4, 5),
+        # water that goes to and fro in a steel room
+        "loop_slosh": (lambda: strewn(["wa/loop_water_02", "s2/sfx100v2_loop_water_02"], 10, 0.9, 0.8, (0.6, 0.85), None, 2600) + strewn([f"wa/splash_0{i}" for i in (1, 3, 6)], 10, 1.7, 0.35, (0.45, 0.65), None, 2600), 6, -6),
+        "loop_pump": (lambda: strewn(["lo/pump_01"], 8, 0.7, 0.8, (0.7, 0.74), None, 2600) + strewn(["lo/machine_02"], 8, 1.1, 0.4, (0.6, 0.66), None, 900), 4, -4),
+    }
+    CLIPS, LEVEL, LOOPS = STORM_CLIPS, STORM_LEVEL, STORM_LOOPS
 
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}
 ready |= {k: [loop(make(), secs, db)] for k, (make, secs, db) in LOOPS.items()}

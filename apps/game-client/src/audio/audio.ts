@@ -5,6 +5,7 @@ import { air, echo, type Path } from './propagation';
 import { Beds, FAR_CLIPS, layersOf, type Place, type Weather } from './beds';
 import { loadClips, type Clips } from './clipBank';
 import WORKS from '../content/workSounds.json';
+import STORM from '../content/stormSounds.json';
 import { GROUND_CLIPS, tread } from './groundSounds';
 import { GUN_CLIPS, nearFar } from './gunSounds';
 import { WorldSounds, type Emit, type Voice } from './worldSounds';
@@ -140,6 +141,7 @@ export class AudioEngine {
     // dull by nature: half the rate holds all of it
     void this.loadBank(ctx, 'beds/far', 'farSounds', FAR_CLIPS, 24000);
     if (this.works) this.needWorks();
+    if (this.storm) this.needStorm();
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
   }
@@ -150,6 +152,13 @@ export class AudioEngine {
     if (this.ctx && this.ready && !this.has('loop_roll')) void this.loadBank(this.ctx, 'works/bank', 'workSounds', (WORKS as unknown as { clips: Clips }).clips, 32000);
   }
   private works = false;
+
+  /** A ship in a storm: the same. */
+  needStorm(): void {
+    this.storm = true;
+    if (this.ctx && this.ready && !this.has('loop_rush')) void this.loadBank(this.ctx, 'storm/bank', 'stormSounds', (STORM as unknown as { clips: Clips }).clips, 32000);
+  }
+  private storm = false;
 
   /** A step or a landing. Without a place it is one's own. `wet` 0..1: the water on the ground there. */
   tread(mat: SurfaceMaterial, how: 'step' | 'land', wet: number, vol: number, at?: Vec, maxDist = 32, rate = 1): void {
@@ -162,7 +171,7 @@ export class AudioEngine {
     }
   }
 
-  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds', clips: Clips, rate: number = S.SR): Promise<void> {
+  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds', clips: Clips, rate: number = S.SR): Promise<void> {
     const mark = document.documentElement.dataset;
     try {
       const bank = await loadClips(ctx, `${this.sampleBase}audio/${name}.mp3`, rate, clips);

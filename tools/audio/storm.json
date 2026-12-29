@@ -1,0 +1,11 @@
+{
+  "mw": {"id": "oga:100-cc0-metal-and-wood-sfx", "cache": "oga__100-cc0-metal-and-wood-sfx", "use": "plates that bend, cargo that slides, the valve"},
+  "mi": {"id": "oga:metal-impact-sounds", "cache": "oga__metal-impact-sounds", "use": "the blow of the wave, the hull"},
+  "rp": {"id": "oga:50-rpg-sound-effects", "cache": "oga__50-rpg-sound-effects", "use": "the hull that groans"},
+  "c1": {"id": "oga:100-cc0-sfx", "cache": "oga__100-cc0-sfx", "use": "the ship's bell"},
+  "wm": {"id": "oga:wood-and-metal-sound-effects-volume-2", "cache": "oga__wood-and-metal-sound-effects-volume-2", "use": "the hull"},
+  "lo": {"id": "oga:30-cc0-sfx-loops", "cache": "oga__30-cc0-sfx-loops", "use": "the ballast pumps, cargo that slides"},
+  "s2": {"id": "oga:100-cc0-sfx-2", "cache": "oga__100-cc0-sfx-2", "use": "the blow of the wave, water in the hold"},
+  "ow": {"id": "oga:beach-ocean-waves", "cache": "oga__beach-ocean-waves", "use": "the wave"},
+  "wa": {"id": "oga:40-cc0-water-splash-slime-sfx", "cache": "oga__40-cc0-water-splash-slime-sfx", "use": "splashes, water in the hold"}
+}
