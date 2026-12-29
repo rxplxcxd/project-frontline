@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { getMap, Match, MODES, outcomeOf, selectScenario, type ModeId } from '@frontline/game-core';
 
-const STEP = 1 / 60, MAPS = ['blackwater', 'dead_freight'] as const, PLAYED: ModeId[] = ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf'];
+const STEP = 1 / 60, MAPS = ['blackwater', 'dead_freight', 'deepwater'] as const, PLAYED: ModeId[] = ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf'];
 
 /** One match, and everything that must not happen in it. */
 function whole(mapId: string, mode: ModeId, seed: number, turn = 0) {

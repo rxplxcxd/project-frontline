@@ -13,7 +13,7 @@ import '../world/given';
 const maps = process.argv.slice(2);
 mkdirSync('apps/game-client/public/assets/nav', { recursive: true });
 for (const id of maps.length ? maps : ['meridian_island']) {
-  const map = getMap(id), t = performance.now(), grid = new NavGrid(buildCollision(map), map), raw = packNav(grid.data, navStamp(map)), file = `apps/game-client/public/assets/nav/${id}.nav.gz`;
+  const map = getMap(id), t = performance.now(), grid = new NavGrid(buildCollision(map, true), map), raw = packNav(grid.data, navStamp(map)), file = `apps/game-client/public/assets/nav/${id}.nav.gz`;
   const packed = gzipSync(raw, { level: 9 });
   // no time stamp in the file: the same map gives the same bytes
   packed.fill(0, 4, 8);

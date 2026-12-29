@@ -278,11 +278,11 @@ describe('medicine and armour', () => {
 
 describe('input and network', () => {
   it('every button survives the wire (prone and melee were dropped by the server before)', () => {
-    const inp: PlayerInput = { ...emptyPlayerInput(), jump: true, crouch: true, sprint: true, ads: true, fire: true, reload: true, prone: true, melee: true, throwing: true, heal: true, equip: true, take: true, nade: 2, med: 3 };
+    const inp: PlayerInput = { ...emptyPlayerInput(), jump: true, crouch: true, sprint: true, ads: true, fire: true, reload: true, prone: true, melee: true, throwing: true, heal: true, equip: true, take: true, lamp: true, nade: 2, med: 3 };
     const wire = sanitizeInput(JSON.parse(JSON.stringify(encodeInput(1, 0, 0, 0, 0, inputButtons(inp as Parameters<typeof inputButtons>[0]), 1, inp.nade, inp.med))))!;
     expect(wire.b).toBe(BTN_MASK);
     const back = decodeInput(wire);
-    for (const k of ['jump', 'crouch', 'sprint', 'ads', 'fire', 'reload', 'prone', 'melee', 'throwing', 'heal', 'equip', 'take'] as const) expect(back[k], k).toBe(true);
+    for (const k of ['jump', 'crouch', 'sprint', 'ads', 'fire', 'reload', 'prone', 'melee', 'throwing', 'heal', 'equip', 'take', 'lamp'] as const) expect(back[k], k).toBe(true);
     expect([back.nade, back.med]).toEqual([2, 3]);
     const plain = decodeInput(sanitizeInput(encodeInput(1, 0, 0, 0, 0, 0, 0))!);
     expect([plain.nade, plain.med]).toEqual([0, -1]);

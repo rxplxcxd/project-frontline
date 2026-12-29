@@ -162,6 +162,9 @@ export interface PropPlacement {
   dynamic?: boolean;
 }
 
+/** What a lamp on its battery gives: its colour, and its share of the lamp's strength. */
+export const EMERGENCY = { color: '#ff3a24', share: 0.4 } as const;
+
 export interface LightDef {
   kind: 'point' | 'spot';
   pos: Vec3;
@@ -171,6 +174,8 @@ export interface LightDef {
   dir?: Vec3;
   angle?: number;
   flicker?: boolean;
+  /** Goes on burning from a battery when the current is gone, weak and red (`EMERGENCY`). */
+  battery?: boolean;
   /** visible fixture mesh */
   fixture?: 'flood' | 'bulkhead' | 'hanging' | 'tube' | 'nav' | 'none';
   /** Tubes: turned to run along z instead of x. */
@@ -344,6 +349,12 @@ export interface MapDef {
   /** Rooms below the waterline, seen from above: the sea leaves this rectangle out (the inside of a ship's hull). */
   dry?: { x0: number; x1: number; z0: number; z1: number };
   variants: Partial<Record<MapVariantId, MapVariant>>;
+  /** Ways too low to stand up in (along x): whoever is on their way through ducks. */
+  low?: { min: Vec3; max: Vec3 }[];
+  /** Square legs in the sea, for the foam round them: at ±(x ± dx), ±z, so many metres from the middle to the side. */
+  legs?: { x: number; dx: number; z: number; half: number };
+  /** Gas burns here in every weather that is not dark. */
+  flame?: Vec3;
   /** Strategic points bots like to visit. */
   /** What moves in it (machines.ts). */
   machines?: MachineDef[];
@@ -641,10 +652,12 @@ export class MapBuilder {
 }
 
 /** Build the collision world for a map (client and server share this). */
-export function buildCollision(map: MapDef): CollisionWorld {
+/** `whole`: with what machines hold in its place until somebody takes it away (a bridge); a match moves that itself. */
+export function buildCollision(map: MapDef, whole = false): CollisionWorld {
   const w = new CollisionWorld();
   w.terrain = map.terrain ?? null;
   for (const b of map.boxes) if (!b.noCollide) w.add(b);
+  if (whole) for (const d of map.machines ?? []) if (d.kind === 'bridge') for (const h of d.halves) for (const b of h.boxes) if (!b.noCollide) w.add(b);
   for (const v of map.volumes ?? []) w.addVolume(v);
   return w;
 }

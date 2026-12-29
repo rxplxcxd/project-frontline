@@ -15,10 +15,12 @@ import { Rounds, type RoundEnd } from './rounds.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
 import { MEDALS } from './medals.js';
 import { GearSystem, KITS, newGear, type Drop, type GearId, type GearState, type KitId, type MedId, type ThrowId } from './gear.js';
-import { NavGrid, type NavData } from './nav.js';
+import { ducks, NavGrid, type NavData } from './nav.js';
 import { BotBrain, type DifficultyId } from './bots.js';
 import { weatherFor, type Scenario } from './operations.js';
 import { Dark } from './dark.js';
+import { Beams } from './lamp.js';
+import { NEVER } from './rig.js';
 import { blastFright, chillAt, fright, hitFright, nearMiss, newBody, slipChance, stepBody, tire, TOLL, type BodyState } from './body.js';
 
 export interface PlayerInput extends MoveInput {
@@ -33,6 +35,8 @@ export interface PlayerInput extends MoveInput {
   equip?: boolean;
   /** Edge-triggered: pick up the pouch within reach. */
   take?: boolean;
+  /** The light on the weapon, on or off (not a press: what it should be). Only dark maps have one. */
+  lamp?: boolean;
   /** Selected grenade (index into THROW_IDS) and medical item (index into MED_IDS, -1 = by the wound). */
   nade?: number;
   med?: number;
@@ -201,6 +205,8 @@ export interface PlayerState {
   /** Until then the light of one's own muzzle shows where one is. */
   flashUntil: number;
   meleeHeld: boolean;
+  /** The light on the weapon is on (lamp.ts). */
+  lamp: boolean;
   /** Grenades, medicine, plates and their timers (see gear.ts). */
   gear: GearState;
   kit: KitId;
@@ -261,7 +267,7 @@ export type GameEvent =
   /** Grenade readied, thrown (with its launch state, so clients fly it themselves) and gone off. */
   | { t: 'pull'; id: string; k: ThrowId }
   | { t: 'throw'; id: string; pid: number; k: ThrowId; o: Vec3; v: Vec3; fuse: number }
-  | { t: 'boom'; pid: number; k: ThrowId; pos: Vec3; by: string }
+  | { t: 'boom'; pid: number; k: ThrowId; pos: Vec3; by: string; /** A cloud that is no grenade's: how long it stands (s). */ secs?: number }
   | { t: 'flash'; v: string; by: string; dur: number }
   /** Medical item or plate: started, finished, or put away (also a grenade put away). */
   | { t: 'use'; id: string; item: MedId | 'plate'; dur: number }
@@ -337,6 +343,7 @@ export class Match {
   readonly weather: MapVariant | undefined;
   /** Who is to be seen at night. */
   readonly dark: Dark;
+  readonly beams: Beams;
   readonly players = new Map<string, PlayerState>();
   readonly bots = new Map<string, BotBrain>();
   time = 0;
@@ -383,8 +390,10 @@ export class Match {
     this.world = buildCollision(map);
     this.mode = MODES[cfg.mode];
     const weather = (this.weather = map.variants[weatherFor(cfg.scenario.operation, map.id)] ?? Object.values(map.variants)[0]);
-    this.machines = map.machines?.length ? new Machines(map.machines.map((d) => (d.kind === 'storm' ? inWeather(d, weather?.waves ?? 0) : d)), this.world) : null;
-    this.dark = new Dark(map, this.weather, this.world);
+    this.machines = map.machines?.length ? new Machines(map.machines.map((d) => (d.kind === 'storm' ? inWeather(d, weather?.waves ?? 0) : d.kind === 'flare' && !weather?.dark ? { ...d, first: NEVER } : d)), this.world) : null;
+    this.dark = new Dark(map, this.weather, this.world, this.machines);
+    this.beams = new Beams(this.world, (p) => this.eyePos(p));
+    if (this.machines) this.machines.pinned = cfg.mode === 'dom' || cfg.mode === 'koth';
     this.scoreLimit = cfg.scoreLimit ?? this.mode.scoreLimit;
     this.timeLimit = cfg.timeLimit ?? this.mode.timeLimit;
     this.rand = rng(cfg.seed);
@@ -422,7 +431,7 @@ export class Match {
       let base = navCache.get(this.map.id);
       if (!base) {
         // built from the map as it was before this match broke anything
-        base = this.world.still(() => new NavGrid(this.destruction.states.size ? buildCollision(this.map) : this.world, this.map, undefined, navOutside.get(this.map.id) ?? undefined));
+        base = this.world.still(() => new NavGrid(this.destruction.states.size ? buildCollision(this.map, true) : this.world, this.map, undefined, navOutside.get(this.map.id) ?? undefined));
         navCache.set(this.map.id, base);
         navOutside.delete(this.map.id);
       }
@@ -478,6 +487,7 @@ export class Match {
       meleeNext: 0,
       flashUntil: 0,
       meleeHeld: false,
+      lamp: false,
       gear: newGear(o.kit),
       kit: o.kit ?? 'assault',
       body: newBody(),
@@ -620,7 +630,11 @@ export class Match {
       }
       if (p.isBot) {
         const brain = this.bots.get(p.id);
-        if (brain) brain.update(this, p, dt);
+        if (brain) {
+          brain.update(this, p, dt);
+          // through what is too low to stand up in
+          if (this.map.low && ducks(this.map, p.move.pos)) (p.input.crouch = true), (p.input.sprint = p.input.jump = false);
+        }
         this.stepPlayer(p, p.input, dt);
       } else if (stepHumans) {
         this.stepPlayer(p, p.input, dt);
@@ -681,6 +695,7 @@ export class Match {
     if (this.machines && !this.rounds?.may(p)) inp = this.machines.hands(p, inp, this);
     p.yaw = inp.yaw;
     p.pitch = clamp(inp.pitch, -1.45, 1.45);
+    p.lamp = !!inp.lamp && !!this.weather?.dark;
     this.gear.step(p, inp, dt);
     const busy = this.gear.busy(p);
     if (busy && (inp.fire || inp.ads || inp.reload)) inp = { ...inp, fire: false, ads: false, reload: false };
@@ -986,6 +1001,13 @@ export class Match {
     const at = this.firm(p);
     return { x: at.x, y: at.y + 0.9, z: at.z };
   }
+  /** Where one finds again what was lost here (see Machines.ledge), and whether what it lies on is gone. */
+  ledge(p: Vec3): Vec3 {
+    return this.machines?.ledge(p) ?? { ...p };
+  }
+  gone(p: Vec3): boolean {
+    return !!this.machines?.gone(p);
+  }
   /** Where something that falls here stays: beside what drives, not on it. */
   firm(p: Vec3): Vec3 {
     return this.machines?.firm(p) ?? { ...p };
@@ -1181,7 +1203,7 @@ export class Match {
     if (this.mode.id === 'kc') {
       for (let i = this.tags.length - 1; i >= 0; i--) {
         const tag = this.tags[i]!;
-        if (this.time > tag.expires) {
+        if (this.time > tag.expires || this.gone(tag.pos)) {
           this.tags.splice(i, 1);
           this.events.push({ t: 'tagTaken', tagId: tag.id, by: '', confirm: false });
           continue;

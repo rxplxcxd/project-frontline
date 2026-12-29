@@ -57,7 +57,7 @@ export class Flags {
   fell(p: PlayerState): void {
     const f = this.carried(p.id), { m } = this;
     if (!f || !m.authority) return;
-    const at = this.ground.get(p.id) ?? p.move.pos;
+    const last = this.ground.get(p.id) ?? p.move.pos, at = m.gone(last) ? m.ledge(last) : last;
     this.ground.delete(p.id);
     Object.assign(f, { carrier: '', at: { ...at }, until: m.time + FLAG.lies });
     m.events.push({ t: 'flag', how: 'dropped', team: f.team, id: p.id, at: { ...at } });
@@ -90,7 +90,8 @@ export class Flags {
         this.back(f, 'scored', c.id);
         continue;
       }
-      if (!f.home && m.time >= f.until) {
+      // (one that lay on the bridge comes back at once: nobody could get at it)
+      if (!f.home && (m.time >= f.until || (f.at && m.gone(f.at)))) {
         this.back(f, 'returned', '');
         continue;
       }

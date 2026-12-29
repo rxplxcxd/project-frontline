@@ -71,6 +71,8 @@ export interface Box {
 export interface Mover {
   readonly index: number;
   readonly id: string;
+  /** Stands where it is until it is gone for good (a bridge): ways are planned over it like over anything that is built. */
+  steady?: boolean;
   /** Its boxes while the offset is nought, and where they are now. */
   readonly home: readonly Box[];
   readonly boxes: Box[];
@@ -165,7 +167,7 @@ export class CollisionWorld {
   /** The world without anything that moves: for what is worked out once and holds for the whole match. */
   still<T>(f: () => T): T {
     const { movers } = this;
-    this.movers = [];
+    this.movers = movers.filter((m) => m.steady && m.on);
     try {
       return f();
     } finally {
@@ -409,7 +411,7 @@ export class CollisionWorld {
   }
 
   /** Highest walkable surface below a point (feet), within maxDrop. */
-  groundHeight(x: number, z: number, fromY: number, maxDrop = 50, radius = 0): number | null {
+  groundHeight(x: number, z: number, fromY: number, maxDrop = 50, radius = 0.004): number | null {
     const hits = this.query(x - radius, fromY - maxDrop, z - radius, x + radius, fromY + 0.01, z + radius, tmpBoxes);
     let best: number | null = null;
     for (const b of hits) {

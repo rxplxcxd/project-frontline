@@ -6,7 +6,7 @@ vi.mock('@colyseus/core', () => import('./loopbackRoom'));
 import { emptyPlayerInput, FLAG, getMap, HILL, Match, RelevanceTracker, selectScenario, type GameEvent, type ModeId, type PlayerState, type Vec3 } from '@frontline/game-core';
 import { Loopback } from './loopback';
 
-const DT = 1 / 60, MAPS = ['blackwater', 'dead_freight'] as const;
+const DT = 1 / 60, MAPS = ['blackwater', 'dead_freight', 'deepwater'] as const;
 
 /** Two people against two: nobody moves on their own. */
 function four(mode: ModeId, mapId = 'blackwater') {
@@ -40,6 +40,7 @@ function four(mode: ModeId, mapId = 'blackwater') {
 describe('the places', () => {
   for (const id of MAPS) it(`${id}: every hill and flag is on ground one can stand on, with a way to it from both sides`, () => {
     const map = getMap(id), m = new Match(map, { mapId: id, mode: 'koth', botDifficulty: 'regular', seed: 1, scenario: selectScenario(id, 'koth') });
+    m.step(DT); // (a hill can lie on something that moves: the machines stand where they belong from the first step on)
     expect(map.hills!.length).toBeGreaterThanOrEqual(4);
     expect(new Set(map.hills!.map((h) => h.id)).size).toBe(map.hills!.length);
     expect(map.flags!.map((f) => f.team)).toEqual([0, 1]);

@@ -48,7 +48,7 @@ describe('map geometry validation', () => {
       const wet: string[] = [];
       for (let i = 0; i < nav.px.length; i++) {
         const x = nav.px[i]!, y = nav.py[i]!, z = nav.pz[i]!;
-        if (y > map.waterY + swellTop(waves, x, z)) continue;
+        if (y > map.waterY + swellTop(waves, x, z, !!map.legs)) continue;
         low++;
         if (!d || x < d.x0 + 0.5 || x > d.x1 - 0.5 || z < d.z0 + 0.5 || z > d.z1 - 0.5) wet.push([x, y, z].map((v) => v.toFixed(1)).join(' '));
       }

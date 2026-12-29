@@ -486,7 +486,7 @@ export class GearSystem {
     }
     for (let i = this.smokes.length - 1; i >= 0; i--) if (m.time > this.smokes[i]!.until) this.smokes.splice(i, 1);
     for (let i = this.drops.length - 1; i >= 0; i--) {
-      if (m.time <= this.drops[i]!.until) continue;
+      if (m.time <= this.drops[i]!.until && !m.gone(this.drops[i]!.pos)) continue;
       m.events.push({ t: 'taken', did: this.drops[i]!.did, by: '', item: this.drops[i]!.item, n: 0 });
       this.drops.splice(i, 1);
     }
@@ -497,6 +497,14 @@ export class GearSystem {
     this.thrown.length = this.smokes.length = 0;
     for (const d of this.drops) this.m.events.push({ t: 'taken', did: d.did, by: '', item: d.item, n: 0 });
     this.drops.length = 0;
+  }
+
+  /** A cloud that comes from no grenade: mist from the ceiling, steam from a valve. */
+  cloud(pos: Vec3, secs: number, by: string): void {
+    const m = this.m, pid = this.seq++;
+    this.smokes.push({ pid, pos: { ...pos }, start: m.time, until: m.time + secs });
+    m.events.push({ t: 'boom', pid, k: 'smoke', pos: { ...pos }, by, secs });
+    m.noises.push({ pos, t: m.time, id: by, sup: false });
   }
 
   private explode(pr: Projectile): void {

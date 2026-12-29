@@ -409,7 +409,7 @@ export interface FlowReport {
 }
 
 /** Full flow audit of a map. `routes` defaults to the map's designed routes. */
-export function auditFlow(map: MapDef, world: CollisionWorld = buildCollision(map), nav: NavGrid = new NavGrid(world, map)): FlowReport {
+export function auditFlow(map: MapDef, world: CollisionWorld = buildCollision(map, true), nav: NavGrid = new NavGrid(world, map)): FlowReport {
   const errors: string[] = [];
   const warnings: string[] = [];
   const f = (v: number) => v.toFixed(1);

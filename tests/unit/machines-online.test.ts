@@ -161,3 +161,63 @@ describe('a wave over the ship, with a slow line', () => {
     expect(log).toEqual([]);
   }, 120000);
 });
+
+describe('what Deepwater does, with a slow line', () => {
+  // the week's weather depends on the date: one of the coming weeks has the night
+  const date = (() => {
+    const real = Date.now;
+    try {
+      for (let w = 0; w < 60; w++) {
+        const t = 1.7e12 + w * 7 * 864e5;
+        Date.now = () => t;
+        if (selectScenario('deepwater', 'tdm').operation.variant === 'clear_night') return t;
+      }
+    } finally {
+      Date.now = real;
+    }
+    throw new Error('never a night');
+  })();
+  const no = (m: { machines: { defs: readonly { id: string }[] } | null }, id: string) => m.machines!.defs.findIndex((d) => d.id === id);
+
+  it.each([{ ping: 150, jitter: 0, fps: 60 }, { ping: 200, jitter: 30, fps: 30 }])('the bridge goes for everybody at the same moment, and holds whoever is on it until then; $ping ms, $fps pictures', (line) => {
+    const [p, q] = start(line, { ping: 40 }, 'deepwater', date), m = net!.room.match, mc = m.machines!, i = no(m, 'bridge');
+    put(p, -6, 0.02, 0, 0);
+    put(q, 24, 0.02, -4, 0);
+    net!.run(1);
+    worst(p).corrected = 0;
+    mc.use(i, 'bravo', m);
+    // walks to and fro while it sags
+    p.input.yaw = Math.PI / 2;
+    for (let k = 0; k < 4; k++) {
+      p.input.fwd = k % 2 ? -1 : 1;
+      net!.run(2);
+    }
+    p.input.fwd = 0;
+    net!.run(2);
+    expect(p.there.move.pos.y).toBeLessThan(-0.1);
+    expect(worst(p).corrected).toBeLessThan(0.1);
+    expect(Math.hypot(p.me.move.pos.x - p.there.move.pos.x, p.me.move.pos.z - p.there.move.pos.z)).toBeLessThan(0.05);
+    for (const x of [p, q]) expect(x.session.machines!.state[i]!.t).toBeCloseTo(mc.state[i]!.t, 1);
+    // gone
+    net!.run(3);
+    for (const x of [p, q]) expect(x.session.machines!.movers.filter((v) => v.id.startsWith('bridge')).every((v) => !v.on)).toBe(true);
+    expect(p.there.move.pos.y).toBeLessThan(-1);
+  }, 60000);
+
+  it('a light on the weapon and a blackout reach the other end', () => {
+    const [p, q] = start({ ping: 150, jitter: 20 }, { ping: 40 }, 'deepwater', date), m = net!.room.match, i = no(m, 'power');
+    expect(m.weather!.dark).toBeGreaterThan(0.5);
+    put(p, -40, 0.02, 3, 0);
+    put(q, -36, 0.02, 3, 0);
+    p.input.lamp = true;
+    net!.run(1);
+    expect(p.there.lamp).toBe(true);
+    expect(q.session.players.get('alpha')!.lamp).toBe(true);
+    expect(p.session.players.get('bravo')!.lamp).toBe(false);
+    p.input.lamp = false;
+    m.machines!.use(i, 'bravo', m);
+    net!.run(1);
+    expect(q.session.players.get('alpha')!.lamp).toBe(false);
+    for (const x of [p, q]) expect(x.session.machines!.state[i]!.a).toBe(1);
+  }, 60000);
+});

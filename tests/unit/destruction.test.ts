@@ -282,7 +282,7 @@ describe('network', () => {
     expect(unpackCells([3, 3, 9, 1])).toEqual([3, 4, 5, 9]);
   });
 
-  for (const id of ['blackwater', 'dead_freight'] as const)
+  for (const id of ['blackwater', 'dead_freight', 'deepwater'] as const)
     it(`${id}: a player who only gets the events, and one who joins late, stand in the same world`, () => {
       const map = getMap(id), a = buildCollision(map), b = buildCollision(map), c = buildCollision(map);
       const srv = new Destruction(map, a), cli = new Destruction(map, b, false), late = new Destruction(map, c, false);
@@ -369,7 +369,7 @@ function near(t: Thing, rnd: () => number): Vec3 {
 }
 
 describe('match', () => {
-  const arena = (id: 'blackwater' | 'dead_freight', bots = 0) => {
+  const arena = (id: 'blackwater' | 'dead_freight' | 'deepwater', bots = 0) => {
     const m = new Match(getMap(id), { mapId: id, mode: 'tdm', botDifficulty: 'veteran', seed: 5, scenario: selectScenario(id, 'tdm', 5) });
     for (let i = 0; i < bots; i++) m.addPlayer({ id: `b${i}`, name: `B${i}`, isBot: true, difficulty: 'veteran' });
     return m;
@@ -438,7 +438,7 @@ describe('match', () => {
     expect(a.stats.kills).toBe(3);
   });
 
-  for (const id of ['blackwater', 'dead_freight'] as const)
+  for (const id of ['blackwater', 'dead_freight', 'deepwater'] as const)
     it(`${id}: after heavy shelling every spawn still reaches every main place, and bots keep moving`, () => {
       const m = arena(id, 8), map = m.map, rnd = random(3);
       void m.nav;

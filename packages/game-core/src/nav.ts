@@ -1,5 +1,6 @@
 import type { Vec3 } from './math.js';
 import { BoxFlag, type Box, type CollisionWorld } from './world.js';
+import { CROUCH_HEIGHT } from './movement.js';
 import { stairEnds, type MapBox, type MapDef } from './maps/types.js';
 
 /**
@@ -205,6 +206,11 @@ export class NavGrid {
     return mask;
   }
 
+  /** How much room a body needs over its feet here: where the map says so one ducks. */
+  private head(x: number, y: number, z: number): number {
+    return this.map.low && ducks(this.map, { x, y, z }) ? CROUCH_HEIGHT + 0.05 : 1.78;
+  }
+
   /** Heights a player can stand at over a spot, from the top. */
   private floors(x: number, z: number): number[] {
     const w = this.world, terrain = w.terrain, r = 0.3, c = this.clear;
@@ -224,7 +230,7 @@ export class NavGrid {
     const uniq: number[] = [];
     for (const h of tops) if (!uniq.some((t) => Math.abs(t - h) < 0.3)) uniq.push(h);
     return uniq.filter((h) => {
-      if (w.overlaps(x - c, h + 0.5, z - c, x + c, h + 1.78, z + c)) return false;
+      if (w.overlaps(x - c, h + 0.5, z - c, x + c, h + this.head(x, h, z), z + c)) return false;
       // the standing space itself must be free (rejects tops buried under slabs). The next
       // step of a flight may overlap it: a point exactly on a step edge is still on the stair.
       return !w.query(x - 0.01, h + 0.03, z - 0.01, x + 0.01, h + 0.45, z + 0.01, tmpQ).some((b) => b.max.y > h + 0.3);
@@ -313,7 +319,8 @@ export class NavGrid {
         if (Math.abs(dy) <= 0.55 || stairLike) {
           // walkable – check headroom at midpoint and that there is floor between
           const c = Math.max(0.22, this.clear);
-          if (w.overlaps(mx - c, hi + 0.5, mz - c, mx + c, hi + 1.78, mz + c)) continue;
+          const up = this.head(mx, hi, mz), side = Math.min(1.5, up);
+          if (w.overlaps(mx - c, hi + 0.5, mz - c, mx + c, hi + up, mz + c)) continue;
           const g = w.groundHeight(mx, mz, hi + 0.1, Math.abs(dy) + 0.5, 0.05);
           if (g === null) continue;
           if (diag) {
@@ -321,8 +328,8 @@ export class NavGrid {
             const ax = this.px[i]! + dx * this.cell * 0.5, az = this.pz[i]!;
             const bx = this.px[i]!, bz = this.pz[i]! + dz * this.cell * 0.5;
             const c = this.clear;
-            if (w.overlaps(ax - c, hi + 0.3, az - c, ax + c, hi + 1.5, az + c)) continue;
-            if (w.overlaps(bx - c, hi + 0.3, bz - c, bx + c, hi + 1.5, bz + c)) continue;
+            if (w.overlaps(ax - c, hi + 0.3, az - c, ax + c, hi + side, az + c)) continue;
+            if (w.overlaps(bx - c, hi + 0.3, bz - c, bx + c, hi + side, bz + c)) continue;
           }
           add(j, swimI || this.deep(j) ? LinkType.Swim : LinkType.Walk);
         } else if (dy > 0.55 && dy <= 1.5 && !diag) {
@@ -733,6 +740,25 @@ export class NavGrid {
     return best;
   }
 
+  /**
+   * The way out of a place no way leads through, a gap behind a stair somebody fell into: the nearest node up to 8 m off that can be seen from
+   * there (`free` between two points), so that nobody walks against a wall.
+   */
+  wayOut(p: Vec3, free: (a: Vec3, b: Vec3) => boolean): number {
+    const [cx, cz] = this.cellOf(p.x, p.z), near: { n: number; d: number }[] = [];
+    for (let dx = -16; dx <= 16; dx++)
+      for (let dz = -16; dz <= 16; dz++) {
+        if (!this.span(cx + dx, cz + dz)) continue;
+        for (let k = this.s0; k < this.s1; k++) {
+          const n = this.sl ? this.sl[k]! : k;
+          if (this.alive(n) && Math.abs(this.py[n]! - p.y) < 0.8) near.push({ n, d: Math.hypot(this.px[n]! - p.x, this.pz[n]! - p.z) });
+        }
+      }
+    near.sort((a, b) => a.d - b.d);
+    const at = (y: number, q: Vec3): Vec3 => ({ x: q.x, y: q.y + y, z: q.z });
+    return (near.slice(0, 60).find(({ n }) => [0.4, 1.1].every((y) => free(at(y, p), at(y, this.pos(n))))) ?? near[0])?.n ?? -1;
+  }
+
   /** A* returning node indices (start..goal) or null. */
   findPath(start: number, goal: number, maxIter = this.coarse.length ? 250000 : 60000): number[] | null {
     if (start < 0 || goal < 0) return null;
@@ -750,6 +776,7 @@ export class NavGrid {
     // across open country a slightly greedy search is as good and expands far fewer nodes
     const greed = this.coarse.length ? 1.15 : 1;
     const h = (i: number) => (Math.hypot(this.px[i]! - gx, this.pz[i]! - gz) + Math.abs(this.py[i]! - gy)) * greed;
+    const low = !!this.map.low;
     g[start] = 0;
     came[start] = -1;
     seen[start] = id;
@@ -781,7 +808,7 @@ export class NavGrid {
         if (seen[nn] === settled || (flag && flag[nn]! & 2)) continue;
         const step = Math.hypot(this.px[nn]! - this.px[cur]!, this.pz[nn]! - this.pz[cur]!) + Math.abs(this.py[nn]! - this.py[cur]!) * 0.5;
         const cost = step * (t === LinkType.Jump ? 2.5 : t === LinkType.Swim ? 3 : t === LinkType.Drop ? 1.3 : t === LinkType.Ladder ? 1.6 : 1);
-        const ng = g[cur]! + cost + (this.zones.length ? this.toll(nn) : 0);
+        const ng = g[cur]! + (low && this.head(this.px[nn]!, this.py[nn]!, this.pz[nn]!) < 1.5 ? cost * 1.6 : cost) + (this.zones.length ? this.toll(nn) : 0);
         if (seen[nn] !== id || ng < g[nn]!) {
           seen[nn] = id;
           g[nn] = ng;
@@ -879,7 +906,7 @@ export class NavGrid {
       // the player's body must fit along the shortcut, not just the nav cells under it (a cut
       // past a door frame or a crate corner snags the capsule)
       const c = terrain ? Math.max(this.clear, 0.36) : this.clear;
-      if (this.world.overlaps(x - c, lastY + 0.56, z - c, x + c, lastY + 1.78, z + c)) return false;
+      if (this.world.overlaps(x - c, lastY + 0.56, z - c, x + c, lastY + this.head(x, lastY, z), z + c)) return false;
     }
     return Math.abs(lastY - by) <= 0.6;
   }
@@ -897,6 +924,11 @@ export class NavGrid {
 
 /** What a place costs that nobody can stand on (machines.ts, zones). */
 export const SHUT = 100;
+
+/** Whether one has to duck at a place, a step before it and after it as well. */
+export function ducks(map: MapDef, p: Vec3): boolean {
+  return !!map.low?.some((b) => p.x > b.min.x - 0.7 && p.x < b.max.x + 0.7 && p.z > b.min.z - 0.1 && p.z < b.max.z + 0.1 && p.y > b.min.y - 0.4 && p.y < b.max.y);
+}
 
 class MinHeap {
   private ids: number[] = [];

@@ -7,6 +7,7 @@ import { strainOf } from './body.js';
 import { BoxFlag } from './world.js';
 import { canTake, MED_IDS, nearestDrop, THROW_IDS, THROW_WINDUP, throwArc, THROWS, type ThrowId } from './gear.js';
 import { within } from './rounds.js';
+import { dazzles } from './lamp.js';
 
 export type DifficultyId = 'recruit' | 'regular' | 'veteran' | 'elite' | 'specialist';
 
@@ -44,14 +45,14 @@ export const DIFFICULTY_IDS: DifficultyId[] = ['recruit', 'regular', 'veteran', 
 
 /**
  * People differ at the same skill: what one does, not how well one shoots. `near`: how much closer than usual somebody likes to fight,
- * `round`: how readily they go round alone.
+ * `round`: how readily they go round alone, `shine`: how readily they put on their light where it is dark.
  */
 export const NATURES = {
-  steady: { aggression: 1, cover: 1, teamwork: 1, strafe: 1, near: 1, round: 1 },
-  bold: { aggression: 1.3, cover: 0.65, teamwork: 0.8, strafe: 1.2, near: 0.7, round: 0.6 },
-  careful: { aggression: 0.7, cover: 1.35, teamwork: 1, strafe: 0.8, near: 1.25, round: 0.7 },
-  sly: { aggression: 1, cover: 1, teamwork: 0.7, strafe: 1, near: 0.85, round: 2 },
-  loyal: { aggression: 0.95, cover: 1.1, teamwork: 1.4, strafe: 0.9, near: 1, round: 0.5 },
+  steady: { aggression: 1, cover: 1, teamwork: 1, strafe: 1, near: 1, round: 1, shine: 0.6 },
+  bold: { aggression: 1.3, cover: 0.65, teamwork: 0.8, strafe: 1.2, near: 0.7, round: 0.6, shine: 0.9 },
+  careful: { aggression: 0.7, cover: 1.35, teamwork: 1, strafe: 0.8, near: 1.25, round: 0.7, shine: 0.35 },
+  sly: { aggression: 1, cover: 1, teamwork: 0.7, strafe: 1, near: 0.85, round: 2, shine: 0.15 },
+  loyal: { aggression: 0.95, cover: 1.1, teamwork: 1.4, strafe: 0.9, near: 1, round: 0.5, shine: 0.6 },
 } as const;
 export type NatureId = keyof typeof NATURES;
 
@@ -120,6 +121,9 @@ const PLANS = 2;
 /** The arm as a spring: how hard it pulls for a given aim speed, and how much of the swing is damped (under 1 it runs a little past). */
 const AIM_PULL = 1.9, AIM_DAMP = 0.82;
 
+/** So far a bot goes to pull a lever or press a button (m). */
+const JOB_WAY = 55;
+
 export class BotBrain {
   readonly d: Difficulty;
   readonly nature: NatureId;
@@ -141,6 +145,10 @@ export class BotBrain {
   private aimYaw = 0;
   private aimPitch = 0;
   private errYaw = 0;
+  /** Until when a light in the eyes spoils the aim; when to think again about one's own; whether it is wanted. */
+  private dazzled = -1;
+  private lampAt = 0;
+  private lampOn = false;
   private errPitch = 0;
   private strafe = 1;
   private strafeUntil = 0;
@@ -246,6 +254,15 @@ export class BotBrain {
       this.perceive(m, p, eye);
     }
 
+    // ---------------- one's own light: where it is dark the bold shine more often than the sly, and whoever has just been shot at puts it out
+    if (m.weather?.dark) {
+      if (m.time >= this.lampAt) {
+        this.lampAt = m.time + 2.5 + this.rnd() * 3;
+        this.lampOn = m.dark.at(p.move.pos) < 0.45 && this.rnd() < (0.35 + this.d.aggression * 0.75) * NATURES[this.nature].shine;
+      }
+      inp.lamp = this.lampOn && !(this.state === 'retreat' || (this.state !== 'engage' && m.time - p.lastDamageTime < 3));
+    }
+
     // ---------------- what the round asks of one
     const duty = m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : m.machines ? this.errand(m, p) : null;
 
@@ -322,7 +339,9 @@ export class BotBrain {
       const lateral = Math.abs(tgt.move.vel.x * Math.cos(desiredYaw) - tgt.move.vel.z * Math.sin(desiredYaw));
       this.errYaw += (this.rnd() - 0.5) * lateral * 0.0025 * (1.6 - this.d.aimSpeed / 7.2);
       // and so it is for somebody who is out of breath, shot at or cold: the same hands as a player's
-      const s = strainOf(p.body), shaky = (s.hand - 1) * 0.0045 + s.tremor * 2;
+      // (a light in the eyes at night is worse than either)
+      if (m.weather?.dark && tMem?.visible && dazzles(tgt, m.eyePos(tgt), eye) && m.dark.at(p.move.pos) < 0.6) this.dazzled = m.time + 0.8;
+      const s = strainOf(p.body), shaky = (s.hand - 1) * 0.0045 + s.tremor * 2 + (m.time < this.dazzled ? this.d.aimError * 0.12 : 0);
       this.errYaw += (this.rnd() - 0.5) * shaky;
       this.errPitch += (this.rnd() - 0.5) * shaky * 0.7;
       const reacted = m.time - this.acquiredAt > this.d.reaction;
@@ -566,7 +585,7 @@ export class BotBrain {
       const d = Math.hypot(dx, dz);
       const mem = this.memory.get(o.id);
       // at night one sees far only who stands in the light, or whose muzzle flashes; whom one looks at is not lost so soon
-      const reach = m.weather?.dark && m.time > o.flashUntil ? Math.max(9, this.d.viewDist * (m.dark.at(o.move.pos) ** 1.4 + (mem?.visible ? 0.12 : 0))) : this.d.viewDist;
+      const reach = m.weather?.dark && m.time > o.flashUntil ? Math.max(9, this.d.viewDist * (Math.max(m.dark.at(o.move.pos), m.beams.on(o, m.players.values(), m.time)) ** 1.4 + (mem?.visible ? 0.12 : 0))) : this.d.viewDist;
       if (d > Math.min(reach, this.d.viewDist)) {
         if (mem) mem.visible = false;
         continue;
@@ -698,29 +717,33 @@ export class BotBrain {
   /** On the way to a lever or a desk, until when, and where one stands at it. */
   private job: { i: number; c: number; until: number; at: Vec3 } | null = null;
   private nextJob = 0;
+  /** What was seen to last: there is more to do on a map than one thing. */
+  private lastJob = -1;
 
   /** Now and then somebody who has nobody to fight sends the next train round the other side, or has the crane close another gap. */
   private errand(m: Match, p: PlayerState): Duty | null {
     const mc = m.machines!, now = m.time;
     if (this.job) {
       const { i, until } = this.job;
-      if (now > until || !mc.free(i) || mc.finished(p) || this.state === 'retreat') this.job = null;
+      if (now > until || !mc.free(i) || mc.finished(p) || this.state === 'retreat') (this.lastJob = i), (this.job = null);
     } else if (this.state === 'roam' && now > this.nextJob) {
       if (!this.nextJob) this.nextJob = now + 5 + this.rnd() * 30;
       else {
         this.nextJob = now + 18 + this.rnd() * 36;
-        let far = 45;
+        let best = Infinity;
         const from = m.nav.nearest(p.move.pos);
         mc.defs.forEach((d, i) => {
-          if (!mc.free(i) || mc.taken(i)) return;
+          if (!mc.free(i) || mc.taken(i) || (i === this.lastJob && mc.defs.length > 2)) return;
           d.controls.forEach((c, k) => {
-            if (vdist(c.at, p.move.pos) > far) return;
+            if (vdist(c.at, p.move.pos) > JOB_WAY) return;
             const node = m.nav.nearest({ x: c.at.x, y: c.at.y - 1, z: c.at.z }, 2.5), at = node >= 0 ? m.nav.pos(node) : null;
             if (!at || Math.hypot(at.x - c.at.x, at.z - c.at.z) > (c.reach ?? 1.5) - 0.4 || Math.abs(c.at.y - 1 - at.y) > 0.9) return;
             // (as far as one walks, not as the crow flies: up into the signal box it is a good way round)
             const way = m.nav.findPath(from, node), long = way ? way.reduce((s, n, q) => (q ? s + vdist(m.nav.pos(n), m.nav.pos(way[q - 1]!)) : 0), 0) : Infinity;
-            if (long > far) return;
-            far = long;
+            // the nearest as a rule, but not always
+            const w = long * (0.6 + this.rnd() * 0.8);
+            if (long > JOB_WAY || w > best) return;
+            best = w;
             this.job = { i, c: k, until: now + 8 + long / 3 + c.secs, at: { ...at } };
           });
         });
@@ -731,7 +754,8 @@ export class BotBrain {
     if (!this.job) return null;
     const { i, c, at } = this.job, look = mc.defs[i]!.controls[c]!.at, near = mc.near(p), there = near?.i === i && near.c === c;
     // (within reach is near enough: what stands in front of a panel need not be walked through)
-    return { goal: at, base: p.move.pos, leash: 60, firm: false, close: there ? 2 : 0.45, look, work: there && mc.free(i) ? 'free' : undefined };
+    // (shots somewhere else on the map are no reason to turn round: somebody is always shooting)
+    return { goal: at, base: p.move.pos, leash: there ? 5 : 15, firm: false, close: there ? 2 : 0.45, look, work: there && mc.free(i) ? 'free' : undefined };
   }
 
   /** Teammate callout. */
@@ -916,6 +940,8 @@ export class BotBrain {
       if (d < least - 1 || Math.abs(c.y - of.y) > 4) continue;
       let q = this.rnd() * 3 + (m.los({ x: c.x, y: c.y + 1.5, z: c.z }, { x: of.x, y: of.y + 0.8, z: of.z }) ? 5 : 0);
       for (const o of m.players.values()) if (o.id !== p.id && o.alive && o.team === p.team && vdist(o.move.pos, c) < 3.5) q -= 3;
+      // (whoever has stood somewhere long enough goes somewhere else)
+      if (g && vdist(p.move.pos, c) < 3) q -= 6;
       // the more of the way one overlooks, and from the farther off, the better
       for (const b of by) if (m.los({ x: c.x, y: c.y + 1.1, z: c.z }, { x: b.x, y: b.y + 1.2, z: b.z })) q += 1 + Math.min(1.5, vdist2d(c, b) / 12);
       if (q > far) (far = q), (at = c);
@@ -1149,7 +1175,8 @@ export class BotBrain {
     turn.n += via ? 2 : 1;
     this.wish = null;
     const nav = m.nav;
-    const s = nav.nearest(p.move.pos);
+    let s = nav.nearest(p.move.pos);
+    if (s < 0) s = nav.wayOut(p.move.pos, (a, b) => m.los(a, b));
     const g = nav.nearest(goal, 4);
     this.goal = { ...goal };
     this.repathAt = m.time + 4 + this.rnd() * 3;

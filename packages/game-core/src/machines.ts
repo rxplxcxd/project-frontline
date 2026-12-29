@@ -9,6 +9,7 @@ import type { Match, PlayerInput, PlayerState } from './match.js';
 import type { Vec3 } from './math.js';
 import { BoxFlag, emptyMover, type Box, type CollisionWorld, type Mover } from './world.js';
 import { depth, list as listOf, pull, sideOf, wading, waveAt, type StormDef } from './storm.js';
+import { bridgeAt, flareAt, flareLight, flarePos, NEVER, type RigDef } from './rig.js';
 
 /** One step of the simulation (s): a part's own speed is how far it comes in one. */
 const STEP = 1 / 60;
@@ -38,7 +39,7 @@ interface Base {
 export interface ShuttleDef extends Base {
   kind: 'shuttle';
   /** `cargo`: breaks loose in a storm. */
-  what: 'door' | 'lift' | 'crane' | 'cargo';
+  what: 'door' | 'lift' | 'raft' | 'crane' | 'cargo';
   part: PartDef;
   /** Runs above it and does not go up and down with it (the trolley of a crane). Seen only. */
   trolley?: PartDef;
@@ -70,11 +71,18 @@ export interface TrainDef extends Base {
   warn: number;
 }
 
-export type MachineDef = ShuttleDef | TrainDef | StormDef;
+export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef;
+
+/** What of a machine is solid and moves, in the order of its movers. */
+export function partsOf(d: MachineDef): PartDef[] {
+  return d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : [];
+}
 
 /**
  * Shuttle: from stop `a` to stop `b` since `t`; `h` ≥ 0: waiting for somebody in the way, that far on (s).
  * Train: the one that comes takes track `a`, the points stand for `b` since `t`.
+ * Flare: `a` 1 when one was sent up by hand, at `t`. Power: `a` 1 while it is off, since `t`. Bridge: `a` 1 since the keys were turned at `t`.
+ * Vent: opened `a` times, last at `t`.
  * Storm: the waves throw it to one side and the other in turn, turned round when `b` is 1; the pumps ran last after wave `h`, at `t`, and up to that wave `a` counts.
  */
 export interface MachineState {
@@ -147,8 +155,9 @@ export class Machines {
     this.storm = defs.findIndex((d) => d.kind === 'storm');
     this.clearAt = defs.map(() => 0);
     for (const d of defs) {
-      const list = (d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'storm' ? [] : [d.part]).map((p, k) => {
+      const list = partsOf(d).map((p, k) => {
         const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train');
+        m.steady = d.kind === 'bridge';
         this.movers.push(m);
         return m;
       });
@@ -166,7 +175,13 @@ export class Machines {
       along(d, s.a, s.b, s.h >= 0 ? s.h : now - s.t, out);
       return true;
     }
-    if (d.kind === 'storm') return false;
+    if (d.kind === 'bridge') {
+      const { sag, gone } = bridgeAt(d, s, now);
+      out.x = out.z = 0;
+      out.y = -sag;
+      return gone < 0;
+    }
+    if (d.kind !== 'train') return false;
     const tr = trainAt(d, now), track = d.tracks[s.a]!;
     let lead = 0;
     for (let j = 0; j < k; j++) lead += d.cars[j]!.len;
@@ -242,6 +257,13 @@ export class Machines {
         key += `${out ? 'w' : '-'}${wet ? l.side : 0}`;
         if (out) list.push({ min: { x: Math.min(d.from, d.to), y: d.low, z: -d.side }, max: { x: Math.max(d.from, d.to), y: d.high, z: d.side }, cost: 2.5 });
         if (wet) list.push({ min: { x: d.hold.min.x, y: d.hold.min.y - 0.5, z: l.side > 0 ? d.hold.max.z - 4.5 : d.hold.min.z }, max: { x: d.hold.max.x, y: d.hold.min.y + 0.6, z: l.side > 0 ? d.hold.max.z : d.hold.min.z + 4.5 }, cost: 3 });
+      } else if (d.kind === 'bridge') {
+        // nobody sets out over it any more once the horn has gone, and there is no way afterwards
+        const gone = !!s.a && bridgeAt(d, s, this.clock).gone >= 0;
+        key += gone ? 2 : s.a;
+        if (s.a) for (const m of this.of[i]!) for (const b of m.home) if (b.max.y - b.min.y < 0.5) list.push({ min: { x: b.min.x, y: b.max.y - 0.6, z: b.min.z }, max: { x: b.max.x, y: b.max.y + 0.6, z: b.max.z }, cost: gone ? Infinity : 40 });
+      } else if (d.kind !== 'shuttle') {
+        key += '.';
       } else if (d.what === 'crane' || d.what === 'cargo') {
         const o = d.stops[s.b]!.at;
         key += s.b;
@@ -312,6 +334,11 @@ export class Machines {
         m.events.push({ t: 'machine', id: d.id, to: sideOf(s, w.n), by: '' });
         return;
       }
+      if (d.kind === 'power') {
+        if (s.a && now - s.t > d.back) this.turn(m, i, 0, '');
+        return;
+      }
+      if (d.kind !== 'shuttle') return;
       if (s.a === s.b) {
         const rest = now - s.t;
         if (d.back !== undefined && s.b !== 0 && rest > d.back) this.send(i, 0, now);
@@ -343,7 +370,7 @@ export class Machines {
         this.work.delete(id);
         continue;
       }
-      if (w.done || now - w.since < this.defs[w.i]!.controls[w.c]!.secs) continue;
+      if (w.done || now - w.since < this.secs(w.i, w.c)) continue;
       w.done = true;
       this.use(w.i, p.id, m);
     }
@@ -352,6 +379,52 @@ export class Machines {
   /** The wave that has been seen to, and what it is about to tear loose. */
   private broke = -1;
   private readonly loose: { i: number; at: number }[] = [];
+
+  /** How long a hand has to stay on it (s): two at the keys of a bridge need less, a generator starts slower than it stops. */
+  secs(i: number, c: number): number {
+    const d = this.defs[i]!, one = d.controls[c]!.secs;
+    if (d.kind === 'power') return this.state[i]!.a ? d.again : one;
+    if (d.kind === 'bridge') for (const w of this.work.values()) if (w.i === i && w.c !== c) return d.both;
+    return one;
+  }
+
+  /** Something that is on or off. */
+  private turn(m: Match, i: number, a: number, by: string): void {
+    Object.assign(this.state[i]!, { a, t: m.time });
+    if (this.defs[i]!.kind === 'power') m.dark?.forget();
+    m.events.push({ t: 'machine', id: this.defs[i]!.id, to: a, by });
+  }
+
+  /** A new round finds everything as it was at the start. */
+  round(m: Match): void {
+    this.defs.forEach((d, i) => {
+      if (d.kind === 'power' || d.kind === 'bridge' || d.kind === 'flare') this.state[i]!.a = 0;
+    });
+    m.dark?.forget();
+    this.place(this.clock);
+  }
+
+  // ---------------------------------------------------------------- the platform
+  /** Whether the bridge is part of what is fought for: then nobody can take it away. */
+  pinned = false;
+
+  /** Does this weather have flares? */
+  get weatherFlare(): boolean {
+    return this.defs.some((d) => d.kind === 'flare' && d.first < NEVER);
+  }
+
+  /** Is the light on? */
+  get lamps(): boolean {
+    return !this.defs.some((d, i) => d.kind === 'power' && this.state[i]!.a);
+  }
+
+  /** The flare in the air or announced, seconds after its launch, and how bright it is. */
+  flare(now = this.clock): { since: number; pos: Vec3; k: number; warm: number } | null {
+    const i = this.defs.findIndex((d) => d.kind === 'flare'), d = this.defs[i];
+    if (d?.kind !== 'flare') return null;
+    const since = flareAt(d, this.state[i]!, now);
+    return since === null ? null : { since, pos: flarePos(d, since, { x: 0, y: 0, z: 0 }), ...flareLight(since) };
+  }
 
   private send(i: number, to: number, now: number): void {
     const s = this.state[i]!;
@@ -371,6 +444,11 @@ export class Machines {
       s.b = 1 - s.b;
       s.t = m.time;
       s.h = waveAt(d, m.time).n;
+    } else if (d.kind === 'power') return this.turn(m, i, 1 - s.a, by), true;
+    else if (d.kind === 'flare' || d.kind === 'bridge') return this.turn(m, i, 1, by), true;
+    else if (d.kind === 'vent') {
+      for (const at of d.at) m.gear.cloud(at, d.lasts, by);
+      return this.turn(m, i, s.a + 1, by), true;
     } else this.send(i, (s.b + 1) % d.stops.length, m.time);
     m.events.push({ t: 'machine', id: d.id, to: s.b, by });
     return true;
@@ -397,6 +475,10 @@ export class Machines {
   free(i: number): boolean {
     const d = this.defs[i]!, s = this.state[i]!;
     if (d.kind === 'storm') return s.h !== waveAt(d, this.clock).n;
+    if (d.kind === 'power') return this.clock - s.t > 2 || !s.t;
+    if (d.kind === 'flare') return !s.a && d.first < NEVER && this.clock > 1 && flareAt(d, s, this.clock) === null;
+    if (d.kind === 'bridge') return !s.a && !this.pinned;
+    if (d.kind === 'vent') return !s.a || this.clock - s.t > d.lasts + d.rest;
     if (d.kind !== 'train') return s.a === s.b;
     const left = trainAt(d, this.clock).at - this.clock;
     return left > held(d) || (left < 0 && !this.coming(i));
@@ -457,7 +539,7 @@ export class Machines {
   doing(id: string, now: number): { i: number; c: number; k: number } | null {
     const w = this.work.get(id);
     if (!w || w.done) return null;
-    return { i: w.i, c: w.c, k: Math.min(1, Math.max(0, (now - w.since) / this.defs[w.i]!.controls[w.c]!.secs)) };
+    return { i: w.i, c: w.c, k: Math.min(1, Math.max(0, (now - w.since) / this.secs(w.i, w.c))) };
   }
 
   // ---------------------------------------------------------------- over the line
@@ -484,7 +566,7 @@ export class Machines {
   /** Where something that falls from here comes to lie for good: not on what drives away, but beside it. */
   firm(p: Vec3): Vec3 {
     const m = this.under(p, 1.2) ?? this.movers.find((m) => m.on && p.x > m.lo.x && p.x < m.hi.x && p.z > m.lo.z && p.z < m.hi.z && p.y >= m.lo.y - 0.1 && p.y < m.hi.y);
-    if (!m) return { ...p };
+    if (!m || m.steady) return { ...p };
     return this.world.still(() => {
       for (const side of p.z >= m.at.z ? [1, -1] : [-1, 1]) {
         const z = (side > 0 ? m.hi.z : m.lo.z) + side * 0.5, y = this.world.groundHeight(p.x, z, p.y + 0.3, 6, 0.1);
@@ -492,6 +574,33 @@ export class Machines {
       }
       return { ...p };
     });
+  }
+
+  /**
+   * The bridge that is, or was, under a place: its deck and the firm ground at its nearer end; null anywhere else.
+   * What lies on it stays there as long as it stands, and nobody finds it in the air afterwards.
+   */
+  private span(p: Vec3): { i: number; end: Vec3 } | null {
+    for (let i = 0; i < this.defs.length; i++) {
+      const d = this.defs[i]!;
+      if (d.kind !== 'bridge') continue;
+      for (const [k, m] of this.of[i]!.entries()) for (const b of m.home) {
+        if (b.max.y - b.min.y > 0.5 || b.max.x - b.min.x < 3 || p.x < b.min.x || p.x > b.max.x || p.z < b.min.z || p.z > b.max.z || p.y < b.max.y - 1.5 || p.y > b.max.y + 2.5) continue;
+        return { i, end: { x: k ? b.max.x + 1 : b.min.x - 1, y: b.max.y, z: p.z } };
+      }
+    }
+    return null;
+  }
+
+  /** Where one finds again what was lost here: at the end of the bridge, on it one could not get at it after its fall. */
+  ledge(p: Vec3): Vec3 {
+    return this.span(p)?.end ?? this.firm(p);
+  }
+
+  /** Whether the bridge something lies on has gone. */
+  gone(p: Vec3): boolean {
+    const at = this.span(p), d = at && this.defs[at.i]!;
+    return !!d && d.kind === 'bridge' && bridgeAt(d, this.state[at.i]!, this.clock).gone >= 0;
   }
 
   /** The part something lies on or in, or null. */

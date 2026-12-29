@@ -146,6 +146,7 @@ export class Rounds {
     this.plan = this.sites[Math.floor(m.randomFloat() * this.sites.length)]?.id ?? '';
     this.when = 10 + m.randomFloat() * 20;
     m.gear.clear();
+    m.machines?.round(m);
     // everybody out first, so that nobody's old place blocks a new one
     for (const p of m.players.values()) p.alive = false;
     for (const p of m.players.values()) m.respawn(p);
@@ -167,7 +168,7 @@ export class Rounds {
   private put(at: Vec3): void {
     const s = this.state, from = this.m.players.get(s.carrier);
     const y = this.m.world.groundHeight(at.x, at.z, at.y + 0.6, 3), firm = y !== null && y > this.m.map.killY + 1 && y > this.m.map.waterY;
-    s.at = firm ? { x: at.x, y, z: at.z } : this.ground ? { ...this.ground } : { ...at };
+    s.at = firm ? { x: at.x, y, z: at.z } : this.ground ? (this.m.gone(this.ground) ? this.m.ledge(this.ground) : { ...this.ground }) : { ...at };
     s.carrier = '';
     this.m.events.push({ t: 'case', how: 'lost', id: from?.id ?? '', at: s.at });
   }
@@ -224,6 +225,11 @@ export class Rounds {
 
     const carrier = m.players.get(s.carrier);
     if (carrier?.alive && carrier.move.onGround && carrier.move.pos.y > m.map.waterY) this.ground = m.firm(carrier.move.pos);
+    // what lay on the bridge is found again at its end
+    if (s.phase === 'live' && s.at && m.gone(s.at)) {
+      s.at = m.ledge(s.at);
+      m.events.push({ t: 'case', how: 'lost', id: '', at: s.at });
+    }
     if (s.phase === 'live' && s.at) {
       for (const p of m.players.values()) {
         if (!p.alive || !this.attacks(p) || !within(p.move.pos, s.at, PICK, 1.6)) continue;

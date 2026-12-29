@@ -189,7 +189,7 @@ function svg(map: MapDef, rep: FlowReport, stuck: Vec3[]): string {
 
 for (const id of ids) {
   const map = getMap(id);
-  const world = buildCollision(map);
+  const world = buildCollision(map, true);
   const t0 = Date.now();
   const nav = new NavGrid(world, map);
   const rep = auditFlow(map, world, nav);

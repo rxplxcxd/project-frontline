@@ -13,6 +13,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BoxFlag, type MapDef } from '../../packages/game-core/src/index.js';
 import { buildBlackwater } from '../../packages/game-core/src/maps/blackwater.js';
+import { buildDeepwater } from '../../packages/game-core/src/maps/deepwater.js';
 import { buildDeadFreight } from '../../packages/game-core/src/maps/deadFreight.js';
 import { loadCatalog, ROOT, type Item } from './catalog.js';
 import { extent, hits, turned, type Aabb, type Placed } from './space.js';
@@ -120,6 +121,99 @@ const blackwater: Row[] = [
     ['ph_old_military_crate', -51.2, 7.4, 90, { v: 0 }], ['td_weapon_crate', -51.6, 9.6], ['td_weapon_crate', -50.2, 9.7, 4], ['td_weapon_crate', -51.5, 9.6, 3, { under: HOLD + 0.6 }], ['ph_wooden_military_crate', -52.9, 6, 90], ['ph_wooden_military_crate', -52.9, 4.6, 86],
     ['td_ammo_crate', -49, 9.7, 10], ['td_ammo_crate', -52.7, 8.2, 80], ['td_tripod_light', -53.2, 9.7, 135], ['td_heavy_lift_quadcopter_drone', -48.8, 7.2, 30],
     ['sf_m4_carbine', -50.2, 9.7, 80, { under: HOLD + 0.6, lay: 1 }], ['sf_akm_assault_rifle_game_ready_model', -52.85, 6, 5, { under: HOLD + 0.8, lay: 1 }],
+  ]),
+];
+
+// ------------------------------------------------------------------ Halden Deep
+const DR = 4.8, DL = -4.8, DS = -9.6;
+const deepwater: Row[] = [
+  // ---- pipe hall: three rows of lines and valves, crossings between them
+  ...list(0, [
+    ['td_main_steam_pipe_run_with_valves', -43.3, 0], ['td_valve_manifold_skid', -39.3, 0], ['td_main_steam_pipe_run_with_valves', -40.4, 5.2], ['td_gas_bottle_rack', -36.9, 5.2],
+    ['td_main_steam_pipe_run_with_valves', -40.4, -5.2, 180], ['td_pipe_spool_rack', -36.2, -5.2],
+    ['td_switch_panel_console', -47.35, -7.2, 90], ['td_switch_panel_console', -47.35, -5.98, 90], ['td_valve_handwheel_bank', -47.2, 5.6, 90], ['td_first_aid_and_fire_point', -47.45, 9.2, 90],
+    ['ph_tool_cart', -34, -1.9, 270], ['td_spill_kit_cart', -33.6, 3.2, 270], ['td_workbench_with_engineer_s_vice', -39.4, -9.9], ['ph_metal_trash_can', -44, -9.8, 20, { v: 0 }],
+  ]),
+  // ---- under the drill floor and under the helideck
+  ...list(0, [
+    ['td_blowout_preventer_stack', -24.5, -5.3], ['td_active_mud_tank_agitated', -23.4, 8.1], ['td_cooling_pump', -26.2, 1.5, 90], ['td_fuel_drums_on_a_pallet', -19.8, 2.4, 10], ['td_cargo_pallet_with_crates', -17.6, -2.6, 90],
+    ['td_pipe_spool_rack', -28.6, 15.1], ['td_gas_bottle_rack', -34.7, 15.2, 180], ['td_shrink_wrapped_pallet_of_cartons', -19.4, 14.6, 5], ['td_cable_reel', -32.2, 15.2, 30],
+    ['td_pallet_stack', -45, -15, 4], ['td_backup_generator', -38.4, -15.2], ['td_hose_reel', -31.6, -11.4, 90], ['td_spill_kit_cart', -20.6, -15.4, 180], ['td_mooring_rope_coil', -18.4, -13.4, 50, { solid: false }],
+    ['ph_wetfloorsign_01', -30.6, 2.2, 40, { solid: false }], ['ph_tool_cart', -21.2, -9.2, 10],
+  ]),
+  // ---- helideck and roof of the hall
+  ['td_helicopter_landing_pad', -23.9, DR - 0.22, 9.9, 0, { hang: true, into: true, solid: true }],
+  ['td_light_piston_helicopter', -23.9, DR + 0.08, 9.6, 205, { hang: true, into: true, solid: true }],
+  ...list(DR, [
+    ['td_fuel_drums_on_a_pallet', -31.6, 17.6, 20], ['td_spill_kit_cart', -16, 17.4, 200], ['td_cargo_pallet_with_crates', -15.4, 6.4, 90],
+    ['td_ventilation_skid', -44.6, -4.4], ['td_ventilation_skid', -37.6, 4.6, 180], ['td_chiller', -37, -6.4, 90], ['td_chiller', -44.8, 6.6], ['td_pallet_stack', -41, 8.6, 12], ['td_cable_reel', -41.4, 0.6, 70],
+  ]),
+  // ---- pump room and wells
+  ...list(DL, [
+    ['td_valve_manifold_skid', -43.8, -6.2], ['td_valve_manifold_skid', -38.2, -6.2, 180], ['td_cooling_pump', -44.6, 0], ['td_cooling_pump', -41.2, 0], ['td_cooling_pump', -37.8, 0],
+    ['td_main_steam_pipe_run_with_valves', -40.6, 8.5], ['td_switch_panel_console', -33.65, -2.4, 270], ['td_switch_panel_console', -33.65, -1.18, 270], ['td_switch_panel_console', -33.65, 0.04, 270],
+    ['td_belt_drive_air_compressor_200_litr', -47.2, -3.2, 90], ['td_spill_kit_cart', -47.4, 8.8, 90], ['ph_tool_cart', -34, 9.4, 200],
+    ['td_cargo_pallet_with_crates', -30.8, -4.4, 90], ['td_core_tray_rack', -23.4, 9.8, 180],
+    ['td_fuel_drums_on_a_pallet', -17, 9.6, 80], ['td_pallet_stack', -31.4, 11.6, 4], ['td_mooring_rope_coil', -46.4, 12.4, 20, { solid: false }], ['td_shrink_wrapped_pallet_of_cartons', -16.6, 3.2, 90],
+  ]),
+  ...[-27.4, -21.6].flatMap((x) => [-3.4, 3.4].map((z): Row => ['td_wellhead_and_christmas_tree', x, DL - 0.35, z, 90])),
+  // ---- splash deck, north
+  ...list(DS, [
+    ['td_buoy_rack', -44, 0, 90], ['td_mooring_rope_coil', -18.6, 1.6, 0, { solid: false }], ['td_cable_reel', -19, -1.6, 40], ['td_fuel_drums_on_a_pallet', -33.4, 9.2], ['td_pallet_stack', -28.6, -9.2, 8],
+    ['td_spill_kit_cart', -41.6, 14.2, 180], ['ph_life_jacket', -20, 13.8, 40, { lay: 2, solid: false }],
+  ]),
+  // ---- canteen: left in the middle of a meal
+  ...list(0, [
+    ['td_galley_unit', 26.1, -9.85], ['td_american_side_by_side_fridge_freez', 32.3, -9.7, 270], ['td_heated_servery_cabinet', 25.2, -7.9, 180], ['td_refrigerated_prep_counter', 27.1, -7.9, 180],
+    ['td_mess_table_and_chairs', 22, -0.6, 90], ['td_mess_table_and_chairs', 28.4, 0.3], ['td_table_and_chair_cluster', 31.4, -7.7, 20], ['td_canteen_bench', 20, -9.4, 90], ['td_first_aid_and_fire_point', 19.65, -2.6, 90],
+    ['td_canteen_stacking_chair', 24.6, -2.6, 65, { lay: 1, solid: false }], ['td_mop_and_wringer_bucket_set', 23, -9.6, 20],
+  ]),
+  ...list(0, [
+    ['td_meal_tray_stack', 25, -7.9, 0, { under: 1.6 }], ['ph_plastic_thermos', 22, -0.2, 0, { under: 1 }], ['ph_food_apple_01', 28.8, 0.4, 0, { under: 1 }], ['ph_croissant', 27.9, 0.2, 80, { under: 1 }], ['td_tiny_chess_set', 31.4, -7.7, 15, { under: 1 }], ['ph_wooden_bowl_01', 28.2, 0.5, 0, { under: 1 }],
+  ]),
+  ['td_wall_clock', 28.4, 2.7, 1.5, 180, { hang: true }],
+  // ---- entrance hall
+  ...list(0, [
+    ['td_staff_locker_bank_four_doors', 21.4, 2.05], ['td_kit_racking_with_turnout_gear', 29.4, 2.1], ['td_boot_drying_rack', 32.4, 3.4, 270], ['td_two_seat_soft_sofa', 20.1, 7.6, 90], ['td_coat_stand_with_hat', 19.6, 9.8, 40],
+    ['ph_rubber_boots', 32.5, 4.6, 260, { solid: false }], ['td_duffel_bag', 24.2, 3, 30, { solid: false }], ['ph_life_jacket', 26.6, 4.6, 120, { lay: 2, solid: false }],
+  ]),
+  // ---- cabins: four outside, four inside; one is the sick bay, one the games room
+  ...list(0, [
+    ['td_bunk_double_tier', 33.7, 9.2], ['td_staff_locker_bank', 36.7, 10.05, 180], ['td_document_desk_with_monitor', 38.6, 9.95, 180], ['td_bunk_double_tier', 40.9, 9.2], ['td_staff_locker_bank_six_door', 42.4, 10.0, 180], ['td_bunk_double_tier', 45.2, 9.2],
+    ['td_bunk_double_tier', 33.7, -9.2], ['td_staff_locker_bank', 36.7, -10.05], ['td_office_desk', 38.4, -9.9], ['td_office_task_chair', 38.5, -9, 170], ['td_bunk_double_tier', 40.9, -9.2], ['td_bunk_double_tier', 45.2, -9.2], ['td_staff_locker_bank_six_door', 42.5, -10.0],
+    ['td_examination_table', 36.4, 4.05, 90], ['td_instrument_cabinet', 33.4, 2.4, 90], ['td_first_aid_stretcher_cabinet', 34.2, 1.8], ['td_washer_dryer_600', 40.9, 4.8, 180], ['td_washer_dryer_600', 40.2, 4.8, 180], ['td_heat_pump_tumble_dryer_600', 39.5, 4.8, 180], ['td_bunk_double_tier', 45.2, 3.6], ['td_staff_locker', 42.1, 4.7, 180],
+    ['td_arcade_cabinet_pair', 36.3, -4.7, 0], ['td_two_seat_soft_sofa', 33.7, -2.6, 90], ['td_bunk_double_tier', 40.9, -3.8], ['td_staff_locker_bank', 38, -1.8, 180], ['td_records_shelf', 45, -4.8], ['td_document_desk_with_monitor', 45.2, -2.6, 270],
+    ['td_duffel_bag', 34.6, 6.4, 80, { solid: false }], ['td_duffel_bag', 43, -6, 10, { solid: false }], ['ph_life_jacket', 41, 0.6, 70, { lay: 2, solid: false }],
+  ]),
+  // ---- outer decks, south
+  ...list(0, [
+    ['td_cargo_pallet_with_crates', 16.6, -7, 90], ['td_shrink_wrapped_pallet_of_cartons', 16.4, 7.4, 90], ['td_ventilation_skid', 26.4, 15], ['td_gas_bottle_rack', 40.4, 15.1, 180], ['td_fuel_drums_on_a_pallet', 30.4, -15, 8], ['td_hose_reel', 18.45, 0, 270],
+    ['td_pallet_stack', 22.4, 15, 3], ['td_cable_reel', 33.2, -11.4, 20], ['td_mooring_rope_coil', 17.4, -12, 30, { solid: false }],
+  ]),
+  ['td_lifeboat_in_gravity_davits', 41.4, -0.3, 18.6, 0, { hang: true, into: true, solid: false }], ['td_lifeboat_in_gravity_davits', 28, -0.3, -18.6, 180, { hang: true, into: true, solid: false }],
+  // ---- control room, terrace, mast
+  ...list(DR, [
+    ['td_curved_control_desk', 25.2, 0, 90], ['td_supervisor_chair', 26.8, -1, 270], ['td_supervisor_chair', 26.9, 1, 250], ['td_document_desk_with_monitor', 18, -4.4, 90], ['td_document_desk_with_monitor', 18, 4.4, 90], ['td_office_task_chair', 19.4, -5.7, 290], ['td_radio_and_comms_desk', 27.6, 5.8, 180],
+    ['td_transmitter_cabinet', 28.4, -5.4, 270], ['td_ups_cabinet', 28.4, -4.5, 270], ['td_records_shelf', 26.4, -6.05], ['td_filing_cabinet_four_drawer', 18.4, 0, 90],
+    ['td_comms_mast_with_dishes', 40, 0], ['td_ventilation_skid', 34.4, 4.8], ['td_chiller', 35.6, -5.6], ['td_chiller', 43.4, 7.4, 90], ['td_ventilation_skid', 43, -7.6, 90], ['td_cargo_pallet_with_crates', 22, -8.9], ['td_pallet_stack', 38, 9.2, 6],
+  ]),
+  ['ph_binoculars', 18, DR, 4.2, 100, { under: DR + 1 }], ['td_desk_telephone', 18, DR, -4.7, 90, { under: DR + 1 }], ['td_flare_pistol', 18.3, DR, 0, 70, { under: DR + 1.5, lay: 1 }], ['td_wall_clock', 28.8, DR + 2.3, 1.9, 270, { hang: true }],
+  // ---- generator
+  ...list(DL, [
+    ['td_diesel_backup_generator', 24, -2.6], ['td_diesel_backup_generator', 24, 3, 180], ['td_switch_panel_console', 33.4, -1.83, 270], ['td_switch_panel_console', 33.4, -0.61, 270], ['td_switch_panel_console', 33.4, 0.61, 270], ['td_switch_panel_console', 33.4, 1.83, 270],
+    ['td_transformer', 32.8, -9.4], ['ph_tool_cart', 20.4, 9.4, 160], ['td_fuel_drums_on_a_pallet', 24.4, 9.4, 4], ['td_fuel_drums_on_a_pallet', 25.8, 9.5, 92], ['td_battery_rack', 20, -9.9], ['td_battery_rack', 21, -9.9], ['td_spill_kit_cart', 26.6, -9.9], ['td_first_aid_and_fire_point', 33.4, 9.3, 270],
+  ]),
+  // ---- stores
+  ...list(DL, [
+    ['td_core_tray_rack', 37.7, -8], ['td_core_tray_rack', 42.8, -8, 180], ['td_stack_of_timber_pallets', 36, -3.4], ['td_shrink_wrapped_pallet_of_cartons', 37.5, -3.4], ['td_shrink_wrapped_pallet_of_cartons', 38.8, -3.4, 90], ['td_kit_racking_with_turnout_gear', 41.6, -3.4],
+    ['td_kit_racking_with_turnout_gear', 39.2, 0.7], ['td_bunded_chemical_shelving', 42, 0.7], ['td_chemical_store_cabinet', 43.1, 0.7], ['td_shrink_wrapped_pallet_of_cartons', 44.4, 0.7], ['td_evidence_shelving_rack', 36.8, 4.6], ['td_evidence_shelving_rack', 38, 4.6], ['td_cargo_pallet_with_crates', 39.5, 4.6], ['td_core_tray_rack', 42.9, 4.6],
+    ['td_hand_pallet_truck', 35.4, 9, 70], ['td_stack_of_storage_crates', 37.4, 9.9, 180], ['td_stack_of_storage_crates', 38.2, 9.9, 170],
+  ]),
+  // ---- lower deck, boat landing
+  ...list(DL, [['td_shrink_wrapped_pallet_of_cartons', 16.4, -0.6, 90], ['td_cargo_pallet_with_crates', 16.4, 1, 90], ['td_pallet_stack', 38, 15, 4], ['td_cable_reel', 44.6, 14, 30], ['td_backup_generator', 32, -15.2]]),
+  ...list(DS, [
+    ['td_dinghy_rack', 44, 0, 90], ['td_cable_reel', 19, 2, 20], ['td_buoy_rack', 31, 9.6], ['td_fuel_drums_on_a_pallet', 33.4, -9.4], ['td_mooring_rope_coil', 24, -9, 30, { solid: false }], ['td_mooring_rope_coil', 38.6, 9.4, 70, { solid: false }],
+    ['td_hull_fender_run', 32, 15.3, 0, { hang: true, solid: false, into: true }], ['td_hull_fender_run', 32, -15.3, 180, { hang: true, solid: false, into: true }],
   ]),
 ];
 
@@ -233,10 +327,10 @@ function dress(name: string, map: MapDef, rows: Row[]): Placed[] {
   return placed;
 }
 
-const bw = buildBlackwater({ bare: true }), df = buildDeadFreight({ bare: true });
-const a = dress('blackwater', bw, blackwater), b = dress('dead_freight', df, deadFreight);
+const bw = buildBlackwater({ bare: true }), df = buildDeadFreight({ bare: true }), dw = buildDeepwater({ bare: true });
+const a = dress('blackwater', bw, blackwater), b = dress('dead_freight', df, deadFreight), c = dress('deepwater', dw, deepwater);
 if (!DRY && !process.exitCode) {
-  const out = `// Generated by tools/world/dress.ts. Do not edit; run the tool again after an arena changed.\nimport type { LibraryData } from '../library.js';\n\nexport const BLACKWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(bw, a))}',\n) as LibraryData;\n\nexport const DEAD_FREIGHT_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(df, b))}',\n) as LibraryData;\n`;
+  const out = `// Generated by tools/world/dress.ts. Do not edit; run the tool again after an arena changed.\nimport type { LibraryData } from '../library.js';\n\nexport const BLACKWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(bw, a))}',\n) as LibraryData;\n\nexport const DEAD_FREIGHT_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(df, b))}',\n) as LibraryData;\n\nexport const DEEPWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(dw, c))}',\n) as LibraryData;\n`;
   mkdirSync(join(ROOT, 'packages/game-core/src/maps/data'), { recursive: true });
   writeFileSync(join(ROOT, 'packages/game-core/src/maps/data/arenaLibrary.ts'), out);
   console.log(`written: ${(out.length / 1024).toFixed(0)} KB`);

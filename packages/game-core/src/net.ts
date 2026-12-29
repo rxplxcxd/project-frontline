@@ -11,7 +11,7 @@ import type { BreakState } from './destruction/system.js';
 import type { Vec3 } from './math.js';
 import type { MantleState, ZipState } from './movement.js';
 
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 10;
 /** Server simulation rate (Hz); clients predict at the same fixed step. */
 export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
@@ -35,7 +35,7 @@ export interface NetInput {
   v?: number; // with the trigger pulled: the server's time at which the others are shown, ms
 }
 
-export const Btn = { JUMP: 1, CROUCH: 2, SPRINT: 4, ADS: 8, FIRE: 16, RELOAD: 32, PRONE: 64, MELEE: 128, THROW: 256, HEAL: 512, EQUIP: 1024, TAKE: 2048 } as const;
+export const Btn = { JUMP: 1, CROUCH: 2, SPRINT: 4, ADS: 8, FIRE: 16, RELOAD: 32, PRONE: 64, MELEE: 128, THROW: 256, HEAL: 512, EQUIP: 1024, TAKE: 2048, LAMP: 4096 } as const;
 /** Every button bit there is; anything else in an input frame is dropped. */
 export const BTN_MASK = Object.values(Btn).reduce((a, b) => a | b, 0);
 
@@ -65,6 +65,7 @@ export interface NetPlayer {
   /** On (or getting onto) something that moves: its number + 1. Place and climb are told from there. */
   on?: number;
   sp?: 1; // sprinting
+  la?: 1; // the light on the weapon is on
   mt: number; // mantle progress (0 = none)
   /** 1 = on a ladder, 2 = riding a zipline (omitted when neither). */
   lz?: 1 | 2;
@@ -250,6 +251,7 @@ export function decodeInput(n: NetInput): PlayerInput {
     heal: (n.b & Btn.HEAL) !== 0,
     equip: (n.b & Btn.EQUIP) !== 0,
     take: (n.b & Btn.TAKE) !== 0,
+    lamp: (n.b & Btn.LAMP) !== 0,
     nade: Math.min(2, (n.g ?? 0) & 3),
     med: ((n.g ?? 0) >> 2) - 1,
     slot: n.w,
@@ -260,8 +262,8 @@ export function decodeInput(n: NetInput): PlayerInput {
   };
 }
 
-export function inputButtons(i: { jump: boolean; crouch: boolean; sprint: boolean; ads: boolean; fire: boolean; reload: boolean; prone?: boolean; melee?: boolean; throwing?: boolean; heal?: boolean; equip?: boolean; take?: boolean }): number {
-  return (i.jump ? Btn.JUMP : 0) | (i.crouch ? Btn.CROUCH : 0) | (i.sprint ? Btn.SPRINT : 0) | (i.ads ? Btn.ADS : 0) | (i.fire ? Btn.FIRE : 0) | (i.reload ? Btn.RELOAD : 0) | (i.prone ? Btn.PRONE : 0) | (i.melee ? Btn.MELEE : 0) | (i.throwing ? Btn.THROW : 0) | (i.heal ? Btn.HEAL : 0) | (i.equip ? Btn.EQUIP : 0) | (i.take ? Btn.TAKE : 0);
+export function inputButtons(i: { jump: boolean; crouch: boolean; sprint: boolean; ads: boolean; fire: boolean; reload: boolean; prone?: boolean; melee?: boolean; throwing?: boolean; heal?: boolean; equip?: boolean; take?: boolean; lamp?: boolean }): number {
+  return (i.jump ? Btn.JUMP : 0) | (i.crouch ? Btn.CROUCH : 0) | (i.sprint ? Btn.SPRINT : 0) | (i.ads ? Btn.ADS : 0) | (i.fire ? Btn.FIRE : 0) | (i.reload ? Btn.RELOAD : 0) | (i.prone ? Btn.PRONE : 0) | (i.melee ? Btn.MELEE : 0) | (i.throwing ? Btn.THROW : 0) | (i.heal ? Btn.HEAL : 0) | (i.equip ? Btn.EQUIP : 0) | (i.take ? Btn.TAKE : 0) | (i.lamp ? Btn.LAMP : 0);
 }
 
 /** Server-side sanitising of a display name. */
