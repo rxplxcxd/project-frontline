@@ -48,7 +48,7 @@ uniform sampler2D pano;
 uniform vec4 info; // range, lowest elevation (rad), drift, time
 ${hazeGlsl('haze', 'haze', 'hazeSun', 'vec3')}
 ${nightGlsl}
-uniform vec3 sunDir; uniform float flash; uniform float hazeBand;
+uniform vec3 sunDir; uniform float flash; uniform vec3 flare; uniform float hazeBand;
 vec3 shot(vec3 d){
   float el = asin(clamp(d.y, -1.0, 1.0));
   vec2 uv = vec2(atan(d.x, d.z) * 0.15915494 + 0.5, clamp((el - info.y) / (1.5707963 - info.y), 0.002, 0.998));
@@ -70,6 +70,8 @@ void main(){
   col = nightAt(d, col, sunDir);
 #endif
   col += vec3(0.75, 0.82, 1.0) * flash * (0.35 + dot(col, vec3(0.6)));
+  // a flare lights the haze over the sea and the bellies of the clouds
+  col += flare * (0.25 + 0.75 * exp(-max(d.y, 0.0) * 5.0)) * (0.5 + min(dot(col, vec3(4.0)), 1.0));
   col = mix(col, hazeAt(d, sunDir), (1.0 - smoothstep(0.0, hazeBand, d.y)) * 0.92);
   gl_FragColor = vec4(min(col, vec3(40.0)), 1.0);
 }`;
@@ -106,6 +108,9 @@ uniform sampler2D depthSampler; uniform vec4 depthRect; uniform float depthOn; u
 #ifdef DRY
 uniform vec4 dry;
 #endif
+#ifdef LEGS
+uniform vec4 legs;
+#endif
 void main(){
 #ifdef DRY
   // a storm swell reaches higher than the floor of a ship's hold
@@ -138,7 +143,12 @@ void main(){
   col += sunCol * gl * mix(3.4, 1.0, farK) * (0.06 + fres);
   col += vec3(0.7,0.78,0.95) * flash * (fres * 0.7 + 0.03);
   // foam where the hull meets the water
+#ifdef LEGS
+  // (four legs on either side, folded into one)
+  vec2 q = abs(vec2(abs(abs(vPos.x) - legs.x) - legs.y, abs(vPos.z) - legs.z)) - legs.w;
+#else
   vec2 q = abs(vPos.xz - shipBox.xy) - shipBox.zw;
+#endif
   float dShip = length(max(q, 0.0)) + min(max(q.x,q.y),0.0);
   float foamN = texture2D(normalSampler, vPos.xz*0.3 + time*0.05).x;
   vec3 foamCol = (amb + sunCol * 0.32 * max(sunDir.y, 0.0)) * 0.72;
@@ -154,6 +164,9 @@ void main(){
   float f = 1.0 - exp(-pow(dist * fogDensity * mean, 1.35));
   gl_FragColor = vec4(mix(col, hazeAt(-v, sunDir), f), 1.0);
 }`;
+
+/** What a flare gives open ground at its brightest (open white ground under the sky by day: 1). */
+const FLARE_POWER = 1.5;
 
 export class Atmosphere {
   readonly moon: DirectionalLight;
@@ -184,6 +197,9 @@ export class Atmosphere {
   readonly light: LightAssets;
   /** Numbers of the current sky and its art direction. */
   info!: SkyInfo;
+  /** A flare over the map: it takes the place of the moon as long as it burns. */
+  flare: { dir: Vector3; k: number; color: Color3 } | null = null;
+  private lit = false;
   private eye = 1;
   private horizon = new TransformNode('horizon');
   private rain: Rain;
@@ -199,6 +215,7 @@ export class Atmosphere {
     this.light = new LightAssets(scene, base, q.family === 'mobile');
     worldLight.shadows = q.shadows > 0;
     worldLight.lite = q.family === 'mobile' && q.shadows === 0;
+    worldLight.torches = q.maxLights <= 3 ? 2 : q.maxLights <= 6 ? 3 : 4;
     this.moon = new DirectionalLight('moon', new Vector3(-0.4, -1, 0.3), scene);
     // always the first light in every shader: only the sun is dimmed by the baked shade
     this.moon.renderPriority = 10;
@@ -209,7 +226,7 @@ export class Atmosphere {
     this.sky.parent = this.horizon;
     this.skyMat = new ShaderMaterial('skyMat', scene, { vertex: 'sky', fragment: 'sky' }, {
       attributes: ['position'],
-      uniforms: ['worldViewProjection', 'info', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'sunDir', 'flash', 'hazeBand', ...NIGHT_UNIFORMS],
+      uniforms: ['worldViewProjection', 'info', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'sunDir', 'flash', 'flare', 'hazeBand', ...NIGHT_UNIFORMS],
       samplers: ['pano'],
     });
     this.skyMat.backFaceCulling = false;
@@ -235,7 +252,7 @@ export class Atmosphere {
   private makeWaterMat(name: string): ShaderMaterial {
     const m = new ShaderMaterial(name, this.scene, { vertex: 'water', fragment: 'water' }, {
       attributes: ['position'],
-      uniforms: ['world', 'viewProjection', 'time', 'waves', 'crest', 'cameraPos', 'deep', 'shallow', 'sunCol', 'sunDir', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'amb', 'fogDensity', 'hazeHeight', 'envLevel', 'flash', 'shipBox', 'dry', 'depthRect', 'depthOn', 'lagoon'],
+      uniforms: ['world', 'viewProjection', 'time', 'waves', 'crest', 'cameraPos', 'deep', 'shallow', 'sunCol', 'sunDir', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'amb', 'fogDensity', 'hazeHeight', 'envLevel', 'flash', 'shipBox', 'dry', 'legs', 'depthRect', 'depthOn', 'lagoon'],
       samplers: ['normalSampler', 'envSampler', 'depthSampler'],
     });
     m.setTexture('normalSampler', this.waterNormal);
@@ -307,7 +324,7 @@ export class Atmosphere {
   private applyEnv(map: MapDef): void {
     const land = map.env === 'land';
     const island = map.env === 'island';
-    this.rock = !land && !island ? 1 : 0;
+    this.rock = !land && !island && !map.legs ? 1 : 0;
     this.lean = null;
     this.crest.set(0, 0, 1, 0);
     if (island && !this.openSea && this.waterMat) this.openSea = this.buildOpenSea();
@@ -319,6 +336,8 @@ export class Atmosphere {
       const b = map.bounds;
       this.waterMat.setDefine('DRY', !!map.dry);
       if (map.dry) this.waterMat.setVector4('dry', new Vector4(map.dry.x0, map.dry.z0, map.dry.x1, map.dry.z1));
+      this.waterMat.setDefine('LEGS', !!map.legs);
+      if (map.legs) this.waterMat.setVector4('legs', new Vector4(map.legs.x, map.legs.dx, map.legs.z, map.legs.half));
       this.waterMat.setVector4('shipBox', island ? new Vector4(1e6, 0, 1, 1) : new Vector4((b.min.x + b.max.x) / 2 + 3, 0, (b.max.x - b.min.x) / 2 - 6, 12.6));
     }
     if (land) {
@@ -587,6 +606,8 @@ export class Atmosphere {
     sm.setVector3('sunDir', sun);
     sm.setFloat('hazeBand', Math.min(0.22, 0.03 + L.haze * 9));
     sm.setFloat('flash', 0);
+    sm.setColor3('flare', Color3.Black());
+    this.lit = false;
     for (const wm of this.waterMats) {
       if (this.env) wm.setTexture('envSampler', this.env);
       wm.setFloat('envLevel', 1 / i.level);
@@ -683,8 +704,48 @@ export class Atmosphere {
       const f = this.flash * (0.7 + Math.random() * 0.3);
       this.skyMat.setFloat('flash', f);
       worldLight.flash = f * 2.2;
+      worldLight.flashCol = [1, 1, 1];
     }
+    this.shine();
     if (this.scene.activeCamera) this.rain.update(dt, this.scene.activeCamera);
+  }
+
+  /** The light of the flare on everything, or the moon's again. */
+  private shine(): void {
+    const f = this.flare, i = this.info, on = !!f && f.k > 0.004;
+    if (!i || (!on && !this.lit)) return;
+    const w = worldLight, m = this.moon, top = Math.max(...i.sun), moon = top * i.look.sun;
+    this.lit = on;
+    if (on) {
+      // from behind a rocket's foot the moon would go out: the stronger one of the two lights the map
+      const p = f.k * FLARE_POWER, flare = p > moon;
+      m.direction.copyFrom(flare ? f.dir : this.toEarth(i));
+      if (flare) m.diffuse.copyFrom(f.color);
+      else m.diffuse.set(i.sun[0] / top, i.sun[1] / top, i.sun[2] / top);
+      m.intensity = Math.max(p, moon) * Math.PI;
+      w.flash = f.k * 0.1;
+      w.flashCol = [f.color.r, f.color.g, f.color.b];
+    } else {
+      m.direction.copyFrom(this.toEarth(i));
+      m.diffuse.set(i.sun[0] / top, i.sun[1] / top, i.sun[2] / top);
+      m.intensity = moon * Math.PI;
+      w.flash = 0;
+    }
+    m.specular.copyFrom(m.diffuse);
+    m.position.copyFrom(m.direction).scaleInPlace(-120);
+    const k = on ? f.k * 0.035 : 0, g = on ? this.glare.copyFrom(f.color).scaleInPlace(k) : this.glare.set(0, 0, 0);
+    this.skyMat.setColor3('flare', g);
+    w.ring = i.ring.map((c, n) => (n ? c : [c[0] + g.r * 0.5, c[1] + g.g * 0.5, c[2] + g.b * 0.5])) as typeof w.ring;
+    for (const wm of this.waterMats) {
+      wm.setVector3('sunDir', this.up.copyFrom(m.direction).scaleInPlace(-1));
+      wm.setColor3('sunCol', m.diffuse.scale((m.intensity / Math.PI) * (on && f.k * FLARE_POWER > moon ? 1.6 : i.look.night ? 7 : 1)));
+    }
+  }
+  private readonly glare = new Color3();
+  private readonly up = new Vector3();
+  private readonly down = new Vector3();
+  private toEarth(i: SkyInfo): Vector3 {
+    return this.down.set(-i.sunFrom[0], -i.sunFrom[1], -i.sunFrom[2]);
   }
 
   get lightningFlash(): number {

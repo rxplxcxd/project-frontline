@@ -13,6 +13,7 @@ import { HitFeedback, type HitKind } from './hud/hits';
 import type { MapImage } from '../engine/islandMap';
 import { Minimap, type HudColors, type MinimapBlip } from './hud/minimap';
 import { actionGlyph, promptKey, type PromptSource } from './hud/prompts';
+import type { Action } from '../game/controls';
 import { TopBar, type PointState } from './hud/topbar';
 import { Vitals } from './hud/vitals';
 
@@ -41,6 +42,8 @@ export interface InteractInfo {
   icon: string;
   /** False: only a hint, no button does it ("Walk into the ladder to climb"). */
   act: boolean;
+  /** The control that does it, where that is not the one for doing things. */
+  key?: Action;
 }
 
 export interface HudItems {
@@ -215,6 +218,11 @@ export class Hud {
   }
   setMinimap(img: MapImage, range = 42): void {
     this.minimap.setImage(img, range);
+  }
+
+  /** Changes the plan of the map that is on the screen: a bridge that is gone. */
+  changeMinimap(draw: (img: MapImage) => void): void {
+    this.minimap.change(draw);
   }
 
   /** Team colours in use (they follow the colour-blind setting). */
@@ -460,12 +468,12 @@ export class Hud {
     }
     // interaction
     const it = alive && !f.work ? f.interact : null;
-    const pk = it ? `${it.text}|${it.act}|${it.icon}` : '';
+    const pk = it ? `${it.text}|${it.act}|${it.icon}|${f.prompts.device}` : '';
     if (pk !== this.promptKey) {
       this.promptKey = pk;
       this.prompt.classList.toggle('on', !!it);
       this.prompt.classList.toggle('act', !!it?.act);
-      if (it) this.prompt.replaceChildren(...one(it.act ? actionGlyph('interact', f.prompts) : null), icon(it.icon), h('span', {}, it.text));
+      if (it) this.prompt.replaceChildren(...one(it.act || it.key ? actionGlyph(it.key ?? 'interact', f.prompts) : null), icon(it.icon), h('span', {}, it.text));
     }
   }
 

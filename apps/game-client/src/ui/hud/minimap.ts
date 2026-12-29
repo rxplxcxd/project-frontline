@@ -59,6 +59,10 @@ export class Minimap {
   }
 
   /** `range`: metres from the centre to the edge (the island needs far more than an arena). */
+  change(draw: (img: MapImage) => void): void {
+    if (this.img) draw(this.img);
+  }
+
   setImage(img: MapImage, range = 42): void {
     this.img = img;
     this.range = range;

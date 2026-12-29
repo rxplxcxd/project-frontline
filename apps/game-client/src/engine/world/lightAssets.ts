@@ -1,4 +1,4 @@
-import { Constants, Texture, Vector3, type Scene } from '../babylon';
+import { Constants, Texture, Vector3, type RawTexture3D, type Scene } from '../babylon';
 import type { MapDef } from '@frontline/game-core';
 import { FileLost, getFile, getUnpacked } from '../../core/files';
 import { pictures } from '../pictures/pictures';
@@ -36,11 +36,24 @@ async function pixels(url: string, width?: number): Promise<ImageData> {
 }
 
 /** Loads and swaps the baked light of a map's weather. */
+interface Lit {
+  map: Texture;
+  range: number;
+  vol: RawTexture3D | null;
+  volRange: number;
+  probes: ProbeVolume;
+}
+
 export class LightAssets {
   probes: ProbeVolume | null = null;
   private current = '';
+  /** The same light without the lamps, for a map whose lamps can fail (LightInfo.out). */
+  private spare: Lit | null = null;
+  private on = true;
   /** Light of this sky on open ground, without the sun. */
   private open: readonly number[] = [1, 1, 1];
+  /** The most `share` gives. At night a lamp is many times what the sky gives; under a flare the flare is the sky. */
+  cap = 1.25;
   private noise: Promise<void> | null = null;
 
   /** `sparing`: colours squeezed into blocks (phones). */
@@ -68,7 +81,7 @@ export class LightAssets {
     const dir = `${this.base}assets/light/${sky.id}`;
     const tex: (Texture | null)[] = [null, null, null, null];
     const jobs: Promise<void>[] = [];
-    let probes: ProbeVolume | null = null, place: PlaceLight | null = null;
+    let probes: ProbeVolume | null = null, place: PlaceLight | null = null, spare: Lit | null = null;
     if (info) {
       try {
         const load = (i: number, name: string, exact: boolean, grey = false) => loadTexture(this.scene, `${dir}_${name}.webp`, { exact, small: grey ? 'grey' : this.sparing ? 'squeezed' : undefined }).then((t) => void (tex[i] = t));
@@ -80,8 +93,15 @@ export class LightAssets {
           const [r, g, gs] = await Promise.all([pixels(`${dir}_r.webp`), pixels(`${dir}_g.webp`, 1024), pixels(`${dir}_gs.webp`, 1024), ...jobs]);
           place = new PlaceLight(map, r, g, gs, { probe: info.probeRange, ground: info.groundRange ?? 1 }, sky.ambient);
         } else {
+          const out = info.out ? Promise.all([load(2, 'lo', true), pixels(`${dir}_po.webp`)]) : null;
+          if (out) jobs.push(out.then(() => {}));
           const [p] = await Promise.all([pixels(`${dir}_p.webp`), ...jobs]);
           probes = new ProbeVolume(info.grid!, p.data, 4, p.width, info.probeRange);
+          if (out) {
+            const q = (await out)[1], dark = new ProbeVolume(info.grid!, q.data, 4, q.width, info.out!.probeRange);
+            spare = { map: tex[2]!, range: info.out!.range, vol: null, volRange: info.out!.probeRange, probes: dark };
+            tex[2] = null;
+          }
         }
       } catch (e) {
         // the others may still be on their way
@@ -97,10 +117,11 @@ export class LightAssets {
     }
     // a newer request overtook this one
     if (this.current !== sky.id) {
+      spare?.map.dispose();
       for (const t of tex) t?.dispose();
       return;
     }
-    const old = [w.map, w.mapSun, w.ground, w.groundSun, w.vol];
+    const old = [w.map, w.mapSun, w.ground, w.groundSun, w.vol, this.spare?.map, this.spare?.vol];
     this.probes = probes;
     this.open = sky.ambient;
     w.map = tex[0]!;
@@ -115,14 +136,32 @@ export class LightAssets {
     w.vol = probes?.texture(this.scene) ?? null;
     w.volRange = info?.probeRange ?? 1;
     w.grid = info?.grid ?? null;
+    if (spare) spare.vol = spare.probes.texture(this.scene);
+    this.spare = spare;
+    this.on = true;
     refreshWorldLight(this.scene);
     for (const t of old) t?.dispose();
+  }
+
+  /** The lamps of the whole map, on or off: the other one of the two pictures. */
+  power(on: boolean): void {
+    if (on === this.on || !this.spare || !this.probes) return;
+    const w = worldLight, s = this.spare;
+    this.on = on;
+    this.spare = { map: w.map!, range: w.mapRange, vol: w.vol, volRange: w.volRange, probes: this.probes };
+    w.map = s.map;
+    w.fit = pictures.fitOf(s.map);
+    w.mapRange = s.range;
+    w.vol = s.vol;
+    w.volRange = s.volRange;
+    this.probes = s.probes;
   }
 
   /** Lets go of the light in use; the next `use` brings the new one. Nothing may be drawn in between. */
   free(): void {
     const w = worldLight;
-    for (const t of [w.map, w.mapSun, w.ground, w.groundSun, w.vol]) t?.dispose();
+    for (const t of [w.map, w.mapSun, w.ground, w.groundSun, w.vol, this.spare?.map, this.spare?.vol]) t?.dispose();
+    this.spare = null;
     w.map = w.mapSun = w.ground = w.groundSun = w.vol = w.place = null;
     this.probes = null;
     this.current = '';
@@ -143,7 +182,10 @@ export class LightAssets {
     if (!v) return [1, 1, 1];
     // probes look to all six sides: the mean of open air is half of what falls on open ground
     const k = worldLight.place && worldLight.place.roomAt(x, y, z) < 0 ? 1 : 2;
-    return [0, 1, 2].map((i) => Math.min(1.25, Math.max(0.025, (v[i]! * k) / Math.max(0.02, this.open[i]!)))) as [number, number, number];
+    const r = [0, 1, 2].map((i) => Math.max(0.025, (v[i]! * k) / Math.max(0.02, this.open[i]!))), over = Math.max(1, Math.max(...r) / this.cap);
+    // (its colour stays when it is too much; a cloud scatters it about and is paler than what the lamp shines on)
+    const grey = (r[0]! + r[1]! + r[2]!) / 3;
+    return (this.cap > 2 ? r.map((x) => (x * 0.45 + grey * 0.55) / over) : r.map((x) => Math.min(this.cap, x))) as [number, number, number];
   }
 }
 const AT = new Vector3();

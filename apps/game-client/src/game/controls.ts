@@ -238,7 +238,7 @@ export type Action =
   | 'jump' | 'crouch' | 'prone' | 'sprint'
   | 'fire' | 'ads' | 'reload' | 'swap' | 'slot1' | 'slot2' | 'melee' | 'zoom'
   | 'throw' | 'nextNade' | 'heal' | 'nextMed' | 'plate'
-  | 'interact' | 'inspect' | 'perspective' | 'map' | 'scoreboard' | 'pause';
+  | 'interact' | 'inspect' | 'lamp' | 'perspective' | 'map' | 'scoreboard' | 'pause';
 
 export const ACTIONS: { id: Action; label: string; group: 'Movement' | 'Combat' | 'Gear' | 'Other' }[] = [
   { id: 'fwd', label: 'Move forward', group: 'Movement' },
@@ -258,6 +258,7 @@ export const ACTIONS: { id: Action; label: string; group: 'Movement' | 'Combat' 
   { id: 'melee', label: 'Melee', group: 'Combat' },
   { id: 'zoom', label: 'Scope magnification', group: 'Combat' },
   { id: 'inspect', label: 'Inspect weapon', group: 'Combat' },
+  { id: 'lamp', label: 'Weapon light (dark maps)', group: 'Combat' },
   { id: 'throw', label: 'Throw grenade (hold to aim)', group: 'Gear' },
   { id: 'nextNade', label: 'Next grenade type', group: 'Gear' },
   { id: 'heal', label: 'Use medicine', group: 'Gear' },
@@ -291,6 +292,7 @@ export const KBM_BINDS: Binds = {
   melee: ['KeyE'],
   zoom: ['KeyB'],
   inspect: ['KeyI'],
+  lamp: ['KeyL'],
   throw: ['KeyG'],
   nextNade: ['Digit3'],
   heal: ['KeyH'],
@@ -376,7 +378,7 @@ export const PAD_BINDS: PadBinds = {
   heal: 4, throw: 5, ads: 6, fire: 7,
   scoreboard: 8, pause: 9, sprint: 10, melee: 11,
   plate: 12, prone: 13, nextNade: 14, nextMed: 15,
-  map: PAD_HOLD + 12, inspect: PAD_HOLD + 14, perspective: PAD_HOLD + 15,
+  map: PAD_HOLD + 12, inspect: PAD_HOLD + 14, lamp: PAD_HOLD + 13, perspective: PAD_HOLD + 15,
   interact: -1, slot1: -1, slot2: -1, zoom: -1,
 };
 export const PAD_BUTTON_LABEL = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'];

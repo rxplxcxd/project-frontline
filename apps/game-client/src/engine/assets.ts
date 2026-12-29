@@ -333,9 +333,11 @@ function fitIrons(tpl: Templates): void {
 }
 
 /** Everything that can be in somebody's hands. */
-export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'optics', 'optics2'].map((n) => `weapons/${n}`);
+export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'optics', 'optics2', 'lamp'].map((n) => `weapons/${n}`);
 export const ITEM_FILES = ['weapons/items', 'weapons/bags', 'weapons/rope'];
 const PROP_FILES = ['props/props', 'props/props_ext', 'props/charge', 'props/flag', 'props/crane'];
+/** What only one map shows comes with that map. */
+const MAP_FILES: Record<string, string[]> = { deepwater: ['props/rig'] };
 
 /** Loads models and takes them apart; the operator is loaded on its own (skinning.ts). */
 export async function loadParts(scene: Scene, base: string, files: string[], onProgress: (f: number, label: string) => void = () => {}): Promise<Templates> {
@@ -376,7 +378,7 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
     if (name.startsWith('w_')) {
       const t = weaponTemplate(findNode(root, name) ?? root, name);
       tpl.weapons.set(t.id, t);
-    } else if (/^(kit|optics2?)$/.test(name)) {
+    } else if (/^(kit|optics2?|lamp)$/.test(name)) {
       // sights, muzzle devices, grips and lasers, one node each
       for (const d of root.getDescendants(false).filter((n) => /^a_/.test(n.name) && !(n instanceof Mesh))) {
         const t = weaponTemplate(d, cleanName(d.name));
@@ -408,6 +410,19 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
 export function loadTemplates(scene: Scene, base: string, onProgress: (f: number, label: string) => void): Promise<Templates> {
   MeshoptCompression.Configuration = { decoder: { url: `${base}vendor/meshopt_decoder.js` } };
   return loadParts(scene, base, [...WEAPON_FILES, ...ITEM_FILES, ...PROP_FILES], onProgress);
+}
+
+/** Models of this map alone, added to the others once. */
+export async function loadMapParts(scene: Scene, base: string, map: string, tpl: Templates): Promise<void> {
+  const files = MAP_FILES[map];
+  if (!files) return;
+  delete MAP_FILES[map];
+  try {
+    for (const [id, parts] of (await loadParts(scene, base, files)).props) tpl.props.set(id, parts);
+  } catch (e) {
+    MAP_FILES[map] = files;
+    throw e;
+  }
 }
 
 /** sRGB hex -> linear Color3 */

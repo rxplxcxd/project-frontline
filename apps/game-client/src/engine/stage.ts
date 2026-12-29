@@ -1,10 +1,11 @@
 import { ChargeView } from './charge';
+import { Torches } from './world/torches';
 import { Color3, RawTexture, Texture, Vector3, type AbstractMesh, type Effect, type HavokPlugin } from './babylon';
-import { buildCollision, getMap, type CollisionWorld, type Destruction, type MapDef, type Drop, type MapVariant, type MapVariantId, type Smoke } from '@frontline/game-core';
+import { buildCollision, getMap, partsOf, type Machines, type CollisionWorld, type Destruction, type MapDef, type Drop, type MapVariant, type MapVariantId, type Smoke } from '@frontline/game-core';
 import type { Loading } from '../core/loading';
 import { Pace } from '../core/pace';
 import type { Settings } from '../core/store';
-import { loadTemplates, tintCopies, type Templates } from './assets';
+import { loadMapParts, loadTemplates, tintCopies, type Templates } from './assets';
 import { Atmosphere } from './atmosphere';
 import { CharacterFactory, CharacterRig } from './characters';
 import { ContactShade } from './contactShade';
@@ -77,6 +78,8 @@ export class Stage {
   /** Sharper pictures for the weapon one looks at from close by. */
   fine!: FinePictures;
   variant: MapVariantId = 'storm_night';
+  /** The lights on the weapons, on dark maps. */
+  torches: Torches | null = null;
   /** The weather the map stands in the light of. */
   private lit: MapVariant | null = null;
   /** Stand in for everybody in a match, unseen: a shader is thrown away with the last figure that uses it, so these always stay. */
@@ -287,6 +290,8 @@ export class Stage {
     }
     this.standing = null;
     this.whole = false;
+    this.torches?.dispose();
+    this.torches = null;
     this.mapRenderer?.dispose();
     (this as { mapRenderer: MapRenderer | null }).mapRenderer = null;
     this.atmosphere?.free();
@@ -306,8 +311,11 @@ export class Stage {
   private async raise(map: MapDef, variant: MapVariantId, load: Loading): Promise<void> {
     const { scene, tpl } = this, q = this.renderer.quality, base = this.mats.base;
     await load.step('materials');
+    const own = loadMapParts(scene, base, map.id, tpl);
+    own.catch(() => {});
     const plan = map.terrain ? loadIslandMap(map, base) : null;
     await load.until(this.mats.ensure(visualsOf(map), load.done));
+    await load.until(own);
     if (map.terrain) await load.until(this.mats.ensureTerrain());
     this.plan = plan && (await load.until(plan));
     await load.step('walls');
@@ -351,6 +359,8 @@ export class Stage {
     // every one is asked every time: asking is what sets a shader going
     this.mapRenderer.movers?.all(true);
     this.mapRenderer.surge?.all(true);
+    this.mapRenderer.rig?.all(true);
+    this.torches?.all(true);
     const waiting = () => copied.filter((m) => !m.isReady(true, true)).length + this.factory.sources.filter((m) => !sun.castReady(m, true)).length + this.doubles.filter((r) => !sun.castReady(r.caster, false)).length > 0;
     waiting();
     let all = false, end = performance.now() + 20000, had = 0;
@@ -370,6 +380,8 @@ export class Stage {
     }
     this.mapRenderer.movers?.all(false);
     this.mapRenderer.surge?.all(false);
+    this.mapRenderer.rig?.all(false);
+    this.torches?.all(false);
     for (const r of last) r.dispose();
   }
 
@@ -410,15 +422,43 @@ export class Stage {
     // the menu, the briefing card and the match all ask for it: once is enough
     if (this.variant !== v.id || this.lit === v) return;
     this.lit = v;
+    // where it is dark everybody has a light on their weapon
+    this.torches?.dispose();
+    if (this.viewmodel) this.viewmodel.dark = !!v.dark;
+    this.torches = v.dark ? new Torches(this.scene, this.world) : null;
     this.mapRenderer.relight();
     this.wreck?.relight();
     const dark = skyDarkness(v.sky.top);
     this.mapRenderer.setDarkness(dark, Math.min(1, 0.12 + v.fog.density * 60));
     // the town beyond the fence is painted for daylight (see `tone`): under the moon it would stand there chalk white
-    const far = this.atmosphere.info?.look.night ? 0.3 : 1;
-    for (const f of FAR_SURFACES) if (this.mats.has(f)) Object.assign(this.mats.get(f), { directIntensity: far, environmentIntensity: far });
+    // (what of it stands on the map itself gets as little of the sky as the map does, and all of a flare: `far`)
+    const look = this.atmosphere.info?.look, far = look?.far ?? (look?.night ? 0.3 : 1), sun = look?.far ? 1 : far;
+    for (const f of FAR_SURFACES) if (this.mats.has(f)) Object.assign(this.mats.get(f), { directIntensity: sun, environmentIntensity: far });
     this.mapRenderer.lampGain = 0.7 + dark * 1.9;
     this.syncSmokeLight();
+    this.atmosphere.light.cap = v.dark ? 7 : 1.25;
+  }
+
+  /** What a drilling platform's machines do to the picture: a flare is the sun for as long as it burns, and without current every lamp is out. */
+  updateRig(dt: number, m: Machines | null, now: number): void {
+    const rig = this.mapRenderer.rig, air = this.atmosphere, v = this.map.variants[this.variant as MapVariantId];
+    air.flare = rig?.flare ?? null;
+    if (!rig) return;
+    rig.update(dt, m, now, this.puffs);
+    if (this.map.flame && !v?.dark) rig.burn(dt, this.map.flame, 1);
+    this.mapRenderer.power(rig.lamps);
+    air.light.power(rig.lamps);
+    // smoke in the air shows the flare too
+    const was = this.smokeLit;
+    this.smokeLit = rig.flare.k > 0.01;
+    air.light.cap = v?.dark && !this.smokeLit ? 7 : 1.25;
+    if (this.smokeLit) this.puffs.light(rig.flare.dir, rig.flare.color.scale(rig.flare.k * 1.2), this.smokeSky.copyFrom(rig.flare.color).scaleInPlace(0.12 * rig.flare.k).addInPlace(this.skyOf()), this.smokeSky);
+    else if (was) this.syncSmokeLight();
+  }
+  private smokeLit = false;
+  private readonly smokeSky = new Color3();
+  private skyOf(): Color3 {
+    return new Color3(...(this.atmosphere.info?.ambient ?? [0.02, 0.02, 0.03])).scale(0.75);
   }
 
   /** Smoke is lit by the same sun and sky as the map. */
@@ -474,7 +514,7 @@ export class Stage {
 function visualsOf(map: MapDef): string[] {
   // terrain maps also lay roads and rail on the ground with these
   const ground = map.terrain ? ['asphalt', 'gravel', 'ballast', 'sleeper', 'steel_dark'] : [];
-  const parts = (map.machines ?? []).flatMap((d) => (d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'storm' ? [] : [d.part, ...(d.trolley ? [d.trolley] : [])]));
+  const parts = (map.machines ?? []).flatMap((d) => [...partsOf(d), ...(d.kind === 'shuttle' && d.trolley ? [d.trolley] : [])]);
   return [...new Set([...[...map.boxes, ...parts.flatMap((p) => p.boxes)].flatMap((b) => (b.faces ? [b.vis, ...Object.values(b.faces)] : [b.vis])), ...ground, ...(map.props.some((p) => isFar(p.type)) ? FAR_SURFACES : [])])];
 }
 

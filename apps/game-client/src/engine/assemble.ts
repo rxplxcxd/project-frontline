@@ -31,10 +31,12 @@ export interface Assembly {
   gripL: Vector3;
   /** Where the beam of a laser begins. */
   laser: Vector3 | null;
+  /** The light on it, and where that begins; null where none is fitted (by day nobody carries one). */
+  lamp: Vector3 | null;
 }
 
 /** Puts a weapon together: the one way for the player's hands and for the bench in the menu. */
-export function assemble(tpl: Templates, id: string, loadout: Loadout | undefined, def: WeaponDef): Assembly {
+export function assemble(tpl: Templates, id: string, loadout: Loadout | undefined, def: WeaponDef, light = false): Assembly {
   const t = tpl.weapons.get(id) ?? tpl.weapons.get(WEAPONS[id]?.model.slice(2) ?? 'kv7')!, at = t.points, parts: Mounted[] = [];
   const model = (slot: 'optic' | 'muzzle' | 'underbarrel' | 'laser' | 'magazine') => ATTACHMENTS[loadout?.[slot] ?? '']?.model.slice(2) ?? '';
   const part = (name: string, mount: Vector3 | undefined) => (mount ? tpl.attachments.get(name) : undefined);
@@ -56,6 +58,10 @@ export function assemble(tpl: Templates, id: string, loadout: Loadout | undefine
   // pistols carry theirs under the frame, everything else at the side
   const beam = part(def.class === 'PISTOL' && tpl.attachments.has(`${model('laser')}_low`) ? `${model('laser')}_low` : model('laser'), at.laser_mount);
   put(beam?.body ?? [], 'gun', at.laser_mount);
+  // the light sits where a laser would; beside one it goes to the other side, on a pistol below it
+  const low = def.class === 'PISTOL', side = at.laser_mount, seat2 = light && side ? (!beam ? side.clone() : low ? side.add(new Vector3(0, -0.0215, 0)) : new Vector3(-side.x, side.y, side.z)) : undefined;
+  const lamp = part(low ? 'lamp_low' : beam ? 'lamp_left' : 'lamp', seat2);
+  put(lamp?.body ?? [], 'gun', seat2);
   // the sights: an optic, or the weapon's own. On a pistol both travel with the slide
   const irons = IRONS[t.id], holder: Holder = irons?.slide ? 'bolt' : 'gun', name = opticPart(model('optic'), def.class), seat = at.optic_mount ?? at.iron_rear, optic = part(name, seat);
   put(optic ? (cut ?? t).folded : (cut ?? t).irons, holder);
@@ -85,6 +91,7 @@ export function assemble(tpl: Templates, id: string, loadout: Loadout | undefine
     eject: (at.eject ?? new Vector3(0.03, 0.03, 0.05)).clone(),
     gripR: (at.grip_R ?? Vector3.Zero()).clone(),
     gripL: loadout?.underbarrel && at.under_mount ? at.under_mount.add(new Vector3(0, -0.06, 0)) : (at.grip_L ?? new Vector3(0, -0.02, 0.25)).clone(),
+    lamp: lamp ? seat2!.add(lamp.points.beam ?? Vector3.Zero()) : null,
     laser: beam ? at.laser_mount!.add(beam.points.beam ?? Vector3.Zero()) : null,
   };
 }

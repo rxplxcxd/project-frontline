@@ -479,6 +479,7 @@ async function local(r: PlayRequest): Promise<Session> {
     kit: profile.kit,
     mixedDifficulty: r.mixed,
     slips: settings.slips,
+    scenario: sc,
     look: Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0,
   });
   try {

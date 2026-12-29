@@ -5,6 +5,7 @@ import { air, echo, type Path } from './propagation';
 import { Beds, FAR_CLIPS, layersOf, type Place, type Weather } from './beds';
 import { loadClips, type Clips } from './clipBank';
 import WORKS from '../content/workSounds.json';
+import RIG from '../content/rigSounds.json';
 import STORM from '../content/stormSounds.json';
 import { GROUND_CLIPS, tread } from './groundSounds';
 import { GUN_CLIPS, nearFar } from './gunSounds';
@@ -142,6 +143,7 @@ export class AudioEngine {
     void this.loadBank(ctx, 'beds/far', 'farSounds', FAR_CLIPS, 24000);
     if (this.works) this.needWorks();
     if (this.storm) this.needStorm();
+    if (this.rig) this.needRig();
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
   }
@@ -160,6 +162,13 @@ export class AudioEngine {
   }
   private storm = false;
 
+  /** A drilling platform: the same. */
+  needRig(): void {
+    this.rig = true;
+    if (this.ctx && this.ready && !this.has('loop_diesel')) void this.loadBank(this.ctx, 'rig/bank', 'rigSounds', (RIG as unknown as { clips: Clips }).clips, 32000);
+  }
+  private rig = false;
+
   /** A step or a landing. Without a place it is one's own. `wet` 0..1: the water on the ground there. */
   tread(mat: SurfaceMaterial, how: 'step' | 'land', wet: number, vol: number, at?: Vec, maxDist = 32, rate = 1): void {
     const t = tread(mat, how, wet, (k) => this.buffers.has(k));
@@ -171,7 +180,7 @@ export class AudioEngine {
     }
   }
 
-  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds', clips: Clips, rate: number = S.SR): Promise<void> {
+  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds', clips: Clips, rate: number = S.SR): Promise<void> {
     const mark = document.documentElement.dataset;
     try {
       const bank = await loadClips(ctx, `${this.sampleBase}audio/${name}.mp3`, rate, clips);

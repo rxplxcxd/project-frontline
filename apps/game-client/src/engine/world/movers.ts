@@ -1,5 +1,5 @@
 import { Color3, MeshBuilder, PBRMaterial, StandardMaterial, TransformNode, Vector3, type AbstractMesh, type InstancedMesh, type Mesh, type Scene } from '../babylon';
-import type { MachineDef, Machines, MapDef, PartDef, PropPlacement, ShuttleDef } from '@frontline/game-core';
+import { partsOf, type MachineDef, type Machines, type MapDef, type PartDef, type PropPlacement, type ShuttleDef } from '@frontline/game-core';
 
 /** What the map's own renderer can build around a point, to be moved about. */
 export type BuildPart = (p: PartDef, name: string) => { node: TransformNode; casters: AbstractMesh[] };
@@ -33,7 +33,7 @@ export class MoverView {
   constructor(private readonly scene: Scene, private readonly map: MapDef, build: BuildPart, private readonly root: TransformNode) {
     const defs = map.machines ?? [];
     defs.forEach((d, i) => {
-      const list = (d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'storm' ? [] : [d.part]).map((p, k) => this.take(build(p, `${d.id}${k}`)));
+      const list = partsOf(d).map((p, k) => this.take(build(p, `${d.id}${k}`)));
       this.parts.push(list);
       for (const n of list) n.setEnabled(d.kind !== 'train');
       if (d.kind === 'shuttle') this.shuttles.set(i, this.shuttle(d, list[0]!, d.trolley ? this.take(build(d.trolley, `${d.id}_trolley`)) : null));

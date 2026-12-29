@@ -451,7 +451,7 @@ export class Viewmodel {
     this.move = this.cycle = null;
     this.moveOn = this.tilted = this.off = 0;
     this.boltT = 9;
-    const a = assemble(this.tpl, id, loadout, def), node = { gun: this.gun, mag: this.magNode, bolt: this.boltNode, trigger: this.triggerNode, charge: this.chargeNode, flap: this.flapNode };
+    const a = assemble(this.tpl, id, loadout, def, this.dark), node = { gun: this.gun, mag: this.magNode, bolt: this.boltNode, trigger: this.triggerNode, charge: this.chargeNode, flap: this.flapNode };
     this.t = a.t;
     this.def = def;
     this.works = WORKS[a.t.id] ?? WORKS.kv7!;
@@ -470,6 +470,8 @@ export class Viewmodel {
       this.laser.position = a.laser.add(new Vector3(0, 0, 15));
       this.laser.setEnabled(true);
     }
+    this.lampAt = a.lamp;
+    this.shine(this.shines);
     this.look = a.look;
     this.sight = a.sight;
     if (a.lens) this.glass.fit(this.pristine.get(a.lens.part.mesh.name) ?? a.lens.part.mesh, a.look, node[a.lens.on], a.lens.at);
@@ -561,6 +563,24 @@ export class Viewmodel {
   muzzleWorld(): Vector3 {
     this.gun.computeWorldMatrix(true);
     return Vector3.TransformCoordinates(this.muzzle, this.gun.getWorldMatrix());
+  }
+  /** On a dark map a light is fitted to every weapon (set before the weapon is put together). */
+  dark = false;
+  private lampAt: Vector3 | null = null;
+  private shines = false;
+  /** Lights its glass, or puts it out. */
+  shine(on: boolean): void {
+    this.shines = on;
+    for (const [k, m] of this.mats) if (k.includes('wpn_lamp') && m instanceof PBRMaterial) m.emissiveIntensity = on ? 6 : 0;
+  }
+  /** Where its light begins. */
+  lampWorld(): Vector3 {
+    this.gun.computeWorldMatrix(true);
+    return Vector3.TransformCoordinates(this.lampAt ?? this.muzzle, this.gun.getWorldMatrix());
+  }
+  /** Which way the bore points. */
+  boreDir(): Vector3 {
+    return Vector3.TransformNormal(Vector3.Forward(), this.gun.getWorldMatrix()).normalize();
   }
   ejectWorld(): { pos: Vector3; dir: Vector3; along: Vector3 } {
     const wm = this.gun.getWorldMatrix(), way = (x: number, y: number, z: number): Vector3 => Vector3.TransformNormal(new Vector3(x, y, z), wm).normalize();

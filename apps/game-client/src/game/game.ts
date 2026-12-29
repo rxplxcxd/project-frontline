@@ -44,7 +44,7 @@ import {
 } from '@frontline/game-core';
 import { hear } from '../audio/propagation';
 import { audio } from '../audio/audio';
-import type { Settings } from '../core/store';
+import { saveSettings, type Settings } from '../core/store';
 import { view } from '../core/viewport';
 import type { CharacterRig, JointName } from '../engine/characters';
 import { worldLight } from '../engine/world/worldLight';
@@ -439,8 +439,13 @@ export class Game {
     if (this.inspectT > 0 && (aim.ads || aim.fire || btn.reload || sprintNow || btn.melee || this.slot !== prevSlot)) this.inspectT = 0;
     this.inspectT = Math.max(0, this.inspectT - dt);
     this.swing(dt);
+    if (btn.lamp && alive && this.stage.torches) {
+      this.lamp = !this.lamp;
+      if (!this.settings.lampKnown) (this.settings.lampKnown = true), saveSettings(this.settings);
+      audio.own('latch', 0.3, this.lamp ? 1.9 : 1.7);
+    }
     const inp: PlayerInput = this.paused || !alive
-      ? { ...emptyPlayerInput(), yaw: this.yaw, pitch: this.pitch, slot: this.slot, seq: ++this.seq, melee: !!me?.gear.ready }
+      ? { ...emptyPlayerInput(), lamp: this.lamp, yaw: this.yaw, pitch: this.pitch, slot: this.slot, seq: ++this.seq, melee: !!me?.gear.ready }
       : {
           fwd: btn.fwd,
           right: btn.right,
@@ -460,6 +465,7 @@ export class Game {
           heal: !!gear?.heal,
           equip: btn.plate,
           take: act === 'take',
+          lamp: this.lamp,
           nade: this.nadeSel,
           med: gear?.med ?? this.medSel,
         };
@@ -480,6 +486,8 @@ export class Game {
     if (me?.alive && !offlinePause && !this.ended) this.signs.own(dt, me, this.stage.viewmodel.motion.breaths, this.mouthOf(me), this.viewDir());
     this.stage.mapRenderer.movers?.update(dt, s.machines);
     this.stage.mapRenderer.surge?.update(s.machines, s.time, cam);
+    this.stage.updateRig(dt, s.machines, s.time);
+    this.shine(dt);
     this.stage.mapRenderer.update(dt, this.stage.atmosphere.lightningFlash, cam.position);
     this.stage.staticWorld?.update(cam.position);
     const zone = zoneAt(s.map, { x: cam.position.x, y: cam.position.y, z: cam.position.z });
@@ -884,6 +892,7 @@ export class Game {
           this.inspectT = this.meleeT = this.trauma = 0;
           this.strikes = false;
           this.signs.reset();
+          this.bornAt = s.time;
           if (this.settings.tutorialHints && !this.profile.tutorialDone && this.hadFirstSpawn === false) {
             this.hud.callout(titleCase(s.scenario.operation.codename), s.mode.desc);
           }
@@ -1466,6 +1475,35 @@ export class Game {
     return dirOf(this.yaw, this.pitch);
   }
 
+  /** The lights on the weapons: one's own lies along the bore, everybody else's sits at their muzzle and points where they aim. */
+  private shine(dt: number): void {
+    const T = this.stage.torches, s = this.session, me = this.me, own = !!me?.alive && this.lamp;
+    if (!T) return;
+    const seen = this.perspective === 'fpp' ? this.stage.viewmodel : null, people: { p: PlayerState; at: Vector3 }[] = [];
+    let mine: { at: Vector3; dir: Vector3 } | null = null;
+    if (own) {
+      const at = seen ? seen.lampWorld() : this.rigs.get(me.id)?.muzzleWorld();
+      if (at) mine = { at, dir: seen ? seen.boreDir() : this.viewDir() };
+    }
+    for (const p of s.players.values()) {
+      if (!p.lamp || !p.alive || p.id === s.localId || !s.isVisible(p.id)) continue;
+      const at = this.rigs.get(p.id)?.muzzleWorld();
+      if (at) people.push({ p, at });
+    }
+    T.update(dt, this.stage.renderer.camera.globalPosition, mine, people);
+    this.stage.viewmodel.shine(own);
+    this.input.setLamp(true, own);
+  }
+  /** In the dark for the first time: a word on the light, until it has been on once. */
+  private bornAt = 0;
+  private lampHint(): InteractInfo | null {
+    if (this.lamp || !this.stage.torches || this.settings.lampKnown || !this.settings.tutorialHints || this.session.time - this.bornAt > 14) return null;
+    return { label: '', text: 'Light on your weapon', icon: 'x-lamp', act: false, key: 'lamp' };
+  }
+
+  /** Whether one wants one's light on; stays so from life to life. */
+  private lamp = false;
+
   /** Who hangs on a rope, and where the bar in their hands is. */
   private riders(): { id: string; p: Vec3 }[] {
     const out: { id: string; p: Vec3 }[] = [];
@@ -1642,7 +1680,7 @@ export class Game {
       threats.sort((a, b) => a.dist - b.dist);
       threats.length = Math.min(threats.length, 3);
     }
-    const ctxAct = me?.alive ? this.contextAction(me) : null;
+    const ctxAct = me?.alive ? (this.contextAction(me) ?? this.lampHint()) : null;
     const slots = me?.alive ? me.weapons.map((wp, i) => weaponInfo(wp, i === me.current, reloading)) : [];
     const items = me?.alive ? this.hudItems(me) : null;
     // touch HUD: the context button, weapon cards with ammo, items, cooldown rings on reload and melee
@@ -1761,6 +1799,7 @@ function blockActions(b: Buttons): void {
   b.slot = -1;
   b.melee = false;
   b.inspect = false;
+  b.lamp = false;
   b.interact = false;
   b.throwHeld = false;
   b.cancel = false;

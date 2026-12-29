@@ -630,7 +630,7 @@ export class NetSession implements Session {
       } else if (e.t === 'break' || e.t === 'moved' || e.t === 'rubble') {
         this.match.destruction.apply(e);
       } else if (e.t === 'boom' && e.k === 'smoke') {
-        this.smokesNet.push({ pid: e.pid, pos: e.pos, start: this.match.time, until: this.match.time + THROWS.smoke.duration! });
+        this.smokesNet.push({ pid: e.pid, pos: e.pos, start: this.match.time, until: this.match.time + (e.secs ?? THROWS.smoke.duration!) });
       } else if (e.t === 'flash') {
         const v = this.match.players.get(e.v);
         if (v) {
@@ -808,6 +808,7 @@ export class NetSession implements Session {
       p.move.height = src.st === 0 ? 1.8 : src.st === 1 ? 1.25 : 1.0;
       p.move.onGround = src.gr === 1;
       p.move.sprinting = src.sp === 1;
+      p.lamp = src.la === 1;
       // what goes on is told whole, so it runs on by the clock between two snapshots, and is right after one that got lost
       const late = rt - (src === na ? a.t : b.t);
       const from = src.on ? mc?.movers[src.on - 1]?.show : undefined;

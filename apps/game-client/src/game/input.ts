@@ -38,6 +38,8 @@ export interface Buttons {
   /** Turn it smoothly: how many doublings, down with a minus. */
   turn: number;
   inspect: boolean;
+  /** Weapon light on or off. */
+  lamp: boolean;
   /** Scoreboard held (keyboard Tab, gamepad Back): shown while held. */
   scoreboard: boolean;
   /** Scoreboard button tapped (touch): opens it, the next tap closes it. */
@@ -354,6 +356,18 @@ export class Input {
     this.btnEls.get('cancel')?.classList.toggle('hidden', !throwing);
   }
 
+  /** The weapon light: whether the place is dark enough for one, and whether it is on. */
+  setLamp(dark: boolean, on: boolean): void {
+    if (dark === this.dark && on === this.lampOn) return;
+    this.dark = dark;
+    this.lampOn = on;
+    const b = this.btnEls.get('lamp');
+    b?.classList.toggle('hidden', !dark);
+    b?.classList.toggle('active', on);
+  }
+  private dark = false;
+  private lampOn = false;
+
   /** A marker at this point would sit on a touch button. */
   underButton(x: number, y: number): boolean {
     return this.touchActive && this.areas.some((a) => x > a.left - 6 && x < a.left + a.w + 6 && y > a.top - 4 && y < a.top + a.h + 14 && !a.el.classList.contains('hidden'));
@@ -516,6 +530,7 @@ export class Input {
       if (def.context === 'interact') el.classList.toggle('hidden', !this.context.interact);
       if (def.context === 'tpp') el.classList.toggle('hidden', !this.context.tpp);
       if (def.context === 'throw') el.classList.toggle('hidden', !this.context.throwing);
+      if (def.context === 'dark') el.classList.toggle('hidden', !this.dark);
       if (def.context === 'scope') el.classList.toggle('hidden', !this.scope);
     }
     // menu buttons live in the top-right corner, clear of the score bar and the thumbs
@@ -794,6 +809,7 @@ export class Input {
       zoom: edge(m.zoom) ? 'next' : null,
       turn: 0,
       inspect: edge(m.inspect),
+      lamp: edge(m.lamp),
       scoreboard: btn(m.scoreboard),
       scoreboardTap: false,
       pause: edge(m.pause),
@@ -858,6 +874,7 @@ export class Input {
       zoom: tap('zoom') ? 'next' : null,
       turn: 0,
       inspect: tap('inspect'),
+      lamp: tap('lamp'),
       scoreboard: held('scoreboard'),
       scoreboardTap: false,
       pause: tap('pause'),
@@ -911,6 +928,7 @@ export class Input {
       b.turn += this.dragged;
       this.dragged = 0;
       b.inspect ||= T.has('T_inspect');
+      b.lamp ||= T.has('T_lamp');
       b.interact ||= T.has('T_interact');
       b.interactHeld ||= down('interact');
       b.perspective ||= T.has('T_perspective');
@@ -930,7 +948,7 @@ export class Input {
         b.fwd = g.fwd;
         b.right = g.right;
       }
-      for (const k of ['jump', 'jumpTap', 'crouchHeld', 'crouchTap', 'proneHeld', 'proneTap', 'sprint', 'breath', 'adsHeld', 'adsTap', 'fire', 'reload', 'swap', 'melee', 'inspect', 'scoreboard', 'pause', 'perspective', 'interact', 'throwHeld', 'nextNade', 'heal', 'nextMed', 'plate', 'map', 'interactHeld'] as const) {
+      for (const k of ['jump', 'jumpTap', 'crouchHeld', 'crouchTap', 'proneHeld', 'proneTap', 'sprint', 'breath', 'adsHeld', 'adsTap', 'fire', 'reload', 'swap', 'melee', 'inspect', 'lamp', 'scoreboard', 'pause', 'perspective', 'interact', 'throwHeld', 'nextNade', 'heal', 'nextMed', 'plate', 'map', 'interactHeld'] as const) {
         if (g[k]) b[k] = true;
       }
       if (g.slot >= 0) b.slot = g.slot;

@@ -107,6 +107,8 @@ export interface Settings {
   serverUrl: string;
   playerName: string;
   tutorialHints: boolean;
+  /** Has had the light on the weapon on: nobody has to be told of it again. */
+  lampKnown: boolean;
   /** In one's own matches a magazine can miss its well under heavy fire. */
   slips: boolean;
   graphicsApi: 'webgl2' | 'webgpu';
@@ -167,6 +169,7 @@ export const DEFAULT_SETTINGS: Settings = {
   serverUrl: '',
   playerName: '',
   tutorialHints: true,
+  lampKnown: false,
   slips: true,
   graphicsApi: 'webgl2',
 };

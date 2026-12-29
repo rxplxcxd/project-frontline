@@ -165,6 +165,8 @@ export interface OfflineOptions {
   slips?: boolean;
   kit?: KitId;
   look?: number;
+  /** This operation instead of the one whose week it is. */
+  scenario?: Scenario;
 }
 
 export class LocalSession implements Session {
@@ -183,7 +185,7 @@ export class LocalSession implements Session {
     const map = getMap(opts.mapId);
     const seed = opts.seed ?? (Math.random() * 1e9) | 0;
     this.id = `${Date.now().toString(36)}.${((Math.random() * 1e9) | 0).toString(36)}`;
-    const scenario = selectScenario(opts.mapId, opts.mode);
+    const scenario = opts.scenario ?? selectScenario(opts.mapId, opts.mode);
     this.difficulty = opts.difficulty;
     this.match = new Match(map, { mapId: opts.mapId, mode: opts.mode, botDifficulty: opts.difficulty, seed, scenario, slips: opts.slips === false ? 0 : undefined });
     const mode = MODES[opts.mode];

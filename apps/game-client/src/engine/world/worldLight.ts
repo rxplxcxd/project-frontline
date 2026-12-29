@@ -42,6 +42,9 @@ import type { SurfaceSpec } from './materialTable';
 
 type V3 = [number, number, number];
 
+/** So many weapon lights at most: one's own and the nearest others' (torches.ts). */
+export const TORCHES = 4;
+
 /** What the shaders need to know about the place and its weather. One instance per scene. */
 export const worldLight = {
   /** Haze (world/haze.ts): colours over the compass, glow added towards the sun, density per metre, height it thins out over. */
@@ -51,14 +54,19 @@ export const worldLight = {
   /** 1 at real night: light amplifiers turn themselves up. */
   dark: 0,
   hazeHeight: 30,
+  /** How many weapon lights this device reckons with where it is dark; place and reach, direction and strength of each. */
+  torches: 2,
+  torchPos: new Array<number>(TORCHES * 4).fill(0),
+  torchDir: new Array<number>(TORCHES * 4).fill(0),
   /** Towards the sun. */
   sunDir: [0.3, 0.8, 0.3] as V3,
   /** 0 dry .. 1 pouring. */
   wet: 0,
   rain: 0,
   time: 0,
-  /** Added sky light of a lightning flash. */
+  /** Added sky light of a lightning flash or a flare, and its colour. */
   flash: 0,
+  flashCol: [1, 1, 1] as V3,
   /** Brightness of the ambient light, for fades and tests. */
   gain: 1,
   /** Whether the sun is drawn with shadow maps; otherwise the baked reach of the sun is used. */
@@ -94,7 +102,7 @@ export const worldLight = {
   lite: false,
 };
 
-const UNIFORMS = ['wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1', 'wlFit'];
+const UNIFORMS = ['wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1', 'wlFit', 'wlFlash', 'wlTp', 'wlTd'];
 
 export interface SurfaceParams {
   spec: SurfaceSpec;
@@ -127,7 +135,7 @@ export class WorldPlugin extends MaterialPluginBase {
   lift = 1;
   /** Vertex-shaded geometry without a place in the light picture reads the probes instead. */
   constructor(material: Material) {
-    super(material, 'WorldLight', 190, { WL: false, WL_PANEL: false, WL_MAP: false, WL_MAPSUN: false, WL_VOL: false, WL_VOLSUN: false, WL_SURF: false, WL_PAINT: false, WL_PAINTCOL: false, WL_DADO: false, WL_WEAR: false, WL_WET: false, WL_ROOF: false, WL_LITE: false, WL_TILE: false, WL_PLACE: false, WL_GROUND: false, WL_INST: false, WL_OBJ: false, WL_FAR: false });
+    super(material, 'WorldLight', 190, { WL: false, WL_TORCH: false, WL_TORCHES: 0, WL_PANEL: false, WL_MAP: false, WL_MAPSUN: false, WL_VOL: false, WL_VOLSUN: false, WL_SURF: false, WL_PAINT: false, WL_PAINTCOL: false, WL_DADO: false, WL_WEAR: false, WL_WET: false, WL_ROOF: false, WL_LITE: false, WL_TILE: false, WL_PLACE: false, WL_GROUND: false, WL_INST: false, WL_OBJ: false, WL_FAR: false });
     // textures and the weather are bound for every draw
     this.registerForExtraEvents = true;
     this._enable(true);
@@ -176,6 +184,8 @@ export class WorldPlugin extends MaterialPluginBase {
     d['WL_WET'] = surf && w.wet > 0 && (this.surface!.spec.wet ?? 0) > 0;
     d['WL_ROOF'] = !!d['WL_WET'] && !!w.roof;
     d['WL_LITE'] = w.lite;
+    d['WL_TORCH'] = w.dark > 0 && w.torches > 0;
+    d['WL_TORCHES'] = w.torches;
   }
 
   override getAttributes(a: string[], _scene: Scene, mesh: AbstractMesh): void {
@@ -226,6 +236,11 @@ export class WorldPlugin extends MaterialPluginBase {
     e.setFloat4('wlHazeSun', w.hazeSun[0], w.hazeSun[1], w.hazeSun[2], w.hazeHeight);
     e.setFloat4('wlSun', w.sunDir[0], w.sunDir[1], w.sunDir[2], w.mapRange);
     e.setFloat4('wlEnv', w.wet, w.rain, w.time, w.gain);
+    e.setFloat4('wlFlash', w.flash * w.flashCol[0], w.flash * w.flashCol[1], w.flash * w.flashCol[2], 0);
+    if (w.dark && w.torches) {
+      e.setArray4('wlTp', w.torchPos);
+      e.setArray4('wlTd', w.torchDir);
+    }
     const g = w.grid;
     if (w.vol && g) {
       e.setFloat4('wlVol0', g.x - g.cell / 2, g.y - g.cellY / 2, g.z - g.cell / 2, w.volRange);
@@ -327,6 +342,9 @@ finalIrradiance=wlAmb;
       '!vec3 finalRadiance=reflectionOut\\.environmentRadiance\\.rgb;': `vec3 finalRadiance=reflectionOut.environmentRadiance.rgb;
 #ifdef WL
 finalRadiance=wlRadiance(finalRadiance, reflect(-viewDirectionW, normalW), roughness);
+#if defined(WL_TORCH) && !defined(WL_LITE)
+finalRadiance+=wlSpark(reflect(-viewDirectionW, normalW), roughness);
+#endif
 #endif`,
       '!aggShadow\\+=shadow;numLights\\+=1\\.0;': `#ifdef WL
 if(numLights<0.5) shadow*=wlShade;
@@ -342,9 +360,21 @@ finalColor.rgb=wlFog(finalColor.rgb, vPositionW, vEyePosition.xyz);
 }
 
 const DEFS = `#ifdef WL
-${hazeGlsl('wlHaze', 'wlHz', 'wlHazeSun', 'vec4')} uniform vec4 wlSun; uniform vec4 wlEnv;
+${hazeGlsl('wlHaze', 'wlHz', 'wlHazeSun', 'vec4')} uniform vec4 wlSun; uniform vec4 wlEnv; uniform vec4 wlFlash;
 vec3 wlAmb=vec3(1.0); vec3 wlLeast=vec3(0.0); float wlShade=1.0; vec3 wlP=vec3(0.0);
 float wlLum(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}
+#ifdef WL_TORCH
+uniform vec4 wlTp[${TORCHES}]; uniform vec4 wlTd[${TORCHES}];
+#define WL_LAMPCOL vec3(1.0,0.97,0.9)
+// what arrives here from weapon light i, and from where: a bright middle, the ring of its reflector, a weak rim
+float wlTorch(vec4 a, vec4 b, vec3 p, out vec3 l){
+  vec3 v=a.xyz-p; float d=length(v); l=v/max(d,0.02);
+  float c=dot(-l,b.xyz); if(b.w<=0.0||c<0.8||d>a.w) return 0.0;
+  float t=sqrt(max(1.0-c*c,0.0))/c, r=(t-0.135)*38.0, f=1.0-(d*d)/(a.w*a.w);
+  float s=(1.0-smoothstep(0.07,0.15,t))*0.92+0.16*exp(-r*r)+0.13*(1.0-smoothstep(0.16,0.55,t));
+  return b.w*s*f*f*smoothstep(0.1,0.6,d)/(1.0+d*d*0.012);
+}
+#endif
 #if defined(WL_MAP) || defined(WL_SURF)
 varying vec4 vLm;
 #endif
@@ -423,6 +453,14 @@ float wlReach(float baked){
 #endif
 }
 #endif
+#ifdef WL_TORCH
+// the lamps in wet steel and paint: as wide as the surface is rough
+vec3 wlSpark(vec3 r, float rough){
+  float q=max(rough*rough,0.02), m=2.0/(q*q)-2.0, k=0.0; vec3 l;
+  for(int i=0;i<WL_TORCHES;i++){ float a=wlTorch(wlTp[i],wlTd[i],vPositionW,l); if(a>0.0) k+=a*pow(max(dot(r,l),0.0),m)*(m+2.0)*0.125; }
+  return WL_LAMPCOL*min(k,14.0);
+}
+#endif
 vec3 wlRadiance(vec3 sky, vec3 r, float rough){
   sky=min(sky,vec3(12.0));
 #ifdef WL_VOL
@@ -464,6 +502,10 @@ vec3 wlFog(vec3 c, vec3 p, vec3 eye){
   float dy=h1-h0; float mean=abs(dy)<0.01?exp(-h0):(exp(-h0)-exp(-h1))/dy;
   float t=d*wlHaze.w*mean; t=pow(t,1.35);
   float f=1.0-exp(-t);
+#ifdef WL_TORCH
+  // one's own beam in the haze before one
+  { float g=dot(v,wlTd[0].xyz); c+=WL_LAMPCOL*(wlTd[0].w*wlHaze.w*3.0*smoothstep(0.955,0.995,g)*(1.0-exp(-d*0.12))); }
+#endif
   // haze in a room only has the room's light
   return mix(c,hazeAt(v,wlSun.xyz)*wlEnv.w*wlOpen,f);
 }
@@ -587,10 +629,13 @@ wlAmb=max(computeEnvironmentIrradiance(normalW),vec3(0.0))*vReflectionInfos.x;
 { float dk=1.0-clamp(wlLum(wlAmb)*2.2,0.0,1.0); wlLeast=vec3(0.098,0.104,0.116)*dk*dk*(0.84+0.16*normalW.y)*wlSurf2.z; wlAmb+=wlLeast; }
 wlAmb*=wlEnv.w;
 #ifdef WL_VOL
-wlAmb+=wlVol1.w*clamp(wlLum(wlAmb),0.0,1.0);
+wlAmb+=wlFlash.rgb*clamp(wlLum(wlAmb),0.0,1.0);
 #elif defined(WL_PLACE)
-wlAmb+=wlG2.w*clamp(wlLum(wlAmb),0.0,1.0)*wlOut;
+wlAmb+=wlFlash.rgb*clamp(wlLum(wlAmb),0.0,1.0)*wlOut;
 wlOpen=mix(0.2,1.0,wlOut);
+#endif
+#ifdef WL_TORCH
+{ float k=0.0; vec3 l; for(int i=0;i<WL_TORCHES;i++){ float a=wlTorch(wlTp[i],wlTd[i],vPositionW,l); k+=a*max(dot(l,normalW),0.0); } wlAmb+=WL_LAMPCOL*k; }
 #endif
 #endif`;
 

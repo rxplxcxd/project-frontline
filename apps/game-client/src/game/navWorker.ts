@@ -5,7 +5,7 @@ import { NavGrid, buildCollision, getMap, provideLibrary, type LibraryData } fro
 self.onmessage = (e: MessageEvent<{ id: string; library?: LibraryData }>) => {
   if (e.data.library) provideLibrary(e.data.library);
   const map = getMap(e.data.id);
-  const { data } = new NavGrid(buildCollision(map), map);
+  const { data } = new NavGrid(buildCollision(map, true), map);
   const buffers = [...new Set(Object.values(data).filter((v) => ArrayBuffer.isView(v)).map((v) => (v as Uint8Array).buffer as ArrayBuffer))];
   (self as unknown as DedicatedWorkerGlobalScope).postMessage(data, buffers);
 };

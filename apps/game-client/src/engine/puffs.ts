@@ -215,6 +215,10 @@ export class PuffSystem {
     return this.add({ ...o, vx: vx * f, vy: vy * f, vz: vz * f, ceil: up ? up.point.y : 1e4 }, at);
   }
 
+  has(p: Puff): boolean {
+    return this.list.includes(p);
+  }
+
   remove(p: Puff): void {
     const i = this.list.indexOf(p);
     if (i >= 0) this.list.splice(i, 1);

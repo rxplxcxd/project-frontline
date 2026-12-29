@@ -1,9 +1,10 @@
-import type { ControlDef, GameEvent, Machines, PlayerState, ShuttleDef, TrainDef, Vec3 } from '@frontline/game-core';
+import type { GameEvent, Machines, PlayerState, ShuttleDef, TrainDef, Vec3 } from '@frontline/game-core';
 import { audio } from '../audio/audio';
 import { REACH, type Grasp, type HandOn, type Place } from '../engine/limbs';
 import type { Hud } from '../ui/hud';
 import type { MinimapBlip } from '../ui/hud/minimap';
 import { Drone } from './drone';
+import { nearestOf, RigWorks } from './rigWorks';
 import type { Session } from './session';
 import { Storm } from './storm';
 
@@ -28,6 +29,7 @@ export class Works {
   private crane: ShuttleDef | null = null;
   private ci: number = -1;
   private storm: Storm | null = null;
+  private rig: RigWorks | null = null;
   private readonly roll = new Drone('loop_roll', 7);
   private readonly motor = new Drone('loop_motor', 9);
   private readonly sing = new Drone('loop_sing', 5);
@@ -46,6 +48,7 @@ export class Works {
     m.defs.forEach((d, i) => {
       if (d.kind === 'train') (this.train = d), (this.ti = i);
       else if (d.kind === 'storm') this.storm = new Storm(s, m, hud, d, i);
+      else if (d.kind !== 'shuttle') this.rig ??= new RigWorks(s, m, hud);
       else if (d.what === 'crane') (this.crane = d), (this.ci = i);
     });
     if (this.train || this.crane) audio.needWorks();
@@ -56,23 +59,25 @@ export class Works {
     if (ev.t !== 'machine') return;
     const i = this.m.defs.findIndex((d) => d.id === ev.id), d = this.m.defs[i];
     if (!d) return;
-    const who = this.s.players.get(ev.by), at = this.nearest(d.controls, who?.move.pos);
+    const who = this.s.players.get(ev.by), at = nearestOf(d.controls, who?.move.pos);
     if (d.kind === 'storm') return ev.by ? this.storm?.used(at, ev.by === this.s.localId) : undefined;
+    if (d.kind !== 'train' && d.kind !== 'shuttle') return ev.by ? this.rig?.used(i, at, ev.by === this.s.localId) : undefined;
+    // what goes to and fro by itself is no news
+    if (d.kind === 'shuttle' && !ev.by) return;
     if (at) audio.play3d(d.kind === 'train' ? 'lever' : 'switch', at, { vol: 0.8, ref: 3, maxDist: 45 });
     if (ev.by !== this.s.localId) return;
     if (d.kind === 'train') this.hud.callout('Points set', `The next train takes the ${d.tracks[ev.to]!.name}`);
     else this.hud.callout(`${d.name} under way`, d.stops[ev.to]!.name);
   }
-  private nearest(list: readonly ControlDef[], p?: Vec3): Vec3 | null {
-    if (!p) return list[0]?.at ?? null;
-    return list.reduce<Vec3 | null>((a, c) => (a && Math.hypot(a.x - p.x, a.z - p.z) <= Math.hypot(c.at.x - p.x, c.at.z - p.z) ? a : c.at), null);
-  }
-
   // ---------------------------------------------------------------- what a hand can do
   context(me: PlayerState): { label: string; text: string; icon: string; act: boolean; input: 'take' | null; held: boolean } | null {
     const at = this.m.near(me);
     if (!at) return null;
     const d = this.m.defs[at.i]!, s = this.m.state[at.i]!, free = this.m.free(at.i), icon = d.kind === 'shuttle' && d.what === 'crane' ? 'c-crane' : 'c-lever';
+    if (d.kind !== 'train' && d.kind !== 'shuttle' && d.kind !== 'storm') {
+      const o = this.rig!.offer(at.i, free);
+      return { ...o, icon, act: free, input: free ? 'take' : null, held: free };
+    }
     if (!free) return { label: '', text: d.kind === 'train' ? 'The points are locked: a train is coming' : d.kind === 'storm' ? 'The pumps are running' : `${d.name} is moving`, icon, act: false, input: null, held: false };
     if (d.kind === 'storm') return { label: 'Pumps', text: this.storm!.offer, icon, act: true, input: 'take', held: true };
     const n = (s.b + 1) % (d.kind === 'train' ? d.tracks.length : d.stops.length);
@@ -87,7 +92,7 @@ export class Works {
     const d = this.m.defs[w.i]!, train = d.kind === 'train';
     if (!this.held) audio.play2d('clack', 0.4);
     this.held = true;
-    return { icon: train || d.kind === 'storm' ? 'c-lever' : 'c-crane', text: train ? 'Setting the points' : d.kind === 'storm' ? 'Starting the pumps' : 'Starting the crane', k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
+    return { icon: d.kind === 'shuttle' ? 'c-crane' : 'c-lever', text: train ? 'Setting the points' : d.kind === 'storm' ? 'Starting the pumps' : d.kind === 'shuttle' ? 'Starting the crane' : this.rig!.doing(w.i), k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
   }
 
   private on = 0;
@@ -113,7 +118,7 @@ export class Works {
     for (const v of this.m.movers) {
       if (!v.shown) continue;
       const w = v.hi.x - v.lo.x, d = v.hi.z - v.lo.z;
-      out.push({ x: v.show.x + (v.lo.x + v.hi.x) / 2 - v.at.x, z: v.show.z + (v.lo.z + v.hi.z) / 2 - v.at.z, kind: 'block', w, d, color: this.m.of[this.ti]?.includes(v) ? '#a3aab0' : '#c98a3c' });
+      out.push({ x: v.show.x + (v.lo.x + v.hi.x) / 2 - v.at.x, z: v.show.z + (v.lo.z + v.hi.z) / 2 - v.at.z, kind: 'block', w, d, color: v.steady || this.m.of[this.ti]?.includes(v) ? '#a3aab0' : '#c98a3c' });
     }
     return out;
   }
@@ -122,6 +127,7 @@ export class Works {
     if (this.train) this.trainOn(this.train, dt, me, ear);
     if (this.crane) this.craneOn(this.crane, dt);
     this.storm?.update(dt, me, ear);
+    this.rig?.update(dt, me);
   }
 
   private trainOn(d: TrainDef, dt: number, me: PlayerState | null, ear: Vec3): void {
@@ -200,6 +206,7 @@ export class Works {
 
   dispose(): void {
     this.storm?.dispose();
+    this.rig?.dispose();
     for (const x of [this.roll, this.motor, this.sing, this.hoist]) x.stop(0.2);
   }
 }

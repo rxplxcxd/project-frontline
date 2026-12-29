@@ -40,6 +40,7 @@ import { Pages, zeros } from './world/pages';
 import { Pace } from '../core/pace';
 import { FACES, LIGHT_MAPS, SolidGrid, bareSpan, containerKind, faceBits, faceHidden, faceSize, freeEdges, lightLayout, type FaceSlot, type LightLayout } from './world/layout';
 import { MoverView } from './world/movers';
+import { RigView } from './world/rigView';
 import { SurgeView } from './world/surge';
 import { SIDE_OF, TINTED } from './world/materialTable';
 import { skinContainer, skinProp } from './world/containerSkin';
@@ -70,6 +71,8 @@ export const BRANDS = ['HALCYON', 'ORELIA LINE', 'TIDEWRIGHT', 'NORVANE', 'SALTG
 const SKIN_OF: Record<string, string> = { container: 'container', container_frame: 'container', wood: 'crate', dark: 'steel_dark' };
 
 const WHITE = new Color3(1, 1, 1);
+/** The glass of a lamp without current. */
+const DEAD = new Color4(0.05, 0.05, 0.05, 1), RED = new Color4(0.9, 0.05, 0.02, 1), LIT = new Color4(1, 1, 1, 1);
 
 /** A prop that can be thrown or broken (PROP_BODIES in game-core/destruction). */
 export interface LooseProp {
@@ -84,6 +87,10 @@ export interface LooseProp {
 /** A lamp on a wall, ceiling or post. */
 export interface Fixture {
   meshes: { setEnabled(on: boolean): void }[];
+  /** What shines of it, with its colour. */
+  shine: { m: InstancedMesh; c: Color4 }[];
+  /** Burns red from its battery without current. */
+  battery: boolean;
   pos: Vector3;
   /** Floor its post stands on; undefined: it hangs on a wall or ceiling. */
   floor?: number;
@@ -159,6 +166,7 @@ export class MapRenderer {
     this.buildLights();
     if (this.map.machines?.length) this.movers = new MoverView(this.scene, this.map, (p, name) => this.buildPart(p, name), this.root);
     this.map.machines?.forEach((d, i) => void (d.kind === 'storm' && (this.surge = new SurgeView(this.scene, this.q, d, i, this.ripple))));
+    if (this.map.machines?.some((d) => d.kind === 'power' || d.kind === 'flare' || d.kind === 'bridge')) this.rig = new RigView(this.scene, this.q, this.map, (p, name) => this.buildPart(p, name), this.root);
     if (this.map.library?.items.length) this.library = new LibraryRenderer(this.scene, this.mats.base, this.map, this.map.library, this.q);
     if (this.terrain && this.map.rooms?.length) {
       this.lamps = new RoomLampRenderer(this.scene, this.map);
@@ -168,6 +176,8 @@ export class MapRenderer {
   private lamps: RoomLampRenderer | null = null;
   /** The wave that breaks over a ship. */
   surge: SurgeView | null = null;
+  /** Flare, bridge and lamps of a drilling platform. */
+  rig: RigView | null = null;
   /** The sea's ripples, when there is a ship in it (stage.ts). */
   ripple: Texture | null = null;
   /** Trains, lifts, the load of a crane. */
@@ -829,7 +839,7 @@ export class MapRenderer {
       if (ld.fixture === 'tube') this.tubeLamp(ld, pos);
       const fx = ld.fixture && fixtureMap[ld.fixture] ? this.tpl.props.get(fixtureMap[ld.fixture]!) : null;
       if (fx) {
-        const node = new TransformNode('fx', this.scene), own: Fixture['meshes'] = [];
+        const node = new TransformNode('fx', this.scene), own: Fixture['meshes'] = [], shine: Fixture['shine'] = [];
         node.parent = this.root;
         node.position.copyFrom(pos);
         if (ld.dir) {
@@ -840,12 +850,14 @@ export class MapRenderer {
         const lc = Color3.FromHexString(ld.color);
         for (const part of fx) {
           const isLamp = part.mat === 'lamp' || part.mat === 'lampcool';
-          own.push(this.instance(part, node, isLamp ? new Color4(lc.r * 1.2, lc.g * 1.2, lc.b * 1.2, 1) : new Color4(0.6, 0.6, 0.6, 1)));
+          const c = isLamp ? new Color4(lc.r * 1.2, lc.g * 1.2, lc.b * 1.2, 1) : new Color4(0.6, 0.6, 0.6, 1), i = this.instance(part, node, c);
+          own.push(i);
+          if (isLamp) shine.push({ m: i, c });
         }
         node.freezeWorldMatrix();
         const post = ld.fixture === 'bulkhead' || ld.fixture === 'nav' ? this.lampPost(pos) : null;
         if (post) own.push(post);
-        const lamp: Fixture = { meshes: own, pos, gone: false, ...(post ? { floor: post.position.y - post.scaling.y / 2 } : {}) };
+        const lamp: Fixture = { meshes: own, shine, battery: !!ld.battery, pos, gone: false, ...(post ? { floor: post.position.y - post.scaling.y / 2 } : {}) };
         this.fixtures.push(lamp);
         if (ld.fixture === 'flood' && ld.dir && q.texSize >= 512) this.makeBeam(pos, new Vector3(ld.dir.x, ld.dir.y, ld.dir.z), ld.angle ?? 1, ld.range, lc, lamp);
       }
@@ -896,14 +908,22 @@ export class MapRenderer {
         g[k].material = mats[k];
         g[k].position.y = HIDDEN_Y;
         g[k].isPickable = false;
+        if (k === 'glow') {
+          g[k].registerInstancedBuffer('color', 4);
+          g[k].instancedBuffers.color = LIT;
+        }
         this.tubeSrc.push(g[k]);
       }
     }
-    const lamp: Fixture = { meshes: [], pos, gone: false };
+    const lamp: Fixture = { meshes: [], shine: [], battery: !!ld.battery, pos, gone: false };
     this.fixtures.push(lamp);
     for (const src of this.tubeSrc) {
       const i = src.createInstance('tube');
       lamp.meshes.push(i);
+      if (src === this.tubeSrc[1]) {
+        i.instancedBuffers.color = LIT;
+        lamp.shine.push({ m: i, c: LIT });
+      }
       i.parent = this.root;
       i.position.copyFrom(pos);
       if (ld.along === 'z') i.rotation.y = Math.PI / 2;
@@ -977,9 +997,19 @@ export class MapRenderer {
     this.darkness = k;
     this.dust = air;
     for (const b of this.beams) {
-      b.mesh.setEnabled(k > 0.02 && !b.lamp.gone);
+      b.mesh.setEnabled(k > 0.02 && !b.lamp.gone && this.powered);
       b.mat.emissiveColor.copyFrom(b.base).scaleInPlace(k * air);
     }
+  }
+
+  private powered = true;
+  /** The current for all lamps, on or off. */
+  power(on: boolean): void {
+    if (this.powered === on) return;
+    this.powered = on;
+    for (const f of this.fixtures)
+      for (const { m, c } of f.shine) m.instancedBuffers.color = on ? c : f.battery ? RED : DEAD;
+    this.setDarkness(this.darkness);
   }
 
   /** Lamps in an area that nothing carries any more go out and come down. Returns where they hung. */
@@ -1050,7 +1080,7 @@ export class MapRenderer {
       const md = c.metadata as { vis: string; far: boolean };
       return md.vis !== 'glass' && md.vis !== 'grate' && md.vis !== 'chainlink' && !md.far;
     });
-    return [...walls, ...(this.propCasters as unknown as Mesh[]), ...(this.containerCasters as unknown as Mesh[]), ...((this.movers?.casters ?? []) as Mesh[])];
+    return [...walls, ...(this.propCasters as unknown as Mesh[]), ...(this.containerCasters as unknown as Mesh[]), ...((this.movers?.casters ?? []) as Mesh[]), ...((this.rig?.casters ?? []) as Mesh[])];
   }
 
   /** Removes everything this map built (shared materials and prop templates stay). */
@@ -1064,6 +1094,8 @@ export class MapRenderer {
     this.movers = null;
     this.surge?.dispose();
     this.surge = null;
+    this.rig?.dispose();
+    this.rig = null;
     this.loneKinds.clear();
     this.lamps = null;
     this.standing.length = 0;
@@ -1114,7 +1146,27 @@ export function renderMinimap(map: MapDef, px = 512): MapImage & { canvas: HTMLC
     ctx.strokeStyle = 'rgba(0,0,0,0.5)';
     ctx.strokeRect((c.x - c.length / 2 - b.min.x) * scale, (c.z - CONTAINER_W / 2 - b.min.z) * scale, c.length * scale, CONTAINER_W * scale);
   }
-  return { canvas: cv, scale, ox: b.min.x, oz: b.min.z };
+  const img = { canvas: cv, scale, ox: b.min.x, oz: b.min.z };
+  drawSpan(img, map, true);
+  return img;
+}
+
+/** A bridge that can be blown is no box of the map: it is drawn on the plan by itself, and taken off when it has fallen. */
+export function drawSpan(img: MapImage, map: MapDef, there: boolean): void {
+  const ctx = (img.canvas as HTMLCanvasElement).getContext('2d')!;
+  for (const d of map.machines ?? []) {
+    if (d.kind !== 'bridge') continue;
+    for (const bx of d.halves.flatMap((h) => h.boxes).filter((q) => q.max.y > -0.5 && q.vis !== 'invisible').sort((a, c) => a.max.y - c.max.y)) {
+      const at = [(bx.min.x - img.ox) * img.scale, (bx.min.z - img.oz) * img.scale, Math.max(1, (bx.max.x - bx.min.x) * img.scale), Math.max(1, (bx.max.z - bx.min.z) * img.scale)] as const;
+      if (!there) {
+        ctx.clearRect(at[0] - 1, at[1] - 1, at[2] + 2, at[3] + 2);
+        continue;
+      }
+      const g = Math.round(46 + Math.min(1, (bx.max.y + 1) / 12) * 110);
+      ctx.fillStyle = `rgb(${g},${g + 8},${g + 14})`;
+      ctx.fillRect(...at);
+    }
+  }
 }
 
 export type { LightDef };

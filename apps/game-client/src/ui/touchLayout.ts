@@ -20,7 +20,7 @@ export type Side = 'l' | 'r' | 'c';
 /** hold: active while touched · tap: one press · toggle: on / off · ads / stance: follow the aim and stance settings. */
 export type TouchKind = 'hold' | 'tap' | 'toggle' | 'ads' | 'stance';
 /** Shown only when the game says so: an interaction is possible, third person is allowed, a grenade is in the hand. */
-export type TouchContext = 'interact' | 'tpp' | 'throw' | 'scope';
+export type TouchContext = 'interact' | 'tpp' | 'throw' | 'scope' | 'dark';
 /** What is drawn on it: a pictogram, a weapon card or an item with its count. */
 export type TouchFace = 'icon' | 'weapon' | 'item';
 /** Fire buttons: fire while held · tap on, tap off · fire when the finger lifts (aim with it first). */
@@ -75,6 +75,7 @@ export const TOUCH_BUTTONS: TouchButtonDef[] = [
   { id: 'interact', label: 'Use', name: 'Interact / pick up', icon: 'x-hand', d: 44, kind: 'tap', side: 'c', x: 90, y: 168, pill: true, context: 'interact', cls: 'ctx' },
   { id: 'cancel', label: 'Cancel', name: 'Cancel throw', icon: 'x-cancel', d: 44, kind: 'tap', side: 'c', x: -90, y: 168, pill: true, context: 'throw', cls: 'ctx cancel' },
   { id: 'perspective', label: 'VIEW', name: 'First / third person', icon: 'visible', d: 44, kind: 'tap', side: 'r', x: 110, y: 214, context: 'tpp' },
+  { id: 'lamp', label: 'LIGHT', name: 'Weapon light', icon: 'x-lamp', d: 44, kind: 'tap', side: 'r', x: 236, y: 97, context: 'dark' },
   { id: 'zoom', label: '4x', name: 'Scope magnification (tap, or draw up and down)', icon: 'search', d: 48, kind: 'tap', side: 'r', x: 168, y: 222, context: 'scope', cls: 'zoom' },
   { id: 'swap', label: 'SWAP', name: 'Next weapon', icon: 'switch', d: 46, kind: 'tap', side: 'r', x: 232, y: 134, off: true },
   { id: 'sprint', label: 'SPRINT', name: 'Sprint', icon: 's-sprint', d: 48, kind: 'toggle', side: 'l', x: 218, y: 134, off: true },

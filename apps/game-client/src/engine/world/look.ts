@@ -28,6 +28,8 @@ export interface Look {
   drift: number;
   water: { deep: [number, number, number]; shallow: [number, number, number] };
   night?: NightSky;
+  /** At night, for a tower that stands on the map and is drawn like the town beyond it: how much of the sky it gets. */
+  far?: number;
 }
 
 const SEA = { deep: [0.012, 0.03, 0.036] as [number, number, number], shallow: [0.03, 0.07, 0.075] as [number, number, number] };
@@ -45,6 +47,10 @@ export const LOOKS: Record<string, Look> = {
   df_night: { exposure: 1.5, contrast: 1.08, saturation: -8, shadows: { hue: 215, density: 26 }, highlights: { hue: 38, density: 14 }, haze: 0.0035, hazeHeight: 60, glow: 0.6, sun: 1, adapt: 1.1, drift: 1, water: SEA, night: { stars: 0.9, clouds: [90, 100], moon: [0.014, 1.5], meteors: 0.5, aurora: 0 } },
   df_day: { exposure: 2.0, contrast: 1.07, saturation: -4, shadows: { hue: 210, density: 10 }, haze: 0.0032, hazeHeight: 45, glow: 0.7, sun: 1, adapt: 2, drift: 0.4, water: SEA },
   df_dusk: { exposure: 1.65, contrast: 1.08, saturation: 2, shadows: { hue: 230, density: 24 }, highlights: { hue: 28, density: 22 }, haze: 0.0038, hazeHeight: 30, glow: 0.3, sun: 1, adapt: 2, drift: 0.2, water: SEA },
+  // Deepwater: open sea around steel. Yellow lamps, black water, and now and then red light from above.
+  dw_night: { exposure: 1.5, contrast: 1.08, saturation: -4, shadows: { hue: 215, density: 24 }, highlights: { hue: 38, density: 12 }, haze: 0.003, hazeHeight: 60, glow: 0.5, sun: 1, adapt: 1.1, drift: 1, water: SEA, night: { stars: 0.9, clouds: [90, 100], moon: [0.014, 1.2], meteors: 0.5, aurora: 0 }, far: 0.06 },
+  dw_dawn: { exposure: 1.3, contrast: 1.12, saturation: -2, shadows: { hue: 212, density: 18 }, highlights: { hue: 34, density: 18 }, haze: 0.0032, hazeHeight: 16, glow: 0.25, sun: 1, adapt: 2, drift: 0.25, water: SEA },
+  dw_day: { exposure: 1.6, contrast: 1.09, saturation: -10, shadows: { hue: 205, density: 16 }, haze: 0.0048, hazeHeight: 60, glow: 0.7, sun: 1, adapt: 2, drift: 0.9, water: SEA },
   // Meridian Island: clear sea air, sunlit slopes, blue distance.
   mi_day: { exposure: 0.78, contrast: 1.1, saturation: -4, shadows: { hue: 215, density: 14 }, highlights: { hue: 42, density: 10 }, haze: 0.00042, hazeHeight: 170, glow: 0.4, sun: 1, adapt: 1.9, drift: 0.3, water: LAGOON },
   mi_dusk: { exposure: 0.95, contrast: 1.1, saturation: 0, shadows: { hue: 230, density: 20 }, highlights: { hue: 30, density: 18 }, haze: 0.0006, hazeHeight: 150, glow: 0.3, sun: 1, adapt: 1.9, drift: 0.2, water: LAGOON },
@@ -74,6 +80,8 @@ export interface LightInfo {
   width: number;
   height: number;
   probeRange: number;
+  /** The same place with every lamp out (a second pair of pictures): its numbers. */
+  out?: { range: number; probeRange: number };
   /** Arenas. */
   grid?: ProbeGrid;
   /** Terrain maps. */
