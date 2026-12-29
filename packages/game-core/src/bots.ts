@@ -178,6 +178,9 @@ export class BotBrain {
   private waits: { of: Vec3; at: Vec3 } | null = null;
   /** King of the Hill: where one stands in it. */
   private spot: { id: string; at: Vec3; until: number } | null = null;
+  /** Domination: the point one has taken on, and whether it is only to be watched. */
+  claim: { id: string; keep: boolean; until: number } | null = null;
+  private againAt = 0;
   private guard: { of: Vec3; at: Vec3; look: Vec3; until: number } | null = null;
   private hurtAt = -10;
   private part: Part = 'push';
@@ -203,6 +206,7 @@ export class BotBrain {
     this.memory.clear();
     this.path = [];
     this.goal = null;
+    this.claim = null;
     this.aimYaw = p.yaw;
     this.aimPitch = 0;
     this.repathAt = m.time;
@@ -264,7 +268,7 @@ export class BotBrain {
     }
 
     // ---------------- what the round asks of one
-    const duty = m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : m.machines ? this.errand(m, p) : null;
+    const duty = m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : (m.mode.id === 'dom' ? this.atPoints(m, p) : null) ?? (m.machines ? this.errand(m, p) : null);
 
     // ---------------- decide
     const tgt = this.target ? m.players.get(this.target) : undefined;
@@ -410,7 +414,7 @@ export class BotBrain {
       // roam / search
       const there = duty && this.state === 'roam' && !this.post ? duty : null;
       if (there) {
-        if (!this.goal || vdist(this.goal, there.goal) > 1.2 || m.time > this.repathAt || (this.pathIdx >= this.path.length && vdist2d(p.move.pos, there.goal) > there.close)) this.setGoal(m, p, there.goal);
+        if (!this.goal || vdist(this.goal, there.goal) > 1.2 || m.time > this.repathAt || (this.pathIdx >= this.path.length && m.time > this.againAt && vdist2d(p.move.pos, there.goal) > there.close)) this.setGoal(m, p, there.goal);
       } else if (!this.goal || m.time > this.repathAt || (this.path.length && this.pathIdx >= this.path.length)) {
         if (this.state === 'roam' && !this.post) this.setGoal(m, p, this.pickRoamGoal(m, p));
       }
@@ -843,24 +847,63 @@ export class BotBrain {
       const g = this.standGuard(m, p, to.pos, to.radius + 1.5, way);
       return { goal: g.at, base: to.pos, leash: 22, firm: false, close: 1, look: g.look };
     }
-    // a place of one's own in it, with something to hide behind if there is one
+    const at = this.placeIn(m, p, to, way);
+    const inIt = to === h.place && h.inside(p);
+    return { goal: at, base: at, leash: inIt ? 9 : 14, firm: false, close: 0.9, look: way[mine % Math.max(1, way.length)] };
+  }
+
+  /**
+   * Domination: each takes on a point that is not theirs yet, the near ones before the far ones and not all of them the
+   * same, and stays in it until it is taken; then one or two watch what they have. One of five goes where they like.
+   */
+  private atPoints(m: Match, p: PlayerState): Duty | null {
+    const mine = [...m.players.values()].filter((o) => o.team === p.team).findIndex((o) => o.id === p.id), open = (id: string): boolean => m.points.find((q) => q.id === id)!.owner !== p.team;
+    let k = this.claim;
+    if (k && (m.time > k.until || (!k.keep && !open(k.id)) || (k.keep && m.points.some((q) => q.owner !== p.team)))) k = this.claim = null;
+    if (!k) {
+      if (mine % 5 === 4 || !m.points.length) return null;
+      const all = m.points.every((q) => q.owner === p.team);
+      if (all && mine % 5 > 2) return null;
+      let best = Infinity, id = '';
+      for (const c of m.map.capture) {
+        if (!all && !open(c.id)) continue;
+        let mates = 0;
+        for (const [bid, b] of m.bots) if (bid !== p.id && b.claim?.id === c.id && m.players.get(bid)?.alive && m.players.get(bid)!.team === p.team) mates++;
+        const w = vdist(c.pos, p.move.pos) * (0.8 + this.rnd() * 0.4) + mates * (all ? 200 : 22);
+        if (w < best) (best = w), (id = c.id);
+      }
+      k = this.claim = { id, keep: all, until: m.time + (all ? 12 : 30) + this.rnd() * 10 };
+      this.spot = null;
+    }
+    const c = m.map.capture.find((q) => q.id === k!.id)!;
+    if (k.keep) {
+      const g = this.standGuard(m, p, c.pos, c.radius + 1.5, this.approach(m, p, c.pos));
+      return { goal: g.at, base: c.pos, leash: 20, firm: false, close: 1, look: g.look };
+    }
+    const way = this.approach(m, p, c.pos), at = this.placeIn(m, p, c, way), inIt = vdist2d(p.move.pos, c.pos) < c.radius && Math.abs(p.move.pos.y - c.pos.y) < 2.5;
+    return { goal: at, base: inIt ? at : p.move.pos, leash: inIt ? 8 : 11, firm: false, close: 0.9, look: way[Math.max(0, mine) % Math.max(1, way.length)] };
+  }
+
+  /** A place of one's own within a circle that has to be held, with something to hide behind if there is one. */
+  private placeIn(m: Match, p: PlayerState, to: { id: string; pos: Vec3; radius: number }, way: Vec3[]): Vec3 {
     let s = this.spot;
     if (!s || s.id !== to.id || m.time > s.until) {
-      let at = to.pos, best = -1;
+      let at = to.pos, best = -1, node = -1;
       if (m.navReady) for (let i = 0; i < 10; i++) {
         const a = this.rnd() * Math.PI * 2, r = to.radius * Math.sqrt(this.rnd()) * 0.85, k = m.nav.nearest({ x: to.pos.x + Math.sin(a) * r, y: to.pos.y, z: to.pos.z + Math.cos(a) * r }, 2);
         if (k < 0) continue;
         const c = m.nav.pos(k);
         if (!within(c, to.pos, to.radius * 0.9, 1.5)) continue;
         let q = this.rnd() * 2;
-        for (const o of us) if (o.id !== p.id && o.alive && vdist(o.move.pos, c) < 2) q -= 2;
+        for (const o of m.players.values()) if (o.team === p.team && o.id !== p.id && o.alive && vdist(o.move.pos, c) < 2) q -= 2;
         for (const b of way) if (!m.los({ x: c.x, y: c.y + 0.9, z: c.z }, { x: b.x, y: b.y + 1.5, z: b.z })) q += 0.6;
-        if (q > best) (best = q), (at = c);
+        if (q > best) (best = q), (at = c), (node = k);
       }
+      // (a shelf, or the roof of something: nobody gets up there)
+      if (node >= 0 && !m.nav.findPath(m.nav.nearest(to.pos), node, 600)) at = to.pos;
       s = this.spot = { id: to.id, at: { ...at }, until: m.time + 9 + this.rnd() * 12 };
     }
-    const inIt = to === h.place && h.inside(p);
-    return { goal: s.at, base: s.at, leash: inIt ? 9 : 14, firm: false, close: 0.9, look: way[mine % Math.max(1, way.length)] };
+    return s.at;
   }
 
   /**
@@ -959,6 +1002,15 @@ export class BotBrain {
   private pickRoamGoal(m: Match, p: PlayerState): Vec3 {
     // objectives first
     if (m.mode.id === 'dom' && m.points.length) {
+      // whoever is on their way to a point goes there, and whoever has begun to take it stays until it is theirs
+      const open = (c: { id: string } | undefined): boolean => !!c && m.points.find((q) => q.id === c.id)!.owner !== p.team;
+      const on = m.map.capture.find((c) => vdist2d(p.move.pos, c.pos) < c.radius && Math.abs(p.move.pos.y - c.pos.y) < 2);
+      if (on && open(on)) {
+        const a = this.rnd() * Math.PI * 2, r = on.radius * 0.6 * this.rnd();
+        return { x: on.pos.x + Math.sin(a) * r, y: on.pos.y, z: on.pos.z + Math.cos(a) * r };
+      }
+      const to = this.goal && m.map.capture.find((c) => vdist(this.goal!, c.pos) < 3);
+      if (to && open(to) && this.rnd() < 0.8) return { ...this.goal! };
       const opts = m.points
         .map((cp) => ({ cp, def: m.map.capture.find((c) => c.id === cp.id)! }))
         .filter((o) => o.cp.owner !== p.team || this.rnd() < 0.15)
@@ -1180,6 +1232,8 @@ export class BotBrain {
     const g = nav.nearest(goal, 4);
     this.goal = { ...goal };
     this.repathAt = m.time + 4 + this.rnd() * 3;
+    // (no way there, or not quite: not asked again at every step, a search that finds nothing goes through the whole map)
+    this.againAt = m.time + 0.8;
     let raw = nav.findPath(s, g);
     if (via && raw) {
       const v = nav.nearest(via, 2), there = nav.findPath(s, v), on = there && nav.findPath(v, g);
