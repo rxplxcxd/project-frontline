@@ -2,6 +2,22 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.27.0 — High Stakes (2026-12-29)
+
+- **A fourth map to fight on: The Meridian Crown**, a casino on the Strip of Port Meridian. A gaming hall under a glass dome with a gallery round it, lobby, bar, pool court, hotel wing, kitchen
+  and staff ways, and below it all a vault. Seven modes, three kinds of weather: *Gala Night*, *Golden Hour*, *Neon Rain*.
+- **The house locks down.** After a while it grows suspicious: five shutters hang half down and one has to duck or slide under them. Then they fall, the light turns red, bells ring, and the round door of
+  the vault rolls aside. A desk in the security office calls it off, or brings it on at once. Every area keeps two ways out whatever happens.
+- **Three slot machines pay out** for whoever pulls them: loud enough to hide steps, and everybody hears where.
+- **The chandelier** comes down on its winch and closes the view across the hall; a linen chute leads from the upper floor into the laundry.
+- A piano plays in the bar until the shutters fall.
+- **The small map shows the floor one is on**, on High Stakes and on Deepwater: walls, doors and stairs in place of the roof. People on other floors are drawn fainter.
+- Bots duck through half-shut shutters, plan round shut ones and use desk, winch and machines.
+- **In Domination bots now go for the points**, on every map: each takes on one, stays until it is theirs and then keeps an eye on it. Before, they mostly ran after the last enemy they had seen,
+  and left a point half taken.
+- Bots that find no way to a place no longer search for it again at every step; that could slow a whole match down.
+- **Metal under a roof no longer mirrors the open sky**, on every map: cupboards in Blackwater's mess were black at night, steel close to a lamp had dark smudges.
+
 ## 0.26.0 — Deepwater (2026-12-29)
 
 - **A third map to fight on: Halden Deep**, two drilling platforms in the black sea. Four decks, a bridge between them, and three more ways across: a duct one crouches through, a catwalk over the waves, a raft.

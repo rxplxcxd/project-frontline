@@ -18,6 +18,33 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-29, third (0.27.0: High Stakes)
+
+| Check | Result |
+|---|---|
+| Unit, with the new ones for the casino's lockdown, shutters, vents and whole matches | 982 / 982 (one, the free view through every sight, ran out of time with the computer full, and passed on its own in 32 s) |
+| Multiplayer, Search and Destroy over a real server, lines that break, online in two browsers | 26 / 26, 15 / 15, 11 / 11, 14 / 14 |
+| **New: High Stakes in the running game** (`house.mjs`): alarm, shutters, desk, dark, vents, words and bells; sight and hit agree all the while | 14 / 14 on a desktop, 14 / 14 on a phone |
+| Deepwater's machines; Dead Freight's; Blackwater's wave | 15 / 15 and 14 / 14; 13 / 13 and 13 / 13; 15 / 15 on a phone |
+| King of the Hill and Capture the Flag; Search and Destroy, in the browser, each on Blackwater, Dead Freight and High Stakes (there on desktop and phone) | 16 / 16 eight times |
+| Whole rounds from the menu to the result, four maps in all seven modes | 68 / 68, 68 / 68, 68 / 68, 68 / 68; Domination and King of the Hill on all four again after the last change to the bots: 39 / 39 and 39 / 39 |
+| Weapon handling and own body | 141 / 141 |
+| Smoke, loading, touch, controls, results, menu | 28 / 28, 31 / 31, 54 / 54, 18 / 18, 91 / 91, 130 / 130 |
+| Camera, tracers, weapon effects, sound, island, viewport, brand, pictures | 19 / 19, 7 / 7, 7 / 7, 24 / 24, 20 / 20, 9 / 9, 12 / 12, 29 / 29 |
+| Shaders built in the middle of a match (`stalls.mjs`) | none on High Stakes, neither in a match nor while the house is locked down (after a fix, see below) |
+
+**What went wrong on the way**
+- **"Nobody moves while the scoreboard is open" failed twice**: Blackwater has a storm this week, and its wave pushed the player in just those seconds (0.47 and 1.13 m). The game was right; the check now waits until no wave is near.
+- **Domination on High Stakes was one-sided** (6 of 8 matches between bots to one team): the third point, the kitchen, was 30 m from one side and 61 m from the other. It is the pool court now (60 and 62 m): 4 to 4.
+- **Bots in Domination hunted people instead of taking points**, on every map. Some of each team now have a point as their duty.
+- **Bots asked for the same way again at every step when there was none** (a spot on a shelf, a roof): each time a search through the whole map. Found on Sunfall, where ten seconds of a match took 13 to 18 s to work out; now 0.2 to 0.6 s. It was in every map.
+- **The surface of the casino's pool had its shader built in the middle of a match**: a picture that lies exactly in its place takes another shader than one that has moved. It never starts at nought now.
+- **A place to start stood inside a chair** and moved; **the casino's models were missing in the asset manifest** and are in it.
+- **The check for a hold on the knife key** counted time, and the first pictures after loading take up to 1.5 s when drawn in software; it counts pictures now.
+- **Faces that lie in one plane** are only counted where an eye can see them; 98 were looked at.
+
+**Not looked at:** nobody has listened to the new sounds, they are measured only. In this version the casino still plays the far sounds of the rail yard (a train horn, metal).
+
 ## Run of 2026-12-29, second (0.26.0: Deepwater)
 
 | Check | Result |

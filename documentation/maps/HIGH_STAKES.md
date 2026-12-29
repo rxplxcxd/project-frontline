@@ -1,6 +1,6 @@
 # High Stakes: the casino that never sleeps
 
-Map 4 · 📝 conceived · worked out first, together with Deepwater, as the measure for the others. Standard: [MAP_BIBLE](../MAP_BIBLE.md).
+Map 4 · ▶ built with 0.27.0; what is still open stands under "As built". Standard: [MAP_BIBLE](../MAP_BIBLE.md).
 
 ## 1. Story and identity
 
@@ -43,8 +43,8 @@ About 92 × 68 m, three levels and a roof; longest line of sight 46 m (hall, alo
 | G, H count room, vault | cold white | strongest place, two ways in, three in lockdown | F, lift, money rail |
 | J, K gallery, VIP | velvet, low | height over the hall | stairs, VIP lift |
 
-Teams start in the drive-up (north) and the delivery yard behind the kitchen (south), 11 s from the middle for both. Domination: lobby, hall, kitchen. Search and Destroy:
-vault door and security office. King of the Hill: hall, bar, pool, count room. Capture the Flag: drive-up and delivery yard.
+Teams start in the drive-up (north) and the delivery yard behind the kitchen (south), first contact after about 5 s. Domination: lobby, hall, pool court (the kitchen lay three times as far from the one side as from the other, and that side lost six of eight rounds). Search and Destroy:
+vault door and security office. King of the Hill: hall, bar, lobby, pool court, kitchen. Capture the Flag: drive-up and delivery yard.
 
 ## 3. Main mechanic: the house is in control
 
@@ -62,6 +62,36 @@ Four states, the same for everybody, decided by the server.
 - **Never trapped:** each area keeps at least two ways in every state (hall: stairs, kitchen, money rail; bar: pool, kitchen hatch; lobby: hotel wing, drive-up). A shutter stops on a person and
   goes back up 60 cm.
 - **By modes:** Search and Destroy starts in state 1 and locks down once, when the bomb is planted. Free for All: all states. Can be switched off for private matches.
+
+### As built (0.27.0)
+Rules in `packages/game-core/src/house.ts` (a machine of the map kit, `machines` in `maps/highStakes.ts`), picture in `engine/world/houseView.ts` and `poolView.ts`, sound and words in `game/houseWorks.ts`,
+models in `blender/generators/casino.py`, furniture in `tools/world/dress.ts`.
+
+| What | How it is |
+|---|---|
+| **Building** | ground floor, upper floor and vault level; hall under a glass dome, lobby, bar, pool court, hotel rooms, kitchen and staff ways, count room, vault, wine cellar, gallery, security office, VIP salon, baccarat salon. The hotel's tower above it is scenery |
+| **Open house** | 95 s. The piano on the bar's stage plays, over loudspeakers in hall, lobby and court as well |
+| **Suspicion** | 20 s. Five shutters between lobby, hall, bar and entrance come down to 1.42 m in 4 s: one ducks or slides through. The staff door of the count room opens |
+| **Lockdown** | 45 s. The shutters fall in 1.5 s, the round door of the vault rolls aside, the light of hall, gallery, staff ways and vault turns red, the piano breaks off, three notes, then bells. Hotel, bar and court keep their own light |
+| **All clear** | 25 s. The shutters rise one after the other, the vault closes, the piano begins again |
+| **Desk of the security office** | 2 s: calls a suspicion off, or locks the house down at once; then 90 s of rest |
+| **Jackpot** | three marked slot machines, 1.5 s: 6 s of bells and coins, letters over it alight; every opponent near enough hears where it is; 60 s of rest |
+| **Chandelier** | winch on the west gallery, 1.5 s: sinks 4.3 m in 4 s and closes the view across the hall, rises by itself after 40 s; it stops for whoever is in its way |
+| **Linen chute** | from the upper hotel floor into the laundry, one way down, onto a heap of linen |
+| **Never trapped** | in every state every area keeps at least two ways out, checked by `house.test.ts` for all four |
+| **Bots** | duck through half-shut shutters, plan round shut ones, use desk, winch and machines |
+| **Search and Destroy** | the house stays open until the charge is set, then it locks down once |
+
+**Changed against the plan**
+- Two floors and a cellar instead of three and a roof terrace; no hotel floor above, no penthouse. The balconies over the pool court are there.
+- An air duct between vault and strongroom is new: without it the vault had one way out while the house was open.
+- A shutter does not stop on a person and go up again, it pushes them aside: nobody can hold it open for the others.
+- The desk calms or locks down; the order in which shutters rise is fixed.
+- Weathers: *Gala Night*, *Golden Hour*, *Neon Rain*. *Morning After*, *1962* and *Masquerade* are versions of their own and come later (S10 of the roadmap).
+- Bells instead of a voice: a calm voice that says it needs somebody to record it. The lifts stand still, the money rail, kitchen lift, cameras, monitors to switch and every secret of section 5 are not built.
+- No guests, dealers or pianist yet (section 6).
+- The monitors in the security office show still pictures taken in the finished map; the cameras that would make them live are not built.
+- Online, state and clock of the house go over the line, the way of its doors does not.
 
 ## 4. Things to use and other ways
 

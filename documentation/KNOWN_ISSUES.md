@@ -2,6 +2,11 @@
 
 Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file every session.
 
+## High Stakes (0.27.0)
+- 🟡 The far sounds in the casino are still those of the rail yard: now and then a train horn and metal far off. Mended with 0.28.0, where every map says what surrounds it.
+- 🟡 With the red light of a lockdown the wall round the vault's door is almost black; one sees the door only as an outline.
+- 🟡 Its piano, bells and machines are measured, nobody has listened to them yet.
+
 ## Visual quality (see `QUALITY_AUDIT.md` for causes and evidence)
 - 🟠 The free recordings hold no rifle poses, no strafing and no reloading: going backwards is the forward gait in reverse,
   going sideways turns the legs up to 72°, aiming and holding are worked out on top. Throwing, healing and
@@ -38,6 +43,8 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 One's own body: going over a crate of 1 m the left hand is at the lower edge for about three pictures; on 16:9 the planted hand is mostly below
   the picture while lying down; climbing 2 m there is for a moment neither hand nor weapon in the picture.
 
+- 🟡 High Stakes: lifts, money rail, kitchen lift, cameras and secrets of the plan are not built; no guests or dealers.
+- 🟡 The sounds of High Stakes were measured, nobody has listened to them yet.
 - 🟡 Deepwater: whoever falls into the sea is out at once (nobody swims); the half of the bridge that hangs is scenery; the lower deck is not flooded in a gale.
 - 🟡 Deepwater in the dark, online: people one cannot make out for darkness are still sent to the device (a changed program could show them). Belongs to the server comparison (V22).
 - 🟡 The sounds of Deepwater were measured, nobody has listened to them yet.

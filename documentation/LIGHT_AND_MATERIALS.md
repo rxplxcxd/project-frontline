@@ -75,6 +75,8 @@ the sea washing through the floor of the hold.
   light now, outer walls are lined.
 - Every picture was about 0.7 stops too dark because of the tone curve.
 - Rain fell inside cabins; wet floors indoors mirrored the open sky.
+- Steel walls close to a lamp had black smudges at night, and a door in a cellar mirrored the sunset (0.27.0): how much of the sky a surface mirrors was judged by how bright it is there, and a lamp close by is as bright as a sky. The map of the roofs decides now, in every weather and for models, too (`WL_ROOF`; not on weak GPUs, which have no such map in their shaders).
+- Pale stone showed pink and green patches: the light picture's format saves on colour. `quality` in `tools/light/look.json` sets it for each weather (High Stakes 92 in place of 86; 0.17 MB more for each).
 - Lines of light between wall parts and above doors; shadows under tables were black rectangles.
 - In a storm the sea rose through the floor of the hold.
 - Sleepers lay along the track; the centre lines of the island's roads were never drawn.

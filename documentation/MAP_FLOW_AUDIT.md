@@ -175,9 +175,17 @@ Bots cross on all four ways, the duct included.
 
 ---
 
+## High Stakes (0.27.0)
+
+Every route walkable; 0 errors, 0 warnings. First contact after about 5 s. Both sides start cornerwise: straight through the hotel wing they would have met after four.
+The audit found the ways to the hills uneven by 22 % and three starts with one way out; hills, flags and starts were moved until both were within the limits.
+Ways one ducks through (`low`) are measured at ducking height.
+
+---
+
 ## Not audited
 
-Sunfall, High Stakes and Cold Storage are listed as *planned* in the map list. They are
+Sunfall and Cold Storage are listed as *planned* in the map list. They are
 not built, so there is nothing to walk yet.
 
 No part of this audit was played by hand on a phone. First- and third-person camera behaviour is

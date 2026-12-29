@@ -55,6 +55,7 @@ numbers of state that the server sends, so every player sees the same without th
   machine where the player saw it for that one step, at most 0.25 s back.
 - **Bots** know the timetable: they keep off a track when a train is due, use levers, and find ways round a load that was set down.
 - **Pictures, sounds, prompts, small map** come from the same table (`engine/world/movers.ts`, `game/works.ts`); a new machine needs a model and its sounds only.
+- **Floors on the small map**: `storeys: [height, …]` in the map's definition lists the floor heights; the small map then cuts each one 1.4 m up and shows the one the player is on. Without it the map is seen from above.
 - Water that floods a room is a table too (`storm`, `hold`): how deep it stands anywhere follows from the clock.
 
 | Kind (Deepwater, `rig.ts`) | What it is | Table |
@@ -63,6 +64,10 @@ numbers of state that the server sends, so every player sees the same without th
 | `power` | lamps of the whole map go out and come back; emergency lights stay | `again`, `back` |
 | `bridge` | two halves that are solid until they are blown; once in a match, not in modes with a goal on it | `halves`, `warn`, `both` |
 | `vent` | clouds nobody sees through, for a time, then a rest | `what`, `at`, `lasts`, `rest` |
+
+| Kind (High Stakes, `house.ts`) | What it is | Table |
+|---|---|---|
+| `house` | a building with moods: open, suspicion, lockdown, all clear; shutters that hang half down or fall, doors that open instead, another light, music that stops; a desk that changes it | `open`, `suspect`, `lock`, `clear`, `rest`, `doors`, `controls` |
 
 - **`low`** of a map names places one goes through ducking: bots plan ways through them and duck there.
 - **`fixed`** on a box: nothing destroys it. For the last way between two halves of a map.
