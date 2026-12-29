@@ -87,7 +87,7 @@ const primary = weapon('kv7', scene === 'ammo' ? 5 : 24, 120);
 const sidearm = weapon('p9', 15, 45);
 let time = 312.4;
 const t0 = performance.now();
-const pos = { x: map === 'blackwater' ? 12 : 4, z: 2 };
+const pos = { x: map === 'blackwater' ? 12 : 4, y: 0, z: 2 };
 const yaw = Number(q.get('yaw') ?? 0.6);
 
 function frame(): HudFrame {

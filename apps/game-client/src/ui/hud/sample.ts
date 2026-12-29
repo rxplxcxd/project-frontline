@@ -11,7 +11,7 @@ export function sampleFrame(prompts: PromptSource): HudFrame {
   gear.armor = 25;
   const kv7 = weapon('kv7', 24, 120), p9 = weapon('p9', 15, 45);
   const me = { id: 'me', name: 'You', team: 0, hp: 100, alive: true, gear, stats: { streak: 0 }, weapons: [kv7, p9], current: 0 } as unknown as PlayerState;
-  const pos = { x: 12, z: 2 };
+  const pos = { x: 12, y: 0, z: 2 };
   const yaw = 0.6;
   return {
     me, weapon: kv7, time: 100, spread: 0.022, fov: 1.1, ads: 0, sprinting: false, glass: '', breath: null,

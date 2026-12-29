@@ -360,6 +360,7 @@ export class Stage {
     this.mapRenderer.movers?.all(true);
     this.mapRenderer.surge?.all(true);
     this.mapRenderer.rig?.all(true);
+    this.mapRenderer.house?.all(true);
     this.torches?.all(true);
     const waiting = () => copied.filter((m) => !m.isReady(true, true)).length + this.factory.sources.filter((m) => !sun.castReady(m, true)).length + this.doubles.filter((r) => !sun.castReady(r.caster, false)).length > 0;
     waiting();
@@ -381,6 +382,7 @@ export class Stage {
     this.mapRenderer.movers?.all(false);
     this.mapRenderer.surge?.all(false);
     this.mapRenderer.rig?.all(false);
+    this.mapRenderer.house?.all(false);
     this.torches?.all(false);
     for (const r of last) r.dispose();
   }
@@ -439,10 +441,17 @@ export class Stage {
     this.atmosphere.light.cap = v.dark ? 7 : 1.25;
   }
 
-  /** What a drilling platform's machines do to the picture: a flare is the sun for as long as it burns, and without current every lamp is out. */
+  /** What the machines of a platform or a house do to the picture: red light in a lockdown; a flare is the sun for as long as it burns, and without current every lamp is out. */
   updateRig(dt: number, m: Machines | null, now: number): void {
     const rig = this.mapRenderer.rig, air = this.atmosphere, v = this.map.variants[this.variant as MapVariantId];
     air.flare = rig?.flare ?? null;
+    this.mapRenderer.pools?.update(now);
+    const house = this.mapRenderer.house;
+    if (house) {
+      house.update(m, now);
+      this.mapRenderer.power(house.lamps);
+      air.light.power(house.lamps);
+    }
     if (!rig) return;
     rig.update(dt, m, now, this.puffs);
     if (this.map.flame && !v?.dark) rig.burn(dt, this.map.flame, 1);

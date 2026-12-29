@@ -4,6 +4,7 @@ import { REACH, type Grasp, type HandOn, type Place } from '../engine/limbs';
 import type { Hud } from '../ui/hud';
 import type { MinimapBlip } from '../ui/hud/minimap';
 import { Drone } from './drone';
+import { HouseWorks } from './houseWorks';
 import { nearestOf, RigWorks } from './rigWorks';
 import type { Session } from './session';
 import { Storm } from './storm';
@@ -30,6 +31,7 @@ export class Works {
   private ci: number = -1;
   private storm: Storm | null = null;
   private rig: RigWorks | null = null;
+  private house: HouseWorks | null = null;
   private readonly roll = new Drone('loop_roll', 7);
   private readonly motor = new Drone('loop_motor', 9);
   private readonly sing = new Drone('loop_sing', 5);
@@ -48,7 +50,11 @@ export class Works {
     m.defs.forEach((d, i) => {
       if (d.kind === 'train') (this.train = d), (this.ti = i);
       else if (d.kind === 'storm') this.storm = new Storm(s, m, hud, d, i);
-      else if (d.kind !== 'shuttle') this.rig ??= new RigWorks(s, m, hud);
+      else if (d.kind === 'house') this.house = new HouseWorks(s, m, hud);
+      else if (d.kind !== 'shuttle') {
+        // (a house has slot machines, which are no work for a rig)
+        if (!m.defs.some((q) => q.kind === 'house')) this.rig ??= new RigWorks(s, m, hud);
+      }
       else if (d.what === 'crane') (this.crane = d), (this.ci = i);
     });
     if (this.train || this.crane) audio.needWorks();
@@ -61,6 +67,7 @@ export class Works {
     if (!d) return;
     const who = this.s.players.get(ev.by), at = nearestOf(d.controls, who?.move.pos);
     if (d.kind === 'storm') return ev.by ? this.storm?.used(at, ev.by === this.s.localId) : undefined;
+    if (this.house && d.kind !== 'shuttle') return ev.by ? this.house.used(i, at, ev.by === this.s.localId) : undefined;
     if (d.kind !== 'train' && d.kind !== 'shuttle') return ev.by ? this.rig?.used(i, at, ev.by === this.s.localId) : undefined;
     // what goes to and fro by itself is no news
     if (d.kind === 'shuttle' && !ev.by) return;
@@ -75,14 +82,14 @@ export class Works {
     if (!at) return null;
     const d = this.m.defs[at.i]!, s = this.m.state[at.i]!, free = this.m.free(at.i), icon = d.kind === 'shuttle' && d.what === 'crane' ? 'c-crane' : 'c-lever';
     if (d.kind !== 'train' && d.kind !== 'shuttle' && d.kind !== 'storm') {
-      const o = this.rig!.offer(at.i, free);
+      const o = this.house ? this.house.offer(at.i, free) : this.rig!.offer(at.i, free);
       return { ...o, icon, act: free, input: free ? 'take' : null, held: free };
     }
     if (!free) return { label: '', text: d.kind === 'train' ? 'The points are locked: a train is coming' : d.kind === 'storm' ? 'The pumps are running' : `${d.name} is moving`, icon, act: false, input: null, held: false };
     if (d.kind === 'storm') return { label: 'Pumps', text: this.storm!.offer, icon, act: true, input: 'take', held: true };
     const n = (s.b + 1) % (d.kind === 'train' ? d.tracks.length : d.stops.length);
     return d.kind === 'train' ? { label: 'Points', text: `Hold to send the next train over the ${d.tracks[n]!.name}`, icon, act: true, input: 'take', held: true }
-      : { label: d.name, text: d.what === 'crane' ? `Hold to set the container down in the ${d.stops[n]!.name}` : `Hold to move it: ${d.stops[n]!.name}`, icon, act: true, input: 'take', held: true };
+      : { label: d.name, text: d.what === 'crane' ? `Hold to set the container down in the ${d.stops[n]!.name}` : `Hold to move the ${d.name.toLowerCase()}: ${d.stops[n]!.name}`, icon, act: true, input: 'take', held: true };
   }
 
   /** The bar while the hand is on it. */
@@ -92,7 +99,7 @@ export class Works {
     const d = this.m.defs[w.i]!, train = d.kind === 'train';
     if (!this.held) audio.play2d('clack', 0.4);
     this.held = true;
-    return { icon: d.kind === 'shuttle' ? 'c-crane' : 'c-lever', text: train ? 'Setting the points' : d.kind === 'storm' ? 'Starting the pumps' : d.kind === 'shuttle' ? 'Starting the crane' : this.rig!.doing(w.i), k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
+    return { icon: d.kind === 'shuttle' ? 'c-crane' : 'c-lever', text: train ? 'Setting the points' : d.kind === 'storm' ? 'Starting the pumps' : d.kind === 'shuttle' ? 'Starting the crane' : this.house ? this.house.doing(w.i) : this.rig!.doing(w.i), k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
   }
 
   private on = 0;
@@ -114,9 +121,9 @@ export class Works {
 
   // ---------------------------------------------------------------- where it is
   blips(): MinimapBlip[] {
-    const out: MinimapBlip[] = [];
+    const out: MinimapBlip[] = this.house?.blips() ?? [], hi = this.house ? this.m.defs.findIndex((d) => d.kind === 'house') : -1;
     for (const v of this.m.movers) {
-      if (!v.shown) continue;
+      if (!v.shown || this.m.of[hi]?.includes(v)) continue;
       const w = v.hi.x - v.lo.x, d = v.hi.z - v.lo.z;
       out.push({ x: v.show.x + (v.lo.x + v.hi.x) / 2 - v.at.x, z: v.show.z + (v.lo.z + v.hi.z) / 2 - v.at.z, kind: 'block', w, d, color: v.steady || this.m.of[this.ti]?.includes(v) ? '#a3aab0' : '#c98a3c' });
     }
@@ -128,6 +135,7 @@ export class Works {
     if (this.crane) this.craneOn(this.crane, dt);
     this.storm?.update(dt, me, ear);
     this.rig?.update(dt, me);
+    this.house?.update(dt, me, ear);
   }
 
   private trainOn(d: TrainDef, dt: number, me: PlayerState | null, ear: Vec3): void {
@@ -207,6 +215,7 @@ export class Works {
   dispose(): void {
     this.storm?.dispose();
     this.rig?.dispose();
+    this.house?.dispose();
     for (const x of [this.roll, this.motor, this.sing, this.hoist]) x.stop(0.2);
   }
 }

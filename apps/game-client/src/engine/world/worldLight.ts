@@ -182,7 +182,8 @@ export class WorldPlugin extends MaterialPluginBase {
     d['WL_DADO'] = surf && !!this.surface!.paint2;
     d['WL_WEAR'] = surf && !w.lite && (this.surface!.spec.wear ?? 0) > 0;
     d['WL_WET'] = surf && w.wet > 0 && (this.surface!.spec.wet ?? 0) > 0;
-    d['WL_ROOF'] = !!d['WL_WET'] && !!w.roof;
+    // a lamp close by can be as bright as the sky: only the roof tells a lit wall in a cellar from one in the open
+    d['WL_ROOF'] = !!w.roof && (!!d['WL_WET'] || (vol && !w.lite));
     d['WL_LITE'] = w.lite;
     d['WL_TORCH'] = w.dark > 0 && w.torches > 0;
     d['WL_TORCHES'] = w.torches;
@@ -254,7 +255,7 @@ export class WorldPlugin extends MaterialPluginBase {
     }
     if (w.mapSun) e.setTexture('wlMapSun', w.mapSun);
     if (w.noise) e.setTexture('wlNoise', w.noise);
-    if (w.roof && w.wet > 0) {
+    if (w.roof) {
       e.setFloat4('wlR0', ...w.roofRect);
       e.setFloat4('wlR1', w.roofSpan[0], w.roofSpan[1], 0, 0);
       e.setTexture('wlRoof', w.roof);

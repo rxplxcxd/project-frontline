@@ -35,6 +35,8 @@ export interface MapImage {
   /** World x, z of the canvas origin (row = (z - oz) * scale, so north is down). */
   ox: number;
   oz: number;
+  /** Of a map whose floors lie over each other: the one it shows (m). */
+  floor?: number;
 }
 
 /**

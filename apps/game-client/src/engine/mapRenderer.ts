@@ -41,6 +41,8 @@ import { Pace } from '../core/pace';
 import { FACES, LIGHT_MAPS, SolidGrid, bareSpan, containerKind, faceBits, faceHidden, faceSize, freeEdges, lightLayout, type FaceSlot, type LightLayout } from './world/layout';
 import { MoverView } from './world/movers';
 import { RigView } from './world/rigView';
+import { HouseView } from './world/houseView';
+import { PoolView } from './world/poolView';
 import { SurgeView } from './world/surge';
 import { SIDE_OF, TINTED } from './world/materialTable';
 import { skinContainer, skinProp } from './world/containerSkin';
@@ -91,6 +93,8 @@ export interface Fixture {
   shine: { m: InstancedMesh; c: Color4 }[];
   /** Burns red from its battery without current. */
   battery: boolean;
+  /** Turns red in a lockdown. */
+  alarm?: boolean;
   pos: Vector3;
   /** Floor its post stands on; undefined: it hangs on a wall or ceiling. */
   floor?: number;
@@ -167,6 +171,8 @@ export class MapRenderer {
     if (this.map.machines?.length) this.movers = new MoverView(this.scene, this.map, (p, name) => this.buildPart(p, name), this.root);
     this.map.machines?.forEach((d, i) => void (d.kind === 'storm' && (this.surge = new SurgeView(this.scene, this.q, d, i, this.ripple))));
     if (this.map.machines?.some((d) => d.kind === 'power' || d.kind === 'flare' || d.kind === 'bridge')) this.rig = new RigView(this.scene, this.q, this.map, (p, name) => this.buildPart(p, name), this.root);
+    if (this.map.machines?.some((d) => d.kind === 'house')) this.house = new HouseView(this.map, (p) => this.placeProp(p, this.root), this.scene, this.root);
+    if (this.map.pools?.length) this.pools = new PoolView(this.scene, this.map, this.mats.get('glass'), this.ripple, this.root);
     if (this.map.library?.items.length) this.library = new LibraryRenderer(this.scene, this.mats.base, this.map, this.map.library, this.q);
     if (this.terrain && this.map.rooms?.length) {
       this.lamps = new RoomLampRenderer(this.scene, this.map);
@@ -178,6 +184,10 @@ export class MapRenderer {
   surge: SurgeView | null = null;
   /** Flare, bridge and lamps of a drilling platform. */
   rig: RigView | null = null;
+  /** Shutters, the door of the vault and the red light of a house that locks down. */
+  house: HouseView | null = null;
+  /** Swimming pools of a house. */
+  pools: PoolView | null = null;
   /** The sea's ripples, when there is a ship in it (stage.ts). */
   ripple: Texture | null = null;
   /** Trains, lifts, the load of a crane. */
@@ -830,7 +840,7 @@ export class MapRenderer {
   // ------------------------------------------------------------------ lights
   private buildLights(): void {
     const q = this.q;
-    const fixtureMap: Record<string, string> = { flood: 'fx_flood', bulkhead: 'fx_bulkhead', hanging: 'fx_hanging', nav: 'fx_nav' };
+    const fixtureMap: Record<string, string> = { flood: 'fx_flood', bulkhead: 'fx_bulkhead', hanging: 'fx_hanging', nav: 'fx_nav', opal: 'fx_opal', sconce: 'fx_sconce' };
     for (const ld of this.map.lights) {
       const pos = new Vector3(ld.pos.x, ld.pos.y, ld.pos.z);
       // steady lamps are baked; only a flickering one is worked out while playing
@@ -857,7 +867,7 @@ export class MapRenderer {
         node.freezeWorldMatrix();
         const post = ld.fixture === 'bulkhead' || ld.fixture === 'nav' ? this.lampPost(pos) : null;
         if (post) own.push(post);
-        const lamp: Fixture = { meshes: own, shine, battery: !!ld.battery, pos, gone: false, ...(post ? { floor: post.position.y - post.scaling.y / 2 } : {}) };
+        const lamp: Fixture = { meshes: own, shine, battery: !!ld.battery, alarm: ld.alarm, pos, gone: false, ...(post ? { floor: post.position.y - post.scaling.y / 2 } : {}) };
         this.fixtures.push(lamp);
         if (ld.fixture === 'flood' && ld.dir && q.texSize >= 512) this.makeBeam(pos, new Vector3(ld.dir.x, ld.dir.y, ld.dir.z), ld.angle ?? 1, ld.range, lc, lamp);
       }
@@ -915,7 +925,7 @@ export class MapRenderer {
         this.tubeSrc.push(g[k]);
       }
     }
-    const lamp: Fixture = { meshes: [], shine: [], battery: !!ld.battery, pos, gone: false };
+    const lamp: Fixture = { meshes: [], shine: [], battery: !!ld.battery, alarm: ld.alarm, pos, gone: false };
     this.fixtures.push(lamp);
     for (const src of this.tubeSrc) {
       const i = src.createInstance('tube');
@@ -1003,10 +1013,14 @@ export class MapRenderer {
   }
 
   private powered = true;
-  /** The current for all lamps, on or off. */
+  /** The current for all lamps, on or off; in a house that locks down `off` is the red light of the alarm. */
   power(on: boolean): void {
     if (this.powered === on) return;
     this.powered = on;
+    if (this.house) {
+      for (const f of this.fixtures) if (f.alarm) for (const { m, c } of f.shine) m.instancedBuffers.color = on ? c : RED;
+      return;
+    }
     for (const f of this.fixtures)
       for (const { m, c } of f.shine) m.instancedBuffers.color = on ? c : f.battery ? RED : DEAD;
     this.setDarkness(this.darkness);
@@ -1080,7 +1094,7 @@ export class MapRenderer {
       const md = c.metadata as { vis: string; far: boolean };
       return md.vis !== 'glass' && md.vis !== 'grate' && md.vis !== 'chainlink' && !md.far;
     });
-    return [...walls, ...(this.propCasters as unknown as Mesh[]), ...(this.containerCasters as unknown as Mesh[]), ...((this.movers?.casters ?? []) as Mesh[]), ...((this.rig?.casters ?? []) as Mesh[])];
+    return [...walls, ...(this.propCasters as unknown as Mesh[]), ...(this.containerCasters as unknown as Mesh[]), ...((this.movers?.casters ?? []) as Mesh[]), ...((this.rig?.casters ?? []) as Mesh[]), ...((this.house?.casters ?? []) as Mesh[])];
   }
 
   /** Removes everything this map built (shared materials and prop templates stay). */
@@ -1096,6 +1110,8 @@ export class MapRenderer {
     this.surge = null;
     this.rig?.dispose();
     this.rig = null;
+    this.house = null;
+    this.pools = null;
     this.loneKinds.clear();
     this.lamps = null;
     this.standing.length = 0;
@@ -1119,8 +1135,17 @@ export class MapRenderer {
   }
 }
 
-/** Top-down minimap image of the map (heights as brightness). */
-export function renderMinimap(map: MapDef, px = 512): MapImage & { canvas: HTMLCanvasElement } {
+/** Grey of something on the plan by how high its top is; on a map with floors over each other by where it stands to the floor shown, or null if it is over it. */
+function planShade(bx: { min: { y: number }; max: { y: number }; vis: string }, floor?: number): number | null {
+  if (floor === undefined) return Math.round(40 + Math.max(0, Math.min(1, (bx.max.y + 1) / 12)) * 110);
+  // cut through at breast height: what goes on above it is a wall, what begins above it is the ceiling, or a lintel over a door
+  if (bx.min.y > floor + 1.4) return null;
+  const top = bx.max.y - floor;
+  return Math.round(top > 1.4 ? 176 : top > 0.35 ? 84 + top * 26 : top > -1.3 ? 62 + top * 12 : Math.max(26, 44 + top * 3));
+}
+
+/** Top-down minimap image of the map, of one floor where several lie over each other (`storeys`). */
+export function renderMinimap(map: MapDef, px = 512, floor = map.storeys?.find((y) => Math.abs(y) < 0.5)): MapImage & { canvas: HTMLCanvasElement } {
   if (map.terrain) return renderIslandMap(map, px);
   const b = map.bounds;
   const w = b.max.x - b.min.x, d = b.max.z - b.min.z;
@@ -1129,16 +1154,17 @@ export function renderMinimap(map: MapDef, px = 512): MapImage & { canvas: HTMLC
   cv.width = Math.ceil(w * scale);
   cv.height = Math.ceil(d * scale);
   const ctx = cv.getContext('2d')!;
-  ctx.fillStyle = 'rgba(0,0,0,0)';
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  const boxes = [...map.boxes].filter((bx) => bx.vis !== 'invisible' && !bx.far && bx.vis !== 'chainlink' && bx.max.y > -0.5 && bx.max.y < 12).sort((a, c) => a.max.y - c.max.y);
-  for (const bx of boxes) {
-    const t = Math.max(0, Math.min(1, (bx.max.y + 1) / 12));
-    const g = Math.round(40 + t * 110);
+  const boxes = map.boxes.filter((bx) => bx.vis !== 'invisible' && !bx.far && bx.vis !== 'chainlink' && (floor !== undefined || (bx.max.y > -0.5 && bx.max.y < 12)));
+  // walls lie over what stands in the rooms, and that over the floors
+  const cut = (bx: MapBox): number => (floor === undefined ? bx.max.y : Math.min(bx.max.y, floor + 1.6));
+  for (const bx of boxes.sort((a, c) => cut(a) - cut(c))) {
+    const g = planShade(bx, floor);
+    if (g === null) continue;
     ctx.fillStyle = bx.vis === 'rail' ? `rgba(${g + 40},${g + 30},${g},0.8)` : `rgb(${g},${g + 8},${g + 14})`;
     ctx.fillRect((bx.min.x - b.min.x) * scale, (bx.min.z - b.min.z) * scale, Math.max(1, (bx.max.x - bx.min.x) * scale), Math.max(1, (bx.max.z - bx.min.z) * scale));
   }
   for (const c of map.containers) {
+    if (floor !== undefined && (c.y > floor + 1.5 || c.y < floor - 1.3)) continue;
     const t = Math.max(0, Math.min(1, (c.y + CONTAINER_H + 1) / 12));
     const g = Math.round(60 + t * 120);
     ctx.fillStyle = `rgb(${g},${g + 6},${g + 10})`;
@@ -1146,7 +1172,7 @@ export function renderMinimap(map: MapDef, px = 512): MapImage & { canvas: HTMLC
     ctx.strokeStyle = 'rgba(0,0,0,0.5)';
     ctx.strokeRect((c.x - c.length / 2 - b.min.x) * scale, (c.z - CONTAINER_W / 2 - b.min.z) * scale, c.length * scale, CONTAINER_W * scale);
   }
-  const img = { canvas: cv, scale, ox: b.min.x, oz: b.min.z };
+  const img = { canvas: cv, scale, ox: b.min.x, oz: b.min.z, floor };
   drawSpan(img, map, true);
   return img;
 }
@@ -1156,13 +1182,14 @@ export function drawSpan(img: MapImage, map: MapDef, there: boolean): void {
   const ctx = (img.canvas as HTMLCanvasElement).getContext('2d')!;
   for (const d of map.machines ?? []) {
     if (d.kind !== 'bridge') continue;
-    for (const bx of d.halves.flatMap((h) => h.boxes).filter((q) => q.max.y > -0.5 && q.vis !== 'invisible').sort((a, c) => a.max.y - c.max.y)) {
+    for (const bx of d.halves.flatMap((h) => h.boxes).filter((q) => (img.floor !== undefined || q.max.y > -0.5) && q.vis !== 'invisible').sort((a, c) => a.max.y - c.max.y)) {
+      const g = planShade(bx, img.floor);
+      if (g === null) continue;
       const at = [(bx.min.x - img.ox) * img.scale, (bx.min.z - img.oz) * img.scale, Math.max(1, (bx.max.x - bx.min.x) * img.scale), Math.max(1, (bx.max.z - bx.min.z) * img.scale)] as const;
       if (!there) {
         ctx.clearRect(at[0] - 1, at[1] - 1, at[2] + 2, at[3] + 2);
         continue;
       }
-      const g = Math.round(46 + Math.min(1, (bx.max.y + 1) / 12) * 110);
       ctx.fillStyle = `rgb(${g},${g + 8},${g + 14})`;
       ctx.fillRect(...at);
     }

@@ -215,6 +215,69 @@
    "probeRange": 1.757
   }
  },
+ "hs_dusk": {
+  "range": 12.0,
+  "width": 2048,
+  "height": 2140,
+  "key": 2932573403,
+  "probeRange": 7.105,
+  "grid": {
+   "x": -46.45,
+   "y": -5.5,
+   "z": -35.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 47,
+   "ny": 14,
+   "nz": 36
+  },
+  "out": {
+   "range": 12.0,
+   "probeRange": 6.761
+  }
+ },
+ "hs_night": {
+  "range": 12.0,
+  "width": 2048,
+  "height": 2140,
+  "key": 2932573403,
+  "probeRange": 8.019,
+  "grid": {
+   "x": -46.45,
+   "y": -5.5,
+   "z": -35.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 47,
+   "ny": 14,
+   "nz": 36
+  },
+  "out": {
+   "range": 12.0,
+   "probeRange": 7.656
+  }
+ },
+ "hs_rain": {
+  "range": 12.0,
+  "width": 2048,
+  "height": 2140,
+  "key": 2932573403,
+  "probeRange": 8.019,
+  "grid": {
+   "x": -46.45,
+   "y": -5.5,
+   "z": -35.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 47,
+   "ny": 14,
+   "nz": 36
+  },
+  "out": {
+   "range": 12.0,
+   "probeRange": 7.656
+  }
+ },
  "mi_day": {
   "range": 7.03,
   "width": 3072,

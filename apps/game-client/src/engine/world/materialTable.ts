@@ -101,6 +101,18 @@ export const SURFACES: Record<string, SurfaceSpec> = {
   floor_lino: { tex: 'floor_lino', metres: 2, tone: [2.2, 2.2, 2.2], macro: 0.3 },
   // its scan is half in its own shade (occlusion 0.48), hence so much
   floor_carpet: { tex: 'floor_carpet', metres: 0.9, tone: [4.2, 4.2, 4.1], macro: 0.25 },
+  // fine rooms (tools/materials/fine.py)
+  marble: { tex: 'marble', metres: 2.4, macro: 0.12, bevel: 0.012 },
+  marble_floor: { tex: 'marble_floor', metres: 2.4, macro: 0.12, bevel: 0.012 },
+  marble_dark: { tex: 'marble_dark', metres: 2.4, macro: 0.12, bevel: 0.012 },
+  casino_carpet: { tex: 'casino_carpet', metres: 2.4, tone: [0.6, 0.72, 0.78], macro: 0.2 },
+  damask: { tex: 'damask', metres: 1.2, tone: [0.5, 0.7, 0.75], macro: 0.15 },
+  wood_panel: { tex: 'wood_panel', metres: 2.4, macro: 0.15, bevel: 0.012 },
+  veneer: { tex: 'veneer', metres: 1.6, macro: 0.2, bevel: 0.015 },
+  velvet: { tex: 'velvet', metres: 1.6, macro: 0.2, bevel: 0.05 },
+  coffer: { tex: 'coffer', metres: 2.4, macro: 0.1 },
+  brass: { tex: 'brass', metres: 1, bevel: 0.012 },
+  steel_fine: { tex: 'steel_fine', metres: 1.4, macro: 0.2, bevel: 0.012 },
   // what comes to light when something breaks (engine/wreck)
   core_concrete: { tex: 'core_concrete', metres: 1.1 },
   core_plaster: { tex: 'plaster', metres: 1.2, tone: [2.3, 2.3, 2.25] },

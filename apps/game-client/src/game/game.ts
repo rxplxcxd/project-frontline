@@ -239,7 +239,10 @@ export class Game {
       this.hud.setBigMap(img, session.map.name, (ctx, X, Z, px) => drawLabels(ctx, session.map, X, Z, px * 1.7));
       input.showMapButton(true);
     }
-    else this.hud.setMinimap(renderMinimap(session.map, Math.round(512 * Math.min(2, Math.max(1, window.devicePixelRatio || 1)))));
+    else {
+      const px = Math.round(512 * Math.min(2, Math.max(1, window.devicePixelRatio || 1)));
+      this.hud.setMinimap(session.map.storeys?.map((y) => renderMinimap(session.map, px, y)) ?? renderMinimap(session.map, px));
+    }
     this.death = new DeathScreen(uiRoot);
     this.signs = new Signs(session, stage);
     this.grasps = new Grasps(session.world);
@@ -1606,10 +1609,10 @@ export class Game {
       const friendly = teams && p.team === myTeam;
       const loud = this.loudUntil.get(p.id);
       const heard = loud ? Math.max(0, Math.min(1, (loud.t - s.time) / 1.2)) : 0;
-      if (friendly && p.alive) blips.push({ x: p.move.pos.x, z: p.move.pos.z, kind: 'friend', yaw: p.yaw, loud: heard > 0.6 });
+      if (friendly && p.alive) blips.push({ ...p.move.pos, kind: 'friend', yaw: p.yaw, loud: heard > 0.6 });
       const visible = s.isVisible(p.id);
       // a withheld enemy pings where it fired from, never where it is now
-      if (!friendly && p.alive && loud && heard > 0) blips.push(visible ? { x: p.move.pos.x, z: p.move.pos.z, kind: 'enemy', a: heard } : { x: loud.x, z: loud.z, kind: 'enemy', a: heard });
+      if (!friendly && p.alive && loud && heard > 0) blips.push(visible ? { ...p.move.pos, kind: 'enemy', a: heard } : { x: loud.x, z: loud.z, kind: 'enemy', a: heard });
       if (!p.alive || !me || !visible || p === this.watched) continue;
       const head = new Vector3(p.move.pos.x, p.move.pos.y + p.move.height + 0.35, p.move.pos.z);
       const toP = head.subtract(cam.position);
@@ -1718,7 +1721,7 @@ export class Game {
       objective: this.siege ? this.siege.objective : this.goals ? this.goals.objective : s.mode.id === 'dom' ? 'Capture and hold the beacons' : s.mode.id === 'kc' ? 'Collect enemy tags · deny yours' : s.mode.id === 'training' ? 'Training · no limits' : '',
       zoneName,
       yaw: this.yaw,
-      pos: { x: me?.move.pos.x ?? 0, z: me?.move.pos.z ?? 0 },
+      pos: { x: me?.move.pos.x ?? 0, y: me?.move.pos.y ?? 0, z: me?.move.pos.z ?? 0 },
       blips,
       tags,
       points: this.goals ? this.goals.chips : s.points,

@@ -16,8 +16,10 @@ import { SURFACES } from './materialTable';
 const SURFACE: Record<string, string> = {
   clad: 'far_ribbed', cladb: 'far_ribbed', sheet: 'far_ribbed', leaf: 'far_ribbed',
   wallc: 'far_stone', render: 'far_stone', stone: 'far_stone', slate: 'far_stone',
+  stripa: 'far_stone', stripb: 'far_stone', stripc: 'far_stone', palmtrunk: 'far_stone', palmleaf: 'far_smooth',
   // dark panes that mirror the sky; lamps and lit windows
   pane: 'glass', glass: 'glass', lamp: 'light', lampcool: 'light', lit: 'light', redlamp: 'light', beacon: 'light',
+  litcool: 'light', neonpink: 'light', neonblue: 'light', neongold: 'light', neongreen: 'light', neonwhite: 'light',
 };
 /** Brightest lamp a vertex colour can hold. */
 const GLOW = 8;

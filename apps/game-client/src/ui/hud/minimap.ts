@@ -13,6 +13,8 @@ export interface MinimapBlip {
   /** Of a block, which stands along the axes of the map: how long it is that way (m). */
   w?: number;
   d?: number;
+  /** How high: somebody on another floor is drawn fainter. */
+  y?: number;
   /** 0..1, for blips that fade out (last known enemy positions). */
   a?: number;
   /** An objective drawn as a flag in place of a letter. */
@@ -46,6 +48,7 @@ export class Minimap {
   private ctx: CanvasRenderingContext2D;
   private res: number;
   private img: MapImage | null = null;
+  private plans: MapImage[] = [];
   private range = 42;
   private card: HTMLElement[];
   prefs: MinimapPrefs = { rotate: true, zoom: 1 };
@@ -58,17 +61,25 @@ export class Minimap {
     this.el = h('div', { class: 'minimap' }, this.cv, h('i', { class: 'edge' }), ...this.card);
   }
 
-  /** `range`: metres from the centre to the edge (the island needs far more than an arena). */
   change(draw: (img: MapImage) => void): void {
-    if (this.img) draw(this.img);
+    for (const p of this.plans) draw(p);
   }
 
-  setImage(img: MapImage, range = 42): void {
-    this.img = img;
+  /** One plan, or one for each floor from the lowest up. `range`: metres from the centre to the edge (the island needs far more than an arena). */
+  setImage(plans: MapImage | MapImage[], range = 42): void {
+    this.plans = Array.isArray(plans) ? plans : [plans];
+    this.img = this.plans[0] ?? null;
     this.range = range;
   }
 
-  draw(pos: { x: number; z: number }, yaw: number, fov: number, blips: MinimapBlip[], col: HudColors): void {
+  /** Which plan belongs to somebody whose feet are at `y`: on stairs it changes on the upper half. */
+  floorAt(y: number): number {
+    let k = 0;
+    this.plans.forEach((p, i) => i && y > (p.floor ?? 0) - 1.6 && (k = i));
+    return k;
+  }
+
+  draw(pos: { x: number; y: number; z: number }, yaw: number, fov: number, blips: MinimapBlip[], col: HudColors): void {
     const ctx = this.ctx;
     const range = this.range * this.prefs.zoom;
     const view = this.prefs.rotate ? yaw : 0;
@@ -78,7 +89,7 @@ export class Minimap {
     const M = S / 2;
     ctx.setTransform(r, 0, 0, r, 0, 0);
     ctx.clearRect(0, 0, S, S);
-    const img = this.img;
+    const at = this.floorAt(pos.y), img = (this.img = this.plans[at] ?? null);
     if (img) {
       const s = img.scale;
       const ex = img.ox - pos.x, ez = img.oz - pos.z;
@@ -131,7 +142,7 @@ export class Minimap {
         }
         ctx.save();
         ctx.translate(x, y);
-        ctx.globalAlpha = (b.a ?? 1) * (out && b.kind === 'friend' ? 0.6 : 1);
+        ctx.globalAlpha = (b.a ?? 1) * (out && b.kind === 'friend' ? 0.6 : 1) * (b.y !== undefined && this.plans.length > 1 && this.floorAt(b.y) !== at ? 0.5 : 1);
         this.blip(ctx, b, view, yaw, col, out);
         ctx.restore();
       }

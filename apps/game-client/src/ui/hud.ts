@@ -80,7 +80,7 @@ export interface HudFrame {
   watching?: string | null;
   zoneName: string;
   yaw: number;
-  pos: { x: number; z: number };
+  pos: { x: number; y: number; z: number };
   blips: MinimapBlip[];
   tags: WorldTag[];
   points: PointState[];
@@ -216,7 +216,7 @@ export class Hud {
   drawBigMap(x: number, z: number, yaw: number, marks: { x: number; z: number; kind: 'friend' | 'enemy' | 'obj' }[] = []): void {
     this.big?.draw(x, z, yaw, marks, this.col);
   }
-  setMinimap(img: MapImage, range = 42): void {
+  setMinimap(img: MapImage | MapImage[], range = 42): void {
     this.minimap.setImage(img, range);
   }
 
