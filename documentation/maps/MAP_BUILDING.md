@@ -55,7 +55,18 @@ numbers of state that the server sends, so every player sees the same without th
   machine where the player saw it for that one step, at most 0.25 s back.
 - **Bots** know the timetable: they keep off a track when a train is due, use levers, and find ways round a load that was set down.
 - **Pictures, sounds, prompts, small map** come from the same table (`engine/world/movers.ts`, `game/works.ts`); a new machine needs a model and its sounds only.
-- Water that floods a room is a table too (`storm`, `hold`): how deep it stands anywhere follows from the clock. Power (lamps that go out) is not built yet; it comes with Deepwater.
+- Water that floods a room is a table too (`storm`, `hold`): how deep it stands anywhere follows from the clock.
+
+| Kind (Deepwater, `rig.ts`) | What it is | Table |
+|---|---|---|
+| `flare` | a light over the whole map by timetable: warned, climbs, burns, sinks | `from`, `wind`, `first`, `every` |
+| `power` | lamps of the whole map go out and come back; emergency lights stay | `again`, `back` |
+| `bridge` | two halves that are solid until they are blown; once in a match, not in modes with a goal on it | `halves`, `warn`, `both` |
+| `vent` | clouds nobody sees through, for a time, then a rest | `what`, `at`, `lasts`, `rest` |
+
+- **`low`** of a map names places one goes through ducking: bots plan ways through them and duck there.
+- **`fixed`** on a box: nothing destroys it. For the last way between two halves of a map.
+- **What lies on something that vanishes** goes with it (`ledge`, `gone` in `machines.ts`): goals are found again at the edge.
 
 ## Collision profiles
 

@@ -2,6 +2,19 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.26.0 — Deepwater (2026-12-29)
+
+- **A third map to fight on: Halden Deep**, two drilling platforms in the black sea. Four decks, a bridge between them, and three more ways across: a duct one crouches through, a catwalk over the waves, a raft.
+  Seven modes, three kinds of weather: *Flare Night*, *Calm Dawn*, *Gale*.
+- **Weapon light** on every weapon, on every dark map: `L`, down on the pad held, a button on touch. Whoever shines sees, and is seen; from close by it dazzles.
+- **A flare** climbs over the platforms every hundred seconds and turns the night red, with shadows that move. It can be sent up early from the control room.
+- **The generator** goes out and with it every lamp; red emergency lights stay.
+- **The bridge can be blown**: two keys, twelve seconds of warning, then it falls into the sea with everything on it.
+- **Mist and steam** hide a hall for a while, from bots as well.
+- Bots use all of it, and the duct; on Dead Freight, too, they now finish what they set out to do instead of turning round at every shot far away.
+- Guards at a flag change their place instead of standing where everybody expects them.
+- What lay on something that vanished no longer hangs in the air: flag, charge, gear and tags.
+
 ## 0.25.0 — Blackwater's big wave (2026-12-29)
 
 - **Every three minutes the sea comes over the bow.** The ship's bell rings, a line warns whoever stands in the open, then a wave runs the length of the deck.

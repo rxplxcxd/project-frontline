@@ -51,7 +51,7 @@ the next one is written.
 | V1 | Rounds, roles and objectives; with them **Search and Destroy** | done, 0.22.0 | five modes in one rule book (`MODES`) | – |
 | V2 | **King of the Hill** and **Capture the Flag** | done, 0.23.0 | zones of Domination | V1 |
 | V3 | Kit for maps: doors, levers, lifts, trains, places that move with people on them, water and power as tables (decided by the server), points for every mode, sound of their own, checks for walkability, spawns and cover. First used on Blackwater (the big wave) and Dead Freight (through train, signal box, crane) | ✅ Dead Freight with 0.24.0 (trains, points, crane, desks, levers), Blackwater with 0.25.0 (the big wave, list, loose cargo, water in the hold, ballast pumps). Doors and lifts have their table and their checks, but no map uses them yet | builder, flow audit, light bake, walk through every place | V1 |
-| V4 | Map 3, **Deepwater** | ▶ in work | [full concept](maps/DEEPWATER.md): fire water, power, light, the bridge that is severed, props | V3 |
+| V4 | Map 3, **Deepwater** | ✅ 0.26.0 | [full concept](maps/DEEPWATER.md): fire water, power, light, the bridge that is severed, props | V3 |
 | V5 | Map 4, **High Stakes** | open | [full concept](maps/HIGH_STAKES.md): lockdown, vault, balconies, props | V3 |
 | V6 | Map 5, **Sunfall** | open | [full concept](maps/SUNFALL.md): tide | V3 |
 | V7 | Map 6, **Cold Storage** | open | [full concept](maps/COLD_STORAGE.md): thermal network, freeze cycle | V3, K3 (cold) |

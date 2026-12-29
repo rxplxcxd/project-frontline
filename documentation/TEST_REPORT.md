@@ -18,6 +18,32 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-29, second (0.26.0: Deepwater)
+
+| Check | Result |
+|---|---|
+| Unit, with 43 new ones for the platform, its machines, the weapon light and whole matches | 944 / 944 (two ran out of time with the computer full, and passed on their own) |
+| Multiplayer, Search and Destroy over a real server, lines that break, online in two browsers | 26 / 26, 15 / 15, 11 / 11, 14 / 14 |
+| **New: Deepwater in the running game** (`rig.mjs`): flare, blackout, weapon light, mist, raft, bridge | 15 / 15 on a desktop, 14 / 14 on a phone |
+| Light on the weapon with the aim taken: where it shines against where the shot goes | within 0.075° |
+| Machines of Dead Freight; Blackwater's wave | 13 / 13 and 13 / 13; 15 / 15 and 15 / 15 |
+| King of the Hill and Capture the Flag on three maps | 16 / 16, 16 / 16, 16 / 16 |
+| Search and Destroy in the browser on three maps | 16 / 16, 16 / 16, 16 / 16 |
+| Whole rounds from the menu to the result, three maps in all seven modes | 68 / 68, 68 / 68, 68 / 68 |
+| Weapon handling and own body | 141 / 141 |
+| Smoke, loading, touch, controls, results, menu | 28 / 28, 31 / 31, 54 / 54, 18 / 18, 91 / 91, 130 / 130 |
+| Camera, tracers, weapon effects, sound, island, viewport, brand, pictures | 19 / 19, 7 / 7, 7 / 7, 24 / 24, 20 / 20, 9 / 9, 12 / 12, 29 / 29 |
+| Shaders built in the middle of a match (`stalls.mjs`, every machine of Deepwater used) | none; longest picture 49 ms of script, drawn in software |
+| 18 whole rounds of bots on three maps, looked through for anybody who stands still | nobody |
+
+**What went wrong on the way**
+- **A bot stood for thirty seconds in a gap behind Dead Freight's stairs**, where no way begins. Whoever stands in such a gap now looks for the nearest way out of it.
+- **The browser tests could play another operation than the one they asked for**: only the loading card listened to it, the match took the one of the week. No player could meet that, the menu does not offer the choice.
+  0.25.0's wave was therefore checked in the weather of the week only; it ran again in the one that was meant (15 / 15), and a test now stops when another operation is played.
+- **Three checks were wrong, the game was not**, and were put right: the results screen's d-pad check read a list it had never entered; "d-pad down" was held for three pictures, which on a full computer is
+  longer than the 0.35 s that now mean the weapon light; and a blow could pass between two slow looks. Each ran again whole: 91 / 91 and 18 / 18. The tracer check had found its port taken, and ran again on its own: 7 / 7.
+- With the lamp in hand bots win 46 % of their duels in the dark, without it 54 %: it shows the way and gives one away, as meant.
+
 ## Run of 2026-12-29 (0.25.0: Blackwater's big wave)
 
 | Check | Result |

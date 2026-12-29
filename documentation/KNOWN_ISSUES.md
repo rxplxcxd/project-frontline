@@ -38,6 +38,10 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 One's own body: going over a crate of 1 m the left hand is at the lower edge for about three pictures; on 16:9 the planted hand is mostly below
   the picture while lying down; climbing 2 m there is for a moment neither hand nor weapon in the picture.
 
+- 🟡 Deepwater: whoever falls into the sea is out at once (nobody swims); the half of the bridge that hangs is scenery; the lower deck is not flooded in a gale.
+- 🟡 Deepwater in the dark, online: people one cannot make out for darkness are still sent to the device (a changed program could show them). Belongs to the server comparison (V22).
+- 🟡 The sounds of Deepwater were measured, nobody has listened to them yet.
+
 ## Performance & platform
 - 🟠 **The repairs of 0.18.0 for the iPhone (black flashes, turning, loading, sprint) are proven in emulation, not on an iPhone.** If one of them
   comes back: "Copy details" in the settings; the diary now names every change of sharpness and what a start waited for.

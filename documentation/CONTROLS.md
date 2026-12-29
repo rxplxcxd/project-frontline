@@ -119,7 +119,7 @@ PlayStation shapes for PlayStation pads.
 |---|---|---|
 | Move / look | WASD or arrows / mouse | left stick / right stick |
 | Fire, aim | left, right mouse button | RT, LT |
-| Jump, crouch (slide), prone | Space, C or Ctrl, Z | A, B, D-pad down |
+| Jump, crouch (slide), prone | Space, C or Ctrl, Z | A, B, D-pad down (tap) |
 | Sprint; hold the breath behind a scope | Shift | L3 |
 | Reload, melee | R, E | X, R3 |
 | Next weapon; weapon 1 / 2 | Q or wheel; 1 / 2 | Y |
@@ -127,6 +127,7 @@ PlayStation shapes for PlayStation pads.
 | Grenade (hold, let go to throw); next type | G; 3 | RB; D-pad left |
 | Heal; next medicine | H; 4 | LB; D-pad right |
 | Armour plate | T | D-pad up |
+| Weapon light (dark maps only; a button on touch) | L | D-pad down (hold) |
 | Use, pick up | F | X while something is in reach |
 | Inspect, view, map | I, V, M | D-pad left, right, up (hold) |
 | Scoreboard, pause | Tab, Esc or P | View, Menu |

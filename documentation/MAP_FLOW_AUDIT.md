@@ -168,9 +168,16 @@ building it froze the first moments of an island match for about 7 seconds.
 
 ---
 
+## Deepwater (0.26.0)
+
+Thirteen routes, all walkable; 0 errors, 0 warnings; 12 of 12 stairs, 4 of 4 ladders. The ways of both sides to the flags differ by 3 %.
+Bots cross on all four ways, the duct included.
+
+---
+
 ## Not audited
 
-Sunfall, High Stakes, Deepwater and Cold Storage are listed as *planned* in the map list. They are
+Sunfall, High Stakes and Cold Storage are listed as *planned* in the map list. They are
 not built, so there is nothing to walk yet.
 
 No part of this audit was played by hand on a phone. First- and third-person camera behaviour is

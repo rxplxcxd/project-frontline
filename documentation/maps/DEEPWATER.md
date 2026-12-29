@@ -1,6 +1,6 @@
 # Deepwater: the platform in the black sea
 
-Map 3 · 📝 conceived · worked out first, together with High Stakes. Standard: [MAP_BIBLE](../MAP_BIBLE.md).
+Map 3 · ▶ built with 0.26.0; what is still open stands under "As built". Standard: [MAP_BIBLE](../MAP_BIBLE.md).
 
 ## 1. Story and identity
 
@@ -66,6 +66,33 @@ Every 100 s, ±10 s from the seed of the match. Colours: red; others only on spe
 - Then it breaks in the middle: each half swings down on its hinge, tears its cables, hits the leg; the north half falls into the sea, the south half hangs as a **ladder** between bridge level and catwalk.
 - Once in a match (in rounds: once each round). Remaining ways between the platforms: **service duct** (level 1, 1.4 m high, crouching, 30 m), **catwalk** (level 0, wet, waves), **personnel raft** on its rope (4 people, 14 s, called from both sides), and the hanging half for those who dare.
   So there are four ways before and three to four after.
+
+### As built (0.26.0)
+Rules in `packages/game-core/src/rig.ts` and `lamp.ts` (machines of the map kit, `machines` in `maps/deepwater.ts`), picture in `engine/world/rigView.ts` and `torches.ts`, sound and words in `game/rigWorks.ts`.
+
+| What | How it is |
+|---|---|
+| **Flare** (Flare Night) | first after 38 s, then every 100 s; three tones and words 8 s before; catches 4.5 s after the launch, red until 24 s, sinks and goes out at 38 s. It takes the place of the moon as the light that throws shadows. From the control room one can be sent up early, 2.5 s of holding |
+| **Generator** | panel under the living platform, 3 s: every lamp goes out for 75 s, on both platforms; red emergency lights on batteries stay, every few metres and at every door. Starting it again takes 6 s |
+| **Emergency shutdown** | red button by the process module, 3 s: white mist from three nozzles fills hall and module for 20 s; nobody sees through it, bots neither. Then 40 s until it is full again |
+| **Steam valve** | pump room, 2 s: two clouds in the well deck for 15 s, then 35 s of rest |
+| **Bridge** | two keys in the control room: 9 s alone, 4.5 s with two. 12 s of warning with horn, lamps and bolts, it sags 40 cm, then one half swings down on its hinge and hangs, the other falls into the sea. Once in a match |
+| **Raft** | goes to and fro under the bridge by itself, 9 s from side to side with its rest; one rides on it |
+| **Ways across** | bridge, service duct (crouching; bots use it, too; nothing destroys it), catwalk, raft; without the bridge the three below |
+| **What lies on the bridge** | goes with it: charge and flag are found again at its end or at home, gear and tags are gone. The plan and the small map show the bridge as long as it stands |
+| **Bots** | go to generator, valve, red button and keys when nobody is near, and let only what is close call them away |
+| **Weapon light** | `L`, down on the pad held, a button on touch; on every dark map, on every weapon without taking a place. Bright middle of 16°, weak rim to 41°, 45 m. Whoever shines is seen as if standing under a lamp, and so is whoever the beam meets; looked into from less than 15 m it dazzles. Bots use it by character: the bold often, the sly hardly |
+
+**Changed against the plan**
+- Falling into the sea kills at once; there is no swimming yet.
+- The half of the bridge that hangs is scenery, not a ladder: its lower end lies in the swell.
+- In Domination and King of the Hill the bridge stays: a goal lies on it.
+- Charges at the pins, flare pistols and nets are not built. Neither are sections 4 to 6 except what the table names.
+- A blackout leaves red lights: without any the inside was black on every screen, and nobody would have known the way.
+- Weapon lights all have one colour; friend and enemy are told apart by the usual marks.
+- The raft runs by itself instead of being called: whoever waits for it stands in the open long enough.
+- In Gale the splash deck does not flood yet and nobody is pushed by gusts.
+- Online, people in the dark are still sent like everybody else in sight. To leave them out needs the light worked out on the server for every pair; it is on the list for the server (V22).
 
 ## 4. Things to use and other ways
 

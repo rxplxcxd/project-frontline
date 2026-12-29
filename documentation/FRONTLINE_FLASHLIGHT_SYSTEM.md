@@ -1,9 +1,23 @@
 # The torch
 
-For the **whole game**, not only for NIGHT WATCH. Owner's directive of 28 December 2026, section 7. Roadmap package **V32**, before V20 (Zombies). Everything is **conceived** 📝: *no torch exists in the game today.*
+For the **whole game**, not only for NIGHT WATCH. Owner's directive of 28 December 2026, section 7. Roadmap package **V32**, before V20 (Zombies). **Built with 0.26.0 (Deepwater): the weapon light** ▶, see "As built". Hand lamp, battery, faults and the slap are **conceived** 📝.
 What exists and is used: nights that are really dark (0.21.0), lamps with cones, one light each for muzzle and blasts, real hands with a pack system, sockets on every weapon, bots that see less in the dark, night vision and thermal picture, quality profiles with a limit for lights.
 
 **Contents** · A Idea · B Three kinds · C Hand and inertia · D Control · E Battery · F Faults and the slap · G Light as a means of play · H Look · I Technology · J Others and the net · K Sound · L HUD · M Interfaces · N Package V32 · O Finished when
+
+## As built (0.26.0)
+Rules `packages/game-core/src/lamp.ts`, light `apps/game-client/src/engine/world/torches.ts`, model `assets/weapons/lamp.glb`.
+
+| What | How it is |
+|---|---|
+| Where | every weapon, on every dark map, without taking the laser's place. By day nobody has one |
+| Switch | `L`, down on the pad held, a button on touch that is there on dark maps only |
+| Light | bright middle of 16°, weak rim to 41°, 45 m; along the barrel. Worked out in the shader of everything in the world, always for the same number of lamps: switching on builds nothing |
+| Others' | the nearest get real light that ends at the wall it meets, whoever is looked at by a lamp sees its glare; how many is a matter of the quality profile |
+| Seen | whoever shines, and whoever the beam meets, is seen as if under a lamp. From less than 15 m, full in the face, it dazzles |
+| Bots | by character: the bold often, the sly hardly |
+| Net | one bit with the person |
+| Different from the plan | the middle is 16° instead of 14°, the range 45 m instead of 60 m; it takes no place on the rail; no shadow of its own yet; no scattering in rain; costs were measured on this computer only, not on a phone |
 
 ## A. Idea
 A night in FRONTLINE is dark. The torch is the **decision to see and to be seen**. It never makes the night bright: it cuts a piece out of it, and what is beside the piece becomes darker.
@@ -147,10 +161,10 @@ A small lamp sign beside the weapon, only when on a dark map; battery as four st
 ## N. Package V32
 | Step | Contents | Depends on |
 |---|---|---|
-| 1 | light, pattern, on/off, all devices, measured on the phone 📱 | N (done) |
-| 2 | weapon light on all five weapons, exactly to the barrel | 1, V24 not needed |
+| 1 ▶ | light ✅, on/off ✅, pattern, all devices, measured on the phone 📱 | N (done) |
+| 2 ✅ | weapon light on all weapons, exactly to the barrel | 1, V24 not needed |
 | 3 | hand lamp with arm, inertia, sprint, pistol crossed | 1 |
-| 4 | others' lamps, net, bots, dazzle | 1 to 3 |
+| 4 ▶ | others' lamps, net, bots, dazzle: done for the weapon light | 1 to 3 |
 | 5 | faults, slap, battery (switched off outside the three modes), throwing | 3, 4; battery is *used* only from V13, V17 and V20 on |
 | 6 | sounds, HUD, touch, controller, settings, acceptance | all |
 Night maps then get another look at every lamp: torches change which ways are "dark".

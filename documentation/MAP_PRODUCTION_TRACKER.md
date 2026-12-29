@@ -19,7 +19,7 @@ game. 📱 (verified on real hardware) has nobody earned yet. ✅ means checked 
 |---|---|---|---|---|
 | 1 | **Blackwater** | container freighter in a storm | the ship lists: wave, loose cargo, water in the hold, ballast | Storm night ✅ · Clear night ✅ · Fog at dawn ✅ · Clear dusk ✅ · Overcast day ✅ · Icebound (winter) |
 | 2 | **Dead Freight** | freight rail yard in the harbour | shunting: trains by timetable, points, and the only container crane | Clear night ✅ · Fog at dawn ✅ · Clear dusk ✅ · Overcast day ✅ · Snowed in (night) · Steam age (1950) |
-| 3 | **Deepwater** | offshore platform, two rigs and a bridge | fire water, power, flare; the bridge can be severed | Flare night · Calm dawn · Gale · Decommissioned |
+| 3 | **Deepwater** | offshore platform, two rigs and a bridge | fire water, power, flare; the bridge can be severed | Flare night ✅ · Calm dawn ✅ · Gale ✅ · Decommissioned |
 | 4 | **High Stakes** | casino on the Strip | lockdown: shutters fall, the vault opens; jackpot, chandelier, balconies | Gala night · Morning after · Grand opening 1962 · Masquerade (Halloween) |
 | 5 | **Sunfall** | resort island in warm water | the tide, 1.4 m in five minutes | Noon · Sunset · Monsoon night · Summer '74 |
 | 6 | **Cold Storage** | polar research station and deep-freeze store | thermal network: two of three loops warm; freeze cycle | Polar day · Aurora night · White-out · Expedition 1958 |
@@ -38,7 +38,7 @@ complex). Maps 7 to 10 were proposals; the owner took them over and shaped all t
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Blackwater | ✅ | ✅ | 🔶 hold and cabins sparse | ✅ | ✅ | ✅ | ✅ wave, list, loose cargo, water in the hold, pumps | 📝 | 🔶 beds, bell, hull, wave and water; no people | 🔷 no real phones yet | ✅ | ⬜ |
 | Dead Freight | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ trains, points, crane | 📝 | 🔶 beds, trains and crane; no people | 🔷 no real phones yet | ✅ | ⬜ |
-| Deepwater | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
+| Deepwater | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ flare, generator, mist, steam, bridge, raft | 📝 | 🔶 machines, sea; no people | 🔷 no real phones yet | ✅ | ⬜ |
 | High Stakes | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
 | Sunfall | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
 | Cold Storage | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |

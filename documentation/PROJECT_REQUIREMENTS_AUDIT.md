@@ -218,7 +218,7 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 ### Phase 3: more maps, map quality
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| F1 | Deepwater: maritime industrial plant | ⬜ not begun | concept | all |
+| F1 | Deepwater: maritime industrial plant | 🟡 playable | 0.26.0: map, machines, three weathers, seven modes; `rig.test.ts`, `rig.mjs` | props to use, secrets, people's voices; no real phone yet |
 | F2 | High Stakes: own architecture and atmosphere | ⬜ not begun | concept | all |
 | F3 | Sunfall: own landscape and light | ⬜ not begun | concept | all |
 | F4 | Cold Storage: cold materials, light, fog, industrial interiors | ⬜ not begun | concept | all |
@@ -366,7 +366,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | M6 | Blender headless pipeline for own models | ✅ | `blender/generators/*.py`, bpy 5.3.1 in a venv | — | `python blender/generators/guns.py` regenerates the weapons | P1 |
 | M7 | Documentation, decision log, asset licence database | ✅ | `documentation/`, `content/` | `CURRENT_STATE` / `NEXT_SESSION` are updated at the end of each run | — | P1 |
 | M8 | GitHub Pages via Actions so the owner can play every version | ✅ | `.github/workflows`, last runs green | — | Actions tab | P1 |
-| M9 | Maps: Blackwater, Dead Freight, more planned | 🟡 | 3 playable (Blackwater, Dead Freight, Meridian Island); Deepwater, High Stakes, Sunfall, Cold Storage listed as *planned* in `maps/index.ts` | four maps not built | map list in the menu | P1 |
+| M9 | Maps: Blackwater, Dead Freight, more planned | 🟡 | 4 playable (Blackwater, Dead Freight, Deepwater, Meridian Island); High Stakes, Sunfall, Cold Storage listed as *planned* in `maps/index.ts` | seven maps not built | map list in the menu | P1 |
 
 ## 3. Critical Quality & Asset Integration
 
