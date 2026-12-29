@@ -277,7 +277,9 @@ export function mantleAt(m: MantleState, k: number, out = { x: 0, y: 0, z: 0, ey
  */
 export function stepMovement(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld, speedMult = 1, t: MoveTuning = DEFAULT_TUNING): number {
   s.lift = 0;
+  world.riding = !!world.movers[s.on]?.far;
   const ev = advance(s, inp, dt, world, speedMult, t), rest = eyeHeight(s.stance);
+  world.riding = false;
   if (s.was || s.on >= 0 || s.mantle?.on !== undefined) holdOn(s, world);
   if (s.mantle) {
     s.eyeV = 0;
@@ -592,7 +594,7 @@ const GO: Vec3 = { x: 0, y: 0, z: 0 };
 function gone(s: MoveState, own: Mover | undefined, k: number): Vec3 {
   const w = s.was;
   if (!own) GO.x = GO.y = GO.z = 0;
-  else if (w && Math.abs(own.at.x - w.x) + Math.abs(own.at.y - w.y) + Math.abs(own.at.z - w.z) < 3) (GO.x = own.at.x - w.x), (GO.y = own.at.y - w.y), (GO.z = own.at.z - w.z);
+  else if (w && (own.far || Math.abs(own.at.x - w.x) + Math.abs(own.at.y - w.y) + Math.abs(own.at.z - w.z) < 3)) (GO.x = own.at.x - w.x), (GO.y = own.at.y - w.y), (GO.z = own.at.z - w.z);
   else (GO.x = own.d.x * k), (GO.y = own.d.y * k), (GO.z = own.d.z * k);
   return GO;
 }
@@ -646,6 +648,13 @@ function carry(s: MoveState, world: CollisionWorld, dt: number): number {
   if (own && !own.on) s.on = -1;
   else if (own && (go.x || go.y || go.z)) {
     const { x, z } = s.pos, dx = go.x, dz = go.z;
+    // nobody rides on the roof: the tunnel is no higher than the train
+    if (own.far && s.pos.y > own.hi.y - 0.4 && Math.hypot(own.d.x, own.d.z) * RATE > 0.4 && getOff(s, world, own)) return MoveEvent.Vault;
+    // out of one tunnel into the other: nothing lies between
+    if (own.far && Math.abs(dx) + Math.abs(dz) > 3) {
+      (s.pos.x += dx), (s.pos.y += go.y), (s.pos.z += dz);
+      return 0;
+    }
     if (go.y > 0 ? fits(world, x + dx, s.pos.y + go.y + 0.001, z + dz, s.height) : go.y < 0) s.pos.y += go.y;
     if (dx || dz) {
       if (fits(world, x + dx, s.pos.y + 0.002, z + dz, s.height)) (s.pos.x = x + dx), (s.pos.z = z + dz);

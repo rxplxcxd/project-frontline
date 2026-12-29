@@ -38,6 +38,8 @@ export const BoxFlag = {
   DISABLED: 64,
   /** Mantle reaches higher on this surface (handholds, rungs, cargo nets): 3.2 m instead of 2.2 m. */
   CLIMBABLE: 128,
+  /** Keeps people on foot out of a tunnel, not those who ride through on the train (metro.ts). */
+  GATE: 256,
 } as const;
 
 /**
@@ -78,6 +80,8 @@ export interface Mover {
   thin?: 'x' | 'z';
   /** Goes into a slot above here: nothing of it is solid higher up. */
   cap?: number;
+  /** Can be somewhere else altogether the next moment, with everybody who is on it (metro.ts). */
+  far?: boolean;
   /** Its boxes while the offset is nought, and where they are now. */
   readonly home: readonly Box[];
   readonly boxes: Box[];
@@ -168,6 +172,8 @@ export class CollisionWorld {
   readonly dynamic: Box[] = [];
   /** Trains, lifts, loads of cranes: each is asked as a whole first, then its boxes. */
   movers: readonly Mover[] = [];
+  /** Whoever is asked for sits in the train: what stops people at the mouth of the tunnel is not there for them. */
+  riding = false;
   /** Where floors have iced over for the time being (thermal.ts). */
   ice: { min: Vec3; max: Vec3 }[] = [];
 
@@ -295,7 +301,7 @@ export class CollisionWorld {
           if (this.stamp[i] === s) continue;
           this.stamp[i] = s;
           const b = this.boxes[i]!;
-          if (b.flags & BoxFlag.DISABLED || (this.off.size && this.off.has(b))) continue;
+          if (b.flags & (this.riding ? BoxFlag.DISABLED | BoxFlag.GATE : BoxFlag.DISABLED) || (this.off.size && this.off.has(b))) continue;
           if (
             b.max.x > minX + e && b.min.x < maxX - e &&
             b.max.y > minY + e && b.min.y < maxY - e &&

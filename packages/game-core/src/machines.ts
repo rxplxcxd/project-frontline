@@ -12,6 +12,7 @@ import { depth, list as listOf, pull, sideOf, wading, waveAt, type StormDef } fr
 import { doorPos, passable, phaseAt, QUIET, type HouseDef, type HousePhase } from './house.js';
 import { floatPos, settle, standOf, tideAt, type TideDef } from './tide.js';
 import { airOfLoop, BLIND, coldStart, drilled, fogAt, freezeAt, gateAt, ICY, inRoom, melted, storeAir, switchTo, warmAt, type ColdDef, type FreezeDef, type FreezePhase, type GateDef, type Loop, type Room3, type ThermalDef } from './thermal.js';
+import { hold, holdable, metroAt, metroDue, metroLeap, metroPos, metroSpeed, type MetroAt, type MetroDef } from './metro.js';
 import { bridgeAt, flareAt, flareLight, flarePos, NEVER, type RigDef, type VentDef } from './rig.js';
 
 /** One step of the simulation (s): a part's own speed is how far it comes in one. */
@@ -74,11 +75,11 @@ export interface TrainDef extends Base {
   warn: number;
 }
 
-export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef | TideDef | ColdDef;
+export type MachineDef = ShuttleDef | TrainDef | StormDef | RigDef | HouseDef | TideDef | ColdDef | MetroDef;
 
 /** What of a machine is solid and moves, in the order of its movers. */
 export function partsOf(d: MachineDef): PartDef[] {
-  return d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : d.kind === 'house' ? d.doors.map((o) => o.part) : d.kind === 'thermal' ? d.plugs.map((o) => o.part) : d.kind === 'gate' || d.kind === 'drill' ? [d.part] : d.kind === 'tide' ? d.floats.map((f) => f.part) : [];
+  return d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'shuttle' ? [d.part] : d.kind === 'bridge' ? d.halves : d.kind === 'house' ? d.doors.map((o) => o.part) : d.kind === 'thermal' ? d.plugs.map((o) => o.part) : d.kind === 'gate' || d.kind === 'drill' ? [d.part] : d.kind === 'tide' ? d.floats.map((f) => f.part) : d.kind === 'metro' ? [d.body, ...d.leaves.map((l) => l.part)] : [];
 }
 
 /**
@@ -86,6 +87,7 @@ export function partsOf(d: MachineDef): PartDef[] {
  * Train: the one that comes takes track `a`, the points stand for `b` since `t`.
  * Flare: `a` 1 when one was sent up by hand, at `t`. Power: `a` 1 while it is off, since `t`. Bridge: `a` 1 since the keys were turned at `t`.
  * Vent: opened `a` times, last at `t`.
+ * Metro: held back `a` times, last at `t`, and before that it had lost `b` seconds.
  * House: see house.ts. Tide: see tide.ts. Thermal, freeze, gate, drill: see thermal.ts.
  * Storm: the waves throw it to one side and the other in turn, turned round when `b` is 1; the pumps ran last after wave `h`, at `t`, and up to that wave `a` counts.
  */
@@ -187,9 +189,10 @@ export class Machines {
     this.clearAt = defs.map(() => 0);
     for (const d of defs) {
       const list = partsOf(d).map((p, k) => {
-        const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' || d.kind === 'house' || d.kind === 'tide' || d.kind === 'thermal' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train');
+        const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' || d.kind === 'house' || d.kind === 'tide' || d.kind === 'thermal' || d.kind === 'metro' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train' || (d.kind === 'metro' && !k));
         m.steady = d.kind === 'bridge';
         if (d.kind === 'house') (m.thin = d.doors[k]!.axis === 'x' ? 'z' : 'x'), (m.cap = d.doors[k]!.kind === 'shutter' ? d.doors[k]!.at.y + d.doors[k]!.h : Infinity);
+        if (d.kind === 'metro') (m.far = true), (m.thin = k ? 'z' : undefined);
         const way = d.kind === 'thermal' ? d.plugs[k]! : d.kind === 'gate' || d.kind === 'drill' ? d : null;
         if (way) m.thin = way.axis === 'x' ? 'z' : 'x';
         this.movers.push(m);
@@ -215,6 +218,7 @@ export class Machines {
       out.y = -sag;
       return gone < 0;
     }
+    if (d.kind === 'metro') return metroPos(d, s, k, now, out), true;
     if (d.kind === 'house') return doorPos(d, d.doors[k]!, s, now, out);
     if (d.kind === 'tide') return floatPos(d, d.floats[k]!, s, now, out);
     if (d.kind === 'gate') {
@@ -247,7 +251,7 @@ export class Machines {
     if (this.sea >= 0 && this.world.terrain) this.world.terrain.seaY = this.tide(now)!.level;
     if (this.heating >= 0) this.freezeOver(now);
     this.defs.forEach((d, i) => {
-      const turn = d.kind === 'train' ? trainAt(d, now).dir : 1;
+      const turn = d.kind === 'train' ? trainAt(d, now).dir : 1, leap = d.kind === 'metro' ? metroLeap(d, this.state[i]!, now - STEP, now) : null;
       this.of[i]!.forEach((m, k) => {
         m.on = this.where(i, k, now, A);
         if (!m.on) return;
@@ -256,6 +260,7 @@ export class Machines {
         m.d.x = was ? A.x - B.x : 0;
         m.d.y = was ? A.y - B.y : 0;
         m.d.z = was ? A.z - B.z : 0;
+        if (leap) (m.d.x -= leap.x), (m.d.y -= leap.y), (m.d.z -= leap.z);
         // (a train that turns round out there has not driven the way between)
         if (Math.hypot(m.d.x, m.d.y, m.d.z) > 1) m.d.x = m.d.y = m.d.z = 0;
         if (!same) m.move(A, turn);
@@ -266,6 +271,49 @@ export class Machines {
   /** Where everything is in the picture that is drawn now, between two steps. */
   look(now: number): void {
     this.defs.forEach((_, i) => this.of[i]!.forEach((m, k) => void (m.shown = this.where(i, k, now, m.show))));
+  }
+
+  // ---------------------------------------------------------------- the train one rides on
+  /** The train that takes people along, where it is on its round, or null on a map without one. */
+  metro(now = this.clock): { i: number; def: MetroDef; at: MetroAt; speed: number } | null {
+    const i = this.defs.findIndex((d) => d.kind === 'metro'), d = this.defs[i];
+    return d?.kind === 'metro' ? { i, def: d, at: metroAt(d, this.state[i]!, now), speed: metroSpeed(d, this.state[i]!, now) } : null;
+  }
+  /** Seconds until it stands at this stop with open doors. */
+  due(stop: number, now = this.clock): number {
+    const m = this.metro(now);
+    return m ? metroDue(m.def, this.state[m.i]!, stop, now) : Infinity;
+  }
+  /** Is this place inside the train (or on its roof)? */
+  aboard(p: Vec3): boolean {
+    const m = this.metro(), v = m && this.of[m.i]![0]!;
+    return !!v && p.x > v.lo.x && p.x < v.hi.x && p.z > v.lo.z - 0.05 && p.z < v.hi.z + 0.05 && p.y > v.at.y - 0.3 && p.y < v.hi.y + 1;
+  }
+  /** What lay in the train at `was` and has been put into the other tunnel with it since: which places, and how far (metro.ts). */
+  leapt(was: number, now: number): { has: (p: Vec3) => boolean; by: Vec3 } | null {
+    const m = this.metro(now), by = m && metroLeap(m.def, this.state[m.i]!, was, now);
+    return by ? { by, has: (p) => this.aboard({ x: p.x + by.x, y: p.y + by.y, z: p.z + by.z }) } : null;
+  }
+  /** A cloud in the train stays in it (gear.ts). */
+  hang<T extends { pos: Vec3; on?: number; in?: Vec3 }>(s: T): T {
+    const m = this.metro();
+    if (m && this.aboard(s.pos)) (s.on = this.of[m.i]![0]!.index), (s.in = this.local(s.on, s.pos));
+    return s;
+  }
+  drift(list: readonly { pos: Vec3; on?: number; in?: Vec3 }[], seen = false): void {
+    for (const s of list) if (s.on !== undefined && s.in) Object.assign(s.pos, this.world3(s.on, s.in, seen));
+  }
+  /** Is this place on its track, with the train there or about to be within so many seconds? */
+  private onLine(d: MetroDef, i: number, p: Vec3, soon: number, wide: number): boolean {
+    const s = this.state[i]!, m = metroAt(d, s, this.clock);
+    for (const [k, q] of d.stops.entries()) {
+      if (Math.abs(p.z - q.at.z) > wide || p.y > q.at.y - 0.25 || p.y < q.at.y - d.floor - 1) continue;
+      const ahead = p.x > q.at.x + d.half - 1;
+      if (m.stop === k && !m.over && (m.phase === 'ride' ? m.since < 7 : ahead ? m.left + (m.phase === 'open' ? d.close : 0) < soon : true)) return true;
+      // (it is in the hall for the last seconds before it stands)
+      if (m.next === k && m.phase === 'ride' && m.left < soon + d.brake + 1) return true;
+    }
+    return false;
   }
 
   // ---------------------------------------------------------------- trains
@@ -281,6 +329,7 @@ export class Machines {
   danger(p: Vec3, soon = Infinity, wide = 1.95): boolean {
     for (let i = 0; i < this.defs.length; i++) {
       const c = this.coming(i), d = this.defs[i]!;
+      if (d.kind === 'metro' && this.onLine(d, i, p, soon, wide)) return true;
       if (!c || d.kind !== 'train') continue;
       const tr = d.tracks[c.track]!;
       if (Math.abs(p.z - tr.z) > wide || p.y > tr.y + 0.9 || p.y < tr.y - 1) continue;
@@ -301,6 +350,16 @@ export class Machines {
         const c = this.coming(i), on = !!c && c.left < 5, t = d.tracks[c?.track ?? 0]!;
         key += on ? `t${c.track}` : '-';
         if (on) list.push({ min: { x: -d.yard, y: t.y - 0.5, z: t.z - 1.7 }, max: { x: d.yard, y: t.y + 0.8, z: t.z + 1.7 }, cost: 12 });
+      } else if (d.kind === 'metro') {
+        // nobody gets through under the train while it stands there, and nobody sets out over its track while it comes or goes
+        const m = metroAt(d, s, this.clock);
+        for (const [k, q] of d.stops.entries()) {
+          const there = m.stop === k && !m.over && (m.phase !== 'ride' || m.since < 7), soon = !there && metroDue(d, s, k, this.clock) < 14;
+          key += there ? 'o' : soon ? '-' : 'x';
+          const box = (cost: number, far: number): void => void list.push({ min: { x: q.at.x - far, y: q.at.y - d.floor - 0.5, z: q.at.z - d.wide }, max: { x: q.at.x + far, y: q.at.y - 0.3, z: q.at.z + d.wide }, cost });
+          if (there) box(Infinity, d.half + 0.6);
+          if (there || soon) box(12, d.half + 30);
+        }
       } else if (d.kind === 'storm') {
         // the open bow while the wave comes, and the wet side of the hold
         const w = waveAt(d, this.clock), out = !d.wake && (w.next - this.clock < 5 || (w.n >= 0 && this.clock - w.at < 4)), l = listOf(d, s, this.clock), wet = l.k > 0.5;
@@ -355,6 +414,7 @@ export class Machines {
     if (!this.danger(p, soon)) return 0;
     for (let i = 0; i < this.defs.length; i++) {
       const c = this.coming(i), d = this.defs[i]!;
+      if (d.kind === 'metro') for (const q of d.stops) if (Math.abs(p.y + d.floor - q.at.y) < 1 && Math.abs(p.z - q.at.z) < d.wide + 0.6) return p.z >= q.at.z ? 1 : -1;
       if (c && d.kind === 'train' && Math.abs(p.z - d.tracks[c.track]!.z) < 2.2) return p.z >= d.tracks[c.track]!.z ? 1 : -1;
     }
     return 0;
@@ -644,7 +704,8 @@ export class Machines {
     } else if (d.kind === 'tide') {
       Object.assign(s, { a: 1, b: s.b + 1, h: standOf(d, s, m.time) });
       return m.events.push({ t: 'machine', id: d.id, to: s.h % 2, by }), true;
-    } else if (d.kind === 'power') return this.turn(m, i, 1 - s.a, by), true;
+    } else if (d.kind === 'metro') hold(d, s, m.time);
+    else if (d.kind === 'power') return this.turn(m, i, 1 - s.a, by), true;
     else if (d.kind === 'flare' || d.kind === 'bridge' || d.kind === 'drill') return this.turn(m, i, 1, by), true;
     else if (d.kind === 'gate') return this.turn(m, i, s.a + 1, by), true;
     else if (d.kind === 'freeze') return false;
@@ -666,7 +727,7 @@ export class Machines {
       else for (const at of d.at) m.gear.cloud(at, d.lasts, by);
       return this.turn(m, i, s.a + 1, by), true;
     } else this.send(i, (s.b + 1) % d.stops.length, m.time);
-    m.events.push({ t: 'machine', id: d.id, to: s.b, by });
+    m.events.push({ t: 'machine', id: d.id, to: d.kind === 'metro' ? s.a : s.b, by });
     return true;
   }
 
@@ -692,6 +753,7 @@ export class Machines {
     const d = this.defs[i]!, s = this.state[i]!;
     // the board: a loop that is cold already cannot be shut off again
     if (d.kind === 'thermal') return s.a < 3 && s.a !== c && (s.h < 0 || this.clock - s.h > d.rest);
+    if (d.kind === 'metro') return holdable(d, s, this.clock);
     if (d.kind === 'gate') {
       const f = this.frozen();
       return f?.phase === 'shut' && f.since > 1 && f.left > 1 && gateAt(f.def, s, this.clock) < 0.2;
@@ -799,6 +861,12 @@ export class Machines {
   firm(p: Vec3): Vec3 {
     const m = this.under(p, 1.2) ?? this.movers.find((m) => m.on && p.x > m.lo.x && p.x < m.hi.x && p.z > m.lo.z && p.z < m.hi.z && p.y >= m.lo.y - 0.1 && p.y < m.hi.y);
     if (!m || m.steady) return { ...p };
+    // out of the train: on the platform it stands at, or comes to next
+    const t = m.far && this.metro();
+    if (t) {
+      const q = t.def.stops[t.at.phase === 'ride' ? t.at.next : t.at.stop]!.at;
+      return { x: q.x + Math.max(-t.def.half + 1, Math.min(t.def.half - 1, p.x - m.at.x)), y: q.y, z: q.z + (p.z >= m.at.z ? 1 : -1) * (t.def.wide + 0.8) };
+    }
     return this.world.still(() => {
       for (const side of p.z >= m.at.z ? [1, -1] : [-1, 1]) {
         const z = (side > 0 ? m.hi.z : m.lo.z) + side * 0.5, y = this.world.groundHeight(p.x, z, p.y + 0.3, 6, 0.1);

@@ -27,7 +27,7 @@ export class Dark {
       const at = { x: (x + 0.5) * CELL, y: p.y + 1, z: (z + 0.5) * CELL };
       lit = 0;
       for (const l of this.map.lights) {
-        if (!power && !l.battery) continue;
+        if ((!power && !l.battery) || (this.weather!.closed && !l.work)) continue;
         const dx = l.pos.x - at.x, dy = l.pos.y - at.y, dz = l.pos.z - at.z, d = Math.hypot(dx, dy, dz);
         if (d >= l.range || d < 0.01) continue;
         if (l.kind === 'spot' && l.dir) {

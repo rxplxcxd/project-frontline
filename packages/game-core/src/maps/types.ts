@@ -83,6 +83,8 @@ export type VisualMat =
   | 'roofing'
   | 'vinyl'
   | 'floor_steel'
+  // a metro station (Last Train): small glazed tiles, in the colour of the box
+  | 'glazed'
   | 'crust'
   | 'ice';
 
@@ -217,6 +219,8 @@ export interface LightDef {
   flicker?: boolean;
   /** Goes on burning from a battery when the current is gone, weak and red (`EMERGENCY`). */
   battery?: boolean;
+  /** Burns on when the place has closed for the day (`MapVariant.closed`); the others are out then. */
+  work?: boolean;
   /** Turns red while the house is locked down (house.ts). */
   alarm?: boolean;
   /** visible fixture mesh ('opal' and 'sconce', a lamp on a wall turned to `dir`, come with the casino) */
@@ -294,6 +298,8 @@ export interface MapVariant {
   air: number;
   /** A night: how much of what is to be seen by day is lost away from the lamps, 0..1. */
   dark?: number;
+  /** The place has closed: only its work lamps burn. */
+  closed?: boolean;
 }
 
 /** Points just off both ends of a flight, at floor height. */

@@ -620,7 +620,11 @@ export class Match {
       return;
     }
     this.time += dt;
-    this.machines?.place(this.time);
+    if (this.machines) {
+      this.machines.place(this.time);
+      const l = this.machines.leapt(this.time - dt, this.time);
+      if (l) this.gear.leap(l);
+    }
     while (this.noises.length && this.noises[0]!.t < this.time - 1.0) this.noises.shift();
     for (const p of this.players.values()) {
       if (!p.alive) {

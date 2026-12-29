@@ -301,6 +301,9 @@ export interface Smoke {
   pos: Vec3;
   start: number;
   until: number;
+  /** Hangs in a train: which mover, and where in it. */
+  on?: number;
+  in?: Vec3;
 }
 
 /** Radius a cloud covers at a time: grows in 1.4 s, thins out over the last 2.5 s. */
@@ -486,6 +489,7 @@ export class GearSystem {
       }
     }
     for (let i = this.smokes.length - 1; i >= 0; i--) if (m.time > this.smokes[i]!.until) this.smokes.splice(i, 1);
+    m.machines?.drift(this.smokes);
     for (let i = this.drops.length - 1; i >= 0; i--) {
       if (m.time <= this.drops[i]!.until && !m.gone(this.drops[i]!.pos)) continue;
       m.events.push({ t: 'taken', did: this.drops[i]!.did, by: '', item: this.drops[i]!.item, n: 0 });
@@ -500,10 +504,18 @@ export class GearSystem {
     this.drops.length = 0;
   }
 
+  private hung(s: Smoke): Smoke {
+    return this.m.machines?.hang(s) ?? s;
+  }
+  /** Something was put elsewhere with all that is in it: what flies or lies in there goes along. */
+  leap(l: { has: (p: Vec3) => boolean; by: Vec3 }): void {
+    for (const p of this.thrown) if (l.has(p.pos)) (p.pos.x += l.by.x), (p.pos.y += l.by.y), (p.pos.z += l.by.z);
+  }
+
   /** A cloud that comes from no grenade: mist from the ceiling, steam from a valve. */
   cloud(pos: Vec3, secs: number, by: string): void {
     const m = this.m, pid = this.seq++;
-    this.smokes.push({ pid, pos: { ...pos }, start: m.time, until: m.time + secs });
+    this.smokes.push(this.hung({ pid, pos: { ...pos }, start: m.time, until: m.time + secs }));
     m.events.push({ t: 'boom', pid, k: 'smoke', pos: { ...pos }, by, secs });
     m.noises.push({ pos, t: m.time, id: by, sup: false });
   }
@@ -516,7 +528,7 @@ export class GearSystem {
     m.events.push({ t: 'boom', pid: pr.pid, k: pr.kind, pos: at, by: pr.by });
     m.noises.push({ pos: at, t: m.time, id: pr.by, sup: pr.kind === 'smoke' });
     if (pr.kind === 'smoke') {
-      this.smokes.push({ pid: pr.pid, pos: at, start: m.time, until: m.time + def.duration! });
+      this.smokes.push(this.hung({ pid: pr.pid, pos: { ...at }, start: m.time, until: m.time + def.duration! }));
       return;
     }
     if (pr.kind === 'frag') {

@@ -435,7 +435,7 @@ export class BotBrain {
       if (p.hp > 80) this.state = 'roam';
     } else {
       // roam / search
-      const there = duty && this.state === 'roam' && !this.post ? duty : null;
+      const there = duty && this.state === 'roam' && !this.post && m.time > this.noWay ? duty : null;
       if (there) {
         if (!this.goal || vdist(this.goal, there.goal) > 1.2 || m.time > this.repathAt || (this.pathIdx >= this.path.length && m.time > this.againAt && vdist2d(p.move.pos, there.goal) > there.close)) this.setGoal(m, p, there.goal);
       } else if (!this.goal || m.time > this.repathAt || (this.path.length && this.pathIdx >= this.path.length)) {
@@ -493,6 +493,19 @@ export class BotBrain {
         const on = Math.abs(wrapAngle(this.aimYaw - desiredYaw)) < 0.04, age = m.time - tMem.t;
         if (on && w.def.fireMode === 'auto' && w.mag > w.def.magSize * 0.45 && age > 0.3 && age < 3 && Math.sin(m.time * 5 + this.d.reaction * 40) > 0.35 && !this.mateInLine(m, p, eye, d)) inp.fire = true;
       }
+    }
+
+    // ---------------- the train that takes people along
+    const trip = m.machines && !(this.state === 'engage' && tMem?.visible) ? this.board(m, p, !!duty?.firm) : null;
+    if (trip) {
+      moveDir = trip.dir;
+      inp.sprint = trip.run;
+      inp.crouch = false;
+      if (!tMem?.visible) {
+        desiredYaw = trip.dir && trip.run ? Math.atan2(trip.dir.x, trip.dir.z) : yawTo(eye, trip.look);
+        desiredPitch = 0;
+      }
+      this.mark.t = m.time;
     }
 
     // a grenade at the feet: get away from it
@@ -1259,6 +1272,8 @@ export class BotBrain {
     return best;
   }
 
+  private vain = 0;
+  private noWay = -1;
   private setGoal(m: Match, p: PlayerState, goal: Vec3, via?: Vec3): void {
     if (!m.navReady) {
       this.goal = { ...goal };
@@ -1306,6 +1321,13 @@ export class BotBrain {
         this.repathAt += 5;
       }
     }
+    if (!raw && ++this.vain > 2) {
+      // where one is wanted cannot be reached just now (a flag that rides through the tunnel): something else for a while
+      this.noWay = m.time + 5;
+      this.vain = 0;
+      this.goal = null;
+    }
+    if (raw) this.vain = 0;
     if (!raw) {
       this.path = [];
       this.pathIdx = 0;
@@ -1317,6 +1339,66 @@ export class BotBrain {
     if (m.map.terrain) this.repathAt += Math.max(0, vdist(goal, p.move.pos) - 30) / 6;
     // start at the first node: followPath skips it as soon as the leg after it is clear
     this.pathIdx = 0;
+  }
+
+  /** On the way with the train: from which stop (counted), through which door, where one stands in it, and on which side one gets off. */
+  private trip: { n: number; x: number; s: 1 | -1; at: number; out: 1 | -1 } | null = null;
+  private asked = -1;
+  /**
+   * Getting on, riding and getting off. Whoever is about where it stands with open doors sometimes takes it, most of all to somewhere
+   * on the other level; inside one stands between two doors and looks at one of them.
+   */
+  private board(m: Match, p: PlayerState, firm: boolean): { dir: Vec3 | null; run: boolean; look: Vec3 } | null {
+    const mt = m.machines!.metro();
+    if (!mt) return null;
+    const { def: d, at } = mt, q = p.move.pos, body = m.machines!.of[mt.i]![0]!, home = d.stops[at.stop]!.at;
+    const aboard = m.machines!.aboard(q) && Math.abs(q.z - body.at.z) < d.wide;
+    const to = (x: number, z: number, run = false): { dir: Vec3 | null; run: boolean; look: Vec3 } => {
+      const dx = x - q.x, dz = z - q.z, r = Math.hypot(dx, dz);
+      return { dir: r < 0.25 ? null : { x: dx / r, y: 0, z: dz / r }, run, look: { x, y: q.y + 1.5, z } };
+    };
+    const doors = d.doors, near = (x: number) => doors.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
+    if (aboard) {
+      const lx = q.x - body.at.x;
+      const t = (this.trip ??= { n: at.n, x: near(lx), s: 1, at: lx, out: this.rnd() < 0.5 ? 1 : -1 });
+      if (at.phase === 'open' && at.n !== t.n) {
+        // out, all the way over the edge
+        const x = body.at.x + near(lx);
+        if (at.doors < 0.9) return to(x, body.at.z);
+        return Math.abs(q.x - x) > 0.35 && Math.abs(q.z - body.at.z) < 0.9 ? to(x, body.at.z) : to(x, body.at.z + t.out * (d.wide + 1.6), true);
+      }
+      const go = to(body.at.x + t.at, body.at.z);
+      const look = near(t.at), side = Math.sin(m.time * 0.6 + t.at) > 0 ? 1 : -1;
+      return { dir: Math.abs(lx - t.at) > 0.5 || Math.abs(q.z - body.at.z) > 0.4 ? go.dir : null, run: false, look: { x: body.at.x + look, y: q.y + 1.4, z: body.at.z + side * 1.2 } };
+    }
+    if (at.phase !== 'open' || Math.abs(q.y - home.y) > 0.6 || Math.abs(q.z - home.z) > 9) {
+      if (this.trip) (this.trip = null), (this.goal = null);
+      return null;
+    }
+    if (this.trip && this.trip.n !== at.n) {
+      // just got off
+      this.trip = null;
+      this.goal = null;
+      this.asked = at.n;
+    }
+    if (!this.trip) {
+      if (this.asked === at.n || firm || this.state !== 'roam' || this.post || at.doors < 1) return null;
+      const x = near(q.x - home.x), far = Math.hypot(x + home.x - q.x, Math.abs(q.z - home.z) - d.wide);
+      if (far > 16 || far / 4 + 2 > at.left) return null;
+      this.asked = at.n;
+      if (this.rnd() > (this.goal && Math.abs(this.goal.y - q.y) > 3 ? 0.85 : 0.3)) return null;
+      const s = q.z >= home.z ? 1 : -1, k = doors.indexOf(x), other = doors[k + (k ? -1 : 1)]!;
+      this.trip = { n: at.n, x, s, at: x + (other - x) * (0.3 + this.rnd() * 0.3), out: this.rnd() < 0.5 ? 1 : -1 };
+    }
+    const t = this.trip, x = home.x + t.x, z = home.z + t.s * (d.wide + 0.9);
+    if (at.left < 1) return (this.trip = null), null;
+    if (Math.abs(q.x - x) < 0.5 && Math.abs(q.z - home.z) < d.wide + 1.4) return to(x, home.z, true);
+    // up to the door along the ways everybody goes
+    const dest = { x, y: home.y, z };
+    if (vdist2d(q, dest) < 0.6) return to(x, home.z, true);
+    if (!this.goal || vdist2d(this.goal, dest) > 0.8) this.setGoal(m, p, dest);
+    const dir = this.followPath(m, p);
+    return { dir: dir ?? to(x, z).dir, run: true, look: dest };
   }
 
   private followPath(m: Match, p: PlayerState): Vec3 | null {

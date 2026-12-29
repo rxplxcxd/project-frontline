@@ -194,6 +194,7 @@ const BY_LOOK: Partial<Record<VisualMat, MaterialId>> = {
   floor_wood: 'wood',
   floor_parquet: 'wood',
   floor_tile: 'ceramic',
+  glazed: 'concrete',
   floor_checker: 'ceramic',
   floor_white: 'ceramic',
   floor_lino: 'plastic',

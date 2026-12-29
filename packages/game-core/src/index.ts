@@ -30,6 +30,7 @@ export * from './navFile.js';
 export * from './bots.js';
 export * from './match.js';
 export * from './house.js';
+export * from './metro.js';
 export * from './progression.js';
 export * from './maps/types.js';
 export * from './lamp.js';

@@ -4,7 +4,7 @@ import { hashString, rng } from './math.js';
  * Operations are content packages: a narrative situation that decides which factions
  * fight where, under which atmosphere. The Scenario Director picks one per match.
  */
-export type MapVariantId = 'storm_night' | 'clear_night' | 'fog_dawn' | 'clear_dusk' | 'overcast_day';
+export type MapVariantId = 'storm_night' | 'clear_night' | 'fog_dawn' | 'clear_dusk' | 'overcast_day' | 'closed_night';
 
 export interface OperationDef {
   id: string;
@@ -120,6 +120,18 @@ export const OPERATIONS: OperationDef[] = [
     modes: ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf', 'sd', 'training'],
     weight: 2,
     challenge: { id: 'op_graveyard_shift', text: 'Land 8 headshots at Dead Freight', target: 8, stat: 'headshots', reward: 600 },
+  },
+  {
+    id: 'last_shift',
+    codename: 'OPERATION LAST SHIFT',
+    map: 'dead_freight',
+    variant: 'clear_dusk',
+    factions: ['pmpd', 'northstar'],
+    sideBrief: ['One wagon on siding two does not belong on any list. Find out whose it is.', 'Our wagon leaves with the evening train, papers or no papers.'],
+    briefing: 'The day shift of Meridian South goes home at six. Whoever is still in the yard at half past has a reason.',
+    modes: ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf', 'sd', 'training'],
+    weight: 2,
+    challenge: { id: 'op_last_shift', text: 'Win a match at Dead Freight', target: 1, stat: 'wins', reward: 500 },
   },
   {
     id: 'red_flare',
@@ -266,6 +278,30 @@ export const OPERATIONS: OperationDef[] = [
     challenge: { id: 'op_white_line', text: 'Get 20 kills at Halvard', target: 20, stat: 'kills', reward: 650 },
   },
   {
+    id: 'terminus',
+    codename: 'OPERATION TERMINUS',
+    map: 'last_train',
+    variant: 'clear_night',
+    factions: ['hct', 'atlas'],
+    sideBrief: ['The line has been shut since midnight. Find out who is running a train on it.', 'The depot is ours, and the train with it. Keep the station closed.'],
+    briefing: 'Kronplatz, 00:40. The grilles are down and the network is off, and still the last train comes in, opens its doors and leaves on time. Nobody is at the controls.',
+    modes: ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf', 'sd', 'training'],
+    weight: 3,
+    challenge: { id: 'op_terminus', text: 'Get 15 kills at Kronplatz', target: 15, stat: 'kills', reward: 600 },
+  },
+  {
+    id: 'after_hours',
+    codename: 'OPERATION AFTER HOURS',
+    map: 'last_train',
+    variant: 'closed_night',
+    factions: ['atlas', 'hct'],
+    sideBrief: ['A work gang has not come back up. Go down with lamps, and keep off the track.', 'We cut the lights for a reason. Whoever stands in one of the few that are left is seen.'],
+    briefing: 'Kronplatz, 03:10. A dozen work lamps are left between two platforms. The brightest thing down there comes out of the tunnel every minute and a half.',
+    modes: ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf', 'sd', 'training'],
+    weight: 2,
+    challenge: { id: 'op_after_hours', text: 'Get 20 kills at Kronplatz', target: 20, stat: 'kills', reward: 650 },
+  },
+  {
     id: 'first_light',
     codename: 'OPERATION FIRST LIGHT',
     map: 'meridian_island',
@@ -276,6 +312,18 @@ export const OPERATIONS: OperationDef[] = [
     modes: ['training'],
     weight: 1,
     challenge: { id: 'op_first_light', text: 'Get 5 kills on Meridian Island', target: 5, stat: 'kills', reward: 400 },
+  },
+  {
+    id: 'long_shadow',
+    codename: 'OPERATION LONG SHADOW',
+    map: 'meridian_island',
+    variant: 'clear_dusk',
+    factions: ['fcig', 'aegis'],
+    sideBrief: ['The same roads, an hour before dark: see what the low sun hides.', 'Be back at the port before the light goes.'],
+    briefing: 'The survey goes on until sunset. In the evening light one sees from the ridge which windows on the island are not empty after all.',
+    modes: ['training'],
+    weight: 1,
+    challenge: { id: 'op_long_shadow', text: 'Get 5 kills on Meridian Island', target: 5, stat: 'kills', reward: 400 },
   },
 ];
 
@@ -315,6 +363,18 @@ export function selectScenario(mapId: string, modeId: string, seed: number = wee
   // Sides swap every other rotation so nobody is stuck with one faction forever.
   const swap = ((seed >>> 3) & 1) === 1;
   return { operation: pick, teamFactions: swap ? [pick.factions[1], pick.factions[0]] : [pick.factions[0], pick.factions[1]] };
+}
+
+/** The scenario of a match against bots: with the operation (and so the light and the weather) that was asked for, or that of the week. */
+export function scenarioOf(mapId: string, modeId: string, operation = ''): Scenario {
+  const op = getOperation(operation);
+  return op?.map === mapId ? { operation: op, teamFactions: op.factions } : selectScenario(mapId, modeId);
+}
+
+/** What a map can be played in, from day to night: one operation for each of its weathers. */
+export function settingsOf(mapId: string): OperationDef[] {
+  const order = ['overcast_day', 'fog_dawn', 'clear_dusk', 'clear_night', 'storm_night'], at = (o: OperationDef): number => (order.indexOf(o.variant) + 9) % 9;
+  return OPERATIONS.filter((o, i) => o.map === mapId && OPERATIONS.findIndex((q) => q.map === mapId && q.variant === o.variant) === i).sort((a, b) => at(a) - at(b));
 }
 
 export function weekSeed(d = new Date()): number {

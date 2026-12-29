@@ -26,7 +26,7 @@ export interface MapReport {
 }
 
 /** Props that are meant to hang from ceilings or walls (no ground needed). */
-const HANGING_PROPS = new Set(['lifeboat', 'polar_rope', 'polar_lever', 'polar_oil_lamp', 'polar_lamp', 'fx_hanging', 'fx_bulkhead', 'fx_nav', 'fx_flood', 'winch', 'jackpot', 'painting0', 'painting1', 'painting2', 'painting3', 'beacon', 'crane_jib', 'crane_base', 'lifebuoy', 'signal']);
+const HANGING_PROPS = new Set(['lifeboat', 'polar_rope', 'polar_lever', 'polar_oil_lamp', 'polar_lamp', 'metro_name', 'metro_vault', 'metro_vault_end', 'metro_map', 'metro_clock', 'metro_board_a', 'metro_board_b', 'metro_board_c', 'metro_board_d', 'metro_lever', 'fx_hanging', 'fx_bulkhead', 'fx_nav', 'fx_flood', 'winch', 'jackpot', 'painting0', 'painting1', 'painting2', 'painting3', 'beacon', 'crane_jib', 'crane_base', 'lifebuoy', 'signal']);
 
 const EPS = 1e-3;
 
