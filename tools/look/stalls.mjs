@@ -126,6 +126,25 @@ const CHAPTERS = {
       }
     await step(40);
   },
+  // what drives on the map: a train that comes, passes and is gone, a load on its way, a hand on every lever
+  works: async ({ F, M, v }) => {
+    const mc = M.machines, me = F.game.me;
+    if (!mc) return;
+    for (const [i, d] of mc.defs.entries()) {
+      for (const c of d.controls) {
+        Object.assign(me.move.pos, { x: c.at.x + 0.7, y: c.at.y - 1, z: c.at.z + 0.7 });
+        Object.assign(v, { x: c.at.x + 0.7, z: c.at.z + 0.7, y: c.at.y - 1, yaw: -2.36, pitch: 0 });
+        await step(6);
+      }
+      if (d.kind === 'shuttle' && mc.use(i, me.id, M)) await step(12);
+      if (d.kind !== 'train') continue;
+      Object.assign(v, { x: 0, z: d.tracks[0].z - 7, y: 0, yaw: 0, pitch: 0 });
+      for (const t of [d.first - d.warn + 0.5, d.first - 1, d.first + 6, d.first + 12, d.first + 40]) {
+        M.time = t;
+        await step(10);
+      }
+    }
+  },
   tour: async ({ S, places }) => {
     for (const [name, p] of Object.entries(places)) {
       const y = p[4] !== undefined ? p[4] - 1.62 : S.map.terrain ? S.map.terrain.floorAt(p[0], p[1]) + 0.02 : 0.02;
@@ -156,7 +175,9 @@ try {
     window.step = async (n) => {
       for (let i = 0; i < n; i++) {
         const t = performance.now();
+        window.__drawing = true;
         window.__frame();
+        window.__drawing = false;
         most = Math.max(most, performance.now() - t);
         e._gl.readPixels(0, 0, 1, 1, e._gl.RGBA, e._gl.UNSIGNED_BYTE, px);
         if (i % 3 === 2) await new Promise((r) => setTimeout(r, 0));
@@ -177,7 +198,7 @@ try {
       if (l.length) window.__notes.push(l.join(' | '));
       out.push(`${n} (${((performance.now() - t) / 1000).toFixed(0)} s, longest frame ${most.toFixed(0)} ms): ${window.__notes.join('\n    ') || '-'}`);
     }
-    out.push(`shaders in all: ${Object.keys(e._compiledEffects).length}`);
+    out.push(`shaders in all: ${Object.keys(e._compiledEffects).length}, ${window.__beside} of them built beside the game`);
     return out;
   }, [places, diff, names, Object.fromEntries(names.map((n) => [n, CHAPTERS[n].toString()]))]);
   console.log(`${map} ${variant ?? ''} ${quality}\n  ${r.join('\n  ')}`);
