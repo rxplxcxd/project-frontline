@@ -111,6 +111,15 @@ def main():
         nt.links.new(dif.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0]); ob.data.materials.append(m)
         c.transparent_max_bounces = 12
     gob = None
+    if J.get('shore'):
+        G = J['shore']; nx, nz = G['nx'], G['nz']; raw = open(os.path.join(d, 'shore.bin'), 'rb').read()
+        h = np.frombuffer(raw, np.float32, nx * nz).reshape(nz, nx); tm = np.frombuffer(raw, np.uint8, nx * nz, nx * nz * 4).reshape(nz, nx)
+        gx, gz = np.meshgrid(np.arange(nx), np.arange(nz)); i = (gz * nx + gx)[:-1, :-1].ravel(); q = np.stack([i, i + 1, i + 1 + nx, i + nx], -1)
+        tone = np.array(GROUND)[tm.ravel()[q[:, 0]]]; tone[tm.ravel()[q[:, 0]] == 0] = (0.62, 0.52, 0.36)
+        # under water the sand sends back green
+        low = h.ravel()[q].mean(1) < -0.6; tone[low] *= (0.3, 0.72, 0.76)
+        s = mesh('shore', np.stack([G['x0'] + gx * G['cell'], G['z0'] + gz * G['cell'], h], -1).reshape(-1, 3), q, None, tone); s.data.materials.append(material('shore'))
+        s.data.polygons.foreach_set('use_smooth', np.ones(len(q), bool)); s.data.update()
     if TR:
         nx, nz = TR['nx'], TR['nz']; raw = open(os.path.join(d, 'terrain.bin'), 'rb').read()
         h = np.frombuffer(raw, np.float32, nx * nz).reshape(nz, nx); tm = np.frombuffer(raw, np.uint8, nx * nz, nx * nz * 4).reshape(nz, nx)

@@ -1,6 +1,6 @@
 {
   "arwen": { "id": "oga:storm-arwen-2022", "cache": "oga__storm-arwen-2022", "use": "wind and storm" },
-  "austral": { "id": "oga:cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min", "cache": "oga__cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min", "use": "surf, water at the quay, wind in the trees, crickets by the river" },
+  "austral": { "id": "oga:cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min", "cache": "oga__cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min", "use": "surf, water at the quay, wind in the trees, crickets by the river, the night of a rain forest" },
   "rainloop": { "id": "oga:amb-rain-loop-1", "cache": "oga__amb-rain-loop-1", "use": "rain" },
   "gutter": { "id": "oga:rain-gutter-loop", "cache": "oga__rain-gutter-loop", "use": "rain on a roof" },
   "morning": { "id": "oga:amb-morning-sounds-perfect-loop", "cache": "oga__amb-morning-sounds-perfect-loop", "use": "birds" },
@@ -10,5 +10,6 @@
   "rpg": { "id": "oga:50-rpg-sound-effects", "cache": "oga__50-rpg-sound-effects", "use": "a ship's hull that creaks" },
   "hits": { "id": "oga:metal-impact-sounds", "cache": "oga__metal-impact-sounds", "use": "metal on metal, far off" },
   "thunder": { "id": "oga:rain-long-thunder", "cache": "oga__rain-long-thunder", "use": "thunder that rolls away" },
-  "sfx2": { "id": "oga:100-cc0-sfx-2", "cache": "oga__100-cc0-sfx-2", "use": "thunder nearer by" }
+  "sfx2": { "id": "oga:100-cc0-sfx-2", "cache": "oga__100-cc0-sfx-2", "use": "thunder nearer by" },
+  "cicadas": { "id": "oga:cicada-sounds", "cache": "oga__cicada-sounds", "use": "cicadas in the heat" }
 }

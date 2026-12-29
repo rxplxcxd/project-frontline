@@ -17,5 +17,12 @@
   "plaster": { "src": "plastered_wall", "mean": 0.5, "keep": 0, "contrast": 1.3 },
   "floor_lino": { "src": "linoleum_brown", "mean": 0.42, "keep": 0, "contrast": 1.1 },
   "core_concrete": { "src": "concrete_debris", "mean": 0.2, "keep": 0.3, "tone": [1.02, 1, 0.97], "contrast": 1.1, "note": "broken faces of concrete and masonry" },
-  "rubble": { "src": "rubble", "mean": 0.2, "keep": 0.4, "tone": [1.01, 1, 0.98], "note": "heaps of debris" }
+  "rubble": { "src": "rubble", "mean": 0.2, "keep": 0.4, "tone": [1.01, 1, 0.98], "note": "heaps of debris" },
+  "plank": { "src": "wood_floor_deck", "mean": 0.21, "keep": 0.14, "tone": [1.04, 0.99, 0.9], "contrast": 1.05, "note": "boardwalks bleached by sun and salt" },
+  "planking": { "src": "wood_planks_grey", "mean": 0.46, "keep": 0.25, "tone": [1.02, 1, 0.95], "contrast": 0.75, "note": "white boards of bungalows" },
+  "pile": { "src": "palm_bark", "mean": 0.12, "keep": 0.7, "note": "posts in the water, trunks of palms" },
+  "bamboo": { "src": "bamboo_wall", "mean": 0.27, "keep": 0.85, "tone": [1.04, 1, 0.9] },
+  "coral": { "src": "coral_stone_wall", "mean": 0.36, "keep": 0.7, "tone": [1.02, 1, 0.95] },
+  "rock": { "src": "rock_face_03", "mean": 0.2, "keep": 0.5, "tone": [1.05, 1, 0.93] },
+  "thatch": { "src": "thatch_roof_angled", "mean": 0.2, "keep": 0.9, "tone": [1.16, 1, 0.76], "contrast": 1.1 }
 }

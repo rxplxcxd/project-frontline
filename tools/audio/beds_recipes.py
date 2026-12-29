@@ -28,6 +28,10 @@ LOOPS = {
     "surf": lambda: loop(even(band(take("austral/05_Ocean_Surf_Chuburna", 62, 38, 4), None, 50), 0.3), 34, 4),
     "birds": lambda: loop(wide(band(rec("morning/amb_morning"), None, 350)), 36, 3),
     "crickets": lambda: loop(band(take("austral/09_Night_River_Crickets_Frogs", 60, 26, 3), 9000, 200), 24, 3),
+    # one tree near by: what is below their song is the street the recording was made in
+    "cicadas": lambda: loop(wide(even(band(take("cicadas/082526-cicadasounds2_0", 9, 21, 3), 9000, 3000), 0.6)), 20, 3),
+    # frogs and crickets of a rain forest; the shrillest of them stays far off
+    "jungle": lambda: loop(even(mix((band(take("austral/04_Rainforest_Night_Guatemala", 96, 30, 4), 5200, 180), 0), (band(take("austral/04_Rainforest_Night_Guatemala", 96, 30, 4), 12000, 5200), -9)), 0.4), 28, 3),
     "yard": lambda: loop(wide(even(band(rec("outside/amb_outdoor1_loop"), 5000, 50), 0.5)), 26, 3),
     "room": lambda: loop(wide(even(mix((band(np.tile(rec("loops/ambient_01"), (20, 1)), 900, 45), 0), (band(np.tile(rec("loops/machine_08"), (20, 1)), 420, 45), -7)), 0.8)), 20, 3),
 }

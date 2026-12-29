@@ -9,5 +9,6 @@
   "velvet": { "src": "velour_velvet", "note": "curtains, with folds" },
   "coffer": { "src": "ceiling_interior", "note": "ceiling of square coffers with gilded mouldings" },
   "brass": { "src": null, "note": "polished brass with traces of hands" },
-  "steel_fine": { "src": null, "note": "brushed stainless steel" }
+  "steel_fine": { "src": null, "note": "brushed stainless steel" },
+  "terrazzo": { "src": null, "note": "ground and polished floor of pale cement with chips of coral, shell and green stone (Sunfall)" }
 }

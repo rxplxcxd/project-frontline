@@ -14876,6 +14876,50 @@
    ]
   },
   {
+   "id": "oga:cicada-sounds",
+   "source": "oga",
+   "title": "cicada sounds",
+   "author": "syncopika",
+   "url": "https://opengameart.org/content/cicada-sounds",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3484163,
+   "downloads": [
+    {
+     "name": "082526-cicadasounds_0.ogg",
+     "bytes": 1480703,
+     "sha256": "ea98710a72f4b8107ab121e55986c25d849e4a7165384ab91d907de4bbce940f"
+    },
+    {
+     "name": "082526-cicadasounds2_0.ogg",
+     "bytes": 2003460,
+     "sha256": "b06aab991ccfba815c4b06bbb9c43504e2c2007d10deeb287807c62ca4b2b3e6"
+    }
+   ],
+   "counts": {
+    ".ogg": 2
+   },
+   "unpackedBytes": 3484163,
+   "files": [
+    {
+     "path": "082526-cicadasounds2_0.ogg",
+     "bytes": 2003460,
+     "sha256": "b06aab991ccfba815c4b06bbb9c43504e2c2007d10deeb287807c62ca4b2b3e6"
+    },
+    {
+     "path": "082526-cicadasounds_0.ogg",
+     "bytes": 1480703,
+     "sha256": "ea98710a72f4b8107ab121e55986c25d849e4a7165384ab91d907de4bbce940f"
+    }
+   ],
+   "models": null,
+   "submitter": "syncopika",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:coffee-house-bump",
    "source": "oga",
    "title": "Coffee House Bump",
@@ -18472,6 +18516,175 @@
    ]
   },
   {
+   "id": "polyhaven:bamboo_wall",
+   "source": "polyhaven",
+   "title": "Bamboo Wall",
+   "author": "Amal Kumar",
+   "url": "https://polyhaven.com/a/bamboo_wall",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4359070,
+   "downloads": [
+    {
+     "name": "bamboo_wall_1k.gltf",
+     "bytes": 2771,
+     "sha256": "751a6e92afe460e7a734cf8b6f1b3910b2b3bbc75948c4d68f679494b5f48d94"
+    },
+    {
+     "name": "textures/bamboo_wall_nor_gl_1k.jpg",
+     "bytes": 726676,
+     "sha256": "817783d0ae812d1567839861b0b4c81c392fd2bb77806ce03cb86c44ba3933a2"
+    },
+    {
+     "name": "textures/bamboo_wall_diff_1k.jpg",
+     "bytes": 677974,
+     "sha256": "5321f063d8d03d8666202e6f0e10619598f4d2814712f1d08f28d11b689ee79a"
+    },
+    {
+     "name": "textures/bamboo_wall_arm_1k.jpg",
+     "bytes": 586093,
+     "sha256": "6abcc943d5ef93e1c68addcc8c96c48a3736c2c77eb8274d76cec2e9fe5a06e0"
+    },
+    {
+     "name": "bamboo_wall.bin",
+     "bytes": 2365556,
+     "sha256": "ba8dacf241011e23f6ed0bcb48838dea542079e248361a4db1ad99815421597e"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4359070,
+   "files": [
+    {
+     "path": "bamboo_wall_1k.gltf",
+     "bytes": 2771,
+     "sha256": "751a6e92afe460e7a734cf8b6f1b3910b2b3bbc75948c4d68f679494b5f48d94"
+    },
+    {
+     "path": "textures/bamboo_wall_arm_1k.jpg",
+     "bytes": 586093,
+     "sha256": "6abcc943d5ef93e1c68addcc8c96c48a3736c2c77eb8274d76cec2e9fe5a06e0"
+    },
+    {
+     "path": "textures/bamboo_wall_diff_1k.jpg",
+     "bytes": 677974,
+     "sha256": "5321f063d8d03d8666202e6f0e10619598f4d2814712f1d08f28d11b689ee79a"
+    },
+    {
+     "path": "textures/bamboo_wall_nor_gl_1k.jpg",
+     "bytes": 726676,
+     "sha256": "817783d0ae812d1567839861b0b4c81c392fd2bb77806ce03cb86c44ba3933a2"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "wall, wood, raw wood",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/bamboo/, apps/game-client/public/assets/textures/bamboo/512/"
+  },
+  {
+   "id": "polyhaven:bamboo_wall_02",
+   "source": "polyhaven",
+   "title": "Bamboo Wall 02",
+   "author": "Amal Kumar",
+   "url": "https://polyhaven.com/a/bamboo_wall_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4760467,
+   "downloads": [
+    {
+     "name": "bamboo_wall_02_1k.gltf",
+     "bytes": 2798,
+     "sha256": "44987917f923fc420f473ae160cdc48ac23574e787ed1c6df37e3efb64183a74"
+    },
+    {
+     "name": "textures/bamboo_wall_02_nor_gl_1k.jpg",
+     "bytes": 909180,
+     "sha256": "0087470b853bdbd0fcc43062da3ec3bda20382cd924ff8e1bf0b88c529adad45"
+    },
+    {
+     "name": "textures/bamboo_wall_02_diff_1k.jpg",
+     "bytes": 786034,
+     "sha256": "a8475d8d68441e18418e6480fa6b5e70032f9509d0cdeb47b98373c37020bc80"
+    },
+    {
+     "name": "textures/bamboo_wall_02_arm_1k.jpg",
+     "bytes": 692643,
+     "sha256": "c7ea21eda1766216519577941e5156235adb8fddbbb02ece1f89218b2712691b"
+    },
+    {
+     "name": "bamboo_wall_02.bin",
+     "bytes": 2369812,
+     "sha256": "05575d40256d38d643fa4e165569d9c75e351b852479af50a0919e108950bf5b"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4760467,
+   "files": [
+    {
+     "path": "bamboo_wall_02_1k.gltf",
+     "bytes": 2798,
+     "sha256": "44987917f923fc420f473ae160cdc48ac23574e787ed1c6df37e3efb64183a74"
+    },
+    {
+     "path": "textures/bamboo_wall_02_arm_1k.jpg",
+     "bytes": 692643,
+     "sha256": "c7ea21eda1766216519577941e5156235adb8fddbbb02ece1f89218b2712691b"
+    },
+    {
+     "path": "textures/bamboo_wall_02_diff_1k.jpg",
+     "bytes": 786034,
+     "sha256": "a8475d8d68441e18418e6480fa6b5e70032f9509d0cdeb47b98373c37020bc80"
+    },
+    {
+     "path": "textures/bamboo_wall_02_nor_gl_1k.jpg",
+     "bytes": 909180,
+     "sha256": "0087470b853bdbd0fcc43062da3ec3bda20382cd924ff8e1bf0b88c529adad45"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1700.0000476837158,
+    1700.0000476837158
+   ],
+   "category": "wood",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:belfast_sunset_puresky",
    "source": "polyhaven",
    "title": "Belfast Sunset (Pure Sky)",
@@ -18873,6 +19086,174 @@
    "usedAs": "apps/game-client/public/assets/textures/asphalt/, apps/game-client/public/assets/textures/asphalt/512/"
   },
   {
+   "id": "polyhaven:cliff_side",
+   "source": "polyhaven",
+   "title": "Cliff Side",
+   "author": "James Ray Cock, Jenelle van Heerden, Dario Barresi",
+   "url": "https://polyhaven.com/a/cliff_side",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4791744,
+   "downloads": [
+    {
+     "name": "cliff_side_1k.gltf",
+     "bytes": 2765,
+     "sha256": "763f8ecfc10b6542887966edcf15c9ffe6c5ae08f8ddfb2fb938cd85673c3863"
+    },
+    {
+     "name": "textures/cliff_side_nor_gl_1k.jpg",
+     "bytes": 1007837,
+     "sha256": "28583860810a7d6d8ffddeaaff463408fc580338fd5a92c67b058207e75375a3"
+    },
+    {
+     "name": "textures/cliff_side_diff_1k.jpg",
+     "bytes": 859756,
+     "sha256": "5c6858541108fc34e5726ecf4d8d942d6301155c489e7341619260f2909570c5"
+    },
+    {
+     "name": "textures/cliff_side_arm_1k.jpg",
+     "bytes": 551350,
+     "sha256": "6ec77eadb99d00a0a0e68ae40b09e4cc4931941ada1114e5a4d9dd94e8a046dd"
+    },
+    {
+     "name": "cliff_side.bin",
+     "bytes": 2370036,
+     "sha256": "d5584b8d9e7f1f630990751c87fb3a0c252f3f584bcb3e497448c83ab783b399"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4791744,
+   "files": [
+    {
+     "path": "cliff_side_1k.gltf",
+     "bytes": 2765,
+     "sha256": "763f8ecfc10b6542887966edcf15c9ffe6c5ae08f8ddfb2fb938cd85673c3863"
+    },
+    {
+     "path": "textures/cliff_side_arm_1k.jpg",
+     "bytes": 551350,
+     "sha256": "6ec77eadb99d00a0a0e68ae40b09e4cc4931941ada1114e5a4d9dd94e8a046dd"
+    },
+    {
+     "path": "textures/cliff_side_diff_1k.jpg",
+     "bytes": 859756,
+     "sha256": "5c6858541108fc34e5726ecf4d8d942d6301155c489e7341619260f2909570c5"
+    },
+    {
+     "path": "textures/cliff_side_nor_gl_1k.jpg",
+     "bytes": 1007837,
+     "sha256": "28583860810a7d6d8ffddeaaff463408fc580338fd5a92c67b058207e75375a3"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1830.0000429153442,
+    1830.0000429153442
+   ],
+   "category": "outdoor, rock, natural, collection: namaqualand",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:coast_land_rocks_01",
+   "source": "polyhaven",
+   "title": "Coast Land Rocks 01",
+   "author": "Rob Tuytel, Rico Cilliers",
+   "url": "https://polyhaven.com/a/coast_land_rocks_01",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 5160522,
+   "downloads": [
+    {
+     "name": "coast_land_rocks_01_1k.gltf",
+     "bytes": 2749,
+     "sha256": "87cacf98b3be4c50fdf3898e963ed19053556cf16372e006908d17f13abe7807"
+    },
+    {
+     "name": "coast_land_rocks_01.bin",
+     "bytes": 2369332,
+     "sha256": "035c29f33126260b46b6c28d1e1c0e983aa2e1c5c45ad338142361d20a5995c9"
+    },
+    {
+     "name": "textures/coast_land_rocks_01_diff_1k.jpg",
+     "bytes": 917320,
+     "sha256": "21ba7fb3fd61e54d4256013673cff00fc837a242c52bbbe178d55c628536a07f"
+    },
+    {
+     "name": "textures/coast_land_rocks_01_rough_1k.jpg",
+     "bytes": 613103,
+     "sha256": "25fbf1f2d469b1446bef6f93b08b82356436b5583af641f1f127a51ff52506b8"
+    },
+    {
+     "name": "textures/coast_land_rocks_01_nor_gl_1k.jpg",
+     "bytes": 1258018,
+     "sha256": "09a222280ae75fc1899f1403cc067d27df34d898fc9144633f281051e02165bf"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5160522,
+   "files": [
+    {
+     "path": "coast_land_rocks_01_1k.gltf",
+     "bytes": 2749,
+     "sha256": "87cacf98b3be4c50fdf3898e963ed19053556cf16372e006908d17f13abe7807"
+    },
+    {
+     "path": "textures/coast_land_rocks_01_diff_1k.jpg",
+     "bytes": 917320,
+     "sha256": "21ba7fb3fd61e54d4256013673cff00fc837a242c52bbbe178d55c628536a07f"
+    },
+    {
+     "path": "textures/coast_land_rocks_01_nor_gl_1k.jpg",
+     "bytes": 1258018,
+     "sha256": "09a222280ae75fc1899f1403cc067d27df34d898fc9144633f281051e02165bf"
+    },
+    {
+     "path": "textures/coast_land_rocks_01_rough_1k.jpg",
+     "bytes": 613103,
+     "sha256": "25fbf1f2d469b1446bef6f93b08b82356436b5583af641f1f127a51ff52506b8"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    19999.950408935547,
+    20000
+   ],
+   "category": "outdoor, natural, terrain, aerial, sand, collection: smugglers_cove",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:coast_sand_01",
    "source": "polyhaven",
    "title": "Coast Sand 01",
@@ -18882,7 +19263,7 @@
    "licenseUrl": "https://polyhaven.com/license",
    "attribution": null,
    "kind": "model",
-   "downloaded": "2026-12-19",
+   "downloaded": "2026-12-29",
    "downloadBytes": 4864261,
    "downloads": [
     {
@@ -18912,11 +19293,12 @@
     }
    ],
    "counts": {
+    ".json": 1,
     ".bin": 1,
     ".gltf": 1,
     ".jpg": 3
    },
-   "unpackedBytes": 4864261,
+   "unpackedBytes": 4865218,
    "files": [
     {
      "path": "coast_sand_01_1k.gltf",
@@ -19587,6 +19969,175 @@
    "usedAs": "apps/game-client/public/assets/textures/paint_container/, apps/game-client/public/assets/textures/paint_container/512/"
   },
   {
+   "id": "polyhaven:coral_fort_wall_01",
+   "source": "polyhaven",
+   "title": "Coral Fort Wall 01",
+   "author": "Dimitrios Savva, Rico Cilliers",
+   "url": "https://polyhaven.com/a/coral_fort_wall_01",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 5517735,
+   "downloads": [
+    {
+     "name": "coral_fort_wall_01_1k.gltf",
+     "bytes": 3361,
+     "sha256": "8bb9981bcbd7f9554292e5104026f40ad6a751ff153e0b4b49d234ddbb6545c4"
+    },
+    {
+     "name": "textures/coral_fort_wall_01_nor_gl_1k.jpg",
+     "bytes": 1302195,
+     "sha256": "f9bd555147e1481a9911ac001d45a805d6a092fa0ca5b9c0a62a8a5b1a8c3c8a"
+    },
+    {
+     "name": "textures/coral_fort_wall_01_arm_1k.jpg",
+     "bytes": 872300,
+     "sha256": "2b1740558bb024802de8201821158bf55902e82b75b44ec34b82c05e3c2971c2"
+    },
+    {
+     "name": "textures/coral_fort_wall_01_diff_1k.jpg",
+     "bytes": 970931,
+     "sha256": "dbf0580d0e366928dd526a8582c62cb2f6846b637efac9449103492fdc50a480"
+    },
+    {
+     "name": "coral_fort_wall_01.bin",
+     "bytes": 2368948,
+     "sha256": "9ddac924f130be918781fdfe3b4cc0a030e3ae9a3bb4c6fd5658f435d3654aec"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5517735,
+   "files": [
+    {
+     "path": "coral_fort_wall_01_1k.gltf",
+     "bytes": 3361,
+     "sha256": "8bb9981bcbd7f9554292e5104026f40ad6a751ff153e0b4b49d234ddbb6545c4"
+    },
+    {
+     "path": "textures/coral_fort_wall_01_arm_1k.jpg",
+     "bytes": 872300,
+     "sha256": "2b1740558bb024802de8201821158bf55902e82b75b44ec34b82c05e3c2971c2"
+    },
+    {
+     "path": "textures/coral_fort_wall_01_diff_1k.jpg",
+     "bytes": 970931,
+     "sha256": "dbf0580d0e366928dd526a8582c62cb2f6846b637efac9449103492fdc50a480"
+    },
+    {
+     "path": "textures/coral_fort_wall_01_nor_gl_1k.jpg",
+     "bytes": 1302195,
+     "sha256": "f9bd555147e1481a9911ac001d45a805d6a092fa0ca5b9c0a62a8a5b1a8c3c8a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1360.0000143051147,
+    1360.0001335144043
+   ],
+   "category": "wall, outdoor, man made, rock, plaster, plaster-concrete, dirty",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:coral_stone_wall",
+   "source": "polyhaven",
+   "title": "Coral Stone Wall",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/coral_stone_wall",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 5067045,
+   "downloads": [
+    {
+     "name": "coral_stone_wall_1k.gltf",
+     "bytes": 2814,
+     "sha256": "a6f58274958dba1e2e15c15fdeda3aabb405a02d5bc00d1dec7b54004eec1d5e"
+    },
+    {
+     "name": "textures/coral_stone_wall_arm_1k.jpg",
+     "bytes": 700780,
+     "sha256": "600fe41279a31d35440456602fecf5ae5cad095b820846b8d6034523d552bd72"
+    },
+    {
+     "name": "coral_stone_wall.bin",
+     "bytes": 2369172,
+     "sha256": "5b1952a1cc532465c03b3ea3a1d54d1f116bad00ad9401e8a7dccf65203ae88d"
+    },
+    {
+     "name": "textures/coral_stone_wall_nor_gl_1k.jpg",
+     "bytes": 1199284,
+     "sha256": "300d9860306a5acb521cc2034ede5dc70cf26886b05f6a7d5a41f0a2d412f05c"
+    },
+    {
+     "name": "textures/coral_stone_wall_diff_1k.jpg",
+     "bytes": 794995,
+     "sha256": "45e4bcbb4ac9b03d34896f5d9f9be26dd0b5ec9f161484f6284b949dc25f9f31"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5067045,
+   "files": [
+    {
+     "path": "coral_stone_wall_1k.gltf",
+     "bytes": 2814,
+     "sha256": "a6f58274958dba1e2e15c15fdeda3aabb405a02d5bc00d1dec7b54004eec1d5e"
+    },
+    {
+     "path": "textures/coral_stone_wall_arm_1k.jpg",
+     "bytes": 700780,
+     "sha256": "600fe41279a31d35440456602fecf5ae5cad095b820846b8d6034523d552bd72"
+    },
+    {
+     "path": "textures/coral_stone_wall_diff_1k.jpg",
+     "bytes": 794995,
+     "sha256": "45e4bcbb4ac9b03d34896f5d9f9be26dd0b5ec9f161484f6284b949dc25f9f31"
+    },
+    {
+     "path": "textures/coral_stone_wall_nor_gl_1k.jpg",
+     "bytes": 1199284,
+     "sha256": "300d9860306a5acb521cc2034ede5dc70cf26886b05f6a7d5a41f0a2d412f05c"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1999.9996423721313,
+    1999.9996423721313
+   ],
+   "category": "wall, man made",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/coral/, apps/game-client/public/assets/textures/coral/512/"
+  },
+  {
    "id": "polyhaven:corrugated_iron_02",
    "source": "polyhaven",
    "title": "Corrugated Iron 02",
@@ -19780,6 +20331,90 @@
     265.5999958515167
    ],
    "category": "fabric, crepe",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:damp_beach_sand",
+   "source": "polyhaven",
+   "title": "Damp Beach Sand",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/damp_beach_sand",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4496359,
+   "downloads": [
+    {
+     "name": "damp_beach_sand_1k.gltf",
+     "bytes": 2806,
+     "sha256": "ff556814f11ea165b7be10a946a9f1acbf2e471f810c0bf4aff95de4ed6661b4"
+    },
+    {
+     "name": "textures/damp_beach_sand_nor_gl_1k.jpg",
+     "bytes": 684809,
+     "sha256": "91e167ebe090703dc05861c296fa897e9e3ddb53227f108e29cc46688bf248b2"
+    },
+    {
+     "name": "textures/damp_beach_sand_diff_1k.jpg",
+     "bytes": 686694,
+     "sha256": "99420d879aa16e6f262a83048bca7cd022e2b41533916d21cb5ccb97b1d3ff0c"
+    },
+    {
+     "name": "textures/damp_beach_sand_arm_1k.jpg",
+     "bytes": 751662,
+     "sha256": "d9af73684e9cff8299105620e1bbd420071b657e2a913dd5134731a7372c5b87"
+    },
+    {
+     "name": "damp_beach_sand.bin",
+     "bytes": 2370388,
+     "sha256": "73967ba8b547653064795fca26668641d7d321c857b2917a47a1771ebf08fb84"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4496359,
+   "files": [
+    {
+     "path": "damp_beach_sand_1k.gltf",
+     "bytes": 2806,
+     "sha256": "ff556814f11ea165b7be10a946a9f1acbf2e471f810c0bf4aff95de4ed6661b4"
+    },
+    {
+     "path": "textures/damp_beach_sand_arm_1k.jpg",
+     "bytes": 751662,
+     "sha256": "d9af73684e9cff8299105620e1bbd420071b657e2a913dd5134731a7372c5b87"
+    },
+    {
+     "path": "textures/damp_beach_sand_diff_1k.jpg",
+     "bytes": 686694,
+     "sha256": "99420d879aa16e6f262a83048bca7cd022e2b41533916d21cb5ccb97b1d3ff0c"
+    },
+    {
+     "path": "textures/damp_beach_sand_nor_gl_1k.jpg",
+     "bytes": 684809,
+     "sha256": "91e167ebe090703dc05861c296fa897e9e3ddb53227f108e29cc46688bf248b2"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "outdoor, natural",
    "status": "downloaded"
   },
   {
@@ -21153,7 +21788,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, skies, nature, midday, partly cloudy, high contrast, natural light, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:kloofendal_overcast_puresky",
@@ -22327,6 +22963,91 @@
    ]
   },
   {
+   "id": "polyhaven:palm_bark",
+   "source": "polyhaven",
+   "title": "Palm Bark",
+   "author": "Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/palm_bark",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 5129590,
+   "downloads": [
+    {
+     "name": "palm_bark_1k.gltf",
+     "bytes": 2758,
+     "sha256": "65f53b9511988a39a2d5243f74d2e8fee961b97241897fd46f16127d63591f7f"
+    },
+    {
+     "name": "palm_bark.bin",
+     "bytes": 2370740,
+     "sha256": "db67a0fe4a4e7e8fb9ecab78243ab8539ffb5d59dc95922e6952930a7c2d0499"
+    },
+    {
+     "name": "textures/palm_bark_arm_1k.jpg",
+     "bytes": 741466,
+     "sha256": "cff5fae37959d26cfb64385d184650f900ff1250612f9dc395de2425b2761cfa"
+    },
+    {
+     "name": "textures/palm_bark_diff_1k.jpg",
+     "bytes": 707281,
+     "sha256": "80cbe5ee11af799db082cdb342601a70b81a5f54b98eb587e87dcb5bf5e1f395"
+    },
+    {
+     "name": "textures/palm_bark_nor_gl_1k.jpg",
+     "bytes": 1307345,
+     "sha256": "4b558654ea5f92e61fe5be5d3df2f79aedd7e5f0e230a08954c1794a6a20dc25"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5129590,
+   "files": [
+    {
+     "path": "palm_bark_1k.gltf",
+     "bytes": 2758,
+     "sha256": "65f53b9511988a39a2d5243f74d2e8fee961b97241897fd46f16127d63591f7f"
+    },
+    {
+     "path": "textures/palm_bark_arm_1k.jpg",
+     "bytes": 741466,
+     "sha256": "cff5fae37959d26cfb64385d184650f900ff1250612f9dc395de2425b2761cfa"
+    },
+    {
+     "path": "textures/palm_bark_diff_1k.jpg",
+     "bytes": 707281,
+     "sha256": "80cbe5ee11af799db082cdb342601a70b81a5f54b98eb587e87dcb5bf5e1f395"
+    },
+    {
+     "path": "textures/palm_bark_nor_gl_1k.jpg",
+     "bytes": 1307345,
+     "sha256": "4b558654ea5f92e61fe5be5d3df2f79aedd7e5f0e230a08954c1794a6a20dc25"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1860.0000143051147,
+    1860.0000143051147
+   ],
+   "category": "natural, bark",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/pile/, apps/game-client/public/assets/textures/pile/512/"
+  },
+  {
    "id": "polyhaven:plastered_wall",
    "source": "polyhaven",
    "title": "Plastered Wall",
@@ -22656,6 +23377,343 @@
    "category": "outdoor, man made, wall, brick",
    "status": "integrated",
    "usedAs": "apps/game-client/public/assets/textures/brick/, apps/game-client/public/assets/textures/brick/512/"
+  },
+  {
+   "id": "polyhaven:reed_roof_03",
+   "source": "polyhaven",
+   "title": "Reed Roof 03",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/reed_roof_03",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4654612,
+   "downloads": [
+    {
+     "name": "reed_roof_03_1k.gltf",
+     "bytes": 2700,
+     "sha256": "85e1cab6f0dc3e3c35a5d3820468d61119eb269143f67e33aa9cb114a9b7688e"
+    },
+    {
+     "name": "textures/reed_roof_03_nor_gl_1k.jpg",
+     "bytes": 1210741,
+     "sha256": "802cf73fbff64f2f974dff7aee850430fc4a3fc547fdb111052e4a69748dadaf"
+    },
+    {
+     "name": "textures/reed_roof_03_rough_1k.jpg",
+     "bytes": 411081,
+     "sha256": "a0b7d4ab71d5c2c881dd0821a392ec3c52cc15ad68112a9bbe107f952628dac6"
+    },
+    {
+     "name": "textures/reed_roof_03_diff_1k.jpg",
+     "bytes": 661238,
+     "sha256": "be5e3d941b4c46215a2198f8b641df820b198afc6790149394299ec3c5e8d98d"
+    },
+    {
+     "name": "reed_roof_03.bin",
+     "bytes": 2368852,
+     "sha256": "ab089ced80afeadc144ec5fd80163dedaf5c1ca9fd97baf134bb1d46e4222c55"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4654612,
+   "files": [
+    {
+     "path": "reed_roof_03_1k.gltf",
+     "bytes": 2700,
+     "sha256": "85e1cab6f0dc3e3c35a5d3820468d61119eb269143f67e33aa9cb114a9b7688e"
+    },
+    {
+     "path": "textures/reed_roof_03_diff_1k.jpg",
+     "bytes": 661238,
+     "sha256": "be5e3d941b4c46215a2198f8b641df820b198afc6790149394299ec3c5e8d98d"
+    },
+    {
+     "path": "textures/reed_roof_03_nor_gl_1k.jpg",
+     "bytes": 1210741,
+     "sha256": "802cf73fbff64f2f974dff7aee850430fc4a3fc547fdb111052e4a69748dadaf"
+    },
+    {
+     "path": "textures/reed_roof_03_rough_1k.jpg",
+     "bytes": 411081,
+     "sha256": "a0b7d4ab71d5c2c881dd0821a392ec3c52cc15ad68112a9bbe107f952628dac6"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2500,
+    2500
+   ],
+   "category": "roofing, outdoor, man made",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:reed_roof_04",
+   "source": "polyhaven",
+   "title": "Reed Roof 04",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/reed_roof_04",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4688329,
+   "downloads": [
+    {
+     "name": "reed_roof_04_1k.gltf",
+     "bytes": 2700,
+     "sha256": "f9acde86269603d91ff442bf8df05bbc5bde30b2f623b40fb8e3325ed89c5ae5"
+    },
+    {
+     "name": "textures/reed_roof_04_diff_1k.jpg",
+     "bytes": 727872,
+     "sha256": "3f779402c569424200b5898114dd9daa85505bce296044254d595b9e4afe7584"
+    },
+    {
+     "name": "reed_roof_04.bin",
+     "bytes": 2368820,
+     "sha256": "6bf9c73caa9da8b911b3987a6a7ada6a96130246e15d8bf9b5bb1803ca45a5eb"
+    },
+    {
+     "name": "textures/reed_roof_04_nor_gl_1k.jpg",
+     "bytes": 1234920,
+     "sha256": "4b775ad177610bdcc0d8f081da4bd56ef3ae778c12cf1090376b6d67c5fddf4d"
+    },
+    {
+     "name": "textures/reed_roof_04_rough_1k.jpg",
+     "bytes": 354017,
+     "sha256": "66e5e75522489ca45c86a1bdb520b446c2a9357ed63b7a4e2636a348af840781"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4688329,
+   "files": [
+    {
+     "path": "reed_roof_04_1k.gltf",
+     "bytes": 2700,
+     "sha256": "f9acde86269603d91ff442bf8df05bbc5bde30b2f623b40fb8e3325ed89c5ae5"
+    },
+    {
+     "path": "textures/reed_roof_04_diff_1k.jpg",
+     "bytes": 727872,
+     "sha256": "3f779402c569424200b5898114dd9daa85505bce296044254d595b9e4afe7584"
+    },
+    {
+     "path": "textures/reed_roof_04_nor_gl_1k.jpg",
+     "bytes": 1234920,
+     "sha256": "4b775ad177610bdcc0d8f081da4bd56ef3ae778c12cf1090376b6d67c5fddf4d"
+    },
+    {
+     "path": "textures/reed_roof_04_rough_1k.jpg",
+     "bytes": 354017,
+     "sha256": "66e5e75522489ca45c86a1bdb520b446c2a9357ed63b7a4e2636a348af840781"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2500,
+    2500
+   ],
+   "category": "roofing, outdoor, man made",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:rock_face_03",
+   "source": "polyhaven",
+   "title": "Rock Face 03",
+   "author": "Dario Barresi, Rico Cilliers",
+   "url": "https://polyhaven.com/a/rock_face_03",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 5239639,
+   "downloads": [
+    {
+     "name": "rock_face_03_1k.gltf",
+     "bytes": 2780,
+     "sha256": "e31e8ceb53a9bf1482557aa536f0c9f8caeb86fb405e4e24953db8c9ba3a1e0b"
+    },
+    {
+     "name": "textures/rock_face_03_diff_1k.jpg",
+     "bytes": 927082,
+     "sha256": "ea48e0e47ad42c8bd312476178b1248ec66f0eb19156a26a1c222f2a40caaf2d"
+    },
+    {
+     "name": "textures/rock_face_03_nor_gl_1k.jpg",
+     "bytes": 1146788,
+     "sha256": "c6423169583f31715cf0636954bad524e806848a5f2861fcea6794275f726ff0"
+    },
+    {
+     "name": "textures/rock_face_03_arm_1k.jpg",
+     "bytes": 793241,
+     "sha256": "a1f8e60eaf4f119071840e36e165d3a9185be62bd3ac7068ab6d886aa639d29f"
+    },
+    {
+     "name": "rock_face_03.bin",
+     "bytes": 2369748,
+     "sha256": "f3b5c1ad476ce7bae78d5c5080f3efbcdf9a1eecef795b870557bd36ffa9ff4b"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5239639,
+   "files": [
+    {
+     "path": "rock_face_03_1k.gltf",
+     "bytes": 2780,
+     "sha256": "e31e8ceb53a9bf1482557aa536f0c9f8caeb86fb405e4e24953db8c9ba3a1e0b"
+    },
+    {
+     "path": "textures/rock_face_03_arm_1k.jpg",
+     "bytes": 793241,
+     "sha256": "a1f8e60eaf4f119071840e36e165d3a9185be62bd3ac7068ab6d886aa639d29f"
+    },
+    {
+     "path": "textures/rock_face_03_diff_1k.jpg",
+     "bytes": 927082,
+     "sha256": "ea48e0e47ad42c8bd312476178b1248ec66f0eb19156a26a1c222f2a40caaf2d"
+    },
+    {
+     "path": "textures/rock_face_03_nor_gl_1k.jpg",
+     "bytes": 1146788,
+     "sha256": "c6423169583f31715cf0636954bad524e806848a5f2861fcea6794275f726ff0"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2699.9995708465576,
+    2699.9995708465576
+   ],
+   "category": "natural, terrain, rock, outdoor, collection: verdant_trail",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/rock/, apps/game-client/public/assets/textures/rock/512/"
+  },
+  {
+   "id": "polyhaven:rock_ground_02",
+   "source": "polyhaven",
+   "title": "Rock Ground 02",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/rock_ground_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 5155838,
+   "downloads": [
+    {
+     "name": "rock_ground_02_1k.gltf",
+     "bytes": 2715,
+     "sha256": "4b1004544304ba5dd64538cb02d7b211d1537780594d5b28c1fe9f9da5d5e5aa"
+    },
+    {
+     "name": "textures/rock_ground_02_diff_1k.jpg",
+     "bytes": 872985,
+     "sha256": "b3ea55a57b73f89de3ee43cc37f074b3a9fb8bca7301776139be0c5469564a11"
+    },
+    {
+     "name": "textures/rock_ground_02_nor_gl_1k.jpg",
+     "bytes": 1380865,
+     "sha256": "2dbdc55716072d03d409dbd1f9ee9517d1210d2463e26e92bb0a12b81738e564"
+    },
+    {
+     "name": "textures/rock_ground_02_rough_1k.jpg",
+     "bytes": 529845,
+     "sha256": "4cdb996e0c06e5dcbbf003a821187f72006a2d2c883c456ad484fd9d54ea6b2e"
+    },
+    {
+     "name": "rock_ground_02.bin",
+     "bytes": 2369428,
+     "sha256": "806a551c846f4d72b240d65539b71692b5a4243d29126d041c268009e5e433c9"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5155838,
+   "files": [
+    {
+     "path": "rock_ground_02_1k.gltf",
+     "bytes": 2715,
+     "sha256": "4b1004544304ba5dd64538cb02d7b211d1537780594d5b28c1fe9f9da5d5e5aa"
+    },
+    {
+     "path": "textures/rock_ground_02_diff_1k.jpg",
+     "bytes": 872985,
+     "sha256": "b3ea55a57b73f89de3ee43cc37f074b3a9fb8bca7301776139be0c5469564a11"
+    },
+    {
+     "path": "textures/rock_ground_02_nor_gl_1k.jpg",
+     "bytes": 1380865,
+     "sha256": "2dbdc55716072d03d409dbd1f9ee9517d1210d2463e26e92bb0a12b81738e564"
+    },
+    {
+     "path": "textures/rock_ground_02_rough_1k.jpg",
+     "bytes": 529845,
+     "sha256": "4cdb996e0c06e5dcbbf003a821187f72006a2d2c883c456ad484fd9d54ea6b2e"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    3000,
+    3000
+   ],
+   "category": "terrain, natural, rock, outdoor",
+   "status": "downloaded"
   },
   {
    "id": "polyhaven:rocks_ground_01",
@@ -23246,6 +24304,120 @@
    "status": "downloaded"
   },
   {
+   "id": "polyhaven:scythian_tombs_puresky",
+   "source": "polyhaven",
+   "title": "Scythian Tombs (Pure Sky)",
+   "author": "Jarod Guest, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/scythian_tombs_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 17770956,
+   "downloads": [
+    {
+     "name": "scythian_tombs_puresky_4k.hdr",
+     "bytes": 17770956,
+     "sha256": "54c34fd4f4f238ace1498f2f4a602fe9f5e892280943a613a7b85b7347957d61"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 17770956,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "natural light, outdoor, nature, partly cloudy, low contrast, skies, sunrise-sunset, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
+   "id": "polyhaven:seaside_rock",
+   "source": "polyhaven",
+   "title": "Seaside Rock",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/seaside_rock",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 5125737,
+   "downloads": [
+    {
+     "name": "seaside_rock_1k.gltf",
+     "bytes": 2780,
+     "sha256": "4ded4a99dfee2da9019f4ce300c64b9b0c32cdc45dc3096d9ebb3fad856456f9"
+    },
+    {
+     "name": "textures/seaside_rock_diff_1k.jpg",
+     "bytes": 954872,
+     "sha256": "7e1f1ce252c30d36fe442fcc529183b87cad112d26f6f656705172128efd936e"
+    },
+    {
+     "name": "textures/seaside_rock_arm_1k.jpg",
+     "bytes": 640203,
+     "sha256": "055a6a059a8805055bb2ed33e133438eb07ab59049016435ef4c5aec21e5a176"
+    },
+    {
+     "name": "seaside_rock.bin",
+     "bytes": 2369396,
+     "sha256": "ddac3c47a3df22b92354932643964ac0da3dd654bc4acbfabb7d6eff253ce699"
+    },
+    {
+     "name": "textures/seaside_rock_nor_gl_1k.jpg",
+     "bytes": 1158486,
+     "sha256": "a08c85d5c5b57484892ecfc0569512ecfd75d4e499a15bc142779aaf61d8d6a7"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 5125737,
+   "files": [
+    {
+     "path": "seaside_rock_1k.gltf",
+     "bytes": 2780,
+     "sha256": "4ded4a99dfee2da9019f4ce300c64b9b0c32cdc45dc3096d9ebb3fad856456f9"
+    },
+    {
+     "path": "textures/seaside_rock_arm_1k.jpg",
+     "bytes": 640203,
+     "sha256": "055a6a059a8805055bb2ed33e133438eb07ab59049016435ef4c5aec21e5a176"
+    },
+    {
+     "path": "textures/seaside_rock_diff_1k.jpg",
+     "bytes": 954872,
+     "sha256": "7e1f1ce252c30d36fe442fcc529183b87cad112d26f6f656705172128efd936e"
+    },
+    {
+     "path": "textures/seaside_rock_nor_gl_1k.jpg",
+     "bytes": 1158486,
+     "sha256": "a08c85d5c5b57484892ecfc0569512ecfd75d4e499a15bc142779aaf61d8d6a7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "natural, rock",
+   "status": "downloaded"
+  },
+  {
    "id": "polyhaven:table_mountain_1_puresky",
    "source": "polyhaven",
    "title": "Table Mountain 1 (Pure Sky)",
@@ -23368,6 +24540,91 @@
    ],
    "category": "fabric, stretchy",
    "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:thatch_roof_angled",
+   "source": "polyhaven",
+   "title": "Thatch Roof Angled",
+   "author": "Rob Tuytel, Dimitrios Savva",
+   "url": "https://polyhaven.com/a/thatch_roof_angled",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 5096771,
+   "downloads": [
+    {
+     "name": "thatch_roof_angled_1k.gltf",
+     "bytes": 2752,
+     "sha256": "9ea99e23d95ee3ffbb1f44586dc2a1bd786c4f87924ad96b938ea2bc5575a5a7"
+    },
+    {
+     "name": "textures/thatch_roof_angled_nor_gl_1k.jpg",
+     "bytes": 1278796,
+     "sha256": "073e2b374f2477605e23a1054e605de5268a012d2701865040d4551816b70d06"
+    },
+    {
+     "name": "textures/thatch_roof_angled_diff_1k.jpg",
+     "bytes": 860319,
+     "sha256": "ad84b9bf0a826c6e573f4bac09a0b96f33aec673a7e31cdd360667dc355f3599"
+    },
+    {
+     "name": "textures/thatch_roof_angled_rough_1k.jpg",
+     "bytes": 588100,
+     "sha256": "81891e8df23ad0019c467095f5eb9631fef44e558a66ed2a472842349a7449ba"
+    },
+    {
+     "name": "thatch_roof_angled.bin",
+     "bytes": 2366804,
+     "sha256": "daa2d58d9677da15745082e5dc1ebb7c5c82b42149bfeee3eafedbf2cab2f8fc"
+    }
+   ],
+   "counts": {
+    ".jpg": 3,
+    ".bin": 1,
+    ".gltf": 1
+   },
+   "unpackedBytes": 5096771,
+   "files": [
+    {
+     "path": "textures/thatch_roof_angled_diff_1k.jpg",
+     "bytes": 860319,
+     "sha256": "ad84b9bf0a826c6e573f4bac09a0b96f33aec673a7e31cdd360667dc355f3599"
+    },
+    {
+     "path": "textures/thatch_roof_angled_nor_gl_1k.jpg",
+     "bytes": 1278796,
+     "sha256": "073e2b374f2477605e23a1054e605de5268a012d2701865040d4551816b70d06"
+    },
+    {
+     "path": "textures/thatch_roof_angled_rough_1k.jpg",
+     "bytes": 588100,
+     "sha256": "81891e8df23ad0019c467095f5eb9631fef44e558a66ed2a472842349a7449ba"
+    },
+    {
+     "path": "thatch_roof_angled_1k.gltf",
+     "bytes": 2752,
+     "sha256": "9ea99e23d95ee3ffbb1f44586dc2a1bd786c4f87924ad96b938ea2bc5575a5a7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    539.9999618530273,
+    539.9999618530273
+   ],
+   "category": "outdoor, man made, roofing",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/thatch/, apps/game-client/public/assets/textures/thatch/512/"
   },
   {
    "id": "polyhaven:velour_velvet",
@@ -23649,6 +24906,176 @@
    ],
    "category": "man made, dirty",
    "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:wood_floor_deck",
+   "source": "polyhaven",
+   "title": "Wood Floor Deck",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/wood_floor_deck",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4683618,
+   "downloads": [
+    {
+     "name": "wood_floor_deck_1k.gltf",
+     "bytes": 2804,
+     "sha256": "c9a1a21b5585f69baf8125935c2c7bec1addc2160a621e002928df5ffb4f26a0"
+    },
+    {
+     "name": "wood_floor_deck.bin",
+     "bytes": 2370548,
+     "sha256": "f0746aa4d1119b8a2aa99d93ed78d152094b8a3e5a6a6bcdc8084d035b14673a"
+    },
+    {
+     "name": "textures/wood_floor_deck_diff_1k.jpg",
+     "bytes": 925789,
+     "sha256": "1f2c623e87b0ee905f6f4ec8664dd19b4b135207c96e86198ff2919770b47166"
+    },
+    {
+     "name": "textures/wood_floor_deck_arm_1k.jpg",
+     "bytes": 719383,
+     "sha256": "80a66dacfc5a3fa92b1e0f1ac1af2067bdccf46099a0de7ee2c5a32c4daa1756"
+    },
+    {
+     "name": "textures/wood_floor_deck_nor_gl_1k.jpg",
+     "bytes": 665094,
+     "sha256": "2fa427b9196099c0ff72d1a1ab472e2a79ca2a76906a5c46d134f8a86e086d23"
+    }
+   ],
+   "counts": {
+    ".jpg": 3,
+    ".bin": 1,
+    ".gltf": 1
+   },
+   "unpackedBytes": 4683618,
+   "files": [
+    {
+     "path": "textures/wood_floor_deck_arm_1k.jpg",
+     "bytes": 719383,
+     "sha256": "80a66dacfc5a3fa92b1e0f1ac1af2067bdccf46099a0de7ee2c5a32c4daa1756"
+    },
+    {
+     "path": "textures/wood_floor_deck_diff_1k.jpg",
+     "bytes": 925789,
+     "sha256": "1f2c623e87b0ee905f6f4ec8664dd19b4b135207c96e86198ff2919770b47166"
+    },
+    {
+     "path": "textures/wood_floor_deck_nor_gl_1k.jpg",
+     "bytes": 665094,
+     "sha256": "2fa427b9196099c0ff72d1a1ab472e2a79ca2a76906a5c46d134f8a86e086d23"
+    },
+    {
+     "path": "wood_floor_deck_1k.gltf",
+     "bytes": 2804,
+     "sha256": "c9a1a21b5585f69baf8125935c2c7bec1addc2160a621e002928df5ffb4f26a0"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1799.9999523162842,
+    1799.9999523162842
+   ],
+   "category": "man made, wood, floor, outdoor",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/plank/, apps/game-client/public/assets/textures/plank/512/"
+  },
+  {
+   "id": "polyhaven:wood_planks_grey",
+   "source": "polyhaven",
+   "title": "Wood Planks Grey",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/wood_planks_grey",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 2911901,
+   "downloads": [
+    {
+     "name": "wood_planks_grey_1k.gltf",
+     "bytes": 2729,
+     "sha256": "f92d3b33aaf1c7fd55fddeeea2d8766ebf84bbbf77676a2f67d3e8cf2a654a41"
+    },
+    {
+     "name": "wood_planks_grey.bin",
+     "bytes": 2368276,
+     "sha256": "6198b002c740c6befc97bf8498df48416a0b841dda69f0518e7962a117dc42d9"
+    },
+    {
+     "name": "textures/wood_planks_grey_arm_1k.jpg",
+     "bytes": 155198,
+     "sha256": "0464853147811dd6dcf9f286ca3753fb63fa654d081ae708070fbf0fd4614d97"
+    },
+    {
+     "name": "textures/wood_planks_grey_diff_1k.jpg",
+     "bytes": 228279,
+     "sha256": "d758be23e8fe7bfbd73bc4ab257cfd59406e1835f6557c12a67cd4fdb15de0d8"
+    },
+    {
+     "name": "textures/wood_planks_grey_nor_gl_1k.jpg",
+     "bytes": 157419,
+     "sha256": "5e570e57d688b016b217b9e8e0592f9a8b3364406e22bf6cd775da990452bdb6"
+    }
+   ],
+   "counts": {
+    ".jpg": 3,
+    ".bin": 1,
+    ".gltf": 1
+   },
+   "unpackedBytes": 2911901,
+   "files": [
+    {
+     "path": "textures/wood_planks_grey_arm_1k.jpg",
+     "bytes": 155198,
+     "sha256": "0464853147811dd6dcf9f286ca3753fb63fa654d081ae708070fbf0fd4614d97"
+    },
+    {
+     "path": "textures/wood_planks_grey_diff_1k.jpg",
+     "bytes": 228279,
+     "sha256": "d758be23e8fe7bfbd73bc4ab257cfd59406e1835f6557c12a67cd4fdb15de0d8"
+    },
+    {
+     "path": "textures/wood_planks_grey_nor_gl_1k.jpg",
+     "bytes": 157419,
+     "sha256": "5e570e57d688b016b217b9e8e0592f9a8b3364406e22bf6cd775da990452bdb6"
+    },
+    {
+     "path": "wood_planks_grey_1k.gltf",
+     "bytes": 2729,
+     "sha256": "f92d3b33aaf1c7fd55fddeeea2d8766ebf84bbbf77676a2f67d3e8cf2a654a41"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1500,
+    1500.0001192092896
+   ],
+   "category": "floor, wall, wood, outdoor, man made",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/planking/, apps/game-client/public/assets/textures/planking/512/"
   },
   {
    "id": "polyhaven:wood_table_worn",

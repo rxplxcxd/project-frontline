@@ -57,6 +57,26 @@
   "out": true,
   "quality": 92
  },
+ "sf_day": {
+  "lamps": 0.75,
+  "fill": [
+   6.0,
+   0.2
+  ],
+  "quality": 90
+ },
+ "sf_dusk": {
+  "lamps": 2.4,
+  "fill": [
+   2.4,
+   0.14
+  ],
+  "quality": 90
+ },
+ "sf_rain": {
+  "lamps": 3.8,
+  "quality": 90
+ },
  "mi_day": {
   "lamps": 1.3
  },

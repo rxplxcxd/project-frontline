@@ -245,6 +245,25 @@ def make(name, cache, src):
         t, f = noise(31, 1, 20, 1.2), noise(32, 60, 500, 0.2, 0.04)
         a = rgb('#b9bcbf') * (1 + 0.04 * t + 0.03 * f)[..., None]
         return a, bumps(f, 0.00003), pack(1, 0.34 + 0.05 * f + 0.1 * smooth(t, 0.4, 2), 1)
+    if name == 'terrazzo':
+        r = np.random.default_rng(71)
+        a = np.broadcast_to(rgb('#d9d2c2'), (S, S, 3)).copy() * (1 + 0.03 * noise(72, 1, 30, 1.2))[..., None]
+        big = Image.new('RGB', (S * 2, S * 2)); mask = Image.new('L', (S * 2, S * 2)); d, dm = ImageDraw.Draw(big), ImageDraw.Draw(mask)
+        tones = ['#b98a78', '#8f9c93', '#f3eee2', '#6f7d78', '#c7b08c', '#a3a59f', '#54605c']
+        for size, count in ((21, 420), (11, 1700), (5, 5200)):
+            for _ in range(count):
+                x, y = r.integers(0, 2 * S, 2); k = r.integers(5, 8); t = np.sort(r.uniform(0, 2 * np.pi, k)); q = size * 2 * r.uniform(0.35, 1, k) * 0.5
+                tone, lit = tones[r.integers(len(tones))], r.uniform(0.9, 1.05); c = tuple(min(255, int(int(tone[i:i + 2], 16) * lit)) for i in (1, 3, 5))
+                for ox in (-2 * S, 0, 2 * S):
+                    for oy in (-2 * S, 0, 2 * S):
+                        if -60 < x + ox < 2 * S + 60 and -60 < y + oy < 2 * S + 60:
+                            p = [(x + ox + np.cos(b) * w, y + oy + np.sin(b) * w) for b, w in zip(t, q)]; d.polygon(p, c); dm.polygon(p, 255)
+        g = lin(np.asarray(big.resize((S, S), Image.LANCZOS), np.float32) / 255); m = np.asarray(mask.resize((S, S), Image.LANCZOS), np.float32)[..., None] / 255
+        a = a * (1 - m) + g * m
+        # brass strips divide it into fields, two to the repeat
+        u, w = (X * 2) % 1, (Y * 2) % 1; e = np.minimum(np.minimum(u, 1 - u), np.minimum(w, 1 - w)) / 2; s = 1 - smooth(e, 0.0009, 0.0016)
+        a = a * (1 - s[..., None]) + rgb('#a98a4c') * s[..., None]
+        return a, bumps(-s, 0.0002), pack(1 - 0.15 * s, 0.26 + 0.06 * smooth(noise(73, 2, 50, 1.0), 0, 2) + 0.05 * s, 0.8 * s)
     raise KeyError(name)
 
 

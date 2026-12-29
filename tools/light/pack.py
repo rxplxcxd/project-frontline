@@ -46,6 +46,11 @@ def pack(d, sky, out, prev, dark=False):
     P = np.load(os.path.join(d, ('battery' if dark else 'lamps') + '_raw.npz')); k = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sky', 'skies.json')))[sky].get('night', 1)
     R['light'] = k * R['light'].astype(np.float32) + lamp * P['light'].astype(np.float32); R['probe'] = k * R['probe'] + lamp * P['probe']
     if TR: R['ground'] = k * R['ground'].astype(np.float32) + lamp * P['ground'].astype(np.float32)
+    # a bright day dazzles: next to white sand a camera sees black under every roof, an eye does not. `fill`: how many times brighter the darkest places are, and up to what light
+    if look.get('fill') and not dark:
+        g, x0 = look['fill']; near = lambda v: 1 + (g - 1) / (1 + (np.maximum(v, 0) / x0) ** 1.6)
+        lum = lambda v: v @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+        R['light'] = R['light'] * near(lum(R['light']))[..., None]; R['probe'] = R['probe'] * near(lum(R['probe']).mean(-1))[..., None, None]
     # floodlights on their masts light the ground only at real night: what they give on top of the lamps' bake
     if look.get('floods') and not dark:
         F = np.load(os.path.join(d, 'floods_raw.npz')); R['light'] += look['floods'] * F['light'].astype(np.float32); R['probe'] = R['probe'] + look['floods'] * F['probe']

@@ -111,7 +111,7 @@ async function props(): Promise<void> {
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const shapes = new Map<string, number[]>();
-  for (const f of ['props', 'props_ext', 'crane']) {
+  for (const f of ['props', 'props_ext', 'crane', ...(map.id === 'sunfall' ? ['lagoon'] : [])]) {
     const doc = await io.read(`apps/game-client/public/assets/props/${f}.glb`);
     for (const n of doc.getRoot().listNodes()) {
       if (!n.getName().startsWith('p_')) continue;
@@ -136,7 +136,7 @@ async function props(): Promise<void> {
   }
   for (const p of map.props) {
     const s = shapes.get(p.type);
-    if (!s || p.dynamic) continue;
+    if (!s || p.dynamic || p.type === 'lagoon_rock') continue; // (the rock's own boxes are there)
     const c = Math.cos(p.rotY), n = Math.sin(p.rotY), k = p.scale ?? 1;
     for (let i = 0; i < s.length; i += 3) {
       const x = s[i]! * k, y = s[i + 1]! * k, z = s[i + 2]! * k;
@@ -176,6 +176,9 @@ if (T) {
   saveFaces();
   writeFileSync(join(out, 'terrain.bin'), Buffer.concat([Buffer.from(new Float32Array(T.h).buffer), Buffer.from(Uint8Array.from(T.m))]));
 }
+// an arena with a ground of its own (beach, lagoon): it stands in the light's way and throws it back; the light on it is the probes'
+const S = map.ground;
+if (S) writeFileSync(join(out, 'shore.bin'), Buffer.concat([Buffer.from(new Float32Array(S.h).buffer), Buffer.from(Uint8Array.from(S.m))]));
 const lamps = T ? roomLamps(map).filter((l) => l.on).map((l) => ({ ...l, fixture: l.style === 'pendant' && map.rooms![l.room]!.h < 4.5 ? 'bulb' : l.fixture })) : [];
 
 void props().then(() => {
@@ -192,6 +195,7 @@ void props().then(() => {
     JSON.stringify({
       map: mapId, width: W, height: H, key: layoutKey(L), quads: quads.length / 21, mats, tints, surfaces: SURFACES, grid: G, lamps: [...map.lights, ...lamps], emergency: EMERGENCY, ...(map.machines?.some((d) => d.kind === 'house') ? { alarm: ALARM } : {}), probes: spots.length,
       terrain: T ? { x0: T.x0, z0: T.z0, cell: T.cell, nx: T.nx, nz: T.nz, sea: T.seaY, size: groundSize(T) } : null,
+      shore: S ? { x0: S.x0, z0: S.z0, cell: S.cell, nx: S.nx, nz: S.nz } : null,
       skies: Object.fromEntries(Object.entries(skies).filter(([, s]) => s.map === mapId)),
     }),
   );
