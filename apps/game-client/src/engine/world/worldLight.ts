@@ -54,6 +54,8 @@ export const worldLight = {
   /** 1 at real night: light amplifiers turn themselves up. */
   dark: 0,
   hazeHeight: 30,
+  /** What the open sky gives, as a part of what it gives by day (night: a few hundredths). */
+  sky: 1,
   /** How many weapon lights this device reckons with where it is dark; place and reach, direction and strength of each. */
   torches: 2,
   torchPos: new Array<number>(TORCHES * 4).fill(0),
@@ -98,11 +100,13 @@ export const worldLight = {
   roofRect: [0, 0, 1, 1] as [number, number, number, number],
   /** Lowest height and span of the values in `roof`. */
   roofSpan: [0, 1] as [number, number],
+  /** How high the sea stands on this map, and up to where things are still wet from it (world/shore.ts). */
+  sea: null as [number, number] | null,
   /** Fewer texture reads for weak GPUs. */
   lite: false,
 };
 
-const UNIFORMS = ['wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1', 'wlFit', 'wlFlash', 'wlTp', 'wlTd'];
+const UNIFORMS = ['wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1', 'wlSea', 'wlFit', 'wlFlash', 'wlTp', 'wlTd'];
 
 export interface SurfaceParams {
   spec: SurfaceSpec;
@@ -135,7 +139,7 @@ export class WorldPlugin extends MaterialPluginBase {
   lift = 1;
   /** Vertex-shaded geometry without a place in the light picture reads the probes instead. */
   constructor(material: Material) {
-    super(material, 'WorldLight', 190, { WL: false, WL_TORCH: false, WL_TORCHES: 0, WL_PANEL: false, WL_MAP: false, WL_MAPSUN: false, WL_VOL: false, WL_VOLSUN: false, WL_SURF: false, WL_PAINT: false, WL_PAINTCOL: false, WL_DADO: false, WL_WEAR: false, WL_WET: false, WL_ROOF: false, WL_LITE: false, WL_TILE: false, WL_PLACE: false, WL_GROUND: false, WL_INST: false, WL_OBJ: false, WL_FAR: false });
+    super(material, 'WorldLight', 190, { WL: false, WL_SEA: false, WL_TORCH: false, WL_TORCHES: 0, WL_PANEL: false, WL_MAP: false, WL_MAPSUN: false, WL_VOL: false, WL_VOLSUN: false, WL_SURF: false, WL_PAINT: false, WL_PAINTCOL: false, WL_DADO: false, WL_WEAR: false, WL_WET: false, WL_ROOF: false, WL_LITE: false, WL_TILE: false, WL_PLACE: false, WL_GROUND: false, WL_INST: false, WL_OBJ: false, WL_FAR: false });
     // textures and the weather are bound for every draw
     this.registerForExtraEvents = true;
     this._enable(true);
@@ -184,6 +188,7 @@ export class WorldPlugin extends MaterialPluginBase {
     d['WL_WET'] = surf && w.wet > 0 && (this.surface!.spec.wet ?? 0) > 0;
     // a lamp close by can be as bright as the sky: only the roof tells a lit wall in a cellar from one in the open
     d['WL_ROOF'] = !!w.roof && (!!d['WL_WET'] || (vol && !w.lite));
+    d['WL_SEA'] = !!w.sea && !!w.noise;
     d['WL_LITE'] = w.lite;
     d['WL_TORCH'] = w.dark > 0 && w.torches > 0;
     d['WL_TORCHES'] = w.torches;
@@ -237,7 +242,7 @@ export class WorldPlugin extends MaterialPluginBase {
     e.setFloat4('wlHazeSun', w.hazeSun[0], w.hazeSun[1], w.hazeSun[2], w.hazeHeight);
     e.setFloat4('wlSun', w.sunDir[0], w.sunDir[1], w.sunDir[2], w.mapRange);
     e.setFloat4('wlEnv', w.wet, w.rain, w.time, w.gain);
-    e.setFloat4('wlFlash', w.flash * w.flashCol[0], w.flash * w.flashCol[1], w.flash * w.flashCol[2], 0);
+    e.setFloat4('wlFlash', w.flash * w.flashCol[0], w.flash * w.flashCol[1], w.flash * w.flashCol[2], w.sky);
     if (w.dark && w.torches) {
       e.setArray4('wlTp', w.torchPos);
       e.setArray4('wlTd', w.torchDir);
@@ -255,6 +260,7 @@ export class WorldPlugin extends MaterialPluginBase {
     }
     if (w.mapSun) e.setTexture('wlMapSun', w.mapSun);
     if (w.noise) e.setTexture('wlNoise', w.noise);
+    if (w.sea) e.setFloat4('wlSea', w.sea[0], w.sea[1], 0, 0);
     if (w.roof) {
       e.setFloat4('wlR0', ...w.roofRect);
       e.setFloat4('wlR1', w.roofSpan[0], w.roofSpan[1], 0, 0);
@@ -401,6 +407,12 @@ vec4 wlCube(vec3 q, vec3 n){
 #ifdef WL_ROOF
 uniform sampler2D wlRoof; uniform vec4 wlR0; uniform vec4 wlR1;
 #endif
+#ifdef WL_SEA
+uniform vec4 wlSea; vec3 wlSg=vec3(0.0,1.0,0.0);
+#ifndef WL_SURF
+uniform sampler2D wlNoise;
+#endif
+#endif
 #ifdef WL_SURF
 varying vec4 vEdge;
 uniform sampler2D wlNoise;
@@ -514,6 +526,9 @@ vec3 wlFog(vec3 c, vec3 p, vec3 eye){
 
 const BEFORE = `#ifdef WL
 vec3 wlG=geometricNormalW;
+#ifdef WL_SEA
+wlSg=wlG;
+#endif
 #ifdef WL_PLACE
 wlNg=wlG;
 #endif
@@ -560,9 +575,9 @@ wlNg=wlG;
   // under a roof it stays dry, however brightly a lamp shines on the floor
   { vec3 rp=vPositionW+wlG*0.3; open=1.0-smoothstep(0.35,0.95,texture2D(wlRoof,(rp.xz-wlR0.xy)*wlR0.zw).r*wlR1.y+wlR1.x-vPositionW.y); }
 #elif defined(WL_VOL)
-  open=smoothstep(0.4,0.8,wlLum(wlCube(wlCell(vPositionW+vec3(0.0,0.6,0.0)),vec3(0.0,1.0,0.0)).rgb));
+  open=smoothstep(0.4*wlFlash.w,0.8*wlFlash.w,wlLum(wlCube(wlCell(vPositionW+vec3(0.0,0.6,0.0)),vec3(0.0,1.0,0.0)).rgb));
 #elif defined(WL_MAP)
-  { vec3 oc=texture2D(wlMap,vLm.xy*wlFit.xy).rgb; open=smoothstep(0.35,0.7,wlLum(oc*oc*oc)*wlSun.w); }
+  { vec3 oc=texture2D(wlMap,vLm.xy*wlFit.xy).rgb; open=smoothstep(0.35*wlFlash.w,0.7*wlFlash.w,wlLum(oc*oc*oc)*wlSun.w); }
 #ifdef WL_PLACE
   open*=wlOut;
 #endif
@@ -583,7 +598,7 @@ wlNg=wlG;
 #endif
 #ifdef WL_VOL
 wlP=wlCell(vPositionW+wlG*0.55);
-{ vec3 u=wlSide(wlP,2.0).rgb; wlOpen=mix(0.05,1.0,smoothstep(0.02,0.5,wlLum(u*u*u)*wlVol0.w)); }
+{ vec3 u=wlSide(wlP,2.0).rgb; wlOpen=mix(0.05,1.0,smoothstep(0.02*wlFlash.w,0.5*wlFlash.w,wlLum(u*u*u)*wlVol0.w)); }
 #endif
 #ifdef WL_MAP
 { vec3 c=texture2D(wlMap,vLm.xy*wlFit.xy).rgb; wlAmb=c*c*c*wlSun.w; }
@@ -707,6 +722,25 @@ surfaceAlbedo=mix(surfaceAlbedo,surfaceAlbedo*wlPaint.rgb,surfaceMetallicOrRefle
   metallicRoughness.r*=1.0-wlPud;
 #endif
   surfaceAlbedo=base;
+}
+#endif
+#ifdef WL_SEA
+{ // what the sea left is dark and shines, what stands in it every day grows weed, what lies under it turns green and blue
+  vec3 ap=vPositionW; float steep=1.0-abs(wlSg.y), up=ap.y-wlSea.x;
+  vec4 sn=texture2D(wlNoise,vec2(ap.x+ap.z,ap.y)*mix(0.0,0.31,step(0.5,steep))+ap.xz*mix(0.23,0.0,step(0.5,steep)));
+  float por=1.0-metallicRoughness.r, wt=1.0-smoothstep(wlSea.y-0.06,wlSea.y+0.2,ap.y+(sn.g-0.5)*0.28), under=1.0-smoothstep(-0.03,0.02,up);
+  float weed=steep*(1.0-smoothstep(0.55,1.2,ap.y+(sn.r-0.5)*0.9))*por;
+  surfaceAlbedo=mix(surfaceAlbedo,surfaceAlbedo*vec3(0.34,0.36,0.2)+vec3(0.004,0.007,0.002),weed*0.8);
+  surfaceAlbedo*=1.0-0.42*wt*por;
+  metallicRoughness.g=mix(metallicRoughness.g,metallicRoughness.g*0.42,wt*(1.0-under)*(0.6+0.4*sn.b));
+  if(under>0.0){
+    float dp=max(-up,0.0);
+    vec2 cu=ap.xz*0.16; float tm=wlEnv.z*0.035;
+    float c1=texture2D(wlNoise,cu+vec2(tm,-tm*0.7)).g, c2=texture2D(wlNoise,cu*1.31+vec2(-tm*0.8,tm)).g;
+    float net=1.0-abs(c1-c2)*7.0; net=max(net,0.0); net*=net;
+    surfaceAlbedo*=mix(vec3(1.0),exp(-vec3(0.62,0.12,0.09)*dp*1.7)*(0.86+0.75*net*smoothstep(0.02,0.4,dp)*exp(-dp*0.35)),under);
+    metallicRoughness.g=mix(metallicRoughness.g,1.0,under);
+  }
 }
 #endif`;
 

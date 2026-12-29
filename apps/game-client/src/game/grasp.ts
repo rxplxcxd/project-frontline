@@ -98,7 +98,8 @@ export class Grasps {
   private down: { t: number; way: readonly [number, number, number, number] } | null = null;
   private lay = false;
 
-  constructor(private readonly world: CollisionWorld) {}
+  /** `swims`: whether one needs both arms to stay above the water. */
+  constructor(private readonly world: CollisionWorld, private readonly swims: (m: PlayerState['move']) => boolean = () => false) {}
 
   reset(): void {
     for (const s of SIDES) Object.assign(this.limbs[s], new Limb());
@@ -121,7 +122,7 @@ export class Grasps {
    */
   at(p: PlayerState, now: number, step: number, eye: Vec3, dt: number): Grasp | null {
     const m = p.move, { R, L } = this.limbs, raise = Math.max(RAISE, p.weapons[p.current]!.def.sprintToFire);
-    const on = !p.alive ? '' : m.mantle ? 'over' : m.ladder ? 'ladder' : m.zip ? 'zip' : '';
+    const on = !p.alive ? '' : m.mantle ? 'over' : m.ladder ? 'ladder' : m.zip ? 'zip' : this.swims(m) ? 'swim' : '';
     const lies = m.stance === Stance.Prone;
     if (lies !== this.lay) {
       this.lay = lies;
@@ -147,13 +148,19 @@ export class Grasps {
       this.end = Infinity;
       hangs = true;
       this.climb(p, eye);
+    } else if (on === 'swim') {
+      this.over = null;
+      this.end = Infinity;
+      hangs = true;
+      R.let();
+      L.let();
     } else if (on === 'zip') {
       this.over = null;
       this.end = Infinity;
       lowers = true;
       this.ride(p, eye);
     } else {
-      if (this.end === Infinity) this.end = now + (this.wasOn === 'ladder' ? raise : BACK + LEAD) - LEAD;
+      if (this.end === Infinity) this.end = now + (this.wasOn === 'ladder' || this.wasOn === 'swim' ? raise : BACK + LEAD) - LEAD;
       this.over = null;
       R.let();
       this.plant(p, now, eye, dt);

@@ -8,6 +8,7 @@ import { HouseWorks } from './houseWorks';
 import { nearestOf, RigWorks } from './rigWorks';
 import type { Session } from './session';
 import { Storm } from './storm';
+import { TideWorks } from './tideWorks';
 
 /** Gaps in the rails lie so far apart, and the axles of a wagon so far from its ends and from each other (m). */
 const RAIL = 12, BOGIE = 2.3, AXLE = 0.9;
@@ -32,6 +33,7 @@ export class Works {
   private storm: Storm | null = null;
   private rig: RigWorks | null = null;
   private house: HouseWorks | null = null;
+  private tide: TideWorks | null = null;
   private readonly roll = new Drone('loop_roll', 7);
   private readonly motor = new Drone('loop_motor', 9);
   private readonly sing = new Drone('loop_sing', 5);
@@ -51,13 +53,14 @@ export class Works {
       if (d.kind === 'train') (this.train = d), (this.ti = i);
       else if (d.kind === 'storm') this.storm = new Storm(s, m, hud, d, i);
       else if (d.kind === 'house') this.house = new HouseWorks(s, m, hud);
+      else if (d.kind === 'tide') this.tide = new TideWorks(m, hud, d);
       else if (d.kind !== 'shuttle') {
         // (a house has slot machines, which are no work for a rig)
         if (!m.defs.some((q) => q.kind === 'house')) this.rig ??= new RigWorks(s, m, hud);
       }
       else if (d.what === 'crane') (this.crane = d), (this.ci = i);
     });
-    if (this.train || this.crane) audio.needWorks();
+    if (this.train || this.crane || this.tide) audio.needWorks();
   }
 
   // ---------------------------------------------------------------- what is said
@@ -67,6 +70,7 @@ export class Works {
     if (!d) return;
     const who = this.s.players.get(ev.by), at = nearestOf(d.controls, who?.move.pos);
     if (d.kind === 'storm') return ev.by ? this.storm?.used(at, ev.by === this.s.localId) : undefined;
+    if (d.kind === 'tide') return ev.by ? this.tide?.used(at) : undefined;
     if (this.house && d.kind !== 'shuttle') return ev.by ? this.house.used(i, at, ev.by === this.s.localId) : undefined;
     if (d.kind !== 'train' && d.kind !== 'shuttle') return ev.by ? this.rig?.used(i, at, ev.by === this.s.localId) : undefined;
     // what goes to and fro by itself is no news
@@ -82,7 +86,7 @@ export class Works {
     if (!at) return null;
     const d = this.m.defs[at.i]!, s = this.m.state[at.i]!, free = this.m.free(at.i), icon = d.kind === 'shuttle' && d.what === 'crane' ? 'c-crane' : 'c-lever';
     if (d.kind !== 'train' && d.kind !== 'shuttle' && d.kind !== 'storm') {
-      const o = this.house ? this.house.offer(at.i, free) : this.rig!.offer(at.i, free);
+      const o = d.kind === 'tide' ? this.tide!.offer(free) : this.house ? this.house.offer(at.i, free) : this.rig!.offer(at.i, free);
       return { ...o, icon, act: free, input: free ? 'take' : null, held: free };
     }
     if (!free) return { label: '', text: d.kind === 'train' ? 'The points are locked: a train is coming' : d.kind === 'storm' ? 'The pumps are running' : `${d.name} is moving`, icon, act: false, input: null, held: false };
@@ -99,7 +103,7 @@ export class Works {
     const d = this.m.defs[w.i]!, train = d.kind === 'train';
     if (!this.held) audio.play2d('clack', 0.4);
     this.held = true;
-    return { icon: d.kind === 'shuttle' ? 'c-crane' : 'c-lever', text: train ? 'Setting the points' : d.kind === 'storm' ? 'Starting the pumps' : d.kind === 'shuttle' ? 'Starting the crane' : this.house ? this.house.doing(w.i) : this.rig!.doing(w.i), k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
+    return { icon: d.kind === 'shuttle' ? 'c-crane' : 'c-lever', text: train ? 'Setting the points' : d.kind === 'storm' ? 'Starting the pumps' : d.kind === 'shuttle' ? 'Starting the crane' : d.kind === 'tide' ? this.tide!.doing : this.house ? this.house.doing(w.i) : this.rig!.doing(w.i), k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
   }
 
   private on = 0;
@@ -136,6 +140,7 @@ export class Works {
     this.storm?.update(dt, me, ear);
     this.rig?.update(dt, me);
     this.house?.update(dt, me, ear);
+    this.tide?.update(me);
   }
 
   private trainOn(d: TrainDef, dt: number, me: PlayerState | null, ear: Vec3): void {

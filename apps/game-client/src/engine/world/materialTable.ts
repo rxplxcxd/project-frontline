@@ -113,6 +113,15 @@ export const SURFACES: Record<string, SurfaceSpec> = {
   coffer: { tex: 'coffer', metres: 2.4, macro: 0.1 },
   brass: { tex: 'brass', metres: 1, bevel: 0.012 },
   steel_fine: { tex: 'steel_fine', metres: 1.4, macro: 0.2, bevel: 0.012 },
+  // a resort by the sea (Sunfall)
+  plank: { tex: 'plank', metres: 1.8, grime: 0.1, macro: 0.5, wear: 0.3, bare: '#b9a88f', wet: 0.8, bevel: 0.015 },
+  planking: { tex: 'planking', metres: 1.5, grime: 0.35, macro: 0.3, wear: 0.4, bare: '#9d8f7c', wet: 0.6, bevel: 0.015 },
+  pile: { tex: 'pile', metres: 1.4, macro: 0.4, wet: 0.6, bevel: 0.05 },
+  bamboo: { tex: 'bamboo', metres: 1.6, tone: [1.35, 1.36, 1.32], grime: 0.2, macro: 0.35, wet: 0.5, bevel: 0.02 },
+  coral: { tex: 'coral', metres: 2, grime: 0.4, macro: 0.35, wet: 0.7, bevel: 0.03 },
+  terrazzo: { tex: 'terrazzo', metres: 1.1, macro: 0.15, wet: 0.9, bevel: 0.012 },
+  rock: { tex: 'rock', metres: 3.4, macro: 0.5, wet: 0.8 },
+  thatch: { tex: 'thatch', metres: 1.1, macro: 0.5, wet: 0.5 },
   // what comes to light when something breaks (engine/wreck)
   core_concrete: { tex: 'core_concrete', metres: 1.1 },
   core_plaster: { tex: 'plaster', metres: 1.2, tone: [2.3, 2.3, 2.25] },

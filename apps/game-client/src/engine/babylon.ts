@@ -40,6 +40,7 @@ export { CubeTexture } from '@babylonjs/core/Materials/Textures/cubeTexture';
 export { RawTexture3D } from '@babylonjs/core/Materials/Textures/rawTexture3D';
 export { ColorCurves } from '@babylonjs/core/Materials/colorCurves';
 export { RegisterMaterialPlugin, UnregisterMaterialPlugin } from '@babylonjs/core/Materials/materialPluginManager';
+export { ToHalfFloat } from '@babylonjs/core/Misc/textureTools';
 export { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 export { Texture } from '@babylonjs/core/Materials/Textures/texture';
 export type { InternalTexture } from '@babylonjs/core/Materials/Textures/internalTexture';

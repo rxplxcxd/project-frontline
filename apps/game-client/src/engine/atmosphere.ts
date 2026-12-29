@@ -1,4 +1,5 @@
 import {
+  Constants,
   Color3,
   Color4,
   DirectionalLight,
@@ -30,6 +31,7 @@ import { skyFor, type SkyInfo } from './world/look';
 import { NIGHT_UNIFORMS, nightGlsl } from './world/nightSky';
 import { Rain } from './world/rain';
 import { SWELL } from './world/sea';
+import type { ShoreView } from './world/shore';
 import { refreshWorldLight, worldLight } from './world/worldLight';
 
 Effect.ShadersStore['skyVertexShader'] = `
@@ -80,12 +82,24 @@ Effect.ShadersStore['waterVertexShader'] = `
 precision highp float;
 attribute vec3 position;
 uniform mat4 world; uniform mat4 viewProjection; uniform float time; uniform float waves; uniform vec3 cameraPos; uniform vec4 crest;
+#ifdef CLEAR
+uniform sampler2D depthSampler; uniform vec4 depthRect;
+// how high the ground lies; it falls away beyond the end of its picture
+float bedAt(vec2 at){
+  vec2 uv = (at - depthRect.xy) / depthRect.zw;
+  return mix(textureLod(depthSampler, clamp(uv, 0.0, 1.0), 0.0).r, -14.0, smoothstep(0.0, 16.0, length(max(abs(uv - 0.5) - 0.5, 0.0) * depthRect.zw)));
+}
+#endif
 varying vec3 vPos; varying float vWave;
 void main(){
   vec4 wp = world * vec4(position,1.0);
   float w = sin(wp.x*0.11 + time*0.9)*${SWELL.waves[0].toFixed(2)} + sin(wp.z*0.07 + time*0.6 + wp.x*0.03)*${SWELL.waves[1].toFixed(2)} + sin((wp.x+wp.z)*0.21 + time*1.7)*${SWELL.waves[2].toFixed(2)};
   // far away the grid is coarse: flatten the swell there instead of letting it alias
   w *= 1.0 - smoothstep(450.0, 900.0, length(wp.xz - cameraPos.xz));
+#ifdef CLEAR
+  // behind the reef the sea hardly moves
+  w *= mix(0.07, 1.0, smoothstep(1.6, 4.4, wp.y - bedAt(wp.xz)));
+#endif
   wp.y += w * waves;
   // the one that breaks over the bow (crest: where, how high, how long, how far it has the ship beside it)
   float c = (wp.x - crest.x) / crest.z, beside = 1.0 - smoothstep(16.0, 40.0, abs(wp.z));
@@ -105,6 +119,14 @@ ${hazeGlsl('haze', 'haze', 'hazeSun', 'vec3')}
 uniform float time; uniform float fogDensity; uniform float hazeHeight; uniform float flash; uniform float waves; uniform vec4 shipBox; uniform float envLevel;
 uniform sampler2D normalSampler; uniform samplerCube envSampler;
 uniform sampler2D depthSampler; uniform vec4 depthRect; uniform float depthOn; uniform vec3 lagoon;
+#ifdef CLEAR
+// how high the ground lies; it falls away beyond the end of its picture
+float bedAt(vec2 at){
+  vec2 uv = (at - depthRect.xy) / depthRect.zw;
+  return mix(textureLod(depthSampler, clamp(uv, 0.0, 1.0), 0.0).r, -14.0, smoothstep(0.0, 16.0, length(max(abs(uv - 0.5) - 0.5, 0.0) * depthRect.zw)));
+}
+uniform sampler2D roofSampler; uniform vec4 roofRect; uniform vec4 roofSpan;
+#endif
 #ifdef DRY
 uniform vec4 dry;
 #endif
@@ -117,6 +139,13 @@ void main(){
   if (all(greaterThan(vPos.xz, dry.xy)) && all(lessThan(vPos.xz, dry.zw))) discard;
 #endif
   float dist = length(cameraPos - vPos);
+#ifdef CLEAR
+  float bed = bedAt(vPos.xz);
+  float murmur = texture2D(normalSampler, vPos.xz * 0.06 + time * 0.012).x;
+  // it laps up the sand and runs back
+  float depth = vPos.y - bed + 0.035 * sin(time * 0.95 + murmur * 9.0) - 0.02;
+  if (depth < 0.0) discard;
+#endif
   vec2 uv1 = vPos.xz * 0.045 + vec2(time*0.012, time*0.008);
   vec2 uv2 = vPos.xz * 0.11 + vec2(-time*0.02, time*0.015);
   vec2 uv3 = vPos.xz * 0.013 + vec2(time*0.004, -time*0.003);
@@ -134,12 +163,40 @@ void main(){
   vec3 env = min(textureLod(envSampler, normalize(r), 1.0 + farK * 2.5).rgb * envLevel, vec3(8.0));
   // light that went into the water and came back out
   vec3 body = mix(deep, shallow, clamp(vWave*0.3+0.35, 0.0, 1.0)) * amb * 1.6;
+#ifndef CLEAR
   float depth = mix(40.0, texture2D(depthSampler, clamp((vPos.xz - depthRect.xy) / depthRect.zw, 0.0, 1.0)).r * 16.0, depthOn);
+#endif
   float shallowK = 1.0 - smoothstep(0.3, 9.0, depth);
   body = mix(body, lagoon * amb, shallowK * 0.8 * depthOn);
+#ifdef CLEAR
+  // decks, piles and walls stand in the way of the mirrored sky
+  float free = 1.0;
+  for (int i = 0; i < 4; i++) {
+    vec3 q = vPos + r * (i == 0 ? 0.5 : (i == 1 ? 1.6 : (i == 2 ? 4.2 : 10.0)));
+    vec2 ruv = (q.xz - roofRect.xy) * roofRect.zw;
+    if (all(greaterThan(ruv, vec2(0.0))) && all(lessThan(ruv, vec2(1.0)))) free *= 1.0 - smoothstep(0.0, 0.5, texture2D(roofSampler, ruv).r * roofSpan.y + roofSpan.x - q.y);
+  }
+  vec3 stand = vPos + vec3(0.0, 0.4, 0.0);
+  float shade = 1.0 - smoothstep(0.0, 0.6, texture2D(roofSampler, clamp((vPos.xz - roofRect.xy) * roofRect.zw, 0.0, 1.0)).r * roofSpan.y + roofSpan.x - stand.y);
+  env = mix(lagoon * amb * 0.35, env, free);
+  // how much of the bed comes through, and what the water itself sends back
+  float way = depth * (1.0 + 1.0 / max(v.y, 0.22)) * 0.5;
+  vec3 through = exp(-vec3(0.42, 0.13, 0.10) * way);
+  float clearK = dot(through, vec3(0.25, 0.45, 0.3));
+  float sunk = mix(0.45, 1.0, shade);
+  body = mix(lagoon, deep, smoothstep(1.6, 5.5, depth)) * (amb + sunCol * 0.3 * max(sunDir.y, 0.0) * shade) * sunk * (1.0 - clearK);
+  float rim = smoothstep(0.0, 0.07, depth);
+  fres *= rim;
+  vec3 col = body * (1.0 - fres) + env * fres;
+  float solid = 1.0 - clearK * (1.0 - fres);
+#else
   vec3 col = mix(body, env, fres * (1.0 - shallowK * 0.35));
+#endif
   vec3 hdir = normalize(sunDir + v);
   float gl = pow(max(dot(nrm, hdir), 0.0), mix(420.0, 90.0, farK));
+#ifdef CLEAR
+  gl *= shade * rim;
+#endif
   col += sunCol * gl * mix(3.4, 1.0, farK) * (0.06 + fres);
   col += vec3(0.7,0.78,0.95) * flash * (fres * 0.7 + 0.03);
   // foam where the hull meets the water
@@ -157,12 +214,26 @@ void main(){
   float caps = smoothstep(0.62, 0.9, texture2D(normalSampler, vPos.xz*0.06 + time*0.02).x + vWave*0.22) * smoothstep(0.55, 0.95, waves) * (1.0 - farK * 0.6);
   col = mix(col, foamCol, max(foam * 0.6, caps * 0.35));
   // a thin broken line of surf at the waterline, not a white band over the whole shelf
+#ifndef CLEAR
   float surf = (1.0 - smoothstep(0.02, 0.45, depth)) * smoothstep(0.5, 0.85, foamN + 0.2 * sin(time * 1.3 - depth * 9.0) + vWave * 0.15);
   col = mix(col, foamCol, surf * 0.6 * depthOn);
+#endif
+#ifdef CLEAR
+  // a thin line of froth that the last wave left, and white water where the open sea meets the reef
+  float froth = (1.0 - smoothstep(0.015, 0.11, depth)) * smoothstep(0.42, 0.72, foamN) * 0.75;
+  float brk = smoothstep(4.0, 2.6, depth) * smoothstep(1.2, 2.2, depth) * smoothstep(0.5, 0.8, foamN * 0.6 + 0.5 * sin(time * 0.55 + vPos.x * 0.28 + murmur * 6.0)) * 0.7;
+  float white = clamp(max(froth, brk), 0.0, 1.0);
+  col = mix(col, foamCol * mix(0.5, 1.0, shade), white);
+  solid = mix(solid, 1.0, white);
+#endif
   float h0 = max(cameraPos.y, 0.0) / hazeHeight;
   float mean = h0 < 0.01 ? 1.0 : (1.0 - exp(-h0)) / h0;
   float f = 1.0 - exp(-pow(dist * fogDensity * mean, 1.35));
+#ifdef CLEAR
+  gl_FragColor = vec4(mix(col, hazeAt(-v, sunDir), f), mix(solid, 1.0, f));
+#else
   gl_FragColor = vec4(mix(col, hazeAt(-v, sunDir), f), 1.0);
+#endif
 }`;
 
 /** What a flare gives open ground at its brightest (open white ground under the sky by day: 1). */
@@ -252,8 +323,8 @@ export class Atmosphere {
   private makeWaterMat(name: string): ShaderMaterial {
     const m = new ShaderMaterial(name, this.scene, { vertex: 'water', fragment: 'water' }, {
       attributes: ['position'],
-      uniforms: ['world', 'viewProjection', 'time', 'waves', 'crest', 'cameraPos', 'deep', 'shallow', 'sunCol', 'sunDir', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'amb', 'fogDensity', 'hazeHeight', 'envLevel', 'flash', 'shipBox', 'dry', 'legs', 'depthRect', 'depthOn', 'lagoon'],
-      samplers: ['normalSampler', 'envSampler', 'depthSampler'],
+      uniforms: ['world', 'viewProjection', 'time', 'waves', 'crest', 'cameraPos', 'deep', 'shallow', 'sunCol', 'sunDir', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'amb', 'fogDensity', 'hazeHeight', 'envLevel', 'flash', 'shipBox', 'dry', 'legs', 'depthRect', 'depthOn', 'lagoon', 'roofRect', 'roofSpan'],
+      samplers: ['normalSampler', 'envSampler', 'depthSampler', 'roofSampler'],
     });
     m.setTexture('normalSampler', this.waterNormal);
     if (this.env) m.setTexture('envSampler', this.env);
@@ -320,11 +391,30 @@ export class Atmosphere {
     }
   }
 
+  /** Maps with a beach: the sea is clear, comes and goes, and knows how deep it is. */
+  useShore(sh: ShoreView | null): void {
+    this.shore = sh;
+    const m = this.waterMat, w = worldLight;
+    if (!m || !this.water) return;
+    m.setDefine('CLEAR', !!sh);
+    this.water.alphaIndex = sh ? 1 : Number.MAX_VALUE;
+    m.alphaMode = Constants.ALPHA_PREMULTIPLIED;
+    m.alpha = sh ? 0.999 : 1;
+    if (!sh) return;
+    m.setTexture('depthSampler', sh.heights);
+    m.setVector4('depthRect', sh.rect);
+    m.setColor3('lagoon', new Color3(0.035, 0.36, 0.4));
+    if (w.roof) m.setTexture('roofSampler', w.roof);
+    m.setVector4('roofRect', new Vector4(...w.roofRect));
+    m.setVector4('roofSpan', new Vector4(w.roofSpan[0], w.roofSpan[1], 0, 0));
+  }
+  private shore: ShoreView | null = null;
+
   /** Land maps: no ocean, a far ground plane under the map's own ground slab. */
   private applyEnv(map: MapDef): void {
-    const land = map.env === 'land';
+    const land = map.env === 'land' && !map.ground;
     const island = map.env === 'island';
-    this.rock = !land && !island && !map.legs ? 1 : 0;
+    this.rock = !land && !island && !map.legs && !map.ground ? 1 : 0;
     this.lean = null;
     this.crest.set(0, 0, 1, 0);
     if (island && !this.openSea && this.waterMat) this.openSea = this.buildOpenSea();
@@ -338,7 +428,7 @@ export class Atmosphere {
       if (map.dry) this.waterMat.setVector4('dry', new Vector4(map.dry.x0, map.dry.z0, map.dry.x1, map.dry.z1));
       this.waterMat.setDefine('LEGS', !!map.legs);
       if (map.legs) this.waterMat.setVector4('legs', new Vector4(map.legs.x, map.legs.dx, map.legs.z, map.legs.half));
-      this.waterMat.setVector4('shipBox', island ? new Vector4(1e6, 0, 1, 1) : new Vector4((b.min.x + b.max.x) / 2 + 3, 0, (b.max.x - b.min.x) / 2 - 6, 12.6));
+      this.waterMat.setVector4('shipBox', island || map.ground ? new Vector4(1e6, 0, 1, 1) : new Vector4((b.min.x + b.max.x) / 2 + 3, 0, (b.max.x - b.min.x) / 2 - 6, 12.6));
     }
     if (land) {
       this.ground?.dispose(false, true);
@@ -562,6 +652,7 @@ export class Atmosphere {
     w.density = L.haze;
     w.dark = L.night ? 1 : 0;
     w.hazeHeight = L.hazeHeight;
+    w.sky = i.open;
     w.sunDir = i.sunFrom;
     w.rain = v.rain;
     const wet = v.rain > 0 ? 0.55 + 0.45 * v.rain : v.id === 'fog_dawn' ? 0.42 : 0;
@@ -671,6 +762,7 @@ export class Atmosphere {
     this.skyMat.setFloat('clock', this.time);
     this.skyMat.setVector4('info', new Vector4(this.info?.range ?? 1, ((this.info?.low ?? -7) * Math.PI) / 180, this.info?.look.drift ?? 0, this.time));
     this.adaptEye(dt, camPos);
+    if (this.shore && this.water) this.water.position.y = this.shore.level;
     for (const wm of this.waterMats) {
       wm.setFloat('time', this.time);
       wm.setVector3('cameraPos', camPos);

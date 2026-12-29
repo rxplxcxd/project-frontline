@@ -41,6 +41,7 @@ import {
   type Profile,
   type Vec3,
   type WeaponState,
+  swims,
 } from '@frontline/game-core';
 import { hear } from '../audio/propagation';
 import { audio } from '../audio/audio';
@@ -245,7 +246,7 @@ export class Game {
     }
     this.death = new DeathScreen(uiRoot);
     this.signs = new Signs(session, stage);
-    this.grasps = new Grasps(session.world);
+    this.grasps = new Grasps(session.world, (m) => swims(session.map, session.world, m));
     this.fallout();
     this.motion = new CameraMotion(settings.motion);
     this.perspective = session.mode.perspective === 'fpp' ? 'fpp' : settings.perspective;
@@ -257,7 +258,7 @@ export class Game {
     this.works = session.machines ? new Works(session, session.machines, this.hud) : null;
     const v = stage.atmosphere.variant;
     audio.beds.rate = stage.renderer.quality.family === 'mobile' ? 24000 : 0;
-    audio.startAmbience(session.map.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' });
+    audio.startAmbience(session.map.around ?? session.map.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' });
     audio.setMusic('match', FACTIONS[this.me?.faction ?? 'pmpd'] ?? null);
     audio.pathOf = (ear, src) => hear(session.world, ear, src);
     audio.zoneOf = (p) => zoneAt(session.map, p)?.reverb ?? 'outdoor';
@@ -488,6 +489,7 @@ export class Game {
     const cam = this.stage.renderer.camera;
     if (me?.alive && !offlinePause && !this.ended) this.signs.own(dt, me, this.stage.viewmodel.motion.breaths, this.mouthOf(me), this.viewDir());
     this.stage.mapRenderer.movers?.update(dt, s.machines);
+    this.stage.mapRenderer.shore?.update(dt, s.machines);
     this.stage.mapRenderer.surge?.update(s.machines, s.time, cam);
     this.stage.updateRig(dt, s.machines, s.time);
     this.shine(dt);
@@ -1138,7 +1140,7 @@ export class Game {
       if (!rig) {
         rig = this.stage.factory.figure(p.id, personOf(p.faction, p.look));
         this.rigs.set(p.id, rig);
-        this.figures.set(p.id, new Figure(rig, s.world, p.id === s.localId ? undefined : (key, vol, rate) => this.heard(p.id, key, vol, rate)));
+        this.figures.set(p.id, new Figure(rig, s.world, p.id === s.localId ? undefined : (key, vol, rate) => this.heard(p.id, key, vol, rate), (m) => swims(s.map, s.world, m)));
       }
       const local = p.id === s.localId;
       const showSelf = (!local || this.perspective === 'tpp' || !p.alive) && s.isVisible(p.id);

@@ -43,8 +43,8 @@ export class Figure {
   private readonly vel = new Vector3();
   private readonly body: BodySounds;
 
-  constructor(readonly rig: CharacterRig, private readonly world: CollisionWorld, say: (key: string, vol: number, rate: number) => void = () => {}) {
-    this.grasps = new Grasps(world);
+  constructor(readonly rig: CharacterRig, private readonly world: CollisionWorld, say: (key: string, vol: number, rate: number) => void = () => {}, swims?: (m: PlayerState['move']) => boolean) {
+    this.grasps = new Grasps(world, swims);
     this.body = new BodySounds(say);
   }
 

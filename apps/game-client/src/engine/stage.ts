@@ -298,7 +298,7 @@ export class Stage {
     this.lit = null;
     if (this.plan && 'close' in this.plan.canvas) this.plan.canvas.close();
     this.plan = null;
-    await this.mats.release(next ? visualsOf(next) : [], !!next?.terrain);
+    await this.mats.release(next ? visualsOf(next) : [], !!(next?.terrain || next?.ground));
   }
 
   /** All that throws a shadow in the sun. */
@@ -316,7 +316,7 @@ export class Stage {
     const plan = map.terrain ? loadIslandMap(map, base) : null;
     await load.until(this.mats.ensure(visualsOf(map), load.done));
     await load.until(own);
-    if (map.terrain) await load.until(this.mats.ensureTerrain());
+    if (map.terrain || map.ground) await load.until(this.mats.ensureTerrain());
     this.plan = plan && (await load.until(plan));
     await load.step('walls');
     this.map = map;
@@ -337,6 +337,7 @@ export class Stage {
       this.atmosphere = new Atmosphere(scene, q, map, this.ripple, base, (v) => this.renderer.expose(v));
     } else this.atmosphere.setMap(map, this.casters);
     this.atmosphere.useTerrain(this.mapRenderer.terrain);
+    this.atmosphere.useShore(this.mapRenderer.shore);
     this.renderer.setMinFar(map.terrain ? 3400 : 0);
     await load.until(this.setVariant(variant));
   }

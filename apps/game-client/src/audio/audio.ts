@@ -2,7 +2,7 @@ import { WEAPONS, type FactionDef, type SurfaceMaterial } from '@frontline/game-
 import { getBytes } from '../core/files';
 import * as S from './synth';
 import { air, echo, type Path } from './propagation';
-import { Beds, FAR_CLIPS, layersOf, type Place, type Weather } from './beds';
+import { Beds, FAR_CLIPS, layersOf, type Place, type Surroundings, type Weather } from './beds';
 import { loadClips, type Clips } from './clipBank';
 import WORKS from '../content/workSounds.json';
 import RIG from '../content/rigSounds.json';
@@ -576,7 +576,7 @@ export class AudioEngine {
   }
 
   // ------------------------------------------------------------------ ambience
-  startAmbience(env: 'sea' | 'land' | 'island' | 'hall', w: Weather): void {
+  startAmbience(env: Surroundings, w: Weather): void {
     if (!this.ctx || !this.ready) return;
     this.stopAmbience();
     // distant one-shots: ship creaks and the foghorn at sea, horns, couplers and birds in the yard
@@ -586,6 +586,10 @@ export class AudioEngine {
       : env === 'island'
         ? [['gull', 9, 26, 0.2], ['foghorn', 70, 140, 0.12]]
         // the menu's hall: somebody works at the far end, and the harbour is outside
+        : env === 'shore'
+          ? [...(w.night || w.rain > 0.5 ? [] : [['gull', 14, 38, 0.13] as [string, number, number, number]])]
+        : env === 'town'
+          ? []
         : env === 'hall'
           ? [['clank', 16, 46, 0.1], ['creak', 24, 70, 0.08], ['foghorn', 80, 170, 0.06]]
           : [['creak', 12, 28, 0.22], ...(w.night || w.rain > 0.5 ? [] : [['gull', 14, 40, 0.13] as [string, number, number, number]]), ['foghorn', 45, 90, 0.25]];

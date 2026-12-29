@@ -152,7 +152,7 @@ export class StaticWorld {
       add(new PhysicsShapeBox(new Vector3((ax + bx) / 2, (b.min.y + b.max.y) / 2, (az + bz) / 2), Quaternion.Identity(), ext, scene));
     }
     if (c.todo.length) return;
-    if (map.terrain) add(this.ground(x0, z0));
+    if (map.terrain ?? map.ground) add(this.ground(x0, z0));
     // sea floor catcher so nothing falls forever
     add(new PhysicsShapeBox(new Vector3(x0 + CELL / 2, map.waterY - 3, z0 + CELL / 2), Quaternion.Identity(), new Vector3(CELL, 1, CELL), scene));
     c.body = new PhysicsBody(new TransformNode('staticWorld', scene), PhysicsMotionType.STATIC, false, scene);
@@ -161,7 +161,7 @@ export class StaticWorld {
 
   /** The terrain of one cell as a triangle mesh, a point every two metres. */
   private ground(x0: number, z0: number): PhysicsShape {
-    const n = 16, step = CELL / n, pos: number[] = [], idx: number[] = [], t = this.map.terrain!;
+    const n = 16, step = CELL / n, pos: number[] = [], idx: number[] = [], t = (this.map.terrain ?? this.map.ground)!;
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) pos.push(x0 + i * step, t.floorAt(x0 + i * step, z0 + j * step), z0 + j * step);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1;

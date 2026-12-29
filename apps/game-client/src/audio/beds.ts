@@ -38,8 +38,10 @@ export interface Weather {
 
 const clamp = (v: number): number => Math.max(0, Math.min(1, v));
 
+export type Surroundings = 'sea' | 'land' | 'island' | 'hall' | 'shore' | 'town';
+
 /** The layers of a map in a weather. */
-export function layersOf(env: 'sea' | 'land' | 'island' | 'hall', w: Weather): Layer[] {
+export function layersOf(env: Surroundings, w: Weather): Layer[] {
   const out: Layer[] = [], high = (p: Place) => clamp(p.height / 30), add = (l: Layer) => out.push(l);
   if (env === 'hall') {
     add({ bed: 'room', standIn: 'hum', inside: true, vol: () => 0.16 });
@@ -59,6 +61,20 @@ export function layersOf(env: 'sea' | 'land' | 'island' | 'hall', w: Weather): L
     add({ bed: 'leaves', standIn: null, vol: (p) => (0.12 + 0.3 * w.wind) * clamp((p.shore - 20) / 90) });
     if (!w.night) add({ bed: 'birds', standIn: null, vol: (p) => 0.4 * clamp((p.shore - 12) / 60) * (1 - 0.6 * high(p)) });
     else add({ bed: 'crickets', standIn: null, vol: (p) => 0.2 * clamp((p.shore - 8) / 40) });
+  }
+  if (env === 'shore') {
+    // the reef a long way out, and the lagoon under the jetties
+    add({ bed: w.waves > 0.6 ? 'sea_rough' : 'surf', standIn: 'sea', vol: (p) => 0.16 + 0.34 * w.waves * (1 - 0.4 * high(p)) });
+    add({ bed: 'sea', standIn: null, vol: (p) => 0.26 * (1 - clamp((p.height - 1) / 9)) });
+    add({ bed: 'leaves', standIn: null, vol: () => 0.1 + 0.26 * w.wind });
+    if (!w.night && w.rain < 0.1) {
+      add({ bed: 'cicadas', standIn: null, vol: (p) => 0.05 + 0.13 * clamp((p.shore - 6) / 24) });
+      add({ bed: 'birds', standIn: null, vol: (p) => 0.05 + 0.14 * clamp((p.shore - 6) / 24) });
+    } else if (w.rain < 0.5) add({ bed: 'jungle', standIn: null, vol: (p) => 0.08 + 0.16 * clamp((p.shore - 6) / 24) });
+  }
+  if (env === 'town') {
+    add({ bed: 'yard', standIn: 'yard', vol: () => 0.3 });
+    if (w.night) add({ bed: 'crickets', standIn: null, vol: () => 0.06 });
   }
   if (env === 'land') {
     add({ bed: 'yard', standIn: 'yard', vol: () => 0.3 });

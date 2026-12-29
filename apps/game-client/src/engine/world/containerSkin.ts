@@ -59,10 +59,12 @@ export function skinContainer(m: Mesh, kind: string, metres: number, layout: Lig
   m.setVerticesBuffer(new VertexBuffer(e, face, 'face', { size: 2, stride: 4, type: VertexBuffer.SHORT, normalized: false, useBytes: true }));
 }
 
+/** Models in the surfaces of the map they stand on, which has those anyway. */
+const OF_THE_MAP = new Set(['plank', 'pile', 'bamboo', 'rock']);
 const done = new WeakSet<Mesh>();
 /** A prop in the map's own painted steel and wood instead of flat colours: each side is laid out in metres. */
 export function skinProp(m: Mesh, part: string, mats: MaterialLibrary): void {
-  const vis = `prop_${part}`;
+  const vis = OF_THE_MAP.has(part) ? part : `prop_${part}`;
   if (!SURFACES[vis]) return;
   m.material = mats.get(vis);
   if (done.has(m)) return;

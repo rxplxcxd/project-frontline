@@ -295,5 +295,56 @@
   "groundRange": 1.201,
   "probeRange": 3.641,
   "probes": 45114
+ },
+ "sf_day": {
+  "range": 3.992,
+  "width": 2048,
+  "height": 1081,
+  "key": 3842932179,
+  "probeRange": 3.008,
+  "grid": {
+   "x": -49.45,
+   "y": 0.4,
+   "z": -45.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 50,
+   "ny": 12,
+   "nz": 46
+  }
+ },
+ "sf_dusk": {
+  "range": 11.646,
+  "width": 2048,
+  "height": 1081,
+  "key": 3842932179,
+  "probeRange": 2.428,
+  "grid": {
+   "x": -49.45,
+   "y": 0.4,
+   "z": -45.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 50,
+   "ny": 12,
+   "nz": 46
+  }
+ },
+ "sf_rain": {
+  "range": 12.0,
+  "width": 2048,
+  "height": 1081,
+  "key": 3842932179,
+  "probeRange": 3.593,
+  "grid": {
+   "x": -49.45,
+   "y": 0.4,
+   "z": -45.45,
+   "cell": 2,
+   "cellY": 1.6,
+   "nx": 50,
+   "ny": 12,
+   "nz": 46
+  }
  }
 }

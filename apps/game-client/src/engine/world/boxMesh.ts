@@ -236,6 +236,34 @@ export function pushFace(c: Chunk, k: FaceSkin, L: LightLayout | null, s0 = 0, t
   c.quad();
 }
 
+/**
+ * A model in the place of boxes, a rock for instance: `at` and `n` are its triangles in the map's coordinates. Each belongs
+ * to the face of a box it lies closest to and has that face's place in the light picture.
+ */
+export function pushModel(c: Chunk, faces: readonly FaceSkin[], L: LightLayout | null, at: ArrayLike<number>, n: ArrayLike<number>): void {
+  const mid = [0, 0, 0], out = [0, 0, 0];
+  for (let i = 0; i < at.length; i += 9) {
+    for (let k = 0; k < 3; k++) {
+      mid[k] = (at[i + k]! + at[i + 3 + k]! + at[i + 6 + k]!) / 3;
+      out[k] = (n[i + k]! + n[i + 3 + k]! + n[i + 6 + k]!) / 3;
+    }
+    let best: FaceSkin | null = null, least = 1e9;
+    for (const f of faces) {
+      const N = NORMAL[f.f], turned = 1 - (N[0] * out[0]! + N[1] * out[1]! + N[2] * out[2]!);
+      if (turned >= least || turned > 1.2) continue;
+      const { min, max } = f.b, a = N[0] ? 0 : N[1] ? 1 : 2, lo = [min.x, min.y, min.z], hi = [max.x, max.y, max.z];
+      lo[a] = hi[a] = N[a]! > 0 ? hi[a]! : lo[a]!;
+      let d = 0;
+      for (let k = 0; k < 3; k++) d += Math.max(0, lo[k]! - mid[k]!, mid[k]! - hi[k]!) ** 2;
+      const v = Math.sqrt(d) * 2 + turned;
+      if (v < least) (least = v), (best = f);
+    }
+    if (!best) continue;
+    for (let k = i; k < i + 9; k += 3) skinVertex(c, best, L, at[k]!, at[k + 1]!, at[k + 2]!, 1, undefined, [n[k]!, n[k + 1]!, n[k + 2]!]);
+    c.idx!.push(c.n - 3, c.n - 2, c.n - 1);
+  }
+}
+
 /** `skin` false: a plain surface without dirt, wear and light picture (the inside of broken things). */
 export const layoutFor = (lit: boolean, skin = true): Layout => (skin ? (lit ? SKIN : UNLIT) : PLAIN);
 

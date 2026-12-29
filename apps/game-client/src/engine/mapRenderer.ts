@@ -35,7 +35,7 @@ import { pictures } from './pictures/pictures';
 import type { QualityProfile } from './quality';
 import { TerrainRenderer, VEGETATION } from './terrainRenderer';
 import { renderIslandMap, type MapImage } from './islandMap';
-import { BARE, Chunk, SKIN, SLIM, layoutFor, pushFace, uploadChunk, type FaceSkin } from './world/boxMesh';
+import { BARE, Chunk, SKIN, SLIM, layoutFor, pushFace, pushModel, uploadChunk, type FaceSkin } from './world/boxMesh';
 import { Pages, zeros } from './world/pages';
 import { Pace } from '../core/pace';
 import { FACES, LIGHT_MAPS, SolidGrid, bareSpan, containerKind, faceBits, faceHidden, faceSize, freeEdges, lightLayout, type FaceSlot, type LightLayout } from './world/layout';
@@ -43,6 +43,7 @@ import { MoverView } from './world/movers';
 import { RigView } from './world/rigView';
 import { HouseView } from './world/houseView';
 import { PoolView } from './world/poolView';
+import { ShoreView } from './world/shore';
 import { SurgeView } from './world/surge';
 import { SIDE_OF, TINTED } from './world/materialTable';
 import { skinContainer, skinProp } from './world/containerSkin';
@@ -107,6 +108,9 @@ export interface Cable {
   path: Vector3[];
 }
 
+/** Models in the place of all boxes of a material. */
+const SCULPTED = new Map([['lagoon_rock', 'rock']]);
+
 export class MapRenderer {
   readonly root = new TransformNode('map');
   readonly chunks: Mesh[] = [];
@@ -159,6 +163,7 @@ export class MapRenderer {
       this.terrain.root.parent = this.root;
       await this.terrain.build(pace);
     }
+    if (this.map.ground) this.shore = new ShoreView(this.scene, this.map, this.mats, this.q, this.root);
     await pace.pause(0.4);
     await this.buildBoxes(pace);
     await pace.pause(0.85);
@@ -180,6 +185,8 @@ export class MapRenderer {
     }
   }
   private lamps: RoomLampRenderer | null = null;
+  /** Beach and lagoon, and how high the sea stands. */
+  shore: ShoreView | null = null;
   /** The wave that breaks over a ship. */
   surge: SurgeView | null = null;
   /** Flare, bridge and lamps of a drilling platform. */
@@ -334,10 +341,11 @@ export class MapRenderer {
     const { boxes } = this.map, n = boxes.length, big = !!this.map.terrain, pages = (this.pages = new Pages(this.scene, layoutFor(!!this.layout), true));
     this.faceAt = new Int32Array(n * 6).fill(-1);
     this.faceLen = new Uint16Array(n * 6);
+    const form = this.sculpted();
     // one stretch of land after the other, so that only its corners are in memory twice
     const cells = new Map<string, number[]>();
     boxes.forEach((b, i) => {
-      if (b.vis === 'invisible') return;
+      if (b.vis === 'invisible' || b.vis === form?.vis) return;
       const key = big ? `${Math.floor((b.min.x + b.max.x) / 2 / BIG_CHUNK)}_${Math.floor((b.min.z + b.max.z) / 2 / BIG_CHUNK)}` : '', l = cells.get(key);
       if (l) l.push(i);
       else cells.set(key, [i]);
@@ -355,6 +363,26 @@ export class MapRenderer {
       }
     }
     pages.close();
+    if (!form) return;
+    const c = new Chunk(`${form.vis}|form|u`, form.vis), faces: FaceSkin[] = [];
+    boxes.forEach((b, i) => {
+      if (b.vis === form.vis) for (let k = 0; k < 6; k++) if (!this.layout || this.layout.faces.get(i)?.has(FACES[k]!)) faces.push(this.faceSkin(i, k));
+    });
+    for (const { mesh } of form.parts) {
+      const at = mesh.getVerticesData(VertexBuffer.PositionKind)!, n = mesh.getVerticesData(VertexBuffer.NormalKind)!, idx = mesh.getIndices()!;
+      const spread = (v: ArrayLike<number>): Float32Array => Float32Array.from({ length: idx.length * 3 }, (_, i) => v[idx[Math.floor(i / 3)]! * 3 + (i % 3)]!);
+      pushModel(c, faces, this.layout, spread(at), spread(n));
+    }
+    uploadChunk(this.chunkMesh(c, big), c, !!this.layout);
+  }
+
+  /** A model that shows all boxes of one material as one thing: the rock of Sunfall. */
+  private sculpted(): { vis: string; parts: BakedPart[] } | null {
+    for (const [prop, vis] of SCULPTED) {
+      const parts = this.map.props.some((p) => p.type === prop) ? this.tpl.props.get(prop) : undefined;
+      if (parts) return { vis, parts };
+    }
+    return null;
   }
 
   /** The faces of a box that can be seen, each into the mesh of its material. */
@@ -762,10 +790,11 @@ export class MapRenderer {
   // ------------------------------------------------------------------ props
   private buildProps(): void {
     for (const [n, p] of this.map.props.entries()) {
-      if ((this.terrain && VEGETATION.has(p.type)) || isFar(p.type)) continue; // thin instances, see TerrainRenderer; buildSkyline
+      if ((this.terrain && VEGETATION.has(p.type)) || isFar(p.type) || SCULPTED.has(p.type)) continue; // thin instances, see TerrainRenderer; buildSkyline
       const put = this.placeProp(p, this.root);
       if (!put) continue;
       const { node, insts } = put;
+      if (p.type === 'lagoon_dial' && this.shore) this.shore.hand = this.placeProp({ ...p, type: 'lagoon_hand' }, this.root)?.node ?? null;
       node.freezeWorldMatrix();
       if (!this.terrain) this.propCasters.push(...insts);
       else this.standing.push({ node, insts });
@@ -1105,6 +1134,7 @@ export class MapRenderer {
     this.library = null;
     this.lamps?.dispose();
     this.movers?.dispose();
+    this.shore?.dispose();
     this.movers = null;
     this.surge?.dispose();
     this.surge = null;
@@ -1154,6 +1184,17 @@ export function renderMinimap(map: MapDef, px = 512, floor = map.storeys?.find((
   cv.width = Math.ceil(w * scale);
   cv.height = Math.ceil(d * scale);
   const ctx = cv.getContext('2d')!;
+  if (map.ground) {
+    // sand, and the water over it as it stands half way between low and high
+    const g = map.ground, im = ctx.createImageData(cv.width, cv.height), sea = map.machines?.find((q) => q.kind === 'tide'), level = sea?.kind === 'tide' ? (sea.low + sea.high) / 2 : g.seaY;
+    for (let y = 0, i = 0; y < cv.height; y++)
+      for (let x = 0; x < cv.width; x++, i += 4) {
+        const h = g.heightAt(b.min.x + x / scale, b.min.z + y / scale), deep = Math.min(1, (level - h) / 1.6);
+        const [r, q, l] = h > level ? [96 + 10 * Math.min(1, h - level), 90 + 8 * Math.min(1, h - level), 74] : [58 - 34 * deep, 98 - 40 * deep, 104 - 30 * deep];
+        im.data.set([r, q, l, 255], i);
+      }
+    ctx.putImageData(im, 0, 0);
+  }
   const boxes = map.boxes.filter((bx) => bx.vis !== 'invisible' && !bx.far && bx.vis !== 'chainlink' && (floor !== undefined || (bx.max.y > -0.5 && bx.max.y < 12)));
   // walls lie over what stands in the rooms, and that over the floors
   const cut = (bx: MapBox): number => (floor === undefined ? bx.max.y : Math.min(bx.max.y, floor + 1.6));

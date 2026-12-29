@@ -55,6 +55,10 @@ export const LOOKS: Record<string, Look> = {
   hs_night: { exposure: 1.5, contrast: 1.08, saturation: 2, shadows: { hue: 235, density: 16 }, highlights: { hue: 40, density: 16 }, haze: 0.0026, hazeHeight: 50, glow: 0.5, sun: 1, adapt: 1.1, drift: 0.6, water: LAGOON, night: { stars: 0.6, clouds: [90, 100], moon: [0.014, 1.2], meteors: 0.3, aurora: 0 }, far: 0.12 },
   hs_dusk: { exposure: 1.4, contrast: 1.08, saturation: 2, shadows: { hue: 235, density: 20 }, highlights: { hue: 34, density: 18 }, haze: 0.003, hazeHeight: 40, glow: 0.35, sun: 1, adapt: 1.6, drift: 0.2, water: LAGOON },
   hs_rain: { exposure: 1.5, contrast: 1.08, saturation: 0, shadows: { hue: 240, density: 22 }, highlights: { hue: 36, density: 14 }, haze: 0.0075, hazeHeight: 55, glow: 0.5, sun: 1, adapt: 1.1, drift: 1, water: LAGOON, night: { stars: 0, clouds: [0.02, 0.045], moon: [0.017, 0.4], meteors: 0, aurora: 0 }, far: 0.12 },
+  // Sunfall: white sand and water one sees the bottom of; evening over the reef; a warm monsoon that hides everything.
+  sf_day: { exposure: 0.95, contrast: 1.1, saturation: 4, shadows: { hue: 205, density: 14 }, highlights: { hue: 44, density: 8 }, haze: 0.0011, hazeHeight: 60, glow: 0.4, sun: 1, adapt: 2, drift: 0.4, water: LAGOON },
+  sf_dusk: { exposure: 1.2, contrast: 1.1, saturation: 4, shadows: { hue: 240, density: 20 }, highlights: { hue: 30, density: 20 }, haze: 0.0021, hazeHeight: 45, glow: 0.3, sun: 1, adapt: 2, drift: 0.2, water: LAGOON },
+  sf_rain: { exposure: 1.5, contrast: 1.08, saturation: -4, shadows: { hue: 210, density: 24 }, highlights: { hue: 38, density: 14 }, haze: 0.009, hazeHeight: 50, glow: 0.5, sun: 1, adapt: 1.1, drift: 1, water: LAGOON, night: { stars: 0, clouds: [0.02, 0.045], moon: [0.017, 0.4], meteors: 0, aurora: 0 }, far: 0.12 },
   // Meridian Island: clear sea air, sunlit slopes, blue distance.
   mi_day: { exposure: 0.78, contrast: 1.1, saturation: -4, shadows: { hue: 215, density: 14 }, highlights: { hue: 42, density: 10 }, haze: 0.00042, hazeHeight: 170, glow: 0.4, sun: 1, adapt: 1.9, drift: 0.3, water: LAGOON },
   mi_dusk: { exposure: 0.95, contrast: 1.1, saturation: 0, shadows: { hue: 230, density: 20 }, highlights: { hue: 30, density: 18 }, haze: 0.0006, hazeHeight: 150, glow: 0.3, sun: 1, adapt: 1.9, drift: 0.2, water: LAGOON },
@@ -63,6 +67,8 @@ export const LOOKS: Record<string, Look> = {
 type V3 = [number, number, number];
 
 export interface SkyInfo {
+  /** What the open sky gives, as a part of what it gives by day. */
+  open: number;
   id: string;
   range: number;
   low: number;
@@ -92,7 +98,7 @@ export interface LightInfo {
   groundRange?: number;
 }
 
-const SKIES = skyData as unknown as Record<string, Omit<SkyInfo, 'id' | 'look'> & { map: string; variant: string; night?: number }>;
+const SKIES = skyData as unknown as Record<string, Omit<SkyInfo, 'id' | 'look' | 'open'> & { map: string; variant: string; night?: number }>;
 const LIGHTS = lightData as unknown as Record<string, LightInfo>;
 
 /** Sky of a map's weather, in units of its own open-ground light. */
@@ -102,7 +108,7 @@ export function skyFor(map: string, variant: string): SkyInfo {
   // at night the sky gives a few hundredths of what it would by day; the lamps burn as they always do
   const level = s.level / (s.night ?? 1);
   const n = (v: V3): V3 => [v[0] / level, v[1] / level, v[2] / level];
-  return { id, range: s.range / level, low: s.low, level, sunFrom: s.sunFrom, sun: n(s.sun), haze: n(s.haze), hazeSun: n(s.hazeSun), ring: s.ring.map(n), zenith: n(s.zenith), ambient: n(s.ambient), ground: n(s.ground), look: LOOKS[id]! };
+  return { id, open: s.night ?? 1, range: s.range / level, low: s.low, level, sunFrom: s.sunFrom, sun: n(s.sun), haze: n(s.haze), hazeSun: n(s.hazeSun), ring: s.ring.map(n), zenith: n(s.zenith), ambient: n(s.ambient), ground: n(s.ground), look: LOOKS[id]! };
 }
 
 export const lightFor = (sky: string): LightInfo | null => LIGHTS[sky] ?? null;
