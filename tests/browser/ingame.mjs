@@ -40,6 +40,8 @@ export async function ingame(name, { map, mode = 'tdm', operation }, play) {
     await page.waitForFunction(() => window.__frontline?.startMatch, null, { timeout: 240000, polling: 200 });
     await page.evaluate((o) => void window.__frontline.startMatch({ ...o, difficulty: 'regular', bots: 9, mixed: false }), { map, mode, operation });
     await page.waitForFunction(() => window.__frontline.game?.me?.alive, null, { timeout: 280000, polling: 200 });
+    const played = await page.evaluate(() => window.__frontline.game.session.scenario.operation.id);
+    if (operation && played !== operation) throw new Error(`${played} is played instead of ${operation}`);
     await page.evaluate(() => {
       const G = window.__frontline.game, S = G.session, M = S.match;
       if (G.isPaused) G.setPaused(false);
@@ -90,7 +92,15 @@ export async function ingame(name, { map, mode = 'tdm', operation }, play) {
       await ask(() => window.__t.key('keyup', 'KeyF'));
       return mid;
     };
-    await play({ page, ctx, run, ask, shot, hold, touch, say: (name, ok, x) => check(name, ok, JSON.stringify(x)) });
+    /** Pushes a button on the glass once. */
+    const tap = async (id) => {
+      const box = await page.locator(`.touch .tbtn[data-id="${id}"]`).boundingBox(), cdp = await ctx.newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 8 }] });
+      await run(0.1);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await run(0.1);
+    };
+    await play({ page, ctx, run, ask, shot, hold, tap, touch, say: (name, ok, x) => check(name, ok, JSON.stringify(x)) });
     check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
     await ctx.close();
   } finally {

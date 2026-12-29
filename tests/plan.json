@@ -30,9 +30,10 @@
     "pictures": { "run": "node tests/browser/pictures.mjs", "on": ["view", "packages/game-core/src/maps/"], "base": true },
     "rounds": { "run": "node tests/browser/rounds.mjs", "on": ["rules", "play", "ui"], "base": false },
     "lines": { "run": "node tests/browser/lines.mjs", "on": ["rules", "server"], "base": false },
-    "goals": { "run": "node tests/browser/goals.mjs --map=blackwater && node tests/browser/goals.mjs --map=dead_freight --touch", "on": ["rules", "play", "server"], "base": false },
+    "goals": { "run": "node tests/browser/goals.mjs --map=blackwater && node tests/browser/goals.mjs --map=dead_freight --touch && node tests/browser/goals.mjs --map=deepwater", "on": ["rules", "play", "server"], "base": false },
     "storm": { "run": "node tests/browser/storm.mjs && node tests/browser/storm.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
     "works": { "run": "node tests/browser/works.mjs && node tests/browser/works.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
-    "siege": { "run": "npx tsx tests/multiplayer/siege.ts && node tests/browser/siege.mjs --map=blackwater && node tests/browser/siege.mjs --map=dead_freight --touch", "on": ["rules", "play", "server"], "base": false }
+    "rig": { "run": "node tests/browser/rig.mjs && node tests/browser/rig.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
+    "siege": { "run": "npx tsx tests/multiplayer/siege.ts && node tests/browser/siege.mjs --map=blackwater && node tests/browser/siege.mjs --map=dead_freight --touch && node tests/browser/siege.mjs --map=deepwater", "on": ["rules", "play", "server"], "base": false }
   }
 }

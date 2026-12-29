@@ -148,6 +148,19 @@ const CHAPTERS = {
           }
         }
       }
+      // the flare, the dark and the light again, steam, mist, the bridge that burns through, falls and strikes
+      if (['flare', 'power', 'vent', 'bridge'].includes(d.kind)) {
+        const c = d.controls[0], at = d.kind === 'bridge' ? { x: c.at.x + 4, y: c.at.y - 1, z: c.at.z * 2.2 } : { x: c.at.x + 0.7, y: c.at.y - 1, z: c.at.z + 0.7 };
+        Object.assign(v, { ...at, yaw: d.kind === 'bridge' ? -2.2 : -2.36, pitch: 0 });
+        Object.assign(me.move.pos, at);
+        for (const n of d.kind === 'power' ? [1, 2] : [1]) {
+          if (!mc.use(i, me.id, M)) window.__notes.push(`${d.id} could not be used (${n})`);
+          for (const t of [0.3, 1, 2, 4, (d.warn ?? 0) + 0.4, 1, 3]) {
+            M.time += t;
+            await step(8);
+          }
+        }
+      }
       if (d.kind !== 'train') continue;
       Object.assign(v, { x: 0, z: d.tracks[0].z - 7, y: 0, yaw: 0, pitch: 0 });
       for (const t of [d.first - d.warn + 0.5, d.first - 1, d.first + 6, d.first + 12, d.first + 40]) {

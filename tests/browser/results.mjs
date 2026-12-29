@@ -293,9 +293,15 @@ await part('pad', async () => {
   await page.evaluate(() => window.__stick(3, 1, 500));
   const s1 = await scr();
   check('controller: the right stick scrolls', s0[1] < 4 || s1[0] > s0[0] + 40, `${s0[0]} -> ${Math.round(s1[0])} of ${Math.round(s0[1])}`);
-  const seen = new Set();
-  for (let i = 0; i < 40; i++) { await press(12); seen.add((await focused(page)).cls); }
-  check('controller: the d-pad gets into the list and to its top', (await page.evaluate(() => document.querySelector('.rw-list').scrollTop)) === 0 && seen.size > 1);
+  // from the button up into the list of rewards, which starts at its end, and through it to its top
+  await page.focus('.r-foot .btn.primary');
+  await page.evaluate(() => { const l = document.querySelector('.rw-list'); l.scrollTop = l.scrollHeight; l.dispatchEvent(new CustomEvent('userscroll')); });
+  const from = (await focused(page)).top, inside = () => page.evaluate(() => document.querySelector('.rw').contains(document.activeElement));
+  let steps = 0, ups = 0;
+  for (; steps < 8 && !(await inside()); steps++) await press(12);
+  for (; ups < 90 && (await inside()) && (await focused(page)).top > 0; ups++) await press(12);
+  const up = await focused(page);
+  check('controller: the d-pad gets into the list and to its top', from > 1000 && steps < 6 && up.top === 0 && up.frame && (await inside()), `in after ${steps}, from ${Math.round(from)} to ${up.top} in ${ups}`);
   await page.focus('.r-foot .btn.primary');
   await press(0);
   await press(0);

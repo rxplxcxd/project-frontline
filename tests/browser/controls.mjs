@@ -119,8 +119,10 @@ try {
   const time = () => g(() => window.__frontline.game.session.time);
   // rebound melee key; no blow while the weapon is still being drawn after the start
   await waitT(() => window.__frontline.game.session.time > window.__frontline.game.me.equipEnd, null, 6000);
+  // (a blow is over in less than a picture of a busy computer takes: what counts is that there was one)
+  const blow = await g(() => window.__frontline.game.me.meleeNext);
   await page.keyboard.press('KeyK');
-  const meleeOk = await waitT(() => window.__frontline.game.me.meleeNext > window.__frontline.game.session.time, null, 1500);
+  const meleeOk = await waitT((b) => window.__frontline.game.me.meleeNext > b, blow, 1500);
   check('rebound key works in the match (K strikes)', meleeOk, '');
   // prone and inspect
   await page.keyboard.press('KeyZ');
@@ -193,9 +195,8 @@ try {
   await g(() => window.__setPad(6, false));
   check('controller: LT aims', padAds, '');
   await frames(2);
-  await g(() => window.__setPad(13, true)); // D-pad down: prone
-  await frames(3);
-  await g(() => window.__setPad(13, false));
+  // D-pad down: prone. Let go in the picture that saw it, held for longer it is the weapon light
+  await g(() => new Promise((ok) => { window.__setPad(13, true); const f = () => (window.__frontline.game.input.gpPrev[13] ? (window.__setPad(13, false), ok(null)) : requestAnimationFrame(f)); requestAnimationFrame(f); }));
   const padProne = await waitT(() => window.__frontline.game.me.move.stance === 3, null, 1500);
   check('controller: D-pad down goes prone', padProne, '');
   // a scope that turns: the d-pad behind it, by steps and held; the wheel and its key on the keyboard
