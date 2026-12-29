@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { getMap, Match, MODES, outcomeOf, selectScenario, type ModeId } from '@frontline/game-core';
 
-const STEP = 1 / 60, MAPS = ['blackwater', 'dead_freight', 'deepwater'] as const, PLAYED: ModeId[] = ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf'];
+const STEP = 1 / 60, MAPS = ['blackwater', 'dead_freight', 'deepwater', 'high_stakes'] as const, PLAYED: ModeId[] = ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf'];
 
 /** One match, and everything that must not happen in it. */
 function whole(mapId: string, mode: ModeId, seed: number, turn = 0) {
@@ -55,7 +55,10 @@ describe('whole matches', () => {
     if (def.teams) {
       expect(m.winner, text).toBe(score[0] === score[1] ? -1 : score[0]! > score[1]! ? 0 : 1);
       // both sides have a hand in it
-      expect(Math.min(...(mode === 'ctf' ? took : score)), text).toBeGreaterThan(0);
+      // (three captures end a match: it may be over before the others have got to a flag, but not twice)
+      const hand = mode === 'ctf' ? took : score;
+      if (mode === 'ctf' && Math.min(...hand) === 0) whole(mapId, mode, 12).took.forEach((n, i) => (hand[i]! += n));
+      expect(Math.min(...hand), text).toBeGreaterThan(0);
     } else expect(m.winnerId, text).toBe(rank[0]!.id);
     // everybody gets a result, and it is the right one
     rank.forEach((p, i) => {

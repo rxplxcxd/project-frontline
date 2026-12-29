@@ -31,7 +31,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let preview = null;
 let url = process.env.URL;
 if (!url) {
-  preview = await startPreview(4186);
+  preview = await startPreview(+(process.env.PORT ?? 4186));
   url = preview.url;
 }
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -122,7 +122,9 @@ try {
   // (a blow is over in less than a picture of a busy computer takes: what counts is that there was one)
   const blow = await g(() => window.__frontline.game.me.meleeNext);
   await page.keyboard.press('KeyK');
-  const meleeOk = await waitT((b) => window.__frontline.game.me.meleeNext > b, blow, 1500);
+  // (counted in pictures: right after the start one can take a second and more, drawn in software)
+  await frames(4);
+  const meleeOk = (await g(() => window.__frontline.game.me.meleeNext)) > blow;
   check('rebound key works in the match (K strikes)', meleeOk, '');
   // prone and inspect
   await page.keyboard.press('KeyZ');

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@colyseus/core', () => import('./loopbackRoom'));
 
-import { emptyPlayerInput, selectScenario, sideOf, trainAt, waveAt, type StormDef, type TrainDef } from '@frontline/game-core';
+import { emptyPlayerInput, selectScenario, sideOf, trainAt, waveAt, type HouseDef, type StormDef, type TrainDef } from '@frontline/game-core';
 import { Loopback, type LineOptions, type Peer } from './loopback';
 
 let net: Loopback | null = null;
@@ -219,5 +219,58 @@ describe('what Deepwater does, with a slow line', () => {
     net!.run(1);
     expect(q.session.players.get('alpha')!.lamp).toBe(false);
     for (const x of [p, q]) expect(x.session.machines!.state[i]!.a).toBe(1);
+  }, 60000);
+});
+
+describe('what the casino does, with a slow line', () => {
+  const no = (id: string) => net!.room.match.machines!.defs.findIndex((d) => d.id === id);
+  it.each([{ ping: 150, jitter: 0, fps: 60 }, { ping: 200, jitter: 30, fps: 30 }])('shutters come down in the same place for both ends, whoever ducks under one or is in its way; $ping ms, $fps pictures', (line) => {
+    const [p, q] = start(line, { ping: 40 }, 'high_stakes'), m = net!.room.match, mc = m.machines!, d = mc.defs[0] as HouseDef;
+    // from now on the house is a moment before it grows suspicious
+    Object.assign(mc.state[0]!, { a: 0, b: 0, t: m.time - d.open + 1.5 });
+    put(p, -13, 0.02, 6.4, -Math.PI / 2);
+    put(q, -20, 0.02, 12.4, Math.PI / 2);
+    net!.run(1);
+    for (const x of [p, q]) expect(x.session.machines!.state[0]!.t).toBeCloseTo(mc.state[0]!.t, 1);
+    // half shut: walking stops at it, ducking gets through
+    net!.run(6);
+    worst(p).corrected = 0;
+    p.input.fwd = 1;
+    net!.run(2);
+    expect(p.there.move.pos.x).toBeGreaterThan(-16);
+    p.input.crouch = true;
+    net!.run(2.5);
+    expect(p.there.move.pos.x).toBeLessThan(-16.5);
+    expect(worst(p).corrected).toBeLessThan(0.1);
+    // and stands under the next one as it falls
+    p.input = { ...emptyPlayerInput(), yaw: 0, crouch: true };
+    put(p, -16, 0.02, 6.4, 0);
+    p.input.crouch = true;
+    net!.run(0.6);
+    worst(p).corrected = 0;
+    net!.run(d.open + d.suspect + 4 - (m.time - mc.state[0]!.t));
+    expect(mc.house()!.phase).toBe('lockdown');
+    expect(Math.abs(p.there.move.pos.x + 16)).toBeGreaterThan(0.3);
+    expect(Math.hypot(p.me.move.pos.x - p.there.move.pos.x, p.me.move.pos.z - p.there.move.pos.z)).toBeLessThan(0.05);
+    expect(worst(p).corrected).toBeLessThan(0.35);
+    // a wall for shots at both ends
+    for (const w of [m.world, ...[p, q].map((x) => (x.session as unknown as { match: typeof m }).match.world)]) expect(w.raycast({ x: -13, y: 1, z: 6.4 }, { x: -1, y: 0, z: 0 }, 6, 0)).not.toBeNull();
+  }, 60000);
+
+  it('the desk, a slot machine and the chandelier reach the other end', () => {
+    const [p, q] = start({ ping: 150, jitter: 20 }, { ping: 40 }, 'high_stakes'), m = net!.room.match, mc = m.machines!;
+    put(p, 10.4, 0.02, -4, 0);
+    put(q, 0, 4.82, -8.6, 0);
+    for (const id of ['chandelier', 'jackpot2']) mc.use(no(id), 'bravo', m);
+    net!.run(5.5);
+    for (const x of [p, q]) {
+      const c = x.session.machines!;
+      expect(c.state[no('jackpot2')]!.a).toBe(1);
+      expect(c.of[no('chandelier')]![0]!.at.y).toBeCloseTo(mc.of[no('chandelier')]![0]!.at.y, 1);
+    }
+    expect(mc.of[no('chandelier')]![0]!.at.y).toBeLessThan(-3.5);
+    mc.use(no('house'), 'bravo', m);
+    net!.run(1);
+    for (const x of [p, q]) expect(x.session.machines!.house()!.phase).toBe('lockdown');
   }, 60000);
 });

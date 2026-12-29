@@ -532,6 +532,13 @@ try {
         .filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(document.querySelector('.touch')).display !== 'none' && e.getBoundingClientRect().width > 0)
         .map((e) => e.dataset.id ?? e.className.split(' ')[0]),
     );
+  // (in the weeks of the storm Blackwater's wave moves whoever stands in the open: not while it runs, nor shortly before)
+  await waitT(() => {
+    const S = window.__frontline.game.session, m = S.machines, d = m?.defs[m.storm];
+    if (!d || d.first > 1e5) return true;
+    const t = S.time - d.first, k = t < 0 ? d.every + t : t % d.every;
+    return k > 10 && k < d.every - 9;
+  }, null, 30000);
   const sb0 = await state();
   await tapBtn('.touch .tbtn[data-id="score"]');
   await sleep(700);

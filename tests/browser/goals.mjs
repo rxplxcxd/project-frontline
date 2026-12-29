@@ -80,11 +80,11 @@ try {
       const b = await ask(() => window.__t.hud());
       say('alone in it every second counts', b.score[0] - a.score[0] >= 4 && b.score[0] - a.score[0] <= 6 && /\bf\b/.test(b.chips[0]) && /ours/.test(b.say), b);
       await shot('hill');
-      await ask(() => { const { M, G } = window.__t, o = [...M.players.values()].find((p) => p.team !== G.me.team && p.alive); window.__t.foe = o.id; o.protectUntil = G.me.protectUntil = Infinity; window.__t.away().set(o.id, { x: M.hill.place.pos.x + 2, y: M.hill.place.pos.y, z: M.hill.place.pos.z + 1.5 }); });
+      await ask(() => { const { M, G } = window.__t, o = [...M.players.values()].find((p) => p.team !== G.me.team && p.alive); window.__t.foe = o.id; o.protectUntil = G.me.protectUntil = Infinity; o.hp = 1e6; window.__t.away().set(o.id, { x: M.hill.place.pos.x + 2, y: M.hill.place.pos.y, z: M.hill.place.pos.z + 1.5 }); });
       await run(0.5);
       const c = await ask(() => window.__t.hud());
       await run(3);
-      const d = await ask(() => window.__t.hud());
+      const d = await ask(() => ({ ...window.__t.hud(), who: [window.__t.S.localId, window.__t.foe].map((id) => { const p = window.__t.M.players.get(id); return [p.alive, p.hp, p.move.pos.x.toFixed(1), p.move.pos.y.toFixed(1), p.move.pos.z.toFixed(1)].join(' '); }) }));
       say('with both sides in it nobody scores', c.score[0] === d.score[0] && d.score[1] === c.score[1] && /contested/.test(d.chips[0]), d);
       await ask(() => { const { M } = window.__t; M.players.get(window.__t.foe).protectUntil = 0; const s = M.hill.place.pos; window.__t.put({ x: s.x - 14, y: s.y, z: s.z }); });
       await run(3);

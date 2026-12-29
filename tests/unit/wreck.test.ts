@@ -255,7 +255,7 @@ describe('surroundings of a hole', () => {
   });
 
   it('every breakable thing of every map has a look', () => {
-    for (const id of ['blackwater', 'dead_freight', 'deepwater', 'meridian_island']) {
+    for (const id of ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'meridian_island']) {
       const map = getMap(id), plan = breakPlan(map), seen = new Set<string>();
       for (let i = 0; i < map.boxes.length; i += id === 'meridian_island' ? 7 : 1) {
         const n = plan.idOf(map.boxes[i]!), t = n >= 0 ? plan.thing(n) : undefined;
