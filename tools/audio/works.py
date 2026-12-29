@@ -7,6 +7,7 @@ machines big ones.
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/storm apps/game-client/src/content/stormSounds.json storm
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/rig apps/game-client/src/content/rigSounds.json rig
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/house apps/game-client/src/content/houseSounds.json house
+  python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/cold apps/game-client/src/content/coldSounds.json cold
 
 The fourth builds a casino that locks down: shutters, the vault, the alarm, slot machines and the piano. The third builds a drilling platform: the horn, the flare, the generator, the bridge that is blown, steam and the raft. The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
 
@@ -258,6 +259,44 @@ if SET == "house":
         "loop_slots": (lambda: calls + strewn([f"ca/chips-stack-{i}" for i in range(1, 7)], 15, 0.42, 0.35, (0.9, 1.3), None, 9000, 400) + [L("co/coinsplash_0", 0.6, 4.1 + 6.3 * i, 0.9 + 0.1 * i, None, 9000, 300) for i in range(2)], 12, -11),
         # twenty bars at 110 beats a minute, cut where the piece repeats itself to the sample
         "loop_band": (lambda: [L("rh/Red_Heels_piano_ver_0", 1, 0, 1, None, 7200, 70, 1.2)], 43.63635, -5, 0.06),
+    }
+
+if SET == "cold":
+    HISS = [f"sr/steam hisses - Marker #{i}" for i in (1, 2, 3, 4, 5)]
+    ICE = ["ic/LedasLuzta", "ic/LedasLuzta2", "ic/LedasLuzta33", "ic/LedasLuzta4", "ic/LedasLuzta5"]
+    SHEET = [f"mw/metal_sheet_0{i}" for i in (1, 2, 3, 4, 5, 6)]
+    WINCH = [f"wi/winch - Marker #{i}" for i in (3, 5, 6, 7)]
+    CLIPS = {
+        # a hand wheel that has not been turned for long, then water in the pipe behind it
+        "valve": [[L("rp/creak2", 0.7, 0, 0.8, 0.9, 5000), L("rp/creak1", 0.5, 0.75, 0.9, 0.8, 5000), L("mw/metal_open_01", 0.5, 1.4, 0.7, 0.8, 5000), L(HISS[2], 0.6, 1.5, 0.6, None, 5200, 250)]],
+        # hot water comes into cold pipes: they knock, somewhere along the wall
+        "knock": [[L("ws/workshop - dull ping", 0.9, 0, 0.6, 0.8, 3600, 90), L("mi/thud2", 0.4, 0, 0.9, 0.3, 800)], [L("ws/workshop - ping", 0.8, 0, 0.55, 0.9, 3800, 90), L("ws/workshop - dull ping", 0.6, 0.19, 0.66, 0.7, 3400, 90)],
+                  [L("ws/workshop - ping2", 0.8, 0, 0.5, 0.9, 3600, 90), L("mi/thud2", 0.4, 0.01, 0.8, 0.3, 800)]],
+        # ice under strain: one short crack with a low note after it
+        "ice_crack": [[L(ICE[i], 0.8, 0, 0.7 + 0.1 * i, 0.5, 9000, 200), L("rp/creak3", 0.22, 0.02, 0.3 + 0.03 * i, 0.9, 1800, 80)] for i in range(4)],
+        # it grows across a way: a run of cracks that comes to rest
+        "ice_grow": [[L(ICE[i % 5], 0.35 + 0.05 * i, 0.16 * i + 0.05 * (i % 3), 0.95 - 0.06 * i, 0.5, 9000, 260) for i in range(9)] + [L("rp/creak1", 0.5, 0.2, 0.26, 2, 1500, 60)]],
+        # it comes down
+        "ice_fall": [[L(ICE[0], 1, 0, 0.62, None, 9000, 120), L(ICE[2], 0.9, 0.1, 0.5, None, 7000, 100), L("mi/thud3", 1, 0.32, 0.4, 1.2, 800), L(ICE[3], 0.8, 0.36, 0.8, None, 9500, 200), L(ICE[1], 0.6, 0.62, 0.9, None, 9500, 260), L(ICE[4], 0.45, 0.95, 1.05, None, 9500, 300)]],
+        # the horn over the doors
+        "store_horn": [[L("st/steamwhistle_0", 1, 0, 0.42, 0.6, 2400, 90), L("st/steamwhistle_0", 0.6, 0, 0.315, 0.6, 1900, 80)]],
+        "gate_lever": [[L("mw/metal_open_01", 0.8, 0, 0.62, 0.9, 5500), L("mw/lock_open_01", 0.8, 0.3, 0.6, 0.6), L("mi/thud3", 0.7, 0.42, 0.6, 0.7, 900), L(HISS[0], 0.5, 0.45, 0.9, 1.2, 7000, 400)]],
+        # half a ton of insulated steel comes to rest in its rubber; it breaks loose from the frost
+        "gate_shut": [[L("mi/thud3", 1, 0, 0.36, 1.4, 700), L("mw/metal_slam_01", 0.7, 0.01, 0.42, 1.5, 2600), L("mw/lock_open_01", 0.6, 0.35, 0.55, 0.6, 5000), L(HISS[3], 0.35, 0.1, 0.8, 0.9, 5000, 300)]],
+        "gate_open": [[L("mw/lock_open_01", 0.8, 0, 0.55, 0.6, 5000), L(ICE[1], 0.6, 0.08, 0.7, 0.6, 8000, 200), L("rp/creak1", 0.5, 0.1, 0.6, 0.9, 3600), L(HISS[1], 0.5, 0.05, 0.8, 1.2, 6000, 300)]],
+        # the store lets its cold out
+        "vent_out": [[L(HISS[4], 1, 0, 0.5, None, 6000, 160), L(HISS[1], 0.8, 0.2, 0.42, None, 4200, 120), L("mi/thud3", 0.7, 0, 0.4, 1, 700), L(SHEET[0], 0.35, 0.05, 0.4, 1.6, 3000, 90)]],
+    }
+    LEVEL = {"valve": 1, "knock": -4, "ice_crack": -5, "ice_grow": 2, "ice_fall": 5, "store_horn": 1, "gate_lever": 0, "gate_shut": 5, "gate_open": 1, "vent_out": 4}
+    LOOPS = {
+        # nitrogen and fans: a roar without a note, with ice in it
+        "loop_freeze": (lambda: strewn(HISS, 8, 0.22, 0.8, (0.38, 0.55), None, 5200, 120) + strewn(["lo/noise_03"], 8, 0.8, 0.5, (0.5, 0.6), None, 1800, 60) + strewn(ICE, 8, 1.1, 0.16, (0.8, 1.2), 0.4, 9000, 700), 5, 2),
+        # the machines that keep it at eighteen below
+        "loop_compressor": (lambda: strewn(["lo/pump_01"], 8, 0.7, 0.7, (0.56, 0.6), None, 1700, 45) + strewn(["lo/machine_02"], 8, 0.9, 0.6, (0.5, 0.54), None, 900, 40), 5, -6),
+        "loop_boiler": (lambda: strewn(["fi/ignition"], 9, 0.3, 0.7, (0.3, 0.42), None, 1900, 60) + strewn(["sb/steamboat_engine"], 9, 1.0, 0.35, (0.4, 0.43), 2.4, 700, 40) + strewn(HISS, 9, 1.8, 0.14, (0.8, 1), None, 6000, 700), 6, -2),
+        "loop_gate": (lambda: strewn(WINCH, 6, 0.4, 0.9, (0.55, 0.7), None, 3600, 90) + strewn(["lo/rolling"], 6, 0.4, 0.6, (0.4, 0.5), None, 1200, 60), 3, -3),
+        # a bit as long as an arm in old ice
+        "loop_drill": (lambda: strewn(["ws/workshop - drill long"], 7, 0.9, 0.9, (0.6, 0.66), 2.2, 6000, 120) + strewn(ICE, 7, 0.28, 0.5, (0.9, 1.4), 0.4, 9000, 500) + strewn(["lo/machine_02"], 7, 0.8, 0.4, (0.9, 1), None, 1400), 4, 1),
     }
 
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}

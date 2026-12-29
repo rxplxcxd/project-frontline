@@ -1,0 +1,57 @@
+{
+ "mw": {
+  "id": "oga:100-cc0-metal-and-wood-sfx",
+  "cache": "oga__100-cc0-metal-and-wood-sfx",
+  "use": "valves, levers, doors"
+ },
+ "mi": {
+  "id": "oga:metal-impact-sounds",
+  "cache": "oga__metal-impact-sounds",
+  "use": "weight of the doors"
+ },
+ "rp": {
+  "id": "oga:50-rpg-sound-effects",
+  "cache": "oga__50-rpg-sound-effects",
+  "use": "ice and steel under strain"
+ },
+ "lo": {
+  "id": "oga:30-cc0-sfx-loops",
+  "cache": "oga__30-cc0-sfx-loops",
+  "use": "compressors, fans, boiler"
+ },
+ "sr": {
+  "id": "oga:steam-release-sounds",
+  "cache": "oga__steam-release-sounds",
+  "use": "the store as it freezes and lets go"
+ },
+ "wi": {
+  "id": "oga:chain-winch-sounds",
+  "cache": "oga__chain-winch-sounds",
+  "use": "motors of the pressure doors"
+ },
+ "sb": {
+  "id": "oga:steamboat-engine-sound",
+  "cache": "oga__steamboat-engine-sound",
+  "use": "burner of the boiler"
+ },
+ "st": {
+  "id": "oga:steam-whistle",
+  "cache": "oga__steam-whistle",
+  "use": "the horn over the doors"
+ },
+ "fi": {
+  "id": "oga:flare-ignition",
+  "cache": "oga__flare-ignition",
+  "use": "flame in the boiler"
+ },
+ "ic": {
+  "id": "oga:ice-breakingshattering",
+  "cache": "oga__ice-breakingshattering",
+  "use": "ice that cracks, grows and falls"
+ },
+ "ws": {
+  "id": "oga:68-workshop-sounds",
+  "cache": "oga__68-workshop-sounds",
+  "use": "drill, knocking pipes"
+ }
+}

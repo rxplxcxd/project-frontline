@@ -24,5 +24,6 @@
   "bamboo": { "src": "bamboo_wall", "mean": 0.27, "keep": 0.85, "tone": [1.04, 1, 0.9] },
   "coral": { "src": "coral_stone_wall", "mean": 0.36, "keep": 0.7, "tone": [1.02, 1, 0.95] },
   "rock": { "src": "rock_face_03", "mean": 0.2, "keep": 0.5, "tone": [1.05, 1, 0.93] },
-  "thatch": { "src": "thatch_roof_angled", "mean": 0.2, "keep": 0.9, "tone": [1.16, 1, 0.76], "contrast": 1.1 }
+  "thatch": { "src": "thatch_roof_angled", "mean": 0.2, "keep": 0.9, "tone": [1.16, 1, 0.76], "contrast": 1.1 },
+  "snow_packed": { "src": "snow_01", "mean": 0.72, "keep": 0.25, "tone": [0.97, 1, 1.03], "contrast": 0.8, "note": "trodden snow with the prints of boots (Cold Storage)" }
 }

@@ -82,5 +82,23 @@
  },
  "mi_dusk": {
   "lamps": 1.6
+ },
+ "cs_day": {
+  "lamps": 2.4,
+  "fill": [2.2, 0.12],
+  "out": true,
+  "quality": 90
+ },
+ "cs_night": {
+  "lamps": 1.8,
+  "fill": [1.8, 0.1],
+  "out": true,
+  "quality": 90
+ },
+ "cs_white": {
+  "lamps": 2.4,
+  "fill": [2.0, 0.12],
+  "out": true,
+  "quality": 90
  }
 }

@@ -41,6 +41,12 @@ def warp(a, dx, dy):
     return (g(0, 0) * (1 - fx) + g(1, 0) * fx) * (1 - fy) + (g(0, 1) * (1 - fx) + g(1, 1) * fx) * fy
 
 
+def blur(a, px):
+    """Seamless gaussian."""
+    ky, kx = np.meshgrid(np.fft.fftfreq(S), np.fft.fftfreq(S), indexing='ij')
+    return np.real(np.fft.ifft2(np.fft.fft2(a) * np.exp(-2 * (np.pi * px) ** 2 * (kx * kx + ky * ky)))).astype(np.float32)
+
+
 def bumps(h, depth):
     """Normals (OpenGL) of a height field; `depth` in repeats."""
     dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * S / 2 * depth
@@ -59,7 +65,9 @@ def scan(cache, src, turn=False):
     d = os.path.join(cache, 'polyhaven__' + src)
     out = []
     for k in ('_diff_', '_nor_gl_', '_arm_'):
-        p = [q for q in glob.glob(os.path.join(d, '**', '*.jpg'), recursive=True) if k in os.path.basename(q)][0]
+        p = next((q for q in glob.glob(os.path.join(d, '**', '*.jpg'), recursive=True) if k in os.path.basename(q)), None)
+        if not p:  # some scans bring their roughness alone
+            p = next(q for q in glob.glob(os.path.join(d, '**', '*.jpg'), recursive=True) if '_rough_' in q)
         im = Image.open(p).convert('RGB').resize((S, S), Image.LANCZOS)
         out.append(np.asarray(im, np.float32) / 255)
     a, n, o = lin(out[0]), out[1] * 2 - 1, out[2]
@@ -264,6 +272,41 @@ def make(name, cache, src):
         u, w = (X * 2) % 1, (Y * 2) % 1; e = np.minimum(np.minimum(u, 1 - u), np.minimum(w, 1 - w)) / 2; s = 1 - smooth(e, 0.0009, 0.0016)
         a = a * (1 - s[..., None]) + rgb('#a98a4c') * s[..., None]
         return a, bumps(-s, 0.0002), pack(1 - 0.15 * s, 0.26 + 0.06 * smooth(noise(73, 2, 50, 1.0), 0, 2) + 0.05 * s, 0.8 * s)
+    if name == 'ice':
+        # clear old ice: blue where it is deep, white where it broke and where the air stayed in it
+        deep = smooth(noise(81, 1, 14, 1.3), -2.4, 2.4)[..., None]
+        a = rgb('#8fb0c0') * (1 - deep) + rgb('#b4ccd5') * deep
+        w = noise(82, 2, 40, 1.5) * 0.006, noise(83, 2, 40, 1.5) * 0.006
+        x, y = (X + w[0]) % 1, (Y + w[1]) % 1
+        crack = np.zeros((S, S), np.float32); plate = 0
+        for i, (count, wide, k) in enumerate(((5, 0.0016, 1.0), (16, 0.0011, 0.6), (60, 0.0008, 0.4))):
+            # plates that broke apart: the way to the line halfway between the two nearest middles
+            p = np.random.default_rng(840 + i).uniform(0, 1, (count, 2)).astype(np.float32)
+            d = np.stack([np.hypot((x - u + 0.5) % 1 - 0.5, (y - v + 0.5) % 1 - 0.5) for u, v in p])
+            d.partition(1, 0); e = d[1] - d[0]
+            some = smooth(noise(90 + i, 1, 7, 1.2), -0.5 + 0.3 * i, 0.6 + 0.3 * i)
+            crack = np.maximum(crack, k * some * (np.exp(-e / wide) + 0.3 * np.exp(-e / (wide * 9))))
+        veil = smooth(noise(94, 3, 90, 1.2), 0.3, 3.0) * 0.4
+        air = smooth(noise(95, 60, 200, 0.0), 2.6, 3.6) * smooth(noise(96, 1, 6, 1.4), 0, 1.2)
+        t = np.clip(crack * 0.75 + veil + air * 0.6, 0, 0.9)[..., None]
+        a = a * (1 - t) + rgb('#eaf2f5') * t
+        return a, bumps(noise(97, 1, 24, 1.8) * 0.5 - crack * 0.3, 0.0012), pack(1, 0.13 + 0.3 * veil + 0.28 * crack + 0.07 * smooth(noise(98, 4, 90, 0.8), 0, 2))
+    if name == 'rime':
+        # hoarfrost grown on a cold wall: feathers of ice in patches, thin where the wall still shows
+        a = np.zeros((S, S), np.float32)
+        for i, q in enumerate((0.5, 1.1, 2.0)):
+            f = warp(noise(101 + i, 18, 150, 0.9, 3.2), noise(105 + i, 1, 7, 1.4) * 0.06 * q, noise(108 + i, 1, 7, 1.4) * 0.06 * q)
+            a = np.maximum(a, np.rot90(f, i))
+        t = smooth(noise(111, 1, 9, 1.4) + 0.35 * a, -0.5, 1.5)
+        c = rgb('#c6d0d3')[None, None] * (1 - t[..., None]) + rgb('#f3f7f8') * t[..., None]
+        return c * (1 + 0.05 * a[..., None]), bumps(a * t + noise(112, 60, 300, 0.3) * 0.25 * t, 0.0007), pack(1 - 0.12 * t * (a < 0.3), 0.5 + 0.4 * t)
+    if name == 'snow':
+        # what the wind laid down last: ripples across its way over the grain of the scan
+        b, n, o = scan(cache, src)
+        l = b @ LUM; l = l / blur(l, 9); l = np.clip(l, 0.94, 1.05)
+        w = noise(121, 2, 9, 1.4, 0.45); r = noise(122, 10, 34, 1.2, 0.25); h = w * 0.8 + r * 0.35
+        a = rgb('#eef2f6') * (l * (1 + 0.035 * h))[..., None]
+        return a, both(bumps(h, 0.0022), n * np.array([0.6, 0.6, 1])), pack(1, 0.88 - 0.05 * smooth(h, 0.4, 2))
     raise KeyError(name)
 
 

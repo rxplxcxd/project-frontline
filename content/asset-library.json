@@ -13654,6 +13654,375 @@
    "status": "downloaded"
   },
   {
+   "id": "oga:68-workshop-sounds",
+   "source": "oga",
+   "title": "68 Workshop Sounds",
+   "author": "bart",
+   "url": "https://opengameart.org/content/68-workshop-sounds",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 24571012,
+   "downloads": [
+    {
+     "name": "workshop.7z",
+     "bytes": 24571012,
+     "sha256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3"
+    }
+   ],
+   "counts": {
+    ".wav": 68
+   },
+   "unpackedBytes": 84964810,
+   "files": [
+    {
+     "path": "unpacked/workshop/workshop/workshop - clatter.wav",
+     "bytes": 226060,
+     "sha256": "658711c367c3ee201fa2874e586a3978c9376aa7484394022c5448b1988a0de7"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - clink thud.wav",
+     "bytes": 346080,
+     "sha256": "2d2613768ee6786107c66737377dffd6b5ff1711b1e35e3fd7d606d84887f9e8"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - clink.wav",
+     "bytes": 415218,
+     "sha256": "693f1908f3824b5432e66c115692f2b9b2469d21dffdbedd683859553526e4a9"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - clink1.wav",
+     "bytes": 276932,
+     "sha256": "8116ce69fbbe1ac150d8c193bfb31c01266acb60ede47baed72b01537440c684"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - clink2.wav",
+     "bytes": 323028,
+     "sha256": "df8dd90099b90c362e60a8cd480c0e55e83a489562621e32033389020d893058"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - clink3.wav",
+     "bytes": 276932,
+     "sha256": "a54af9cd11f12d23ef4bdc75ba2d7d3d43898ec8fc805dd5aef40202dfa71ad9"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - dragging metal.wav",
+     "bytes": 4616012,
+     "sha256": "e29e47f649d959075653ec1f451174365b0ba0a88c4b7b58d08a480cf6b0feee"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - drill long.wav",
+     "bytes": 1872480,
+     "sha256": "47fb1c103f25d5e110aa1d73a02b83e2006ec9d5313e198952dc8b23025e0117"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - drill short 1.wav",
+     "bytes": 669274,
+     "sha256": "9bc77a749262e1317c42b64c4cf4bc83d4f1416efb9cb032577d75fb07d1b327"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - drill short 2.wav",
+     "bytes": 408442,
+     "sha256": "cfa525eb78f45669069e2210f3ba168451df2ee6005b4a6debddaa7986c7ada8"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - drill1.wav",
+     "bytes": 1010564,
+     "sha256": "3d223010fa4bf6de0fffb1024da7e4e138fca89a08a61bbc1659d70d6eaf96c0"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - drill2.wav",
+     "bytes": 1678324,
+     "sha256": "863ba51e8ca78b2452439b7dad1481e343fb5d6f6ec88d700fb905724b0841bc"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - drill3.wav",
+     "bytes": 719484,
+     "sha256": "f74215bd54227d9f419da13815efd2178a6f035d7b790e28503da550a9af08c9"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - drill4.wav",
+     "bytes": 1866676,
+     "sha256": "c4a0c41184155cb41a191ccf79d005cca408d63b34401a5587830ac426c0c8a5"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - drill5.wav",
+     "bytes": 2053372,
+     "sha256": "66f1bd22913108e697b1459d2e984fe2c77b3908f53ada8dc975679fce7b5daa"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - dull hammering.wav",
+     "bytes": 1374188,
+     "sha256": "07129074e9c9379abd4180c9828ecdbdd2a836b87b526e8656a0d3cbc71a7537"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - dull ping.wav",
+     "bytes": 253886,
+     "sha256": "3e7984cc0b4290b7a824534541d39d6d48651fc7233c3cbd6fb958d136a68c2c"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - dull pings 2.wav",
+     "bytes": 668754,
+     "sha256": "a7c3e2757f3a5fe7d9efca93060de341af5ab6e473fcc370e3bd7cae9ab50d08"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - dull pings 3.wav",
+     "bytes": 530474,
+     "sha256": "171c2f9f18c80f5e58200ca5becd7b5fed600408338a55941be883e3669a022f"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - dull pings 4.wav",
+     "bytes": 1567626,
+     "sha256": "b69a8a00e5991d6c66e94c0c08f1e8413cafba1254708f0c4ce97834545595ae"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - dull pings.wav",
+     "bytes": 1037520,
+     "sha256": "42b00283a4551bda86788a15bd8148ed92e9d9f37852fe77ab4fe764e21aa9d3"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - hammering on plastic.wav",
+     "bytes": 1076746,
+     "sha256": "88a391f5e157e60d4d80f38c4c19d806664084d490f680a023d5dea1aa70f118"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - jingle.wav",
+     "bytes": 691796,
+     "sha256": "a47518e78bc943ee60a7b08fcbf30561288701d43765ce433802c0db8cbe952f"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - jingle2.wav",
+     "bytes": 760940,
+     "sha256": "29325d44083226822a57cb7d0ba09f20fbb418c4de5af8bb66383c2f23c6397a"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - jingle3.wav",
+     "bytes": 438268,
+     "sha256": "099bf9d1442cbecd202714482b3e04cd425fa4844c83ea9cf11a1dc4d53e007c"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - jingle4.wav",
+     "bytes": 323028,
+     "sha256": "1615714e7a29224063dd8e8947a68a7d447f6d108437ed22bd3d07a1264dc9c2"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - jingle5.wav",
+     "bytes": 461316,
+     "sha256": "94d9a388f71b1444ea70cdfca9613a9c44a83a9543f795e94a7f4c0aa37dc1e9"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - loud clatter.wav",
+     "bytes": 565914,
+     "sha256": "2fba1a464e1a70e789d66c847d0f6c111c55d4b481206d447d47565908562727"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - low hammering.wav",
+     "bytes": 2408530,
+     "sha256": "02c9c5d04f0bb5f1f0f7a12ec8fefd3c5d25b8f63ed34d3bed74af69ef34c77f"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - lower hammering.wav",
+     "bytes": 1970676,
+     "sha256": "c6f723ac94110f1e13a7b6388c8e93590e5150a6503f30f6b36dc6b05dd47fb4"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - machine.wav",
+     "bytes": 4907900,
+     "sha256": "0c9bcb4ea4146c820eb7207707733d0a8b6c90231140169bafe38f6952c2da5d"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal clatter.wav",
+     "bytes": 547674,
+     "sha256": "f865e07fa7df79b1b1599a8d3de4122e035e7f1ca4bdb5b93815c42b656c523a"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal drop 2.wav",
+     "bytes": 346090,
+     "sha256": "8cb516fa7323fd43b0f3a45814b7fbaf063c1052f7e985b02a096c859b9e8f37"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal drop 3.wav",
+     "bytes": 415226,
+     "sha256": "e66fb7f839d7508d0b8ea55019d802e66691253e2188f12d1d8e064d03363112"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal drop.wav",
+     "bytes": 392176,
+     "sha256": "6f66f7f9c2a89123e03e0778397687cb6e639851800a9ec0ec63fedce3dd6ff9"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal hammering 2.wav",
+     "bytes": 830102,
+     "sha256": "edf523449d1f7946ec0ede557bb7b3e21d95590248acce59264017ab44c6f1bc"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal hammering 3.wav",
+     "bytes": 1129718,
+     "sha256": "362a714e87785556fc49d0237e57b2d3917402a4c01bcaecf0e083df33f11851"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal hammering 4.wav",
+     "bytes": 2305166,
+     "sha256": "2f7f9dba0ba9a3f8df195f1197b0af6df0e2699c854baf5f7832e6537c827cb3"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal hammering 4_2.wav",
+     "bytes": 1294726,
+     "sha256": "ac8067059f77eee6c37d3d77b47c2486712ff42aeb8500a2b5def4ca87db49b4"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal hammering 5.wav",
+     "bytes": 830094,
+     "sha256": "628d2c1958658e5498172b349701980fa40269b76d30f3f16e171a9f15bb7dcf"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal hammering 5_2.wav",
+     "bytes": 1945134,
+     "sha256": "eb17016fc2ff8c879f862b7d9ff3fbb2812b1a37dc600e8a5a71fd6e2e7e4cb0"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal hammering 6.wav",
+     "bytes": 1623974,
+     "sha256": "30e7f0b035ff2fe16052a526269a518deccc54d38cdc820784fc765d4ea5d521"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal hammering 7.wav",
+     "bytes": 1320662,
+     "sha256": "6cf1410e077170d7bbae95163359c758e4711586ec58017758e5a656886b5677"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal hammering.wav",
+     "bytes": 899236,
+     "sha256": "1e27a1cb5247382c7eec8d7f1d16eedf7411c2e2122ed171ebc570d1d6740aae"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - metal tapping.wav",
+     "bytes": 1913346,
+     "sha256": "643ad335ee79d1806cc1a12372fd5246553e788684550370352a3e048a339dff"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - more metal hammering.wav",
+     "bytes": 1222690,
+     "sha256": "06b9b0d42579b604dcdfef24ab5bbfdc563efee08cc242078663788a012dac72"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - ping.wav",
+     "bytes": 323034,
+     "sha256": "0171d9a862a51907daf5188d8fb7a01bef1d1c6b488a97c3a18dc70b9a58bc8d"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - ping2.wav",
+     "bytes": 645698,
+     "sha256": "566703a2aa051f4d200b92429998cd315eed3e32f93aa57f2cfdce5b87fd3702"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - quiet scrape.wav",
+     "bytes": 1733506,
+     "sha256": "cd833575cb9b2ef371d672b46e26871e7e7999f00d0bd7cc8968a39cd18d8a54"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - ratchet1.wav",
+     "bytes": 1832846,
+     "sha256": "e075b655154ad88bcd5b5ed002826664a4ef40c3afa7852f99c5efcfd8626836"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - ratchet2.wav",
+     "bytes": 1429790,
+     "sha256": "cebcdc610927bb14ab82fb3a5ac2eb5843071ae48fd67b291dc940f400f4f77b"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - rummaging through nails.wav",
+     "bytes": 2937604,
+     "sha256": "e97a07a214d95a8b93e957c103ea8641fb8fb2e05739a14c6a936a07a56dfa89"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - scrape1.wav",
+     "bytes": 1076732,
+     "sha256": "00a0ea4d85afc496a2c7868052c6dd6c6b254ce290be02db011a7c6506ff78cc"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - scrape2.wav",
+     "bytes": 894300,
+     "sha256": "da1a820fe2ff991c8e5e810279875b408ce3e38f71bec0dca5b90421404bf7ec"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - scrape3.wav",
+     "bytes": 693612,
+     "sha256": "5e7a58d568bc9a3eab40f97d48836d3b422529a837323f3218a2476d9d66f2f6"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - scrape4.wav",
+     "bytes": 894300,
+     "sha256": "1a0b562a389835d1d9a59c492e21e0ff3a7f238a83098f66df8002e973ae68a9"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - scrape5.wav",
+     "bytes": 803076,
+     "sha256": "58e7ab218e72d564c34b444ad7adfe8596eed2c00d998d0c6d978bfffec0e9b2"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - scrapes.wav",
+     "bytes": 3667332,
+     "sha256": "4c25365261220ccd89cef23482ecd5427cb66e20063079fd1467b90cdf2a1b30"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - thuds.wav",
+     "bytes": 516242,
+     "sha256": "c1974e127edae7f234693161c0c952e0cc4be4f67ddc8e49113c8db7553bd1d3"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - tool clatter.wav",
+     "bytes": 507418,
+     "sha256": "ad8a5bbb6a2c4e7647eff445dfdc6a221da22ee98cb60f6aa6b77ac26478516d"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - tool rummaging.wav",
+     "bytes": 3503668,
+     "sha256": "69dee8500230a416f420f81479e329aafd4e7621eb9dbf4531d81375ef3d6ba0"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - wood clap 2.wav",
+     "bytes": 346992,
+     "sha256": "bc4eda32c3a02519e10394b54fa6d2d717d6f88d47613226143fccb7ca8e4480"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - wood clap.wav",
+     "bytes": 346990,
+     "sha256": "6d88bb8ce8a615c9ea1e56819c4c5287e562a764ec1063b3d7e1b7ad3a2ef464"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - wood clatter.wav",
+     "bytes": 383482,
+     "sha256": "ce54c94a46af600a72248e829d9dfac58838153768717a4ba5ad7ab8cc901844"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - wood hammering.wav",
+     "bytes": 3247588,
+     "sha256": "547c76339264546aa220cdbe1571895c219ff282835bd276292092e3374504ee"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - wood on concrete.wav",
+     "bytes": 1131478,
+     "sha256": "5f561a021b3d9fd8fe5ae8c27498fe1a42c9bf855918c33f2a242ce1f25d26ea"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - wood on wood 2.wav",
+     "bytes": 2445020,
+     "sha256": "d757660a5b19483c8bd41f2dfc51269b633f3e99db6f06566a3e59b0f9f30ccb"
+    },
+    {
+     "path": "unpacked/workshop/workshop/workshop - wood on wood thuds.wav",
+     "bytes": 2791648,
+     "sha256": "62acefbb76f7b63b3180c965fb8b737130da0628b22a32e105a2e189dc514aa8"
+    }
+   ],
+   "models": null,
+   "submitter": "bart",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:75-cc0-breaking-falling-hit-sfx",
    "source": "oga",
    "title": "75 CC0 breaking / falling / hit sfx",
@@ -15968,6 +16337,60 @@
    ],
    "models": null,
    "submitter": "zer0sol",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:ice-breakingshattering",
+   "source": "oga",
+   "title": "Ice breaking/shattering",
+   "author": "IgnasD",
+   "url": "https://opengameart.org/content/ice-breakingshattering",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 75074,
+   "downloads": [
+    {
+     "name": "IceShatters_0.zip",
+     "bytes": 75074,
+     "sha256": "b84ea396fac1af183dd2cb205a01edaa94b493ffb36965eafe59912e41cf9eb7"
+    }
+   ],
+   "counts": {
+    ".ogg": 5
+   },
+   "unpackedBytes": 78245,
+   "files": [
+    {
+     "path": "unpacked/IceShatters_0/IceShatters/LedasLuzta.ogg",
+     "bytes": 11955,
+     "sha256": "4c7304ac47f84e41b62edb71082d00fe01823a2a54ec4e4268a040c973e3510f"
+    },
+    {
+     "path": "unpacked/IceShatters_0/IceShatters/LedasLuzta2.ogg",
+     "bytes": 10448,
+     "sha256": "92a20369f866c852f841ffaef31676cb70f542592504b040327c60f5101f9c47"
+    },
+    {
+     "path": "unpacked/IceShatters_0/IceShatters/LedasLuzta33.ogg",
+     "bytes": 20079,
+     "sha256": "fedcd280ffaea38c365647f131eaae71cf2b9e1721c2fce1b539884c9199074a"
+    },
+    {
+     "path": "unpacked/IceShatters_0/IceShatters/LedasLuzta4.ogg",
+     "bytes": 18326,
+     "sha256": "81558c035953d4e595640be7ba1a645c47c6f4b72f38de43a44d36fa70d52b8c"
+    },
+    {
+     "path": "unpacked/IceShatters_0/IceShatters/LedasLuzta5.ogg",
+     "bytes": 17437,
+     "sha256": "34adbcb652d578b870d5317ec974e9773266ddfd6b4bfc8499ec775e1712b603"
+    }
+   ],
+   "models": null,
+   "submitter": "ignasd",
    "status": "downloaded"
   },
   {
@@ -24416,6 +24839,404 @@
    ],
    "category": "natural, rock",
    "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:snow_01",
+   "source": "polyhaven",
+   "title": "Snow 01",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/snow_01",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4294767,
+   "downloads": [
+    {
+     "name": "snow_01_1k.gltf",
+     "bytes": 2660,
+     "sha256": "5b44ee9d62b79ad15e64dafb33e8aa73a5bfdf265817b5c766505d4efcd56510"
+    },
+    {
+     "name": "textures/snow_01_rough_1k.jpg",
+     "bytes": 195503,
+     "sha256": "c008cd329bda1127d8c6ff2ed8772e563419fbfb836648b2f05e07ab893be1aa"
+    },
+    {
+     "name": "snow_01.bin",
+     "bytes": 2369620,
+     "sha256": "ea6c917d9c950af0e09394ac75217643c6816bf991509af799789eeeb0a31256"
+    },
+    {
+     "name": "textures/snow_01_diff_1k.jpg",
+     "bytes": 356249,
+     "sha256": "bf71d93b7e47fe29bfb6ae11626439535b647da041b979ba5303ce8b0a862d53"
+    },
+    {
+     "name": "textures/snow_01_nor_gl_1k.jpg",
+     "bytes": 1370735,
+     "sha256": "ce806bc45cae729a211b16c94239018d58570b9a796a8cc890cf8cbce2c8f050"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4294767,
+   "files": [
+    {
+     "path": "snow_01_1k.gltf",
+     "bytes": 2660,
+     "sha256": "5b44ee9d62b79ad15e64dafb33e8aa73a5bfdf265817b5c766505d4efcd56510"
+    },
+    {
+     "path": "textures/snow_01_diff_1k.jpg",
+     "bytes": 356249,
+     "sha256": "bf71d93b7e47fe29bfb6ae11626439535b647da041b979ba5303ce8b0a862d53"
+    },
+    {
+     "path": "textures/snow_01_nor_gl_1k.jpg",
+     "bytes": 1370735,
+     "sha256": "ce806bc45cae729a211b16c94239018d58570b9a796a8cc890cf8cbce2c8f050"
+    },
+    {
+     "path": "textures/snow_01_rough_1k.jpg",
+     "bytes": 195503,
+     "sha256": "c008cd329bda1127d8c6ff2ed8772e563419fbfb836648b2f05e07ab893be1aa"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "terrain, natural, outdoor, snow",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/snow_packed/, apps/game-client/public/assets/textures/snow_packed/512/"
+  },
+  {
+   "id": "polyhaven:snow_02",
+   "source": "polyhaven",
+   "title": "Snow 02",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/snow_02",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3926107,
+   "downloads": [
+    {
+     "name": "snow_02_1k.gltf",
+     "bytes": 2659,
+     "sha256": "214b9d725e067fec68a995578aa18fd7021e57ad960afe2615d0d663d278cd93"
+    },
+    {
+     "name": "textures/snow_02_diff_1k.jpg",
+     "bytes": 325497,
+     "sha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a"
+    },
+    {
+     "name": "textures/snow_02_rough_1k.jpg",
+     "bytes": 146089,
+     "sha256": "b6dea8039ac2a5beaed6fd41834fb55540cc76b492edd1d48ba2da2f30f1cb75"
+    },
+    {
+     "name": "snow_02.bin",
+     "bytes": 2370004,
+     "sha256": "5420bb82e38c3a77c9dcfb4ff1c07951c3cee902152e9560fc710618bf0a9344"
+    },
+    {
+     "name": "textures/snow_02_nor_gl_1k.jpg",
+     "bytes": 1081858,
+     "sha256": "9495ec680616b8340e2cbecbd151bff84c690cfad4209e90cc98d2d0ba81f810"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 3926107,
+   "files": [
+    {
+     "path": "snow_02_1k.gltf",
+     "bytes": 2659,
+     "sha256": "214b9d725e067fec68a995578aa18fd7021e57ad960afe2615d0d663d278cd93"
+    },
+    {
+     "path": "textures/snow_02_diff_1k.jpg",
+     "bytes": 325497,
+     "sha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a"
+    },
+    {
+     "path": "textures/snow_02_nor_gl_1k.jpg",
+     "bytes": 1081858,
+     "sha256": "9495ec680616b8340e2cbecbd151bff84c690cfad4209e90cc98d2d0ba81f810"
+    },
+    {
+     "path": "textures/snow_02_rough_1k.jpg",
+     "bytes": 146089,
+     "sha256": "b6dea8039ac2a5beaed6fd41834fb55540cc76b492edd1d48ba2da2f30f1cb75"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "terrain, natural, outdoor, snow",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/snow/, apps/game-client/public/assets/textures/snow/512/"
+  },
+  {
+   "id": "polyhaven:snow_03",
+   "source": "polyhaven",
+   "title": "Snow 03",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/snow_03",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4609435,
+   "downloads": [
+    {
+     "name": "snow_03_1k.gltf",
+     "bytes": 2660,
+     "sha256": "70b65289ad15a6273afc16d26845456df5b715b85178e323856b2fffa4045554"
+    },
+    {
+     "name": "textures/snow_03_diff_1k.jpg",
+     "bytes": 574004,
+     "sha256": "1210d17f1395c030c33c1a2c6dc3f5e0e9edac4c4365d163fc9ebb52416cddc3"
+    },
+    {
+     "name": "textures/snow_03_rough_1k.jpg",
+     "bytes": 229529,
+     "sha256": "9ccf8f9879d94e0239918cfebbe12611239303277118c71402723f9a195f3866"
+    },
+    {
+     "name": "textures/snow_03_nor_gl_1k.jpg",
+     "bytes": 1434358,
+     "sha256": "f26e3f11af257e6b46920e470299f69e24949e628a4b23059305a87842e9e8be"
+    },
+    {
+     "name": "snow_03.bin",
+     "bytes": 2368884,
+     "sha256": "6f175a32a5f0eff9a468c432fa77b2ac875d988657b3a2e2e2b9c5dc559fd27f"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4609435,
+   "files": [
+    {
+     "path": "snow_03_1k.gltf",
+     "bytes": 2660,
+     "sha256": "70b65289ad15a6273afc16d26845456df5b715b85178e323856b2fffa4045554"
+    },
+    {
+     "path": "textures/snow_03_diff_1k.jpg",
+     "bytes": 574004,
+     "sha256": "1210d17f1395c030c33c1a2c6dc3f5e0e9edac4c4365d163fc9ebb52416cddc3"
+    },
+    {
+     "path": "textures/snow_03_nor_gl_1k.jpg",
+     "bytes": 1434358,
+     "sha256": "f26e3f11af257e6b46920e470299f69e24949e628a4b23059305a87842e9e8be"
+    },
+    {
+     "path": "textures/snow_03_rough_1k.jpg",
+     "bytes": 229529,
+     "sha256": "9ccf8f9879d94e0239918cfebbe12611239303277118c71402723f9a195f3866"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "terrain, natural, snow, dirty, outdoor",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:snow_04",
+   "source": "polyhaven",
+   "title": "Snow 04",
+   "author": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/snow_04",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4629473,
+   "downloads": [
+    {
+     "name": "snow_04_1k.gltf",
+     "bytes": 3502,
+     "sha256": "e4c1b8d588796cc37aa2a504d6ca76c434d75d4dd32985e09736c7c0b74a0b0d"
+    },
+    {
+     "name": "textures/snow_04_nor_gl_1k.jpg",
+     "bytes": 1461555,
+     "sha256": "31fdc93bc2a173110f33b3e0924a9524c1d650f393692719ea369d2492905438"
+    },
+    {
+     "name": "textures/snow_04_diff_1k.jpg",
+     "bytes": 571955,
+     "sha256": "65b228b18c738aced0fbbeae64754389622f58618da155ab58f52d4233e9094b"
+    },
+    {
+     "name": "snow_04.bin",
+     "bytes": 2367540,
+     "sha256": "1aeb796de66560f35131ef29f550e32716d9fe1e7f34ba2ef180e4712cee8a42"
+    },
+    {
+     "name": "textures/snow_04_rough_1k.jpg",
+     "bytes": 224921,
+     "sha256": "ee9caa3aa4d165805fac8ec59b3c3bbfa242325a97bce54a3ba57323a1373a3a"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4629473,
+   "files": [
+    {
+     "path": "snow_04_1k.gltf",
+     "bytes": 3502,
+     "sha256": "e4c1b8d588796cc37aa2a504d6ca76c434d75d4dd32985e09736c7c0b74a0b0d"
+    },
+    {
+     "path": "textures/snow_04_diff_1k.jpg",
+     "bytes": 571955,
+     "sha256": "65b228b18c738aced0fbbeae64754389622f58618da155ab58f52d4233e9094b"
+    },
+    {
+     "path": "textures/snow_04_nor_gl_1k.jpg",
+     "bytes": 1461555,
+     "sha256": "31fdc93bc2a173110f33b3e0924a9524c1d650f393692719ea369d2492905438"
+    },
+    {
+     "path": "textures/snow_04_rough_1k.jpg",
+     "bytes": 224921,
+     "sha256": "ee9caa3aa4d165805fac8ec59b3c3bbfa242325a97bce54a3ba57323a1373a3a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    4000,
+    4000
+   ],
+   "category": "terrain, snow, outdoor, natural, dirty",
+   "status": "downloaded"
+  },
+  {
+   "id": "polyhaven:snow_field_puresky",
+   "source": "polyhaven",
+   "title": "Snow Field (Pure Sky)",
+   "author": "Jarod Guest, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/snow_field_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 16283255,
+   "downloads": [
+    {
+     "name": "snow_field_puresky_4k.hdr",
+     "bytes": 16283255,
+     "sha256": "1fe8509f26ce13b846e4f7f754ea3c30ac07e904ab2055531a8f456c06e19e26"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 16283255,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "natural light, outdoor, skies, overcast, low contrast, nature, morning-afternoon, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
+   "id": "polyhaven:syferfontein_18d_clear_puresky",
+   "source": "polyhaven",
+   "title": "Syferfontein 18d Clear (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/syferfontein_18d_clear_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 15874861,
+   "downloads": [
+    {
+     "name": "syferfontein_18d_clear_puresky_4k.hdr",
+     "bytes": 15874861,
+     "sha256": "f30416cc649eaae319cc9d489764e2d71e01936a44c989c6a1806d1e11d7b5c8"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 15874861,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, skies, nature, morning-afternoon, clear, high contrast, natural light, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:table_mountain_1_puresky",

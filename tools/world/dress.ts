@@ -17,6 +17,8 @@ import { buildDeepwater } from '../../packages/game-core/src/maps/deepwater.js';
 import { buildHighStakes } from '../../packages/game-core/src/maps/highStakes.js';
 import { buildSunfall } from '../../packages/game-core/src/maps/sunfall.js';
 import { sunfallGround } from '../../packages/game-core/src/maps/sunfallGround.js';
+import { buildColdStorage } from '../../packages/game-core/src/maps/coldStorage.js';
+import { coldGround } from '../../packages/game-core/src/maps/coldGround.js';
 import { buildDeadFreight } from '../../packages/game-core/src/maps/deadFreight.js';
 import { loadCatalog, ROOT, type Item } from './catalog.js';
 import { extent, hits, turned, type Aabb, type Placed } from './space.js';
@@ -521,6 +523,108 @@ const sunfall: Row[] = [
 ];
 
 // ------------------------------------------------------------------ checks
+// ------------------------------------------------------------------ Station Halvard
+/**
+ * A piece with its back to a wall: `side` is the way it faces, `c` the wall's inner face, `a` where along it. The boxes of
+ * the model decide how far its middle stands off.
+ */
+const back = (side: '+x' | '-x' | '+z' | '-z', c: number, y: number, rows: [string, number, Opt?][]): Row[] => rows.map(([id, a, o = {}]) => {
+  const rot = { '+z': 0, '+x': 90, '-z': 180, '-x': 270 }[side], it = cat.items.get(id);
+  if (!it) throw new Error('no such model: ' + id);
+  const b = it.v[o.v ?? 0]!.c.map((q) => turned(q, 0, 0, 0, rot)), g = 0.015;
+  const x0 = Math.min(...b.map((q) => q.x0)), x1 = Math.max(...b.map((q) => q.x1)), z0 = Math.min(...b.map((q) => q.z0)), z1 = Math.max(...b.map((q) => q.z1));
+  const r = (n: number) => Math.round(n * 1000) / 1000;
+  return side === '+z' ? [id, a, y, r(c - z0 + g), rot, o] : side === '-z' ? [id, a, y, r(c - z1 - g), rot, o] : side === '+x' ? [id, r(c - x0 + g), y, a, rot, o] : [id, r(c - x1 - g), y, a, rot, o];
+});
+const snow = (rows: [string, number, number, number?, Opt?][]): Row[] => rows.map(([id, x, z, rot = 0, o = {}]) => [id, x, Math.round(coldGround(x, z).h * 100) / 100 - 0.03, z, rot, { ...o, sand: true }]);
+const PW = 0.07, OW = 0.15; // half the thickness of partitions and of the outer walls
+const station: Row[] = [
+  // ---- main lab: fume cupboards and freezers along the walls, two islands one shoots over
+  ...back('-z', 5 - PW, 0, [['td_biosafety_cabinet', -16.4], ['td_fume_cupboard', -24.8, { solid: true }]]),
+  ...back('+z', -5 + PW, 0, [['td_minus_eighty_freezer', -25.3], ['td_instrument_cabinet', -20.6], ['td_instrument_cabinet', -19.6], ['td_minus_eighty_freezer', -15.0]]),
+  ...back('-x', -14.2 - PW, 0, [['td_centrifuge_and_analyser_bench', -0.6]]),
+  ...list(0, [
+    ['td_kitchen_island_1800', -22.6, 1.7, 90], ['td_high_collaboration_table', -20.4, -1.2, 90], ['td_saddle_stool', -21.7, -0.9], ['td_saddle_stool', -23.7, 2.0, 60], ['td_liquid_nitrogen_dewar', -15.0, -2.4],
+    ['ph_industrial_microscope', -22.6, 2.1, 90, { under: 1.3 }], ['td_petri_dish_stack', -22.6, 1.3, 40, { under: 1.3 }], ['ph_vintage_microscope', -20.4, -0.7, 270, { under: 1.4 }], ['td_ampoule_rack', -20.4, -1.7, 15, { under: 1.4 }],
+  ]),
+  // ---- gear room: between the snow and the lab
+  ...back('+z', -5 + PW, 0, [['td_staff_locker_bank_six_door', -27.6], ['td_boot_drying_rack', -33.2]]),
+  ...back('-z', 5 - PW, 0, [['td_staff_locker_bank_six_door', -32.8], ['td_locker_bank_twelve_door', -31.6], ['td_coat_stand_with_hat', -27.4]]),
+  ...back('-x', -26 - PW, 0, [['td_visitor_bench', 4.0]]),
+  ...list(0, [['td_canteen_bench', -30, 1.4, 90], ['ph_rubber_boots', -33.4, -1.6, 90, { solid: false }], ['td_duffel_bag', -30.1, 2.0, 80, { under: 0.7 }], ['ph_rubber_boots', -29.2, 3.6, 200, { solid: false }]]),
+  // ---- microscopy, bomb site A
+  ...back('-z', 13 - OW, 0, [['td_centrifuge_and_analyser_bench', -20.2], ['td_minus_eighty_freezer', -15.0], ['td_incubator', -24.2]]),
+  ...back('+z', 5 + PW, 0, [['td_document_desk', -16.2], ['td_records_shelf', -22.6]]),
+  ...list(0, [['td_bench_desk_back_to_back_pair', -21.6, 8.7, 0], ['ph_industrial_microscope', -21.6, 9.0, 0, { under: 1 }], ['ph_industrial_microscope', -21.2, 8.3, 180, { under: 1 }], ['td_meeting_chair_on_castors', -21.9, 10.1, 170], ['td_saddle_stool', -16.6, 10.6]]),
+  // ---- cold lab in the north-west: cores are cut here
+  ...back('-z', 13 - OW, 0, [['td_double_scrub_sink', -26.4], ['td_minus_eighty_freezer', -31.6], ['td_minus_eighty_freezer', -32.5]]),
+  ...back('+x', -34 + OW, 0, [['td_warehouse_shelf_trolley', 6.4]]),
+  ...list(0, [['td_kitchen_island_1800', -28.6, 10.2, 0], ['td_petri_dish_stack', -28.2, 10.2, 0, { under: 1.3 }], ['ph_vintage_microscope', -29.1, 10.2, 180, { under: 1.3 }], ['td_oxygen_cylinder_trolley', -25.6, 6, 270]]),
+  // ---- the locked test room
+  ...back('+z', -13 + OW, 0, [['td_small_animal_hutch_rack', -28.6]]),
+  ...back('-z', -5 - PW, 0, [['td_fume_cupboard', -28.0], ['td_records_shelf', -33.0]]),
+  ...list(0, [['td_examination_table', -29.6, -8.4, 90], ['td_saddle_stool', -30.6, -7.6]]),
+  // ---- sample prep
+  ...back('+z', -13 + OW, 0, [['td_double_scrub_sink', -23.4]]),
+  ...back('-z', -5 - PW, 0, [['td_benchtop_autoclave', -15.0, { solid: true }], ['td_sort_tray_rack', -20.4]]),
+  ...list(0, [['td_linen_shelf_trolley', -15.6, -11.6, 90], ['td_minus_eighty_freezer', -24.34, -6, 90]]),
+  // ---- mess: tables, a shelf of books, the chess set nobody finishes
+  ...list(0, [
+    ['td_mess_table_and_chairs', 0.7, 15.2, 0], ['td_mess_table_and_chairs', 3.0, 18.4, 90], ['ph_chess_set', 3.0, 18.4, 20, { under: 1.1 }], ['td_two_seat_soft_sofa', -5.4, 18.6, 90], ['ph_modern_coffee_table_01', -4.1, 18.6, 0],
+    ['ph_book_encyclopedia_set_01', -4.1, 18.4, 60, { under: 0.8 }],
+  ]),
+  ...back('-x', 6 - PW, 0, [['td_records_shelf', 19.6]]),
+  ...back('+x', -6 + PW, 0, [['ph_wooden_bookshelf_worn', 13.2]]),
+  // ---- kitchen
+  ...back('-x', 14.2 - OW, 0, [['td_american_side_by_side_fridge_freez', 19.8]]),
+  ...back('-z', 20.5 - PW, 0, [['td_crockery_shelf_unit', 7.2]]),
+  ...back('+x', 6 + PW, 0, [['td_freestanding_range_cooker_900', 15.4]]),
+  ...list(0, [['td_kitchen_island_with_sink_1800', 9.4, 17.2, 90], ['td_filter_coffee_machine', 9.4, 17.8, 90, { under: 1.3 }], ['ph_vintage_electric_kettle', 9.4, 16.6, 200, { under: 1.3 }]]),
+  // ---- radio room
+  ...back('-x', 14.2 - OW, 0, [['td_corner_desk_with_left_return', 22.2]]),
+  ...back('+z', 20.5 + PW, 0, [['td_records_shelf', 11.6], ['td_rack_shelf_and_console_unit', 6.6]]),
+  ...list(0, [['sf_old_style_military_radio', 13.6, 22.0, 270, { under: 1.0 }], ['td_office_task_chair', 12.4, 22.4, 80], ['sf_radio_receiver_an_grr_5', 6.6, 20.9, 0, { under: 1.2 }]]),
+  // ---- coat hall
+  ...back('+z', 20.5 + PW, 0, [['td_boot_drying_rack', -4.6], ['td_locker_bank_twelve_door', -0.6]]),
+  ...back('-z', 26 - OW, 0, [['td_visitor_bench', -5.0], ['td_coat_stand_with_hat', 5.6]]),
+  // ---- bunks
+  ...back('+x', -14.2 + OW, 0, [['td_bunk_double_tier', 13.6], ['td_bunk_double_tier', 19.0]]),
+  ...back('-x', -6 - PW, 0, [['td_bunk_double_tier', 18.4], ['ph_painted_wooden_cabinet_02', 13.2]]),
+  // ---- day room beside them
+  ...back('+z', 20.5 + PW, 0, [['td_visitor_sofa_three_seat', -7.6]]),
+  ...back('-z', 26 - OW, 0, [['ph_modern_wooden_cabinet', -12.4]]),
+  ...list(0, [['ph_television_01', -12.4, 25.5, 180, { under: 1.0 }], ['ph_modern_coffee_table_02', -8.2, 22.6, 0], ['ph_chess_set', -8.2, 22.6, 10, { under: 0.7 }]]),
+  // ---- ring corridor: thin things along the walls
+  ...back('+z', 20.5 + PW, 0, [['td_first_aid_and_fire_point', -12.7]]),
+  ...back('-z', -9 - OW, 0, [['td_flatbed_platform_trolley', 8.2]]),
+  // ---- control room
+  ...list(0, [['td_curved_control_desk', 31.5, 1.4, 0], ['td_office_task_chair', 30.9, 0.2, 10], ['td_office_task_chair', 32.7, 0.1, 340]]),
+  ...back('+z', -7 + PW, 0, [['td_switchgear', 28.4]]),
+  ...back('-x', 34 - OW, 0, [['td_records_shelf', -5.4]]),
+  // ---- pump room
+  ...back('+z', 7 + 0.1, 0, [['td_cooling_pump', 15.1]]),
+  // ---- generator hall
+  ...back('+z', 7 + 0.1, 0, [['td_battery_rack', 23.0], ['td_two_shelf_tool_trolley', 22.0]]),
+  ...back('-x', 34 - OW, 0, [['td_belt_drive_air_compressor_200_litr', 9.6]]),
+  ...list(0, [['td_oil_drum', 33.3, 12.2], ['td_oil_drum', 32.6, 12.4, 40]]),
+  // ---- fuel store and switch room
+  ...back('+z', -13 + OW, 0, [['td_fuel_drums_on_a_pallet', 21.4], ['td_switchgear', 24.6], ['td_switchgear', 26.0], ['td_transformer', 32.4]]),
+  ...back('-z', -7 - 0.1, 0, [['td_battery_rack', 20.8], ['td_battery_rack', 27.4]]),
+  ...list(0, [['td_oil_drum', 15.0, -7.7], ['td_oil_drum', 15.7, -7.7, 70], ['ph_metal_jerrycan', 16.2, -7.5, 20, { solid: false }]]),
+  // ---- boiler house
+  ...list(0, [['td_two_shelf_tool_trolley', 26.8, 6.2, 90], ['td_cooling_pump', 15.6, -4.4, 0]]),
+  // ---- vehicle bay: the snowcat over its pit, a snowmobile, sledges
+  ...list(0, [['td_snowcat_tracked_vehicle', 9.4, -17.8, 0, { solid: true }], ['td_skidoo_snowmobile', 11.6, -26.6, 200], ['td_stack_of_five_tyres_on_a_pallet', -5.6, -27.6, 0], ['td_rolling_tool_chest_with_seven_draw', 5.4, -13.1, 0], ['td_oil_drum', 13.6, -13.2], ['td_oil_drum', 12.9, -13.0]]),
+  ...back('-x', 14.2 - OW, 0, [['td_workbench_with_engineer_s_vice', -21.9]]),
+  // ---- workshop under the office
+  ...back('+x', -14.2 + OW, 0, [['td_workbench_with_engineer_s_vice', -27.4], ['td_salvage_workbench', -22.6]]),
+  ...back('-x', -7 - PW, 0, [['td_component_drawer_cabinet', -18.4]]),
+  // ---- the foreman's office over it
+  ...back('+x', -14.2 + OW, 3.3, [['td_document_desk', -16.6]]),
+  // ---- outside: what drives, what is towed
+  ...snow([['td_skidoo_snowmobile', -26.4, -20.4, 60], ['td_cargo_sled', -29.0, -22.5, 90], ['td_skidoo_snowmobile', 21.6, -16.8, 100], ['td_snowcat_tracked_vehicle', 40.2, 6.4, 90], ['td_cargo_sled', 12.6, -34.6, 0], ['td_skidoo_snowmobile', -22.4, 31.4, 250]]),
+];
+
 function dress(name: string, map: MapDef, rows: Row[]): Placed[] {
   const placed: Placed[] = [];
   const errors: string[] = [];
@@ -574,10 +678,10 @@ function dress(name: string, map: MapDef, rows: Row[]): Placed[] {
   return placed;
 }
 
-const bw = buildBlackwater({ bare: true }), df = buildDeadFreight({ bare: true }), dw = buildDeepwater({ bare: true }), hs = buildHighStakes({ bare: true }), sf = buildSunfall({ bare: true });
-const a = dress('blackwater', bw, blackwater), b = dress('dead_freight', df, deadFreight), c = dress('deepwater', dw, deepwater), d = dress('high_stakes', hs, highStakes), e = dress('sunfall', sf, sunfall);
+const bw = buildBlackwater({ bare: true }), df = buildDeadFreight({ bare: true }), dw = buildDeepwater({ bare: true }), hs = buildHighStakes({ bare: true }), sf = buildSunfall({ bare: true }), cs = buildColdStorage({ bare: true });
+const a = dress('blackwater', bw, blackwater), b = dress('dead_freight', df, deadFreight), c = dress('deepwater', dw, deepwater), d = dress('high_stakes', hs, highStakes), e = dress('sunfall', sf, sunfall), f = dress('cold_storage', cs, station);
 if (!DRY && !process.exitCode) {
-  const out = `// Generated by tools/world/dress.ts. Do not edit; run the tool again after an arena changed.\nimport type { LibraryData } from '../library.js';\n\nexport const BLACKWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(bw, a))}',\n) as LibraryData;\n\nexport const DEAD_FREIGHT_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(df, b))}',\n) as LibraryData;\n\nexport const DEEPWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(dw, c))}',\n) as LibraryData;\n\nexport const HIGH_STAKES_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(hs, d))}',\n) as LibraryData;\n\nexport const SUNFALL_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(sf, e))}',\n) as LibraryData;\n`;
+  const out = `// Generated by tools/world/dress.ts. Do not edit; run the tool again after an arena changed.\nimport type { LibraryData } from '../library.js';\n\nexport const BLACKWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(bw, a))}',\n) as LibraryData;\n\nexport const DEAD_FREIGHT_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(df, b))}',\n) as LibraryData;\n\nexport const DEEPWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(dw, c))}',\n) as LibraryData;\n\nexport const HIGH_STAKES_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(hs, d))}',\n) as LibraryData;\n\nexport const SUNFALL_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(sf, e))}',\n) as LibraryData;\n\nexport const COLD_STORAGE_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(cs, f))}',\n) as LibraryData;\n`;
   mkdirSync(join(ROOT, 'packages/game-core/src/maps/data'), { recursive: true });
   writeFileSync(join(ROOT, 'packages/game-core/src/maps/data/arenaLibrary.ts'), out);
   console.log(`written: ${(out.length / 1024).toFixed(0)} KB`);
