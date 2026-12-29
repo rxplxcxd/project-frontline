@@ -299,6 +299,9 @@ export class Stage {
   /** All that throws a shadow in the sun. */
   private readonly casters = (): AbstractMesh[] => [...this.mapRenderer.shadowCasters(), ...this.factory.casters];
 
+  /** The sea's ripples; the same for every map, like the sky they belong to. */
+  private ripple: RawTexture | null = null;
+
   /** Puts a map up: surfaces, walls, ground, sky and light. */
   private async raise(map: MapDef, variant: MapVariantId, load: Loading): Promise<void> {
     const { scene, tpl } = this, q = this.renderer.quality, base = this.mats.base;
@@ -311,15 +314,19 @@ export class Stage {
     this.map = map;
     this.world = buildCollision(map);
     this.mapRenderer = new MapRenderer(scene, map, this.mats, tpl, q, this.world, await load.until(loadFaceBits(base, map)));
+    if (!this.ripple) {
+      const px = generate('water_normal', q.texSize >= 1024 ? 512 : 256);
+      this.ripple = RawTexture.CreateRGBATexture(px.normal, px.size, px.size, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
+      this.ripple.name = 'water_n';
+      this.ripple.gammaSpace = false;
+      this.ripple.wrapU = this.ripple.wrapV = Texture.WRAP_ADDRESSMODE;
+      this.ripple.anisotropicFilteringLevel = 4;
+    }
+    this.mapRenderer.ripple = this.ripple;
     await this.mapRenderer.build(new Pace(load.done));
     await load.step('sky');
     if (!this.atmosphere) {
-      const px = generate('water_normal', q.texSize >= 1024 ? 512 : 256), water = RawTexture.CreateRGBATexture(px.normal, px.size, px.size, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
-      water.name = 'water_n';
-      water.gammaSpace = false;
-      water.wrapU = water.wrapV = Texture.WRAP_ADDRESSMODE;
-      water.anisotropicFilteringLevel = 4;
-      this.atmosphere = new Atmosphere(scene, q, map, water, base, (v) => this.renderer.expose(v));
+      this.atmosphere = new Atmosphere(scene, q, map, this.ripple, base, (v) => this.renderer.expose(v));
     } else this.atmosphere.setMap(map, this.casters);
     this.atmosphere.useTerrain(this.mapRenderer.terrain);
     this.renderer.setMinFar(map.terrain ? 3400 : 0);
@@ -343,6 +350,7 @@ export class Stage {
     const copied = [...[this.effects, this.litter, this.trolleys, this.blasts, this.objectives, this.charge, this.flags, this.factory].flatMap((x) => x.sources), ...this.viewmodel.gear.loose.map((p) => tintCopies(p.mesh))], sun = this.atmosphere;
     // every one is asked every time: asking is what sets a shader going
     this.mapRenderer.movers?.all(true);
+    this.mapRenderer.surge?.all(true);
     const waiting = () => copied.filter((m) => !m.isReady(true, true)).length + this.factory.sources.filter((m) => !sun.castReady(m, true)).length + this.doubles.filter((r) => !sun.castReady(r.caster, false)).length > 0;
     waiting();
     let all = false, end = performance.now() + 20000, had = 0;
@@ -361,6 +369,7 @@ export class Stage {
       await new Promise((r) => setTimeout(r, 24));
     }
     this.mapRenderer.movers?.all(false);
+    this.mapRenderer.surge?.all(false);
     for (const r of last) r.dispose();
   }
 
@@ -465,7 +474,7 @@ export class Stage {
 function visualsOf(map: MapDef): string[] {
   // terrain maps also lay roads and rail on the ground with these
   const ground = map.terrain ? ['asphalt', 'gravel', 'ballast', 'sleeper', 'steel_dark'] : [];
-  const parts = (map.machines ?? []).flatMap((d) => (d.kind === 'train' ? d.cars.map((c) => c.part) : [d.part, ...(d.trolley ? [d.trolley] : [])]));
+  const parts = (map.machines ?? []).flatMap((d) => (d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'storm' ? [] : [d.part, ...(d.trolley ? [d.trolley] : [])]));
   return [...new Set([...[...map.boxes, ...parts.flatMap((p) => p.boxes)].flatMap((b) => (b.faces ? [b.vis, ...Object.values(b.faces)] : [b.vis])), ...ground, ...(map.props.some((p) => isFar(p.type)) ? FAR_SURFACES : [])])];
 }
 

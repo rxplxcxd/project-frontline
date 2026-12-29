@@ -33,11 +33,11 @@ export class MoverView {
   constructor(private readonly scene: Scene, private readonly map: MapDef, build: BuildPart, private readonly root: TransformNode) {
     const defs = map.machines ?? [];
     defs.forEach((d, i) => {
-      const list = (d.kind === 'train' ? d.cars.map((c) => c.part) : [d.part]).map((p, k) => this.take(build(p, `${d.id}${k}`)));
+      const list = (d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'storm' ? [] : [d.part]).map((p, k) => this.take(build(p, `${d.id}${k}`)));
       this.parts.push(list);
       for (const n of list) n.setEnabled(d.kind !== 'train');
       if (d.kind === 'shuttle') this.shuttles.set(i, this.shuttle(d, list[0]!, d.trolley ? this.take(build(d.trolley, `${d.id}_trolley`)) : null));
-      else this.lampsOf(d, i);
+      else if (d.kind === 'train') this.lampsOf(d, i);
     });
   }
 

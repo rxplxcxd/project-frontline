@@ -77,7 +77,7 @@ void main(){
 Effect.ShadersStore['waterVertexShader'] = `
 precision highp float;
 attribute vec3 position;
-uniform mat4 world; uniform mat4 viewProjection; uniform float time; uniform float waves; uniform vec3 cameraPos;
+uniform mat4 world; uniform mat4 viewProjection; uniform float time; uniform float waves; uniform vec3 cameraPos; uniform vec4 crest;
 varying vec3 vPos; varying float vWave;
 void main(){
   vec4 wp = world * vec4(position,1.0);
@@ -85,6 +85,12 @@ void main(){
   // far away the grid is coarse: flatten the swell there instead of letting it alias
   w *= 1.0 - smoothstep(450.0, 900.0, length(wp.xz - cameraPos.xz));
   wp.y += w * waves;
+  // the one that breaks over the bow (crest: where, how high, how long, how far it has the ship beside it)
+  float c = (wp.x - crest.x) / crest.z, beside = 1.0 - smoothstep(16.0, 40.0, abs(wp.z));
+  float rise = crest.y * exp(-c * c) * (1.0 - smoothstep(120.0, 420.0, abs(wp.z))) * mix(1.0, 0.45, beside * (1.0 - smoothstep(84.0, 100.0, wp.x)));
+  wp.y += rise;
+  // white along its top
+  w += rise * 0.42;
   vWave = w; vPos = wp.xyz;
   gl_Position = viewProjection * wp;
 }`;
@@ -164,6 +170,11 @@ export class Atmosphere {
   private inlandMat: ShaderMaterial | null = null;
   private waterNormal!: Texture;
   private noDepth: RawTexture | null = null;
+  /** How a ship in heavy weather leans (rad, + towards +z), and the wave that comes for it (world/surge.ts); null: the sea just moves. */
+  lean: number | null = null;
+  /** How much of the rolling is shown: whoever wants a steady picture gets a third of it. */
+  steady = 1;
+  readonly crest = new Vector4(0, 0, 1, 0);
   /** Horizon rocking (the ship maps only). */
   private rock = 1;
   /** Photographed sky and the light it gives, per weather; the old one stays until the new one is there. */
@@ -224,7 +235,7 @@ export class Atmosphere {
   private makeWaterMat(name: string): ShaderMaterial {
     const m = new ShaderMaterial(name, this.scene, { vertex: 'water', fragment: 'water' }, {
       attributes: ['position'],
-      uniforms: ['world', 'viewProjection', 'time', 'waves', 'cameraPos', 'deep', 'shallow', 'sunCol', 'sunDir', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'amb', 'fogDensity', 'hazeHeight', 'envLevel', 'flash', 'shipBox', 'dry', 'depthRect', 'depthOn', 'lagoon'],
+      uniforms: ['world', 'viewProjection', 'time', 'waves', 'crest', 'cameraPos', 'deep', 'shallow', 'sunCol', 'sunDir', 'haze', ...HAZE_RING.map((k) => `haze${k}`), 'hazeSun', 'amb', 'fogDensity', 'hazeHeight', 'envLevel', 'flash', 'shipBox', 'dry', 'depthRect', 'depthOn', 'lagoon'],
       samplers: ['normalSampler', 'envSampler', 'depthSampler'],
     });
     m.setTexture('normalSampler', this.waterNormal);
@@ -233,6 +244,7 @@ export class Atmosphere {
     m.setTexture('depthSampler', this.noDepth);
     m.setVector4('depthRect', new Vector4(0, 0, 1, 1));
     m.setFloat('depthOn', 0);
+    m.setVector4('crest', this.crest);
     m.setVector4('shipBox', new Vector4(1e6, 0, 1, 1));
     m.setColor3('lagoon', new Color3(0.1, 0.42, 0.42));
     return m;
@@ -296,6 +308,8 @@ export class Atmosphere {
     const land = map.env === 'land';
     const island = map.env === 'island';
     this.rock = !land && !island ? 1 : 0;
+    this.lean = null;
+    this.crest.set(0, 0, 1, 0);
     if (island && !this.openSea && this.waterMat) this.openSea = this.buildOpenSea();
     this.openSea?.setEnabled(island);
     if (this.openSea) this.openSea.position.y = map.waterY;
@@ -618,14 +632,19 @@ export class Atmosphere {
     return v ? new Color3(...v) : new Color3(...(this.info?.ambient ?? [0.8, 0.85, 0.9])).scale(0.7);
   }
 
+  /** How rough the sea is in this weather. */
+  get waves(): number {
+    return this.variant?.waves ?? 0.5;
+  }
+
   update(dt: number, camPos: Vector3, groundY: number): void {
     this.time += dt;
     const v = this.variant;
     // horizon rocking (the ship is static for fair collision; the world moves around it)
     const w = v?.waves ?? 0.5;
-    this.horizon.rotation.z = Math.sin(this.time * 0.31) * SWELL.pitch * w * this.rock;
-    this.horizon.rotation.x = Math.sin(this.time * 0.19 + 1.3) * SWELL.roll * w * this.rock;
-    this.horizon.position.y = Math.sin(this.time * 0.43) * SWELL.heave * w * this.rock;
+    this.horizon.rotation.z = Math.sin(this.time * 0.31) * SWELL.pitch * w * this.rock * this.steady;
+    this.horizon.rotation.x = this.steady * (this.lean !== null ? -this.lean : Math.sin(this.time * 0.19 + 1.3) * SWELL.roll * w * this.rock);
+    this.horizon.position.y = Math.sin(this.time * 0.43) * SWELL.heave * w * this.rock * this.steady;
     worldLight.time = this.time;
     worldLight.eye = [camPos.x, camPos.y, camPos.z];
     this.skyMat.setFloat('clock', this.time);

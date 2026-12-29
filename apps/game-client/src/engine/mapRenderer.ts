@@ -40,6 +40,7 @@ import { Pages, zeros } from './world/pages';
 import { Pace } from '../core/pace';
 import { FACES, LIGHT_MAPS, SolidGrid, bareSpan, containerKind, faceBits, faceHidden, faceSize, freeEdges, lightLayout, type FaceSlot, type LightLayout } from './world/layout';
 import { MoverView } from './world/movers';
+import { SurgeView } from './world/surge';
 import { SIDE_OF, TINTED } from './world/materialTable';
 import { skinContainer, skinProp } from './world/containerSkin';
 import { RoomLampRenderer, lampMaterials, lampModel } from './world/lampModels';
@@ -157,6 +158,7 @@ export class MapRenderer {
     this.buildNosings();
     this.buildLights();
     if (this.map.machines?.length) this.movers = new MoverView(this.scene, this.map, (p, name) => this.buildPart(p, name), this.root);
+    this.map.machines?.forEach((d, i) => void (d.kind === 'storm' && (this.surge = new SurgeView(this.scene, this.q, d, i, this.ripple))));
     if (this.map.library?.items.length) this.library = new LibraryRenderer(this.scene, this.mats.base, this.map, this.map.library, this.q);
     if (this.terrain && this.map.rooms?.length) {
       this.lamps = new RoomLampRenderer(this.scene, this.map);
@@ -164,6 +166,10 @@ export class MapRenderer {
     }
   }
   private lamps: RoomLampRenderer | null = null;
+  /** The wave that breaks over a ship. */
+  surge: SurgeView | null = null;
+  /** The sea's ripples, when there is a ship in it (stage.ts). */
+  ripple: Texture | null = null;
   /** Trains, lifts, the load of a crane. */
   movers: MoverView | null = null;
 
@@ -1056,6 +1062,8 @@ export class MapRenderer {
     this.lamps?.dispose();
     this.movers?.dispose();
     this.movers = null;
+    this.surge?.dispose();
+    this.surge = null;
     this.loneKinds.clear();
     this.lamps = null;
     this.standing.length = 0;

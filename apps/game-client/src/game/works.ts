@@ -1,10 +1,11 @@
 import type { ControlDef, GameEvent, Machines, PlayerState, ShuttleDef, TrainDef, Vec3 } from '@frontline/game-core';
 import { audio } from '../audio/audio';
-import type { Voice } from '../audio/worldSounds';
 import { REACH, type Grasp, type HandOn, type Place } from '../engine/limbs';
 import type { Hud } from '../ui/hud';
 import type { MinimapBlip } from '../ui/hud/minimap';
+import { Drone } from './drone';
 import type { Session } from './session';
+import { Storm } from './storm';
 
 /** Gaps in the rails lie so far apart, and the axles of a wagon so far from its ends and from each other (m). */
 const RAIL = 12, BOGIE = 2.3, AXLE = 0.9;
@@ -16,31 +17,6 @@ const STROKE = 0.8, BEEP = 1.15;
 const JOLTS = [1.5, 13.5], SLACK = 0.26;
 const FREE: HandOn = { at: null, from: null, k: 1, on: 0 };
 
-/** A loop at a place that moves, louder and softer. */
-class Drone {
-  private v: Voice | null = null;
-  private asked = 0;
-  constructor(private readonly key: string, private readonly ref: number) {}
-
-  set(vol: number, at: Vec3 | null, dt: number, rate = 1): void {
-    const ctx = audio.ctx;
-    if (!ctx || !at || vol < 0.004) return this.stop(0.5);
-    if (!this.v) {
-      const b = audio.has(this.key) ? audio.loop(this.key) : null;
-      if (!b) return;
-      this.v = audio.emit(b, at, { loop: true, vol: 0, ref: this.ref, rate });
-      if (!this.v) return;
-    }
-    this.v.move(at);
-    this.v.gain.gain.setTargetAtTime(vol, ctx.currentTime, 0.12);
-    if ((this.asked += dt) > 0.3) (this.asked = 0), this.v.again();
-  }
-  stop(fade = 0.3): void {
-    this.v?.stop(fade);
-    this.v = null;
-  }
-}
-
 /**
  * What drives on a map, as the player meets it: levers and desks and what the hand does there, what is said and
  * drawn on the map, and everything one hears of it. All of it follows from where the parts are and from the clock,
@@ -51,6 +27,7 @@ export class Works {
   private ti: number = -1;
   private crane: ShuttleDef | null = null;
   private ci: number = -1;
+  private storm: Storm | null = null;
   private readonly roll = new Drone('loop_roll', 7);
   private readonly motor = new Drone('loop_motor', 9);
   private readonly sing = new Drone('loop_sing', 5);
@@ -68,9 +45,10 @@ export class Works {
   constructor(private readonly s: Session, private readonly m: Machines, private readonly hud: Hud) {
     m.defs.forEach((d, i) => {
       if (d.kind === 'train') (this.train = d), (this.ti = i);
+      else if (d.kind === 'storm') this.storm = new Storm(s, m, hud, d, i);
       else if (d.what === 'crane') (this.crane = d), (this.ci = i);
     });
-    audio.needWorks();
+    if (this.train || this.crane) audio.needWorks();
   }
 
   // ---------------------------------------------------------------- what is said
@@ -79,6 +57,7 @@ export class Works {
     const i = this.m.defs.findIndex((d) => d.id === ev.id), d = this.m.defs[i];
     if (!d) return;
     const who = this.s.players.get(ev.by), at = this.nearest(d.controls, who?.move.pos);
+    if (d.kind === 'storm') return ev.by ? this.storm?.used(at, ev.by === this.s.localId) : undefined;
     if (at) audio.play3d(d.kind === 'train' ? 'lever' : 'switch', at, { vol: 0.8, ref: 3, maxDist: 45 });
     if (ev.by !== this.s.localId) return;
     if (d.kind === 'train') this.hud.callout('Points set', `The next train takes the ${d.tracks[ev.to]!.name}`);
@@ -93,8 +72,9 @@ export class Works {
   context(me: PlayerState): { label: string; text: string; icon: string; act: boolean; input: 'take' | null; held: boolean } | null {
     const at = this.m.near(me);
     if (!at) return null;
-    const d = this.m.defs[at.i]!, s = this.m.state[at.i]!, free = this.m.free(at.i), icon = d.kind === 'train' ? 'c-lever' : d.what === 'crane' ? 'c-crane' : 'c-lever';
-    if (!free) return { label: '', text: d.kind === 'train' ? 'The points are locked: a train is coming' : `${d.name} is moving`, icon, act: false, input: null, held: false };
+    const d = this.m.defs[at.i]!, s = this.m.state[at.i]!, free = this.m.free(at.i), icon = d.kind === 'shuttle' && d.what === 'crane' ? 'c-crane' : 'c-lever';
+    if (!free) return { label: '', text: d.kind === 'train' ? 'The points are locked: a train is coming' : d.kind === 'storm' ? 'The pumps are running' : `${d.name} is moving`, icon, act: false, input: null, held: false };
+    if (d.kind === 'storm') return { label: 'Pumps', text: this.storm!.offer, icon, act: true, input: 'take', held: true };
     const n = (s.b + 1) % (d.kind === 'train' ? d.tracks.length : d.stops.length);
     return d.kind === 'train' ? { label: 'Points', text: `Hold to send the next train over the ${d.tracks[n]!.name}`, icon, act: true, input: 'take', held: true }
       : { label: d.name, text: d.what === 'crane' ? `Hold to set the container down in the ${d.stops[n]!.name}` : `Hold to move it: ${d.stops[n]!.name}`, icon, act: true, input: 'take', held: true };
@@ -107,7 +87,7 @@ export class Works {
     const d = this.m.defs[w.i]!, train = d.kind === 'train';
     if (!this.held) audio.play2d('clack', 0.4);
     this.held = true;
-    return { icon: train ? 'c-lever' : 'c-crane', text: train ? 'Setting the points' : 'Starting the crane', k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
+    return { icon: train || d.kind === 'storm' ? 'c-lever' : 'c-crane', text: train ? 'Setting the points' : d.kind === 'storm' ? 'Starting the pumps' : 'Starting the crane', k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
   }
 
   private on = 0;
@@ -141,6 +121,7 @@ export class Works {
   update(dt: number, me: PlayerState | null, ear: Vec3): void {
     if (this.train) this.trainOn(this.train, dt, me, ear);
     if (this.crane) this.craneOn(this.crane, dt);
+    this.storm?.update(dt, me, ear);
   }
 
   private trainOn(d: TrainDef, dt: number, me: PlayerState | null, ear: Vec3): void {
@@ -212,7 +193,13 @@ export class Works {
     this.beep = n;
   }
 
+  /** How hard a wave has hold of oneself: 0 to 1. */
+  get grip(): number {
+    return this.storm?.grip ?? 0;
+  }
+
   dispose(): void {
+    this.storm?.dispose();
     for (const x of [this.roll, this.motor, this.sing, this.hoist]) x.stop(0.2);
   }
 }

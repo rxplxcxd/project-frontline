@@ -479,12 +479,17 @@ export class Game {
     const cam = this.stage.renderer.camera;
     if (me?.alive && !offlinePause && !this.ended) this.signs.own(dt, me, this.stage.viewmodel.motion.breaths, this.mouthOf(me), this.viewDir());
     this.stage.mapRenderer.movers?.update(dt, s.machines);
+    this.stage.mapRenderer.surge?.update(s.machines, s.time, cam);
     this.stage.mapRenderer.update(dt, this.stage.atmosphere.lightningFlash, cam.position);
     this.stage.staticWorld?.update(cam.position);
     const zone = zoneAt(s.map, { x: cam.position.x, y: cam.position.y, z: cam.position.z });
     this.stage.atmosphere.indoor = !!zone?.indoor;
     const ground = s.world.groundHeight(cam.position.x, cam.position.z, cam.position.y, 8) ?? -999;
-    this.stage.atmosphere.update(dt, cam.position, ground);
+    const surge = this.stage.mapRenderer.surge, air = this.stage.atmosphere;
+    // (whoever wants a steady picture gets a third of the roll: nobody has to be seasick)
+    if (surge) air.lean = surge.swell(s.machines, s.time, air.waves, air.crest);
+    air.steady = Math.min(1, 0.3 + 1.4 * this.motion.prefs.moveSway);
+    air.update(dt, cam.position, ground);
     this.stage.effects.update(dt);
     // aiming arc while a grenade is held (first and third person)
     const g = me?.alive ? me.gear.ready : null;
@@ -1201,7 +1206,7 @@ export class Game {
   // ------------------------------------------------------------------ camera
   /** Explosion shake: layered smooth waves, strongest at once and gone within a second. */
   private shake(dt: number): { x: number; y: number; z: number } {
-    this.trauma = Math.max(0, this.trauma - dt * 1.25);
+    this.trauma = Math.max(0, this.trauma - dt * 1.25, (this.works?.grip ?? 0) * 0.5);
     const k = this.trauma * this.trauma * this.settings.motion.shake;
     if (k < 1e-4) return { x: 0, y: 0, z: 0 };
     this.shakeT += dt;
@@ -1496,6 +1501,7 @@ export class Game {
 
   /** The water on the ground somebody stands on, 0..1: rain and fog wet what lies open. */
   private wetAt(p: PlayerState): number {
+    if (this.session.machines && this.session.machines.wet(p.move.pos) > 0.03) return 1;
     const wet = worldLight.wet;
     if (!wet) return 0;
     const at = p.move.pos, open = this.stage.mapRenderer?.openAt(at) ?? !this.session.map.zones.some((z) => z.indoor && at.x > z.min.x && at.x < z.max.x && at.y > z.min.y && at.y < z.max.y && at.z > z.min.z && at.z < z.max.z);

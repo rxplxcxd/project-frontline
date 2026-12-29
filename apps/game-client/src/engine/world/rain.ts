@@ -9,7 +9,8 @@ import { Constants, Effect, Mesh, ShaderMaterial, Vector4, VertexData, type Came
 import type { QualityProfile } from '../quality';
 import { worldLight } from './worldLight';
 
-const COMMON = `
+/** Light and roofs for things that are drawn in the air, read in the vertex shader. */
+export const AIR = `
 precision highp float;
 precision highp sampler3D;
 attribute vec3 position; attribute vec4 color;
@@ -31,7 +32,7 @@ vec3 lightAt(vec3 p, vec3 d){
 }
 `;
 
-Effect.ShadersStore['rainVertexShader'] = `${COMMON}
+Effect.ShadersStore['rainVertexShader'] = `${AIR}
 void main(){
   // half of the drops close by, the rest as a veil further out
   bool near = color.w < 0.5;
@@ -66,7 +67,7 @@ void main(){
   gl_FragColor = vec4(vCol.rgb * a, a * 0.55);
 }`;
 
-Effect.ShadersStore['splashVertexShader'] = `${COMMON}varying vec3 vSeed;
+Effect.ShadersStore['splashVertexShader'] = `${AIR}varying vec3 vSeed;
 void main(){
   float len = 0.2 + 0.14 * color.w, n = info.x / len + color.z * 9.0, k = floor(n), t = n - k;
   vec2 size = vec2(color.w < 0.5 ? 9.0 : 24.0), q = fract(sin(vec2(k * 12.9898 + color.x * 78.233, k * 39.425 + color.y * 11.135)) * 43758.5453) * size;
