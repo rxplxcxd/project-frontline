@@ -6,7 +6,7 @@ vi.mock('@colyseus/core', () => import('./loopbackRoom'));
 import { emptyPlayerInput, FLAG, getMap, HILL, Match, RelevanceTracker, selectScenario, type GameEvent, type ModeId, type PlayerState, type Vec3 } from '@frontline/game-core';
 import { Loopback } from './loopback';
 
-const DT = 1 / 60, MAPS = ['blackwater', 'dead_freight', 'deepwater', 'high_stakes'] as const;
+const DT = 1 / 60, MAPS = ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall'] as const;
 
 /** Two people against two: nobody moves on their own. */
 function four(mode: ModeId, mapId = 'blackwater') {
@@ -44,11 +44,11 @@ describe('the places', () => {
     expect(map.hills!.length).toBeGreaterThanOrEqual(4);
     expect(new Set(map.hills!.map((h) => h.id)).size).toBe(map.hills!.length);
     expect(map.flags!.map((f) => f.team)).toEqual([0, 1]);
-    const from = [0, 1].map((t) => m.nav.nearest(map.spawns.find((s) => s.team === t)!.pos)), long = (a: number, to: Vec3) => {
+    const from = [0, 1].map((t) => map.spawns.filter((s) => s.team === t).map((s) => m.nav.nearest(s.pos))), one = (a: number, to: Vec3) => {
       const way = m.nav.findPath(a, m.nav.nearest(to, 2));
       expect(way?.length).toBeGreaterThan(1);
       return way!.slice(1).reduce((d, c, i) => d + Math.hypot(m.nav.pos(c).x - m.nav.pos(way![i]!).x, m.nav.pos(c).z - m.nav.pos(way![i]!).z), 0);
-    };
+    }, long = (a: number[], to: Vec3) => a.reduce((d, n) => d + one(n, to), 0) / a.length; // (on the average of all places a side starts from)
     const sum = [0, 0];
     for (const h of map.hills!) {
       expect(Math.abs((m.world.groundHeight(h.pos.x, h.pos.z, h.pos.y + 1, 3) ?? -99) - h.pos.y), h.name).toBeLessThan(0.6);

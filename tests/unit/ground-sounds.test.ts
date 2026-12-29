@@ -58,12 +58,12 @@ describe('the bed of sound', () => {
     for (const k of ['gull', 'creak', 'clank', 'thunder']) expect(FAR_CLIPS[k]?.length, k).toBeGreaterThanOrEqual(3);
   });
   const W: Weather = { rain: 0, wind: 0.4, waves: 0.4, night: false, dawn: false };
-  const at = (env: 'sea' | 'land' | 'island' | 'hall', w: Partial<Weather>, p: Partial<Place>) => Object.fromEntries(layersOf(env, { ...W, ...w }).map((l) => [l.bed, l.vol({ ...OPEN, ...p })]));
+  const at = (env: Surroundings, w: Partial<Weather>, p: Partial<Place>) => Object.fromEntries(layersOf(env, { ...W, ...w }).map((l) => [l.bed, l.vol({ ...OPEN, ...p })]));
   it('every layer any map asks for in any weather is there', () => {
     const asked = new Set(layersOf('hall', W).map((l) => l.bed));
-    for (const id of ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'meridian_island']) {
+    for (const id of ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'meridian_island']) {
       const m = getMap(id);
-      for (const v of Object.values(m.variants)) for (const l of layersOf(m.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' })) asked.add(l.bed);
+      for (const v of Object.values(m.variants)) for (const l of layersOf(m.around ?? m.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' })) asked.add(l.bed);
     }
     for (const b of asked) expect((BEDS.loops as Record<string, unknown>)[b], b).toBeTruthy();
   });
@@ -79,6 +79,13 @@ describe('the bed of sound', () => {
     expect(beach.birds).toBe(0);
     expect(inland.birds).toBeGreaterThan(0.2);
     expect(at('island', { night: true }, { shore: 200 }).crickets).toBeGreaterThan(0.1);
+  });
+  it('at the lagoon it is cicadas by day and the forest by night, and neither in heavy rain', () => {
+    const day = at('shore', {}, { shore: 40, height: 2 }), night = at('shore', { night: true }, { shore: 40, height: 2 }), rain = at('shore', { night: true, rain: 1 }, {});
+    expect(day.cicadas).toBeGreaterThan(at('shore', {}, { shore: 0 }).cicadas! * 2);
+    expect(day.jungle).toBeUndefined();
+    expect(night.jungle).toBeGreaterThan(0.1);
+    expect(night.cicadas ?? rain.cicadas ?? rain.jungle).toBeUndefined();
   });
   it('higher up the wind grows and the sea falls away', () => {
     const low = at('sea', {}, { height: 0 }), high = at('sea', {}, { height: 25 });
