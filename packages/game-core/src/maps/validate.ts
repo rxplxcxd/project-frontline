@@ -191,6 +191,11 @@ export function validateMap(map: MapDef, world: CollisionWorld = buildCollision(
       }
     }
     d.controls.forEach((c, i) => {
+      // (one that rides along is reached from the floor it rides with)
+      if (c.aboard && d.kind === 'platform') {
+        if (!d.part.boxes.some((b) => !b.noCollide && b.max.y < c.at.y - 0.2 && b.max.y > c.at.y - 2.1 && b.min.x < c.at.x + 1 && b.max.x > c.at.x - 1 && b.min.z < c.at.z + 1 && b.max.z > c.at.z - 1)) err('machine-control', `${d.id}: no floor before control ${i}`, c.at);
+        return;
+      }
       const reach = (c.reach ?? 1.5) - 0.15;
       for (let k = 0; k < 48; k++) {
         const r = reach * (k < 24 ? 1 : 0.6), x = c.at.x + Math.sin((k / 12) * Math.PI) * r, z = c.at.z + Math.cos((k / 12) * Math.PI) * r, y = world.groundHeight(x, z, c.at.y, 2.1);

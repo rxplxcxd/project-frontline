@@ -297,6 +297,16 @@ export class Input {
 
   // ------------------------------------------------------------------------------ touch UI
 
+  /** Where one carries a bag, the button beside the pause opens that instead of the scoreboard. */
+  set bag(on: boolean) {
+    this.bagWanted = on;
+    const b = this.btnEls.get('score');
+    if (!b) return;
+    b.setAttribute('aria-label', on ? 'Bag' : 'Scoreboard');
+    b.querySelector('.ico')?.replaceWith(icon(on ? 'x-pack' : 'menu'));
+  }
+  private bagWanted = false;
+
   /** The touch MAP button exists only where a full-screen map does (large maps). */
   showMapButton(on: boolean): void {
     this.mapWanted = on;
@@ -542,6 +552,7 @@ export class Input {
     };
     corner('pause', 'pause', 'Pause', 8);
     corner('score', 'menu', 'Scoreboard', 54);
+    this.bag = this.bagWanted;
     // created only on large maps (see showMapButton)
     this.makeMapBtn = () => corner('map', 'map', 'Map', 100);
     if (this.mapWanted) this.makeMapBtn();

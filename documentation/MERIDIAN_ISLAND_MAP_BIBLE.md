@@ -130,8 +130,8 @@ interchange overpass and the dam crest.
 ## 8. Client rendering
 
 Play → map chip **Meridian Island** → **Explore island** starts an offline free roam (mode
-`training`, no bots: the bot navigation grid is built for arena-sized maps). Online play stays
-on the arena maps until the Battle Royale server mode exists.
+`training`, no bots: the bot navigation grid is built for arena-sized maps). Play → Mode → **Battle Royale** starts a
+round against up to 49 bots ([BATTLE_ROYALE_BIBLE](BATTLE_ROYALE_BIBLE.md)). Online play stays on the arena maps until there is a server for fifty.
 
 | Part | How it is drawn (`apps/game-client/src/engine/`) |
 |---|---|
@@ -154,8 +154,7 @@ about frame rate on real hardware; that still has to be measured on a phone and 
 
 ## 9. Status and honest limits
 
-- **Visible as a free-roam preview, not playable as Battle Royale yet**: no drop, zone, loot
-  pick-up, vehicles or bots on the island so far (Milestones D/E).
+- **Playable: free roam and Battle Royale against bots** (drop, ring, loot, crates; since 0.34.0). No vehicles to drive, no online rooms.
 - Frame rate on real devices is unmeasured (see above). Phones get shorter detail and
   vegetation ranges, but no profile has been tuned on hardware yet.
 - Buildings are box-built like the arena maps: enterable houses, sheds, hangars and towers; the

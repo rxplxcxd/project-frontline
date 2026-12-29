@@ -36,6 +36,8 @@ document of its own with the same twelve sections; how far each one is built sta
    above, light only from lamps, screens, fire, muzzles and explosions, never a day dyed blue. So the lamps are part of the layout: a lit way,
    a dark way beside it, and no place where one must fight without any light near. Rules and figures: [LIGHT_AND_MATERIALS.md](LIGHT_AND_MATERIALS.md), "Night".
 
+A version of a map in **another time** is furnished with real models of exactly that time and nothing modern; its theme goes through everything on it: [ERA_MODELS](ERA_MODELS.md).
+
 ## 2. Three levels of a living world
 
 | Level | Examples | Decided by | Sent over the line |

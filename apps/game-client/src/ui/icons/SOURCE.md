@@ -67,6 +67,7 @@ square removed (as in the package), colour set by the interface theme. Credited 
 | `k-headshot.svg` | `headshot` | headshot in the kill feed and kill confirmation |
 | `k-skull.svg` | `death-skull` | kill confirmation, deaths |
 | `x-pouch.svg` | `swap-bag` | pick up a pouch |
+| `x-parachute.svg`, `x-pack.svg`, `x-ring.svg` | drawn for FRONTLINE (CC0) | the canopy, the packs and the ring of Battle Royale |
 | `x-ladder.svg` | `ladder` | climb |
 | `x-hand.svg` | `hand` | interact |
 | `b-breath.svg` | `lungs` | out of breath (health display) |

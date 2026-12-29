@@ -337,7 +337,7 @@ export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9
 export const ITEM_FILES = ['weapons/items', 'weapons/bags', 'weapons/rope'];
 const PROP_FILES = ['props/props', 'props/props_ext', 'props/charge', 'props/flag', 'props/crane'];
 /** What only one map shows comes with that map. */
-const MAP_FILES: Record<string, string[]> = { deepwater: ['props/rig'], high_stakes: ['props/casino'], sunfall: ['props/lagoon'], cold_storage: ['props/polar'], last_train: ['props/metro'], final_cut: ['props/studio'], paper_wings: ['props/wings', 'props/studio'], skyhook: ['props/skyhook', 'props/casino'] };
+const MAP_FILES: Record<string, string[]> = { deepwater: ['props/rig'], high_stakes: ['props/casino'], sunfall: ['props/lagoon'], cold_storage: ['props/polar'], last_train: ['props/metro'], final_cut: ['props/studio'], paper_wings: ['props/wings', 'props/studio'], skyhook: ['props/skyhook', 'props/casino'], meridian_island: ['props/royale'] };
 
 /** Loads models and takes them apart; the operator is loaded on its own (skinning.ts). */
 export async function loadParts(scene: Scene, base: string, files: string[], onProgress: (f: number, label: string) => void = () => {}): Promise<Templates> {

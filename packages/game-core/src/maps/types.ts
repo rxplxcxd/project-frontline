@@ -435,6 +435,8 @@ export interface MapDef {
   routes?: RouteDef[];
   /** Every flight of stairs (flow audit). */
   stairs?: StairDef[];
+  /** Doorways as the way through them, for grids whose cells are as wide as the door. */
+  doors?: { a: Vec3; b: Vec3 }[];
   /** Rooms inside the buildings with what they are used for (Meridian Island). */
   rooms?: RoomDef[];
   /** Fires, stoves, warm machines: hands warm up within `r` metres. */
@@ -757,3 +759,9 @@ export function zoneAt(map: MapDef, p: Vec3): Zone | null {
   }
   return best;
 }
+
+/**
+ * What a map with a frame of its own says about a wall, a screen or a light roof that is none of it: it can be shot and blown to pieces like
+ * everywhere else. Everything thicker carries the house and stays.
+ */
+export const partition = (t: number, vis: VisualMat, mat: SurfaceMaterial): Partial<MapBox> => (t < 0.235 ? { fixed: undefined, breaks: mat === 'wood' ? 'wood' : mat === 'metal' ? 'sheet' : vis === 'brick' ? 'brick' : 'plaster' } : {});

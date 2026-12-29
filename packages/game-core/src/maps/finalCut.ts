@@ -2,7 +2,7 @@ import { BoxFlag, type SurfaceMaterial } from '../world.js';
 import type { MachineDef, PartDef } from '../machines.js';
 import { FINAL_CUT_LIBRARY } from './data/arenaLibrary.js';
 import { addLibrarySolids } from './library.js';
-import { MapBuilder, type Face, type MapBox, type MapDef, type VisualMat } from './types.js';
+import { partition, MapBuilder, type Face, type MapBox, type MapDef, type VisualMat } from './types.js';
 
 /**
  * FINAL CUT — Varden Pictures, the last film studio of the coast (documentation/maps/FINAL_CUT.md).
@@ -32,7 +32,7 @@ export function buildFinalCut(o: { bare?: boolean } = {}): MapDef {
   const wall = (b: MapBuilder, axis: 'x' | 'z', a0: number, a1: number, c: number, y0: number, y1: number, open: Opening[] = [], low: VisualMat = 'plaster', high: VisualMat = low, t = W, mat: SurfaceMaterial = 'concrete', flags = 0, extra: Partial<MapBox> = {}) => {
     const f: Partial<Record<Face, VisualMat>> = axis === 'x' ? { '-z': low, '+z': high } : { '-x': low, '+x': high };
     const ops = open.map((q) => ({ a: q.a, b: q.b, y0: q.y0 === undefined ? undefined : q.y0 + y0, y1: (q.y1 ?? 2.4) + y0 }));
-    (axis === 'x' ? b.wallX.bind(b) : b.wallZ.bind(b))(a0, a1, c, t, y0, y1, low, ops as Opening[], mat, flags, { faces: f, ...FIX, ...extra });
+    (axis === 'x' ? b.wallX.bind(b) : b.wallZ.bind(b))(a0, a1, c, t, y0, y1, low, ops as Opening[], mat, flags, { faces: f, ...FIX, ...(b === m ? partition(t, low, mat) : {}), ...extra });
     for (const [i, q] of open.entries()) if (q.y0 !== undefined && q.y0 > 0.5 && !q.open) {
       const p = ops[i]!, [x0, z0, x1, z1] = axis === 'x' ? [p.a, c - 0.02, p.b, c + 0.02] : [c - 0.02, p.a, c + 0.02, p.b];
       b.box(x0, p.y0!, z0, x1, p.y1!, z1, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
@@ -42,7 +42,7 @@ export function buildFinalCut(o: { bare?: boolean } = {}): MapDef {
   const floor = (x0: number, x1: number, z0: number, z1: number, y: number, vis: VisualMat, holes: Hole[] = [], mat: SurfaceMaterial = 'concrete', t = 0.4, under: VisualMat = 'concrete', extra: Partial<MapBox> = {}) =>
     m.slab(x0, x1, z0, z1, y - t, y, vis, mat, holes, 0, { ...FIX, faces: { '-y': under }, ...extra });
   const lid = (x0: number, x1: number, z0: number, z1: number, y: number, vis: VisualMat = 'ceiling', holes: Hole[] = [], t = 0.3, extra: Partial<MapBox> = {}) =>
-    m.slab(x0, x1, z0, z1, y, y + t, vis, 'concrete', holes, 0, { ...FIX, profile: undefined, ...extra });
+    m.slab(x0, x1, z0, z1, y, y + t, vis, 'concrete', holes, 0, { ...FIX, ...(t < 0.235 ? { fixed: undefined, breaks: 'sheet' as const } : {}), profile: undefined, ...extra });
   /** What somebody cannot walk through but only a model shows. */
   const solid = (b: MapBuilder, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, mat: SurfaceMaterial = 'metal', flags = 0) => b.box(x0, y0, z0, x1, y1, z1, 'invisible', mat, flags, { ...FIX, role: 'cover' });
   /** The same thing here and where it lies turned round by half. */
@@ -215,7 +215,7 @@ export function buildFinalCut(o: { bare?: boolean } = {}): MapDef {
   }
   // three doors lead somewhere: the rooms behind them have a roof and a way from one to the next
   for (const [a, b] of [[-19, -9], [-3.6, 5.6], [11, 21]] as const) {
-    lid(a, b, FZ + 0.12, EZ, 3.1);
+    lid(a, b, FZ + 0.12, EZ, 3.1, 'ceiling', [], 0.3, { fixed: undefined, breaks: 'wood' });
     for (const x of [a, b]) wall(m, 'z', FZ + 0.12, EZ, x, 0, 3.1, [door(34.4, 1.4)], 'pine_board', 'pine_board', 0.16, 'wood', BoxFlag.PENETRABLE);
   }
   wall(m, 'x', -EX, EX, EZ + W / 2, 0, 4.6, [], 'brick', 'brick');
@@ -460,8 +460,8 @@ export function buildFinalCut(o: { bare?: boolean } = {}): MapDef {
 
   // ------------------------------------------------------------------ who starts where, and what is fought for
   const Q = Math.PI / 2;
-  for (const [x, z] of [[-43, 10], [-43, 13.4], [-42.4, 17], [-42.4, 20], [-39.4, 9], [-39.4, 13], [-39, 17], [-39, 21], [-39, 28.6], [-42.6, 29], [-36, 31.6], [-41, 33]] as const) (m.spawn(x, 0, z, Q, 0), m.spawn(-x, 0, -z, -Q, 1));
-  for (const [x, y, z, yaw] of [[-25, 0, 1.6, -Q], [-42, 0, -17, Q], [-43, 0, -33.6, Q], [26, 0, -2, Q], [43, 0, 19.6, -Q], [41, 0, 28.4, -Q], [-20.6, 0, -34, 0], [20.6, 0, -22, Q], [-17.6, 0, 34.4, Q], [16, 0, 33.4, -Q], [-25, G, -12, 0], [25, G, 12, Math.PI], [20.6, 0, 18.6, Math.PI], [-20.6, 0, -18.6, 0]] as const) m.spawn(x, y, z, yaw, -1);
+  for (const [x, z] of [[-43, 10], [-43, 13.4], [-42.4, 17], [-42.4, 20], [-39.4, 9], [-39.4, 13.7], [-39, 17], [-39, 21], [-39, 28.6], [-42.6, 29], [-36, 32.2], [-41, 33]] as const) (m.spawn(x, 0, z, Q, 0), m.spawn(-x, 0, -z, -Q, 1));
+  for (const [x, y, z, yaw] of [[-25, 0, 1.6, -Q], [-42, 0, -17, Q], [-43, 0, -33.6, Q], [26, 0, -2, Q], [43, 0, 19.6, -Q], [41, 0, 28.4, -Q], [-20.6, 0, -34, 0], [20.6, 0, -22, Q], [-17.6, 0, 34.4, Q], [15.7, 0, 33.4, -Q], [-25, G, -12, 0], [25, G, 12, Math.PI], [20.6, 0, 18.6, Math.PI], [-20.6, 0, -18.6, 0]] as const) m.spawn(x, y, z, yaw, -1);
   const spot = (x: number, y: number, z: number) => ({ x, y, z });
   m.capture.push(
     { id: 'A', name: 'Backlot', pos: spot(-1, 0, 25.4), radius: 4.5 },

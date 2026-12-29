@@ -23,6 +23,14 @@ export interface MinimapBlip {
   loud?: boolean;
 }
 
+/** Battle Royale: the ring, the next one, the way the plane takes, crates on their way. */
+export interface Circles {
+  now: { x: number; z: number; r: number } | null;
+  next: { x: number; z: number; r: number } | null;
+  way: { a: { x: number; z: number }; b: { x: number; z: number }; at: { x: number; z: number }; yaw: number } | null;
+  crates: { x: number; z: number }[];
+}
+
 export interface MinimapPrefs {
   /** Turns with the player (default) or stays north-up. */
   rotate: boolean;
@@ -79,7 +87,7 @@ export class Minimap {
     return k;
   }
 
-  draw(pos: { x: number; y: number; z: number }, yaw: number, fov: number, blips: MinimapBlip[], col: HudColors): void {
+  draw(pos: { x: number; y: number; z: number }, yaw: number, fov: number, blips: MinimapBlip[], col: HudColors, circles: Circles | null = null): void {
     const ctx = this.ctx;
     const range = this.range * this.prefs.zoom;
     const view = this.prefs.rotate ? yaw : 0;
@@ -98,6 +106,13 @@ export class Minimap {
       ctx.drawImage(img.canvas, 0, 0);
       ctx.globalAlpha = 1;
       ctx.setTransform(r, 0, 0, r, 0, 0);
+    }
+    if (circles) {
+      const to = (x: number, z: number): [number, number] => {
+        const dx = x - pos.x, dz = z - pos.z;
+        return [M + k * (dx * cy - dz * sy), M - k * (dx * sy + dz * cy)];
+      };
+      paintCircles(ctx, circles, to, k, 1.6, () => ctx.rect(0, 0, S, S), [M, M]);
     }
     // what the camera sees
     const half = Math.min(1.1, fov * 0.72);
@@ -271,6 +286,64 @@ export class Minimap {
       el.style.top = `${(50 + (50 * y) / m).toFixed(1)}%`;
     }
   }
+}
+
+/** Outside the ring in a haze, its edge, the next one in white, and whichever way is the shortest into it. `to`: from the world onto the picture. */
+export function paintCircles(ctx: CanvasRenderingContext2D, c: Circles, to: (x: number, z: number) => [number, number], k: number, w: number, frame: () => void, me: [number, number] | null): void {
+  ctx.save();
+  if (c.way) {
+    const a = to(c.way.a.x, c.way.a.z), b = to(c.way.b.x, c.way.b.z), p = to(c.way.at.x, c.way.at.z), [ax, ay] = to(c.way.at.x + Math.sin(c.way.yaw), c.way.at.z + Math.cos(c.way.yaw));
+    ctx.strokeStyle = 'rgba(255,255,255,.75)';
+    ctx.lineWidth = w;
+    ctx.setLineDash([w * 4, w * 3]);
+    ctx.beginPath();
+    ctx.moveTo(...a);
+    ctx.lineTo(...b);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.translate(...p);
+    ctx.rotate(Math.atan2(ax - p[0], p[1] - ay));
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = 'rgba(6,9,12,.85)';
+    ctx.beginPath();
+    for (const [x, y] of [[0, -7], [1.3, -2.5], [7, 0.6], [7, 2], [1.3, 1], [0.9, 5], [2.8, 6.6], [-2.8, 6.6], [-0.9, 5], [-1.3, 1], [-7, 2], [-7, 0.6], [-1.3, -2.5]] as const) ctx.lineTo(x * w * 0.72, y * w * 0.72);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.save();
+  if (c.now) {
+    const [x, y] = to(c.now.x, c.now.z), r = c.now.r * k;
+    ctx.fillStyle = 'rgba(224,96,24,.26)';
+    ctx.beginPath();
+    frame();
+    ctx.arc(x, y, r, 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+    ctx.strokeStyle = '#ff9a3d';
+    ctx.lineWidth = w * 1.5;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (c.next && c.next.r > 0) {
+    const [x, y] = to(c.next.x, c.next.z), r = c.next.r * k;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = w * 1.2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    const d = me ? Math.hypot(me[0] - x, me[1] - y) : 0;
+    if (me && d > r) {
+      ctx.setLineDash([w * 3, w * 3]);
+      ctx.globalAlpha = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(me[0], me[1]);
+      ctx.lineTo(x + ((me[0] - x) / d) * r, y + ((me[1] - y) / d) * r);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 function dot(ctx: CanvasRenderingContext2D, c: string, r: number): void {

@@ -215,6 +215,18 @@ Every route walkable without a jump; 0 errors, 0 warnings. First contact after a
 
 ---
 
+## Paper Wings (0.32.0)
+
+Every route walkable without a jump; 0 errors, 0 warnings. First contact after about 5.0 s, across the apron. Whatever the dunes shut has another way beside it.
+
+---
+
+## Skyhook (0.33.0)
+
+Every route walkable without a jump; 0 errors, 0 warnings; 12 of 12 stairs, 10 of 10 ladders. First contact after about 7.4 s. No way depends on a hoist or gondola: stairs in both cores, stairs outside to the south and ladders join the floors.
+
+---
+
 ## Not audited
 
 No part of this audit was played by hand on a phone. First- and third-person camera behaviour is

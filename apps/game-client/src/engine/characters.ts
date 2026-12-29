@@ -226,6 +226,8 @@ export interface RigState {
   ladder?: { from: number; gap: number; at: Vec3; out: Vec3 } | null;
   /** On a rope, and which way that goes. */
   zip?: Vec3 | null;
+  /** In the air after a jump: falling, flat (0) to head first (1), or hanging under a canopy; leaning to the side (-1..1); how long already (s). */
+  air?: { canopy: boolean; dive: number; bank: number; t: number } | null;
   /** Grenade or item in the hand (see viewmodel.ts HoldState). */
   hold?: HoldState | null;
   /** 0..1: nothing to shoot at; the weapon is carried low across the body, muzzle to the ground. */
@@ -538,10 +540,12 @@ export class CharacterRig {
   private gunLight = new Float32Array(8);
 
   private weaponShown(): boolean {
-    return (this.visible || this.shade) && !this.ragdoll && this.deathW < 0.3;
+    return (this.visible || this.shade) && !this.ragdoll && this.deathW < 0.3 && !this.airborne;
   }
 
   /** Whether it can be seen, and whether it throws a shadow (where there is a sun's shadow map). */
+  /** Its turn among many (see Game.updateRigs). */
+  turn = 0;
   setVisible(v: boolean, shade = v): void {
     if (v === this.visible && shade === this.shade) return;
     this.visible = v;
@@ -691,6 +695,8 @@ export class CharacterRig {
       return;
     }
     // whoever hangs on something goes by their hands
+    const air = s.alive ? (s.air ?? null) : null;
+    this.airborne = !!air;
     const held = s.alive ? (s.over?.to ?? s.zip ?? (s.ladder ? { x: -s.ladder.out.x, y: 0, z: -s.ladder.out.z } : null)) : null;
     const speed = held ? 0 : Math.hypot(s.vel.x, s.vel.z), eye = s.eye ?? EYES[s.stance] ?? 1.62;
     const prone = s.alive && s.stance === 3;
@@ -732,6 +738,7 @@ export class CharacterRig {
     else if (Math.abs(dy) > 0.6) this.stepping = true;
     if (s.alive && !held && !moving && !this.lying && (this.stepping || s.stance)) this.bodyYaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * (1 + 5 * Math.abs(dy)));
     if (s.body !== undefined) this.bodyYaw = s.body + this.bladeW * this.bladed;
+    if (air) (this.bodyYaw += wrapA(s.yaw - this.bodyYaw) * Math.min(1, dt * 5)), (this.stepping = false);
     const past = moving && !sliding ? clamp(wrapA(Math.atan2(s.vel.x, s.vel.z) + (this.dir < 0 ? Math.PI : 0) - this.bodyYaw), -0.7, 0.7) : 0;
     this.aside += (past - this.aside) * Math.min(1, dt * 14);
     this.root.rotationQuaternion = null;
@@ -749,6 +756,9 @@ export class CharacterRig {
       this.root.position.z += fz * df - fx * dr;
       this.root.position.y += 0.13 * pw;
     }
+
+    if (air) this.aloft(air, s.pos, dt);
+    else this.fallK = 0;
 
     // ---- how much of each movement
     const m = this.b.build.moves, tgt: Record<Loop | Still, number> = { idle: 0, ready: 0, cidle: 0, slide: 0, prone: 0, air: 0, walk: 0, jog: 0, run: 0, cwalk: 0 };
@@ -795,8 +805,9 @@ export class CharacterRig {
     this.updateArmMatrix();
     this.landed = 0;
     if (pw > 0.01 && s.alive) this.crawl(dt, speed);
-    if (pw < 0.5) this.tread(s, speed);
-    if (s.alive) {
+    if (pw < 0.5 && !air) this.tread(s, speed);
+    if (air) this.spread(air);
+    else if (s.alive) {
       this.placeFeet(s);
       this.turnSpine(s);
       this.balance(s, dt);
@@ -810,6 +821,63 @@ export class CharacterRig {
     const hd = this.boneWorld('Head').subtract(this.root.position);
     const fx = Math.sin(this.bodyYaw), fz = Math.cos(this.bodyYaw);
     this.headOff.set(hd.x * fz - hd.z * fx, hd.y, hd.x * fx + hd.z * fz);
+  }
+
+  private airborne = false;
+  /** How far a body that falls lies in the wind, and how it leans, as it is seen. */
+  private fallK = 0;
+  private dived = 0;
+  private leant = 0;
+  private wind = 0;
+
+  /** Falling, the body lies on the wind and turns about its middle; under a canopy it hangs from the shoulders and swings. */
+  private aloft(a: NonNullable<RigState['air']>, pos: Vector3, dt: number): void {
+    const ease = (k: number): number => 1 - Math.exp(-dt * k);
+    this.wind += dt;
+    this.fallK += ((a.canopy ? 0 : 1) - this.fallK) * ease(a.canopy ? 4.2 : 3);
+    this.dived += (a.dive - this.dived) * ease(6);
+    this.leant += (a.bank - this.leant) * ease(5);
+    const f = this.fallK, w = this.wind, swing = a.canopy ? 0.34 * Math.exp(-a.t * 1.1) * Math.sin(a.t * 3.1) : 0;
+    // flat the face looks at the ground, head first it leads
+    const pitch = f * (1.28 + 0.95 * this.dived + 0.03 * Math.sin(w * 2.3)) + (1 - f) * (this.dived * 0.18 - swing);
+    const roll = -this.leant * (0.5 * f + 0.32 * (1 - f)) + 0.03 * f * Math.sin(w * 1.7);
+    this.root.rotation.set(pitch, this.bodyYaw, roll);
+    // about the hips, or about the shoulders where the risers are
+    const high = f * 1.0 + (1 - f) * 1.42, c = new Vector3(0, high, 0);
+    Vector3.TransformNormalToRef(c, Matrix.RotationYawPitchRoll(this.bodyYaw, pitch, roll), this.airOff);
+    this.root.position.set(pos.x - this.airOff.x, pos.y + high - this.airOff.y, pos.z - this.airOff.z);
+  }
+  private readonly airOff = new Vector3();
+
+  /** Arms and legs in the air. */
+  private spread(a: NonNullable<RigState['air']>): void {
+    const { bone: B } = this.b, f = this.fallK, d = this.dived, w = this.wind, M = this.root.computeWorldMatrix(true);
+    const way = (x: number, y: number, z: number): Vector3 => this.toArmDir(Vector3.TransformNormal(new Vector3(x, y, z), M)), X = way(1, 0, 0), Z = way(0, 0, 1);
+    for (const [s, k] of [['l', -1], ['r', 1]] as const) {
+      const flut = 0.05 * Math.sin(w * 9.1 + k) + 0.03 * Math.sin(w * 13.7 + 2 * k);
+      // legs: apart and bent at the knee, together and straight when diving; loose under a canopy
+      const thigh = f * (0.22 * (1 - d) - 0.05 * d + flut) + (1 - f) * (-0.24 - 0.12 * k + 0.03 * Math.sin(w * 1.1 + k)), apart = k * (f * (0.3 * (1 - d) + 0.05) + (1 - f) * 0.07);
+      this.rotateWorld(B[`thigh_${s}`]!, Quaternion.RotationAxis(Z, apart).multiply(Quaternion.RotationAxis(X, thigh)));
+      this.rotateWorld(B[`calf_${s}`]!, Quaternion.RotationAxis(X, f * (0.95 * (1 - d) + 0.12 * d + flut) + (1 - f) * (0.42 + 0.1 * k)));
+      // arms: out and up before the head, back along the body when diving; up at the toggles under a canopy
+      const sh = this.WP[B[`upperarm_${s}`]!]!, at = (x: number, y: number, z: number): Vector3 => sh.add(way(k, 0, 0).scale(x)).addInPlace(way(0, 1, 0).scale(y)).addInPlace(way(0, 0, 1).scale(z));
+      const flat = at(0.34 + flut * 0.4, 0.3, 0.06), dive = at(0.13, -0.5, -0.12), pull = Math.max(0, a.bank * k) * 0.28 + Math.max(0, -a.dive) * 0.26, grip = at(0.1, 0.44 - pull, 0.12);
+      const fall = Vector3.Lerp(flat, dive, d);
+      this.point(s, Vector3.Lerp(grip, fall, f), Vector3.Lerp(way(k * 0.9, -0.5, 0.1), way(k * 0.4, -0.7, -0.6), f));
+      this.setWorldRot(B[`hand_${s}`]!, this.W[B[`lowerarm_${s}`]!]!.multiply(this.b.restRot[B[`hand_${s}`]!]!));
+    }
+    // the head up: one looks where one is going
+    const up = -f * (0.75 + 0.25 * d) / 2;
+    for (const n of ['neck_01', 'Head']) this.rotateWorld(B[n]!, Quaternion.RotationAxis(X, up));
+  }
+
+  /** Upper arm and forearm so that the hand is at `target`, the elbow towards `pole`; the hand is left as it is. */
+  private point(side: 'l' | 'r', target: Vector3, pole: Vector3): void {
+    const B = this.b.bone, iu = B[`upperarm_${side}`]!, il = B[`lowerarm_${side}`]!, ih = B[`hand_${side}`]!, { a, b } = this.b.hands.arm;
+    const S = this.WP[iu]!.clone(), toT = target.subtract(S), d = clamp(toT.length(), 0.12, (a + b) * 0.985), dirT = toT.normalize(), cosA = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), sinA = Math.sqrt(1 - cosA * cosA);
+    const perp = pole.subtract(dirT.scale(Vector3.Dot(pole, dirT))).normalize(), E = S.add(dirT.scale(a * cosA)).add(perp.scale(a * sinA)), T = S.add(dirT.scale(d));
+    this.rotateWorld(iu, fromTo(this.WP[il]!.subtract(this.WP[iu]!), E.subtract(S), new Quaternion()));
+    this.rotateWorld(il, fromTo(this.WP[ih]!.subtract(this.WP[il]!), T.subtract(this.WP[il]!), new Quaternion()));
   }
 
   /** Eyes that rest on something, and lids that close now and then. */

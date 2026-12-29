@@ -365,7 +365,7 @@ html[data-ui="MAP_OPEN"] .hud > :not(.bigmap) { opacity: 0; }
 .touch-ui .scoreboard { pointer-events: auto; -webkit-overflow-scrolling: touch; }
 
 /* ---------------------------------------------------------------- full-screen map */
-.bigmap { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6, 9, 12, .82); animation: fadein .15s; }
+.bigmap { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 100%) / minmax(0, 100%); place-items: center; background: rgba(6, 9, 12, .82); animation: fadein .15s; }
 .bigmap .frame { position: relative; height: calc(100% - 20px - var(--safe-t) - var(--safe-b)); max-width: 92vw; aspect-ratio: 1; background: #0c2a44; }
 .bigmap .cap { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 12); display: flex; flex-direction: column; gap: 3px; padding: calc(var(--u) * 6) calc(var(--u) * 9); background: rgba(9, 13, 17, .7); }
 .bigmap .cap b { font-size: calc(var(--u) * 15); font-weight: 700; } .bigmap .cap span { font-size: calc(var(--u) * 10.5); color: var(--h-dim); }

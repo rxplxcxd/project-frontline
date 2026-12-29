@@ -2,6 +2,14 @@
 
 Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file every session.
 
+## Skyhook (0.33.0)
+- 🟡 Rubbish chute, sheets to cut loose, boards that break and the crawl space between floors of the concept are not built ([SKYHOOK](maps/SKYHOOK.md), "As built").
+- 🟡 Whoever goes over an outer edge falls to the street and is dead; only the gap has nets.
+
+## Paper Wings (0.32.0)
+- 🟡 Emergency slide, stairs on wheels, sirens, hangar gate, secrets and animals of the concept are not built; the sand moves at three places ([PAPER_WINGS](maps/PAPER_WINGS.md), "As built").
+- 🟡 No free recording of a real jet engine was found: its sound is layered from other recordings. Measured, nobody has listened to it yet.
+
 ## Final Cut (0.31.0)
 - 🟡 Rain rig, camera crane to ride, trapdoor, rolling shelves, water in the tank, secrets and people of the concept are not built ([FINAL_CUT](maps/FINAL_CUT.md), "As built").
 - 🟡 Light is worked out for the stage as it stands first; when it has turned, the sets keep the light they had (lamps hang evenly over them, so that hardly shows).
@@ -112,8 +120,8 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   connections and a match under such conditions in a browser are not (V28).
 
 ## Content & features
-- 🟠 Two arena maps (Blackwater, Dead Freight). Meridian Island is playable offline with bots, but
-  has no Battle Royale rules yet (drop, zone, loot pick-up, vehicles) and no online rooms.
+- 🟠 Battle Royale is offered against bots only: no online rooms for fifty (V22), no teams, no vehicles to drive, no light machine gun, no night (V32). Parts on weapons that lie on the ground are named, not seen.
+- 🟡 In Battle Royale a bot now and then stands at a piece of furniture for some seconds before it finds another way. Nothing of the mode was measured on a real phone.
 - 🟡 Bots on Meridian Island hold their position until the navigation grid is ready. It is built in
   a worker (7–8 s on the development machine, longer on phones, not measured there).
 - 🟠 Meridian Island's frame rate on real devices is unmeasured (2–4 fps in SwiftShader says
@@ -122,11 +130,10 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   waterfall is a flat animated sheet.
 - 🟡 Vehicles are static props: wheels do not turn and there is no suspension, because nothing
   can be driven yet. A car is now about 13.7–15.4k triangles (sedan 10.6k before the new
-  wheels); a lower-detail wheel for distant cars is not built yet.
+  wheels); from afar a third of that since 0.34.0.
 - 🟠 Modes Prop Hunt, Zombies, Extraction not implemented. Zombies and Extraction have their bibles.
 - 🟡 Search and Destroy: between equal bots the attack wins 64 % of the rounds on Blackwater (88 rounds counted). How it is between people nobody knows yet.
-- 🟠 Of the ten maps only Dead Freight has its mechanic (trains, points, crane). The rules know doors, lifts, trains and loads; water levels and power are missing (V3).
-- 🟡 Others at a lever or desk are seen standing there, not reaching for it.
+- 🟡 Others at a lever or desk are seen standing there, not reaching for it. First step of [LIVING_WORLDS_AUDIT](LIVING_WORLDS_AUDIT.md) (A3).
 - 🟠 Destruction works, but the weapons for heavy walls do not exist yet (rocket launcher, grenade
   launcher, breaching charge). Today only frags, barrels, cylinders, tanks and vehicles explode.
 - 🟡 Pieces over 34 m³ (tank wagons, large rocks, the crane) never break; the 12 jacaranda trees of the
@@ -134,14 +141,13 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 The ship's collision is static; ship motion is suggested by horizon/camera rocking only.
 - 🟡 Gyro aiming is not implemented.
 - 🟡 Profile import is missing (export exists).
-- 🟡 Weapons, footsteps, ambience and music are synthesized: consistent and licence-free, but less
-  realistic than the recorded sounds of the world next to them.
+- 🟡 Music is synthesized. Everything else one hears is a recording since 0.19.0, measured but not yet listened to by anybody.
 
 ## Testing gaps
 - 🟠 Controls are tested in Chromium only: touch with emulated multi-touch (`npm run test:touch`),
   the controller with a script-made gamepad object (`npm run test:controls`). Not yet tried on a
   real iPhone, Android phone, laptop touchpad or physical controller.
-- 🟠 Vehicles, parachute and openable doors are not in the game, so there are no controls for them.
+- 🟠 Vehicles cannot be driven, so there are no controls for them.
 - 🟡 The third-person prone pose and crawl are made in code on top of the standing clips (the
   free animation library has no prone clips); the legs can cut into steep slopes and walls
   behind a prone player, and movement collision is still the upright capsule (0.62 m high).

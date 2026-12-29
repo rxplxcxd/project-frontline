@@ -1,6 +1,8 @@
 # Skyhook: high above the city
 
-Map 10 · 📝 conceived. Standard: [MAP_BIBLE](../MAP_BIBLE.md). **The tower crane is only a silhouette** with a lamp: it carries nothing.
+Map 10 · ▶ built with 0.33.0; what is still open stands below. Standard: [MAP_BIBLE](../MAP_BIBLE.md). **The tower crane is only a silhouette** with a lamp: it carries nothing.
+
+**What breaks:** Partitions, hoardings, formwork, the penthouse with its roof, panes and rails break; slabs, columns and cores carry the tower and stay. Where a rope to ride goes out or comes in there is a gap in the rail.
 
 ## 1. Story and identity
 **Meridian One**, 58 storeys, fifty of them finished on paper. Money has gone missing between floors 41 and 44. Those who come to look for it are 200 m above the street.
@@ -23,6 +25,25 @@ Two towers 14 m apart, floors 41 to 44 of **North** (raw concrete, scaffolding) 
 **Gusts**: every 70 s, told 6 s before by flapping sheets and a rising howl; 5 s long, from a direction one can see. On open floors a push of up to 2.2 m/s towards the edge (nothing for those who crouch, lie or stand behind something); **gondolas swing** up to 1.4 m, then have to be brought back to their place with the lever, or settle after 12 s. Aiming aboard follows the swing:
 camera, weapon and shot swing together.
 **Falling:** nets below floors 42 and 41 catch on two sides of each tower (climb back in 4 s); elsewhere it is the end. No fall without an own step or a gust that was announced.
+
+### As built (0.33.0)
+Rules in `packages/game-core/src/facade.ts` (machines of the map kit: `platform` and `gust`), map in `maps/skyhook.ts`, models from `blender/generators/skyhook.py`, sounds from `tools/audio/facade.json`, words and sounds in `game/facadeWorks.ts`,
+the town in `engine/world/cityView.ts`, ropes, sheets, cleaners and pigeons in `engine/world/facadeView.ts` and `pigeons.ts`.
+
+| What | How it is |
+|---|---|
+| **Towers** | west raw, east with glass; each 28 x 26 m, 16 m apart, floors 41 to 44, 3.8 m a floor; a core with stairs and a ladder shaft in each |
+| **Hoists** (one a tower) | 1.9 m/s, 5 s at each floor; called or sent on in 0.6 s |
+| **Gondolas** | red and blue outside, 1.1 m/s, 8 s a floor; yellow across the gap on 43, 1.9 m/s; they swing in a gust |
+| **Gates** | before every place where one gets on: open only while it stands there |
+| **Gusts** | first at 38 s, then every 70 s from another side: 6 s of warning, 5 s of wind that pushes whoever stands up straight outside with 2.2 m/s |
+| **Nets** | 2.4 m under 41 along the gap, with ladders back up |
+| **Across** | bridge of scaffolding on 42, cable duct on 41, yellow gondola on 43, two ropes from 44 down to 43 |
+
+**Changed against the plan**
+- The towers stand west and east instead of north and south, and nearer to each other. Points in Domination: raw floor on 43, bridge, show flat on 43.
+- Not built: rubbish chute, sheets to cut loose, boards that break, the crawl space at 42½, a worker's voice on the radio.
+- Three settings: *Fog Dawn*, *Golden Evening*, *Night Rain*. *Finished 2042* belongs to P3.
 
 ## 4. Things to use and other ways
 Scaffold round the outside, 70 cm · stairs in each core · hoist shaft, reached through a maintenance flap, with ladder · **glass panes** of South: shot out they open lines of sight and doors to the gondola; wind comes in · tarpaulins that can be cut loose · floor openings with boards that break · site radio: calls the yellow gondola · debris chute, one way down three floors, a rumble everybody hears · concrete pump: 10 s of noise.

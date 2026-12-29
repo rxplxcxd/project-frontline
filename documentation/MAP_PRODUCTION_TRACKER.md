@@ -7,7 +7,7 @@ it is played. This page says what each map is, what makes it special, and how fa
 
 **Order since 2026-12-24 (core gameplay first):** every one of the ten maps gets one complete, playable version first (P1, V3 to V11
 in [ROADMAP.md](ROADMAP.md)): walkable everywhere, start points, ways and cover for every mode, its mechanic, light, sound,
-performance. The further versions of the table stay planned and follow later (P3, S10).
+performance. The further versions of the table stay planned and follow later (P3, S10), each with real models of its own time ([ERA_MODELS](ERA_MODELS.md)).
 
 Statuses, on the scale of [TEST_STRATEGY.md](TEST_STRATEGY.md): ⬜ not begun · 📝 conceived · 🔶 in part · 🔷 technically tested, not yet checked where it matters · ✅ checked in the running
 game. 📱 (verified on real hardware) has nobody earned yet. ✅ means checked in the running game, by the tests and by a walk through every place
@@ -44,8 +44,8 @@ complex). Maps 7 to 10 were proposals; the owner took them over and shaped all t
 | Cold Storage | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ three loops, freeze cycle, doors, generator, drill, racks | 📝 | 🔶 ice, valves, doors, compressors; no voice | 🔷 no real phones yet | ✅ | ⬜ |
 | Last Train | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ train, signal | 📝 | 🔶 train, doors, gong, hum, tunnel; no voice | 🔷 no real phones yet | ✅ | ⬜ |
 | Final Cut | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ revolving stage, fog, snow | 📝 | 🔶 stage, bell, machines; no voice | 🔷 no real phones yet | ✅ | ⬜ |
-| Paper Wings | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
-| Skyhook | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
+| Paper Wings | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ engine, dust front | 📝 | 🔶 engine, wind, sand; no voice | 🔷 no real phones yet | ✅ | ⬜ |
+| Skyhook | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ hoists, gondolas, gusts | 📝 | 🔶 hoists, wind, sheets, pigeons; no voice | 🔷 no real phones yet | ✅ | ⬜ |
 | Meridian Island | ✅ | 🔶 flat facades | 🔶 trees, bare ground | ✅ | 🔶 | ✅ | ⬜ zones | ⬜ | ⬜ | 🔶 crashes on phones (stage B) | ⬜ | ⬜ |
 
 ## What every map needs first (shared work)

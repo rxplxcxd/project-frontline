@@ -58,6 +58,17 @@ function simplifyTo(doc, prims, target, error) {
   return triCount(prims);
 }
 
+/** Road cars: a tyre with its tread has more triangles than the body, so a budget for the whole takes the wheels apart. Every part loses only what is smaller than `metres`. */
+const ROAD_CAR = /^td_(?:\w+_(?:saloon|coupe|hatchback|crossover|mpv|suv|sports_car)|city_car|estate_car|hot_hatch)$/;
+function simplifyFine(prims, metres) {
+  for (const p of prims) {
+    const pos = new Float32Array(p.getAttribute('POSITION').getArray()), nor = new Float32Array(p.getAttribute('NORMAL').getArray()), idx = new Uint32Array(p.getIndices().getArray());
+    const [q] = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, nor, 3, [0.02, 0.02, 0.02], null, 0, metres, ['Permissive', 'Prune', 'ErrorAbsolute']);
+    p.setIndices(p.getIndices().clone().setArray(q));
+  }
+  return triCount(prims);
+}
+
 /** One primitive per material. */
 function joinByMaterial(mesh) {
   const byMat = new Map();
@@ -224,8 +235,9 @@ for (const [i, a] of plan.entries()) {
       primCount += prims.length;
       before += triCount(prims);
       // flat models are precise boxes: keep the error small there; scans can lose more
-      let t0 = simplifyTo(doc, prims, limit, rep.flat ? 0.004 : 0.01);
-      if (t0 > limit * 1.6) t0 = simplifyTo(doc, prims, limit * 1.3, 0.03);
+      const car = ROAD_CAR.test(a.id);
+      let t0 = car ? simplifyFine(prims, 0.006) : simplifyTo(doc, prims, limit, rep.flat ? 0.004 : 0.01);
+      if (!car && t0 > limit * 1.6) t0 = simplifyTo(doc, prims, limit * 1.3, 0.03);
       lod0 += t0;
       const node = root.listNodes().find((nd) => nd.getMesh() === mesh);
       if (t0 > 700) {
@@ -236,7 +248,7 @@ for (const [i, a] of plan.entries()) {
           if (q.getIndices()) q.setIndices(q.getIndices().clone());
           m2.addPrimitive(q);
         }
-        const t1 = simplifyTo(doc, m2.listPrimitives(), Math.max(160, t0 * 0.22), 0.06);
+        const t1 = car ? simplifyFine(m2.listPrimitives(), 0.016) : simplifyTo(doc, m2.listPrimitives(), Math.max(160, t0 * 0.22), 0.06);
         if (t1 < t0 * 0.7) {
           root.listScenes()[0].addChild(doc.createNode(`${name}_lod1`).setMesh(m2).setTranslation(node?.getTranslation() ?? [0, 0, 0]));
           lod1 += t1;

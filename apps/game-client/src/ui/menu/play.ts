@@ -1,4 +1,4 @@
-import { availableMapId, DIFFICULTIES, DIFFICULTY_IDS, FACTIONS, isLargeMap, MAP_LIST, MODES, scenarioOf, settingsOf, type DifficultyId, type MapInfo, type ModeId, type OperationDef } from '@frontline/game-core';
+import { availableMapId, DIFFICULTIES, DIFFICULTY_IDS, FACTIONS, getOperation, isLargeMap, MAP_LIST, MODES, RINGS, scenarioOf, settingsOf, type DifficultyId, type MapInfo, type ModeId, type OperationDef } from '@frontline/game-core';
 import { audio } from '../../audio/audio';
 import { h, titleCase, toast } from '../dom';
 import { emblem } from '../emblems';
@@ -28,6 +28,9 @@ const mode = (id: ModeId, pic: string, line: (limit: number) => string): Entry =
 };
 /** Only what can be played; anything else has no place here until it is finished. Sorted by what one has to do. */
 const GROUPS: { name: string; note: string; modes: Entry[] }[] = [
+  { name: 'The island', note: 'One life', modes: [
+    mode('br', 'x-parachute', () => 'Jump, search, outlive 49 others'),
+  ] },
   { name: 'Fight', note: 'Kills decide', modes: [
     mode('tdm', 'mode-tdm', (n) => `First team to ${n} kills`), mode('ffa', 'k-skull', (n) => `First to ${n} kills, three win`),
     mode('kc', 'mode-kc', (n) => `Collect ${n} tags of the fallen`),
@@ -41,6 +44,8 @@ const GROUPS: { name: string; note: string; modes: Entry[] }[] = [
     { id: 'roam', name: 'Explore the island', line: '7.8 square kilometres, alone', desc: 'Walk 7.8 square kilometres alone. No opponents, no clock.', icon: 'map', tag: '' },
   ] },
 ];
+/** What is played on the large map. */
+const wideOpen = (p: Pick): boolean => p === 'roam' || p === 'br';
 const ENTRIES = GROUPS.flatMap((g) => g.modes);
 const BASE = import.meta.env.BASE_URL;
 
@@ -66,7 +71,7 @@ export class PlayPage implements Page {
   constructor(private readonly m: Shell, private readonly start: (r: PlayRequest) => void) {
     const s = m.settings;
     this.map = availableMapId(s.map, true);
-    this.pick = isLargeMap(this.map) ? 'roam' : MODES[s.mode as ModeId] ? (s.mode as ModeId) : 'tdm';
+    this.pick = isLargeMap(this.map) ? (s.mode === 'br' ? 'br' : 'roam') : s.mode !== 'br' && MODES[s.mode as ModeId] ? (s.mode as ModeId) : 'tdm';
     this.render();
   }
 
@@ -77,13 +82,14 @@ export class PlayPage implements Page {
     return this.pick === 'roam' ? 'training' : this.pick;
   }
   private get maps(): MapInfo[] {
-    return MAP_LIST.filter((x) => x.available && !!x.large === (this.pick === 'roam'));
+    return MAP_LIST.filter((x) => x.available && !!x.large === wideOpen(this.pick));
   }
 
   private choose(p: Pick): void {
     this.pick = p;
-    if (p !== 'roam' && this.m.settings.mode !== p) this.m.set('mode', p);
-    if (!this.maps.some((x) => x.id === this.map)) this.setMap(availableMapId(p === 'roam' ? 'meridian_island' : (this.m.profile.settings.arena as string), p === 'roam'));
+    const as = p === 'roam' ? 'training' : p;
+    if (this.m.settings.mode !== as) this.m.set('mode', as);
+    if (!this.maps.some((x) => x.id === this.map)) this.setMap(availableMapId(wideOpen(p) ? 'meridian_island' : (this.m.profile.settings.arena as string), wideOpen(p)));
   }
 
   private setMap(id: string): void {
@@ -125,13 +131,16 @@ export class PlayPage implements Page {
   }
 
   private get bots(): number {
-    const b = this.m.settings.bots;
-    return b >= 0 ? b : MODES[this.mode].defaultBots;
+    const b = this.m.settings.bots, m = MODES[this.mode];
+    // a number that was picked for a fight in an arena is none for the island, and the other way round
+    return b < 0 || b > 11 !== (this.pick === 'br') ? m.defaultBots : b;
   }
   /** The setting that was picked for a map: an operation and its weather; empty: that of the week, as on a server. */
   private chosen(map: string): string {
     const id = String(this.m.profile.settings[`set.${map}`] ?? '');
-    return settingsOf(map).some((o) => o.id === id) ? id : '';
+    // (kept as an operation; another mode has another one in the same light)
+    const all = settingsOf(map, this.mode);
+    return id && (all.find((o) => o.id === id) ?? all.find((o) => o.variant === getOperation(id)?.variant))?.id || '';
   }
   private weather(x: MapInfo, o: OperationDef = scenarioOf(x.id, this.mode, this.chosen(x.id)).operation): string {
     return (x.weathers?.[o.variant] ?? '').replace(' · ', ', ');
@@ -139,7 +148,7 @@ export class PlayPage implements Page {
 
   // ---------------------------------------------------------------- the match as it stands
   private match(): Node[] {
-    const st = this.m.settings, e = this.entry, m = MODES[this.mode], roam = this.pick === 'roam', training = this.pick === 'training', wide = this.m.fit === 'wide';
+    const st = this.m.settings, e = this.entry, m = MODES[this.mode], roam = this.pick === 'roam', br = this.pick === 'br', training = this.pick === 'training', wide = this.m.fit === 'wide';
     const set = this.chosen(this.map), sc = scenarioOf(this.map, this.mode, set), op = sc.operation, side = op.factions[0] === sc.teamFactions[0] ? 0 : 1, info = MAP_LIST.find((x) => x.id === this.map)!;
     const mine = FACTIONS[sc.teamFactions[0]]!, theirs = FACTIONS[sc.teamFactions[1]]!, several = this.maps.length > 1;
     const card = (step: Step, what: string, pic: Node, name: string, sub: string, open = true): HTMLElement => h('button', {
@@ -151,18 +160,19 @@ export class PlayPage implements Page {
       card('time', 'Setting', photo(this.map, op.variant), this.weather(info), set ? 'Your choice' : 'This week\'s, as online'),
       roam ? null : card('foes', 'Opponents', icon('k-skull'), DIFFICULTIES[st.difficulty as DifficultyId]?.name ?? '', `${this.bots} ${this.bots === 1 ? 'bot' : 'bots'}${this.m.profile.settings.mixedBots ? ', mixed skill' : ''}`));
     const facts = roam ? [['Alone', 'no opponents'], ['Any time', 'leave when you like']]
+      : br ? [[`1 of ${this.bots + 1}`, 'is left at the end'], ['One life', 'what you carry is what you find'], [`${RINGS.length} rings`, 'about eleven minutes']]
       : [training ? ['No end', 'leave when you like'] : [String(m.scoreLimit), WINS[this.pick] ?? (m.rounds ? 'rounds to win' : 'kills to win')], ...(training ? [] : m.rounds ? [['One life', 'until the next round'], ['Sides', `change after ${m.rounds.half}`]] : [[`${m.timeLimit / 60} min`, 'at most']]), m.teams ? ['Teams', 'side against side'] : ['Alone', 'against everyone']];
     const daily = this.m.profile.challenges.filter((c) => c.kind === 'daily');
     const news = [
       h('p', {}, e.desc), h('dl', { class: 'mn-facts' }, ...facts.map(([v, k]) => h('div', {}, h('dt', {}, k!), h('dd', {}, v!)))),
       h('h3', {}, titleCase(info.name)), h('p', {}, info.blurb ?? ''),
-      ...(roam ? [] : [
+      ...(roam || br ? [] : [
         h('div', { class: 'mn-op' }, titleCase(op.codename)), h('p', {}, op.briefing), h('p', {}, h('b', {}, 'Your side: '), op.sideBrief[side]!),
         h('div', { class: 'mn-vs' }, emblem(mine), h('span', {}, mine.short), h('i', {}, 'against'), h('span', {}, theirs.short), emblem(theirs)),
       ]),
       h('h3', {}, 'Today', h('span', {}, 'Every mode counts')), ...daily.map(challengeRow),
     ];
-    const go = h('div', { class: 'mn-go' }, this.deploy(''), roam ? null : h('button', { class: 'btn', type: 'button', onclick: () => this.online() }, 'Play on a server'));
+    const go = h('div', { class: 'mn-go' }, this.deploy(''), roam || br ? null : h('button', { class: 'btn', type: 'button', onclick: () => this.online() }, 'Play on a server'));
     return [
       h('section', { class: 'mn-p a-main', 'aria-label': 'Your match' }, wide ? h('h2', {}, 'Your match') : null, wide ? cards : list('', cards, ...news), go),
       h('div', { class: 'mn-free', 'data-free': '' }),
@@ -211,14 +221,14 @@ export class PlayPage implements Page {
     }, photo(this.map, o.variant), h('span', {}, h('b', {}, name), h('span', {}, sub)));
     return [h('section', { class: 'mn-p a-main', 'aria-label': 'Choose a setting' }, h('h2', {}, 'Choose a setting', h('span', {}, titleCase(info.name))), list('',
       h('div', { class: 'mn-maps', role: 'group', 'aria-label': 'Setting' },
-        ...settingsOf(this.map).map((o) => tile(o.id, o, this.weather(info, o), titleCase(o.codename))),
+        ...settingsOf(this.map, this.mode).map((o) => tile(o.id, o, this.weather(info, o), titleCase(o.codename))),
         tile('', week, 'This week', `${this.weather(info, week)}, new on Monday`)),
       h('p', { class: 'dim' }, 'For matches against bots. On a server the game decides: everybody gets the setting of the week.')))];
   }
 
   private foes(): Node[] {
     const st = this.m.settings, m = MODES[this.mode], about = h('p', { class: 'dim' }, DIFFICULTIES[st.difficulty as DifficultyId]?.desc ?? '');
-    const max = m.maxPlayers - 1, counts: [string, string][] = [['-1', `Auto (${m.defaultBots})`], ...[1, 3, 5, 7, 9, 11].filter((n) => n <= max).map((n) => [String(n), String(n)] as [string, string])];
+    const max = m.maxPlayers - 1, counts: [string, string][] = [['-1', `Auto (${m.defaultBots})`], ...(this.pick === 'br' ? [19, 29, 39, 49] : [1, 3, 5, 7, 9, 11]).filter((n) => n <= max).map((n) => [String(n), String(n)] as [string, string])];
     return [h('section', { class: 'mn-p a-main', 'aria-label': 'Opponents' }, h('h2', {}, 'Opponents'), list('',
       h('div', { class: 'mn-set' }, h('span', {}, 'Skill'), seg(DIFFICULTY_IDS.map((d) => [d, DIFFICULTIES[d].name]), st.difficulty, (v) => {
         this.m.set('difficulty', v);
@@ -244,7 +254,7 @@ export class PlayPage implements Page {
 
   private request(online: string | null): PlayRequest {
     const s = this.m.settings, roam = this.pick === 'roam';
-    return { map: this.map, mode: this.mode, difficulty: s.difficulty as DifficultyId, bots: roam ? 0 : s.bots, mixed: !online && !!this.m.profile.settings.mixedBots, online, operation: online ? undefined : this.chosen(this.map) };
+    return { map: this.map, mode: this.mode, difficulty: s.difficulty as DifficultyId, bots: roam ? 0 : this.pick === 'training' ? s.bots : this.bots, mixed: !online && !!this.m.profile.settings.mixedBots, online, operation: online ? undefined : this.chosen(this.map) };
   }
 
   private online(): void {

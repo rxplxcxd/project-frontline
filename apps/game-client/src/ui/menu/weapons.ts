@@ -1,7 +1,8 @@
 import {
   applyAttachments, ATTACHMENTS, buyAttachment, COSMETICS, isAttachmentUnlocked, isCosmeticOwned, isWeaponUnlocked, KIT_IDS, KITS, masteryXpForLevel, MAX_MASTERY, MEDS, nextUnlock, PLATE, PRIMARY_IDS, SECONDARY_IDS, THROWS, ttkMs, WEAPONS,
   type AttachmentDef, type AttachmentSlot, type GearId, type Loadout, type StatMods, type WeaponDef,
-} from '@frontline/game-core';
+  SLOTS,
+ } from '@frontline/game-core';
 import { audio } from '../../audio/audio';
 import { camoPicture } from '../cosmetics';
 import { nf } from '../count';
@@ -14,7 +15,6 @@ import { click, list, meter, tabs, type Page, type Shell, type Turntable } from 
 
 type TabId = 'arms' | 'attach' | 'camo' | 'kit';
 export const CLASS_NAMES: Record<string, string> = { AR: 'Assault rifle', SMG: 'Submachine gun', SHOTGUN: 'Shotgun', SNIPER: 'Sniper rifle', DMR: 'Marksman rifle', PISTOL: 'Pistol', LMG: 'Machine gun' };
-const SLOTS: Record<AttachmentSlot, string> = { optic: 'Optic', muzzle: 'Muzzle', barrel: 'Barrel', underbarrel: 'Underbarrel', magazine: 'Magazine', laser: 'Laser' };
 /** What an empty slot is shown with: the simplest part that fits there. */
 const BARE: Record<AttachmentSlot, string> = { optic: 'reddot', muzzle: 'flashhider', barrel: 'shortbarrel', underbarrel: 'vgrip', magazine: 'fastmag', laser: 'laser' };
 /** The label of a slot sits above or below the weapon, so that the lines do not cross it. */

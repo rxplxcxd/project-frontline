@@ -14,7 +14,7 @@ export const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.sli
 const out = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out');
 
 /** Opens the match and hands it to `play`; prints how many checks passed and ends the process. */
-export async function ingame(name, { map, mode = 'tdm', operation }, play) {
+export async function ingame(name, { map, mode = 'tdm', operation, bots = 9, still = true }, play) {
   const touch = process.argv.includes('--touch'), shots = process.argv.includes('--shots');
   let bad = 0, n = 0;
   const check = (name, ok, detail = '') => { n++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  — ${detail}` : ''}`); };
@@ -38,7 +38,7 @@ export async function ingame(name, { map, mode = 'tdm', operation }, play) {
     }, [map, process.env.QUALITY ?? 'mobile-balanced']);
     await page.goto(srv.url, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__frontline?.startMatch, null, { timeout: 240000, polling: 200 });
-    await page.evaluate((o) => void window.__frontline.startMatch({ ...o, difficulty: 'regular', bots: 9, mixed: false }), { map, mode, operation });
+    await page.evaluate((o) => void window.__frontline.startMatch({ ...o, difficulty: 'regular', mixed: false }), { map, mode, operation, bots });
     await page.waitForFunction(() => window.__frontline.game?.me?.alive, null, { timeout: 280000, polling: 200 });
     const played = await page.evaluate(() => window.__frontline.game.session.scenario.operation.id);
     if (operation && played !== operation) throw new Error(`${played} is played instead of ${operation}`);
@@ -69,7 +69,7 @@ export async function ingame(name, { map, mode = 'tdm', operation }, play) {
     });
     const run = (s, draw) => page.evaluate(([s, d]) => window.__t.run(s, d), [s, draw]), ask = (f, a) => page.evaluate(f, a);
     const shot = async (k) => shots && (await page.screenshot({ path: path.join(out, `${name}${touch ? '-touch' : ''}-${k}.jpg`), type: 'jpeg', quality: 82 }));
-    await ask(() => { window.__t.hold(true); window.dispatchEvent(new Event('pointerdown')); });
+    await ask((still) => { window.__t.hold(still); window.dispatchEvent(new Event('pointerdown')); }, still);
     await page.waitForFunction(() => document.documentElement.dataset.audio, null, { timeout: 30000 }).catch(() => {});
     /** Holds the button for so many seconds; what `look` says halfway comes back. */
     const hold = async (secs, look) => {
@@ -94,7 +94,9 @@ export async function ingame(name, { map, mode = 'tdm', operation }, play) {
     };
     /** Pushes a button on the glass once. */
     const tap = async (id) => {
-      const box = await page.locator(`.touch .tbtn[data-id="${id}"]`).boundingBox(), cdp = await ctx.newCDPSession(page);
+      const box = await page.locator(`.touch .tbtn[data-id="${id}"]`).boundingBox();
+      if (!box) return void console.log(`(no button ${id})`);
+      const cdp = await ctx.newCDPSession(page);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 8 }] });
       await run(0.1);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });

@@ -3,7 +3,7 @@
  */
 import type { RoundRule } from './rounds.js';
 
-export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'koth' | 'ctf' | 'sd' | 'training';
+export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'koth' | 'ctf' | 'sd' | 'br' | 'training';
 
 export interface ModeDef {
   id: ModeId;
@@ -27,6 +27,21 @@ export interface ModeDef {
 }
 
 export const MODES: Record<ModeId, ModeDef> = {
+  br: {
+    id: 'br',
+    name: 'Battle Royale',
+    short: 'BR',
+    desc: 'Jump from a plane over the island, arm yourself with what you find, stay inside the ring. One life; the last one standing wins.',
+    teams: false,
+    scoreLimit: 0,
+    timeLimit: 0,
+    respawnDelay: Infinity,
+    maxPlayers: 50,
+    defaultBots: 49,
+    xpMult: 1.3,
+    perspective: 'any',
+    icon: '⬡',
+  },
   tdm: {
     id: 'tdm',
     name: 'Team Deathmatch',

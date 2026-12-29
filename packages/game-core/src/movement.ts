@@ -329,6 +329,8 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
       s.on = m.on ?? -1;
       s.vel.y = 0;
       s.onGround = true;
+      // (through a hole in a wall under a ceiling: one comes out crouched, and not with the head in it)
+      if (s.stance === Stance.Stand && !fits(world, s.pos.x, s.pos.y, s.pos.z, STAND_HEIGHT)) (s.stance = Stance.Crouch), (s.height = CROUCH_HEIGHT);
     }
     return ev;
   }

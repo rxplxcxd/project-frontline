@@ -11,6 +11,7 @@ machines big ones.
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/metro apps/game-client/src/content/metroSounds.json metro
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/desert apps/game-client/src/content/desertSounds.json desert
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/facade apps/game-client/src/content/facadeSounds.json facade
+  python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/royale apps/game-client/src/content/royaleSounds.json royale
 
 The fourth builds a casino that locks down: shutters, the vault, the alarm, slot machines and the piano. The third builds a drilling platform: the horn, the flare, the generator, the bridge that is blown, steam and the raft. The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
 
@@ -404,6 +405,38 @@ if SET == "facade":
         # the hoist: a motor and the teeth of its rack; the player raises its pitch with the speed
         "loop_rack": (lambda: strewn([FAN], 8, 1.5, 0.7, (1.25, 1.26), 3, 3800, 120) + [L("mw/metal_hit_02", 0.3, i * 0.125, 1.5 + 0.2 * (i % 3), 0.06, 5000, 500) for i in range(64)], 5, 0),
         "loop_winch": (lambda: strewn(WINCH, 9, 0.5, 0.8, (0.85, 1.0), 1.2, 6500, 180) + strewn([FAN], 9, 1.6, 0.3, (1.7, 1.71), 2.4, 5000, 400), 6, -2),
+    }
+
+if SET == "royale":
+    HISS = [f"sr/steam hisses - Marker #{i}" for i in (1, 2, 3, 4, 5)]
+    FAN, STORM, CLOTH = "fa/sfx_zonec_largefanloop", "aw/storm_arwen_2022", "fr/rustling"
+    PAPER = ["pa/Paper Sound - 1", "pa/Paper Sound - 2", "pa/Paper Sound - 3"]
+    CLIPS = {
+        # out of the door into the wind
+        "leap": [[L(STORM, 1, 0, 1.5, 1.3, 5000, 180, skip=33), L(CLOTH, 0.5, 0.05, 0.9, 0.5, 6000, 200, skip=2), L("mw/metal_hit_02", 0.3, 0, 0.6, 0.3, 2500)]],
+        # the cloth streams out, cracks as it fills, and the lines take the weight
+        "canopy_open": [[L(CLOTH, 0.8, 0.0, 1.5, 0.4, 8000, 300, skip=1), *[L(CLOTH, 0.7, 0.1 + 0.06 * i, 0.9 + 0.1 * i, 0.2, 7000, 180, skip=3 + i) for i in range(5)], L("mi/thud3", 1, 0.42, 0.42, 0.9, 700), L(PAPER[0], 0.9, 0.4, 0.42, 0.5, 4500, 90), L("mw/lock_open_01", 0.3, 0.5, 1.1, 0.3)]],
+        "canopy_cut": [[L("mw/lock_open_01", 0.8, 0, 1.2, 0.3), L(CLOTH, 0.7, 0.06, 0.8, 0.8, 6000, 160, skip=6), L(STORM, 0.5, 0.1, 1.4, 1, 4000, 220, skip=41)]],
+        # two low strokes: it is set; three: it moves soon; one long: it moves
+        "ring_set": [[L("st/steamwhistle_0", 0.7, 0, 0.36, 0.5, 1800, 90), L("st/steamwhistle_0", 0.8, 0.42, 0.48, 0.9, 1900, 90)]],
+        "ring_warn": [[L("st/steamwhistle_0", 0.8, 0.34 * i, 0.5, 0.26, 2200, 110) for i in range(3)]],
+        "ring_close": [[L("st/steamwhistle_0", 1, 0, 0.3, 2.4, 1700, 70), L("fi/ignition", 0.8, 0.1, 0.4, 2.4, 1800, 45), L(STORM, 0.6, 0.2, 0.7, 2.6, 900, 50, skip=22)]],
+        "crate_down": [[L("mi/thud3", 1, 0, 0.36, 1.4, 700), L("mw/metal_slam_01", 0.6, 0.02, 0.6, 1, 3500), L("mw/metal_hit_02", 0.35, 0.22, 0.7, 0.5, 5000), L("mw/metal_open_01", 0.5, 0.75, 0.8, 0.8, 5500)]],
+        "take_gun": [[L("mw/metal_hit_02", 0.6, 0, 1.25 + 0.1 * i, 0.16, 7000, 250), L("mw/lock_open_01", 0.7, 0.11, 1.0 + 0.1 * i, 0.3), L(CLOTH, 0.35, 0.02, 1.1, 0.35, 6000, 200, skip=4 + i)] for i in range(2)],
+        "take_ammo": [[L(PAPER[i % 3], 0.6, 0, 1.2, 0.25, 7000, 250)] + [L("mw/metal_hit_02", 0.16 + 0.05 * (j % 2), 0.05 + 0.035 * j, 2.3 + 0.25 * ((i + j) % 3), 0.05, 11000, 1500) for j in range(6)] for i in range(3)],
+        "take_part": [[L("mw/lock_open_01", 0.8, 0, 1.4 + 0.1 * i, 0.22, 9000, 300), L("mw/metal_hit_02", 0.35, 0.13, 1.9, 0.09, 9000, 900)] for i in range(2)],
+        "take_soft": [[L(CLOTH, 0.8, 0, 1.0 + 0.1 * i, 0.4, 7000, 180, skip=5 + 2 * i), L("mw/lock_open_01", 0.25, 0.22, 1.7, 0.15, 9000, 700)] for i in range(3)],
+    }
+    LEVEL = {"leap": 0, "canopy_open": 3, "canopy_cut": -2, "ring_set": -4, "ring_warn": -3, "ring_close": 0, "crate_down": 3, "take_gun": -5, "take_ammo": -7, "take_part": -8, "take_soft": -7}
+    LOOPS = {
+        # four engines: fans slowed down until they drone, their blades beating against each other
+        "loop_plane": (lambda: strewn([FAN], 11, 1.5, 0.9, (0.5, 0.505), 3.5, 1500, 40) + strewn([FAN], 11, 1.7, 0.6, (0.512, 0.516), 3.5, 1300, 40) + strewn(["lo/noise_03"], 11, 0.7, 0.4, (0.35, 0.45), None, 700, 40) + strewn(["lo/machine_02"], 11, 1.1, 0.3, (0.6, 0.62), 2.2, 1400, 60), 8, 2),
+        # the fall: wind that tears at everything; the player raises its pitch with the speed
+        "loop_fall": (lambda: [L(STORM, 1, 0, 1.3, 12, 5200, 160, skip=30), L(STORM, 0.7, 0, 0.9, 12, 500, 50, skip=60)] + strewn(HISS, 11, 0.5, 0.3, (0.7, 0.95), None, 6500, 500) + strewn([CLOTH], 11, 0.13, 0.2, (1.1, 1.5), 0.16, 7000, 350), 8, 3),
+        # under it: slack cloth and lines
+        "loop_sail": (lambda: strewn([CLOTH], 9, 0.24, 0.8, (0.6, 0.95), 0.4, 4200, 110) + [L(STORM, 0.5, 0, 1.0, 11, 1600, 120, skip=20)], 6, -1),
+        # the wall of the ring: a storm behind glass, and a deep hum
+        "loop_edge": (lambda: [L(STORM, 0.9, 0, 0.5, 14, 800, 60, skip=50)] + strewn([FAN], 11, 1.4, 0.7, (0.3, 0.303), 3.5, 420, 40) + strewn(HISS, 11, 0.6, 0.18, (0.4, 0.55), None, 3000, 700), 8, 1),
     }
 
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}

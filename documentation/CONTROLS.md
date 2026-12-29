@@ -152,3 +152,14 @@ PlayStation shapes for PlayStation pads.
   object (`npm run test:touch`, `npm run test:controls`), not on a real iPhone, Android phone,
   touchpad or controller. Frame rates on real hardware are unmeasured.
 - One scope multiplier for all magnified scopes (the game has one sniper scope today).
+
+## Battle Royale (island)
+
+| | Keys | Controller | Phone |
+|---|---|---|---|
+| Jump, open the canopy, cut it loose | Space | A | button |
+| Take what one looks at | F | X | button; small things that fit come along by themselves |
+| Bag | Tab | View | bag beside pause |
+| Map of the island | M | D-pad up, held | map beside the bag |
+
+While one is in the air the fight buttons are hidden. In the bag the arrow keys and the D-pad move, Enter or A fits, uses or lays down, Escape or B closes.

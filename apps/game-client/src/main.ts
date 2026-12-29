@@ -205,7 +205,7 @@ async function boot(): Promise<void> {
   input.onPointerLockChange = (locked) => {
     if (locked) return;
     if (game && !card) {
-      if (!game.isPaused && !game.session.ended && !input.touchActive) game.setPaused(true);
+      if (!game.isPaused && !game.session.ended && !input.touchActive && !game.bagOpen) game.setPaused(true);
     } else if (card) {
       // Escape gives the mouse back first, and the page never hears of the key; another window taking over is no Escape
       const c = card;

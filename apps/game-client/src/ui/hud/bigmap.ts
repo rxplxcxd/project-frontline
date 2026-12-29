@@ -1,6 +1,6 @@
 import { h } from '../dom';
 import type { MapImage } from '../../engine/islandMap';
-import type { HudColors } from './minimap';
+import { paintCircles, type Circles, type HudColors } from './minimap';
 
 /** Full-screen map of the large maps: north up, names drawn once, markers redrawn while it is open. */
 export class BigMap {
@@ -33,12 +33,22 @@ export class BigMap {
     this.labels(ctx, (x) => (x - img.ox) * img.scale, (z) => this.H - (z - img.oz) * img.scale, this.W);
   }
 
-  draw(x: number, z: number, yaw: number, marks: { x: number; z: number; kind: 'friend' | 'enemy' | 'obj' }[], col: HudColors): void {
+  draw(x: number, z: number, yaw: number, marks: { x: number; z: number; kind: 'friend' | 'enemy' | 'obj' }[], col: HudColors, circles: Circles | null = null): void {
     if (!this.open) return;
     const ctx = this.cv.getContext('2d')!, { img } = this;
     ctx.drawImage(this.base, 0, 0);
     const X = (v: number) => (v - img.ox) * img.scale, Z = (v: number) => this.H - (v - img.oz) * img.scale;
     const u = this.cv.width / 300;
+    if (circles) {
+      paintCircles(ctx, circles, (px, pz) => [X(px), Z(pz)], img.scale, u * 0.75, () => ctx.rect(0, 0, this.W, this.H), [X(x), Z(z)]);
+      for (const c of circles.crates) {
+        ctx.fillStyle = '#ffd15a';
+        ctx.strokeStyle = 'rgba(0,0,0,.8)';
+        ctx.lineWidth = u * 0.6;
+        ctx.strokeRect(X(c.x) - u * 2, Z(c.z) - u * 2, u * 4, u * 4);
+        ctx.fillRect(X(c.x) - u * 2, Z(c.z) - u * 2, u * 4, u * 4);
+      }
+    }
     for (const m of marks) {
       ctx.fillStyle = m.kind === 'enemy' ? col.enemy : m.kind === 'obj' ? '#ffd15a' : col.friend;
       ctx.beginPath();

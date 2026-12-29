@@ -840,6 +840,8 @@ export class Atmosphere {
     this.horizon.rotation.z = Math.sin(this.time * 0.31) * SWELL.pitch * w * this.rock * this.steady;
     this.horizon.rotation.x = this.steady * (this.lean !== null ? -this.lean : Math.sin(this.time * 0.19 + 1.3) * SWELL.roll * w * this.rock);
     this.horizon.position.y = Math.sin(this.time * 0.43) * SWELL.heave * w * this.rock * this.steady;
+    // over a large country the sky goes along with whoever looks at it (it hangs on the horizon, and does not do so by itself)
+    if (this.map.terrain) this.sky.position.copyFrom(camPos);
     worldLight.time = this.time;
     worldLight.eye = [camPos.x, camPos.y, camPos.z];
     this.skyMat.setFloat('clock', this.time);

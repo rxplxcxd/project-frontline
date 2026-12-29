@@ -46,3 +46,5 @@ export * from './maps/flow.js';
 export * from './maps/meridianIsland.js';
 export * from './net.js';
 export * from './relevance.js';
+export * from './loot.js';
+export * from './royale.js';

@@ -388,7 +388,7 @@ export class GearSystem {
       if (pHeal) {
         const id = pickMed(g, p.hp, inp.med ?? -1);
         if (id) this.begin(p, id, MEDS[id].time);
-      } else if (pEquip && g.count.plate > 0 && g.armor < PLATE.max) this.begin(p, 'plate', PLATE.time);
+      } else if (pEquip && g.count.plate > 0 && g.armor < this.m.armorMax(p.id)) this.begin(p, 'plate', PLATE.time);
     }
 
     // ---- grenades: hold to ready (and cook), release to throw
@@ -442,7 +442,7 @@ export class GearSystem {
     relieve(p.body, item);
     p.equipEnd = Math.max(p.equipEnd, now + 0.25);
     if (item === 'plate') {
-      if (this.m.authority) g.armor = Math.min(PLATE.max, g.armor + PLATE.armor);
+      if (this.m.authority) g.armor = Math.min(this.m.armorMax(p.id), g.armor + PLATE.armor);
     } else {
       const d = MEDS[item];
       if (this.m.authority && d.heal) p.hp = Math.min(100, p.hp + d.heal);
@@ -654,3 +654,8 @@ export class GearSystem {
 
 /** Events that carry gear (for relevance and prediction filters). */
 export type GearEvent = Extract<GameEvent, { t: 'pull' | 'throw' | 'boom' | 'flash' | 'use' | 'used' | 'cancel' | 'drop' | 'taken' }>;
+
+/** What people call it. */
+export function gearName(id: GearId): string {
+  return id === 'ammo' ? 'Ammunition' : id === 'plate' ? PLATE.name : id in THROWS ? THROWS[id as 'frag'].name : MEDS[id as 'bandage'].name;
+}

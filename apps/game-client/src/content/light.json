@@ -462,11 +462,11 @@
   }
  },
  "pw_noon": {
-  "range": 7.422,
+  "range": 7.482,
   "width": 2048,
   "height": 395,
   "key": 3676404264,
-  "probeRange": 6.626,
+  "probeRange": 6.864,
   "grid": {
    "x": -50.45,
    "y": -3.5,
@@ -530,11 +530,11 @@
   }
  },
  "sk_dawn": {
-  "range": 7.532,
+  "range": 7.411,
   "width": 2048,
-  "height": 1311,
-  "key": 3338199120,
-  "probeRange": 6.466,
+  "height": 1306,
+  "key": 699150682,
+  "probeRange": 6.468,
   "grid": {
    "x": -39.45,
    "y": -5.5,
@@ -547,11 +547,11 @@
   }
  },
  "sk_dusk": {
-  "range": 7.524,
+  "range": 7.384,
   "width": 2048,
-  "height": 1311,
-  "key": 3338199120,
-  "probeRange": 6.44,
+  "height": 1306,
+  "key": 699150682,
+  "probeRange": 6.439,
   "grid": {
    "x": -39.45,
    "y": -5.5,
@@ -564,11 +564,11 @@
   }
  },
  "sk_rain": {
-  "range": 9.22,
+  "range": 9.06,
   "width": 2048,
-  "height": 1311,
-  "key": 3338199120,
-  "probeRange": 7.429,
+  "height": 1306,
+  "key": 699150682,
+  "probeRange": 7.431,
   "grid": {
    "x": -39.45,
    "y": -5.5,

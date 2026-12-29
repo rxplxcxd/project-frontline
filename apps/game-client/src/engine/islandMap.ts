@@ -190,6 +190,7 @@ export function drawLabels(ctx: CanvasRenderingContext2D, map: MapDef, X: (x: nu
       ctx.stroke();
     }
     if (!nameIf(p)) continue;
+    ctx.lineJoin = 'round';
     ctx.lineWidth = Math.max(2.5, size * 0.28);
     ctx.strokeStyle = 'rgba(10,16,22,0.85)';
     ctx.fillStyle = p.minor ? '#e9efe9' : '#ffffff';

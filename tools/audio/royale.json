@@ -1,0 +1,52 @@
+{
+  "fa": {
+    "id": "oga:sound-effect-large-fan-loop",
+    "cache": "oga__sound-effect-large-fan-loop",
+    "use": "the turbines of the plane"
+  },
+  "aw": {
+    "id": "oga:storm-arwen-2022",
+    "cache": "oga__storm-arwen-2022",
+    "use": "the wind of the fall, the hum of the ring"
+  },
+  "sr": {
+    "id": "oga:steam-release-sounds",
+    "cache": "oga__steam-release-sounds",
+    "use": "air rushing past"
+  },
+  "lo": {
+    "id": "oga:30-cc0-sfx-loops",
+    "cache": "oga__30-cc0-sfx-loops",
+    "use": "the engines"
+  },
+  "mw": {
+    "id": "oga:100-cc0-metal-and-wood-sfx",
+    "cache": "oga__100-cc0-metal-and-wood-sfx",
+    "use": "buckles, weapons taken up, the crate"
+  },
+  "mi": {
+    "id": "oga:metal-impact-sounds",
+    "cache": "oga__metal-impact-sounds",
+    "use": "what lands"
+  },
+  "fi": {
+    "id": "oga:flare-ignition",
+    "cache": "oga__flare-ignition",
+    "use": "the ring starts to move"
+  },
+  "fr": {
+    "id": "oga:fabric-rustling",
+    "cache": "oga__fabric-rustling",
+    "use": "the canopy, packs and carriers"
+  },
+  "pa": {
+    "id": "oga:various-paper-sound-effects",
+    "cache": "oga__various-paper-sound-effects",
+    "use": "cartons of rounds"
+  },
+  "st": {
+    "id": "oga:steam-whistle",
+    "cache": "oga__steam-whistle",
+    "use": "the warning before the ring moves"
+  }
+}

@@ -132,7 +132,9 @@ export class NavGrid {
 
   /** The same grid for another match: shares everything until something of the map breaks there. */
   fork(world: CollisionWorld): NavGrid {
-    return new NavGrid(world, this.map, this.cell, this.data);
+    const g = new NavGrid(world, this.map, this.cell, this.data);
+    g.parts = this.survey();
+    return g;
   }
 
   /** Everything the build computed (built in a worker or kept in a file, used elsewhere). */
@@ -274,6 +276,8 @@ export class NavGrid {
     if (mask) this.buildTerrain(mask, link);
     this.linkLadders(link);
     if (this.cell > 0.6) for (const st of map.stairs ?? []) this.linkStairs(stairEnds(st), link);
+    // a doorway narrower than two cells mostly falls between two nodes
+    if (this.cell > 0.6) for (const d of map.doors ?? []) this.linkStairs({ bottom: { ...d.a }, top: { ...d.b } }, link);
     // in the order of the nodes they start from
     const n = this.count, first = new Int32Array(n + 1), order = new Int32Array(m / 3);
     for (let k = 0; k < m; k += 3) first[more[k]! + 1]!++;
@@ -343,6 +347,8 @@ export class NavGrid {
           // mantle up: need clearance above start for the jump
           // (from above step height: ballast or a kerb under the take-off spot is no obstacle)
           if (w.overlaps(this.px[i]! - r, this.py[i]! + 0.56, this.pz[i]! - r, this.px[i]! + r, this.py[j]! + 1.75, this.pz[i]! + r)) continue;
+          // on the island nobody has to get in by a window: there are doors
+          if (this.map.loot && w.overlaps(mx - 0.25, hi + 0.06, mz - 0.25, mx + 0.25, hi + 1.3, mz + 0.25)) continue;
           add(j, LinkType.Jump);
         } else if (dy < -0.55 && dy >= -3.2 && !diag) {
           // the whole fall column must be free up to a standing head above the ledge, and the
@@ -718,6 +724,25 @@ export class NavGrid {
     return { x: this.px[i]!, y: this.py[i]!, z: this.pz[i]! };
   }
 
+  /** The nearest node at least `from` away with nothing between it and somebody standing at `p`; -1 if there is none. For whoever is caught where the nearest one is behind a wall. */
+  nearestFree(p: Vec3, from: number, rings = 4): number {
+    const [cx, cz] = this.cellOf(p.x, p.z);
+    let best = -1, bestD = Infinity;
+    for (let dx = -rings; dx <= rings; dx++)
+      for (let dz = -rings; dz <= rings; dz++) {
+        if (!this.span(cx + dx, cz + dz)) continue;
+        for (let k = this.s0; k < this.s1; k++) {
+          const n = this.sl ? this.sl[k]! : k, dy = this.py[n]! - p.y, l = Math.hypot(this.px[n]! - p.x, this.pz[n]! - p.z), d = l + Math.abs(dy) * 3;
+          if (l < from || dy > 0.5 || dy < -1.2 || d >= bestD) continue;
+          const to = { x: (this.px[n]! - p.x) / l, y: 0, z: (this.pz[n]! - p.z) / l };
+          if (this.world.raycast({ x: p.x, y: p.y + 0.9, z: p.z }, to, l) || this.world.raycast({ x: p.x, y: p.y + 1.7, z: p.z }, to, l + 0.25)) continue;
+          bestD = d;
+          best = n;
+        }
+      }
+    return best;
+  }
+
   /** Nearest node to a point (searching neighbouring cells, preferring similar height). */
   nearest(p: Vec3, maxRing = 3): number {
     const [cx, cz] = this.cellOf(p.x, p.z);
@@ -779,10 +804,70 @@ export class NavGrid {
     return (near.slice(0, 60).find(({ n }) => [0.4, 1.1].every((y) => free(at(y, p), at(y, this.pos(n))))) ?? near[0])?.n ?? -1;
   }
 
+  /** Open country: 1 = one gets there from the middle of things, 2 = one gets from there to it. Counted once, as the map was built. */
+  private parts: Uint8Array | null = null;
+  private link(k: number, cur: number): number {
+    const v = this.to[k]!;
+    return (v & 7) !== FAR ? cur + (v >> 3) : ((v >> 3) & 0x1fff) | (((this.to[k + 1]! >> 3) & 0x1fff) << 13);
+  }
+  private measure(): Uint8Array {
+    const n = this.adjStart.length - 1, S = this.adjStart, to = this.to, m = new Uint8Array(this.px.length), q = new Int32Array(n), into = new Int32Array(n + 1);
+    // the biggest piece is the one the piece with most of a few places all over the map belongs to
+    let best = -1, most = 0;
+    const seen = new Uint8Array(n);
+    const flood = (from: number, mark: Uint8Array, bit: number, starts: Int32Array, other: Int32Array | null): number => {
+      let a = 0, b = 0;
+      mark[from]! |= bit;
+      q[b++] = from;
+      while (a < b) {
+        const i = q[a++]!;
+        for (let k = starts[i]!, e = starts[i + 1]!; k < e; k++) {
+          const o = other ? other[k]! : this.link(k, i);
+          if (!other && (to[k]! & 7) === FAR) k++;
+          if (!(mark[o]! & bit)) (mark[o]! |= bit), (q[b++] = o);
+        }
+      }
+      return b;
+    };
+    for (let i = 0; i < 40; i++) {
+      const c = this.coarse[Math.floor(((i + 0.5) / 40) * this.coarse.length)]!;
+      if (c < 0 || seen[c]) continue;
+      const k = flood(c, seen, 1, S, null);
+      if (k > most) (most = k), (best = c);
+    }
+    if (best < 0) return m;
+    let e = 0;
+    for (let i = 0; i < n; i++) for (let k = S[i]!; k < S[i + 1]!; k++, e++) {
+      into[this.link(k, i) + 1]!++;
+      if ((to[k]! & 7) === FAR) k++;
+    }
+    for (let i = 0; i < n; i++) into[i + 1]! += into[i]!;
+    const back = new Int32Array(e), at = into.slice();
+    for (let i = 0; i < n; i++) for (let k = S[i]!; k < S[i + 1]!; k++) {
+      back[at[this.link(k, i)]!++] = i;
+      if ((to[k]! & 7) === FAR) k++;
+    }
+    flood(best, m, 1, S, null);
+    flood(best, m, 2, into, back);
+    return m;
+  }
+  /** Which places hang together, worked out once for a map (a quarter of a second on the island: not in the middle of a match). */
+  survey(): Uint8Array | null {
+    return this.coarse.length ? (this.parts ??= this.measure()) : null;
+  }
+
+  /** False if it is certain that there is no way: somebody in the open to a place nobody gets to. (On small maps nobody asks.) */
+  leads(start: number, goal: number): boolean {
+    if (!this.coarse.length || start < 0 || goal < 0) return start >= 0 && goal >= 0;
+    const m = (this.parts ??= this.measure());
+    return m[start] !== 3 || (m[goal]! & 1) === 1;
+  }
+
   /** A* returning node indices (start..goal) or null. */
-  findPath(start: number, goal: number, maxIter = this.coarse.length ? 250000 : 60000): number[] | null {
+  findPath(start: number, goal: number, maxIter = 60000): number[] | null {
     if (start < 0 || goal < 0) return null;
     if (start === goal) return [start];
+    if (!this.leads(start, goal)) return null;
     const n = this.px.length, flag = this.flag, to = this.to;
     if (this.gCost.length < n) {
       this.gCost = new Float32Array(n);

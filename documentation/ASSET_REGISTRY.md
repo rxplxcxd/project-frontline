@@ -33,8 +33,8 @@ counted here.
 | Source | Accepted | Rejected after download | Not downloaded | Shipped size |
 |---|---:|---:|---:|---:|
 | Poly Haven | 482 | 5 | 1 | 84.3 MB |
-| Sketchfab | 170 | 16 | 216 | 42.9 MB |
-| 3dassets.dev | 956 | 7 | 0 | 92.7 MB |
+| Sketchfab | 170 | 10 | 222 | 42.9 MB |
+| 3dassets.dev | 956 | 7 | 0 | 92.8 MB |
 
 ## Fields
 | Field | Meaning |

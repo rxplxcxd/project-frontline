@@ -2,12 +2,47 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.34.0 — Battle Royale (2026-12-29)
+
+- **Battle Royale on Meridian Island, against 49 bots.** Play → Mode → *The island*. One plane on another line each time, one jumps when one likes, steers the fall, opens the canopy, lands on any ground, on roofs too. The last one alive wins; a round takes ten to twelve minutes. ([bible](BATTLE_ROYALE_BIBLE.md))
+- **Loot.** About 2,000 things at 1,000 places: six weapons with parts on them, four calibres, parts, plate carriers, packs, medicine, grenades, in four rarities, each place with its own table. They lie there as models, say what they are when one looks at them, and go into a bag one can sort with fingers, keys or a controller.
+- **The ring.** Seven rings with a warning, a countdown, a curtain of light in the world, both circles on the small map and on a map of the whole island. Outside it costs more health each time.
+- **Supply crates** come down under a canopy with orange smoke and hold the best things on the island.
+- **Forty-nine others** choose their own places to land, look for weapons and gear, go into houses, change and load, put plates in, heal, leave in time for the ring and fight each other by the same rules.
+- **Result with one's place**, reward by place, statistics; whoever falls may look on. Three times as many bots to choose from: 19, 29, 39 or 49.
+- *Against bots only.* Online rooms for fifty need a server that does not exist yet.
+- **Found models instead of our own**: the plane, both canopies, ammunition, plate carriers, packs and the supply crate are now works others have given away (13 of them, CC BY, named in the credits and in [ASSET_LICENSES](../content/ASSET_LICENSES.md)).
+- **The page of modes** fits on every phone again, with ten modes on it.
+- **Fixes on the way**: the sky no longer ends in a ball round the island when one is high above it; bots walk in through doors on the island instead of only through windows; things out of reach are left alone.
+- **Bots that are caught** beside furniture or under the edge of a ceiling get out again: they plan from where the way is free. Whoever has just ridden a hoist walks for a while.
+- **Climbing through a hole in a wall under a low ceiling** no longer leaves one with one's head in it: one comes out crouched.
+- **Cars** on every map have whole wheels again: the tread of a tyre had eaten up the triangles of the rest. Far away they now need a third of the triangles.
+
+## 0.33.0 — Skyhook (2026-12-29)
+
+- **The tenth map: Skyhook**, the upper four floors of two towers that are still being built, 200 m over Port Meridian: one of raw concrete, one with glass, carpets, a show flat and a garden on its roof, and sixteen metres of nothing between them.
+  Seven modes, three settings: *Fog Dawn* with the town under a sea of white, *Golden Evening*, *Night Rain*.
+- **Hoists and gondolas** go up and down outside by themselves, come when they are called and carry whoever stands on them, fighting; a yellow gondola crosses the gap. Their gates only open where they stand.
+- **Gusts.** Sheets begin to beat, a call says where from; then it pushes whoever stands up straight outside. Crouching or a wall helps.
+- **A bridge of scaffolding, a cable duct, two ropes to ride** lead across, and nets under the gap catch whoever falls there.
+- **A town below** with streets, traffic, lit windows and other towers around; pigeons fly at a shot, two window cleaners duck. Nobody gets anything for them.
+- Partitions, hoardings and the penthouse can be shot to pieces, storeys and columns carry the tower and stay.
+- With this all ten maps of the plan can be played.
+
+## 0.32.0 — Paper Wings (2026-12-29)
+
+- **A ninth map to fight on: Paper Wings**, an airfield in the desert where airliners are taken apart: a long hull one goes through on two levels, a row of wings, a hangar with an engine on its stand, a control tower,
+  a cockpit on stilts. Seven modes, three settings: *High Noon*, *Golden Evening*, *Full Moon*.
+- **An engine one can start.** Horn, light, then ten seconds of thrust: it blows whoever stands in its lane along it, and the sand off a hatch that leads under the hull.
+- **A front of dust** stands on the horizon for almost a minute, comes over the field, takes the sight and passes. It moves the sand: the open way is shut afterwards, another one is open.
+
 ## 0.31.0 — Final Cut (2026-12-29)
 
 - **An eighth map to fight on: Final Cut**, a film studio at night: Stage 1 with a western town on it, Stage 2 with a water tank, a prop store, workshop, wardrobe, canteen, the backlot street and what lies under the stage.
   Seven modes, two settings: *Golden Evening* and *Night Shoot*.
 - **The stage turns.** A bell and red lamps, then saloon, jail, bank and stable go round by a quarter in twelve seconds with everybody on them. Doors open to other rooms, lines of sight close.
   Shots hit what the sight shows while it turns, one goes on looking where one looked, bots plan their ways anew, and the walls turn on the small map, too.
+- **Office walls, the fronts of the backlot street, trailers and light roofs break** like on every other map.
 - **Two desks** call the next take early; a fog machine and a snow machine each hide one side of the hall for 14 seconds.
 
 ## 0.30.0 — Last Train (2026-12-29)

@@ -369,6 +369,8 @@ export interface Glass {
 export const magnifies = (w: Pick<WeaponDef, 'glass'>): boolean => !!w.glass && w.glass.steps[w.glass.steps.length - 1]! >= 2;
 
 export type AttachmentSlot = 'optic' | 'muzzle' | 'barrel' | 'underbarrel' | 'magazine' | 'laser';
+/** What the places on a weapon are called. */
+export const SLOTS: Record<AttachmentSlot, string> = { optic: 'Optic', muzzle: 'Muzzle', barrel: 'Barrel', underbarrel: 'Underbarrel', magazine: 'Magazine', laser: 'Laser' };
 
 export interface StatMods {
   damageRange?: number; // multiplier on rangeStart/rangeEnd

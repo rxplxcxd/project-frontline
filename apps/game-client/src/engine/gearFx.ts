@@ -14,7 +14,7 @@ export const GEAR_MODEL: Record<GearId, string> = {
 
 /** The top of a dropped pouch (m), and how an item lies on it: half its thickness, turn, tilt, size. */
 const TOP = 0.073;
-const LAY: Record<GearId, [half: number, turn: number, tilt: number, size: number]> = {
+export const LAY: Record<GearId, [half: number, turn: number, tilt: number, size: number]> = {
   frag: [0.036, 0.7, 1.45, 1.25], smoke: [0.03, 0.6, 1.57, 1.25], flash: [0.024, 0.6, 1.57, 1.25], bandage: [0.0225, 0.5, 1.57, 1.4], firstaid: [0.056, 0.35, 1.5, 0.82],
   medkit: [0.024, 0.3, 0, 0.82], drink: [0.029, 0.8, 1.57, 1.25], pills: [0.033, 0.3, 0, 1.35], plate: [0.016, 0.4, 1.53, 0.82], ammo: [0.045, 0.6, 1.57, 0.9],
 };

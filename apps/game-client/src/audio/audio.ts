@@ -10,6 +10,7 @@ import COLD from '../content/coldSounds.json';
 import METRO from '../content/metroSounds.json';
 import STUDIO from '../content/studioSounds.json';
 import DESERT from '../content/desertSounds.json';
+import ROYALE from '../content/royaleSounds.json';
 import FACADE from '../content/facadeSounds.json';
 import HOUSE from '../content/houseSounds.json';
 import STORM from '../content/stormSounds.json';
@@ -155,6 +156,7 @@ export class AudioEngine {
     if (this.metro) this.needMetro();
     if (this.studio) this.needStudio();
     if (this.desert) this.needDesert();
+    if (this.royale) this.needRoyale();
     if (this.facade) this.needFacade();
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
@@ -216,6 +218,13 @@ export class AudioEngine {
   }
   private desert = false;
 
+  /** A plane, a canopy, the ring: the same. */
+  needRoyale(): void {
+    this.royale = true;
+    if (this.ctx && this.ready && !this.has('loop_plane')) void this.loadBank(this.ctx, 'royale/bank', 'royaleSounds', (ROYALE as unknown as { clips: Clips }).clips, 32000);
+  }
+  private royale = false;
+
   /** Lifts and gondolas high over the town, and gusts: the same. */
   needFacade(): void {
     this.facade = true;
@@ -234,7 +243,7 @@ export class AudioEngine {
     }
   }
 
-  private async loadBank(ctx: AudioContext, name: string, tag: 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds' | 'coldSounds' | 'metroSounds' | 'studioSounds' | 'desertSounds' | 'facadeSounds', clips: Clips, rate: number = S.SR): Promise<void> {
+  private async loadBank(ctx: AudioContext, name: string, tag: 'royaleSounds' | 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds' | 'coldSounds' | 'metroSounds' | 'studioSounds' | 'desertSounds' | 'facadeSounds', clips: Clips, rate: number = S.SR): Promise<void> {
     const mark = document.documentElement.dataset;
     try {
       const bank = await loadClips(ctx, `${this.sampleBase}audio/${name}.mp3`, rate, clips);

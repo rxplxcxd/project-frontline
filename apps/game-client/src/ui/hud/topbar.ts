@@ -23,6 +23,8 @@ export interface ScoreState {
   busy?: boolean;
   points: PointState[];
   myTeam: number;
+  /** Where the two numbers are not a score: what they are. */
+  counts?: [string, string];
 }
 
 /** Score, clock and objectives: two slanted team blocks around the clock, lines that fill toward the limit. */
@@ -34,6 +36,7 @@ export class TopBar {
   private el2 = h('i');
   private clock = h('span', { class: 'clk' }, '10:00');
   private lim = h('span', { class: 'lim' });
+  private names = [h('small'), h('small')];
   private pts = h('div', { class: 'points' });
   private obj = h('div', { class: 'objective' });
   private last = [-1, -1];
@@ -43,9 +46,9 @@ export class TopBar {
   constructor(extra: HTMLElement | null = null) {
     this.el = h('div', { class: 'top' },
       h('div', { class: 'score' },
-        h('div', { class: 's f' }, this.f, h('u', {}, this.fl)),
+        h('div', { class: 's f' }, this.f, this.names[0]!, h('u', {}, this.fl)),
         h('div', { class: 'clock' }, this.clock, this.lim),
-        h('div', { class: 's e' }, this.e, h('u', {}, this.el2))),
+        h('div', { class: 's e' }, this.e, this.names[1]!, h('u', {}, this.el2))),
       extra, this.pts, this.obj);
   }
 
@@ -60,6 +63,8 @@ export class TopBar {
       void el.offsetWidth;
       el.classList.add('bump');
     };
+    this.el.classList.toggle('counts', !!s.counts);
+    this.names.forEach((n, i) => setText(n, s.counts?.[i] ?? ''));
     bump(this.f, s.f, 0);
     bump(this.e, s.e, 1);
     const k = (v: number) => `scaleX(${s.limit > 0 ? Math.min(1, v / s.limit).toFixed(3) : 0})`;

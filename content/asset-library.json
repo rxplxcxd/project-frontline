@@ -19794,7 +19794,7 @@
    ],
    "category": "outdoor, terrain, sand, natural, aerial, collection: smugglers_cove, collection: verdant_trail",
    "status": "integrated",
-   "usedAs": "terrain splat layer (diffuse only) on Meridian Island: apps/game-client/public/assets/textures/terrain/"
+   "usedAs": "apps/game-client/public/assets/textures/dune/, apps/game-client/public/assets/textures/dune/512/"
   },
   {
    "id": "polyhaven:concrete_debris",
@@ -23646,7 +23646,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, natural light, nature, skies, high contrast, morning-afternoon, clear, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:qwantani_night_puresky",
@@ -23705,7 +23706,8 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, natural light, nature, skies, high contrast, midday, clear, pure skies",
-   "status": "downloaded"
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
   },
   {
    "id": "polyhaven:red_brick_03",
@@ -25357,6 +25359,96 @@
    "models": null,
    "dimensionsMm": null,
    "category": "outdoor, skies, nature, sunrise-sunset, partly cloudy, high contrast, natural light, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
+   "id": "polyhaven:qwantani_sunrise_puresky",
+   "source": "polyhaven",
+   "title": "Qwantani Sunrise (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/qwantani_sunrise_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 16880600,
+   "downloads": [
+    {
+     "name": "qwantani_sunrise_puresky_4k.hdr",
+     "bytes": 16880600,
+     "sha256": "832faa8891cf47d5fc55dbd07cc0b6c8f0dedc2ef136a64410cf81ad0c671c99"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 16880600,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, natural light, nature, skies, clear, low contrast, sunrise-sunset, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
+   "id": "polyhaven:rocky_ridge_puresky",
+   "source": "polyhaven",
+   "title": "Rocky Ridge (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/rocky_ridge_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 18336135,
+   "downloads": [
+    {
+     "name": "rocky_ridge_puresky_4k.hdr",
+     "bytes": 18336135,
+     "sha256": "82efe60eea01151530c16f841270bfbdb5dd5eafdc3f285fb3cc368d8c0a7501"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 18336135,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, skies, nature, sunrise-sunset, partly cloudy, medium contrast, natural light, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
+   "id": "polyhaven:snow_field_2_puresky",
+   "source": "polyhaven",
+   "title": "Snow Field 2 (Pure Sky)",
+   "author": "Jarod Guest, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/snow_field_2_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 16256019,
+   "downloads": [
+    {
+     "name": "snow_field_2_puresky_4k.hdr",
+     "bytes": 16256019,
+     "sha256": "51fb3b329af2773655bfd40b4456879062d3b3e3d2fd6dada16684ac949d21dc"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 16256019,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "natural light, outdoor, nature, overcast, low contrast, morning-afternoon, skies, pure skies",
    "status": "integrated",
    "usedAs": "apps/game-client/public/assets/sky/"
   },
@@ -29429,6 +29521,552 @@
    "models": null,
    "status": "deferred",
    "reason": "CC0 (Readme). Downloaded and checked; the bindings screen uses text key labels for now. Brand logo and PlayStation-shape images are not to be used."
+  },
+  {
+   "id": "sketchfab:0a8390f8452646509cffddc304bc95db",
+   "source": "sketchfab",
+   "title": "Ammunition And First Aid Kit Pack",
+   "author": "CGMeller",
+   "url": "https://sketchfab.com/3d-models/ammunition-and-first-aid-kit-pack-0a8390f8452646509cffddc304bc95db",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Ammunition And First Aid Kit Pack\" by CGMeller (https://sketchfab.com/3d-models/ammunition-and-first-aid-kit-pack-0a8390f8452646509cffddc304bc95db), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4453404,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4453404,
+     "sha256": "ba6d825822df30ac44d5c3bc5bdbe43477ac4de6d55fd70b287f725ecc1d099a"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 4453404,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4453404,
+     "sha256": "ba6d825822df30ac44d5c3bc5bdbe43477ac4de6d55fd70b287f725ecc1d099a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 12566,
+    "trianglesMedian": 12566,
+    "trianglesMax": 12566,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:1706174dc8d54cccb07fe8176f9d53d3",
+   "source": "sketchfab",
+   "title": "cargo aircraft",
+   "author": "RizalHardi",
+   "url": "https://sketchfab.com/3d-models/cargo-aircraft-1706174dc8d54cccb07fe8176f9d53d3",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"cargo aircraft\" by RizalHardi (https://sketchfab.com/3d-models/cargo-aircraft-1706174dc8d54cccb07fe8176f9d53d3), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3386076,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3386076,
+     "sha256": "9f53a181e658667047772735536f5abed711861e2a300f418c4c11b1e44e1090"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3386076,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3386076,
+     "sha256": "9f53a181e658667047772735536f5abed711861e2a300f418c4c11b1e44e1090"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 104040,
+    "trianglesMedian": 104040,
+    "trianglesMax": 104040,
+    "withWarnings": 1,
+    "skinned": 0,
+    "animated": 1
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:31b78afb6f544b0386d02be2d7aad5d8",
+   "source": "sketchfab",
+   "title": "Ammo Set",
+   "author": "Guy in a Poncho",
+   "url": "https://sketchfab.com/3d-models/ammo-set-31b78afb6f544b0386d02be2d7aad5d8",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Ammo Set\" by Guy in a Poncho (https://sketchfab.com/3d-models/ammo-set-31b78afb6f544b0386d02be2d7aad5d8), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3357000,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3357000,
+     "sha256": "fd624807a546402d48327f3f58bf89fc18cbe51c949dfd8f580deaea930355e1"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3357000,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3357000,
+     "sha256": "fd624807a546402d48327f3f58bf89fc18cbe51c949dfd8f580deaea930355e1"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 8784,
+    "trianglesMedian": 8784,
+    "trianglesMax": 8784,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:7769cee68de94d56ab1f15065091e917",
+   "source": "sketchfab",
+   "title": "Ammo Box",
+   "author": "murilojones",
+   "url": "https://sketchfab.com/3d-models/ammo-box-7769cee68de94d56ab1f15065091e917",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Ammo Box\" by murilojones (https://sketchfab.com/3d-models/ammo-box-7769cee68de94d56ab1f15065091e917), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 2440068,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2440068,
+     "sha256": "859e4a395a5484a0b2bfed6174b1af25410cbc5c492f80e605baa005553b5cc2"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2440068,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2440068,
+     "sha256": "859e4a395a5484a0b2bfed6174b1af25410cbc5c492f80e605baa005553b5cc2"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 6413,
+    "trianglesMedian": 6413,
+    "trianglesMax": 6413,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:7c41d35e505c4057abe60f89537408bd",
+   "source": "sketchfab",
+   "title": "Vest Armor Holster LowPoly GameReady Pack",
+   "author": "00amza",
+   "url": "https://sketchfab.com/3d-models/vest-armor-holster-lowpoly-gameready-pack-7c41d35e505c4057abe60f89537408bd",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Vest Armor Holster LowPoly GameReady Pack\" by 00amza (https://sketchfab.com/3d-models/vest-armor-holster-lowpoly-gameready-pack-7c41d35e505c4057abe60f89537408bd), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3528380,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3528380,
+     "sha256": "4518dfab16cdf3b397f3d31cffee08a3599bb20e049bbf542917d289a3def26d"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3528380,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3528380,
+     "sha256": "4518dfab16cdf3b397f3d31cffee08a3599bb20e049bbf542917d289a3def26d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18196,
+    "trianglesMedian": 18196,
+    "trianglesMax": 18196,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:7cab57de2b844a60a43af4fd8b61a4a4",
+   "source": "sketchfab",
+   "title": "Military Armor 3D Model",
+   "author": "Exactly",
+   "url": "https://sketchfab.com/3d-models/military-armor-3d-model-7cab57de2b844a60a43af4fd8b61a4a4",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Military Armor 3D Model\" by Exactly (https://sketchfab.com/3d-models/military-armor-3d-model-7cab57de2b844a60a43af4fd8b61a4a4), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 1905040,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 1905040,
+     "sha256": "e9c7536a2a4c90f03df5ac5a39802d18470aae9f6c456e0e14faf28937cb2f1b"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1905040,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 1905040,
+     "sha256": "e9c7536a2a4c90f03df5ac5a39802d18470aae9f6c456e0e14faf28937cb2f1b"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 21030,
+    "trianglesMedian": 21030,
+    "trianglesMax": 21030,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:819ffa35626044608f497dbb6e405afc",
+   "source": "sketchfab",
+   "title": "Military crate (game ready with open system)",
+   "author": "Killian_Delias",
+   "url": "https://sketchfab.com/3d-models/military-crate-game-ready-with-open-system-819ffa35626044608f497dbb6e405afc",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Military crate (game ready with open system)\" by Killian_Delias (https://sketchfab.com/3d-models/military-crate-game-ready-with-open-system-819ffa35626044608f497dbb6e405afc), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3219472,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3219472,
+     "sha256": "76edbd3ca62b5eceb4aae47709092827361254d6913050029d3033c312b6c2c7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3219472,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3219472,
+     "sha256": "76edbd3ca62b5eceb4aae47709092827361254d6913050029d3033c312b6c2c7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 4344,
+    "trianglesMedian": 4344,
+    "trianglesMax": 4344,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:95a4fc7300584384b56ce3add58dbc9f",
+   "source": "sketchfab",
+   "title": "Low Poly Game Ready Military Tactical Backpack",
+   "author": "DanlyVostok",
+   "url": "https://sketchfab.com/3d-models/low-poly-game-ready-military-tactical-backpack-95a4fc7300584384b56ce3add58dbc9f",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Low Poly Game Ready Military Tactical Backpack\" by DanlyVostok (https://sketchfab.com/3d-models/low-poly-game-ready-military-tactical-backpack-95a4fc7300584384b56ce3add58dbc9f), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3739532,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3739532,
+     "sha256": "dad36b962ea79600acc8f41f64f9880af18cf964b409208801f105178e1f4b1b"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3739532,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3739532,
+     "sha256": "dad36b962ea79600acc8f41f64f9880af18cf964b409208801f105178e1f4b1b"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 2730,
+    "trianglesMedian": 2730,
+    "trianglesMax": 2730,
+    "withWarnings": 1,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:9fa2da2c42234b58896e8d23393cac24",
+   "source": "sketchfab",
+   "title": "Military Tactical Backpack",
+   "author": "Liam3D",
+   "url": "https://sketchfab.com/3d-models/military-tactical-backpack-9fa2da2c42234b58896e8d23393cac24",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Military Tactical Backpack\" by Liam3D (https://sketchfab.com/3d-models/military-tactical-backpack-9fa2da2c42234b58896e8d23393cac24), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4316080,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4316080,
+     "sha256": "0d0932c9bb48092f1659bdaa88d505650976990ab52226da133febcfb5d37080"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 4316080,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4316080,
+     "sha256": "0d0932c9bb48092f1659bdaa88d505650976990ab52226da133febcfb5d37080"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1474,
+    "trianglesMedian": 1474,
+    "trianglesMax": 1474,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:af52e08feebc4d94a244692212ac25bb",
+   "source": "sketchfab",
+   "title": "Army Parachute",
+   "author": "amaraklov",
+   "url": "https://sketchfab.com/3d-models/army-parachute-af52e08feebc4d94a244692212ac25bb",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Army Parachute\" by amaraklov (https://sketchfab.com/3d-models/army-parachute-af52e08feebc4d94a244692212ac25bb), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3797340,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3797340,
+     "sha256": "baac2617b55050c605b8f335ed2d4a70085aa3a936c69451b8e781e6db3a5733"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3797340,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3797340,
+     "sha256": "baac2617b55050c605b8f335ed2d4a70085aa3a936c69451b8e781e6db3a5733"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 17790,
+    "trianglesMedian": 17790,
+    "trianglesMax": 17790,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:c6208b577e6b4d83a8bd5d5402ee485e",
+   "source": "sketchfab",
+   "title": "Parachute - Low Poly",
+   "author": "calebcram",
+   "url": "https://sketchfab.com/3d-models/parachute-low-poly-c6208b577e6b4d83a8bd5d5402ee485e",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Parachute - Low Poly\" by calebcram (https://sketchfab.com/3d-models/parachute-low-poly-c6208b577e6b4d83a8bd5d5402ee485e), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 424940,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 424940,
+     "sha256": "63f9af1d963509e5a9b440a615b5946fc6ca66c909d000f39cbfc903f7c1f9e6"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 424940,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 424940,
+     "sha256": "63f9af1d963509e5a9b440a615b5946fc6ca66c909d000f39cbfc903f7c1f9e6"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1304,
+    "trianglesMedian": 1304,
+    "trianglesMax": 1304,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:d5d50decc3464768ad979bbee29e51af",
+   "source": "sketchfab",
+   "title": "FREE Old war ammo case WW1-WW2",
+   "author": "remidoes3d",
+   "url": "https://sketchfab.com/3d-models/free-old-war-ammo-case-ww1-ww2-d5d50decc3464768ad979bbee29e51af",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"FREE Old war ammo case WW1-WW2\" by remidoes3d (https://sketchfab.com/3d-models/free-old-war-ammo-case-ww1-ww2-d5d50decc3464768ad979bbee29e51af), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3332236,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3332236,
+     "sha256": "6c4f63ee3f0be056ffaab200d5c6f7d6cf2e6b5a3de65d13af180786b2e839a7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3332236,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3332236,
+     "sha256": "6c4f63ee3f0be056ffaab200d5c6f7d6cf2e6b5a3de65d13af180786b2e839a7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 9528,
+    "trianglesMedian": 9528,
+    "trianglesMax": 9528,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:fbcbbb7fc57f47e3ac52e286fb324c37",
+   "source": "sketchfab",
+   "title": "A.L.I.C.E Backpack with LC-2 Frame Set",
+   "author": "SomeDude",
+   "url": "https://sketchfab.com/3d-models/alice-backpack-with-lc-2-frame-set-fbcbbb7fc57f47e3ac52e286fb324c37",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"A.L.I.C.E Backpack with LC-2 Frame Set\" by SomeDude (https://sketchfab.com/3d-models/alice-backpack-with-lc-2-frame-set-fbcbbb7fc57f47e3ac52e286fb324c37), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3857512,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3857512,
+     "sha256": "f8702315ed778b80beb96371b3e3998478977833ef8860ffb470043a2a43ece0"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3857512,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3857512,
+     "sha256": "f8702315ed778b80beb96371b3e3998478977833ef8860ffb470043a2a43ece0"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 9046,
+    "trianglesMedian": 9046,
+    "trianglesMax": 9046,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
   }
  ],
  "updated": "2026-12-29"

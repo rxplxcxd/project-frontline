@@ -405,7 +405,7 @@ export const OPERATIONS: OperationDef[] = [
     factions: ['fcig', 'aegis'],
     sideBrief: ['Walk the ground before the drop: learn the roads, the river crossings and the high ground.', 'Scout the island ahead of the contract teams.'],
     briefing: 'Meridian Island has been empty since Vulcan Ridge woke. Before anyone drops in for real, recon walks it end to end: Harborview, the dam, the airport and the port.',
-    modes: ['training'],
+    modes: ['training', 'br'],
     weight: 1,
     challenge: { id: 'op_first_light', text: 'Get 5 kills on Meridian Island', target: 5, stat: 'kills', reward: 400 },
   },
@@ -420,6 +420,18 @@ export const OPERATIONS: OperationDef[] = [
     modes: ['training'],
     weight: 1,
     challenge: { id: 'op_long_shadow', text: 'Get 5 kills on Meridian Island', target: 5, stat: 'kills', reward: 400 },
+  },
+  {
+    id: 'fifty_tickets',
+    codename: 'OPERATION FIFTY TICKETS',
+    map: 'meridian_island',
+    variant: 'clear_dusk',
+    factions: ['atlas', 'northstar'],
+    sideBrief: ['Fifty contracts, one payment. Be the one who collects it.', 'Nobody told you how many others signed. Count them from the air.'],
+    briefing: 'Somebody has put one prize on Meridian Island and sold fifty tickets to it. One plane, no return flight until a single name is left on the list.',
+    modes: ['br'],
+    weight: 2,
+    challenge: { id: 'op_fifty_tickets', text: 'Get 5 kills on Meridian Island', target: 5, stat: 'kills', reward: 400 },
   },
 ];
 
@@ -467,10 +479,11 @@ export function scenarioOf(mapId: string, modeId: string, operation = ''): Scena
   return op?.map === mapId ? { operation: op, teamFactions: op.factions } : selectScenario(mapId, modeId);
 }
 
-/** What a map can be played in, from day to night: one operation for each of its weathers. */
-export function settingsOf(mapId: string): OperationDef[] {
+/** What a map can be played in, from day to night: one operation for each of its weathers, one made for the mode first. */
+export function settingsOf(mapId: string, modeId = ''): OperationDef[] {
   const order = ['overcast_day', 'fog_dawn', 'clear_dusk', 'clear_night', 'storm_night'], at = (o: OperationDef): number => (order.indexOf(o.variant) + 9) % 9;
-  return OPERATIONS.filter((o, i) => o.map === mapId && OPERATIONS.findIndex((q) => q.map === mapId && q.variant === o.variant) === i).sort((a, b) => at(a) - at(b));
+  const here = OPERATIONS.filter((o) => o.map === mapId).sort((a, b) => Number(b.modes.includes(modeId as never)) - Number(a.modes.includes(modeId as never)));
+  return here.filter((o, i) => here.findIndex((q) => q.variant === o.variant) === i).sort((a, b) => at(a) - at(b));
 }
 
 export function weekSeed(d = new Date()): number {

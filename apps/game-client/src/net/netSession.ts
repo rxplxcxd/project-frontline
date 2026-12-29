@@ -127,6 +127,8 @@ const DOUBT = 0.4;
  * - Damage, kills, score, spawns: only from the server.
  */
 export class NetSession implements Session {
+  /** Battle Royale is played against bots on the own device only, so far. */
+  readonly royale = null;
   readonly kind = 'online' as const;
   readonly match: Match;
   readonly id: string;

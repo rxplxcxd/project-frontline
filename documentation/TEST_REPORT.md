@@ -18,6 +18,30 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-29, seventh (0.31.0 to 0.34.0: Final Cut, Paper Wings, Skyhook, Battle Royale)
+
+One acceptance for four versions. After it the models of Battle Royale were exchanged for found ones and Skyhook's light was computed again; what that touches was run again on the last build (marked "last build").
+
+| Check | Result |
+|---|---|
+| Unit | 1035 of 1040; the five: Skyhook's light and card (made anew), three that ran out of time with the computer full; all of them run again: 1152 of 1152 on the last build |
+| Multiplayer, Search and Destroy over a real server, lines that break, online in two browsers | 26 / 26, 15 / 15, 11 / 11, 14 / 14 |
+| **New: Battle Royale in the running game** (`royale.mjs`): plane, fall, canopy, landing, loot, bag, ring, map, watching, result | last build: mouse 20 / 20, finger 20 / 20, controller 20 / 20 |
+| **New: Final Cut's stage** (`stage.mjs`), **Paper Wings' engine and front** (`desert.mjs`), **Skyhook's hoists, gondola and gusts** (`facade.mjs`) | 9 / 9, 13 / 13, 12 / 12, each with keys and again with a finger; Skyhook on the last build 12 / 12 on the last build |
+| Dead Freight, Deepwater, High Stakes, Sunfall, Cold Storage, Last Train, Blackwater: their machines | 13 / 13, 14 / 14, 14 / 14, 12 / 12, 17 / 17, 10 / 10, 15 / 15 |
+| King of the Hill and Capture the Flag; Search and Destroy, in the browser on the three new maps | 16 / 16 three times; 16 / 16 three times |
+| Whole rounds from the menu to the result: the three new maps in all seven modes; two on other maps | 68 / 68, 68 / 68, 67 / 68 (one round of Search and Destroy without a hit; that round again: 11 / 11); 20 / 20 |
+| Weapon handling and own body | 141 / 141 |
+| Smoke, loading, touch, controls, results | 28 / 28, 31 / 31, 54 / 54, 18 / 18, 91 / 91 |
+| Menu | 155 / 157: on two phones not every mode could be seen without scrolling (corrected); sizes again on the last build: 21 / 21 |
+| Camera, tracers, weapon effects, sound, island, viewport, brand, pictures | 19 / 19, 7 / 7, 7 / 7, 24 / 24, 20 / 20, 9 / 9, 12 / 12, 29 / 29 |
+
+**What went wrong on the way**
+- **Bots were caught on Final Cut** in two places for half a minute (whole matches, Domination and Kill Confirmed): the nearest place of the net of ways lay behind a wall or under the edge of a ceiling, and they planned from it again and again. Whoever is caught now plans from a place with nothing in between. Because that touches bots everywhere, all unit tests, Battle Royale, smoke and rounds ran again on the last build: unit 1152 / 1152, Battle Royale 20 / 20, smoke 28 / 28, rounds 77 / 77 and 30 / 30, weapon handling 141 / 141. The same search found that climbing through a hole in a wall under a low ceiling left one with the head in it (Last Train), and bots that rode a hoist up and down (Skyhook); both corrected
+- **Flat things vanished in the island's streets.** Roads are drawn six centimetres above the ground one walks on; plates on the asphalt lay below it. They are lifted there now.
+
+**Not looked at:** nobody has listened to the new sounds, they are measured only. No real phone has run these versions. The cost of the new models on a phone has not been measured on a phone.
+
 ## Run of 2026-12-29, sixth (0.30.0: Last Train, choice of the setting)
 
 | Check | Result |

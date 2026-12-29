@@ -209,11 +209,11 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 ### Phase 2: Battle Royale on Meridian Island
 | # | Requirement | Status | Evidence | Open |
 |---|---|---|---|---|
-| E1 | Plane with random course, jump when the player decides, parachute with steering, landing, cutting the chute; touch, keyboard, controller | ⬜ not begun | aircraft and parachute models accepted | all |
-| E2 | Up to 49 bots that land, loot, choose weapons, search buildings, use cover, heal, use plates, follow the zone, fight each other | ⬜ not begun | arena bots fight, heal, use plates and grenades; island navigation grid exists | the island part |
-| E3 | Loot and inventory: all weapon classes, attachments, medicine, ammunition, backpacks, gear as visible 3D models; rarities, tables per place | ⬜ not begun | loot spots on the island, medicine and grenades in the game | all else |
-| E4 | Zone: random circles, phases, timer, warnings, rising damage, minimap and world map, in step for all | ⬜ not begun | map screen, zone design in the map bible | all |
-| E5 | Whole flow from lobby to result screen with statistics | ⬜ not begun | – | all |
+| E1 | Plane with random course, jump when the player decides, parachute with steering, landing, cutting the chute; touch, keyboard, controller | 🎮 checked | `royale.ts`, `royaleView.ts`; `royale.test.ts`, `royale.mjs` with keys, touch, controller | real phone |
+| E2 | Up to 49 bots that land, loot, choose weapons, search buildings, use cover, heal, use plates, follow the zone, fight each other | 🎮 checked | whole rounds of 50 to one winner ([bible](BATTLE_ROYALE_BIBLE.md) §5) | a few get held up by furniture for some seconds |
+| E3 | Loot and inventory: all weapon classes, attachments, medicine, ammunition, backpacks, gear as visible 3D models; rarities, tables per place | 🟡 playable | `loot.ts`, bag screen, 2,000 things | no LMG in the game yet (P2); parts on weapons lying about are named, not seen |
+| E4 | Zone: random circles, phases, timer, warnings, rising damage, minimap and world map, in step for all | 🎮 checked | seven rings, both maps, compass | – |
+| E5 | Whole flow from lobby to result screen with statistics | 🟡 playable | against bots, from the menu to the result with place | online (V22) |
 
 ### Phase 3: more maps, map quality
 | # | Requirement | Status | Evidence | Open |
@@ -360,13 +360,13 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 |---|---|---|---|---|---|---|
 | M1 | Browser FPS in TypeScript with Babylon.js, Havok, Colyseus; installable PWA | ✅ | monorepo `packages/game-core`, `apps/game-client`, `apps/game-server`; manifest + service worker | — | `npm run test:browser` 27/27, `npm run test:brand` (Chrome installability) 11/11 | P1 |
 | M2 | Fictional city Port Meridian and 8+ fictional factions | ✅ | 9 factions with lore; operations per map | — | `FACTIONS_AND_OPERATIONS_BIBLE.md` | P1 |
-| M3 | Competitive modes | 🟡 | TDM, FFA, Kill Confirmed, Domination, Training (`modes.ts`) | Prop Hunt, Battle Royale, Extraction not playable (rows C4–C9) | `npm test` (bots fight in TDM/FFA) | P1 |
+| M3 | Competitive modes | 🟡 | TDM, FFA, Kill Confirmed, Domination, Training (`modes.ts`) | Prop Hunt, Zombies, Extraction not playable; Battle Royale against bots only | `npm test` (bots fight in TDM/FFA) | P1 |
 | M4 | Online multiplayer, server-authoritative | ✅ | Colyseus room, input validation, lag compensation, relevance culling, entering with the map loaded, reconnecting | no hosted server (phase 4) | `npm run test:mp` 19/19, `npm run test:online` 13/13 | P1 |
 | M5 | Progression, rewards, play stays fun after death | ✅ | XP, levels, challenges, medals, Second Wind, death screen with killer HP and tips | balance not play-tested with people | `npm test` (progression) | P1 |
 | M6 | Blender headless pipeline for own models | ✅ | `blender/generators/*.py`, bpy 5.3.1 in a venv | — | `python blender/generators/guns.py` regenerates the weapons | P1 |
 | M7 | Documentation, decision log, asset licence database | ✅ | `documentation/`, `content/` | `CURRENT_STATE` / `NEXT_SESSION` are updated at the end of each run | — | P1 |
 | M8 | GitHub Pages via Actions so the owner can play every version | ✅ | `.github/workflows`, last runs green | — | Actions tab | P1 |
-| M9 | Maps: Blackwater, Dead Freight, more planned | 🟡 | 9 playable (Blackwater, Dead Freight, Deepwater, High Stakes, Sunfall, Cold Storage, Last Train, Final Cut, Meridian Island) | two maps not built | map list in the menu | P1 |
+| M9 | Maps: Blackwater, Dead Freight, more planned | 🟡 | all 10 and the island playable (Blackwater, Dead Freight, Deepwater, High Stakes, Sunfall, Cold Storage, Last Train, Final Cut, Paper Wings, Skyhook, Meridian Island) | no map not built | map list in the menu | P1 |
 
 ## 3. Critical Quality & Asset Integration
 
@@ -398,7 +398,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | V10 | Kenney, Quaternius, KayKit, mint.gg, Poly Haven, ambientCG, OpenGameArt | ✅ | Poly Haven (models, scans, skies), Sketchfab, 3dassets.dev, Quaternius, Kenney (sprites, prompts, interface sounds), OpenGameArt (24 sound packs), mint.gg (aircraft, parachutes accepted) | KayKit's cartoon style does not fit and was left out | `ASSET_ACQUISITION_REPORT.md` | P1 |
 | V11 | Asset start list (weapons, vehicles, aircraft, parachutes, loot, environment, characters, UI) | 🟡 | models for all groups are in the library | weapons, aircraft and parachutes not yet used in the game | registry | P1 |
 | V12 | Large island map with POIs and world streaming | ✅ | Meridian Island 7.8 km², streamed terrain LOD, water, roads, vegetation, map screen, 1,409 furnished rooms | — | `npm run test:island` | P1 |
-| V13 | Battle Royale (lobby, plane, parachute, zone, loot, vehicles, end) | ⬜ | design in `MERIDIAN_ISLAND_MAP_BIBLE.md`; loot spots and zone data on the map | no BR mode, plane, parachute, zone or pickups in the game | — | P1 |
+| V13 | Battle Royale (lobby, plane, parachute, zone, loot, vehicles, end) | 🟡 | `packages/game-core/src/{royale,loot}.ts`, `game/royale.ts`, `engine/world/royaleView.ts`; BATTLE_ROYALE_BIBLE.md | online rooms, teams, vehicles, light machine gun, night | `tests/unit/royale.test.ts`, `tests/browser/royale.mjs` (mouse, touch, controller) | P1 |
 | V14 | Extraction mode | ⬜ | extraction volumes on the map | no mode | — | P1 |
 
 ## 5. Content expansion directive
@@ -410,8 +410,8 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | C3 | Automated download / repair pipeline, visual inspection | ✅ | asset manager, `lib_process.py`, `optimize.mjs`, `preview.mjs`, face check `faces.mjs` | — | `ASSET_PIPELINE.md` | P1 |
 | C4 | Prop Hunt mode (teams, rounds, transformation, whistles, decoys, scoring, bots, online) | ⬜ | — | not started | — | P1 |
 | C5 | Integration of new content into all modes | 🟡 | new maps work in TDM/FFA/KC/DOM where sized for it | — | `npm test` | P1 |
-| C6 | BR aircraft and deployment | ⬜ | — | — | — | P1 |
-| C7 | BR loot, pickups, medical and consumables | ⬜ | `LootSpot` data on the island | no item system | — | P1 |
+| C6 | BR aircraft and deployment | ✅ | `royale.ts` (line, doors, fall, canopy), `royaleView.ts` | real phone not measured | `royale.test.ts`, `royale.mjs` | P1 |
+| C7 | BR loot, pickups, medical and consumables | ✅ | `loot.ts`, bag in `game/royale.ts` | light machine gun (P2); parts on lying weapons not seen | `royale.test.ts`, `royale.mjs` | P1 |
 | C8 | Dynamic zone | ⬜ | zone design in the map bible | — | — | P1 |
 | C9 | Drivable vehicles | ⬜ | 3 CC0 vehicle models with validated wheel assemblies, placed as props | not drivable | `validate:wheels` | P1 |
 | C10 | Extraction mode | ⬜ | see V14 | — | — | P1 |
@@ -483,7 +483,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | A18 | Audio works on iOS Safari | 🔍 | unlock on first touch, rate-matched buffers (fixed 48 kHz bug) | not tested on a real iPhone | owner's device | P0 |
 | A19 | Character animations and blending; FPP/TPP consistency | 🟡 | see Q7 | prone/vault/slide clips missing in TPP | — | P1 |
 | A20 | 1,500 validated assets with exact inventory | ✅ | see C1 | — | — | P1 |
-| A21 | BR and Extraction loot tiers | ⬜ | — | — | — | P1 |
+| A21 | BR and Extraction loot tiers | 🟡 | four rarities, three tiers of places, tables by kind of place (`loot.ts`) | Extraction values | `royale.test.ts` | P1 |
 | A22 | Map routes, environmental storytelling, unified art direction | 🟡 | see L1, X1, X3 | — | — | P1 |
 | A23 | Performance tiers for iPhone Safari and Android Chrome | 🟡 / 🔍 | six profiles incl. two mobile ones | real-device numbers missing | real devices | P0 |
 | A24 | Test in the actual game with screenshots, report failures honestly | ✅ | `TEST_REPORT.md`, `documentation/quality/` | — | — | P0 |

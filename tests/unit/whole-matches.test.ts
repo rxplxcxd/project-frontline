@@ -12,7 +12,7 @@ function whole(mapId: string, mode: ModeId, seed: number, turn = 0) {
   const map = getMap(mapId), def = MODES[mode], count = def.defaultBots + 1;
   const m = new Match(map, { mapId, mode, botDifficulty: 'regular', seed, scenario: selectScenario(mapId, mode, seed) });
   for (let i = 0; i < count; i++) m.addPlayer({ id: `b${i}`, name: `B${i}`, team: def.teams ? i % 2 : i, isBot: true, difficulty: 'regular', primary: ['kv7', 'vx9', 'm12', 'sr3', 'lr50'][(i + seed * turn) % 5]!, secondary: 'p9' });
-  const bad: string[] = [], seen = new Map([...m.players.values()].map((p) => [p.id, { x: 0, z: 0, since: 0, dead: 0 }]));
+  const bad: string[] = [], seen = new Map([...m.players.values()].map((p) => [p.id, { x: 0, y: 0, z: 0, since: 0, dead: 0 }]));
   const took = [0, 0];
   let quiet = 0, last = 0, stuck = 0, ends = 0, steps = 0;
   const { min, max } = map.bounds;
@@ -37,11 +37,12 @@ function whole(mapId: string, mode: ModeId, seed: number, turn = 0) {
       s.dead = 0;
       // (whoever rides through the tunnel is where the train is)
       if (m.machines?.aboard(q)) {
-        Object.assign(s, { x: q.x, z: q.z, since: m.time });
+        Object.assign(s, { x: q.x, y: q.y, z: q.z, since: m.time });
         continue;
       }
-      if (q.x < min.x || q.x > max.x || q.z < min.z || q.z > max.z || q.y < min.y - 1) bad.push(`${p.id} outside at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`);
-      if (Math.hypot(q.x - s.x, q.z - s.z) > 1.5) Object.assign(s, { x: q.x, z: q.z, since: m.time });
+      if (q.x < min.x || q.x > max.x || q.z < min.z || q.z > max.z || q.y < Math.min(min.y - 1, map.killY)) bad.push(`${p.id} outside at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`);
+      // (up and down in a hoist is on the way too)
+      if (Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z) > 1.5) Object.assign(s, { x: q.x, y: q.y, z: q.z, since: m.time });
       // (whoever holds a hill stands in it as long as it counts)
       else if (m.time - s.since > (mode === 'koth' ? 62 : 30)) (stuck++, bad.push(`${p.id} in one place for 30 s at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`), (s.since = m.time));
     }

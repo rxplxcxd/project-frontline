@@ -35,6 +35,7 @@ import { FlagView } from './flags';
 import { FinePictures } from './finePictures';
 import { Wardrobe } from './hands/wear';
 import { Viewmodel } from './viewmodel';
+import { RoyaleView } from './world/royaleView';
 import { loadFaceBits } from './world/lightAssets';
 import { FAR_SURFACES, isFar } from './world/skyline';
 import { DestructionView } from './wreck/view';
@@ -89,6 +90,9 @@ export class Stage {
   plan: MapImage | null = null;
   /** Collision for ragdolls. */
   staticWorld: StaticWorld | null = null;
+
+  /** Plane, canopies and what lies about: only where Battle Royale is played. */
+  royale: RoyaleView | null = null;
 
   /** The hall of the main menu, while it is there. */
   hall: Hall | null = null;
@@ -290,6 +294,8 @@ export class Stage {
       this.contact.clear();
     }
     this.standing = null;
+    this.royale?.dispose();
+    this.royale = null;
     this.whole = false;
     this.torches?.dispose();
     this.torches = null;
@@ -359,7 +365,9 @@ export class Stage {
       r.setVisible(false);
       return r;
     });
-    const copied = [...[this.effects, this.litter, this.trolleys, this.blasts, this.objectives, this.charge, this.flags, this.factory].flatMap((x) => x.sources), ...this.viewmodel.gear.loose.map((p) => tintCopies(p.mesh))], sun = this.atmosphere;
+    // (its things are there before the first jump: no shader is made in the air)
+    if (this.map.loot?.length && !this.royale) this.royale = new RoyaleView(this.scene, this.tpl, this.map.terrain);
+    const copied = [...(this.royale?.sources ?? []), ...[this.effects, this.litter, this.trolleys, this.blasts, this.objectives, this.charge, this.flags, this.factory].flatMap((x) => x.sources), ...this.viewmodel.gear.loose.map((p) => tintCopies(p.mesh))], sun = this.atmosphere;
     // every one is asked every time: asking is what sets a shader going
     this.mapRenderer.movers?.all(true);
     this.mapRenderer.surge?.all(true);

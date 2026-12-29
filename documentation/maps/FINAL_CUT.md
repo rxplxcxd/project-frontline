@@ -1,6 +1,8 @@
 # Final Cut: the studio that changes
 
-Map 8 · 🔨 built, on its way into a release. Standard: [MAP_BIBLE](../MAP_BIBLE.md).
+Map 8 · ▶ built with 0.31.0; what is still open stands below. Standard: [MAP_BIBLE](../MAP_BIBLE.md).
+
+**What breaks:** Walls of the offices, sets on the backlot street, trailers, the gate house and their light roofs break; the halls themselves, the turning stage and its sets stay (their walls turn, and what turns is moved as one piece).
 
 ## 1. Story and identity
 **Varden Pictures**, the last film studio of the coast, bankrupt twice, still shooting. The director finishes his film whatever happens on the set, and takes a firefight for good improvisation.

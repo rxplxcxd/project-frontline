@@ -10,7 +10,7 @@ import {
   MODES,
   selectScenario,
   type CapturePointState,
-  type Flags, type Hill, type Machines, type Rounds,
+  type Flags, type Hill, type Machines, type Rounds, type Royale,
   type Drop,
   type KitId,
   type Smoke,
@@ -125,6 +125,8 @@ export interface Session {
   readonly hill: Hill | null;
   readonly machines: Machines | null;
   readonly flags: Flags | null;
+  /** Battle Royale: plane, ring, what lies about; null in every other mode. */
+  readonly royale: Royale | null;
   /** Pouches on the ground and standing smoke clouds. */
   readonly drops: readonly Drop[];
   readonly smokes: readonly Smoke[];
@@ -262,6 +264,9 @@ export class LocalSession implements Session {
   }
   get flags(): Flags | null {
     return this.match.flags;
+  }
+  get royale(): Royale | null {
+    return this.match.royale;
   }
   get points(): CapturePointState[] {
     return this.match.points;

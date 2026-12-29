@@ -446,7 +446,7 @@ export class Machines {
         const a = stageAt(d, s, this.clock), busy = a.phase === 'turn' || (a.phase === 'bell' && a.since > 1), k = a.phase === 'turn' ? a.n + 1 : a.n, set = k % d.names.length;
         key += `s${set}${busy ? 'x' : ''}`;
         const q = (set * Math.PI) / 2, sn = Math.round(Math.sin(q)), cs = Math.round(Math.cos(q));
-        for (const b of d.sets.boxes) {
+        for (const b of [...d.sets.boxes, ...d.floor.boxes]) {
           if (b.noCollide || b.min.y > 1.7 || b.max.y < 0.3) continue;
           const x = (b.min.x + b.max.x) / 2, z = (b.min.z + b.max.z) / 2, w = (b.max.x - b.min.x) / 2, l = (b.max.z - b.min.z) / 2;
           const cx = d.at.x + x * cs + z * sn, cz = d.at.z - x * sn + z * cs, ex = (cs ? w : l) + 0.36, ez = (cs ? l : w) + 0.36;

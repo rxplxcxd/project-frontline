@@ -92,12 +92,16 @@ void main(){
   else {
     // a wall: panes between piers and slabs. What is smaller than a dot is only its mean.
     vec2 g = kind < 0.5 ? vec2(2.6, 3.8) : kind < 1.5 ? vec2(3.1, 3.3) : kind < 2.5 ? vec2(1.5, 3.7) : vec2(5.2, 3.5);
-    vec2 m = kind < 0.5 ? vec2(0.03, 0.07) : kind < 1.5 ? vec2(0.24, 0.26) : kind < 2.5 ? vec2(0.05, 0.1) : vec2(0.0, 0.3);
+    vec2 m = kind < 0.5 ? vec2(0.03, 0.07) : kind < 1.5 ? vec2(0.24, 0.26) : kind < 2.5 ? vec2(0.05, 0.1) : kind < 3.5 ? vec2(0.0, 0.3) : vec2(0.055, 0.075);
     vec2 c = vUV / g, i = floor(c), f = c - i, w = fwidth(c) + 0.001, b = smoothstep(m - w, m + w, f) * smoothstep(m - w, m + w, 1.0 - f);
     float mean = (1.0 - 2.0 * m.x) * (1.0 - 2.0 * m.y), blur = clamp(max(w.x, w.y) * 1.5 - 0.35, 0.0, 1.0), pane = mix(b.x * b.y, mean, blur);
     float r = hash(i + seed * 97.0), deep = 0.5 + 0.7 * r;
-    // the raw storeys of the building under us have no panes yet
-    if (kind > 3.5) { col *= 0.8 + 0.2 * noise(vUV * 0.7); col = mix(col, vec3(0.018), pane * step(0.2, r)); pane *= 0.0; }
+    // the raw storeys of the building under us have no panes yet: slabs and columns, dusk between them, here a wall of blocks, there a sheet
+    if (kind > 3.5) {
+      vec3 open = mix(vec3(0.16, 0.155, 0.15), vec3(0.03), smoothstep(0.05, 0.75, f.y)) * (0.7 + 0.5 * r) * (1.0 - 0.45 * night);
+      vec3 fillIn = r < 0.16 ? vec3(0.2, 0.23, 0.24) : r < 0.34 ? vCol.rgb * (0.62 + 0.1 * noise(vUV * 2.3)) : open;
+      col = mix(col * (0.8 + 0.2 * noise(vUV * 0.7)), mix(fillIn, vCol.rgb * 0.45, blur * 0.5), pane); pane = 0.0;
+    }
     col = mix(col * (0.86 + 0.2 * noise(vUV * vec2(0.3, 0.07))), mix(vec3(0.02, 0.025, 0.03), vCol.rgb * 0.12, 0.5) * deep, pane);
     gloss = pane;
     float on = step(kind < 2.5 && kind > 1.5 ? 0.66 : 0.72, hash(vec2(i.x * (kind > 1.5 ? 0.0 : 1.0) + floor(i.x / 5.0), i.y) + seed * 41.0) * 0.55 + 0.45 * r);

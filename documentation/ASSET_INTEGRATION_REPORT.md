@@ -8,8 +8,16 @@ Counted from the placement files the game loads, not from a plan.
 
 | Where | Models | Placements |
 |---|---:|---:|
+| high_stakes | 160 | 380 |
+| sunfall | 96 | 289 |
 | meridian_island | 1603 | 36750 |
+| skyhook | 98 | 143 |
+| paper_wings | 63 | 86 |
+| cold_storage | 77 | 128 |
+| final_cut | 78 | 114 |
 | blackwater | 95 | 155 |
+| deepwater | 91 | 203 |
+| last_train | 86 | 181 |
 | dead_freight | 61 | 97 |
 
 ## Accepted, not used yet (5)

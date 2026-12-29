@@ -1,6 +1,8 @@
 # Paper Wings: the graveyard of aircraft
 
-Map 9 · 🔨 built, on its way into a release. Standard: [MAP_BIBLE](../MAP_BIBLE.md). **No crane**: the hull that a crane carried away in the first draft is gone; container and load belong to Dead Freight.
+Map 9 · ▶ built with 0.32.0; what is still open stands below. Standard: [MAP_BIBLE](../MAP_BIBLE.md). **No crane**: the hull that a crane carried away in the first draft is gone; container and load belong to Dead Freight.
+
+**What breaks:** The walls and roofs of the wooden shed, the offices in the hangar and the hangar roof break; hulls and wings let shots through but stay.
 
 ## 1. Story and identity
 **Field 9**, desert inland of Port Meridian: 40 airliners parked in a crisis and never fetched. A small crew still starts one engine every day, to prove to an insurance that it works.

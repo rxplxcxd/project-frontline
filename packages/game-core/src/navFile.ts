@@ -23,6 +23,7 @@ export function navStamp(map: MapDef): number {
   for (const v of [map.navCell ?? 1, b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z]) add(v);
   for (const x of map.boxes) for (const v of [x.min.x, x.min.y, x.min.z, x.max.x, x.max.y, x.max.z, x.flags]) add(v);
   for (const s of map.stairs ?? []) for (const v of Object.values(s)) if (typeof v === 'number') add(v);
+  for (const d of map.doors ?? []) add(d.a.x), add(d.a.y), add(d.a.z), add(d.b.x), add(d.b.y), add(d.b.z);
   for (const v of map.low ?? []) for (const n of [v.min.x, v.min.y, v.min.z, v.max.x, v.max.y, v.max.z]) add(n);
   for (const v of map.volumes ?? []) for (const n of [v.min.x, v.min.y, v.min.z, v.max.x, v.max.y, v.max.z]) add(n);
   if (t) {

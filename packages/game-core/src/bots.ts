@@ -1,3 +1,6 @@
+import { DROP, REACH, RINGS } from './royale.js';
+import type { LootItem } from './loot.js';
+import type { WeaponState } from './reload.js';
 import { clamp, pitchTo, rng, vdist, vdist2d, wrapAngle, yawTo, type Vec3 } from './math.js';
 import { ladderPush, PLAYER_RADIUS, STAND_HEIGHT, Stance } from './movement.js';
 import { LinkType } from './nav.js';
@@ -145,6 +148,7 @@ export class BotBrain {
   private pathIdx = 0;
   goal: Vec3 | null = null;
   private repathAt = 0;
+  private dearUntil = 0;
   private zoned = 0;
   private rerouteAt = 0;
   /** where it wants to go as soon as it is its turn to plan */
@@ -258,6 +262,7 @@ export class BotBrain {
     inp.heal = false;
     inp.equip = false;
     inp.take = false;
+    if (m.royale?.aloft(p.id)) return this.descend(m, p);
     if (this.wish) this.setGoal(m, p, this.wish.goal, this.wish.via);
     const eye = m.eyePos(p);
     // blinded by a flash: sees nothing new and forgets who stood where in view
@@ -280,7 +285,7 @@ export class BotBrain {
     }
 
     // ---------------- what the round asks of one
-    const duty = this.flee(m, p) ?? (m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : (m.mode.id === 'dom' ? this.atPoints(m, p) : null) ?? (m.machines ? this.errand(m, p) : null));
+    const duty = m.royale ? this.survive(m, p) : this.flee(m, p) ?? (m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : (m.mode.id === 'dom' ? this.atPoints(m, p) : null) ?? (m.machines ? this.errand(m, p) : null));
 
     // ---------------- decide
     const tgt = this.target ? m.players.get(this.target) : undefined;
@@ -326,6 +331,7 @@ export class BotBrain {
     if (this.state === 'engage' && p.current === 0 && w.reloading && this.d.aggression > 0.6 && tgt && vdist(tgt.move.pos, p.move.pos) < 12) inp.slot = 1;
     if (this.state !== 'engage' && p.current === 1 && !w.reloading) inp.slot = 0;
     if (p.current === 1 && p.weapons[1]!.mag === 0) inp.slot = 0;
+    if (m.royale) inp.slot = this.choose(m, p, tgt && tMem?.visible ? vdist(tgt.move.pos, p.move.pos) : -1);
 
     // ---------------- gear: grenades at a last known position, medicine and plates out of the fight
     this.useGear(m, p, eye, tgt, tMem);
@@ -442,6 +448,7 @@ export class BotBrain {
         if (this.state === 'roam' && !this.post) this.setGoal(m, p, this.pickRoamGoal(m, p));
       }
       moveDir = this.followPath(m, p);
+      if (!moveDir && m.royale && there && !this.wish) moveDir = this.straight(m, p, there);
       inp.sprint = this.state === 'roam' && !!moveDir;
       if (moveDir) desiredYaw = Math.atan2(moveDir.x, moveDir.z);
       if (there && vdist2d(p.move.pos, there.goal) < there.close && Math.abs(p.move.pos.y - there.goal.y) < 1.5) {
@@ -640,6 +647,14 @@ export class BotBrain {
         if (mem) mem.visible = false;
         continue;
       }
+      // with nothing but a pistol one looks for something better first, as long as nobody comes close or shoots
+      if (m.royale && d > 14 && p.weapons.length < 2 && p.weapons[0]!.id === 'p9' && !(p.lastFoe === o.id && m.time - p.lastDamageTime < 3) && m.royale.left() > 6) {
+        if (mem) mem.visible = false;
+        continue;
+      }
+      // (and somebody far off who has not seen one is left alone, by the careful sooner than by the bold)
+      // (just down, everybody is busy with what lies about)
+      if (m.royale && !mem && p.lastFoe !== o.id && m.royale.left() > 4 && d > (m.time - m.royale.of.get(p.id)!.landed < 70 ? 12 + this.d.aggression * 26 : 28 + this.d.aggression * 62 + (p.weapons[p.current]!.def.range > 200 ? 40 : 0))) continue;
       const inFov = d < 3.5 || (dx * fx + dz * fz) / Math.max(0.01, d) > fov;
       let visible = false;
       if (inFov) {
@@ -1244,6 +1259,210 @@ export class BotBrain {
     return { dir, run: !mem.visible || busy || weak, crouch: false, look };
   }
 
+  // ---------------------------------------------------------------- Battle Royale
+  /** Where one comes down, and how one gets there. */
+  private jump: { at: Vec3; s: number } | null = null;
+  /** The thing one is on the way to, those one could not get to, and where one goes otherwise. */
+  private fetch: { it: LootItem; until: number } | null = null;
+  private readonly shunned = new Set<number>();
+  private nextFetch = 0;
+  private march: { step: number; at: Vec3; until: number } | null = null;
+  private slotAt = 0;
+
+  /** From the seat to the ground: a place is chosen aboard, the bold want where the best lies, the careful where nobody goes. */
+  private descend(m: Match, p: PlayerState): void {
+    const ro = m.royale!, r = ro.of.get(p.id)!, inp = p.input, f = ro.flight;
+    inp.fwd = inp.right = 0;
+    this.jump ??= this.chooseDrop(m);
+    const j = this.jump, dx = j.at.x - p.move.pos.x, dz = j.at.z - p.move.pos.z, d = Math.hypot(dx, dz);
+    if (r.stage === 'plane') {
+      inp.yaw = f.yaw;
+      if (ro.flown() >= j.s && ro.doors) inp.jump = !p.move.jumpHeld;
+      return;
+    }
+    const high = Math.max(0, p.move.pos.y - j.at.y);
+    inp.yaw = p.yaw + clamp(wrapAngle(Math.atan2(dx, dz) - p.yaw), -0.05, 0.05);
+    inp.pitch = -0.1;
+    if (r.stage === 'fall') {
+      inp.fwd = d > 25 ? 1 : 0;
+      // open it as soon as falling further would leave too little height for the way
+      if (d > (high - DROP.auto) * 0.5 + DROP.auto * 1.75 && high > DROP.auto + 20) inp.jump = !p.move.jumpHeld;
+    } else {
+      const need = d / Math.max(6, high);
+      inp.fwd = d < 18 ? -0.6 : need > 1.55 ? 0.45 : 1;
+      // too high for how near it is: round and round
+      if (need < 0.7 && high > 25) inp.right = p.id.length % 2 ? 1 : -1, (inp.yaw = p.yaw + 0.03 * inp.right);
+    }
+  }
+
+  private chooseDrop(m: Match): { at: Vec3; s: number } {
+    const ro = m.royale!, f = ro.flight, pois = m.map.pois ?? [], loot = m.map.loot ?? [], bold = this.d.aggression;
+    const along = (x: number, z: number): [number, number] => [(x - f.from.x) * f.dir.x + (z - f.from.z) * f.dir.z, Math.abs((x - f.from.x) * f.dir.z - (z - f.from.z) * f.dir.x)];
+    let best = -1, most = -1;
+    pois.forEach((q, i) => {
+      const n = loot.reduce((k, l) => k + (l.poi === i ? 1 : 0), 0), [s, off] = along(q.x, q.z);
+      if (n < 3 || off > 900 || s < f.open - 200 || s > f.shut + 200) return;
+      // what is far from the line is quiet
+      const w = Math.sqrt(n) * (1 + q.tier * bold * 1.4) * Math.exp(-off / (420 + 500 * (1 - bold))) * (0.35 + this.rnd()) / (1 + ((ro.claimed.get(i) ?? 0) * (11 - bold * 5)) / Math.sqrt(n) / 2.6);
+      if (w > most) (most = w), (best = i);
+    });
+    ro.claimed.set(best, (ro.claimed.get(best) ?? 0) + 1);
+    // to where a gun lies that one can walk to
+    const here = (best >= 0 ? loot.filter((l) => l.poi === best) : loot).map((l) => l.pos), arms = here.filter((q) => ro.near(q, 1.6, this.around).some((i) => i.what.k === 'gun') && m.world.terrainAt(q.x, q.z) > q.y - 1.6), some = arms.length ? arms : here;
+    // (away from where others are going to come down)
+    const alone = (q: Vec3): number => ro.spots.reduce((d, o) => Math.min(d, vdist2d(o, q)), 90) * (0.5 + this.rnd());
+    const spot = Array.from({ length: 5 }, () => some[Math.floor(this.rnd() * some.length)]!).reduce((a, b) => (alone(b) > alone(a) ? b : a));
+    ro.spots.push(spot);
+    let at = spot;
+    // beside the house, not on its roof
+    for (let i = 0; i < 24; i++) {
+      const a = this.rnd() * 6.283, d = 5 + i * 1.2, x = spot.x + Math.sin(a) * d, z = spot.z + Math.cos(a) * d;
+      if (!ro.land(x, z)) continue;
+      const g = m.world.groundHeight(x, z, 600, 700, 0.6);
+      if (g !== null && g <= m.world.terrainAt(x, z) + 0.6) {
+        at = { x, y: g, z };
+        break;
+      }
+    }
+    const [s, off] = along(at.x, at.z);
+    return { at, s: clamp(s - 160 - off * 0.55 * this.rnd() - this.rnd() * 90, f.open + 5 + this.rnd() * 40, f.shut - 5) };
+  }
+
+  /** The gun for the distance; the other one when this one has nothing left. */
+  private choose(m: Match, p: PlayerState, dist: number): number {
+    if (p.weapons.length < 2) return 0;
+    const now = p.current, cur = p.weapons[now]!, oth = p.weapons[1 - now]!;
+    const dry = (w: WeaponState) => w.mag === 0 && w.reserve === 0;
+    if (dry(cur) && !dry(oth)) return 1 - now;
+    if (dry(oth) || m.time < this.slotAt || cur.reloading) return now;
+    const like = (w: WeaponState): number => {
+      const c = w.def.class, d = dist < 0 ? 25 : dist;
+      return (c === 'SHOTGUN' ? (d < 10 ? 9 : d < 18 ? 3 : 0) : c === 'SMG' ? (d < 22 ? 7 : d < 45 ? 4 : 1) : c === 'AR' ? (d < 8 ? 6 : d < 70 ? 7 : 4) : c === 'DMR' ? (d < 15 ? 3 : 7) : c === 'SNIPER' ? (d < 30 ? 1 : 8) : 1.5) - (w.mag === 0 ? 3 : 0);
+    };
+    if (like(oth) <= like(cur) + 1.5) return now;
+    this.slotAt = m.time + 3;
+    return 1 - now;
+  }
+
+  /** What one does as long as nobody is in sight: into the ring in time, then find what one lacks, then wait or wander where it will close. */
+  private survive(m: Match, p: PlayerState): Duty | null {
+    const ro = m.royale!, z = ro.ring, now = m.time, at = p.move.pos, r = ro.of.get(p.id)!;
+    const out = ro.outside(at), far = z.step >= 0 ? ro.outside(at, z.next) : 0;
+    const s = z.step >= 0 && z.step < RINGS.length ? RINGS[z.step]! : null, left = s ? z.until - now + (z.closing ? 0 : s.close) : Infinity;
+    const guns = p.weapons.filter((w) => w.id !== 'p9' && (w.mag > 0 || w.reserve > 0)).length, armed = guns > 0, rich = guns > 1 && p.gear.armor > 20 && this.canMend(p);
+    // (the careful go early, the bold at the last moment)
+    const must = out > 0 || (far > 0 && left < (far / 4.4) * (1.55 - this.d.aggression * 0.35) + 10) || (far > 0 && rich && !!s && !z.closing && z.until - now < s.wait * this.d.cover);
+    if (!must) {
+      if (this.fetch && (!ro.items.has(this.fetch.it.id) || now > this.fetch.until || !ro.wants(p, this.fetch.it))) {
+        if (now > this.fetch.until) this.shunned.add(this.fetch.it.id);
+        this.fetch = null;
+        this.nextFetch = Math.min(this.nextFetch, now + 0.3);
+      }
+      if (!this.fetch && now >= this.nextFetch && !p.gear.use) {
+        this.nextFetch = now + 1.2 + this.rnd();
+        const from = m.navReady ? m.nav.nearest(at) : -1;
+        let best: LootItem | null = null, least = Infinity;
+        for (const i of ro.near(at, armed ? (rich ? 22 : 45) : 80, this.around)) {
+          const up = Math.abs(i.pos.y - at.y);
+          if (up > 14 || this.shunned.has(i.id) || !ro.wants(p, i) || ro.outside(i.pos)) continue;
+          // (a floor above where the way ends is not there: they would walk about below it)
+          const spot = from >= 0 ? m.nav.nearest(i.pos, 2) : -1;
+          if (from >= 0 && (!m.nav.leads(from, spot) || (m.nav.pos(spot).y < i.pos.y - 1.3 && (up > 1.2 || vdist2d(i.pos, at) > 6)))) {
+            this.shunned.add(i.id);
+            continue;
+          }
+          const worth = i.what.k === 'gun' ? (armed ? 14 : 45) : i.what.k === 'vest' || i.what.k === 'pack' ? 14 : i.what.k === 'ammo' ? (armed ? 12 : 0) : 7;
+          const c = Math.hypot(i.pos.x - at.x, i.pos.z - at.z) + up * 4 - worth * (1 + i.rarity * 0.35) + this.rnd() * 6;
+          if (c < least) (least = c), (best = i);
+        }
+        if (best) this.fetch = { it: best, until: now + 7 + vdist(best.pos, at) / 2.2 };
+      }
+      if (this.fetch) {
+        const it = this.fetch.it, d = Math.hypot(it.pos.x - at.x, it.pos.z - at.z);
+        if (d < REACH * 0.85 && Math.abs(it.pos.y - at.y) < 1.3) {
+          // (hands need a moment for each)
+          if (now >= this.slotAt) ro.take(p, it), (this.slotAt = now + 0.45), (this.fetch = null), (this.nextFetch = now + 0.35);
+          return null;
+        }
+        if (d < 2 && this.pathIdx >= this.path.length && !this.wish && Math.abs(it.pos.y - at.y) >= 1.3 && this.goal && vdist(this.goal, it.pos) < 0.5) this.fetch.until = Math.min(this.fetch.until, now + 0.4);
+        // nothing leads there after all
+        if (d > 5 && !this.path.length && !this.wish && this.goal && vdist(this.goal, it.pos) < 0.5) this.fetch.until = Math.min(this.fetch.until, now + 0.6);
+        return { goal: it.pos, base: at, leash: armed ? 45 : 12, firm: false, close: 0.9, look: it.pos };
+      }
+    }
+    // on to the next place: within the next ring when it is time, otherwise from house to house
+    if (!this.march || this.march.step !== z.step || now > this.march.until || (must && ro.outside(this.march.at, z.next) > 0)) this.march = { step: z.step, at: this.whereTo(m, p, must), until: now + (must ? 90 : 40 + this.rnd() * 60) };
+    const goal = this.march.at, there = vdist2d(goal, at) < 3;
+    if (there && !must) this.march.until = Math.min(this.march.until, now + (rich ? 6 + this.d.cover * 16 : 1.5));
+    void r;
+    return { goal, base: at, leash: must ? 25 : armed ? 60 : 10, firm: out > 0 && out / 5 + 6 > p.hp / Math.max(0.5, ro.hurt), close: 2.2, look: this.outlook(m, goal) };
+  }
+  private readonly around: LootItem[] = [];
+
+  private stuckFor = { x: 0, z: 0, t: 0 };
+  /** The last steps to a thing beside the way, and down from a roof that no way leads from: just go, and over what stands in the way. */
+  private straight(m: Match, p: PlayerState, d: Duty): Vec3 | null {
+    const q = p.move.pos, dx = d.goal.x - q.x, dz = d.goal.z - q.z, r = Math.hypot(dx, dz), s = this.stuckFor;
+    if (r < Math.max(0.5, d.close * 0.8)) return null;
+    if (Math.hypot(q.x - s.x, q.z - s.z) > 0.8) (s.x = q.x), (s.z = q.z), (s.t = m.time);
+    const held = m.time - s.t;
+    if (held > 0.4 && held % 0.9 < 0.2) this.jumpUntil = m.time + 0.15;
+    // when over it does not work: out to where there is most room, a different way each time
+    if (m.time < this.outUntil) return this.outTo;
+    if (held > 2) {
+      this.outTo = this.roomiest(m, q);
+      this.outUntil = m.time + 1.2 + this.rnd();
+      s.t = m.time;
+      return this.outTo;
+    }
+    return { x: dx / r, y: 0, z: dz / r };
+  }
+
+  private outUntil = 0;
+  private outTo: Vec3 = { x: 0, y: 0, z: 1 };
+  /** One of the directions one gets farthest in (at the height of the knees and of the chest). */
+  private roomiest(m: Match, q: Vec3): Vec3 {
+    let best = { x: 0, y: 0, z: 1 }, most = -1;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + this.rnd() * 0.3, d = { x: Math.sin(a), y: 0, z: Math.cos(a) };
+      let free = 9;
+      for (const y of [0.75, 1.3]) free = Math.min(free, m.world.raycast({ x: q.x, y: q.y + y, z: q.z }, d, 9)?.t ?? 9);
+      const v = free * (0.4 + this.rnd());
+      if (v > most) (most = v), (best = d);
+    }
+    return best;
+  }
+
+  /** Out from the middle, where the others come from. */
+  private outlook(m: Match, at: Vec3): Vec3 {
+    const c = m.royale!.ring.next, dx = at.x - c.x, dz = at.z - c.z, d = Math.max(1, Math.hypot(dx, dz));
+    return { x: at.x + (dx / d) * 30, y: at.y + 1.5, z: at.z + (dz / d) * 30 };
+  }
+
+  private whereTo(m: Match, p: PlayerState, must: boolean): Vec3 {
+    const ro = m.royale!, z = ro.ring.next, at = p.move.pos, loot = m.map.loot ?? [];
+    // somewhere things may lie, on the way there
+    let best: Vec3 | null = null, least = Infinity;
+    for (let i = 0; i < 40; i++) {
+      const l = loot[Math.floor(this.rnd() * loot.length)]!.pos, out = ro.outside(l, z);
+      if (ro.ring.step >= 0 && out > (must ? -Math.min(8, z.r * 0.1) : 0)) continue;
+      const n = m.navReady ? m.nav.nearest(l, 2) : -1;
+      if (n >= 0 && Math.abs(m.nav.pos(n).y - l.y) > 1.3) continue;
+      const c = vdist2d(l, at) * (0.5 + this.rnd()) + (vdist2d(l, at) < 15 ? 200 : 0);
+      if (c < least) (least = c), (best = l);
+    }
+    if (best) return best;
+    // a small ring has no houses: anywhere in it, on dry land
+    const dx = at.x - z.x, dz = at.z - z.z, d = Math.max(1, Math.hypot(dx, dz)), a0 = Math.atan2(dx / d, dz / d);
+    for (let i = 0; i < 20; i++) {
+      const a = a0 + (this.rnd() - 0.5) * (0.8 + i * 0.3), q = z.r * (0.25 + this.rnd() * 0.6), x = z.x + Math.sin(a) * q, y = z.z + Math.cos(a) * q;
+      if (!ro.land(x, y)) continue;
+      const g = m.world.groundHeight(x, y, at.y + 60, 200, 0.4);
+      if (g !== null && Math.abs(g - m.world.terrainAt(x, y)) < 1) return { x, y: g, z: y };
+    }
+    return { x: z.x, y: m.world.terrainAt(z.x, z.z), z: z.z };
+  }
+
   private canMend(p: PlayerState): boolean {
     return MED_IDS.some((id) => p.gear.count[id] > 0);
   }
@@ -1299,11 +1518,34 @@ export class BotBrain {
       this.repathAt = Math.max(this.repathAt, m.time + 0.5);
       return;
     }
+    // a way right across the island is dear to work out: whoever has just done so goes on along it, or waits a moment
+    if (m.time < this.dearUntil && this.goal && vdist(this.goal, goal) < 3 && !via) {
+      this.wish = { goal: { ...goal }, via };
+      this.goal = { ...goal };
+      this.repathAt = Math.max(this.repathAt, this.dearUntil);
+      return;
+    }
     turn.n += via ? 2 : 1;
     this.wish = null;
     const nav = m.nav;
     let s = nav.nearest(p.move.pos);
-    if (s < 0) s = nav.wayOut(p.move.pos, (a, b) => m.los(a, b));
+    // (caught: not once more by the way that does not go)
+    if (this.stuckT > 0.35 && !p.move.ladder) {
+      const free = nav.nearestFree(p.move.pos, 0.45);
+      if (free >= 0) s = free;
+    }
+    // on a ladder: from the end of it one is climbing to, not from the room behind the wall
+    const rung = p.move.ladder ? m.world.volumeAt('ladder', p.move.pos.x, p.move.pos.y, p.move.pos.z, PLAYER_RADIUS, 0.3) : null;
+    if (rung?.normal) {
+      const up = p.move.vel.y > 0.1, k = up ? -1.3 : 0.9, e = nav.nearest({ x: (rung.min.x + rung.max.x) / 2 + rung.normal.x * k, y: up ? rung.max.y : rung.min.y + 0.2, z: (rung.min.z + rung.max.z) / 2 + rung.normal.z * k });
+      if (e >= 0) s = e;
+    }
+    // (or stuck here again and again: from somewhere one sees)
+    const again = this.stuckAt.length > 1 && this.stuckAt.slice(-2).every((q) => vdist2d(q, p.move.pos) < 1.5);
+    if (s < 0 || (again && m.royale && !rung)) {
+      const o = nav.wayOut(p.move.pos, (a, b) => m.los(a, b));
+      if (o >= 0) s = o;
+    }
     const g = nav.nearest(goal, 4);
     this.goal = { ...goal };
     this.repathAt = m.time + 4 + this.rnd() * 3;
@@ -1342,6 +1584,7 @@ export class BotBrain {
       return;
     }
     this.path = nav.smooth(raw);
+    if (m.royale && vdist(goal, p.move.pos) > 150) this.dearUntil = m.time + Math.min(3, vdist(goal, p.move.pos) / 250);
     // a long walk keeps its goal until it is nearly there (each new goal is another long search)
     if (m.map.terrain) this.repathAt += Math.max(0, vdist(goal, p.move.pos) - 30) / 6;
     // start at the first node: followPath skips it as soon as the leg after it is clear
@@ -1411,6 +1654,8 @@ export class BotBrain {
   /** With a lift or a gondola: which, from which of its halts (counted), and to which place. */
   private lift: { i: number; n: number; to: number } | null = null;
   private readonly passed = new Map<number, number>();
+  /** Whoever has just ridden walks for a while. */
+  private rodeAt = -99;
   /** Lifts and gondolas outside: whoever is near one that waits, and gets closer to where they want to be with it, often takes it. */
   private hitch(m: Match, p: PlayerState, firm: boolean): { dir: Vec3 | null; run: boolean; look: Vec3 } | null {
     const mc = m.machines!, q = p.move.pos;
@@ -1422,13 +1667,14 @@ export class BotBrain {
     if (on >= 0) {
       const { def: d, ...at } = mc.platform(on)!, t = this.lift?.i === on ? this.lift : (this.lift = { i: on, n: at.n, to: at.next });
       const home = mc.of[on]![0]!.at, end = d.stops[t.to]!;
+      this.rodeAt = m.time;
       if (at.phase === 'hold' && at.n !== t.n && vdist(d.stops[at.stop]!.at, end.at) < 0.1) return at.since < 0.6 ? to(home, false, end.gate) : to(end.gate, true);
       return to(home, false, end.gate);
     }
     let t = this.lift;
     if (t && !mc.platform(t.i)) t = this.lift = null;
     if (!t) {
-      if (firm || this.state !== 'roam' || this.post) return null;
+      if (firm || this.state !== 'roam' || this.post || m.time - this.rodeAt < 40) return null;
       for (const [i, d] of mc.defs.entries()) {
         const at = d.kind === 'platform' ? mc.platform(i) : null;
         if (d.kind !== 'platform' || !at || at.phase !== 'hold' || this.passed.get(i) === at.n) continue;
@@ -1491,6 +1737,7 @@ export class BotBrain {
       if (above && goal) this.setGoal(m, p, goal);
       else {
         if (this.stuckAt.length < 40) this.stuckAt.push({ ...q });
+        else if (m.royale) this.stuckAt.splice(0, 20);
         this.goal = null;
       }
       return null;
@@ -1510,6 +1757,14 @@ export class BotBrain {
     if (link !== LinkType.Ladder && !p.move.ladder) {
       if (link === LinkType.Jump && d < 1.6 && p.move.onGround) this.jumpUntil = m.time + 0.15;
       if (dy > 0.9 && d < 1.4 && p.move.onGround) this.jumpUntil = m.time + 0.15;
+      // (in open country and in houses full of furniture: no step forward for a moment, so over it, then round it)
+      if (m.royale && m.time - k.t > 0.6 && p.move.onGround) {
+        if ((m.time - k.t) % 0.8 < 0.2) this.jumpUntil = m.time + 0.15;
+        if (m.time - k.t > 1.4) {
+          if (m.time > this.outUntil) (this.outTo = this.roomiest(m, q)), (this.outUntil = m.time + 0.7);
+          return this.outTo;
+        }
+      }
     }
     const lp = ladderPush(m.world, p.move, dy);
     if (lp) return { x: lp.x, y: 0, z: lp.z };

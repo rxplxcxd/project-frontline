@@ -24,6 +24,8 @@ export interface Seen {
   eye?: number;
   /** Others over a network: their eyes jump from one stance to the next. */
   jumps?: boolean;
+  /** In the air over a map one jumps onto. */
+  air?: RigState['air'];
   /** What one's own hands hold already. */
   hold?: HoldState | null;
 }
@@ -86,7 +88,7 @@ export class Figure {
       pos: this.at.set(pos.x, pos.y, pos.z), yaw: s.yaw, pitch: s.pitch, vel: this.vel.set(m.vel.x, m.vel.y, m.vel.z), onGround: m.onGround, stance: m.stance, sprinting: m.sprinting, ads: p.adsT,
       load: s.load, bare: s.bare, alive: p.alive, mantle: !!o, fireKick: w.nextFire > now ? 1 : 0, equip: p.equipEnd - now, eye, grasp, hold: s.hold !== undefined ? s.hold : this.inHand.at(p, now),
       over: o ? { k: Math.max(0, Math.min(1, (o.t + now - step) / o.dur)), top: o.topY, edge: this.grasps.edge, to: { x: (o.toX - o.fromX) / far, y: 0, z: (o.toZ - o.fromZ) / far }, both: o.both, bend: this.grasps.nod(p, now, step) } : null,
-      ladder: lad, zip: z ? { x: (z.bx - z.ax) / long, y: 0, z: (z.bz - z.az) / long } : null,
+      ladder: lad, zip: z ? { x: (z.bx - z.ax) / long, y: 0, z: (z.bz - z.az) / long } : null, air: s.air,
     }, dt);
     if (p.alive) this.body.update(dt, p, grasp, this.rig.landed > 0);
   }

@@ -4,7 +4,7 @@ import type { DriftDef } from '../desert.js';
 import { PAPER_WINGS_LIBRARY } from './data/arenaLibrary.js';
 import { desertField, desertGround, FIELD9 } from './desertGround.js';
 import { addLibrarySolids } from './library.js';
-import { MapBuilder, type Face, type MapBox, type MapDef, type VisualMat } from './types.js';
+import { partition, MapBuilder, type Face, type MapBox, type MapDef, type VisualMat } from './types.js';
 
 /**
  * PAPER WINGS — Field 9, forty airliners in the desert that nobody fetched (documentation/maps/PAPER_WINGS.md).
@@ -31,7 +31,7 @@ export function buildPaperWings(o: { bare?: boolean } = {}): MapDef {
   const wall = (axis: 'x' | 'z', a0: number, a1: number, c: number, y0: number, y1: number, open: Opening[] = [], low: VisualMat = 'plaster', high: VisualMat = low, t = W, mat: SurfaceMaterial = 'concrete', flags = 0, extra: Partial<MapBox> = {}) => {
     const f: Partial<Record<Face, VisualMat>> = axis === 'x' ? { '-z': low, '+z': high } : { '-x': low, '+x': high };
     const ops = open.map((q) => ({ a: q.a, b: q.b, y0: q.y0 === undefined ? undefined : q.y0 + y0, y1: (q.y1 ?? 2.4) + y0 }));
-    (axis === 'x' ? m.wallX.bind(m) : m.wallZ.bind(m))(a0, a1, c, t, y0, y1, low, ops as Opening[], mat, flags, { faces: f, ...FIX, ...extra });
+    (axis === 'x' ? m.wallX.bind(m) : m.wallZ.bind(m))(a0, a1, c, t, y0, y1, low, ops as Opening[], mat, flags, { faces: f, ...FIX, ...partition(flags & BoxFlag.PENETRABLE ? 0.1 : t, low, mat), ...extra });
     for (const [i, q] of open.entries()) if (q.y0 !== undefined && q.y0 > 0.5 && !q.open) {
       const p = ops[i]!, [x0, z0, x1, z1] = axis === 'x' ? [p.a, c - 0.02, p.b, c + 0.02] : [c - 0.02, p.a, c + 0.02, p.b];
       m.box(x0, p.y0!, z0, x1, p.y1!, z1, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
@@ -262,12 +262,12 @@ export function buildPaperWings(o: { bare?: boolean } = {}): MapDef {
   wall('x', -NX - W, NX + W, N0 - W / 2, 0, NH, gate, 'corrugated', 'corrugated', W, 'metal', 0, { tint: SKYBLUE });
   wall('x', -NX - W, NX + W, N1 + W / 2, 0, NH, [door(-13, 2.4, 2.6), door(13, 2.4, 2.6)], 'corrugated', 'corrugated', W, 'metal', 0, { tint: SKYBLUE });
   both((s) => wall('z', N0 - W, N1 + W, s * (NX + W / 2), 0, NH, [door(30.4, 3, 3)], 'corrugated', 'corrugated', W, 'metal', 0, { tint: SKYBLUE }));
-  m.slab(-NX - 0.6, NX + 0.6, N0 - 0.6, N1 + 0.6, NH, NH + 0.25, 'corrugated', 'metal', [], 0, { ...FIX, tint: DARK });
+  m.slab(-NX - 0.6, NX + 0.6, N0 - 0.6, N1 + 0.6, NH, NH + 0.25, 'corrugated', 'metal', [], 0, { breaks: 'sheet', tint: DARK });
   for (const x of [-13.4, -4.6, 4.6, 13.4]) m.prop('studio_truss', x, NH - 0.05, (N0 + N1) / 2, Q, false, 0.35);
   // the desk of the stand, behind glass
   wall('x', -4.2, 4.2, 27.4, G, 3.1, [door(0, 1.4), pane(-3.6, -1.4), pane(1.4, 3.6)], 'plaster', 'plaster', 0.2, 'concrete', SKIN, { tint: LINEN });
   both((s) => wall('z', N0, 27.5, s * 4.2, G, 3.1, [door(25.6, 1.4)], 'plaster', 'plaster', 0.2, 'concrete', SKIN, { tint: LINEN }));
-  m.slab(-4.3, 4.3, N0, 27.5, 3.1, 3.25, 'ceiling', 'concrete', [], 0, { ...FIX, profile: undefined });
+  m.slab(-4.3, 4.3, N0, 27.5, 3.1, 3.25, 'ceiling', 'concrete', [], 0, { breaks: 'plaster', profile: undefined });
   m.prop('jet_desk', 0, G, 24.1, Math.PI);
   solid(-1.7, G, 23.7, 1.7, G + 0.85, 24.5);
 
@@ -302,7 +302,7 @@ export function buildPaperWings(o: { bare?: boolean } = {}): MapDef {
   wall('z', S0 - W, -30 + W, 12 - W / 2, 0, 2.8, [door(-33.4, 1.5)], 'planking', 'planking', W, 'wood', SKIN, { tint: RUST });
   wall('z', S0 - W, -30 + W, 22 + W / 2, 0, 2.8, [pane(-35, -32)], 'planking', 'planking', W, 'wood', SKIN, { tint: RUST });
   wall('z', S0, -30, 17, 0, 2.8, [door(-34.6, 1.4)], 'planking', 'planking', 0.16, 'wood', SKIN, { tint: LINEN });
-  m.slab(11.4, 22.6, S0 - 0.6, -29.2, 2.8, 3.0, 'corrugated', 'metal', [], 0, { ...FIX, tint: RUST });
+  m.slab(11.4, 22.6, S0 - 0.6, -29.2, 2.8, 3.0, 'corrugated', 'metal', [], 0, { breaks: 'sheet', tint: RUST });
 
   // ------------------------------------------------------------------ what moves: dust, sand, the engine
   const sand = (x: number, z: number, w: number, axis: 'x' | 'z', turn: 0 | 1 | 2, h = 1.9, deep = 1.7): DriftDef => {
@@ -370,7 +370,7 @@ export function buildPaperWings(o: { bare?: boolean } = {}): MapDef {
   // ------------------------------------------------------------------ who starts where, and what is fought for
   const at = (x: number, z: number): number => (Math.abs(x) < NX && z > N0 && z < N1 ? G : land(x, z));
   for (const [x, z] of [[-17, 35.6], [-10, 35.4], [-6, 32], [-3, 35.6], [-0.6, 35.6], [6, 32], [10, 35.4], [17, 35.6], [-22.6, 35.6], [-22.6, 32], [23, 36], [23, 32]] as const) m.spawn(x, at(x, z), z, Math.PI, 0);
-  for (const [x, z] of [[-24, -36], [-24.6, -31], [-8.6, -37], [-6, -33.4], [-4.4, -37], [3.4, -37], [6, -33.4], [9, -37], [9, -31.6], [25, -37], [25, -33], [-22.8, -37.4]] as const) m.spawn(x, at(x, z), z, 0, 1);
+  for (const [x, z] of [[-24, -36], [-24.6, -31], [-8.6, -37], [-6, -33.4], [-4.4, -37], [3.4, -37], [6, -33.4], [9, -37], [9, -31.6], [25, -37], [25.4, -33], [-22.8, -37.4]] as const) m.spawn(x, at(x, z), z, 0, 1);
   for (const [x, y, z, yaw] of [[-46, 0, 20, Q], [-46, 0, -20, Q], [-40, 0, 1, Q], [-14, 0, 12, -Q], [-14, 0, -14, -Q], [10, 0, 16, Q], [10, 0, -20, Q], [47.6, 0, 18, -Q], [47.6, 0, -18, -Q], [30, 0, 0, -Q], [30, 0, 33, Math.PI], [36, 0, -34, 0]] as const) m.spawn(x, y + at(x, z), z, yaw, -1);
   const spot = (x: number, y: number, z: number) => ({ x, y, z }), low = (x: number, z: number) => spot(x, at(x, z), z);
   m.capture.push(

@@ -396,7 +396,7 @@ describe('net protocol', () => {
     expect(i.w).toBe(0);
   });
   it('mode table is complete', () => {
-    expect(Object.keys(MODES)).toEqual(['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf', 'sd', 'training']);
+    expect(Object.keys(MODES)).toEqual(['br', 'tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf', 'sd', 'training']);
   });
 });
 

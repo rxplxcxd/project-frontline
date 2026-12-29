@@ -18,6 +18,7 @@ export class Vitals {
   private gain = h('u');
   private plates: HTMLElement[] = [];
   private armor: HTMLElement;
+  private most = 0;
   private notes: HTMLElement;
   private hp = 100;
   private shown = 100;
@@ -28,7 +29,7 @@ export class Vitals {
 
   constructor() {
     this.num = h('span', { class: 'hpn' }, '100');
-    for (let i = 0; i < PLATE.max / PLATE.armor; i++) this.plates.push(h('i'));
+    for (let i = 0; i < 4; i++) this.plates.push(h('i'));
     this.armor = h('div', { class: 'armor' }, ...this.plates.map((p) => h('span', {}, p)));
     this.notes = h('div', { class: 'notes' });
     this.el = h('div', { class: 'vitals' }, this.notes, h('div', { class: 'vrow' }, this.num, h('div', { class: 'vbars' }, this.armor, h('div', { class: 'hpbar' }, this.lag, this.gain, this.bar))));
@@ -42,7 +43,7 @@ export class Vitals {
     el.classList.add('done');
   }
 
-  update(me: PlayerState | null, time: number, dt: number): void {
+  update(me: PlayerState | null, time: number, dt: number, max: number = PLATE.max): void {
     const hp = me?.alive ? Math.max(0, me.hp) : 0;
     if (hp < this.hp - 0.5) this.lagWait = 0.35;
     if (hp > this.lagHp) this.lagHp = hp;
@@ -65,6 +66,10 @@ export class Vitals {
     c.toggle('low', hp > 0 && hp < 35);
     c.toggle('hurt', hp >= 35 && hp < 60);
     const armor = g?.armor ?? 0;
+    if (max !== this.most) {
+      this.most = max;
+      this.plates.forEach((p, i) => ((p.parentElement as HTMLElement).style.display = i < max / PLATE.armor ? '' : 'none'));
+    }
     c.toggle('has-armor', armor > 0);
     this.plates.forEach((p, i) => (p.style.transform = `scaleX(${Math.max(0, Math.min(1, (armor - i * PLATE.armor) / PLATE.armor)).toFixed(2)})`));
     const boost = g && g.boostUntil > time ? Math.ceil(g.boostUntil - time) : 0;

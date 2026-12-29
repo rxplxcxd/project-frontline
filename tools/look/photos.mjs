@@ -19,10 +19,12 @@ const PLACES = {
   cold_storage: ['clear_night', -37, -22, 0.85, 0.06, 4.6],
   last_train: ['clear_night', -27, 3.4, 1.62, 0.02, 1.7],
   final_cut: ['clear_dusk', -20.6, 13.6, 2.3, 0.14, 7],
+  paper_wings: ['clear_dusk', -20, -8, 1.1, 0.08, 6],
+  skyhook: ['clear_dusk', -56, -42, 0.92, 0.3, 32],
   meridian_island: ['clear_dusk', -250, -820, 0.35, 0.08, 55],
 };
 /** Where one sees more of the weather than from the place above (for --settings). */
-const OUTSIDE = { high_stakes: [38.6, 0.4, -2.42, -0.03, 2.3] };
+const OUTSIDE = { final_cut: [-22, 25, 1.5, -0.03, 1.7], high_stakes: [38.6, 0.4, -2.42, -0.03, 2.3] };
 /** On a small picture a real night would be a black field: as much brighter as it takes to tell what is there, never by day. */
 const lift = async (img) => {
   const { channels } = await sharp(img).stats(), mean = channels.slice(0, 3).reduce((a, c) => a + c.mean, 0) / 3;

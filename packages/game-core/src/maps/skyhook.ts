@@ -3,7 +3,7 @@ import type { ControlDef, MachineDef, PartDef } from '../machines.js';
 import type { PlatformDef, PlatformStop } from '../facade.js';
 import { SKYHOOK_LIBRARY } from './data/arenaLibrary.js';
 import { addLibrarySolids } from './library.js';
-import { MapBuilder, type Face, type MapBox, type MapDef, type VisualMat } from './types.js';
+import { partition, MapBuilder, type Face, type MapBox, type MapDef, type VisualMat } from './types.js';
 
 /**
  * SKYHOOK — Meridian One, two towers that never got finished, 200 m above the street (documentation/maps/SKYHOOK.md).
@@ -34,10 +34,10 @@ export function buildSkyhook(o: { bare?: boolean } = {}): MapDef {
   const sides = (f: (s: 1 | -1, raw: boolean) => void) => { f(-1, true); f(1, false); };
   const wallX = (s: number, a0: number, a1: number, z: number, y0: number, y1: number, open: Opening[], vis: VisualMat, t = W, mat: SurfaceMaterial = 'concrete', flags = 0, extra: Partial<MapBox> = {}) => {
     const [x0, x1] = span(s, a0, a1);
-    m.wallX(x0, x1, z, t, y0, y1, vis, open.map((q) => { const [a, b] = span(s, q.a, q.b); return { a, b, y0: q.y0 === undefined ? undefined : q.y0 + y0, y1: (q.y1 ?? 2.4) + y0 }; }), mat, flags, { ...FIX, ...extra });
+    m.wallX(x0, x1, z, t, y0, y1, vis, open.map((q) => { const [a, b] = span(s, q.a, q.b); return { a, b, y0: q.y0 === undefined ? undefined : q.y0 + y0, y1: (q.y1 ?? 2.4) + y0 }; }), mat, flags, { ...FIX, ...partition(flags & BoxFlag.PENETRABLE ? 0.1 : t, vis, mat), ...extra });
   };
   const wallZ = (s: number, z0: number, z1: number, x: number, y0: number, y1: number, open: Opening[], vis: VisualMat, t = W, mat: SurfaceMaterial = 'concrete', flags = 0, extra: Partial<MapBox> = {}) =>
-    m.wallZ(z0, z1, s * x, t, y0, y1, vis, open.map((q) => ({ a: q.a, b: q.b, y0: q.y0 === undefined ? undefined : q.y0 + y0, y1: (q.y1 ?? 2.4) + y0 })), mat, flags, { ...FIX, ...extra });
+    m.wallZ(z0, z1, s * x, t, y0, y1, vis, open.map((q) => ({ a: q.a, b: q.b, y0: q.y0 === undefined ? undefined : q.y0 + y0, y1: (q.y1 ?? 2.4) + y0 })), mat, flags, { ...FIX, ...partition(flags & BoxFlag.PENETRABLE ? 0.1 : t, vis, mat), ...extra });
   const floor = (s: number, a0: number, a1: number, z0: number, z1: number, y: number, vis: VisualMat, mat: SurfaceMaterial = 'concrete', t: number = T, holes: Hole[] = [], extra: Partial<MapBox> = {}) => {
     const [x0, x1] = span(s, a0, a1);
     m.slab(x0, x1, z0, z1, y - t, y, vis, mat, holes.map((h) => { const [p, q] = span(s, h.x0, h.x1); return { ...h, x0: p, x1: q }; }), 0, { ...FIX, ...extra });
@@ -49,7 +49,7 @@ export function buildSkyhook(o: { bare?: boolean } = {}): MapDef {
   };
   const block = (s: number, a0: number, y0: number, z0: number, a1: number, y1: number, z1: number, vis: VisualMat, mat: SurfaceMaterial = 'concrete', flags = 0, extra: Partial<MapBox> = {}) => {
     const [x0, x1] = span(s, a0, a1);
-    return m.box(x0, y0, z0, x1, y1, z1, vis, mat, flags, { ...FIX, ...extra });
+    return m.box(x0, y0, z0, x1, y1, z1, vis, mat, flags, { ...FIX, ...partition(flags & BoxFlag.PENETRABLE ? 0.1 : 1, vis, mat), ...extra });
   };
   const rail = (s: number, a0: number, z0: number, a1: number, z1: number, y: number) => m.rail(s * a0, z0, s * a1, z1, y);
   const prop = (s: number, name: string, a: number, y: number, z: number, yaw = 0) => m.prop(name, s * a, y, z, s > 0 ? yaw : -yaw);
@@ -113,7 +113,9 @@ export function buildSkyhook(o: { bare?: boolean } = {}): MapDef {
   /** What is open on each level towards the gap (z), towards the south (x from the gap) and the north, and on the outer face. */
   const DUCT = -9, DOCK = 9, LIFT = 12.6, STAIRS = [13, 30] as const;
   const NETS = [-6.1, 6.2] as const;
-  const gapOpen = (i: number): [number, number][] => ([[[DUCT - 1.75, DUCT + 1.75], ...NETS.map((z) => [z - 0.6, z + 0.6])], [[-2.1, 2.1]], [[DOCK - 1, DOCK + 1]], []] as [number, number][][])[i]!;
+  // (and where a rope goes out or comes in there is no rail: one would hang on to it with both legs)
+  const ROPES: [number, number][] = [[-6.25, -4.95], [4.95, 6.25]];
+  const gapOpen = (i: number): [number, number][] => ([[[DUCT - 1.75, DUCT + 1.75], ...NETS.map((z) => [z - 0.6, z + 0.6])], [[-2.1, 2.1]], [[DOCK - 1, DOCK + 1], ...ROPES], ROPES] as [number, number][][])[i]!;
   /** What is left of a stretch between the places that are open. */
   const between = (a: number, b: number, open: readonly (readonly [number, number])[]): [number, number][] => {
     const out: [number, number][] = [];
@@ -165,7 +167,7 @@ export function buildSkyhook(o: { bare?: boolean } = {}): MapDef {
     for (const [i, y] of L.entries()) {
       if (i === 3) {
         // the roof garden: a parapet, open where one gets off
-        for (const [a, b] of between(-Z, Z, [])) block(s, GX, y, a, GX + 0.22, y + 1.02, b, 'concrete', 'concrete', 0, { tint: WARMGREY });
+        for (const [a, b] of between(-Z, Z, gapOpen(3))) block(s, GX, y, a, GX + 0.22, y + 1.02, b, 'concrete', 'concrete', 0, { tint: WARMGREY });
         for (const [a, b] of between(GX, OX, southOpen)) block(s, a, y, -Z, b, y + 1.02, -Z + 0.22, 'concrete', 'concrete', 0, { tint: WARMGREY });
         for (const [a, b] of between(GX, OX, northOpen)) block(s, a, y, Z - 0.22, b, y + 1.02, Z, 'concrete', 'concrete', 0, { tint: WARMGREY });
         for (const [a, b] of between(-Z, Z, faceOpen)) block(s, OX - 0.22, y, a, OX, y + 1.02, b, 'concrete', 'concrete', 0, { tint: WARMGREY });
@@ -208,7 +210,7 @@ export function buildSkyhook(o: { bare?: boolean } = {}): MapDef {
       wallZ(s, -Z + 2.5, -4.4, 28.2, y, y + 2.9, [door(-8.8, 1.5)], 'planking', 0.12, 'wood', SKIN);
       wallX(s, 28.2, OX - 0.9, -Z + 2.5, y, y + 2.9, [{ a: 30, b: 34, y0: 0.9, y1: 2.3 }], 'planking', 0.12, 'wood', SKIN);
       wallZ(s, -Z + 2.5, -4.4, OX - 0.9, y, y + 2.9, [{ a: -9.6, b: -6.0, y0: 0.9, y1: 2.3 }], 'planking', 0.12, 'wood', SKIN);
-      block(s, 28.1, y + 2.9, -Z + 2.4, OX - 0.8, y + 3.1, -4.3, 'roofing', 'concrete', 0, { profile: undefined, faces: { '-y': 'ceiling' } });
+      block(s, 28.1, y + 2.9, -Z + 2.4, OX - 0.8, y + 3.1, -4.3, 'roofing', 'concrete', 0, { profile: undefined, fixed: undefined, breaks: 'sheet', faces: { '-y': 'ceiling' } });
     } else {
       // 42: offices
       const t = { tint: PETROL };
@@ -417,11 +419,11 @@ export function buildSkyhook(o: { bare?: boolean } = {}): MapDef {
 
   // ------------------------------------------------------------------ who starts where, and what is fought for
   // half of a side on 41 in the corners, half on 43 behind the core: they meet on more than one level
-  for (const [a, i, z] of [[29.4, 0, 11.4], [32.4, 0, 11.6], [34.6, 0, 9.2], [29.4, 0, -11.4], [32.4, 0, -11.6], [34.6, 0, -9.2], [29.6, 2, 3.6], [31.8, 2, 2.2], [34, 2, 3.6], [29.6, 2, -3.6], [31.8, 2, -2.2], [34, 2, -3.6]] as const) {
+  for (const [a, i, z] of [[29.4, 0, 11.4], [32.4, 0, 11.6], [34.6, 0, 9.2], [29.4, 0, -11.4], [32.4, 0, -11.6], [34.6, 0, -9.2], [29.6, 2, 4.3], [31.8, 2, 2.2], [34, 2, 3.6], [29.6, 2, -3.6], [31.8, 2, -2.2], [34, 2, -3.6]] as const) {
     m.spawn(-a, L[i], z, i ? (z > 0 ? 0 : Math.PI) : Q, 0);
     m.spawn(a, L[i], z, i ? (z > 0 ? 0 : Math.PI) : -Q, 1);
   }
-  for (const s of [-1, 1]) for (const [a, y, z, yaw] of [[11, L[1], 11.4, Math.PI], [33.4, L[1], -10.8, 0], [33.4, L[2], 8.4, Math.PI], [10.4, L[2], -11, 0], [33, TOP, 11, Math.PI], [14.8, 0, -11.4, 0]] as const) m.spawn(s * a, y, z, yaw, -1);
+  for (const s of [-1, 1]) for (const [a, y, z, yaw] of [[11, L[1], 11.4, Math.PI], [33.4, L[1], -10.8, 0], [33.4, L[2], 8.4, Math.PI], [10.4, L[2], -11, 0], [33, TOP, 11, Math.PI], [14.1, 0, -11.4, 0]] as const) m.spawn(s * a, y, z, yaw, -1);
   const spot = (x: number, y: number, z: number) => ({ x, y, z });
   m.capture.push(
     { id: 'A', name: 'Raw Floor', pos: spot(-12.4, L[2], 0.4), radius: 4 },

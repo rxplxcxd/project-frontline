@@ -10,6 +10,8 @@ import {
   Lack,
   lies,
   MED_IDS,
+  gearName,
+  type MedId,
   MEDALS,
   MEDS,
   MELEE,
@@ -70,6 +72,7 @@ import { Grasps, handle } from './grasp';
 import type { Ahead, Session } from './session';
 import { CameraMotion, strideFor, type MotionInput } from './cameraMotion';
 import { Signs } from './signs';
+import { RoyalePlay } from './royale';
 import { Breath } from '../engine/handling';
 import { halfHeight } from '../engine/sightLine';
 import { BLOW_LANDS, BLOW_TIME, type HoldState, type ViewState } from '../engine/viewmodel';
@@ -79,6 +82,8 @@ import { coolBarrel, flashFor, FLASH_STYLES, type FlashClass, type MuzzleDevice 
 const CHAINS: Record<string, number> = { double: 2, triple: 3, fury: 4, frenzy: 5 };
 
 /** A context action: what the prompt says and which simulation input carries it out. */
+/** So far away people are drawn on the large map (m). */
+const FAR = 330, SEEN = new Vector3();
 const CARRIES: Record<string, number> = { wheels: 34, skid: 24, rung: 20, edge: 18, heave: 14, down: 16, drag: 12, stow: 10, draw: 10, kit: 10, cloth: 6 };
 type ContextAction = InteractInfo & { input: 'jump' | 'crouch' | 'take' | null; held?: boolean };
 
@@ -159,6 +164,20 @@ export class Game {
   private killerId: string | null = null;
   private siege: Siege | null = null;
   private goals: Goals | null = null;
+  private royale: RoyalePlay | null = null;
+  private bagWas = false;
+  /** The bag of Battle Royale is on the screen. */
+  get bagOpen(): boolean {
+    return this.hud.bag.open;
+  }
+  private showBag(on: boolean): void {
+    const r = this.session.royale;
+    if (!r || on === this.bagOpen) return;
+    this.hud.bag.show(on, r, this.me);
+    if (on) this.input.exitLock();
+    else if (!this.input.touchActive && !this.paused) this.input.requestLock();
+    if (this.settings.uiSounds) audio.play2d(on ? 'ui_open' : 'ui_close', 0.3, 1, 'ui');
+  }
   private works: Works | null = null;
   /** Out of the round: whom one looks at, and the smoothed way they look. */
   private watched: PlayerState | null = null;
@@ -220,6 +239,7 @@ export class Game {
   private nadeSel = 0;
   private medSel = -1;
   /** Medicine picked from the touch tray: used as soon as the hands are free. */
+  private plateNow = false;
   private medPick: { i: number; until: number } | null = null;
   /** Told once, as soon as it is certain what the match came to. */
   onResult: ((m: MatchSummary) => void) | null = null;
@@ -263,7 +283,16 @@ export class Game {
     stage.objectives.clear();
     if (session.mode.id === 'dom') stage.objectives.setupBeacons(session.map.capture);
     this.siege = session.rounds ? new Siege(session, stage, this.hud) : null;
-    this.goals = goalsOf(session, stage, this.hud);
+    this.royale = session.royale && stage.royale ? new RoyalePlay(session, stage, this.hud) : null;
+    input.bag = !!this.royale;
+    this.goals = this.royale ?? goalsOf(session, stage, this.hud);
+    this.hud.bag.onClose = () => this.showBag(false);
+    this.hud.bag.onUse = (id) => {
+      this.showBag(false);
+      if (id === 'plate') this.plateNow = true;
+      else this.medPick = { i: MED_IDS.indexOf(id as MedId), until: this.session.time + 1.5 };
+    };
+    this.hud.onLeave = () => this.royale?.leave();
     this.works = session.machines ? new Works(session, session.machines, this.hud, () => this.stage.mapRenderer.facade) : null;
     const v = stage.atmosphere.variant;
     audio.beds.rate = stage.renderer.quality.family === 'mobile' ? 24000 : 0;
@@ -379,6 +408,16 @@ export class Game {
     if (btn.scoreboardTap && !this.paused) this.boardToggled = !this.boardToggled;
     if (this.hud.bigMapOpen) this.boardToggled = false;
     this.boardOpen = !this.ended && !this.paused && (btn.scoreboard || this.boardToggled);
+    // where one carries a bag, that is what the control shows
+    if (this.royale) {
+      const push = btn.scoreboardTap || (btn.scoreboard && !this.bagWas);
+      this.bagWas = btn.scoreboard;
+      if (push && !this.paused && !this.ended && alive && !this.royale.aloft) this.showBag(!this.bagOpen);
+      if (this.bagOpen && (!alive || this.ended || this.paused)) this.showBag(false);
+      if (this.bagOpen && me) this.hud.bag.draw(this.session.royale!, me);
+      this.boardToggled = this.boardOpen = false;
+    }
+    uiState.set('INVENTORY_OPEN', this.bagOpen);
     uiState.set('SCOREBOARD_OPEN', this.boardOpen);
     uiState.set('MAP_OPEN', this.hud.bigMapOpen);
     uiState.set('DEATH_SCREEN', !!me && !alive && !!this.deathInfo);
@@ -477,12 +516,14 @@ export class Game {
           seq: ++this.seq,
           throwing: !!gear?.throwing,
           heal: !!gear?.heal,
-          equip: btn.plate,
+          equip: btn.plate || this.plateNow,
           take: act === 'take',
           lamp: this.lamp,
           nade: this.nadeSel,
           med: gear?.med ?? this.medSel,
         };
+    this.plateNow = false;
+    if (this.royale && !alive && this.deathInfo && btn.interact) this.royale.leave();
     const eyes = me && alive ? s.ahead(real, inp) : null;
     if (me && eyes) inp.at = this.underSights(me, eyes, dt);
     const offlinePause = this.paused && s.kind === 'offline';
@@ -541,8 +582,8 @@ export class Game {
     // footsteps
     this.footsteps();
     // HUD + death screen
-    this.updateHud(dt, zone?.name ?? '', this.boardOpen);
-    if (this.hud.bigMapOpen && me) this.hud.drawBigMap(me.move.pos.x, me.move.pos.z, this.yaw);
+    this.updateHud(dt, s.map.pois ? this.placeAt(cam.position) : (zone?.name ?? ''), this.boardOpen);
+    if (this.hud.bigMapOpen && me) this.hud.drawBigMap(me.move.pos.x, me.move.pos.z, this.yaw, [], this.royale?.circles() ?? null);
     if (me && !me.alive && this.deathInfo && !this.ended) {
       if (this.watched) this.death.hide();
       else this.death.update(s.time, me.respawnAt);
@@ -661,6 +702,10 @@ export class Game {
   private contextAction(me: PlayerState): ContextAction | null {
     const m = me.move, siege = this.siege?.context(me);
     if (siege) return { ...siege, held: true };
+    if (this.royale) {
+      const thing = this.royale.context(me);
+      if (thing || this.royale.aloft) return thing;
+    }
     if (m.zip) return { label: 'Drop', text: 'Drop from the zipline', icon: 'arrow-down', act: true, input: 'crouch' };
     if (m.ladder) return { label: 'Let go', text: 'Let go of the ladder', icon: 'arrow-down', act: true, input: 'jump' };
     if (m.mantle) return null;
@@ -997,6 +1042,10 @@ export class Game {
         break;
       case 'hill':
       case 'flag':
+      case 'drop_stage':
+      case 'ring':
+      case 'loot':
+      case 'crate':
         this.goals?.event(ev);
         break;
       case 'capture': {
@@ -1140,7 +1189,11 @@ export class Game {
   }
 
   // ------------------------------------------------------------------ characters
+  /** Time those whose turn it was not are still to be moved by. */
+  private readonly owed = new Map<string, number>();
+  private pictures = 0;
   private updateRigs(dt: number): void {
+    this.pictures++;
     const s = this.session, { contact } = this.stage, eye = this.stage.renderer.camera.position;
     const seen = new Set<string>();
     contact.begin();
@@ -1149,28 +1202,43 @@ export class Game {
       let rig = this.rigs.get(p.id);
       if (!rig) {
         rig = this.stage.factory.figure(p.id, personOf(p.faction, p.look));
+        rig.turn = this.rigs.size;
         this.rigs.set(p.id, rig);
         this.figures.set(p.id, new Figure(rig, s.world, p.id === s.localId ? undefined : (key, vol, rate) => this.heard(p.id, key, vol, rate), (m) => swims(s.map, s.world, m)));
       }
       const local = p.id === s.localId;
-      const showSelf = (!local || this.perspective === 'tpp' || !p.alive) && s.isVisible(p.id);
+      const up = this.royale?.air(p.id, s.time) ?? null, far = !!this.royale && !local && Vector3.DistanceSquared(eye, SEEN.set(p.move.pos.x, p.move.pos.y, p.move.pos.z)) > (up ? 420 : FAR) ** 2;
+      const showSelf = (!local || this.perspective === 'tpp' || !p.alive || !!up) && s.isVisible(p.id) && !far && !this.royale?.aboard(p.id);
       // through one's own eyes there is no body to see, but its shadow goes along where the sun throws any
-      const shade = showSelf || (local && this.stage.renderer.quality.shadows > 0);
+      const shade = showSelf || (local && !this.royale?.aboard(p.id) && this.stage.renderer.quality.shadows > 0);
       rig.setVisible(showSelf, shade);
       const w = p.weapons[p.current]!, load = this.signs.load(p, w, local ? s.own.time : s.time);
       if (local) this.loading = load;
       if (!shade) continue;
+      // fifty people are too many to move every one of them in every picture: those far off take turns
+      let span = dt;
+      if (this.royale && !local) {
+        const x = p.move.pos.x - eye.x, y = p.move.pos.y - eye.y, z = p.move.pos.z - eye.z, d = Math.hypot(x, y, z), f = this.stage.renderer.camera.getForwardRay(1).direction;
+        const turn = d > 45 && x * f.x + y * f.y + z * f.z < d * 0.35 ? 5 : d > 110 && this.closeBy < 1.5 ? 2 : 1;
+        span += this.owed.get(p.id) ?? 0;
+        if (turn > 1 && (this.pictures + rig.turn) % turn && span < 0.12) {
+          this.owed.set(p.id, span);
+          if (turn < 5) contact.add(rig, this.stage.world, eye);
+          continue;
+        }
+        this.owed.delete(p.id);
+      }
       const now = local ? s.own.time : s.time, pos = s.renderPos(p.id, this.tmp);
       rig.carry(w.id, local ? this.stage.camo(this.profile.camos[w.id]) : null, p.equipEnd - now);
       this.figures.get(p.id)!.update(p, {
         work: s.rounds?.state.work.find((w) => w.id === p.id) ?? null,
-        pos, yaw: local ? this.yaw : p.yaw, pitch: local ? this.pitch : p.pitch, now, step: s.time, dt, load, bare: w.lack === Lack.Mag, eye: local ? s.own.eye : undefined, jumps: !local && s.kind === 'online',
-        hold: local ? this.inOwnHands : undefined,
+        pos, yaw: local ? this.yaw : p.yaw, pitch: local ? this.pitch : p.pitch, now, step: s.time, dt: span, load, bare: w.lack === Lack.Mag, eye: local ? s.own.eye : undefined, jumps: !local && s.kind === 'online',
+        hold: local ? this.inOwnHands : undefined, air: up,
       });
       rig.setTint(this.stage.sampleLight(new Vector3(pos.x, pos.y + 1.2, pos.z)));
       if (!showSelf) continue;
       contact.add(rig, this.stage.world, eye);
-      if (!local && p.alive) this.signs.other(dt, p, this.mouthOf(p)!, dirOf(p.yaw, p.pitch));
+      if (!local && p.alive) this.signs.other(span, p, this.mouthOf(p)!, dirOf(p.yaw, p.pitch));
     }
     contact.end();
     for (const [id, rig] of this.rigs) {
@@ -1281,7 +1349,15 @@ export class Game {
     const up = 1 - vm.loading, aim = this.visAds * up, zoom = 1 - (1 - w.def.adsZoom) * aim;
     const sprintFov = me.move.sprinting ? 1.06 : 1;
     let fov = hipFov * zoom * sprintFov;
-    if (me.alive) {
+    const br = this.royale;
+    if (br) br.words = this.input.touchActive;
+    if (br?.aloft) {
+      br.shake = this.settings.motion.shake;
+      fov = hipFov * br.camera(dt, cam, this.yaw, this.pitch);
+      vm.setHidden(true);
+      this.watched = null;
+      this.eyeY = NaN;
+    } else if (me.alive) {
       this.watched = null;
       const eyeY = pos.y + own.eye, rise = Number.isFinite(this.eyeY) ? (eyeY - this.eyeY) / Math.max(1e-3, dt) : 0;
       this.eyeY = eyeY;
@@ -1310,6 +1386,7 @@ export class Game {
         cam.rotation.set(this.pitch + sh.x, this.yaw + sh.y, 0);
         vm.setHidden(true);
       }
+      br?.settle(dt, cam);
       // (without the head's own movement, which is worked out ahead by its own rules)
       const right = fpp ? 0 : this.tppSide, up = fpp ? -dip : this.shoulder(eye).y - eye.y, turned = this.nodTpp !== !fpp;
       this.nodV.right = dt > 1e-3 && !turned ? (right - this.nodAt.right) / dt : 0;
@@ -1368,7 +1445,7 @@ export class Game {
           this.stage.effects.smoke(vm.muzzleWorld(), new Vector3(0, 1, 0), 0.3 + this.barrelHeat * 0.5);
         }
       }
-    } else if ((this.watched = this.siege?.watched(this.nextPlease) ?? null)) {
+    } else if ((this.watched = br ? br.watched(dt, this.nextPlease, this.killerId) : (this.siege?.watched(this.nextPlease) ?? null))) {
       fov = hipFov;
       this.overTheShoulder(this.watched, soft);
     } else {
@@ -1575,6 +1652,16 @@ export class Game {
   }
 
   // ------------------------------------------------------------------ HUD
+  /** What the place is called on the map of a large country. */
+  private placeAt(p: Vector3): string {
+    let name = '', most = 1.15;
+    for (const q of this.session.map.pois!) {
+      const k = Math.hypot(q.x - p.x, q.z - p.z) / q.r;
+      if (k < most) (most = k), (name = q.name);
+    }
+    return name;
+  }
+
   private updateHud(dt: number, zoneName: string, scoreboard: boolean): void {
     const s = this.session;
     const me = this.me;
@@ -1588,8 +1675,8 @@ export class Game {
       scoreE = s.teamScore[1 - myTeam] ?? 0;
     } else if (me) {
       scoreF = me.stats.kills;
-      const best = s.ranking().find((p) => p.id !== me.id);
-      scoreE = best?.stats.kills ?? 0;
+      if (this.royale) (scoreF = this.royale.alive), (scoreE = me.stats.kills);
+      else scoreE = s.ranking().find((p) => p.id !== me.id)?.stats.kills ?? 0;
     }
     if (teams && !this.announcedMatchPoint && s.scoreLimit > 0) {
       const near = s.flags ? 1 : s.hill ? 10 : 5;
@@ -1625,7 +1712,7 @@ export class Game {
       const visible = s.isVisible(p.id);
       // a withheld enemy pings where it fired from, never where it is now
       if (!friendly && p.alive && loud && heard > 0) blips.push(visible ? { ...p.move.pos, kind: 'enemy', a: heard } : { x: loud.x, z: loud.z, kind: 'enemy', a: heard });
-      if (!p.alive || !me || !visible || p === this.watched) continue;
+      if (!p.alive || !me || !visible || p === this.watched || this.royale?.aboard(p.id)) continue;
       const head = new Vector3(p.move.pos.x, p.move.pos.y + p.move.height + 0.35, p.move.pos.z);
       const toP = head.subtract(cam.position);
       const d = toP.length();
@@ -1707,7 +1794,7 @@ export class Game {
       this.input.setNow('reload', stuck);
       this.input.setCooldown('melee', me?.alive ? (me.meleeNext - s.time) / MELEE.cooldown : 0);
     }
-    const clock = this.siege?.clock;
+    const clock = this.siege?.clock ?? this.royale?.clock;
     const frame: HudFrame = {
       me,
       weapon: w,
@@ -1726,7 +1813,7 @@ export class Game {
       scoreE,
       scoreLimit: s.scoreLimit,
       timeLeft: clock ? clock.left : s.timeLimit > 0 ? s.timeLimit - s.time : -1,
-      line: clock?.line ?? this.goals?.line,
+      line: this.siege?.clock?.line ?? this.goals?.line,
       late: clock?.late,
       work: this.siege?.work ?? this.works?.work ?? null,
       watching: this.watched?.name ?? null,
@@ -1749,7 +1836,9 @@ export class Game {
       marks,
       threats,
       prompts: this.input.prompts,
+      ...(this.royale ? { armorMax: me ? s.royale!.armorMax(me.id) : undefined, air: this.royale.airState(), outside: this.royale.outside(), circles: this.royale.circles(), counts: ['Alive', 'Kills'] as [string, string] } : {}),
     };
+    this.hud.placed(this.royale && me && !me.alive && this.deathInfo && !s.ended ? { place: this.royale.place, of: s.players.size, watching: !!this.watched } : null, this.input.prompts);
     const ni = s.netInfo();
     this.hud.update(frame, dt, '', ni ? `${ni.server} · ${ni.ping} ms${ni.loss > 0 ? ` · ${(ni.loss * 100).toFixed(0)}% loss` : ''}` : '');
     if (scoreboard !== this.scoreboardOn || (scoreboard && Math.floor(s.time * 4) !== Math.floor((s.time - dt) * 4))) {
@@ -1770,11 +1859,13 @@ export class Game {
     return {
       nade: { icon: itemIcon(thr), count: g.count[thr], active: !!g.ready },
       med: { icon: itemIcon(med), count: g.count[med], active: useMed, off: !useMed && !pickMed(g, me.hp, this.medSel), use: useMed ? k : 0 },
-      plate: { icon: 'plate', count: g.count.plate, active: g.use?.item === 'plate', off: g.armor >= PLATE.max && g.use?.item !== 'plate', use: g.use?.item === 'plate' ? k : 0 },
+      plate: { icon: 'plate', count: g.count.plate, active: g.use?.item === 'plate', off: g.armor >= (this.session.royale?.armorMax(me.id) ?? PLATE.max) && g.use?.item !== 'plate', use: g.use?.item === 'plate' ? k : 0 },
     };
   }
 
   dispose(): void {
+    document.documentElement.removeAttribute('data-aloft');
+    this.hud.bag.open && this.showBag(false);
     uiState.enterMenu();
     audio.world.clear();
     this.stage.wreck.fx.onSound = this.stage.wreck.fires.onBurn = null;
@@ -1792,10 +1883,6 @@ export class Game {
     this.input.showMapButton(false);
     this.session.dispose();
   }
-}
-
-function gearName(id: GearId): string {
-  return id === 'ammo' ? 'Ammunition' : id === 'plate' ? PLATE.name : id in THROWS ? THROWS[id as 'frag'].name : MEDS[id as 'bandage'].name;
 }
 
 /** Everything that acts in the world is off while an overlay owns the screen. */

@@ -789,6 +789,7 @@ interface Ctx {
   H: (x: number, z: number) => number;
   features: MapFeature[];
   rooms: RoomDef[];
+  doors: { a: Vec3; b: Vec3 }[];
 }
 
 function addLoot(c: Ctx, x: number, y: number, z: number, tier: 1 | 2 | 3, poi: number): void {
@@ -885,7 +886,11 @@ function building(c: Ctx, x: number, z: number, y: number, w: number, d: number,
       const ops = w.ops.map((o) => ({ ...o, y1: fy + PARTITION_DOOR_H }));
       if (w.axis === 'x') m.wallX(w.a0, w.a1, w.c, PARTITION_T, fy, fy + FLOOR_H - 0.2, 'plaster', ops, 'wood', BoxFlag.PENETRABLE, paint);
       else m.wallZ(w.a0, w.a1, w.c, PARTITION_T, fy, fy + FLOOR_H - 0.2, 'plaster', ops, 'wood', BoxFlag.PENETRABLE, paint);
-      for (const o of w.ops) doorFrame(m, w.axis, w.c, o.a, o.b, fy, trimOf(uses[f]!));
+      for (const o of w.ops) {
+        doorFrame(m, w.axis, w.c, o.a, o.b, fy, trimOf(uses[f]!));
+        const c0 = (o.a + o.b) / 2, at = (s: number) => (w.axis === 'x' ? { x: c0, y: fy, z: w.c + s } : { x: w.c + s, y: fy, z: c0 });
+        c.doors.push({ a: at(-0.6), b: at(0.6) });
+      }
     }
     for (const q of plan.rooms) {
       const fin = FLOOR_FINISH[q.theme];
@@ -916,6 +921,11 @@ function building(c: Ctx, x: number, z: number, y: number, w: number, d: number,
       const p = clearOfWalls(plan, lx, lz);
       addLoot(c, p.x, fy + (FLOOR_FINISH[p.theme] ? FLOOR_FINISH_H : 0), p.z, tier, poi);
     }
+  }
+  {
+    // the front door, from the ground outside to the floor behind it
+    const ox = door === '-x' ? -1 : door === '+x' ? 1 : 0, oz = door === '-z' ? -1 : door === '+z' ? 1 : 0, ex = ox ? x + (ox * w) / 2 : x, ez = oz ? z + (oz * d) / 2 : z, out = { x: ex + ox * 0.75, z: ez + oz * 0.75 };
+    c.doors.push({ a: { ...out, y: Math.max(y - 0.05, c.H(out.x, out.z)) }, b: { x: ex - ox * 0.9, y: base, z: ez - oz * 0.9 } });
   }
   const ry = base + floors * FLOOR_H;
   m.slab(x0 + WALL_T, x1 - WALL_T, z0 + WALL_T, z1 - WALL_T, ry - 0.2, ry, 'concrete', 'concrete', [], 0, { faces: { '-y': 'plaster' }, tint: '#e4e1da' });
@@ -1101,7 +1111,7 @@ export function buildMeridianIsland(o: { bare?: boolean } = {}): MapDef {
   const features: MapFeature[] = [];
   const H = (x: number, z: number) => terrain.heightAt(x, z);
   const rooms: RoomDef[] = [];
-  const c: Ctx = { m, loot, r: rng(SEED + 99), H, features, rooms };
+  const c: Ctx = { m, loot, r: rng(SEED + 99), H, features, rooms, doors: [] };
 
   // ---- planned buildings
   P.sites.forEach((s, si) => {
@@ -1614,6 +1624,7 @@ export function buildMeridianIsland(o: { bare?: boolean } = {}): MapDef {
     terrain,
     pois: ISLAND_POIS,
     loot,
+    doors: c.doors,
     lines,
     features,
     showcase: { pos: showcase as Vec3, yaw: 0 },

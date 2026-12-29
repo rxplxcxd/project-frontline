@@ -1,6 +1,7 @@
 import { MEDS, PLATE, THROWS, WEAPONS, type GearUse, type PlayerState, type ThrowId, type WeaponState } from '@frontline/game-core';
 import './hud/tokens.css';
 import './hud/hud.css';
+import './hud/royale.css';
 import { view } from '../core/viewport';
 import { clear, h, setText } from './dom';
 import { icon } from './icons';
@@ -11,10 +12,12 @@ import { Compass, type CompassMark } from './hud/compass';
 import { KillFeed, killIcon, Rewards, type KillInfo } from './hud/feed';
 import { HitFeedback, type HitKind } from './hud/hits';
 import type { MapImage } from '../engine/islandMap';
-import { Minimap, type HudColors, type MinimapBlip } from './hud/minimap';
+import { Minimap, type Circles, type HudColors, type MinimapBlip } from './hud/minimap';
 import { actionGlyph, promptKey, type PromptSource } from './hud/prompts';
 import type { Action } from '../game/controls';
 import { TopBar, type PointState } from './hud/topbar';
+import { Altimeter, type AirState } from './hud/air';
+import { BagPanel } from './hud/bag';
 import { Vitals } from './hud/vitals';
 
 export type { MinimapBlip } from './hud/minimap';
@@ -42,6 +45,9 @@ export interface InteractInfo {
   icon: string;
   /** False: only a hint, no button does it ("Walk into the ladder to climb"). */
   act: boolean;
+  /** A second, smaller line, and a colour for the edge of the prompt. */
+  sub?: string;
+  tone?: string;
   /** The control that does it, where that is not the one for doing things. */
   key?: Action;
 }
@@ -99,6 +105,12 @@ export interface HudFrame {
   /** Live grenades close by: world direction and distance. */
   threats: { dir: number; dist: number }[];
   prompts: PromptSource;
+  /** Battle Royale: how much armour the carrier holds, the air, how far outside the ring, circles on the map, what stands under the two numbers. */
+  armorMax?: number;
+  air?: AirState | null;
+  outside?: { by: number; hurt: number } | null;
+  circles?: Circles | null;
+  counts?: [string, string];
 }
 
 /**
@@ -116,6 +128,13 @@ export class Hud {
   readonly feed = new KillFeed();
   private compass = new Compass();
   private vitals = new Vitals();
+  private alti = new Altimeter();
+  readonly bag = new BagPanel();
+  private outEl = h('div', { class: 'outside' });
+  /** After the last life of a match that goes on: which place it was, and the way out of it. */
+  private readonly placeEl = h('div', { class: 'placed' });
+  private placeSaid = '';
+  onLeave: (() => void) | null = null;
   private top: TopBar;
   private boardView = new Scoreboard();
   private big: BigMap | null = null;
@@ -190,7 +209,8 @@ export class Hud {
       h('div', { class: 'tl' }, this.minimap.el, this.zoneEl),
       this.top.el, this.dockEl, h('div', { class: 'bl' }, this.vitals.el), this.feed.el,
       this.rewards.kill, this.rewards.medals, this.calloutEl, this.watchEl, this.hint, this.useEl, this.prompt,
-      this.radioEl, this.prot, this.perf, this.net, this.boardView.el);
+      this.outEl, this.alti.el, this.placeEl,
+      this.radioEl, this.prot, this.perf, this.net, this.boardView.el, this.bag.el);
     root.appendChild(this.el);
   }
 
@@ -213,8 +233,8 @@ export class Hud {
     this.big.show(open);
   }
   /** Redraws the player marker (north-up; yaw 0 faces north). */
-  drawBigMap(x: number, z: number, yaw: number, marks: { x: number; z: number; kind: 'friend' | 'enemy' | 'obj' }[] = []): void {
-    this.big?.draw(x, z, yaw, marks, this.col);
+  drawBigMap(x: number, z: number, yaw: number, marks: { x: number; z: number; kind: 'friend' | 'enemy' | 'obj' }[] = [], circles: Circles | null = null): void {
+    this.big?.draw(x, z, yaw, marks, this.col, circles);
   }
   setMinimap(img: MapImage | MapImage[], range = 42): void {
     this.minimap.setImage(img, range);
@@ -339,8 +359,14 @@ export class Hud {
     this.hits.update(dt, f.yaw, f.lowHp);
     this.rewards.update(dt);
     this.feed.update(dt);
-    this.vitals.update(me, f.time, dt);
-    this.top.update({ f: f.scoreF, e: f.scoreE, limit: f.scoreLimit, timeLeft: f.timeLeft, mode: f.modeShort, objective: f.objective, busy: !f.me?.alive || this.rewards.medals.childElementCount > 0, line: f.line, late: f.late, points: f.points, myTeam: f.myTeam }, dt);
+    this.vitals.update(me, f.time, dt, f.armorMax);
+    this.alti.update(f.air ?? null);
+    if (this.el.classList.contains('aloft') !== !!f.air) {
+      this.el.classList.toggle('aloft', !!f.air);
+      document.documentElement.toggleAttribute('data-aloft', !!f.air);
+    }
+    this.updateOutside(f.outside ?? null);
+    this.top.update({ f: f.scoreF, e: f.scoreE, limit: f.scoreLimit, timeLeft: f.timeLeft, mode: f.modeShort, objective: f.objective, counts: f.counts, busy: !f.me?.alive || this.rewards.medals.childElementCount > 0, line: f.line, late: f.late, points: f.points, myTeam: f.myTeam }, dt);
     this.compass.el.style.display = f.compass ? '' : 'none';
     if (f.compass) this.compass.draw(f.yaw, f.marks);
     setText(this.zoneEl, f.zoneName);
@@ -355,7 +381,7 @@ export class Hud {
     this.prot.style.display = f.protect ? '' : 'none';
     this.updateTags(f.tags);
     this.updateWatch(f);
-    this.minimap.draw(f.pos, f.yaw, f.fov, f.blips, this.col);
+    this.minimap.draw(f.pos, f.yaw, f.fov, f.blips, this.col, f.circles ?? null);
     this.perf.style.display = this.showPerf ? '' : 'none';
     if (this.showPerf) setText(this.perf, perfText);
     setText(this.net, netText);
@@ -468,13 +494,34 @@ export class Hud {
     }
     // interaction
     const it = alive && !f.work ? f.interact : null;
-    const pk = it ? `${it.text}|${it.act}|${it.icon}|${f.prompts.device}` : '';
+    const pk = it ? `${it.text}|${it.act}|${it.icon}|${it.sub ?? ''}|${f.prompts.device}` : '';
     if (pk !== this.promptKey) {
       this.promptKey = pk;
       this.prompt.classList.toggle('on', !!it);
       this.prompt.classList.toggle('act', !!it?.act);
-      if (it) this.prompt.replaceChildren(...one(it.act || it.key ? actionGlyph(it.key ?? 'interact', f.prompts) : null), icon(it.icon), h('span', {}, it.text));
+      if (it) this.prompt.replaceChildren(...one(it.act || it.key ? actionGlyph(it.key ?? 'interact', f.prompts) : null), icon(it.icon), it.sub ? h('span', { class: 'two' }, h('b', {}, it.text), h('small', {}, it.sub)) : h('span', {}, it.text));
+      this.prompt.style.setProperty('--tone', it?.tone ?? 'transparent');
     }
+  }
+
+  private outSaid = '';
+  private updateOutside(o: { by: number; hurt: number } | null): void {
+    const said = o ? `${Math.ceil(o.by)}|${o.hurt}` : '';
+    if (said === this.outSaid) return;
+    this.outSaid = said;
+    this.outEl.classList.toggle('on', !!o);
+    if (o) this.outEl.replaceChildren(h('b', {}, 'Outside the ring'), h('span', {}, `${Math.ceil(o.by)} m · −${o.hurt} health a second`));
+  }
+
+  /** Which place somebody who is out has reached; null takes it away. */
+  placed(p: { place: number; of: number; watching: boolean } | null, prompts: PromptSource): void {
+    const said = p ? `${p.place}|${p.watching}|${prompts.device}` : '';
+    if (said === this.placeSaid) return;
+    this.placeSaid = said;
+    this.placeEl.classList.toggle('on', !!p);
+    if (!p) return;
+    this.placeEl.replaceChildren(h('span', {}, 'You placed'), h('b', {}, `#${p.place}`), h('small', {}, `of ${p.of}`),
+      h('button', { type: 'button', onclick: () => this.onLeave?.() }, ...(prompts.device === 'touch' ? [] : one(actionGlyph('interact', prompts))), 'To the result'));
   }
 
   private updateThreats(f: HudFrame): void {

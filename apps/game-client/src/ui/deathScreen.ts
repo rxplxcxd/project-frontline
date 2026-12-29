@@ -52,6 +52,7 @@ export class DeathScreen {
   private label = h('span');
   private fill = h('i');
   private visible = false;
+  private once = false;
   private delay = 3;
 
   constructor(root: HTMLElement) {
@@ -61,6 +62,7 @@ export class DeathScreen {
   show(i: DeathInfo): void {
     this.visible = true;
     this.delay = Math.max(0.5, i.mode.respawnDelay);
+    this.once = i.mode.id === 'br';
     const k = i.killer, w = WEAPONS[i.weapon], t = tipFor(i), cause = CAUSES[i.weapon];
     const fac = k ? FACTIONS[k.faction] : undefined;
     const how = w ? w.name : i.weapon in THROWS ? THROWS[i.weapon as 'frag'].name : i.weapon === 'melee' ? 'Knife' : cause && k ? cause.name : '';
@@ -99,7 +101,7 @@ export class DeathScreen {
     const left = respawnAt - time, out = !Number.isFinite(left);
     if (out) {
       // rounds: nobody comes back before the next one
-      setText(this.label, 'Back with the next round');
+      setText(this.label, this.once ? 'That was your only life' : 'Back with the next round');
       setText(this.left, '');
       this.fill.style.transform = 'scaleX(0)';
       return;

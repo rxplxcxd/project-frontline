@@ -13,9 +13,10 @@ import { swims } from './tide.js';
 import { Machines, TRAIN } from './machines.js';
 import { inWeather } from './storm.js';
 import { Rounds, type RoundEnd } from './rounds.js';
+import { Royale, type RoyaleEvent } from './royale.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
 import { MEDALS } from './medals.js';
-import { GearSystem, KITS, newGear, type Drop, type GearId, type GearState, type KitId, type MedId, type ThrowId } from './gear.js';
+import { PLATE, GearSystem, KITS, newGear, type Drop, type GearId, type GearState, type KitId, type MedId, type ThrowId } from './gear.js';
 import { ducks, NavGrid, type NavData } from './nav.js';
 import { BotBrain, type DifficultyId } from './bots.js';
 import { weatherFor, type Scenario } from './operations.js';
@@ -190,6 +191,8 @@ export interface PlayerState {
   stats: PlayerStats;
   damageLog: { from: string; dmg: number; t: number }[];
   lastDamageTime: number;
+  /** Who did it; empty when nobody. */
+  lastFoe: string;
   lastKiller: string | null;
   input: PlayerInput;
   lastSeq: number;
@@ -236,6 +239,7 @@ export interface CapturePointState {
 }
 
 export type GameEvent =
+  | RoyaleEvent
   | { t: 'shot'; id: string; w: string; o: Vec3; e: Vec3[]; imp: Impact[]; sup: boolean }
   /** `ab`: damage the armour took, `ar`: armour left (both only when armour was hit). */
   | { t: 'hit'; a: string; v: string; dmg: number; zone: HitZone; hp: number; from: Vec3; ab?: number; ar?: number }
@@ -374,6 +378,9 @@ export class Match {
   readonly rounds: Rounds | null;
   readonly hill: Hill | null;
   readonly flags: Flags | null;
+  /** The plane, the ring and what lies about; null in every other mode. */
+  readonly royale: Royale | null;
+  private ticks = 0;
   /** Trains, lifts, cranes, doors. */
   readonly machines: Machines | null;
   private tagSeq = 1;
@@ -424,6 +431,7 @@ export class Match {
       this.gear.harm({ x: at.x, y: at.y + 0.12, z: at.z }, k, by);
       this.dropRiders();
     };
+    this.royale = this.mode.id === 'br' && map.loot?.length ? new Royale(this) : null;
     if (this.mode.id === 'dom') this.points = map.capture.map((c) => ({ id: c.id, owner: -1, capTeam: -1, progress: 0, contested: false }));
   }
 
@@ -476,6 +484,7 @@ export class Match {
       stats: newStats(),
       damageLog: [],
       lastDamageTime: -10,
+      lastFoe: '',
       lastKiller: null,
       input: emptyPlayerInput(),
       lastSeq: 0,
@@ -581,10 +590,12 @@ export class Match {
   /** Back in the match, or into the next round. */
   respawn(p: PlayerState): void {
     if (p.since < 0) p.since = this.time;
-    const s = this.chooseSpawn(p);
-    p.move = createMoveState(s.pos);
-    p.move.onGround = true;
-    p.yaw = s.yaw;
+    if (!this.royale) {
+      const s = this.chooseSpawn(p);
+      p.move = createMoveState(s.pos);
+      p.move.onGround = true;
+      p.yaw = s.yaw;
+    }
     p.pitch = 0;
     p.hp = MAX_HP;
     p.alive = true;
@@ -594,7 +605,8 @@ export class Match {
     p.gear = newGear(p.kit);
     p.body = newBody();
     p.equipEnd = this.time + 0.35;
-    p.weapons.forEach(refill);
+    if (this.royale) this.royale.board(p);
+    else p.weapons.forEach(refill);
     this.history.set(p.id, []);
     this.events.push({ t: 'spawn', id: p.id });
     this.bots.get(p.id)?.onSpawn(this, p);
@@ -627,22 +639,25 @@ export class Match {
       // (online every side reckons it for itself: that is less than to send it all the time)
       this.machines.spin([...(this.flags?.lying() ?? []), ...(this.rounds?.lying() ?? [])]);
     }
+    this.ticks++;
     while (this.noises.length && this.noises[0]!.t < this.time - 1.0) this.noises.shift();
     for (const p of this.players.values()) {
       if (!p.alive) {
-        if (!this.rounds && this.time >= p.respawnAt) this.respawn(p);
+        if (!this.rounds && !(this.royale && p.since >= 0) && this.time >= p.respawnAt) this.respawn(p);
         // (whoever fell on a wagon goes along with it)
         else if (this.machines) ride(p.move, this.world);
         continue;
       }
       if (p.isBot) {
-        const brain = this.bots.get(p.id);
+        const brain = this.bots.get(p.id), pace = this.royale ? this.royale.pace(p) : 1, long = dt * pace;
+        // (far from everybody who looks: seldom, but as far each time)
+        if (pace > 1 && (this.ticks + (this.royale!.of.get(p.id)?.seat ?? 0)) % pace) continue;
         if (brain) {
-          brain.update(this, p, dt);
+          brain.update(this, p, long);
           // through what is too low to stand up in
           if ((this.map.low && ducks(this.map, p.move.pos)) || this.machines?.duck(p.move.pos)) (p.input.crouch = true), (p.input.sprint = p.input.jump = false);
         }
-        this.stepPlayer(p, p.input, dt);
+        this.stepPlayer(p, p.input, long);
       } else if (stepHumans) {
         this.stepPlayer(p, p.input, dt);
       } else if (this.machines) ride(p.move, this.world);
@@ -660,6 +675,11 @@ export class Match {
     this.tickMode(dt);
     this.recordHistory();
     this.checkEnd();
+  }
+
+  /** How much armour the plates can add up to. */
+  armorMax(id: string): number {
+    return this.royale ? this.royale.armorMax(id) : PLATE.max;
   }
 
   /** One step of movement the way this player can move right now; with `body`, a copy, only to see where it leads. */
@@ -699,6 +719,12 @@ export class Match {
 
   private act(p: PlayerState, inp: PlayerInput, dt: number): void {
     if (this.rounds) inp = this.rounds.hands(p, inp);
+    if (this.royale) {
+      if (this.royale.fly(p, inp, dt)) return;
+      // (what the last step loaded came out of the bag)
+      this.royale.drain(p);
+      this.royale.hands(p, inp);
+    }
     if (this.machines && !this.rounds?.may(p)) inp = this.machines.hands(p, inp, this);
     p.yaw = inp.yaw;
     p.pitch = clamp(inp.pitch, -1.45, 1.45);
@@ -814,8 +840,8 @@ export class Match {
     p.meleeHeld = !!inp.melee;
     if (meleePressed && this.due(p.meleeNext) && this.due(p.equipEnd) && !p.move.mantle && !p.move.zip && !p.move.ladder) this.melee(p, cw);
 
-    // regen
-    if (p.hp < MAX_HP && this.time - p.lastDamageTime > REGEN_DELAY) p.hp = Math.min(MAX_HP, p.hp + REGEN_RATE * dt);
+    // regen (on the island what heals is what one carries)
+    if (!this.royale && p.hp < MAX_HP && this.time - p.lastDamageTime > REGEN_DELAY) p.hp = Math.min(MAX_HP, p.hp + REGEN_RATE * dt);
   }
 
   /** Begins to load at `from`, or when the hands are through with the last shot. Under heavy pressure they may miss once (body.ts); who has the say decides that now and tells everybody. */
@@ -1061,6 +1087,7 @@ export class Match {
     dmg -= ab;
     v.hp -= dmg;
     v.lastDamageTime = this.time;
+    v.lastFoe = a?.id ?? '';
     if (a) {
       v.damageLog.push({ from: a.id, dmg, t: this.time });
       a.stats.damage += Math.min(dmg, v.hp + dmg);
@@ -1077,7 +1104,7 @@ export class Match {
     v.hp = 0;
     const bore = !!this.flags?.carried(v.id);
     v.deathTime = this.time;
-    v.respawnAt = this.rounds ? Infinity : this.time + this.mode.respawnDelay;
+    v.respawnAt = this.rounds || this.royale ? Infinity : this.time + this.mode.respawnDelay;
     this.rounds?.fell(v);
     this.flags?.fell(v);
     v.stats.deaths++;
@@ -1179,7 +1206,8 @@ export class Match {
     }
     // somebody falls right next to their own people
     if (this.own && this.mode.teams && k && k.team !== v.team) for (const o of this.players.values()) if (o.alive && o.team === v.team && vdist(o.move.pos, v.move.pos) < 10) fright(o.body, 0.1, this.time);
-    this.gear.drop(v, this.rand());
+    if (this.royale) this.royale.fell(v);
+    else this.gear.drop(v, this.rand());
     if (this.mode.id === 'kc') {
       const tag: KcTag = { id: this.tagSeq++, pos: this.lifted(v.move.pos), team: v.team, victim: v.id, expires: this.time + 30 };
       this.tags.push(tag);
@@ -1207,6 +1235,7 @@ export class Match {
     this.rounds?.tick();
     this.hill?.tick(dt);
     this.flags?.tick();
+    this.royale?.tick(dt);
     if (this.mode.id === 'kc') {
       for (let i = this.tags.length - 1; i >= 0; i--) {
         const tag = this.tags[i]!;
@@ -1290,6 +1319,9 @@ export class Match {
     let winner = -1;
     let winnerId: string | null = null;
     let reason: 'score' | 'time' | null = null;
+    const last = this.royale?.last();
+    if (last !== undefined) (winnerId = last?.id ?? this.ranking()[0]?.id ?? null), (reason = 'score');
+    else if (this.royale) return;
     if (this.mode.teams) {
       for (const t of [0, 1]) if (this.scoreLimit > 0 && this.teamScore[t]! >= this.scoreLimit) {
         winner = t;
@@ -1314,7 +1346,9 @@ export class Match {
       this.winnerId = winnerId;
       this.ranking().forEach((p, i, all) => {
         const how = outcomeOf(this.mode.teams, winner, p.team, i + 1, all.length);
-        this.grantXp(p, 250, 'Match Complete', 'finish');
+        // where one is out for good, the place counts: whoever only jumps to be out again has nothing of it
+        const stay = this.royale ? Math.round(10 + 340 * (1 - i / Math.max(1, all.length - 1))) : 250;
+        this.grantXp(p, stay, this.royale ? `Place ${i + 1}` : 'Match Complete', 'finish');
         if (how === 'win' || how === 'podium') this.grantXp(p, 500, how === 'win' ? 'Victory' : 'Podium', 'win');
       });
       this.events.push({ t: 'end', winner, winnerId, reason });
@@ -1322,6 +1356,7 @@ export class Match {
   }
 
   ranking(): PlayerState[] {
+    if (this.royale) return [...this.players.values()].sort((a, b) => this.royale!.order(a, b));
     return [...this.players.values()].sort((a, b) => (this.mode.id === 'ffa' ? b.stats.kills - a.stats.kills || b.stats.score - a.stats.score : b.stats.score - a.stats.score));
   }
 

@@ -488,8 +488,8 @@ describe('maps', () => {
         expect(t.hp > 0 && t.nu > 0 && t.nv > 0 && Number.isFinite(t.mass)).toBe(true);
         (d as unknown as { settle(t: Thing): void }).settle(t);
       }
-      // (a station in the rock: its floors, vaults and pillars carry a street, only what stands between its rooms breaks)
-      for (const k of map.id === 'last_train' ? ['wall', 'object'] : ['wall', 'slab', 'object', 'post']) expect(kinds.get(k) ?? 0, k).toBeGreaterThan(2);
+      // (a station in the rock: its floors, vaults and pillars carry a street, only what stands between its rooms breaks; in a tower the same goes for the storeys)
+      for (const k of map.id === 'last_train' ? ['wall', 'object'] : map.id === 'skyhook' ? ['wall', 'object', 'post', 'pane'] : ['wall', 'slab', 'object', 'post']) expect(kinds.get(k) ?? 0, k).toBeGreaterThan(2);
       expect(ev.map((e) => JSON.stringify(e)).slice(0, 5)).toEqual([]);
     }, 60_000);
 });
