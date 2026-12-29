@@ -54,7 +54,7 @@ the next one is written.
 | V4 | Map 3, **Deepwater** | ✅ 0.26.0 | [full concept](maps/DEEPWATER.md): fire water, power, light, the bridge that is severed, props | V3 |
 | V5 | Map 4, **High Stakes** | ✅ 0.27.0 | [full concept](maps/HIGH_STAKES.md): lockdown, vault, balconies, props | V3 |
 | V6 | Map 5, **Sunfall** | ✅ 0.28.0 | [full concept](maps/SUNFALL.md): tide | V3 |
-| V7 | Map 6, **Cold Storage** | open | [full concept](maps/COLD_STORAGE.md): thermal network, freeze cycle | V3, K3 (cold) |
+| V7 | Map 6, **Cold Storage** | ✅ 0.29.0 | [full concept](maps/COLD_STORAGE.md): thermal network, freeze cycle | V3, K3 (cold) |
 | V8 | Map 7, **Last Train** | open | [full concept](maps/LAST_TRAIN.md): the train one rides between two platforms | V3 |
 | V9 | Map 8, **Final Cut** | open | [full concept](maps/FINAL_CUT.md): revolving stage | V3 |
 | V10 | Map 9, **Paper Wings** | open | [full concept](maps/PAPER_WINGS.md): dust front and engine | V3 |
@@ -81,7 +81,8 @@ the next one is written.
 | V31 | Walk through every map in every version, same quality everywhere; real names on foreign models painted over | open | `walk.mjs`, both arenas done | V4 to V11 |
 | V32 | **Torch for the whole game**: in the hand and on the weapon, moves with what carries it, quality steps, seen by others; without a battery in the ordinary modes, with one in Night Watch, Battle Royale and Extraction | open | [design and six steps](FRONTLINE_FLASHLIGHT_SYSTEM.md) | NW, K14 |
 | V33 | **Chapters and seasons**: one frame for four calendars (Night Watch, Extraction, Battle Royale, ordinary modes), watch book, finds kept on the device; no story ever expires | open | [story](NIGHT_WATCH_NARRATIVE_RADIO.md) G | V21; accounts not needed |
-| V34 | Deepwater: railings that end in a doorway, doors that lead half onto the water; red emergency light on a phone; a check for it on every map | open | [known issue](KNOWN_ISSUES.md), reported by the owner on 2026-12-29, who set its place: after the maps, Battle Royale, Extraction and Zombies | V21 |
+| V34 | Deepwater: railings that end in a doorway, doors that lead half onto the water; red emergency light on a phone; a check for it on every map | open | [known issue](KNOWN_ISSUES.md), reported by the owner on 2026-12-29, who set its place: after the maps, Zombies, Battle Royale and Extraction | V21 |
+| V35 | **Play menu**: choosing mode and map clearly sorted, on every screen size (owner, 2026-12-29: too crowded on an iPhone 15 Pro Max with seven modes and seven maps): the match in three cards, each opens its choice | ✅ 0.29.0, proven on three sizes of screen in the browser, not on a real phone | `menu.mjs --only=sizes,keys` | – |
 
 ### Dependencies and parallel packages
 
@@ -130,6 +131,8 @@ graph LR
 | **Map kit** | V3, then one map after another | `game-core/src/maps`, `engine/stage.ts` | Rules at the objectives |
 | **Assets for maps** | search, licences, models | `content/`, `tools/` | nobody |
 | **Island** | V12 to V16, V30 | island data, `game/br` | Map kit at lifts |
+
+**Owner's order of 2026-12-29 (goes before everything below):** all maps (V7 to V11; the play menu, V35, came with V7) → torch (V32, Zombies stand on it) → **Zombies** (V20, V21) → Battle Royale (V12 to V16) → Extraction (V17, V18) → the rest of P1, beginning with V34.
 
 **Order now:** K17 when the owner has the phone at hand → P1 from V2 on (V2 runs). While the machine tests one package,
 the next one is written; heavy tests never run two at a time. K17 waits for a person, not for code, and holds up nothing.

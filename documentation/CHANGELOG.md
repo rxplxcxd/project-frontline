@@ -2,6 +2,19 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.29.0 — Cold Storage (2026-12-29)
+
+- **A sixth map to fight on: Cold Storage**, a research station above the polar circle. Laboratories, a deep store of two storeys with a ring corridor round it, control room and boiler house, a vehicle bay,
+  living quarters lined with wood, roofs with a radome, and a tunnel through the ice below. Seven modes, three kinds of weather: *Polar Day*, *Aurora Night*, *White-out*.
+- **The heating holds only two of three parts.** Three hand wheels in the control room decide which one goes cold: its floors ice over, its panes go blind, rime grows on its walls, hands shake. While the
+  vehicle bay is cold, ice shuts both arms of the tunnel.
+- **The deep store freezes** every 170 seconds: amber lamps and a horn, then the pressure doors shut and fog fills it. A lever inside opens them: nobody is locked in. Whoever stays loses health.
+- **A generator** to switch off, **a drill** that opens a way through the ice once in a match, **racks** one pushes aside.
+- **Snow that lies**: drifts to walk over, tracks, and in the white-out a rope from door to door. Bots see there as far as people do.
+- **Distance is light instead of dark**, on every map: the engine laid a second fog of its own over ours, far too dark, so far things in thick weather turned black in place of fading into the haze.
+- **The play menu, sorted anew.** It shows the match as it stands: mode, map, opponents, and the button that starts it. Each of the three opens its own choice over the whole width: modes by what decides them
+  (fight, objectives, on your own), maps as pictures. The same on every screen: on a phone held sideways every mode is there without scrolling, and maps are no longer squeezed to stamps.
+
 ## 0.28.0 — Sunfall (2026-12-29)
 
 - **A fifth map to fight on: Sunfall**, a resort on an outer island. Bungalows on stilts round a clear lagoon, a round bar in the middle, hotel with a pool, a small marina, mangroves, and a rock with

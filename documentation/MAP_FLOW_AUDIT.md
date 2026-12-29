@@ -191,10 +191,18 @@ Flag to flag 78 m.
 
 ---
 
-## Not audited
+## Cold Storage (0.29.0)
 
-Cold Storage is listed as *planned* in the map list. It is
-not built, so there is nothing to walk yet.
+Every route walkable without a jump; 0 errors, 0 warnings; 10 of 10 stairs, 4 of 4 ladders. First contact after about 5.1 s through the
+deep store (it is shut for 25 s in every 170), later by any other way. 21 kills in 60 s, 1 stuck event with 8 bots.
+
+What the audit found and what changed: a table in the mess stood in the main lane; both teams started 4 to 5 m further in than they had to; two
+spawns looked into a corner; the cooling pump half blocked the door between pump room and generator hall (it stands in the dead corner west of
+the stairs now), and the control desk left less than a metre on either side.
+
+---
+
+## Not audited
 
 No part of this audit was played by hand on a phone. First- and third-person camera behaviour is
 covered by `npm run test:camera` and the touch controls by `npm run test:touch`.

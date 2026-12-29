@@ -22,7 +22,7 @@ game. 📱 (verified on real hardware) has nobody earned yet. ✅ means checked 
 | 3 | **Deepwater** | offshore platform, two rigs and a bridge | fire water, power, flare; the bridge can be severed | Flare night ✅ · Calm dawn ✅ · Gale ✅ · Decommissioned |
 | 4 | **High Stakes** | casino on the Strip | lockdown: shutters fall, the vault opens; jackpot, chandelier, balconies | Gala night ✅ · Golden hour ✅ · Neon rain ✅ · Morning after · Grand opening 1962 · Masquerade (Halloween) |
 | 5 | **Sunfall** | resort island in warm water | the tide, 1.4 m in five minutes | Noon ✅ · Sunset ✅ · Monsoon night ✅ · Summer '74 |
-| 6 | **Cold Storage** | polar research station and deep-freeze store | thermal network: two of three loops warm; freeze cycle | Polar day · Aurora night · White-out · Expedition 1958 |
+| 6 | **Cold Storage** | polar research station and deep-freeze store | thermal network: two of three loops warm; freeze cycle | Polar day ✅ · Aurora night ✅ · White-out ✅ · Expedition 1958 |
 | 7 | **Last Train** | underground station with arcade | the train one rides from one platform to the other, fighting inside | Last service · After closing · Opening day 1928 · High water |
 | 8 | **Final Cut** | film studio with sets in halls | the next take: the stage turns, another set | Western · Haunted house (Halloween) · Space 2099 · Winter musical |
 | 9 | **Paper Wings** | aircraft graveyard in the desert | dust front and the engine test stand (no crane) | High noon · Golden evening · Full moon · Dust season |
@@ -41,7 +41,7 @@ complex). Maps 7 to 10 were proposals; the owner took them over and shaped all t
 | Deepwater | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ flare, generator, mist, steam, bridge, raft | 📝 | 🔶 machines, sea; no people | 🔷 no real phones yet | ✅ | ⬜ |
 | High Stakes | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ lockdown, vault, jackpots, chandelier, linen chute | 📝 | 🔶 piano, bells, machines; no people | 🔷 no real phones yet | ✅ | ⬜ |
 | Sunfall | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ tide, wading and swimming, sluice, floating boats | 📝 | 🔶 sea, birds, cicadas, sluice; no people | 🔷 no real phones yet | ✅ | ⬜ |
-| Cold Storage | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
+| Cold Storage | ✅ | ✅ | 🔶 | ✅ | ✅ | ✅ | ✅ three loops, freeze cycle, doors, generator, drill, racks | 📝 | 🔶 ice, valves, doors, compressors; no voice | 🔷 no real phones yet | ✅ | ⬜ |
 | Last Train | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
 | Final Cut | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
 | Paper Wings | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |

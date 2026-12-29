@@ -18,6 +18,28 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-29, fifth (0.29.0: Cold Storage, play menu)
+
+| Check | Result |
+|---|---|
+| Unit, with the new ones for heating, freeze cycle, ice and whole matches | 1038 / 1040; the two were the list of assets, which did not know the new map card yet (brought up to date, that file again 16 / 16), and the free view through every sight, which ran out of time with the computer full (on its own 9 / 9) |
+| Multiplayer, Search and Destroy over a real server, lines that break, online in two browsers | 26 / 26, 15 / 15, 11 / 11, 14 / 14 |
+| **New: Cold Storage in the running game** (`cold.mjs`): heating, ice, freeze cycle, doors, generator, drill, racks, words | 17 / 17 on a desktop, 17 / 17 on a phone |
+| Sunfall's tide; Blackwater's wave; Dead Freight's machines; Deepwater's; High Stakes' | 12 / 12 and 12 / 12; 15 / 15 on a phone; 13 / 13; 15 / 15; 14 / 14 |
+| King of the Hill and Capture the Flag, in the browser, on Cold Storage and four more maps | 16 / 16 five times |
+| Search and Destroy in the browser on Cold Storage | 16 / 16 |
+| Whole rounds from the menu to the result: Cold Storage in all seven modes; Capture the Flag on Sunfall and High Stakes; one more mode on each of the other three | 68 / 68; 20 / 20; 30 / 30 |
+| Weapon handling and own body | 141 / 141 |
+| Smoke, loading, touch, controls, results | 28 / 28, 31 / 31, 54 / 54 (the first run had 53: the test still pressed the old play page; corrected and run again), 18 / 18, 91 / 91 |
+| Menu, with the new parts for the play page on three sizes of screen | 150 / 150 |
+| Camera, tracers, weapon effects, sound, island, viewport, brand, pictures | 19 / 19, 7 / 7 (6 of 7 in the first run beside three other jobs: one streak was still there 1.5 s after a weapon switch, when hardly a picture had been drawn; alone all 7), 7 / 7, 24 / 24, 20 / 20, 9 / 9, 12 / 12, 29 / 29 |
+
+**What went wrong on the way**
+- **One touch check still looked for the old play page** (a list of modes that is no longer there). The check was brought in line with the new page and the whole file run again.
+- **Far things in thick weather turned black**, on every map: the engine laid a second fog of its own over ours. Found in the white-out, put right for all.
+
+**Not looked at:** nobody has listened to the new sounds, they are measured only. No real phone has run this version.
+
 ## Run of 2026-12-29, fourth (0.28.0: Sunfall)
 
 | Check | Result |

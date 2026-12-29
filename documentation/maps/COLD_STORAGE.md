@@ -1,6 +1,6 @@
 # Cold Storage: the station that freezes you
 
-Map 6 · 📝 conceived; the rules for cold hands and weapons exist and are 🎮 checked since 0.14.0 (`MapVariant.air`, `Zone.air`, `MapDef.heat`). Standard: [MAP_BIBLE](../MAP_BIBLE.md).
+Map 6 · ▶ built with 0.29.0; what is still open stands under "As built". Standard: [MAP_BIBLE](../MAP_BIBLE.md).
 
 ## 1. Story and identity
 **Station Halvard**, above the polar circle: ice cores and biological samples of sixty years in a store at −50 °C. Its reactor of warmth is one old boiler house that can no longer heat everything at once. Someone has to choose.
@@ -19,6 +19,28 @@ Three loops: **A** labs and living module, **B** store ring and corridor, **C** 
 
 One cannot have everything: that is the decision of the map. The board can be used every 60 s; at the start A and B are warm.
 **Freeze cycle** of the store, every 170 s: 20 s of amber lamps, horn and announcement → pressure doors close (they open from inside at any time, 1.5 s) → for 25 s nitrogen fog from the floor to the eyes, −50 °C: 6 damage a second after 5 s, sight 3 m, floor of ice → vents roar, doors open, fog runs out into the corridor for 10 s.
+
+### As built (0.29.0)
+Rules in `packages/game-core/src/thermal.ts` (machines of the map kit, listed in `maps/coldStorage.ts`), ground in `maps/coldGround.ts`, picture in `engine/world/coldView.ts` and `worldLight.ts` (rime, ice, the room full of fog), models from `blender/generators/polar.py`, sounds from `tools/audio/works.py cold`.
+
+| What | How it is |
+|---|---|
+| **Three loops** | A laboratories and living module, B ring corridor, C vehicle bay and tunnel. +16 °C served, −25 °C not. From one to the other 25 s warming and 40 s cooling. A match begins with C cold |
+| **Valve board** in the control room | 2 s at one of three hand wheels: that loop goes cold. The board rests for 60 s after it |
+| **Cold rooms** | floors ice over (one slides on), panes frost until nobody sees through them, neither people nor bots; rime grows on the walls; hands shake as K3 has it. Two plugs of ice shut the tunnel's arms while C is cold |
+| **Freeze cycle** of the store | first at 75 s, then every 170 s: 20 s of amber lamps and a horn, 25 s shut, 10 s until the fog is out. After 5 s inside it takes 6 a second; one sees 3 m |
+| **Six pressure doors**, four below and two on the roof | shut with the cycle; a lever inside opens each for a moment, so nobody is locked in. A bot leaves before they shut or goes for the lever |
+| **Generator** | 3 s: off for 75 s at the most, 6 s of work bring it back earlier. Dark but for emergency lamps, every loop cools, the doors stay open |
+| **Drill** in the tunnel | 5 s, once in a match: a wall of ice falls and a side way stays open |
+| **Two rows of racks** on rails | pushed aside they open another aisle |
+| **White-out** | bots see as far as people do: 24 m |
+
+**Changed against the plan**
+- In the white-out one sees 22 to 24 m, not 6: at 6 m a match outside was only luck. Ropes and stakes run from door to door all the same.
+- No heaters to carry, no way through the snowcat, no vent out of a locked test room.
+- Of the secrets the old camp outside and the chessboard are there; fox, voices on the radio, robot arm and the observation room are not.
+- No announcement voice: a horn, lamps and words on the screen say what the store does.
+- *Expedition 1958* belongs to P3.
 
 ## 4. Things to use and other ways
 - **Generator**: off, everything is dark but emergency lamps, all doors stay open, all loops cool. Back on in 6 s of work.

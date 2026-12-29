@@ -2,6 +2,10 @@
 
 Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file every session.
 
+## Cold Storage (0.29.0)
+- 🟡 Portable heaters, polar fox, radio voices, robot arm and some secrets of the concept are not built ([COLD_STORAGE](maps/COLD_STORAGE.md), "As built").
+- 🟡 Its valves, ice, doors and compressors are measured, nobody has listened to them yet.
+
 ## Sunfall (0.28.0)
 - 🟡 Palms do not sway and boats do not tilt on the water.
 - 🟡 Rope ferry, pool pump, showers, secrets, animals and people of the concept are not built ([SUNFALL](maps/SUNFALL.md), "As built").
@@ -9,7 +13,7 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 
 ## Deepwater (0.26.0), reported by the owner on 2026-12-29
 - 🟠 **Railings end in the middle of a doorway** on the splash deck: half of the door leads onto open water. Seen from the corner room with the ladder at North Splash Deck; every door of the platform has to be looked at, and a rule in
-  `validate.ts` should find it on every map. The emergency light makes such a room bright red on a phone. Order set by the owner: after all maps, Battle Royale, Extraction and Zombies (V34).
+  `validate.ts` should find it on every map. The emergency light makes such a room bright red on a phone. Order set by the owner: after all maps, Zombies, Battle Royale and Extraction (V34).
 
 ## High Stakes (0.27.0)
 - 🟡 With the red light of a lockdown the wall round the vault's door is almost black; one sees the door only as an outline.
@@ -60,6 +64,7 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 ## Performance & platform
 - 🟠 **The repairs of 0.18.0 for the iPhone (black flashes, turning, loading, sprint) are proven in emulation, not on an iPhone.** If one of them
   comes back: "Copy details" in the settings; the diary now names every change of sharpness and what a start waited for.
+- ✅ Reported by the owner on 2026-12-29: matches against bots run very well on their iPhone 15 Pro Max, whatever the number of bots. Online is untested there: no game server is hosted yet (V22).
 - 🟡 No web page can turn the screen of an iPhone by itself: with the phone's rotation lock on, it stays upright and the card stays.
 - 🟠 **Unmeasured on real hardware.** The build environment has no GPU; all FPS numbers come
   from SwiftShader (5–12 FPS at the Performance profile, 1280×720). Real desktop/mobile numbers are needed.
