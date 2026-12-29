@@ -1,5 +1,5 @@
 import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
-import { createMoveState, emptyInput, lies, MoveEvent, PLAYER_RADIUS as PLAYER_R, ride, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
+import { createMoveState, emptyInput, lies, MoveEvent, PLAYER_RADIUS as PLAYER_R, ride, shove, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
 import { buildCollision, type CapturePoint, type MapDef, type MapVariant, type SpawnPoint } from './maps/types.js';
 import { Destruction, type BreakEvent } from './destruction/system.js';
@@ -10,6 +10,7 @@ import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from
 import { Flags } from './flags.js';
 import { Hill } from './hill.js';
 import { Machines, TRAIN } from './machines.js';
+import { inWeather } from './storm.js';
 import { Rounds, type RoundEnd } from './rounds.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
 import { MEDALS } from './medals.js';
@@ -380,9 +381,9 @@ export class Match {
     this.map = map;
     this.cfg = cfg;
     this.world = buildCollision(map);
-    this.machines = map.machines?.length ? new Machines(map.machines, this.world) : null;
     this.mode = MODES[cfg.mode];
-    this.weather = map.variants[weatherFor(cfg.scenario.operation, map.id)] ?? Object.values(map.variants)[0];
+    const weather = (this.weather = map.variants[weatherFor(cfg.scenario.operation, map.id)] ?? Object.values(map.variants)[0]);
+    this.machines = map.machines?.length ? new Machines(map.machines.map((d) => (d.kind === 'storm' ? inWeather(d, weather?.waves ?? 0) : d)), this.world) : null;
     this.dark = new Dark(map, this.weather, this.world);
     this.scoreLimit = cfg.scoreLimit ?? this.mode.scoreLimit;
     this.timeLimit = cfg.timeLimit ?? this.mode.timeLimit;
@@ -643,7 +644,14 @@ export class Match {
   /** One step of movement the way this player can move right now; with `body`, a copy, only to see where it leads. */
   walk(p: PlayerState, inp: PlayerInput, dt: number, body = p.move): number {
     const busy = this.gear.busy(p);
-    return stepMovement(body, { ...inp, ads: inp.ads && !busy, sprint: inp.sprint && !inp.fire && !busy }, dt, this.world, p.weapons[p.current]!.def.moveSpeedMult * this.gear.speed(p));
+    return this.tread(body, { ...inp, ads: inp.ads && !busy, sprint: inp.sprint && !inp.fire && !busy }, dt, p.weapons[p.current]!.def.moveSpeedMult * this.gear.speed(p));
+  }
+
+  /** One step of these feet, with what the ship does to them: a wave that pushes, water one wades through. */
+  tread(body: MoveState, inp: MoveInput, dt: number, mult: number): number {
+    const w = this.machines && this.machines.storm >= 0 ? this.machines.weather(body.pos, body.height) : null;
+    if (w?.push && !body.mantle && !body.zip && !body.ladder) shove(body, this.world, 0, w.push * dt);
+    return stepMovement(body, inp, dt, this.world, mult * (w?.slow ?? 1));
   }
 
   /** Can a shot come of this input: from the trigger as it is now, or from a pull that is still waiting? */

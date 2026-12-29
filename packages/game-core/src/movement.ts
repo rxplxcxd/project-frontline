@@ -706,6 +706,14 @@ function accelerate(s: MoveState, wx: number, wz: number, wishSpeed: number, acc
   s.vel.z += wz * a;
 }
 
+/** Something carries this one along, whatever the feet do: a wave. */
+export function shove(s: MoveState, world: CollisionWorld, dx: number, dz: number): void {
+  const vel = { ...s.vel };
+  moveHorizontal(s, world, dx, 0, false, 0);
+  moveHorizontal(s, world, 0, dz, false, 0);
+  s.vel = vel;
+}
+
 function moveHorizontal(s: MoveState, world: CollisionWorld, dx: number, dz: number, canStep: boolean, stepH: number): void {
   if (dx === 0 && dz === 0) return;
   const r = PLAYER_RADIUS;

@@ -704,14 +704,15 @@ export class NavGrid {
           for (let k = this.s0; k < this.s1; k++) {
             const n = this.sl ? this.sl[k]! : k, dy = this.py[n]! - p.y;
             if (dy > 0.8) continue;
-            const d = Math.hypot(this.px[n]! - p.x, this.pz[n]! - p.z) + Math.abs(dy) * 3;
+            // (a place that is shut now, inside a container just set down, only if there is no other)
+            const d = Math.hypot(this.px[n]! - p.x, this.pz[n]! - p.z) + Math.abs(dy) * 3 + (this.zones.length && this.toll(n) >= SHUT ? 50 : 0);
             if (d < bestD) {
               bestD = d;
               best = n;
             }
           }
         }
-      if (best >= 0 && ring >= 1) break;
+      if (bestD < 50 && ring >= 1) break;
     }
     // open ground: the terrain nodes around, one with a clear way first
     if (this.coarse.length && bestD > 1.5) {
@@ -893,6 +894,9 @@ export class NavGrid {
     return this.nearest(p);
   }
 }
+
+/** What a place costs that nobody can stand on (machines.ts, zones). */
+export const SHUT = 100;
 
 class MinHeap {
   private ids: number[] = [];

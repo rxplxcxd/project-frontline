@@ -1,3 +1,4 @@
+import type { MachineDef, PartDef } from '../machines.js';
 import { BoxFlag } from '../world.js';
 import { BLACKWATER_LIBRARY } from './data/arenaLibrary.js';
 import { addLibrarySolids } from './library.js';
@@ -438,6 +439,43 @@ export function buildBlackwater(o: { bare?: boolean } = {}): MapDef {
   m.route('bosun', "Bosun's store", 'tertiary', 'through the store under the forecastle', [[60.5, 0, 3.7], [64, 0, 2.2], [60.5, 0, -3.7]]);
   m.route('perches', 'Perches', 'tertiary', 'one-high lookouts on the port-inner row', [[-35, 0, slotZ(5)], [-27.7, TOP1, slotZ(5)], [-35, 0, 8.2], [40, 0, 8.2], [32.9, TOP1, slotZ(5)]]);
 
+  // ------------------------------------------------------------------ the storm, and what it tears loose
+  const part = (f: (p: MapBuilder) => void): PartDef => {
+    const p = new MapBuilder();
+    f(p);
+    return { boxes: p.boxes, containers: p.containers, props: p.props };
+  };
+  /** Goes 2 m aft with one wave and forward again with the next: the same two places every time. */
+  const loose = (id: string, name: string, x: number, z: number, p: PartDef): MachineDef => ({
+    kind: 'shuttle', id, name, what: 'cargo', part: p, speed: 1.7, controls: [],
+    stops: [{ name: 'forward', at: { x: x + 1, y: DECK, z } }, { name: 'aft', at: { x: x - 1, y: DECK, z } }],
+  });
+  const pallet = (tall: number) => part((p) => {
+    p.box(-0.85, 0, -0.6, 0.85, 0.15, 0.6, 'crate', 'wood');
+    p.box(-0.78, 0.15, -0.54, 0.02, 0.15 + tall, 0.54, 'crate', 'wood', BoxFlag.PENETRABLE);
+    p.box(0.06, 0.15, -0.5, 0.78, 1.0, 0.5, 'crate', 'wood', BoxFlag.PENETRABLE);
+  });
+  const machines: MachineDef[] = [
+    {
+      kind: 'storm', id: 'storm', name: 'Ballast pumps',
+      controls: [{ at: { x: -63.95, y: 1.05, z: -3.2 }, reach: 1.5, secs: 3 }],
+      first: 75, every: 180, warn: 12,
+      from: 84, to: -20, speed: 24, low: DECK - 0.4, high: FC + 0.1, side: 14.2,
+      push: { secs: 1, speed: 6 }, lean: { by: 0.087, secs: 40, pumped: 15 },
+      hold: { min: { x: -54, y: HOLD, z: -10.5 }, max: { x: 62, y: DECK - 0.4, z: 10.5 }, deep: 0.6 },
+      cargo: ['loose_box', 'loose_pallet', 'loose_crates', 'loose_barrels'],
+    },
+    loose('loose_box', 'Loose container', 2.6, 7.6, part((p) => p.container(0, 0, 0, 6.06, 'orange', 0.02, { brand: 1 }))),
+    loose('loose_pallet', 'Loose pallet', 2, -13.05, pallet(1.25)),
+    loose('loose_crates', 'Loose crates', 28, 13.05, pallet(1.1)),
+    loose('loose_barrels', 'Loose barrels', -18.5, 13.05, part((p) => {
+      p.box(-0.9, 0, -0.55, 0.9, 0.14, 0.55, 'steel_dark', 'metal');
+      p.box(-0.9, 0.14, -0.4, 0.9, 1.05, 0.4, 'invisible', 'metal');
+      for (const x of [-0.6, 0, 0.6]) p.prop('barrel', x, 0.14, 0, x * 3);
+      for (const z of [-0.45, 0.45]) p.box(-0.9, 0.72, z - 0.02, 0.9, 0.78, z + 0.02, 'steel_dark', 'metal', 0, { noCollide: true });
+    })),
+  ];
+
   // furniture and machinery of the model library (tools/world/dress.ts): collision here, the client draws it
   if (!o.bare) addLibrarySolids(m, BLACKWATER_LIBRARY);
 
@@ -474,6 +512,7 @@ export function buildBlackwater(o: { bare?: boolean } = {}): MapDef {
     hotspots: m.hotspots,
     navCell: 0.5,
     routes: m.routes,
+    machines,
     stairs: m.stairList,
     bounds: { min: { x: -78, y: -10, z: -16 }, max: { x: 85, y: 20, z: 16 } },
     killY: -12,

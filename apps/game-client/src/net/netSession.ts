@@ -31,7 +31,6 @@ import {
   PROTOCOL_VERSION,
   type Machines,
   holdOn,
-  stepMovement,
   stowTime,
   tallyKill,
   tallyXp,
@@ -729,7 +728,7 @@ export class NetSession implements Session {
     const { eye, eyeV } = me.move;
     for (const p of this.pending) {
       mc?.place(p.clock);
-      stepMovement(me.move, { ...p.inp, sprint: p.sprint }, STEP, this.match.world, p.mult);
+      this.match.tread(me.move, { ...p.inp, sprint: p.sprint }, STEP, p.mult);
       Object.assign(p, this.placeOf(me));
     }
     Object.assign(me.move, { eye, eyeV });

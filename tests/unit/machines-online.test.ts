@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@colyseus/core', () => import('./loopbackRoom'));
 
-import { emptyPlayerInput, trainAt, type TrainDef } from '@frontline/game-core';
+import { emptyPlayerInput, selectScenario, sideOf, trainAt, waveAt, type StormDef, type TrainDef } from '@frontline/game-core';
 import { Loopback, type LineOptions, type Peer } from './loopback';
 
 let net: Loopback | null = null;
@@ -12,8 +12,8 @@ afterEach(() => {
 });
 
 const def = (): TrainDef => net!.room.match.machines!.defs.find((d) => d.kind === 'train') as TrainDef;
-const start = (a: LineOptions, b: LineOptions): [Peer, Peer] => {
-  const n = (net = new Loopback({ map: 'dead_freight' })), p = n.join('alpha', a), q = n.join('bravo', b);
+const start = (a: LineOptions, b: LineOptions, map = 'dead_freight', date?: number): [Peer, Peer] => {
+  const n = (net = new Loopback({ map, date })), p = n.join('alpha', a), q = n.join('bravo', b);
   expect(n.run(5, () => p.me?.alive && q.me?.alive)).toBe(true);
   n.run(2);
   // (ten trains take longer than a match)
@@ -108,5 +108,56 @@ describe('a train, with the server 150 ms away', () => {
     expect(log).toEqual([]);
     expect(rode).toBe(10);
     expect(shots).toBeGreaterThan(20);
+  }, 120000);
+});
+
+describe('a wave over the ship, with a slow line', () => {
+  // a week in which this mode is played in the storm
+  const WEEK = 7 * 864e5, STORM = ['low_tide', 'grey_ledger'];
+  const date = (() => {
+    const real = Date.now;
+    try {
+      for (let k = 0; k < 40; k++) {
+        const t = 1.7e12 + k * WEEK;
+        Date.now = () => t;
+        if (STORM.includes(selectScenario('blackwater', 'tdm').operation.id)) return t;
+      }
+    } finally {
+      Date.now = real;
+    }
+    throw new Error('never a storm');
+  })();
+
+  it.each([{ ping: 150, jitter: 0, fps: 60 }, { ping: 200, jitter: 30, fps: 30 }, { ping: 60, jitter: 10, fps: 120 }])('takes one along without a jerk, three waves in turn; $ping ms, $fps pictures', (line) => {
+    const [p, q] = start(line, { ping: 40 }, 'blackwater', date), m = net!.room.match, mc = m.machines!, i = mc.defs.findIndex((d) => d.kind === 'storm'), d = mc.defs[i] as StormDef;
+    expect(d.wake).toBeUndefined();
+    const log: string[] = [];
+    for (let n = 0; n < 3; n++) {
+      const w = waveAt(d, m.time), side = sideOf(mc.state[i]!, w.n + 1);
+      net!.run(w.next - 1 - m.time);
+      p.there.hp = q.there.hp = 1e5;
+      put(p, 34, 0.02, 11 * side, 0);
+      put(q, 20, 0.02, 11 * side, 0);
+      // stands, walks into it, and jumps while it pulls
+      if (n) p.input.fwd = 1;
+      net!.run(0.5);
+      worst(p).corrected = 0;
+      const from = p.there.move.pos.z;
+      net!.run(1 + 0.5 + (d.from - 34) / d.speed - 0.4);
+      if (n === 2) p.press({ jump: true });
+      let gap = 0;
+      p.play = () => void (gap = Math.max(gap, Math.abs((q.session.players.get('alpha')?.move.pos.z ?? 0) - p.there.move.pos.z)));
+      net!.run(2.4);
+      p.play = null as never;
+      p.input.fwd = 0;
+      net!.run(1);
+      const went = (p.there.move.pos.z - from) * side;
+      if (!n && (went < 1.2 || went > 4.5)) log.push(`${n} went ${went.toFixed(2)}`);
+      if (worst(p).corrected > 0.1) log.push(`${n} corrected by ${worst(p).corrected.toFixed(2)}`);
+      const e = Math.hypot(p.me.move.pos.x - p.there.move.pos.x, p.me.move.pos.z - p.there.move.pos.z), s = q.session.players.get('alpha')!.move.pos.z - p.there.move.pos.z;
+      if (e > 0.05 || Math.abs(s) > 0.05) log.push(`${n} apart by ${e.toFixed(2)}, seen ${s.toFixed(2)}`);
+      if (gap > 2.5) log.push(`${n} shown ${gap.toFixed(2)} away`);
+    }
+    expect(log).toEqual([]);
   }, 120000);
 });

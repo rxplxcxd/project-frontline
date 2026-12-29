@@ -172,7 +172,7 @@ export function validateMap(map: MapDef, world: CollisionWorld = buildCollision(
     if (d.kind === 'train') {
       for (const t of d.tracks) for (const [k, c] of d.cars.entries()) for (const turn of [1, -1] as const)
         solid(c.part).every((h) => way(h, turn, { x: b0.min.x, y: t.y, z: t.z }, { x: b0.max.x, y: t.y, z: t.z }, `car ${k} on the ${t.name}`));
-    } else {
+    } else if (d.kind === 'shuttle') {
       const lift = d.up?.by ?? 0;
       for (const [i, a] of d.stops.entries()) {
         const b = d.stops[(i + 1) % d.stops.length]!, up = (p: Vec3) => ({ x: p.x, y: p.y + lift, z: p.z });

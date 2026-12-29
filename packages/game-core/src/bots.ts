@@ -729,8 +729,9 @@ export class BotBrain {
       }
     }
     if (!this.job) return null;
-    const { i, c, at } = this.job, look = mc.defs[i]!.controls[c]!.at, near = mc.near(p);
-    return { goal: at, base: p.move.pos, leash: 60, firm: false, close: 0.45, look, work: near?.i === i && near.c === c && mc.free(i) ? 'free' : undefined };
+    const { i, c, at } = this.job, look = mc.defs[i]!.controls[c]!.at, near = mc.near(p), there = near?.i === i && near.c === c;
+    // (within reach is near enough: what stands in front of a panel need not be walked through)
+    return { goal: at, base: p.move.pos, leash: 60, firm: false, close: there ? 2 : 0.45, look, work: there && mc.free(i) ? 'free' : undefined };
   }
 
   /** Teammate callout. */

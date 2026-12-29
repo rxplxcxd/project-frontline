@@ -108,10 +108,10 @@ export class Loopback {
   private tick = 0;
   private dice: number;
 
-  constructor(o: { mode?: string; map?: string; seed?: number; bots?: boolean; slips?: number } = {}) {
+  constructor(o: { mode?: string; map?: string; seed?: number; bots?: boolean; slips?: number; date?: number } = {}) {
     this.dice = o.seed ?? 7;
     vi.spyOn(performance, 'now').mockImplementation(() => 1000 + this.now);
-    vi.spyOn(Date, 'now').mockImplementation(() => 1.7e12 + this.now);
+    vi.spyOn(Date, 'now').mockImplementation(() => (o.date ?? 1.7e12) + this.now);
     vi.spyOn(Math, 'random').mockImplementation(() => this.rand());
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
     this.room = new (FrontlineRoom as unknown as new () => FrontlineRoom & Bare)();

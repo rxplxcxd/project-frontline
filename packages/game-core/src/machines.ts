@@ -7,7 +7,8 @@
 import type { MapBox, ContainerPlacement, PropPlacement } from './maps/types.js';
 import type { Match, PlayerInput, PlayerState } from './match.js';
 import type { Vec3 } from './math.js';
-import { emptyMover, type Box, type CollisionWorld, type Mover } from './world.js';
+import { BoxFlag, emptyMover, type Box, type CollisionWorld, type Mover } from './world.js';
+import { depth, list as listOf, pull, sideOf, wading, waveAt, type StormDef } from './storm.js';
 
 /** One step of the simulation (s): a part's own speed is how far it comes in one. */
 const STEP = 1 / 60;
@@ -36,7 +37,8 @@ interface Base {
 /** Goes from one place to another and stays there: door, lift, load of a crane. */
 export interface ShuttleDef extends Base {
   kind: 'shuttle';
-  what: 'door' | 'lift' | 'crane';
+  /** `cargo`: breaks loose in a storm. */
+  what: 'door' | 'lift' | 'crane' | 'cargo';
   part: PartDef;
   /** Runs above it and does not go up and down with it (the trolley of a crane). Seen only. */
   trolley?: PartDef;
@@ -68,11 +70,12 @@ export interface TrainDef extends Base {
   warn: number;
 }
 
-export type MachineDef = ShuttleDef | TrainDef;
+export type MachineDef = ShuttleDef | TrainDef | StormDef;
 
 /**
  * Shuttle: from stop `a` to stop `b` since `t`; `h` ≥ 0: waiting for somebody in the way, that far on (s).
  * Train: the one that comes takes track `a`, the points stand for `b` since `t`.
+ * Storm: the waves throw it to one side and the other in turn, turned round when `b` is 1; the pumps ran last after wave `h`, at `t`, and up to that wave `a` counts.
  */
 export interface MachineState {
   a: number;
@@ -125,6 +128,8 @@ const held = (d: TrainDef): number => Math.max(d.warn, (d.far - d.yard) / d.spee
 
 const A: Vec3 = { x: 0, y: 0, z: 0 }, B: Vec3 = { x: 0, y: 0, z: 0 };
 
+const CALM = { slow: 1, push: 0 } as const;
+
 export class Machines {
   readonly movers: Mover[] = [];
   /** The movers of each machine. */
@@ -133,13 +138,16 @@ export class Machines {
   /** The time everything stands at now. */
   clock = 0;
   private readonly clearAt: number[];
+  /** The number of the storm among the machines, or −1. */
+  readonly storm: number;
   private readonly work = new Map<string, { i: number; c: number; since: number; done: boolean }>();
 
   constructor(readonly defs: readonly MachineDef[], private readonly world: CollisionWorld) {
-    this.state = defs.map(() => ({ a: 0, b: 0, t: 0, h: -1 }));
+    this.state = defs.map((d) => (d.kind === 'storm' ? { a: 0, b: 0, t: 0, h: -9 } : { a: 0, b: 0, t: 0, h: -1 }));
+    this.storm = defs.findIndex((d) => d.kind === 'storm');
     this.clearAt = defs.map(() => 0);
     for (const d of defs) {
-      const list = (d.kind === 'train' ? d.cars.map((c) => c.part) : [d.part]).map((p, k) => {
+      const list = (d.kind === 'train' ? d.cars.map((c) => c.part) : d.kind === 'storm' ? [] : [d.part]).map((p, k) => {
         const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train');
         this.movers.push(m);
         return m;
@@ -158,6 +166,7 @@ export class Machines {
       along(d, s.a, s.b, s.h >= 0 ? s.h : now - s.t, out);
       return true;
     }
+    if (d.kind === 'storm') return false;
     const tr = trainAt(d, now), track = d.tracks[s.a]!;
     let lead = 0;
     for (let j = 0; j < k; j++) lead += d.cars[j]!.len;
@@ -227,10 +236,17 @@ export class Machines {
         const c = this.coming(i), on = !!c && c.left < 5, t = d.tracks[c?.track ?? 0]!;
         key += on ? `t${c.track}` : '-';
         if (on) list.push({ min: { x: -d.yard, y: t.y - 0.5, z: t.z - 1.7 }, max: { x: d.yard, y: t.y + 0.8, z: t.z + 1.7 }, cost: 12 });
-      } else if (d.what === 'crane') {
+      } else if (d.kind === 'storm') {
+        // the open bow while the wave comes, and the wet side of the hold
+        const w = waveAt(d, this.clock), out = !d.wake && (w.next - this.clock < 5 || (w.n >= 0 && this.clock - w.at < 4)), l = listOf(d, s, this.clock), wet = l.k > 0.5;
+        key += `${out ? 'w' : '-'}${wet ? l.side : 0}`;
+        if (out) list.push({ min: { x: Math.min(d.from, d.to), y: d.low, z: -d.side }, max: { x: Math.max(d.from, d.to), y: d.high, z: d.side }, cost: 2.5 });
+        if (wet) list.push({ min: { x: d.hold.min.x, y: d.hold.min.y - 0.5, z: l.side > 0 ? d.hold.max.z - 4.5 : d.hold.min.z }, max: { x: d.hold.max.x, y: d.hold.min.y + 0.6, z: l.side > 0 ? d.hold.max.z : d.hold.min.z + 4.5 }, cost: 3 });
+      } else if (d.what === 'crane' || d.what === 'cargo') {
         const o = d.stops[s.b]!.at;
         key += s.b;
-        for (const b of this.of[i]![0]!.home) list.push({ min: { x: b.min.x + o.x - 0.3, y: b.min.y + o.y - 0.5, z: b.min.z + o.z - 0.3 }, max: { x: b.max.x + o.x + 0.3, y: b.max.y + o.y - 0.2, z: b.max.z + o.z + 0.3 }, cost: 150 });
+        // (as wide as a body is: a place at the very edge cannot be stood on)
+        for (const b of this.of[i]![0]!.home) list.push({ min: { x: b.min.x + o.x - 0.4, y: b.min.y + o.y - 0.5, z: b.min.z + o.z - 0.4 }, max: { x: b.max.x + o.x + 0.4, y: b.max.y + o.y - 0.2, z: b.max.z + o.z + 0.4 }, cost: 150 });
       }
     });
     return { key, list };
@@ -246,6 +262,34 @@ export class Machines {
     return 0;
   }
 
+  // ---------------------------------------------------------------- the storm
+  /** What the ship does to somebody in this step: how much of their speed is left, and how fast they are pushed to the side (m/s). */
+  weather(p: Vec3, height: number): { slow: number; push: number } {
+    const d = this.defs[this.storm];
+    if (d?.kind !== 'storm') return CALM;
+    const s = this.state[this.storm]!, k = pull(d, p, this.clock), slow = wading(d, s, p, this.clock);
+    if (!k) return slow === 1 ? CALM : { slow, push: 0 };
+    return { slow, push: this.sheltered(d, p, height) ? 0 : k * d.push.speed * sideOf(s, waveAt(d, this.clock).n) };
+  }
+
+  /** Behind anything as high as a man, or with a roof above, a wave does nothing. */
+  private sheltered(d: StormDef, p: Vec3, height: number): boolean {
+    const at = { x: p.x, y: p.y + Math.min(height, 1.3) * 0.85, z: p.z }, skip = BoxFlag.INVISIBLE;
+    return !!(this.world.raycast(at, { x: Math.sign(d.from - d.to), y: 0, z: 0 }, 4, skip) || this.world.raycast(at, { x: 0, y: 1, z: 0 }, 6, skip));
+  }
+
+  /** Would a wave get this one here? */
+  exposed(p: Vec3, height: number): boolean {
+    const d = this.defs[this.storm];
+    return d?.kind === 'storm' && !d.wake && p.y >= d.low && p.y <= d.high && Math.abs(p.z) <= d.side && p.x >= Math.min(d.from, d.to) && p.x <= Math.max(d.from, d.to) && !this.sheltered(d, p, height);
+  }
+
+  /** How deep one stands in water here (m). */
+  wet(p: Vec3): number {
+    const d = this.defs[this.storm];
+    return d?.kind === 'storm' && p.y > d.hold.min.y - 0.5 && p.y < d.hold.max.y ? Math.max(0, depth(d, this.state[this.storm]!, p.x, p.z, this.clock) - (p.y - d.hold.min.y)) : 0;
+  }
+
   // ---------------------------------------------------------------- the server's part
   tick(m: Match): void {
     const now = m.time;
@@ -255,6 +299,17 @@ export class Machines {
         const t = trainAt(d, now);
         // (one that can be seen already, or still, stays where it is)
         if (s.a !== s.b && t.at - now > held(d)) s.a = s.b;
+        return;
+      }
+      if (d.kind === 'storm') {
+        const w = waveAt(d, now);
+        if (w.n < 0 || this.broke === w.n) return;
+        this.broke = w.n;
+        for (const id of d.cargo) {
+          const k = this.defs.findIndex((o) => o.id === id), o = this.defs[k];
+          if (o?.kind === 'shuttle') this.loose.push({ i: k, at: w.at + Math.abs(o.stops[0]!.at.x - d.from) / d.speed });
+        }
+        m.events.push({ t: 'machine', id: d.id, to: sideOf(s, w.n), by: '' });
         return;
       }
       if (s.a === s.b) {
@@ -276,6 +331,12 @@ export class Machines {
         s.h = -1;
       }
     });
+    for (let k = this.loose.length; k--; ) {
+      const l = this.loose[k]!, s = this.state[l.i]!;
+      if (now < l.at) continue;
+      this.loose.splice(k, 1);
+      if (s.a === s.b) this.send(l.i, (s.b + 1) % (this.defs[l.i] as ShuttleDef).stops.length, now);
+    }
     for (const [id, w] of this.work) {
       const p = m.players.get(id);
       if (!p?.alive) {
@@ -287,6 +348,10 @@ export class Machines {
       this.use(w.i, p.id, m);
     }
   }
+
+  /** The wave that has been seen to, and what it is about to tear loose. */
+  private broke = -1;
+  private readonly loose: { i: number; at: number }[] = [];
 
   private send(i: number, to: number, now: number): void {
     const s = this.state[i]!;
@@ -300,6 +365,12 @@ export class Machines {
     if (d.kind === 'train') {
       s.b = (s.b + 1) % d.tracks.length;
       s.t = m.time;
+    } else if (d.kind === 'storm') {
+      // over to the other side, and what is in the hold now goes sooner
+      s.a = s.b;
+      s.b = 1 - s.b;
+      s.t = m.time;
+      s.h = waveAt(d, m.time).n;
     } else this.send(i, (s.b + 1) % d.stops.length, m.time);
     m.events.push({ t: 'machine', id: d.id, to: s.b, by });
     return true;
@@ -325,6 +396,7 @@ export class Machines {
   /** Can it be used right now? A train that has been announced keeps its track, a load on its way is not called back. */
   free(i: number): boolean {
     const d = this.defs[i]!, s = this.state[i]!;
+    if (d.kind === 'storm') return s.h !== waveAt(d, this.clock).n;
     if (d.kind !== 'train') return s.a === s.b;
     const left = trainAt(d, this.clock).at - this.clock;
     return left > held(d) || (left < 0 && !this.coming(i));
@@ -390,7 +462,7 @@ export class Machines {
 
   // ---------------------------------------------------------------- over the line
   wire(): number[][] {
-    return this.state.map((s) => [s.a, s.b, Math.round(s.t * 1e4) / 1e4, s.h < 0 ? -1 : Math.round(s.h * 1e4) / 1e4]);
+    return this.state.map((s, i) => [s.a, s.b, Math.round(s.t * 1e4) / 1e4, i === this.storm ? s.h : s.h < 0 ? -1 : Math.round(s.h * 1e4) / 1e4]);
   }
   read(w: readonly (readonly number[])[]): void {
     w.forEach((v, i) => {
