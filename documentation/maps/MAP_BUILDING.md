@@ -69,6 +69,17 @@ numbers of state that the server sends, so every player sees the same without th
 |---|---|---|
 | `house` | a building with moods: open, suspicion, lockdown, all clear; shutters that hang half down or fall, doors that open instead, another light, music that stops; a desk that changes it | `open`, `suspect`, `lock`, `clear`, `rest`, `doors`, `controls` |
 
+| Kind (Sunfall, `tide.ts`) | What it is | Table |
+|---|---|---|
+| `tide` | the height of the sea by timetable: high, falling, low, rising; a sluice that holds it; boats that lie or float | `high`, `low`, `secs`, `start`, `hold`, `floats` |
+
+- **A ground of its own** for an arena (`ground`): a heightfield for beach and sea bed under the boxes. People walk on it, bots plan over it, light is thrown back by it (`world/shore.ts` draws it, the light on it comes from the
+  probes). `around: 'shore'` lets the sea run on beyond its edge.
+- **A model for all boxes of one material** (`SCULPTED` in `mapRenderer.ts`): Sunfall's rock is boxes to walk on and shoot at, and one carved stone to look at. `tools/world/rock.ts` hands the boxes to the generator; no corner of the model
+  may stand out from them by more than a hand. The game mirrors Blender's x: a model made from map coordinates has to turn it round first.
+- **Leaves** are bent cards with a painted twig (`blender/generators/leafcards.py`), not spheres and not single leaves.
+- **Rooms next to white sand** need `fill` in `tools/light/look.json`: an eye sees into the shade where a camera sees black.
+
 - **`low`** of a map names places one goes through ducking: bots plan ways through them and duck there.
 - **`fixed`** on a box: nothing destroys it. For the last way between two halves of a map.
 - **What lies on something that vanishes** goes with it (`ledge`, `gone` in `machines.ts`): goals are found again at the edge.

@@ -183,9 +183,17 @@ Ways one ducks through (`low`) are measured at ducking height.
 
 ---
 
+## Sunfall (0.28.0)
+
+Every route walkable; 0 errors, 0 warnings; 6 of 6 stairs, 20 of 20 ladders. First contact after about 7 s.
+Between bots: King of the Hill 3 to 5, Search and Destroy 4 to 4, Domination close (seven of eight matches within the last third of the points).
+Flag to flag 78 m.
+
+---
+
 ## Not audited
 
-Sunfall and Cold Storage are listed as *planned* in the map list. They are
+Cold Storage is listed as *planned* in the map list. It is
 not built, so there is nothing to walk yet.
 
 No part of this audit was played by hand on a phone. First- and third-person camera behaviour is

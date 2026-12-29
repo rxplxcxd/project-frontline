@@ -1,6 +1,6 @@
 # Sunfall: the paradise that slowly disappears
 
-Map 5 · 📝 conceived. Standard: [MAP_BIBLE](../MAP_BIBLE.md).
+Map 5 · ▶ built with 0.28.0; what is still open stands under "As built". Standard: [MAP_BIBLE](../MAP_BIBLE.md).
 
 ## 1. Story and identity
 A resort on an outer island of Port Meridian, sold as "the last untouched lagoon". Its founder built on an abandoned tide research station and told nobody. Now the sea takes back a little more every year.
@@ -9,7 +9,7 @@ A resort on an outer island of Port Meridian, sold as "the last untouched lagoon
 
 ## 2. Plan
 104 × 84 m. Main island (south): hotel wing with terrace and pool, beach bar, mangrove edge. Lagoon (middle): ring jetty with eight bungalows, round platform with restaurant. North: rock with the cave, small marina. Heights: sea bed −1.6, jetty +1.8, hotel terrace +5, rock +9 m.
-Teams: hotel (south), marina (north). Domination: pool, round platform, cave mouth. Lanes: beach and sandbank (west), jetty ring (middle), mangroves and rocks (east).
+Teams: hotel (south), marina (north). Domination: pool, round platform, marina. Lanes: beach and sandbank (west), jetty ring (middle), mangroves and rocks (east).
 
 ## 3. Main mechanic: the tide
 Height 1.4 m, one full turn in 300 s: high 60 s, falling 90 s, low 60 s, rising 90 s. Known to all from the **tide clock** on the lifeguard tower (one hand, no numbers: one learns to read it), wet marks on the posts, birds that run to the sand when it falls.
@@ -24,6 +24,27 @@ Height 1.4 m, one full turn in 300 s: high 60 s, falling 90 s, low 60 s, rising 
 | Mangroves | paths of mud | wading, loud |
 
 Swimming: weapon away, head up, can be shot; 12 s under water. The jetties, hotel and rock never flood: **three ways stay open at any height**.
+
+### As built (0.28.0)
+Rules in `packages/game-core/src/tide.ts` (a machine of the map kit, `machines` in `maps/sunfall.ts`), picture in `engine/world/shore.ts` and `atmosphere.ts` (clear water), models from `blender/generators/lagoon.py`.
+
+| What | How it is |
+|---|---|
+| **Tide** | 1.1 m at high water, −0.3 m at low; high 60 s, falling 90 s, low 60 s, rising 90 s. A match begins with the water falling. Movement, bots, boats, sound and picture read the same number |
+| **Wading and swimming** | from 0.35 m of water one is slower, from 1.2 m one swims: 2.4 m/s, hands in the water, no weapon. In 0.3 m nobody lies down, in 0.8 m nobody crouches; whoever lies on the sand gets up by themselves when it comes |
+| **Sluice** at the marina | 4 s: the water stays 45 s longer as it is, once in a tide |
+| **Tide clock** on the lifeguard tower | one hand, one turn is one tide; no numbers |
+| **Six boats** | lie on the sand at low water and float at high, always in the same place: cover that rises, nothing that moves about |
+| **Ways** | jetty ring, beach and sandbank, mangroves; below the jetties a second storey at low water; the cave is open at any height, at high water one swims into it |
+| **Bots** | swim if they must, and count it as the longer way |
+| **Goals** | everything that is fought for lies as far from the one side as from the other: round platform in the middle, a bungalow west and one east of it; pool and marina against each other |
+
+**Changed against the plan**
+- Seven bungalows stand on the ring and two in the hotel's garden. Bungalow 8 is not built.
+- The sluice only holds the water, it does not let it out early.
+- No diving, no air pocket, no way below the hotel, no sealed locker. The cave's floor is dry only at low water.
+- *Monsoon* has the same tide as the other two, and no jetty tears off.
+- Rope ferry, pool pump, showers, glass floors, animals and the message in shells are not built. *Summer '74* belongs to P3.
 
 ## 4. Things to use and other ways
 - **Sluice** of the marina (4 s): holds the water in the lagoon 45 s longer, or lets it out early. Once per tide.

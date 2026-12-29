@@ -76,6 +76,8 @@ the sea washing through the floor of the hold.
 - Every picture was about 0.7 stops too dark because of the tone curve.
 - Rain fell inside cabins; wet floors indoors mirrored the open sky.
 - Steel walls close to a lamp had black smudges at night, and a door in a cellar mirrored the sunset (0.27.0): how much of the sky a surface mirrors was judged by how bright it is there, and a lamp close by is as bright as a sky. The map of the roofs decides now, in every weather and for models, too (`WL_ROOF`; not on weak GPUs, which have no such map in their shaders).
+- Haze stayed black at night (0.28.0): it asks the light around a thing whether that stands in the open, and by night no place seemed to. The limits now follow how much the sky gives (`open` in `look.ts`); the same goes for wet floors on weak GPUs.
+- Rooms were black at noon beside white sand (0.28.0): `fill` in `tools/light/look.json` lifts the darkest places (how many times, and up to which light). Only for bright days.
 - Pale stone showed pink and green patches: the light picture's format saves on colour. `quality` in `tools/light/look.json` sets it for each weather (High Stakes 92 in place of 86; 0.17 MB more for each).
 - Lines of light between wall parts and above doors; shadows under tables were black rectangles.
 - In a storm the sea rose through the floor of the hold.

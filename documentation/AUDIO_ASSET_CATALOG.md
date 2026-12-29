@@ -2,10 +2,10 @@
 
 Written by `node tools/audio/catalog.mjs` from the files themselves; do not edit by hand.
 
-- **In the game: 634 sounds.** Every one is cut, layered or filtered from the recordings below, except those of the interface (see
+- **In the game: 636 sounds.** Every one is cut, layered or filtered from the recordings below, except those of the interface (see
   `public/audio/ui/SOURCE.md`). Several sounds can come from one recording: the suppressed shots, for one, are the open ones filtered.
-- **In the library: 988 recordings in 77 packs**, all from OpenGameArt, all under CC0 1.0: free to use, change and sell, no credit required.
-  65 packs are in use. Checksums of every download and file: `content/asset-library.json`.
+- **In the library: 990 recordings in 78 packs**, all from OpenGameArt, all under CC0 1.0: free to use, change and sell, no credit required.
+  66 packs are in use. Checksums of every download and file: `content/asset-library.json`.
 - Still synthesised: the horns of ships and trains (no recording fit to use and free was found), a round that passes close, the
   ringing in the ears, the heartbeat, the tones that tell of a hit or a medal, music. Until a file is
   loaded, or if it cannot be had, synthesised stand-ins play for all the others.
@@ -21,7 +21,7 @@ Written by `node tools/audio/catalog.mjs` from the files themselves; do not edit
 | A ship in a storm | 10 | bell 1, groan 3, break 1, drag 1, valve 1, loop_rush 1, loop_slosh 1, loop_pump 1 |
 | A drilling platform | 19 | horn 1, tone 1, launch 1, catch 1, breaker 1, relay 2, spool 1, bolts 3, tear 1, plunge 1, stop 1, wheel 1, loop_diesel 1, loop_steam 1, loop_burn 1, loop_raft 1 |
 | A house that locks down | 16 | chime 1, alarm 1, desk 1, slam 3, stopper 1, unbolt 1, dock 1, payout 1, latch 1, breaker 1, loop_shutter 1, loop_vault 1, loop_slots 1, loop_band 1 |
-| Beds: loops for places and weather | 12 | wind 26 s, storm 30 s, leaves 24 s, rain 24 s, roof 22 s, sea 30 s, sea_rough 30 s, surf 34 s, birds 36 s, crickets 24 s, yard 26 s, room 20 s |
+| Beds: loops for places and weather | 14 | wind 26 s, storm 30 s, leaves 24 s, rain 24 s, roof 22 s, sea 30 s, sea_rough 30 s, surf 34 s, birds 36 s, crickets 24 s, cicadas 20 s, jungle 28 s, yard 26 s, room 20 s |
 | Interface | 11 | back, click, close, confirm, drop, error, open, select, switch, tick, toggle |
 
 ## The library
@@ -51,10 +51,11 @@ Written by `node tools/audio/catalog.mjs` from the files themselves; do not edit
 | [Bell dings/chimes](https://opengameart.org/content/bell-dingschimes) | PWL | CC0 1.0 | no | 4 | wav | the chime, slot machines |
 | [Breaking Rock](https://opengameart.org/content/breaking-rock) | themightyglider | CC0 1.0 | no | 1 | ogg | world |
 | [Cave In](https://opengameart.org/content/cave-in) | StarNinjas | CC0 1.0 | no | 1 | ogg | world |
-| [CC0 Nature, Rain & Water Ambiences (11 Long Field Recordings · 52 min)](https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min) | yorgen | CC0 1.0 | no | 11 | mp3 | surf, water at the quay, wind in the trees, crickets by the river |
+| [CC0 Nature, Rain & Water Ambiences (11 Long Field Recordings · 52 min)](https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min) | yorgen | CC0 1.0 | no | 11 | mp3 | surf, water at the quay, wind in the trees, crickets by the river, the night of a rain forest |
 | [Chain winch sounds](https://opengameart.org/content/chain-winch-sounds) | bart | CC0 1.0 | no | 9 | wav | the hoist of the crane; the raft's winch; shutters |
 | [Chips Bag Sounds](https://opengameart.org/content/chips-bag-sounds) | JumboSizedFish | CC0 1.0 | no | 6 | wav | world |
 | [Chunky Explosion](https://opengameart.org/content/chunky-explosion) | Joth | CC0 1.0 | no | 1 | mp3 | world |
+| [cicada sounds](https://opengameart.org/content/cicada-sounds) | syncopika | CC0 1.0 | no | 2 | ogg | cicadas in the heat |
 | [Coin Splash](https://opengameart.org/content/coin-splash) | LordTomorrow | CC0 1.0 | no | 1 | ogg | slot machines |
 | [Crickets Ambient Noise - loopable](https://opengameart.org/content/crickets-ambient-noise-loopable) | Wolfgang_ | CC0 1.0 | no | 1 | mp3 | in reserve |
 | [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds | CC0 1.0 | no | 8 | ogg | world; wood, mud, gravel |

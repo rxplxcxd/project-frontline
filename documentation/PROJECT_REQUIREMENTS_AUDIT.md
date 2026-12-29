@@ -220,7 +220,7 @@ Directive of 2026-12-23. Audit, architecture and tests: [MENU_AND_RESULTS.md](ME
 |---|---|---|---|---|
 | F1 | Deepwater: maritime industrial plant | 🟡 playable | 0.26.0: map, machines, three weathers, seven modes; `rig.test.ts`, `rig.mjs` | props to use, secrets, people's voices; no real phone yet |
 | F2 | High Stakes: own architecture and atmosphere | 🟡 playable | 0.27.0: map, lockdown, three weathers, seven modes; `house.test.ts`, `house.mjs` | guests, voices, secrets, lifts, cameras; no real phone yet |
-| F3 | Sunfall: own landscape and light | ⬜ not begun | concept | all |
+| F3 | Sunfall: own landscape and light | 🟡 playable | 0.28.0: map, tide, swimming, three weathers, seven modes; `tide.test.ts`, `tide.mjs` | rope ferry, pool pump, secrets, animals, people; no real phone yet |
 | F4 | Cold Storage: cold materials, light, fog, industrial interiors | ⬜ not begun | concept | all |
 | F5 | Routes, flanks, heights, spawns checked by criteria on every map | 🎮 checked (existing maps) | `flow.test.ts`, MAP_FLOW_AUDIT.md | new maps |
 | F6 | Runs on iPhones, weak PCs and strong desktops with scalable profiles | 🎮 checked, real device open | six profiles | real devices |
@@ -366,7 +366,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | M6 | Blender headless pipeline for own models | ✅ | `blender/generators/*.py`, bpy 5.3.1 in a venv | — | `python blender/generators/guns.py` regenerates the weapons | P1 |
 | M7 | Documentation, decision log, asset licence database | ✅ | `documentation/`, `content/` | `CURRENT_STATE` / `NEXT_SESSION` are updated at the end of each run | — | P1 |
 | M8 | GitHub Pages via Actions so the owner can play every version | ✅ | `.github/workflows`, last runs green | — | Actions tab | P1 |
-| M9 | Maps: Blackwater, Dead Freight, more planned | 🟡 | 5 playable (Blackwater, Dead Freight, Deepwater, High Stakes, Meridian Island); Sunfall, Cold Storage listed as *planned* in `maps/index.ts` | six maps not built | map list in the menu | P1 |
+| M9 | Maps: Blackwater, Dead Freight, more planned | 🟡 | 6 playable (Blackwater, Dead Freight, Deepwater, High Stakes, Sunfall, Meridian Island); Cold Storage listed as *planned* in `maps/index.ts` | five maps not built | map list in the menu | P1 |
 
 ## 3. Critical Quality & Asset Integration
 
@@ -457,7 +457,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | L3 | Spawn design (no spawn sightlines, several exits) | ✅ | spawn LOS check in the audit | — | `flow.test.ts` | P0 |
 | L4 | `MAP_FLOW_AUDIT.md` with diagrams and before/after numbers | ✅ | [MAP_FLOW_AUDIT.md](MAP_FLOW_AUDIT.md): the 11 points per map, before/now numbers, diagrams | open recommendations are listed there | — | P0 |
 | L5 | FPP and TPP checked on desktop and mobile | ✅ (🔍 on a real phone) | camera test covers FPP + TPP on the island; touch test switches to TPP on a phone viewport, walks and fires there | measured in an emulated phone, not on the owner's device | `test:camera`, `test:touch` | P0 |
-| L6 | Sunfall and High Stakes | 🟡 | High Stakes playable since 0.27.0; Sunfall listed as *planned* in the map list | Sunfall not built (documented as planned, not hidden) | menu | P1 |
+| L6 | Sunfall and High Stakes | 🟡 | High Stakes playable since 0.27.0, Sunfall since 0.28.0 | what is open stands in the two concepts under "As built" | menu | P1 |
 
 ## 9. Realism, World Quality, Animation, Audio & Content Expansion v1.0 (this session)
 

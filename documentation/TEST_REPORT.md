@@ -18,6 +18,35 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-29, fourth (0.28.0: Sunfall)
+
+| Check | Result |
+|---|---|
+| Unit, with the new ones for the tide, swimming and whole matches | 1008 / 1009; the one was the list of assets, which did not know the new map card yet: brought up to date, that file and the cards again 27 / 27 |
+| Multiplayer, Search and Destroy over a real server, lines that break, online in two browsers | 26 / 26, 15 / 15, 11 / 11, 14 / 14 |
+| **New: Sunfall in the running game** (`tide.mjs`): ebb and flood, sluice, swimming, boats, words; the water one sees is the water one stands in | 12 / 12 on a desktop, 12 / 12 on a phone |
+| Blackwater's wave; Dead Freight's machines; Deepwater's; High Stakes' | 15 / 15, 13 / 13, 15 / 15, 14 / 14 |
+| King of the Hill and Capture the Flag, in the browser, on all five maps | 16 / 16 five times |
+| Search and Destroy in the browser on Sunfall | 16 / 16 |
+| Whole rounds from the menu to the result: Sunfall in all seven modes; Capture the Flag on the other four; one more mode on each of them | 68 / 68; 39 / 39; 39 / 39 |
+| Weapon handling and own body | 141 / 141 |
+| Smoke, loading, touch, controls, results | 28 / 28, 31 / 31, 54 / 54, 18 / 18, 91 / 91 |
+| Menu | 128 / 130 with the computer full; the part with the two that failed on its own: 6 / 6 (see below) |
+| Camera, tracers, weapon effects, sound, island, viewport, brand, pictures | 19 / 19, 7 / 7, 7 / 7, 24 / 24, 20 / 20, 9 / 9, 12 / 12, 29 / 29 |
+| Shaders built in the middle of a match (`stalls.mjs`) | none on Sunfall, neither in a match nor while the tide turns |
+
+**What went wrong on the way**
+- **Four unit tests failed in the first run**: a place to start stood inside a thing, a bot stayed in one place for 30 s in two matches, and the names of the new map's weathers were missing in the menu. Bots now change their place after a
+  long fight, and get down from heaps of rubble again. The second run found the map card older than the map (the edge of the pool had changed); it was taken anew.
+- **The menu check picked another map than it was told to, once**, while two other browsers and the light bake ran beside it. On its own it picks the right one. Not a fault found in the game.
+- **One controls check (the rebound key strikes) failed once** in the same way and passed on its own: 18 / 18.
+- **One handling check of the KV-7 failed by 0.06 mm.** It fails in the published 0.27.0 just the same: the check looks exactly at the moment where two pictures are equally near. It looks a fraction of a picture beside it now; the
+  limits are the same, and the exception the LR-50 had needed since 0.22.0 is gone.
+- **Chips of stone in the terrazzo were violet and bright green** (hotel and pool): the tool that draws it took each colour channel from another stone. Drawn anew; nothing else changed with it.
+- The first map with open water showed that **haze stayed black at night** on every map, and that rooms beside white sand were black at noon. Both are put right (`LIGHT_AND_MATERIALS.md`).
+
+**Not looked at:** nobody has listened to the new sounds, they are measured only. No real phone has run this version.
+
 ## Run of 2026-12-29, third (0.27.0: High Stakes)
 
 | Check | Result |

@@ -2,8 +2,16 @@
 
 Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file every session.
 
+## Sunfall (0.28.0)
+- 🟡 Palms do not sway and boats do not tilt on the water.
+- 🟡 Rope ferry, pool pump, showers, secrets, animals and people of the concept are not built ([SUNFALL](maps/SUNFALL.md), "As built").
+- 🟡 Sea, birds, cicadas and sluice are measured, nobody has listened to them yet.
+
+## Deepwater (0.26.0), reported by the owner on 2026-12-29
+- 🟠 **Railings end in the middle of a doorway** on the splash deck: half of the door leads onto open water. Seen from the corner room with the ladder at North Splash Deck; every door of the platform has to be looked at, and a rule in
+  `validate.ts` should find it on every map. The emergency light makes such a room bright red on a phone. Order set by the owner: after all maps, Battle Royale, Extraction and Zombies (V34).
+
 ## High Stakes (0.27.0)
-- 🟡 The far sounds in the casino are still those of the rail yard: now and then a train horn and metal far off. Mended with 0.28.0, where every map says what surrounds it.
 - 🟡 With the red light of a lockdown the wall round the vault's door is almost black; one sees the door only as an outline.
 - 🟡 Its piano, bells and machines are measured, nobody has listened to them yet.
 

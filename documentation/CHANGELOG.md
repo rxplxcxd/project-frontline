@@ -2,6 +2,20 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.28.0 — Sunfall (2026-12-29)
+
+- **A fifth map to fight on: Sunfall**, a resort on an outer island. Bungalows on stilts round a clear lagoon, a round bar in the middle, hotel with a pool, a small marina, mangroves, and a rock with
+  a cave in it where somebody once measured the tides. Seven modes, three kinds of weather: *Low Season* (noon), *Last Light*, *Monsoon*.
+- **The sea goes out and comes back**, once in five minutes. At low water one walks over the sand, under the jetties and into the cave; at high water one swims there, slowly and without a weapon.
+  Boats lie on the sand or float. A clock with one hand on the lifeguard's tower shows how it stands.
+- **The sluice** at the marina holds the water where it is for 45 seconds more.
+- **Wading and swimming** for everybody: deep water slows, nobody can lie or crouch in it, and steps splash. Bots swim when they must and otherwise wait for the ebb or go round.
+- Water one sees the bottom of, wet sand that dries behind the sea, thatched roofs, and trees with real twigs.
+- **Bots with a flag to fetch or to bring home go on** when somebody shoots at them from afar for long, and shoot as they go. On open maps they had stood and fought instead: two or three flags taken in twelve minutes.
+- A bot that thought again right at the top of a ladder no longer hangs there for the rest of the match.
+- Bots that have fought from one place for a while change it instead of standing there with the rifle for the rest of the match, and come down again from heaps of rubble.
+- **Haze shows at night, too**, on every map: it had stayed black, so hills and ships stood in the rain as if cut out.
+
 ## 0.27.0 — High Stakes (2026-12-29)
 
 - **A fourth map to fight on: The Meridian Crown**, a casino on the Strip of Port Meridian. A gaming hall under a glass dome with a gallery round it, lobby, bar, pool court, hotel wing, kitchen
