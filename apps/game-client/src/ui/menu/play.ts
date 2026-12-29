@@ -1,4 +1,4 @@
-import { availableMapId, DIFFICULTIES, DIFFICULTY_IDS, FACTIONS, isLargeMap, MAP_LIST, MODES, selectScenario, type DifficultyId, type MapInfo, type ModeId } from '@frontline/game-core';
+import { availableMapId, DIFFICULTIES, DIFFICULTY_IDS, FACTIONS, isLargeMap, MAP_LIST, MODES, scenarioOf, settingsOf, type DifficultyId, type MapInfo, type ModeId, type OperationDef } from '@frontline/game-core';
 import { audio } from '../../audio/audio';
 import { h, titleCase, toast } from '../dom';
 import { emblem } from '../emblems';
@@ -44,14 +44,17 @@ const GROUPS: { name: string; note: string; modes: Entry[] }[] = [
 const ENTRIES = GROUPS.flatMap((g) => g.modes);
 const BASE = import.meta.env.BASE_URL;
 
+/** A map as it looks in one of its weathers. */
+const photo = (map: string, variant: string): HTMLElement => h('img', { src: `${BASE}assets/maps/${map}.${variant}.webp`, alt: '', draggable: 'false', width: '640', height: '360' });
+
 /** What the number says that has to be reached. */
 const WINS: Partial<Record<Pick, string>> = { dom: 'points to win', koth: 'seconds to win', ctf: 'flags to win', kc: 'tags to win', sd: 'rounds to win' };
 
-type Step = 'match' | 'mode' | 'map' | 'foes';
+type Step = 'match' | 'mode' | 'map' | 'time' | 'foes';
 
 /**
- * Operations: the match as it stands (what, where, against whom) and the button that starts it. Each of the
- * three opens its own choice over the whole width, the same on every screen. The map that is chosen lies on
+ * Operations: the match as it stands (what, where, in which light, against whom) and the button that starts it. Each of the
+ * four opens its own choice over the whole width, the same on every screen. The map that is chosen lies on
  * the table and is on the screens of the hall.
  */
 export class PlayPage implements Page {
@@ -116,8 +119,8 @@ export class PlayPage implements Page {
 
   private render(): void {
     this.el.dataset.step = this.step;
-    this.el.replaceChildren(...(this.step === 'mode' ? this.modes() : this.step === 'map' ? this.places() : this.step === 'foes' ? this.foes() : this.match()));
-    this.m.hall.plan(this.map, this.mode);
+    this.el.replaceChildren(...(this.step === 'mode' ? this.modes() : this.step === 'map' ? this.places() : this.step === 'time' ? this.times() : this.step === 'foes' ? this.foes() : this.match()));
+    this.m.hall.plan(this.map, this.mode, this.chosen(this.map));
     this.m.layout();
   }
 
@@ -125,21 +128,27 @@ export class PlayPage implements Page {
     const b = this.m.settings.bots;
     return b >= 0 ? b : MODES[this.mode].defaultBots;
   }
-  private weather(x: MapInfo): string {
-    return (x.weathers?.[selectScenario(x.id, this.mode).operation.variant] ?? '').replace(' · ', ', ');
+  /** The setting that was picked for a map: an operation and its weather; empty: that of the week, as on a server. */
+  private chosen(map: string): string {
+    const id = String(this.m.profile.settings[`set.${map}`] ?? '');
+    return settingsOf(map).some((o) => o.id === id) ? id : '';
+  }
+  private weather(x: MapInfo, o: OperationDef = scenarioOf(x.id, this.mode, this.chosen(x.id)).operation): string {
+    return (x.weathers?.[o.variant] ?? '').replace(' · ', ', ');
   }
 
   // ---------------------------------------------------------------- the match as it stands
   private match(): Node[] {
     const st = this.m.settings, e = this.entry, m = MODES[this.mode], roam = this.pick === 'roam', training = this.pick === 'training', wide = this.m.fit === 'wide';
-    const sc = selectScenario(this.map, this.mode), op = sc.operation, side = op.factions[0] === sc.teamFactions[0] ? 0 : 1, info = MAP_LIST.find((x) => x.id === this.map)!;
+    const set = this.chosen(this.map), sc = scenarioOf(this.map, this.mode, set), op = sc.operation, side = op.factions[0] === sc.teamFactions[0] ? 0 : 1, info = MAP_LIST.find((x) => x.id === this.map)!;
     const mine = FACTIONS[sc.teamFactions[0]]!, theirs = FACTIONS[sc.teamFactions[1]]!, several = this.maps.length > 1;
     const card = (step: Step, what: string, pic: Node, name: string, sub: string, open = true): HTMLElement => h('button', {
       class: 'mn-pick', type: 'button', 'data-open': step, disabled: !open, 'aria-label': open ? `${what}: ${name}. Change` : `${what}: ${name}`, onclick: () => (click(), this.show(step)),
     }, h('span', { class: 'pc' }, pic), h('span', { class: 'tx' }, h('i', {}, what), h('b', {}, name), h('span', {}, sub)), open ? h('span', { class: 'go' }, 'Change') : null);
     const cards = h('div', { class: 'mn-picks' },
       card('mode', 'Mode', icon(e.icon), e.name, e.line),
-      card('map', 'Map', h('img', { src: `${BASE}assets/maps/${this.map}.view.webp`, alt: '', draggable: 'false', width: '960', height: '540' }), titleCase(info.name), this.weather(info), several),
+      card('map', 'Map', h('img', { src: `${BASE}assets/maps/${this.map}.view.webp`, alt: '', draggable: 'false', width: '960', height: '540' }), titleCase(info.name), info.subtitle, several),
+      card('time', 'Setting', photo(this.map, op.variant), this.weather(info), set ? 'Your choice' : 'This week\'s, as online'),
       roam ? null : card('foes', 'Opponents', icon('k-skull'), DIFFICULTIES[st.difficulty as DifficultyId]?.name ?? '', `${this.bots} ${this.bots === 1 ? 'bot' : 'bots'}${this.m.profile.settings.mixedBots ? ', mixed skill' : ''}`));
     const facts = roam ? [['Alone', 'no opponents'], ['Any time', 'leave when you like']]
       : [training ? ['No end', 'leave when you like'] : [String(m.scoreLimit), WINS[this.pick] ?? (m.rounds ? 'rounds to win' : 'kills to win')], ...(training ? [] : m.rounds ? [['One life', 'until the next round'], ['Sides', `change after ${m.rounds.half}`]] : [[`${m.timeLimit / 60} min`, 'at most']]), m.teams ? ['Teams', 'side against side'] : ['Alone', 'against everyone']];
@@ -188,6 +197,25 @@ export class PlayPage implements Page {
     h('span', {}, h('b', {}, titleCase(x.name)), h('span', {}, this.weather(x))))))))];
   }
 
+  /** Day, dusk, night, storm: a picture of each from the same place on the map. */
+  private times(): Node[] {
+    const info = MAP_LIST.find((x) => x.id === this.map)!, on = this.chosen(this.map), week = scenarioOf(this.map, this.mode).operation;
+    const tile = (id: string, o: OperationDef, name: string, sub: string): HTMLElement => h('button', {
+      class: `mn-map${id === on ? ' on' : ''}`, type: 'button', 'data-set': id || 'week', 'aria-pressed': String(id === on),
+      onclick: () => {
+        click();
+        this.m.profile.settings[`set.${this.map}`] = id;
+        this.m.save();
+        this.show('match');
+      },
+    }, photo(this.map, o.variant), h('span', {}, h('b', {}, name), h('span', {}, sub)));
+    return [h('section', { class: 'mn-p a-main', 'aria-label': 'Choose a setting' }, h('h2', {}, 'Choose a setting', h('span', {}, titleCase(info.name))), list('',
+      h('div', { class: 'mn-maps', role: 'group', 'aria-label': 'Setting' },
+        ...settingsOf(this.map).map((o) => tile(o.id, o, this.weather(info, o), titleCase(o.codename))),
+        tile('', week, 'This week', `${this.weather(info, week)}, new on Monday`)),
+      h('p', { class: 'dim' }, 'For matches against bots. On a server the game decides: everybody gets the setting of the week.')))];
+  }
+
   private foes(): Node[] {
     const st = this.m.settings, m = MODES[this.mode], about = h('p', { class: 'dim' }, DIFFICULTIES[st.difficulty as DifficultyId]?.desc ?? '');
     const max = m.maxPlayers - 1, counts: [string, string][] = [['-1', `Auto (${m.defaultBots})`], ...[1, 3, 5, 7, 9, 11].filter((n) => n <= max).map((n) => [String(n), String(n)] as [string, string])];
@@ -216,7 +244,7 @@ export class PlayPage implements Page {
 
   private request(online: string | null): PlayRequest {
     const s = this.m.settings, roam = this.pick === 'roam';
-    return { map: this.map, mode: this.mode, difficulty: s.difficulty as DifficultyId, bots: roam ? 0 : s.bots, mixed: !online && !!this.m.profile.settings.mixedBots, online };
+    return { map: this.map, mode: this.mode, difficulty: s.difficulty as DifficultyId, bots: roam ? 0 : s.bots, mixed: !online && !!this.m.profile.settings.mixedBots, online, operation: online ? undefined : this.chosen(this.map) };
   }
 
   private online(): void {
