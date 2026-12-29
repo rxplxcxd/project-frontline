@@ -5307,6 +5307,20 @@
       "bytes": 440783
     },
     {
+      "id": "audio-storm-bank",
+      "path": "apps/game-client/public/audio/storm/bank.mp3",
+      "type": "audio",
+      "origin": "third-party+derived",
+      "generator": "tools/audio/storm.py: cut, layered, filtered, levelled by loudness, MP3",
+      "license": "CC0-1.0",
+      "author": "BMacZero, jasinski, Kenney, Ogrebane, rubberduck",
+      "source": "https://opengameart.org",
+      "sourceTitle": "100 CC0 SFX; 100 CC0 SFX #2; 100 CC0 metal and wood SFX; 30 CC0 SFX loops; 40 CC0 water / splash / slime SFX; 50 RPG sound effects; Beach Ocean Waves; Metal Impact Sounds; Wood and Metal Sound Effects: Volume 2",
+      "attribution": "9 recordings by BMacZero, jasinski, Kenney, Ogrebane, rubberduck (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/storm/SOURCE.md",
+      "sha256": "39d91b7f8e73b93da23067b1642d123cc163f3064c0e3089aa8ebf61d01cdec8",
+      "bytes": 407555
+    },
+    {
       "id": "hall-air",
       "path": "apps/game-client/public/assets/hall/air.webp",
       "type": "texture",

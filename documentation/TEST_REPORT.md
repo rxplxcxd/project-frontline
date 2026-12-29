@@ -18,6 +18,27 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-29 (0.25.0: Blackwater's big wave)
+
+| Check | Result |
+|---|---|
+| Unit, with 15 new ones for the wave, the list, the water in the hold, the pumps, the loose cargo and whole matches | 901 / 901 |
+| Multiplayer, Search and Destroy over a real server, lines that break, online in two browsers | 26 / 26, 15 / 15, 11 / 11, 14 / 14 |
+| **New: the wave in the running game** (`storm.mjs`): told, heard, seen, washed off one's feet's place, cover, list, water, pumps, cargo; sight and hit agree all the while | 15 / 15 on a desktop, 15 / 15 on a phone |
+| Machines of Dead Freight in the running game | 13 / 13 on a desktop, 13 / 13 on a phone |
+| King of the Hill and Capture the Flag; Search and Destroy, in the browser on both maps | 16 / 16, 16 / 16, 16 / 16, 16 / 16 |
+| Whole rounds from the menu to the result | 134 / 134, both maps in all seven modes (in two runs: the first was stopped by its time limit, with the computer full) |
+| Weapon handling and own body | 141 / 141 |
+| Smoke, loading, touch, controls, results, menu | 28 / 28, 31 / 31, 54 / 54, 18 / 18 (17 at first, with nine heavy jobs on the computer: most likely the blow of 0.85 s passed between two of its slow looks; run again by itself: all), 91 / 91, 130 / 130 |
+| Camera, tracers, weapon effects, sound, island, viewport, brand, pictures | 19 / 19, 7 / 7, 7 / 7, 24 / 24, 20 / 20, 9 / 9, 12 / 12, 29 / 29 |
+| Shaders built in the middle of a match (`stalls.mjs`, chapters match and works, three waves) | none, longest picture 193 ms in software |
+| 33 whole rounds of bots on both maps in every mode, looked through for anybody who stands still | nobody but a goalkeeper at their own flag, who is meant to |
+
+**What went wrong on the way**
+- **A bot walked against a container for the rest of the round.** The crane had set it down over the spot the bot was standing beside, and the first step of the new way lay inside it. Places that are shut
+  are no beginning of a way any more, and what the crane sets down counts as wide as a body more. Two whole matches of the unit run found it; it was in 0.24.0 as well.
+- That mend came after half of the browser runs. It only concerns where bots walk, so multiplayer, whole rounds and Dead Freight's machines ran again with it; touch, camera, sound, handling and the wave did not.
+
 ## Run of 2026-12-28 and 29, sixth (0.24.0: Dead Freight works)
 
 | Check | Result |

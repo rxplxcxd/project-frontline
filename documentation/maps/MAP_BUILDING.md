@@ -47,6 +47,7 @@ numbers of state that the server sends, so every player sees the same without th
 |---|---|---|
 | `train` | cars one behind the other on one of several straight tracks, by timetable; runs over people | `cars`, `tracks`, `first`, `every`, `warn`, `speed`, `yard` |
 | `shuttle` | goes from place to place and stays there: `door`, `lift` or `crane` (up, over, down; waits for people) | `stops`, `speed`, `up`, `cycle`, `back` |
+| `storm` | a ship in heavy weather: waves by timetable, the push, the list, water in the hold, cargo that breaks loose (`storm.ts`); in calm weather only a wake | `first`, `every`, `warn`, `from`, `to`, `speed`, `push`, `lean`, `hold`, `cargo` |
 | `controls` | levers, desks, buttons of either: hold for so many seconds | `at`, `reach`, `secs` |
 
 - **A part is built like a piece of map** (`part((p) => …)`: boxes, containers, props) around its own middle.
@@ -54,7 +55,7 @@ numbers of state that the server sends, so every player sees the same without th
   machine where the player saw it for that one step, at most 0.25 s back.
 - **Bots** know the timetable: they keep off a track when a train is due, use levers, and find ways round a load that was set down.
 - **Pictures, sounds, prompts, small map** come from the same table (`engine/world/movers.ts`, `game/works.ts`); a new machine needs a model and its sounds only.
-- Water and power as tables are not built yet; they come with Blackwater's wave.
+- Water that floods a room is a table too (`storm`, `hold`): how deep it stands anywhere follows from the clock. Power (lamps that go out) is not built yet; it comes with Deepwater.
 
 ## Collision profiles
 

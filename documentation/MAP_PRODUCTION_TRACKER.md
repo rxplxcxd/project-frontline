@@ -36,7 +36,7 @@ complex). Maps 7 to 10 were proposals; the owner took them over and shaped all t
 
 | Map | 1 Blockout | 2 Architecture | 3 Assets | 4 Light | 5 Materials | 6 Routes | 7 Mechanic | 8 Interactive | 9 Sound | 10 Performance | 11 Multiplayer | 12 Final check |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Blackwater | ✅ | ✅ | 🔶 hold and cabins sparse | ✅ | ✅ | ✅ | 📝 | 📝 | 🔶 weather beds only | 🔷 no real phones yet | ✅ | ⬜ |
+| Blackwater | ✅ | ✅ | 🔶 hold and cabins sparse | ✅ | ✅ | ✅ | ✅ wave, list, loose cargo, water in the hold, pumps | 📝 | 🔶 beds, bell, hull, wave and water; no people | 🔷 no real phones yet | ✅ | ⬜ |
 | Dead Freight | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ trains, points, crane | 📝 | 🔶 beds, trains and crane; no people | 🔷 no real phones yet | ✅ | ⬜ |
 | Deepwater | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |
 | High Stakes | 📝 plan | ⬜ | ⬜ | ⬜ | ⬜ | 📝 | 📝 | 📝 | 📝 | ⬜ | ⬜ | ⬜ |

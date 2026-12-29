@@ -57,7 +57,7 @@ Each operation chooses a variant (see FACTIONS_AND_OPERATIONS_BIBLE.md).
 
 ## Open items
 - Breakable cabin glass on the bridge (destruction tier 2).
-- Ship roll is visual only (static collision); see KNOWN_ISSUES.md.
+- The ship's axes never turn: the sea and the sky lean instead (see section 3, as built).
 - A playtest pass with real players for spawn-trap risk at the stern balcony.
 
 ---
@@ -80,7 +80,31 @@ Not a wave every two minutes, but a steel giant that is trying to survive a stor
 **Ballast** (engine control, 3 s): pumps to port, to starboard, or even. Decides which side of the hold is dry next and takes 15 s off the list. Every 3 minutes a wave; panel once per wave. The main mechanic never kills by itself: whoever goes overboard stood at an open
 rail after two horns.
 
+### As built (0.25.0)
+Rules in `packages/game-core/src/storm.ts` (a machine of the map kit, `machines` in `maps/blackwater.ts`), picture in `engine/world/surge.ts`, sound and words in
+`game/storm.ts`.
+
+| What | How it is |
+|---|---|
+| **Timetable** | first wave after 75 s, then every 180 s; it is told of 12 s before |
+| **Warning** | words on the screen, the ship's bell in pairs, four groans of the hull; the wave is seen coming in the sea; whoever stands in the open is told so 4.5 s before |
+| **The wave** | breaks over the bow and runs 104 m aft at 24 m/s, to bay C; in the open up to 6 m/s to the low side for a second. Behind anything as high as a man, and below deck: nothing. No damage |
+| **Loose cargo** | one container, a pallet, crates and a rack of barrels, 2 m aft with one wave and forward again with the next; people on them ride along, bots know both places |
+| **List** | 5° for 40 s to one side; 0.6 m of water on that side of the hold: up to 42 % slower, wet steps |
+| **Ballast pumps** | panel in the engine control, hold for 3 s, once per wave: the next wave floods the other side, and a list that is on ends 15 s sooner |
+| **Calm weather** | waves of 0.6 and more (Storm Night, Overcast Day) bring the storm. Fog at Dawn, Clear Dusk and Clear Night: a tanker passes, its wake rolls the ship to 60 % of the list with water in the hold; nothing breaks over the bow and no cargo moves |
+| **Steady picture** | with "Movement sway" at 0 (preset Reduced motion) the sea rolls 30 % as much |
+
+**Changed against the plan**
+- A ship's bell instead of the fog horn: no real recording of a horn under a free licence was found, and nothing is synthesized in its place.
+- The wave pushes, it throws nobody off their feet: losing the controls for a second felt like a fault, not like weather.
+- The pumps change the side; "even" is left out, a ship that stays upright would take the event away from the other team.
+- Overcast Day has the storm (its sea is that rough), not the wake as section 8 says.
+- Lamps do not swing and no radar mast bends yet; the baked light would have to move with them.
+
 ## 4. Things to use and other ways
+None of this section is built yet.
+
 - **Lifeboat** on the port side: lowered with its winch it hangs for 25 s between main deck and a door in the hull: a way from the walkway to the engine room. Then it comes up by itself.
 - **Hatch 3** opened from the bridge: a way down in the middle of the deck, and light into the hold.
 - **Cable duct**: a flap in the engine room, 90 cm high, to the pump room. Dark, dry, loud.

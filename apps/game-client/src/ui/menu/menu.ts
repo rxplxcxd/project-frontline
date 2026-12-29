@@ -29,6 +29,8 @@ export interface PlayRequest {
   bots: number;
   mixed: boolean;
   online: string | null;
+  /** Against bots: this operation (and with it its weather) instead of the one whose week it is. */
+  operation?: string;
 }
 
 export interface MenuCallbacks {

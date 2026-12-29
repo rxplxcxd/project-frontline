@@ -2,6 +2,17 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.25.0 — Blackwater's big wave (2026-12-29)
+
+- **Every three minutes the sea comes over the bow.** The ship's bell rings, a line warns whoever stands in the open, then a wave runs the length of the deck.
+  It hurts nobody: it takes hold of whoever stands in it and washes them to the low side.
+- **The ship lies over** to that side for a while: loose cargo slides across the deck and is other cover afterwards, and water stands in the hold, where one is slower and splashes.
+- **The ballast pumps** in the engine control decide which side the next wave floods. Bots know the desk, too.
+- **The horizon leans, the aim does not.** Sight and hit stay exactly where they were; with "steady picture" the sea rolls a third as much.
+- In calm weather the wave is the wake of a passing tanker: smaller, and nothing breaks loose.
+- Heard and seen by all at the same moment online, also with a slow line. Bell, breaking wave, creaking hull and sliding steel are recordings.
+- On Dead Freight a bot could walk against a container for the rest of the round when the crane had just set it down beside them. They now look for a way round.
+
 ## 0.24.0 — Dead Freight works (2026-12-28)
 
 - **Trains drive through the yard**: a bell, eight seconds, then an engine and five wagons. One can jump onto the flat wagons, ride, shoot from them and jump off again.

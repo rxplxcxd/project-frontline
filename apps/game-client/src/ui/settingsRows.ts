@@ -180,7 +180,7 @@ function buildMotionRows(rows: HTMLElement, st: Settings, set: <K extends keyof 
     } else set('motionPreset', 'custom');
   });
   presets.classList.add('motion-presets');
-  const row = setRow('Camera motion', 'Realistic: full head bob, sway and landing. Balanced: the default. Reduced motion: a steady camera and weapon. The horizon stays level in every preset.', presets);
+  const row = setRow('Camera motion', 'Realistic: full head bob, sway and landing. Balanced: the default. Reduced motion: a steady camera and weapon. Your own steps never tilt the horizon; on Blackwater the sea does, and Reduced motion keeps that small.', presets);
   row.classList.add('stack');
   rows.appendChild(row);
   const markPreset = () => {
@@ -190,7 +190,7 @@ function buildMotionRows(rows: HTMLElement, st: Settings, set: <K extends keyof 
   };
   const LABEL: Record<keyof MotionPrefs, [string, string]> = {
     headBob: ['Head bob', 'Up and down with every footstep.'],
-    moveSway: ['Movement sway', 'Side sway while walking and running, lean while strafing and sliding.'],
+    moveSway: ['Movement sway', 'Side sway while walking and running, lean while strafing and sliding. Below half it also calms the sea around a rolling ship.'],
     landing: ['Landing', 'How hard the camera dips when you land.'],
     inertia: ['Camera inertia', 'Follow-through on starts, stops and direction changes.'],
     weaponSway: ['Weapon sway', 'How much a weapon in your hands lags, swings and bobs. Your breath still moves the sights while you aim: the shot goes where they point.'],

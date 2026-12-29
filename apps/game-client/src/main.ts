@@ -459,7 +459,7 @@ const briefing = (mapId: string, o: OperationDef | undefined): void => {
 
 /** A match against bots on this device. */
 async function local(r: PlayRequest): Promise<Session> {
-  const mapId = availableMapId(r.map, true), sc = selectScenario(mapId, r.mode), since = performance.now();
+  const mapId = availableMapId(r.map, true), op = getOperation(r.operation ?? ''), sc = op?.map === mapId ? { operation: op, teamFactions: op.factions } : selectScenario(mapId, r.mode), since = performance.now();
   briefing(mapId, sc.operation);
   const l = wait(mapId);
   // the card has to be on the screen before the work begins
