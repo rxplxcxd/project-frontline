@@ -16,7 +16,7 @@ import { quietMouse, startPreview } from './preview.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3), out = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out');
-const ROUNDS = ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train', 'final_cut', 'paper_wings'].flatMap((map) => ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf', 'sd'].map((mode) => ({ map, mode }))).filter((r) => !arg('only') || arg('only').split(',').includes(`${r.map}/${r.mode}`));
+const ROUNDS = ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train', 'final_cut', 'paper_wings', 'skyhook'].flatMap((map) => ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf', 'sd'].map((mode) => ({ map, mode }))).filter((r) => !arg('only') || arg('only').split(',').includes(`${r.map}/${r.mode}`));
 let bad = 0, n = 0;
 const check = (name, ok, detail = '') => { n++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  — ${detail}` : ''}`); };
 

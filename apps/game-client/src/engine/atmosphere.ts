@@ -26,6 +26,7 @@ import { FileLost, getBytes } from '../core/files';
 import { pictures } from './pictures/pictures';
 import type { QualityProfile } from './quality';
 import type { TerrainRenderer } from './terrainRenderer';
+import { CityView } from './world/cityView';
 import { HAZE_RING, hazeAt, hazeGlsl } from './world/haze';
 import { LightAssets } from './world/lightAssets';
 import { skyFor, type SkyInfo } from './world/look';
@@ -438,7 +439,11 @@ export class Atmosphere {
   private applyEnv(map: MapDef): void {
     const land = map.env === 'land' && !map.ground;
     const island = map.env === 'island';
+    const high = map.around === 'heights';
     this.rock = !land && !island && !map.legs && !map.ground ? 1 : 0;
+    this.city?.dispose();
+    // (it stands by the towers and not by the eye: no child of the sky)
+    this.city = high ? new CityView(this.scene, null) : null;
     this.lean = null;
     this.crest.set(0, 0, 1, 0);
     if (island && !this.openSea && this.waterMat) this.openSea = this.buildOpenSea();
@@ -454,11 +459,13 @@ export class Atmosphere {
       if (map.legs) this.waterMat.setVector4('legs', new Vector4(map.legs.x, map.legs.dx, map.legs.z, map.legs.half));
       this.waterMat.setVector4('shipBox', island || map.ground ? new Vector4(1e6, 0, 1, 1) : new Vector4((b.min.x + b.max.x) / 2 + 3, 0, (b.max.x - b.min.x) / 2 - 6, 12.6));
     }
-    if (land) {
+    // (high over a town the town itself is the ground)
+    const plain = land && map.around !== 'heights';
+    if (plain) {
       this.ground?.dispose(false, true);
       this.ground = this.farGround(map);
     }
-    this.ground?.setEnabled(land);
+    this.ground?.setEnabled(plain);
     this.land = land;
   }
 
@@ -655,9 +662,13 @@ export class Atmosphere {
     this.scene.environmentTexture = null;
     for (const t of [this.pano, this.env]) t?.dispose();
     for (const m of [this.skyMat, ...this.waterMats]) for (const k of ['pano', 'envSampler']) m.removeTexture(k);
+    this.city?.free();
     this.pano = this.env = null;
     this.light.free();
   }
+
+  /** The town under a map that lies high above it. */
+  city: CityView | null = null;
 
   /** Hands the current sky to every shader. */
   private applySky(): void {
@@ -739,6 +750,9 @@ export class Atmosphere {
       wm.setFloat('waves', wm === this.inlandMat ? v.waves * 0.08 : v.waves);
       wm.setColor3('lagoon', new Color3(0.07, 0.24, 0.23));
     }
+    this.city?.light({
+      ring, glow: new Color3(...glow), sun, sunCol: new Color3(...i.sun).scale(L.sun), amb: new Color3(...i.ambient), env: this.env, envLevel: 1 / i.level, density: L.haze, night: !!L.night, white: v.id === 'fog_dawn',
+    });
     this.setEye(1);
   }
 
@@ -831,6 +845,7 @@ export class Atmosphere {
     this.skyMat.setFloat('clock', this.time);
     this.skyMat.setVector4('info', new Vector4(this.info?.range ?? 1, ((this.info?.low ?? -7) * Math.PI) / 180, this.info?.look.drift ?? 0, this.time));
     this.adaptEye(dt, camPos);
+    this.city?.update(this.time, this.flash);
     if (this.shore && this.water) this.water.position.y = this.shore.level;
     for (const wm of this.waterMats) {
       wm.setFloat('time', this.time);

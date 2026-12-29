@@ -368,6 +368,8 @@ export class Stage {
     this.mapRenderer.cold?.all(true);
     // sand in the air: its first storm must not wait for a shader
     if (this.mapRenderer.desert) this.atmosphere.prime(this.renderer.camera), copied.push(...this.atmosphere.sand);
+    if (this.atmosphere.city) copied.push(...this.atmosphere.city.sources);
+    if (this.mapRenderer.facade) copied.push(...this.mapRenderer.facade.sources);
     this.torches?.all(true);
     const waiting = () => copied.filter((m) => !m.isReady(true, true)).length + this.factory.sources.filter((m) => !sun.castReady(m, true)).length + this.doubles.filter((r) => !sun.castReady(r.caster, false)).length > 0;
     waiting();
@@ -456,6 +458,7 @@ export class Stage {
     this.mapRenderer.pools?.update(now);
     this.mapRenderer.metro?.update(m);
     this.mapRenderer.cold?.update(dt, m, (b) => this.world.stands(b));
+    this.mapRenderer.facade?.update(dt, m);
     this.mapRenderer.desert?.update(dt, m, this.renderer.camera.globalPosition, air, this.puffs);
     const house = this.mapRenderer.house;
     if (house) {

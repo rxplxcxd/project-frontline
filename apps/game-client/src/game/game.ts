@@ -264,7 +264,7 @@ export class Game {
     if (session.mode.id === 'dom') stage.objectives.setupBeacons(session.map.capture);
     this.siege = session.rounds ? new Siege(session, stage, this.hud) : null;
     this.goals = goalsOf(session, stage, this.hud);
-    this.works = session.machines ? new Works(session, session.machines, this.hud) : null;
+    this.works = session.machines ? new Works(session, session.machines, this.hud, () => this.stage.mapRenderer.facade) : null;
     const v = stage.atmosphere.variant;
     audio.beds.rate = stage.renderer.quality.family === 'mobile' ? 24000 : 0;
     audio.startAmbience(session.map.around ?? session.map.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' });

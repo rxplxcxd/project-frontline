@@ -391,7 +391,7 @@ export class Match {
     this.world = buildCollision(map);
     this.mode = MODES[cfg.mode];
     const weather = (this.weather = map.variants[weatherFor(cfg.scenario.operation, map.id)] ?? Object.values(map.variants)[0]);
-    this.machines = map.machines?.length ? new Machines(map.machines.map((d) => (d.kind === 'storm' ? inWeather(d, weather?.waves ?? 0) : d.kind === 'flare' && !weather?.dark ? { ...d, first: NEVER } : d)), this.world) : null;
+    this.machines = map.machines?.length ? new Machines(map.machines.map((d) => (d.kind === 'storm' ? inWeather(d, weather?.waves ?? 0) : d.kind === 'flare' && !weather?.dark ? { ...d, first: NEVER } : d.kind === 'gust' && (weather?.rain ?? 0) > 0.5 ? { ...d, every: 40, first: 20 } : d)), this.world) : null;
     this.dark = new Dark(map, this.weather, this.world, this.machines);
     this.beams = new Beams(this.world, (p) => this.eyePos(p));
     if (this.machines) this.machines.pinned = cfg.mode === 'dom' || cfg.mode === 'koth';
@@ -670,8 +670,8 @@ export class Match {
 
   /** One step of these feet, with what the ship does to them: a wave that pushes, water one wades through. */
   tread(body: MoveState, inp: MoveInput, dt: number, mult: number): number {
-    const w = this.machines && (this.machines.storm >= 0 || this.machines.jet >= 0) ? this.machines.weather(body.pos, body.height) : null;
-    if (w?.push && !body.mantle && !body.zip && !body.ladder) shove(body, this.world, 0, w.push * dt);
+    const w = this.machines && (this.machines.storm >= 0 || this.machines.jet >= 0 || this.machines.wind >= 0) ? this.machines.weather(body.pos, body.height) : null;
+    if (w && (w.push || w.side) && !body.mantle && !body.zip && !body.ladder) shove(body, this.world, (w.side ?? 0) * dt, w.push * dt);
     return stepMovement(body, inp, dt, this.world, mult * (w?.slow ?? 1) * wade(this.map, body.pos));
   }
 

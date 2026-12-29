@@ -384,6 +384,7 @@ export const LIGHT_MAPS: Record<string, LayoutOptions> = {
   last_train: { density: 8, width: 2048 },
   final_cut: { density: 8, width: 2048 },
   paper_wings: { density: 7, width: 2048 },
+  skyhook: { density: 8, width: 2048 },
   // the island has two square kilometres of town: rooms get the texels, facades few
   meridian_island: { density: 1, inner: 2.5, width: 3072 },
 };

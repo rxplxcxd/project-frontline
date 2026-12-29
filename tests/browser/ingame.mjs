@@ -22,8 +22,8 @@ export async function ingame(name, { map, mode = 'tdm', operation }, play) {
   mkdirSync(out, { recursive: true });
   try {
     const ctx = await browser.newContext(touch ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }), page = await ctx.newPage(), errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => (errors.push(e.message), console.log('page error', e.stack?.slice(0, 600))));
+    page.on('console', (m) => m.type() === 'error' && (errors.push(m.text()), console.log('console error', m.text().slice(0, 700))));
     // the loading waits for every shader; one that never gets ready costs everybody 20 seconds
     page.on('console', (m) => /not every shader/.test(m.text()) && errors.push(m.text()));
     await quietMouse(page);

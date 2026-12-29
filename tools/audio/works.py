@@ -10,6 +10,7 @@ machines big ones.
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/cold apps/game-client/src/content/coldSounds.json cold
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/metro apps/game-client/src/content/metroSounds.json metro
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/desert apps/game-client/src/content/desertSounds.json desert
+  python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/facade apps/game-client/src/content/facadeSounds.json facade
 
 The fourth builds a casino that locks down: shutters, the vault, the alarm, slot machines and the piano. The third builds a drilling platform: the horn, the flare, the generator, the bridge that is blown, steam and the raft. The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
 
@@ -377,6 +378,32 @@ if SET == "desert":
         "loop_dust": (lambda: [L(STORM, 1, 0, 1, 12, 5200, 60, skip=30)] + strewn(SAND, 11, 0.09, 0.2, (0.8, 1.5), 0.3, 11000, 1600) + strewn(HISS, 11, 0.8, 0.14, (0.9, 1.2), None, 9000, 1800), 9, 2),
         # far off, while one only sees it come: hardly more than a rumble
         "loop_front": (lambda: [L(STORM, 1, 0, 0.62, 12, 420, 40, skip=60)] + strewn(["lo/noise_03"], 11, 0.8, 0.5, (0.4, 0.5), None, 300, 40), 8, 0),
+    }
+
+if SET == "facade":
+    WINCH = [f"wi/winch - Marker #{i}" for i in (2, 3, 5, 6, 7, 8, 9)]
+    FAN, STORM, CLOTH = "fa/sfx_zonec_largefanloop", "aw/storm_arwen_2022", "fr/rustling"
+    PAPER = ["pa/Paper Sound - 1", "pa/Paper Sound - 2", "pa/Paper Sound - 3"]
+    CLIPS = {
+        # a sheet that cracks: what one hears first of a gust that comes
+        "sheet_crack": [[L(CLOTH, 0.9 * (1 - 0.13 * i), t, 0.85 + 0.12 * (i % 3), 0.22, 6500, 140, skip=k + 1.7 * i) for i, t in enumerate(ts)] + [L(PAPER[j], 0.35, ts[1], 0.55, 0.5, 5000, 200)]
+                        for j, (ts, k) in enumerate((((0, 0.13, 0.31, 0.4, 0.62), 1), ((0, 0.19, 0.27, 0.5, 0.58), 5), ((0, 0.1, 0.24, 0.45, 0.7), 9)))],
+        "gate": [[L("mw/metal_open_01", 0.7, 0, 0.9, 0.6, 6500), L("mw/metal_hit_02", 0.5, 0.42 + 0.05 * i, 0.85 + 0.1 * i, 0.4, 5000)] for i in range(2)],
+        "button": [[L("mw/lock_open_01", 0.9, 0, 1.15, 0.3), L("mi/thud2", 0.3, 0.02, 1.2, 0.2, 2000)]],
+        "hoist_bell": [[L("c1/bell_01", 0.8, 0, 0.94, None, 9000, 500)]],
+        # it sets down in its stop
+        "hoist_stop": [[L("mi/thud3", 0.8, 0, 0.6, 0.7, 900), L("mw/metal_slam_01", 0.45, 0.02, 0.8, 0.6, 4000), L("mw/metal_hit_02", 0.3, 0.25, 0.7, 0.4, 5000)]],
+        # a flock goes up: wings against air, faster and faster and away
+        "pigeons": [[L(PAPER[(i + j) % 3], 0.7 * (1 - i / 26), 0.055 * i + 0.05 * rng.random(), 1.1 + 0.5 * rng.random(), 0.09, 7000, 350, skip=0.05 + 0.07 * (i % 5)) for i in range(24)] for j in range(2)],
+    }
+    LEVEL = {"sheet_crack": -3, "gate": -4, "button": -8, "hoist_bell": -7, "hoist_stop": -2, "pigeons": -5}
+    LOOPS = {
+        # a gust round bare edges: the storm where it howls, and its weight below
+        "loop_gust": (lambda: [L(STORM, 1, 0, 1.12, 12, 2600, 260, skip=52), L(STORM, 0.8, 0, 0.8, 12, 420, 50, skip=20)] + strewn([CLOTH], 11, 0.35, 0.18, (0.8, 1.2), 0.5, 5000, 300), 8, 4),
+        "loop_flap": (lambda: strewn([CLOTH], 9, 0.17, 0.9, (0.75, 1.15), 0.32, 6000, 130) + strewn(PAPER, 9, 0.6, 0.2, (0.5, 0.7), 0.5, 4500, 200), 6, 0),
+        # the hoist: a motor and the teeth of its rack; the player raises its pitch with the speed
+        "loop_rack": (lambda: strewn([FAN], 8, 1.5, 0.7, (1.25, 1.26), 3, 3800, 120) + [L("mw/metal_hit_02", 0.3, i * 0.125, 1.5 + 0.2 * (i % 3), 0.06, 5000, 500) for i in range(64)], 5, 0),
+        "loop_winch": (lambda: strewn(WINCH, 9, 0.5, 0.8, (0.85, 1.0), 1.2, 6500, 180) + strewn([FAN], 9, 1.6, 0.3, (1.7, 1.71), 2.4, 5000, 400), 6, -2),
     }
 
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}

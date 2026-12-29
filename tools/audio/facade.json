@@ -1,0 +1,42 @@
+{
+  "mw": {
+    "id": "oga:100-cc0-metal-and-wood-sfx",
+    "cache": "oga__100-cc0-metal-and-wood-sfx",
+    "use": "gates of mesh, buttons, a loose board"
+  },
+  "mi": {
+    "id": "oga:metal-impact-sounds",
+    "cache": "oga__metal-impact-sounds",
+    "use": "a lift that arrives"
+  },
+  "wi": {
+    "id": "oga:chain-winch-sounds",
+    "cache": "oga__chain-winch-sounds",
+    "use": "winches of the gondolas, the rack of the hoists"
+  },
+  "fa": {
+    "id": "oga:sound-effect-large-fan-loop",
+    "cache": "oga__sound-effect-large-fan-loop",
+    "use": "the motor of a hoist"
+  },
+  "aw": {
+    "id": "oga:storm-arwen-2022",
+    "cache": "oga__storm-arwen-2022",
+    "use": "gusts"
+  },
+  "fr": {
+    "id": "oga:fabric-rustling",
+    "cache": "oga__fabric-rustling",
+    "use": "sheets in the wind"
+  },
+  "pa": {
+    "id": "oga:various-paper-sound-effects",
+    "cache": "oga__various-paper-sound-effects",
+    "use": "wings of pigeons, sheets that crack"
+  },
+  "c1": {
+    "id": "oga:100-cc0-sfx",
+    "cache": "oga__100-cc0-sfx",
+    "use": "the bell of a hoist"
+  }
+}

@@ -111,7 +111,7 @@ async function props(): Promise<void> {
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const shapes = new Map<string, number[]>();
-  for (const f of ['props', 'props_ext', 'crane', ...({ sunfall: ['lagoon'], cold_storage: ['polar'], last_train: ['metro'], final_cut: ['studio'], paper_wings: ['wings', 'studio'] }[map.id] ?? [])]) {
+  for (const f of ['props', 'props_ext', 'crane', ...({ sunfall: ['lagoon'], cold_storage: ['polar'], last_train: ['metro'], final_cut: ['studio'], paper_wings: ['wings', 'studio'], skyhook: ['skyhook'] }[map.id] ?? [])]) {
     const doc = await io.read(`apps/game-client/public/assets/props/${f}.glb`);
     for (const n of doc.getRoot().listNodes()) {
       if (!n.getName().startsWith('p_')) continue;

@@ -242,7 +242,7 @@ describe('rounds', () => {
     expect([...s].sort()).toEqual([...rel.visibleTo(a2)].sort());
   });
 
-  for (const mapId of ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train', 'final_cut', 'paper_wings'])
+  for (const mapId of ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train', 'final_cut', 'paper_wings', 'skyhook'])
     it(`bots play whole matches on ${mapId}: set it, take it apart, change sides, and one side wins`, () => {
       const why = new Set<string>();
       let armed = 0; // (not every single match: now and then all of its rounds are decided before somebody gets that far)

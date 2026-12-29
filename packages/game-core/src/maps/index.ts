@@ -6,6 +6,7 @@ import { buildColdStorage } from './coldStorage.js';
 import { buildLastTrain } from './lastTrain.js';
 import { buildFinalCut } from './finalCut.js';
 import { buildPaperWings } from './paperWings.js';
+import { buildSkyhook } from './skyhook.js';
 import { buildHighStakes } from './highStakes.js';
 import { buildMeridianIsland } from './meridianIsland.js';
 import { buildCollision, type MapDef } from './types.js';
@@ -39,6 +40,7 @@ export const MAP_LIST: MapInfo[] = [
   { id: 'last_train', name: 'LAST TRAIN', subtitle: 'Metro station', blurb: 'The deepest station of the metro, two platforms over each other, shut since midnight. One train still runs: it stops, opens its doors and takes the fight along to the other level.', available: true, build: buildLastTrain, weathers: { clear_night: 'Last Service', closed_night: 'After Closing' } },
   { id: 'final_cut', name: 'FINAL CUT', subtitle: 'Film studio', blurb: 'The last film studio of the coast. In its big hall four sets stand on one round floor: a bell, then everything on it goes round by a quarter, walls, cover and people.', available: true, build: buildFinalCut, weathers: { clear_dusk: 'Dust over Varden · Golden Hour', clear_night: 'Dust over Varden · Night Shoot' } },
   { id: 'paper_wings', name: 'PAPER WINGS', subtitle: 'Aircraft graveyard', blurb: 'Forty airliners in the desert that nobody fetched. An engine on its stand blows a lane through the field for whoever starts it, and every few minutes a wall of dust takes everybody\'s sight.', available: true, build: buildPaperWings, weathers: { overcast_day: 'Field 9 · High Noon', clear_dusk: 'Field 9 · Golden Evening', clear_night: 'Field 9 · Full Moon' } },
+  { id: 'skyhook', name: 'SKYHOOK', subtitle: 'High-rise site', blurb: 'Two unfinished towers two hundred metres above the street. Lifts climb their masts, gondolas swing from their ropes, and when the sheets begin to flap you have six seconds to duck.', available: true, weathers: { fog_dawn: 'Meridian One · Morning Mist', clear_dusk: 'Meridian One · Blue Hour', storm_night: 'Meridian One · Thunderstorm' }, build: buildSkyhook },
 ];
 
 /**

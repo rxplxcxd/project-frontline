@@ -11,7 +11,9 @@ import type { Session } from './session';
 import { Storm } from './storm';
 import { MetroWorks } from './metroWorks';
 import { StageWorks } from './stageWorks';
+import type { FacadeView } from '../engine/world/facadeView';
 import { DesertWorks } from './desertWorks';
+import { FacadeWorks } from './facadeWorks';
 import { TideWorks } from './tideWorks';
 
 /** Gaps in the rails lie so far apart, and the axles of a wagon so far from its ends and from each other (m). */
@@ -43,6 +45,7 @@ export class Works {
   private metro: MetroWorks | null = null;
   private stage: StageWorks | null = null;
   private desert: DesertWorks | null = null;
+  private facade: FacadeWorks | null = null;
   private readonly roll = new Drone('loop_roll', 7);
   private readonly motor = new Drone('loop_motor', 9);
   private readonly sing = new Drone('loop_sing', 5);
@@ -57,7 +60,7 @@ export class Works {
   private warned = false;
   private held = false;
 
-  constructor(private readonly s: Session, private readonly m: Machines, private readonly hud: Hud) {
+  constructor(private readonly s: Session, private readonly m: Machines, private readonly hud: Hud, view: () => FacadeView | null = () => null) {
     m.defs.forEach((d, i) => {
       if (d.kind === 'train') (this.train = d), (this.ti = i);
       else if (d.kind === 'storm') this.storm = new Storm(s, m, hud, d, i);
@@ -65,7 +68,8 @@ export class Works {
       else if (d.kind === 'metro') this.metro = new MetroWorks(s, m, hud);
       else if (d.kind === 'stage') this.stage = new StageWorks(s, m, hud);
       else if (d.kind === 'jet') this.desert = new DesertWorks(s, m, hud);
-      else if (d.kind === 'front') return;
+      else if (d.kind === 'front' || d.kind === 'platform') return;
+      else if (d.kind === 'gust') this.facade = new FacadeWorks(s, m, hud, view);
       else if (d.kind === 'tide') this.tide = new TideWorks(m, hud, d);
       else if (coldKind(d)) this.cold ??= new ColdWorks(s, m, hud);
       else if (d.kind !== 'shuttle') {
@@ -79,6 +83,7 @@ export class Works {
 
   // ---------------------------------------------------------------- what is said
   event(ev: GameEvent): void {
+    this.facade?.heard(ev);
     if (ev.t !== 'machine') return;
     const i = this.m.defs.findIndex((d) => d.id === ev.id), d = this.m.defs[i];
     if (!d) return;
@@ -88,6 +93,7 @@ export class Works {
     if (d.kind === 'metro') return ev.by ? this.metro?.used(at, ev.by === this.s.localId) : undefined;
     if (d.kind === 'stage') return ev.by ? this.stage?.used(at) : undefined;
     if (d.kind === 'jet') return ev.by ? this.desert?.used(at, ev.by === this.s.localId) : undefined;
+    if (d.kind === 'platform') return ev.by ? this.facade?.used(i, at, ev.by === this.s.localId) : undefined;
     if (coldKind(d)) return ev.by ? this.cold?.used(i, ev.to, at, ev.by === this.s.localId) : undefined;
     if (this.house && d.kind !== 'shuttle') return ev.by ? this.house.used(i, at, ev.by === this.s.localId) : undefined;
     if (d.kind !== 'train' && d.kind !== 'shuttle') return ev.by ? this.rig?.used(i, at, ev.by === this.s.localId) : undefined;
@@ -104,7 +110,7 @@ export class Works {
     if (!at) return null;
     const d = this.m.defs[at.i]!, s = this.m.state[at.i]!, free = this.m.free(at.i, at.c), icon = d.kind === 'shuttle' && d.what === 'crane' ? 'c-crane' : 'c-lever';
     if (d.kind !== 'train' && d.kind !== 'shuttle' && d.kind !== 'storm') {
-      const o = coldKind(d) ? this.cold!.offer(at.i, at.c, free) : d.kind === 'tide' ? this.tide!.offer(free) : d.kind === 'metro' ? this.metro!.offer(free) : d.kind === 'stage' ? this.stage!.offer(free) : d.kind === 'jet' ? this.desert!.offer(free) : this.house ? this.house.offer(at.i, free) : this.rig!.offer(at.i, free);
+      const o = coldKind(d) ? this.cold!.offer(at.i, at.c, free) : d.kind === 'tide' ? this.tide!.offer(free) : d.kind === 'metro' ? this.metro!.offer(free) : d.kind === 'stage' ? this.stage!.offer(free) : d.kind === 'jet' ? this.desert!.offer(free) : d.kind === 'platform' ? this.facade!.offer(at.i, at.c, free) : this.house ? this.house.offer(at.i, free) : this.rig!.offer(at.i, free);
       return { ...o, icon, act: free, input: free ? 'take' : null, held: free };
     }
     if (!free) return { label: '', text: d.kind === 'train' ? 'The points are locked: a train is coming' : d.kind === 'storm' ? 'The pumps are running' : `${d.name} is moving`, icon, act: false, input: null, held: false };
@@ -121,14 +127,14 @@ export class Works {
     const d = this.m.defs[w.i]!, train = d.kind === 'train';
     if (!this.held) audio.play2d('clack', 0.4);
     this.held = true;
-    return { icon: d.kind === 'shuttle' ? 'c-crane' : 'c-lever', text: train ? 'Setting the points' : d.kind === 'storm' ? 'Starting the pumps' : d.kind === 'shuttle' ? 'Starting the crane' : coldKind(d) ? this.cold!.doing(w.i) : d.kind === 'tide' ? this.tide!.doing : d.kind === 'metro' ? this.metro!.doing : d.kind === 'stage' ? this.stage!.doing : d.kind === 'jet' ? this.desert!.doing : this.house ? this.house.doing(w.i) : this.rig!.doing(w.i), k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
+    return { icon: d.kind === 'shuttle' ? 'c-crane' : 'c-lever', text: train ? 'Setting the points' : d.kind === 'storm' ? 'Starting the pumps' : d.kind === 'shuttle' ? 'Starting the crane' : coldKind(d) ? this.cold!.doing(w.i) : d.kind === 'tide' ? this.tide!.doing : d.kind === 'metro' ? this.metro!.doing : d.kind === 'stage' ? this.stage!.doing : d.kind === 'jet' ? this.desert!.doing : d.kind === 'platform' ? this.facade!.doing : this.house ? this.house.doing(w.i) : this.rig!.doing(w.i), k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
   }
 
   private on = 0;
   private place: Place | null = null;
   /** The left hand on the lever, the right one keeps the weapon. */
   grasp(me: PlayerState, eye: Vec3, dt: number): Grasp | null {
-    const w = me.alive ? this.m.doing(this.s.localId, this.s.time) : null, at = w ? this.m.defs[w.i]!.controls[w.c]!.at : null;
+    const w = me.alive ? this.m.doing(this.s.localId, this.s.time) : null, at = w ? this.m.hold(w.i, w.c) : null;
     if (at) {
       const dx = at.x - eye.x, dz = at.z - eye.z, far = Math.hypot(dx, dz) || 1, dy = at.y - eye.y, all = Math.hypot(far, dy), k = Math.min(1, (REACH - 0.06) / all);
       // (it goes over with the hand on it)
@@ -163,6 +169,7 @@ export class Works {
     this.metro?.update(dt, me, ear);
     this.stage?.update(dt, me, ear);
     this.desert?.update(dt, me, ear);
+    this.facade?.update(dt, me, ear);
   }
 
   private trainOn(d: TrainDef, dt: number, me: PlayerState | null, ear: Vec3): void {
@@ -247,6 +254,7 @@ export class Works {
     this.metro?.dispose();
     this.stage?.dispose();
     this.desert?.dispose();
+    this.facade?.dispose();
     for (const x of [this.roll, this.motor, this.sing, this.hoist]) x.stop(0.2);
   }
 }

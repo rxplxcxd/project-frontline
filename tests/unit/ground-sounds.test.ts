@@ -61,7 +61,7 @@ describe('the bed of sound', () => {
   const at = (env: Surroundings, w: Partial<Weather>, p: Partial<Place>) => Object.fromEntries(layersOf(env, { ...W, ...w }).map((l) => [l.bed, l.vol({ ...OPEN, ...p })]));
   it('every layer any map asks for in any weather is there', () => {
     const asked = new Set(layersOf('hall', W).map((l) => l.bed));
-    for (const id of ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train', 'final_cut', 'paper_wings', 'meridian_island']) {
+    for (const id of ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train', 'final_cut', 'paper_wings', 'skyhook', 'meridian_island']) {
       const m = getMap(id);
       for (const v of Object.values(m.variants)) for (const l of layersOf(m.around ?? m.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' })) asked.add(l.bed);
     }

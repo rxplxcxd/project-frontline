@@ -1,5 +1,5 @@
 import { clamp, pitchTo, rng, vdist, vdist2d, wrapAngle, yawTo, type Vec3 } from './math.js';
-import { ladderPush, PLAYER_RADIUS, Stance } from './movement.js';
+import { ladderPush, PLAYER_RADIUS, STAND_HEIGHT, Stance } from './movement.js';
 import { LinkType } from './nav.js';
 import type { Match, PlayerState } from './match.js';
 import { targetPoints } from './combat.js';
@@ -496,7 +496,7 @@ export class BotBrain {
     }
 
     // ---------------- the train that takes people along
-    const trip = m.machines && !(this.state === 'engage' && tMem?.visible) ? this.board(m, p, !!duty?.firm) : null;
+    const trip = m.machines && !(this.state === 'engage' && tMem?.visible) ? this.board(m, p, !!duty?.firm) ?? this.hitch(m, p, !!duty?.firm) : null;
     if (trip) {
       moveDir = trip.dir;
       inp.sprint = trip.run;
@@ -517,6 +517,12 @@ export class BotBrain {
         desiredPitch = 0;
         inp.sprint = true;
       }
+    }
+    // a gust: down on one knee while it blows, where there is an edge within three steps downwind
+    const wind = m.machines?.gust();
+    if (wind && (wind.phase === 'blow' || (wind.phase === 'warn' && wind.left < 0.3)) && p.move.onGround && m.machines!.windy(p.move.pos, STAND_HEIGHT, wind.dir)) {
+      const { x, y, z } = p.move.pos;
+      if (m.world.groundHeight(x + wind.dir[0] * 3, z + wind.dir[1] * 3, y + 0.4, 1.5) === null) (inp.crouch = true), (inp.sprint = false);
     }
     // a train: nobody walks in front of one, and whoever is on its track gets off it
     if (m.machines && p.move.on < 0) {
@@ -806,7 +812,7 @@ export class BotBrain {
         mc.defs.forEach((d, i) => {
           if (!mc.free(i) || mc.taken(i) || (i === this.lastJob && mc.defs.length > 2)) return;
           d.controls.forEach((c, k) => {
-            if (vdist(c.at, p.move.pos) > JOB_WAY || !mc.free(i, k)) return;
+            if (vdist(c.at, p.move.pos) > JOB_WAY || c.aboard || !mc.free(i, k)) return;
             const node = m.nav.nearest({ x: c.at.x, y: c.at.y - 1, z: c.at.z }, 2.5), at = node >= 0 ? m.nav.pos(node) : null;
             if (!at || Math.hypot(at.x - c.at.x, at.z - c.at.z) > (c.reach ?? 1.5) - 0.4 || Math.abs(c.at.y - 1 - at.y) > 0.9) return;
             // (as far as one walks, not as the crow flies: up into the signal box it is a good way round)
@@ -1400,6 +1406,51 @@ export class BotBrain {
     if (!this.goal || vdist2d(this.goal, dest) > 0.8) this.setGoal(m, p, dest);
     const dir = this.followPath(m, p);
     return { dir: dir ?? to(x, z).dir, run: true, look: dest };
+  }
+
+  /** With a lift or a gondola: which, from which of its halts (counted), and to which place. */
+  private lift: { i: number; n: number; to: number } | null = null;
+  private readonly passed = new Map<number, number>();
+  /** Lifts and gondolas outside: whoever is near one that waits, and gets closer to where they want to be with it, often takes it. */
+  private hitch(m: Match, p: PlayerState, firm: boolean): { dir: Vec3 | null; run: boolean; look: Vec3 } | null {
+    const mc = m.machines!, q = p.move.pos;
+    const to = (at: Vec3, run: boolean, look = at): { dir: Vec3 | null; run: boolean; look: Vec3 } => {
+      const dx = at.x - q.x, dz = at.z - q.z, r = Math.hypot(dx, dz);
+      return { dir: r < 0.25 ? null : { x: dx / r, y: 0, z: dz / r }, run, look: { x: look.x, y: look.y + 1.5, z: look.z } };
+    };
+    const on = p.move.on >= 0 ? mc.defs.findIndex((d, i) => d.kind === 'platform' && mc.of[i]![0] === m.world.movers[p.move.on]) : -1;
+    if (on >= 0) {
+      const { def: d, ...at } = mc.platform(on)!, t = this.lift?.i === on ? this.lift : (this.lift = { i: on, n: at.n, to: at.next });
+      const home = mc.of[on]![0]!.at, end = d.stops[t.to]!;
+      if (at.phase === 'hold' && at.n !== t.n && vdist(d.stops[at.stop]!.at, end.at) < 0.1) return at.since < 0.6 ? to(home, false, end.gate) : to(end.gate, true);
+      return to(home, false, end.gate);
+    }
+    let t = this.lift;
+    if (t && !mc.platform(t.i)) t = this.lift = null;
+    if (!t) {
+      if (firm || this.state !== 'roam' || this.post) return null;
+      for (const [i, d] of mc.defs.entries()) {
+        const at = d.kind === 'platform' ? mc.platform(i) : null;
+        if (d.kind !== 'platform' || !at || at.phase !== 'hold' || this.passed.get(i) === at.n) continue;
+        const here = d.stops[at.stop]!, far = vdist(here.gate, q);
+        if (Math.abs(here.gate.y - q.y) > 0.8 || far > 12 || far / 4 + 2 > at.left) continue;
+        this.passed.set(i, at.n);
+        let best = -1, gain = 1.5;
+        if (this.goal) d.stops.forEach((s, k) => { const w = vdist(q, this.goal!) - vdist(s.gate, this.goal!); if (w > gain && vdist(s.at, here.at) > 1) (gain = w), (best = k); });
+        // (or for the view: there are ways nobody expects anybody on)
+        if (best < 0 && this.rnd() < 0.22) best = d.stops.findIndex((o, k) => vdist(o.at, here.at) > 1 && (k + at.n) % 2 === 0);
+        if (best < 0 || this.rnd() > 0.65) continue;
+        t = this.lift = { i, n: at.n, to: best };
+        break;
+      }
+      if (!t) return null;
+    }
+    const { def: d, ...at } = mc.platform(t.i)!, here = d.stops[at.stop]!;
+    // it left without them, or they have just got off
+    if (at.phase !== 'hold' || at.n !== t.n || at.left < 0.9) return (this.lift = null), (this.goal = null), null;
+    if (vdist2d(q, here.gate) < 0.8 || vdist2d(q, here.at) < vdist2d(here.gate, here.at)) return to(here.at, true);
+    if (!this.goal || vdist2d(this.goal, here.gate) > 0.8) this.setGoal(m, p, here.gate);
+    return { dir: this.followPath(m, p) ?? to(here.gate, true).dir, run: true, look: here.gate };
   }
 
   private followPath(m: Match, p: PlayerState): Vec3 | null {
