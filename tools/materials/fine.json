@@ -1,0 +1,13 @@
+{
+  "marble": { "src": null, "note": "polished white slabs with grey and gold veins: walls, columns, stairs" },
+  "marble_floor": { "src": null, "note": "the same laid as a floor, black stones set in at the corners" },
+  "marble_dark": { "src": null, "note": "polished black slabs with white veins" },
+  "casino_carpet": { "src": "dirty_carpet", "note": "our own pattern of gold tendrils and medallions, woven into a scanned carpet" },
+  "damask": { "src": "floral_jacquard", "note": "wall covering of silk, dyed" },
+  "wood_panel": { "src": "wooden_panels", "note": "panelled walls, upright" },
+  "veneer": { "src": "european_walnut_veneer_04", "note": "dark polished wood" },
+  "velvet": { "src": "velour_velvet", "note": "curtains, with folds" },
+  "coffer": { "src": "ceiling_interior", "note": "ceiling of square coffers with gilded mouldings" },
+  "brass": { "src": null, "note": "polished brass with traces of hands" },
+  "steel_fine": { "src": null, "note": "brushed stainless steel" }
+}

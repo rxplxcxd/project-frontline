@@ -13348,6 +13348,312 @@
    ]
   },
   {
+   "id": "oga:54-casino-sound-effects-cards-dice-chips",
+   "source": "oga",
+   "title": "54 Casino sound effects (cards, dice, chips)",
+   "author": "Kenney",
+   "url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "Credit \"Kenney.nl\" or \"www.kenney.nl\", this is not mandatory.",
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 876839,
+   "downloads": [
+    {
+     "name": "kenney_casino-audio.zip",
+     "bytes": 876839,
+     "sha256": "f36250766ac5bc378c13708ddf12a23a8e54a3251f8d482c7536e51b5dbafa18"
+    }
+   ],
+   "counts": {
+    ".ogg": 55,
+    ".txt": 1,
+    ".url": 2
+   },
+   "unpackedBytes": 955950,
+   "files": [
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-fan-1.ogg",
+     "bytes": 12489,
+     "sha256": "7a9758ccad8899baef1b9f60b4064e4baa724a548293832fdaea07e6e07e638d"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-fan-2.ogg",
+     "bytes": 18363,
+     "sha256": "5743373c9dde00c6eee949a2c8e65d75946522768999167e1f5632451630e848"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-place-1.ogg",
+     "bytes": 9624,
+     "sha256": "d8f26c33a665dcbdcc6f632f6050bc9dd548feb0d4942d4547615926d3926810"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-place-2.ogg",
+     "bytes": 8046,
+     "sha256": "903d5050718595e87864dd755643b476ab1a5533080dcc2dddc72570d33ba9f8"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-place-3.ogg",
+     "bytes": 11503,
+     "sha256": "1d988631a6e5201ed1bb0d728f2e43a3ec79401258426858793598044ac95841"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-place-4.ogg",
+     "bytes": 9618,
+     "sha256": "18e3ba713b7259605fd27cdc048085ed56cf86b32403f070b6cb125019f77183"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-shove-1.ogg",
+     "bytes": 10690,
+     "sha256": "1ea667aa6795d5f14239192116ebcbd8f3f47eb1c7faaf2ec56844b9067b8b06"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-shove-2.ogg",
+     "bytes": 10445,
+     "sha256": "8e95c1d3ae94b5b91bc663432ad7c3bf4e03a541c22ec10fa51c65fe0e29054b"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-shove-3.ogg",
+     "bytes": 9948,
+     "sha256": "399520d483a1466fcaa850b9c407b4edbd5c7f0cbdf17e84dea12e9636326d0d"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-shove-4.ogg",
+     "bytes": 10875,
+     "sha256": "0a1ad3a2f16bd2ed73349e6342426ca7a59a6e26b7e26e36d51d51c2c2349d6f"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-shuffle.ogg",
+     "bytes": 30002,
+     "sha256": "96c84883a30845ede723a4cf2e8369e9837e7dd4e0d4eb0212b0a7ed21b0f544"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-slide-1.ogg",
+     "bytes": 8833,
+     "sha256": "006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-slide-2.ogg",
+     "bytes": 9042,
+     "sha256": "e674a1679ec87b507047fe012d068ad2c412125f56186f0e732684705c2a6888"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-slide-3.ogg",
+     "bytes": 9164,
+     "sha256": "af2ab62656cb3df73316ce5771b8ee1111a840962b21607e3202151e7413c52c"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-slide-4.ogg",
+     "bytes": 7912,
+     "sha256": "b9c82bcdbe6b7d00a06e2546bd2683a9ab082ca5fd090a42882f33eddd925b7f"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-slide-5.ogg",
+     "bytes": 9180,
+     "sha256": "8638ab0c17f029aded0e27a4f9b9bb9f8c621b19a6e9975e855cb40ea63e2201"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-slide-6.ogg",
+     "bytes": 8780,
+     "sha256": "be85da181ac879c20cb667d0f9f156dbdc236d3751737ad27359a15e946430a0"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-slide-7.ogg",
+     "bytes": 9580,
+     "sha256": "bda2040194f43484d03ee3c65ed6fff57251882ea7227abce4214bfa30bf2705"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/card-slide-8.ogg",
+     "bytes": 9863,
+     "sha256": "95d9aa26f8c63af9934f27a8e3b7e9b583f177640f0bbd6982f12dba52b9ae6b"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/cards-pack-open-1.ogg",
+     "bytes": 12715,
+     "sha256": "1214059fdfbf1c396c0702244fc833739cc346d326a71e450b731f456e54d6fb"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/cards-pack-open-2.ogg",
+     "bytes": 10918,
+     "sha256": "49e02479815c69cd303e0d8f12952c0492d5b3e555838f3485cc25a09818e6fb"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/cards-pack-take-out-1.ogg",
+     "bytes": 8269,
+     "sha256": "6d38b979f64d20e4153173187ed67b04c6c004767c0a43eddb65c75fa925a1c4"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/cards-pack-take-out-2.ogg",
+     "bytes": 9424,
+     "sha256": "d991829eeaf7e5a6f8462594e5be0d91535309ffd6249278f34eec70470395a4"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chip-lay-1.ogg",
+     "bytes": 5720,
+     "sha256": "4b2111252ccb64eed67f171e061053849cfbb29873536c03948646f244a3905c"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chip-lay-2.ogg",
+     "bytes": 6123,
+     "sha256": "8ca8b2d450741c04ed7b4ba51ed3f73c2400c8b3dbe83b974be4fe4774a76712"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chip-lay-3.ogg",
+     "bytes": 6327,
+     "sha256": "bf24ebb417b6279568800dffdb0205d3ec8854c7efe179e8964755a6341727aa"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-collide-1.ogg",
+     "bytes": 6356,
+     "sha256": "f41b3d106360fc68ebc061a211d4265b4cb5fa1fbe86e4d57d3673510e2c3784"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-collide-2.ogg",
+     "bytes": 5987,
+     "sha256": "2a10c5ff4b2fbaa55a317fc258ddce3fec85bd26db2d3c2ad298b3b33ce23bc6"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-collide-3.ogg",
+     "bytes": 6301,
+     "sha256": "1c5e885f72b64c38fff7ef05579e49310e7acf026cf123ffb65fffb57fb06e1c"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-collide-4.ogg",
+     "bytes": 6038,
+     "sha256": "1ffa34af64adc62fce583c5aa9a3c98287b1673ef191576a5571f1ffd39529dd"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-handle-1.ogg",
+     "bytes": 9374,
+     "sha256": "a2c495237fb0dc0dc96ccc2c9840572edd226e6459398ecb631c6c9f9e5408f0"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-handle-2.ogg",
+     "bytes": 8639,
+     "sha256": "099b6d7d3a71e7d22171a93d124e7366e326d32eb85d718ba29abded8a49c329"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-handle-3.ogg",
+     "bytes": 6261,
+     "sha256": "7c5a86e27b2bef839ae096dd655506cf46a82494bd01cc28f51bed6ab26cc342"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-handle-4.ogg",
+     "bytes": 7347,
+     "sha256": "0d171ea00224709cbe31ef95a111eabaf1382606a4836c5717043b339cbed8e9"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-handle-5.ogg",
+     "bytes": 11273,
+     "sha256": "589753ea21b1955626e82975be8979f42140f5b0645a8c33c2d1f7e33fba68cb"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-handle-6.ogg",
+     "bytes": 8909,
+     "sha256": "527d4d3de55cc261dc476329b71a750c296f3ad633ac50318d913976bb89857c"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-stack-1.ogg",
+     "bytes": 6469,
+     "sha256": "12bf175b9afcea112175b241ad3336c6244ac5fdcdff8b5942ecc03f2225e0c4"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-stack-2.ogg",
+     "bytes": 5642,
+     "sha256": "9f985e766c3557eef1764240b48e30b2f0ffa870a99f05de85cd6bf0ea758ef5"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-stack-3.ogg",
+     "bytes": 7203,
+     "sha256": "48cc0f01e2b62be7677f2e8c02177906cab80e96fa8176fa05b3ced35bc2a9c2"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-stack-4.ogg",
+     "bytes": 6095,
+     "sha256": "129a3af12f096ef9d8326b32c3c674d687f1a0b447157ccd02fb431ba134b580"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-stack-5.ogg",
+     "bytes": 5749,
+     "sha256": "42dd800e3e24bbd07d3ebfc86c44b6500d376641e30270dc363d95a73e90b56e"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/chips-stack-6.ogg",
+     "bytes": 5821,
+     "sha256": "5ec35171aa65bf5edd977e293523a649227accf36e682bf1ac9a84286f04c682"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/dice-grab-1.ogg",
+     "bytes": 10278,
+     "sha256": "1952cf1987b2c1ebb035b30b5f0caf23604b6ce4c88b6a226fe6e6257ce730f3"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/dice-grab-2.ogg",
+     "bytes": 11437,
+     "sha256": "4eb4940d1e71aa3f6ac5f865b6b47748a492adf6a83d622c8efe6284dbebbd2c"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/dice-shake-1.ogg",
+     "bytes": 19388,
+     "sha256": "ba603441c857204dbe3ff3345902c7e1c3f523bf1bd314acf088609bc6c1e4e5"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/dice-shake-2.ogg",
+     "bytes": 19976,
+     "sha256": "47e8e2cb0adb95bcd7348b58db8dc2bbfe3c553e50a4e9ef007e67891ed51ca2"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/dice-shake-3.ogg",
+     "bytes": 19722,
+     "sha256": "aecd1dd0de6e42ebb510d1f9bfe91a580a8af238dd73bdfda368b90b894b5c09"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/dice-throw-1.ogg",
+     "bytes": 9523,
+     "sha256": "4e6581c73465cdd7ec32e86a709b4ea5c682e819c9bdb7989d1df1880ba67886"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/dice-throw-2.ogg",
+     "bytes": 7545,
+     "sha256": "e0b8c370503b2c5c2a72d311cccae30fe63a6afd48f2be32e771fcf1a98585d6"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/dice-throw-3.ogg",
+     "bytes": 9231,
+     "sha256": "09c13d35a9a30bfce31a5e9bca94adc5be189ddecd0b4500237d54c7fd05227c"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/die-throw-1.ogg",
+     "bytes": 8410,
+     "sha256": "b31d716165be60e442da3c1ca25a3968aad1e0851a7f0859f495aecc02fd9e13"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/die-throw-2.ogg",
+     "bytes": 9824,
+     "sha256": "a2702cfe14d24aab302483a1499daa88474a4af4acd794b58d97f4af16333b3d"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/die-throw-3.ogg",
+     "bytes": 10018,
+     "sha256": "52fc44c7bb89328a147738574c925508c34abf4c19a014575b37ffb8c6b02437"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Audio/die-throw-4.ogg",
+     "bytes": 8159,
+     "sha256": "6253cabcb10c4152548cbc9d3ea87c1bf1bd484f0bd8d6b73c542e690509c0fd"
+    },
+    {
+     "path": "unpacked/kenney_casino-audio/Preview.ogg",
+     "bytes": 424935,
+     "sha256": "14038ebbdfa096ce32bf6e358c00b6ae9d168d6be9cd080840ca3b896cc5f217"
+    }
+   ],
+   "models": null,
+   "submitter": "kenney",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:75-cc0-breaking-falling-hit-sfx",
    "source": "oga",
    "title": "75 CC0 breaking / falling / hit sfx",
@@ -14145,6 +14451,70 @@
    "status": "downloaded"
   },
   {
+   "id": "oga:bell-dingschimes",
+   "source": "oga",
+   "title": "Bell dings/chimes",
+   "author": "PWL",
+   "url": "https://opengameart.org/content/bell-dingschimes",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 1357072,
+   "downloads": [
+    {
+     "name": "bell_ding1.wav",
+     "bytes": 366660,
+     "sha256": "8ce40f49cd211125303df59db0da4fe911e8b2f34d3847011b15137c6b5850de"
+    },
+    {
+     "name": "bell_ding2.wav",
+     "bytes": 254020,
+     "sha256": "e4a764a1e0a6284f5a5ec80caf3d44c76d3ff8db17ddab8b42abb6b143e83529"
+    },
+    {
+     "name": "bell_ding3.wav",
+     "bytes": 327748,
+     "sha256": "99b9cdb7b9536c97c6738f1e0762cc40a3e7ef81bc774b0b6e0322aa70c96434"
+    },
+    {
+     "name": "bell_ding4.wav",
+     "bytes": 408644,
+     "sha256": "b06e837aa5e5b626eba32ad87264b577164e2eab3b9180a955345d06197b6876"
+    }
+   ],
+   "counts": {
+    ".wav": 4
+   },
+   "unpackedBytes": 1357072,
+   "files": [
+    {
+     "path": "bell_ding1.wav",
+     "bytes": 366660,
+     "sha256": "8ce40f49cd211125303df59db0da4fe911e8b2f34d3847011b15137c6b5850de"
+    },
+    {
+     "path": "bell_ding2.wav",
+     "bytes": 254020,
+     "sha256": "e4a764a1e0a6284f5a5ec80caf3d44c76d3ff8db17ddab8b42abb6b143e83529"
+    },
+    {
+     "path": "bell_ding3.wav",
+     "bytes": 327748,
+     "sha256": "99b9cdb7b9536c97c6738f1e0762cc40a3e7ef81bc774b0b6e0322aa70c96434"
+    },
+    {
+     "path": "bell_ding4.wav",
+     "bytes": 408644,
+     "sha256": "b06e837aa5e5b626eba32ad87264b577164e2eab3b9180a955345d06197b6876"
+    }
+   ],
+   "models": null,
+   "submitter": "pwl",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:breaking-rock",
    "source": "oga",
    "title": "Breaking Rock",
@@ -14504,6 +14874,74 @@
    "usedIn": [
     "public/audio/world/bank.mp3"
    ]
+  },
+  {
+   "id": "oga:coffee-house-bump",
+   "source": "oga",
+   "title": "Coffee House Bump",
+   "author": "OatCog",
+   "url": "https://opengameart.org/content/coffee-house-bump",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 27518444,
+   "downloads": [
+    {
+     "name": "little_cafe_0.wav",
+     "bytes": 27518444,
+     "sha256": "bb2668c05173600c90b68f6192f7b7316582af18d9a28acc3f7fc98a3c8339ce"
+    }
+   ],
+   "counts": {
+    ".wav": 1
+   },
+   "unpackedBytes": 27518444,
+   "files": [
+    {
+     "path": "little_cafe_0.wav",
+     "bytes": 27518444,
+     "sha256": "bb2668c05173600c90b68f6192f7b7316582af18d9a28acc3f7fc98a3c8339ce"
+    }
+   ],
+   "models": null,
+   "submitter": "oatcog",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:coin-splash",
+   "source": "oga",
+   "title": "Coin Splash",
+   "author": "LordTomorrow",
+   "url": "https://opengameart.org/content/coin-splash",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 8442,
+   "downloads": [
+    {
+     "name": "coinsplash_0.ogg",
+     "bytes": 8442,
+     "sha256": "1918a8e2eb94697f4710d1d47568e5194f4587f26ff0305c73cf8f8e28e15cc7"
+    }
+   ],
+   "counts": {
+    ".ogg": 1
+   },
+   "unpackedBytes": 8442,
+   "files": [
+    {
+     "path": "coinsplash_0.ogg",
+     "bytes": 8442,
+     "sha256": "1918a8e2eb94697f4710d1d47568e5194f4587f26ff0305c73cf8f8e28e15cc7"
+    }
+   ],
+   "models": null,
+   "submitter": "lordtomorrow",
+   "status": "downloaded"
   },
   {
    "id": "oga:crickets-ambient-noise-loopable",
@@ -16236,6 +16674,51 @@
    ],
    "models": null,
    "submitter": "wuxiascrub",
+   "status": "downloaded"
+  },
+  {
+   "id": "oga:red-heels-piano-ver",
+   "source": "oga",
+   "title": "Red Heels (piano ver)",
+   "author": "TAD",
+   "url": "https://opengameart.org/content/red-heels-piano-ver",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 19566686,
+   "downloads": [
+    {
+     "name": "Red_Heels_piano_ver_0.mp3",
+     "bytes": 2798572,
+     "sha256": "d09d7e9daf7536d1717752d5b18df0d507dbcec32d86fd18e1d5a093fd917f1a"
+    },
+    {
+     "name": "Red_Heels_piano_ver.wav",
+     "bytes": 16768114,
+     "sha256": "332441922b926162b80b2e33e2ad19bbe420a3c7c818456386a142b2d6eb0f5a"
+    }
+   ],
+   "counts": {
+    ".wav": 1,
+    ".mp3": 1
+   },
+   "unpackedBytes": 19566686,
+   "files": [
+    {
+     "path": "Red_Heels_piano_ver.wav",
+     "bytes": 16768114,
+     "sha256": "332441922b926162b80b2e33e2ad19bbe420a3c7c818456386a142b2d6eb0f5a"
+    },
+    {
+     "path": "Red_Heels_piano_ver_0.mp3",
+     "bytes": 2798572,
+     "sha256": "d09d7e9daf7536d1717752d5b18df0d507dbcec32d86fd18e1d5a093fd917f1a"
+    }
+   ],
+   "models": null,
+   "submitter": "tad",
    "status": "downloaded"
   },
   {
@@ -18190,6 +18673,91 @@
    "reason": "Angesehen: passt weder als Bruchfläche noch als Schutt zum Bild"
   },
   {
+   "id": "polyhaven:ceiling_interior",
+   "source": "polyhaven",
+   "title": "Ceiling Interior",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/ceiling_interior",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4945596,
+   "downloads": [
+    {
+     "name": "ceiling_interior_1k.gltf",
+     "bytes": 2814,
+     "sha256": "2c96dc2d84fda2e537f167719e23534d6c22441ccfa05b40eb445835e7841fca"
+    },
+    {
+     "name": "textures/ceiling_interior_diff_1k.jpg",
+     "bytes": 641403,
+     "sha256": "c1244254ba65f3a570dfc88bad740dffffb62c02eb4ff5cd9a981546d0d6f653"
+    },
+    {
+     "name": "ceiling_interior.bin",
+     "bytes": 2369844,
+     "sha256": "0fbb45bb6ae301e13502d49e5930090b03f6e25560cd1abd4caa1fd8f8d4f3a2"
+    },
+    {
+     "name": "textures/ceiling_interior_arm_1k.jpg",
+     "bytes": 668265,
+     "sha256": "e1a89ff0679b956cf37e608abad8a7446b9dab5b0456cd838f4f3aa7a0c8d95d"
+    },
+    {
+     "name": "textures/ceiling_interior_nor_gl_1k.jpg",
+     "bytes": 1263270,
+     "sha256": "9fc6773f2f87da578152a50350d5485fb0d96058b3367136e27e0c37abaa71f2"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4945596,
+   "files": [
+    {
+     "path": "ceiling_interior_1k.gltf",
+     "bytes": 2814,
+     "sha256": "2c96dc2d84fda2e537f167719e23534d6c22441ccfa05b40eb445835e7841fca"
+    },
+    {
+     "path": "textures/ceiling_interior_arm_1k.jpg",
+     "bytes": 668265,
+     "sha256": "e1a89ff0679b956cf37e608abad8a7446b9dab5b0456cd838f4f3aa7a0c8d95d"
+    },
+    {
+     "path": "textures/ceiling_interior_diff_1k.jpg",
+     "bytes": 641403,
+     "sha256": "c1244254ba65f3a570dfc88bad740dffffb62c02eb4ff5cd9a981546d0d6f653"
+    },
+    {
+     "path": "textures/ceiling_interior_nor_gl_1k.jpg",
+     "bytes": 1263270,
+     "sha256": "9fc6773f2f87da578152a50350d5485fb0d96058b3367136e27e0c37abaa71f2"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "category": "indoor, man made",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/coffer/, apps/game-client/public/assets/textures/coffer/512/"
+  },
+  {
    "id": "polyhaven:citrus_orchard_road_puresky",
    "source": "polyhaven",
    "title": "Citrus Orchard Road (Pure Sky)",
@@ -19224,7 +19792,7 @@
    "licenseUrl": "https://polyhaven.com/license",
    "attribution": null,
    "kind": "model",
-   "downloaded": "2026-12-22",
+   "downloaded": "2026-12-29",
    "downloadBytes": 5493507,
    "downloads": [
     {
@@ -19254,11 +19822,12 @@
     }
    ],
    "counts": {
+    ".json": 1,
     ".bin": 1,
     ".gltf": 1,
     ".jpg": 3
    },
-   "unpackedBytes": 5493507,
+   "unpackedBytes": 5494445,
    "files": [
     {
      "path": "dirty_carpet_1k.gltf",
@@ -19300,7 +19869,8 @@
    "reason": "Interior surface (floor_carpet)",
    "usedIn": [
     "apps/game-client/public/assets/textures/floor_carpet/"
-   ]
+   ],
+   "usedAs": "apps/game-client/public/assets/textures/casino_carpet/, apps/game-client/public/assets/textures/casino_carpet/512/"
   },
   {
    "id": "polyhaven:dirty_concrete",
@@ -19416,6 +19986,91 @@
    "category": "outdoor, skies, partly cloudy, nature, natural light, low contrast, sunrise-sunset, pure skies",
    "status": "integrated",
    "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
+   "id": "polyhaven:european_walnut_veneer_04",
+   "source": "polyhaven",
+   "title": "European Walnut Veneer 04",
+   "author": "Jenelle van Heerden",
+   "url": "https://polyhaven.com/a/european_walnut_veneer_04",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4023741,
+   "downloads": [
+    {
+     "name": "european_walnut_veneer_04_1k.gltf",
+     "bytes": 2886,
+     "sha256": "823b4b48faf95105066039263ca23432127fc196de46eee47e9b660df2bf1abd"
+    },
+    {
+     "name": "textures/european_walnut_veneer_04_nor_gl_1k.jpg",
+     "bytes": 379600,
+     "sha256": "e90d54f9a1bbdc9ac1bd21342b778023f622bb274c96261a73e645d52c3be4ce"
+    },
+    {
+     "name": "textures/european_walnut_veneer_04_diff_1k.jpg",
+     "bytes": 534251,
+     "sha256": "7550a170633834ca97776504b997031bcc4b0ac32f4729293fcc43c9b8c53fff"
+    },
+    {
+     "name": "textures/european_walnut_veneer_04_arm_1k.jpg",
+     "bytes": 738056,
+     "sha256": "0e9770eb8ba97e3ceb6f797c7743204ee284259b6c278f6443c374347d7083cc"
+    },
+    {
+     "name": "european_walnut_veneer_04.bin",
+     "bytes": 2368948,
+     "sha256": "d38968c28b678ca0fde9f8acafa77d6f91695716e741e8800cd3da40c140af08"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 3
+   },
+   "unpackedBytes": 4023741,
+   "files": [
+    {
+     "path": "european_walnut_veneer_04_1k.gltf",
+     "bytes": 2886,
+     "sha256": "823b4b48faf95105066039263ca23432127fc196de46eee47e9b660df2bf1abd"
+    },
+    {
+     "path": "textures/european_walnut_veneer_04_arm_1k.jpg",
+     "bytes": 738056,
+     "sha256": "0e9770eb8ba97e3ceb6f797c7743204ee284259b6c278f6443c374347d7083cc"
+    },
+    {
+     "path": "textures/european_walnut_veneer_04_diff_1k.jpg",
+     "bytes": 534251,
+     "sha256": "7550a170633834ca97776504b997031bcc4b0ac32f4729293fcc43c9b8c53fff"
+    },
+    {
+     "path": "textures/european_walnut_veneer_04_nor_gl_1k.jpg",
+     "bytes": 379600,
+     "sha256": "e90d54f9a1bbdc9ac1bd21342b778023f622bb274c96261a73e645d52c3be4ce"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    1000,
+    1000
+   ],
+   "category": "wood, raw wood",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/veneer/, apps/game-client/public/assets/textures/veneer/512/"
   },
   {
    "id": "polyhaven:factory_wall",
@@ -19735,6 +20390,101 @@
    "usedIn": [
     "apps/game-client/public/assets/textures/floor_checker/"
    ]
+  },
+  {
+   "id": "polyhaven:floral_jacquard",
+   "source": "polyhaven",
+   "title": "Floral Jacquard",
+   "author": "colormass, Rico Cilliers",
+   "url": "https://polyhaven.com/a/floral_jacquard",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 8154029,
+   "downloads": [
+    {
+     "name": "floral_jacquard_1k.gltf",
+     "bytes": 4225,
+     "sha256": "4d7e7c1fe190079be486435be16aa044f61a97a0c27ac50a5828e509d2d52bee"
+    },
+    {
+     "name": "textures/floral_jacquard_spec_ior_1k.jpg",
+     "bytes": 1397165,
+     "sha256": "52727f3464867a38f0379b32be507f6e08e5acf197aae57207a97ee31e556808"
+    },
+    {
+     "name": "textures/floral_jacquard_nor_gl_1k.jpg",
+     "bytes": 1483519,
+     "sha256": "30defdd06c3afbfac3a22b98c2027d24dc739fee9dbb70281e23b8f7889af5f7"
+    },
+    {
+     "name": "textures/floral_jacquard_diff_1k.jpg",
+     "bytes": 1338234,
+     "sha256": "4534bf28534ebd8f24544c389a76f42630bca7621ae55feabbb8da32f98e6bf4"
+    },
+    {
+     "name": "textures/floral_jacquard_arm_1k.jpg",
+     "bytes": 1560402,
+     "sha256": "3a534a2fe43986fd4c8e62807ca70d3441c1edb9763fd93e1b5163088a9f9499"
+    },
+    {
+     "name": "floral_jacquard.bin",
+     "bytes": 2370484,
+     "sha256": "c6589d0658111074914c37f0677bf3d6015bcb651f7d4b021f679b889b39f542"
+    }
+   ],
+   "counts": {
+    ".bin": 1,
+    ".gltf": 1,
+    ".jpg": 4
+   },
+   "unpackedBytes": 8154029,
+   "files": [
+    {
+     "path": "floral_jacquard_1k.gltf",
+     "bytes": 4225,
+     "sha256": "4d7e7c1fe190079be486435be16aa044f61a97a0c27ac50a5828e509d2d52bee"
+    },
+    {
+     "path": "textures/floral_jacquard_arm_1k.jpg",
+     "bytes": 1560402,
+     "sha256": "3a534a2fe43986fd4c8e62807ca70d3441c1edb9763fd93e1b5163088a9f9499"
+    },
+    {
+     "path": "textures/floral_jacquard_diff_1k.jpg",
+     "bytes": 1338234,
+     "sha256": "4534bf28534ebd8f24544c389a76f42630bca7621ae55feabbb8da32f98e6bf4"
+    },
+    {
+     "path": "textures/floral_jacquard_nor_gl_1k.jpg",
+     "bytes": 1483519,
+     "sha256": "30defdd06c3afbfac3a22b98c2027d24dc739fee9dbb70281e23b8f7889af5f7"
+    },
+    {
+     "path": "textures/floral_jacquard_spec_ior_1k.jpg",
+     "bytes": 1397165,
+     "sha256": "52727f3464867a38f0379b32be507f6e08e5acf197aae57207a97ee31e556808"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    252.9498182468769,
+    383.59999656677246
+   ],
+   "category": "fabric, jacquard",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/damask/, apps/game-client/public/assets/textures/damask/512/"
   },
   {
    "id": "polyhaven:forest_ground_04",
@@ -21662,6 +22412,36 @@
    "usedAs": "apps/game-client/public/assets/textures/plaster/, apps/game-client/public/assets/textures/plaster/512/"
   },
   {
+   "id": "polyhaven:qwantani_dusk_2_puresky",
+   "source": "polyhaven",
+   "title": "Qwantani Dusk 2 (Pure Sky)",
+   "author": "Greg Zaal, Jarod Guest",
+   "url": "https://polyhaven.com/a/qwantani_dusk_2_puresky",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "texture",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 17976514,
+   "downloads": [
+    {
+     "name": "qwantani_dusk_2_puresky_4k.hdr",
+     "bytes": 17976514,
+     "sha256": "dbe5f750e4753f51ef8d178553318ad8550035cac0ce5cfab058e76cf8f021d2"
+    }
+   ],
+   "counts": {
+    ".hdr": 1
+   },
+   "unpackedBytes": 17976514,
+   "files": [],
+   "models": null,
+   "dimensionsMm": null,
+   "category": "outdoor, natural light, nature, skies, clear, low contrast, sunrise-sunset, partly cloudy, pure skies",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/sky/"
+  },
+  {
    "id": "polyhaven:qwantani_night_puresky",
    "source": "polyhaven",
    "title": "Qwantani Night (Pure Sky)",
@@ -22590,6 +23370,101 @@
    "status": "downloaded"
   },
   {
+   "id": "polyhaven:velour_velvet",
+   "source": "polyhaven",
+   "title": "Velour Velvet",
+   "author": "colormass, Rico Cilliers",
+   "url": "https://polyhaven.com/a/velour_velvet",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 5647357,
+   "downloads": [
+    {
+     "name": "velour_velvet_1k.gltf",
+     "bytes": 4249,
+     "sha256": "15b000ba6f93750e86b03e64028c8b69d2a8142fc9f5cd9350902d929ddc64e9"
+    },
+    {
+     "name": "textures/velour_velvet_spec_ior_1k.jpg",
+     "bytes": 712826,
+     "sha256": "27bd56a92fc3e1574217a8a0f55ceb91a8ba1a602a59c9b6e7a41abb11952913"
+    },
+    {
+     "name": "textures/velour_velvet_nor_gl_1k.jpg",
+     "bytes": 695985,
+     "sha256": "046c92c48c1cb36656d394addf21dea9582f563479b73f2c0b16f356128e872b"
+    },
+    {
+     "name": "textures/velour_velvet_diff_1k.jpg",
+     "bytes": 735556,
+     "sha256": "e6e92d808b3456deb892ff17905f3b44717fcfbcbce9fcf03ad7abcabda799df"
+    },
+    {
+     "name": "textures/velour_velvet_arm_1k.jpg",
+     "bytes": 1128961,
+     "sha256": "8eea2c8f1ed6c06cf2844da257e18b7637c4b7e14bcc0b3ffcbaddd4d23c7ab1"
+    },
+    {
+     "name": "velour_velvet.bin",
+     "bytes": 2369780,
+     "sha256": "97be7ace8265ee9d39d9a1470222e3a591da65ce6dc7aa8c8836cfcc669d062f"
+    }
+   ],
+   "counts": {
+    ".jpg": 4,
+    ".bin": 1,
+    ".gltf": 1
+   },
+   "unpackedBytes": 5647357,
+   "files": [
+    {
+     "path": "textures/velour_velvet_arm_1k.jpg",
+     "bytes": 1128961,
+     "sha256": "8eea2c8f1ed6c06cf2844da257e18b7637c4b7e14bcc0b3ffcbaddd4d23c7ab1"
+    },
+    {
+     "path": "textures/velour_velvet_diff_1k.jpg",
+     "bytes": 735556,
+     "sha256": "e6e92d808b3456deb892ff17905f3b44717fcfbcbce9fcf03ad7abcabda799df"
+    },
+    {
+     "path": "textures/velour_velvet_nor_gl_1k.jpg",
+     "bytes": 695985,
+     "sha256": "046c92c48c1cb36656d394addf21dea9582f563479b73f2c0b16f356128e872b"
+    },
+    {
+     "path": "textures/velour_velvet_spec_ior_1k.jpg",
+     "bytes": 712826,
+     "sha256": "27bd56a92fc3e1574217a8a0f55ceb91a8ba1a602a59c9b6e7a41abb11952913"
+    },
+    {
+     "path": "velour_velvet_1k.gltf",
+     "bytes": 4249,
+     "sha256": "15b000ba6f93750e86b03e64028c8b69d2a8142fc9f5cd9350902d929ddc64e9"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    284.22817052147235,
+    273.499995470047
+   ],
+   "category": "fabric, velvet",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/velvet/, apps/game-client/public/assets/textures/velvet/512/"
+  },
+  {
    "id": "polyhaven:weathered_brown_planks",
    "source": "polyhaven",
    "title": "Weathered Brown Planks",
@@ -22859,6 +23734,91 @@
    "category": "man made, wood, dirty, raw wood",
    "status": "integrated",
    "usedAs": "apps/game-client/public/assets/hall/, apps/game-client/public/assets/hall/half/"
+  },
+  {
+   "id": "polyhaven:wooden_panels",
+   "source": "polyhaven",
+   "title": "Wooden Panels",
+   "author": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/wooden_panels",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "attribution": null,
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4185944,
+   "downloads": [
+    {
+     "name": "wooden_panels_1k.gltf",
+     "bytes": 2788,
+     "sha256": "f07261b15d4775b1699900a036378619e07438bc642715237172965d94d4e5c0"
+    },
+    {
+     "name": "textures/wooden_panels_nor_gl_1k.jpg",
+     "bytes": 486187,
+     "sha256": "3853ab00e3860d804bb8738f3d7a38451917d7a8b5cf480f5c1d8cf82c8e375a"
+    },
+    {
+     "name": "textures/wooden_panels_diff_1k.jpg",
+     "bytes": 657473,
+     "sha256": "736793db480954a1da44280522dfe86cededf6f3891344db76d5d0329cbf168d"
+    },
+    {
+     "name": "textures/wooden_panels_arm_1k.jpg",
+     "bytes": 670740,
+     "sha256": "37024f4fc26fca7a86b29646f16af2832f06df6fb9a42e0612874a6a1a721014"
+    },
+    {
+     "name": "wooden_panels.bin",
+     "bytes": 2368756,
+     "sha256": "19af3fc9afffaa853e360d55747bcb169abcde6a9d8a120795706b2111109140"
+    }
+   ],
+   "counts": {
+    ".jpg": 3,
+    ".bin": 1,
+    ".gltf": 1
+   },
+   "unpackedBytes": 4185944,
+   "files": [
+    {
+     "path": "textures/wooden_panels_arm_1k.jpg",
+     "bytes": 670740,
+     "sha256": "37024f4fc26fca7a86b29646f16af2832f06df6fb9a42e0612874a6a1a721014"
+    },
+    {
+     "path": "textures/wooden_panels_diff_1k.jpg",
+     "bytes": 657473,
+     "sha256": "736793db480954a1da44280522dfe86cededf6f3891344db76d5d0329cbf168d"
+    },
+    {
+     "path": "textures/wooden_panels_nor_gl_1k.jpg",
+     "bytes": 486187,
+     "sha256": "3853ab00e3860d804bb8738f3d7a38451917d7a8b5cf480f5c1d8cf82c8e375a"
+    },
+    {
+     "path": "wooden_panels_1k.gltf",
+     "bytes": 2788,
+     "sha256": "f07261b15d4775b1699900a036378619e07438bc642715237172965d94d4e5c0"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 107390,
+    "trianglesMedian": 107390,
+    "trianglesMax": 107390,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "dimensionsMm": [
+    2099.9999046325684,
+    2099.9999046325684
+   ],
+   "category": "wood, man made",
+   "status": "integrated",
+   "usedAs": "apps/game-client/public/assets/textures/wood_panel/, apps/game-client/public/assets/textures/wood_panel/512/"
   },
   {
    "id": "polyhaven:worn_shutter",

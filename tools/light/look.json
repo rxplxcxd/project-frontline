@@ -42,6 +42,21 @@
   "lamps": 2.6,
   "out": true
  },
+ "hs_night": {
+  "lamps": 3.0,
+  "out": true,
+  "quality": 92
+ },
+ "hs_dusk": {
+  "lamps": 2.6,
+  "out": true,
+  "quality": 92
+ },
+ "hs_rain": {
+  "lamps": 3.0,
+  "out": true,
+  "quality": 92
+ },
  "mi_day": {
   "lamps": 1.3
  },

@@ -6,8 +6,9 @@ machines big ones.
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/works apps/game-client/src/content/workSounds.json
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/storm apps/game-client/src/content/stormSounds.json storm
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/rig apps/game-client/src/content/rigSounds.json rig
+  python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/house apps/game-client/src/content/houseSounds.json house
 
-The third builds a drilling platform: the horn, the flare, the generator, the bridge that is blown, steam and the raft. The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
+The fourth builds a casino that locks down: shutters, the vault, the alarm, slot machines and the piano. The third builds a drilling platform: the horn, the flare, the generator, the bridge that is blown, steam and the raft. The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
 
 Clips whose name begins with `loop_` are cut so that their end goes over into their beginning. apps/game-client/src/audio/works.ts plays them.
 A layer is (recording, gain, start s, speed, length s, low-pass Hz, high-pass Hz).
@@ -225,8 +226,42 @@ if SET == "rig":
     }
     CLIPS, LEVEL, LOOPS = RIG_CLIPS, RIG_LEVEL, RIG_LOOPS
 
+if SET == "house":
+    SPARK = "el/continuousspark"
+    SHEET = [f"mw/metal_sheet_0{i}" for i in (1, 2, 3, 4, 5, 6)]
+    stroke = lambda at, g: L("c1/bell_01", g, at, 0.8, 0.7, 7500, 500)
+    CLIPS = {
+        # two soft notes of the house; the second one is played higher or lower
+        "chime": [[L("bd/bell_ding1", 0.8, 0, 0.5, None, 5200, 200), L("bd/bell_ding2", 0.35, 0.01, 0.25, None, 3800, 150)]],
+        # an electric bell: a clapper that strikes eleven times a second
+        "alarm": [[stroke(n / 11, 0.8 + 0.2 * (n % 2)) for n in range(13)]],
+        "desk": [[L("mw/metal_hit_01", 0.5, 0, 0.8, 0.3, 4500), L("mw/lock_open_01", 0.8, 0.02, 0.8, 0.5), L("mi/thud2", 0.4, 0, 0.9, 0.4, 900)]],
+        # a shutter of steel slats strikes the floor and shivers
+        "slam": [[L("mw/metal_slam_01", 1, 0, 0.62 + 0.06 * i, 1.2, 5200), L("mi/thud3", 1, 0.004, 0.5 + 0.05 * i, 0.9, 800), L(SHEET[i], 0.6, 0.02, 0.6, 1.3, 6500, 200), L(f"wm/metal{1 + i * 2}", 0.35, 0.08, 0.8, 0.6, 7000, 400)] for i in range(3)],
+        "stopper": [[L("mw/metal_hit_03", 0.6, 0, 0.7, 0.4, 5000), L("mi/thud2", 0.5, 0, 0.7, 0.4, 900), L(SHEET[2], 0.25, 0.01, 0.8, 0.5, 6000, 300)]],
+        # eight bolts as thick as an arm draw back; tons of steel come to rest
+        "unbolt": [[L("mw/metal_open_01", 0.8, 0, 0.5, 1.2, 4500)] + [L("mw/lock_open_01", 0.7, 0.35 + 0.11 * i, 0.5 + 0.02 * i, 0.5, 5000) for i in range(6)] + [L("mi/thud3", 0.9, 1.05, 0.42, 1, 900), L("mw/metal_close_01", 0.7, 1.05, 0.5, 0.9, 4200)]],
+        "dock": [[L("mi/thud3", 1, 0, 0.34, 1.6, 650), L("mw/metal_slam_01", 0.8, 0.01, 0.42, 1.8, 3200), L("rp/creak1", 0.3, 0.3, 0.4, 1.4, 2600, 80)]],
+        # it pays out: a run of bells, and coins into the tray for as long as it lasts
+        "payout": [[L("bd/bell_ding" + str(1 + i % 4), 0.7, 0.09 * i, [0.75, 0.94, 1.12, 1.5][i % 4], 0.45, 8000, 300) for i in range(58)] + [L("co/coinsplash_0", 0.7 + 0.2 * (i % 2), 0.25 + 0.31 * i, 0.85 + 0.05 * (i % 6), None, 10000, 400) for i in range(17)] + [L("mw/metal_hit_02", 0.4, 0, 0.9, 0.3, 5000)]],
+        "latch": [[L("mw/lock_open_01", 0.9, 0, 0.8, 0.5, 7000), L("mw/metal_open_01", 0.5, 0.1, 0.9, 0.7, 6000)]],
+        "breaker": [[L("mw/metal_close_01", 0.9, 0, 0.6, 0.7, 5000), L("mi/thud3", 0.9, 0.01, 0.5, 0.7, 700), L(SPARK, 0.35, 0.02, 1, 0.12, 9000, 900), L("mw/lock_open_01", 0.5, 0.18, 0.7, 0.5)]],
+    }
+    LEVEL = {"chime": -8, "alarm": -1, "desk": -5, "slam": 6, "stopper": -3, "unbolt": 2, "dock": 5, "latch": -4, "breaker": 2, "payout": 0}
+    WINCH = [f"wi/winch - Marker #{i}" for i in (3, 5, 6, 7)]
+    # slot machines call for players in the chords the piano plays, and now and then somebody's coins fall
+    NOTES = [2 ** (n / 12) * 0.5 for n in (0, 4, 7, 12, 16, 19, 12, 7)]
+    calls = [L("bd/bell_ding" + str(1 + i % 4), 0.4 + 0.3 * rng.random(), 0.6 + i * 0.1364 + (i // 8) * 1.1, NOTES[i % 8] * (1.0 if (i // 8) % 2 else 1.335), 0.5, 6000, 300) for i in range(56)]
+    LOOPS = {
+        "loop_shutter": (lambda: strewn(WINCH, 7, 0.4, 0.9, (0.8, 1.05), None, 5200, 120) + strewn(SHEET, 7, 0.16, 0.45, (0.8, 1.2), 0.3, 7000, 500) + strewn(["lo/machine_02"], 7, 0.8, 0.5, (0.9, 1.0), None, 1800), 4, -4),
+        "loop_vault": (lambda: strewn(["rp/creak1", "rp/creak2"], 8, 0.6, 0.35, (0.28, 0.4), None, 2200, 60) + strewn(["lo/machine_02"], 8, 0.9, 0.9, (0.38, 0.45), None, 900, 40) + strewn(SHEET, 8, 0.5, 0.3, (0.25, 0.35), None, 1800), 5, 0),
+        "loop_slots": (lambda: calls + strewn([f"ca/chips-stack-{i}" for i in range(1, 7)], 15, 0.42, 0.35, (0.9, 1.3), None, 9000, 400) + [L("co/coinsplash_0", 0.6, 4.1 + 6.3 * i, 0.9 + 0.1 * i, None, 9000, 300) for i in range(2)], 12, -11),
+        # twenty bars at 110 beats a minute, cut where the piece repeats itself to the sample
+        "loop_band": (lambda: [L("rh/Red_Heels_piano_ver_0", 1, 0, 1, None, 7200, 70, 1.2)], 43.63635, -5, 0.06),
+    }
+
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}
-ready |= {k: [loop(make(), secs, db)] for k, (make, secs, db) in LOOPS.items()}
+ready |= {k: [loop(make(), secs, *db)] for k, (make, secs, *db) in LOOPS.items()}
 click = np.zeros(int(0.1 * SR))
 click[int(0.02 * SR)] = 0.98  # the decoder's own delay is measured by this (clipBank.ts)
 parts, index, at = [click], {}, len(click)

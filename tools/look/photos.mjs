@@ -13,6 +13,7 @@ const PLACES = {
   blackwater: ['clear_dusk', 52, -10, -1.42, 0.16, 15],
   dead_freight: ['clear_dusk', -60, -22, 1.2, 0.12, 11],
   deepwater: ['overcast_day', 22, -24, -0.95, 0.05, 12],
+  high_stakes: ['clear_night', 11.6, 14.6, -2.5, 0.12, 6.42],
   meridian_island: ['clear_dusk', -250, -820, 0.35, 0.08, 55],
 };
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args.splice(i, 2)[1]; };

@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { BoxFlag, type MapDef } from '../../packages/game-core/src/index.js';
 import { buildBlackwater } from '../../packages/game-core/src/maps/blackwater.js';
 import { buildDeepwater } from '../../packages/game-core/src/maps/deepwater.js';
+import { buildHighStakes } from '../../packages/game-core/src/maps/highStakes.js';
 import { buildDeadFreight } from '../../packages/game-core/src/maps/deadFreight.js';
 import { loadCatalog, ROOT, type Item } from './catalog.js';
 import { extent, hits, turned, type Aabb, type Placed } from './space.js';
@@ -273,6 +274,143 @@ const deadFreight: Row[] = [
   ]),
 ];
 
+// ------------------------------------------------------------------ The Meridian Crown
+const HU = 4.8, HV = -4.8;
+/** One room of the hotel wing at z (middle of its bed), its bathroom behind the wall at x −35.4. */
+const hotelRoom = (y: number, z: number, bed: string, bath: number | null): Row[] => [
+  ...list(y, [
+    [bed, -42.72, z, 90], ['ph_classicnightstand_01', -43.62, z + 1.42, 90], ['ph_classicnightstand_01', -43.62, z - 1.42, 90],
+    ['td_lounge_armchair', -37.2, z + 0.9, 215],
+  ]),
+  ...(bath === null ? [] : list(y, [
+    ['td_p_shape_shower_bath_1700', -32.72, bath + 0.6], ['td_bathroom_wc_unit_550', -34.8, bath + 0.6], ['td_hotel_bathroom_vanity_unit', -32.02, bath + 2.1, 270],
+  ])),
+];
+const highStakes: Row[] = [
+  // ---- the hall: chairs at the tables, flowers and a whale under the chandelier
+  ...list(0, [
+    ['ph_bar_chair_round_01', -5.4, -1.86, 180], ['ph_bar_chair_round_01', -4.2, -4.2, 0], ['ph_bar_chair_round_01', 4.1, -1.8, 190], ['ph_bar_chair_round_01', 5.2, -1.76, 170],
+    ['ph_bar_chair_round_01', 5, 1.4, 0], ['ph_bar_chair_round_01', 5.9, 3.76, 180], ['ph_bar_chair_round_01', -5.9, 1.4, 10], ['ph_bar_chair_round_01', -4.9, 1.36, 350],
+    ['ph_potted_plant_01', -15.5, 16.4], ['ph_potted_plant_01', 15.5, 16.4, 90], ['ph_potted_plant_01', -15.4, -9.4, 40], ['ph_potted_plant_01', 15.4, -9.4, 200],
+    ['td_arcade_cabinet_pair', -12.2, 16.35, 180], ['td_arcade_cabinet_pair', 12.2, 16.35, 180], ['td_shop_cash_machine', 11.8, -9.6], ['td_shop_cash_machine', 10.9, -9.6], ['td_waste_bin_set', -9.4, -9.62],
+    ['ph_security_camera_01', -15.6, 15, 90, { hang: true, solid: false }],
+  ]),
+  ['ph_bronze_whale_statue', 0, 0, 3.6, 25, { under: 0.7, solid: true }],
+  ...list(0, [['ph_flower_heliophila', -0.6, 4.7, 10, { under: 0.7 }], ['ph_flower_heliophila', 0.6, 2.5, 190, { under: 0.7 }], ['ph_flower_heliophila', 1.05, 4.1, 100, { under: 0.7 }], ['ph_flower_heliophila', -1.05, 3, 280, { under: 0.7 }]]),
+  // ---- entrance, cloakroom, gift shop
+  ...list(0, [
+    ['ph_potted_plant_01', -5.4, 21.4], ['ph_potted_plant_01', 5.4, 21.4, 120],
+    ['td_mobile_cloakroom_rail', -9.4, 17.7], ['td_mobile_cloakroom_rail', -11.4, 17.7], ['td_rolling_garment_rail', -13.6, 17.72, 0], ['td_service_drop_off_counter_1_2_m', -7.6, 21.3, 180], ['td_umbrella_stand', -14.8, 21.5], ['td_coat_stand_with_hat', -15.5, 21.5, 30],
+    ['td_magazine_and_snack_gondola', 11, 19.6, 90], ['td_shop_counter_with_till', 8.4, 17.75], ['td_wicker_basket_display_stand', 13.6, 17.6], ['td_counter_back_shelving_unit', 11.2, 17.5], ['ph_wooden_display_shelves_01', 15.68, 21.2, 0],
+  ]),
+  // ---- lobby
+  ...list(0, [
+    ['td_curved_reception_desk', -21.9, 14.85, 270], ['td_curved_reception_desk', -21.9, 17.95, 270], ['ph_chinese_cabinet', -16.42, 20.9, 270], ['td_executive_chair_with_headrest', -20, 15, 260], ['td_executive_chair_with_headrest', -19.8, 17.4, 285],
+    ['td_lobby_sofa', -30.6, 12.55, 180], ['td_lobby_sofa', -30.6, 13.45, 0], ['ph_modern_coffee_table_02', -30.6, 11.15], ['ph_modern_coffee_table_01', -30.6, 14.85, 90],
+    ['ph_sofa_03', -43.3, 18.4, 90], ['ph_coffee_table_round_01', -41, 18.4], ['ph_modern_arm_chair_01', -41, 20.4, 185], ['ph_modern_arm_chair_01', -40.7, 16.6, 340],
+    ['td_luggage_cart', -25.6, 20.6, 80], ['td_luggage_cart', -20.2, 4.8], ['ph_vintage_suitcase', -23.4, 13.2, 70], ['ph_vintage_grandfather_clock_01', -36.6, 4.4], ['ph_marble_bust_01', -30.6, 13, 0, { under: 1 }],
+    ['ph_potted_plant_01', -43.4, 21.4], ['ph_potted_plant_01', -35.4, 21.4, 60], ['ph_potted_plant_01', -26.6, 21.4, 130], ['ph_potted_plant_01', -43.4, 4.8, 200], ['ph_planter_box_03', -33.6, 4.5], ['ph_planter_box_03', -26, 4.5],
+    ['ph_vintage_suitcase', -25.7, 20.4, 20, { under: 0.6 }],
+  ]),
+  // ---- lifts, back stairs, laundry
+  ...list(0, [
+    ['td_lift_car_interior', -22.55, -3.1, 0, { into: true }], ['td_lift_car_interior', -20.45, -3.1, 0, { into: true }], ['ph_potted_plant_01', -27.8, 3.4], ['ph_chinese_console_table', -18.2, 3.6, 180],
+    ['td_janitorial_trolley', -23.4, -12.6, 90], ['td_staff_locker_bank_six_door', -27.98, -6.2, 90], ['td_minibar_restock_trolley', -24.6, -5.2, 5], ['td_linen_trolley_with_lid', -24.2, -8.2, 95],
+    ['td_commercial_front_load_washer_900', -27.6, -21.2], ['td_commercial_front_load_washer_900', -26.6, -21.2], ['td_stacked_commercial_tumble_dryer_pa', -25.4, -21.3], ['td_stacked_commercial_tumble_dryer_pa', -24.5, -21.3], ['td_hygienic_barrier_washer', -21.6, -21],
+    ['td_laundry_roll_cage', -22.4, -13.9, 180], ['td_laundry_roll_cage', -21.4, -13.9, 175], ['td_covered_linen_trolley', -23.6, -17.4, 90], ['td_linen_shelf_trolley', -20.6, -17.2, 80], ['td_wheeled_laundry_hamper', -19.6, -18.3, 20],
+    ['td_linen_store_shelving', -16.42, -17, 270], ['td_linen_store_shelving', -16.42, -18.1, 270], ['td_folding_island_table_1_8_m', -24.6, -14.4, 0],
+  ]),
+  // ---- rooms
+  ...hotelRoom(0, 1.2, 'td_king_bed_with_upholstered_headboar', -4.45), ...hotelRoom(0, -8.4, 'td_king_bed_with_upholstered_headboar', -13.0), ...hotelRoom(HU, 1.2, 'ph_gothicbed_01', -4.45), ...hotelRoom(HU, -8.4, 'td_king_bed_with_upholstered_headboar', -13.0),
+  ...list(0, [
+    ['td_twin_bed_with_upholstered_headboar', -42.72, -16.2, 90], ['td_twin_bed_with_upholstered_headboar', -42.72, -18.8, 90], ['ph_classicnightstand_01', -43.62, -17.5, 90], ['ph_classicconsole_01', -36.8, -21.5], ['ph_television_01', -36.8, -21.5, 0, { under: 1.2 }],
+    ['td_lounge_armchair', -34, -21.2, 330], ['ph_classicconsole_01', -40.6, -4.1], ['ph_television_01', -40.6, -4.15, 0, { under: 1.2 }], ['ph_vintage_suitcase', -39.4, -14.2, 100],
+  ]),
+  ...list(HU, [
+    ['ph_sofa_02', -43.4, -16.4, 90], ['ph_gothic_coffee_table', -41.5, -16.4], ['ph_armchair_01', -41.4, -18.6, 5], ['ph_classicconsole_01', -36.4, -21.5], ['ph_television_01', -36.4, -21.5, 0, { under: 6.2 }], ['ph_vintage_day_bed', -34.4, -14.1, 180],
+    ['ph_wooden_bookshelf_worn', -43.55, -20.6, 90], ['ph_classicconsole_01', -40.4, -4.1], ['ph_brass_vase_01', -40.4, -4.15, 0, { under: 6.2, solid: false }], ['td_minibar_restock_trolley', -31.05, -13, 90], ['ph_potted_plant_01', -31, 3.4], ['ph_potted_plant_01', -28.9, -21.4],
+    ['ph_vintage_suitcase', -38.4, 0, 60], ['td_freestanding_bath_1720', -38.4, -12.6, 0],
+  ]),
+  // ---- bar
+  ...list(0, [
+    ...[10.2, 11.6, 12.6, 14.4, 16].map((z, i): [string, number, number, number] => ['ph_bar_chair_round_01', 29.05, z, i * 40]),
+    ['td_back_bar_spirit_shelf_run', 32.4, 12.1, 270], ['td_back_bar_glass_shelf_run', 32.4, 13.3, 270], ['td_back_bar_spirit_shelf_run', 32.4, 14.5, 270], ['td_undercounter_bottle_fridge', 32.3, 15.9, 270],
+    ['td_six_tap_t_bar_font', 30, 12, 270, { under: 1.2 }], ['td_eight_tap_keg_font', 30, 15, 270, { under: 1.2 }], ['ph_cashregister_01', 34, 9.6, 180, { under: 1.2 }], ['ph_wine_bottles_01', 30, 13.4, 0, { under: 1.2 }], ['ph_wine_bottles_01', 32.2, 9.6, 0, { under: 1.2 }],
+    ['td_pub_booth_four_cover', 43, 17.2, 270], ['td_pub_booth_four_cover', 43, 20.2, 270], ['td_pub_booth_four_cover', 37.3, 20.8, 0],
+    ['td_upholstered_tub_chair', 20.4, 9.3, 60], ['td_upholstered_tub_chair', 22.6, 9.6, 280], ['ph_round_wooden_table_02', 21.5, 9.4], ['td_upholstered_tub_chair', 23.7, 16.4, 100], ['td_upholstered_tub_chair', 25.7, 16.9, 260], ['ph_round_wooden_table_02', 24.7, 16.7],
+    ['ph_chess_set', 21.5, 9.4, 20, { under: 0.9 }], ['td_power_amplifier_rack', 17.4, 17.4, 90], ['ph_dartboard', 43.82, 6.8, 270, { hang: true, solid: false }], ['ph_potted_plant_01', 16.6, 4.7], ['ph_potted_plant_01', 43.4, 4.8, 90], ['ph_sofa_01', 40, 4.6],
+  ]),
+  ['ph_dartboard', 43.8, 1.5, 6.9, 270, { hang: true, solid: false }],
+  // ---- kitchen: the hot line under its hoods, the pass, ovens along the wall to the count room
+  ...list(0, [
+    ['td_six_burner_range_with_oven', -8.2, -16.2], ['td_twin_wok_range', -7.2, -16.2], ['td_twin_basket_fryer', -6.45, -16.2], ['td_twin_basket_fryer', -5.98, -16.2], ['td_six_burner_range_with_oven', -5.25, -16.2], ['td_four_burner_range_with_oven', -4.45, -16.2],
+    ['td_hot_pass_with_lamp_gantry', -6.5, -19], ['td_hot_pass_with_lamp_gantry', -4.6, -19], ['td_refrigerated_prep_counter', -2.95, -19],
+    ['td_combi_oven_ten_grid', 1.36, -16.4, 270], ['td_convection_oven_on_stand', 1.38, -17.35, 270], ['td_kitchen_double_oven_housing_600', 1.5, -18.2, 270],
+    ['td_double_pot_wash_sink', -4.5, -21.45], ['td_american_side_by_side_fridge_freez', -11.4, -18, 90], ['td_american_side_by_side_fridge_freez', -11.4, -19, 90], ['td_sheet_pan_rack', -11.5, -16.4, 90], ['td_bread_crate_stack', -11.4, -21.4], ['td_wheeled_bin_1100_litre', 1.1, -21.2, 270],
+    ['td_wetfloor', 0, 0],
+  ].filter((r) => r[0] !== 'td_wetfloor') as [string, number, number, number?, Opt?][]),
+  ['td_island_extraction_canopy', -7.35, 2.75, -16.2, 0, { hang: true }], ['td_island_extraction_canopy', -5.1, 2.75, -16.2, 0, { hang: true }],
+  ...list(0, [['ph_wetfloorsign_01', -9.6, -14, 40, { solid: false }], ['td_staff_locker', -10.6, -12.35], ['td_mop_and_wringer_bucket_set', -9.8, -12.4], ['td_banquet_chair_trolley', -6.6, -10.7, 90, { into: true }]].slice(0, 3) as [string, number, number, number?, Opt?][]),
+  // ---- count room
+  ...list(0, [
+    ['td_counting_table', 6.1, -15.6], ['td_counting_table', 7.95, -15.6], ['td_task_chair_with_mesh_back', 6, -14.7, 190], ['td_task_chair_with_mesh_back', 8.2, -16.6, 10],
+    ['td_cash_rack', 5, -21.6], ['td_cash_rack', 6.3, -21.6], ['td_cash_rack', 7.6, -21.6], ['td_safe_large', 9.1, -21.4], ['td_cash_trolley', 3.2, -18.6, 90], ['td_cash_trolley', 10.4, -21.4, 0], ['td_safe_large', 2.62, -15.6, 90],
+    ['ph_cashregister_01', 5.2, -10.6, 180, { under: 1.2 }], ['ph_cashregister_01', 8, -10.6, 180, { under: 1.2 }], ['td_high_stool_for_touchdown_bars', 5.2, -11.6], ['td_high_stool_for_touchdown_bars', 8.1, -11.7, 30],
+  ]),
+  // ---- wine cellar with the hole, the vault, the strongroom
+  ...list(HV, [
+    ['ph_wine_barrel_01', -12.2, -10.6], ['ph_wine_barrel_01', -11.4, -10.6, 90], ['ph_wine_barrel_01', -10.6, -10.6, 30], ['td_wine_display_cabinet', -15.6, -14, 90], ['td_wine_display_cabinet', -15.6, -13.2, 90], ['ph_wooden_barrels_01', -11.9, -21.4], ['ph_wooden_barrels_01', -11.1, -21.4, 40],
+    ['td_freight_sample_shelving', -9.2, -21.5], ['td_drill_rig', -9.1, -14.6, 90], ['ph_wooden_bucket_02', -9, -10.6], ['ph_portable_searchlight', -9.4, -15.6, 60],
+    ['td_gold_bar_pallet', -3.2, -18.6], ['td_gold_bar_pallet', -1.98, -18.6, 180], ['td_gold_bar_pallet', -3.6, -14.5, 90], ['td_gold_bar_pallet', -3.6, -13.26, 90],
+    ['td_cash_cage', -6.55, -20.6], ['td_parcel_locker_bank', -6.6, -10.4, 180], ['td_parcel_locker_bank', -5, -10.4, 180], ['td_parcel_locker_bank', -3.4, -10.4, 180], ['td_parcel_locker_bank', -1.8, -10.4, 180], ['td_parcel_locker_bank', -0.2, -10.4, 180],
+    ['td_cash_rack', -7.35, -16.4, 90], ['td_cash_rack', -7.35, -17.7, 90], ['td_safe_large', -3.9, -21.4], ['td_safe_large', -2.8, -21.4],
+    ['td_cash_trolley', 7.9, -13.4, 90], ['td_cash_trolley', 8.7, -13.5, 95], ['td_cash_rack', 8.6, -21.6], ['td_cash_rack', 9.9, -21.6], ['td_evidence_shelving_rack', 7, -10.42, 180], ['td_evidence_shelving_rack', 8.3, -10.42, 180], ['td_evidence_shelving_rack', 9.6, -10.42, 180], ['td_shrink_wrapped_pallet_of_cartons', 11.4, -13.6, 5],
+  ]),
+  ...[1, 2].flatMap((k) => list(HV + k * 0.335, ([[-3.2, -18.6, 0], [-1.98, -18.6, 180], [-3.6, -14.5, 90], [-3.6, -13.26, 90]] as const).slice(0, 5 - k).map(([x, z, t]): [string, number, number, number, Opt] => ['td_gold_bar_pallet', x, z, t, { hang: true, solid: true }]))),
+  // ---- gallery and salon over the entrance
+  ...list(HU, [
+    ['ph_sofa_02', -15.45, 0.6, 90], ['ph_sofa_02', 15.45, 0.4, 270], ['ph_potted_plant_01', -15.5, -9.4], ['ph_potted_plant_01', 15.5, -9.4, 90], ['ph_chinese_console_table', 15.7, 10.2, 270], ['ph_chinese_console_table', -15.7, 10.6, 90], ['ph_brass_vase_02', 15.7, 10.2, 0, { under: 6 }], ['ph_brass_vase_02', -15.7, 10.6, 0, { under: 6 }],
+    ['ph_chinese_armchair', -1.3, 18.5, 20], ['ph_chinese_armchair', 1.3, 18.5, 340], ['ph_chinese_sofa', -13.4, 21.2, 180], ['ph_chinese_tea_table', -13.4, 19.6], ['ph_chinese_cabinet', -15.65, 18.6, 90], ['ph_chinese_commode', 13.6, 17.4], ['ph_chinese_sofa', 13.4, 21.2, 180], ['ph_chinese_stool', 11.6, 19.2, 40],
+    ['ph_antique_ceramic_vase_01', 13.2, 17.4, 0, { under: 6 }], ['ph_antique_ceramic_vase_01', 14, 17.4, 60, { under: 6 }], ['ph_potted_plant_01', 5.6, 21.4], ['ph_potted_plant_01', -5.6, 21.4, 70],
+  ]),
+  ['ph_chinese_chandelier', -13.4, 9.2 - 0.76, 19.6, 0, { hang: true }], ['ph_chinese_chandelier', 0, 9.2 - 0.76, 19.6, 0, { hang: true }], ['ph_chinese_chandelier', 13.4, 9.2 - 0.76, 19.6, 0, { hang: true }],
+  // ---- mezzanine
+  ...list(HU, [['td_soft_lounge_armchair', -34.6, 5, 0], ['td_soft_lounge_armchair', -32.8, 5, 0], ['ph_side_table_tall_01', -33.7, 4.6], ['ph_potted_plant_01', -43.5, 4.6], ['ph_potted_plant_01', -16.6, 9.2, 90], ['td_waiting_bench_five_seat', -25.2, 4.5]]),
+  // ---- VIP floor, cigar lounge, balcony
+  ...list(HU, [
+    ['ph_bar_chair_round_01', 24, 14.1, 180], ['ph_bar_chair_round_01', 25, 11.9, 0], ['ph_bar_chair_round_01', 27.5, 8.2, 90], ['ph_bar_chair_round_01', 27.5, 9.2, 80], ['ph_bar_chair_round_01', 18.3, 15.9, 90], ['ph_bar_chair_round_01', 18.3, 17, 80], ['ph_bar_chair_round_01', 28.1, 16.4, 90], ['ph_bar_chair_round_01', 30.3, 17.4, 270],
+    ['td_two_seat_soft_sofa', 21.4, 21.3, 180], ['td_two_seat_soft_sofa', 29.4, 21.3, 180], ['ph_modern_coffee_table_02', 21.4, 19.8], ['ph_modern_coffee_table_02', 29.4, 19.8], ['td_wine_display_cabinet', 33.1, 14.6, 270], ['td_wine_display_cabinet', 33.1, 13.8, 270], ['ph_potted_plant_01', 16.6, 21.4], ['ph_potted_plant_01', 33, 21.4], ['ph_potted_plant_01', 16.6, 4.6],
+    ['td_back_bar_spirit_shelf_run', 16.45, 10.2, 90], ['ph_marble_bust_01', 25.4, 21.4],
+    ['ph_sofa_03', 36.4, 21.3, 180], ['ph_gothic_coffee_table', 36.4, 19.4], ['ph_armchair_01', 38.7, 19.6, 260], ['ph_armchair_01', 34.7, 13.2, 80], ['ph_armchair_01', 37.6, 13.2, 280], ['ph_coffeetable_01', 36.2, 13.2, 90], ['ph_wooden_bookshelf_worn', 43.55, 18.4, 270], ['ph_wooden_bookshelf_worn', 43.55, 19.8, 270], ['ph_vintage_grandfather_clock_01', 43.55, 16.6, 270], ['ph_potted_plant_01', 43.4, 21.4],
+    ['ph_outdoor_table_chair_set_01', 26, 2.4, 90], ['ph_outdoor_table_chair_set_01', 34.2, 2.4, 90], ['ph_planter_box_03', 42.8, 3.5], ['ph_planter_box_03', 23.2, 3.5],
+  ]),
+  ['ph_chandelier_03', 24.4, 9.2 - 1.05, 11.2, 0, { hang: true }], ['ph_chandelier_03', 28.6, 9.2 - 1.05, 16.4, 0, { hang: true }], ['ph_chandelier_03', 20, 9.2 - 1.05, 17, 0, { hang: true }], ['ph_chandelier_02', 36.4, 9.2 - 0.86, 16.4, 0, { hang: true }], ['ph_chandelier_02', 36.4, 9.2 - 0.86, 9.6, 0, { hang: true }],
+  // ---- security and staff floor
+  ...list(HU, [
+    ['td_supervisor_desk_with_screens', -1.6, -13.9, 0], ['td_supervisor_desk_with_screens', 1.6, -13.9, 0], ['td_supervisor_chair', -1.6, -12.5, 185], ['td_supervisor_chair', 1.7, -12.4, 170], ['td_42u_server_rack_with_mesh_doors', -6.3, -15.7, 90], ['td_42u_server_rack_with_mesh_doors', 6.3, -15.7, 270], ['td_filing_cabinet_four_drawer', 6.6, -10.7, 270], ['td_staff_locker', -6.6, -10.7, 90],
+    ['td_desk_telephone', 1.2, -10.5, 180, { under: 5.9 }], ['td_diagnostic_console', -12.4, -21.6], ['td_staff_locker_bank_six_door', -8.2, -21.58], ['td_staff_locker_bank_six_door', -6.9, -21.58], ['td_table_and_chair_cluster', -2.4, -19.4, 15], ['td_table_and_chair_cluster', 3.4, -19.2, 40], ['td_bean_to_cup_coffee_point', 3, -21.5], ['td_glass_door_drinks_chiller', 4.8, -21.42],
+    ['td_canteen_bench', -7.5, -20.6], ['td_42u_server_rack_with_mesh_doors', 15.3, -15.6, 270], ['td_records_shelf', 15.6, -11.4, 270], ['td_office_desk', -14.4, -15.9], ['td_office_task_chair', -14.4, -15, 170], ['td_filing_cabinet_four_drawer', -15.5, -12.4, 90],
+  ]),
+  // ---- pool court
+  ...list(0, [
+    ['td_poolside_sun_lounger', 26.4, -4, 350], ['td_poolside_sun_lounger', 28.2, -4, 0], ['td_poolside_sun_lounger', 33.8, -4, 10], ['td_poolside_sun_lounger', 42.4, -7.5, 270], ['td_poolside_sun_lounger', 42.4, -12.1, 268], ['td_poolside_sun_lounger', 42.4, -16.7, 270],
+    ['td_club_terrace_table_and_chairs', 34, -20.4], ['td_club_terrace_table_and_chairs', 34, -0.6, 20], ['td_poolside_towel_station', 16.6, -14.6, 90], ['td_undercounter_bottle_fridge', 26.8, -21.48], ['td_undercounter_bottle_fridge', 27.75, -21.48], ['td_back_bar_glass_shelf_run', 29, -21.6], ['ph_bar_chair_round_01', 27, -19, 180], ['ph_bar_chair_round_01', 28.4, -19.05, 200],
+    ['ph_planter_box_03', 43.3, -21.4], ['ph_planter_box_03', 18, 3.4], ['ph_planter_box_03', 29.8, 3.4], ['ph_potted_plant_01', 43.4, 3.2],
+  ]),
+  ...list(0, [['ph_quiver_tree_02', 21, -13, 30, { under: 0.9 }], ['ph_quiver_tree_02', 30.6, -3.4, 100, { under: 0.9 }], ['ph_flower_heliophila', 21, -13, 0, { under: 0.9 }]]),
+  // ---- the drive-up: guests' cars, beds with trees
+  ...list(0, [
+    ['td_executive_saloon', -24, 28, 90], ['td_grand_touring_coupe', -14, 31.4, 270], ['td_mid_engine_sports_car', 15, 27, 90], ['td_mid_size_suv', 26, 31, 270], ['td_classic_saloon', 38, 27.4, 90],
+    ['ph_quiver_tree_01', -36, 25.8, 0, { under: 1 }], ['ph_quiver_tree_01', -36, 28.3, 120, { under: 1 }], ['ph_quiver_tree_01', 31.6, 32, 60, { under: 1 }], ['ph_quiver_tree_01', 34.4, 32, 200, { under: 1 }], ['ph_shrub_02', -36, 27, 0, { under: 1, v: 0 }],
+    ['ph_flower_heliophila', 33, 32, 0, { under: 1 }], ['ph_quiver_tree_02', -3, 26, 0, { under: 1.1 }], ['ph_quiver_tree_02', 3, 26, 90, { under: 1.1 }], ['td_luggage_cart', -10.6, 24, 30], ['ph_vintage_suitcase', -9.6, 24.4, 60],
+  ]),
+  // ---- the yard: deliveries, bins
+  ...list(0, [
+    ['td_parcel_delivery_van_blue_livery', -40, -28, 90], ['td_box_van_with_rear_doors', -20, -30.6, 0], ['td_refrigerated_rigid_truck', 16, -28, 90], ['td_waste_skip', 28, -31], ['td_wheeled_bin_1100_litre', 38, -27.6, 270], ['td_wheeled_bin_1100_litre', 38, -29.1, 270], ['td_wheeled_bin_1100_litre', -7, -26.4, 90], ['td_wheeled_bin_1100_litre', -7, -27.8, 90],
+    ['td_cargo_pallet_with_crates', -31, -26.4], ['td_shrink_wrapped_pallet_of_cartons', 5.4, -30.4], ['td_shrink_wrapped_pallet_of_cartons', 6.8, -30.4, 180], ['td_hand_pallet_truck', 8.4, -31, 20], ['td_bread_crate_stack', -4.6, -22.8, 0], ['td_laundry_roll_cage', -27.4, -23, 0],
+  ]),
+];
+
 // ------------------------------------------------------------------ checks
 function dress(name: string, map: MapDef, rows: Row[]): Placed[] {
   const placed: Placed[] = [];
@@ -327,10 +465,10 @@ function dress(name: string, map: MapDef, rows: Row[]): Placed[] {
   return placed;
 }
 
-const bw = buildBlackwater({ bare: true }), df = buildDeadFreight({ bare: true }), dw = buildDeepwater({ bare: true });
-const a = dress('blackwater', bw, blackwater), b = dress('dead_freight', df, deadFreight), c = dress('deepwater', dw, deepwater);
+const bw = buildBlackwater({ bare: true }), df = buildDeadFreight({ bare: true }), dw = buildDeepwater({ bare: true }), hs = buildHighStakes({ bare: true });
+const a = dress('blackwater', bw, blackwater), b = dress('dead_freight', df, deadFreight), c = dress('deepwater', dw, deepwater), d = dress('high_stakes', hs, highStakes);
 if (!DRY && !process.exitCode) {
-  const out = `// Generated by tools/world/dress.ts. Do not edit; run the tool again after an arena changed.\nimport type { LibraryData } from '../library.js';\n\nexport const BLACKWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(bw, a))}',\n) as LibraryData;\n\nexport const DEAD_FREIGHT_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(df, b))}',\n) as LibraryData;\n\nexport const DEEPWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(dw, c))}',\n) as LibraryData;\n`;
+  const out = `// Generated by tools/world/dress.ts. Do not edit; run the tool again after an arena changed.\nimport type { LibraryData } from '../library.js';\n\nexport const BLACKWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(bw, a))}',\n) as LibraryData;\n\nexport const DEAD_FREIGHT_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(df, b))}',\n) as LibraryData;\n\nexport const DEEPWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(dw, c))}',\n) as LibraryData;\n\nexport const HIGH_STAKES_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(hs, d))}',\n) as LibraryData;\n`;
   mkdirSync(join(ROOT, 'packages/game-core/src/maps/data'), { recursive: true });
   writeFileSync(join(ROOT, 'packages/game-core/src/maps/data/arenaLibrary.ts'), out);
   console.log(`written: ${(out.length / 1024).toFixed(0)} KB`);

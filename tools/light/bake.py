@@ -7,7 +7,8 @@ reaches is written beside it for devices that draw no shadows.
 
 The lamps are their own bake, the same for every weather: how strong they are beside the sky is decided
 later, in look.json. `floods` is the floodlights once more by themselves, for the nights (look.json `floods`).
-`battery` is what burns on when the current of the whole map is gone (LightDef.battery), for look.json `out`.
+`battery` is what burns on when the current of the whole map is gone (LightDef.battery), or in a house that locks down
+(LightDef.alarm) all lamps with those of the alarm in red, for look.json `out`.
 Writes <dir>/<sky id>_raw.npz (light, sun, probes) for tools/light/pack.py.
 """
 import json, os, sys, time
@@ -157,8 +158,9 @@ def main():
     lamps = []
     so.hide_render = lit
     for l in J['lamps'] if lit else []:
-        if l.get('flicker') or (sky == 'floods' and l.get('fixture') != 'flood') or (sky == 'battery' and not l.get('battery')): continue
-        if sky == 'battery': l = {**l, 'color': J['emergency']['color'], 'intensity': l['intensity'] * J['emergency']['share']}
+        if l.get('flicker') or (sky == 'floods' and l.get('fixture') != 'flood') or (sky == 'battery' and not J.get('alarm') and not l.get('battery')): continue
+        how = J.get('alarm') if l.get('alarm') else None if J.get('alarm') else J['emergency']
+        if sky == 'battery' and how: l = {**l, 'color': how['color'], 'intensity': l['intensity'] * how['share']}
         spot = l['kind'] == 'spot' and l.get('dir'); fix = l.get('fixture'); tube = fix == 'tube'; shade = fix == 'hanging'
         la = bpy.data.lights.new('l', 'AREA' if tube else 'SPOT' if spot or shade else 'POINT'); lo = bpy.data.objects.new('l', la); sc.collection.objects.link(lo)
         co = hexlin(l['color']); la.color = tuple(co / co.max()); la.shadow_soft_size = 0.12

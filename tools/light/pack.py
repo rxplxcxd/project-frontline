@@ -5,7 +5,7 @@ Turns a raw light bake into the pictures the game loads.
 
 Adds the lamps' bake (lamps_raw.npz) in the strength look.json gives them in this weather, and at night dims the sky (`night` in sky/skies.json).
 
-  <sky id>_l.webp   light: value = (light / range) ^ (1/3)
+  <sky id>_l.webp   light: value = (light / range) ^ (1/3). `quality` in look.json: rooms in one pale stone show it when the format is stingy with colour
   <sky id>_s.webp   where the sun reaches, half size (devices without shadow maps)
   <sky id>_p.webp   light probes: 6 sides and the sun, rows of nx texels, several rows per line
   <sky id>_g.webp, <sky id>_gs.webp   terrain maps: the same two pictures for the ground
@@ -77,7 +77,7 @@ def pack(d, sky, out, prev, dark=False):
         L = tidy(D); S = tidy(S[..., None])[..., 0]
         rng = float(np.clip(np.percentile(L[mask == 1].max(-1), 99.95), 1, 12))
         e = np.round(np.clip(L / rng, 0, 1) ** (1 / 3) * 255).astype(np.uint8)[::-1]
-        Image.fromarray(e).save(os.path.join(out, sky + f'_l{o_}.webp'), quality=86, method=6)
+        Image.fromarray(e).save(os.path.join(out, sky + f'_l{o_}.webp'), quality=look.get('quality', 86), method=6)
         s8 = Image.fromarray(np.round(S * 255).astype(np.uint8)[::-1]).resize((W // 2, H // 2), Image.BOX)
         if not dark: s8.convert('RGB').save(os.path.join(out, sky + '_s.webp'), quality=70, method=6)
         me.update(range=round(rng, 3), **({} if dark else dict(width=W, height=H, key=J.get('key', 0))))

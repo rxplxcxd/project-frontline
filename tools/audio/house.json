@@ -1,0 +1,62 @@
+{
+ "mw": {
+  "id": "oga:100-cc0-metal-and-wood-sfx",
+  "cache": "oga__100-cc0-metal-and-wood-sfx",
+  "use": "slats, bolts, the desk"
+ },
+ "mi": {
+  "id": "oga:metal-impact-sounds",
+  "cache": "oga__metal-impact-sounds",
+  "use": "blows"
+ },
+ "rp": {
+  "id": "oga:50-rpg-sound-effects",
+  "cache": "oga__50-rpg-sound-effects",
+  "use": "steel under load"
+ },
+ "wm": {
+  "id": "oga:wood-and-metal-sound-effects-volume-2",
+  "cache": "oga__wood-and-metal-sound-effects-volume-2",
+  "use": "slats"
+ },
+ "c1": {
+  "id": "oga:100-cc0-sfx",
+  "cache": "oga__100-cc0-sfx",
+  "use": "the alarm bells"
+ },
+ "lo": {
+  "id": "oga:30-cc0-sfx-loops",
+  "cache": "oga__30-cc0-sfx-loops",
+  "use": "motors"
+ },
+ "wi": {
+  "id": "oga:chain-winch-sounds",
+  "cache": "oga__chain-winch-sounds",
+  "use": "shutters"
+ },
+ "el": {
+  "id": "oga:electricity-sound-effects-0",
+  "cache": "oga__electricity-sound-effects-0",
+  "use": "the light as it changes"
+ },
+ "bd": {
+  "id": "oga:bell-dingschimes",
+  "cache": "oga__bell-dingschimes",
+  "use": "the chime, slot machines"
+ },
+ "ca": {
+  "id": "oga:54-casino-sound-effects-cards-dice-chips",
+  "cache": "oga__54-casino-sound-effects-cards-dice-chips",
+  "use": "slot machines"
+ },
+ "co": {
+  "id": "oga:coin-splash",
+  "cache": "oga__coin-splash",
+  "use": "slot machines"
+ },
+ "rh": {
+  "id": "oga:red-heels-piano-ver",
+  "cache": "oga__red-heels-piano-ver",
+  "use": "the piano on the stage of the bar"
+ }
+}

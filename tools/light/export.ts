@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { NodeIO, type Node as GltfNode } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
-import { CONTAINER_H, CONTAINER_W, EMERGENCY, getMap } from '../../packages/game-core/src/index';
+import { CONTAINER_H, CONTAINER_W, ALARM, EMERGENCY, getMap } from '../../packages/game-core/src/index';
 import '../world/given';
 import { CONTAINER_WALL, LIGHT_MAPS, OPEN_VIS, SolidGrid, faceBits, facePoint, groundSize, layoutKey, lightLayout, probeGrid, roomGrids, type ContainerFace } from '../../apps/game-client/src/engine/world/layout';
 import { roomLamps } from '../../apps/game-client/src/engine/world/lamps';
@@ -190,7 +190,7 @@ void props().then(() => {
   writeFileSync(
     join(out, 'scene.json'),
     JSON.stringify({
-      map: mapId, width: W, height: H, key: layoutKey(L), quads: quads.length / 21, mats, tints, surfaces: SURFACES, grid: G, lamps: [...map.lights, ...lamps], emergency: EMERGENCY, probes: spots.length,
+      map: mapId, width: W, height: H, key: layoutKey(L), quads: quads.length / 21, mats, tints, surfaces: SURFACES, grid: G, lamps: [...map.lights, ...lamps], emergency: EMERGENCY, ...(map.machines?.some((d) => d.kind === 'house') ? { alarm: ALARM } : {}), probes: spots.length,
       terrain: T ? { x0: T.x0, z0: T.z0, cell: T.cell, nx: T.nx, nz: T.nz, sea: T.seaY, size: groundSize(T) } : null,
       skies: Object.fromEntries(Object.entries(skies).filter(([, s]) => s.map === mapId)),
     }),
