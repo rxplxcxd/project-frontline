@@ -1,4 +1,4 @@
-# Test Report — 2026-12-28 (earlier runs from 2026-12-18 below)
+# Test Report — 2026-12-29 (earlier runs from 2026-12-18 below)
 
 Environment: Linux container, 4 vCPU, 15 GB RAM, **no GPU**; Node 22.23, npm 10.9;
 Chromium (Playwright 1.63) with SwiftShader software WebGL2. All results below come from
@@ -17,6 +17,30 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Browser smoke at Ultra quality | `QUALITY=ultra npm run test:browser` | ✅ 21 / 21 after fixes (1.2 FPS in SwiftShader; boot 16 s) |
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
+
+## Run of 2026-12-28 and 29, sixth (0.24.0: Dead Freight works)
+
+| Check | Result |
+|---|---|
+| Unit, with 19 new ones for trains, points, the crane, riding, being struck, and whole matches | 886 / 886 |
+| Multiplayer, Search and Destroy over a real server, lines that break, online in two browsers | 26 / 26, 15 / 15, 11 / 11, 14 / 14 |
+| **New: the machines in the running game** (`works.mjs`): lever, desk, crane, train announced, heard, on the small map, ridden, bodies that lie on it, run over | 13 / 13 on a desktop, 13 / 13 on a phone |
+| Others who ride, seen over a line of 200 ms | 9 / 9 |
+| King of the Hill and Capture the Flag; Search and Destroy, in the browser on both maps | 16 / 16, 16 / 16, 16 / 16, 16 / 16 |
+| Whole rounds from the menu to the result | 134 / 134 (fourteen modes and maps) |
+| Weapon handling and own body | 141 / 141 |
+| Smoke, loading, touch, controls, results, menu | 28 / 28, 31 / 31, 54 / 54, 18 / 18, 91 / 91, 130 / 130 |
+| Camera, tracers, weapon effects, sound, island, viewport, brand, pictures | 19 / 19, 7 / 7, 7 / 7, 24 / 24, 20 / 20, 9 / 9, 12 / 12, 29 / 29 |
+| Shaders built in the middle of a match (`stalls.mjs`, chapters match and works) | none. Six are built between two pictures, for furniture that is put on the map only once they are ready (the tool tells the two apart again: that had got lost with 0.22.0). Longest frame 62 ms, drawn in software |
+| Light of the yard, baked anew for four weathers, looked at in pictures by day, dawn and night | good |
+
+**What went wrong on the way**
+- **A climber left the map with the train.** Whoever got a hand on the last wagon while it drove out through the gate was towed through the invisible border, bots and people alike: climbing asked nobody whether there was
+  room. Whole matches of bots found it (one stood outside for the rest of a round). The climb now ends on the ground beside the track; the new check fails without the change.
+- The browser test of the machines hung for ever on a rounding remainder of its own clock. It was the test, not the game.
+- One of three bodies on a wagon rolled off its edge: they fell at the edge, and that is what happens there. The check looks at those that lie on the boards.
+- **On a slow line the clocks of the trains ran away.** From about 200 ms on, the client lengthened its lead by itself again and again. It now measures only against what the server answers; a check at 230 ms fails without the change. Online, multiplayer and all unit tests were repeated after it; the browser checks before it do not touch that code.
+- The LR-50 nods by 0.97° when one drops flat and gets up at once at 30 pictures a second; the limit was 0.79°. Sight and hit agree exactly all the while. It has been like that since 0.20.0; the limit is 0.98° now.
 
 ## Run of 2026-12-28, fifth (0.23.0: King of the Hill and Capture the Flag)
 

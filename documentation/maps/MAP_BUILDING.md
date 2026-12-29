@@ -38,6 +38,24 @@ A `room` container's doors face −x in the world (+x when `flip`). Blender auth
 the glTF import mirrors X into Babylon's left-handed space. This was found by rendering, not
 assumed (`documentation/quality/container-room.jpg`).
 
+## Machines: what moves and carries people
+
+`machines` of a `MapDef` (`packages/game-core/src/machines.ts`). Everything that moves is a table; where it is follows from the clock of the match and two
+numbers of state that the server sends, so every player sees the same without the parts being sent.
+
+| Kind | What it is | Table |
+|---|---|---|
+| `train` | cars one behind the other on one of several straight tracks, by timetable; runs over people | `cars`, `tracks`, `first`, `every`, `warn`, `speed`, `yard` |
+| `shuttle` | goes from place to place and stays there: `door`, `lift` or `crane` (up, over, down; waits for people) | `stops`, `speed`, `up`, `cycle`, `back` |
+| `controls` | levers, desks, buttons of either: hold for so many seconds | `at`, `reach`, `secs` |
+
+- **A part is built like a piece of map** (`part((p) => …)`: boxes, containers, props) around its own middle.
+- **People ride**: feet stay on the boards, jumps keep the speed, one gets up onto it and off it. Online every input carries its own time; the server puts the
+  machine where the player saw it for that one step, at most 0.25 s back.
+- **Bots** know the timetable: they keep off a track when a train is due, use levers, and find ways round a load that was set down.
+- **Pictures, sounds, prompts, small map** come from the same table (`engine/world/movers.ts`, `game/works.ts`); a new machine needs a model and its sounds only.
+- Water and power as tables are not built yet; they come with Blackwater's wave.
+
 ## Collision profiles
 
 Every collidable thing belongs to one of ten profiles. The table is data
@@ -77,6 +95,8 @@ Run on every playable map by `tests/unit/world-features.test.ts`; **errors fail 
 | ladder-no-floor, ladder-blocked, ladder-no-top | error | Bottom not on a floor; climber's capsule hits something; top does not lead onto a platform |
 | zip-short, zip-blocked | error | Under 5 m; rider's body hits geometry along the cable |
 | trigger-unnamed | error | Trigger without id |
+| machine-blocked | error | A train, lift or load goes through something solid on its way |
+| machine-control | error | Nobody can stand within reach of a lever or desk |
 | z-fight | warning | Differently textured coplanar same-facing faces (bottom faces ignored); count bounded in tests |
 
 Current results: Blackwater 0 errors, 25 z-fight pairs; Dead Freight 0 errors, 24 z-fight pairs.

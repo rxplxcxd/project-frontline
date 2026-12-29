@@ -2,6 +2,18 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.24.0 — Dead Freight works (2026-12-28)
+
+- **Trains drive through the yard**: a bell, eight seconds, then an engine and five wagons. One can jump onto the flat wagons, ride, shoot from them and jump off again.
+  Whoever stays between the rails is run over; one then looks on from beside the track.
+- **The lever in the signal box** sends the next train over the other track.
+- **The gantry crane** lifts a container and sets it down in the next of three gaps between the standing trains: one way closes, another opens. Two desks call it.
+- All of it is announced, stands on the small map, and is heard: bell, singing rails, every axle over every joint, couplings, hoist and warning tone.
+- **The same for everybody online**: whoever rides is not corrected, also with a slow line.
+- Bots keep off the track when a train is due, throw the lever and call the crane.
+- Whoever falls on a wagon lies on it and goes along.
+- Three starting places and the hills of King of the Hill moved to where the yard is now; its light was baked anew for all four weathers.
+
 ## 0.23.0 — King of the Hill and Capture the Flag (2026-12-28)
 
 - **King of the Hill**: one zone at a time, a point a second for the side that stands in it alone, and after a minute it moves. The next place is

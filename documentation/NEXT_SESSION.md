@@ -12,7 +12,7 @@
 5. Whoever builds a map or a mode reads its bible first: [MAP_BIBLE](MAP_BIBLE.md), [ZOMBIES](ZOMBIES_MODE_BIBLE.md), [EXTRACTION](EXTRACTION_MODE_BIBLE.md); order and packages: "Dependencies" in the roadmap.
 
 ## Next in line
-1. **P1, V3**: the kit for maps (doors, levers, lifts, trains, water and power as tables, decided by the server), first on Blackwater and Dead Freight; then V4, Deepwater.
+1. **P1, V3**: the kit for maps is there and drives Dead Freight ([MAP_BUILDING](maps/MAP_BUILDING.md), "Machines"). Next: Blackwater's big wave (list, loose cargo, water in the hold, ballast pumps), then V4, Deepwater.
 2. **P0, K17**: the iPhone, waits for the owner. The Night Watch documents are written ([bible](ZOMBIES_MODE_BIBLE.md), overview at its top).
 3. **P1**: kit for maps, then maps and modes side by side; accounts; the comparison of servers.
    **Book nothing without the owner's approval.**

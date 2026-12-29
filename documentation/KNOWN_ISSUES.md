@@ -93,7 +93,8 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   wheels); a lower-detail wheel for distant cars is not built yet.
 - 🟠 Modes Prop Hunt, Zombies, Extraction not implemented. Zombies and Extraction have their bibles.
 - 🟡 Search and Destroy: between equal bots the attack wins 64 % of the rounds on Blackwater (88 rounds counted). How it is between people nobody knows yet.
-- 🟠 None of the ten maps has its mechanic yet; doors, trains, water levels and lifts are missing in the rules (V3).
+- 🟠 Of the ten maps only Dead Freight has its mechanic (trains, points, crane). The rules know doors, lifts, trains and loads; water levels and power are missing (V3).
+- 🟡 Others at a lever or desk are seen standing there, not reaching for it.
 - 🟠 Destruction works, but the weapons for heavy walls do not exist yet (rocket launcher, grenade
   launcher, breaching charge). Today only frags, barrels, cylinders, tanks and vehicles explode.
 - 🟡 Pieces over 34 m³ (tank wagons, large rocks, the crane) never break; the 12 jacaranda trees of the
