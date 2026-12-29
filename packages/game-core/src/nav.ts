@@ -535,6 +535,24 @@ export class NavGrid {
     return this.count;
   }
 
+  /**
+   * Places that are shut or dear for the moment, whatever the ground there: under a container that was set down, on a
+   * track with a train coming. `cost` is added for every step into one (m).
+   */
+  zones: readonly { min: Vec3; max: Vec3; cost: number }[] = [];
+  /** Counts up whenever that changes: whoever is on a way looks for a new one. */
+  zoned = 0;
+  shut(z: NavGrid['zones']): void {
+    this.zones = z;
+    this.zoned++;
+  }
+  private toll(i: number): number {
+    let c = 0;
+    const x = this.px[i]!, y = this.py[i]!, z = this.pz[i]!;
+    for (const q of this.zones) if (x > q.min.x && x < q.max.x && z > q.min.z && z < q.max.z && y > q.min.y && y < q.max.y) c += q.cost;
+    return c;
+  }
+
   /** False for a node whose floor broke away or whose place is blocked now. */
   alive(i: number): boolean {
     return i >= 0 && i < this.count && !(this.flag && this.flag[i]! & 2);
@@ -762,7 +780,7 @@ export class NavGrid {
         if (seen[nn] === settled || (flag && flag[nn]! & 2)) continue;
         const step = Math.hypot(this.px[nn]! - this.px[cur]!, this.pz[nn]! - this.pz[cur]!) + Math.abs(this.py[nn]! - this.py[cur]!) * 0.5;
         const cost = step * (t === LinkType.Jump ? 2.5 : t === LinkType.Swim ? 3 : t === LinkType.Drop ? 1.3 : t === LinkType.Ladder ? 1.6 : 1);
-        const ng = g[cur]! + cost;
+        const ng = g[cur]! + cost + (this.zones.length ? this.toll(nn) : 0);
         if (seen[nn] !== id || ng < g[nn]!) {
           seen[nn] = id;
           g[nn] = ng;

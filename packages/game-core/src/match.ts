@@ -1,5 +1,5 @@
 import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
-import { createMoveState, emptyInput, lies, MoveEvent, PLAYER_RADIUS as PLAYER_R, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
+import { createMoveState, emptyInput, lies, MoveEvent, PLAYER_RADIUS as PLAYER_R, ride, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
 import { buildCollision, type CapturePoint, type MapDef, type MapVariant, type SpawnPoint } from './maps/types.js';
 import { Destruction, type BreakEvent } from './destruction/system.js';
@@ -9,6 +9,7 @@ import { beginReload, fumble, newWeapon, refill, workReload, type WeaponState } 
 import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
 import { Flags } from './flags.js';
 import { Hill } from './hill.js';
+import { Machines, TRAIN } from './machines.js';
 import { Rounds, type RoundEnd } from './rounds.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
 import { MEDALS } from './medals.js';
@@ -37,6 +38,8 @@ export interface PlayerInput extends MoveInput {
   /** weapon slot to hold (0 primary, 1 secondary) */
   slot: number;
   seq: number;
+  /** Online, where there are trains and lifts: the time they stood at when this step was taken on the player's own device. */
+  clock?: number;
   /**
    * With the trigger pulled: the point the sights (or the crosshair) are on in the player's picture. The shot goes there from wherever the
    * eye of the simulation is; the view (`yaw`, `pitch`) only steers. Without it a shot goes along the view.
@@ -242,6 +245,8 @@ export type GameEvent =
   | { t: 'capture'; point: string; team: number; by: string[] }
   /** Another place counts from now on. */
   | { t: 'hill'; id: string }
+  /** A lever was thrown, a load sent on its way: to which place or track. */
+  | { t: 'machine'; id: string; to: number; by: string }
   /** The flag of `team`; `id`: by whom (empty: it went home by itself). */
   | { t: 'flag'; how: 'taken' | 'dropped' | 'returned' | 'scored'; team: number; id: string; at?: Vec3 }
   /** A round: everybody is at their start, it is on, or it is over (`winner`, `why`). */
@@ -293,6 +298,8 @@ export interface AddPlayerOpts {
   kit?: KitId;
 }
 
+/** Trains and lifts are taken where a player's own device had them, up to this far from the server's own time (s). */
+const AWRY = 0.25;
 const REGEN_DELAY = 4.5;
 const REGEN_RATE = 32;
 const MAX_HP = 100;
@@ -358,18 +365,22 @@ export class Match {
   readonly rounds: Rounds | null;
   readonly hill: Hill | null;
   readonly flags: Flags | null;
+  /** Trains, lifts, cranes, doors. */
+  readonly machines: Machines | null;
   private tagSeq = 1;
   private firstBlood = false;
   private domAccum = 0;
   /** pr: body yaw while prone (null standing or crouched); the prone hitbox lies along it */
-  private history = new Map<string, { t: number; x: number; y: number; z: number; h: number; pr: number | null }[]>();
+  private history = new Map<string, { t: number; x: number; y: number; z: number; h: number; pr: number | null; on: number }[]>();
   private rand: () => number;
   private navGrid: NavGrid | null = null;
+  private shut = '';
 
   constructor(map: MapDef, cfg: MatchConfig) {
     this.map = map;
     this.cfg = cfg;
     this.world = buildCollision(map);
+    this.machines = map.machines?.length ? new Machines(map.machines, this.world) : null;
     this.mode = MODES[cfg.mode];
     this.weather = map.variants[weatherFor(cfg.scenario.operation, map.id)] ?? Object.values(map.variants)[0];
     this.dark = new Dark(map, this.weather, this.world);
@@ -410,7 +421,7 @@ export class Match {
       let base = navCache.get(this.map.id);
       if (!base) {
         // built from the map as it was before this match broke anything
-        base = new NavGrid(this.destruction.states.size ? buildCollision(this.map) : this.world, this.map, undefined, navOutside.get(this.map.id) ?? undefined);
+        base = this.world.still(() => new NavGrid(this.destruction.states.size ? buildCollision(this.map) : this.world, this.map, undefined, navOutside.get(this.map.id) ?? undefined));
         navCache.set(this.map.id, base);
         navOutside.delete(this.map.id);
       }
@@ -545,7 +556,7 @@ export class Match {
       // occupied?
       let blocked = false;
       for (const o of this.players.values()) if (o.alive && vdist(o.move.pos, s.pos) < 1.2) blocked = true;
-      if (blocked) continue;
+      if (blocked || this.machines?.danger(s.pos, 12)) continue;
       const score = Math.min(minEnemy, 40) * 1.0 - seen * 30 + mates * 4 + this.rand() * 6 + (s.team === side ? 3 : 0);
       if (score > bestScore) {
         bestScore = score;
@@ -597,10 +608,13 @@ export class Match {
       return;
     }
     this.time += dt;
+    this.machines?.place(this.time);
     while (this.noises.length && this.noises[0]!.t < this.time - 1.0) this.noises.shift();
     for (const p of this.players.values()) {
       if (!p.alive) {
         if (!this.rounds && this.time >= p.respawnAt) this.respawn(p);
+        // (whoever fell on a wagon goes along with it)
+        else if (this.machines) ride(p.move, this.world);
         continue;
       }
       if (p.isBot) {
@@ -609,11 +623,18 @@ export class Match {
         this.stepPlayer(p, p.input, dt);
       } else if (stepHumans) {
         this.stepPlayer(p, p.input, dt);
-      }
+      } else if (this.machines) ride(p.move, this.world);
     }
     this.gear.tick(dt);
     this.destruction.tick(dt);
-    if (this.own) this.navGrid?.refresh();
+    if (this.own && this.navGrid) {
+      this.world.still(() => this.navGrid!.refresh());
+      if (this.machines) {
+        const z = this.machines.zones();
+        if (z.key !== this.shut) (this.shut = z.key), this.navGrid.shut(z.list);
+      }
+    }
+    if (this.own) this.machines?.tick(this);
     this.tickMode(dt);
     this.recordHistory();
     this.checkEnd();
@@ -638,7 +659,18 @@ export class Match {
   /** Advances one player by one input frame (used by server for queued inputs and by offline step). */
   stepPlayer(p: PlayerState, inp: PlayerInput, dt: number): void {
     if (!p.alive) return;
+    if (!this.own || !this.machines || inp.clock === undefined) return this.act(p, inp, dt);
+    // Trains and lifts stand for this step where they stood on the player's own device, or nobody could jump onto one
+    // there without being put right here. Not by more than a line may be uneven.
+    this.machines.place(clamp(inp.clock, this.time - AWRY, this.time + AWRY));
+    this.act(p, inp, dt);
+    this.machines.place(this.time);
+    ride(p.move, this.world);
+  }
+
+  private act(p: PlayerState, inp: PlayerInput, dt: number): void {
     if (this.rounds) inp = this.rounds.hands(p, inp);
+    if (this.machines && !this.rounds?.may(p)) inp = this.machines.hands(p, inp, this);
     p.yaw = inp.yaw;
     p.pitch = clamp(inp.pitch, -1.45, 1.45);
     this.gear.step(p, inp, dt);
@@ -667,6 +699,11 @@ export class Match {
     if (ev & MoveEvent.Jump) tire(p.body, TOLL.jump);
     if (ev & MoveEvent.Mantle) tire(p.body, TOLL.climb);
     if (ev) this.events.push(ev & MoveEvent.Land ? { t: 'move', id: p.id, ev, ls: Math.round(p.move.landSpeed * 10) / 10 } : { t: 'move', id: p.id, ev });
+    if (ev & MoveEvent.Struck && this.own) {
+      const under = p.move.struck === 2;
+      this.applyDamage(p, null, under ? TRAIN.under : TRAIN.aside, 'torso', 'train', 0, { x: p.move.pos.x, y: p.move.pos.y + 1, z: p.move.pos.z }, false, false);
+      if (!p.alive) return;
+    }
     // hands that ran, hung on a wall or a ladder have to bring the weapon up first
     const climbs = p.move.ladder || !!p.move.mantle?.both;
     if (p.move.sprinting) p.sprintEnd = this.time;
@@ -937,12 +974,23 @@ export class Match {
     return out;
   }
 
+  private lifted(p: Vec3): Vec3 {
+    const at = this.firm(p);
+    return { x: at.x, y: at.y + 0.9, z: at.z };
+  }
+  /** Where something that falls here stays: beside what drives, not on it. */
+  firm(p: Vec3): Vec3 {
+    return this.machines?.firm(p) ?? { ...p };
+  }
+
   private recordHistory(): void {
     for (const p of this.players.values()) {
       if (!p.alive) continue;
       let h = this.history.get(p.id);
       if (!h) this.history.set(p.id, (h = []));
-      h.push({ t: this.time, x: p.move.pos.x, y: p.move.pos.y, z: p.move.pos.z, h: p.move.height, pr: p.move.stance === Stance.Prone ? p.yaw : null });
+      // on something that moves: told from there, and it is where it is in the shooter's picture as well
+      const on = p.move.mantle?.on ?? p.move.on, at = on >= 0 ? this.machines!.local(on, p.move.pos) : p.move.pos;
+      h.push({ t: this.time, x: at.x, y: at.y, z: at.z, h: p.move.height, pr: p.move.stance === Stance.Prone ? p.yaw : null, on });
       while (h.length > 2 && h[0]!.t < this.time - HISTORY) h.shift();
     }
   }
@@ -950,16 +998,17 @@ export class Match {
   historyAt(id: string, t: number): { pos: Vec3; h: number; prone: number | null } | null {
     const h = this.history.get(id);
     if (!h || !h.length) return null;
-    if (t <= h[0]!.t) return { pos: { x: h[0]!.x, y: h[0]!.y, z: h[0]!.z }, h: h[0]!.h, prone: h[0]!.pr };
+    const at = (e: (typeof h)[number]): Vec3 => (e.on >= 0 ? this.machines!.world3(e.on, e) : { x: e.x, y: e.y, z: e.z });
+    if (t <= h[0]!.t) return { pos: at(h[0]!), h: h[0]!.h, prone: h[0]!.pr };
     for (let i = h.length - 1; i > 0; i--) {
       const a = h[i - 1]!, b = h[i]!;
       if (a.t <= t && t <= b.t) {
-        const k = (t - a.t) / Math.max(1e-6, b.t - a.t);
-        return { pos: { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k }, h: b.h, prone: b.pr };
+        const k = (t - a.t) / Math.max(1e-6, b.t - a.t), p = at(a), q = at(b);
+        return { pos: { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, z: p.z + (q.z - p.z) * k }, h: b.h, prone: b.pr };
       }
     }
     const l = h[h.length - 1]!;
-    return { pos: { x: l.x, y: l.y, z: l.z }, h: l.h, prone: l.pr };
+    return { pos: at(l), h: l.h, prone: l.pr };
   }
 
   /** Returns true if the victim died. */
@@ -1095,7 +1144,7 @@ export class Match {
     if (this.own && this.mode.teams && k && k.team !== v.team) for (const o of this.players.values()) if (o.alive && o.team === v.team && vdist(o.move.pos, v.move.pos) < 10) fright(o.body, 0.1, this.time);
     this.gear.drop(v, this.rand());
     if (this.mode.id === 'kc') {
-      const tag: KcTag = { id: this.tagSeq++, pos: { x: v.move.pos.x, y: v.move.pos.y + 0.9, z: v.move.pos.z }, team: v.team, victim: v.id, expires: this.time + 30 };
+      const tag: KcTag = { id: this.tagSeq++, pos: this.lifted(v.move.pos), team: v.team, victim: v.id, expires: this.time + 30 };
       this.tags.push(tag);
       this.events.push({ t: 'tag', tag });
     }

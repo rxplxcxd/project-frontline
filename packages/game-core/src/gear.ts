@@ -193,11 +193,24 @@ export interface Projectile {
   /** Seconds left. */
   fuse: number;
   rest: boolean;
+  /** Lies on something that moves: its number. */
+  on?: number;
 }
 
 /** One physics step of a grenade: gravity, bounces off everything solid. Returns the impact speed of a bounce, or 0. */
 export function stepProjectile(world: CollisionWorld, p: Projectile, dt: number, corners?: Vec3[]): number {
-  if (p.rest) return 0;
+  if (p.rest) {
+    const m = p.on === undefined ? null : world.movers[p.on];
+    if (!m) return 0;
+    if (m.on) {
+      p.pos.x += m.d.x;
+      p.pos.y += m.d.y;
+      p.pos.z += m.d.z;
+      return 0;
+    }
+    p.rest = false;
+    p.on = undefined;
+  }
   p.vel.y -= GRENADE_G * dt;
   let left = dt;
   let impact = 0;
@@ -223,8 +236,16 @@ export function stepProjectile(world: CollisionWorld, p: Projectile, dt: number,
     p.pos.y += d.y * go;
     p.pos.z += d.z * go;
     left -= go / speed;
+    // off something that moves it bounces as seen from there
+    const mv = hit.box.mover === undefined ? null : world.movers[hit.box.mover]!, ux = mv ? mv.d.x * 60 : 0, uz = mv ? mv.d.z * 60 : 0;
+    p.vel.x -= ux;
+    p.vel.z -= uz;
     const vn = p.vel.x * n.x + p.vel.y * n.y + p.vel.z * n.z;
-    if (vn >= 0) break;
+    if (vn >= 0) {
+      p.vel.x += ux;
+      p.vel.z += uz;
+      break;
+    }
     impact = Math.max(impact, -vn);
     corners?.push({ ...p.pos });
     // bounce keeps 38 % of the normal and 72 % of the sliding speed
@@ -234,27 +255,30 @@ export function stepProjectile(world: CollisionWorld, p: Projectile, dt: number,
     p.vel.z = (p.vel.z - vn * n.z) * 0.72 + n.z * bounce;
     if (n.y > 0.6 && Math.hypot(p.vel.x, p.vel.y, p.vel.z) < 1.1) {
       p.rest = true;
+      if (mv) p.on = mv.index;
       p.vel.x = p.vel.y = p.vel.z = 0;
       break;
     }
+    p.vel.x += ux;
+    p.vel.z += uz;
   }
   return impact;
 }
 
 /** Launch point and velocity of a throw: from the right hand, a little above the line of sight. */
-export function launch(p: PlayerState, kind: ThrowId): { o: Vec3; v: Vec3 } {
+export function launch(p: PlayerState, kind: ThrowId, world?: CollisionWorld): { o: Vec3; v: Vec3 } {
   const def = THROWS[kind];
   const d = dirFromYawPitch(p.yaw, Math.max(-1.35, p.pitch - 0.12));
-  const rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw);
+  const rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw), ride = world?.movers[p.move.on]?.d;
   return {
     o: { x: p.move.pos.x + rx * 0.16 + d.x * 0.25, y: p.move.pos.y + p.move.eye - 0.05, z: p.move.pos.z + rz * 0.16 + d.z * 0.25 },
-    v: { x: d.x * def.speed + p.move.vel.x * 0.5, y: d.y * def.speed + Math.max(0, p.move.vel.y) * 0.3, z: d.z * def.speed + p.move.vel.z * 0.5 },
+    v: { x: d.x * def.speed + p.move.vel.x * 0.5 + (ride?.x ?? 0) * 60, y: d.y * def.speed + Math.max(0, p.move.vel.y) * 0.3, z: d.z * def.speed + p.move.vel.z * 0.5 + (ride?.z ?? 0) * 60 },
   };
 }
 
 /** The path a throw would take (for the aiming arc): points every `every` seconds until it rests or `max` seconds pass. */
 export function throwArc(world: CollisionWorld, p: PlayerState, kind: ThrowId, max = 1.6, every = 1 / 30): Vec3[] {
-  const { o, v } = launch(p, kind);
+  const { o, v } = launch(p, kind, world);
   const pr: Projectile = { pid: 0, kind, by: '', pos: { ...o }, vel: { ...v }, fuse: max, rest: false };
   const out: Vec3[] = [{ ...o }];
   let bounces = 0;
@@ -433,7 +457,7 @@ export class GearSystem {
     p.equipEnd = Math.max(p.equipEnd, m.time + THROW_RECOVER);
     p.protectUntil = Math.min(p.protectUntil, m.time);
     if (!m.authority) return;
-    const { o, v } = launch(p, kind);
+    const { o, v } = launch(p, kind, this.m.world);
     const pr: Projectile = { pid: this.seq++, kind, by: p.id, pos: o, vel: inHand ? { x: 0, y: 0, z: 0 } : v, fuse: Math.max(0.05, def.fuse - cooked), rest: false };
     // a wall right in front of the hand: drop it there instead of putting it behind the wall
     const eye = m.eyePos(p);
@@ -567,9 +591,9 @@ export class GearSystem {
         break;
       }
     }
-    const y = m.world.groundHeight(v.move.pos.x, v.move.pos.z, v.move.pos.y + 0.4, 12) ?? v.move.pos.y;
+    const from = m.firm(v.move.pos), y = m.world.groundHeight(from.x, from.z, from.y + 0.4, 12) ?? from.y;
     if (y < m.map.killY) return;
-    const d: Drop = { did: this.seq++, pos: { x: v.move.pos.x, y, z: v.move.pos.z }, item, n: 1, until: m.time + DROP_LIFE };
+    const d: Drop = { did: this.seq++, pos: { x: from.x, y, z: from.z }, item, n: 1, until: m.time + DROP_LIFE };
     this.drops.push(d);
     if (this.drops.length > MAX_DROPS) {
       const old = this.drops.shift()!;

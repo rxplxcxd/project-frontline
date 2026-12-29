@@ -161,7 +161,7 @@ export class Rounds {
     this.carried.set(p.id, least + 1);
     s.carrier = p.id;
     s.at = null;
-    this.ground = { ...p.move.pos };
+    this.ground = this.m.firm(p.move.pos);
   }
 
   private put(at: Vec3): void {
@@ -179,7 +179,7 @@ export class Rounds {
     if (s.carrier !== p.id || s.phase === 'over') return;
     // before the start nobody has to run back for it: it goes to somebody else
     if (s.phase === 'prep') s.carrier = '';
-    else this.put(p.move.pos);
+    else this.put(this.m.firm(p.move.pos));
   }
 
   /** Somebody has gone for good. */
@@ -223,7 +223,7 @@ export class Rounds {
     }
 
     const carrier = m.players.get(s.carrier);
-    if (carrier?.alive && carrier.move.onGround && carrier.move.pos.y > m.map.waterY) this.ground = { ...carrier.move.pos };
+    if (carrier?.alive && carrier.move.onGround && carrier.move.pos.y > m.map.waterY) this.ground = m.firm(carrier.move.pos);
     if (s.phase === 'live' && s.at) {
       for (const p of m.players.values()) {
         if (!p.alive || !this.attacks(p) || !within(p.move.pos, s.at, PICK, 1.6)) continue;

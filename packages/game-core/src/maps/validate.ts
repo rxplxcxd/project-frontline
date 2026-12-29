@@ -1,5 +1,6 @@
 import { COLLISION_PROFILES } from '../collisionProfiles.js';
 import { PLAYER_RADIUS, STAND_HEIGHT } from '../movement.js';
+import type { Vec3 } from '../math.js';
 import { BoxFlag, type CollisionWorld } from '../world.js';
 import { buildCollision, CONTAINER_H, CONTAINER_W, type MapBox, type MapDef } from './types.js';
 
@@ -156,6 +157,38 @@ export function validateMap(map: MapDef, world: CollisionWorld = buildCollision(
       }
     }
   }
+  // ---- what moves: nothing stands in its way, and one gets to every lever ----
+  for (const d of map.machines ?? []) {
+    /** One solid part on its way from here to there (straight along one axis): does it go through something that stands? */
+    const way = (h: MapBox, turn: 1 | -1, from: Vec3, to: Vec3, what: string) => {
+      const e = 0.04, x0 = turn > 0 ? h.min.x : -h.max.x, x1 = turn > 0 ? h.max.x : -h.min.x, z0 = turn > 0 ? h.min.z : -h.max.z, z1 = turn > 0 ? h.max.z : -h.min.z;
+      const hit = world.query(
+        Math.min(from.x, to.x) + x0 + e, Math.min(from.y, to.y) + h.min.y + e, Math.min(from.z, to.z) + z0 + e,
+        Math.max(from.x, to.x) + x1 - e, Math.max(from.y, to.y) + h.max.y - e, Math.max(from.z, to.z) + z1 - e, []).find((b) => b.mover === undefined && !(b.flags & BoxFlag.INVISIBLE));
+      if (hit) err('machine-blocked', `${d.id}: ${what} goes through something solid`, { x: (hit.min.x + hit.max.x) / 2, y: (hit.min.y + hit.max.y) / 2, z: (hit.min.z + hit.max.z) / 2 });
+      return !hit;
+    };
+    const solid = (p: { boxes: MapBox[] }) => p.boxes.filter((b) => !b.noCollide);
+    if (d.kind === 'train') {
+      for (const t of d.tracks) for (const [k, c] of d.cars.entries()) for (const turn of [1, -1] as const)
+        solid(c.part).every((h) => way(h, turn, { x: b0.min.x, y: t.y, z: t.z }, { x: b0.max.x, y: t.y, z: t.z }, `car ${k} on the ${t.name}`));
+    } else {
+      const lift = d.up?.by ?? 0;
+      for (const [i, a] of d.stops.entries()) {
+        const b = d.stops[(i + 1) % d.stops.length]!, up = (p: Vec3) => ({ x: p.x, y: p.y + lift, z: p.z });
+        for (const h of solid(d.part)) if (!way(h, 1, a.at, up(a.at), `the way up from ${a.name}`) || !way(h, 1, up(a.at), up(b.at), `the way from ${a.name} to ${b.name}`)) break;
+      }
+    }
+    d.controls.forEach((c, i) => {
+      const reach = (c.reach ?? 1.5) - 0.15;
+      for (let k = 0; k < 48; k++) {
+        const r = reach * (k < 24 ? 1 : 0.6), x = c.at.x + Math.sin((k / 12) * Math.PI) * r, z = c.at.z + Math.cos((k / 12) * Math.PI) * r, y = world.groundHeight(x, z, c.at.y, 2.1);
+        if (y !== null && c.at.y - y > 0.2 && !world.overlaps(x - PLAYER_RADIUS, y + 0.05, z - PLAYER_RADIUS, x + PLAYER_RADIUS, y + STAND_HEIGHT, z + PLAYER_RADIUS)) return;
+      }
+      err('machine-control', `${d.id}: nobody can stand at control ${i}`, c.at);
+    });
+  }
+
   if (zf) warn('z-fight', `${zf} pairs of differently textured coplanar faces (possible z-fighting)`);
 
   return {

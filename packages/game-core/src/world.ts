@@ -63,6 +63,64 @@ export interface Box {
   max: Vec3;
   mat: SurfaceMaterial;
   flags: number;
+  /** Part of something that moves: its number in `CollisionWorld.movers`. */
+  mover?: number;
+}
+
+/** Something solid that moves as one (machines.ts puts it where it belongs). */
+export interface Mover {
+  readonly index: number;
+  readonly id: string;
+  /** Its boxes while the offset is nought, and where they are now. */
+  readonly home: readonly Box[];
+  readonly boxes: Box[];
+  /** Is it there at all, and has it been put anywhere yet? */
+  on: boolean;
+  set: boolean;
+  /** Where it is, which way round, and how far it came in the last step (m). */
+  readonly at: Vec3;
+  turn: 1 | -1;
+  readonly d: Vec3;
+  /** Where it is in the picture, between two steps, and whether it is in it. */
+  readonly show: Vec3;
+  shown: boolean;
+  /** Around all of it. */
+  readonly lo: Vec3;
+  readonly hi: Vec3;
+  /** Runs over whoever is in its way (a train); others wait. */
+  readonly runs: boolean;
+  move(to: Vec3, turn: 1 | -1): void;
+}
+
+export function emptyMover(index: number, id: string, home: readonly Box[], runs: boolean): Mover {
+  const zero = (): Vec3 => ({ x: 0, y: 0, z: 0 });
+  const m: Mover = {
+    index, id, home, runs, on: false, set: false, at: zero(), turn: 1, d: zero(), show: zero(), shown: false, lo: zero(), hi: zero(),
+    boxes: home.map((b) => ({ min: { ...b.min }, max: { ...b.max }, mat: b.mat, flags: b.flags, mover: index })),
+    move(to, turn) {
+      Object.assign(m.at, to);
+      m.turn = turn;
+      m.set = true;
+      m.lo.x = m.lo.y = m.lo.z = Infinity;
+      m.hi.x = m.hi.y = m.hi.z = -Infinity;
+      for (let i = 0; i < home.length; i++) {
+        const h = home[i]!, b = m.boxes[i]!;
+        b.min.x = to.x + (turn > 0 ? h.min.x : -h.max.x);
+        b.max.x = to.x + (turn > 0 ? h.max.x : -h.min.x);
+        b.min.z = to.z + (turn > 0 ? h.min.z : -h.max.z);
+        b.max.z = to.z + (turn > 0 ? h.max.z : -h.min.z);
+        b.min.y = to.y + h.min.y;
+        b.max.y = to.y + h.max.y;
+        m.lo.x = Math.min(m.lo.x, b.min.x);
+        m.lo.y = Math.min(m.lo.y, b.min.y);
+        m.lo.z = Math.min(m.lo.z, b.min.z);
+        m.hi.x = Math.max(m.hi.x, b.max.x);
+        m.hi.y = Math.max(m.hi.y, b.max.y);
+        m.hi.z = Math.max(m.hi.z, b.max.z);
+      }
+    },
+  };
+  return m;
 }
 
 export interface RayHit {
@@ -101,6 +159,19 @@ export class CollisionWorld {
   readonly volumes: Volume[] = [];
   /** Moving solids (vehicles): checked linearly by every query, never hashed. */
   readonly dynamic: Box[] = [];
+  /** Trains, lifts, loads of cranes: each is asked as a whole first, then its boxes. */
+  movers: readonly Mover[] = [];
+
+  /** The world without anything that moves: for what is worked out once and holds for the whole match. */
+  still<T>(f: () => T): T {
+    const { movers } = this;
+    this.movers = [];
+    try {
+      return f();
+    } finally {
+      this.movers = movers;
+    }
+  }
   /** Heightfield ground under the boxes (large outdoor maps), or null. */
   terrain: Heightfield | null = null;
   private grid = new Map<number, number[]>();
@@ -223,6 +294,10 @@ export class CollisionWorld {
       if (b.flags & BoxFlag.DISABLED || (this.off.size && this.off.has(b))) continue;
       if (b.max.x > minX + e && b.min.x < maxX - e && b.max.y > minY + e && b.min.y < maxY - e && b.max.z > minZ + e && b.min.z < maxZ - e) out.push(b);
     }
+    for (const m of this.movers) {
+      if (!m.on || m.hi.x <= minX || m.lo.x >= maxX || m.hi.z <= minZ || m.lo.z >= maxZ || m.hi.y <= minY || m.lo.y >= maxY) continue;
+      for (const b of m.boxes) if (b.max.x > minX + e && b.min.x < maxX - e && b.max.y > minY + e && b.min.y < maxY - e && b.max.z > minZ + e && b.min.z < maxZ - e) out.push(b);
+    }
     return out;
   }
 
@@ -302,6 +377,23 @@ export class CollisionWorld {
       if (r && r.t < bestT) {
         bestT = r.t;
         best = { t: r.t, normal: r.n, point: { x: origin.x + dir.x * r.t, y: origin.y + dir.y * r.t, z: origin.z + dir.z * r.t }, box: b };
+      }
+    }
+    for (const m of this.movers) {
+      if (!m.on || !raySlab(origin, dir, m.lo, m.hi, bestT)) continue;
+      for (const b of m.boxes) {
+        if (b.flags & skipFlags) {
+          if (passed && b.flags & BoxFlag.SHOOT_THROUGH && !(b.flags & BoxFlag.INVISIBLE)) {
+            const r = raySlab(origin, dir, b.min, b.max, bestT);
+            if (r) passed.push({ t: r.t, box: b });
+          }
+          continue;
+        }
+        const r = raySlab(origin, dir, b.min, b.max, bestT);
+        if (r && r.t < bestT) {
+          bestT = r.t;
+          best = { t: r.t, normal: r.n, point: { x: origin.x + dir.x * r.t, y: origin.y + dir.y * r.t, z: origin.z + dir.z * r.t }, box: b };
+        }
       }
     }
     if (this.terrain) {

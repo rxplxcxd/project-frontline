@@ -96,25 +96,25 @@ describe('ladders, ziplines, destructibles (Dead Freight)', () => {
 
   it('climbs the water tower ladder onto the tank top', () => {
     // west of the tank, facing +x (yaw = 90°)
-    const { s } = run(df, { x: -43.6, y: 0, z: 15 }, 60 * 7, (f) => ({ fwd: f < 60 * 5.4 ? 1 : 0, yaw: Math.PI / 2 }));
+    const { s } = run(df, { x: -43.6, y: 0, z: 18.6 }, 60 * 7, (f) => ({ fwd: f < 60 * 5.4 ? 1 : 0, yaw: Math.PI / 2 }));
     expect(s.pos.y).toBeGreaterThan(12.5);
     expect(s.pos.x).toBeGreaterThan(-42.7);
     expect(s.ladder).toBe(false);
   });
 
   it('letting go of a ladder (jump) drops the player', () => {
-    const { s } = run(df, { x: -43.6, y: 0, z: 15 }, 60 * 4, (f) => ({ fwd: f < 60 ? 1 : 0, jump: f === 70, yaw: Math.PI / 2 }));
+    const { s } = run(df, { x: -43.6, y: 0, z: 18.6 }, 60 * 4, (f) => ({ fwd: f < 60 ? 1 : 0, jump: f === 70, yaw: Math.PI / 2 }));
     expect(s.ladder).toBe(false);
     expect(s.pos.y).toBeLessThan(0.5);
   });
 
   it('rides the zipline from the water tower to the signal box roof', () => {
-    const a = { x: -39.5, z: 13.5 }, b = { x: 1.5, z: -12 };
+    const a = { x: -39.5, z: 17.1 }, b = { x: 1.5, z: -12.7 };
     const yaw = Math.atan2(b.x - a.x, b.z - a.z);
-    const { s, events } = run(df, { x: -39.5, y: 12.6, z: 13.5 }, 60 * 7, (f) => ({ jump: f === 5, yaw }));
+    const { s, events } = run(df, { x: -39.5, y: 12.6, z: 17.1 }, 60 * 7, (f) => ({ jump: f === 5, yaw }));
     expect(events & MoveEvent.ZipStart).toBeTruthy();
     expect(s.zip).toBeNull();
-    expect(Math.hypot(s.pos.x - 1.5, s.pos.z + 12)).toBeLessThan(3);
+    expect(Math.hypot(s.pos.x - 1.5, s.pos.z + 12.7)).toBeLessThan(3);
     expect(s.pos.y).toBeGreaterThan(6.8); // on the roof
   });
 

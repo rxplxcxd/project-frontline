@@ -79,7 +79,7 @@ export class Flags {
           else this.back(f, 'returned', '');
           continue;
         }
-        if (c.move.onGround && c.move.pos.y > m.map.waterY + 0.2) this.ground.set(c.id, { ...c.move.pos });
+        if (c.move.onGround && c.move.pos.y > m.map.waterY + 0.2) this.ground.set(c.id, m.firm(c.move.pos));
         const own = this.state[c.team]!;
         if (!own.home || !within(c.move.pos, this.stand(c.team).pos, FLAG.touch + 0.4)) continue;
         m.teamScore[c.team]!++;
@@ -104,7 +104,7 @@ export class Flags {
           // from its place it is worth something, off the ground it only goes on
           if (f.home) m.grantXp(p, 75, 'Flag taken');
           Object.assign(f, { home: false, carrier: p.id, at: null, until: 0 });
-          this.ground.set(p.id, { ...p.move.pos });
+          this.ground.set(p.id, m.firm(p.move.pos));
           p.protectUntil = Math.min(p.protectUntil, m.time);
           m.events.push({ t: 'flag', how: 'taken', team: f.team, id: p.id });
         }

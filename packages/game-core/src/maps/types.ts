@@ -1,3 +1,4 @@
+import type { MachineDef } from '../machines.js';
 import type { Vec3 } from '../math.js';
 import { BoxFlag, CollisionWorld, makeBox, type Box, type SurfaceMaterial, type Volume } from '../world.js';
 import type { CollisionProfile } from '../collisionProfiles.js';
@@ -344,6 +345,8 @@ export interface MapDef {
   dry?: { x0: number; x1: number; z0: number; z1: number };
   variants: Partial<Record<MapVariantId, MapVariant>>;
   /** Strategic points bots like to visit. */
+  /** What moves in it (machines.ts). */
+  machines?: MachineDef[];
   hotspots: Vec3[];
   /** Nav grid cell size in metres (default 1; tight interiors want 0.5). */
   navCell?: number;

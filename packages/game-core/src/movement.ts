@@ -1,5 +1,5 @@
 import { clamp, type Vec3 } from './math.js';
-import { BoxFlag, type CollisionWorld, type SurfaceMaterial } from './world.js';
+import { BoxFlag, type CollisionWorld, type Mover, type SurfaceMaterial } from './world.js';
 
 export const PLAYER_RADIUS = 0.34;
 export const STAND_HEIGHT = 1.8;
@@ -93,6 +93,10 @@ export interface MantleState {
   fromEye: number;
   /** So much of the way ahead (0..1) goes up to the wall. */
   near: number;
+  /** Onto something that moves: its number. The places above move with it. */
+  on?: number;
+  /** Thrown or got off to the side: one lands standing. */
+  off?: boolean;
 }
 
 /** So high (m) one hand on the edge is enough to get over it. */
@@ -134,6 +138,12 @@ export interface MoveState {
   zip: ZipState | null;
   /** Last frame's landing impact speed (for camera/audio). */
   landSpeed: number;
+  /** What moves under the feet (its number in `CollisionWorld.movers`), -1: firm ground or the air. Speeds are told from it. */
+  on: number;
+  /** Where that was when it last took one along; null: nowhere. */
+  was: Vec3 | null;
+  /** What the last step ran into the body: 0 nothing, 1 it was thrown aside, 2 it went under. */
+  struck: 0 | 1 | 2;
 }
 
 export enum MoveEvent {
@@ -144,6 +154,8 @@ export enum MoveEvent {
   Mantle = 8,
   Vault = 16,
   ZipStart = 32,
+  /** Hit by something that moves. */
+  Struck = 64,
 }
 
 export const LADDER_SPEED = 2.6;
@@ -179,12 +191,15 @@ export function createMoveState(pos: Vec3): MoveState {
     ladder: false,
     zip: null,
     landSpeed: 0,
+    on: -1,
+    was: null,
+    struck: 0,
   };
 }
 
 /** A body of its own in the same place and motion: to try a step without taking it. */
 export function copyMove(s: MoveState): MoveState {
-  return { ...s, pos: { ...s.pos }, vel: { ...s.vel }, mantle: s.mantle && { ...s.mantle }, zip: s.zip && { ...s.zip } };
+  return { ...s, pos: { ...s.pos }, vel: { ...s.vel }, was: s.was && { ...s.was }, mantle: s.mantle && { ...s.mantle }, zip: s.zip && { ...s.zip } };
 }
 
 export function stanceHeight(s: Stance): number {
@@ -261,6 +276,7 @@ export function mantleAt(m: MantleState, k: number, out = { x: 0, y: 0, z: 0, ey
 export function stepMovement(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld, speedMult = 1, t: MoveTuning = DEFAULT_TUNING): number {
   s.lift = 0;
   const ev = advance(s, inp, dt, world, speedMult, t), rest = eyeHeight(s.stance);
+  if (s.was || s.on >= 0 || s.mantle?.on !== undefined) holdOn(s, world);
   if (s.mantle) {
     s.eyeV = 0;
     return ev;
@@ -277,7 +293,9 @@ export function stepMovement(s: MoveState, inp: MoveInput, dt: number, world: Co
 function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld, speedMult: number, t: MoveTuning): number {
   let ev = MoveEvent.None;
   s.landSpeed = 0;
+  s.struck = 0;
   if (s.slideCd > 0) s.slideCd -= dt;
+  if (world.movers.length && !s.zip) ev |= carry(s, world, dt);
 
   const fwdX = Math.sin(inp.yaw), fwdZ = Math.cos(inp.yaw);
   const rightX = Math.cos(inp.yaw), rightZ = -Math.sin(inp.yaw);
@@ -301,9 +319,10 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
       s.pos.x = m.toX;
       s.pos.y = m.toY;
       s.pos.z = m.toZ;
-      const carry = m.vault ? 5.6 : 3.4;
-      s.vel.x = fwdX * carry;
-      s.vel.z = fwdZ * carry;
+      const go = m.off ? 0 : m.vault ? 5.6 : 3.4;
+      s.vel.x = fwdX * go;
+      s.vel.z = fwdZ * go;
+      s.on = m.on ?? -1;
       s.vel.y = 0;
       s.onGround = true;
     }
@@ -428,7 +447,10 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
   if (!jumpUsed && s.stance !== Stance.Prone && (jumpPressed || (inp.jump && !s.onGround && inp.fwd > 0.2))) {
     const m = tryMantle(s, world, fwdX, fwdZ, jumpPressed && s.onGround);
     if (m) {
+      const o = world.movers.length ? moverUnder(world, m) : -1;
+      if (o >= 0) m.on = o;
       s.mantle = m;
+      s.on = -1;
       s.stance = Stance.Stand;
       s.height = STAND_HEIGHT;
       s.vel.x = s.vel.y = s.vel.z = 0;
@@ -514,11 +536,13 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
       grounded = true;
     }
   }
+  let under = -1;
   if (grounded) {
     const below = world.query(s.pos.x - r, s.pos.y - 0.08, s.pos.z - r, s.pos.x + r, s.pos.y + 0.01, s.pos.z + r);
     let top = -Infinity;
     for (const b of below) {
       if (b.max.y > top) {
+        under = b.mover ?? -1;
         top = b.max.y;
         s.groundMat = b.mat;
         s.slippery = (b.flags & BoxFlag.SLIPPERY) !== 0;
@@ -536,7 +560,140 @@ function advance(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
   }
   s.onGround = grounded;
   s.airTime = grounded ? 0 : s.airTime + dt;
+  if (under !== s.on) step(s, world, under);
   return ev;
+}
+
+/** The feet leave one thing and are on another: the body keeps its speed over the ground, told from the new one. */
+function step(s: MoveState, world: CollisionWorld, to: number): void {
+  const a = world.movers[s.on], b = world.movers[to];
+  if (a?.on) (s.vel.x += a.d.x * RATE), (s.vel.z += a.d.z * RATE), (s.vel.y += to < 0 && !s.onGround ? a.d.y * RATE : 0);
+  if (b?.on) (s.vel.x -= b.d.x * RATE), (s.vel.z -= b.d.z * RATE);
+  s.on = to;
+}
+/** Steps a second: what moves tells how far it came in one. */
+const RATE = 60;
+
+/** Somebody this far from the middle of the track is thrown to the side, further in there is no getting out of the way (m). */
+const UNDER = 0.5;
+
+const GO: Vec3 = { x: 0, y: 0, z: 0 };
+/** How far what one stands on has gone since one was last taken along: online that need not be one step. */
+function gone(s: MoveState, own: Mover | undefined, k: number): Vec3 {
+  const w = s.was;
+  if (!own) GO.x = GO.y = GO.z = 0;
+  else if (w && Math.abs(own.at.x - w.x) + Math.abs(own.at.y - w.y) + Math.abs(own.at.z - w.z) < 3) (GO.x = own.at.x - w.x), (GO.y = own.at.y - w.y), (GO.z = own.at.z - w.z);
+  else (GO.x = own.d.x * k), (GO.y = own.d.y * k), (GO.z = own.d.z * k);
+  return GO;
+}
+
+/** A climb onto something that moves goes with it: the hands have it after a moment, the feet come after. */
+function tow(m: MantleState, go: Vec3): void {
+  const f = Math.min(1, (m.t / m.dur) * 4);
+  m.toX += go.x;
+  m.toY += go.y;
+  m.toZ += go.z;
+  m.topY += go.y;
+  m.fromX += go.x * f;
+  m.fromY += go.y * f;
+  m.fromZ += go.z * f;
+}
+
+/** Remembers where what one stands on is now. */
+export function holdOn(s: MoveState, world: CollisionWorld): void {
+  const own = world.movers[s.mantle ? s.mantle.on ?? -1 : s.on];
+  s.was = own?.on ? { x: own.at.x, y: own.at.y, z: own.at.z } : null;
+}
+
+/** What moves was put somewhere else in time: whoever stands on it is still in the same place on it. */
+export function ride(s: MoveState, world: CollisionWorld): void {
+  const own = world.movers[s.mantle ? s.mantle.on ?? -1 : s.on];
+  if (!own?.on || !s.was) return;
+  const go = gone(s, own, 0);
+  if (s.mantle) {
+    tow(s.mantle, go);
+    const at = mantleAt(s.mantle, s.mantle.t / s.mantle.dur);
+    (s.pos.x = at.x), (s.pos.y = at.y), (s.pos.z = at.z);
+  } else (s.pos.x += go.x), (s.pos.y += go.y), (s.pos.z += go.z);
+  holdOn(s, world);
+}
+
+/** Before the feet do anything: what one stands on takes one along, and what comes along pushes. */
+function carry(s: MoveState, world: CollisionWorld, dt: number): number {
+  const m = s.mantle;
+  const own = world.movers[m ? m.on ?? -1 : s.on], go = gone(s, own, dt * RATE);
+  if (m) {
+    if (!own?.on) return 0;
+    tow(m, go);
+    // it leaves through where nobody can follow: the climb ends on the ground beside it (it once took a climber out of the map)
+    if (own.runs && !world.still(() => fits(world, m.toX, m.toY + 0.03, m.toZ, CROUCH_HEIGHT))) {
+      s.on = -1;
+      if (getOff(s, world, own)) return MoveEvent.Vault;
+      s.mantle = null;
+    }
+    return 0;
+  }
+  if (own && !own.on) s.on = -1;
+  else if (own && (go.x || go.y || go.z)) {
+    const { x, z } = s.pos, dx = go.x, dz = go.z;
+    if (go.y > 0 ? fits(world, x + dx, s.pos.y + go.y + 0.001, z + dz, s.height) : go.y < 0) s.pos.y += go.y;
+    if (dx || dz) {
+      if (fits(world, x + dx, s.pos.y + 0.002, z + dz, s.height)) (s.pos.x = x + dx), (s.pos.z = z + dz);
+      else {
+        const vel = { ...s.vel };
+        moveHorizontal(s, world, dx, 0, false, 0);
+        moveHorizontal(s, world, 0, dz, false, 0);
+        s.vel = vel;
+        // the end of the line: something that stays where it is holds the rider back
+        if (own.runs && Math.hypot(s.pos.x - x - dx, s.pos.z - z - dz) > Math.hypot(dx, dz) * 0.5 && getOff(s, world, own)) return MoveEvent.Vault;
+      }
+    }
+  }
+  const r = PLAYER_RADIUS - 0.03;
+  for (const o of world.movers) {
+    if (!o.on || o.index === s.on || !(o.d.x || o.d.y || o.d.z)) continue;
+    if (o.hi.x <= s.pos.x - r || o.lo.x >= s.pos.x + r || o.hi.z <= s.pos.z - r || o.lo.z >= s.pos.z + r || o.hi.y <= s.pos.y + 0.02 || o.lo.y >= s.pos.y + s.height) continue;
+    const b = o.boxes.find((b) => b.max.x > s.pos.x - r && b.min.x < s.pos.x + r && b.max.z > s.pos.z - r && b.min.z < s.pos.z + r && b.max.y > s.pos.y + 0.02 && b.min.y < s.pos.y + s.height);
+    if (!b) continue;
+    // a lift that comes up under the feet
+    if (o.d.y > 0 && b.max.y - s.pos.y < 0.3) {
+      s.pos.y = b.max.y + 0.001;
+      continue;
+    }
+    if (o.runs) {
+      s.struck = Math.abs(s.pos.z - o.at.z) < UNDER && Math.abs(o.d.x) * RATE > 2.5 && s.pos.y < b.min.y + 0.8 ? 2 : 1;
+      if (!getOff(s, world, o)) s.struck = 2;
+      return MoveEvent.Struck;
+    }
+    // everything else shoves, as far as there is room
+    const px = o.d.x > 0 ? b.max.x + PLAYER_RADIUS + 1e-3 : b.min.x - PLAYER_RADIUS - 1e-3, pz = o.d.z > 0 ? b.max.z + PLAYER_RADIUS + 1e-3 : b.min.z - PLAYER_RADIUS - 1e-3;
+    const along = Math.abs(o.d.x) >= Math.abs(o.d.z), x = along ? px : s.pos.x, z = along ? s.pos.z : pz;
+    if (Math.hypot(x - s.pos.x, z - s.pos.z) < 0.6 && fits(world, x, s.pos.y + 0.002, z, s.height)) (s.pos.x = x), (s.pos.z = z);
+  }
+  return 0;
+}
+
+/** To firm ground beside something long that runs along x: the nearer side if there is room, or else the other. */
+function getOff(s: MoveState, world: CollisionWorld, o: Mover): boolean {
+  const near = s.pos.z >= o.at.z ? 1 : -1, go = Math.sign(o.d.x);
+  for (const side of [near, -near]) {
+    for (const back of [0, 0.8, -0.8, 1.8]) {
+      const x = s.pos.x - go * back, z = (side > 0 ? o.hi.z : o.lo.z) + side * (PLAYER_RADIUS + 0.12);
+      const y = world.groundHeight(x, z, s.pos.y + 0.6, 6, 0.2);
+      if (y === null || !fits(world, x, y + 0.01, z, STAND_HEIGHT)) continue;
+      // not through a wall
+      const dx = x - s.pos.x, dz = z - s.pos.z, far = Math.hypot(dx, dz);
+      if (world.still(() => world.raycast({ x: s.pos.x, y: Math.max(y, s.pos.y) + 0.7, z: s.pos.z }, { x: dx / far, y: 0, z: dz / far }, far + 0.2))) continue;
+      const topY = Math.max(y, s.pos.y);
+      s.mantle = { t: 0, dur: 0.3 + far * 0.12 + Math.max(0, s.pos.y - y) * 0.08, fromX: s.pos.x, fromY: s.pos.y, fromZ: s.pos.z, toX: x, toY: y + 0.001, toZ: z, topY, vault: true, both: false, fromEye: s.eye, near: 0, off: true };
+      s.on = -1;
+      s.stance = Stance.Stand;
+      s.height = STAND_HEIGHT;
+      s.vel.x = s.vel.y = s.vel.z = 0;
+      return true;
+    }
+  }
+  return false;
 }
 
 function accelerate(s: MoveState, wx: number, wz: number, wishSpeed: number, accel: number, dt: number): void {
@@ -740,6 +897,12 @@ function stepZip(s: MoveState, inp: MoveInput, dt: number, world: CollisionWorld
   s.onGround = false;
   void inp;
   return MoveEvent.None;
+}
+
+/** What moves at the end of a climb: there one arrives with it. */
+function moverUnder(world: CollisionWorld, m: MantleState): number {
+  for (const b of world.query(m.toX - 0.1, m.toY - 0.1, m.toZ - 0.1, m.toX + 0.1, m.toY + 0.02, m.toZ + 0.1)) if (b.mover !== undefined) return b.mover;
+  return -1;
 }
 
 /** Over the hip in a breath, up a wall as fast as somebody pulls themselves up who is good at it (s). */

@@ -288,6 +288,7 @@ export class FrontlineRoom extends Room {
       const p = m.players.get(h.id);
       if (!p) continue;
       // nobody at the keys: the body still falls and comes to rest
+      if (h.away) p.input.clock = undefined;
       if (h.away && p.alive && !m.ended) m.stepPlayer(p, p.input, TICK);
       const n = h.queue.length > 3 ? 2 : 1;
       for (let k = 0; k < n && h.queue.length && h.credits >= 1; k++) {
@@ -354,7 +355,7 @@ export class FrontlineRoom extends Room {
   private sendSnapshot(): void {
     const m = this.match;
     const all = new Map<string, NetPlayer>();
-    for (const p of m.players.values()) all.set(p.id, netPlayer(p, m.time));
+    for (const p of m.players.values()) all.set(p.id, netPlayer(p, m.time, m));
     const base = { t: r3(m.time), tick: this.tick, score: [m.teamScore[0] ?? 0, m.teamScore[1] ?? 0] as [number, number] };
     const tags = m.mode.id === 'kc' ? m.tags.map((t) => ({ id: t.id, x: r2(t.pos.x), y: r2(t.pos.y), z: r2(t.pos.z), team: t.team })) : undefined;
     const pts = m.points.length ? m.points.map((p) => ({ ...p, progress: r3(p.progress) })) : undefined;
@@ -371,6 +372,7 @@ export class FrontlineRoom extends Room {
       if (tags) snap.tags = tags;
       if (pts) snap.pts = pts;
       if (m.rounds) snap.rd = m.rounds.known(viewer);
+      if (m.machines) snap.mc = m.machines.wire();
       if (m.flags) snap.fl = { f: m.flags.state, shown: m.flags.shown };
       h.client.send('snap', snap);
     }
@@ -414,14 +416,17 @@ export class FrontlineRoom extends Room {
   }
 }
 
-function netPlayer(p: PlayerState, now: number): NetPlayer {
+function netPlayer(p: PlayerState, now: number, m: Match): NetPlayer {
+  // whoever rides is told from what carries them: it is the same place whenever the picture is drawn
+  const on = p.move.mantle ? p.move.mantle.on ?? -1 : p.move.on, at = m.machines && on >= 0 ? m.machines.local(on, p.move.pos) : p.move.pos;
   const doing = p.alive ? packDoing(p, now) : undefined;
   const w = p.weapons[p.current]!;
   return {
     id: p.id,
-    x: r3(p.move.pos.x),
-    y: r3(p.move.pos.y),
-    z: r3(p.move.pos.z),
+    x: r3(at.x),
+    y: r3(at.y),
+    z: r3(at.z),
+    ...(on >= 0 ? { on: on + 1 } : {}),
     vx: r2(p.move.vel.x),
     vy: r2(p.move.vel.y),
     vz: r2(p.move.vel.z),
@@ -441,7 +446,7 @@ function netPlayer(p: PlayerState, now: number): NetPlayer {
     ...(p.move.sprinting ? { sp: 1 as const } : {}),
     mt: p.move.mantle ? r2(p.move.mantle.t / Math.max(0.01, p.move.mantle.dur)) || 0.01 : 0,
     ...(p.move.zip ? { lz: 2 as const } : p.move.ladder ? { lz: 1 as const } : {}),
-    ...(p.move.mantle ? { mo: packMantle(p.move.mantle) } : {}),
+    ...(p.move.mantle ? { mo: packMantle(p.move.mantle, m.world.movers[on]?.at) } : {}),
     ...(p.move.zip ? { zo: packZip(p.move.zip) } : {}),
     ...(doing ? { gd: doing } : {}),
   };

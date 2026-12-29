@@ -1,0 +1,433 @@
+/**
+ * What moves in a map and is solid: trains, lifts, cranes, doors. Where a part is follows from a few numbers (the
+ * state, decided by the server) and the clock alone, so server, clients and bots work out the same place and nothing
+ * is simulated twice. Whoever stands on it is carried along (movement.ts), whoever is in its way is pushed aside, or
+ * it waits for them.
+ */
+import type { MapBox, ContainerPlacement, PropPlacement } from './maps/types.js';
+import type { Match, PlayerInput, PlayerState } from './match.js';
+import type { Vec3 } from './math.js';
+import { emptyMover, type Box, type CollisionWorld, type Mover } from './world.js';
+
+/** One step of the simulation (s): a part's own speed is how far it comes in one. */
+const STEP = 1 / 60;
+
+/** Something that moves as one: boxes, containers and props where they are while the offset is nought. */
+export interface PartDef {
+  boxes: MapBox[];
+  containers?: ContainerPlacement[];
+  props?: PropPlacement[];
+}
+
+/** A lever, a desk, a button: hold for `secs`. */
+export interface ControlDef {
+  /** The point the hand goes to, and from how far one gets there (m). */
+  at: Vec3;
+  reach?: number;
+  secs: number;
+}
+
+interface Base {
+  id: string;
+  name: string;
+  controls: ControlDef[];
+}
+
+/** Goes from one place to another and stays there: door, lift, load of a crane. */
+export interface ShuttleDef extends Base {
+  kind: 'shuttle';
+  what: 'door' | 'lift' | 'crane';
+  part: PartDef;
+  /** Runs above it and does not go up and down with it (the trolley of a crane). Seen only. */
+  trolley?: PartDef;
+  /** Points of the load the ropes hang on, up to the height of the trolley. */
+  ropes?: { at: Vec3[]; top: number };
+  stops: { name: string; at: Vec3 }[];
+  /** Metres a second; `up`: how high it is lifted first, and how fast. */
+  speed: number;
+  up?: { by: number; speed: number };
+  /** Goes on by itself after so long (s), back to the first place after so long (s). */
+  cycle?: number;
+  back?: number;
+}
+
+export interface TrainDef extends Base {
+  kind: 'train';
+  /** From the front to the end. `len` over the couplings (m). */
+  cars: { part: PartDef; len: number }[];
+  /** Straight, along x: the middle of the track and the height of the rails' bed. */
+  tracks: { name: string; y: number; z: number }[];
+  /** Where it comes from and goes to (m from the middle), and the stretch in which people are about. */
+  far: number;
+  yard: number;
+  speed: number;
+  /** When the front of the first one gets to the yard, and how often one comes (s). */
+  first: number;
+  every: number;
+  /** Bell and signal so long before (s); from then on the points are locked. */
+  warn: number;
+}
+
+export type MachineDef = ShuttleDef | TrainDef;
+
+/**
+ * Shuttle: from stop `a` to stop `b` since `t`; `h` ≥ 0: waiting for somebody in the way, that far on (s).
+ * Train: the one that comes takes track `a`, the points stand for `b` since `t`.
+ */
+export interface MachineState {
+  a: number;
+  b: number;
+  t: number;
+  h: number;
+}
+
+/** How long a load waits after the way is clear (s), and how far ahead it looks (s). */
+const CLEAR = 0.6, AHEAD = 0.45;
+export const TRAIN = { aside: 35, under: 999 };
+
+const ease = (k: number): number => k * k * (3 - 2 * k);
+
+/** How long a shuttle is on its way between two places (s). */
+export function wayTime(d: ShuttleDef, a: number, b: number): number {
+  if (a === b) return 0;
+  const p = d.stops[a]!.at, q = d.stops[b]!.at, up = d.up ? 2 * (d.up.by / d.up.speed) : 0;
+  return up + Math.hypot(q.x - p.x, q.z - p.z, d.up ? 0 : q.y - p.y) / d.speed;
+}
+
+/** Where it is after `s` seconds of the way. */
+function along(d: ShuttleDef, a: number, b: number, s: number, out: Vec3): Vec3 {
+  const p = d.stops[a]!.at, q = d.stops[b]!.at, all = wayTime(d, a, b);
+  if (s <= 0 || a === b) return Object.assign(out, a === b ? q : p);
+  if (s >= all) return Object.assign(out, q);
+  if (!d.up) {
+    const k = ease(s / all);
+    out.x = p.x + (q.x - p.x) * k;
+    out.y = p.y + (q.y - p.y) * k;
+    out.z = p.z + (q.z - p.z) * k;
+    return out;
+  }
+  const lift = d.up.by / d.up.speed, top = Math.max(p.y, q.y) + d.up.by, k = ease(Math.min(1, Math.max(0, (s - lift) / (all - 2 * lift))));
+  out.x = p.x + (q.x - p.x) * k;
+  out.z = p.z + (q.z - p.z) * k;
+  out.y = s < lift ? p.y + (top - p.y) * ease(s / lift) : s > all - lift ? top + (q.y - top) * ease((s - all + lift) / lift) : top;
+  return out;
+}
+
+/** The number of the train that is on its way or comes next, and when its front gets to the yard. */
+export function trainAt(d: TrainDef, now: number): { n: number; at: number; dir: 1 | -1; len: number } {
+  const len = d.cars.reduce((s, c) => s + c.len, 0), gone = (d.yard + d.far + len) / d.speed;
+  const n = Math.max(0, Math.ceil((now - d.first - gone) / d.every));
+  return { n, at: d.first + n * d.every, dir: n % 2 ? -1 : 1, len };
+}
+
+/** So long before it comes the points are locked: from when it can be seen (s). */
+const held = (d: TrainDef): number => Math.max(d.warn, (d.far - d.yard) / d.speed) + 0.5;
+
+const A: Vec3 = { x: 0, y: 0, z: 0 }, B: Vec3 = { x: 0, y: 0, z: 0 };
+
+export class Machines {
+  readonly movers: Mover[] = [];
+  /** The movers of each machine. */
+  readonly of: Mover[][] = [];
+  state: MachineState[];
+  /** The time everything stands at now. */
+  clock = 0;
+  private readonly clearAt: number[];
+  private readonly work = new Map<string, { i: number; c: number; since: number; done: boolean }>();
+
+  constructor(readonly defs: readonly MachineDef[], private readonly world: CollisionWorld) {
+    this.state = defs.map(() => ({ a: 0, b: 0, t: 0, h: -1 }));
+    this.clearAt = defs.map(() => 0);
+    for (const d of defs) {
+      const list = (d.kind === 'train' ? d.cars.map((c) => c.part) : [d.part]).map((p, k) => {
+        const m = emptyMover(this.movers.length, `${d.id}${d.kind === 'train' ? k : ''}`, p.boxes.filter((b) => !b.noCollide), d.kind === 'train');
+        this.movers.push(m);
+        return m;
+      });
+      this.of.push(list);
+    }
+    world.movers = this.movers;
+    this.place(0);
+  }
+
+  // ---------------------------------------------------------------- where everything is
+  /** Where a part is at a time; false while it is not there at all. */
+  where(i: number, k: number, now: number, out: Vec3): boolean {
+    const d = this.defs[i]!, s = this.state[i]!;
+    if (d.kind === 'shuttle') {
+      along(d, s.a, s.b, s.h >= 0 ? s.h : now - s.t, out);
+      return true;
+    }
+    const tr = trainAt(d, now), track = d.tracks[s.a]!;
+    let lead = 0;
+    for (let j = 0; j < k; j++) lead += d.cars[j]!.len;
+    // from the front of the train to the middle of this car
+    const x = -d.yard + d.speed * (now - tr.at) - lead - d.cars[k]!.len / 2;
+    out.x = tr.dir * x;
+    out.y = track.y;
+    out.z = track.z;
+    return Math.abs(x) < d.far;
+  }
+
+  /** Puts everything where it belongs at this time. */
+  place(now: number): void {
+    this.clock = now;
+    this.defs.forEach((d, i) => {
+      const turn = d.kind === 'train' ? trainAt(d, now).dir : 1;
+      this.of[i]!.forEach((m, k) => {
+        m.on = this.where(i, k, now, A);
+        if (!m.on) return;
+        const was = this.where(i, k, now - STEP, B);
+        const same = m.set && turn === m.turn && A.x === m.at.x && A.y === m.at.y && A.z === m.at.z;
+        m.d.x = was ? A.x - B.x : 0;
+        m.d.y = was ? A.y - B.y : 0;
+        m.d.z = was ? A.z - B.z : 0;
+        // (a train that turns round out there has not driven the way between)
+        if (Math.hypot(m.d.x, m.d.y, m.d.z) > 1) m.d.x = m.d.y = m.d.z = 0;
+        if (!same) m.move(A, turn);
+      });
+    });
+  }
+
+  /** Where everything is in the picture that is drawn now, between two steps. */
+  look(now: number): void {
+    this.defs.forEach((_, i) => this.of[i]!.forEach((m, k) => void (m.shown = this.where(i, k, now, m.show))));
+  }
+
+  // ---------------------------------------------------------------- trains
+  /** Seconds until a train is in the yard (negative: it is there), or null when none has been announced. */
+  coming(i: number, now = this.clock): { left: number; track: number; dir: 1 | -1 } | null {
+    const d = this.defs[i];
+    if (d?.kind !== 'train') return null;
+    const t = trainAt(d, now), left = t.at - now;
+    return left <= d.warn && -left < (2 * d.yard + t.len) / d.speed ? { left, track: this.state[i]!.a, dir: t.dir } : null;
+  }
+
+  /** Is this place on a track a train is about to take or is on? `soon`: only when it is there within so many seconds. */
+  danger(p: Vec3, soon = Infinity, wide = 1.95): boolean {
+    for (let i = 0; i < this.defs.length; i++) {
+      const c = this.coming(i), d = this.defs[i]!;
+      if (!c || d.kind !== 'train') continue;
+      const tr = d.tracks[c.track]!;
+      if (Math.abs(p.z - tr.z) > wide || p.y > tr.y + 0.9 || p.y < tr.y - 1) continue;
+      // the front, and the end, on their way through
+      const x = p.x * c.dir + d.yard, front = -c.left * d.speed, len = trainAt(d, this.clock).len;
+      if (x > front - len - 1 && (x - front) / d.speed < soon) return true;
+    }
+    return false;
+  }
+
+  /** What is shut or dear to walk through now, for everybody who plans a way (NavGrid.zones). */
+  zones(): { key: string; list: { min: Vec3; max: Vec3; cost: number }[] } {
+    const list: { min: Vec3; max: Vec3; cost: number }[] = [];
+    let key = '';
+    this.defs.forEach((d, i) => {
+      const s = this.state[i]!;
+      if (d.kind === 'train') {
+        const c = this.coming(i), on = !!c && c.left < 5, t = d.tracks[c?.track ?? 0]!;
+        key += on ? `t${c.track}` : '-';
+        if (on) list.push({ min: { x: -d.yard, y: t.y - 0.5, z: t.z - 1.7 }, max: { x: d.yard, y: t.y + 0.8, z: t.z + 1.7 }, cost: 12 });
+      } else if (d.what === 'crane') {
+        const o = d.stops[s.b]!.at;
+        key += s.b;
+        for (const b of this.of[i]![0]!.home) list.push({ min: { x: b.min.x + o.x - 0.3, y: b.min.y + o.y - 0.5, z: b.min.z + o.z - 0.3 }, max: { x: b.max.x + o.x + 0.3, y: b.max.y + o.y - 0.2, z: b.max.z + o.z + 0.3 }, cost: 150 });
+      }
+    });
+    return { key, list };
+  }
+
+  /** The way off a track with a train coming, for somebody who stands there: +1 or -1 along z, or 0. */
+  off(p: Vec3, soon: number): number {
+    if (!this.danger(p, soon)) return 0;
+    for (let i = 0; i < this.defs.length; i++) {
+      const c = this.coming(i), d = this.defs[i]!;
+      if (c && d.kind === 'train' && Math.abs(p.z - d.tracks[c.track]!.z) < 2.2) return p.z >= d.tracks[c.track]!.z ? 1 : -1;
+    }
+    return 0;
+  }
+
+  // ---------------------------------------------------------------- the server's part
+  tick(m: Match): void {
+    const now = m.time;
+    this.defs.forEach((d, i) => {
+      const s = this.state[i]!;
+      if (d.kind === 'train') {
+        const t = trainAt(d, now);
+        // (one that can be seen already, or still, stays where it is)
+        if (s.a !== s.b && t.at - now > held(d)) s.a = s.b;
+        return;
+      }
+      if (s.a === s.b) {
+        const rest = now - s.t;
+        if (d.back !== undefined && s.b !== 0 && rest > d.back) this.send(i, 0, now);
+        else if (d.cycle !== undefined && rest > d.cycle) this.send(i, (s.b + 1) % d.stops.length, now);
+        return;
+      }
+      const gone = s.h >= 0 ? s.h : now - s.t;
+      if (gone >= wayTime(d, s.a, s.b)) {
+        Object.assign(s, { a: s.b, t: now, h: -1 });
+        return;
+      }
+      if (this.blocked(m, i, d, gone)) {
+        this.clearAt[i] = now + CLEAR;
+        if (s.h < 0) s.h = gone;
+      } else if (s.h >= 0 && now >= this.clearAt[i]!) {
+        s.t = now - s.h;
+        s.h = -1;
+      }
+    });
+    for (const [id, w] of this.work) {
+      const p = m.players.get(id);
+      if (!p?.alive) {
+        this.work.delete(id);
+        continue;
+      }
+      if (w.done || now - w.since < this.defs[w.i]!.controls[w.c]!.secs) continue;
+      w.done = true;
+      this.use(w.i, p.id, m);
+    }
+  }
+
+  private send(i: number, to: number, now: number): void {
+    const s = this.state[i]!;
+    Object.assign(s, { a: s.b, b: to, t: now, h: -1 });
+  }
+
+  /** What a control does: the next place, or the other track. */
+  use(i: number, by: string, m: Match): boolean {
+    if (!this.free(i)) return false;
+    const d = this.defs[i]!, s = this.state[i]!;
+    if (d.kind === 'train') {
+      s.b = (s.b + 1) % d.tracks.length;
+      s.t = m.time;
+    } else this.send(i, (s.b + 1) % d.stops.length, m.time);
+    m.events.push({ t: 'machine', id: d.id, to: s.b, by });
+    return true;
+  }
+
+  /** Is anybody (but for those who ride on it) where it will be in a moment? */
+  private blocked(m: Match, i: number, d: ShuttleDef, gone: number): boolean {
+    const s = this.state[i]!, mv = this.of[i]![0]!;
+    for (const ahead of [0.15, AHEAD]) {
+      along(d, s.a, s.b, gone + ahead, A);
+      for (const p of m.players.values()) {
+        if (!p.alive || p.move.on === mv.index) continue;
+        const q = p.move.pos, r = 0.34;
+        for (const b of mv.home) {
+          if (q.x + r > b.min.x + A.x && q.x - r < b.max.x + A.x && q.z + r > b.min.z + A.z && q.z - r < b.max.z + A.z && q.y + p.move.height > b.min.y + A.y && q.y < b.max.y + A.y - 0.05) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------- hands on it
+  /** Can it be used right now? A train that has been announced keeps its track, a load on its way is not called back. */
+  free(i: number): boolean {
+    const d = this.defs[i]!, s = this.state[i]!;
+    if (d.kind !== 'train') return s.a === s.b;
+    const left = trainAt(d, this.clock).at - this.clock;
+    return left > held(d) || (left < 0 && !this.coming(i));
+  }
+
+  /** The control this player could take hold of. */
+  may(p: PlayerState): { i: number; c: number } | null {
+    const at = this.near(p);
+    return at && this.free(at.i) ? at : null;
+  }
+
+  /** The control before this player, whether it can be moved now or not. */
+  near(p: PlayerState): { i: number; c: number } | null {
+    if (!p.alive || !p.move.onGround || p.move.mantle || p.move.zip || p.move.ladder) return null;
+    let best: { i: number; c: number } | null = null, far = Infinity;
+    this.defs.forEach((d, i) => {
+      d.controls.forEach((c, k) => {
+        const dx = c.at.x - p.move.pos.x, dz = c.at.z - p.move.pos.z, r = Math.hypot(dx, dz), dy = c.at.y - p.move.pos.y;
+        if (r > (c.reach ?? 1.5) || r >= far || dy < 0.2 || dy > 2.1) return;
+        if (r > 0.35 && (dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw)) / r < 0.45) return;
+        far = r;
+        best = { i, c: k };
+      });
+    });
+    return best;
+  }
+
+  /** Has this player moved what they have their hand on? */
+  finished(p: PlayerState): boolean {
+    return !!this.work.get(p.id)?.done;
+  }
+
+  /** Is anybody at one of its controls? */
+  taken(i: number): boolean {
+    for (const w of this.work.values()) if (w.i === i) return true;
+    return false;
+  }
+
+  /** What is left of an input while a hand is on a lever: one stands and looks, nothing else. */
+  hands(p: PlayerState, inp: PlayerInput, m: Match): PlayerInput {
+    const w = this.work.get(p.id);
+    if (!inp.take || inp.fire || inp.melee || inp.throwing || inp.slot !== p.current || m.gear.busy(p)) {
+      if (w) this.work.delete(p.id);
+      return inp;
+    }
+    if (w?.done) return inp;
+    const can = this.may(p);
+    if (!can) {
+      if (w) this.work.delete(p.id);
+      return inp;
+    }
+    if (!w || w.i !== can.i || w.c !== can.c) this.work.set(p.id, { ...can, since: m.time, done: false });
+    p.weapons[p.current]!.reloading = false;
+    return { ...inp, fwd: 0, right: 0, jump: false, sprint: false, ads: false, reload: false, heal: false, equip: false };
+  }
+
+  /** What this player is doing at a control: which one, and how far (0..1). */
+  doing(id: string, now: number): { i: number; c: number; k: number } | null {
+    const w = this.work.get(id);
+    if (!w || w.done) return null;
+    return { i: w.i, c: w.c, k: Math.min(1, Math.max(0, (now - w.since) / this.defs[w.i]!.controls[w.c]!.secs)) };
+  }
+
+  // ---------------------------------------------------------------- over the line
+  wire(): number[][] {
+    return this.state.map((s) => [s.a, s.b, Math.round(s.t * 1e4) / 1e4, s.h < 0 ? -1 : Math.round(s.h * 1e4) / 1e4]);
+  }
+  read(w: readonly (readonly number[])[]): void {
+    w.forEach((v, i) => {
+      if (this.state[i]) Object.assign(this.state[i]!, { a: v[0]!, b: v[1]!, t: v[2]!, h: v[3]! });
+    });
+  }
+
+  /** A place on a part, told from the part itself: it stays the same while both move. */
+  local(on: number, p: Vec3): Vec3 {
+    const m = this.movers[on];
+    return m ? { x: p.x - m.at.x, y: p.y - m.at.y, z: p.z - m.at.z } : { x: p.x, y: p.y, z: p.z };
+  }
+  /** And back. `seen`: in the picture, not in the last step. */
+  world3(on: number, p: Vec3, seen = false): Vec3 {
+    const m = this.movers[on], at = seen ? m?.show : m?.at;
+    return at ? { x: p.x + at.x, y: p.y + at.y, z: p.z + at.z } : { x: p.x, y: p.y, z: p.z };
+  }
+
+  /** Where something that falls from here comes to lie for good: not on what drives away, but beside it. */
+  firm(p: Vec3): Vec3 {
+    const m = this.under(p, 1.2) ?? this.movers.find((m) => m.on && p.x > m.lo.x && p.x < m.hi.x && p.z > m.lo.z && p.z < m.hi.z && p.y >= m.lo.y - 0.1 && p.y < m.hi.y);
+    if (!m) return { ...p };
+    return this.world.still(() => {
+      for (const side of p.z >= m.at.z ? [1, -1] : [-1, 1]) {
+        const z = (side > 0 ? m.hi.z : m.lo.z) + side * 0.5, y = this.world.groundHeight(p.x, z, p.y + 0.3, 6, 0.1);
+        if (y !== null && !this.world.overlaps(p.x - 0.2, y + 0.05, z - 0.2, p.x + 0.2, y + 0.9, z + 0.2)) return { x: p.x, y, z };
+      }
+      return { ...p };
+    });
+  }
+
+  /** The part something lies on or in, or null. */
+  under(p: Vec3, drop = 0.3): Mover | null {
+    for (const m of this.movers) {
+      if (!m.on || p.x < m.lo.x || p.x > m.hi.x || p.z < m.lo.z || p.z > m.hi.z || p.y < m.lo.y || p.y - drop > m.hi.y) continue;
+      if (m.boxes.some((b: Box) => p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z && p.y >= b.max.y - 0.05 && p.y - drop <= b.max.y)) return m;
+    }
+    return null;
+  }
+}

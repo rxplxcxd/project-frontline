@@ -100,14 +100,14 @@ describe.each(LINES)('others, as one is shown them ($ping ms, $fps pictures)', (
       expect(Math.abs(s0[0]!.t - t0[0]!.t)).toBeLessThan(0.06);
       expect(Math.abs(s0.at(-1)!.t - t0.at(-1)!.t)).toBeLessThan(0.06);
     };
-    put(-43.6, 0.01, 15, Math.PI / 2);
+    put(-43.6, 0.01, 18.6, Math.PI / 2);
     a.input.fwd = 1;
     n.run(2);
     a.input.fwd = 0;
     a.press({ jump: true });
     n.run(1.2);
     alike((l) => l.ladder);
-    put(-39.5, 12.61, 13.5, Math.atan2(41, -25.5));
+    put(-39.5, 12.61, 17.1, Math.atan2(41, -29.8));
     a.press({ jump: true });
     n.run(6);
     alike((l) => !!l.zip);

@@ -132,6 +132,7 @@ export class BotBrain {
   private pathIdx = 0;
   goal: Vec3 | null = null;
   private repathAt = 0;
+  private zoned = 0;
   private rerouteAt = 0;
   /** where it wants to go as soon as it is its turn to plan */
   private wish: { goal: Vec3; via?: Vec3 } | null = null;
@@ -246,7 +247,7 @@ export class BotBrain {
     }
 
     // ---------------- what the round asks of one
-    const duty = m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : null;
+    const duty = m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : m.machines ? this.errand(m, p) : null;
 
     // ---------------- decide
     const tgt = this.target ? m.players.get(this.target) : undefined;
@@ -458,6 +459,24 @@ export class BotBrain {
         inp.sprint = true;
       }
     }
+    // a train: nobody walks in front of one, and whoever is on its track gets off it
+    if (m.machines && p.move.on < 0) {
+      const { pos } = p.move, off = m.machines.off(pos, 4.5);
+      if (off) {
+        // (across, if that is where they are going and there is time; along the track as well, a lamp post may be in the way)
+        const go = moveDir && Math.sign(moveDir.z) === -off && Math.abs(moveDir.z) > 0.5 && m.machines.off(pos, 2.2) === 0 ? -off : off;
+        moveDir = { x: (moveDir?.x ?? 0) * 0.35, y: 0, z: go };
+        inp.sprint = false;
+      } else if (moveDir) {
+        const d = Math.hypot(moveDir.x, moveDir.z) || 1, x = pos.x + (moveDir.x / d) * 1.1, z = pos.z + (moveDir.z / d) * 1.1;
+        if (m.machines.danger({ x, y: pos.y, z }, 3.2)) {
+          moveDir = m.machines.danger({ x, y: pos.y, z: pos.z }, 3.2) ? null : { x: moveDir.x, y: 0, z: 0 };
+          inp.sprint = false;
+          // (that is waiting, not being stuck)
+          this.mark.t = m.time;
+        }
+      }
+    }
     if (blind) {
       inp.fire = false;
       inp.sprint = false;
@@ -483,7 +502,7 @@ export class BotBrain {
     if (duty?.work && !flee && (!tMem?.visible || duty.work === 'now')) {
       moveDir = null;
       this.nade = null;
-      Object.assign(inp, { take: true, fire: false, throwing: false, melee: false, ads: false, sprint: false, crouch: true, heal: false, equip: false, slot: p.current });
+      Object.assign(inp, { take: true, fire: false, throwing: false, melee: false, ads: false, sprint: false, crouch: !!m.rounds, heal: false, equip: false, slot: p.current });
     }
 
     // ---------------- aim smoothing
@@ -674,6 +693,44 @@ export class BotBrain {
       return d > 0.05 ? { x: dx / d, y: 0, z: dz / d } : { x: 1, y: 0, z: 0 };
     }
     return null;
+  }
+
+  /** On the way to a lever or a desk, until when, and where one stands at it. */
+  private job: { i: number; c: number; until: number; at: Vec3 } | null = null;
+  private nextJob = 0;
+
+  /** Now and then somebody who has nobody to fight sends the next train round the other side, or has the crane close another gap. */
+  private errand(m: Match, p: PlayerState): Duty | null {
+    const mc = m.machines!, now = m.time;
+    if (this.job) {
+      const { i, until } = this.job;
+      if (now > until || !mc.free(i) || mc.finished(p) || this.state === 'retreat') this.job = null;
+    } else if (this.state === 'roam' && now > this.nextJob) {
+      if (!this.nextJob) this.nextJob = now + 5 + this.rnd() * 30;
+      else {
+        this.nextJob = now + 18 + this.rnd() * 36;
+        let far = 45;
+        const from = m.nav.nearest(p.move.pos);
+        mc.defs.forEach((d, i) => {
+          if (!mc.free(i) || mc.taken(i)) return;
+          d.controls.forEach((c, k) => {
+            if (vdist(c.at, p.move.pos) > far) return;
+            const node = m.nav.nearest({ x: c.at.x, y: c.at.y - 1, z: c.at.z }, 2.5), at = node >= 0 ? m.nav.pos(node) : null;
+            if (!at || Math.hypot(at.x - c.at.x, at.z - c.at.z) > (c.reach ?? 1.5) - 0.4 || Math.abs(c.at.y - 1 - at.y) > 0.9) return;
+            // (as far as one walks, not as the crow flies: up into the signal box it is a good way round)
+            const way = m.nav.findPath(from, node), long = way ? way.reduce((s, n, q) => (q ? s + vdist(m.nav.pos(n), m.nav.pos(way[q - 1]!)) : 0), 0) : Infinity;
+            if (long > far) return;
+            far = long;
+            this.job = { i, c: k, until: now + 8 + long / 3 + c.secs, at: { ...at } };
+          });
+        });
+        // (nothing near: soon again)
+        if (!this.job) this.nextJob = now + 6 + this.rnd() * 6;
+      }
+    }
+    if (!this.job) return null;
+    const { i, c, at } = this.job, look = mc.defs[i]!.controls[c]!.at, near = mc.near(p);
+    return { goal: at, base: p.move.pos, leash: 60, firm: false, close: 0.45, look, work: near?.i === i && near.c === c && mc.free(i) ? 'free' : undefined };
   }
 
   /** Teammate callout. */
@@ -1120,6 +1177,14 @@ export class BotBrain {
   private followPath(m: Match, p: PlayerState): Vec3 | null {
     if (!this.path.length || this.pathIdx >= this.path.length) return null;
     const nav = m.nav;
+    // a container set down in the way, a train announced: is there a better one now?
+    if (nav.zoned !== this.zoned) {
+      this.zoned = nav.zoned;
+      if (this.goal && m.time > this.rerouteAt) {
+        this.setGoal(m, p, this.goal);
+        if (!this.path.length) return null;
+      }
+    }
     const node = this.path[this.pathIdx]!, then = this.path[this.pathIdx + 1];
     // the floor ahead broke away, or a heap of rubble lies there: look for another way
     if (!nav.alive(node) || (then !== undefined && !nav.alive(then))) {

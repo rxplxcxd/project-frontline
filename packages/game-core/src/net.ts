@@ -11,7 +11,7 @@ import type { BreakState } from './destruction/system.js';
 import type { Vec3 } from './math.js';
 import type { MantleState, ZipState } from './movement.js';
 
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 /** Server simulation rate (Hz); clients predict at the same fixed step. */
 export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
@@ -31,6 +31,7 @@ export interface NetInput {
   w: number; // weapon slot
   g?: number; // selected grenade + 4 * (medical item + 1); left out when both are the default
   a?: [number, number, number]; // with the trigger pulled: the point under the sights, mm
+  m?: number; // where there are trains and lifts: the time they stood at in this step, tenths of a ms
   v?: number; // with the trigger pulled: the server's time at which the others are shown, ms
 }
 
@@ -61,6 +62,8 @@ export interface NetPlayer {
   ads: number;
   ack: number; // last processed input seq (only meaningful for the owner)
   gr: 0 | 1; // on ground
+  /** On (or getting onto) something that moves: its number + 1. Place and climb are told from there. */
+  on?: number;
   sp?: 1; // sprinting
   mt: number; // mantle progress (0 = none)
   /** 1 = on a ladder, 2 = riding a zipline (omitted when neither). */
@@ -86,14 +89,16 @@ export function unpackBody(p: PlayerState, bd: readonly number[]): void {
 
 const cm = (v: number): number => Math.round(v * 100);
 /** All there is to know about getting over something: time in ms, places in cm, shares and angles in hundredths. */
-export const packMantle = (m: MantleState): number[] => [
-  Math.round(m.t * 1000), Math.round(m.dur * 1000), ...[m.fromX, m.fromY, m.fromZ, m.toX, m.toY, m.toZ, m.topY, m.fromEye, m.near].map(cm), (m.vault ? 1 : 0) + (m.both ? 2 : 0),
+const NOWHERE: Vec3 = { x: 0, y: 0, z: 0 };
+/** `o`: where that is what they climb onto. */
+export const packMantle = (m: MantleState, o: Vec3 = NOWHERE): number[] => [
+  Math.round(m.t * 1000), Math.round(m.dur * 1000), ...[m.fromX - o.x, m.fromY - o.y, m.fromZ - o.z, m.toX - o.x, m.toY - o.y, m.toZ - o.z, m.topY - o.y, m.fromEye, m.near].map(cm), (m.vault ? 1 : 0) + (m.both ? 2 : 0) + (m.off ? 4 : 0),
 ];
 /** `late`: so long ago it was true (s). Goes on with the one that is there if it is the same. */
 export function unpackMantle(a: readonly number[], late: number, was: MantleState | null): MantleState {
   const [t, dur, fx, fy, fz, x, y, z, top, eye, near, kind] = a as [number, number, number, number, number, number, number, number, number, number, number, number], d = dur / 1000;
   const m = was && Math.abs(was.dur - d) < 1e-6 && cm(was.fromX) === fx && cm(was.fromZ) === fz && cm(was.toX) === x && cm(was.toZ) === z ? was : {
-    t: 0, dur: d, fromX: fx / 100, fromY: fy / 100, fromZ: fz / 100, toX: x / 100, toY: y / 100, toZ: z / 100, topY: top / 100, fromEye: eye / 100, near: near / 100, vault: (kind & 1) > 0, both: (kind & 2) > 0,
+    t: 0, dur: d, fromX: fx / 100, fromY: fy / 100, fromZ: fz / 100, toX: x / 100, toY: y / 100, toZ: z / 100, topY: top / 100, fromEye: eye / 100, near: near / 100, vault: (kind & 1) > 0, both: (kind & 2) > 0, ...((kind & 4) > 0 ? { off: true } : {}),
   };
   m.t = Math.max(0, Math.min(d, t / 1000 + late));
   return m;
@@ -143,6 +148,8 @@ export interface NetSnapshot {
   pts?: { id: string; owner: number; capTeam: number; progress: number; contested: boolean }[];
   /** Capture the Flag: both flags, and whether everybody may know where their carriers are. */
   fl?: { f: FlagState[]; shown: boolean };
+  /** Trains, lifts, loads: what each of them does (Machines.wire). */
+  mc?: number[][];
   /** Modes in rounds: as much of it as this player may know. */
   rd?: RoundState;
 }
@@ -195,9 +202,9 @@ export interface JoinOptions {
 }
 
 const q = (v: number, s: number) => Math.round(v * s);
-export function encodeInput(seq: number, fwd: number, right: number, yaw: number, pitch: number, buttons: number, slot: number, nade = 0, med = -1, at?: Vec3, seen?: number): NetInput {
+export function encodeInput(seq: number, fwd: number, right: number, yaw: number, pitch: number, buttons: number, slot: number, nade = 0, med = -1, at?: Vec3, seen?: number, clock?: number): NetInput {
   const g = nade + 4 * (med + 1);
-  return { s: seq, f: q(fwd, 100), r: q(right, 100), y: q(yaw, 10000), p: q(pitch, 10000), b: buttons, w: slot, ...(g ? { g } : {}), ...(at ? { a: [q(at.x, 1000), q(at.y, 1000), q(at.z, 1000)] } : {}), ...(seen !== undefined ? { v: q(seen, 1000) } : {}) };
+  return { s: seq, f: q(fwd, 100), r: q(right, 100), y: q(yaw, 10000), p: q(pitch, 10000), b: buttons, w: slot, ...(clock !== undefined ? { m: q(clock, 1e4) } : {}), ...(g ? { g } : {}), ...(at ? { a: [q(at.x, 1000), q(at.y, 1000), q(at.z, 1000)] } : {}), ...(seen !== undefined ? { v: q(seen, 1000) } : {}) };
 }
 
 /** Validates and clamps an untrusted input frame. Returns null if malformed. */
@@ -219,6 +226,7 @@ export function sanitizeInput(raw: unknown): NetInput | null {
     w: w === 1 ? 1 : 0,
     ...(g > 0 && g < 24 ? { g } : {}),
     ...(a ? { a } : {}),
+    ...(num('m') >= 0 && num('m') < 1e9 ? { m: Math.round(num('m')) } : {}),
     ...(num('v') >= 0 && num('v') < 1e9 ? { v: Math.round(num('v')) } : {}),
   };
 }
@@ -247,6 +255,7 @@ export function decodeInput(n: NetInput): PlayerInput {
     slot: n.w,
     seq: n.s,
     ...(n.a ? { at: { x: n.a[0] / 1000, y: n.a[1] / 1000, z: n.a[2] / 1000 } } : {}),
+    ...(n.m !== undefined ? { clock: n.m / 1e4 } : {}),
     ...(n.v !== undefined ? { seen: n.v / 1000 } : {}),
   };
 }

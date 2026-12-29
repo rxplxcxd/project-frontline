@@ -11,6 +11,7 @@ export * from './people.js';
 export * from './operations.js';
 export * from './modes.js';
 export * from './flags.js';
+export * from './machines.js';
 export * from './hill.js';
 export * from './rounds.js';
 export * from './medals.js';
