@@ -19,6 +19,7 @@ import { buildSunfall } from '../../packages/game-core/src/maps/sunfall.js';
 import { sunfallGround } from '../../packages/game-core/src/maps/sunfallGround.js';
 import { buildColdStorage } from '../../packages/game-core/src/maps/coldStorage.js';
 import { coldGround } from '../../packages/game-core/src/maps/coldGround.js';
+import { buildLastTrain } from '../../packages/game-core/src/maps/lastTrain.js';
 import { buildDeadFreight } from '../../packages/game-core/src/maps/deadFreight.js';
 import { loadCatalog, ROOT, type Item } from './catalog.js';
 import { extent, hits, turned, type Aabb, type Placed } from './space.js';
@@ -678,10 +679,95 @@ function dress(name: string, map: MapDef, rows: Row[]): Placed[] {
   return placed;
 }
 
-const bw = buildBlackwater({ bare: true }), df = buildDeadFreight({ bare: true }), dw = buildDeepwater({ bare: true }), hs = buildHighStakes({ bare: true }), sf = buildSunfall({ bare: true }), cs = buildColdStorage({ bare: true });
-const a = dress('blackwater', bw, blackwater), b = dress('dead_freight', df, deadFreight), c = dress('deepwater', dw, deepwater), d = dress('high_stakes', hs, highStakes), e = dress('sunfall', sf, sunfall), f = dress('cold_storage', cs, station);
+// ------------------------------------------------------------------ Kronplatz
+const LO = -7.2, TKT = 3.8;
+const lastTrain: Row[] = [
+  // ---- upper platforms: what people wait on, along the walls between the arches
+  ...back('-z', 8.75, 0, [['td_heated_waiting_bench', -20], ['td_heated_waiting_bench', -12], ['td_heated_waiting_bench', 3.8], ['td_drinks_vending_machine', 11.4], ['td_snack_vending_machine', 12.5], ['td_waste_bin_set', -5.0]]),
+  ...back('+z', -8.75, 0, [['td_heated_waiting_bench', -20], ['td_snack_vending_machine', -12.6], ['td_drinks_vending_machine', -11.6], ['td_waste_bin_set', 2.5]]),
+  ...list(0, [['td_duffel_bag', -20.6, 8.0, 30, { solid: false }], ['ph_vintage_suitcase', 4.9, 7.7, 200, { solid: false }]]),
+  // ---- arcade: a kiosk on wheels in the middle, benches back to back
+  ...list(0, [['td_concourse_kiosk_cart', -12, 12.5, 180], ['td_back_to_back_concourse_bench', -22.4, 12.4, 0], ['td_back_to_back_concourse_bench', -4.6, 11.7, 90], ['td_newspaper_and_magazine_rack', -14.2, 12.6, 200], ['td_coffee_stand', 22.4, 12.2, 180],
+    ['td_food_court_table_and_chair_set', 25.6, 12.0, 0], ['ph_potted_plant_01', -27.6, 14.9, 40], ['ph_potted_plant_01', 18.2, 14.9, 100], ['td_concourse_cleaning_trolley', 9.0, 10.3, 90]]),
+  ...back('-z', 15.48, 0, [['td_concourse_cash_machine', -17.7], ['td_concourse_cash_machine', -6.6], ['td_drinks_vending_machine', 3.4], ['td_heated_waiting_bench', 7.2], ['td_heated_waiting_bench', 11.4], ['td_snack_vending_machine', 14.8]]),
+  // the baker's
+  ...back('-z', 20, 0, [['td_convection_bakery_oven', -28.6], ['td_banneton_proving_rack', -27.4], ['td_cooling_rack_trolley', -26.3], ['td_crockery_shelf_unit', -22.4], ['td_sheet_pan_rack', -19.4]]),
+  ...list(0, [['td_shop_counter_with_till', -24.6, 17.3, 180], ['td_heated_servery_cabinet', -22.2, 17.3, 180], ['td_wicker_basket_display_stand', -19.0, 16.6, 270], ['td_bread_crate_stack', -29.2, 16.8, 80]]),
+  // papers and books
+  ...back('-z', 20, 0, [['td_records_shelf', -16.6], ['td_records_shelf', -15.0], ['td_magazine_and_snack_gondola', -9.2]]),
+  ...list(0, [['td_magazine_and_snack_gondola', -14.4, 17.6, 90], ['td_shop_counter_with_till', -10.4, 17.4, 180], ['td_accessory_spinner_rack', -7.0, 16.6, 30], ['td_newspaper_and_magazine_rack', -17.4, 17.4, 90]]),
+  // lost property
+  ...back('-z', 20, 0, [['td_parcel_locker_bank', -2.4], ['td_click_and_collect_locker_bank', 0.4]]),
+  ...list(0, [['td_shop_counter_with_till', 0.9, 17.4, 180], ['ph_vintage_suitcase', 2.6, 18.6, 80, { solid: false }], ['td_umbrella_stand', 2.7, 19.5, 0, { solid: false }], ['td_duffel_bag', -4.8, 16.4, 60, { solid: false }], ['ph_wheelchair_01', -4.5, 17.4, 60]]),
+  // coffee
+  ...back('-z', 20, 0, [['td_back_bar_glass_shelf_run', 19.4], ['td_undercounter_bottle_fridge', 20.8], ['td_coffee_machine_station', 24.6], ['td_undercounter_bottle_fridge', 26.0]]),
+  ...list(0, [['td_bar_counter_till_position', 19.6, 17.6, 180], ['td_glazed_cash_desk_display_case', 21.0, 17.6, 180], ['td_food_court_table_and_chair_set', 27.6, 17.6, 0]]),
+  // ---- signal room, bomb site A
+  ...back('+z', -14.9, 0, [['td_compute_rack', 5.8], ['td_telephone_rack', 6.9], ['td_rod_position_display', 8.4], ['td_transmitter_cabinet', 10.0]]),
+  ...back('+x', 2.1, 0, [['td_filing_cabinet_four_drawer', -10.6]]),
+  ...back('-x', 13.9, 0, [['td_radio_and_comms_desk', -10.6]]),
+  ...list(0, [['td_supervisor_chair', 6.7, -10.9, 20], ['td_supervisor_chair', 9.4, -11.0, 340]]),
+  // ---- the passage behind it, the switch room, the store
+  ...back('+z', -20, 0, [['td_staff_locker_bank_six_door', 2.4], ['td_staff_locker_bank_six_door', 3.7], ['td_visitor_bench', 6.2], ['td_first_aid_and_fire_point', 12.6], ['td_cleaning_trolley', -3.2], ['td_mop_and_wringer_bucket_set', -4.2], ['td_ladder_rack_with_step_and_extensio', -12.6]]),
+  ...back('-x', 30, 0, [['td_switchgear', -12.4], ['td_switchgear', -13.9], ['td_switchgear', -15.4], ['td_battery_rack', -17.2]]),
+  ...back('+z', -20, 0, [['td_switch_panel_console', 24.0], ['td_switch_panel_console', 25.3], ['td_ups_cabinet', 27.0]]),
+  ...back('+z', -20, 0, [['td_warehouse_shelf_trolley', -28.6], ['td_road_cone_rack', -26.8], ['td_paint_base_and_tint_shelf', -24.2]]),
+  ...back('+x', -30, 0, [['td_workbench_with_engineer_s_vice', -16.6]]),
+  // ---- staff rooms at the ends of the upper level
+  ...back('+x', -44, 0, [['td_staff_locker_bank_six_door', 4.4], ['td_staff_locker_bank_six_door', 5.7], ['td_records_shelf', 12.6]]),
+  ...back('-z', 16, 0, [['td_crockery_shelf_unit', -41.6], ['td_freestanding_fridge_freezer_600', -40.4]]),
+  ...list(0, [['td_mess_table_and_chairs', -40.2, 12.0, 90], ['td_key_cabinet', -30.6, 12, 270, { hang: true, solid: false }]]),
+  ...back('-x', 44, 0, [['td_switchgear', -4.4], ['td_switchgear', -5.9], ['td_records_shelf', -12.6]]),
+  ...back('+z', -16, 0, [['td_document_desk', 40.6]]),
+  ...list(0, [['td_office_task_chair', 40.7, -14.6, 170], ['td_goods_trolley', 41.6, -8.4, 90]]),
+  // ---- ticket hall
+  ...list(TKT, [['td_back_to_back_concourse_bench', -39.4, 6.0, 90], ['td_back_to_back_concourse_bench', -39.4, -6.0, 90], ['ph_potted_plant_01', -43.3, 0.0, 0], ['ph_potted_plant_02', -31.2, 12.3, 30], ['ph_potted_plant_02', -31.2, -12.3, 70], ['ph_wetfloorsign_01', -33.0, -7.8, 30, { solid: false }]]),
+  ...back('-x', -35.6, TKT, [['td_concourse_charging_bench', 1.8], ['td_queue_display', -1.6]]),
+  ...back('+x', -34.2, TKT, [['td_heated_waiting_bench', 0.0]]),
+  // ---- lower platforms
+  ...back('-z', 7.7, LO, [['td_curved_concourse_bench', 12], ['td_curved_concourse_bench', 4], ['td_curved_concourse_bench', 20], ['td_waste_bin_set', -7.0]]),
+  ...back('+z', -7.7, LO, [['td_curved_concourse_bench', -12], ['td_curved_concourse_bench', -4], ['td_waste_bin_set', 7.0], ['td_curved_concourse_bench', 22.8]]),
+  ...back('-z', 7.7, LO, [['td_drinks_vending_machine', -11.4]]),
+  ...back('+z', -7.7, LO, [['td_snack_vending_machine', 12.6]]),
+  // ---- the siding, bomb site B
+  ...back('-z', 17, LO, [['td_workbench_with_engineer_s_vice', -20.6], ['td_tool_pegboard_panel', -18.4], ['td_component_drawer_cabinet', -17.0], ['td_belt_drive_air_compressor_200_litr', -9.4], ['td_core_tray_rack', -1.6]]),
+  ...list(LO, [['td_cable_reel', -4.6, 15.4, 0], ['td_stack_of_timber_pallets', 0.4, 12.4, 0], ['td_two_shelf_tool_trolley', -11.0, 10.4, 90], ['ph_metal_toolbox', -12.0, 10.3, 40, { solid: false }], ['td_step_ladder', -19.6, 10.4, 90], ['td_oil_drum', -28.8, 10.2], ['td_oil_drum', -28.9, 11.0, 60]]),
+  // ---- landings of the escalators
+  ...back('-z', 17, LO, [['td_heated_waiting_bench', 6.0], ['td_drinks_vending_machine', 9.0], ['td_heated_waiting_bench', 21.6], ['td_concourse_cash_machine', 25.0]]),
+  ...back('+z', -17, LO, [['td_heated_waiting_bench', -6.0], ['td_snack_vending_machine', -9.0], ['td_heated_waiting_bench', -21.6], ['td_ticket_dispenser', -25.0]]),
+  ...list(LO, [['td_back_to_back_concourse_bench', 23.6, 12.6, 90], ['td_back_to_back_concourse_bench', -23.6, -12.6, 90]]),
+  // ---- substation between its transformers
+  ...back('+z', -17, LO, [['td_breaker_and_rotary_drill_rack', 0.4], ['td_battery_rack', 13.2], ['td_battery_rack', 14.2], ['td_battery_rack', 15.2]]),
+  ...back('-x', 30, LO, [['td_switchgear', -10.6], ['td_switchgear', -12.1]]),
+  ...list(LO, [['td_cable_reel', 1.4, -13.4, 40]]),
+  // ---- depot and old depot, pump room and cable room
+  ...back('-x', 44, LO, [['td_pipe_spool_rack', 8.4]]),
+  ...back('-z', 17, LO, [['td_tool_repair_bench_with_vice', 33.4], ['td_staff_locker_bank_six_door', 36.6]]),
+  ...list(LO, [['td_flatbed_warehouse_trolley', 33.4, 8.0, 0], ['td_cable_reel', 40.0, 3.4, 90]]),
+  ...back('-x', 44, LO, [['td_warehouse_shelf_trolley', 5.4], ['td_component_drawer_cabinet', 11.6], ['td_tool_pegboard_panel', 13.4]]),
+  ...back('-z', 17, LO, [['td_belt_drive_air_compressor_200_litr', 40.6], ['td_oil_drum', 42.6], ['td_oil_drum', 43.4]]),
+  ...list(LO, [['td_stack_of_timber_pallets', 36.4, 5.0, 10], ['td_two_shelf_tool_trolley', 34.6, 13.6, 70], ['td_road_cone_rack', 30.9, 9.6, 90]]),
+  ...back('+x', -44, LO, [['td_records_shelf', -5.0], ['td_heated_waiting_bench', -12.6]]),
+  ...back('+z', -17, LO, [['td_goods_trolley', -40.8], ['td_stack_of_timber_pallets', -33.6]]),
+  ...list(LO, [['td_shrink_wrapped_pallet_of_cartons', -38.6, -9.8, 0], ['td_cable_reel', -34.0, -9.2, 30]]),
+  ...back('+x', -44, LO, [['td_warehouse_shelf_trolley', -8.2], ['td_paint_base_and_tint_shelf', -15.0]]),
+  ...list(LO, [['td_oil_drum', -43.3, -3.2, 0], ['td_oil_drum', -42.5, -3.1, 40], ['td_cleaning_trolley', -36.4, -14.6, 60], ['td_two_shelf_tool_trolley', -40.6, -6.6, 20]]),
+  ...back('+z', -17, LO, [['td_valve_handwheel_bank', 41.0], ['td_battery_rack', 38.8]]),
+  ...back('-x', 44, LO, [['td_main_steam_pipe_run_with_valves', -10.0], ['td_switch_panel_console', -4.6]]),
+  ...list(LO, [['td_cooling_pump', 39.4, -8.6, 0]]),
+  ...back('+x', -44, LO, [['td_compute_rack', 6.4], ['td_compute_rack', 7.3], ['td_ups_cabinet', 8.4], ['td_telephone_rack', 10.6]]),
+  ...back('-z', 17, LO, [['td_ladder_rack_with_step_and_extensio', -40.4]]),
+  ...list(LO, [['td_cable_reel', -39.4, 12.0, 70]]),
+];
+
+const ARENAS: [name: string, map: MapDef, rows: Row[]][] = [
+  ['blackwater', buildBlackwater({ bare: true }), blackwater], ['dead_freight', buildDeadFreight({ bare: true }), deadFreight], ['deepwater', buildDeepwater({ bare: true }), deepwater],
+  ['high_stakes', buildHighStakes({ bare: true }), highStakes], ['sunfall', buildSunfall({ bare: true }), sunfall], ['cold_storage', buildColdStorage({ bare: true }), station], ['last_train', buildLastTrain({ bare: true }), lastTrain],
+];
+const done = ARENAS.map(([name, map, rows]) => [name, map, dress(name, map, rows)] as const);
 if (!DRY && !process.exitCode) {
-  const out = `// Generated by tools/world/dress.ts. Do not edit; run the tool again after an arena changed.\nimport type { LibraryData } from '../library.js';\n\nexport const BLACKWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(bw, a))}',\n) as LibraryData;\n\nexport const DEAD_FREIGHT_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(df, b))}',\n) as LibraryData;\n\nexport const DEEPWATER_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(dw, c))}',\n) as LibraryData;\n\nexport const HIGH_STAKES_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(hs, d))}',\n) as LibraryData;\n\nexport const SUNFALL_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(sf, e))}',\n) as LibraryData;\n\nexport const COLD_STORAGE_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(cs, f))}',\n) as LibraryData;\n`;
+  const out = "// Generated by tools/world/dress.ts. Do not edit; run the tool again after an arena changed.\nimport type { LibraryData } from '../library.js';\n" +
+    done.map(([name, map, placed]) => `\nexport const ${name.toUpperCase()}_LIBRARY = JSON.parse(\n  '${JSON.stringify(encode(map, placed))}',\n) as LibraryData;\n`).join('');
   mkdirSync(join(ROOT, 'packages/game-core/src/maps/data'), { recursive: true });
   writeFileSync(join(ROOT, 'packages/game-core/src/maps/data/arenaLibrary.ts'), out);
   console.log(`written: ${(out.length / 1024).toFixed(0)} KB`);

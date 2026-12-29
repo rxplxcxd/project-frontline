@@ -8,6 +8,7 @@ machines big ones.
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/rig apps/game-client/src/content/rigSounds.json rig
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/house apps/game-client/src/content/houseSounds.json house
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/cold apps/game-client/src/content/coldSounds.json cold
+  python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/metro apps/game-client/src/content/metroSounds.json metro
 
 The fourth builds a casino that locks down: shutters, the vault, the alarm, slot machines and the piano. The third builds a drilling platform: the horn, the flare, the generator, the bridge that is blown, steam and the raft. The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
 
@@ -297,6 +298,35 @@ if SET == "cold":
         "loop_gate": (lambda: strewn(WINCH, 6, 0.4, 0.9, (0.55, 0.7), None, 3600, 90) + strewn(["lo/rolling"], 6, 0.4, 0.6, (0.4, 0.5), None, 1200, 60), 3, -3),
         # a bit as long as an arm in old ice
         "loop_drill": (lambda: strewn(["ws/workshop - drill long"], 7, 0.9, 0.9, (0.6, 0.66), 2.2, 6000, 120) + strewn(ICE, 7, 0.28, 0.5, (0.9, 1.4), 0.4, 9000, 500) + strewn(["lo/machine_02"], 7, 0.8, 0.4, (0.9, 1), None, 1400), 4, 1),
+    }
+
+if SET == "metro":
+    HISS = [f"sr/steam hisses - Marker #{i}" for i in (1, 2, 3, 4, 5)]
+    WINCH = [f"wi/winch - Marker #{i}" for i in (3, 5, 6, 7)]
+    SHEET = [f"mw/metal_sheet_0{i}" for i in (1, 2, 3, 4, 5, 6)]
+    CLIPS = {
+        "metro_joint": [joint(i)[:1] + [L(THUD[i], 0.6, 0.004, 0.55 + 0.03 * i, 0.25, 1200), L("mi/thud2", 0.9, 0.001, 0.62 + 0.04 * i, 0.3, 600)] for i in range(6)],
+        # air is let in, two leaves run on rollers and meet their stops
+        "metro_open": [[L(HISS[1], 0.7, 0, 0.95, 0.5, 7500, 350), L(WINCH[i], 0.5, 0.12, 1.15, 0.8, 4200, 160), L(SHEET[i], 0.28, 0.1, 0.8, 0.8, 3800, 200), L("mi/thud2", 0.9, 0.98, 0.7, 0.35, 1100), L("mw/metal_close_01", 0.4, 0.97, 0.8, 0.5, 4200)] for i in range(2)],
+        "metro_shut": [[L(WINCH[2 + i], 0.5, 0, 1.2, 0.8, 4200, 160), L(SHEET[2 + i], 0.25, 0, 0.85, 0.8, 3800, 200), L("mi/thud3", 1, 0.9, 0.75, 0.5, 1100), L("mw/metal_close_01", 0.55, 0.9, 0.7, 0.6, 4600), L(HISS[3], 0.75, 0.98, 0.85, 0.9, 7000, 320)] for i in range(2)],
+        # three tones, falling, before the doors shut; two rising ones when a train comes in
+        "metro_tones": [[L("bd/bell_ding1", 0.8, 0.42 * i, s, 0.7, 5200, 250) for i, s in enumerate((0.94, 0.84, 0.75, 0.94, 0.84, 0.75))]],
+        "metro_gong": [[L("bd/bell_ding1", 0.8, 0, 0.42, None, 4200, 150), L("bd/bell_ding2", 0.3, 0.01, 0.21, None, 3000, 110), L("bd/bell_ding1", 0.8, 0.75, 0.56, None, 4200, 150), L("bd/bell_ding2", 0.3, 0.76, 0.28, None, 3000, 110)]],
+        # brakes let go; the last push as it stands
+        "metro_release": [[L(HISS[0], 1, 0, 0.7, 1.4, 6500, 250), L(HISS[4], 0.5, 0.2, 0.6, 1.2, 5000, 200), L("rp/creak2", 0.3, 0.1, 0.5, 0.9, 2600, 90)]],
+        "metro_stand": [[L("mi/thud3", 0.8, 0, 0.45, 0.9, 800), L("rp/creak1", 0.45, 0.05, 0.45, 1.1, 2600, 80), L(HISS[2], 0.6, 0.25, 0.8, 1.1, 6500, 300)]],
+        "metro_spark": [[L("el/spark", 0.9, 0, 0.8, None, 9000, 500)], [L("el/spark", 0.9, 0, 0.62, None, 8000, 400)]],
+        "metro_lever": [[L("mw/metal_open_01", 0.7, 0, 0.75, 0.9, 7000), L("mw/lock_open_01", 0.6, 0.12, 0.7, 0.7), L("mw/metal_slam_01", 0.5, 0.5, 0.8, 0.8, 4500)]],
+    }
+    LEVEL = {"metro_joint": -1, "metro_open": 0, "metro_shut": 2, "metro_tones": -3, "metro_gong": -2, "metro_release": 0, "metro_stand": 1, "metro_spark": -4, "metro_lever": -3}
+    LOOPS = {
+        "loop_wheels": (lambda: strewn(["lo/rolling"], 8, 0.24, 0.8, (0.42, 0.55), None, 1300, 45) + strewn(["lo/rolling"], 8, 0.3, 0.6, (0.9, 1.2), None, 3600, 260) + strewn(["lo/noise_03"], 8, 0.9, 0.3, (0.6, 0.8), None, 2400, 200), 5, 2),
+        # the motors: a note that climbs with the speed (metroWorks.ts turns it up)
+        "loop_traction": (lambda: strewn(["lo/machine_06"], 8, 0.9, 0.8, (0.99, 1.01), None, 3600, 120) + strewn(["lo/machine_10"], 8, 0.8, 0.35, (0.5, 0.505), None, 4200, 300), 4, -3),
+        "loop_squeal": (lambda: strewn(["lo/machine_10"], 7, 0.5, 0.6, (0.96, 1.06), None, 7000, 1500) + strewn(WINCH, 7, 0.6, 0.35, (1.6, 1.9), None, 8000, 2200), 4, -6),
+        # inside, at speed in the tunnel: the walls throw it back
+        "loop_tunnel": (lambda: strewn(["lo/noise_03"], 9, 0.8, 0.8, (0.4, 0.5), None, 1500, 50) + strewn(["lo/rolling"], 9, 0.26, 0.6, (0.5, 0.65), None, 1700, 60) + strewn(SHEET, 9, 1.3, 0.12, (0.6, 0.9), 0.4, 4500, 500), 6, 1),
+        "loop_current": (lambda: strewn(["lo/machine_02"], 8, 0.9, 0.9, (0.5, 0.505), None, 900, 60) + strewn(["lo/machine_02"], 8, 0.7, 0.4, (1.0, 1.01), None, 1600, 200), 5, -10),
     }
 
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}

@@ -3,7 +3,7 @@ Bakes the light of a map for one weather with Cycles: sky, lamps and every bounc
 included. The sun's own light stays out of the picture (the game adds it with real shadows); where it
 reaches is written beside it for devices that draw no shadows.
 
-  python -I tools/light/bake.py <dir from export.ts> <sky id | lamps | floods | battery> <sky dir> <textures dir> [samples] [probes only]
+  python -I tools/light/bake.py <dir from export.ts> <sky id | lamps | floods | battery | work> <sky dir> <textures dir> [samples] [probes only]
 
 The lamps are their own bake, the same for every weather: how strong they are beside the sky is decided
 later, in look.json. `floods` is the floodlights once more by themselves, for the nights (look.json `floods`).
@@ -73,7 +73,7 @@ def main():
     spp = int(sys.argv[5]) if len(sys.argv) > 5 else 64
     only_probes = len(sys.argv) > 6
     J = json.load(open(os.path.join(d, 'scene.json')))
-    lit = sky in ('lamps', 'floods', 'battery'); S = J['skies'][next(iter(J['skies'])) if lit else sky]; TR = J.get('terrain'); W, H = J['width'], J['height']
+    lit = sky in ('lamps', 'floods', 'battery', 'work'); S = J['skies'][next(iter(J['skies'])) if lit else sky]; TR = J.get('terrain'); W, H = J['width'], J['height']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'; c = sc.cycles
@@ -167,7 +167,7 @@ def main():
     lamps = []
     so.hide_render = lit
     for l in J['lamps'] if lit else []:
-        if l.get('flicker') or (sky == 'floods' and l.get('fixture') != 'flood') or (sky == 'battery' and not J.get('alarm') and not l.get('battery')): continue
+        if l.get('flicker') or (sky == 'floods' and l.get('fixture') != 'flood') or (sky == 'battery' and not J.get('alarm') and not l.get('battery')) or (sky == 'work' and not l.get('work')): continue
         how = J.get('alarm') if l.get('alarm') else None if J.get('alarm') else J['emergency']
         if sky == 'battery' and how: l = {**l, 'color': how['color'], 'intensity': l['intensity'] * how['share']}
         spot = l['kind'] == 'spot' and l.get('dir'); fix = l.get('fixture'); tube = fix == 'tube'; shade = fix == 'hanging'

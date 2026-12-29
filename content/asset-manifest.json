@@ -1838,6 +1838,17 @@
       "bytes": 2622628
     },
     {
+      "id": "metro",
+      "path": "apps/game-client/public/assets/props/metro.glb",
+      "type": "model/gltf-binary",
+      "origin": "procedural",
+      "generator": "blender/generators/metro.py",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE contributors",
+      "sha256": "1da458935cb0b8e32a3515aa6768f3c03d96736ed7b736aa6a11920b3899eeb4",
+      "bytes": 2744296
+    },
+    {
       "id": "tex-paint_plate-512-albedo",
       "path": "apps/game-client/public/assets/textures/paint_plate/512/albedo.webp",
       "type": "texture",
@@ -6115,6 +6126,90 @@
       "bytes": 13172
     },
     {
+      "id": "sky-lt_night-env",
+      "path": "apps/game-client/public/assets/sky/lt_night.env",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "b2122356ab3b670457af1d38c29ed65cddaeefa13049fe636eb22a340e0f83bf",
+      "bytes": 143316
+    },
+    {
+      "id": "sky-lt_night-webp",
+      "path": "apps/game-client/public/assets/sky/lt_night.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "8815f37b4dc55e20573eab954fec8e5c65446e1e6ea4bb120c5c144c1961c315",
+      "bytes": 98626
+    },
+    {
+      "id": "sky-lt_night_s-webp",
+      "path": "apps/game-client/public/assets/sky/lt_night_s.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "9fa22a2eed1e261096693d553686ef658f162266a90207a7fed97f89f6aa5770",
+      "bytes": 19494
+    },
+    {
+      "id": "sky-lt_closed-env",
+      "path": "apps/game-client/public/assets/sky/lt_closed.env",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "b2122356ab3b670457af1d38c29ed65cddaeefa13049fe636eb22a340e0f83bf",
+      "bytes": 143316
+    },
+    {
+      "id": "sky-lt_closed-webp",
+      "path": "apps/game-client/public/assets/sky/lt_closed.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "8815f37b4dc55e20573eab954fec8e5c65446e1e6ea4bb120c5c144c1961c315",
+      "bytes": 98626
+    },
+    {
+      "id": "sky-lt_closed_s-webp",
+      "path": "apps/game-client/public/assets/sky/lt_closed_s.webp",
+      "type": "sky",
+      "origin": "third-party+derived",
+      "generator": "tools/sky/build.py + prefilter.mjs: rotated, levelled, sun taken out, tone-packed panorama and prefiltered light",
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jarod Guest / Poly Haven",
+      "source": "https://polyhaven.com/a/qwantani_night_puresky",
+      "sourceTitle": "Qwantani Night (Pure Sky)",
+      "attribution": "\"Qwantani Night (Pure Sky)\" by Greg Zaal, Jarod Guest, Poly Haven, CC0 1.0 (attribution optional, given as courtesy)",
+      "sha256": "9fa22a2eed1e261096693d553686ef658f162266a90207a7fed97f89f6aa5770",
+      "bytes": 19494
+    },
+    {
       "id": "sky-mi_day-env",
       "path": "apps/game-client/public/assets/sky/mi_day.env",
       "type": "sky",
@@ -7057,6 +7152,61 @@
       "bytes": 196952
     },
     {
+      "id": "map-blackwater-clear-dusk",
+      "path": "apps/game-client/public/assets/maps/blackwater.clear_dusk.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "18fa725a7bcd1a1b567862cc0daa8e7e641e010d273702ff8cd0b89734551e0b",
+      "bytes": 20856
+    },
+    {
+      "id": "map-blackwater-clear-night",
+      "path": "apps/game-client/public/assets/maps/blackwater.clear_night.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "c4f23afeb91f8aebd3ea9748e5be2512c86eeb2ea4abbd58850d0ca5cede6548",
+      "bytes": 11612
+    },
+    {
+      "id": "map-blackwater-fog-dawn",
+      "path": "apps/game-client/public/assets/maps/blackwater.fog_dawn.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "15b8644fbd1fe93720bb8d6826257bc6baac827f68c730fd18da39aed6584630",
+      "bytes": 14650
+    },
+    {
+      "id": "map-blackwater-overcast-day",
+      "path": "apps/game-client/public/assets/maps/blackwater.overcast_day.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "3014dd2517be4ac591c03dca955a94601f93160932fc94868b3afbe6700e323c",
+      "bytes": 23076
+    },
+    {
+      "id": "map-blackwater-storm-night",
+      "path": "apps/game-client/public/assets/maps/blackwater.storm_night.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "915ce82cd38d87103f7db511056a9f9f80f887f489415a74545860cbdd858fd2",
+      "bytes": 10754
+    },
+    {
       "id": "map-blackwater-view",
       "path": "apps/game-client/public/assets/maps/blackwater.view.webp",
       "type": "texture",
@@ -7077,6 +7227,39 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "7f6b468abe234a8448b06d9ddd78086fc48aa5bb5e6ea5cfdde4123a54ec5d68",
       "bytes": 7932
+    },
+    {
+      "id": "map-cold-storage-clear-night",
+      "path": "apps/game-client/public/assets/maps/cold_storage.clear_night.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "a9e1a9121ea25e9cda60d58b1bc803ca54cdfb9833bd5b04e2300b958b75ce97",
+      "bytes": 14168
+    },
+    {
+      "id": "map-cold-storage-overcast-day",
+      "path": "apps/game-client/public/assets/maps/cold_storage.overcast_day.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "7290376f8aa3f5cc215962d388010128862f8d8397870e74de97686173e1ae7f",
+      "bytes": 22922
+    },
+    {
+      "id": "map-cold-storage-storm-night",
+      "path": "apps/game-client/public/assets/maps/cold_storage.storm_night.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "df01c2ec5a9abb01242bd362ea9f2d771c078d6f51506aa46948c97e02d028ae",
+      "bytes": 13958
     },
     {
       "id": "map-cold-storage-view",
@@ -7101,6 +7284,50 @@
       "bytes": 5676
     },
     {
+      "id": "map-dead-freight-clear-dusk",
+      "path": "apps/game-client/public/assets/maps/dead_freight.clear_dusk.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "dc3f8a61a7ad88c07744344cab1328b47bd63459ed1c3a001567a6c45068d9a2",
+      "bytes": 28052
+    },
+    {
+      "id": "map-dead-freight-clear-night",
+      "path": "apps/game-client/public/assets/maps/dead_freight.clear_night.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "27c8d86ddf125b92753aa408f296e5ec1640974a743abb6b66e12b3e088ed6e1",
+      "bytes": 18826
+    },
+    {
+      "id": "map-dead-freight-fog-dawn",
+      "path": "apps/game-client/public/assets/maps/dead_freight.fog_dawn.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "df89b93daabd6b28387f063db6199e37f2e43bdd5fdc7e2caebf031d71f23965",
+      "bytes": 20082
+    },
+    {
+      "id": "map-dead-freight-overcast-day",
+      "path": "apps/game-client/public/assets/maps/dead_freight.overcast_day.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "95b9194b32090c0d3b8a387b167ef1039edb7764fb15afe571c41dd7eb793950",
+      "bytes": 30234
+    },
+    {
       "id": "map-dead-freight-view",
       "path": "apps/game-client/public/assets/maps/dead_freight.view.webp",
       "type": "texture",
@@ -7121,6 +7348,39 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "21a80c2f84b04764167f0239c3ac061aef77a12518984ac2293df7080f5b1cba",
       "bytes": 4136
+    },
+    {
+      "id": "map-deepwater-clear-night",
+      "path": "apps/game-client/public/assets/maps/deepwater.clear_night.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "b733f181b9e2abc2211435ac39ea2c7b166d676ca70ed21d0675eb2d31c450c7",
+      "bytes": 17562
+    },
+    {
+      "id": "map-deepwater-fog-dawn",
+      "path": "apps/game-client/public/assets/maps/deepwater.fog_dawn.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "185ff32a33e98ae908d195a16f8b90b1bf7d05aeecb7ee8407f40724f3ef2ecc",
+      "bytes": 24902
+    },
+    {
+      "id": "map-deepwater-overcast-day",
+      "path": "apps/game-client/public/assets/maps/deepwater.overcast_day.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "a6e2520c5e7c96c9736e409cac50f42c489c5a9b8379859d71784fa82f94972c",
+      "bytes": 31350
     },
     {
       "id": "map-deepwater-view",
@@ -7145,6 +7405,39 @@
       "bytes": 8602
     },
     {
+      "id": "map-high-stakes-clear-dusk",
+      "path": "apps/game-client/public/assets/maps/high_stakes.clear_dusk.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "834f45fe87bda9a2e2733f1a53189cf7a17f8a61ad627e6f4e8e39e7c953f979",
+      "bytes": 25984
+    },
+    {
+      "id": "map-high-stakes-clear-night",
+      "path": "apps/game-client/public/assets/maps/high_stakes.clear_night.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "825cf5f296e0668c230d751d98bbe03035a709c250511534aec717bd977c5991",
+      "bytes": 24922
+    },
+    {
+      "id": "map-high-stakes-storm-night",
+      "path": "apps/game-client/public/assets/maps/high_stakes.storm_night.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "3139d9a4402fc0079fb1a0bcaa5da69ba1095bb5c835caa80fee3acaa91f5481",
+      "bytes": 26380
+    },
+    {
       "id": "map-high-stakes-view",
       "path": "apps/game-client/public/assets/maps/high_stakes.view.webp",
       "type": "texture",
@@ -7167,6 +7460,61 @@
       "bytes": 6210
     },
     {
+      "id": "map-last-train-clear-night",
+      "path": "apps/game-client/public/assets/maps/last_train.clear_night.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "e75cc54b7cd53e86cce30a05cecfe38988b67c01406c579645e7e51101548449",
+      "bytes": 31014
+    },
+    {
+      "id": "map-last-train-closed-night",
+      "path": "apps/game-client/public/assets/maps/last_train.closed_night.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "d6d88970a3af4edabf864eedcceed2be173e02806bc57bcd1abcdcfd36ded9c0",
+      "bytes": 20030
+    },
+    {
+      "id": "map-last-train-view",
+      "path": "apps/game-client/public/assets/maps/last_train.view.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/photos.mjs: photographed in the game",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "452f1c8cf1118850a9b4fc5ca74863159dbbade6e3022a13fca4426db66e7bee",
+      "bytes": 63142
+    },
+    {
+      "id": "map-last-train",
+      "path": "apps/game-client/public/assets/maps/last_train.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "5a6a73cf53f719b44af7c8d949237d8895e4b7258b47761b2fc5e8f6f6a77336",
+      "bytes": 5974
+    },
+    {
+      "id": "map-meridian-island-clear-dusk",
+      "path": "apps/game-client/public/assets/maps/meridian_island.clear_dusk.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "9d30a7c942dcf707bdaaf5459eddf7d59966d79ee21e4ccb42bd01afa4be9589",
+      "bytes": 21254
+    },
+    {
       "id": "map-meridian-island-library",
       "path": "apps/game-client/public/assets/maps/meridian_island.library.gz",
       "type": "placements",
@@ -7176,6 +7524,17 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "8b1eb6d644e9164b45a6094039a9386f45cb0aa8f051d68e194b710abb01911b",
       "bytes": 341443
+    },
+    {
+      "id": "map-meridian-island-overcast-day",
+      "path": "apps/game-client/public/assets/maps/meridian_island.overcast_day.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "fabb1cf5e05720cb444a24ad230b52c9ead7070a5c86069630273f5dec145bec",
+      "bytes": 21362
     },
     {
       "id": "map-meridian-island-plan",
@@ -7209,6 +7568,39 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "58dddf3581088817d7fa6a0612ddd7f9efe4d0c3b298efe42000efb9f6d28c7f",
       "bytes": 27784
+    },
+    {
+      "id": "map-sunfall-clear-dusk",
+      "path": "apps/game-client/public/assets/maps/sunfall.clear_dusk.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "bfb25f2a71ba269ecbaab7bddfeb4f7af52aa0ee9a625561e0e38ae6230d90f1",
+      "bytes": 39072
+    },
+    {
+      "id": "map-sunfall-overcast-day",
+      "path": "apps/game-client/public/assets/maps/sunfall.overcast_day.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "a3d15b0a9d02e09cde4b4390b640262b3f9671437d8738ca4c88cb33c17f7ee3",
+      "bytes": 43690
+    },
+    {
+      "id": "map-sunfall-storm-night",
+      "path": "apps/game-client/public/assets/maps/sunfall.storm_night.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "a12b951c86e147b589948ffa9ee422919bbed4b1ba13a57e545ef94af9efa692",
+      "bytes": 24898
     },
     {
       "id": "map-sunfall-view",
@@ -8034,6 +8426,72 @@
       "author": "PROJECT: FRONTLINE",
       "sha256": "ffbab6dedae1779b9a27895b1742656a19f39c8a24e08f00fd3c68a51e96da80",
       "bytes": 33720
+    },
+    {
+      "id": "light-lt_closed_l-webp",
+      "path": "apps/game-client/public/assets/light/lt_closed_l.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "9062dccb16616ddfa2ae67bc6e4f625b40a02e613954b0ea036609a646fd83ef",
+      "bytes": 256740
+    },
+    {
+      "id": "light-lt_closed_p-webp",
+      "path": "apps/game-client/public/assets/light/lt_closed_p.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "a69041eee642d2bdcc1d25dda97b8ae52121b011915a1f2aaa0f9edc3bf3a0ea",
+      "bytes": 72862
+    },
+    {
+      "id": "light-lt_closed_s-webp",
+      "path": "apps/game-client/public/assets/light/lt_closed_s.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "a9086eaac6bd63b6a913394bba8b7230e511b2efddec57a4913ed238aa87a3c8",
+      "bytes": 6792
+    },
+    {
+      "id": "light-lt_night_l-webp",
+      "path": "apps/game-client/public/assets/light/lt_night_l.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "2128683ec249b454da6d3800d4c2e89710cac0d9e692c34864197a4c50907210",
+      "bytes": 299298
+    },
+    {
+      "id": "light-lt_night_p-webp",
+      "path": "apps/game-client/public/assets/light/lt_night_p.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "95dd056a308bf8bb118d4957daa3893db4451ad30ee8944f5995b51fed2d15d7",
+      "bytes": 75074
+    },
+    {
+      "id": "light-lt_night_s-webp",
+      "path": "apps/game-client/public/assets/light/lt_night_s.webp",
+      "type": "light",
+      "origin": "project-original",
+      "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "a9086eaac6bd63b6a913394bba8b7230e511b2efddec57a4913ed238aa87a3c8",
+      "bytes": 6792
     },
     {
       "id": "light-meridian_island-faces.gz",

@@ -1,0 +1,52 @@
+{
+ "mw": {
+  "id": "oga:100-cc0-metal-and-wood-sfx",
+  "cache": "oga__100-cc0-metal-and-wood-sfx",
+  "use": "doors, the lever"
+ },
+ "mi": {
+  "id": "oga:metal-impact-sounds",
+  "cache": "oga__metal-impact-sounds",
+  "use": "rails, doors"
+ },
+ "wm": {
+  "id": "oga:wood-and-metal-sound-effects-volume-2",
+  "cache": "oga__wood-and-metal-sound-effects-volume-2",
+  "use": "sleepers"
+ },
+ "rp": {
+  "id": "oga:50-rpg-sound-effects",
+  "cache": "oga__50-rpg-sound-effects",
+  "use": "coaches that creak"
+ },
+ "lo": {
+  "id": "oga:30-cc0-sfx-loops",
+  "cache": "oga__30-cc0-sfx-loops",
+  "use": "wheels, motors, the wind in the tunnel"
+ },
+ "s2": {
+  "id": "oga:100-cc0-sfx-2",
+  "cache": "oga__100-cc0-sfx-2",
+  "use": "motors"
+ },
+ "sr": {
+  "id": "oga:steam-release-sounds",
+  "cache": "oga__steam-release-sounds",
+  "use": "compressed air"
+ },
+ "bd": {
+  "id": "oga:bell-dingschimes",
+  "cache": "oga__bell-dingschimes",
+  "use": "the gong, the tones of the doors"
+ },
+ "wi": {
+  "id": "oga:chain-winch-sounds",
+  "cache": "oga__chain-winch-sounds",
+  "use": "the leaves in their rails"
+ },
+ "el": {
+  "id": "oga:electricity-sound-effects-0",
+  "cache": "oga__electricity-sound-effects-0",
+  "use": "sparks at the third rail"
+ }
+}

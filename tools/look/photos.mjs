@@ -1,7 +1,8 @@
 // A photo of every map from the finished game, for the menu: on the cards to choose from and on the big screen
 // in the hall. Needs a finished client build. Run again when a map has changed its looks.
-// Usage: node tools/look/photos.mjs [map …] [--app <dir with dist>] [--port 4171]
-import { writeFileSync } from 'node:fs';
+// With --settings: a small one of every weather a map can be played in, from the same place, for the choice of the setting.
+// Usage: node tools/look/photos.mjs [map[/weather] …] [--settings] [--app <dir with dist>] [--port 4171]
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,30 +20,47 @@ const PLACES = {
   last_train: ['clear_night', -27, 3.4, 1.62, 0.02, 1.7],
   meridian_island: ['clear_dusk', -250, -820, 0.35, 0.08, 55],
 };
+/** Where one sees more of the weather than from the place above (for --settings). */
+const OUTSIDE = { high_stakes: [38.6, 0.4, -2.42, -0.03, 2.3] };
+/** On a small picture a real night would be a black field: as much brighter as it takes to tell what is there, never by day. */
+const lift = async (img) => {
+  const { channels } = await sharp(img).stats(), mean = channels.slice(0, 3).reduce((a, c) => a + c.mean, 0) / 3;
+  return mean > 46 ? sharp(img) : sharp(await sharp(img).gamma(1, 1 + Math.min(0.7, (46 - mean) / 34)).toBuffer()).linear(1.16, -9);
+};
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args.splice(i, 2)[1]; };
-const app = opt('app'), port = Number(opt('port', 4171));
-for (const id of args.length ? args : Object.keys(PLACES)) {
-  const [variant, x, z, yaw, pitch, eye] = PLACES[id];
-  const { page, close } = await openMap({ map: id, variant, quality: 'pc-high', port, app, size: [1920, 1080] });
+const app = opt('app'), port = Number(opt('port', 4171)), all = args.includes('--settings');
+/** What the tables of the game say: every map with the weathers there is an operation for. */
+const weathers = (id) => [...new Set([...readFileSync(path.join(root, 'packages/game-core/src/operations.ts'), 'utf8').matchAll(/map: '(\w+)',\s+variant: '(\w+)'/g)].filter((m) => m[1] === id).map((m) => m[2]))];
+const jobs = (args.filter((a) => !a.startsWith('--')).length ? args.filter((a) => !a.startsWith('--')) : Object.keys(PLACES)).flatMap((a) => {
+  const [id, w] = a.split('/');
+  return all ? (w ? [w] : weathers(id)).map((v) => [id, v, `${id}.${v}`, [640, 360]]) : [[id, PLACES[id][0], `${id}.view`, [960, 540]]];
+});
+// (one map after the other, its weathers in one go)
+for (const id of new Set(jobs.map((j) => j[0]))) {
+  const mine = jobs.filter((j) => j[0] === id), [x, z, yaw, pitch, eye] = (all && OUTSIDE[id]) || PLACES[id].slice(1);
+  const { page, close } = await openMap({ map: id, variant: mine[0][1], quality: 'pc-high', port, app, size: [1920, 1080] });
   try {
-    await page.evaluate(async (v) => {
-      window.__run(false);
-      const s = window.__frontline.stage, lib = s.mapRenderer.library;
-      s.scene.getEngine().getDeltaTime = () => 16;
-      window.__view = v;
-      window.__frame();
-      if (lib) await lib.prime(s.scene.activeCamera.globalPosition, 120000);
-      // a second look at the light of the place, and the shaders of what has only now come into view
-      for (let i = 0; i < 8; i++) {
+    for (const [, variant, name, big] of mine) {
+      await page.evaluate(async ([v, weather]) => {
+        window.__run(false);
+        const s = window.__frontline.stage, lib = s.mapRenderer.library;
+        if (weather) await s.setVariant(weather);
+        s.scene.getEngine().getDeltaTime = () => 16;
+        window.__view = v;
         window.__frame();
-        await new Promise((r) => setTimeout(r, 30));
-        if (i > 2 && s.scene.isReady()) break;
-      }
-      window.__frame();
-    }, { x, y: eye - 1.62, z, yaw, pitch });
-    const file = path.join(dir, `${id}.view.webp`), out = await sharp(await page.screenshot({ timeout: 180000 })).resize(960, 540, { kernel: 'lanczos3' }).webp({ quality: 80, effort: 6, smartSubsample: true }).toBuffer();
-    writeFileSync(file, out);
-    console.log(`${id}.view.webp  ${(out.length / 1024).toFixed(0)} KB`);
+        if (lib) await lib.prime(s.scene.activeCamera.globalPosition, 120000);
+        // a second look at the light of the place, and the shaders of what has only now come into view
+        for (let i = 0; i < 8; i++) {
+          window.__frame();
+          await new Promise((r) => setTimeout(r, 30));
+          if (i > 2 && s.scene.isReady()) break;
+        }
+        window.__frame();
+      }, [{ x, y: eye - 1.62, z, yaw, pitch }, variant === mine[0][1] ? null : variant]);
+      const file = path.join(dir, `${name}.webp`), shot = await page.screenshot({ timeout: 180000 }), out = await (all ? await lift(shot) : sharp(shot)).resize(...big, { kernel: 'lanczos3' }).webp({ quality: 80, effort: 6, smartSubsample: true }).toBuffer();
+      writeFileSync(file, out);
+      console.log(`${name}.webp  ${(out.length / 1024).toFixed(0)} KB`);
+    }
   } finally {
     await close();
   }

@@ -100,5 +100,14 @@
   "fill": [2.0, 0.12],
   "out": true,
   "quality": 90
+ },
+ "lt_night": {
+  "lamps": 2.6,
+  "quality": 90
+ },
+ "lt_closed": {
+  "lamps": 2.6,
+  "bake": "work",
+  "quality": 90
  }
 }

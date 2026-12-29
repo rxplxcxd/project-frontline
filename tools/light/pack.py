@@ -43,7 +43,7 @@ def pack(d, sky, out, prev, dark=False):
     J = json.load(open(os.path.join(d, 'scene.json'))); W, H = J['width'], J['height']; G = J['grid']; TR = J.get('terrain')
     R = dict(np.load(os.path.join(d, sky + '_raw.npz')))
     look = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'look.json')))[sky]; lamp = look['lamps']
-    P = np.load(os.path.join(d, ('battery' if dark else 'lamps') + '_raw.npz')); k = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sky', 'skies.json')))[sky].get('night', 1)
+    P = np.load(os.path.join(d, ('battery' if dark else look.get('bake', 'lamps')) + '_raw.npz')); k = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sky', 'skies.json')))[sky].get('night', 1)
     R['light'] = k * R['light'].astype(np.float32) + lamp * P['light'].astype(np.float32); R['probe'] = k * R['probe'] + lamp * P['probe']
     if TR: R['ground'] = k * R['ground'].astype(np.float32) + lamp * P['ground'].astype(np.float32)
     # a bright day dazzles: next to white sand a camera sees black under every roof, an eye does not. `fill`: how many times brighter the darkest places are, and up to what light
