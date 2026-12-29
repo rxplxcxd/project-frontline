@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { getMap, Match, MODES, outcomeOf, selectScenario, type ModeId } from '@frontline/game-core';
 
-const STEP = 1 / 60, MAPS = ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage'] as const, PLAYED: ModeId[] = ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf'];
+const STEP = 1 / 60, MAPS = ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train'] as const, PLAYED: ModeId[] = ['tdm', 'ffa', 'kc', 'dom', 'koth', 'ctf'];
 
 /** One match, and everything that must not happen in it. */
 function whole(mapId: string, mode: ModeId, seed: number, turn = 0) {
@@ -35,6 +35,11 @@ function whole(mapId: string, mode: ModeId, seed: number, turn = 0) {
         continue;
       }
       s.dead = 0;
+      // (whoever rides through the tunnel is where the train is)
+      if (m.machines?.aboard(q)) {
+        Object.assign(s, { x: q.x, z: q.z, since: m.time });
+        continue;
+      }
       if (q.x < min.x || q.x > max.x || q.z < min.z || q.z > max.z || q.y < min.y - 1) bad.push(`${p.id} outside at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}`);
       if (Math.hypot(q.x - s.x, q.z - s.z) > 1.5) Object.assign(s, { x: q.x, z: q.z, since: m.time });
       // (whoever holds a hill stands in it as long as it counts)

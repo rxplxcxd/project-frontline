@@ -525,8 +525,12 @@ await part('keys', async () => {
   await page.keyboard.press('Enter');
   await o.until(() => document.querySelector('.p-play').dataset.step === 'match');
   check('Enter chooses and leads back to the match, to the same place', to !== 'tdm' && (await open3()) === 'mode' && (await o.settings()).mode === to, `${to}, ${await open3()}`);
-  await page.keyboard.press('ArrowDown');
-  await sleep(150);
+  // (beside it where the cards stand in two columns, below it where they stand in one)
+  for (const k of ['ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowDown']) {
+    if ((await open3()) === 'map') break;
+    await page.keyboard.press(k);
+    await sleep(150);
+  }
   await page.keyboard.press('Enter');
   await o.until(() => document.querySelector('.p-play').dataset.step === 'map');
   await page.keyboard.press('Escape');
@@ -654,7 +658,7 @@ await part('sizes', async () => {
     await sleep(700);
     const seen = (sel) => ev((sel) => { const l = document.querySelector('.p-play [data-list]')?.getBoundingClientRect(); return [...document.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), in: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= (l?.top ?? 0) - 1 && r.bottom <= (l?.bottom ?? innerHeight) + 1 }; }); }, sel);
     const cards = await seen('.mn-pick');
-    check(`${name}: mode, map and opponents stand there at once, with the button below`, cards.length === 3 && cards.every((c) => c.in && c.h >= 48) && !(await settled(page)).length, JSON.stringify(cards));
+    check(`${name}: mode, map, setting and opponents stand there at once, with the button below`, cards.length === 4 && cards.every((c) => c.in && c.h >= 48) && !(await settled(page)).length, JSON.stringify(cards));
     await L.press('[data-open="mode"]');
     const modes = await seen('.mn-row');
     check(`${name}: every mode without scrolling`, modes.length >= 9 && modes.every((c) => c.in && c.h >= 44), `${modes.filter((c) => c.in).length} of ${modes.length}, ${modes[0].w} x ${modes[0].h}`);
@@ -664,6 +668,12 @@ await part('sizes', async () => {
     const maps = await seen('.mn-map');
     check(`${name}: maps as pictures one can make out`, maps.length >= 6 && maps.every((c) => c.w >= 140 && c.h >= 78) && maps.slice(0, 6).every((c) => c.in) && !(await settled(page)).length, `${maps.length}, ${maps[0].w} x ${maps[0].h}`);
     await L.press('[data-map="sunfall"]');
+    await L.press('[data-open="time"]');
+    await sleep(700);
+    const sets = await seen('.mn-map'), pics = await ev(() => Promise.all([...document.querySelectorAll('.mn-map img')].map((i) => i.decode().then(() => i.naturalWidth, () => 0))));
+    check(`${name}: every setting with its picture, without scrolling`, sets.length === 4 && sets.every((c) => c.in && c.w >= 140 && c.h >= 78) && pics.every((w) => w === 640) && !(await settled(page)).length, `${sets.length}, ${sets[0].w} x ${sets[0].h}, pictures ${pics.join(' ')}`);
+    if (name === 'iPhone 15 Pro Max') await o.shot('82-setting');
+    await L.press('[data-set="week"]');
     await L.press('[data-open="foes"]');
     await sleep(700);
     check(`${name}: opponents fit`, !(await settled(page)).length, (await settled(page)).join(' | '));
@@ -677,6 +687,14 @@ await part('sizes', async () => {
 await part('play', async () => {
   const o = await open({ profile: { camos: { kv7: 'camo_signal', p9: 'camo_carbon' }, owned: ['title_rookie', 'camo_signal', 'camo_carbon'] } }), { page, L, ev } = o;
   await L.choose({ mode: 'kc', map: 'dead_freight', skill: 'Veteran' });
+  // a day or a night of one's own: another one than this week's
+  await L.press('[data-open="time"]');
+  const own = await ev(() => [...document.querySelectorAll('.mn-map[data-set]')].map((e) => ({ id: e.dataset.set, name: e.querySelector('b').textContent, on: e.classList.contains('on'), pic: e.querySelector('img').getAttribute('src') })));
+  const week = own.find((x) => x.id === 'week'), other = own.find((x) => x.id !== 'week' && x.pic !== week.pic);
+  check('without a choice the setting of the week is on', week.on && own.filter((x) => x.on).length === 1, own.map((x) => `${x.id}${x.on ? '*' : ''}`).join(' '));
+  await L.press(`[data-set="${other.id}"]`);
+  const row = await ev(() => { const c = document.querySelector('[data-open="time"]'); return { name: c.querySelector('b').textContent, pic: c.querySelector('img').getAttribute('src') }; });
+  check('the card shows the setting that was chosen', row.name === other.name && row.pic === other.pic, JSON.stringify(row));
   const st = await o.settings();
   check('what is chosen is kept', st.mode === 'kc' && st.map === 'dead_freight' && st.difficulty === 'veteran', JSON.stringify({ mode: st.mode, map: st.map, difficulty: st.difficulty }));
   await o.shot('70-map');
@@ -685,6 +703,8 @@ await part('play', async () => {
   await o.until(() => window.__frontline.game?.me?.alive, null, 300000);
   const g = await ev(() => { const F = window.__frontline, s = F.game.session; return { mode: s.mode.id, map: s.map.id, bots: s.players.size, hall: F.hall.active, menu: getComputedStyle(document.querySelector('.menu')).display }; });
   check('the match is the one that was chosen, and nothing of the menu is left over it', g.mode === 'kc' && g.map === 'dead_freight' && g.bots > 4 && !g.hall && g.menu === 'none', JSON.stringify(g));
+  const sky = await ev(() => { const F = window.__frontline; return { op: F.game.session.scenario.operation.id, variant: F.stage.atmosphere.variant }; });
+  check('it is played in the setting that was chosen', sky.op === other.id && other.pic.includes(sky.variant.id), `${sky.op}, ${sky.variant.id}`);
   await sleep(2500);
   await o.shot('71-match');
   // what the weapon in the hands wears, and whether drawing the other one has to build anything
@@ -701,6 +721,8 @@ await part('play', async () => {
   await L.press('.modal .btn.primary', 'Leave');
   await L.ready();
   await L.go('play');
+  const kept = await ev(() => document.querySelector('[data-open="time"] b').textContent);
+  check('the setting is still chosen after the match', kept === other.name, kept);
   const back = await ev(() => ({ hall: window.__frontline.hall.active, game: !!window.__frontline.game, row: document.querySelector('[data-open="mode"] b')?.textContent, hud: getComputedStyle(document.querySelector('.hud') ?? document.body).display }));
   check('and back in the hall, with the same choice', back.hall && !back.game && back.row === 'Kill Confirmed', JSON.stringify(back));
   await o.shot('72-back');

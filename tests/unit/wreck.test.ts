@@ -255,7 +255,7 @@ describe('surroundings of a hole', () => {
   });
 
   it('every breakable thing of every map has a look', () => {
-    for (const id of ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'meridian_island']) {
+    for (const id of ['blackwater', 'dead_freight', 'deepwater', 'high_stakes', 'sunfall', 'cold_storage', 'last_train', 'meridian_island']) {
       const map = getMap(id), plan = breakPlan(map), seen = new Set<string>();
       for (let i = 0; i < map.boxes.length; i += id === 'meridian_island' ? 7 : 1) {
         const n = plan.idOf(map.boxes[i]!), t = n >= 0 ? plan.thing(n) : undefined;
@@ -264,7 +264,7 @@ describe('surroundings of a hole', () => {
         const b = brokenLook(t, map.boxes[i]!.vis, 0.2);
         expect(b.look.core === 'core_glass' || SURFACES[b.look.core] || ['chainlink', 'grate', 'invisible'].includes(b.look.core), `${id}: ${t.mat} ${b.look.core}`).toBeTruthy();
       }
-      expect(seen.size, id).toBeGreaterThan(4);
+      expect(seen.size, id).toBeGreaterThan(id === 'last_train' ? 2 : 4);
     }
   });
 });
