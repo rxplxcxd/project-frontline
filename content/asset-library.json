@@ -14306,6 +14306,80 @@
    "status": "downloaded"
   },
   {
+   "id": "oga:chain-winch-sounds",
+   "source": "oga",
+   "title": "Chain winch sounds",
+   "author": "bart",
+   "url": "https://opengameart.org/content/chain-winch-sounds",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-28",
+   "downloadBytes": 1480794,
+   "downloads": [
+    {
+     "name": "winch.zip",
+     "bytes": 1480794,
+     "sha256": "276c46982e4ea7bd1cc1b90e2bcef8b460c967788be7668b83b1a235d198368a"
+    }
+   ],
+   "counts": {
+    ".wav": 9
+   },
+   "unpackedBytes": 7796068,
+   "files": [
+    {
+     "path": "unpacked/winch/winch - Marker #2.wav",
+     "bytes": 637464,
+     "sha256": "68e4bd28997874cc088c043cfb3b365523be6d669253ca63f2e5de2215e1713e"
+    },
+    {
+     "path": "unpacked/winch/winch - Marker #3.wav",
+     "bytes": 637464,
+     "sha256": "68e4bd28997874cc088c043cfb3b365523be6d669253ca63f2e5de2215e1713e"
+    },
+    {
+     "path": "unpacked/winch/winch - Marker #5.wav",
+     "bytes": 645012,
+     "sha256": "081144e8801e1bf9516813bcdc6bda488338b9042fd71bf2f3f75c5581baa667"
+    },
+    {
+     "path": "unpacked/winch/winch - Marker #6.wav",
+     "bytes": 687228,
+     "sha256": "91125d5fb316dc195d8dd59e1dab973d9d54e360cc2779ff9273f30819991818"
+    },
+    {
+     "path": "unpacked/winch/winch - Marker #7.wav",
+     "bytes": 645012,
+     "sha256": "1c7ae30f8fbf0bde91e21abd474589ad5658ea9a62d0e8f907298c637298bef6"
+    },
+    {
+     "path": "unpacked/winch/winch - Marker #8.wav",
+     "bytes": 1262860,
+     "sha256": "c4b71e1fc97c878f01144c6ac99353eee54f6d19e7c1c6c484f1025282928411"
+    },
+    {
+     "path": "unpacked/winch/winch - Marker #9.wav",
+     "bytes": 1353748,
+     "sha256": "85277a66cf95ba97a13c289226dcac14e5c7c824e7a5b1108fae86818dde6bb6"
+    },
+    {
+     "path": "unpacked/winch/winch - Marker 2.wav",
+     "bytes": 1285906,
+     "sha256": "5d4479f9759a6fc8651778deda5314d3ec1106c768c4aa0137433cf072a01182"
+    },
+    {
+     "path": "unpacked/winch/winch - Region #1.wav",
+     "bytes": 641374,
+     "sha256": "81d9cf9ab806a112c3c7b38c38fa652daedd8e0770e9a67ecf5e60d7f1826b49"
+    }
+   ],
+   "models": null,
+   "submitter": "bart",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:chips-bag-sounds",
    "source": "oga",
    "title": "Chips Bag Sounds",

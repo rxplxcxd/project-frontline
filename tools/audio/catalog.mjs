@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 const json = (p) => JSON.parse(readFileSync(p, 'utf8')), C = 'apps/game-client/src/content/';
 const lib = json('content/asset-library.json').entries.filter((e) => e.kind === 'audio' && e.source === 'oga').sort((a, b) => a.title.localeCompare(b.title));
-const banks = [['World: hits, breakage, blasts, fire', 'worldSounds', 'sources'], ['Weapons: shots near, far, suppressed; handling', 'gunSounds', 'guns'], ['Steps, landings, slide, blows, thrown things', 'groundSounds', 'ground'], ['From far off: gulls, a hull, metal, thunder', 'bedSounds', 'beds']];
+const banks = [['World: hits, breakage, blasts, fire', 'worldSounds', 'sources'], ['Weapons: shots near, far, suppressed; handling', 'gunSounds', 'guns'], ['Steps, landings, slide, blows, thrown things', 'groundSounds', 'ground'], ['From far off: gulls, a hull, metal, thunder', 'bedSounds', 'beds'], ['Trains, points, the crane', 'workSounds', 'works']];
 const cell = (s) => String(s).replaceAll('|', '/'), group = (k) => k.replace(/_(kv7|vx9|m12|lr50|sr3|p9)$/, ' (each weapon)');
 
 const inGame = banks.map(([what, f]) => {
