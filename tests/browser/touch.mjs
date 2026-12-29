@@ -145,9 +145,17 @@ try {
   await L.go('play');
   const fold = await page.evaluate(() => {
     const inView = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 40; };
-    const deploy = document.querySelector('.mn-go .btn.primary'), rows = [...document.querySelectorAll('[data-mode]')];
-    return { deploy: !!deploy && inView(deploy), low: Math.min(...rows.map((e) => e.getBoundingClientRect().height)), total: rows.length };
+    const deploy = document.querySelector('.mn-go .btn.primary');
+    return { deploy: !!deploy && inView(deploy) };
   });
+  // the modes stand on a page of their own, one tap further
+  await page.locator('[data-open="mode"]').tap();
+  await page.waitForSelector('[data-mode]');
+  await sleep(500);
+  Object.assign(fold, await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('[data-mode]')];
+    return { low: Math.min(...rows.map((e) => e.getBoundingClientRect().height)), total: rows.length };
+  }));
   check('at the table: the start button is in view, and every mode is large enough for a thumb', fold.deploy && fold.total >= 7 && fold.low >= 44, JSON.stringify(fold));
 
   // layout editor (Settings → Controls → Touch → Edit layout)

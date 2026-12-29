@@ -3,7 +3,7 @@
  * mouse, keys, controller and fingers. Runs on the built game.
  *
  *   npm run test:menu                      # apps/game-client/dist
- *   APP=<dir with dist/> node tests/browser/menu.mjs [--only=mouse,ways,guns,people,shop,profile,settings,keys,pad,phone,play]
+ *   APP=<dir with dist/> node tests/browser/menu.mjs [--only=mouse,ways,guns,people,shop,profile,settings,keys,pad,phone,sizes,play]
  *
  * NOTE: software rendering makes about one picture a second here. What is measured in seconds includes that.
  */
@@ -508,19 +508,30 @@ await part('keys', async () => {
   check('Escape leads home, to the sign one came from', (await f()).to === now, JSON.stringify(await f()));
   // to a match without touching the mouse
   await L.go('play');
+  const step = () => ev(() => document.querySelector('.p-play').dataset.step), open3 = () => ev(() => document.activeElement?.dataset?.open), steps = [];
   await page.keyboard.press('ArrowDown');
-  const steps = [];
-  for (let i = 0; i < 12 && !(await f()).mode; i++) {
-    await page.keyboard.press(i % 2 ? 'ArrowLeft' : 'ArrowUp');
+  for (let i = 0; i < 8 && (await open3()) !== 'mode'; i++) {
+    await page.keyboard.press('ArrowUp');
     await sleep(120);
-    steps.push((await f()).text);
+    steps.push(await open3());
   }
-  check('the list of modes can be reached with the keys', (await f()).mode, steps.join(' > '));
+  check('the choice of the mode can be reached with the keys', (await open3()) === 'mode', steps.join(' > '));
+  await page.keyboard.press('Enter');
+  await o.until(() => document.querySelector('.p-play').dataset.step === 'mode');
+  check('Enter opens it, with the focus on what is chosen', (await f()).mode === 'tdm', JSON.stringify(await f()));
+  await page.keyboard.press('ArrowDown');
+  await sleep(150);
+  const to = (await f()).mode;
+  await page.keyboard.press('Enter');
+  await o.until(() => document.querySelector('.p-play').dataset.step === 'match');
+  check('Enter chooses and leads back to the match, to the same place', to !== 'tdm' && (await open3()) === 'mode' && (await o.settings()).mode === to, `${to}, ${await open3()}`);
+  await page.keyboard.press('ArrowDown');
+  await sleep(150);
   await page.keyboard.press('Enter');
   await o.until(() => document.querySelector('.p-play').dataset.step === 'map');
   await page.keyboard.press('Escape');
-  await o.until(() => document.querySelector('.p-play').dataset.step === 'mode');
-  check('Enter opens the choice of the map, Escape takes one step back', true);
+  await o.until(() => document.querySelector('.p-play').dataset.step === 'match');
+  check('Escape takes one step back and changes nothing', (await o.settings()).map === 'blackwater' && (await step()) === 'match');
   await o.end('keys');
 });
 
@@ -633,6 +644,36 @@ await part('phone', async () => {
 });
 
 // ------------------------------------------------------------------ to a match and back
+await part('sizes', async () => {
+  // (panels slide in, and here that takes as long as the pictures do)
+  const settled = async (page) => { let s = await spills(page); for (let i = 0; i < 12 && s.length; i++) (await sleep(400), (s = await spills(page))); return s; };
+  // everything there is to choose, whole and big enough to press, on every size of screen
+  for (const [name, size, safe] of [['iPhone 15 Pro Max', [932, 430], [0, 59, 21, 59]], ['iPhone SE', [667, 375], null], ['tablet', [1180, 820], null]]) {
+    const o = await open({ size, safe, touch: true }), { L, ev, page } = o;
+    await L.go('play');
+    await sleep(700);
+    const seen = (sel) => ev((sel) => { const l = document.querySelector('.p-play [data-list]')?.getBoundingClientRect(); return [...document.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), in: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= (l?.top ?? 0) - 1 && r.bottom <= (l?.bottom ?? innerHeight) + 1 }; }); }, sel);
+    const cards = await seen('.mn-pick');
+    check(`${name}: mode, map and opponents stand there at once, with the button below`, cards.length === 3 && cards.every((c) => c.in && c.h >= 48) && !(await settled(page)).length, JSON.stringify(cards));
+    await L.press('[data-open="mode"]');
+    const modes = await seen('.mn-row');
+    check(`${name}: every mode without scrolling`, modes.length >= 9 && modes.every((c) => c.in && c.h >= 44), `${modes.filter((c) => c.in).length} of ${modes.length}, ${modes[0].w} x ${modes[0].h}`);
+    await L.press('[data-mode="dom"]');
+    await L.press('[data-open="map"]');
+    await sleep(700); // panels slide in
+    const maps = await seen('.mn-map');
+    check(`${name}: maps as pictures one can make out`, maps.length >= 6 && maps.every((c) => c.w >= 140 && c.h >= 78) && maps.slice(0, 6).every((c) => c.in) && !(await settled(page)).length, `${maps.length}, ${maps[0].w} x ${maps[0].h}`);
+    await L.press('[data-map="sunfall"]');
+    await L.press('[data-open="foes"]');
+    await sleep(700);
+    check(`${name}: opponents fit`, !(await settled(page)).length, (await settled(page)).join(' | '));
+    await L.press('.mn-go .btn.primary');
+    const st = await o.settings();
+    check(`${name}: what was pressed is chosen`, st.mode === 'dom' && st.map === 'sunfall', `${st.mode}, ${st.map}`);
+    await o.end(name);
+  }
+});
+
 await part('play', async () => {
   const o = await open({ profile: { camos: { kv7: 'camo_signal', p9: 'camo_carbon' }, owned: ['title_rookie', 'camo_signal', 'camo_carbon'] } }), { page, L, ev } = o;
   await L.choose({ mode: 'kc', map: 'dead_freight', skill: 'Veteran' });
@@ -660,8 +701,8 @@ await part('play', async () => {
   await L.press('.modal .btn.primary', 'Leave');
   await L.ready();
   await L.go('play');
-  const back = await ev(() => ({ hall: window.__frontline.hall.active, game: !!window.__frontline.game, row: document.querySelector('.mn-row.on')?.dataset.mode, hud: getComputedStyle(document.querySelector('.hud') ?? document.body).display }));
-  check('and back in the hall, with the same choice', back.hall && !back.game && back.row === 'kc', JSON.stringify(back));
+  const back = await ev(() => ({ hall: window.__frontline.hall.active, game: !!window.__frontline.game, row: document.querySelector('[data-open="mode"] b')?.textContent, hud: getComputedStyle(document.querySelector('.hud') ?? document.body).display }));
+  check('and back in the hall, with the same choice', back.hall && !back.game && back.row === 'Kill Confirmed', JSON.stringify(back));
   await o.shot('72-back');
   // the same way again: the map is still there on a computer, so it is quick
   await L.deploy();

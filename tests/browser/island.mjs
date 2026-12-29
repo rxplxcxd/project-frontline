@@ -76,10 +76,10 @@ try {
   }
   const L = lobby(page);
   await L.go('play');
-  const row = await page.$eval('.mn-row.on', (e) => e.dataset.mode).catch(() => '');
-  check('the island is still chosen from last time', row === 'roam', row);
+  const row = await page.$eval('[data-open="mode"] b', (e) => e.textContent).catch(() => '');
+  check('the island is still chosen from last time', row === 'Explore the island', row);
   const cta = await page.textContent('.mn-go .btn.primary');
-  check('play button offers free roam', /Explore the island/i.test(cta ?? ''), cta);
+  check('play button offers free roam', /Explore/i.test(cta ?? ''), cta);
   await shot('01-menu');
 
   await L.deploy();

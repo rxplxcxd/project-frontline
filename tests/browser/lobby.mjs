@@ -74,10 +74,19 @@ export function lobby(page, { touch = false, patience = 60000 } = {}) {
     /** Chooses what is played and where, as far as the button that starts it. */
     async choose({ mode, map, skill } = {}) {
       await me.go('play');
-      if (await page.evaluate(() => document.querySelector('.p-play').dataset.step === 'map')) await me.press('.mn-back');
+      const step = () => page.evaluate(() => document.querySelector('.p-play').dataset.step);
+      if ((await step()) !== 'match') await me.press('.mn-back');
+      await me.press('[data-open="mode"]');
       await me.press(`[data-mode="${mode ?? 'tdm'}"]`);
-      if (map && !(await page.evaluate((m) => document.querySelector(`[data-map="${m}"]`)?.classList.contains('on'), map))) await me.press(`[data-map="${map}"]`);
-      if (skill) await me.press('.p-play .seg button', skill);
+      if (map && !(await page.evaluate(() => document.querySelector('[data-open="map"]').disabled))) {
+        await me.press('[data-open="map"]');
+        await me.press(`[data-map="${map}"]`);
+      }
+      if (skill) {
+        await me.press('[data-open="foes"]');
+        await me.press('.p-play .seg button', skill);
+        await me.press('.mn-go .btn.primary');
+      }
     },
     deploy: () => me.press('.mn-go .btn.primary'),
     async play(what) {

@@ -167,7 +167,7 @@ try {
 
   // second map: pick it at the table, deploy, and check the world actually switched
   await L.choose({ mode: 'tdm', map: 'dead_freight' });
-  const chipOn = await page.$eval('.mn-map.on', (e) => e.textContent);
+  const chipOn = await page.$eval('[data-open="map"]', (e) => e.textContent);
   check('map picker selects Dead Freight', /Dead Freight/i.test(chipOn ?? ''), chipOn);
   await L.deploy();
   await page.waitForFunction(() => window.__frontline.game?.me?.alive && window.__frontline.stage.map.id === 'dead_freight', null, { timeout: 240000 });

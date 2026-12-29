@@ -30,12 +30,13 @@
     "pictures": { "run": "node tests/browser/pictures.mjs", "on": ["view", "packages/game-core/src/maps/"], "base": true },
     "rounds": { "run": "node tests/browser/rounds.mjs", "on": ["rules", "play", "ui"], "base": false },
     "lines": { "run": "node tests/browser/lines.mjs", "on": ["rules", "server"], "base": false },
-    "goals": { "run": "node tests/browser/goals.mjs --map=blackwater && node tests/browser/goals.mjs --map=dead_freight --touch && node tests/browser/goals.mjs --map=deepwater && node tests/browser/goals.mjs --map=high_stakes && node tests/browser/goals.mjs --map=sunfall", "on": ["rules", "play", "server"], "base": false },
+    "goals": { "run": "node tests/browser/goals.mjs --map=blackwater && node tests/browser/goals.mjs --map=dead_freight --touch && node tests/browser/goals.mjs --map=deepwater && node tests/browser/goals.mjs --map=high_stakes && node tests/browser/goals.mjs --map=sunfall && node tests/browser/goals.mjs --map=cold_storage", "on": ["rules", "play", "server"], "base": false },
     "storm": { "run": "node tests/browser/storm.mjs && node tests/browser/storm.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
     "works": { "run": "node tests/browser/works.mjs && node tests/browser/works.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
     "rig": { "run": "node tests/browser/rig.mjs && node tests/browser/rig.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
     "house": { "run": "node tests/browser/house.mjs && node tests/browser/house.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
     "tide": { "run": "node tests/browser/tide.mjs && node tests/browser/tide.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
-    "siege": { "run": "npx tsx tests/multiplayer/siege.ts && node tests/browser/siege.mjs --map=blackwater && node tests/browser/siege.mjs --map=dead_freight --touch && node tests/browser/siege.mjs --map=deepwater && node tests/browser/siege.mjs --map=high_stakes && node tests/browser/siege.mjs --map=sunfall", "on": ["rules", "play", "server"], "base": false }
+    "cold": { "run": "node tests/browser/cold.mjs && node tests/browser/cold.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
+    "siege": { "run": "npx tsx tests/multiplayer/siege.ts && node tests/browser/siege.mjs --map=blackwater && node tests/browser/siege.mjs --map=dead_freight --touch && node tests/browser/siege.mjs --map=deepwater && node tests/browser/siege.mjs --map=high_stakes && node tests/browser/siege.mjs --map=sunfall && node tests/browser/siege.mjs --map=cold_storage", "on": ["rules", "play", "server"], "base": false }
   }
 }
