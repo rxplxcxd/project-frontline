@@ -137,6 +137,17 @@ const CHAPTERS = {
         await step(6);
       }
       if (d.kind === 'shuttle' && mc.use(i, me.id, M)) await step(12);
+      if (d.kind === 'storm') {
+        // the warning, the wave from the deck, what slides, the water in the hold; and the next one on the other side
+        for (const [n, x, z, y] of [[0, 34, 9, 0], [0, 20, 9, -6], [1, 34, -9, 0]]) {
+          Object.assign(v, { x, z, y, yaw: 1.57, pitch: 0 });
+          Object.assign(me.move.pos, { x, y, z });
+          for (const t of [0.5 - d.warn, -1, 1, 3, 6, 16]) {
+            M.time = d.first + n * d.every + t;
+            await step(10);
+          }
+        }
+      }
       if (d.kind !== 'train') continue;
       Object.assign(v, { x: 0, z: d.tracks[0].z - 7, y: 0, yaw: 0, pitch: 0 });
       for (const t of [d.first - d.warn + 0.5, d.first - 1, d.first + 6, d.first + 12, d.first + 40]) {
