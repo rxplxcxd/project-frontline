@@ -1,5 +1,5 @@
-// The maps' pictures for the menu, and the large maps' plans for the minimap and the map screen, drawn once and
-// kept as files: drawing them in the game means building the whole map first, which takes a phone seconds and
+// The maps' pictures for the menu, drawn once and
+// kept as files (an island's from its plan, which tools/look/plan.ts makes: run that first): drawing them in the game means building the whole map first, which takes a phone seconds and
 // memory it needs for the match. Run again after a change to a map; tests/unit/map-cards.test.ts notices.
 // Usage: node tools/look/cards.mjs [map …]
 import { spawn } from 'node:child_process';
@@ -37,7 +37,7 @@ try {
     const r = await page.evaluate(async (id) => {
       const { getMap, navStamp } = await import('/@id/@frontline/game-core'), { renderMinimap } = await import('/src/engine/mapRenderer.ts');
       await (await import('/src/game/mapFiles.ts')).fetchMap(id);
-      const map = getMap(id), W = 520, H = 150, sharp = 3, mm = renderMinimap(map, 512 * sharp), cv = document.createElement('canvas');
+      const map = getMap(id), W = 520, H = 150, sharp = 3, mm = map.terrain ? await (await import('/src/engine/islandMap.ts')).loadIslandMap(map, '/') : renderMinimap(map, 512 * sharp), cv = document.createElement('canvas');
       cv.width = W * sharp;
       cv.height = H * sharp;
       const ctx = cv.getContext('2d');
@@ -47,7 +47,8 @@ try {
       // to its shore and its sea goes on to the edges, so that it stays large in a small frame that shows only the middle
       const k = map.terrain ? H / (mm.canvas.height * 0.9) : Math.min((W - 24) / mm.canvas.width, (H - 20) / mm.canvas.height), w = mm.canvas.width * k, h = mm.canvas.height * k, x = (W - w) / 2, y = (H - h) / 2;
       if (map.terrain) {
-        const [r, g, b] = mm.canvas.getContext('2d').getImageData(2, 2, 1, 1).data;
+        ctx.drawImage(mm.canvas, 2, 2, 1, 1, 0, 0, 1, 1);
+        const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
         ctx.fillStyle = `rgb(${r} ${g} ${b})`;
         ctx.fillRect(0, 0, W, H);
         // north is up, like on the printed map
@@ -55,10 +56,9 @@ try {
         ctx.scale(1, -1);
       }
       ctx.drawImage(mm.canvas, x, y, w, h);
-      return { stamp: navStamp(map), card: cv.toDataURL('image/png'), plan: map.terrain ? renderMinimap(map, 1720).canvas.toDataURL('image/png') : null };
+      return { stamp: navStamp(map), card: cv.toDataURL('image/png') };
     }, id);
     await write(`${id}.webp`, r.card, 86);
-    if (r.plan) await write(`${id}.plan.webp`, r.plan, 88);
     stamps[id] = r.stamp;
   }
   writeFileSync(list, JSON.stringify(Object.fromEntries(Object.entries(stamps).sort()), null, 1) + '\n');

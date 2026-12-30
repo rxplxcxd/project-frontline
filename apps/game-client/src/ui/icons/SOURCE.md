@@ -18,6 +18,7 @@ embedded styles (they are inlined into the DOM by `ui/icons.ts`).
 | `pause.svg` | `9-media/pause.svg` | touch pause |
 | `menu.svg` | `8-ui/menu.svg` | touch scoreboard |
 | `mobile-phone.svg` | `9-media/mobile-phone.svg` | rotate-to-landscape hint |
+| `p-pick.svg` | `2-items/pickaxe.svg` | map: quarry |
 | `map.svg` | `2-items/map.svg` | touch MAP (full-screen map on large maps) |
 | `knife.svg` | `5-food/knife.svg` | touch MELEE |
 | `open-the-door.svg` | `6-buildings/open-the-door.svg` | touch USE (context button) |
@@ -64,6 +65,24 @@ square removed (as in the package), colour set by the interface theme. Credited 
 
 | File | Name in the set | Used for |
 |---|---|---|
+| `p-light.svg` | `lighthouse` | map: lighthouse |
+| `p-radar.svg` | `radar-dish` | map: radar station |
+| `p-mast.svg` | `radio-tower` | map: comms tower |
+| `p-dam.svg` | `dam` | map: dam |
+| `p-volcano.svg` | `smoking-volcano` | map: volcano |
+| `p-wood.svg` | `pine-tree` | map: forest |
+| `p-village.svg` | `huts-village` | map: villages |
+| `p-rail.svg` | `railway` | map: freight depot |
+| `p-cross.svg` | `crossroad` | map: interchange |
+| `p-farm.svg` | `wheat` | map: farmland |
+| `p-guard.svg` | `barrier` | map: checkpoint |
+| `p-air.svg` | `commercial-airplane` | map: airport |
+| `p-store.svg` | `wooden-crate` | map: supply depot |
+| `p-city.svg` | `modern-city` | map: city |
+| `p-fuel.svg` | `fuel-tank` | map: fuel terminal |
+| `p-port.svg` | `anchor` | map: port |
+| `p-palm.svg` | `palm-tree` | map: resort |
+| `p-bunker.svg` | `bunker` | map: bunker |
 | `k-headshot.svg` | `headshot` | headshot in the kill feed and kill confirmation |
 | `k-skull.svg` | `death-skull` | kill confirmation, deaths |
 | `x-pouch.svg` | `swap-bag` | pick up a pouch |
