@@ -223,6 +223,28 @@ await part('ways', async () => {
 });
 
 // ------------------------------------------------------------------ the work bench
+await part('blades', async () => {
+  const o = await open({ size: [1280, 720], settings: { quality: 'pc-performance' }, profile: { level: 14, owned: ['title_rookie', 'camo_gold', 'camo_ember', 'camo_urban'] } }), { page, L, ev } = o;
+  await L.go('weapons');
+  await o.until(() => window.__frontline.hall.bench.raised);
+  const words = () => ev(() => ({ name: document.querySelector('.mn-stats .hd b').textContent, dl: Object.fromEntries([...document.querySelectorAll('.mn-stats dl > div')].map((d) => [d.querySelector('dt').textContent, d.querySelector('dd').textContent])), mesh: window.__frontline.hall.bench.meshes.map((m) => m.name).join(), worn: window.__frontline.profile?.secondary }));
+  for (const [id, name] of [['field', 'Tarpon'], ['claw', 'Gannet'], ['cane', 'Sugarline']]) {
+    await L.press(`[data-weapon="${id}"]`);
+    await o.until((id) => window.__frontline.hall.bench.raised && window.__frontline.hall.bench.meshes.some((m) => m.name.includes(`w_${id}_`)), id);
+    const w = await words();
+    check(`${name} lies on the bench, is carried in the second place and says what it does`, w.name.startsWith(name) && w.dl.Damage && w.dl.Reach && (await o.profile()).secondary === id, JSON.stringify(w));
+    check(`${name}: nothing hangs out of the page`, !(await spills(page)).length, (await spills(page)).join(' | '));
+    await o.shot(`15-${id}`);
+  }
+  await page.locator('.p-weapons [role="tab"]', { hasText: /camo/i }).click();
+  await page.locator('.p-weapons .mn-camo:not(.locked):not([data-camo="none"])').first().click();
+  await sleep(1500);
+  const p = await o.profile();
+  check('a blade wears a camo', !!p.camos.cane, JSON.stringify(p.camos));
+  await o.shot('15-camo');
+  await o.end('blades');
+});
+
 await part('guns', async () => {
   const mastery = { kv7: { level: 7, xp: 0 } };
   const o = await open({ size: [1280, 720], settings: { quality: 'pc-performance' }, profile: { level: 4, mastery } }), { page, L, ev } = o;

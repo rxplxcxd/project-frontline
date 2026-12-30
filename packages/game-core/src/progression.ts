@@ -1,5 +1,5 @@
 import { hashString, rng } from './math.js';
-import { ATTACHMENTS, WEAPONS, type AttachmentDef, type Loadout, type WeaponClass } from './weapons.js';
+import { ARMS, ATTACHMENTS, WEAPONS, type AttachmentDef, type Loadout, type WeaponClass } from './weapons.js';
 import { FACTIONS } from './factions.js';
 import { KITS, type KitId } from './gear.js';
 import type { Outcome, PlayerStats } from './match.js';
@@ -132,7 +132,7 @@ export interface Profile {
 
 export function newProfile(name = 'Operator'): Profile {
   const mastery: Profile['mastery'] = {};
-  for (const id of Object.keys(WEAPONS)) mastery[id] = { level: 1, xp: 0, kills: 0 };
+  for (const id of Object.keys(ARMS)) mastery[id] = { level: 1, xp: 0, kills: 0 };
   const reputation: Profile['reputation'] = {};
   for (const id of Object.keys(FACTIONS)) reputation[id] = { level: 1, xp: 0 };
   return {
@@ -170,14 +170,14 @@ export function migrateProfile(raw: unknown): Profile {
   const base = newProfile();
   if (!raw || typeof raw !== 'object') return base;
   const p = { ...base, ...(raw as Partial<Profile>) } as Profile;
-  for (const id of Object.keys(WEAPONS)) p.mastery[id] ??= { level: 1, xp: 0, kills: 0 };
+  for (const id of Object.keys(ARMS)) p.mastery[id] ??= { level: 1, xp: 0, kills: 0 };
   for (const id of Object.keys(FACTIONS)) p.reputation[id] ??= { level: 1, xp: 0 };
   p.stats = { ...base.stats, ...(p.stats ?? {}) };
   // what an older save knows of single matches
   if (!(raw as Partial<Profile>).records) p.records = { ...(p.stats.bestStreak ? { streak: p.stats.bestStreak } : {}), ...(p.stats.longest ? { longest: p.stats.longest } : {}), ...(p.history.length ? { kills: Math.max(...p.history.map((m) => m.kills)) } : {}) };
   p.version = PROFILE_VERSION;
-  if (!WEAPONS[p.primary]) p.primary = 'kv7';
-  if (!WEAPONS[p.secondary]) p.secondary = 'p9';
+  if (!ARMS[p.primary]) p.primary = 'kv7';
+  if (!ARMS[p.secondary]) p.secondary = 'p9';
   if (!KITS[p.kit]) p.kit = 'assault';
   return p;
 }
@@ -223,9 +223,9 @@ export function weekKey(d = new Date()): string {
 
 function roll(t: ChallengeTemplate, r: () => number, kind: Challenge['kind'], idx: number, key: string): Challenge {
   const n = Math.round((t.min + r() * (t.max - t.min)) / (t.max > 100 ? 100 : 1)) * (t.max > 100 ? 100 : 1);
-  const wids = Object.keys(WEAPONS);
+  const wids = Object.keys(ARMS);
   const weapon = t.weapon ? wids[Math.floor(r() * wids.length)] : undefined;
-  const text = (n === 1 && t.one ? t.one : t.text).replace('{n}', String(n)).replace('{w}', weapon ? WEAPONS[weapon]!.name + ' ' + WEAPONS[weapon]!.nickname : '');
+  const text = (n === 1 && t.one ? t.one : t.text).replace('{n}', String(n)).replace('{w}', weapon ? ARMS[weapon]!.name + ' ' + ARMS[weapon]!.nickname : '');
   return { id: `${kind}_${key}_${idx}`, text, stat: t.stat, target: n, progress: 0, reward: t.reward, xp: t.xp, kind, done: false, claimed: false, weapon };
 }
 
@@ -331,7 +331,7 @@ const many = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's
 const KIND_OF_CHALLENGE: Record<Challenge['kind'], string> = { daily: 'Daily challenge', weekly: 'Weekly challenge', operation: 'Operation challenge', career: 'Career challenge' };
 const KIND_OF_COSMETIC: Record<Cosmetic['kind'], string> = { camo: 'Camo', card: 'Player card', emblem: 'Emblem', title: 'Title', charm: 'Charm' };
 /** How a class of weapon is called on the screen. */
-export const CLASS_NAMES: Record<WeaponClass, string> = { AR: 'Assault rifle', SMG: 'Submachine gun', SHOTGUN: 'Shotgun', SNIPER: 'Sniper rifle', DMR: 'Marksman rifle', PISTOL: 'Pistol', LMG: 'Machine gun' };
+export const CLASS_NAMES: Record<WeaponClass, string> = { BLADE: 'Blade', AR: 'Assault rifle', SMG: 'Submachine gun', SHOTGUN: 'Shotgun', SNIPER: 'Sniper rifle', DMR: 'Marksman rifle', PISTOL: 'Pistol', LMG: 'Machine gun' };
 const BOOKED = 40;
 
 /** Books a match on the profile and says what it brought; null if it is on the books already. */
@@ -404,7 +404,7 @@ export function applyMatch(p: Profile, r: MatchResult, now = new Date()): Progre
   while (p.level < top.level) {
     p.level++;
     rewards.push({ kind: 'level', title: `Level ${p.level}`, detail: p.level === MAX_LEVEL ? 'The highest level' : '', credits: 200 + p.level * 20, level: p.level, weight: p.level % 10 ? 2 : 3 });
-    for (const w of Object.values(WEAPONS)) if (w.unlockLevel === p.level) rewards.push({ kind: 'weapon', title: `${w.name} ${w.nickname}`, detail: CLASS_NAMES[w.class], weapon: w.id, weight: 3 });
+    for (const w of Object.values(ARMS)) if (w.unlockLevel === p.level) rewards.push({ kind: 'weapon', title: `${w.name} ${w.nickname}`, detail: CLASS_NAMES[w.class], weapon: w.id, weight: 3 });
     for (const c of COSMETICS) if (c.unlock?.level === p.level && !p.owned.includes(c.id)) {
       p.owned.push(c.id);
       rewards.push({ kind: 'cosmetic', title: c.name, detail: KIND_OF_COSMETIC[c.kind], item: c.id, weight: c.rarity === 'legendary' ? 3 : 2 });
@@ -413,9 +413,9 @@ export function applyMatch(p: Profile, r: MatchResult, now = new Date()): Progre
 
   // ---- weapon mastery
   const mastery: ProgressReport['mastery'] = [];
-  for (const [id, n] of Object.entries(st.weaponKills)) if (WEAPONS[id]) (p.mastery[id] ??= { level: 1, xp: 0, kills: 0 }).kills += n;
+  for (const [id, n] of Object.entries(st.weaponKills)) if (ARMS[id]) (p.mastery[id] ??= { level: 1, xp: 0, kills: 0 }).kills += n;
   for (const [wid, gained] of Object.entries(st.weaponXp)) {
-    const w = WEAPONS[wid];
+    const w = ARMS[wid];
     if (!w || !gained) continue;
     const m = (p.mastery[wid] ??= { level: 1, xp: 0, kills: 0 });
     const lb = m.level, before = m.xp, to = climb(lb, before, gained, masteryXpForLevel, MAX_MASTERY);
@@ -472,7 +472,7 @@ export function applyMatch(p: Profile, r: MatchResult, now = new Date()): Progre
 
 /** What a weapon gets at a level of mastery. */
 export function unlocksAt(weapon: string, level: number): (AttachmentDef | Cosmetic)[] {
-  const w = WEAPONS[weapon];
+  const w = ARMS[weapon];
   if (!w) return [];
   return [
     ...Object.values(ATTACHMENTS).filter((a) => a.mastery === level && a.classes.includes(w.class) && w.slots.includes(a.slot)),
@@ -515,13 +515,13 @@ export function nextGoals(p: Profile, weapon = p.primary): Goal[] {
   if (p.level < MAX_LEVEL) {
     goals.push({ kind: 'level', title: `Level ${p.level + 1}`, at: `Level ${p.level}`, have: p.xp, need: xpForLevel(p.level), unit: 'XP' });
     const steps = [
-      ...Object.values(WEAPONS).map((w) => ({ kind: 'weapon' as const, title: `${w.name} ${w.nickname}`, level: w.unlockLevel, weapon: w.id, item: undefined })),
+      ...Object.values(ARMS).map((w) => ({ kind: 'weapon' as const, title: `${w.name} ${w.nickname}`, level: w.unlockLevel, weapon: w.id, item: undefined })),
       ...COSMETICS.filter((c) => c.unlock?.level).map((c) => ({ kind: 'cosmetic' as const, title: c.name, level: c.unlock!.level!, weapon: undefined, item: c.id })),
     ].sort((a, b) => a.level - b.level);
     const next = steps.find((x) => x.level > p.level), last = steps.filter((x) => x.level <= p.level).at(-1)?.level ?? 1;
     if (next) goals.push({ kind: next.kind, title: next.title, at: `Level ${next.level}`, have: span(last, p.level, xpForLevel) + p.xp, need: span(last, next.level, xpForLevel), unit: 'XP', weapon: next.weapon, item: next.item });
   }
-  const m = p.mastery[weapon], w = WEAPONS[weapon];
+  const m = p.mastery[weapon], w = ARMS[weapon];
   if (m && w && m.level < MAX_MASTERY) {
     const u = nextUnlock(weapon, m.level);
     let from = m.level;
@@ -543,7 +543,7 @@ const boughtAs = (attachment: string): string => `fit:${attachment}`;
 
 /** Buys an attachment, once for all weapons. Only for a weapon that is used well enough to carry it. */
 export function buyAttachment(p: Profile, weapon: string, attachment: string): { ok: boolean; reason?: string } {
-  const a = ATTACHMENTS[attachment], w = WEAPONS[weapon];
+  const a = ATTACHMENTS[attachment], w = ARMS[weapon];
   if (!a || !w || !a.classes.includes(w.class)) return { ok: false, reason: 'Unknown item' };
   if (!a.price) return { ok: false, reason: 'Not for sale – earn it in game' };
   if (p.owned.includes(boughtAs(attachment))) return { ok: false, reason: 'Already owned' };
@@ -555,7 +555,7 @@ export function buyAttachment(p: Profile, weapon: string, attachment: string): {
 }
 
 export function isWeaponUnlocked(p: Profile, weapon: string): boolean {
-  return p.level >= (WEAPONS[weapon]?.unlockLevel ?? 1);
+  return p.level >= (ARMS[weapon]?.unlockLevel ?? 1);
 }
 
 export function isCosmeticOwned(p: Profile, id: string, weapon?: string): boolean {

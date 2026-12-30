@@ -52,6 +52,18 @@ export class HandPose {
     to(THUMB + 4, 0.45);
     return this;
   }
+  /** A fist: the fingers shut, the thumb across them. */
+  fist(k: number): this {
+    const to = (i: number, v: number): void => void (this.a[i] = this.a[i]! + (v - this.a[i]!) * k);
+    for (const f of [INDEX, MIDDLE, RING, PINKY]) {
+      to(f, 0);
+      to(f + 1, 1.42);
+      to(f + 2, 1.68);
+      to(f + 3, 0.85);
+    }
+    [-0.62, 0.2, -0.3, 0.7, 0.75].forEach((v, i) => to(THUMB + i, v));
+    return this;
+  }
   open(k: number): this {
     if (k <= 0) return this;
     const to = (i: number, v: number): void => void (this.a[i] = this.a[i]! + (v - this.a[i]!) * k);

@@ -18,6 +18,25 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-30 (0.40.0: fists and blades)
+
+Only what the change touches (`tools/due.mjs`).
+
+| Check | Result |
+|---|---|
+| Unit, whole run | 1206 / 1206 |
+| Real server with two clients; two browsers and a server | 26 / 26; 14 / 14 |
+| **New: fists and blades in the running game** (`knife.mjs`) | mouse 11 / 11, finger 11 / 11, controller 11 / 11 |
+| Free hands and lamp | mouse 18 / 18, finger 17 / 17 |
+| Night Watch, begun with a blade | mouse 17 / 17, finger 17 / 17 |
+| Hands on machines | 10 / 10 |
+| Weapon handling at 30, 60 and 120 pictures a second | 141 / 141 |
+| Touch; keys, mouse and controller; weapon effects | 54 / 54; 18 / 18; 7 / 7 |
+| Menu (weapons, profile, phone, sizes, play, stash); smoke of the built game | 116 / 116; 28 / 28 |
+| Stalls, Night Watch on Dead Freight | none; longest frame 87 ms in a match, 56 ms while the machines work |
+
+Not tested: a real phone. The sounds were measured, not listened to.
+
 ## Run of 2026-12-30 (0.39.0: free hands, and a lamp in one of them)
 
 Only what the change touches (`tools/due.mjs`).

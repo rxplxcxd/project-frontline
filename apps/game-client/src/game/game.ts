@@ -29,7 +29,7 @@ import {
   THROW_IDS,
   throwArc,
   THROWS,
-  WEAPONS,
+  ARMS, isBlade, strikeOf,
   weatherFor,
   magnifies,
   zoneAt,
@@ -81,7 +81,7 @@ import { SalvagePlay } from './salvage';
 import { LocalSession } from './session';
 import { Breath } from '../engine/handling';
 import { halfHeight } from '../engine/sightLine';
-import { BLOW_LANDS, BLOW_TIME, type HoldState, type ViewState } from '../engine/viewmodel';
+import { BLOW_LANDS, BLOW_TIME, type Stroke, type HoldState, type ViewState } from '../engine/viewmodel';
 import { coolBarrel, flashFor, FLASH_STYLES, type FlashClass, type MuzzleDevice } from '../engine/muzzleFx';
 
 /** Medals of a kill chain and how many kills they stand for. */
@@ -116,6 +116,10 @@ interface DamageEntry {
   dmg: number;
   hits: number;
 }
+
+/** How a blow sounds in the air, by what is swung (rate), and what is heard when it meets somebody. */
+const WHOOSH: Record<string, number> = { fists: 0.85, claw: 1.25, field: 1.12, cane: 0.92 };
+const hitOf = (by: string | undefined): string => (by === 'fists' ? 'fist_hit' : isBlade(by) ? 'blade_hit' : 'melee_hit');
 
 export class Game {
   readonly hud: Hud;
@@ -247,6 +251,15 @@ export class Game {
   /** Weapon inspect and melee animation timers (s left). */
   private inspectT = 0;
   private meleeT = 0;
+  /** How long it takes and when it lands (s); with a blade or a fist also which one. */
+  private blow: { secs: number; lands: number; stroke: Stroke | null } = { secs: BLOW_TIME, lands: BLOW_LANDS, stroke: null };
+  private blows = 0;
+
+  /** The blow of `by`, after the last one of these hands. */
+  private blowOf(by: string | undefined, n: number): { secs: number; lands: number; stroke: Stroke | null } {
+    const s = by ? strikeOf(by, by === 'fists') : null;
+    return s ? { secs: s.rest, lands: s.lands, stroke: { by: by!, n, lands: s.lands / s.rest } } : { secs: BLOW_TIME, lands: BLOW_LANDS, stroke: null };
+  }
   /** Camera shake from explosions, 0..1. */
   private trauma = 0;
   private shakeT = 0;
@@ -504,7 +517,9 @@ export class Game {
     });
     const mv = me?.move;
     const canAim = alive && !!mv && mv.stance !== Stance.Slide && !mv.mantle && !mv.zip && !mv.ladder && !this.paused;
-    const prefs = this.settings.aim[btn.device] ?? this.settings.aim.kbm;
+    const own = this.settings.aim[btn.device] ?? this.settings.aim.kbm, bare = !!w && !!strikeOf(w.id, this.empty);
+    // fists and blades are not raised to the eye: fire strikes with them, and nothing else
+    const prefs = bare ? { ...own, aimOnFire: false, adsMode: own.adsMode === 'fire' ? ('toggle' as const) : own.adsMode } : own;
     const aim = this.aim.step(prefs, { dt, fire: btn.fire, adsHeld: btn.adsHeld, adsTap: btn.adsTap, sprintStart, swapped: this.slot !== prevSlot || (this.empty && !this.emptyWas), stowed: this.empty && !this.emptyWas, adsT: me?.adsT ?? 0, canAim }, w ? aimPolicy(w.def) : 'raise');
     // (an aim that is latched ends when the weapon goes away)
     this.emptyWas = this.empty;
@@ -787,7 +802,7 @@ export class Game {
       case 'shot': {
         const shooter = s.players.get(ev.id);
         const local = ev.id === myId;
-        const def = WEAPONS[ev.w];
+        const def = ARMS[ev.w];
         let muzzle: Vector3;
         const cls = (def?.class ?? 'AR') as FlashClass;
         const sw = shooter?.weapons.find((x) => x.id === ev.w);
@@ -823,7 +838,7 @@ export class Game {
           if (i > 2 && def?.class === 'SHOTGUN') return;
           const to = new Vector3(end.x, end.y, end.z);
           this.stage.wreck.passed(ev.o, end);
-          this.stage.effects.tracer(muzzle, to, def?.class ?? 'AR', local);
+          this.stage.effects.tracer(muzzle, to, def && def.class !== 'BLADE' ? def.class : 'AR', local);
           // near-miss crack
           if (!local && me?.alive && shooter && s.isEnemy(shooter, me)) {
             const eye = new Vector3(me.move.pos.x, me.move.pos.y + 1.5, me.move.pos.z);
@@ -906,7 +921,7 @@ export class Game {
           const to = new Vector3(v.move.pos.x, v.move.pos.y + 1.2, v.move.pos.z);
           const rolling = ev.w === 'train' ? this.rolling(v.move.pos) : null;
           const dir = rolling ?? to.subtract(from).normalize();
-          const power = (WEAPONS[ev.w]?.class === 'SHOTGUN' || WEAPONS[ev.w]?.class === 'SNIPER' ? 90 : 45) * (ev.hs ? 0.8 : 1);
+          const power = (ARMS[ev.w]?.class === 'SHOTGUN' || ARMS[ev.w]?.class === 'SNIPER' ? 90 : 45) * (ev.hs ? 0.8 : 1);
           const joint: JointName = ev.hs ? 'j_head' : 'j_chest';
           const vel = new Vector3(v.move.vel.x, Math.max(0, v.move.vel.y), v.move.vel.z), wagon = s.world.movers[v.move.on];
           // (who stood on a wagon was as fast as the wagon)
@@ -1000,13 +1015,15 @@ export class Game {
         if (!p) break;
         const at = { x: p.move.pos.x, y: p.move.pos.y + 1.2, z: p.move.pos.z };
         if (ev.id === myId) {
-          this.meleeT = BLOW_TIME;
+          this.blow = this.blowOf(ev.by, this.lamp && p.empty ? 0 : this.blows++);
+          this.meleeT = this.blow.secs;
           this.inspectT = 0;
-          audio.play2d('melee_swing', 0.55);
+          audio.play2d('melee_swing', 0.55, WHOOSH[ev.by ?? ''] ?? 1);
           this.strikes = !!ev.v;
         } else {
-          this.rigs.get(ev.id)?.strike();
-          audio.play3d(ev.v ? 'melee_hit' : 'melee_swing', at, { vol: 0.6, ref: 2, maxDist: 25 });
+          const b = this.blowOf(ev.by, p.lamp && p.empty ? 0 : Math.floor(s.time / (strikeOf(ev.by ?? '', ev.by === 'fists')?.rest ?? 1)));
+          this.rigs.get(ev.id)?.strike(b.stroke, b.secs);
+          audio.play3d(ev.v ? hitOf(ev.by) : 'melee_swing', at, { vol: 0.6, ref: 2, maxDist: 25 });
         }
         break;
       }
@@ -1015,6 +1032,7 @@ export class Game {
         if (!p) break;
         if (ev.id === myId) this.applyLocalWeapon(p, p.equipEnd - s.time);
         const def = p.weapons[p.current]!.def;
+        if (isBlade(def.id)) audio[ev.id === myId ? 'play2d' : 'play3d']('blade_draw', ...((ev.id === myId ? [0.4] : [p.move.pos, { vol: 0.3, ref: 2, maxDist: 14 }]) as [never, never]));
         (ev.id === myId ? this.bodySounds : this.figures.get(ev.id))?.swap(Math.max(0, p.equipEnd - s.time - def.equipTime), Math.min(1, def.build.mass / 6));
         break;
       }
@@ -1221,16 +1239,16 @@ export class Game {
   /** The blow with the weapon: it is heard and felt when it lands, not when the button goes down. */
   private swing(dt: number): void {
     this.meleeT = Math.max(0, this.meleeT - dt);
-    const late = BLOW_TIME - this.meleeT - BLOW_LANDS;
+    const { secs, lands, stroke } = this.blow, late = secs - this.meleeT - lands;
     if (!this.strikes || late < 0) return;
     this.strikes = false;
-    audio.play2d('melee_hit', 0.8);
+    audio.play2d(hitOf(stroke?.by), 0.8);
     this.buzz(20);
-    this.stage.viewmodel.motion.jolt(1.5, 0.35, 0.7, Math.min(dt, late));
+    this.stage.viewmodel.motion.jolt(stroke ? 0.5 : 1.5, 0.35, stroke ? 0.3 : 0.7, Math.min(dt, late));
   }
 
   private applyRecoil(weaponId: string): void {
-    const me = this.me, def = me?.weapons[me.current]?.def ?? WEAPONS[weaponId];
+    const me = this.me, def = me?.weapons[me.current]?.def ?? ARMS[weaponId];
     if (!def) return;
     const crouchK = me?.move.stance === Stance.Crouch ? 0.85 : me?.move.stance === Stance.Prone ? 0.7 : 1;
     this.climb.shot(def.recoil, crouchK * (1 - (me?.adsT ?? 0) * 0.15), Math.random());
@@ -1460,7 +1478,8 @@ export class Game {
         {
           ads: this.visAds,
           inspectT: this.inspectT > 0 ? Math.max(1e-6, LOOKING - this.inspectT) : 0,
-          meleeT: this.meleeT > 0 ? 1 - this.meleeT / BLOW_TIME : 0,
+          meleeT: this.meleeT > 0 ? 1 - this.meleeT / this.blow.secs : 0,
+          stroke: this.blow.stroke,
           sprinting: me.move.sprinting,
           onGround: me.move.onGround,
           stance: me.move.stance,
@@ -1636,12 +1655,12 @@ export class Game {
     const seen = this.perspective === 'fpp' ? this.stage.viewmodel : null, people: { p: PlayerState; at: Vector3; dir?: Vector3 }[] = [];
     let mine: Shine | null = null;
     if (own) {
-      const rig = this.rigs.get(me.id), held = me.empty ? (seen ? seen.torchLight(this.pitch) : rig?.torchLight()) : null, at = held?.at ?? (seen ? seen.lampWorld() : rig?.muzzleWorld());
-      if (at) mine = { at, dir: held?.dir ?? (seen ? seen.boreDir() : this.viewDir()), hand: me.empty, glow: me.torch.glow };
+      const rig = this.rigs.get(me.id), held = me.empty ? (seen ? seen.torchLight(this.pitch) : rig?.torchLight()) : null, blade = !me.empty && isBlade(me.weapons[me.current]?.id), at = held?.at ?? (blade ? this.chestLamp(me) : seen ? seen.lampWorld() : rig?.muzzleWorld());
+      if (at) mine = { at, dir: held?.dir ?? (seen && !blade ? seen.boreDir() : this.viewDir()), hand: me.empty, glow: me.torch.glow };
     }
     for (const p of s.players.values()) {
       if (!p.lamp || !p.alive || p.id === s.localId || !s.isVisible(p.id)) continue;
-      const rig = this.rigs.get(p.id), held = p.empty ? rig?.torchLight() : null, at = held?.at ?? rig?.muzzleWorld();
+      const rig = this.rigs.get(p.id), held = p.empty ? rig?.torchLight() : null, at = held?.at ?? (!p.empty && isBlade(p.weapons[p.current]?.id) ? this.chestLamp(p) : rig?.muzzleWorld());
       if (at) people.push({ p, at, dir: held?.dir });
     }
     T.update(dt, this.stage.renderer.camera.globalPosition, mine, people);
@@ -1657,7 +1676,12 @@ export class Game {
     this.gunWas = id;
     if (!me) return;
     if ((btn.slot >= 0 && !other && btn.slot === me.current) || btn.stow) this.empty = !this.empty;
-    else if (other || btn.swap || aim.ads || aim.fire || btn.reload || btn.melee || btn.inspect || this.session.horde?.downed(me.id)) this.empty = false;
+    else if (other || btn.swap || aim.ads || btn.reload || btn.inspect || this.session.horde?.downed(me.id)) this.empty = false;
+  }
+  /** Whoever has a blade in the hand wears the lamp on the vest. */
+  private chestLamp(p: PlayerState): Vector3 {
+    const { pos, stance } = p.move, up = stance === Stance.Prone ? 0.3 : stance === Stance.Crouch ? 0.85 : 1.3;
+    return new Vector3(pos.x + Math.sin(p.yaw) * 0.2, pos.y + up, pos.z + Math.cos(p.yaw) * 0.2);
   }
   private gunWas = '';
   private emptyWas = false;
@@ -1807,7 +1831,7 @@ export class Game {
       }
     }
     this.lastTeamScore = [...s.teamScore];
-    const spread = me && w ? currentSpread(w.def, { ads: me.adsT, moving: Math.min(1, Math.hypot(me.move.vel.x, me.move.vel.z) / 6), airborne: !me.move.onGround, bloom: w.bloom, crouch: me.move.stance === Stance.Crouch, sliding: me.move.stance === Stance.Slide, prone: lies(me.move), }) : 0.03;
+    const spread = me && w && strikeOf(w.id, me.empty) ? 0.016 : me && w ? currentSpread(w.def, { ads: me.adsT, moving: Math.min(1, Math.hypot(me.move.vel.x, me.move.vel.z) / 6), airborne: !me.move.onGround, bloom: w.bloom, crouch: me.move.stance === Stance.Crouch, sliding: me.move.stance === Stance.Slide, prone: lies(me.move), }) : 0.03;
     // world tags + minimap
     const tags: WorldTag[] = [];
     const blips: MinimapBlip[] = [];
@@ -1920,7 +1944,7 @@ export class Game {
       if (items && me) this.input.setItems(items, me.gear.count, { nade: this.nadeSel, med: this.medSel });
       this.input.setCooldown('reload', reloading >= 0 ? 1 - reloading : 0);
       this.input.setNow('reload', stuck);
-      this.input.setCooldown('melee', me?.alive ? (me.meleeNext - s.time) / MELEE.cooldown : 0);
+      this.input.setCooldown('melee', me?.alive ? (me.meleeNext - s.time) / (strikeOf(w?.id ?? '', me.empty)?.rest ?? MELEE.cooldown) : 0);
     }
     const clock = this.siege?.clock ?? this.royale?.clock;
     if (this.night) (scoreF = this.night.round), (scoreE = this.night.marks0);
@@ -1932,7 +1956,7 @@ export class Game {
       fov: cam.fov,
       // first person aims through the sight; over the shoulder the crosshair has to stay
       ads: this.perspective === 'fpp' && me ? s.own.ads : 0,
-      sprinting: !!me?.move.sprinting || !!me?.empty,
+      sprinting: !!me?.move.sprinting,
       glass: me?.alive ? this.glassText : '',
       breath: this.perspective === 'fpp' && me && w && magnifies(w.def) && s.own.ads > 0.9
         ? { air: this.breath.air, held: this.holding && !this.breath.spent, tip: this.lastAim.waiting && this.letGo < 2 ? 'release' : this.breaths < 2 && this.breath.air > 0.99 && this.input.prompts.device !== 'touch' ? 'hold' : '' } : null,

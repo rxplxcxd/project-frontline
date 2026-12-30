@@ -16,4 +16,9 @@ people's work, changed:
 The weave of straps and pouches comes from [Rough Linen](https://polyhaven.com/a/rough_linen) by colormass and Rico Cilliers
 (Poly Haven, CC0 1.0).
 
+`blades.glb` is made by `blender/generators/blades_found.py` from three found models, all [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+[Military Knife](https://sketchfab.com/3d-models/military-knife-94e78f6796b144d2ba63ec23abb284a6) by Edward Moss,
+[Karambit Knife](https://sketchfab.com/3d-models/karambit-knife-554aac0e619e45f0a95b7c15cac7219c) by Mohammad Edi Irawan and
+[Machete](https://sketchfab.com/3d-models/machete-6c92ee0cb2214bebabc294bf1af4e00a) by Pedro Belthori: brought to size, fewer triangles, pictures 512 wide.
+
 The pictures inside the GLB files are 512 pixels wide; the finer ones in `fine/` are fetched when a weapon is really carried.

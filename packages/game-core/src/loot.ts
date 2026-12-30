@@ -17,7 +17,7 @@ export const CALIBRES: Record<Calibre, { name: string; short: string; stack: num
   shell: { name: '12 gauge shells', short: '12 GA', stack: 8, cap: 32 },
 };
 export const CALIBRE_IDS = Object.keys(CALIBRES) as Calibre[];
-const OF_CLASS: Record<WeaponClass, Calibre> = { PISTOL: 'light', SMG: 'light', AR: 'medium', LMG: 'medium', DMR: 'heavy', SNIPER: 'heavy', SHOTGUN: 'shell' };
+const OF_CLASS: Record<WeaponClass, Calibre> = { BLADE: 'light', PISTOL: 'light', SMG: 'light', AR: 'medium', LMG: 'medium', DMR: 'heavy', SNIPER: 'heavy', SHOTGUN: 'shell' };
 export const calibreOf = (w: Pick<WeaponDef, 'class'>): Calibre => OF_CLASS[w.class];
 
 /** 0 common, 1 uncommon, 2 rare, 3 epic. */

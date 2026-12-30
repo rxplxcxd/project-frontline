@@ -21,9 +21,9 @@ import {
   type Scene,
   type Skeleton,
 } from './babylon';
-import { CROUCH_HEIGHT, hashString, PRONE_BOXES, SLIDE_HEIGHT, STAND_HEIGHT, stowTime, WEAPONS, type ReloadWay, type Vec3 } from '@frontline/game-core';
+import { CROUCH_HEIGHT, hashString, PRONE_BOXES, SLIDE_HEIGHT, STAND_HEIGHT, stowTime, isBlade, ARMS, type ReloadWay, type Vec3 } from '@frontline/game-core';
 import { tintCopies, type Templates, type WeaponTemplate } from './assets';
-import { BLOW_TIME, blowAt } from './blow';
+import { BLOW_TIME, blowAt, strokeAt, type Blow, type Stroke } from './blow';
 import { warm } from './bodyHeat';
 import { copyMaterial } from './copyMaterial';
 import { frame, fromTo, wrapA } from './frames';
@@ -149,7 +149,7 @@ export class CharacterFactory {
 
   /** Lays everybody's hands on every weapon, before the match and not in the middle of it. */
   learn(): void {
-    for (const b of this.people.all) for (const t of this.tpl.weapons.values()) if (WEAPONS[t.id]) holdOf(b, t);
+    for (const b of this.people.all) for (const t of this.tpl.weapons.values()) if (ARMS[t.id]) holdOf(b, t);
     this.hands.ready(2);
   }
 
@@ -184,7 +184,7 @@ export function barsOf(t: WeaponTemplate): { l: Bar; r: Bar } {
     // hands are measured on models as they were made: those have their left where the game has its right
     const shapes = (t.far.length ? t.far : carried(t)).map(({ mesh }) => ({ positions: Float32Array.from(mesh.getVerticesData('position') ?? [], (v, i) => (i % 3 ? v : -v)), indices: mesh.getIndices() ?? [] }));
     const r = pistolGrip(t.id, R, shapes);
-    bars.set(t, (b = { l: WEAPONS[t.id]?.class === 'PISTOL' ? otherHand(r) : handguard(L.z, shapes, L.y), r }));
+    bars.set(t, (b = { l: isPistol(t.id) ? otherHand(r) : handguard(L.z, shapes, L.y), r }));
   }
   return b;
 }
@@ -271,6 +271,9 @@ const smooth = (a: number, b: number, x: number): number => {
 const ANKLE = 0.1;
 /** How much of looking up or down the shoulders go along with. */
 const SHARE = 0.45;
+
+/** Where the other fist waits (from the eyes, m), and how fingers lie in one. */
+const GUARDED = [0.12, -0.17, 0.27] as const, FIST = new HandPose().fist(1);
 
 export class CharacterRig {
   /** Who this is to be (people.ts); until they are there somebody else stands in. */
@@ -455,7 +458,7 @@ export class CharacterRig {
     this.wanted = id;
     if (empty) {
       if (!swap.waiting) this.setWeapon(id, paint);
-      if (!this.stowed) swap.away(isPistol(this.weapon?.id ?? id), stowTime(WEAPONS[this.weapon?.id ?? id]!));
+      if (!this.stowed) swap.away(isPistol(this.weapon?.id ?? id), stowTime(ARMS[this.weapon?.id ?? id]!));
       this.stowed = true;
       return;
     }
@@ -463,8 +466,8 @@ export class CharacterRig {
       this.stowed = false;
       return swap.begin(null, isPistol(id), Math.max(0.1, left), 0, () => this.setWeapon(id, paint));
     }
-    if (was !== id && old && left > 0.06 && this.visible && WEAPONS[old] && WEAPONS[id]) {
-      swap.begin(isPistol(old), isPistol(id), left, stowTime(WEAPONS[old]), () => this.setWeapon(id, paint), swap.waiting && old === id);
+    if (was !== id && old && left > 0.06 && this.visible && ARMS[old] && ARMS[id]) {
+      swap.begin(isPistol(old), isPistol(id), left, stowTime(ARMS[old]), () => this.setWeapon(id, paint), swap.waiting && old === id);
     } else if (!swap.waiting) this.setWeapon(id, paint);
   }
   private wanted = '';
@@ -482,6 +485,7 @@ export class CharacterRig {
     this.weaponFar = [];
     const t = this.tpl.weapons.get(id);
     this.weapon = t ?? null;
+    this.hands.single = isBlade(t?.id);
     if (!t) return;
     this.magNode = new TransformNode(`${this.id}_mag`, this.scene);
     this.magNode.parent = this.weaponRoot;
@@ -691,18 +695,25 @@ export class CharacterRig {
 
   /** How far hips and feet are turned away from what is aimed at. */
   private get bladed(): number {
-    return this.weapon && WEAPONS[this.weapon.id]?.class === 'PISTOL' ? BLADE_PISTOL : BLADE;
+    return this.weapon && isPistol(this.weapon.id) ? BLADE_PISTOL : BLADE;
   }
 
   /** Plays a melee strike (rifle-butt thrust) on this rig. */
-  strike(): void {
+  strike(stroke: Stroke | null = null, secs = BLOW_TIME): void {
     this.strikeT = 1;
+    this.stroke = stroke;
+    this.strikeSecs = secs;
+  }
+  private stroke: Stroke | null = null;
+  private strikeSecs = BLOW_TIME;
+  private blow(pistol: boolean): Blow | null {
+    return this.strikeT <= 0 ? null : this.stroke ? strokeAt(this.stroke, 1 - this.strikeT) : blowAt(1 - this.strikeT, pistol);
   }
 
   update(s: RigState, dt: number): void {
     // the hit flash fades on corpses too (it used to stay lit once the ragdoll took over)
     this.hitFlash = Math.max(0, this.hitFlash - dt * 5);
-    this.strikeT = Math.max(0, this.strikeT - dt / BLOW_TIME);
+    this.strikeT = Math.max(0, this.strikeT - dt / this.strikeSecs);
     if (this.ragdoll) {
       this.deathT += dt;
       this.followRagdoll();
@@ -1064,7 +1075,7 @@ export class CharacterRig {
       if (i === undefined) return;
       this.rotateWorld(i, Quaternion.Slerp(IDQ, pitchQ, SPINE_PITCH[k]! + (SPINE_ARCH[k]! - SPINE_PITCH[k]!) * pw).multiply(Quaternion.Slerp(IDQ, yawQ, SPINE_YAW[k]!)));
     });
-    const t = this.weapon, long = !!t && WEAPONS[t.id]?.class !== 'PISTOL';
+    const t = this.weapon, long = !!t && !isPistol(t.id);
     // who looks down anyway need not bend forward as well
     const bow = clamp(1 - 0.9 * Math.max(0, s.pitch), 0, 1), bend = this.bladeW * (0.6 + 0.4 * s.ads) * bow;
     // no further than a back can turn against hips that go the other way
@@ -1107,9 +1118,9 @@ export class CharacterRig {
       turn('Head', low, -0.2 * fold);
     }
     // a blow comes out of the whole back, only the eyes stay on whoever gets it
-    const blow = this.strikeT > 0 ? blowAt(1 - this.strikeT, !long) : null;
+    const blow = this.blow(!long), fists = this.stroke?.by === 'fists';
     if (blow) {
-      const up = this.toArmDir(Vector3.Up()), a = -0.3 * blow.way * blow.k;
+      const up = this.toArmDir(Vector3.Up()), a = -0.3 * blow.way * blow.k * (this.stroke && this.stroke.n % 2 ? -1 : 1);
       for (const n of ['spine_01', 'spine_02', 'spine_03']) turn(n, up, a);
       turn('neck_01', up, -1.2 * a);
       turn('Head', up, -1.8 * a);
@@ -1126,7 +1137,7 @@ export class CharacterRig {
   private holdWeapon(s: RigState): void {
     const { bone: B, hands: f } = this.b, t = this.weapon;
     if (!t) return;
-    const long = WEAPONS[t.id]?.class !== 'PISTOL';
+    const long = !isPistol(t.id), blade = isBlade(t.id);
     // hanging on something, it is the body the weapon goes with, and not the eyes
     const H = this.hands, yaw = s.yaw + wrapA(this.bodyYaw - s.yaw) * this.hangK, pitch = s.pitch * (1 - this.hangK);
     let wPitch = pitch;
@@ -1151,10 +1162,12 @@ export class CharacterRig {
     Quaternion.RotationYawPitchRoll(yaw, pitch, 0).toRotationMatrix(adsRot);
     const adsA = eye.add(fwd.scale(long ? 0.16 : 0.4)).add(Vector3.TransformNormal(sightToGrip, adsRot));
     if (long) adsA.addInPlace(fwd.scale(Math.max(0, stock - Vector3.Dot(adsA.subtract(shR), fwd))));
+    // (a blade in one hand, before the shoulder it belongs to, its point up)
+    if (blade) (wPitch -= 0.45), (wYaw -= 0.35), hip.addInPlace(up.scale(-0.12)).addInPlace(right.scale(0.15)).addInPlace(fwd.scale(-0.03));
     const anchor = Vector3.Lerp(hip, adsA, s.ads);
     if (s.carry) {
       // in front of the vest: stock beside the shoulder, the barrel across the body and down; a pistol with both hands before the belt
-      const k = s.carry, pistol = WEAPONS[t.id]?.class === 'PISTOL', ahead = new Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw));
+      const k = s.carry, pistol = !long, ahead = new Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw));
       const at = shR.add(ahead.scale(pistol ? 0.3 : 0.29)).addInPlaceFromFloats(0, pistol ? -0.4 : -0.29, 0).addInPlace(right.scale(pistol ? -0.17 : -0.09));
       Vector3.LerpToRef(anchor, at, k, anchor);
       wPitch += ((pistol ? 1.0 : 0.52) - wPitch) * k;
@@ -1170,7 +1183,7 @@ export class CharacterRig {
       anchor.addInPlace(up.scale(-0.08 * k)).addInPlace(right.scale(0.022 * sw));
     }
     // loading: the weapon is canted to the left hand as its owner sees it (reloads.ts)
-    const M = s.load ? movementOf(WEAPONS[t.id]!, s.load.way) : null, mt = M ? s.load!.r * M.len : 0;
+    const M = s.load ? movementOf(ARMS[t.id]!, s.load.way) : null, mt = M ? s.load!.r * M.len : 0;
     if (M) {
       const g = M.gun;
       wPitch += g.at(mt, 4) * 0.8;
@@ -1187,8 +1200,8 @@ export class CharacterRig {
     wPitch += G[3]!;
     wYaw += G[4]!;
     wRoll += G[5]!;
-    const blow = this.strikeT > 0 ? blowAt(1 - this.strikeT, !long) : null;
-    if (blow) {
+    const blow = this.blow(!long), fists = this.stroke?.by === 'fists';
+    if (blow && !fists) {
       const { k, hand, turn } = blow;
       Vector3.LerpToRef(anchor, H.out(hand[0], hand[1], hand[2]), k, anchor);
       wPitch += (pitch * SHARE + turn[0] - wPitch) * k;
@@ -1271,6 +1284,7 @@ export class CharacterRig {
       }
       this.fk(Math.min(B.upperarm_l!, B.upperarm_r!));
       this.swingArms(own);
+      if (blow && fists) this.punch(blow, this.stroke!.n % 2 ? 'L' : 'R');
     } else this.fk(Math.min(B.hand_l ?? 0, B.hand_r ?? 0));
     if (this.weaponRoot.isEnabled(false) === H.swap.gone) this.weaponRoot.setEnabled(!H.swap.gone);
     H.wrap(this.boneWorld('hand_l'), this.boneWorld('lowerarm_l'), this.color);
@@ -1299,6 +1313,18 @@ export class CharacterRig {
     this.fk(Math.min(B.hand_l ?? 0, B.hand_r ?? 0));
   }
   private readonly gait = new Vector3();
+
+  /** One fist goes out, the other one stays before the chin. */
+  private punch(blow: Blow, by: 'R' | 'L'): void {
+    const { hands: H } = this, B = this.b.bone, to = (x: number, y: number, z: number): Vector3 => this.toArmDir(new Vector3(x, y, z).applyRotationQuaternion(H.turn)).normalize();
+    for (const side of ['R', 'L'] as const) {
+      const k = side === 'R' ? 'r' : 'l', m = side === 'R' ? 1 : -1, [x, y, z] = side === by ? blow.hand : GUARDED, ih = B[`hand_${k}`]!, b = this.handBuilds[side], hit = side === by;
+      const at = Vector3.Lerp(this.WP[ih]!, this.toArm(H.out(m * x!, y!, z!)), blow.k), turn = frame(hit ? to(0, 0, 1) : to(-m * 0.35, 0.8, 0.5), hit ? to(m * 0.2, 1, 0) : to(m * 0.6, -0.3, 0.7), new Quaternion()).multiply(b.turn);
+      this.solveArm(k, at, to(m * 0.5, -1, -0.3), Quaternion.Slerp(this.W[ih]!, turn, blow.k));
+      for (const { bone, of: n, axis, rest } of [...b.bends, ...b.thumb]) Quaternion.SlerpToRef(this.L[bone]!, rest.multiply(Quaternion.RotationAxis(axis, FIST.a[n]!)), blow.k, this.L[bone]!);
+    }
+    this.fk(Math.min(B.hand_l ?? 0, B.hand_r ?? 0));
+  }
 
   private get handBuilds(): Record<'R' | 'L', HandBuild> {
     let b = this.builds.get(this.b);

@@ -1,4 +1,4 @@
-import { climb, FACTIONS, masteryXpForLevel, MAX_MASTERY, personOf, THROWS, WEAPONS, type ModeDef, type PlayerState, type Profile } from '@frontline/game-core';
+import { climb, FACTIONS, masteryXpForLevel, MAX_MASTERY, personOf, THROWS, ARMS, type ModeDef, type PlayerState, type Profile } from '@frontline/game-core';
 import { CAUSES } from './causes';
 import { h, setText } from './dom';
 import { face } from './face';
@@ -26,7 +26,7 @@ export interface DeathInfo {
 
 /** What to do differently next time. A death is information, not a punishment. */
 function tipFor(i: DeathInfo): { k: string; m: string } {
-  const w = WEAPONS[i.weapon];
+  const w = ARMS[i.weapon];
   const lost = i.me.stats.deathsSinceKill, cause = CAUSES[i.weapon];
   // the first time something of the map does it, that is what there is to learn
   if (cause && (!i.killer || lost < 2)) return cause.tip;
@@ -65,9 +65,9 @@ export class DeathScreen {
     this.delay = Math.max(0.5, i.mode.respawnDelay);
     this.once = i.mode.id === 'br' || i.mode.id === 'sv';
     this.lost = i.mode.id === 'sv';
-    const k = i.killer, w = WEAPONS[i.weapon], t = tipFor(i), cause = CAUSES[i.weapon];
+    const k = i.killer, w = ARMS[i.weapon], t = tipFor(i), cause = CAUSES[i.weapon];
     const fac = k ? FACTIONS[k.faction] : undefined;
-    const how = w ? w.name : i.weapon in THROWS ? THROWS[i.weapon as 'frag'].name : i.weapon === 'melee' ? 'Knife' : cause && k ? cause.name : '';
+    const how = w ? w.name : i.weapon in THROWS ? THROWS[i.weapon as 'frag'].name : i.weapon === 'melee' ? 'Weapon butt' : i.weapon === 'fists' ? 'Fists' : cause && k ? cause.name : '';
     const took = k ? i.dmg.find((d) => d.id === k.id) : undefined;
     const others = i.dmg.filter((d) => d !== took).sort((a, b) => b.dmg - a.dmg).slice(0, 2);
 
@@ -93,7 +93,7 @@ export class DeathScreen {
             ...others.map((d) => h('span', { class: 'o' }, `${d.name} `, h('b', {}, String(Math.round(d.dmg))))))),
         h('div', { class: 'd-pro' },
           progress('Level', p.level, p.xp, xp, climb(p.level, p.xp, xp)),
-          progress(`${WEAPONS[wid]?.name ?? wid} mastery`, m.level, m.xp, wxp, climb(m.level, m.xp, wxp, masteryXpForLevel, MAX_MASTERY))),
+          progress(`${ARMS[wid]?.name ?? wid} mastery`, m.level, m.xp, wxp, climb(m.level, m.xp, wxp, masteryXpForLevel, MAX_MASTERY))),
         h('div', { class: 'd-re' }, this.label, this.left, h('div', { class: 'reb' }, this.fill))));
     this.el.style.display = '';
   }

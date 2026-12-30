@@ -3,7 +3,7 @@
  * the client (feel, visuals, audio) and the server (authoritative damage).
  * Every weapon is fictional; names, manufacturers and lore are original.
  */
-export type WeaponClass = 'AR' | 'SMG' | 'SHOTGUN' | 'SNIPER' | 'DMR' | 'LMG' | 'PISTOL';
+export type WeaponClass = 'AR' | 'SMG' | 'SHOTGUN' | 'SNIPER' | 'DMR' | 'LMG' | 'PISTOL' | 'BLADE';
 export type FireMode = 'auto' | 'semi' | 'burst' | 'bolt' | 'pump';
 export type HitZone = 'head' | 'torso' | 'legs';
 
@@ -141,7 +141,7 @@ export interface WeaponDef {
 const DEG = Math.PI / 180;
 
 /** How long it takes to get a weapon out of the hands before the next one can come up: what is long and heavy goes on its sling, a pistol drops into its holster (s). */
-const STOW: Record<WeaponClass, number> = { PISTOL: 0.09, SMG: 0.12, AR: 0.15, SHOTGUN: 0.16, DMR: 0.17, SNIPER: 0.2, LMG: 0.21 };
+const STOW: Record<WeaponClass, number> = { BLADE: 0.08, PISTOL: 0.09, SMG: 0.12, AR: 0.15, SHOTGUN: 0.16, DMR: 0.17, SNIPER: 0.2, LMG: 0.21 };
 export const stowTime = (d: WeaponDef): number => STOW[d.class];
 
 export const WEAPONS: Record<string, WeaponDef> = {
@@ -355,6 +355,66 @@ export const WEAPONS: Record<string, WeaponDef> = {
 
 export const PRIMARY_IDS = ['kv7', 'vx9', 'm12', 'sr3', 'lr50'];
 export const SECONDARY_IDS = ['p9'];
+
+// ---------------------------------------------------------------- Blades and fists
+/** One kind of blow: with a blade, a fist, the butt of a weapon. */
+export interface Strike {
+  damage: number;
+  /** From behind. */
+  back: number;
+  /** From the eye to the skin of the other (m), and how far to the side (rad). */
+  range: number;
+  cone: number;
+  /** Until the next one (s), and when it meets something: what is seen and heard. */
+  rest: number;
+  lands: number;
+}
+/** With empty hands, one after the other. */
+export const FIST: Strike = { damage: 34, back: 60, range: 1.75, cone: 0.7, rest: 0.42, lands: 0.13 };
+
+type Edge = Pick<WeaponDef, 'id' | 'name' | 'nickname' | 'manufacturer' | 'lore' | 'moveSpeedMult' | 'equipTime' | 'unlockLevel' | 'ui' | 'build'> & { strike: Strike };
+export type BladeDef = WeaponDef & { strike: Strike };
+/** A blade is a weapon like any other to whoever carries it, only that nothing of it is ever fired. */
+const blade = (e: Edge): BladeDef => ({
+  ...e, class: 'BLADE', fireMode: 'semi', rpm: Math.round(60 / e.strike.rest), magSize: 0, reserve: 0, reloadTime: 1, reloadEmptyTime: 1,
+  beats: { half: { out: 0, fetch: 0.3, seat: 0.6, bolt: 0 }, empty: { out: 0, fetch: 0.3, seat: 0.6, bolt: 0 } }, pellets: 0,
+  damage: { max: e.strike.damage, min: e.strike.damage, rangeStart: e.strike.range, rangeEnd: e.strike.range, headMult: 1, legMult: 1 },
+  spread: { hip: 0.9 * DEG, ads: 0.9 * DEG, moveAdd: 0, airAdd: 0, perShot: 0, maxBloom: 0, recovery: 9 },
+  recoil: { vertical: 0, horizontal: 0, bias: 0, recovery: 9, visualKick: 0, firstShot: 1 },
+  adsTime: 0.2, adsZoom: 1, sprintToFire: 0.05, range: e.strike.range, penetration: 0, model: `blade_${e.id}`, sound: { body: 0, crack: 0, tail: 0, power: 0, mech: 0 }, slots: [],
+});
+
+export const BLADES: Record<string, BladeDef> = {
+  field: blade({
+    id: 'field', name: 'Tarpon', nickname: 'Field Knife', manufacturer: 'Corvane Defense',
+    lore: "Opens crates, cuts rope, ends arguments. Every dock worker on the Meridian coast has one like it.",
+    strike: { damage: 75, back: 150, range: 1.95, rest: 0.55, lands: 0.14, cone: 0.8 },
+    moveSpeedMult: 1.12, equipTime: 0.2, unlockLevel: 1, ui: { damage: 4, fireRate: 3, range: 1, accuracy: 3, mobility: 5, control: 4 },
+    build: { mass: 0.32, length: 0.3, reach: 0.24, balance: 0.03, stock: false },
+  }),
+  claw: blade({
+    id: 'claw', name: 'Gannet', nickname: 'Claw Knife', manufacturer: 'Halden Arms',
+    lore: "A short hooked blade with a ring for the little finger. Fast, and it does not slip.",
+    strike: { damage: 58, back: 140, range: 1.75, rest: 0.4, lands: 0.11, cone: 0.8 },
+    moveSpeedMult: 1.13, equipTime: 0.16, unlockLevel: 6, ui: { damage: 3, fireRate: 5, range: 1, accuracy: 3, mobility: 5, control: 5 },
+    build: { mass: 0.18, length: 0.2, reach: 0.14, balance: 0.03, stock: false },
+  }),
+  cane: blade({
+    id: 'cane', name: 'Sugarline', nickname: 'Machete', manufacturer: 'Port Meridian Tools',
+    lore: "Half a metre of plain steel from the cane fields. Slow, and it reaches further than one thinks.",
+    strike: { damage: 100, back: 150, range: 2.35, rest: 0.8, lands: 0.2, cone: 0.8 },
+    moveSpeedMult: 1.1, equipTime: 0.3, unlockLevel: 12, ui: { damage: 5, fireRate: 2, range: 2, accuracy: 3, mobility: 4, control: 3 },
+    build: { mass: 0.6, length: 0.56, reach: 0.50, balance: 0.03, stock: false },
+  }),
+};
+export const BLADE_IDS = Object.keys(BLADES);
+export const isBlade = (id: string | undefined): boolean => !!id && id in BLADES;
+/** Everything one can carry in a weapon's place: guns and blades. */
+export const ARMS: Record<string, WeaponDef> = { ...WEAPONS, ...BLADES };
+/** What somebody strikes with who does not use the butt of a weapon: their blade, their fists. */
+export const strikeOf = (id: string, empty: boolean): Strike | null => (empty ? FIST : (BLADES[id]?.strike ?? null));
+/** What may be chosen for the second place. */
+export const SECOND_IDS = [...SECONDARY_IDS, ...BLADE_IDS];
 
 // ---------------------------------------------------------------- Attachments
 /** A glass that brings things closer. `steps`: how many times, from least to most; `turns`: everything between them as well. */

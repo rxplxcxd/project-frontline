@@ -1,4 +1,4 @@
-import { ATTACHMENTS, WEAPONS, type AttachmentSlot, type Loadout } from '@frontline/game-core';
+import { ATTACHMENTS, ARMS, type AttachmentSlot, type Loadout } from '@frontline/game-core';
 import { assemble, type Assembly } from '../../engine/assemble';
 import { Color3, PBRMaterial, Quaternion, TransformNode, Vector3, type AbstractMesh, type CubeTexture, type FreeCamera, type Material, type Mesh } from '../../engine/babylon';
 import { copyMaterial } from '../../engine/copyMaterial';
@@ -93,7 +93,7 @@ export class Bench {
 
   /** `camo`: which pattern it wears. */
   set(id: string, loadout: Loadout | undefined, camo: string | null | undefined): void {
-    const def = WEAPONS[id], look = JSON.stringify([id, loadout ?? {}, camo ?? '']);
+    const def = ARMS[id], look = JSON.stringify([id, loadout ?? {}, camo ?? '']);
     if (!def) return;
     this.stage.fine.want(id);
     if (look === this.look) return;
@@ -218,7 +218,7 @@ export class Bench {
   }
   /** What a slot can hold at all on this weapon. */
   static fits(id: string, slot: AttachmentSlot): boolean {
-    return !!WEAPONS[id]?.slots.includes(slot) && Object.values(ATTACHMENTS).some((x) => x.slot === slot && x.classes.includes(WEAPONS[id]!.class));
+    return !!ARMS[id]?.slots.includes(slot) && Object.values(ATTACHMENTS).some((x) => x.slot === slot && x.classes.includes(ARMS[id]!.class));
   }
 
   /** `there`: 0..1, how close the camera is to the place; `free`: the part of the picture nothing covers. */

@@ -2,6 +2,17 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.40.0 — Fists and blades (2026-12-30)
+
+- **Empty hands can fight.** With the weapon put away, fire strikes with the fists, left and right in turn, and the crosshair stays. Before, fire brought the weapon back; now aiming, loading, `X` or the weapon's number do.
+- **Three blades**, carried in the second place instead of the pistol: the *Tarpon* field knife from the start, the quick *Gannet* claw knife from level 6, the long *Sugarline* machete from level 12. Fire strikes, held down it goes on; from behind it kills at once. Whoever holds a blade is faster than with any gun. **Every camo goes on them**, each has its own mastery.
+- **Night Watch begins with a blade and nothing else** (the one from the loadout, else the field knife). In the first round one blow is enough for each of them and pays more than a shot, and the first gun is bought from it. The blade gives its place to the second gun one buys. Companions keep their pistols.
+- With a blade in hand the lamp shines from the vest; with the lamp in the hand only the right fist strikes.
+- The fire buttons on touch show a blow when that is what they do.
+- Others are seen with blade and fists, each blow as it falls, online too.
+- Fixed: a blow with the butt of a weapon was called "Knife" on the death screen.
+- The blades are found models (CC BY), the sounds recordings under CC0.
+
 ## 0.39.0 — Free hands, and a lamp in one of them (2026-12-30)
 
 - **The weapon can be put away, in every mode**: tap the weapon you hold at the bottom of the screen, or press its number again (`1`/`2`), or `X`; on a controller hold Y. One is faster with free hands than with any weapon (x 1.14, weapons 0.90 to 1.07), walking and sprinting.

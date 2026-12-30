@@ -1,4 +1,4 @@
-import { getMap, newGear, WEAPONS, type PlayerState, type WeaponState } from '@frontline/game-core';
+import { getMap, newGear, ARMS, type PlayerState, type WeaponState } from '@frontline/game-core';
 import { renderMinimap } from '../../engine/mapRenderer';
 import { itemIcon, type Hud, type HudFrame } from '../hud';
 import { weaponInfo } from './cards';
@@ -6,7 +6,7 @@ import type { PromptSource } from './prompts';
 
 /** An invented moment of a match: fills the HUD where no match runs (layout editor, HUD lab). */
 export function sampleFrame(prompts: PromptSource): HudFrame {
-  const weapon = (id: string, mag: number, reserve: number) => ({ id, def: WEAPONS[id]!, mag, reserve, loadout: { attachments: {} }, reloading: false, reloadEnd: 0 }) as unknown as WeaponState;
+  const weapon = (id: string, mag: number, reserve: number) => ({ id, def: ARMS[id]!, mag, reserve, loadout: { attachments: {} }, reloading: false, reloadEnd: 0 }) as unknown as WeaponState;
   const gear = newGear('assault');
   gear.armor = 25;
   const kv7 = weapon('kv7', 24, 120), p9 = weapon('p9', 15, 45);

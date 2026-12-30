@@ -25,6 +25,18 @@ Movement multipliers: VX-9 1.04, P9 1.07, KV-7 0.96, M-12 0.97, SR-3 0.93, LR-50
 Penetration factor (0–1, scaled by surface material): LR-50 0.9, SR-3 0.75, KV-7 0.55,
 VX-9 0.35, P9 0.3, M-12 0.2.
 
+### Blades and fists (0.40.0)
+
+Rules `packages/game-core/src/weapons.ts` (`BLADES`, `FIST`, `strikeOf`), the blow in the picture `apps/game-client/src/engine/blow.ts`. A blade takes the second place, has mastery and camos, no attachments and no rounds.
+A blow is judged by the server when it is struck (reach, cone, line of sight, side of the back), seen and heard when it lands.
+
+| | Damage | From behind | Reach | Between blows | Pace | From level |
+|---|---|---|---|---|---|---|
+| Fists | 34 | 60 | 1.75 m | 0.42 s | x 1.14 | 1 |
+| Tarpon field knife | 75 | 150 | 1.95 m | 0.55 s | x 1.12 | 1 |
+| Gannet claw knife | 58 | 140 | 1.75 m | 0.40 s | x 1.13 | 6 |
+| Sugarline machete | 100 | 150 | 2.35 m | 0.80 s | x 1.10 | 12 |
+
 ## 3. Damage model
 - Linear falloff from `max` at `rangeStart` to `min` at `rangeEnd`, constant beyond.
 - Hit zones: head sphere (× headMult), torso box (×1), leg box (× legMult 0.8–0.9), scaled to stance height.

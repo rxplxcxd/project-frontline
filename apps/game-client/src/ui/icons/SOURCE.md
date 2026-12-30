@@ -44,6 +44,7 @@ turns them into a three-tone relief with engraved gaps and traces that to a comp
 | File | Shows | Model |
 |---|---|---|
 | `w-kv7`, `w-vx9`, `w-m12`, `w-lr50`, `w-sr3`, `w-p9` | the six weapons with their iron sights or scope, muzzle to the right | the game's own weapon GLBs and the kit (`public/assets/weapons`). |
+| `w-field`, `w-claw`, `w-cane` | the three blades, tip to the right | the found models in `public/assets/weapons/blades.glb` (CC BY, authors in `content/ASSET_LICENSES.md`) |
 | `g-frag`, `g-smoke`, `g-flash`, `m-drink` | grenades, energy drink | what the player holds in the match (`blender/generators/items.py`) |
 | `m-bandage`, `m-pills`, `plate` | medicine and armour plate | modelled in the generator |
 | `m-firstaid` | soft first-aid kit | what the player holds in the match (`blender/generators/bags.py`; "Tactical FIRST AID KIT" by Ruslan Koschey, CC BY 4.0, https://sketchfab.com/3d-models/011c33c121284bc88bb765a85511dae1) |

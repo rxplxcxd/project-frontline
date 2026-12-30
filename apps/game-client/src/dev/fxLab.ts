@@ -3,7 +3,7 @@
  * pictures by tools/fx/lab.mjs). Time is stepped by hand, so a picture shows exactly t seconds.
  */
 import { Loading, WAYS } from '../core/loading';
-import { crewOf, getMap, WEAPONS, type GearId, type Smoke } from '@frontline/game-core';
+import { crewOf, getMap, ARMS, type GearId, type Smoke } from '@frontline/game-core';
 import '../styles.css';
 import { defaultSettings } from '../core/store';
 import { Vector3 } from '../engine/babylon';
@@ -57,7 +57,7 @@ async function shot(s: Shot): Promise<void> {
   const vm = stage.viewmodel;
   const showVm = !!s.weapon || s.do === 'hold';
   vm.setHidden(!showVm);
-  if (showVm) vm.setWeapon(s.weapon ?? 'kv7', { attachments: {} } as never, WEAPONS[s.weapon ?? 'kv7']!);
+  if (showVm) vm.setWeapon(s.weapon ?? 'kv7', { attachments: {} } as never, ARMS[s.weapon ?? 'kv7']!);
   let now = 100;
   if (s.do === 'frag') stage.gearFx.boom(1, 'frag', at);
   if (s.do === 'flash') stage.gearFx.boom(1, 'flash', at);

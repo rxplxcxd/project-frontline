@@ -23,10 +23,11 @@ import {
   KIT_IDS,
   type KitId,
   sanitizeName,
-  SECONDARY_IDS,
+  SECOND_IDS,
   SERVER_TICK,
   selectScenario,
   SNAPSHOT_RATE,
+  ARMS,
   WEAPONS,
   type DifficultyId,
   type GameEvent,
@@ -463,13 +464,13 @@ function validKit(k: unknown): KitId {
 /** Never trust a client loadout: unknown weapons/attachments are dropped. */
 function validLoadout(primary: unknown, secondary: unknown, loadouts: unknown): { primary: string; secondary: string; loadouts: Record<string, Loadout> } {
   const pr = typeof primary === 'string' && PRIMARY_IDS.includes(primary) ? primary : 'kv7';
-  const se = typeof secondary === 'string' && SECONDARY_IDS.includes(secondary) ? secondary : 'p9';
+  const se = typeof secondary === 'string' && SECOND_IDS.includes(secondary) ? secondary : 'p9';
   const out: Record<string, Loadout> = {};
   if (loadouts && typeof loadouts === 'object') {
     for (const wid of [pr, se]) {
       const lo = (loadouts as Record<string, unknown>)[wid];
       if (!lo || typeof lo !== 'object') continue;
-      const def = WEAPONS[wid]!;
+      const def = ARMS[wid]!;
       const clean: Loadout = {};
       for (const [slot, aid] of Object.entries(lo as Record<string, unknown>)) {
         const a = typeof aid === 'string' ? ATTACHMENTS[aid] : undefined;

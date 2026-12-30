@@ -1,4 +1,4 @@
-import { ATTACHMENTS, WEAPONS, type Loadout, type WeaponDef } from '@frontline/game-core';
+import { ATTACHMENTS, ARMS, type Loadout, type WeaponDef } from '@frontline/game-core';
 import type { BakedPart, Templates, WeaponTemplate } from './assets';
 import { Vector3 } from './babylon';
 import type { MuzzleDevice } from './muzzleFx';
@@ -37,7 +37,7 @@ export interface Assembly {
 
 /** Puts a weapon together: the one way for the player's hands and for the bench in the menu. */
 export function assemble(tpl: Templates, id: string, loadout: Loadout | undefined, def: WeaponDef, light = false): Assembly {
-  const t = tpl.weapons.get(id) ?? tpl.weapons.get(WEAPONS[id]?.model.slice(2) ?? 'kv7')!, at = t.points, parts: Mounted[] = [];
+  const t = tpl.weapons.get(id) ?? tpl.weapons.get(ARMS[id]?.model.slice(2) ?? 'kv7')!, at = t.points, parts: Mounted[] = [];
   const model = (slot: 'optic' | 'muzzle' | 'underbarrel' | 'laser' | 'magazine') => ATTACHMENTS[loadout?.[slot] ?? '']?.model.slice(2) ?? '';
   const part = (name: string, mount: Vector3 | undefined) => (mount ? tpl.attachments.get(name) : undefined);
   const put = (list: readonly BakedPart[], on: Holder, where?: Vector3) => {

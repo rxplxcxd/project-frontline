@@ -1,6 +1,6 @@
 import { SLIP_SHELL, SLIP_TIME } from './body.js';
 import { clamp } from './math.js';
-import { applyAttachments, WEAPONS, type Loadout, type ReloadBeats, type WeaponDef } from './weapons.js';
+import { applyAttachments, ARMS, WEAPONS, type Loadout, type ReloadBeats, type WeaponDef } from './weapons.js';
 
 /** What a weapon is without while the hands are elsewhere: nothing, its magazine, or a round in the chamber because the bolt is still open. */
 export const Lack = { Nothing: 0, Mag: 1, Round: 2 } as const;
@@ -36,7 +36,7 @@ export interface WeaponState {
 
 /** A weapon with what is fitted to it, loaded and ready. */
 export function newWeapon(id: string, loadouts: Record<string, Loadout> = {}): WeaponState {
-  const base = WEAPONS[id] ?? WEAPONS.kv7!, loadout = loadouts[id] ?? {}, def = applyAttachments(base, loadout);
+  const base = ARMS[id] ?? WEAPONS.kv7!, loadout = loadouts[id] ?? {}, def = applyAttachments(base, loadout);
   return {
     id: base.id, def, loadout, mag: def.magSize, reserve: def.reserve, nextFire: 0, reloadFrom: 0, reloadEnd: 0, reloading: false, way: 'half', loaded: false, lack: Lack.Nothing, slipFrom: 0, slipTo: 0,
     bloom: 0, shots: 0, triggerHeld: false, pull: 0,

@@ -15,7 +15,7 @@ import type { Match, PlayerInput, PlayerState } from './match.js';
 import { createMoveState, DEFAULT_TUNING, ladderPush, MoveEvent, PLAYER_RADIUS, Stance, stepMovement, type MoveInput, type MoveState } from './movement.js';
 import { LinkType, type NavGrid } from './nav.js';
 import { newWeapon, refill } from './reload.js';
-import { ATTACHMENTS, applyAttachments, WEAPONS } from './weapons.js';
+import { ATTACHMENTS, applyAttachments, isBlade, WEAPONS } from './weapons.js';
 import { BoxFlag, cbox, type Box } from './world.js';
 import { Mate } from './mate.js';
 
@@ -104,6 +104,8 @@ export const PERKS: Record<PerkId, { name: string; cost: number; desc: string }>
 };
 export const PERK_MAX = 4;
 export const BENCH = [{ cost: 4000, mult: 1.6, name: 'Set' }, { cost: 9000, mult: 2.4, name: 'Tempered' }, { cost: 16000, mult: 3.6, name: "Watchman's" }] as const;
+/** A blow by the hand: with a blade, a fist, the butt of a weapon. */
+const byHand = (weapon: string): boolean => weapon === 'melee' || weapon === 'fists' || isBlade(weapon);
 export const KIT = 300, CRATE = { cost: 900, spin: 4, wait: 9 } as const;
 
 /** How many come in a round, for so many people. */
@@ -168,6 +170,8 @@ export interface Watch {
   downs: number;
   revived: number;
   perks: PerkId[];
+  /** The blade one came with, and gets back when all else is lost. */
+  blade?: string;
   /** Weapon → times it was on the bench. */
   steps: Record<string, number>;
   /** Down until then; 0 on one's feet; -1 gone until the next round. */
@@ -383,7 +387,10 @@ export class Horde {
       w.steps = {};
       this.m.events.push({ t: 'watch', k: 'back', id: p.id });
     }
-    p.weapons = [newWeapon('p9')];
+    // one comes with a blade and buys the first gun with what the first round pays; the companions have their pistols
+    const it = this.of.get(p.id)!;
+    it.blade ??= p.weapons.find((x) => isBlade(x.id))?.id ?? 'field';
+    p.weapons = [newWeapon(p.isBot ? 'p9' : it.blade)];
     p.weapons[0]!.reserve = p.weapons[0]!.def.magSize * 3;
     p.current = 0;
     p.hp = this.maxHp(p.id);
@@ -533,7 +540,7 @@ export class Horde {
         o.what = gun.id;
         o.secs = 3;
         o.cost = BENCH[n]?.cost ?? 0;
-        o.no = !this.power ? 'power' : n >= BENCH.length ? 'most' : '';
+        o.no = isBlade(gun.id) ? 'most' : !this.power ? 'power' : n >= BENCH.length ? 'most' : '';
         break;
       }
       case 'power': o.secs = 5; break;
@@ -624,7 +631,8 @@ export class Horde {
         g.def = applyAttachments(WEAPONS[id]!, g.loadout);
         g.mag = g.def.magSize;
       }
-      const slot = p.weapons.length < 2 ? p.weapons.length : p.current, old = p.weapons[slot];
+      // (the blade makes room before a gun does)
+      const knife = p.weapons.findIndex((x) => isBlade(x.id)), slot = p.weapons.length < 2 ? p.weapons.length : knife >= 0 ? knife : p.current, old = p.weapons[slot];
       if (old) delete w.steps[old.id];
       p.weapons[slot] = g;
       p.current = slot;
@@ -721,7 +729,7 @@ export class Horde {
       if (w) w.kills++;
       by.stats.kills++;
       if (zone === 'head') by.stats.headshots++;
-      this.pay(by.id, weapon === 'melee' ? 110 : zone === 'head' ? 80 : 50, weapon === 'melee' ? 'Blow' : zone === 'head' ? 'Head' : 'Down');
+      this.pay(by.id, byHand(weapon) ? 110 : zone === 'head' ? 80 : 50, byHand(weapon) ? 'Blow' : zone === 'head' ? 'Head' : 'Down');
     }
     const prize = INFECTED[i.kind].prize;
     if (prize && by) for (const id of this.of.keys()) this.pay(id, prize, INFECTED[i.kind].name);

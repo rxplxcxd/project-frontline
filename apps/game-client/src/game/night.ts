@@ -2,7 +2,7 @@
  * Night Watch as somebody on the watch sees and hears it. The rules are game-core/horde.ts, boards, machines and the infected
  * engine/world/nightView.ts; here is what they say: prompts, the bar of work, rounds and marks, marks over the boards, sounds.
  */
-import { BENCH, NIGHT, PERKS, PERK_MAX, WEAPONS, vdist, type GameEvent, type Horde, type HordeEvent, type Offer, type PlayerState } from '@frontline/game-core';
+import { BENCH, NIGHT, PERKS, PERK_MAX, ARMS, vdist, type GameEvent, type Horde, type HordeEvent, type Offer, type PlayerState } from '@frontline/game-core';
 import { Vector3 } from '../engine/babylon';
 import type { Stage } from '../engine/stage';
 import { PERK_COLOUR, type NightView } from '../engine/world/nightView';
@@ -100,7 +100,7 @@ export class NightPlay implements Goals {
       case 'board': return say('Board up', `Hold to board up · ${this.h.openings[o.i]!.boards} of ${NIGHT.boards}`, 'shield');
       case 'door': return say('Clear', `Clear the ${o.what!.toLowerCase()}`, 'open-the-door');
       case 'gun': {
-        const d = WEAPONS[o.what!]!, own = me.weapons.some((w) => w.id === o.what);
+        const d = ARMS[o.what!]!, own = me.weapons.some((w) => w.id === o.what);
         return say(own ? 'Rounds' : 'Buy', own ? `Rounds for the ${d.name}` : `Take the ${d.name} ${d.nickname}`, `w-${o.what}`);
       }
       case 'perk': {
@@ -108,11 +108,11 @@ export class NightPlay implements Goals {
         return say(p.name, p.name, 'm-drink');
       }
       case 'crate': {
-        if (o.what) return say('Take', `Take the ${WEAPONS[o.what]!.name}`, `w-${o.what}`);
+        if (o.what) return say('Take', `Take the ${ARMS[o.what]!.name}`, `w-${o.what}`);
         return o.no === 'wait' ? { label: '', text: 'It is still thinking', icon: 'x-closed', act: false, input: null } : say('Open', 'Open the chest: some weapon', 'x-closed');
       }
       case 'bench': {
-        const n = this.h.of.get(me.id)!.steps[o.what!] ?? 0, d = WEAPONS[o.what!]!;
+        const n = this.h.of.get(me.id)!.steps[o.what!] ?? 0, d = ARMS[o.what!]!;
         return say('Work', n < BENCH.length ? `Work on the ${d.name}: ${BENCH[n]!.name}, ${BENCH[n]!.mult}× damage` : `The ${d.name} cannot get better`, 'settings-02');
       }
       case 'power': return say('Power', 'Hold to start the generator', 'c-lever');
@@ -222,7 +222,7 @@ export class NightPlay implements Goals {
         say('door_clear', 1);
         this.hud.callout(def.doors[e.i]!.name, mine ? 'Open. They can come this way too' : `${this.name(e.id)} opened it`, ACCENT);
         break;
-      case 'gun': say('pay'); if (mine) this.hud.picked(WEAPONS[e.name!]?.name ?? '', `w-${e.name}`); break;
+      case 'gun': say('pay'); if (mine) this.hud.picked(ARMS[e.name!]?.name ?? '', `w-${e.name}`); break;
       case 'perk': {
         say('perk_out', 0.9);
         const p = PERKS[e.name as keyof typeof PERKS];
@@ -230,7 +230,7 @@ export class NightPlay implements Goals {
         break;
       }
       case 'crate': say(e.name ? 'pay' : 'chest_open', 0.9); break;
-      case 'bench': if (mine) this.hud.callout(WEAPONS[e.name!]?.name ?? '', `${BENCH[(this.h.of.get(me)!.steps[e.name!] ?? 1) - 1]!.name}: hits harder`, 'var(--h-gold)'); say('chest_shut', 0.5); break;
+      case 'bench': if (mine) this.hud.callout(ARMS[e.name!]?.name ?? '', `${BENCH[(this.h.of.get(me)!.steps[e.name!] ?? 1) - 1]!.name}: hits harder`, 'var(--h-gold)'); say('chest_shut', 0.5); break;
       case 'power':
         this.hud.callout('The power is back', 'Machines and bench are running', ACCENT);
         break;

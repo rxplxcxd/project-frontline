@@ -1,4 +1,4 @@
-import { FACTIONS, masteryXpForLevel, MAX_MASTERY, MEDALS, nextUnlock, THROWS, WEAPONS, type RecordKey } from '@frontline/game-core';
+import { FACTIONS, masteryXpForLevel, MAX_MASTERY, MEDALS, nextUnlock, THROWS, ARMS, type RecordKey } from '@frontline/game-core';
 import { CAUSES } from '../causes';
 import { nf } from '../count';
 import { fmtTime, h } from '../dom';
@@ -68,13 +68,13 @@ export function boardPanel(r: MatchReport): HTMLElement {
 /** What the player fought with and how far each weapon has come. */
 export function weaponsPanel(r: MatchReport): HTMLElement {
   const xp = new Map(r.progress.mastery.map((m) => [m.weapon, m])), kills = r.stats.weaponKills;
-  const own = [...new Set([...xp.keys(), ...Object.keys(kills)])].filter((id) => WEAPONS[id]).sort((a, b) => (kills[b] ?? 0) - (kills[a] ?? 0) || (xp.get(b)?.gained ?? 0) - (xp.get(a)?.gained ?? 0));
-  const other = Object.entries(kills).filter(([id, n]) => !WEAPONS[id] && n > 0).sort((a, b) => b[1] - a[1]);
+  const own = [...new Set([...xp.keys(), ...Object.keys(kills)])].filter((id) => ARMS[id]).sort((a, b) => (kills[b] ?? 0) - (kills[a] ?? 0) || (xp.get(b)?.gained ?? 0) - (xp.get(a)?.gained ?? 0));
+  const other = Object.entries(kills).filter(([id, n]) => !ARMS[id] && n > 0).sort((a, b) => b[1] - a[1]);
   const many = (n: number) => `${n} ${n === 1 ? 'kill' : 'kills'}`;
   return panel('weapons',
     !own.length && !other.length ? h('p', { class: 'r-none' }, 'No shots that counted this time.') : null,
     ...own.map((id) => {
-      const w = WEAPONS[id]!, m = xp.get(id), top = !!m && m.levelAfter >= MAX_MASTERY, need = m && !top ? masteryXpForLevel(m.levelAfter) : 0, up = !!m && m.levelAfter > m.levelBefore;
+      const w = ARMS[id]!, m = xp.get(id), top = !!m && m.levelAfter >= MAX_MASTERY, need = m && !top ? masteryXpForLevel(m.levelAfter) : 0, up = !!m && m.levelAfter > m.levelBefore;
       const next = m ? nextUnlock(id, m.levelAfter) : null;
       return h('div', { class: 'w-row' }, icon(`w-${id}`),
         h('div', { class: 'w-n' }, h('b', {}, w.name), h('span', {}, w.nickname)), h('div', { class: 'w-k' }, h('b', {}, many(kills[id] ?? 0)), m ? h('span', {}, `+${nf(m.gained)} XP`) : null),

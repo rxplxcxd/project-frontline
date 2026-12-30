@@ -4,7 +4,7 @@ import { BoxFlag, type CollisionWorld } from './world.js';
 import { buildCollision, wade, type CapturePoint, type MapDef, type MapVariant, type SpawnPoint } from './maps/types.js';
 import { Destruction, type BreakEvent } from './destruction/system.js';
 import type { BlastId } from './destruction/materials.js';
-import { damageAt, fireInterval, isSuppressed, stowTime, type HitZone, type Loadout } from './weapons.js';
+import { damageAt, fireInterval, isSuppressed, stowTime, strikeOf, type HitZone, type Loadout } from './weapons.js';
 import { beginReload, fumble, newWeapon, refill, workReload, type WeaponState } from './reload.js';
 import { currentSpread, spreadDir, traceShot, type HitTarget, type Impact } from './combat.js';
 import { Flags } from './flags.js';
@@ -286,7 +286,7 @@ export type GameEvent =
   | { t: 'end'; winner: number; winnerId: string | null; reason: 'score' | 'time' }
   | { t: 'swap'; id: string; slot: number }
   /** Melee strike; `v` is the player struck, if any. */
-  | { t: 'melee'; id: string; v: string }
+  | { t: 'melee'; id: string; v: string; /** With what: the butt of a weapon if nothing is said. */ by?: string }
   /** Grenade readied, thrown (with its launch state, so clients fly it themselves) and gone off. */
   | { t: 'pull'; id: string; k: ThrowId }
   | { t: 'throw'; id: string; pid: number; k: ThrowId; o: Vec3; v: Vec3; fuse: number }
@@ -756,7 +756,7 @@ export class Match {
 
   /** Is this somebody who has put their weapon away and wants it to stay there? Told by the input alone: a device that looks ahead comes to the same. */
   private free(p: PlayerState, inp: PlayerInput): boolean {
-    return !!inp.empty && !inp.fire && !inp.ads && !inp.reload && !inp.melee && inp.slot === p.current && !this.horde?.downed(p.id);
+    return !!inp.empty && !inp.ads && !inp.reload && inp.slot === p.current && !this.horde?.downed(p.id);
   }
 
   /** The weapon goes away or comes up again. */
@@ -789,7 +789,11 @@ export class Match {
     this.hold(p, inp);
     stepTorch(this, p, inp, dt);
     this.gear.step(p, inp, dt);
-    if (p.empty && (inp.fire || inp.ads || inp.reload || inp.melee)) inp = { ...inp, fire: false, ads: false, reload: false, melee: false };
+    if (p.empty && (inp.ads || inp.reload)) inp = { ...inp, ads: false, reload: false };
+    const blade = strikeOf(p.weapons[p.current]!.id, p.empty);
+    // whoever has no gun in the hands strikes with them: on and on as long as the finger is down
+    if (blade && inp.fire) p.meleeHeld = false;
+    if (blade && (inp.fire || inp.ads)) inp = { ...inp, fire: false, ads: false, melee: !!inp.fire || inp.melee };
     const busy = this.gear.busy(p);
     if (busy && (inp.fire || inp.ads || inp.reload)) inp = { ...inp, fire: false, ads: false, reload: false };
     const w = p.weapons[p.current]!;
@@ -954,9 +958,10 @@ export class Match {
     return { x: p.move.pos.x, y: p.move.pos.y + p.move.eye, z: p.move.pos.z };
   }
 
-  /** Strikes the nearest enemy in a short cone in front of the eye, if nothing solid is between. */
+  /** Strikes the nearest enemy in a short cone in front of the eye, if nothing solid is between: with the blade, the fist, or the butt of the weapon. */
   private melee(p: PlayerState, w: WeaponState): void {
-    p.meleeNext = this.time + MELEE.cooldown;
+    const own = strikeOf(w.id, p.empty), by = p.empty ? 'fists' : own ? w.id : 'melee', S = own ?? { damage: MELEE.damage, back: MELEE.backstab, range: MELEE.range, cone: MELEE.cone, rest: MELEE.cooldown };
+    p.meleeNext = this.time + S.rest;
     tire(p.body, TOLL.strike);
     w.reloading = false;
     w.nextFire = Math.max(w.nextFire, this.time + MELEE.lockout);
@@ -973,8 +978,8 @@ export class Match {
       const cy = seen.pos.y + seen.height * 0.6;
       const dx = seen.pos.x - eye.x, dy = cy - eye.y, dz = seen.pos.z - eye.z;
       const flat = Math.hypot(dx, dz);
-      if (flat - PLAYER_R > MELEE.range || dy > 0.9 || dy < -1.7) continue;
-      if (flat > 0.25 && (dx * fx + dz * fz) / flat < Math.cos(MELEE.cone)) continue;
+      if (flat - PLAYER_R > S.range || dy > 0.9 || dy < -1.7) continue;
+      if (flat > 0.25 && (dx * fx + dz * fz) / flat < Math.cos(S.cone)) continue;
       const d = Math.hypot(flat, dy);
       const hit = this.world.raycast(eye, { x: dx / d, y: dy / d, z: dz / d }, Math.max(0, d - PLAYER_R), BoxFlag.SHOOT_THROUGH | BoxFlag.INVISIBLE);
       if (hit) continue;
@@ -984,23 +989,23 @@ export class Match {
         dead = v ? '' : seen.id;
       }
     }
-    this.events.push({ t: 'melee', id: p.id, v: best?.id ?? '' });
+    this.events.push({ t: 'melee', id: p.id, v: best?.id ?? dead, ...(own && { by }) });
     this.noises.push({ pos: eye, t: this.time, id: p.id, sup: true });
     if (dead) {
       p.stats.shots++;
       p.stats.hits++;
-      this.horde!.harm(this.horde!.get(dead)!, p, MELEE.damage * 1.7, 'torso', 'melee', eye);
+      this.horde!.harm(this.horde!.get(dead)!, p, S.damage * 1.7, 'torso', by, eye);
       return;
     }
     if (!best) {
-      if (this.own && this.destruction.strike(eye, dirFromYawPitch(p.yaw, p.pitch), MELEE.range, MELEE.damage, p.id)) this.dropRiders();
+      if (this.own && this.destruction.strike(eye, dirFromYawPitch(p.yaw, p.pitch), S.range, S.damage, p.id)) this.dropRiders();
       return;
     }
     // from behind (the victim faces away from the attacker): one strike is enough
     const behind = Math.sin(best.yaw) * fx + Math.cos(best.yaw) * fz > 0.55;
     p.stats.shots++;
     p.stats.hits++;
-    this.applyDamage(best, p, behind ? MELEE.backstab : MELEE.damage, 'torso', 'melee', bestD, eye, false, true);
+    this.applyDamage(best, p, behind ? S.back : S.damage, 'torso', by, bestD, eye, false, true);
   }
 
   /** From `eye` to what the player's sights are on. A point that lies nowhere near the view counts for nothing. */

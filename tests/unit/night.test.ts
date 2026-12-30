@@ -37,9 +37,9 @@ const still = (m: Match): void => {
 };
 
 describe('a night', () => {
-  it('begins with a pistol, 500 marks and ten seconds to look round', () => {
+  it('begins with a blade alone, 500 marks and ten seconds to look round', () => {
     const { m, me } = begin(), h = m.horde!;
-    expect(me.weapons.map((w) => w.id)).toEqual(['p9']);
+    expect(me.weapons.map((w) => w.id)).toEqual(['field']);
     expect(h.of.get('p0')!.marks).toBe(NIGHT.start);
     expect(h.openings.every((o) => o.boards === NIGHT.boards)).toBe(true);
     run(m, me, NIGHT.first - 0.5);
@@ -128,6 +128,14 @@ describe('what one can do with marks', () => {
     run(m, me, 6);
     expect(w.perks).toEqual([id]);
     expect(w.marks).toBe(had - PERKS[id].cost);
+    // the bench takes the gun, not the blade
+    held = {};
+    face(m, me, h.stations.find((s) => s.k === 'bench')!);
+    run(m, me, 0.2);
+    me.current = me.weapons.findIndex((x) => x.id !== 'field');
+    expect(h.offer(me)!.no).toBe('');
+    me.current = me.weapons.findIndex((x) => x.id === 'field');
+    expect(h.offer(me)!.no).toBe('most');
   });
 
   it('boards go back on one after the other while one holds on', () => {

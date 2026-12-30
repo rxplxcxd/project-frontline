@@ -1,4 +1,4 @@
-import { COSMETICS, FACTIONS, masteryXpForLevel, MAX_MASTERY, MEDALS, MODES, nextGoals, nextUnlock, PRIMARY_IDS, repXpForLevel, SECONDARY_IDS, WEAPONS, xpForLevel, type ModeId, type Profile } from '@frontline/game-core';
+import { COSMETICS, FACTIONS, masteryXpForLevel, MAX_MASTERY, MEDALS, MODES, nextGoals, nextUnlock, PRIMARY_IDS, repXpForLevel, SECOND_IDS, ARMS, xpForLevel, type ModeId, type Profile } from '@frontline/game-core';
 import { swatchCss } from '../cosmetics';
 import { nf, ordinal } from '../count';
 import { h, titleCase } from '../dom';
@@ -87,8 +87,8 @@ export class ProfilePage implements Page {
     const p = this.m.profile;
     return list('',
       h('h3', {}, 'Weapon mastery'),
-      ...[...PRIMARY_IDS, ...SECONDARY_IDS].map((id) => {
-        const w = WEAPONS[id]!, x = p.mastery[id] ?? { level: 1, xp: 0, kills: 0 }, full = x.level >= MAX_MASTERY, next = nextUnlock(id, x.level);
+      ...[...PRIMARY_IDS, ...SECOND_IDS].map((id) => {
+        const w = ARMS[id]!, x = p.mastery[id] ?? { level: 1, xp: 0, kills: 0 }, full = x.level >= MAX_MASTERY, next = nextUnlock(id, x.level);
         return h('div', { class: 'mn-ch pic' }, icon(`w-${id}`), h('span', {}, w.name), h('b', {}, full ? 'Complete' : `Level ${x.level}`), meter(full ? 1 : x.xp / masteryXpForLevel(x.level)), h('small', {}, `${nf(x.kills)} ${x.kills === 1 ? 'kill' : 'kills'}${next ? `. Level ${next.level}: ${next.item.name}` : ''}`));
       }),
       h('h3', {}, 'Reputation', h('span', {}, 'Grows with every match for a side')),

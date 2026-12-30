@@ -20,7 +20,7 @@ import { assemble, type Assembly, type Mounted } from './assemble';
 import { partsOf, type BakedPart, type Templates, type WeaponTemplate } from './assets';
 import { Bands, clothOf } from './band';
 import { copyMaterial } from './copyMaterial';
-import { blowAt, type Carry } from './blow';
+import { blowAt, strokeAt, type Carry, type Stroke } from './blow';
 import { GearView, type HoldState, type Side } from './gearView';
 import { Arm } from './hands/arm';
 import { HandPose, LEAST, pointAt, type Bones, type Grip, type Joints } from './hands/bones';
@@ -44,6 +44,8 @@ import { SwapView } from './swap';
 export interface ViewState {
   /** The lamp is wanted in the left hand. */
   torch?: boolean;
+  /** The blow (meleeT) is one with a blade or a fist, and not with the butt of a gun. */
+  stroke?: Stroke | null;
   /** 0..1: how far it is wanted at the eye. What loading and blows take of that comes off here. */
   ads: number;
   sprinting: boolean;
@@ -87,7 +89,7 @@ export interface ViewState {
 }
 
 export type { HoldState } from './gearView';
-export { BLOW_LANDS, BLOW_TIME } from './blow';
+export { BLOW_LANDS, BLOW_TIME, type Stroke } from './blow';
 /** What falls: a magazine, a shell, a thing of metal, one of plastic or cloth. */
 export type Fallen = 'mag' | 'shell' | 'metal' | 'plastic';
 
@@ -112,6 +114,8 @@ const RIFLE: Carries = {
   run: { hand: [0.1, -0.225, 0.33], turn: [0.3, -0.82, 0.34] },
 };
 const CARRY: Record<WeaponClass, Carries> = {
+  // in the right hand alone, its point up and across
+  BLADE: { hip: { hand: [0.185, -0.185, 0.37], turn: [-0.62, -0.5, 0.12] }, run: { hand: [0.2, -0.2, 0.33], turn: [-0.75, -0.75, 0.3] } },
   AR: RIFLE,
   // short and light: close to the chest on the run, across it and pointing down to the left. Held up, it filled the middle of a phone's picture
   SMG: { hip: { hand: [0.125, -0.182, 0.33], turn: [-0.02, -0.03, 0.045] }, run: { hand: [0.115, -0.2, 0.32], turn: [0.36, -0.72, 0.42] } },
@@ -129,6 +133,9 @@ const NEAR = 0.62;
 const HANG = { R: new Vector3(0.5, -0.86, -0.1), L: new Vector3(0.42, -0.9, 0) };
 /** A pistol is held out: both arms nearly straight (share of their length). */
 const OUT = 0.95;
+
+/** Carried at the belt and not over the shoulder. */
+const small = (d: WeaponDef): boolean => d.class === 'PISTOL' || d.class === 'BLADE';
 
 /** First-person weapon + arms, rendered in its own rendering group so it never clips. */
 export class Viewmodel {
@@ -453,7 +460,7 @@ export class Viewmodel {
     }
     const old = this.hidden || this.newborn || this.gear.holding ? null : this.def, same = this.swap.waiting && old?.id === def.id;
     this.swap.onCue = this.onCue;
-    this.swap.begin(old && old.class === 'PISTOL', def.class === 'PISTOL', secs, old ? stowTime(old) : 0, take, same);
+    this.swap.begin(old && small(old), small(def), secs, old ? stowTime(old) : 0, take, same);
   }
 
   /** The weapon away, and nothing in the hands. */
@@ -461,7 +468,7 @@ export class Viewmodel {
     const d = this.def;
     if (!d) return;
     this.swap.onCue = this.onCue;
-    this.swap.away(d.class === 'PISTOL', stowTime(d));
+    this.swap.away(small(d), stowTime(d));
   }
   private readonly free = new FreeHands();
 
@@ -743,10 +750,11 @@ export class Viewmodel {
     }
     // the lamp in one of the free hands
     this.torch.step({ up: !!s.torch && !s.load && !this.cycle && !this.limbs.off && !this.swap.waiting, under: false, run: sp, speed: Math.hypot(s.vel[0], s.vel[2]) * (s.onGround ? 1 : 0), turnYaw: s.turnYaw / Math.max(dt, 1e-3), turnPitch: s.turnPitch / Math.max(dt, 1e-3), dt }, m);
-    this.free.step(this.swap.gone && !this.gear.busy && !this.limbs.off, dt, sp, Math.hypot(s.vel[0], s.vel[2]) * (s.onGround ? 1 : 0), this.torch.stride, m);
+    const blade = d.class === 'BLADE', loose2 = !this.gear.busy && !this.limbs.off, struck = Math.min(1, s.meleeT ?? 0), own = s.stroke && struck > 0 ? s.stroke : null;
+    this.free.step({ R: this.swap.gone && loose2, L: (this.swap.gone || (blade && !this.swap.waiting)) && loose2 }, own?.by === 'fists' ? { s: own, t: struck } : null, dt, sp, Math.hypot(s.vel[0], s.vel[2]) * (s.onGround ? 1 : 0), this.torch.stride, m);
     if (this.gun.isEnabled(false) === this.swap.gone) this.gun.setEnabled(!this.swap.gone);
     // a blow: the weapon is swung round and its butt goes across in front
-    const blow = blowAt(Math.min(1, s.meleeT ?? 0), d.class === 'PISTOL');
+    const blow = this.swap.gone ? null : own ? strokeAt(own, struck) : s.stroke ? null : blowAt(struck, d.class === 'PISTOL');
     this.blow = blow?.k ?? 0;
     if (blow) {
       // how it would lie without: there a hand stays that has let go
@@ -1029,8 +1037,10 @@ export class Viewmodel {
       R.mix(R, this.other, k).open(Math.sin(k * Math.PI) * 0.6);
     }
     // ---- the left one as a right one in a mirror
-    const mq = mirrorTurn(q, this.mq), mp = this.mp.set(-p.x, p.y, p.z), hold = g[this.under] ?? g.left!;
-    this.leftAt(REST, L);
+    const mq = mirrorTurn(q, this.mq), mp = this.mp.set(-p.x, p.y, p.z), hold = g[this.under] ?? g.left ?? this.grips.free?.easy;
+    if (!hold) return;
+    if (g.left) this.leftAt(REST, L);
+    else L.within(hold, mp, mq);
     if (M && on > 0) {
       M.left.at(t, this.leftAt, this.other);
       if (has) this.hangOn(M.thing === 'mag' ? magNode : shellNode, this.other, g[M.thing] ?? g.mag ?? g.shell!);
@@ -1043,7 +1053,7 @@ export class Viewmodel {
     }
     // ---- one or the other on its way to another weapon, or holding on to the world
     if (this.swap.busy) for (const side of ['R', 'L'] as const) this.swap.apply(side, this.hands[side], this.grips);
-    if (this.free.on > 0) for (const side of ['R', 'L'] as const) this.free.apply(side, this.hands[side], this.grips);
+    for (const side of ['R', 'L'] as const) this.free.apply(side, this.hands[side], this.grips);
     const held = this.limbs.off > 0 || this.limbs.on('L') > 0;
     if (held) {
       const view = this.camera.getViewMatrix(true);

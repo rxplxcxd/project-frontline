@@ -25,7 +25,7 @@ pays a night watch: four people, one lamp each, until morning.
 |---|---|
 | Players | 1 to 4, together; bots of the player's side can fill up (1 to 3, switchable) |
 | Alone | full mode: own scaling, one self-revival per 5 rounds, quests solvable by one person (two-person steps get a longer way for one) |
-| Start | P9 with 3 magazines, knife blow, lamp, 500 points; no loadout from the menu: everybody begins equal. One operator bonus: 20 more reserve rounds, or a bandage, or 5 boards |
+| Start | **a blade alone** (owner, 2026-12-30; since 0.40.0): the one from the loadout, else the field knife; lamp, 500 points. No gun from the menu: everybody buys the first one. In round 1 one blow is enough for each infected and pays 110 (a shot 50, the head 80). The blade leaves when a second gun is bought; it cannot go to the bench. Bot companions keep their P9. One operator bonus: 20 more reserve rounds, or a bandage, or 5 boards |
 | Round | a number of infected that is known to the server; ends when all are down. A bell of the map's own marks end and beginning |
 | Pause | 18 s after a round, 30 s after every fifth. Whoever wants more time leaves one crawling: allowed, but after 90 s the last one starts to run |
 | Special rounds | within windows, not at fixed numbers: first dark one 5 to 7, first boss 11 to 13, then 23 to 25, 35 to 37 (L 3) |

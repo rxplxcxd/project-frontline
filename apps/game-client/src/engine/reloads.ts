@@ -1,4 +1,4 @@
-import { reloadLength, WEAPONS, type ReloadWay, type WeaponDef } from '@frontline/game-core';
+import { reloadLength, ARMS, type ReloadWay, type WeaponDef } from '@frontline/game-core';
 import { Path, Track, type Stop } from './paths';
 
 /**
@@ -349,7 +349,7 @@ const made = new Map<string, Movement>();
 export function movementOf(def: WeaponDef, way: ReloadWay): Movement {
   const id = MOVES[def.id] ? def.id : def.perShellReload ? 'm12' : 'kv7', key = `${id} ${way}`, had = made.get(key);
   if (had) return had;
-  const plain = WEAPONS[id]!, b = plain.beats[way] ?? plain.beats.half, len = reloadLength(plain, way);
+  const plain = ARMS[id]!, b = plain.beats[way] ?? plain.beats.half, len = reloadLength(plain, way);
   const m = { len, seat: b.seat * len, ...(MOVES[id]![way] ?? MOVES[id]!.half!)({ out: b.out * len, fetch: b.fetch * len, seat: b.seat * len, bolt: b.bolt * len, end: len }) };
   made.set(key, m);
   return m;

@@ -1693,6 +1693,19 @@
       "attribution": "Flashlight by donnichols; Rechargeable Lithium Ion Battery - 18650 by overevolve (sketchfab.com), both CC BY 4.0, cut down and repainted"
     },
     {
+      "id": "blades",
+      "path": "apps/game-client/public/assets/weapons/blades.glb",
+      "type": "model/gltf-binary",
+      "origin": "third-party",
+      "generator": "blender/generators/blades_found.py",
+      "license": "CC-BY-4.0",
+      "author": "Edward Moss (military knife), Mohammad Edi Irawan (karambit knife), Pedro Belthori (machete), sketchfab.com, CC BY 4.0; adapted by PROJECT: FRONTLINE contributors",
+      "sha256": "8021dccff31e7bf2b66329a22ead650ba4801f9387d3ccb489001b88fdadfefc",
+      "bytes": 329296,
+      "source": "https://sketchfab.com/3d-models/military-knife-94e78f6796b144d2ba63ec23abb284a6; https://sketchfab.com/3d-models/karambit-knife-554aac0e619e45f0a95b7c15cac7219c; https://sketchfab.com/3d-models/machete-6c92ee0cb2214bebabc294bf1af4e00a",
+      "attribution": "Military Knife by Edward Moss; Karambit Knife by Mohammad Edi Irawan; Machete by Pedro Belthori (sketchfab.com), all CC BY 4.0, adapted"
+    },
+    {
       "id": "rope",
       "path": "apps/game-client/public/assets/weapons/rope.glb",
       "type": "model/gltf-binary",
@@ -6892,6 +6905,17 @@
       "bytes": 54814
     },
     {
+      "id": "weapon-1024-blades-colour",
+      "path": "apps/game-client/public/assets/weapons/fine/1024/blades_colour.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "blender/generators/guns.py + tools/pack-glb.mjs --weapon",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "b15b5ede547dcaf62a99b95735d040c7e8f2492cf6f4f32c27d57d0cf028f23a",
+      "bytes": 39606
+    },
+    {
       "id": "weapon-1024-items-colour",
       "path": "apps/game-client/public/assets/weapons/fine/1024/items_colour.webp",
       "type": "texture",
@@ -9779,8 +9803,8 @@
       "source": "https://opengameart.org",
       "sourceTitle": "100 CC0 metal and wood SFX; 20 Rustles of dry leaves; 25 CC0 bang / firework SFX; 37 hits/punches; 40 CC0 water / splash / slime SFX; 42 Snow and Gravel Footsteps; 50 RPG sound effects; Different steps on wood, stone, leaves, gravel and mud; Fabric Rustling; Fantozzi's Footsteps (Grass/Sand & Stone); Glass Break; Impact; Metal Impact Sounds; Metal footsteps on concrete; Steam release sounds; Swishes Sound Pack",
       "attribution": "16 recordings by artisticdude, bart, BMacZero, Corsica_S, Fantozzi, Independent.nu, Iochi Glaucus, Kenney, qubodup, rubberduck, Thimras, Till Behrend, TinyWorlds (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/ground/SOURCE.md",
-      "sha256": "8cad168a86f65f895a4ac9131024804d8a43091f3d021b148709e09687709aeb",
-      "bytes": 763656
+      "sha256": "d01da7d8b015ee6386c42bc0bdd8a9e94994985fa4c5c6c26fbddeddf89455ce",
+      "bytes": 808169
     },
     {
       "id": "audio-beds-birds",
@@ -13596,8 +13620,8 @@
       "generator": "blender/hands/{grip,grips}.py: how the fingers lie on every weapon",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "3496fb87e40bbedd91cdb0479e77558309bce518907eb00a5678111875c7d615",
-      "bytes": 49376
+      "sha256": "a08b7cd85c75f7b4b0c6f010164b349ea53d6b4532b0852296ded34e90df646d",
+      "bytes": 52122
     },
     {
       "id": "hands-knit",

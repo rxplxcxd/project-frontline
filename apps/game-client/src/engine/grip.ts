@@ -171,7 +171,7 @@ export const handguard = (z: number, parts: readonly Shape[], y: number): Bar =>
 };
 
 /** How far the grips lean back (degrees from upright). The shotgun has none: there the hand goes round the neck of the stock. */
-const RAKE: Record<string, number> = { kv7: 21, vx9: 17, sr3: 19, lr50: 19, p9: 13, m12: 55 };
+const RAKE: Record<string, number> = { kv7: 21, vx9: 17, sr3: 19, lr50: 19, p9: 13, m12: 55, field: 90, claw: 90, cane: 90 };
 /** How thick a cut is, and how round a fist is in front (m). */
 const CUT = 0.004, ROUND = 0.022;
 

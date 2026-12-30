@@ -139,7 +139,10 @@ PlayStation shapes for PlayStation pads.
   crouch (to a crouch) or sprint; stays down under low ceilings. Hit boxes lie along the body
   (head just ahead of the player position, torso and legs behind), also in lag compensation;
   bots aim at the lying body.
-- Melee: 2.1 m reach in a cone in front, 55 damage, 100 from behind, 0.85 s cooldown, cancels a
+- Fists (weapon put away, since 0.40.0): fire strikes, held down it goes on; 34 damage, 60 from behind, 1.75 m, every 0.42 s.
+- Blades (second place, since 0.40.0): fire strikes; field knife 75 / 1.95 m / 0.55 s, claw knife 58 / 1.75 m / 0.4 s, machete 100 / 2.35 m / 0.8 s,
+  140 to 150 from behind. Neither is raised to the eye, so aim-on-fire does nothing here; aiming with empty hands brings the weapon back.
+- Melee with a gun in hand (its butt): 2.1 m reach in a cone in front, 55 damage, 100 from behind, 0.85 s cooldown, cancels a
   reload, blocks firing for 0.4 s, needs line of sight. Server-authoritative like everything else.
 - Third-person rig: lies flat with the chest raised and the head up, crawls with alternating
   knees, rifle-butt strike animation for melee. First person: weapon lowered and canted when

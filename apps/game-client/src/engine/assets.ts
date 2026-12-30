@@ -335,7 +335,7 @@ function fitIrons(tpl: Templates): void {
 }
 
 /** Everything that can be in somebody's hands. */
-export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'optics', 'optics2', 'lamp'].map((n) => `weapons/${n}`);
+export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'optics', 'optics2', 'lamp', 'blades'].map((n) => `weapons/${n}`);
 export const ITEM_FILES = ['weapons/items', 'weapons/torch', 'weapons/bags', 'weapons/rope'];
 const PROP_FILES = ['props/props', 'props/props_ext', 'props/charge', 'props/flag', 'props/crane'];
 /** What only one map shows comes with that map. */
@@ -380,6 +380,11 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
     if (name.startsWith('w_')) {
       const t = weaponTemplate(findNode(root, name) ?? root, name);
       tpl.weapons.set(t.id, t);
+    } else if (name === 'blades') {
+      for (const d of root.getDescendants(false).filter((n) => /^w_/.test(n.name) && !(n instanceof Mesh))) {
+        const t = weaponTemplate(d, cleanName(d.name));
+        tpl.weapons.set(t.id, t);
+      }
     } else if (/^(kit|optics2?|lamp)$/.test(name)) {
       // sights, muzzle devices, grips and lasers, one node each
       for (const d of root.getDescendants(false).filter((n) => /^a_/.test(n.name) && !(n instanceof Mesh))) {
@@ -403,6 +408,7 @@ export async function loadParts(scene: Scene, base: string, files: string[], onP
     // drop now-empty transform nodes
     for (const tn of c.transformNodes) if (tn.getChildren().length === 0) tn.dispose();
   }
+  // blades are carried and held like the other weapons, only that they come together in one file
   fitBarrels(tpl);
   fitIrons(tpl);
   fitMagazines(tpl);

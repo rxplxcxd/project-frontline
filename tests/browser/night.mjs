@@ -54,7 +54,7 @@ await ingame('night', { map: 'dead_freight', mode: 'nw', bots: Number(arg('bots'
   const face = async (k, i) => { const n = await ask(([k, i]) => window.__w.face(k, i), [k, i ?? null]); await run(0.4); return n; };
 
   let a = await look();
-  say('it begins at night in the shed with a pistol and 500 marks', a.marks === 500 && a.guns.join() === 'p9' && a.phase === 'pause' && /500/.test(a.score), a);
+  say('it begins at night in the shed with a knife and 500 marks', a.marks === 500 && a.guns.join() === 'field' && a.phase === 'pause' && /500/.test(a.score), a);
   say('one’s light is on from the start', await ask(() => !!window.__t.G.lamp), {});
   await shot('1-shed');
 

@@ -1,5 +1,5 @@
 import {
-  applyAttachments, ATTACHMENTS, buyAttachment, COSMETICS, isAttachmentUnlocked, isCosmeticOwned, isWeaponUnlocked, KIT_IDS, KITS, masteryXpForLevel, MAX_MASTERY, MEDS, nextUnlock, PLATE, PRIMARY_IDS, SECONDARY_IDS, THROWS, ttkMs, WEAPONS,
+  applyAttachments, ATTACHMENTS, buyAttachment, COSMETICS, isAttachmentUnlocked, isCosmeticOwned, isWeaponUnlocked, KIT_IDS, KITS, masteryXpForLevel, MAX_MASTERY, MEDS, nextUnlock, PLATE, PRIMARY_IDS, BLADES, isBlade, type BladeDef, SECOND_IDS, THROWS, ttkMs, ARMS, WEAPONS,
   type AttachmentDef, type AttachmentSlot, type GearId, type Loadout, type StatMods, type WeaponDef,
   SLOTS,
  } from '@frontline/game-core';
@@ -14,7 +14,7 @@ import { modal } from '../widgets';
 import { click, list, meter, tabs, type Page, type Shell, type Turntable } from './page';
 
 type TabId = 'arms' | 'attach' | 'camo' | 'kit';
-export const CLASS_NAMES: Record<string, string> = { AR: 'Assault rifle', SMG: 'Submachine gun', SHOTGUN: 'Shotgun', SNIPER: 'Sniper rifle', DMR: 'Marksman rifle', PISTOL: 'Pistol', LMG: 'Machine gun' };
+export const CLASS_NAMES: Record<string, string> = { BLADE: 'Blade', AR: 'Assault rifle', SMG: 'Submachine gun', SHOTGUN: 'Shotgun', SNIPER: 'Sniper rifle', DMR: 'Marksman rifle', PISTOL: 'Pistol', LMG: 'Machine gun' };
 /** What an empty slot is shown with: the simplest part that fits there. */
 const BARE: Record<AttachmentSlot, string> = { optic: 'reddot', muzzle: 'flashhider', barrel: 'shortbarrel', underbarrel: 'vgrip', magazine: 'fastmag', laser: 'laser' };
 /** The label of a slot sits above or below the weapon, so that the lines do not cross it. */
@@ -71,6 +71,15 @@ function effects(a: AttachmentDef): HTMLElement {
 
 let last: { tab: TabId; id: string } = { tab: 'attach', id: '' };
 
+/** What a blade is judged by. */
+const EDGE: { name: string; of(d: BladeDef): number; text(d: BladeDef): string }[] = [
+  { name: 'Damage', of: (d) => d.strike.damage / 100, text: (d) => String(d.strike.damage) },
+  { name: 'Behind', of: (d) => d.strike.back / 150, text: (d) => (d.strike.back >= 140 ? 'Kills' : String(d.strike.back)) },
+  { name: 'Reach', of: (d) => d.strike.range / 2.5, text: (d) => `${d.strike.range.toFixed(1)} m` },
+  { name: 'Speed', of: (d) => 0.38 / d.strike.rest, text: (d) => `${Math.round(60 / d.strike.rest)}/min` },
+  { name: 'Pace', of: (d) => (d.moveSpeedMult - 0.8) / 0.34, text: (d) => `${Math.round(d.moveSpeedMult * 100)} %` },
+];
+
 /** The work bench: the weapon in the light, what can be put on it, how it looks and what goes into the pouches. */
 export class WeaponsPage implements Page {
   readonly el = h('div', { class: 'mn-page p-weapons' });
@@ -91,7 +100,7 @@ export class WeaponsPage implements Page {
 
   constructor(private readonly m: Shell) {
     const p = m.profile;
-    this.id = WEAPONS[last.id] ? last.id : p.primary;
+    this.id = ARMS[last.id] ? last.id : p.primary;
     this.turntable = m.hall.bench!;
     this.bar = this.makeTabs();
     this.el.append(this.arms, h('div', { class: 'mn-free', 'data-free': '' }), this.stats, this.side, this.calls);
@@ -160,24 +169,24 @@ export class WeaponsPage implements Page {
 
   private armList(): HTMLElement {
     const p = this.m.profile, row = (id: string) => {
-      const w = WEAPONS[id]!, open = isWeaponUnlocked(p, id), worn = p.primary === id || p.secondary === id;
+      const w = ARMS[id]!, open = isWeaponUnlocked(p, id), worn = p.primary === id || p.secondary === id;
       return h('button', {
         class: `mn-row arm${id === this.id ? ' on' : ''}${open ? '' : ' locked'}`, type: 'button', 'data-weapon': id, 'aria-pressed': String(id === this.id),
         onclick: () => this.take(id),
       }, icon(`w-${id}`), h('span', { class: 'tx' }, h('b', {}, w.name, h('span', {}, ` ${w.nickname}`)), h('span', {}, CLASS_NAMES[w.class] ?? w.class)),
       h('span', { class: `tg${worn ? ' go' : ''}` }, !open ? h('span', { class: 'lk' }, icon('lock'), `Level ${w.unlockLevel}`) : worn ? 'Carried' : `Mastery ${p.mastery[id]?.level ?? 1}`));
     };
-    return list('', h('h3', {}, 'Primary'), ...PRIMARY_IDS.map(row), h('h3', {}, 'Sidearm'), ...SECONDARY_IDS.map(row));
+    return list('', h('h3', {}, 'Primary'), ...PRIMARY_IDS.map(row), h('h3', {}, 'Second place'), ...SECOND_IDS.map(row));
   }
 
   /** On the bench, and if it may be carried, into the hands. */
   private take(id: string): void {
-    const p = this.m.profile, w = WEAPONS[id]!;
+    const p = this.m.profile, w = ARMS[id]!;
     this.id = last.id = id;
     this.trial = null;
     this.slot = null;
     if (isWeaponUnlocked(p, id)) {
-      if (SECONDARY_IDS.includes(id)) p.secondary = id;
+      if (SECOND_IDS.includes(id)) p.secondary = id;
       else p.primary = id;
       this.m.save();
       audio.play2d('magin', 0.4);
@@ -200,28 +209,29 @@ export class WeaponsPage implements Page {
 
   // ---------------------------------------------------------------- its values
   private renderStats(): void {
-    const d = WEAPONS[this.id]!, now = applyAttachments(d, this.lo), then = this.trial?.lo ? applyAttachments(d, this.trial.lo) : now;
+    const d = ARMS[this.id]!, now = applyAttachments(d, this.lo), then = this.trial?.lo ? applyAttachments(d, this.trial.lo) : now;
     const p = this.m.profile, x = p.mastery[this.id] ?? { level: 1, xp: 0, kills: 0 }, next = nextUnlock(this.id, x.level), full = x.level >= MAX_MASTERY;
     this.stats.replaceChildren(
       h('div', { class: 'hd' }, h('b', {}, d.name, h('span', {}, ` ${d.nickname}`)), h('span', { class: 'mk' }, `${CLASS_NAMES[d.class]} by ${d.manufacturer}`),
         h('span', { class: 'ms' }, full ? 'Mastery complete' : `Mastery ${x.level}${next ? `. Level ${next.level}: ${next.item.name}` : ''}`), meter(full ? 1 : x.xp / masteryXpForLevel(x.level))),
-      h('dl', {}, ...BARS.map((b, i) => {
+      isBlade(d.id) ? h('dl', {}, ...EDGE.map((b) => h('div', {}, h('dt', {}, b.name), h('span', { class: 'mn-bar two' }, h('i', { style: { width: `${b.of(d as BladeDef) * 100}%` } })), h('dd', {}, b.text(d as BladeDef))))) : h('dl', {}, ...BARS.map((b, i) => {
         const v0 = b.get(now), v1 = b.get(then), k0 = share(i, v0), k1 = share(i, v1), same = Math.abs(v0 - v1) < 1e-6, better = k1 > k0;
         const box = h('span', { class: 'mn-bar two' }, h('i', { style: { width: `${Math.min(k0, k1) * 100}%` } }), same ? null : h('u', { class: better ? 'up' : 'down', style: { left: `${Math.min(k0, k1) * 100}%`, width: `${Math.abs(k1 - k0) * 100}%` } }));
         return h('div', {}, h('dt', {}, b.name), box, h('dd', { class: same ? '' : better ? 'up' : 'down' }, b.text(v1)));
       })),
-      h('p', {}, `Kills in ${Math.round(ttkMs(then, 10))} ms at 10 m, in ${Math.round(ttkMs(then, 35))} ms at 35 m`));
+      h('p', {}, isBlade(d.id) ? d.lore : `Kills in ${Math.round(ttkMs(then, 10))} ms at 10 m, in ${Math.round(ttkMs(then, 35))} ms at 35 m`));
   }
 
   // ---------------------------------------------------------------- what is on it
   private attach(): HTMLElement {
-    const d = WEAPONS[this.id]!, rows: Node[] = [];
+    const d = ARMS[this.id]!, rows: Node[] = [];
     for (const slot of d.slots) {
       const on = this.lo[slot] ? ATTACHMENTS[this.lo[slot]!] : null, open = slot === this.slot;
       rows.push(h('button', { class: `mn-slot${open ? ' on' : ''}`, type: 'button', 'data-slot': slot, 'aria-expanded': String(open), onclick: () => (click(), this.open(open ? null : slot)) },
         icon(`x-${on?.id ?? BARE[slot]}`, `ico${on ? '' : ' none'}`), h('span', { class: 'tx' }, h('span', {}, SLOTS[slot]), h('b', {}, on?.name ?? (slot === 'optic' ? 'Iron sights' : 'Standard'))), h('i', { class: 'mn-turner' })));
       if (open) rows.push(h('div', { class: 'mn-opts' }, ...this.options(slot, d)));
     }
+    if (!rows.length) rows.push(h('p', { class: 'mn-none' }, 'Nothing goes on a blade but a camo.'));
     return list('', ...rows);
   }
 
@@ -317,7 +327,7 @@ export class WeaponsPage implements Page {
 
   // ---------------------------------------------------------------- how it looks
   private camo(): HTMLElement {
-    const p = this.m.profile, d = WEAPONS[this.id]!, now = p.camos[this.id] ?? null;
+    const p = this.m.profile, d = ARMS[this.id]!, now = p.camos[this.id] ?? null;
     const see = (id: string | null): void => {
       this.trial = id === now ? null : { camo: id };
       this.wear();
@@ -373,7 +383,7 @@ export class WeaponsPage implements Page {
 
   // ---------------------------------------------------------------- names at their places on the weapon
   private placeCalls(): void {
-    const d = WEAPONS[this.id]!, key = `${this.id} ${JSON.stringify(this.lo)}`;
+    const d = ARMS[this.id]!, key = `${this.id} ${JSON.stringify(this.lo)}`;
     if (this.calls.dataset.of === key) return;
     this.calls.dataset.of = key;
     this.marks.clear();

@@ -60,7 +60,7 @@ export class WeaponCard {
       this.id = w.id;
       this.pic.replaceChildren(icon(`w-${w.id}`));
       setText(this.name, w.name);
-      const m = MODE_LABEL[w.mode] ?? String(w.mode).toUpperCase();
+      const m = w.magSize <= 0 ? 'BLADE' : MODE_LABEL[w.mode] ?? String(w.mode).toUpperCase();
       this.mode.replaceChildren(h('em', { class: `fm ${w.mode}` }, h('i'), h('i'), h('i')), m);
       this.lastMag = -1;
     }

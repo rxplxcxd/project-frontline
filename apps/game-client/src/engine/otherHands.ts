@@ -1,4 +1,4 @@
-import { WEAPONS } from '@frontline/game-core';
+import { isBlade, ARMS } from '@frontline/game-core';
 import { tintCopies, type BakedPart, type ItemTemplate } from './assets';
 import { Color4, Matrix, Quaternion, TransformNode, Vector3, type InstancedMesh, type Mesh, type Scene } from './babylon';
 import type { Front } from './band';
@@ -208,9 +208,11 @@ export class OtherHands {
   }
   /** How far a hand hangs free: the figure's own arms move then (0..1). */
   idle(side: Side): number {
-    return this.loose * (this.kit ? 1 - this.kit.gear.off : 1) * (this.limbs.off > 0 || this.limbs.on('L') > 0 ? 0 : 1) * (side === 'L' ? 1 - this.lampOn : 1);
+    return (side === 'L' && this.single && !this.swap.waiting ? 1 : this.loose) * (this.kit ? 1 - this.kit.gear.off : 1) * (this.limbs.off > 0 || this.limbs.on('L') > 0 ? 0 : 1) * (side === 'L' ? 1 - this.lampOn : 1);
   }
   private loose = 0;
+  /** What it has is held in the right hand alone. */
+  single = false;
   get works(): boolean {
     return !!this.kit || (this.swap.busy && !this.swap.gone) || this.limbs.off > 0 || this.limbs.on('L') > 0 || this.lampOn > 0;
   }
@@ -379,4 +381,5 @@ export class OtherHands {
 const LAMP = new Vector3(), LAMP_Q = new Quaternion();
 const NOTHING = Vector3.Zero(), NO_TURN = Quaternion.Identity();
 
-export const isPistol = (id: string | undefined): boolean => WEAPONS[id ?? '']?.class === 'PISTOL';
+/** Carried at the belt: a pistol, or a blade. */
+export const isPistol = (id: string | undefined): boolean => ARMS[id ?? '']?.class === 'PISTOL' || isBlade(id);

@@ -1,4 +1,4 @@
-import { MEDALS, THROWS, WEAPONS } from '@frontline/game-core';
+import { MEDALS, THROWS, ARMS } from '@frontline/game-core';
 import { clear, h } from '../dom';
 import { CAUSES } from '../causes';
 import { icon } from '../icons';
@@ -8,7 +8,7 @@ export type Side = 'f' | 'e' | 'w';
 
 /** Icon of what killed: weapon, grenade, knife or something of the map; '' for a fall. */
 export function killIcon(id: string): string {
-  return WEAPONS[id] ? `w-${id}` : id in THROWS ? `g-${id}` : id === 'melee' ? 'a-melee' : CAUSES[id]?.icon ?? '';
+  return ARMS[id] ? `w-${id}` : id in THROWS ? `g-${id}` : id === 'melee' || id === 'fists' ? 'a-melee' : CAUSES[id]?.icon ?? '';
 }
 
 export interface KillLine {

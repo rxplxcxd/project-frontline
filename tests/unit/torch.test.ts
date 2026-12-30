@@ -36,7 +36,7 @@ describe('the lamp in the hand', () => {
     const { p, go } = start('tdm');
     go(0.5, { empty: true });
     expect([p.empty, p.lamp, stowed(p)]).toEqual([true, true, false]);
-    for (const needs of [{ ads: true }, { fire: true }, { reload: true }, { melee: true }]) {
+    for (const needs of [{ ads: true }, { reload: true }]) {
       go(1, { empty: true });
       expect(p.empty).toBe(true);
       go(0.05, { empty: true, ...needs });
@@ -166,8 +166,9 @@ describe('a weapon put away', () => {
     const { p, go, m } = start('tdm');
     const mag = p.weapons[0]!.mag;
     go(0.6, { empty: true });
-    go(p.weapons[0]!.def.equipTime - 0.05, { empty: true, fire: true });
+    go(p.weapons[0]!.def.equipTime - 0.05, { fire: true });
     expect(p.weapons[0]!.mag).toBe(mag);
+    expect(p.empty).toBe(false);
     expect(p.equipEnd).toBeGreaterThan(m.time);
     go(0.3, { fire: true });
     expect(p.weapons[0]!.mag).toBeLessThan(mag);

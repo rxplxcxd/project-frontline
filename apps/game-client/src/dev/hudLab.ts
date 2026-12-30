@@ -4,7 +4,7 @@
  *
  * ?scene=calm|fight|heal|dom|board|ffa|throw|dead-ammo &device=touch|kbm|gamepad &bg=<name> &map=<name>
  */
-import { newBody, newGear, newProfile, WEAPONS, type GearState, type PlayerState, type WeaponState } from '@frontline/game-core';
+import { newBody, newGear, newProfile, ARMS, type GearState, type PlayerState, type WeaponState } from '@frontline/game-core';
 import '../styles.css';
 import { audio } from '../audio/audio';
 import { defaultSettings } from '../core/store';
@@ -42,7 +42,7 @@ const NAMES = ['Mara Voss', 'T. Okafor', 'Reyes', 'Lindqvist', 'Hale', 'IronGull
 let seed = 7;
 const rnd = (n: number) => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) >> 8) % n;
 function weapon(id: string, mag: number, reserve: number): WeaponState {
-  return { id, def: WEAPONS[id]!, mag, reserve, loadout: { attachments: {} }, reloading: false, reloadEnd: 0, nextShot: 0, bloom: 0, shots: 0 } as unknown as WeaponState;
+  return { id, def: ARMS[id]!, mag, reserve, loadout: { attachments: {} }, reloading: false, reloadEnd: 0, nextShot: 0, bloom: 0, shots: 0 } as unknown as WeaponState;
 }
 function player(i: number, team: number): PlayerState {
   const k = 18 - i - rnd(3), d = 4 + rnd(9), a = rnd(8);

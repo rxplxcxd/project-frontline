@@ -10,6 +10,12 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Emergency slide, stairs on wheels, sirens, hangar gate, secrets and animals of the concept are not built; the sand moves at three places ([PAPER_WINGS](maps/PAPER_WINGS.md), "As built").
 - 🟡 No free recording of a real jet engine was found: its sound is layered from other recordings. Measured, nobody has listened to it yet.
 
+## Fists and blades (0.40.0)
+- 🟡 Bots carry no blades, and companions in Night Watch keep their pistols.
+- 🟡 A blade cannot be improved at the bench of Night Watch.
+- 🟡 With a blade in hand the lamp shines from the vest, but no lamp is modelled there.
+- 🟡 The sounds of blades and fists were measured; nobody has listened to them yet.
+
 ## Free hands and the lamp (0.39.0)
 - 🟡 Bots never put their weapon away.
 - 🟡 Batteries run down in Night Watch only: Battle Royale and Salvage have no dark setting yet.

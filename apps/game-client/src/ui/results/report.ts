@@ -1,5 +1,5 @@
 import type { Settled } from '@frontline/game-core';
-import { FACTIONS, nextGoals, WEAPONS, type Goal, type MatchResult, type PlayerStats, type Profile, type ProgressReport, type RecordKey } from '@frontline/game-core';
+import { FACTIONS, nextGoals, ARMS, type Goal, type MatchResult, type PlayerStats, type Profile, type ProgressReport, type RecordKey } from '@frontline/game-core';
 import { safeGet, safeSet } from '../../core/store';
 import type { MatchSummary } from '../../game/game';
 import { nf } from '../count';
@@ -124,8 +124,8 @@ export function highlights(r: MatchReport, max = 4): Highlight[] {
   // a personal best says the same thing better
   out.push(...records, ...firsts.filter((f) => !records.some((x) => x.icon === f.icon)));
   // not every match has something to be proud of; what there was is still worth a line
-  const [gun, n] = Object.entries(r.stats.weaponKills).filter(([id]) => WEAPONS[id]).sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
-  if (out.length < 2 && n) out.push({ icon: `w-${gun}`, title: `Best with the ${WEAPONS[gun]!.name}`, detail: `${n} ${n === 1 ? 'kill' : 'kills'}` });
+  const [gun, n] = Object.entries(r.stats.weaponKills).filter(([id]) => ARMS[id]).sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+  if (out.length < 2 && n) out.push({ icon: `w-${gun}`, title: `Best with the ${ARMS[gun]!.name}`, detail: `${n} ${n === 1 ? 'kill' : 'kills'}` });
   if (out.length < 2 && r.stats.longest >= 1) out.push({ icon: 'target', title: 'Longest kill', detail: `${Math.round(r.stats.longest)} m` });
   return out.slice(0, max);
 }

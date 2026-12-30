@@ -72,6 +72,7 @@ interface Kick {
   push: number;
 }
 const KICK: Record<WeaponClass, Kick> = {
+  BLADE: { back: 0, up: 0, side: 0, roll: 0, hz: 5, damping: 0.6, push: 0 },
   PISTOL: { back: 0.014, up: 5.4 * DEG, side: 0.9 * DEG, roll: 1.8 * DEG, hz: 4.8, damping: 0.58, push: 0.002 },
   SMG: { back: 0.019, up: 2.1 * DEG, side: 0.8 * DEG, roll: 1.6 * DEG, hz: 9, damping: 0.5, push: 0.006 },
   AR: { back: 0.021, up: 2 * DEG, side: 0.55 * DEG, roll: 1.4 * DEG, hz: 7.4, damping: 0.52, push: 0.01 },

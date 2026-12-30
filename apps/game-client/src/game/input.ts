@@ -399,6 +399,7 @@ export class Input {
     this.lockEl?.classList.toggle('on', this.sprintLocked);
   }
 
+  private fireSays = 'a-fire';
   /** Weapon cards; the magazine of the weapon in hand also drives the ring of the fire buttons. */
   setSlots(slots: WeaponInfo[]): void {
     for (let i = 0; i < 2; i++) {
@@ -417,6 +418,12 @@ export class Input {
     const v = f.toFixed(3);
     if (ui.style.getPropertyValue('--mag') !== v) ui.style.setProperty('--mag', v);
     const st = ammoState(w.mag, w.magSize);
+    // with a blade, or with nothing in the hands, the fire buttons strike
+    const says = w.magSize > 0 && !w.away ? 'a-fire' : 'a-melee';
+    if (says !== this.fireSays) {
+      this.fireSays = says;
+      for (const id of ['fire', 'fireL']) this.btnEls.get(id)?.querySelector('.ico')?.replaceWith(icon(says));
+    }
     ui.classList.toggle('reloading', w.reload >= 0);
     ui.classList.toggle('low-mag', st === 'low' && w.reload < 0);
     ui.classList.toggle('no-mag', st === 'empty' && w.reload < 0);
