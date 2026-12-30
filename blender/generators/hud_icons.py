@@ -460,6 +460,25 @@ def gun(id_, **kw):
     return recipe(build, **{**dict(line=6, crease=0.35, step=0.012, specks=1500), **kw})
 
 
+def blade(id_, **kw):
+    """A blade lies on its side like a weapon, point to the right."""
+    def build():
+        all_ = unpacked("weapons/blades.glb")
+        keep = [o for o in all_ if o.type == "MESH" and o.name.split(".")[0].startswith(f"{id_}_")]
+        for o in keep:
+            w = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = w
+        for o in all_:
+            if o not in keep:
+                bpy.data.objects.remove(o)
+        # (they point along -y)
+        turn(keep, (0, 0, 90))
+        return keep
+
+    return recipe(build, **{**dict(line=6, crease=0.35, step=0.012, specks=1500), **kw})
+
+
 def model(id_, rot=(0, 0, 0), lean=0, **kw):
     def build():
         objs = lib(id_)
@@ -884,6 +903,7 @@ figure = dict(square=True, line=9, crease=-0.4, step=0.05, soft=8)
 
 RECIPES = {
     **{"w-" + k: gun(k) for k in ("kv7", "vx9", "m12", "lr50", "sr3", "p9")},
+    **{"w-" + k: blade(k) for k in ("field", "claw", "cane")},
     "g-frag": recipe(held("g_frag", rot=(0, 0, 150), lean=12), square=True, line=14, crease=-0.2, step=0.06),
     "g-smoke": recipe(held("g_smoke", rot=(0, 0, 150), lean=12), square=True, line=14, crease=-0.3, step=0.09, cut=cloud(0.48, 0.64, 0.34)),
     "g-flash": recipe(held("g_flash", rot=(0, 0, 150), lean=12), square=True, line=13, crease=-0.2, step=0.05),

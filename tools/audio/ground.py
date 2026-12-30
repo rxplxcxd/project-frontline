@@ -151,6 +151,10 @@ CLIPS["pouch"] = [finish(mix([L("rp/" + of(["handleSmallLeather", "handleSmallLe
 CLIPS["smoke_hiss"] = [finish(mix([L(f"sh/steam hisses - Marker #{1 + (i + k) % 4}", 0.9 ** k, 0.42 * k, 0.72, lo=7000, hi=500) for k in range(9)]), 2) for i in range(2)]
 # no fire in it, all edge: the crack of a banger in a closed place
 CLIPS["flashbang"] = [finish(mix([L(f"fw/{n}", 1.0, 0, 1.1, 1.2), L("im/qubodupImpactStone", 0.5, 0, 0.7), L("gb/glass_breaking", 0.12, 0.03, 1.5, 0.4, hi=2500)]), 13) for n in BANG]
+# a blade that goes in, a fist that lands, and a blade that comes out of its sheath
+CLIPS["blade_hit"] = [finish(mix([L("rp/" + of(["knifeSlice", "knifeSlice2"], i), 0.8, 0, 1 + 0.12 * (i // 2)), L(f"im/qubodupImpactMeat0{1 + i % 2}", 0.9, 0.012, 1.05 - 0.1 * (i // 2), 0.3, lo=5000)]), 7) for i in range(4)]
+CLIPS["fist_hit"] = [finish(mix([L(f"hp/hit{n}.mp3", 1.0, 0, 1.12, 0.3, lo=5000), L(f"im/qubodupImpactMeat0{1 + i % 2}", 0.35, 0.002, 1.2, 0.2, lo=3000), L("fr/" + of(FABRIC, i), 0.25, 0.04, 1.1, 0.2)]), 7) for i, n in enumerate(("12", "13", "18", "10"))]
+CLIPS["blade_draw"] = [finish(mix([L("rp/drawKnife" + n, 1.0, 0, 1.05), L("fr/" + of(FABRIC, i), 0.4, 0, 1, 0.3)]), -1) for i, n in enumerate("123")]
 
 GAP = 0.05
 pcm, index, at = [np.zeros(int(0.1 * SR))], {}, 0.1

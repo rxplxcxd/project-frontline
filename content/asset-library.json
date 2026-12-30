@@ -32072,6 +32072,132 @@
     "animated": 0
    },
    "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:554aac0e619e45f0a95b7c15cac7219c",
+   "source": "sketchfab",
+   "title": "Karambit Knife",
+   "author": "Mohammad Edi Irawan",
+   "url": "https://sketchfab.com/3d-models/karambit-knife-554aac0e619e45f0a95b7c15cac7219c",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Karambit Knife\" by Mohammad Edi Irawan (https://sketchfab.com/3d-models/karambit-knife-554aac0e619e45f0a95b7c15cac7219c), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 3412380,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3412380,
+     "sha256": "0b8f297288135be67d0b4bc128e0900f93ac41a99f90333631c783a0dcfafac7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3412380,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3412380,
+     "sha256": "0b8f297288135be67d0b4bc128e0900f93ac41a99f90333631c783a0dcfafac7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 11964,
+    "trianglesMedian": 11964,
+    "trianglesMax": 11964,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:6c92ee0cb2214bebabc294bf1af4e00a",
+   "source": "sketchfab",
+   "title": "Machete",
+   "author": "Pedro Belthori",
+   "url": "https://sketchfab.com/3d-models/machete-6c92ee0cb2214bebabc294bf1af4e00a",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Machete\" by Pedro Belthori (https://sketchfab.com/3d-models/machete-6c92ee0cb2214bebabc294bf1af4e00a), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 10973400,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 10973400,
+     "sha256": "68852a12d122744c930e0ca91a2a4af932ce96fd6fab1876686a47c8a847517d"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 10973400,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 10973400,
+     "sha256": "68852a12d122744c930e0ca91a2a4af932ce96fd6fab1876686a47c8a847517d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 6470,
+    "trianglesMedian": 6470,
+    "trianglesMax": 6470,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:94e78f6796b144d2ba63ec23abb284a6",
+   "source": "sketchfab",
+   "title": "Military Knife",
+   "author": "Edward Moss",
+   "url": "https://sketchfab.com/3d-models/military-knife-94e78f6796b144d2ba63ec23abb284a6",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Military Knife\" by Edward Moss (https://sketchfab.com/3d-models/military-knife-94e78f6796b144d2ba63ec23abb284a6), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 2381028,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2381028,
+     "sha256": "024bdf882d406d860f1034d03587cc8f580a144095f71c6b92b8af18ad1b2ed2"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2381028,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2381028,
+     "sha256": "024bdf882d406d860f1034d03587cc8f580a144095f71c6b92b8af18ad1b2ed2"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 4367,
+    "trianglesMedian": 4367,
+    "trianglesMax": 4367,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
   }
  ],
  "updated": "2026-12-29"

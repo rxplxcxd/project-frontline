@@ -456,6 +456,10 @@ ITEMS = {
     },
     # the lamp of the left hand, its light along y: the thumb lies along its top (-z), at the switch
     "torch": {"left": {"rods": [(0.0178, -0.095, 0.046), (0.0243, 0.046, 0.086)], "fore": (0.34, 0.86, -0.38), "round": (0.0178, 0.010, -26), "touch": {"thumb3": 1.2, "thumb2": 0.5}, "points": [("thumb3", (-0.002, 0.034, -0.0176), 1.0)]}},
+    # a blade upright in the fist, its edge ahead: the thumb closes over the fingers
+    "blade_field": {"right": {"of": "blade_field", "file": "blades.glb", "fore": (0.20, 0.30, 0.93), "round": (0.0165, 0.012, -30)}},
+    "blade_claw": {"right": {"of": "blade_claw", "file": "blades.glb", "fore": (0.20, 0.30, 0.93), "round": (0.0150, 0.012, -30)}},
+    "blade_cane": {"right": {"of": "blade_cane", "file": "blades.glb", "fore": (0.20, 0.30, 0.93), "round": (0.0175, 0.012, -30)}},
     # the open hand under it, a little to the left
     "medkit": {"left": {"slab": ((-0.131, -0.0245, -0.089), (0.131, 0.024, 0.086)), "view": (-18, 4, 0), "below": (-0.066, -0.0245, 0.004), "across": 24}},
     # by its upper right corner, fingers before it, the thumb on the side that comes to the chest
@@ -743,7 +747,7 @@ def item(H, w, name):
     if "slab" in d:
         t.append(block(*d["slab"]))
     if "of" in d:
-        for f in ("items.glb", "bags.glb"):
+        for f in (d["file"],) if "file" in d else ("items.glb", "bags.glb"):
             parts = model(os.path.join(FOLDER, f))
             t += [q["tris"] for n, q in parts.items() if q["up"] == f"p_{d['of']}" and len(q["tris"]) and n.split("__")[1] not in d.get("skip", ())]
     t = np.concatenate(t)
