@@ -108,6 +108,8 @@ export interface HudFrame {
   prompts: PromptSource;
   /** Battle Royale: how much armour the carrier holds, the air, how far outside the ring, circles on the map, what stands under the two numbers. */
   armorMax?: number;
+  /** The lamp and its battery, where there are any. */
+  torch?: { left: number; cells: number; fault: boolean; on: boolean } | null;
   air?: AirState | null;
   outside?: { by: number; hurt: number } | null;
   circles?: Circles | null;
@@ -362,6 +364,7 @@ export class Hud {
     this.rewards.update(dt);
     this.feed.update(dt);
     this.vitals.update(me, f.time, dt, f.armorMax);
+    this.vitals.torch(f.torch ?? null);
     this.alti.update(f.air ?? null);
     if (this.el.classList.contains('aloft') !== !!f.air) {
       this.el.classList.toggle('aloft', !!f.air);
@@ -598,8 +601,8 @@ function one(el: HTMLElement | null): HTMLElement[] {
 }
 
 export function itemIcon(id: GearUse['item'] | ThrowId | 'ammo'): string {
-  return id === 'plate' ? 'plate' : id === 'ammo' ? 'bullet' : id in THROWS ? `g-${id}` : `m-${id}`;
+  return id === 'plate' ? 'plate' : id === 'ammo' ? 'bullet' : id === 'knock' || id === 'cell' ? 'x-lamp' : id in THROWS ? `g-${id}` : `m-${id}`;
 }
 function useLabel(id: GearUse['item']): string {
-  return id === 'plate' ? PLATE.name : MEDS[id].name;
+  return id === 'plate' ? PLATE.name : id === 'knock' ? 'Loose contact' : id === 'cell' ? 'Fresh battery' : MEDS[id].name;
 }

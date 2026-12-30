@@ -1,8 +1,8 @@
-import { THROW_RECOVER, type GearId, type PlayerState } from '@frontline/game-core';
+import { THROW_RECOVER, type HandThing, type PlayerState } from '@frontline/game-core';
 import type { HoldState } from '../engine/viewmodel';
 
 interface Doing {
-  item: GearId;
+  item: HandThing;
   phase: HoldState['phase'];
   from: number;
   /** When it works, or is out of the hand. */
@@ -26,14 +26,14 @@ export class InHand {
     else if (g.ready) this.begin(p, g.ready.item, 'ready', g.ready.since, Infinity);
     else this.after(p, now);
     const w = this.was;
-    return w && { item: w.item, phase: w.phase, t: Math.max(0, now - w.from) };
+    return w && { item: w.item, phase: w.phase, t: Math.max(0, now - w.from), gun: !p.empty };
   }
 
   reset(): void {
     this.was = null;
   }
 
-  private begin(p: PlayerState, item: GearId, phase: Doing['phase'], from: number, works: number): void {
+  private begin(p: PlayerState, item: HandThing, phase: Doing['phase'], from: number, works: number): void {
     this.was = { item, phase, from, works, done: false, weapon: p.current };
   }
 

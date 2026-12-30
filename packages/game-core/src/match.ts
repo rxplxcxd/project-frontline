@@ -19,12 +19,12 @@ import { Royale, type RoyaleEvent } from './royale.js';
 import { Raid, type RaidEvent } from './raid.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
 import { MEDALS } from './medals.js';
-import { PLATE, GearSystem, KITS, newGear, type Drop, type GearId, type GearState, type KitId, type MedId, type ThrowId } from './gear.js';
+import { PLATE, GearSystem, KITS, newGear, type Drop, type GearId, type GearState, type KitId, type HandWork, MedId, type ThrowId } from './gear.js';
 import { ducks, NavGrid, type NavData } from './nav.js';
 import { BotBrain, type DifficultyId } from './bots.js';
 import { weatherFor, type Scenario } from './operations.js';
 import { Dark } from './dark.js';
-import { Beams } from './lamp.js';
+import { Beams, loosen, newTorch, stepTorch, type TorchState } from './lamp.js';
 import { NEVER } from './rig.js';
 import { blastFright, chillAt, fright, hitFright, nearMiss, newBody, slipChance, stepBody, tire, TOLL, type BodyState } from './body.js';
 
@@ -42,6 +42,10 @@ export interface PlayerInput extends MoveInput {
   take?: boolean;
   /** The light on the weapon, on or off (not a press: what it should be). Only dark maps have one. */
   lamp?: boolean;
+  /** The weapon is put away: both hands are free, or have the lamp. */
+  empty?: boolean;
+  /** Edge-triggered: see to a lamp that has gone out or runs low (only where there are batteries). */
+  lampFix?: boolean;
   /** Selected grenade (index into THROW_IDS) and medical item (index into MED_IDS, -1 = by the wound). */
   nade?: number;
   med?: number;
@@ -61,6 +65,9 @@ export interface PlayerInput extends MoveInput {
 
 /** How far from the view a shot may go at most (cosine): enough for a crosshair seen from over the shoulder with something close in front of it. */
 const AIM_OFF = Math.cos(0.65);
+
+/** With nothing in the hands one goes and runs this much faster than the table says; the lightest weapon has 1.07. */
+export const EMPTY_PACE = 1.14;
 
 export const emptyPlayerInput = (): PlayerInput => ({ ...emptyInput(), fire: false, reload: false, melee: false, throwing: false, heal: false, equip: false, take: false, nade: 0, med: -1, slot: 0, seq: 0 });
 
@@ -214,6 +221,10 @@ export interface PlayerState {
   meleeHeld: boolean;
   /** The light on the weapon is on (lamp.ts). */
   lamp: boolean;
+  /** Nothing in the hands but, in the dark, the lamp: the weapon is put away, and one runs faster. */
+  empty: boolean;
+  /** Batteries and contacts of both lamps. */
+  torch: TorchState;
   /** Grenades, medicine, plates and their timers (see gear.ts). */
   gear: GearState;
   kit: KitId;
@@ -253,6 +264,8 @@ export type GameEvent =
   /** `slip`: the hands will miss once (see `fumble`). */
   | { t: 'reload'; id: string; slip?: true }
   | { t: 'empty'; id: string }
+  /** A weapon was put away for free hands, or taken up again. */
+  | { t: 'stow'; id: string; on: boolean }
   /** `medal`: which one it was for. */
   | { t: 'xp'; id: string; amount: number; reason: string; src: XpSource; medal?: string }
   /** `ls`: landing speed (m/s) when `ev` has MoveEvent.Land; later ticks reset the state's own value. */
@@ -280,8 +293,10 @@ export type GameEvent =
   | { t: 'boom'; pid: number; k: ThrowId; pos: Vec3; by: string; /** A cloud that is no grenade's: how long it stands (s). */ secs?: number }
   | { t: 'flash'; v: string; by: string; dur: number }
   /** Medical item or plate: started, finished, or put away (also a grenade put away). */
-  | { t: 'use'; id: string; item: MedId | 'plate'; dur: number }
-  | { t: 'used'; id: string; item: MedId | 'plate' }
+  | { t: 'use'; id: string; item: HandWork; dur: number }
+  | { t: 'used'; id: string; item: HandWork }
+  /** A lamp in one's own hands: a contact came loose, a blow brought it back, a fresh battery sits. */
+  | { t: 'torch'; id: string; k: 'fault' | 'back' | 'fresh' }
   | { t: 'cancel'; id: string }
   /** Pouch of a fallen player: appeared, or gone (`by` empty: it expired). */
   | { t: 'drop'; d: Drop }
@@ -399,7 +414,7 @@ export class Match {
   private domAccum = 0;
   /** pr: body yaw while prone (null standing or crouched); the prone hitbox lies along it */
   private history = new Map<string, { t: number; x: number; y: number; z: number; h: number; pr: number | null; on: number }[]>();
-  private rand: () => number;
+  rand: () => number;
   private navGrid: NavGrid | null = null;
   private shut = '';
 
@@ -511,6 +526,8 @@ export class Match {
       flashUntil: 0,
       meleeHeld: false,
       lamp: false,
+      empty: false,
+      torch: newTorch(),
       gear: newGear(o.kit),
       kit: o.kit ?? 'assault',
       body: newBody(),
@@ -560,6 +577,7 @@ export class Match {
     if (kit && KITS[kit]) p.kit = kit;
     p.weapons = [newWeapon(primary, loadouts), newWeapon(secondary, loadouts)];
     p.current = 0;
+    p.empty = false;
   }
 
   // ------------------------------------------------------------------ spawning
@@ -616,6 +634,7 @@ export class Match {
     p.protectUntil = this.time + 1.6;
     p.damageLog = [];
     p.current = 0;
+    p.empty = false;
     p.gear = newGear(p.kit);
     p.body = newBody();
     p.equipEnd = this.time + 0.35;
@@ -703,7 +722,7 @@ export class Match {
   /** One step of movement the way this player can move right now; with `body`, a copy, only to see where it leads. */
   walk(p: PlayerState, inp: PlayerInput, dt: number, body = p.move): number {
     const busy = this.gear.busy(p);
-    return this.tread(body, { ...inp, ads: inp.ads && !busy, sprint: inp.sprint && !inp.fire && !busy }, dt, p.weapons[p.current]!.def.moveSpeedMult * (this.raid?.pace(p) ?? 1) * this.gear.speed(p) * (this.horde?.slow(p, inp) ?? 1));
+    return this.tread(body, { ...inp, ads: inp.ads && !busy, sprint: inp.sprint && !inp.fire && !busy }, dt, (this.free(p, inp) ? EMPTY_PACE : p.weapons[p.current]!.def.moveSpeedMult) * (this.raid?.pace(p) ?? 1) * this.gear.speed(p) * (this.horde?.slow(p, inp) ?? 1));
   }
 
   /** One step of these feet, with what the ship does to them: a wave that pushes, water one wades through. */
@@ -735,6 +754,24 @@ export class Match {
     ride(p.move, this.world);
   }
 
+  /** Is this somebody who has put their weapon away and wants it to stay there? Told by the input alone: a device that looks ahead comes to the same. */
+  private free(p: PlayerState, inp: PlayerInput): boolean {
+    return !!inp.empty && !inp.fire && !inp.ads && !inp.reload && !inp.melee && inp.slot === p.current && !this.horde?.downed(p.id);
+  }
+
+  /** The weapon goes away or comes up again. */
+  private hold(p: PlayerState, inp: PlayerInput): void {
+    const want = this.free(p, inp), w = p.weapons[p.current]!;
+    if (want === p.empty) return;
+    p.empty = want;
+    if (want) {
+      // (what the hands were at with it goes on when it is back)
+      if (w.reloading) (w.reloading = false), (p.resume = p.current);
+      w.pull = 0;
+    } else if (inp.slot === p.current) p.equipEnd = Math.max(p.equipEnd, this.time + w.def.equipTime);
+    this.events.push({ t: 'stow', id: p.id, on: want });
+  }
+
   private act(p: PlayerState, inp: PlayerInput, dt: number): void {
     if (this.rounds) inp = this.rounds.hands(p, inp);
     if (this.royale) {
@@ -748,8 +785,11 @@ export class Match {
     if (this.machines && !this.rounds?.may(p) && !this.horde?.offer(p)) inp = this.machines.hands(p, inp, this);
     p.yaw = inp.yaw;
     p.pitch = clamp(inp.pitch, -1.45, 1.45);
-    p.lamp = !!inp.lamp && !!this.weather?.dark;
+    const free = p.empty;
+    this.hold(p, inp);
+    stepTorch(this, p, inp, dt);
     this.gear.step(p, inp, dt);
+    if (p.empty && (inp.fire || inp.ads || inp.reload || inp.melee)) inp = { ...inp, fire: false, ads: false, reload: false, melee: false };
     const busy = this.gear.busy(p);
     if (busy && (inp.fire || inp.ads || inp.reload)) inp = { ...inp, fire: false, ads: false, reload: false };
     const w = p.weapons[p.current]!;
@@ -758,7 +798,7 @@ export class Match {
       p.current = inp.slot;
       const nw = p.weapons[p.current]!;
       w.reloading = false;
-      p.equipEnd = this.time + stowTime(w.def) + nw.def.equipTime;
+      p.equipEnd = this.time + (free ? 0 : stowTime(w.def)) + nw.def.equipTime;
       this.events.push({ t: 'swap', id: p.id, slot: p.current });
     }
     const cw = p.weapons[p.current]!;
@@ -834,7 +874,7 @@ export class Match {
         cw.reloadEnd -= won;
       }
     }
-    if (!cw.reloading && this.due(p.equipEnd)) {
+    if (!cw.reloading && !p.empty && this.due(p.equipEnd)) {
       const free = !climbs && !p.move.mantle && !p.move.zip, again = free && !busy && !inp.fire && p.resume === p.current;
       const wants = free && (inp.reload || again || (cw.mag === 0 && inp.fire)) && cw.mag < cw.def.magSize && cw.reserve > 0;
       if (free) p.resume = -1;
@@ -886,7 +926,7 @@ export class Match {
       b.looked = this.time;
       b.chill = chillAt(this.map, this.weather, this.world, v.pos, this.machines);
     }
-    stepBody(b, { sprinting: v.sprinting && speed > 3, speed, hard: v.ladder && Math.abs(v.vel.y) > 0.5, resting: speed < 0.5 || v.stance === Stance.Prone, load: p.weapons[p.current]!.def.build.mass, hp: p.hp }, this.time, dt);
+    stepBody(b, { sprinting: v.sprinting && speed > 3, speed, hard: v.ladder && Math.abs(v.vel.y) > 0.5, resting: speed < 0.5 || v.stance === Stance.Prone, load: p.empty ? 0 : p.weapons[p.current]!.def.build.mass, hp: p.hp }, this.time, dt);
   }
 
   /** A shot of `by` went from `o` to `e`: whose head did it pass so close that it was felt? */
@@ -1124,6 +1164,7 @@ export class Match {
     dmg -= ab;
     v.hp -= dmg;
     v.lastDamageTime = this.time;
+    loosen(this, v, dmg);
     v.lastFoe = a?.id ?? '';
     if (a) {
       v.damageLog.push({ from: a.id, dmg, t: this.time });

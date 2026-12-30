@@ -50,6 +50,8 @@ export interface Body {
   materials: PBRMaterial[];
   build: Build;
   hands: Hands;
+  /** To which arm a bone belongs, from the shoulder down: 0 none, 1 the right one, 2 the left one. */
+  armOf: Uint8Array;
   /** Joints of both legs, and how long thigh and calf are. */
   legs: { thigh: number; calf: number; foot: number; a: number; b: number }[];
   /** Both hands round each weapon they have had to hold so far. */
@@ -125,7 +127,9 @@ export function bodyFrom(key: string, c: AssetContainer, moves: Moves): Body {
       return { thigh: bone[`thigh_${k}`]!, calf, foot, a: restPos[calf]!.length(), b: restPos[foot]!.length() };
     }),
   };
-  return { ...b, hands: handsOf(b), holds: new Map() };
+  const armOf = new Uint8Array(b.parent.length);
+  for (let i = 0; i < armOf.length; i++) armOf[i] = i === b.bone.upperarm_r ? 1 : i === b.bone.upperarm_l ? 2 : (armOf[b.parent[i]!] ?? 0);
+  return { ...b, armOf, hands: handsOf(b), holds: new Map() };
 }
 
 interface Guest {

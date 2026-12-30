@@ -7,6 +7,7 @@
  *
  * Everything is decided here, once, by whoever owns the match; the seed and what the players do give the same night again.
  */
+import { TORCH_CELLS } from './lamp.js';
 import { clamp, damp, rng, vdist, vdist2d, wrapAngle, type Vec3 } from './math.js';
 import type { HitTarget } from './combat.js';
 import type { HitZone } from './weapons.js';
@@ -538,7 +539,7 @@ export class Horde {
       case 'power': o.secs = 5; break;
       case 'kit':
         o.cost = KIT;
-        if (p.gear.armor >= this.m.armorMax(p.id) && p.gear.count.bandage >= 3 && p.gear.count.frag >= 2) o.no = 'full';
+        if (p.gear.armor >= this.m.armorMax(p.id) && p.gear.count.bandage >= 3 && p.gear.count.frag >= 2 && p.torch.cells >= TORCH_CELLS) o.no = 'full';
         break;
     }
     if (!o.no && w.marks < o.cost) o.no = 'marks';
@@ -598,6 +599,7 @@ export class Horde {
         p.gear.armor = m.armorMax(p.id);
         p.gear.count.bandage = Math.max(p.gear.count.bandage, 3);
         p.gear.count.frag = Math.max(p.gear.count.frag, 2);
+        p.torch.cells = TORCH_CELLS;
         break;
     }
     m.events.push({ t: 'watch', k: 'done', id: p.id, what: j.k, i: j.i, name });

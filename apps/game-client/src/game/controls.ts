@@ -74,6 +74,8 @@ export interface AimFrame {
   sprintStart: boolean;
   /** The weapon changed this frame. */
   swapped: boolean;
+  /** The weapon has just been put away: an aim that was switched on is off. */
+  stowed?: boolean;
   /** Current aim fraction of the weapon from the simulation (0 hip … 1 aimed). */
   adsT: number;
   /** False while dead, sliding, mantling and the like: nothing aims, nothing is held back. */
@@ -129,6 +131,7 @@ export class AimController {
       this.latched = false;
     }
     if (f.swapped) this.latched = false;
+    if (f.stowed) this.latched = this.toggled = false;
     // running off, another weapon or sights raised by hand call a waiting shot off; the finger that still lies on the button does not fire
     if ((this.hold || this.due) && (f.sprintStart || f.swapped || (f.adsTap && this.toggled))) {
       this.hold = this.due = this.fireAim = false;
@@ -238,7 +241,7 @@ export type Action =
   | 'jump' | 'crouch' | 'prone' | 'sprint'
   | 'fire' | 'ads' | 'reload' | 'swap' | 'slot1' | 'slot2' | 'melee' | 'zoom'
   | 'throw' | 'nextNade' | 'heal' | 'nextMed' | 'plate'
-  | 'interact' | 'inspect' | 'lamp' | 'perspective' | 'map' | 'scoreboard' | 'pause';
+  | 'interact' | 'inspect' | 'stow' | 'lamp' | 'perspective' | 'map' | 'scoreboard' | 'pause';
 
 export const ACTIONS: { id: Action; label: string; group: 'Movement' | 'Combat' | 'Gear' | 'Other' }[] = [
   { id: 'fwd', label: 'Move forward', group: 'Movement' },
@@ -258,7 +261,8 @@ export const ACTIONS: { id: Action; label: string; group: 'Movement' | 'Combat' 
   { id: 'melee', label: 'Melee', group: 'Combat' },
   { id: 'zoom', label: 'Scope magnification', group: 'Combat' },
   { id: 'inspect', label: 'Inspect weapon', group: 'Combat' },
-  { id: 'lamp', label: 'Weapon light (dark maps)', group: 'Combat' },
+  { id: 'stow', label: 'Put weapon away / take it up', group: 'Combat' },
+  { id: 'lamp', label: 'Lamp (dark maps; hold: lamp in hand)', group: 'Combat' },
   { id: 'throw', label: 'Throw grenade (hold to aim)', group: 'Gear' },
   { id: 'nextNade', label: 'Next grenade type', group: 'Gear' },
   { id: 'heal', label: 'Use medicine', group: 'Gear' },
@@ -292,6 +296,7 @@ export const KBM_BINDS: Binds = {
   melee: ['KeyE'],
   zoom: ['KeyB'],
   inspect: ['KeyI'],
+  stow: ['KeyX'],
   lamp: ['KeyL'],
   throw: ['KeyG'],
   nextNade: ['Digit3'],
@@ -317,6 +322,7 @@ export const TOUCHPAD_BINDS: Binds = {
   melee: ['KeyG'],
   throw: ['KeyB'],
   zoom: ['KeyN'],
+  stow: ['KeyY'],
 };
 
 export const DEFAULT_BINDS: Record<'kbm' | 'touchpad', Binds> = { kbm: KBM_BINDS, touchpad: TOUCHPAD_BINDS };
@@ -378,7 +384,7 @@ export const PAD_BINDS: PadBinds = {
   heal: 4, throw: 5, ads: 6, fire: 7,
   scoreboard: 8, pause: 9, sprint: 10, melee: 11,
   plate: 12, prone: 13, nextNade: 14, nextMed: 15,
-  map: PAD_HOLD + 12, inspect: PAD_HOLD + 14, lamp: PAD_HOLD + 13, perspective: PAD_HOLD + 15,
+  map: PAD_HOLD + 12, inspect: PAD_HOLD + 14, lamp: PAD_HOLD + 13, stow: PAD_HOLD + 3, perspective: PAD_HOLD + 15,
   interact: -1, slot1: -1, slot2: -1, zoom: -1,
 };
 export const PAD_BUTTON_LABEL = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'];

@@ -1,4 +1,4 @@
-import type { GearId } from '@frontline/game-core';
+import type { HandThing } from '@frontline/game-core';
 import type { BakedPart, ItemTemplate } from './assets';
 import { Quaternion, TransformNode, Vector3, VertexBuffer, type Matrix, type Mesh, type Scene } from './babylon';
 import type { Bands } from './band';
@@ -10,11 +10,13 @@ import type { Stop } from './paths';
 
 /** What the hands have instead of the weapon. */
 export interface HoldState {
-  item: GearId;
+  item: HandThing;
   /** ready = a grenade is held; throw = it has been let go; use = medicine or a plate, until the weapon is up again. */
   phase: GearPhase;
   /** Seconds since that began. */
   t: number;
+  /** It is done to the light on the weapon, and not to the lamp in the hand. */
+  gun?: boolean;
 }
 
 export type Side = 'R' | 'L';
@@ -187,6 +189,12 @@ export class GearView {
     return this.key;
   }
 
+  /** Where one of those things is now, if it is there. */
+  shown(name: string): TransformNode | null {
+    const w = this.move?.things[name], s = w && this.things.get(this.keyOf(name, w));
+    return s && s.node.isEnabled(false) ? s.node : null;
+  }
+
   /** Everything that can fall to the ground. */
   get loose(): BakedPart[] {
     const all = new Set<BakedPart>();
@@ -251,7 +259,7 @@ export class GearView {
     }
     if (this.key && !goesOn) this.leave();
     this.key = key;
-    this.move = h ? gearMove(h.item, h.phase) : null;
+    this.move = h ? gearMove(h.item, h.phase, h.gun) : null;
     if (!h || !this.move) return;
     this.t = this.last = h.t < 0.2 ? -1 : h.t;
     this.join = h.t < JOIN || goesOn ? 1 : 0;

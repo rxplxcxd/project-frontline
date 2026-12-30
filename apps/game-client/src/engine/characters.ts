@@ -230,6 +230,8 @@ export interface RigState {
   air?: { canopy: boolean; dive: number; bank: number; t: number } | null;
   /** Grenade or item in the hand (see viewmodel.ts HoldState). */
   hold?: HoldState | null;
+  /** The lamp is in the left hand. */
+  torch?: boolean;
   /** 0..1: nothing to shoot at; the weapon is carried low across the body, muzzle to the ground. */
   carry?: number;
   /** Which way the body faces, where somebody else turns the figure (it does not step round by itself then). */
@@ -448,14 +450,26 @@ export class CharacterRig {
   }
 
   /** The weapon it is to have now, by the rules; `left`: how long until that may be fired (s). The old one is put away first. */
-  carry(id: string, paint: Paint | null, left: number): void {
+  carry(id: string, paint: Paint | null, left: number, empty = false): void {
     const { swap } = this.hands, old = this.weapon?.id ?? '', was = this.wanted;
     this.wanted = id;
+    if (empty) {
+      if (!swap.waiting) this.setWeapon(id, paint);
+      if (!this.stowed) swap.away(isPistol(this.weapon?.id ?? id), stowTime(WEAPONS[this.weapon?.id ?? id]!));
+      this.stowed = true;
+      return;
+    }
+    if (this.stowed) {
+      this.stowed = false;
+      return swap.begin(null, isPistol(id), Math.max(0.1, left), 0, () => this.setWeapon(id, paint));
+    }
     if (was !== id && old && left > 0.06 && this.visible && WEAPONS[old] && WEAPONS[id]) {
       swap.begin(isPistol(old), isPistol(id), left, stowTime(WEAPONS[old]), () => this.setWeapon(id, paint), swap.waiting && old === id);
     } else if (!swap.waiting) this.setWeapon(id, paint);
   }
   private wanted = '';
+  /** It is put away for free hands. */
+  private stowed = false;
 
   /** What it carries, and in which camo. */
   setWeapon(id: string, paint: Paint | null = null): void {
@@ -707,7 +721,8 @@ export class CharacterRig {
     this.proneW += clamp(lie - this.proneW, -dt * 5.5, dt * 5.5);
     if (s.eye === undefined) this.proneW += (lie - this.proneW) * Math.min(1, dt * 7);
     if (this.proneW < 0.002) this.proneW = 0;
-    this.hands.step(s.alive ? (s.hold ?? null) : null, s.alive ? (s.grasp ?? null) : null, s.equip ?? 0, dt, this.color);
+    this.gait.copyFrom(s.vel);
+    this.hands.step(s.alive ? (s.hold ?? null) : null, s.alive ? (s.grasp ?? null) : null, s.equip ?? 0, dt, this.color, s.alive && !!s.torch);
     this.hangK = this.hands.limbs.off > 0 ? Math.max(0, Math.min(1, s.grasp?.hang ?? 0)) : 0;
     this.overK += clamp((s.over ? 1 : 0) - this.overK, -dt * 6, dt * 12);
     this.bladeW += ((s.alive && !prone && s.stance !== 2 && !s.sprinting && !held && this.weapon ? 1 - (s.carry ?? 0) : 0) - this.bladeW) * Math.min(1, dt * 7);
@@ -1223,6 +1238,8 @@ export class CharacterRig {
       if (along > most) onL.addInPlace(barrel.scale(most - along));
     }
     const turnL = wFrame.multiply(held.l.turn);
+    // arms that hold nothing go as the steps have them
+    const own = ['R', 'L'].map((k) => H.idle(k as 'R' | 'L')), rest = own.some((k) => k > 0) ? this.L.map((q) => q.clone()) : null;
     for (const [i, q] of [...held.r.fingers, ...held.l.fingers]) this.L[i]!.copyFrom(q);
     if (!H.works) {
       this.solveArm('r', onR, elbowR, turnR);
@@ -1247,9 +1264,41 @@ export class CharacterRig {
         return fore;
       });
     }
-    this.fk(Math.min(B.hand_l ?? 0, B.hand_r ?? 0));
+    if (rest) {
+      for (let i = 0; i < this.n; i++) {
+        const side = this.b.armOf[i];
+        if (side && own[side - 1]! > 0) Quaternion.SlerpToRef(this.L[i]!, rest[i]!, own[side - 1]!, this.L[i]!);
+      }
+      this.fk(Math.min(B.upperarm_l!, B.upperarm_r!));
+      this.swingArms(own);
+    } else this.fk(Math.min(B.hand_l ?? 0, B.hand_r ?? 0));
+    if (this.weaponRoot.isEnabled(false) === H.swap.gone) this.weaponRoot.setEnabled(!H.swap.gone);
     H.wrap(this.boneWorld('hand_l'), this.boneWorld('lowerarm_l'), this.color);
   }
+
+  /**
+   * Arms with nothing in the hands on the way: they swing against the legs, straight and low walking, bent and high on the run. (The recorded
+   * movements were made for people with a weapon in both hands: standing still their arms hang as they should, in motion they do not.)
+   */
+  private swingArms(own: readonly number[]): void {
+    const go = clamp((Math.hypot(this.gait.x, this.gait.z) - 0.3) / 1.2, 0, 1) * (1 - this.proneW), run = clamp((Math.hypot(this.gait.x, this.gait.z) - 3.6) / 3, 0, 1), B = this.b.bone;
+    if (go <= 0) return;
+    const yaw = this.bodyYaw, dir = (x: number, y: number, z: number): Vector3 => this.toArmDir(new Vector3(x * Math.cos(yaw) + z * Math.sin(yaw), y, z * Math.cos(yaw) - x * Math.sin(yaw))).normalize(), X = dir(1, 0, 0), Y = dir(0, 1, 0), Z = dir(0, 0, 1);
+    const lie = (a: number, b: number): number => a + (b - a) * run, { a: up, b: fore } = this.b.hands.arm;
+    for (const side of ['R', 'L'] as const) {
+      const k = side === 'R' ? 'r' : 'l', w = own[side === 'R' ? 0 : 1]! * go, m = side === 'R' ? 1 : -1;
+      if (w <= 0) continue;
+      const sw = Math.sin(this.phase * 2 * Math.PI) * -m, ih = B[`hand_${k}`]!, S = this.WP[B[`upperarm_${k}`]!]!;
+      // the upper arm swings about the shoulder, the elbow opens behind and closes before
+      const lift = sw * lie(0.42, 0.72) - lie(0.02, 0.28), bend = lie(0.32, 1.5) + sw * lie(0.16, 0.3), out = lie(0.1, 0.16);
+      const E = S.add(Y.scale(-up * Math.cos(lift))).addInPlace(Z.scale(up * Math.sin(lift))).addInPlace(X.scale(m * up * out));
+      const f = Y.scale(-Math.cos(lift + bend)).addInPlace(Z.scale(Math.sin(lift + bend))).addInPlace(X.scale(-m * lie(0.03, 0.22))).normalize();
+      const at = Vector3.Lerp(this.WP[ih]!, E.add(f.scale(fore)), w), turn = frame(f, X.scale(m).addInPlace(Y.scale(0.2)), new Quaternion()).multiply(this.handBuilds[side].turn);
+      this.solveArm(k, at, E.subtract(Vector3.Center(S, at)), Quaternion.Slerp(this.W[ih]!, turn, w));
+    }
+    this.fk(Math.min(B.hand_l ?? 0, B.hand_r ?? 0));
+  }
+  private readonly gait = new Vector3();
 
   private get handBuilds(): Record<'R' | 'L', HandBuild> {
     let b = this.builds.get(this.b);
@@ -1401,6 +1450,11 @@ export class CharacterRig {
     if (!m) return null;
     this.weaponRoot.computeWorldMatrix(true);
     return Vector3.TransformCoordinates(m, this.weaponRoot.getWorldMatrix());
+  }
+
+  /** Where the light of the lamp in the hand begins and goes. */
+  torchLight(): { at: Vector3; dir: Vector3 } | null {
+    return this.ragdoll ? null : this.hands.torchLight();
   }
 
   get ragdolled(): boolean {

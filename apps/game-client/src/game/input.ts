@@ -38,8 +38,12 @@ export interface Buttons {
   /** Turn it smoothly: how many doublings, down with a minus. */
   turn: number;
   inspect: boolean;
+  /** The weapon away, or back. */
+  stow: boolean;
   /** Weapon light on or off. */
   lamp: boolean;
+  /** Its button is held down. */
+  lampHeld: boolean;
   /** Scoreboard held (keyboard Tab, gamepad Back): shown while held. */
   scoreboard: boolean;
   /** Scoreboard button tapped (touch): opens it, the next tap closes it. */
@@ -820,7 +824,9 @@ export class Input {
       zoom: edge(m.zoom) ? 'next' : null,
       turn: 0,
       inspect: edge(m.inspect),
+      stow: edge(m.stow),
       lamp: edge(m.lamp),
+      lampHeld: btn(m.lamp),
       scoreboard: btn(m.scoreboard),
       scoreboardTap: false,
       pause: edge(m.pause),
@@ -885,7 +891,9 @@ export class Input {
       zoom: tap('zoom') ? 'next' : null,
       turn: 0,
       inspect: tap('inspect'),
+      stow: tap('stow'),
       lamp: tap('lamp'),
+      lampHeld: held('lamp'),
       scoreboard: held('scoreboard'),
       scoreboardTap: false,
       pause: tap('pause'),
@@ -940,6 +948,7 @@ export class Input {
       this.dragged = 0;
       b.inspect ||= T.has('T_inspect');
       b.lamp ||= T.has('T_lamp');
+      b.lampHeld ||= down('lamp');
       b.interact ||= T.has('T_interact');
       b.interactHeld ||= down('interact');
       b.perspective ||= T.has('T_perspective');
@@ -959,7 +968,7 @@ export class Input {
         b.fwd = g.fwd;
         b.right = g.right;
       }
-      for (const k of ['jump', 'jumpTap', 'crouchHeld', 'crouchTap', 'proneHeld', 'proneTap', 'sprint', 'breath', 'adsHeld', 'adsTap', 'fire', 'reload', 'swap', 'melee', 'inspect', 'lamp', 'scoreboard', 'pause', 'perspective', 'interact', 'throwHeld', 'nextNade', 'heal', 'nextMed', 'plate', 'map', 'interactHeld'] as const) {
+      for (const k of ['jump', 'jumpTap', 'crouchHeld', 'crouchTap', 'proneHeld', 'proneTap', 'sprint', 'breath', 'adsHeld', 'adsTap', 'fire', 'reload', 'swap', 'melee', 'inspect', 'stow', 'lamp', 'lampHeld', 'scoreboard', 'pause', 'perspective', 'interact', 'throwHeld', 'nextNade', 'heal', 'nextMed', 'plate', 'map', 'interactHeld'] as const) {
         if (g[k]) b[k] = true;
       }
       if (g.slot >= 0) b.slot = g.slot;

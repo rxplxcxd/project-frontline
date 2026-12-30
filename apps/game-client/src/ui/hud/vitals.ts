@@ -1,6 +1,6 @@
-import { MEDS, PLATE, type PlayerState } from '@frontline/game-core';
+import { type MedId, MEDS, PLATE, type PlayerState } from '@frontline/game-core';
 import { h, setText } from '../dom';
-import { icon } from '../icons';
+import { icon, ICONS } from '../icons';
 
 /** What a body tells of itself: from how much on it is shown, below how much it goes again, its sign and its word. */
 const SIGNS = [
@@ -32,8 +32,26 @@ export class Vitals {
     for (let i = 0; i < 4; i++) this.plates.push(h('i'));
     this.armor = h('div', { class: 'armor' }, ...this.plates.map((p) => h('span', {}, p)));
     this.notes = h('div', { class: 'notes' });
-    this.el = h('div', { class: 'vitals' }, this.notes, h('div', { class: 'vrow' }, this.num, h('div', { class: 'vbars' }, this.armor, h('div', { class: 'hpbar' }, this.lag, this.gain, this.bar))));
+    this.lamp.innerHTML = `${ICONS['x-lamp']}<b><i></i><i></i><i></i><i></i></b><span></span>`;
+    this.el = h('div', { class: 'vitals' }, this.notes, this.lamp, h('div', { class: 'vrow' }, this.num, h('div', { class: 'vbars' }, this.armor, h('div', { class: 'hpbar' }, this.lag, this.gain, this.bar))));
   }
+
+  /** The lamp and its battery in four strokes, with the fresh ones one carries; only where there are batteries. */
+  torch(t: { left: number; cells: number; fault: boolean; on: boolean } | null): void {
+    const key = t ? `${Math.ceil(t.left * 4)} ${t.cells} ${t.fault} ${t.on} ${t.left < 0.1}` : '';
+    if (key === this.lampKey) return;
+    this.lampKey = key;
+    this.lamp.style.display = t ? '' : 'none';
+    if (!t) return;
+    this.lamp.classList.toggle('off', !t.on);
+    this.lamp.classList.toggle('fault', t.fault);
+    this.lamp.classList.toggle('low', !t.fault && t.left < 0.25);
+    this.lamp.classList.toggle('dying', !t.fault && t.left < 0.1);
+    this.lamp.querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i < Math.ceil(t.left * 4)));
+    setText(this.lamp.querySelector('span')!, t.cells ? `+${t.cells}` : '');
+  }
+  private readonly lamp = h('div', { class: 'lampbat', style: { display: 'none' } });
+  private lampKey = '';
 
   /** Lights the health or armour bar up once. */
   pulse(armor: boolean): void {
@@ -58,7 +76,7 @@ export class Vitals {
     this.lag.style.transform = `scaleX(${(this.lagHp / 100).toFixed(3)})`;
     const g = me?.alive ? me.gear : null;
     // what the item being applied will give
-    const med = g?.use && g.use.item !== 'plate' ? MEDS[g.use.item] : null;
+    const med = g?.use && g.use.item in MEDS ? MEDS[g.use.item as MedId] : null;
     const to = med ? Math.min(100, hp + med.heal) : hp;
     this.gain.style.transform = `scaleX(${(to / 100).toFixed(3)})`;
     this.gain.classList.toggle('on', to > hp + 0.5);

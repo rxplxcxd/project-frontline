@@ -447,6 +447,7 @@ function netPlayer(p: PlayerState, now: number, m: Match): NetPlayer {
     gr: p.move.onGround ? 1 : 0,
     ...(p.move.sprinting ? { sp: 1 as const } : {}),
     ...(p.lamp ? { la: 1 as const } : {}),
+    ...(p.empty ? { em: 1 as const } : {}),
     mt: p.move.mantle ? r2(p.move.mantle.t / Math.max(0.01, p.move.mantle.dur)) || 0.01 : 0,
     ...(p.move.zip ? { lz: 2 as const } : p.move.ladder ? { lz: 1 as const } : {}),
     ...(p.move.mantle ? { mo: packMantle(p.move.mantle, m.world.movers[on]?.at) } : {}),

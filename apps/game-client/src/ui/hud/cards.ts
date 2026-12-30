@@ -14,10 +14,12 @@ export interface WeaponInfo {
   active: boolean;
   /** 0..1 while reloading, else -1. */
   reload: number;
+  /** Put away: the hands are free. */
+  away?: boolean;
 }
 
-export function weaponInfo(w: WeaponState, active: boolean, reload = -1): WeaponInfo {
-  return { id: w.id, name: w.def.name, nick: w.def.nickname, mag: w.mag, magSize: w.def.magSize, reserve: w.reserve, mode: w.def.fireMode, active, reload: active ? reload : -1 };
+export function weaponInfo(w: WeaponState, active: boolean, reload = -1, away = false): WeaponInfo {
+  return { id: w.id, name: w.def.name, nick: w.def.nickname, mag: w.mag, magSize: w.def.magSize, reserve: w.reserve, mode: w.def.fireMode, active, reload: active ? reload : -1, away };
 }
 
 const MODE_LABEL: Record<string, string> = { auto: 'AUTO', semi: 'SEMI', burst: 'BURST', pump: 'PUMP', bolt: 'BOLT' };
@@ -64,7 +66,8 @@ export class WeaponCard {
     }
     const st = ammoState(w.mag, w.magSize);
     const c = this.el.classList;
-    c.toggle('active', w.active);
+    c.toggle('active', w.active && !w.away);
+    c.toggle('away', !!w.away);
     c.toggle('low', st === 'low');
     c.toggle('empty', st === 'empty');
     c.toggle('reloading', w.reload >= 0);

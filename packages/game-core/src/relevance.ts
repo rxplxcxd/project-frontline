@@ -161,6 +161,7 @@ export class RelevanceTracker {
         case 'cancel':
         case 'empty':
         case 'swap':
+        case 'stow':
           if (e.id !== viewer.id && visible.has(e.id)) out.push(e);
           break;
         case 'case':

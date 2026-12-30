@@ -27,6 +27,8 @@ import { HandPose, LEAST, pointAt, type Bones, type Grip, type Joints } from './
 import type { Grips, Worn } from './hands/wear';
 import { Handling } from './handling';
 import { limitLights } from './lightLimit';
+import { FreeHands } from './freeHands';
+import { GLASS, HandLamp } from './handLamp';
 import { LimbView, type Grasp, SHOULDERS } from './limbs';
 import { SightGlass } from './optics';
 import { Inspection } from './inspect';
@@ -40,6 +42,8 @@ import { flashFor, type FlashShot, type MuzzleDevice } from './muzzleFx';
 import { SwapView } from './swap';
 
 export interface ViewState {
+  /** The lamp is wanted in the left hand. */
+  torch?: boolean;
   /** 0..1: how far it is wanted at the eye. What loading and blows take of that comes off here. */
   ads: number;
   sprinting: boolean;
@@ -89,6 +93,8 @@ export type Fallen = 'mag' | 'shell' | 'metal' | 'plastic';
 
 /** A glass on a hinge: how far it swings aside (rad), and how long it takes from one sight to the other (s). */
 const FLAP = 1.72, CHANGE = 0.3;
+/** The colour of what comes back from the hand lamp's glass and from around it. */
+const SPILL = new Color3(0.3, 0.27, 0.22);
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 const smooth = (a: number, b: number, x: number): number => {
   const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -193,6 +199,10 @@ export class Viewmodel {
   /** Grenades, medicine, plates: what is in the hands instead of the weapon, and what they do with it. */
   readonly gear: GearView;
   private readonly limbs = new LimbView();
+  /** The lamp in the left hand, and its model. */
+  readonly torch = new HandLamp();
+  private readonly torchNode: TransformNode;
+  private readonly torchGlass: Mesh[] = [];
   private readonly swap = new SwapView();
   /** The weapon comes back from the player's side, not from the back: it is not drawn anew. */
 
@@ -243,6 +253,18 @@ export class Viewmodel {
       this.inHand(m);
       return m;
     });
+    this.torchNode = new TransformNode('vm_hand_lamp', scene);
+    this.torchNode.parent = this.root;
+    this.torchNode.rotationQuaternion = Quaternion.Identity();
+    this.torchNode.setEnabled(false);
+    const lamp = tpl.items.get('torch');
+    for (const [part, meshes] of lamp?.parts ?? []) for (const p of meshes) {
+      const m = this.pristineOf(p).clone(`${p.mesh.name}_vm`, this.torchNode, true, false) as Mesh;
+      m.setEnabled(true);
+      m.position.copyFrom(lamp!.points[part] ?? Vector3.ZeroReadOnly);
+      this.inHand(m);
+      if (part === 'glass') this.torchGlass.push(m);
+    }
     this.gear.onCue = (key, vol, rate, jolt, since) => {
       if (jolt) this.motion.jolt(jolt[0], jolt[1], jolt[2], Math.max(0, this.dt - since));
       this.onCue(key, vol, rate);
@@ -408,7 +430,9 @@ export class Viewmodel {
     this.newborn = true;
     this.motion.rest();
     this.gear.clear();
+    this.torch.clear();
     this.swap.clear();
+    this.free.clear();
     this.postures.clear();
     this.inspection.clear();
     this.bands?.clear();
@@ -431,6 +455,15 @@ export class Viewmodel {
     this.swap.onCue = this.onCue;
     this.swap.begin(old && old.class === 'PISTOL', def.class === 'PISTOL', secs, old ? stowTime(old) : 0, take, same);
   }
+
+  /** The weapon away, and nothing in the hands. */
+  stow(): void {
+    const d = this.def;
+    if (!d) return;
+    this.swap.onCue = this.onCue;
+    this.swap.away(d.class === 'PISTOL', stowTime(d));
+  }
+  private readonly free = new FreeHands();
 
   /** The camo of the weapon in the hands. */
   setCamo(paint: Paint | null): void {
@@ -568,10 +601,23 @@ export class Viewmodel {
   dark = false;
   private lampAt: Vector3 | null = null;
   private shines = false;
+  /** What the lamp in the hand throws back onto the hands that hold it (0 to 1). */
+  private spill = 0;
   /** Lights its glass, or puts it out. */
-  shine(on: boolean): void {
+  shine(on: boolean, hand = 0): void {
     this.shines = on;
+    this.spill = hand;
+    for (const g of this.torchGlass) if (g.material instanceof PBRMaterial) (g.material.emissiveColor ??= new Color3()).set(3.2 * hand, 2.9 * hand, 2.3 * hand);
     for (const [k, m] of this.mats) if (k.includes('wpn_lamp') && m instanceof PBRMaterial) m.emissiveIntensity = on ? 6 : 0;
+  }
+  /** Where the light of the lamp in the hand begins and which way it goes (world); from the belt while both hands are at something else. */
+  torchLight(pitch: number): { at: Vector3; dir: Vector3 } {
+    const at = new Vector3(), dir = new Vector3(), held = this.gear.shown('torch'), wm = this.root.getWorldMatrix();
+    if (held) {
+      dir.set(0, 1, 0).rotateByQuaternionToRef(held.rotationQuaternion!, dir);
+      at.copyFrom(dir).scaleInPlace(GLASS).addInPlace(held.position);
+    } else this.torch.light(GLASS, pitch, at, dir);
+    return { at: Vector3.TransformCoordinates(at, wm), dir: Vector3.TransformNormal(dir, wm).normalize() };
   }
   /** Where its light begins. */
   lampWorld(): Vector3 {
@@ -590,12 +636,13 @@ export class Viewmodel {
   update(s: ViewState, fillColor: Color3): void {
     const dt = s.dt;
     // (this may put another weapon into the hands)
-    this.swap.step(s.equip, this.below);
+    this.swap.step(s.equip, this.below, dt);
     // as long as the old one is seen it is as it was
     if (this.swap.waiting) s = { ...s, mag: this.magNow, lack: this.lack, load: null };
     const d = this.def;
     if (!d || !this.t) return;
     this.fill.diffuse.copyFrom(fillColor);
+    if (this.spill && this.gear.shown('torch') === null) SPILL.scaleAndAddToRef(this.spill * this.torch.on, this.fill.diffuse);
     this.fill.intensity = 1.1 + (this.flashT > 0 && this.flashShot ? 3 * this.flashShot.light : 0);
     const m = this.motion, S = s.swayScale ?? 1;
     this.lack = s.lack ?? 0;
@@ -694,6 +741,10 @@ export class Viewmodel {
       yaw += G[4]!;
       roll += G[5]!;
     }
+    // the lamp in one of the free hands
+    this.torch.step({ up: !!s.torch && !s.load && !this.cycle && !this.limbs.off && !this.swap.waiting, under: false, run: sp, speed: Math.hypot(s.vel[0], s.vel[2]) * (s.onGround ? 1 : 0), turnYaw: s.turnYaw / Math.max(dt, 1e-3), turnPitch: s.turnPitch / Math.max(dt, 1e-3), dt }, m);
+    this.free.step(this.swap.gone && !this.gear.busy && !this.limbs.off, dt, sp, Math.hypot(s.vel[0], s.vel[2]) * (s.onGround ? 1 : 0), this.torch.stride, m);
+    if (this.gun.isEnabled(false) === this.swap.gone) this.gun.setEnabled(!this.swap.gone);
     // a blow: the weapon is swung round and its butt goes across in front
     const blow = blowAt(Math.min(1, s.meleeT ?? 0), d.class === 'PISTOL');
     this.blow = blow?.k ?? 0;
@@ -992,12 +1043,15 @@ export class Viewmodel {
     }
     // ---- one or the other on its way to another weapon, or holding on to the world
     if (this.swap.busy) for (const side of ['R', 'L'] as const) this.swap.apply(side, this.hands[side], this.grips);
+    if (this.free.on > 0) for (const side of ['R', 'L'] as const) this.free.apply(side, this.hands[side], this.grips);
     const held = this.limbs.off > 0 || this.limbs.on('L') > 0;
     if (held) {
       const view = this.camera.getViewMatrix(true);
       for (const side of ['R', 'L'] as const) this.limbs.apply(side, this.hands[side], this.grips, view, this.hanging);
     }
     // ---- or both at something else
+    this.torch.show(this.torchNode, !this.gear.shown('torch') && !(this.gear.holding.startsWith('knock') || this.gear.holding.startsWith('cell')));
+    this.torch.hold(L, this.grips);
     if (this.gear.busy) {
       const m = this.motion;
       this.gear.place(this.hands, this.grips, this.sway.set(m.x * 0.8, m.y * 0.8, m.z * 0.5), Quaternion.RotationYawPitchRollToRef(m.yaw * 0.6, m.pitch * 0.6, m.roll * 0.6, this.swing), this.reach);

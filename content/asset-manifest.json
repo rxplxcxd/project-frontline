@@ -1680,6 +1680,19 @@
       "bytes": 394384
     },
     {
+      "id": "torch",
+      "path": "apps/game-client/public/assets/weapons/torch.glb",
+      "type": "model/gltf-binary",
+      "origin": "third-party",
+      "generator": "blender/generators/lamp_found.py",
+      "license": "CC-BY-4.0",
+      "author": "donnichols (flashlight, CC BY 4.0); overevolve (battery, CC BY 4.0), sketchfab.com; adapted by PROJECT: FRONTLINE contributors",
+      "sha256": "0d6969ef17ec7a7fb1cf43e28931e88cf8e91d4ee944de1461e2311c8f592bd1",
+      "bytes": 154140,
+      "source": "https://sketchfab.com/3d-models/flashlight-98f0519806ff4c4bbfcb9c1c7a922896; https://sketchfab.com/3d-models/rechargeable-lithium-ion-battery-18650-5b384653539f4805ab44340b78e97953",
+      "attribution": "Flashlight by donnichols; Rechargeable Lithium Ion Battery - 18650 by overevolve (sketchfab.com), both CC BY 4.0, cut down and repainted"
+    },
+    {
       "id": "rope",
       "path": "apps/game-client/public/assets/weapons/rope.glb",
       "type": "model/gltf-binary",
@@ -9738,8 +9751,8 @@
       "source": "https://opengameart.org",
       "sourceTitle": "100 CC0 SFX; 100 CC0 SFX #2; 100 CC0 metal and wood SFX; 20 Rustles of dry leaves; 25 CC0 bang / firework SFX; 35 wooden cracks/hits/destructions; 40 CC0 water / splash / slime SFX; 5 break, crunch impacts; 50 RPG sound effects; 75 CC0 breaking / falling / hit sfx; Breaking Rock; Cave In; Chips Bag Sounds; Chunky Explosion; Different steps on wood, stone, leaves, gravel and mud; Dull explosion; Equipment Click; Explosion; Explosion somewhere far; Fabric Rustling; Fireplace Sound loop; Glass Break; Impact; Liquid Bottle Drink Set; Metal Impact Sounds; Muffled Distant Explosion; Sound Effects Pack; Tape Recorder Opening and Closing Sound Effects; Various Paper Sound Effects; Wood and Metal Sound Effects: Volume 2; Zipper; small metal clasp (open, close, switching); tree chop fall thud",
       "attribution": "33 recordings by AntumDeluge, BMacZero, Independent.nu, Iochi Glaucus, Joth, JumboSizedFish, Kenney, kheetor, LFA, Luckius, NenadSimic, Ogrebane, OwlishMedia, PagDev, pauliuw, qubodup, rubberduck, sinny, Spring Spring, StarNinjas, themightyglider, Till Behrend, TinyWorlds (OpenGameArt), CC0 1.0 (attribution optional, given as courtesy); each with its page in public/audio/world/SOURCE.md",
-      "sha256": "5701a44d5235f421b4e013c82df7e63e3a1b360803fce9b286a7add71b4cf9dd",
-      "bytes": 1923493
+      "sha256": "3a4ff5560556c991860224621d03a923fe801cb12ce8dcccaef1c9b8f007ddf3",
+      "bytes": 1933210
     },
     {
       "id": "audio-guns-bank",
@@ -13583,8 +13596,8 @@
       "generator": "blender/hands/{grip,grips}.py: how the fingers lie on every weapon",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "8f5a89f760636758e290fb21e1c746a49debb72dc3cd01f5ed3fb66903188de9",
-      "bytes": 48480
+      "sha256": "3496fb87e40bbedd91cdb0479e77558309bce518907eb00a5678111875c7d615",
+      "bytes": 49376
     },
     {
       "id": "hands-knit",

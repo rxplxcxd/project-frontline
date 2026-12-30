@@ -200,6 +200,8 @@ function itemTemplate(root: Node, id: string): ItemTemplate {
   for (const n of root.getDescendants(false)) {
     const [thing, name] = cleanName(n.name).split('__');
     if (thing !== id || !name || name.endsWith('_mesh')) continue;
+    // (a part of several materials comes as a node with a piece for each, of the same name: the node has them all)
+    if (groups.has(name)) continue;
     it.points[name.replace(/^at_/, '')] = absPos(n);
     if (!name.startsWith('at_')) groups.set(name, n instanceof Mesh && n.getTotalVertices() > 0 ? [n, ...meshesUnder(n)] : meshesUnder(n));
   }
@@ -334,7 +336,7 @@ function fitIrons(tpl: Templates): void {
 
 /** Everything that can be in somebody's hands. */
 export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'optics', 'optics2', 'lamp'].map((n) => `weapons/${n}`);
-export const ITEM_FILES = ['weapons/items', 'weapons/bags', 'weapons/rope'];
+export const ITEM_FILES = ['weapons/items', 'weapons/torch', 'weapons/bags', 'weapons/rope'];
 const PROP_FILES = ['props/props', 'props/props_ext', 'props/charge', 'props/flag', 'props/crane'];
 /** What only one map shows comes with that map. */
 const MAP_FILES: Record<string, string[]> = { deepwater: ['props/rig'], high_stakes: ['props/casino'], sunfall: ['props/lagoon'], cold_storage: ['props/polar'], last_train: ['props/metro'], final_cut: ['props/studio'], paper_wings: ['props/wings', 'props/studio'], skyhook: ['props/skyhook', 'props/casino'], meridian_island: ['props/royale'], '+night': ['props/night'], '+salvage': ['props/salvage'] };

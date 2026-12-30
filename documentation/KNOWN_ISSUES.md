@@ -10,6 +10,11 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Emergency slide, stairs on wheels, sirens, hangar gate, secrets and animals of the concept are not built; the sand moves at three places ([PAPER_WINGS](maps/PAPER_WINGS.md), "As built").
 - 🟡 No free recording of a real jet engine was found: its sound is layered from other recordings. Measured, nobody has listened to it yet.
 
+## Free hands and the lamp (0.39.0)
+- 🟡 Bots never put their weapon away.
+- 🟡 Batteries run down in Night Watch only: Battle Royale and Salvage have no dark setting yet.
+- 🟡 What the lamp costs on a real phone was not measured.
+
 ## Map of the island (0.38.0)
 - 🟡 Waypoints are one's own: nobody else sees them, and they are gone with the round. The ten arena maps have no map screen.
 - 🟡 Two fingers were tried in the browser's touch emulation, not on a real phone.

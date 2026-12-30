@@ -109,6 +109,8 @@ export const CREDITS: Credit[] = [
     ['Rapid Whale Mini Boat', 'Invisiprim', 'rapid-whale-mini-boat-c40f322698204ac7a31c4aa0c9332019', 'the boats'],
     ['Camera "Экран 3" USSR 1965-1969.', 'Gonya', 'camera-3-ussr-1965-1969-d3b3cf9bca394379bdb8e203f1c6930b', 'a thing worth carrying off'],
     ['Rusty Old Oil Lantern', 'chrisg4919', 'rusty-old-oil-lantern-de28cba29f58414c914298f648da90bf', 'a thing worth carrying off'],
+    ['Flashlight', 'donnichols', 'flashlight-98f0519806ff4c4bbfcb9c1c7a922896', 'the lamp in the hand'],
+    ['Rechargeable Lithium Ion Battery - 18650', 'overevolve', 'rechargeable-lithium-ion-battery-18650-5b384653539f4805ab44340b78e97953', 'its battery'],
     ['Fishing Ship game-ready asset', 'Dominik Biały', 'fishing-ship-game-ready-asset-f791868a8b5f4996a49a3c8cd99336f6', 'the cutter'],
     ['Laptop 14\'\' - Game Ready / PBR / LODs', 'Mateus', 'laptop-14-game-ready-pbr-lods-ea5d19672e7940a38c05342c677af68e', 'a thing worth carrying off'],
   ] as const).map(([title, author, page, use]): Credit => ({

@@ -79,7 +79,7 @@ the next one is written.
 | V29 | Interiors with character, no unexplained dark, story in the rooms | open | library furniture, baked light | V3 (doors) |
 | V30 | Island: facades, roofs, trees, sky, roads | open | light and ground | – |
 | V31 | Walk through every map in every version, same quality everywhere; real names on foreign models painted over | open | `walk.mjs`, both arenas done | V4 to V11 |
-| V32 | **Torch for the whole game**: in the hand and on the weapon, moves with what carries it, quality steps, seen by others; without a battery in the ordinary modes, with one in Night Watch, Battle Royale and Extraction | open | [design and six steps](FRONTLINE_FLASHLIGHT_SYSTEM.md) | NW, K14 |
+| V32 | **Torch for the whole game**: in the hand and on the weapon, moves with what carries it, quality steps, seen by others; without a battery in the ordinary modes, with one in Night Watch, Battle Royale and Extraction | done (0.39.0) but for: a pattern of the glass, measuring on a real phone, batteries in Battle Royale and Salvage (they have no dark setting yet) | [design and six steps](FRONTLINE_FLASHLIGHT_SYSTEM.md) | NW, K14 |
 | V33 | **Chapters and seasons**: one frame for four calendars (Night Watch, Extraction, Battle Royale, ordinary modes), watch book, finds kept on the device; no story ever expires | open | [story](NIGHT_WATCH_NARRATIVE_RADIO.md) G | V21; accounts not needed |
 | V34 | Deepwater: railings that end in a doorway, doors that lead half onto the water; red emergency light on a phone; a check for it on every map | open | [known issue](KNOWN_ISSUES.md), reported by the owner on 2026-12-29, who set its place: after the maps, Zombies, Battle Royale and Extraction | V21 |
 | V35 | **Play menu**: choosing mode and map clearly sorted, on every screen size (owner, 2026-12-29: too crowded on an iPhone 15 Pro Max with seven modes and seven maps): the match in three cards, each opens its choice | ✅ 0.29.0, proven on three sizes of screen in the browser, not on a real phone | `menu.mjs --only=sizes,keys` | – |
@@ -88,6 +88,7 @@ the next one is written.
 | V38 | **Living worlds C**: one map as the reference: hands that work a real machine, a consequence worth it, sound, XP that cannot be farmed, surroundings that react, on a phone and online. Plan: Dead Freight, the signal box (audit, section 8); its shared parts A1 to A3 before Zombies, which needs the same hands | done (0.35.0) | – | V37 |
 | V39 | **Living worlds D and E**: what has proven itself on the other maps, each with its own identity; validation | open | – | V38 |
 | V40 | **Map of the island** (owner, 2026-12-30, with a picture of the look): the island from the air, zoom with two fingers or wheel, waypoints on map, minimap, compass and in the world, places of missions the same way | ✅ 0.38.0, proven with mouse, touch emulation and controller, not on a real phone | [island bible](MERIDIAN_ISLAND_MAP_BIBLE.md) | V14 |
+| V41 | **Fists and blades** (owner, 2026-12-30): blows with empty hands and a crosshair, blades with camos, Night Watch begins with a blade and the first gun is bought | ▶ next, 0.40.0 | – | V32 |
 
 ### Dependencies and parallel packages
 

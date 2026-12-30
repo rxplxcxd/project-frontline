@@ -412,10 +412,12 @@ uniform vec4 wlTp[${TORCHES}]; uniform vec4 wlTd[${TORCHES}];
 // what arrives here from weapon light i, and from where: a bright middle, the ring of its reflector, a weak rim
 float wlTorch(vec4 a, vec4 b, vec3 p, out vec3 l){
   vec3 v=a.xyz-p; float d=length(v); l=v/max(d,0.02);
-  float c=dot(-l,b.xyz); if(b.w<=0.0||c<0.8||d>a.w) return 0.0;
-  float t=sqrt(max(1.0-c*c,0.0))/c, r=(t-0.135)*38.0, f=1.0-(d*d)/(a.w*a.w);
+  float c=dot(-l,b.xyz); if(b.w==0.0||c<0.72||d>a.w) return 0.0;
+  // (below nothing: the lamp in the hand, with a wider beam)
+  float t=sqrt(max(1.0-c*c,0.0))/c; if(b.w<0.0) t*=0.62; else if(c<0.8) return 0.0;
+  float r=(t-0.135)*38.0, f=1.0-(d*d)/(a.w*a.w);
   float s=(1.0-smoothstep(0.07,0.15,t))*0.92+0.16*exp(-r*r)+0.13*(1.0-smoothstep(0.16,0.55,t));
-  return b.w*s*f*f*smoothstep(0.1,0.6,d)/(1.0+d*d*0.012);
+  return abs(b.w)*s*f*f*smoothstep(0.1,0.6,d)/(1.0+d*d*0.012);
 }
 #endif
 #if defined(WL_MAP) || defined(WL_SURF)
@@ -713,7 +715,7 @@ wlAmb+=wlFlash.rgb*clamp(wlLum(wlAmb),0.0,1.0)*wlOut;
 wlOpen=mix(0.2,1.0,wlOut);
 #endif
 #ifdef WL_TORCH
-{ float k=0.0; vec3 l; for(int i=0;i<WL_TORCHES;i++){ float a=wlTorch(wlTp[i],wlTd[i],vPositionW,l); k+=a*max(dot(l,normalW),0.0); } wlAmb+=WL_LAMPCOL*k; }
+{ float k=0.0, h=0.0; vec3 l; for(int i=0;i<WL_TORCHES;i++){ float a=wlTorch(wlTp[i],wlTd[i],vPositionW,l); a*=max(dot(l,normalW),0.0); k+=a; if(wlTd[i].w<0.0) h+=a; } wlAmb+=WL_LAMPCOL*k-vec3(0.0,0.09,0.24)*h; }
 #endif
 #endif`;
 

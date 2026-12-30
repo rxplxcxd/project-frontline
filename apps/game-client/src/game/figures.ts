@@ -1,4 +1,4 @@
-import type { CollisionWorld, PlayerState, Vec3 } from '@frontline/game-core';
+import { stowed, type CollisionWorld, type PlayerState, type Vec3 } from '@frontline/game-core';
 import { Vector3 } from '../engine/babylon';
 import type { CharacterRig, RigState } from '../engine/characters';
 import type { HoldState } from '../engine/viewmodel';
@@ -94,7 +94,7 @@ export class Figure {
     const far = o ? Math.hypot(o.toX - o.fromX, o.toZ - o.fromZ) || 1 : 1, long = z ? Math.hypot(z.bx - z.ax, z.bz - z.az) || 1 : 1;
     this.rig.update({
       pos: this.at.set(pos.x, pos.y, pos.z), yaw: s.yaw, pitch: s.pitch, vel: this.vel.set(m.vel.x, m.vel.y, m.vel.z), onGround: m.onGround, stance: m.stance, sprinting: m.sprinting, ads: p.adsT,
-      load: s.load, bare: s.bare, alive: p.alive, mantle: !!o, fireKick: w.nextFire > now ? 1 : 0, equip: p.equipEnd - now, eye, grasp, hold: s.hold !== undefined ? s.hold : this.inHand.at(p, now),
+      load: s.load, bare: s.bare, alive: p.alive, mantle: !!o, fireKick: w.nextFire > now ? 1 : 0, equip: p.equipEnd - now, eye, grasp, torch: p.lamp && p.empty && !stowed(p), hold: s.hold !== undefined ? s.hold : this.inHand.at(p, now),
       over: o ? { k: Math.max(0, Math.min(1, (o.t + now - step) / o.dur)), top: o.topY, edge: this.grasps.edge, to: { x: (o.toX - o.fromX) / far, y: 0, z: (o.toZ - o.fromZ) / far }, both: o.both, bend: this.grasps.nod(p, now, step) } : null,
       ladder: lad, zip: z ? { x: (z.bx - z.ax) / long, y: 0, z: (z.bz - z.az) / long } : null, air: s.air,
     }, dt);

@@ -47,7 +47,8 @@ Word for word: [continuation](directives/CONTINUATION_DIRECTIVE.md) (in force no
 | NW2 | Perk identity: 17 points for every perk | ⬜ open | – | NW, then V21 |
 | NW3 | Story and radio: history, people, dialogues, Watch Archives, weapons with a past; seasons for each mode of its own | ⬜ open | – | NW, then V21 |
 | NW4 | Course of the rounds: first 15 rounds, events, bosses, extraction as a decision | ⬜ open | – | NW, then V20, V21 |
-| NW5 | Torch for every mode; battery only in Night Watch, Battle Royale, Extraction | ⬜ open | – | NW, then V32 |
+| NW5 | Torch for every mode; battery only in Night Watch, Battle Royale, Extraction | 🎮 checked in Night Watch and the ordinary modes | 0.39.0: two lamps, inertia, battery, loose contact, slap; tests `torch.test.ts`, `torch.mjs` | a dark setting for the island, then batteries in Battle Royale and Salvage |
+| NW5b | Weapon can be put away in every mode by a push on its card; faster then; empty hands seen, or what one holds; never weapon and lamp together (owner, 2026-12-30) | 🎮 checked with mouse, touch and controller | 0.39.0: `torch.test.ts`, `torch.mjs` | bots do not put theirs away |
 | NW6 | Each of the ten maps with its own radio, light, stations, finds, entries, events, way out | ⬜ open | – | NW, then V4 to V11, V21 |
 
 ### Master development directive (25 December 2026)

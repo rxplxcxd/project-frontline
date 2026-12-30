@@ -18,6 +18,25 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-30 (0.39.0: free hands, and a lamp in one of them)
+
+Only what the change touches (`tools/due.mjs`).
+
+| Check | Result |
+|---|---|
+| Unit, whole run | 1194 of 1195; the check of every weapon through every optic ran over its minute beside three other jobs, alone it passed in 34 s |
+| Real server with two clients; two browsers and a server | 26 / 26; 14 / 14 |
+| **New: free hands and the lamp in the running game** (`torch.mjs`) | mouse 18 / 18, finger 17 / 17, controller 17 / 17 |
+| Night Watch | mouse 17 / 17, finger 17 / 17 |
+| Deepwater by night (lights on weapons) | mouse 15 / 15, finger 14 / 14 |
+| Hands on machines | 10 / 10 (run beside another job one check of 10 missed its moment; alone, nothing changed, all passed) |
+| Weapon handling at 30, 60 and 120 pictures a second | 141 of 141 |
+| Touch; keys, mouse and controller; weapon effects | 54 of 54; 18 of 18; 7 of 7 |
+| Salvage; Battle Royale by finger; smoke of the built game | 13 of 13; 20 of 20; 28 of 28 |
+| Stalls, Night Watch on Dead Freight | no stall, longest frame 92 ms; 147 shaders, none built beside the game |
+
+Not tested: a real phone.
+
 ## Run of 2026-12-30 (0.38.0: the map of the island)
 
 Only what the change touches (`tools/due.mjs`); all of it on the island, so the arenas were not run in the browser again.

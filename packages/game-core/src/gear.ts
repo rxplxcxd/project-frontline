@@ -121,8 +121,11 @@ const GRENADE_R = 0.05;
 /** Speed while applying an item or readying a grenade, as a share of the weapon's. */
 export const USE_SPEED = 0.78;
 
+/** What two hands can be busy with. `knock`: a blow on the housing of a lamp that has gone out, `cell`: a fresh battery (lamp.ts). */
+export type HandWork = MedId | 'plate' | 'knock' | 'cell';
+export type HandThing = GearId | HandWork;
 export interface GearUse {
-  item: MedId | 'plate';
+  item: HandWork;
   start: number;
   end: number;
 }
@@ -346,6 +349,8 @@ export function canTake(p: PlayerState, d: Drop): boolean {
 
 // ------------------------------------------------------------------------------- simulation
 
+export const isLampWork = (i: HandWork): i is 'knock' | 'cell' => i === 'knock' || i === 'cell';
+
 export class GearSystem {
   readonly thrown: Projectile[] = [];
   readonly smokes: Smoke[] = [];
@@ -381,7 +386,7 @@ export class GearSystem {
 
     // ---- items being applied: firing, a strike, a swap or a grenade takes over
     if (g.use) {
-      const again = g.use.item === 'plate' ? pEquip : pHeal;
+      const again = isLampWork(g.use.item) ? false : g.use.item === 'plate' ? pEquip : pHeal;
       if (again || inp.fire || inp.melee || pThrow || blocked || inp.slot !== p.current) this.cancel(p);
       else if (now >= g.use.end) this.finish(p);
     } else if (!g.ready && !blocked) {
@@ -417,13 +422,13 @@ export class GearSystem {
     if (now < g.boostUntil && p.hp < 100 && m.authority) p.hp = Math.min(100, p.hp + g.boostRate * dt);
   }
 
-  private begin(p: PlayerState, item: MedId | 'plate', time: number): void {
+  begin(p: PlayerState, item: HandWork, time: number): void {
     p.weapons[p.current]!.reloading = false;
     p.gear.use = { item, start: this.m.time, end: this.m.time + time };
     this.m.events.push({ t: 'use', id: p.id, item, dur: time });
   }
 
-  private cancel(p: PlayerState): void {
+  cancel(p: PlayerState): void {
     p.gear.use = null;
     p.equipEnd = Math.max(p.equipEnd, this.m.time + 0.18);
     this.m.events.push({ t: 'cancel', id: p.id });
@@ -438,6 +443,11 @@ export class GearSystem {
     const g = p.gear, now = this.m.time;
     const item = g.use!.item;
     g.use = null;
+    if (isLampWork(item)) {
+      p.equipEnd = Math.max(p.equipEnd, now + 0.18);
+      this.m.events.push({ t: 'used', id: p.id, item });
+      return;
+    }
     this.spend(p, item);
     relieve(p.body, item);
     p.equipEnd = Math.max(p.equipEnd, now + 0.25);

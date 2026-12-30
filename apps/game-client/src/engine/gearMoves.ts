@@ -1,4 +1,4 @@
-import { MEDS, PLATE, THROW_RECOVER, type GearId, type ThrowId } from '@frontline/game-core';
+import { MEDS, PLATE, THROW_RECOVER, TORCH, type GearId, type HandThing, type ThrowId } from '@frontline/game-core';
 import { Path, Track, type Stop } from './paths';
 
 /**
@@ -472,17 +472,135 @@ function plate(): GearMove {
   };
 }
 
+// ------------------------------------------------------------------------------------------------ the lamp
+/** Where the lamp in the hand is while the other hand sees to it, and which way its light points (as one sees it). */
+const LAMP_AT: Three = [-0.03, -0.1, 0.37], LAMP_WAY: Three = [-0.42, 0.34, 0.84];
+/** The turn of a thing whose y points that way, its thumb side up. */
+const upright = ([x, y, z]: Three): Three => [Math.atan2(-y, Math.hypot(x, z)) + Math.PI / 2, Math.atan2(x, z), 0];
+/** So far along the lamp, and so far above it. */
+const onLamp = (along: number, over: number): Three => {
+  const n = Math.hypot(...LAMP_WAY), [x, y, z] = LAMP_WAY.map((v) => v / n) as [number, number, number], h = Math.hypot(x, z);
+  // (square to it, up)
+  return [LAMP_AT[0] + x * along - (x * y * over) / h, LAMP_AT[1] + y * along + h * over, LAMP_AT[2] + z * along - (z * y * over) / h];
+};
+const HELD_LAMP: Three = [-0.168, -0.142, 0.4];
+const lampUp = (t: number): GearStop => s(t, 'view', { p: HELD_LAMP, r: upright([0.015, 0.012, 1]) });
+/** The palm of an open hand on it, its fingers across. */
+const slap = { r: lying([-0.72, 0.1, 0.55], [-0.12, 0.95, -0.28]), as: 'flat', f: [-0.6, 0.35, 0.6] as Three };
+/** The lamp is this thick at its head, and the palm lies so far from what it is on (m). */
+const HEAD_R = 0.0243, PALM = 0.018;
+
+/** The lamp has gone out: a look at it, twice the flat of the hand on its head, and it shines again. */
+function knock(): GearMove {
+  const [a, b] = [0.28, TORCH.meets.hand], D = TORCH.knock.hand, end = D + 0.18, hit = onLamp(0.05, HEAD_R + PALM), high = onLamp(0.05, HEAD_R + PALM + 0.085), dip = (t: number, d: number): GearStop => s(t, 'view', { p: [LAMP_AT[0], LAMP_AT[1] - d, LAMP_AT[2]], r: upright([LAMP_WAY[0], LAMP_WAY[1] - d * 5, LAMP_WAY[2]]) });
+  return {
+    len: end, gun: hangs(end + 0.05, 0.16), off: away(end),
+    things: {
+      torch: { of: 'torch', from: 0, to: end, path: way(lampUp(0), dip(0.17, 0), dip(a, 0), dip(a + 0.05, 0.016), dip(0.42, 0), dip(b, 0), dip(b + 0.05, 0.02), dip(b + 0.17, 0), lampUp(end - 0.06), lampUp(end)) },
+    },
+    L: way(s(0, 'torch', { as: 'left' }), s(end, 'torch', { as: 'left' })),
+    R: way(
+      s(0, 'gun'), s(0.04, 'gun', { open: 0.4 }), s(0.18, 'view', { ...slap, p: high }), s(a, 'view', { ...slap, p: hit, go: 'hit' }), s(0.4, 'view', { ...slap, p: high }),
+      s(b, 'view', { ...slap, p: hit, go: 'hit' }), s(b + 0.09, 'view', { ...slap, p: onLamp(0.05, HEAD_R + PALM + 0.04) }), s(end - 0.13, 'gun', { open: 0.5 }), s(end - 0.05, 'gun'),
+    ),
+    order: ['torch', 'L', 'R'],
+    bent: { R: on([0.05, 0], [0.2, 0.7], [b + 0.1, 0.7], [end - 0.1, 0]) },
+    cues: [{ t: a, key: 'lamp_hit', vol: 0.75, jolt: [0.1, 0.35, 0.1] }, { t: b, key: 'lamp_hit', vol: 0.85, rate: 1.06, jolt: [0.12, 0.45, 0.12] }],
+    falls: [],
+  };
+}
+
+/** The same for the light on a weapon: the left hand strikes it from above, where it sits. */
+function rap(): GearMove {
+  const [a, b] = [0.19, TORCH.meets.gun], end = TORCH.knock.gun + 0.18, up = { off: 0.085, open: 0.7 };
+  return {
+    len: end, gun: new Track([[0, 0, 0, 0, 0, 0, 0], [0.12, -0.03, 0.012, -0.02, -0.12, -0.06, 0.2], [a, -0.03, 0.012, -0.02, -0.12, -0.06, 0.2], [a + 0.04, -0.03, 0.002, -0.02, -0.07, -0.06, 0.17], [b, -0.03, 0.012, -0.02, -0.12, -0.06, 0.2], [b + 0.04, -0.03, 0, -0.02, -0.06, -0.06, 0.16], [end - LEAD, 0, 0, 0, 0, 0, 0]]),
+    off: away(end), things: {},
+    L: way(s(0, 'gun'), s(0.11, 'gun', up), s(a, 'gun', { off: 0.012, open: 0.8, go: 'hit' }), s(0.27, 'gun', up), s(b, 'gun', { off: 0.012, open: 0.8, go: 'hit' }), s(b + 0.1, 'gun', { off: 0.03, open: 0.6 }), s(end - 0.08, 'gun')),
+    R: way(s(0, 'gun'), s(end, 'gun')),
+    order: ['L', 'R'],
+    cues: [{ t: a, key: 'lamp_hit', vol: 0.65, rate: 1.12, jolt: [0.1, 0.3, 0.1] }, { t: b, key: 'lamp_hit', vol: 0.75, rate: 1.18, jolt: [0.1, 0.4, 0.1] }],
+    falls: [],
+  };
+}
+
+/** A battery between two fingers. */
+const pinched = { p: [0, -0.012, 0.052] as Three, r: [0.2, 0, 1.4] as Three };
+
+/** Cap off, the empty one slides out and falls, a fresh one goes in, cap on. */
+function cell(): GearMove {
+  const D = TORCH.cell.hand, sits = D * TORCH.sits, end = D + 0.18, t = 'torch', c = 'fresh', grab = { r: lying([-0.72, 0.2, 0.5], [0.45, 0.85, 0.1]), as: 'pinch', f: FROM_R };
+  // its end to the right hand, and lower than its head
+  const at: Three = [-0.05, -0.115, 0.38], lies = upright([-0.86, 0.3, 0.4]), tip = upright([-0.62, 0.72, 0.3]), end3 = (d: number): Three => [0, d, 0];
+  return {
+    len: end, gun: hangs(end + 0.05), off: away(end),
+    things: {
+      [t]: {
+        of: t, from: 0, to: end, without: { cap: 0.5 },
+        path: way(lampUp(0), s(0.24, 'view', { p: at, r: lies }), s(0.5, 'view', { p: at, r: lies }), s(0.68, 'view', { p: [at[0], at[1] + 0.012, at[2]], r: tip }), s(0.86, 'view', { p: [at[0], at[1] + 0.012, at[2]], r: tip }), s(1.1, 'view', { p: at, r: lies }), s(sits, 'view', { p: at, r: lies }), s(sits + 0.03, 'view', { p: [at[0] - 0.006, at[1] + 0.002, at[2]], r: lies }), s(end - 0.24, 'view', { p: at, r: lies }), lampUp(end - 0.05), lampUp(end)),
+      },
+      cap: {
+        of: t, part: 'cap', from: 0.5, to: end - 0.02,
+        path: way(s(0.5, t, { p: end3(-0.075) }), s(0.58, t, { p: end3(-0.1) }), s(0.72, 'R', { p: [0.01, -0.02, 0.035], r: [0, 0, 1.4] }), s(sits + 0.05, 'R', { p: [0.01, -0.02, 0.035], r: [0, 0, 1.4] }), s(sits + 0.17, t, { p: end3(-0.095) }), s(sits + 0.22, t, { p: end3(-0.075) }), s(end, t, { p: end3(-0.075) })),
+        turns: { cap: { about: 'y', on: on([sits + 0.22, 0], [sits + 0.42, 5]) } },
+      },
+      old: { of: 'cell', from: 0.66, to: 0.86, path: way(s(0.66, t, { p: end3(-0.045) }), s(0.72, t, { p: end3(-0.05) }), s(0.85, t, { p: end3(-0.135) }), s(0.9, t, { p: end3(-0.15) })) },
+      [c]: {
+        of: 'cell', from: 0.98, to: sits + 0.1,
+        path: way(s(0.98, 'R', pinched), s(1.34, 'R', pinched), s(1.42, t, { p: end3(-0.128) }), s(1.5, t, { p: end3(-0.1) }), s(sits, t, { p: end3(-0.045), go: 'hit' }), s(2, t, { p: end3(-0.045) })),
+      },
+    },
+    L: way(s(0, t, { as: 'left' }), s(end, t, { as: 'left' })),
+    R: way(
+      s(0, 'gun'), s(0.04, 'gun', { open: 0.4 }), s(0.2, t, { ...backOf(0.03), open: 0.5 }), s(0.26, t, backOf(0)), s(0.5, t, backOf(0)), s(0.58, t, backOf(-0.028)),
+      s(0.86, 'view', { p: [0.15, -0.3, 0.33], r: lying([-0.1, -0.5, 0.85], [0.4, 0.8, 0.3]), as: 'pinch', f: FROM_R }), s(0.98, 'view', { p: [0.17, -0.36, 0.32], r: lying([-0.1, -0.5, 0.85], [0.4, 0.8, 0.3]), as: 'pinch', f: FROM_R }),
+      s(1.32, 'view', { ...grab, p: [0.11, -0.165, 0.375] }), s(1.42, t, backOf(-0.075)), s(1.5, t, backOf(-0.05)), s(sits, t, { ...backOf(-0.004), go: 'hit' }), s(sits + 0.08, t, backOf(-0.05)),
+      s(sits + 0.17, t, backOf(-0.022)), s(sits + 0.22, t, backOf(0)), s(sits + 0.42, t, backOf(0)), s(end - 0.13, 'gun', { open: 0.5 }), s(end - 0.05, 'gun'),
+    ),
+    order: [t, 'L', 'R', 'cap', 'old', c],
+    bent: { R: on([0.05, 0], [0.2, 0.6], [0.6, 0.6], [0.86, 0], [1.1, 0], [1.4, 0.6], [sits + 0.4, 0.6], [end - 0.1, 0]) },
+    cues: [{ t: 0.28, key: 'cap', vol: 0.45, rate: 0.85 }, { t: 0.7, key: 'slide', vol: 0.35, rate: 1.3 }, { t: 1.05, key: 'cloth', vol: 0.3 }, { t: sits, key: 'lamp_cell', vol: 0.6, jolt: [0.05, 0.2, 0] }, { t: sits + 0.24, key: 'cap', vol: 0.5, rate: 0.95 }],
+    falls: [{ t: 0.85, what: 'old', v: [0.35, -0.5, 0.05], w: [6, 3, 11], of: 'metal' }],
+  };
+}
+/** Two fingers and the thumb round the end of the lamp, so far beyond its cap. */
+function backOf(d: number): More {
+  return { p: [0, -0.092 + d, 0], r: [-1.35, 0, 0.5], as: 'pinch', f: FROM_R };
+}
+
+/** The battery of the light on the weapon: it slides in from the side, under the fingers of the left hand. */
+function cellGun(): GearMove {
+  const D = TORCH.cell.gun, sits = D * TORCH.sits, end = D + 0.18, G = [-0.05, 0.02, -0.03, -0.1, -0.1, 0.42] as const, c = 'fresh';
+  return {
+    len: end, gun: new Track([[0, 0, 0, 0, 0, 0, 0], [0.2, ...G], [sits, ...G], [sits + 0.05, -0.05, 0.026, -0.03, -0.13, -0.1, 0.4], [sits + 0.14, ...G], [end - LEAD, 0, 0, 0, 0, 0, 0]]), off: away(end),
+    things: {
+      old: { of: 'cell', from: 0.24, to: 0.36, path: way(s(0.24, 'L', pinched), s(0.4, 'L', pinched)) },
+      [c]: { of: 'cell', from: 0.58, to: sits, path: way(s(0.58, 'L', pinched), s(sits, 'L', pinched)) },
+    },
+    L: way(
+      s(0, 'gun'), s(0.1, 'gun', { off: 0.03, open: 0.6 }), s(0.24, 'gun', { off: 0.012, open: 0.35 }), s(0.36, 'view', { p: [-0.12, -0.17, 0.42], r: lying([0.35, -0.2, 0.9], [-0.6, 0.75, 0.1]), as: 'pinch', f: FROM_L }),
+      s(0.58, 'view', { p: [-0.16, -0.37, 0.32], r: lying([0.2, -0.5, 0.85], [-0.5, 0.75, 0.3]), as: 'pinch', f: FROM_L }), s(sits - 0.14, 'gun', { off: 0.06, open: 0.35 }), s(sits, 'gun', { off: 0.01, open: 0.3, go: 'hit' }), s(sits + 0.14, 'gun', { off: 0.03, open: 0.6 }), s(end - 0.08, 'gun'),
+    ),
+    R: way(s(0, 'gun'), s(end, 'gun')),
+    order: ['L', 'R', 'old', c],
+    cues: [{ t: 0.24, key: 'slide', vol: 0.35, rate: 1.3 }, { t: 0.62, key: 'cloth', vol: 0.3 }, { t: sits, key: 'lamp_cell', vol: 0.6, rate: 1.1, jolt: [0.05, 0.2, 0] }],
+    falls: [{ t: 0.36, what: 'old', v: [-0.4, -0.3, 0.1], w: [6, 3, 11], of: 'metal' }],
+  };
+}
+
 // ------------------------------------------------------------------------------------------------ all of them
 export type GearPhase = 'ready' | 'throw' | 'use';
 const made = new Map<string, GearMove>();
-const USES: Partial<Record<GearId, () => GearMove>> = { drink, pills, firstaid, medkit, bandage, plate };
+const USES: Partial<Record<HandThing, () => GearMove>> = { drink, pills, firstaid, medkit, bandage, plate, knock, cell };
+/** What one does to the light on a weapon instead of the lamp in the hand. */
+const ON_GUN: Partial<Record<HandThing, () => GearMove>> = { knock: rap, cell: cellGun };
 
 /** What the hands do with this now. */
-export function gearMove(item: GearId, phase: GearPhase): GearMove | null {
-  const key = `${item} ${phase}`;
+export function gearMove(item: HandThing, phase: GearPhase, gun = false): GearMove | null {
+  const key = `${item} ${phase}${gun ? ' gun' : ''}`;
   let m = made.get(key);
   if (!m) {
-    m = item === 'frag' || item === 'smoke' || item === 'flash' ? (phase === 'ready' ? ready(item) : phase === 'throw' ? thrown(item) : undefined) : phase === 'use' ? USES[item]?.() : undefined;
+    m = item === 'frag' || item === 'smoke' || item === 'flash' ? (phase === 'ready' ? ready(item) : phase === 'throw' ? thrown(item) : undefined) : phase === 'use' ? ((gun && ON_GUN[item]) || USES[item])?.() : undefined;
     if (!m) return null;
     made.set(key, m);
   }
@@ -491,5 +609,5 @@ export function gearMove(item: GearId, phase: GearPhase): GearMove | null {
 
 /** Every movement there is, for whoever has to have all its things at hand. */
 export const allMoves = (): GearMove[] => [
-  ...(['frag', 'smoke', 'flash'] as const).flatMap((k) => [gearMove(k, 'ready')!, gearMove(k, 'throw')!]), ...(['bandage', 'firstaid', 'medkit', 'drink', 'pills', 'plate'] as const).map((k) => gearMove(k, 'use')!),
+  ...(['frag', 'smoke', 'flash'] as const).flatMap((k) => [gearMove(k, 'ready')!, gearMove(k, 'throw')!]), ...(['bandage', 'firstaid', 'medkit', 'drink', 'pills', 'plate', 'knock', 'cell'] as const).map((k) => gearMove(k, 'use')!), ...(['knock', 'cell'] as const).map((k) => gearMove(k, 'use', true)!),
 ];

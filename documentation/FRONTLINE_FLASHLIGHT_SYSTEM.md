@@ -19,6 +19,23 @@ Rules `packages/game-core/src/lamp.ts`, light `apps/game-client/src/engine/world
 | Net | one bit with the person |
 | Different from the plan | the middle is 16° instead of 14°, the range 45 m instead of 60 m; it takes no place on the rail; no shadow of its own yet; no scattering in rain; costs were measured on this computer only, not on a phone |
 
+## As built: the lamp in the hand, batteries, faults (0.39.0)
+Rules `packages/game-core/src/lamp.ts` (`HAND_LAMP`, `TORCH`), the lamp in the picture `engine/handLamp.ts`, what the hands do `engine/gearMoves.ts` (knock, rap, cell), model `assets/weapons/torch.glb` (found, CC BY), tests `tests/unit/torch.test.ts`, `tests/browser/torch.mjs`.
+
+| What | How it is |
+|---|---|
+| Two lamps, never both | the one on the weapon shines while the weapon is in the hands, the one for the hand while the weapon is put away (owner, 2026-12-30: never a weapon and a lamp side by side). The key short: on or off. Held for 0.4 s: weapon away and lamp out, and back |
+| Light of the hand lamp | bright middle 24°, rim to 60°, 34 m, warmer; begins at its glass, goes along its own axis |
+| Hand | a spring of 6 Hz: late at a quick turn by up to 9°, once past it, settled within half a second; bobs with the steps, swings with the arm on the run |
+| Free hands | `PlayerState.empty`: x 1.14 pace; fire, aim, reload, a blow and another weapon end it, the weapon comes up first (its own equip time). To climb, throw or patch up, the lamp hangs at the belt, still on, and lights the floor. Rules `match.ts` `hold()`, own hands `engine/freeHands.ts`, others `characters.ts` `swingArms()` |
+| Battery | **Night Watch only.** 6 min in the hand, 4 min on the weapon; weaker below a quarter; an empty one still glows. Off, it recovers to a fifth; beside the running generator it is full in 20 s; the supplies in the shed fill up the spare ones (2 at most, 1 at the start) |
+| Fresh one | hold the key when it is low: 2.2 s (hand), 1.4 s (weapon). Firing or a blow breaks it off at once, the battery is not lost |
+| Fault | Night Watch only, by a blow of 25 points or more, one in three, never twice in three minutes, never by the blow that nearly kills. It is said on the screen what helps |
+| Slap | the key: the flat of the other hand meets the housing twice, on the frame of light and sound. 70 % the first time, always the second |
+| Sign | lamp with four strokes and the number of spare ones, in Night Watch only |
+| Net | which lamp: with the person (protocol 12). Battery and fault are decided where the match is |
+| **Left out, on purpose** | throwing batteries to others, two strengths, water, cold, heat, broken glass, a blow with the lamp, crossed hands, a lamp that falls when one dies. Battle Royale and Salvage have no dark setting yet, so they have no battery yet; it comes with a night for the island |
+
 ## A. Idea
 A night in FRONTLINE is dark. The torch is the **decision to see and to be seen**. It never makes the night bright: it cuts a piece out of it, and what is beside the piece becomes darker.
 
@@ -174,6 +191,6 @@ Night maps then get another look at every lamp: torches change which ways are "d
 - [ ] no shader is built and nothing stutters at the first switching on, on both maps
 - [ ] a duel at night with and without a lamp, 200 bot matches: neither wins more than 60 %
 - [ ] no wall is shone through (picture test with 20 places)
-- [ ] the slap: hand meets the housing to within 5 mm, light on the same frame
-- [ ] no battery and no fault in any normal mode (test for each mode)
+- [ ] the slap: light on the same frame ✅ (`torch.mjs`), distance of the hand looked at in pictures, not measured
+- [x] no battery and no fault in any normal mode (test for each mode)
 - [ ] weak iPhone keeps its 30 pictures/s with two other lamps in sight 📱

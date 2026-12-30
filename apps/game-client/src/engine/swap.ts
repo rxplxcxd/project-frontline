@@ -53,6 +53,9 @@ export class SwapView {
   private readonly idle = new HandPose();
   private readonly p = new Vector3();
   private readonly q = new Quaternion();
+  /** Put away for free hands: on its way, and out of sight. */
+  private leaving = false;
+  gone = false;
   onCue: (key: string, vol: number, rate: number) => void = () => {};
 
   /** The old one is still there. */
@@ -60,7 +63,7 @@ export class SwapView {
     return !!this.change;
   }
   get busy(): boolean {
-    return this.u < 1;
+    return this.u < 1 || this.gone;
   }
 
   /** How far a hand is off the weapon (0..1). */
@@ -70,6 +73,10 @@ export class SwapView {
 
   /** From one to the other (is it a pistol?); `from` null: there was none. `secs` in all, `down` of them until the old one is out of sight. `same`: the one that is on its way down is wanted again. */
   begin(from: boolean | null, to: boolean, secs: number, down: number, change: () => void, same = false): void {
+    // (one that is still on its way down comes up again, one that is gone is fetched)
+    if (this.gone) from = null;
+    else if (this.leaving && this.u < 1) same = true;
+    this.leaving = this.gone = false;
     this.from = this.gun.slice();
     this.was.R = this.on.R;
     this.was.L = this.on.L;
@@ -86,6 +93,22 @@ export class SwapView {
     else this.onCue(from ? 'cloth' : 'pat', from ? 0.4 : 0.35, from ? 1.15 : 0.85);
   }
 
+  /** Away with it, and nothing in its place. */
+  away(pistol: boolean, secs: number): void {
+    if (this.leaving) return;
+    this.change = null;
+    this.from = this.gun.slice();
+    this.was.R = this.on.R;
+    this.was.L = this.on.L;
+    this.u = 0;
+    this.back = false;
+    this.leaving = true;
+    this.secs = Math.max(0.1, secs);
+    this.first = 1;
+    this.to = pistol ? HOLSTER : SLING;
+    this.onCue(pistol ? 'cloth' : 'pat', pistol ? 0.4 : 0.35, pistol ? 1.15 : 0.85);
+  }
+
   private done(): void {
     const c = this.change;
     this.change = null;
@@ -94,6 +117,7 @@ export class SwapView {
 
   /** At once, and nothing on its way: somebody has just come back to life. */
   clear(): void {
+    this.leaving = this.gone = false;
     this.change = null;
     this.u = 1;
     this.off = 0;
@@ -102,18 +126,18 @@ export class SwapView {
   }
 
   /** `left`: how long until it may be fired (s). `below`: tangent of half the picture's height. */
-  step(left: number, below: number): void {
+  step(left: number, below: number, dt = 0): void {
     this.below = below;
     if (this.u >= 1) return;
     const was = this.u, g = this.gun;
-    this.u = Math.max(this.u, Math.min(1, 1 - (left - LEAD) / (this.secs - LEAD)));
+    this.u = this.leaving ? Math.min(1, this.u + dt / this.secs) : Math.max(this.u, Math.min(1, 1 - (left - LEAD) / (this.secs - LEAD)));
     if (this.change && this.u >= this.first) this.done();
-    const { first } = this, v = this.u < first ? this.u / first : (this.u - first) / (1 - first), drop = Math.min(0, ROOM - below * TALL);
+    const { first } = this, v = this.leaving ? this.u : this.u < first ? this.u / first : (this.u - first) / (1 - first), drop = Math.min(0, ROOM - below * TALL);
     if (this.back) {
       const k = 1 - smooth(0, 0.75, v);
       for (let i = 0; i < 6; i++) g[i] = this.from[i]! * k;
       for (const s of ['R', 'L'] as const) this.on[s] = this.was[s] + (1 - this.was[s]) * smooth(0, 0.6, v);
-    } else if (this.u < first) {
+    } else if (this.u < first || this.leaving) {
       const k = AWAY.at(v), stay = 1 - k;
       for (let i = 0; i < 6; i++) g[i] = this.from[i]! * stay + (this.to[i]! + (i === 1 ? drop : 0)) * k;
       const pistol = this.to === HOLSTER;
@@ -129,9 +153,10 @@ export class SwapView {
       this.on.L = this.up === 'sling' ? 1 : late;
     }
     const at = first + (1 - first) * 0.7;
-    if (was < at && this.u >= at && !this.back) this.onCue('pat', this.up === 'holster' ? 0.3 : 0.5, this.up === 'holster' ? 1.2 : 0.95);
+    if (was < at && this.u >= at && !this.back && !this.leaving) this.onCue('pat', this.up === 'holster' ? 0.3 : 0.5, this.up === 'holster' ? 1.2 : 0.95);
     this.off = Math.min(1, Math.hypot(g[0]!, g[1]!, g[2]!) * 9);
-    if (this.u >= 1) this.clear();
+    if (this.u >= 1 && this.leaving) (this.gone = true), (this.on.R = this.on.L = 0);
+    else if (this.u >= 1) this.clear();
   }
 
   /** Moves a hand (the left one as a right one in a mirror) off the weapon as far as it is not on it. */

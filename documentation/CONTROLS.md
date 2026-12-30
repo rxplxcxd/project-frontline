@@ -127,7 +127,8 @@ PlayStation shapes for PlayStation pads.
 | Grenade (hold, let go to throw); next type | G; 3 | RB; D-pad left |
 | Heal; next medicine | H; 4 | LB; D-pad right |
 | Armour plate | T | D-pad up |
-| Weapon light (dark maps only; a button on touch) | L | D-pad down (hold) |
+| Put the weapon away, take it up again (touch: tap the card of the weapon in hand) | X, or its number again (touchpad: Y) | Y (hold) |
+| Lamp (dark maps only; a button on touch): on, off. Held: weapon away and lamp in the hand, and back | L | D-pad down (hold); held on |
 | Use, pick up | F | X while something is in reach |
 | Inspect, view, map | I, V, M | D-pad left, right, up (hold) |
 | Scoreboard, pause | Tab, Esc or P | View, Menu |

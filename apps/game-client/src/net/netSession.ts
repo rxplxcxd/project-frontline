@@ -812,7 +812,12 @@ export class NetSession implements Session {
       p.move.height = src.st === 0 ? 1.8 : src.st === 1 ? 1.25 : 1.0;
       p.move.onGround = src.gr === 1;
       p.move.sprinting = src.sp === 1;
-      p.lamp = src.la === 1;
+      p.lamp = !!src.la;
+      if (p.empty !== !!src.em) {
+        p.empty = !!src.em;
+        if (!p.empty && p.current === src.w) p.equipEnd = this.match.time + p.weapons[p.current]!.def.equipTime;
+        this.events.push({ t: 'stow', id: p.id, on: p.empty });
+      }
       // what goes on is told whole, so it runs on by the clock between two snapshots, and is right after one that got lost
       const late = rt - (src === na ? a.t : b.t);
       const from = src.on ? mc?.movers[src.on - 1]?.show : undefined;

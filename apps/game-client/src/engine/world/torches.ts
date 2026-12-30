@@ -5,8 +5,17 @@ import { worldLight } from './worldLight';
 /** One's own lamp stands beside the eye, so its light needs no shadow. Other people's ends at the wall it meets: `reach`. */
 const POWER = 4, GLARES = 8, RAYS = [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]] as const;
 
+/** One's own light: where it begins, which way it goes, whether it is the lamp in the hand, and how strong it is (0..1). */
+export interface Shine {
+  at: Vector3;
+  dir: Vector3;
+  hand?: boolean;
+  glow?: number;
+}
+
 interface Beam {
   id: string;
+  hand: boolean;
   /** Fades in and out within a tenth of a second, so that none jumps when the nearest ones change. */
   k: number;
   on: boolean;
@@ -24,12 +33,14 @@ interface Beam {
 export class Torches {
   private readonly others: Beam[] = [];
   private own = 0;
+  private hand = false;
+  private glow = 1;
   private readonly glares: { mesh: Mesh; mat: StandardMaterial; id: string; k: number; free: boolean; asked: number }[] = [];
   private now = 0;
   private readonly tex: DynamicTexture;
 
   constructor(scene: Scene, private readonly world: CollisionWorld) {
-    for (let i = 1; i < worldLight.torches; i++) this.others.push({ id: '', k: 0, on: false, reach: 0, asked: -1, at: new Vector3(), dir: new Vector3(0, 0, 1) });
+    for (let i = 1; i < worldLight.torches; i++) this.others.push({ id: '', hand: false, k: 0, on: false, reach: 0, asked: -1, at: new Vector3(), dir: new Vector3(0, 0, 1) });
     const t = (this.tex = new DynamicTexture('glareTex', { width: 128, height: 128 }, scene, false)), c = t.getContext() as CanvasRenderingContext2D;
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
     for (const [at, v] of [[0, 255], [0.06, 235], [0.12, 120], [0.3, 38], [0.6, 9], [1, 0]] as const) g.addColorStop(at, `rgb(${v},${v},${Math.round(v * 0.96)})`);
@@ -58,30 +69,33 @@ export class Torches {
    * `mine`: where one's own light sits and shines, null while it is off or not to be seen. `people`: everybody else whose lamp may be seen, with
    * the place of it.
    */
-  update(dt: number, eye: Vector3, mine: { at: Vector3; dir: Vector3 } | null, people: readonly { p: PlayerState; at: Vector3 }[]): void {
+  update(dt: number, eye: Vector3, mine: Shine | null, people: readonly { p: PlayerState; at: Vector3; dir?: Vector3 }[]): void {
     const P = worldLight.torchPos, D = worldLight.torchDir, step = dt / 0.09;
     this.now += dt;
     this.own = Math.max(0, Math.min(1, this.own + (mine ? step : -step)));
     if (mine) {
       mine.at.toArray(P, 0);
       mine.dir.toArray(D, 0);
+      this.hand = !!mine.hand;
+      this.glow = mine.glow ?? 1;
     }
-    P[3] = 60;
-    D[3] = POWER * this.own;
+    P[3] = this.hand ? 46 : 60;
+    // (the lamp in the hand is told by its sign: wider and warmer)
+    D[3] = POWER * this.own * this.glow * (this.hand ? -1 : 1);
     const near = people.map((o) => ({ ...o, d: Vector3.DistanceSquared(o.at, eye) })).filter((o) => o.d < 70 * 70).sort((a, b) => a.d - b.d);
     // ---- whose light falls on things
     const want = near.slice(0, this.others.length);
     for (const b of this.others) {
       const o = want.find((w) => w.p.id === b.id);
       b.on = !!o;
-      if (o) this.aim(b, o.p, o.at);
+      if (o) this.aim(b, o.p, o.at, o.dir);
     }
     for (const o of want) {
       if (this.others.some((b) => b.id === o.p.id)) continue;
       const b = this.others.find((x) => !x.on && x.k <= 0);
       if (!b) continue;
       Object.assign(b, { id: o.p.id, on: true, asked: -1, reach: 0 });
-      this.aim(b, o.p, o.at);
+      this.aim(b, o.p, o.at, o.dir);
     }
     this.others.forEach((b, i) => {
       b.k = Math.max(0, Math.min(1, b.k + (b.on ? step : -step)));
@@ -89,7 +103,7 @@ export class Torches {
       b.at.toArray(P, n);
       b.dir.toArray(D, n);
       P[n + 3] = Math.max(0.5, b.reach);
-      D[n + 3] = POWER * b.k;
+      D[n + 3] = POWER * b.k * (b.hand ? -1 : 1);
     });
     // ---- whose lamp one looks into
     this.glares.forEach((g, i) => {
@@ -102,7 +116,7 @@ export class Torches {
           g.asked = this.now + 0.08;
           g.free = !this.world.raycast(o.at, v, d - 0.1, BoxFlag.SHOOT_THROUGH | BoxFlag.INVISIBLE);
         }
-        const f = dirFromYawPitch(o.p.yaw, o.p.pitch), a = Math.acos(Math.max(-1, Math.min(1, f.x * v.x + f.y * v.y + f.z * v.z)));
+        const f = o.dir ?? dirFromYawPitch(o.p.yaw, o.p.pitch), a = Math.acos(Math.max(-1, Math.min(1, f.x * v.x + f.y * v.y + f.z * v.z)));
         const into = Math.max(0, 1 - a / LAMP.eyes), beside = Math.max(0, 1 - a / 1.3);
         want = g.free ? 0.25 * beside + 0.75 * Math.sqrt(into) : 0;
         // looked straight into from close by it covers a fifth of the picture and no more
@@ -121,8 +135,9 @@ export class Torches {
     for (const g of this.glares) g.mesh.isVisible = on;
   }
 
-  private aim(b: Beam, p: PlayerState, at: Vector3): void {
-    const f = dirFromYawPitch(p.yaw, p.pitch);
+  private aim(b: Beam, p: PlayerState, at: Vector3, dir?: Vector3): void {
+    const f = dir ?? dirFromYawPitch(p.yaw, p.pitch);
+    b.hand = p.empty;
     b.at.copyFrom(at);
     b.dir.set(f.x, f.y, f.z);
     if (this.now < b.asked) return;

@@ -12,7 +12,7 @@
 5. Whoever builds a map or a mode reads its bible first: [MAP_BIBLE](MAP_BIBLE.md), [ZOMBIES](ZOMBIES_MODE_BIBLE.md), [EXTRACTION](EXTRACTION_MODE_BIBLE.md); order and packages: "Dependencies" in the roadmap.
 
 ## Next in line
-1. **P1, V32, the hand lamp** for all modes ([design](FRONTLINE_FLASHLIGHT_SYSTEM.md)); after it the rest of P1, beginning with V34 (railings and doors of Deepwater's splash deck). Done before it: all ten maps, Battle Royale (V12 to V16), living worlds on Dead Freight (V38), first versions of Night Watch (V20, V21) and Salvage (V17, V18), the map of the island (V40).
+1. **P1, V41, fists and blades** (owner, 2026-12-30); after it the rest of P1, beginning with V34 (railings and doors of Deepwater's splash deck). Done before it: all ten maps, Battle Royale (V12 to V16), living worlds on Dead Freight (V38), first versions of Night Watch (V20, V21) and Salvage (V17, V18), the map of the island (V40), free hands and the lamp (V32).
 2. **P0, K17**: the iPhone, waits for the owner. The Night Watch documents are written ([bible](ZOMBIES_MODE_BIBLE.md), overview at its top).
 3. **P1**, order of the owner (2026-12-29): all maps (V11), Battle Royale (V12 to V16), audit for living worlds (V37, written: [LIVING_WORLDS_AUDIT](LIVING_WORLDS_AUDIT.md)), then its first slice (V38, Dead Freight; hands and moving controls are needed by Zombies too), torch (V32), Zombies (V20, V21), Extraction (V17, V18), then the rest, beginning with V34.
    **Book nothing without the owner's approval.**

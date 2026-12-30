@@ -39,6 +39,19 @@ export class HandPose {
   }
 
   /** Straightens the fingers by `k` 0..1, as on the way to something: the thumb goes out, the others half open. */
+  /** Curls the fingers, halfway to a fist at 1. */
+  curl(k: number): this {
+    const to = (i: number, v: number): void => void (this.a[i] = this.a[i]! + (v - this.a[i]!) * k);
+    for (const f of [INDEX, MIDDLE, RING, PINKY]) {
+      to(f, 0);
+      to(f + 1, 0.85 + 0.03 * (f / 4));
+      to(f + 2, 1.15);
+      to(f + 3, 0.6);
+    }
+    to(THUMB + 3, 0.5);
+    to(THUMB + 4, 0.45);
+    return this;
+  }
   open(k: number): this {
     if (k <= 0) return this;
     const to = (i: number, v: number): void => void (this.a[i] = this.a[i]! + (v - this.a[i]!) * k);

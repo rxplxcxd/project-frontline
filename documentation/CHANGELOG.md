@@ -2,6 +2,19 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.39.0 — Free hands, and a lamp in one of them (2026-12-30)
+
+- **The weapon can be put away, in every mode**: tap the weapon you hold at the bottom of the screen, or press its number again (`1`/`2`), or `X`; on a controller hold Y. One is faster with free hands than with any weapon (x 1.14, weapons 0.90 to 1.07), walking and sprinting.
+- **One sees one's own empty hands**: they hang low in the picture, go with the steps and swing on the run. Others are seen without the weapon, arms swinging against the legs.
+- **Whatever needs the weapon brings it back**: firing, aiming, loading, a blow, another weapon. It has to come up first. A reload that was broken off goes on.
+- **On dark maps there is a second lamp, for the hand.** Never beside a weapon: either the light on the weapon, or free hands and the lamp in the left one. Hold the lamp key (`L`, the button on touch, down on the pad) and the weapon goes away and the lamp comes out; again, and back. Wider and warmer, but it does not reach as far.
+- **The lamp has weight**: late at a quick turn, past it once, then still; it bobs with the steps and swings with the arm on the run.
+- **Night Watch: batteries and loose contacts.** A lamp grows weak after some minutes, never quite dark. Hold the key for a fresh battery. A hard blow can put it out: press the key, and the flat of the hand strikes the housing until it shines again.
+- **No other mode has any of that**: there no lamp ever runs down or fails.
+- Others are seen with the lamp in their hand, and its light comes from there.
+- Fixed: "next weapon" with only one weapon no longer points at a second one that is not there.
+- Lamp and battery are found models (CC BY), the sounds recordings under CC0.
+
 ## 0.38.0 — The map of the island (2026-12-30)
 
 - **A new map of Meridian Island**, seen aslant from the air: mountains and valleys, the volcano with its smoke, forests, surf, clouds over the open sea. It is computed from the island as it is in the game, so every road, house and tree lies where it lies.

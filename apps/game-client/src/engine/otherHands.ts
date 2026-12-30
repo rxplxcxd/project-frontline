@@ -5,6 +5,7 @@ import type { Front } from './band';
 import { frame } from './frames';
 import { allMoves, type Wrap } from './gearMoves';
 import { GearView, type HoldState, type Side, type Winding } from './gearView';
+import { GLASS } from './handLamp';
 import { FORE, HAND, HandPose, type Joints } from './hands/bones';
 import type { Grips } from './hands/wear';
 import { LimbView, SHOULDERS, type Grasp } from './limbs';
@@ -151,6 +152,19 @@ export class HandPool {
     return i;
   }
 
+  /** A lamp for a left hand. */
+  lamp(): { root: TransformNode; parts: InstancedMesh[] } {
+    const root = new TransformNode('hand_lamp', this.scene), it = this.items.get('torch'), parts: InstancedMesh[] = [];
+    root.rotationQuaternion = Quaternion.Identity();
+    root.setEnabled(false);
+    for (const [part, meshes] of it?.parts ?? []) for (const p of meshes) {
+      const i = this.copy(p, root);
+      i.position.copyFrom(it!.points[part] ?? Vector3.ZeroReadOnly);
+      parts.push(i);
+    }
+    return { root, parts };
+  }
+
   /** The cloth of a bandage that is on. */
   cloth(): InstancedMesh | null {
     const p = [...(this.items.get('bandage')?.parts.values() ?? [])][0]?.[0];
@@ -182,18 +196,29 @@ export class OtherHands {
   readonly off: Record<Side, number> = { R: 0, L: 0 };
   private readonly joints = { P: Array.from({ length: HAND + 1 }, () => new Vector3()), Q: Array.from({ length: HAND + 1 }, () => Quaternion.Identity()), L: [], turn: 0, grown: 1 } as unknown as Joints;
 
+  /** The lamp in the left hand, wanted and there (0..1). */
+  private lamp: { root: TransformNode; parts: InstancedMesh[] } | null = null;
+  private lampOn = 0;
+
   constructor(private readonly pool: HandPool) {}
 
   /** 0..1: how much of the figure's mind is on its hands. */
   get busy(): number {
     return Math.max(this.kit?.gear.off ?? 0, this.swap.off * 0.5);
   }
+  /** How far a hand hangs free: the figure's own arms move then (0..1). */
+  idle(side: Side): number {
+    return this.loose * (this.kit ? 1 - this.kit.gear.off : 1) * (this.limbs.off > 0 || this.limbs.on('L') > 0 ? 0 : 1) * (side === 'L' ? 1 - this.lampOn : 1);
+  }
+  private loose = 0;
   get works(): boolean {
-    return !!this.kit || this.swap.busy || this.limbs.off > 0 || this.limbs.on('L') > 0;
+    return !!this.kit || (this.swap.busy && !this.swap.gone) || this.limbs.off > 0 || this.limbs.on('L') > 0 || this.lampOn > 0;
   }
 
   /** `left`: how long until the weapon may be fired (s). */
-  step(hold: HoldState | null, grasp: Grasp | null, left: number, dt: number, tint: Color4): void {
+  step(hold: HoldState | null, grasp: Grasp | null, left: number, dt: number, tint: Color4, lamp = false): void {
+    this.lampOn = Math.max(0, Math.min(1, this.lampOn + (lamp ? dt : -dt) / 0.3));
+    if (this.lampOn > 0 && !this.lamp) this.lamp = this.pool.lamp();
     if (hold && !this.kit && this.pool.grips) {
       this.kit = this.pool.take();
       if (this.kit) {
@@ -207,7 +232,8 @@ export class OtherHands {
     this.down += ((this.kit && hold ? (hold.item === 'plate' ? WORN.down : DOWN[hold.phase]) : 0) - this.down) * (1 - Math.exp(-BOWS * dt));
     this.near += ((this.kit && hold?.item === 'plate' ? (hold.t > WORN.from ? WORN.in : WORN.near) : 0) - this.near) * (1 - Math.exp(-BOWS * dt));
     this.limbs.step(grasp, BELOW);
-    this.swap.step(left, BELOW);
+    this.swap.step(left, BELOW, dt);
+    this.loose = Math.max(0, Math.min(1, this.loose + (this.swap.gone ? dt : -dt) / 0.25));
     for (let i = 0; i < 6; i++) this.gun[i] = this.limbs.gun[i]! + this.swap.gun[i]! + (this.kit?.gear.gun[i] ?? 0);
   }
 
@@ -255,6 +281,7 @@ export class OtherHands {
   place(put: (side: Side, pose: HandPose, follow: number) => Vector3): void {
     const grips = this.pool.grips, { pose } = this;
     if (grips) {
+      this.carry(grips);
       if (this.swap.busy) for (const s of SIDES) this.swap.apply(s, pose[s], grips);
       if (this.limbs.off > 0 || this.limbs.on('L') > 0) for (const s of SIDES) this.limbs.apply(s, pose[s], grips, this.view, this.hanging);
       if (this.kit?.gear.busy) {
@@ -268,6 +295,33 @@ export class OtherHands {
       }
     }
     for (const s of SIDES) put(s, this.gone(s, pose[s]), 0.5);
+  }
+
+  /** The left hand with the lamp, before the shoulder. */
+  private carry(grips: Grips): void {
+    const n = this.lamp?.root, g = grips.torch?.left, k = this.lampOn * this.lampOn * (3 - 2 * this.lampOn), busy = !!this.kit?.gear.shown('torch');
+    if (!n) return;
+    n.setEnabled(this.lampOn > 0.4 && !busy);
+    if (!g || k <= 0) return;
+    LAMP.set(-0.2, -0.13 - 0.3 * (1 - k), 0.4);
+    Quaternion.RotationYawPitchRollToRef(0.02, Math.PI / 2, 0, LAMP_Q);
+    this.lampPose.within(g, new Vector3(-LAMP.x, LAMP.y, LAMP.z), new Quaternion(LAMP_Q.x, -LAMP_Q.y, -LAMP_Q.z, LAMP_Q.w));
+    this.pose.L.mix(this.pose.L, this.lampPose, k);
+    n.position.copyFrom(this.out(LAMP.x, LAMP.y, LAMP.z));
+    this.turn.multiplyToRef(LAMP_Q, n.rotationQuaternion!);
+  }
+  private readonly lampPose = new HandPose();
+
+  /** Where the light of it begins and goes (world); at the belt, towards the floor, while it hangs there. */
+  torchLight(): { at: Vector3; dir: Vector3 } | null {
+    const held = this.kit?.gear.shown('torch');
+    if (held) {
+      const m = held.computeWorldMatrix(true);
+      return { at: Vector3.TransformCoordinates(new Vector3(0, GLASS, 0), m), dir: Vector3.TransformNormal(Vector3.UpReadOnly, m).normalize() };
+    }
+    const flat = Vector3.TransformNormal(Vector3.Forward(), this.world).normalize(), k = this.lampOn;
+    if (k < 1) Vector3.LerpToRef(new Vector3(flat.x * 0.5, -0.85, flat.z * 0.5), flat, k, flat).normalize();
+    return { at: k > 0.5 ? this.out(-0.2, -0.13, 0.4 + GLASS) : this.at.add(new Vector3(flat.x * 0.2, -0.65, flat.z * 0.2)), dir: flat };
   }
 
   /** Notes how far a hand is from where it holds the weapon. */
@@ -300,24 +354,29 @@ export class OtherHands {
     this.limbs.step(null, BELOW);
     this.cuff.on = 0;
     this.down = this.near = 0;
+    this.lampOn = 0;
+    this.lamp?.root.setEnabled(false);
     this.cloth?.setEnabled(false);
     this.gun.fill(0);
   }
   hide(): void {
     this.kit?.root.setEnabled(false);
+    this.lamp?.root.setEnabled(false);
     this.cloth?.setEnabled(false);
   }
   show(): void {
     this.kit?.root.setEnabled(true);
   }
   get parts(): InstancedMesh[] {
-    return [...(this.kit?.parts ?? []), ...(this.cloth ? [this.cloth] : [])];
+    return [...(this.kit?.parts ?? []), ...(this.lamp?.parts ?? []), ...(this.cloth ? [this.cloth] : [])];
   }
   dispose(): void {
     this.drop();
     this.cloth?.dispose();
+    this.lamp?.root.dispose();
   }
 }
+const LAMP = new Vector3(), LAMP_Q = new Quaternion();
 const NOTHING = Vector3.Zero(), NO_TURN = Quaternion.Identity();
 
 export const isPistol = (id: string | undefined): boolean => WEAPONS[id ?? '']?.class === 'PISTOL';

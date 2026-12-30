@@ -245,6 +245,7 @@ body.cb .hud .kf .e { color: #ffc878; }
 .wcard.empty .wc-mag { color: var(--h-crit); }
 .wcard.reloading .wc-bar i { background: var(--h-accent); }
 .wcard.reloading .wc-mag { opacity: .45; }
+.wcard.away .wc-pic { opacity: .32; } .wcard.away .wc-mag, .wcard.away .wc-res, .wcard.away .wc-bar { opacity: .4; }
 .wcard .fm { opacity: .9; }
 
 .item { --use: 0; }
@@ -423,3 +424,11 @@ body.reduce-motion .hud * { animation-iteration-count: 1 !important; }
 .hud .watch b { color: var(--h-friend); font-size: calc(var(--u) * 15); font-weight: 650; }
 .hud .watch .k { display: flex; align-items: center; gap: calc(var(--u) * 5); margin-left: calc(var(--u) * 8); align-self: center; }
 .hud .watch .k .ico { width: calc(var(--u) * 13); height: calc(var(--u) * 13); }
+
+/* the lamp and its battery, in Night Watch only */
+.hud .lampbat { display: inline-flex; align-items: center; gap: calc(var(--u) * 4); align-self: flex-start; padding: calc(var(--u) * 2) calc(var(--u) * 5); margin-bottom: calc(var(--u) * 3); background: rgba(9, 12, 16, .5); color: #f3ead2; font-size: calc(var(--u) * 10); font-weight: 700; }
+.hud .lampbat svg { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
+.hud .lampbat b { display: flex; gap: calc(var(--u) * 1.5); } .hud .lampbat i { width: calc(var(--u) * 3); height: calc(var(--u) * 9); background: rgba(255, 255, 255, .2); } .hud .lampbat i.on { background: currentColor; }
+.hud .lampbat.off { opacity: .6; } .hud .lampbat.low { color: #ffc24a; } .hud .lampbat.fault { color: #ff7a62; opacity: 1; }
+.hud .lampbat.dying svg, .hud .lampbat.fault svg { animation: lampdie 1.1s steps(1) infinite; }
+@keyframes lampdie { 0%, 100% { opacity: 1; } 12% { opacity: .25; } 20% { opacity: .9; } 34% { opacity: .2; } 60% { opacity: .75; } }

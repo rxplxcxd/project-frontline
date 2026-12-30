@@ -44,6 +44,8 @@ import {
   type Vec3,
   type WeaponState,
   swims,
+  stowed,
+  TORCH,
 } from '@frontline/game-core';
 import { hear } from '../audio/propagation';
 import { audio } from '../audio/audio';
@@ -52,6 +54,7 @@ import { view } from '../core/viewport';
 import type { CharacterRig, JointName } from '../engine/characters';
 import { worldLight } from '../engine/world/worldLight';
 import { renderMinimap } from '../engine/mapRenderer';
+import type { Shine } from '../engine/world/torches';
 import type { Stage } from '../engine/stage';
 import { DeathScreen } from '../ui/deathScreen';
 import { killIcon } from '../ui/hud/feed';
@@ -84,10 +87,12 @@ import { coolBarrel, flashFor, FLASH_STYLES, type FlashClass, type MuzzleDevice 
 /** Medals of a kill chain and how many kills they stand for. */
 const CHAINS: Record<string, number> = { double: 2, triple: 3, fury: 4, frenzy: 5 };
 
-/** A context action: what the prompt says and which simulation input carries it out. */
+/** The lamp's control is held this long to change lamps (s). */
+const LAMP_HOLD = 0.4;
 /** So far away people are drawn on the large map (m). */
 const FAR = 330, SEEN = new Vector3();
 const CARRIES: Record<string, number> = { wheels: 34, skid: 24, rung: 20, edge: 18, heave: 14, down: 16, drag: 12, stow: 10, draw: 10, kit: 10, cloth: 6 };
+/** A context action: what the prompt says and which simulation input carries it out. */
 type ContextAction = InteractInfo & { input: 'jump' | 'crouch' | 'take' | null; held?: boolean };
 
 /** How heavy a bullet is, for the hole it makes (1 = assault rifle). */
@@ -476,7 +481,7 @@ export class Game {
       }
     } else this.turnYaw = this.turnPitch = 0;
     const prevSlot = this.slot;
-    if (btn.swap && me) this.slot = me.current === 0 ? 1 : 0;
+    if (btn.swap && me && me.weapons.length > 1) this.slot = me.current === 0 ? 1 : 0;
     if (btn.slot >= 0 && me && btn.slot < me.weapons.length) this.slot = btn.slot;
     if (this.slot !== prevSlot && this.settings.uiSounds) audio.play2d('ui_select', 0.22, 1, 'ui');
     if (btn.perspective && s.mode.perspective !== 'fpp') {
@@ -500,7 +505,9 @@ export class Game {
     const mv = me?.move;
     const canAim = alive && !!mv && mv.stance !== Stance.Slide && !mv.mantle && !mv.zip && !mv.ladder && !this.paused;
     const prefs = this.settings.aim[btn.device] ?? this.settings.aim.kbm;
-    const aim = this.aim.step(prefs, { dt, fire: btn.fire, adsHeld: btn.adsHeld, adsTap: btn.adsTap, sprintStart, swapped: this.slot !== prevSlot, adsT: me?.adsT ?? 0, canAim }, w ? aimPolicy(w.def) : 'raise');
+    const aim = this.aim.step(prefs, { dt, fire: btn.fire, adsHeld: btn.adsHeld, adsTap: btn.adsTap, sprintStart, swapped: this.slot !== prevSlot || (this.empty && !this.emptyWas), stowed: this.empty && !this.emptyWas, adsT: me?.adsT ?? 0, canAim }, w ? aimPolicy(w.def) : 'raise');
+    // (an aim that is latched ends when the weapon goes away)
+    this.emptyWas = this.empty;
     if (this.lastAim.waiting && aim.fire) this.letGo++;
     this.lastAim = aim;
     this.input.setTouchState({ ads: aim.ads, crouch: stance.crouch, prone: stance.prone, sprint: sprintNow });
@@ -518,13 +525,10 @@ export class Game {
     if (this.inspectT > 0 && (aim.ads || aim.fire || btn.reload || sprintNow || btn.melee || this.slot !== prevSlot)) this.inspectT = 0;
     this.inspectT = Math.max(0, this.inspectT - dt);
     this.swing(dt);
-    if (btn.lamp && alive && this.stage.torches) {
-      this.lamp = !this.lamp;
-      if (!this.settings.lampKnown) (this.settings.lampKnown = true), saveSettings(this.settings);
-      audio.own('latch', 0.3, this.lamp ? 1.9 : 1.7);
-    }
+    this.handsFree(btn, aim, me && alive ? me : null, this.slot !== prevSlot);
+    const lampFix = this.lampKey(btn, me && alive ? me : null, dt);
     const inp: PlayerInput = this.paused || !alive
-      ? { ...emptyPlayerInput(), lamp: this.lamp, yaw: this.yaw, pitch: this.pitch, slot: this.slot, seq: ++this.seq, melee: !!me?.gear.ready }
+      ? { ...emptyPlayerInput(), lamp: this.lamp, empty: this.empty, yaw: this.yaw, pitch: this.pitch, slot: this.slot, seq: ++this.seq, melee: !!me?.gear.ready }
       : {
           fwd: btn.fwd,
           right: btn.right,
@@ -545,6 +549,8 @@ export class Game {
           equip: btn.plate || this.plateNow,
           take: act === 'take',
           lamp: this.lamp,
+          empty: this.empty,
+          lampFix,
           nade: this.nadeSel,
           med: gear?.med ?? this.medSel,
         };
@@ -1012,6 +1018,17 @@ export class Game {
         (ev.id === myId ? this.bodySounds : this.figures.get(ev.id))?.swap(Math.max(0, p.equipEnd - s.time - def.equipTime), Math.min(1, def.build.mass / 6));
         break;
       }
+      case 'stow': {
+        const p = s.players.get(ev.id);
+        if (!p) break;
+        const { build, equipTime } = p.weapons[p.current]!.def;
+        if (ev.id === myId) {
+          if (ev.on) this.stage.viewmodel.stow();
+          else if (p.equipEnd - s.time <= equipTime + 0.02) this.applyLocalWeapon(p, p.equipEnd - s.time);
+        }
+        (ev.id === myId ? this.bodySounds : this.figures.get(ev.id))?.swap(0, Math.min(1, build.mass / 6));
+        break;
+      }
       case 'reload': {
         const p = s.players.get(ev.id);
         if (!p) break;
@@ -1174,13 +1191,18 @@ export class Game {
         break;
       }
       case 'used':
-        if (ev.id === myId) {
+        if (ev.id === myId && ev.item !== 'knock' && ev.item !== 'cell') {
           audio.play2d(ev.item === 'plate' ? 'ui_confirm' : 'heal_done', 0.4, 1, 'ui');
           this.hud.useDone(ev.item === 'plate');
           this.buzz(15);
         }
         break;
       case 'cancel':
+        break;
+      case 'torch':
+        if (ev.id !== myId) break;
+        if (ev.k === 'fault') audio.own('lamp_fault', 0.7, 1);
+        this.buzz(ev.k === 'fault' ? 40 : 15);
         break;
       case 'drop':
         audio.play3d('pouch', ev.d.pos, { vol: 0.4, ref: 1.5, maxDist: 16 });
@@ -1265,7 +1287,7 @@ export class Game {
         this.owed.delete(p.id);
       }
       const now = local ? s.own.time : s.time, pos = s.renderPos(p.id, this.tmp);
-      rig.carry(w.id, local ? this.stage.camo(this.profile.camos[w.id]) : null, p.equipEnd - now);
+      rig.carry(w.id, local ? this.stage.camo(this.profile.camos[w.id]) : null, p.equipEnd - now, p.empty);
       this.figures.get(p.id)!.update(p, {
         work: s.rounds?.state.work.find((w) => w.id === p.id) ?? null, control: this.works?.at(p.id, now) ?? null, controls: this.stage.mapRenderer.controls,
         pos, yaw: local ? this.yaw : p.yaw, pitch: local ? this.pitch : p.pitch, now, step: s.time, dt: span, load, bare: w.lack === Lack.Mag, eye: local ? s.own.eye : undefined, jumps: !local && s.kind === 'online',
@@ -1457,6 +1479,7 @@ export class Game {
           mag: w.mag,
           dt,
           hold: this.inOwnHands,
+          torch: this.lamp && me.empty && !stowed(me),
           grasp,
           tan: halfHeight(hipFov, w.def.adsZoom, this.stage.scene.getEngine().getRenderWidth(), this.stage.scene.getEngine().getRenderHeight()),
         },
@@ -1608,32 +1631,88 @@ export class Game {
 
   /** The lights on the weapons: one's own lies along the bore, everybody else's sits at their muzzle and points where they aim. */
   private shine(dt: number): void {
-    const T = this.stage.torches, s = this.session, me = this.me, own = !!me?.alive && this.lamp;
+    const T = this.stage.torches, s = this.session, me = this.me, own = !!me?.alive && me.lamp;
     if (!T) return;
-    const seen = this.perspective === 'fpp' ? this.stage.viewmodel : null, people: { p: PlayerState; at: Vector3 }[] = [];
-    let mine: { at: Vector3; dir: Vector3 } | null = null;
+    const seen = this.perspective === 'fpp' ? this.stage.viewmodel : null, people: { p: PlayerState; at: Vector3; dir?: Vector3 }[] = [];
+    let mine: Shine | null = null;
     if (own) {
-      const at = seen ? seen.lampWorld() : this.rigs.get(me.id)?.muzzleWorld();
-      if (at) mine = { at, dir: seen ? seen.boreDir() : this.viewDir() };
+      const rig = this.rigs.get(me.id), held = me.empty ? (seen ? seen.torchLight(this.pitch) : rig?.torchLight()) : null, at = held?.at ?? (seen ? seen.lampWorld() : rig?.muzzleWorld());
+      if (at) mine = { at, dir: held?.dir ?? (seen ? seen.boreDir() : this.viewDir()), hand: me.empty, glow: me.torch.glow };
     }
     for (const p of s.players.values()) {
       if (!p.lamp || !p.alive || p.id === s.localId || !s.isVisible(p.id)) continue;
-      const at = this.rigs.get(p.id)?.muzzleWorld();
-      if (at) people.push({ p, at });
+      const rig = this.rigs.get(p.id), held = p.empty ? rig?.torchLight() : null, at = held?.at ?? rig?.muzzleWorld();
+      if (at) people.push({ p, at, dir: held?.dir });
     }
     T.update(dt, this.stage.renderer.camera.globalPosition, mine, people);
-    this.stage.viewmodel.shine(own);
+    this.stage.viewmodel.shine(own && !me!.empty, own && me!.empty ? me!.torch.glow : 0);
     this.input.setLamp(true, own);
   }
   /** In the dark for the first time: a word on the light, until it has been on once. */
   private bornAt = 0;
+  /** Another push on the weapon one has in the hands puts it away; so does its own control. Whatever needs it brings it back. */
+  private handsFree(btn: Buttons, aim: { ads: boolean; fire: boolean }, me: PlayerState | null, other: boolean): void {
+    const id = me?.weapons[me.current]?.id ?? '';
+    if (!me || id !== this.gunWas) this.empty = false;
+    this.gunWas = id;
+    if (!me) return;
+    if ((btn.slot >= 0 && !other && btn.slot === me.current) || btn.stow) this.empty = !this.empty;
+    else if (other || btn.swap || aim.ads || aim.fire || btn.reload || btn.melee || btn.inspect || this.session.horde?.downed(me.id)) this.empty = false;
+  }
+  private gunWas = '';
+  private emptyWas = false;
+
   private lampHint(): InteractInfo | null {
+    const t = this.session.horde && this.lamp ? this.me?.torch : null;
+    if (t && !this.me!.gear.use) {
+      if (t.fault) return { label: '', text: 'Light is out: strike it', icon: 'x-lamp', act: false, key: 'lamp' };
+      if (t.cells > 0 && t[this.me!.empty ? 'hand' : 'gun'] < TORCH.low) return { label: '', text: 'Hold: fresh battery', icon: 'x-lamp', act: false, key: 'lamp' };
+    }
     if (this.lamp || !this.stage.torches || this.settings.lampKnown || !this.settings.tutorialHints || this.session.time - this.bornAt > 14) return null;
-    return { label: '', text: 'Light on your weapon', icon: 'x-lamp', act: false, key: 'lamp' };
+    return { label: '', text: 'Your light', icon: 'x-lamp', act: false, key: 'lamp' };
   }
 
-  /** Whether one wants one's light on; stays so from life to life. */
+  /** Whether one wants one's light on, and whether it is the lamp in the hand; both stay so from life to life. */
   private lamp = false;
+  /** The weapon is to be put away. */
+  private empty = false;
+  private lampDown = -1;
+
+  /**
+   * One control for all of it: pressed and let go it puts the light on or out, held the weapon goes away and the lamp comes into the hand, or back again.
+   * Where lamps can fail, a press strikes the one that has gone out, and holding puts a fresh battery into one that runs low. True: do that.
+   */
+  private lampKey(btn: Buttons, me: PlayerState | null, dt: number): boolean {
+    if (!me || !this.stage.torches) {
+      this.lampDown = -1;
+      return false;
+    }
+    const t = me.torch, has = !!this.session.horde, low = has && t[me.empty ? 'hand' : 'gun'] < TORCH.low && t.cells > 0;
+    let tapped = false, fix = false;
+    if (btn.lamp && !btn.lampHeld) tapped = true;
+    else if (btn.lampHeld && this.lampDown < 0 && btn.lamp) this.lampDown = 0;
+    else if (this.lampDown >= 0 && this.lampDown < LAMP_HOLD) {
+      if (!btn.lampHeld) (tapped = true), (this.lampDown = -1);
+      else if ((this.lampDown += dt) >= LAMP_HOLD) {
+        if (low && this.lamp) fix = true;
+        else {
+          this.empty = !this.empty;
+          if (!this.lamp) this.lamp = true;
+          audio.own('latch', 0.3, 1.5);
+        }
+      }
+    } else if (!btn.lampHeld) this.lampDown = -1;
+    if (tapped && has && t.fault && this.lamp) fix = true;
+    else if (tapped) {
+      this.lamp = !this.lamp;
+      audio.own('latch', 0.3, this.lamp ? 1.9 : 1.7);
+    }
+    if ((tapped || fix) && !this.settings.lampKnown) (this.settings.lampKnown = true), saveSettings(this.settings);
+    // (the rules answer to a press, and a press has to last for a step of theirs)
+    this.fixFor = fix ? 0.06 : Math.max(0, this.fixFor - dt);
+    return fix || this.fixFor > 0;
+  }
+  private fixFor = 0;
 
   /** Who hangs on a rope, and where the bar in their hands is. */
   private riders(): { id: string; p: Vec3 }[] {
@@ -1728,7 +1807,7 @@ export class Game {
       }
     }
     this.lastTeamScore = [...s.teamScore];
-    const spread = me && w ? currentSpread(w.def, { ads: me.adsT, moving: Math.min(1, Math.hypot(me.move.vel.x, me.move.vel.z) / 6), airborne: !me.move.onGround, bloom: w.bloom, crouch: me.move.stance === Stance.Crouch, sliding: me.move.stance === Stance.Slide, prone: lies(me.move) }) : 0.03;
+    const spread = me && w ? currentSpread(w.def, { ads: me.adsT, moving: Math.min(1, Math.hypot(me.move.vel.x, me.move.vel.z) / 6), airborne: !me.move.onGround, bloom: w.bloom, crouch: me.move.stance === Stance.Crouch, sliding: me.move.stance === Stance.Slide, prone: lies(me.move), }) : 0.03;
     // world tags + minimap
     const tags: WorldTag[] = [];
     const blips: MinimapBlip[] = [];
@@ -1832,7 +1911,7 @@ export class Game {
       threats.length = Math.min(threats.length, 3);
     }
     const ctxAct = me?.alive ? (this.contextAction(me) ?? this.lampHint()) : null;
-    const slots = me?.alive ? me.weapons.map((wp, i) => weaponInfo(wp, i === me.current, reloading)) : [];
+    const slots = me?.alive ? me.weapons.map((wp, i) => weaponInfo(wp, i === me.current, reloading, me.empty && i === me.current)) : [];
     const items = me?.alive ? this.hudItems(me) : null;
     // touch HUD: the context button, weapon cards with ammo, items, cooldown rings on reload and melee
     if (this.input.touchActive) {
@@ -1853,7 +1932,7 @@ export class Game {
       fov: cam.fov,
       // first person aims through the sight; over the shoulder the crosshair has to stay
       ads: this.perspective === 'fpp' && me ? s.own.ads : 0,
-      sprinting: !!me?.move.sprinting,
+      sprinting: !!me?.move.sprinting || !!me?.empty,
       glass: me?.alive ? this.glassText : '',
       breath: this.perspective === 'fpp' && me && w && magnifies(w.def) && s.own.ads > 0.9
         ? { air: this.breath.air, held: this.holding && !this.breath.spent, tip: this.lastAim.waiting && this.letGo < 2 ? 'release' : this.breaths < 2 && this.breath.air > 0.99 && this.input.prompts.device !== 'touch' ? 'hold' : '' } : null,
@@ -1887,6 +1966,7 @@ export class Game {
       threats,
       prompts: this.input.prompts,
       ...(this.night ? { counts: ['Round', 'Marks'] as [string, string] } : {}),
+      torch: s.horde && me ? { left: me.torch[me.empty ? 'hand' : 'gun'], cells: me.torch.cells, fault: me.torch.fault, on: this.lamp } : null,
       ...(this.royale ? { armorMax: me ? s.royale!.armorMax(me.id) : undefined, air: this.royale.airState(), outside: this.royale.outside(), circles: this.royale.circles(), counts: [this.salvage ? 'Goods' : 'Alive', 'Kills'] as [string, string] } : {}),
     };
     this.hud.placed(this.royale && !this.salvage && me && !me.alive && this.deathInfo && !s.ended ? { place: this.royale.place, of: s.players.size, watching: !!this.watched } : null, this.input.prompts);
@@ -1904,9 +1984,9 @@ export class Game {
   private hudItems(me: PlayerState): HudItems {
     const g = me.gear, now = this.session.time;
     const k = g.use ? Math.max(0.01, Math.min(1, (now - g.use.start) / Math.max(0.1, g.use.end - g.use.start))) : 0;
-    const med = g.use && g.use.item !== 'plate' ? g.use.item : (pickMed(g, me.hp, this.medSel) ?? MED_IDS[this.medSel] ?? MED_IDS.find((id) => g.count[id] > 0) ?? 'bandage');
+    const med = g.use && g.use.item in MEDS ? (g.use.item as MedId) : (pickMed(g, me.hp, this.medSel) ?? MED_IDS[this.medSel] ?? MED_IDS.find((id) => g.count[id] > 0) ?? 'bandage');
     const thr = g.ready?.item ?? pickThrow(g, this.nadeSel) ?? THROW_IDS[this.nadeSel]!;
-    const useMed = !!g.use && g.use.item !== 'plate';
+    const useMed = !!g.use && g.use.item in MEDS;
     return {
       nade: { icon: itemIcon(thr), count: g.count[thr], active: !!g.ready },
       med: { icon: itemIcon(med), count: g.count[med], active: useMed, off: !useMed && !pickMed(g, me.hp, this.medSel), use: useMed ? k : 0 },

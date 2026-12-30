@@ -43,6 +43,7 @@
     "facade": { "run": "node tests/browser/facade.mjs && node tests/browser/facade.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
     "map": { "run": "node tests/browser/map.mjs && node tests/browser/map.mjs --touch && node tests/browser/map.mjs --pad", "on": ["play", "view"], "base": false },
     "royale": { "run": "node tests/browser/royale.mjs && node tests/browser/royale.mjs --touch && node tests/browser/royale.mjs --pad", "on": ["rules", "play", "view", "server"], "base": false },
+    "torch": { "run": "node tests/browser/torch.mjs && node tests/browser/torch.mjs --touch && node tests/browser/torch.mjs --pad", "on": ["rules", "play", "view"], "base": false },
     "night": { "run": "node tests/browser/night.mjs && node tests/browser/night.mjs --touch && node tests/browser/night.mjs --pad", "on": ["rules", "play", "view", "server"], "base": false },
     "salvage": { "run": "node tests/browser/salvage.mjs && node tests/browser/salvage.mjs --touch && node tests/browser/salvage.mjs --pad", "on": ["rules", "play", "view", "server"], "base": false },
     "hands": { "run": "node tests/browser/hands.mjs && node tests/browser/hands.mjs --touch && node tests/browser/hands.mjs --pad", "on": ["rules", "play", "view", "server"], "base": false },
