@@ -34,13 +34,17 @@ def source(key):
         for o in new:
             if o.type == "MESH":
                 me = o.data.copy()
+                if me.shape_keys:  # as it lies in the file
+                    bare = bpy.data.objects.new("bare", me)
+                    bare.shape_key_clear()
+                    bpy.data.objects.remove(bare)
                 me.transform(o.matrix_world)
                 if o.matrix_world.determinant() < 0:
                     me.flip_normals()
                 got[o.name] = me
         for o in new:
             bpy.data.objects.remove(o)
-        for m in bpy.data.materials:
+        for m in list(bpy.data.materials):  # renaming sorts them anew
             if m not in mats:
                 m.name = f"{TAG[0]}_{key}_{m.name}"[:40]
         SRC[key] = got
@@ -198,3 +202,31 @@ def finish(out, limit, source):
     SCENE["frontline"] = {"source": source}
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, export_yup=True, export_extras=True, export_cameras=False, export_lights=False, export_animations=False, export_image_format="WEBP", export_image_quality=82)
     print("file", round(os.path.getsize(out) / 1e6, 2), "MB")
+
+
+def blank(key, mat, *spots):
+    """Paints over writing and emblems: each spot (left, top, right, bottom, 0 to 1 of the picture) takes the colours of its own edge."""
+    for m in bpy.data.materials:
+        for n in m.node_tree.nodes if m.name.startswith(f"{TAG[0]}_{key}_{mat}"[:40]) else ():
+            if n.type != "TEX_IMAGE" or not n.image or not any(l.to_socket.name == "Base Color" for o in n.outputs for l in o.links):
+                continue
+            w, h = n.image.size
+            a = np.empty(w * h * 4, np.float32)
+            n.image.pixels.foreach_get(a)
+            a = a.reshape(h, w, 4)
+            for x0, y0, x1, y1 in spots:
+                l, r, b, t = int(x0 * w), int(x1 * w), int((1 - y1) * h), int((1 - y0) * h)
+                k = np.linspace(0, 1, r - l)[None, :, None]
+                a[b:t, l:r] = a[b:t, l:l + 1] * (1 - k) + a[b:t, r:r + 1] * k
+            n.image.pixels.foreach_set(a.ravel())
+            n.image.pack()
+
+
+def dark(key):
+    """Its screen is off: somebody else's desktop does not shine out of it."""
+    for m in bpy.data.materials:
+        for n in m.node_tree.nodes if m.name.startswith(f"{TAG[0]}_{key}") else ():
+            if n.type == "BSDF_PRINCIPLED":
+                for l in list(n.inputs["Emission Color"].links):
+                    m.node_tree.links.remove(l)
+                n.inputs["Emission Strength"].default_value = 0
