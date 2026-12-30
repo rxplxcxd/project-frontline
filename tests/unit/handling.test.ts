@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAttachments, BURST_GAP, Climb, fireInterval, throwOf, WEAPONS, type WeaponDef } from '@frontline/game-core';
+import { applyAttachments, BURST_GAP, Climb, fireInterval, throwOf, WEAPONS, type WeaponDef, rng } from '@frontline/game-core';
 import { AIM_SWAY, Breath, feelOf, Handling, type HandlingInput } from '../../apps/game-client/src/engine/handling';
 import { Spring } from '../../apps/game-client/src/core/spring';
 
@@ -285,9 +285,11 @@ describe('the view on a firing weapon', () => {
         let x = 0;
         return Array.from({ length: d.magSize }, (_, n) => (x += throwOf(d.recoil, n, rnd()).side));
       };
-      const a = path(() => 0.5), b = path(() => Math.random());
-      const worst = Math.max(...a.map((v, i) => Math.abs(v - b[i]!))), wide = Math.max(...a) - Math.min(...a);
-      expect(worst, `${d.id}: scatter against its own pattern`).toBeLessThan(wide);
+      // four hundred magazines, the same ones every time: chance must not decide whether this test passes
+      const a = path(() => 0.5), wide = Math.max(...a) - Math.min(...a), roll = rng(11);
+      const worst = Array.from({ length: 400 }, () => path(roll)).map((b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]!)))).sort((x, y) => x - y);
+      expect(worst[200], `${d.id}: scatter of a usual magazine against its own pattern`).toBeLessThan(wide * 0.5);
+      expect(worst[380], `${d.id}: scatter of all but one in twenty`).toBeLessThan(wide);
       expect(wide / DEG, `${d.id}: how far it wanders`).toBeGreaterThan(0.6);
       expect(Math.abs(last(a)) / DEG, `${d.id}: it does not run away to one side`).toBeLessThan(2);
     }
