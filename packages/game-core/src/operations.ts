@@ -422,6 +422,18 @@ export const OPERATIONS: OperationDef[] = [
     challenge: { id: 'op_first_light', text: 'Get 5 kills on Meridian Island', target: 5, stat: 'kills', reward: 400 },
   },
   {
+    id: 'salvage_rights',
+    codename: 'OPERATION SALVAGE RIGHTS',
+    map: 'meridian_island',
+    variant: 'overcast_day',
+    factions: ['atlas', 'northstar'],
+    sideBrief: ['The boat puts you ashore and does not wait. What you carry to a landing is yours.', 'Others hold a licence for the same ground.'],
+    briefing: 'Whoever left Meridian Island left in a hurry. The harbour office buys what was forgotten, and asks no questions. The coast guard clears the shore in eighteen minutes.',
+    modes: ['sv'],
+    weight: 1,
+    challenge: { id: 'op_salvage_rights', text: 'Get 5 kills on Meridian Island', target: 5, stat: 'kills', reward: 400 },
+  },
+  {
     id: 'long_shadow',
     codename: 'OPERATION LONG SHADOW',
     map: 'meridian_island',

@@ -13,6 +13,7 @@ machines big ones.
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/facade apps/game-client/src/content/facadeSounds.json facade
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/royale apps/game-client/src/content/royaleSounds.json royale
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/night apps/game-client/src/content/nightSounds.json night
+  python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/salvage apps/game-client/src/content/salvageSounds.json salvage
 
 The fourth builds a casino that locks down: shutters, the vault, the alarm, slot machines and the piano. The third builds a drilling platform: the horn, the flare, the generator, the bridge that is blown, steam and the raft. The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
 
@@ -472,6 +473,20 @@ if SET == "night":
     }
     LEVEL = {"inf_moan": -5, "inf_growl": -2, "inf_swing": -2, "inf_die": -2, "inf_hit": -5, "inf_rise": -4, "inf_bell": 2, "inf_burst": 2, "board_off": 0, "board_on": -2, "door_clear": 2, "pay": -7, "perk_out": -4, "chest_open": -3, "chest_shut": -2, "bench_work": -5, "watch_on": 1, "watch_off": -1}
     LOOPS = {"loop_power": (lambda: [L("sb/steamboat_engine", 1, 0, 1.5, None, 2600, 60)] + strewn(["lo/noise_03"], 9, 0.7, 0.35, (0.8, 0.85), None, 1400, 60), 5, -2)}
+
+if SET == "salvage":
+    CLIPS = {
+        # the ferry far out: a deep note, and its echo from the hills
+        "boat_horn": [[L("st/steam_whistle", 1, 0, 0.3, 4.2, 900, 60), L("st/steamwhistle_0", 0.7, 0.05, 0.24, 4.4, 700, 60), L("st/steam_whistle", 0.25, 1.3, 0.3, 4.0, 500, 60)]],
+        "boat_off": [[L("wa/splash_09", 0.7, 0, 0.6, None, 5000), L("sb/steamboat_engine", 1, 0.2, 2.4, 2.4, 3200, 70), L("mi/thud3", 0.6, 0, 0.7, 0.5, 900)]],
+        # the dial: clicks of the discs, then the bolts and the heavy door
+        "safe_dial": [[L("dl/DoorLock", 0.8, 0.13 * i, 1.7 + 0.12 * (i % 3), 0.09, 9000, 500) for i in range(n)] + [L("mt/metal_interaction2", 0.35, 0.13 * n, 1.5, 0.2, 8000, 300)] for n in (5, 7, 4)],
+        "safe_open": [[L("mw/lock_open_01", 1, 0, 0.7, 0.5, 6000), L("dl/UnlockDoor", 0.8, 0.12, 0.7, 0.7, 5000), L("mi/thud3", 0.7, 0.45, 0.6, 0.6, 900), L("mw/metal_open_01", 0.6, 0.6, 0.42, 1.7, 3200, 80), L("mi/thud3", 0.5, 2.0, 0.8, 0.4, 1200)]],
+        "good_take": [[L("mt/metal_interaction1", 0.5, 0, 1.1, 0.35, 9000, 300), L("co/coinsplash_0", 0.35, 0.05, 1.15, 0.3, 9000, 600)], [L("mt/metal_interaction2", 0.5, 0, 1.0, 0.35, 9000, 300), L("co/coinsplash_0", 0.35, 0.06, 1.3, 0.3, 9000, 600)]],
+        "till": [[L("co/coinsplash_0", 0.9, 0, 1.0, 0.35, 11000, 400), L("co/coinsplash_0", 0.7, 0.11, 1.25, 0.3, 11000, 500), L("mw/lock_open_01", 0.5, 0.24, 1.2, 0.3)]],
+    }
+    LEVEL = {"boat_horn": 1, "boat_off": 0, "safe_dial": -8, "safe_open": 0, "good_take": -8, "till": -7}
+    LOOPS = {"loop_boat": (lambda: strewn(["sb/steamboat_engine"], 9, 1.0, 1, (2.3, 2.5), None, 2600, 60) + strewn(["wa/loop_water_02"], 9, 0.9, 0.6, (0.8, 1.0), None, 3000), 4, -4)}
 
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}
 ready |= {k: [loop(make(), secs, *db)] for k, (make, secs, *db) in LOOPS.items()}

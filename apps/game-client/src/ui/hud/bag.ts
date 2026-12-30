@@ -3,7 +3,7 @@
  * fits it, uses it or lays it down. Works with a mouse, a finger, the arrow keys and a controller (ui/focusNav.ts).
  */
 import {
-  ATTACHMENTS, CALIBRES, CALIBRE_IDS, MED_IDS, PACKS, PART_ROOM, RARITY, SLOTS, THROW_IDS, VESTS, fits, gearName, partRarity, rarityOf, calibreOf,
+  ATTACHMENTS, CALIBRES, CALIBRE_IDS, MED_IDS, PACKS, PART_ROOM, RARITY, SLOTS, THROW_IDS, VESTS, fits, gearName, goodOf, kgOf, sizeOf, worthOf, partRarity, rarityOf, calibreOf,
   type AttachmentSlot, type Calibre, type GearId, type PlayerState, type Royale,
 } from '@frontline/game-core';
 import { h } from '../dom';
@@ -42,6 +42,7 @@ export class BagPanel {
   }
 
   draw(r: Royale, me: PlayerState): void {
+    const raid = r.grounded;
     const mine = r.of.get(me.id);
     if (!mine) return;
     const { bag } = mine, sig = JSON.stringify([bag, me.gear.count, me.gear.armor, me.current, me.weapons.map((w) => [w.id, w.loadout, w.mag])]);
@@ -81,10 +82,17 @@ export class BagPanel {
         : act(`fit${i}`, 'us', `Fit ${ATTACHMENTS[id]!.name}`, () => r.fit(me, slot, id), icon(`x-${id}`), h('span', {}, ATTACHMENTS[id]!.name), h('b', {}, `to ${me.weapons[slot]!.def.name}`)), drop(`part${i}`, ATTACHMENTS[id]!.name, () => r.leave(me, { k: 'part', id })));
     });
     const group = (t: string, note: string, kids: (HTMLElement | null)[]): HTMLElement => h('section', { class: 'gr' }, h('h4', {}, t, h('small', {}, note)), ...(kids.some(Boolean) ? kids : [h('p', {}, 'Nothing')]));
+    const worth = worthOf(bag.goods), cells = r.free(mine) + sizeOf(bag.goods);
+    const goods = [...new Set(bag.goods)].sort((a, b) => goodOf(b).value - goodOf(a).value).map((id) => {
+      const g = goodOf(id), n = bag.goods.filter((x) => x === id).length;
+      return h('div', { class: `it r${g.rarity}` }, h('div', { class: 'us good', title: `${g.kg} kg, ${g.size} of the bag` }, icon(`good-${id}`), h('span', {}, n > 1 ? `${n} × ${g.name}` : g.name, h('small', {}, `${g.kg * n} kg · ${g.size * n}`)), h('b', {}, String(g.value * n))), drop(`good-${id}`, g.name, () => r.leave(me, { k: 'good', id })));
+    });
+    const load = !raid ? null : h('section', { class: 'gr goods' }, h('h4', {}, 'Worth something', h('small', {}, `${worth} in all · ${kgOf(bag.goods).toFixed(1)} kg · ${sizeOf(bag.goods)} of ${cells} places`)), goods.length ? h('div', { class: 'gg' }, ...goods) : h('p', {}, 'Nothing yet. A bigger pack holds more'));
     this.el.replaceChildren(
       h('header', { class: 'bh' }, h('b', {}, 'Bag'), h('span', { class: `r${bag.vest}` }, icon('vest'), `${VESTS[bag.vest].name} · ${Math.round(me.gear.armor)}/${VESTS[bag.vest].armor}`), h('span', { class: `r${bag.pack}` }, icon('x-pack'), PACKS[bag.pack].name),
         act('close', 'x', 'Close the bag', () => this.onClose?.(), icon('x-cancel'))),
       h('div', { class: 'gs' }, ...guns),
+      ...(load ? [load] : []),
       h('div', { class: 'cols' }, group('Medicine', '', [...MED_IDS.map(thing), thing('plate')]), group('Rounds and grenades', '', [...rounds, ...THROW_IDS.map(thing)]), group('Spare parts', `${bag.parts.length}/${Math.floor(PART_ROOM * r.room(mine))}`, parts)));
     this.el.scrollTop = top;
     if (focus) this.el.querySelector<HTMLElement>(`[data-key="${focus}"]`)?.focus();

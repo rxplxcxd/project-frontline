@@ -10,7 +10,7 @@ import {
   MODES,
   selectScenario,
   type CapturePointState,
-  type Flags, type Hill, type Machines, type Rounds, type Royale,
+  type Kit as RaidKit, type Flags, type Hill, type Machines, type Rounds, type Royale,
   type Drop,
   type KitId,
   type Smoke,
@@ -170,6 +170,8 @@ export interface OfflineOptions {
   slips?: boolean;
   kit?: KitId;
   look?: number;
+  /** Salvage: what one lands with. */
+  raid?: RaidKit;
   /** This operation instead of the one whose week it is. */
   scenario?: Scenario;
 }
@@ -195,6 +197,7 @@ export class LocalSession implements Session {
     this.difficulty = opts.difficulty;
     this.match = new Match(map, { mapId: opts.mapId, mode: opts.mode, botDifficulty: opts.difficulty, seed, scenario, slips: opts.slips === false ? 0 : undefined });
     const mode = MODES[opts.mode];
+    if (this.match.raid) this.match.raid.kit = opts.raid ?? null;
     this.match.addPlayer({ id: this.localId, name: opts.playerName, team: mode.teams ? 0 : undefined, primary: opts.primary, secondary: opts.secondary, loadouts: opts.loadouts, look: opts.look ?? (seed >>> 3) % 3, kit: opts.kit });
     const nBots = opts.bots >= 0 ? opts.bots : mode.defaultBots;
     const primaries = ['kv7', 'vx9', 'm12', 'lr50', 'sr3', 'kv7', 'vx9'];

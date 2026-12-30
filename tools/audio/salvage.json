@@ -1,0 +1,42 @@
+{
+  "st": {
+    "id": "oga:steam-whistle",
+    "cache": "oga__steam-whistle",
+    "use": "the horn of the ferry"
+  },
+  "sb": {
+    "id": "oga:steamboat-engine-sound",
+    "cache": "oga__steamboat-engine-sound",
+    "use": "the engine of the boat"
+  },
+  "wa": {
+    "id": "oga:40-cc0-water-splash-slime-sfx",
+    "cache": "oga__40-cc0-water-splash-slime-sfx",
+    "use": "water along the hull"
+  },
+  "mw": {
+    "id": "oga:100-cc0-metal-and-wood-sfx",
+    "cache": "oga__100-cc0-metal-and-wood-sfx",
+    "use": "lock and door of the safe"
+  },
+  "mi": {
+    "id": "oga:metal-impact-sounds",
+    "cache": "oga__metal-impact-sounds",
+    "use": "the weight of its door"
+  },
+  "co": {
+    "id": "oga:coin-splash",
+    "cache": "oga__coin-splash",
+    "use": "money"
+  },
+  "dl": {
+    "id": "oga:door-lock-sounds",
+    "cache": "oga__door-lock-sounds",
+    "use": "the dial"
+  },
+  "mt": {
+    "id": "oga:metal-interactions",
+    "cache": "oga__metal-interactions",
+    "use": "the dial, the handle"
+  }
+}

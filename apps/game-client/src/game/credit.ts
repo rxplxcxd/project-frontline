@@ -1,4 +1,5 @@
 import { applyMatch, type Profile, type ProgressReport } from '@frontline/game-core';
+import type { LocalSession } from './session';
 import { saveProfile } from '../core/store';
 import type { MatchSummary } from './game';
 
@@ -20,6 +21,7 @@ export function credit(profile: Profile, m: MatchSummary): ProgressReport | null
     duration: m.duration,
     place: m.place,
     round: m.session.horde?.stood,
+    worth: 'match' in m.session ? (m.session as LocalSession).match.raid?.away.get(m.me.id)?.worth : undefined,
   });
   if (report) saveProfile(profile);
   return report;

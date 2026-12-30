@@ -49,6 +49,10 @@ export const ISLAND_POIS: Poi[] = [
   { id: 'suncrest', name: 'SUNCREST RESORT', x: -1080, z: -1010, r: 180, kind: 'resort', tier: 2 },
   { id: 'bunker', name: 'BUNKER ENTRANCE', x: 540, z: -1075, r: 80, kind: 'military', tier: 3, minor: true, objective: true },
 ];
+/** Flat bays all round the island, found by tools (land rises gently, water at once): where a boat can lie. */
+const COVES = [
+  [743, 1288], [1470, 564], [1657, 87], [1744, -517], [1323, -1015], [775, -1193], [349, -1301], [-289, -1361], [-760, -1241], [-1183, -1123], [-1433, -550], [-1491, -157], [-1521, 80], [-1568, 333],
+].map(([x, z]) => ({ x: x!, z: z! }));
 const POI_INDEX = new Map(ISLAND_POIS.map((p, i) => [p.id, i]));
 const poiOf = (id: string) => POI_INDEX.get(id)!;
 
@@ -121,6 +125,7 @@ const lakeE = (l: { x: number; z: number; rx: number; rz: number }, x: number, z
   return 0.5 * Math.sqrt(ax * ax + az * az) + 0.5 * Math.sqrt(Math.sqrt(ax * ax * ax * ax + az * az * az * az));
 };
 const QUARRY = { x: 900, z: 520, r: 125, depth: 27 };
+const GATE = { x: Math.sin(3.6), z: Math.cos(3.6) };
 
 /** Natural ground before pads, roads and the river. */
 function baseHeight(x: number, z: number): number {
@@ -134,6 +139,9 @@ function baseHeight(x: number, z: number): number {
     const depth = QUARRY.depth * smooth(QUARRY.r, QUARRY.r * 0.45, dq);
     const terraced = Math.floor(depth / 6.5) * 6.5 + smooth(0, 1, (depth % 6.5) / 6.5) * 1.4;
     if (dq < QUARRY.r) h = Math.min(h, rim - terraced);
+    // the way out for the lorries: a cut through the low rim in the south-west, level with the floor, so that nobody is caught down there
+    const r = (x - QUARRY.x) * GATE.x + (z - QUARRY.z) * GATE.z, l = Math.abs((x - QUARRY.x) * GATE.z - (z - QUARRY.z) * GATE.x);
+    if (r > 40 && r < QUARRY.r && l < 13) h = Math.min(h, rim - 26 + smooth(4.5, 13, l) * 9 + Math.max(0, r - 105));
   }
   return h;
 }
@@ -1624,6 +1632,7 @@ export function buildMeridianIsland(o: { bare?: boolean } = {}): MapDef {
     terrain,
     pois: ISLAND_POIS,
     loot,
+    coves: COVES,
     doors: c.doors,
     lines,
     features,

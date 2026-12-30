@@ -64,8 +64,8 @@ the next one is written.
 | V14 | Battle Royale 3/5: zone, warnings, minimap and world map | done | map screen | – |
 | V15 | Battle Royale 4/5: up to 49 opponents who land, search, fight each other | done | island navigation, bots with gear | V13, K10 |
 | V16 | Battle Royale 5/5: whole course from the lobby to the result | done | results for 50 players | V12 to V15 |
-| V17 | **Extraction** 1/2: raid with loot, stash, what one risks to lose | open | [bible](EXTRACTION_MODE_BIBLE.md) | V13 |
-| V18 | Extraction 2/2: guards, tasks, exits, whole course | open | – | V17, K10 |
+| V17 | **Extraction** 1/2: raid with loot, stash, what one risks to lose | first version done (0.37.0, offline; what is left: bible section L) | [bible](EXTRACTION_MODE_BIBLE.md) | V13 |
+| V18 | Extraction 2/2: guards, tasks, exits, whole course | first version done (0.37.0, offline; what is left: bible section L) | – | V17, K10 |
 | V19 | **Prop Hunt**: hide as a thing, search, rounds | open | 1,614 models with sizes | V1 |
 | V20 | **Zombies** 1/2: first the two proofs (100 infected with attacks on the server, 100 baked figures on a real phone), then crowd figure, the infected (models, movement, behaviour), waves | first version done (0.36.0, offline, Dead Freight; what is left: bible section O) | [bible](ZOMBIES_MODE_BIBLE.md), skeleton, navigation, destruction | NW, V32, V1, V3, K10 |
 | V21 | Zombies 2/2: points, barricades, weapons to buy, whole course alone and together | first version done (0.36.0, offline, Dead Freight; what is left: bible section O) | – | V20 |

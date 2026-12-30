@@ -74,6 +74,7 @@ import { CameraMotion, strideFor, type MotionInput } from './cameraMotion';
 import { Signs } from './signs';
 import { RoyalePlay } from './royale';
 import { NightPlay } from './night';
+import { SalvagePlay } from './salvage';
 import { LocalSession } from './session';
 import { Breath } from '../engine/handling';
 import { halfHeight } from '../engine/sightLine';
@@ -168,6 +169,8 @@ export class Game {
   private goals: Goals | null = null;
   private royale: RoyalePlay | null = null;
   private night: NightPlay | null = null;
+  /** A raid: `royale` is the same object. */
+  readonly salvage: SalvagePlay | null = null;
   private bagWas = false;
   /** The bag of Battle Royale is on the screen. */
   get bagOpen(): boolean {
@@ -286,7 +289,8 @@ export class Game {
     stage.objectives.clear();
     if (session.mode.id === 'dom') stage.objectives.setupBeacons(session.map.capture);
     this.siege = session.rounds ? new Siege(session, stage, this.hud) : null;
-    this.royale = session.royale && stage.royale ? new RoyalePlay(session, stage, this.hud) : null;
+    this.salvage = session instanceof LocalSession && session.match.raid && stage.royale ? new SalvagePlay(session, stage, this.hud, session.match.raid) : null;
+    this.royale = this.salvage ?? (session.royale && stage.royale ? new RoyalePlay(session, stage, this.hud) : null);
     input.bag = !!this.royale;
     this.night = session instanceof LocalSession && session.match.horde && stage.night ? new NightPlay(session, stage, this.hud) : null;
     this.lamp = !!this.night;
@@ -1059,6 +1063,9 @@ export class Game {
       case 'ring':
       case 'loot':
       case 'crate':
+      case 'safe':
+      case 'away':
+      case 'raid':
         this.goals?.event(ev);
         break;
       case 'capture': {
@@ -1691,7 +1698,8 @@ export class Game {
       scoreE = s.teamScore[1 - myTeam] ?? 0;
     } else if (me) {
       scoreF = me.stats.kills;
-      if (this.royale) (scoreF = this.royale.alive), (scoreE = me.stats.kills);
+      if (this.salvage) (scoreF = this.salvage.worth), (scoreE = me.stats.kills);
+      else if (this.royale) (scoreF = this.royale.alive), (scoreE = me.stats.kills);
       else scoreE = s.ranking().find((p) => p.id !== me.id)?.stats.kills ?? 0;
     }
     if (teams && !this.announcedMatchPoint && s.scoreLimit > 0) {
@@ -1832,7 +1840,7 @@ export class Game {
       timeLeft: this.night ? this.night.left : clock ? clock.left : s.timeLimit > 0 ? s.timeLimit - s.time : -1,
       line: this.siege?.clock?.line ?? this.goals?.line,
       late: clock?.late,
-      work: this.siege?.work ?? this.night?.work ?? this.works?.work ?? null,
+      work: this.siege?.work ?? this.night?.work ?? this.salvage?.work ?? this.works?.work ?? null,
       watching: this.watched?.name ?? null,
       objective: this.siege ? this.siege.objective : this.goals ? this.goals.objective : s.mode.id === 'dom' ? 'Capture and hold the beacons' : s.mode.id === 'kc' ? 'Collect enemy tags · deny yours' : s.mode.id === 'training' ? 'Training · no limits' : '',
       zoneName,
@@ -1854,9 +1862,9 @@ export class Game {
       threats,
       prompts: this.input.prompts,
       ...(this.night ? { counts: ['Round', 'Marks'] as [string, string] } : {}),
-      ...(this.royale ? { armorMax: me ? s.royale!.armorMax(me.id) : undefined, air: this.royale.airState(), outside: this.royale.outside(), circles: this.royale.circles(), counts: ['Alive', 'Kills'] as [string, string] } : {}),
+      ...(this.royale ? { armorMax: me ? s.royale!.armorMax(me.id) : undefined, air: this.royale.airState(), outside: this.royale.outside(), circles: this.royale.circles(), counts: [this.salvage ? 'Goods' : 'Alive', 'Kills'] as [string, string] } : {}),
     };
-    this.hud.placed(this.royale && me && !me.alive && this.deathInfo && !s.ended ? { place: this.royale.place, of: s.players.size, watching: !!this.watched } : null, this.input.prompts);
+    this.hud.placed(this.royale && !this.salvage && me && !me.alive && this.deathInfo && !s.ended ? { place: this.royale.place, of: s.players.size, watching: !!this.watched } : null, this.input.prompts);
     const ni = s.netInfo();
     this.hud.update(frame, dt, '', ni ? `${ni.server} · ${ni.ping} ms${ni.loss > 0 ? ` · ${(ni.loss * 100).toFixed(0)}% loss` : ''}` : '');
     if (scoreboard !== this.scoreboardOn || (scoreboard && Math.floor(s.time * 4) !== Math.floor((s.time - dt) * 4))) {

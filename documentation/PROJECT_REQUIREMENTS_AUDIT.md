@@ -77,7 +77,7 @@ Binding order: A, B, C, E, F, then D (P0) again.
 | CG4 | Bots: cover, flanks, working together, believable | 🔨 in part | five difficulties, gear, navigation | K10 |
 | CG5 | Hits, damage and rules one can rely on | 🔨 in part | tests of zones, sights, lag compensation | K9: every weapon against its numbers |
 | CG6 | Classic multiplayer with working matches | 🔨 in part | eight modes, authoritative server, 26 checks | hosted server (V22), V28 |
-| CG7 | Extraction: loot, stash, exits, whole course | 📝 conceived | [EXTRACTION_MODE_BIBLE](EXTRACTION_MODE_BIBLE.md) | V17, V18 |
+| CG7 | Extraction: loot, stash, exits, whole course | 🔨 in part (first version, offline: tested in the running game with `salvage.mjs`, not on a real phone; the public mode needs a server) | [EXTRACTION_MODE_BIBLE](EXTRACTION_MODE_BIBLE.md) | V17, V18 |
 | CG8 | Prop Hunt: hiding and seeking that work | ⬜ not begun | – | V19 |
 | CG9 | Search and Destroy, King of the Hill, Capture the Flag | ✅ | Search and Destroy in 0.22.0 (`siege.mjs`, `siege.ts`), the other two in 0.23.0 (`goals.mjs`, `goals.test.ts`): played through in the running game on both maps and with a finger, and between a real room and two real sessions | – |
 | CG10 | Zombies: enemies, waves, survival | 📝 conceived | [ZOMBIES_MODE_BIBLE](ZOMBIES_MODE_BIBLE.md) | plan first, V20, V21 |

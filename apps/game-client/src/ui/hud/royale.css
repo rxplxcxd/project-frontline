@@ -60,3 +60,14 @@ html[data-aloft] .touch .tbtn:not(.corner):not([data-id="interact"]) { visibilit
 .bagp .dr { flex: none; width: calc(var(--u) * 30); min-height: calc(var(--u) * 30); display: grid; place-items: center; background: rgba(255, 255, 255, .07); } .bagp .dr .ico { width: calc(var(--u) * 13); height: calc(var(--u) * 13); color: #ffb06a; }
 html[data-ui="INVENTORY_OPEN"] .hud > :not(.bagp) { opacity: 0; transition: opacity .12s; }
 @media (max-aspect-ratio: 13/10) { .bagp .gs, .bagp .cols { grid-template-columns: 1fr; } }
+
+/* Salvage: things that are worth something have a picture of themselves */
+.ico > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.bagp .goods { margin-top: calc(var(--u) * 10); } .bagp .gg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 calc(var(--u) * 6); } .bagp .us.good { min-height: calc(var(--u) * 38); box-shadow: inset calc(var(--u) * 2) 0 0 var(--rc); } .bagp .us.good .ico { width: calc(var(--u) * 32); height: calc(var(--u) * 32); } .bagp .us.good small { display: block; color: var(--h-dim); font-size: calc(var(--u) * 9.5); } .bagp .us.good b { color: #ffd27a; }
+.hud .wtag.loot .ico:has(img) { width: calc(var(--u) * 30); height: calc(var(--u) * 30); } .hud .wtag.loot.far .ico:has(img) { width: calc(var(--u) * 19); height: calc(var(--u) * 19); }
+.hud .wtag.obj.boat { --tc: #5fe08a; } .hud .wtag.obj.paid { --tc: #ffc833; } .hud .wtag.obj.ferry { --tc: #ff8a4a; }
+@media (max-aspect-ratio: 13/10) { .bagp .gg { grid-template-columns: 1fr 1fr; } }
+
+/* away: only the words are left */
+html[data-away] .touch { visibility: hidden; }
+.hud.away > :not(.callout):not(.callouts):not(:has(.co)) { opacity: 0 !important; }

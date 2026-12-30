@@ -389,6 +389,8 @@ export interface MapDef {
   /** NIGHT WATCH can be played here (horde.ts). */
   night?: import('../horde.js').NightDef;
   loot?: LootSpot[];
+  /** Bays where a boat can put somebody ashore and take them off again (raid.ts). */
+  coves?: { x: number; z: number }[];
   /** Roads, railways and rivers (large maps). */
   lines?: MapLine[];
   /** Waterfalls, lava, smoke and the like (large maps). */

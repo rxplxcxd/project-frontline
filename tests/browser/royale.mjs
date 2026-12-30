@@ -12,7 +12,7 @@ await ingame('royale', { map: 'meridian_island', mode: 'br', bots: Number(arg('b
     for (const f of ['play3d', 'play2d']) { const play = A[f].bind(A); A[f] = (k, ...r) => { W.heard.push(k); return play(k, ...r); }; }
     // (nobody ends the test before it is through)
     const step = M.step.bind(M);
-    M.step = (dt) => (me.alive && !W.mortal && (me.hp = 100), step(dt));
+    M.step = (dt) => (me.alive && !W.mortal && (me.hp = 900), step(dt));
     W.look = () => {
       const r = R.of.get(me.id), p = me.move.pos, cam = G.stage.renderer.camera, V = G.stage.royale, pad = document.querySelector('.touch .tbtn[data-id="interact"]');
       return { t: +M.time.toFixed(1), stage: r.stage, y: +p.y.toFixed(1), high: +R.over(p).toFixed(1), v: [+Math.hypot(me.move.vel.x, me.move.vel.z).toFixed(1), +me.move.vel.y.toFixed(1)], alive: me.alive, hp: +me.hp.toFixed(1),

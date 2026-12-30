@@ -1,3 +1,4 @@
+import { RAID } from './raid.js';
 import { DROP, REACH, RINGS } from './royale.js';
 import type { LootItem } from './loot.js';
 import type { WeaponState } from './reload.js';
@@ -285,7 +286,7 @@ export class BotBrain {
     }
 
     // ---------------- what the round asks of one
-    const duty = m.royale ? this.survive(m, p) : this.flee(m, p) ?? (m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : (m.mode.id === 'dom' ? this.atPoints(m, p) : null) ?? (m.machines ? this.errand(m, p) : null));
+    const duty = m.raid ? this.raiding(m, p) : m.royale ? this.survive(m, p) : this.flee(m, p) ?? (m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : (m.mode.id === 'dom' ? this.atPoints(m, p) : null) ?? (m.machines ? this.errand(m, p) : null));
 
     // ---------------- decide
     const tgt = this.target ? m.players.get(this.target) : undefined;
@@ -686,6 +687,7 @@ export class BotBrain {
         brain.hear(best.id, best.move.pos, m.time);
       }
     }
+    if (best && m.raid?.isGuard(p.id)) m.raid.alarm(best.move.pos, 60, best.id);
     if (best) {
       if (this.target !== best.id || this.state !== 'engage') {
         this.target = best.id;
@@ -1342,6 +1344,19 @@ export class BotBrain {
     if (like(oth) <= like(cur) + 1.5) return now;
     this.slotAt = m.time + 3;
     return 1 - now;
+  }
+
+  /** On a raid: guards hold their ground, the others search until they have enough, and then go to a boat. */
+  private raiding(m: Match, p: PlayerState): Duty | null {
+    const ra = m.raid!;
+    if (ra.isGuard(p.id)) {
+      const d = ra.duty(p);
+      return { goal: d.goal, base: d.base, leash: RAID.leash, firm: false, close: d.close, look: d.alarm ? d.goal : undefined };
+    }
+    const w = ra.leaving(p);
+    if (!w) return this.survive(m, p);
+    const there = vdist2d(w.at, p.move.pos) < RAID.near * 0.6;
+    return { goal: w.at, base: p.move.pos, leash: there ? 40 : 28, firm: false, close: 3, look: there ? { x: w.at.x * 0.9, y: w.at.y + 1.5, z: w.at.z * 0.9 } : undefined };
   }
 
   /** What one does as long as nobody is in sight: into the ring in time, then find what one lacks, then wait or wander where it will close. */

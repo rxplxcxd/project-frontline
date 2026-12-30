@@ -371,6 +371,8 @@ html[data-ui="MAP_OPEN"] .hud > :not(.bigmap) { opacity: 0; }
 .bigmap .cap b { font-size: calc(var(--u) * 15); font-weight: 700; } .bigmap .cap span { font-size: calc(var(--u) * 10.5); color: var(--h-dim); }
 
 /* ---------------------------------------------------------------- touch: readouts make room for the thumbs */
+/* the chip that says what the hand can do stands where the list of things taken would be */
+.touch-ui .hud .picks { top: calc(var(--u) * -40); }
 .touch-ui .hud .br { display: none; }
 .touch-ui .hud .bl { left: 50%; bottom: calc(var(--u) * 9 + var(--safe-b) * .6); transform: translateX(-50%); }
 .touch-ui .hud .vrow { align-items: center; }

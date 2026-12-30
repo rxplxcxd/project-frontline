@@ -5,7 +5,7 @@
 import {
   Color3, Color4, Constants, InstancedMesh, Mesh, MeshBuilder, Quaternion, RawTexture, StandardMaterial, Texture, TransformNode, Vector3, type AbstractMesh, type Scene,
 } from '../babylon';
-import { type Heightfield, type LootItem, type LootWhat, type Royale, type Vec3 } from '@frontline/game-core';
+import { GOOD_IDS, type Heightfield, type LootItem, type LootWhat, type Royale, type Vec3 } from '@frontline/game-core';
 import { tintCopies, type BakedPart, type Templates } from '../assets';
 import { GEAR_MODEL, LAY } from '../gearFx';
 import { carryLight } from './worldLight';
@@ -45,7 +45,7 @@ export interface Hanging {
 }
 
 export class RoyaleView {
-  private readonly root: TransformNode;
+  readonly root: TransformNode;
   private readonly plane: TransformNode;
   /** Where the plane is in this picture. */
   get at(): Vector3 {
@@ -135,12 +135,15 @@ export class RoyaleView {
   /** Meshes that must have their shaders before the match: what is only seen as copies. */
   get sources(): Mesh[] {
     const out: Mesh[] = [this.glow, this.shaft, this.wall, ...this.planeParts];
-    for (const n of ['br_canopy', 'br_round', 'br_crate', 'br_crate_open', 'br_ammo_light', 'br_ammo_medium', 'br_ammo_heavy', 'br_ammo_shell', 'br_vest1', 'br_vest2', 'br_vest3', 'br_pack1', 'br_pack2', 'br_pack3', ...Object.values(GEAR_MODEL)]) {
+    for (const n of ['br_canopy', 'br_round', 'br_crate', 'br_crate_open', 'br_ammo_light', 'br_ammo_medium', 'br_ammo_heavy', 'br_ammo_shell', 'br_vest1', 'br_vest2', 'br_vest3', 'br_pack1', 'br_pack2', 'br_pack3', ...Object.values(GEAR_MODEL), ...RoyaleView.goods]) {
       for (const p of this.tpl.props.get(n) ?? []) out.push(tintCopies(p.mesh));
     }
     for (const t of this.tpl.attachments.values()) for (const p of t.body) out.push(tintCopies(p.mesh));
     return out;
   }
+
+  /** Which models of what is worth something there are. */
+  static readonly goods = [...GOOD_IDS.map((id) => `sv_${id}`), 'sv_safe', 'sv_safe_open', 'sv_boat', 'sv_ship'];
 
   update(dt: number, r: Royale, hanging: readonly Hanging[], eye: Vector3, aimed: LootItem | null): void {
     if (r !== this.of) {
@@ -148,10 +151,12 @@ export class RoyaleView {
       this.of = r;
     };
     this.clock += dt;
-    this.fly(dt, r);
-    this.sail(dt, hanging, eye);
-    this.drop(dt, r);
-    this.ring(r, eye);
+    if (!r.grounded) {
+      this.fly(dt, r);
+      this.sail(dt, hanging, eye);
+      this.drop(dt, r);
+      this.ring(r, eye);
+    }
     this.lie(dt, r, eye, aimed);
   }
 
@@ -166,7 +171,7 @@ export class RoyaleView {
     this.props.forEach((n, i) => (n.rotation.z += dt * (i % 2 ? -21 : 21)));
   }
 
-  private copies(parts: readonly BakedPart[] | undefined, parent: TransformNode, light: Color3): InstancedMesh[] {
+  copies(parts: readonly BakedPart[] | undefined, parent: TransformNode, light: Color3): InstancedMesh[] {
     return (parts ?? []).map((p) => {
       const src = tintCopies(p.mesh);
       // (a source another view keeps switched off still lends its shape)
@@ -177,7 +182,7 @@ export class RoyaleView {
       return i;
     });
   }
-  private lit(parts: readonly InstancedMesh[], at: Vector3): void {
+  lit(parts: readonly InstancedMesh[], at: Vector3): void {
     for (const i of parts) if (i.sourceMesh !== this.glow && i.sourceMesh !== this.shaft) carryLight(i, at.x, at.y, at.z);
   }
 
@@ -354,6 +359,7 @@ export class RoyaleView {
         return this.copies(list, lay, light);
       }
       case 'ammo': return this.copies(props.get(`br_ammo_${w.cal}`), body, light);
+      case 'good': return this.copies(props.get(`sv_${w.id}`), body, light);
       case 'vest': return this.copies(props.get(`br_vest${w.lv}`), body, light);
       case 'pack': return this.copies(props.get(`br_pack${w.lv}`), body, light);
       case 'part': {

@@ -14,7 +14,7 @@ export const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.sli
 const out = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out');
 
 /** Opens the match and hands it to `play`; prints how many checks passed and ends the process. */
-export async function ingame(name, { map, mode = 'tdm', operation, bots = 9, still = true }, play) {
+export async function ingame(name, { map, mode = 'tdm', operation, bots = 9, still = true, storage = {} }, play) {
   const touch = process.argv.includes('--touch'), shots = process.argv.includes('--shots');
   let bad = 0, n = 0;
   const check = (name, ok, detail = '') => { n++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  — ${detail}` : ''}`); };
@@ -36,6 +36,8 @@ export async function ingame(name, { map, mode = 'tdm', operation, bots = 9, sti
       localStorage.setItem('frontline.settings.v1', JSON.stringify({ map, quality, adaptive: false, tutorialHints: false }));
       localStorage.setItem('frontline.profile.v2', JSON.stringify({ name: 'Works', tutorialDone: true }));
     }, [map, process.env.QUALITY ?? 'mobile-balanced']);
+    // (what lies on the device before the page opens)
+    await page.addInitScript((all) => { for (const k in all) localStorage.getItem(k) ?? localStorage.setItem(k, JSON.stringify(all[k])); }, storage);
     await page.goto(srv.url, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__frontline?.startMatch, null, { timeout: 240000, polling: 200 });
     await page.evaluate((o) => void window.__frontline.startMatch({ ...o, difficulty: 'regular', mixed: false }), { map, mode, operation, bots });

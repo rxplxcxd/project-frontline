@@ -119,7 +119,7 @@ for (const f of files(HANDS)) {
 
 // found models put together in one file: whose they are stands in content/ASSET_LICENSES.md, one line each
 const lines = readFileSync('content/ASSET_LICENSES.md', 'utf8').split('\n').filter((l) => l.startsWith('| ')).map((l) => l.split('|').map((c) => c.trim()));
-for (const [where, made] of [['props/royale.glb', 'blender/generators/royale_found.py'], ['props/night.glb', 'blender/generators/night_found.py'], ['infected/', 'blender/people/infected.py']]) {
+for (const [where, made] of [['props/royale.glb', 'blender/generators/royale_found.py'], ['props/night.glb', 'blender/generators/night_found.py'], ['props/salvage.glb', 'blender/generators/salvage_found.py'], ['goods/', 'blender/generators/salvage_pictures.py'], ['infected/', 'blender/people/infected.py']]) {
   const rows = lines.filter((c) => c[5]?.includes(`\`${where}\``)).map((c) => ({ title: c[1], by: c[2].split(',')[0], url: `https://${c[2].split(',').pop().trim()}`, license: c[3], as: c[5].match(/ as (?:one of )?(?:the )?(.*?);/)?.[1] ?? '' }));
   for (const path of where.endsWith('/') ? files(`${A}/${where.slice(0, -1)}`) : [`${A}/${where}`]) {
     const name = path.split('/').pop().replace(/(_n)?\.\w+$/, '').replace('hazmat', 'protective suit'), from = rows.filter((r) => !where.endsWith('/') || name === 'index' || r.as.includes(`(${name})`));

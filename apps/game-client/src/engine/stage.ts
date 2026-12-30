@@ -97,6 +97,8 @@ export class Stage {
   royale: RoyaleView | null = null;
   /** Set before a match of Night Watch is prepared; what one sees of it stands from then on until the next place. */
   horde: Horde | null = null;
+  /** The next match is a raid: what is worth something has to be there. */
+  salvage = false;
   night: NightView | null = null;
 
   /** The hall of the main menu, while it is there. */
@@ -237,6 +239,8 @@ export class Stage {
     this.night = null;
     const dead = this.horde ? Promise.all([Crowd.load(this.scene, this.mats.base, this.renderer.quality.family === 'mobile'), loadMapParts(this.scene, this.mats.base, '+night', this.tpl)]) : null;
     dead?.catch(() => {});
+    const goods = this.salvage ? loadMapParts(this.scene, this.mats.base, '+salvage', this.tpl) : null;
+    goods?.catch(() => {});
     const hands = this.hands(me).catch(() => {});
     const side = metSide(this.renderer.quality), coming = crew.map((k) => this.people.want(k, side).catch((e: unknown) => console.warn(`[people] ${k} did not come:`, e)));
     if (this.standing !== id) {
@@ -274,6 +278,7 @@ export class Stage {
     if (!this.people.kinds.length) throw new Error('The people for this match could not be loaded.');
     await load.until(hands);
     if (dead) this.night = new NightView(this.scene, this.tpl, this.mats, (await load.until(dead))[0], this.horde!);
+    if (goods) await load.until(goods);
     await this.warm(load);
     // so that nothing on the weapon changes before the eyes of whoever holds it; a slow line keeps nobody out
     await load.until(Promise.race([Promise.all([this.fine.settled(), this.people.settled()]), new Promise<void>((ok) => setTimeout(ok, 3000))]));

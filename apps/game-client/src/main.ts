@@ -19,6 +19,7 @@ import { fetchMap } from './game/mapFiles';
 import { prepareNav } from './game/navLoader';
 import { ResultScene } from './game/resultScene';
 import { LocalSession, type Session } from './game/session';
+import { ashore, ashoreNoMore, forsaken, packed } from './core/salvage';
 import { h, toast, titleCase } from './ui/dom';
 import { applyHudPrefs } from './ui/hud/prefs';
 import { copyDetails, fallDialog } from './ui/fallDialog';
@@ -224,6 +225,9 @@ async function boot(): Promise<void> {
     }
   });
   openMenu();
+  // (a raid the page was closed on)
+  const gone = forsaken();
+  if (gone) toast(gone.lost ? `The raid you left is lost, and with it a kit worth ${gone.lost}` : 'The raid you left is lost. Nothing of yours was at risk');
 
   // audio needs a user gesture
   const unlock = () => {
@@ -258,7 +262,7 @@ async function boot(): Promise<void> {
   });
   // the page goes while the server's word on a match that is over is still on its way: what this device knows counts
   window.addEventListener('pagehide', () => {
-    if (game?.session.ended) keepScore();
+    if (game?.session.ended || game?.salvage?.aboard(game.session.localId)) keepScore();
   });
 
   const engine = stage.renderer.engine, thrifty = stage.renderer.quality.family === 'mobile';
@@ -367,6 +371,7 @@ function lighter(): (() => void) | null {
 function keepScore(): void {
   const m = game && (game.session.ended ? game.summary(undefined, true) : game.summary(game.session.mode.id === 'training' ? 'training' : 'cut'));
   if (m) credit(profile, m);
+  if (game?.salvage) ashoreNoMore(game.session as LocalSession);
 }
 
 /** From the click on Play to the match: with a card that shows what happens, and ways out of it. */
@@ -400,6 +405,8 @@ async function enterMatch(r: PlayRequest): Promise<void> {
   menu?.hide();
   if (menu) menu.el.inert = false;
   game = new Game(stage, session, settings, profile, input, ui);
+  // only now is anything at risk: until here the way there could have failed
+  if (game.salvage) game.salvage.task = ashore(session.id);
   raiseCard();
   diary.doing('match', session.map.id);
   // whoever has played for a minute has enough memory for it
@@ -479,10 +486,12 @@ async function local(r: PlayRequest): Promise<Session> {
     kit: profile.kit,
     mixedDifficulty: r.mixed,
     slips: settings.slips,
+    raid: r.mode === 'sv' ? packed() : undefined,
     scenario: sc,
     look: Number(profile.settings[`look.${sc.teamFactions[0]}`] ?? 0) | 0,
   });
   stage.horde = s.match.horde;
+  stage.salvage = !!s.match.raid;
   try {
     const me = s.players.get(s.localId)!;
     await deploy(mapId, sc.operation, me.move.pos, l, personOf(me.faction, me.look));
@@ -502,6 +511,7 @@ async function local(r: PlayRequest): Promise<Session> {
 async function join(r: PlayRequest, url: string): Promise<Session> {
   const mapId = availableMapId(r.map), sc = selectScenario(mapId, r.mode);
   stage.horde = null;
+  stage.salvage = false;
   briefing(mapId, sc.operation);
   const l = wait(mapId, ['connect'], ['join']);
   await l.step('connect');
@@ -604,13 +614,14 @@ function teardownGame(): void {
 }
 
 function leaveMatch(): void {
+  if (game?.salvage) ashoreNoMore(game.session as LocalSession);
   teardownGame();
   void toHall();
 }
 
 /** On the books and in the drawer; null if it was there already. */
 function book(m: MatchSummary): MatchReport | null {
-  const progress = credit(profile, m), report = progress && makeReport(m, progress, profile);
+  const raid = game?.salvage ? ashoreNoMore(m.session as LocalSession) : null, progress = credit(profile, m), report = progress && makeReport(m, progress, profile, Date.now(), raid);
   if (report) keepReport(report);
   return report;
 }

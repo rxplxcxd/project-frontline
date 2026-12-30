@@ -103,7 +103,7 @@ export class FrontlineRoom extends Room {
 
   override onCreate(options: { mode?: string; map?: string; difficulty?: string }): void {
     const m = options?.mode as ModeId;
-    this.modeId = m && m in MODES && m !== 'training' && m !== 'nw' ? m : 'tdm';
+    this.modeId = m && m in MODES && m !== 'training' && m !== 'nw' && m !== 'sv' ? m : 'tdm';
     this.mapId = availableMapId(typeof options?.map === 'string' ? options.map : null);
     const d = options?.difficulty as DifficultyId;
     this.difficulty = DIFFICULTY_IDS.includes(d) ? d : 'regular';

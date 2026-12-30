@@ -1,6 +1,6 @@
 import { h } from '../dom';
 import type { MapImage } from '../../engine/islandMap';
-import { paintCircles, type Circles, type HudColors } from './minimap';
+import { paintCircles, type Circles, type HudColors, boatSign } from './minimap';
 
 /** Full-screen map of the large maps: north up, names drawn once, markers redrawn while it is open. */
 export class BigMap {
@@ -47,6 +47,23 @@ export class BigMap {
         ctx.lineWidth = u * 0.6;
         ctx.strokeRect(X(c.x) - u * 2, Z(c.z) - u * 2, u * 4, u * 4);
         ctx.fillRect(X(c.x) - u * 2, Z(c.z) - u * 2, u * 4, u * 4);
+      }
+    }
+    for (const e of circles?.exits ?? []) {
+      // what is written beside it stands over the sea, where nothing else is written
+      const px = X(e.x), pz = Z(e.z), ox = px - this.W / 2, oz = pz - this.H / 2, text = () => Math.max(ctx.measureText(e.label).width, ctx.measureText(e.sub).width);
+      boatSign(ctx, px, pz, u * 4.6, e.color);
+      ctx.font = `700 ${u * 6.2}px ${getComputedStyle(document.body).fontFamily}`;
+      const wide = text(), side = Math.abs(ox) > Math.abs(oz) * 0.8 && wide + u * 9 < (ox < 0 ? px : this.W - px);
+      ctx.textAlign = side ? (ox < 0 ? 'right' : 'left') : 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = u * 1.6;
+      ctx.strokeStyle = 'rgba(0,0,0,.8)';
+      ctx.fillStyle = e.color;
+      for (const [i, line] of [e.label, e.sub].entries()) if (line) {
+        const tx = px + (side ? Math.sign(ox) * u * 6.4 : Math.max(wide / 2 + u * 2, Math.min(this.W - wide / 2 - u * 2, px)) - px), tz = side ? pz + (e.sub ? (i - 0.5) * u * 6.6 : 0) : pz + Math.sign(oz) * u * 9 + (oz > 0 ? i : e.sub ? i - 1 : 0) * u * 6.6;
+        ctx.strokeText(line, tx, tz);
+        ctx.fillText(line, tx, tz);
       }
     }
     for (const m of marks) {

@@ -186,3 +186,16 @@ the truth about well 6, a museum in the hall. Seasons may put the *public* stash
 - [ ] Nothing doubled, nothing lost in 500 broken connections at the worst moments
 - [ ] An altered client gains nothing (tests that try each wish out of reach, out of time, twice)
 - [ ] Only then the word *public* appears in the menu
+
+## L. What is built (0.37.0) and what is not
+
+**Built, offline against bots** (`game-core/raid.ts`, `goods.ts`, `stash.ts`; `game/salvage.ts`): landing on one of the shores with one's own gear; goods by place; safes; weight and places in the bag; guards at places who come to noise; seven others who search and leave; three ways out; losing everything on death, leaving or closing; store, harbour office, three tasks; result, experience and credits; map, bag, compass on mouse, finger and controller.
+
+**Different from the paper**
+- Alone only, no crew. Seven others instead of other people.
+- Tasks are of three kinds (bring, open, be there) and are drawn anew; no chains, no story.
+- One harbour office instead of traders with trust. No insurance, no wear, no keys. The store fills up plates by itself.
+- The cutter is a fishing boat somebody has given away, not a coast guard ship.
+- The store is kept on the device. Nothing in it is worth money, nothing in it leaves this mode except experience and match credits, which have a ceiling (400 credits a raid from goods).
+
+**Before the mode can be public**: section I (store and settlement on a server), other people in the same raid, crews.

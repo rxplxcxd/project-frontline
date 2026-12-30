@@ -5,6 +5,8 @@
  * under the canopy, `down` like in every other mode. Rounds are carried by calibre and shared by both weapons; a carrier decides how much
  * armour fits, a pack how much of everything. All of it is decided here; what it looks like is the client's (game/royale/).
  */
+import { CELLS, goodOf, GOODS, rollGood, sizeOf, type GoodId } from './goods.js';
+import type { Poi } from './maps/types.js';
 import { MED_IDS, THROW_IDS, type GearId } from './gear.js';
 import { clamp, damp, rng, vdist2d, type Vec3 } from './math.js';
 import type { Match, PlayerInput, PlayerState } from './match.js';
@@ -80,6 +82,8 @@ export interface RingState {
 export interface Bag {
   ammo: Record<Calibre, number>;
   parts: string[];
+  /** What is worth something off the island (Salvage, goods.ts). */
+  goods: GoodId[];
   vest: 0 | Level;
   pack: 0 | Level;
 }
@@ -135,7 +139,7 @@ const CRATE_SINK = 7.5;
 
 const key = (x: number, z: number): number => (Math.floor(x / SQUARE) + 2048) * 4096 + Math.floor(z / SQUARE) + 2048;
 
-export const newBag = (): Bag => ({ ammo: { light: 0, medium: 0, heavy: 0, shell: 0 }, parts: [], vest: 0, pack: 0 });
+export const newBag = (): Bag => ({ ammo: { light: 0, medium: 0, heavy: 0, shell: 0 }, parts: [], goods: [], vest: 0, pack: 0 });
 
 export class Royale {
   readonly flight: Flight;
@@ -155,7 +159,11 @@ export class Royale {
   /** How many began. */
   field = 0;
 
+  /** No plane, no ring, no crates: one is on land from the beginning (raid.ts). */
+  readonly grounded: boolean;
+
   constructor(private readonly m: Match) {
+    this.grounded = m.mode.id === 'sv';
     this.rnd = rng(m.cfg.seed ^ 0x5eed);
     this.flight = this.plan();
     this.ring = { step: -1, closing: false, until: this.flight.start + (this.flight.open + 1400) / DROP.speed, now: { x: 0, z: 0, r: 2700 }, from: { x: 0, z: 0, r: 2700 }, next: { x: 0, z: 0, r: 2700 } };
@@ -202,6 +210,7 @@ export class Royale {
 
   /** Aboard, instead of at a place on the ground. */
   board(p: PlayerState): void {
+    if (this.m.raid) return this.m.raid.board(p);
     const seat = this.seats++;
     this.of.set(p.id, { stage: 'plane', seat, dive: 0, bank: 0, opened: -1, landed: -1, bag: newBag(), auto: p.isBot, bite: 0, place: 0, heldTake: false, pace: 1, look: 0 });
     this.field = Math.max(this.field, this.of.size);
@@ -417,9 +426,20 @@ export class Royale {
   private strew(): void {
     const { loot, pois } = this.m.map;
     for (const s of loot ?? []) {
-      const poi = s.poi >= 0 ? pois?.[s.poi] : undefined, got = rollSpot(poi?.kind ?? null, s.tier, this.rnd);
+      const poi = s.poi >= 0 ? pois?.[s.poi] : undefined, got = this.grounded ? this.salvage(poi?.kind ?? null, s.tier) : rollSpot(poi?.kind ?? null, s.tier, this.rnd);
       this.ringOf(s.pos, got.length).forEach((at, i) => this.lay(got[i]!.what, got[i]!.n, at, true));
     }
+  }
+
+  /** On a raid less lies about to fight with, and here and there something worth taking home. */
+  private salvage(kind: Poi['kind'] | null, tier: 1 | 2 | 3 | 4): { what: LootWhat; n: number }[] {
+    const out = this.rnd() < 0.42 ? rollSpot(kind, tier, this.rnd).slice(0, 2) : [];
+    if (this.rnd() < 0.24 + tier * 0.09) out.push({ what: { k: 'good', id: rollGood(kind, tier, this.rnd) }, n: 1 });
+    return out;
+  }
+  /** Several things around a place, new ones. */
+  scatter(what: { what: LootWhat; n: number }[], at: Vec3): void {
+    this.ringOf(at, what.length).forEach((q, i) => this.lay(what[i]!.what, what[i]!.n, q));
   }
 
   /** Places for n things around a point, each on firm ground and none behind a wall. */
@@ -493,6 +513,11 @@ export class Royale {
     return VESTS[r?.bag.vest ?? 0].armor;
   }
 
+  /** Places left for what is worth something. */
+  free(r: Royal): number {
+    return CELLS[r.bag.pack] - sizeOf(r.bag.goods);
+  }
+
   /** The slot of the first weapon a part would do something for. */
   private partFor(p: PlayerState, id: string): number {
     const a = ATTACHMENTS[id]!, on = (w: WeaponState | undefined) => !!w && fits(a, w.def) && better(id, w.loadout[a.slot]);
@@ -511,6 +536,7 @@ export class Royale {
       case 'part': return this.partFor(p, w.id) >= 0;
       case 'vest': return w.lv > r.bag.vest;
       case 'pack': return w.lv > r.bag.pack;
+      case 'good': return this.free(r) >= GOODS[w.id].size;
     }
   }
 
@@ -556,6 +582,9 @@ export class Royale {
       if (r.bag.vest) this.lay({ k: 'vest', lv: r.bag.vest, armor: p.gear.armor }, 1, this.beside(p));
       r.bag.vest = w.lv;
       p.gear.armor = Math.min(VESTS[w.lv].armor, Math.max(p.gear.armor, w.armor ?? 0));
+    } else if (w.k === 'good') {
+      if (this.free(r) < GOODS[w.id].size) return false;
+      r.bag.goods.push(w.id);
     } else {
       if (r.bag.pack) this.lay({ k: 'pack', lv: r.bag.pack }, 1, this.beside(p));
       r.bag.pack = w.lv;
@@ -621,7 +650,7 @@ export class Royale {
   }
 
   /** Out of the bag onto the ground. */
-  leave(p: PlayerState, what: { k: 'gear'; id: Exclude<GearId, 'ammo'> } | { k: 'ammo'; cal: Calibre } | { k: 'part'; id: string } | { k: 'gun'; slot: number }, n = 1): void {
+  leave(p: PlayerState, what: { k: 'gear'; id: Exclude<GearId, 'ammo'> } | { k: 'ammo'; cal: Calibre } | { k: 'part'; id: string } | { k: 'gun'; slot: number } | { k: 'good'; id: GoodId }, n = 1): void {
     const r = this.of.get(p.id);
     if (!r || r.stage !== 'down' || !p.alive) return;
     if (what.k === 'gun') {
@@ -635,23 +664,30 @@ export class Royale {
       n = Math.min(n, r.bag.ammo[what.cal]);
       if (n <= 0) return;
       r.bag.ammo[what.cal] -= n;
-      this.lay({ k: 'ammo', cal: what.cal }, n, this.beside(p));
+      this.lay({ k: 'ammo', cal: what.cal }, n, this.beside(p)).by = p.id;
+    } else if (what.k === 'good') {
+      const i = r.bag.goods.indexOf(what.id);
+      if (i < 0) return;
+      r.bag.goods.splice(i, 1);
+      this.lay({ k: 'good', id: what.id }, 1, this.beside(p)).by = p.id;
     } else if (what.k === 'part') {
       const i = r.bag.parts.indexOf(what.id);
       if (i < 0) return;
       r.bag.parts.splice(i, 1);
-      this.lay({ k: 'part', id: what.id }, 1, this.beside(p));
+      this.lay({ k: 'part', id: what.id }, 1, this.beside(p)).by = p.id;
     } else {
       n = Math.min(n, p.gear.count[what.id]);
       if (n <= 0) return;
       p.gear.count[what.id] -= n;
-      this.lay({ k: 'gear', id: what.id }, n, this.beside(p));
+      this.lay({ k: 'gear', id: what.id }, n, this.beside(p)).by = p.id;
     }
     this.pour(p, r);
   }
 
   /** With a smaller pack the rest does not fit any more. */
   private spill(p: PlayerState, r: Royal): void {
+    // (what is worth least first)
+    while (this.free(r) < 0) this.leave(p, { k: 'good', id: [...r.bag.goods].sort((a, b) => goodOf(a).value - goodOf(b).value)[0]! });
     for (const cal of CALIBRE_IDS) {
       const over = r.bag.ammo[cal] - this.ammoCap(r, cal);
       if (over > 0) (r.bag.ammo[cal] -= over), this.lay({ k: 'ammo', cal }, over, this.beside(p));
@@ -682,7 +718,7 @@ export class Royale {
     }
     r.heldTake = !!inp.take;
     if (r.auto && this.m.time >= this.passing(p.id)) {
-      for (const i of this.near(p.move.pos, PASSING, this.along)) if (i.what.k !== 'gun' && Math.abs(i.pos.y - p.move.pos.y) < 1.2 && this.wants(p, i)) {
+      for (const i of this.near(p.move.pos, PASSING, this.along)) if (i.what.k !== 'gun' && i.by !== p.id && Math.abs(i.pos.y - p.move.pos.y) < 1.2 && this.wants(p, i)) {
         this.take(p, i);
         break;
       }
@@ -709,6 +745,7 @@ export class Royale {
     if (r.bag.pack) out.push({ what: { k: 'pack', lv: r.bag.pack }, n: 1 });
     for (const id of [...MED_IDS, 'plate' as const, ...THROW_IDS]) if (v.gear.count[id] > 0) out.push({ what: { k: 'gear', id }, n: v.gear.count[id] });
     for (const id of r.bag.parts) out.push({ what: { k: 'part', id }, n: 1 });
+    for (const id of r.bag.goods) out.push({ what: { k: 'good', id }, n: 1 });
     this.ringOf(this.m.firm(v.move.pos), out.length).forEach((at, i) => this.lay(out[i]!.what, out[i]!.n, at));
   }
 
@@ -747,6 +784,7 @@ export class Royale {
     // (at the very beginning, while everybody sits in the plane)
     if (!this.charted && this.m.navReady) (this.charted = true), void this.m.nav;
     const m = this.m;
+    if (this.grounded) return;
     this.tickRing(dt);
     for (const c of this.crates) if (!c.open && m.time >= c.down) {
       c.open = true;
@@ -772,7 +810,7 @@ export class Royale {
 
   /** Who is left, once it is decided. */
   last(): PlayerState | null | undefined {
-    if (this.field < 2 || this.ring.step < 0) return undefined;
+    if (this.grounded || this.field < 2 || this.ring.step < 0) return undefined;
     let one: PlayerState | null = null;
     for (const p of this.m.players.values()) if (p.alive) {
       if (one) return undefined;
@@ -783,6 +821,7 @@ export class Royale {
 
   /** The best first: whoever is in it, then in the order they were out. */
   order(a: PlayerState, b: PlayerState): number {
+    if (this.m.raid) return this.m.raid.order(a, b);
     const pa = a.alive ? 0 : (this.of.get(a.id)?.place ?? 99), pb = b.alive ? 0 : (this.of.get(b.id)?.place ?? 99);
     return pa - pb || b.stats.kills - a.stats.kills;
   }

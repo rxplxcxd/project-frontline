@@ -3,7 +3,7 @@
  * ground and the wall of the ring are engine/world/royaleView.ts; here is what they say: camera, sounds, prompts, warnings, marks.
  */
 import {
-  ATTACHMENTS, CALIBRES, DROP, MEDS, PACKS, PLATE, RARITY, RINGS, THROWS, VESTS, WEAPONS, gearName, lootName, calibreOf, vdist2d,
+  ATTACHMENTS, CALIBRES, DROP, MEDS, PACKS, PLATE, RARITY, RINGS, goodOf, THROWS, VESTS, WEAPONS, gearName, lootName, calibreOf, vdist2d,
   type GameEvent, type LootItem, type LootWhat, type PlayerState, type Royal, type Royale,
 } from '@frontline/game-core';
 import { Vector3, type FreeCamera } from '../engine/babylon';
@@ -33,6 +33,7 @@ export function lootIcon(w: LootWhat): string {
     case 'part': return `x-${w.id}`;
     case 'vest': return 'vest';
     case 'pack': return 'x-pack';
+    case 'good': return `good-${w.id}`;
   }
 }
 
@@ -48,6 +49,10 @@ export function lootNote(i: Pick<LootItem, 'what' | 'n'>): string {
     case 'gear': return w.id === 'plate' ? `+${PLATE.armor} armour, as far as the carrier holds it` : w.id in MEDS ? MEDS[w.id as keyof typeof MEDS].desc : THROWS[w.id as keyof typeof THROWS].desc;
     case 'part': return ATTACHMENTS[w.id]!.desc;
     case 'vest': return `Holds plates for ${VESTS[w.lv].armor} armour`;
+    case 'good': {
+      const g = goodOf(w.id);
+      return `Worth ${g.value} · ${g.size} of the bag · ${g.kg} kg`;
+    }
     case 'pack': return `Room for ${PACKS[w.lv].room} times as much`;
   }
 }
@@ -69,13 +74,13 @@ export class RoyalePlay implements Goals {
   private inward = 0;
   private left = 0;
   private aimedAt: LootItem | null = null;
-  private look = 0;
+  private looked = 0;
   private out = 0;
   private who: string | null = null;
   private wasOut = 0;
   private shaken = 0;
 
-  constructor(private readonly s: Session, private readonly stage: Stage, private readonly hud: Hud) {
+  constructor(protected readonly s: Session, protected readonly stage: Stage, protected readonly hud: Hud) {
     this.view3d = stage.royale!;
     this.view3d.light = (p) => stage.sampleLight(p);
     this.view3d.smoke = (p, c) => {
@@ -89,10 +94,10 @@ export class RoyalePlay implements Goals {
   get r(): Royale {
     return this.s.royale!;
   }
-  private get me(): PlayerState | undefined {
+  protected get me(): PlayerState | undefined {
     return this.s.players.get(this.s.localId);
   }
-  private get mine(): Royal | undefined {
+  protected get mine(): Royal | undefined {
     return this.r.of.get(this.s.localId);
   }
   /** In the plane, falling or under the canopy: seen from outside. */
@@ -163,6 +168,7 @@ export class RoyalePlay implements Goals {
     const i = this.aimedAt;
     if (!i || !this.r.items.has(i.id)) return null;
     const name = lootName(i, gearName), w = i.what, icon = lootIcon(w), sub = lootNote(i), tone = RARE[i.rarity];
+    if (w.k === 'good' && this.r.free(r) < goodOf(w.id).size) return { label: '', text: `${name}: no room in the bag`, icon, act: false, input: null, sub, tone };
     const full = (w.k === 'ammo' && r.bag.ammo[w.cal] >= this.r.ammoCap(r, w.cal)) || (w.k === 'gear' && me.gear.count[w.id] >= this.r.cap(r, w.id));
     if (full) return { label: '', text: `${name}: you cannot carry more`, icon, act: false, input: null, sub, tone };
     const swap = w.k === 'gun' && me.weapons.length > 1 ? me.weapons.find((x) => x.id === 'p9' && w.id !== 'p9') ?? me.weapons[me.current]! : null;
@@ -199,7 +205,7 @@ export class RoyalePlay implements Goals {
         if (ev.by === mine) {
           audio.play2d(key, 0.55);
           hud.picked(`${lootName({ what: w }, gearName)}${ev.n > 1 ? ` ×${ev.n}` : ''}`, lootIcon(w));
-          this.look = 0;
+          this.looked = 0;
         } else audio.play3d(key, p.move.pos, { vol: 0.5, ref: 2.5, maxDist: 26 });
         break;
       }
@@ -227,15 +233,21 @@ export class RoyalePlay implements Goals {
     return out;
   }
 
+  /** What lies about, and which of it one looks at. */
+  protected look(dt: number): void {
+    const { r, me } = this;
+    if ((this.looked -= dt) <= 0) {
+      this.looked = 0.08;
+      this.aimedAt = me?.alive && this.mine?.stage === 'down' ? r.aimed(me) : null;
+    }
+    this.view3d.update(dt, r, this.hanging(), this.stage.renderer.camera.position, this.aimedAt);
+  }
+
   view(dt: number): void {
     // on a phone small things that fit come along by themselves; whoever has a key for it decides each time
     if (this.mine) this.mine.auto = this.words;
     const { s, r } = this, cam = this.stage.renderer.camera.position, me = this.me, m = this.mine;
-    if ((this.look -= dt) <= 0) {
-      this.look = 0.08;
-      this.aimedAt = me?.alive && m?.stage === 'down' ? r.aimed(me) : null;
-    }
-    this.view3d.update(dt, r, this.hanging(), cam, this.aimedAt);
+    this.look(dt);
     // the engines: all round one inside, passing over whoever is already out
     const s0 = r.flown(), over = r.planeAt(), inside = m?.stage === 'plane' && !!me?.alive;
     const near = inside ? cam : { x: over.x, y: over.y, z: over.z };

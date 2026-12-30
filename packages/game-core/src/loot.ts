@@ -3,6 +3,7 @@
  * Tables only; the rules that use them are in royale.ts. A place has what belongs there: a barracks weapons and plates, a village medicine
  * and a shotgun over the door, a warehouse packs and rounds.
  */
+import { GOODS, type GoodId } from './goods.js';
 import type { GearId } from './gear.js';
 import type { Vec3 } from './math.js';
 import type { Poi } from './maps/types.js';
@@ -44,7 +45,8 @@ export type LootWhat =
   | { k: 'gear'; id: Exclude<GearId, 'ammo'> }
   | { k: 'part'; id: string }
   | { k: 'vest'; lv: Level; armor?: number }
-  | { k: 'pack'; lv: Level };
+  | { k: 'pack'; lv: Level }
+  | { k: 'good'; id: GoodId };
 
 export interface LootItem {
   id: number;
@@ -56,6 +58,8 @@ export interface LootItem {
   rarity: Rarity;
   /** Somebody laid it down: it was not always there. */
   fresh?: boolean;
+  /** Who laid it down on purpose: it does not go back into their bag in passing. */
+  by?: string;
 }
 
 /** How many of a thing go into the pockets of somebody without a pack. */
@@ -85,6 +89,7 @@ export function lootName(i: Pick<LootItem, 'what'>, gearName: (id: GearId) => st
     case 'part': return ATTACHMENTS[w.id]!.name;
     case 'vest': return VESTS[w.lv].name;
     case 'pack': return PACKS[w.lv].name;
+    case 'good': return GOODS[w.id].name;
   }
 }
 
@@ -96,6 +101,7 @@ export function rarityOf(w: LootWhat): Rarity {
     case 'part': return partRarity(w.id);
     case 'vest':
     case 'pack': return w.lv as Rarity;
+    case 'good': return GOODS[w.id].rarity;
   }
 }
 

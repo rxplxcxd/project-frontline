@@ -3,7 +3,7 @@
  */
 import type { RoundRule } from './rounds.js';
 
-export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'koth' | 'ctf' | 'sd' | 'br' | 'nw' | 'training';
+export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'koth' | 'ctf' | 'sd' | 'br' | 'nw' | 'sv' | 'training';
 
 export interface ModeDef {
   id: ModeId;
@@ -41,6 +41,21 @@ export const MODES: Record<ModeId, ModeDef> = {
     xpMult: 1.3,
     perspective: 'any',
     icon: '⬡',
+  },
+  sv: {
+    id: 'sv',
+    name: 'Salvage',
+    short: 'SALVAGE',
+    desc: 'Land on the closed island, find what is worth something, and get to a boat before the coast guard comes. Whoever does not get out loses all they carried.',
+    teams: false,
+    scoreLimit: 0,
+    timeLimit: 0,
+    respawnDelay: Infinity,
+    maxPlayers: 30,
+    defaultBots: 29,
+    xpMult: 1,
+    perspective: 'any',
+    icon: '⚓',
   },
   nw: {
     id: 'nw',

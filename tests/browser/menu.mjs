@@ -3,7 +3,7 @@
  * mouse, keys, controller and fingers. Runs on the built game.
  *
  *   npm run test:menu                      # apps/game-client/dist
- *   APP=<dir with dist/> node tests/browser/menu.mjs [--only=mouse,ways,guns,people,shop,profile,settings,keys,pad,phone,sizes,play]
+ *   APP=<dir with dist/> node tests/browser/menu.mjs [--only=mouse,ways,guns,people,shop,profile,settings,keys,pad,phone,sizes,play,stash]
  *
  * NOTE: software rendering makes about one picture a second here. What is measured in seconds includes that.
  */
@@ -732,6 +732,44 @@ await part('play', async () => {
   await o.until(() => window.__frontline.game?.me?.alive, null, 300000);
   check('a second match on the same map starts', true, `${((Date.now() - t) / 1000).toFixed(1)} s`);
   await o.end('play');
+});
+
+// what one lands with in Salvage: put on, bought, sold, a task taken; on a desktop, a phone held sideways and upright
+await part('stash', async () => {
+  for (const [name, size, touch] of [['wide', [1280, 720], false], ['low', [844, 390], true], ['tablet', [1024, 768], true]]) {
+    const o = await open({ size, touch, settings: { mode: 'sv', map: 'meridian_island' } }), { page, L, ev } = o, S = () => ev(() => JSON.parse(localStorage.getItem('frontline.salvage.v1')));
+    await ev(() => localStorage.removeItem('frontline.salvage.v1'));
+    await L.go('play');
+    const card = await ev(() => document.querySelector('[data-open="kit"]')?.textContent ?? '');
+    check(`${name}: the match says what is at risk`, /nothing at risk/i.test(card), card);
+    await o.shot(`80-${name}-match`);
+    await L.press('[data-open="kit"]');
+    await L.press('[data-key="dress"]');
+    let s = await S();
+    check(`${name}: dressed with one press`, s.on.guns[0]?.id === 'vx9' && s.on.vest === 1 && s.on.pack === 1 && s.on.ammo.light === 90, JSON.stringify(s.on));
+    await o.shot(`81-${name}-kit`);
+    await L.press('[data-key="on-vest"]');
+    check(`${name}: one thing taken off lies in the store`, (await S()).store.vests[0] === 1 && !(await S()).on.vest);
+    let odd = [...await spills(page), ...(touch ? await small(page, '.sv button') : [])];
+    check(`${name}: kit: nothing hangs out or is too small`, !odd.length, odd.slice(0, 5).join(' | '));
+    await L.press('[data-tab="office"]');
+    const before = (await S()).money;
+    await L.press('[data-key="buy-gearplate"]');
+    s = await S();
+    check(`${name}: bought for its price`, s.store.gear.plate === 1 && s.money === before - 90, `${before} → ${s.money}`);
+    await L.press('[data-key="s-plate"]');
+    check(`${name}: sold for less`, (await S()).money === before - 90 + 36);
+    await o.shot(`82-${name}-office`);
+    odd = await spills(page);
+    await L.press('[data-tab="tasks"]');
+    await L.press('[data-key="task2"]');
+    check(`${name}: another task`, (await S()).task === 2 && !odd.length, odd.join(' | '));
+    await o.shot(`83-${name}-tasks`);
+    await L.press('.mn-go .primary', 'Done');
+    const now = await ev(() => document.querySelector('[data-open="kit"]').textContent);
+    check(`${name}: and back at the match it says so`, /at risk: [1-9]/i.test(now), now);
+    await o.end(`stash ${name}`);
+  }
 });
 
 await browser.close();

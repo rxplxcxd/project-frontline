@@ -16,6 +16,7 @@ import { inWeather } from './storm.js';
 import { Rounds, type RoundEnd } from './rounds.js';
 import { Horde, type HordeEvent } from './horde.js';
 import { Royale, type RoyaleEvent } from './royale.js';
+import { Raid, type RaidEvent } from './raid.js';
 import { MODES, type ModeDef, type ModeId } from './modes.js';
 import { MEDALS } from './medals.js';
 import { PLATE, GearSystem, KITS, newGear, type Drop, type GearId, type GearState, type KitId, type MedId, type ThrowId } from './gear.js';
@@ -242,6 +243,7 @@ export interface CapturePointState {
 
 export type GameEvent =
   | RoyaleEvent
+  | RaidEvent
   | HordeEvent
   | { t: 'shot'; id: string; w: string; o: Vec3; e: Vec3[]; imp: Impact[]; sup: boolean }
   /** `ab`: damage the armour took, `ar`: armour left (both only when armour was hit). */
@@ -383,6 +385,8 @@ export class Match {
   readonly flags: Flags | null;
   /** The plane, the ring and what lies about; null in every other mode. */
   readonly royale: Royale | null;
+  /** A raid for what is worth carrying home (raid.ts); its things are those of `royale`. */
+  readonly raid: Raid | null = null;
   /** The dead of the night, and what the watch does against them. */
   horde: Horde | null = null;
   private ticks = 0;
@@ -438,7 +442,8 @@ export class Match {
       this.gear.harm({ x: at.x, y: at.y + 0.12, z: at.z }, k, by);
       this.dropRiders();
     };
-    this.royale = this.mode.id === 'br' && map.loot?.length ? new Royale(this) : null;
+    this.royale = (this.mode.id === 'br' || (this.mode.id === 'sv' && map.coves?.length)) && map.loot?.length ? new Royale(this) : null;
+    if (this.royale?.grounded) this.raid = new Raid(this);
     if (this.mode.id === 'nw' && map.night) this.horde = new Horde(this, map.night);
     if (this.mode.id === 'dom') this.points = map.capture.map((c) => ({ id: c.id, owner: -1, capTeam: -1, progress: 0, contested: false }));
   }
@@ -543,6 +548,7 @@ export class Match {
 
   isEnemy(a: PlayerState, b: PlayerState): boolean {
     if (a.id === b.id) return false;
+    if (this.raid) return this.raid.enemies(a, b);
     if (!this.mode.teams) return true;
     return a.team !== b.team;
   }
@@ -668,7 +674,8 @@ export class Match {
           // through what is too low to stand up in
           if ((this.map.low && ducks(this.map, p.move.pos)) || this.machines?.duck(p.move.pos)) (p.input.crouch = true), (p.input.sprint = p.input.jump = false);
         }
-        this.stepPlayer(p, p.input, long);
+        // (thinking may be seldom, walking not: in one long stride somebody ends up inside a crate, and stays there)
+        for (let k = Math.ceil(pace / 2), i = 0; i < k && p.alive; i++) this.stepPlayer(p, p.input, long / k);
       } else if (stepHumans) {
         this.stepPlayer(p, p.input, dt);
       } else if (this.machines) ride(p.move, this.world);
@@ -696,7 +703,7 @@ export class Match {
   /** One step of movement the way this player can move right now; with `body`, a copy, only to see where it leads. */
   walk(p: PlayerState, inp: PlayerInput, dt: number, body = p.move): number {
     const busy = this.gear.busy(p);
-    return this.tread(body, { ...inp, ads: inp.ads && !busy, sprint: inp.sprint && !inp.fire && !busy }, dt, p.weapons[p.current]!.def.moveSpeedMult * this.gear.speed(p) * (this.horde?.slow(p, inp) ?? 1));
+    return this.tread(body, { ...inp, ads: inp.ads && !busy, sprint: inp.sprint && !inp.fire && !busy }, dt, p.weapons[p.current]!.def.moveSpeedMult * (this.raid?.pace(p) ?? 1) * this.gear.speed(p) * (this.horde?.slow(p, inp) ?? 1));
   }
 
   /** One step of these feet, with what the ship does to them: a wave that pushes, water one wades through. */
@@ -735,6 +742,7 @@ export class Match {
       // (what the last step loaded came out of the bag)
       this.royale.drain(p);
       this.royale.hands(p, inp);
+      if (this.raid) inp = this.raid.hands(p, inp, dt);
     }
     if (this.horde) inp = this.horde.hands(p, inp);
     if (this.machines && !this.rounds?.may(p) && !this.horde?.offer(p)) inp = this.machines.hands(p, inp, this);
@@ -1266,6 +1274,7 @@ export class Match {
     this.hill?.tick(dt);
     this.flags?.tick();
     this.royale?.tick(dt);
+    this.raid?.tick(dt);
     this.horde?.tick(dt);
     if (this.mode.id === 'kc') {
       for (let i = this.tags.length - 1; i >= 0; i--) {
@@ -1350,7 +1359,7 @@ export class Match {
     let winner = -1;
     let winnerId: string | null = null;
     let reason: 'score' | 'time' | null = null;
-    const last = this.royale?.last();
+    const last = this.raid ? (this.raid.over() ? null : undefined) : this.royale?.last();
     if (last !== undefined) (winnerId = last?.id ?? this.ranking()[0]?.id ?? null), (reason = 'score');
     else if (this.royale) return;
     if (this.horde) {
@@ -1381,12 +1390,12 @@ export class Match {
       this.winner = winner;
       this.winnerId = winnerId;
       this.ranking().forEach((p, i, all) => {
-        const how = outcomeOf(this.mode.teams, winner, p.team, i + 1, all.length);
+        const how = this.raid ? (this.raid.away.has(p.id) ? 'win' : 'loss') : outcomeOf(this.mode.teams, winner, p.team, i + 1, all.length);
         // where one is out for good, the place counts: whoever only jumps to be out again has nothing of it
-        const stay = this.royale ? Math.round(10 + 340 * (1 - i / Math.max(1, all.length - 1))) : this.horde ? 0 : 250;
+        const stay = this.raid ? Math.min(350, Math.round((this.raid.away.get(p.id)?.worth ?? 0) / 12)) : this.royale ? Math.round(10 + 340 * (1 - i / Math.max(1, all.length - 1))) : this.horde ? 0 : 250;
         // (a night has paid at the end of every round)
-        if (stay) this.grantXp(p, stay, this.royale ? `Place ${i + 1}` : 'Match Complete', 'finish');
-        if (how === 'win' || how === 'podium') this.grantXp(p, 500, how === 'win' ? 'Victory' : 'Podium', 'win');
+        if (stay) this.grantXp(p, stay, this.raid ? 'Brought out' : this.royale ? `Place ${i + 1}` : 'Match Complete', 'finish');
+        if (!this.raid && (how === 'win' || how === 'podium')) this.grantXp(p, 500, how === 'win' ? 'Victory' : 'Podium', 'win');
       });
       this.events.push({ t: 'end', winner, winnerId, reason });
     }
@@ -1401,7 +1410,7 @@ export class Match {
   result(id: string): PlayerResult | null {
     const all = this.ranking(), i = all.findIndex((p) => p.id === id), p = all[i];
     if (!p || !this.ended) return null;
-    return { outcome: outcomeOf(this.mode.teams, this.winner, p.team, i + 1, all.length), stats: p.stats, place: i + 1, duration: p.since < 0 ? 0 : this.endedAt - p.since };
+    return { outcome: this.raid ? (this.raid.away.has(p.id) ? 'win' : 'loss') : outcomeOf(this.mode.teams, this.winner, p.team, i + 1, all.length), stats: p.stats, place: i + 1, duration: p.since < 0 ? 0 : this.endedAt - p.since };
   }
 
   /** An explosion at a place: what it does to people and to the map. */

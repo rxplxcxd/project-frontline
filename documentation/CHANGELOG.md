@@ -2,6 +2,19 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.37.0 — Salvage (2026-12-30)
+
+- **Salvage on Meridian Island: go in with what is yours, come out with what is worth something.** Play → Mode → *Salvage*. One lands alone on a shore, against seven others who search as well and 22 guards at the places worth guarding. 18 minutes, then the coast guard closes the island.
+- **What one takes along is at stake.** Whoever dies, leaves or closes the page loses it. There is always something to start with: a pistol lent by the harbour.
+- **A store of one's own** with guns, rounds, vests, packs, medicine and parts; a harbour office that buys and sells; three tasks at a time.
+- **Seventeen things of worth**, from a test meter to gold bars, each at the places it belongs to, each with weight and size. A heavy bag makes one slower.
+- **Safes** under a roof, 22 in a raid: eight seconds at the dial, and the guards hear it.
+- **Three ways out**: a boat that wants nothing, a boatman who wants a share, a cutter that comes at its time and sounds its horn. The boats lie on the water, take one along and leave.
+- **The quarry has a way out** through its low rim.
+- **Hands that take things in passing** (touch) no longer pick up again what one has just laid down. Battle Royale too.
+- 20 found models (CC BY) and recordings under CC0, named in the credits and in [ASSET_LICENSES](../content/ASSET_LICENSES.md).
+- *First version, offline only, the store lives in this browser.* What is left out: [bible](EXTRACTION_MODE_BIBLE.md), section L.
+
 ## 0.36.0 — Night Watch (2026-12-29)
 
 - **Night Watch on Dead Freight: the dead come in rounds.** Play → Mode → *Night Watch*, alone or with one to three companions. One starts with a pistol and a lamp in the engine shed, five boards at every window. They get up out of the ground, tear the boards off, climb in.

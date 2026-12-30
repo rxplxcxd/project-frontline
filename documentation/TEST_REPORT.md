@@ -18,6 +18,22 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-30 (0.37.0: Salvage)
+
+Only what the change touches (`tools/due.mjs`). The ten other maps were not run in the browser again.
+
+| Check | Result |
+|---|---|
+| Unit, whole run | 1179 / 1180 (the manifest was not up to date; corrected and run again: passed) |
+| **New: Salvage in the running game** (`salvage.mjs`): store, office, landing, things of worth, safe, guards, task, ways out, result | mouse 13 / 13, finger 13 / 13, controller 13 / 13; lost raid 4 / 4 |
+| Battle Royale (shares bag, loot and map) | mouse 20 / 20, finger 20 / 20 |
+| Night Watch (shares the frame of the modes) | mouse 17 / 17 |
+| Multiplayer; smoke | 26 / 26; 28 / 28 |
+| Menu: all sizes, store and office, play | 58 / 58 (twelve modes fit the iPhone 15 Pro Max without scrolling) |
+| Shaders built during a raid, phone profile | none; longest picture 55 ms on the software renderer |
+
+The store was first tried on an upright phone and an upright tablet too: with touch the game shows only "Turn your phone sideways" there, as it is meant to; the test now uses a tablet held across. Not checked: a real phone, and the new sounds by ear.
+
 ## Run of 2026-12-29, eighth (0.35.0 and 0.36.0: hands on the machines, Night Watch)
 
 Only what the change touches (`tools/due.mjs`), plus everything that plays Dead Freight. The other nine maps were not run in the browser again: their rounds in the unit tests (62 whole matches) were.

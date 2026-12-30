@@ -283,6 +283,8 @@ export interface MatchResult {
   place?: number;
   /** Rounds held (Night Watch). */
   round?: number;
+  /** What was brought off the island (Salvage). */
+  worth?: number;
 }
 
 /** What was earned, in the order it is shown: first the points, then what they led to. */
@@ -348,7 +350,7 @@ export function applyMatch(p: Profile, r: MatchResult, now = new Date()): Progre
   const by = st.xpBy;
   if (by.combat) rewards.push({ kind: 'xp', item: 'combat', title: 'Combat', detail: [many(st.kills, 'kill'), ...(st.assists ? [many(st.assists, 'assist')] : [])].join(', '), xp: by.combat, weight: 0 });
   if (by.world) rewards.push({ kind: 'xp', item: 'world', title: 'World', detail: 'Machines worked', xp: by.world, weight: 0 });
-  if (by.finish) rewards.push({ kind: 'xp', item: 'finish', title: r.mode === 'br' ? 'Survival' : r.mode === 'nw' ? 'The watch' : 'Match finished', detail: r.mode === 'nw' ? many(r.round ?? 0, 'round') : r.mode === 'br' ? `Place ${r.place ?? 0}` : 'For staying to the end', xp: by.finish, weight: 0 });
+  if (by.finish) rewards.push({ kind: 'xp', item: 'finish', title: r.mode === 'br' ? 'Survival' : r.mode === 'sv' ? 'Brought out' : r.mode === 'nw' ? 'The watch' : 'Match finished', detail: r.mode === 'sv' ? `Goods worth ${r.worth ?? 0}` : r.mode === 'nw' ? many(r.round ?? 0, 'round') : r.mode === 'br' ? `Place ${r.place ?? 0}` : 'For staying to the end', xp: by.finish, weight: 0 });
   if (by.win) rewards.push({ kind: 'xp', item: 'win', title: r.outcome === 'podium' ? 'Podium bonus' : 'Victory bonus', detail: r.outcome === 'podium' && r.place ? `Place ${r.place}` : '', xp: by.win, weight: 0 });
   const medals = Object.values(st.medals).reduce((a, b) => a + b, 0);
   if (medals) rewards.push({ kind: 'medals', title: many(medals, 'medal'), detail: '', xp: by.medals, weight: 1 });
@@ -357,14 +359,15 @@ export function applyMatch(p: Profile, r: MatchResult, now = new Date()): Progre
   if (rest) rewards.push({ kind: 'xp', title: 'Other', detail: '', xp: rest, weight: 0 });
 
   // the fixed part is for staying: a match that was cut short brings it by the minute
-  const own = Math.round((training ? st.kills * 6 : (r.mode === 'nw' ? 30 * Math.min(20, r.round ?? 0) : 150) * (r.mode === 'nw' ? 1 : cut ? Math.min(1, r.duration / 300) : r.mode === 'br' && r.place ? Math.max(0, 1 - (r.place - 1) / 49) : 1) + st.kills * 12 + (won ? 250 : 0)) + st.xp * 0.04);
-  if (own) rewards.push({ kind: 'credits', title: 'Match credits', detail: r.outcome === 'podium' ? 'With the bonus for the podium' : won ? 'With the bonus for winning' : '', credits: own, weight: 0 });
+  // (Salvage has money of its own: what was brought out counts here with a small part, being away with nothing not at all)
+  const own = r.mode === 'sv' ? Math.round(Math.min(400, (r.worth ?? 0) / 8) + st.kills * 12 + st.xp * 0.04) : Math.round((training ? st.kills * 6 : (r.mode === 'nw' ? 30 * Math.min(20, r.round ?? 0) : 150) * (r.mode === 'nw' ? 1 : cut ? Math.min(1, r.duration / 300) : r.mode === 'br' && r.place ? Math.max(0, 1 - (r.place - 1) / 49) : 1) + st.kills * 12 + (won ? 250 : 0)) + st.xp * 0.04);
+  if (own) rewards.push({ kind: 'credits', title: 'Match credits', detail: r.mode === 'sv' ? '' : r.outcome === 'podium' ? 'With the bonus for the podium' : won ? 'With the bonus for winning' : '', credits: own, weight: 0 });
 
   // ---- challenges
   const cs: ChallengeStats = {
     kills: st.kills,
     headshots: st.headshots,
-    wins: won ? 1 : 0,
+    wins: won && (r.mode !== 'sv' || (r.worth ?? 0) >= 500) ? 1 : 0,
     matches: training || cut ? 0 : 1,
     longshots: st.medals.longshot ?? 0,
     slideKills: st.slideKills,

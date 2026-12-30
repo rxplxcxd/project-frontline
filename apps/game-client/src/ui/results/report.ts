@@ -1,3 +1,4 @@
+import type { Settled } from '@frontline/game-core';
 import { FACTIONS, nextGoals, WEAPONS, type Goal, type MatchResult, type PlayerStats, type Profile, type ProgressReport, type RecordKey } from '@frontline/game-core';
 import { safeGet, safeSet } from '../../core/store';
 import type { MatchSummary } from '../../game/game';
@@ -33,6 +34,8 @@ export interface MatchReport {
   teams: { faction: string; score: number }[];
   /** How a night on the watch went. */
   night?: { round: number; earned: number };
+  /** What a raid came to: money of its own, not credits. */
+  raid?: { out: boolean; worth: number; lost: number; task: number };
   /** In the order of the ranking. */
   rows: ReportRow[];
   me: string;
@@ -46,7 +49,7 @@ export interface MatchReport {
 }
 
 /** Puts a match on paper; `p` is the profile after it was booked. */
-export function makeReport(m: MatchSummary, progress: ProgressReport, p: Profile, now = Date.now()): MatchReport {
+export function makeReport(m: MatchSummary, progress: ProgressReport, p: Profile, now = Date.now(), raid: Settled | null = null): MatchReport {
   const s = m.session, mine = Math.max(0, m.me.team), f = FACTIONS[m.me.faction];
   const won = m.outcome === 'win' || m.outcome === 'podium', lines = won ? f?.lines.win : m.outcome === 'loss' ? f?.lines.lose : undefined;
   const best = Object.entries(m.stats.weaponXp).sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -61,6 +64,7 @@ export function makeReport(m: MatchSummary, progress: ProgressReport, p: Profile
     duration: m.duration,
     place: m.place,
     night: s.horde ? { round: s.horde.round, earned: s.horde.of.get(m.me.id)?.earned ?? 0 } : undefined,
+    raid: raid ? { out: raid.out, worth: raid.worth, lost: raid.lost, task: raid.task } : undefined,
     teams: s.mode.teams && !s.horde ? [mine, 1 - mine].map((t) => ({ faction: s.scenario.teamFactions[t as 0 | 1], score: Math.floor(s.teamScore[t] ?? 0) })) : [],
     rows: s.ranking().map((x) => {
       const st = x.id === m.me.id ? m.stats : x.stats;

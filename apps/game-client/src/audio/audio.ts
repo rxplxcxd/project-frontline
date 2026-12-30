@@ -12,6 +12,7 @@ import STUDIO from '../content/studioSounds.json';
 import DESERT from '../content/desertSounds.json';
 import ROYALE from '../content/royaleSounds.json';
 import NIGHTS from '../content/nightSounds.json';
+import SALVAGE from '../content/salvageSounds.json';
 import FACADE from '../content/facadeSounds.json';
 import HOUSE from '../content/houseSounds.json';
 import STORM from '../content/stormSounds.json';
@@ -159,6 +160,7 @@ export class AudioEngine {
     if (this.desert) this.needDesert();
     if (this.royale) this.needRoyale();
     if (this.nights) this.needNight();
+    if (this.salvage) this.needSalvage();
     if (this.facade) this.needFacade();
     document.documentElement.dataset.audio = 'ready';
     if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
@@ -234,6 +236,13 @@ export class AudioEngine {
   }
   private nights = false;
 
+  /** Boats and safes of Salvage: the same. */
+  needSalvage(): void {
+    this.salvage = true;
+    if (this.ctx && this.ready && !this.has('loop_boat')) void this.loadBank(this.ctx, 'salvage/bank', 'salvageSounds', (SALVAGE as unknown as { clips: Clips }).clips, 32000);
+  }
+  private salvage = false;
+
   /** Lifts and gondolas high over the town, and gusts: the same. */
   needFacade(): void {
     this.facade = true;
@@ -252,7 +261,7 @@ export class AudioEngine {
     }
   }
 
-  private async loadBank(ctx: AudioContext, name: string, tag: 'nightSounds' | 'royaleSounds' | 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds' | 'coldSounds' | 'metroSounds' | 'studioSounds' | 'desertSounds' | 'facadeSounds', clips: Clips, rate: number = S.SR): Promise<void> {
+  private async loadBank(ctx: AudioContext, name: string, tag: 'salvageSounds' | 'nightSounds' | 'royaleSounds' | 'gunSounds' | 'groundSounds' | 'farSounds' | 'workSounds' | 'stormSounds' | 'rigSounds' | 'houseSounds' | 'coldSounds' | 'metroSounds' | 'studioSounds' | 'desertSounds' | 'facadeSounds', clips: Clips, rate: number = S.SR): Promise<void> {
     const mark = document.documentElement.dataset;
     try {
       const bank = await loadClips(ctx, `${this.sampleBase}audio/${name}.mp3`, rate, clips);

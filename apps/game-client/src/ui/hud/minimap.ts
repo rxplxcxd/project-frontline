@@ -29,6 +29,34 @@ export interface Circles {
   next: { x: number; z: number; r: number } | null;
   way: { a: { x: number; z: number }; b: { x: number; z: number }; at: { x: number; z: number }; yaw: number } | null;
   crates: { x: number; z: number }[];
+  /** Salvage: where one can leave. */
+  exits?: { x: number; z: number; color: string; label: string; sub: string }[];
+}
+
+/** The sign of a landing: a disc with a hull in it. */
+export function boatSign(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, faint = false): void {
+  ctx.save();
+  ctx.globalAlpha = faint ? 0.75 : 1;
+  ctx.fillStyle = color;
+  ctx.strokeStyle = 'rgba(0,0,0,.85)';
+  ctx.lineWidth = r * 0.28;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fill();
+  ctx.fillStyle = '#10161a';
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.62, y + r * 0.08);
+  ctx.lineTo(x + r * 0.62, y + r * 0.08);
+  ctx.lineTo(x + r * 0.36, y + r * 0.5);
+  ctx.lineTo(x - r * 0.36, y + r * 0.5);
+  ctx.closePath();
+  ctx.moveTo(x - r * 0.02, y - r * 0.02);
+  ctx.lineTo(x - r * 0.02, y - r * 0.62);
+  ctx.lineTo(x + r * 0.46, y - r * 0.08);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 }
 
 export interface MinimapPrefs {
@@ -113,6 +141,11 @@ export class Minimap {
         return [M + k * (dx * cy - dz * sy), M - k * (dx * sy + dz * cy)];
       };
       paintCircles(ctx, circles, to, k, 1.6, () => ctx.rect(0, 0, S, S), [M, M]);
+      // what is farther than the map shows stands at its edge
+      for (const e of circles.exits ?? []) {
+        const [x, y] = to(e.x, e.z), d = Math.hypot(x - M, y - M), q = Math.min(1, (M * 0.86) / Math.max(1, d));
+        boatSign(ctx, M + (x - M) * q, M + (y - M) * q, 4.6, e.color, q < 1);
+      }
     }
     // what the camera sees
     const half = Math.min(1.1, fov * 0.72);

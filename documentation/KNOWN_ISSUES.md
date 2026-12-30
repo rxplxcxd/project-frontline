@@ -10,6 +10,12 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Emergency slide, stairs on wheels, sirens, hangar gate, secrets and animals of the concept are not built; the sand moves at three places ([PAPER_WINGS](maps/PAPER_WINGS.md), "As built").
 - 🟡 No free recording of a real jet engine was found: its sound is layered from other recordings. Measured, nobody has listened to it yet.
 
+## Salvage (0.37.0)
+- 🟠 A practice version, not the public mode: offline, against bots, the store is kept in this browser and could be altered there. The public mode needs storage and checks on a server (bible, section I).
+- 🟡 Leaving or reloading in the middle of a raid costs the gear one had along. That is meant so, and it is said before.
+- 🟡 No crew, no traders with trust, no insurance, no wear, no keys (bible, section L).
+- 🟡 Its sounds are measured, nobody has listened to them yet. Nobody has played it on a real phone.
+
 ## Night Watch (0.36.0)
 - 🟡 A first version: offline, one map, no bosses, evacuation, quests, events or traps ([bible](ZOMBIES_MODE_BIBLE.md), section O).
 - 🟡 One in about twenty infected is held up on the way for six seconds and more, by crates behind the shed, and is put back to where it came out when nobody sees it.
@@ -136,7 +142,7 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Vehicles are static props: wheels do not turn and there is no suspension, because nothing
   can be driven yet. A car is now about 13.7–15.4k triangles (sedan 10.6k before the new
   wheels); from afar a third of that since 0.34.0.
-- 🟠 Modes Prop Hunt and Extraction not implemented. Extraction has its bible.
+- 🟠 Mode Prop Hunt not implemented.
 - 🟡 Search and Destroy: between equal bots the attack wins 64 % of the rounds on Blackwater (88 rounds counted). How it is between people nobody knows yet.
 - 🟡 Others at a lever or desk are seen standing there, not reaching for it. First step of [LIVING_WORLDS_AUDIT](LIVING_WORLDS_AUDIT.md) (A3).
 - 🟠 Destruction works, but the weapons for heavy walls do not exist yet (rocket launcher, grenade

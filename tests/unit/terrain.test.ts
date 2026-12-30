@@ -164,6 +164,15 @@ describe('Meridian Island', () => {
     expect(d!).toBeGreaterThan(58);
   });
 
+  it('out of the quarry leads a way one can walk', () => {
+    const q = map.pois!.find((p) => /quarry/i.test(p.name))!, x = Math.sin(3.6), z = Math.cos(3.6);
+    for (let r = 60, was = map.terrain!.heightAt(q.x + x * r, q.z + z * r); r < 230; r += 2) {
+      const now = map.terrain!.heightAt(q.x + x * r, q.z + z * r);
+      expect(Math.abs(now - was) / 2, `slope ${r} m from the middle`).toBeLessThan(0.7);
+      was = now;
+    }
+  });
+
   it('every place is on dry land and every loot spot has ground under it', () => {
     for (const p of ISLAND_POIS) expect(t.heightAt(p.x, p.z), p.id).toBeGreaterThan(t.seaY + 1);
     const w = buildCollision(map);
