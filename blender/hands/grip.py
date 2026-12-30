@@ -454,6 +454,8 @@ ITEMS = {
         "right": {"of": "injector", "skip": ("cap",), "view": (0, -20, 0), "round": (0.0135, 0.020, -6), "touch": {"thumb3": 0, "thumb2": 0}, "points": [("thumb3", (-0.0040, 0.0480, -0.0150), 1.6)]},
         "press": {"of": "injector", "skip": ("cap",), "view": (0, -20, 0), "round": (0.0135, 0.020, -6), "points": [("thumb3", (0.0, 0.0480, -0.002), 1.8)]},
     },
+    # the lamp of the left hand, its light along y: the thumb lies along its top (-z), at the switch
+    "torch": {"left": {"rods": [(0.0178, -0.095, 0.046), (0.0243, 0.046, 0.086)], "fore": (0.34, 0.86, -0.38), "round": (0.0178, 0.010, -26), "touch": {"thumb3": 1.2, "thumb2": 0.5}, "points": [("thumb3", (-0.002, 0.034, -0.0176), 1.0)]}},
     # the open hand under it, a little to the left
     "medkit": {"left": {"slab": ((-0.131, -0.0245, -0.089), (0.131, 0.024, 0.086)), "view": (-18, 4, 0), "below": (-0.066, -0.0245, 0.004), "across": 24}},
     # by its upper right corner, fingers before it, the thumb on the side that comes to the chest

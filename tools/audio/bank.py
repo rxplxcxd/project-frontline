@@ -425,6 +425,13 @@ CLIPS = {
         [L("qi/qubodupImpactStone", 0.45, 0, 1.15, 0.12, 5000), L(W + "wood6", 0.7, 0.002, 0.8, 0.12), L("rp/dropLeather", 0.9, 0.004, 0.85, 0.3, None, None, 0.1), thump(112, 56, 0.045, 0.8)],
         [L("qi/qubodupImpactStone", 0.45, 0, 1.25, 0.12, 5000), L(W + "wood17", 0.7, 0.002, 0.78, 0.12), L("rp/dropLeather", 0.9, 0.004, 0.8, 0.3, None, None, 0.1), thump(106, 54, 0.05, 0.8)],
     ],
+    # ---- the lamp: the flat of a hand on its housing with something loose inside, a battery against its spring, a contact that gives way
+    "own_lamp_hit": [
+        [L("rp/dropLeather", 0.75, 0, 1.45, 0.1, 5200, None, 0.1), L("mi/clink2", 0.34, 0.001, 0.92, 0.12, 6500, 350), L("mw/keys_01", 0.12, 0.012, 1.3, 0.1, None, 1800), thump(210, 120, 0.014, 0.4)],
+        [L("rp/handleSmallLeather2", 0.8, 0, 1.4, 0.1, 5200, None, 0.11), L("mi/clink3", 0.3, 0.001, 0.86, 0.12, 6500, 350), L("mw/keys_04", 0.12, 0.012, 1.25, 0.1, None, 1800), thump(196, 112, 0.015, 0.4)],
+    ],
+    "own_lamp_cell": [[L("rp/metalLatch", 0.7, 0, 1.4, 0.1, None, 300, 0.032), L("mi/clink1_0", 0.22, 0.02, 1.25, 0.14, 7000, 500), CLOTH(4.05, 0.12, 0.2)]],
+    "own_lamp_fault": [[L("ec/equipmentclick", 0.6, 0, 1.3, 0.05, None, 500, 2.005), L("mw/keys_05", 0.16, 0.03, 1.4, 0.12, None, 2000), L("ec/equipmentclick", 0.45, 0.14, 1.45, 0.05, None, 500, 2.005)]],
     # ---- one's own body: hands on edges and rungs, elbows and boots on the ground, straps and buckles
     "own_edge": [
         [L("rp/dropLeather", 0.8, 0, 1.1, 0.2, 4200, None, 0.1), L("qi/qubodupImpactStone", 0.25, 0, 1.5, 0.07, 6000), thump(120, 64, 0.026, 0.6), L("om/scrape2", 0.18, 0.03, 1.3, 0.16, 7000, 300, 0.12)],

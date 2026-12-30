@@ -31988,6 +31988,90 @@
     "animated": 0
    },
    "status": "accepted"
+  },
+  {
+   "id": "sketchfab:5b384653539f4805ab44340b78e97953",
+   "source": "sketchfab",
+   "title": "Rechargeable Lithium Ion Battery - 18650",
+   "author": "overevolve",
+   "url": "https://sketchfab.com/3d-models/rechargeable-lithium-ion-battery-18650-5b384653539f4805ab44340b78e97953",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Rechargeable Lithium Ion Battery - 18650\" by overevolve (https://sketchfab.com/3d-models/rechargeable-lithium-ion-battery-18650-5b384653539f4805ab44340b78e97953), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 21200,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 21200,
+     "sha256": "e306d75ba8faff52ae33451261ce6c0725f33983116cfac26dc4d01ba310a09e"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 21200,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 21200,
+     "sha256": "e306d75ba8faff52ae33451261ce6c0725f33983116cfac26dc4d01ba310a09e"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 668,
+    "trianglesMedian": 668,
+    "trianglesMax": 668,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:98f0519806ff4c4bbfcb9c1c7a922896",
+   "source": "sketchfab",
+   "title": "Flashlight",
+   "author": "donnichols",
+   "url": "https://sketchfab.com/3d-models/flashlight-98f0519806ff4c4bbfcb9c1c7a922896",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Flashlight\" by donnichols (https://sketchfab.com/3d-models/flashlight-98f0519806ff4c4bbfcb9c1c7a922896), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 2713132,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2713132,
+     "sha256": "60a6579f93ad2d42166768d8529669b02176f4dd63484e45a4d0737683d99dd3"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2713132,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2713132,
+     "sha256": "60a6579f93ad2d42166768d8529669b02176f4dd63484e45a4d0737683d99dd3"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 3750,
+    "trianglesMedian": 3750,
+    "trianglesMax": 3750,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
   }
  ],
  "updated": "2026-12-29"
