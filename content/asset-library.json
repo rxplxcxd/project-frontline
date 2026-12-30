@@ -27304,6 +27304,174 @@
    ]
   },
   {
+   "id": "sketchfab:012e4809a41445ca9de17286f677fabb",
+   "source": "sketchfab",
+   "title": "Emergency Stop Button",
+   "author": "Miljan Bojovic",
+   "url": "https://sketchfab.com/3d-models/emergency-stop-button-012e4809a41445ca9de17286f677fabb",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Emergency Stop Button\" by Miljan Bojovic (https://sketchfab.com/3d-models/emergency-stop-button-012e4809a41445ca9de17286f677fabb), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 1455100,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 1455100,
+     "sha256": "4f16c8ec1a22b71ad486bc12cba0bfa280bf8c55ad35f47cf2dbbba7c776902c"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 1455957,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 1455100,
+     "sha256": "4f16c8ec1a22b71ad486bc12cba0bfa280bf8c55ad35f47cf2dbbba7c776902c"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 9652,
+    "trianglesMedian": 9652,
+    "trianglesMax": 9652,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__012e4809a41445ca9de17286f677fabb.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      200,
+      200,
+      185.464
+     ],
+     "triangles": 9652,
+     "objects": 4
+    }
+   ]
+  },
+  {
+   "id": "sketchfab:0264beb63c214817be93b57b23b6e6b3",
+   "source": "sketchfab",
+   "title": "Valve Wheel 3D scan",
+   "author": "grafi",
+   "url": "https://sketchfab.com/3d-models/valve-wheel-3d-scan-0264beb63c214817be93b57b23b6e6b3",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Valve Wheel 3D scan\" by grafi (https://sketchfab.com/3d-models/valve-wheel-3d-scan-0264beb63c214817be93b57b23b6e6b3), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 2416692,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2416692,
+     "sha256": "e4892f411fc94dcd5063c2260689094ccd283475151afcf4626052d8aa1e0b50"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 2417446,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2416692,
+     "sha256": "e4892f411fc94dcd5063c2260689094ccd283475151afcf4626052d8aa1e0b50"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 30000,
+    "trianglesMedian": 30000,
+    "trianglesMax": 30000,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__0264beb63c214817be93b57b23b6e6b3.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      0.299,
+      0.299,
+      0.833
+     ],
+     "triangles": 30000,
+     "objects": 1
+    }
+   ]
+  },
+  {
+   "id": "sketchfab:033dd717e4b04e46b6da85195085b8f3",
+   "source": "sketchfab",
+   "title": "Early 1900s Knife Switches Type C",
+   "author": "Mad_Lobster_Workshop",
+   "url": "https://sketchfab.com/3d-models/early-1900s-knife-switches-type-c-033dd717e4b04e46b6da85195085b8f3",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Early 1900s Knife Switches Type C\" by Mad_Lobster_Workshop (https://sketchfab.com/3d-models/early-1900s-knife-switches-type-c-033dd717e4b04e46b6da85195085b8f3), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 14529548,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 14529548,
+     "sha256": "dd66271e29690fdf888a14a3d1122fd0d72e608039990f49c8618f17f0d213c4"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 14531033,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 14529548,
+     "sha256": "dd66271e29690fdf888a14a3d1122fd0d72e608039990f49c8618f17f0d213c4"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 51712,
+    "trianglesMedian": 51712,
+    "trianglesMax": 51712,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__033dd717e4b04e46b6da85195085b8f3.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      0.745,
+      0.266,
+      0.456
+     ],
+     "triangles": 51712,
+     "objects": 4
+    }
+   ]
+  },
+  {
    "id": "sketchfab:0a8390f8452646509cffddc304bc95db",
    "source": "sketchfab",
    "title": "Ammunition And First Aid Kit Pack",
@@ -27558,6 +27726,118 @@
     "animated": 1
    },
    "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:181c1f5367ef4da5b85f21b7f5d9fbc6",
+   "source": "sketchfab",
+   "title": "Low-Poly Winch",
+   "author": "TepidGames",
+   "url": "https://sketchfab.com/3d-models/low-poly-winch-181c1f5367ef4da5b85f21b7f5d9fbc6",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Low-Poly Winch\" by TepidGames (https://sketchfab.com/3d-models/low-poly-winch-181c1f5367ef4da5b85f21b7f5d9fbc6), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 81180,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 81180,
+     "sha256": "487a680580c96e9f24c79c4696503b0ff9d6e2dd89d68dded5664e8c66c6efe3"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 81692,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 81180,
+     "sha256": "487a680580c96e9f24c79c4696503b0ff9d6e2dd89d68dded5664e8c66c6efe3"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1794,
+    "trianglesMedian": 1794,
+    "trianglesMax": 1794,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__181c1f5367ef4da5b85f21b7f5d9fbc6.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      2.27,
+      1.5,
+      1.355
+     ],
+     "triangles": 1794,
+     "objects": 6
+    }
+   ]
+  },
+  {
+   "id": "sketchfab:21dec14a31324d5d889f331981f61f69",
+   "source": "sketchfab",
+   "title": "Control Box",
+   "author": "RenderX",
+   "url": "https://sketchfab.com/3d-models/control-box-21dec14a31324d5d889f331981f61f69",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Control Box\" by RenderX (https://sketchfab.com/3d-models/control-box-21dec14a31324d5d889f331981f61f69), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 3193524,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3193524,
+     "sha256": "dcb1d3709ff5b9b454f7d57b746442bad595e8927ef921c1afbe5b926d91a6ef"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 3194652,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3193524,
+     "sha256": "dcb1d3709ff5b9b454f7d57b746442bad595e8927ef921c1afbe5b926d91a6ef"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1958,
+    "trianglesMedian": 1958,
+    "trianglesMax": 1958,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__21dec14a31324d5d889f331981f61f69.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      1.377,
+      0.553,
+      1.102
+     ],
+     "triangles": 1958,
+     "objects": 5
+    }
+   ]
   },
   {
    "id": "sketchfab:2388cabdbfec4c93aba0ccabd60029b1",
@@ -27914,6 +28194,62 @@
    "status": "downloaded"
   },
   {
+   "id": "sketchfab:5b8d5bb5ecdd4d8a80f71eabd4d08249",
+   "source": "sketchfab",
+   "title": "Pipe Wheel 3D scan",
+   "author": "grafi",
+   "url": "https://sketchfab.com/3d-models/pipe-wheel-3d-scan-5b8d5bb5ecdd4d8a80f71eabd4d08249",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Pipe Wheel 3D scan\" by grafi (https://sketchfab.com/3d-models/pipe-wheel-3d-scan-5b8d5bb5ecdd4d8a80f71eabd4d08249), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 4738780,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4738780,
+     "sha256": "dc6c7c5982cf760dbe78963628688e1d83b8be2c38a4afe4804886e361667168"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 4739647,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4738780,
+     "sha256": "dc6c7c5982cf760dbe78963628688e1d83b8be2c38a4afe4804886e361667168"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 19971,
+    "trianglesMedian": 19971,
+    "trianglesMax": 19971,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__5b8d5bb5ecdd4d8a80f71eabd4d08249.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      0.272,
+      0.11,
+      0.246
+     ],
+     "triangles": 19971,
+     "objects": 1
+    }
+   ]
+  },
+  {
    "id": "sketchfab:5bc03acef0a84451be0b0e6f4f5c087f",
    "source": "sketchfab",
    "title": "worker zombie",
@@ -27954,6 +28290,62 @@
     "animated": 0
    },
    "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:629d9deb3e4e4ac6af28c8136933a919",
+   "source": "sketchfab",
+   "title": "Rusty Industrial Valve Wheel 3D Model",
+   "author": "Poligonik",
+   "url": "https://sketchfab.com/3d-models/rusty-industrial-valve-wheel-3d-model-629d9deb3e4e4ac6af28c8136933a919",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Rusty Industrial Valve Wheel 3D Model\" by Poligonik (https://sketchfab.com/3d-models/rusty-industrial-valve-wheel-3d-model-629d9deb3e4e4ac6af28c8136933a919), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 2786980,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2786980,
+     "sha256": "f9dd31bdb9606db013ecaadc24bb2610440cb9d56e7a6aa4586e205ec1b5cdf6"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 2788221,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2786980,
+     "sha256": "f9dd31bdb9606db013ecaadc24bb2610440cb9d56e7a6aa4586e205ec1b5cdf6"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 3370,
+    "trianglesMedian": 3370,
+    "trianglesMax": 3370,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__629d9deb3e4e4ac6af28c8136933a919.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      1.417,
+      0.604,
+      0.099
+     ],
+     "triangles": 3370,
+     "objects": 2
+    }
+   ]
   },
   {
    "id": "sketchfab:6c92ee0cb2214bebabc294bf1af4e00a",
@@ -28216,6 +28608,62 @@
    "status": "accepted"
   },
   {
+   "id": "sketchfab:789f9dcbb17a4a02af5b1cd2304fac8e",
+   "source": "sketchfab",
+   "title": "CC0 - Switch",
+   "author": "plaggy",
+   "url": "https://sketchfab.com/3d-models/cc0-switch-789f9dcbb17a4a02af5b1cd2304fac8e",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"CC0 - Switch\" by plaggy (https://sketchfab.com/3d-models/cc0-switch-789f9dcbb17a4a02af5b1cd2304fac8e), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 7650656,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 7650656,
+     "sha256": "9b30e9e9598dda47b25d7a9424c971205634ded8d8d5538d39c5b4ebdb08d01a"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 7651907,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 7650656,
+     "sha256": "9b30e9e9598dda47b25d7a9424c971205634ded8d8d5538d39c5b4ebdb08d01a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1172,
+    "trianglesMedian": 1172,
+    "trianglesMax": 1172,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__789f9dcbb17a4a02af5b1cd2304fac8e.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      0.13,
+      0.139,
+      0.236
+     ],
+     "triangles": 1172,
+     "objects": 2
+    }
+   ]
+  },
+  {
    "id": "sketchfab:7c41d35e505c4057abe60f89537408bd",
    "source": "sketchfab",
    "title": "Vest Armor Holster LowPoly GameReady Pack",
@@ -28382,6 +28830,62 @@
     "animated": 0
    },
    "status": "accepted"
+  },
+  {
+   "id": "sketchfab:7f310bbe88ed40a39c2fe21c5691c220",
+   "source": "sketchfab",
+   "title": "Emergency Stop Button",
+   "author": "wojteX",
+   "url": "https://sketchfab.com/3d-models/emergency-stop-button-7f310bbe88ed40a39c2fe21c5691c220",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Emergency Stop Button\" by wojteX (https://sketchfab.com/3d-models/emergency-stop-button-7f310bbe88ed40a39c2fe21c5691c220), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 7832084,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 7832084,
+     "sha256": "be363d23324f073da69bb62c4cfdce385b936532fde1834e88bf9a7354c497f4"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 7834534,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 7832084,
+     "sha256": "be363d23324f073da69bb62c4cfdce385b936532fde1834e88bf9a7354c497f4"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 3602,
+    "trianglesMedian": 3602,
+    "trianglesMax": 3602,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__7f310bbe88ed40a39c2fe21c5691c220.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      0.071,
+      0.071,
+      0.1
+     ],
+     "triangles": 3602,
+     "objects": 4
+    }
+   ]
   },
   {
    "id": "sketchfab:7ff4d3d795ab4f199d275a322f557b78",
@@ -28552,6 +29056,118 @@
    "status": "downloaded"
   },
   {
+   "id": "sketchfab:8ec3518543b74d229725783e7d725c11",
+   "source": "sketchfab",
+   "title": "Iron Valve Wheel",
+   "author": "Luke.G",
+   "url": "https://sketchfab.com/3d-models/iron-valve-wheel-8ec3518543b74d229725783e7d725c11",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Iron Valve Wheel\" by Luke.G (https://sketchfab.com/3d-models/iron-valve-wheel-8ec3518543b74d229725783e7d725c11), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 2595680,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2595680,
+     "sha256": "e422437280014e8e10048e7e66680dd125e6c0e01cbc955380627224ad75d7fa"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 2596556,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2595680,
+     "sha256": "e422437280014e8e10048e7e66680dd125e6c0e01cbc955380627224ad75d7fa"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 852,
+    "trianglesMedian": 852,
+    "trianglesMax": 852,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__8ec3518543b74d229725783e7d725c11.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      0.907,
+      1.868,
+      1.868
+     ],
+     "triangles": 852,
+     "objects": 1
+    }
+   ]
+  },
+  {
+   "id": "sketchfab:94185acdb1d5446cb5814fbfcfb699e8",
+   "source": "sketchfab",
+   "title": "Lever_Switch_Electric_16MB",
+   "author": "Mehdi Shahsavan",
+   "url": "https://sketchfab.com/3d-models/lever-switch-electric-16mb-94185acdb1d5446cb5814fbfcfb699e8",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Lever_Switch_Electric_16MB\" by Mehdi Shahsavan (https://sketchfab.com/3d-models/lever-switch-electric-16mb-94185acdb1d5446cb5814fbfcfb699e8), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 9907040,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 9907040,
+     "sha256": "6fe4ecb9ac6e057dad4713e42809e662f5c526b2c84401523246feb8de8b41fd"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 9909069,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 9907040,
+     "sha256": "6fe4ecb9ac6e057dad4713e42809e662f5c526b2c84401523246feb8de8b41fd"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 38794,
+    "trianglesMedian": 38794,
+    "trianglesMax": 38794,
+    "withWarnings": 0,
+    "skinned": 1,
+    "animated": 1
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__94185acdb1d5446cb5814fbfcfb699e8.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      17.767,
+      2.93,
+      7.565
+     ],
+     "triangles": 38874,
+     "objects": 11
+    }
+   ]
+  },
+  {
    "id": "sketchfab:94e78f6796b144d2ba63ec23abb284a6",
    "source": "sketchfab",
    "title": "Military Knife",
@@ -28676,6 +29292,62 @@
     "animated": 0
    },
    "status": "accepted"
+  },
+  {
+   "id": "sketchfab:95c7f0b6bb33451f88111a16125be74d",
+   "source": "sketchfab",
+   "title": "Industrial Push Button Switch | Free 3D Model",
+   "author": "Karthikeyan D | 3D Game Artist",
+   "url": "https://sketchfab.com/3d-models/industrial-push-button-switch-free-3d-model-95c7f0b6bb33451f88111a16125be74d",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Industrial Push Button Switch | Free 3D Model\" by Karthikeyan D | 3D Game Artist (https://sketchfab.com/3d-models/industrial-push-button-switch-free-3d-model-95c7f0b6bb33451f88111a16125be74d), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 457248,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 457248,
+     "sha256": "90ee17f36bf8d6ce1b3982d0f3b2b003c8c94c232df0a3ee7de30718b3a56a05"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 458416,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 457248,
+     "sha256": "90ee17f36bf8d6ce1b3982d0f3b2b003c8c94c232df0a3ee7de30718b3a56a05"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 6246,
+    "trianglesMedian": 6246,
+    "trianglesMax": 6246,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__95c7f0b6bb33451f88111a16125be74d.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      0.246,
+      0.13,
+      0.359
+     ],
+     "triangles": 6246,
+     "objects": 17
+    }
+   ]
   },
   {
    "id": "sketchfab:9634d6a81a494925a909512c8048f446",
@@ -28844,6 +29516,62 @@
     "animated": 0
    },
    "status": "accepted"
+  },
+  {
+   "id": "sketchfab:a7e7c1772d764c3b913cccac66932236",
+   "source": "sketchfab",
+   "title": "Industrial Button",
+   "author": "Mark",
+   "url": "https://sketchfab.com/3d-models/industrial-button-a7e7c1772d764c3b913cccac66932236",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Industrial Button\" by Mark (https://sketchfab.com/3d-models/industrial-button-a7e7c1772d764c3b913cccac66932236), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 4279856,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4279856,
+     "sha256": "f78b1f2407e67e5578a7d9bac163466e5cb15b7f0544ff8ea62b58573c977f1b"
+    }
+   ],
+   "counts": {
+    ".json": 1,
+    ".glb": 1
+   },
+   "unpackedBytes": 4281836,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4279856,
+     "sha256": "f78b1f2407e67e5578a7d9bac163466e5cb15b7f0544ff8ea62b58573c977f1b"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1658,
+    "trianglesMedian": 1658,
+    "trianglesMax": 1658,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__a7e7c1772d764c3b913cccac66932236.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      0.179,
+      0.179,
+      0.17
+     ],
+     "triangles": 1658,
+     "objects": 4
+    }
+   ]
   },
   {
    "id": "sketchfab:af52e08feebc4d94a244692212ac25bb",

@@ -4,7 +4,7 @@ Station Halvard (packages/game-core/src/maps/coldStorage.ts): what no library ha
     /home/user/.venv-blender/bin/python blender/generators/polar.py [out.glb]
 
   polar_boiler            the old boiler, 4.8 x 3.4 m and 3.6 m high, its doors to -x
-  polar_board             the valve board, 3.6 m wide, a wheel per loop at x -1.1, 0, 1.1 on its -z side
+  polar_board             the valve board, 3.6 m wide, a stem per loop at x -1.1, 0, 1.1 on its -z side for the wheel that turns (controls.glb)
   polar_generator         diesel, 4 m along x, its panel to -z
   polar_gate, _small      insulated sliding doors 2.6 and 1.8 m wide, both sides alike; origin on the floor, in the middle
   polar_lever             the handle beside a door, sticks out along -z ... +z is the wall
@@ -202,7 +202,6 @@ for i, (c, x) in enumerate((("orange", -1.1), ("blue", 0.0), ("yellow", 1.1))):
     tube(f"pipe{i}", [(x, 0.0, -0.2), (x, 1.5, -0.2), (x, 1.58, -0.12)], 0.05, "steel", r, 10)
     disc(f"valve{i}", 0.1, 0.16, (x, 1.18, -0.2), "dark", r, "z", 14)
     tube(f"stem{i}", [(x, 1.18, -0.2), (x, 1.18, -0.36)], 0.02, "chrome", r, 7)
-    wheel(f"w{i}", (x, 1.18, -0.36), 0.2, "red", r, "z", 5, 0.018)
     for k, dx in enumerate((-0.33, 0.33)): gauge(f"g{i}{k}", (x + dx, 1.46, -0.15), 0.11, r, -1, 0.35 + 0.2 * i)
     for k, dx in enumerate((-0.33, 0.33)):
         disc(f"lampb{i}{k}", 0.05, 0.05, (x + dx, 1.18, -0.15), "dark", r, "z", 12)

@@ -10,7 +10,7 @@ The resort of Sunfall (packages/game-core/src/maps/sunfall.ts): what no library 
   lagoon_parasol      a roof of leaves on a post, origin at its foot
   lagoon_lamp         woven lamp, origin in its middle; lagoon_lantern: on a deck, its light at 1.02 m; lagoon_head: on a mast
   lagoon_hedge        plants in a planter of 1.4 x 0.6 m; seagrape: 2 m of hedge along x, 2.1 m high
-  lagoon_sluice       the wheel that holds the sea, 1 m high, its face to +z
+  lagoon_sluice       what holds the sea, 1.1 m high, its face to +z: the wheel that turns (controls.glb) goes before it
   lagoon_fisher, _runabout, _pontoon, _rowboat   boats, y 0 at the waterline
   lagoon_stone1..3    boulders 1.25 m across; lagoon_rock: the whole rock with its cave, in the map's own coordinates
   palm1..3, mangrove1..2, jungle1..2   trees; origin on the ground
@@ -686,11 +686,7 @@ box("foot", (0, 0.04, 0), (0.62, 0.08, 0.5), "dark", r, 0.01)
 box("body", (0, 0.42, -0.04), (0.44, 0.72, 0.36), "teal", r, 0.03)
 box("sign", (0, 0.5, 0.145), (0.3, 0.22, 0.012), "white", r)
 box("line", (0, 0.5, 0.153), (0.24, 0.03, 0.006), "blue", r)
-upright("spindle", 0.035, 0.32, (0, 0.74, 0.0), "steel", r, 10)
-W = lambda t, q: (q * math.cos(t), 1.0, q * math.sin(t))  # noqa: E731
-tube("wheel", [W(2 * math.pi * j / 24, 0.29) for j in range(25)], 0.024, "red", r, 7, cap=False)
-for j in range(4): tube(f"sp{j}", [W(math.pi / 2 * j, 0.03), W(math.pi / 2 * j, 0.29)], 0.016, "red", r, 6)
-upright("hub", 0.06, 0.07, (0, 0.965, 0), "red", r, 10)
+box("head", (0, 0.92, -0.02), (0.26, 0.34, 0.26), "teal", r, 0.02)
 tube("pipe", [(0.16, 0.1, -0.1), (0.3, 0.1, -0.1), (0.42, 0.0, -0.1), (0.42, -0.6, -0.1)], 0.05, "dark", r, 8)
 
 r = root("lagoon_dial")  # once round: high, falling, low, rising
