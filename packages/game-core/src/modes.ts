@@ -3,7 +3,7 @@
  */
 import type { RoundRule } from './rounds.js';
 
-export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'koth' | 'ctf' | 'sd' | 'br' | 'nw' | 'sv' | 'training';
+export type ModeId = 'tdm' | 'ffa' | 'kc' | 'dom' | 'koth' | 'ctf' | 'sd' | 'br' | 'nw' | 'sv' | 'ph' | 'training';
 
 export interface ModeDef {
   id: ModeId;
@@ -179,6 +179,22 @@ export const MODES: Record<ModeId, ModeDef> = {
     rounds: { win: 4, half: 3, prep: 8, time: 105, over: 6, arm: 4, disarm: 7, fuse: 40 },
     perspective: 'any',
     icon: '⌖',
+  },
+  ph: {
+    id: 'ph',
+    name: 'Prop Hunt',
+    short: 'HUNT',
+    desc: 'One side turns into things of the map, the other has to find them. A shot at an innocent crate costs. Sides change after every round.',
+    teams: true,
+    scoreLimit: 0,
+    timeLimit: 0,
+    respawnDelay: 0,
+    maxPlayers: 12,
+    defaultBots: 11,
+    xpMult: 1.2,
+    slips: 0,
+    perspective: 'any',
+    icon: '▣',
   },
   training: {
     id: 'training',

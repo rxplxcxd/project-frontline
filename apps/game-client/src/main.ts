@@ -5,7 +5,7 @@ import { diary } from './core/diary';
 import { FileLost, getCode } from './core/files';
 import { Cancelled, guard, Loading, STEPS, WAYS, type LoadState, type StepId } from './core/loading';
 import { leaving, startOver } from './core/revive';
-import { lessMotion, loadProfile, loadSettings, saveSettings, type Settings } from './core/store';
+import { freshen, lessMotion, loadProfile, loadSettings, saveSettings, saveState, type Settings } from './core/store';
 import { askForLandscape } from './core/turned';
 import { onView, view, watchView } from './core/viewport';
 import { autoQuality, QUALITY } from './engine/quality';
@@ -21,6 +21,8 @@ import { ResultScene } from './game/resultScene';
 import { LocalSession, type Session } from './game/session';
 import { ashore, ashoreNoMore, forsaken, packed } from './core/salvage';
 import { h, toast, titleCase } from './ui/dom';
+import { NOT_KEPT } from './ui/settingsRows';
+import { modal } from './ui/widgets';
 import { applyHudPrefs } from './ui/hud/prefs';
 import { copyDetails, fallDialog } from './ui/fallDialog';
 import { LoadingScreen, plainly } from './ui/loadingScreen';
@@ -325,6 +327,20 @@ async function boot(): Promise<void> {
   (window as unknown as { __frontline: unknown }).__frontline = { stage, get game() { return card ? null : game; }, get profile() { return profile; }, get menu() { return menu; }, hall, ending, settings, startMatch, leaveMatch, audio };
 }
 
+// another window of the game has saved: this one goes on from there
+window.addEventListener('storage', (e) => {
+  if (e.key?.startsWith('frontline.profile') && freshen(profile)) menu?.setProfile(profile);
+});
+/** Said once each: that nothing is kept here, or that a damaged save was mended. */
+let toldKept = 'yes', toldMended = false;
+function tellSaving(): void {
+  const { kept, mended } = saveState();
+  if (mended && !toldMended) toast('Your save was damaged. The game goes on from the copy of your last visit.', '', 9000);
+  toldMended = mended;
+  if (kept !== toldKept && kept !== 'yes') ui.appendChild(modal('Progress is not being saved', [h('p', { class: 'fall' }, NOT_KEPT[kept]!)], [['Go on', () => true, true]]));
+  toldKept = kept;
+}
+
 function openMenu(at: StationId = 'home'): void {
   if (!menu) {
     menu = new Menu(ui, stage, hall, profile, settings, {
@@ -340,6 +356,7 @@ function openMenu(at: StationId = 'home'): void {
     menu.setProfile(profile);
     menu.unhide(at);
   }
+  tellSaving();
 }
 
 async function startMatch(r: PlayRequest): Promise<void> {

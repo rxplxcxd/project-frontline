@@ -12,7 +12,7 @@ afterEach(() => { net?.close(); net = null; });
 
 type Way = 'still' | 'run' | 'weave' | 'jump' | 'duck';
 
-function duel(way: Way, line: { ping: number; jitter: number; fps: number }) {
+function duel(way: Way, line: { ping: number; jitter: number; fps: number }, hold = 0) {
   const n = (net = new Loopback({ map: 'dead_freight', mode: 'ffa' }));
   const a = n.join('alpha', { ping: 60 }), b = n.join('bravo', { ...line, primary: 'sr3' });
   n.run(5, () => !!a.me?.alive && !!b.me?.alive);
@@ -59,7 +59,8 @@ function duel(way: Way, line: { ping: number; jitter: number; fps: number }) {
   b.play = aim;
   n.run(1.1);
   Object.assign(seen, { shots: 0, hits: 0, heads: 0, back: 0 });
-  b.play = (t) => { aim(); b.input.fire = Math.floor(t * 8) % 2 === 0; };
+  let next = n.now + 700;
+  b.play = (t) => { aim(); b.input.fire = Math.floor(t * 8) % 2 === 0; if (hold && n.now > next) (b.held = n.now + hold), (next = n.now + 1000); };
   n.run(4);
   return seen;
 }
@@ -83,6 +84,13 @@ describe('hits over a network', () => {
       }
     }, 60_000);
   }
+
+  it.each([150, 250, 400])('shots still land when nothing comes for %i ms every second', (hold) => {
+    const r = duel('run', { ping: 60, jitter: 10, fps: 60 }, hold), text = `${r.heads} heads, ${r.hits} hits of ${r.shots}`;
+    expect(r.shots, text).toBeGreaterThan(12);
+    expect(r.hits / r.shots, text).toBeGreaterThan(0.75);
+    expect(r.back, text).toBeLessThanOrEqual(MAX_REWIND);
+  }, 60_000);
 
   it('nobody is shot further back than the limit, however slow the line', () => {
     const r = duel('run', { ping: 600, jitter: 0, fps: 60 });

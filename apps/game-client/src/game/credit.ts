@@ -1,6 +1,6 @@
 import { applyMatch, type Profile, type ProgressReport } from '@frontline/game-core';
 import type { LocalSession } from './session';
-import { saveProfile } from '../core/store';
+import { askToStay, freshen, saveProfile } from '../core/store';
 import type { MatchSummary } from './game';
 
 /**
@@ -10,6 +10,8 @@ import type { MatchSummary } from './game';
  */
 export function credit(profile: Profile, m: MatchSummary): ProgressReport | null {
   const s = m.session;
+  // whatever another window has booked meanwhile counts too
+  freshen(profile);
   const report = applyMatch(profile, {
     id: s.id,
     mode: s.mode.id,
@@ -23,6 +25,6 @@ export function credit(profile: Profile, m: MatchSummary): ProgressReport | null
     round: m.session.horde?.stood,
     worth: 'match' in m.session ? (m.session as LocalSession).match.raid?.away.get(m.me.id)?.worth : undefined,
   });
-  if (report) saveProfile(profile);
+  if (report) saveProfile(profile), askToStay();
   return report;
 }

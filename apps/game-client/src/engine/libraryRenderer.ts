@@ -686,6 +686,70 @@ export class LibraryRenderer {
     return { node, meshes };
   }
 
+  /**
+   * A copy of a piece as it would stand somewhere else, lit as things are there: for whoever hides as one (game/hunt.ts). Its foot at the origin
+   * of the node. Null while the model is still on its way.
+   */
+  actor(i: number, at: { x: number; y: number; z: number }): PieceCopy | null {
+    const q = this.pieceAt(i);
+    if (!q) return null;
+    const model = this.ready.get(q.model);
+    if (!model) {
+      if (model === undefined && !this.wanted.includes(q.model)) this.wanted.unshift(q.model), this.pump();
+      return null;
+    }
+    this.lastUsed.set(q.model, this.clock);
+    const p: Piece = { ...q, x: at.x, y: at.y, z: at.z, room: this.roomAt(new Vector3(at.x, at.y + 0.5, at.z)), lay: 0, burnt: false, gone: false }, light = this.lightFor(p), node = new TransformNode('libactor', this.scene), meshes: Mesh[] = [], flat = new Map<LibClass, FlatPart[]>();
+    for (const part of (model.variants[p.variant] ?? model.variants[0]!).lod0) {
+      if (part.cls) (flat.get(part.cls) ?? flat.set(part.cls, []).get(part.cls)!).push({ of: p, p: part.shape, m: Matrix.Identity(), ...light, y0: light.y0 - p.y, y1: light.y1 - p.y });
+      else if (part.mesh) {
+        const inst = this.stand(part.mesh.createInstance('libactor'), Matrix.Identity());
+        for (let k = 0; k < 8; k++) mid[k] = (light.lo[k]! + light.hi[k]!) / 2;
+        carryLight(inst, p.x, p.y, p.z, mid);
+        meshes.push(inst as unknown as Mesh);
+      }
+    }
+    for (const [cls, list] of flat) meshes.push(this.merge(cls, list));
+    for (const m of meshes) {
+      m.unfreezeWorldMatrix();
+      m.doNotSyncBoundingInfo = false;
+      m.parent = node;
+    }
+    return { node, meshes };
+  }
+
+  /** How far away things as large as this one show (m), out of doors or in the room the camera is in. */
+  reach(i: number, at: { x: number; y: number; z: number }): number {
+    const size = this.data.size[this.pieceAt(i)?.model ?? 0]! / 100, c = CLASSES.find((x) => size <= x.size)!;
+    return (this.roomAt(new Vector3(at.x, at.y + 0.5, at.z)) >= 0 ? c.inside : c.far) * this.scale;
+  }
+
+  /**
+   * One more thing of the kind of piece `i`, standing at a place as if it had always been there: a group of its own, so that light, shade,
+   * detail and draw distance are those of all the furniture round it. `shown`: it is in the picture, or too far away for one.
+   */
+  guest(i: number, at: { x: number; y: number; z: number }, yaw: number): { readonly shown: boolean; dispose(): void } {
+    const q = this.pieceAt(i)!, size = this.data.size[q.model]! / 100, cls = CLASSES.findIndex((c) => size <= c.size), room = this.roomAt(new Vector3(at.x, at.y + 0.5, at.z)), h = size / 2;
+    const p: Piece = { ...q, x: at.x, y: at.y, z: at.z, rot: (yaw * 180) / Math.PI, room, lay: 0, burnt: false, gone: false };
+    const g: Group = { pieces: [p], cls, room, far: room >= 0 ? CLASSES[cls]!.inside : CLASSES[cls]!.far, casts: false, min: new Vector3(at.x - h, at.y, at.z - h), max: new Vector3(at.x + h, at.y + size, at.z + h), models: [q.model], state: -1, want: -1, dist: 1e9, meshes: [], instances: [], spans: [], dirty: false };
+    this.groups.push(g);
+    this.stale = true;
+    return {
+      // (`want` is only known once the next plan has been made)
+      get shown() {
+        return g.state !== -1 || (g.dist < 1e9 && g.want === -1);
+      },
+      dispose: () => {
+        if (g.casts) this.onCasters?.([], this.drawn(g));
+        g.casts = false;
+        if (g.state !== -1) this.clear(g);
+        const n = this.groups.indexOf(g), k = this.queue.indexOf(g);
+        if (n >= 0) this.groups.splice(n, 1);
+        if (k >= 0) this.queue.splice(k, 1);
+      },
+    };
+  }
+
   /** Name of the model a piece is drawn with now; null if it is not in the picture. */
   shapeOf(i: number): string | null {
     const s = this.shown(i);

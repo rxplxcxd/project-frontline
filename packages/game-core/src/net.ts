@@ -4,6 +4,7 @@
  * not schema patches, so prediction/interpolation stays fully under our control.
  */
 import type { FlagState } from './flags.js';
+import type { HuntState } from './hunt.js';
 import type { RoundState } from './rounds.js';
 import { GEAR_WIRE, isLampWork, MEDS, PLATE, THROW_RECOVER, type Drop, type MedId, type KitId } from './gear.js';
 import type { GameEvent, PlayerInput, PlayerResult, PlayerState } from './match.js';
@@ -11,7 +12,7 @@ import type { BreakState } from './destruction/system.js';
 import type { Vec3 } from './math.js';
 import type { MantleState, ZipState } from './movement.js';
 
-export const PROTOCOL_VERSION = 12;
+export const PROTOCOL_VERSION = 13;
 /** Server simulation rate (Hz); clients predict at the same fixed step. */
 export const SERVER_TICK = 60;
 export const SNAPSHOT_RATE = 20;
@@ -156,6 +157,8 @@ export interface NetSnapshot {
   mh?: [string, number, number, number][];
   /** Modes in rounds: as much of it as this player may know. */
   rd?: RoundState;
+  /** Prop Hunt: the round, the things and copies this player may know of. */
+  ph?: HuntState;
 }
 
 export interface NetRoster {

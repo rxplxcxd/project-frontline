@@ -77,6 +77,9 @@ Bots against bots on the skill "Regular" (more than 170 rounds): the attackers w
 Bots against bots on "Regular": King of the Hill 1,543 to 1,551 points over 12 matches on both maps, first to 150 after five to seven minutes;
 Capture the Flag 30 to 27 flags over 14 matches on Blackwater, 20 to 16 over ten longer ones on Dead Freight.
 
+### Prop Hunt (`hunt.ts`, `hider.ts`)
+Twelve people, four rounds, sides change after each: 25 s to hide, 150 s to hunt. Rules, numbers and what is left: [PROP_HUNT_GDD.md](PROP_HUNT_GDD.md).
+
 ## 6. Bots ✅ (`bots.ts`, `nav.ts`)
 Five difficulties — Recruit, Regular, Veteran, Elite, Specialist — differ in reaction time
 (0.70 → 0.19 s), aim speed and error, FOV (95° → 130°), hearing radius, headshot bias, burst

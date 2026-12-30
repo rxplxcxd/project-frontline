@@ -66,16 +66,16 @@ the next one is written.
 | V16 | Battle Royale 5/5: whole course from the lobby to the result | done | results for 50 players | V12 to V15 |
 | V17 | **Extraction** 1/2: raid with loot, stash, what one risks to lose | first version done (0.37.0, offline; what is left: bible section L) | [bible](EXTRACTION_MODE_BIBLE.md) | V13 |
 | V18 | Extraction 2/2: guards, tasks, exits, whole course | first version done (0.37.0, offline; what is left: bible section L) | – | V17, K10 |
-| V19 | **Prop Hunt**: hide as a thing, search, rounds | open | 1,614 models with sizes | V1 |
+| V19 | **Prop Hunt**: hide as a thing, search, rounds | done (0.42.0) in its first version | [design](PROP_HUNT_GDD.md) and what is left (section 8), [architecture](PROP_HUNT_ARCHITECTURE.md) | V1 |
 | V20 | **Zombies** 1/2: first the two proofs (100 infected with attacks on the server, 100 baked figures on a real phone), then crowd figure, the infected (models, movement, behaviour), waves | first version done (0.36.0, offline, Dead Freight; what is left: bible section O) | [bible](ZOMBIES_MODE_BIBLE.md), skeleton, navigation, destruction | NW, V32, V1, V3, K10 |
 | V21 | Zombies 2/2: points, barricades, weapons to buy, whole course alone and together | first version done (0.36.0, offline, Dead Freight; what is left: bible section O) | – | V20 |
-| V22 | Server for matches with other people: comparison with costs, a proposal (**nothing is booked without the owner's yes**) | open | server runs, eight players tested | the owner's decision |
+| V22 | Server for matches with other people: comparison with costs, a proposal (**nothing is booked without the owner's yes**) | compared and proposed (2026-12-30), waits for the owner | [comparison](SERVER_COMPARISON.md) | the owner's decision |
 | V23 | Accounts with Google and e-mail | open | public configuration received | settings only the owner can make |
 | V24 | Progress in the cloud: profile, statistics, inventory, history; rules; two devices | open | local profile with migration and export | V23 |
-| V25 | Saving that never loses anything: backup copy, import, full storage, private mode | open | versioned local profile, matches booked once | – |
+| V25 | Saving that never loses anything: backup copy, import, full storage, private mode | done (0.43.0) | `vault.test.ts`, `menu.mjs --only=saving` | – |
 | V26 | iPhone Safari sideways (upright only shows a card since 0.18.0), tablets, desktop browsers, controller | open | emulated in the tests | real devices |
 | V27 | Speed and loading: measured on real devices, smaller download, steady frames | open | quality profiles, memory work of 0.9.4 | real devices |
-| V28 | Online under bad conditions: delay, loss, jitter, change of host | open | prediction, reconnecting | – |
+| V28 | Online under bad conditions: delay, loss, jitter, change of host | done (0.43.0) but for a change of host: with one server there is none to change to | `rough-line.test.ts`, `online.mjs --rough` | – |
 | V29 | Interiors with character, no unexplained dark, story in the rooms | open | library furniture, baked light | V3 (doors) |
 | V30 | Island: facades, roofs, trees, sky, roads | open | light and ground | – |
 | V31 | Walk through every map in every version, same quality everywhere; real names on foreign models painted over | open | `walk.mjs`, both arenas done | V4 to V11 |

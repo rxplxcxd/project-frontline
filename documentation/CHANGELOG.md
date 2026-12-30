@@ -2,6 +2,21 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.43.0 — Nothing lost (2026-12-30)
+
+- **Progress is kept twice.** A second copy lies beside the first; a save that is damaged is mended from it, and one is told. Two windows of the game no longer write over each other.
+- **Bring it back**: in the settings a profile can be saved as a file (on a phone through the share sheet) and read in again, after a look at what changes. A reset or an import can be taken back.
+- **When the browser keeps nothing** (private window, storage full), the game says so at once instead of losing the progress in silence.
+- **Online over a bad line**: when nothing comes for a moment, the others go on the way they went instead of standing still and leaping, and one's own steps are no longer taken back up to half a second.
+
+## 0.42.0 — Prop Hunt (2026-12-30)
+
+- **A new mode**: one side turns into things of the map, the other has to find them. 25 seconds to hide, 150 to hunt, four rounds, sides change after each. On all ten maps, against bots and online, twelve people.
+- **Whoever hides is a real thing of that map**, drawn like all other furniture: the same light, shadow and detail, nothing gives it away. Look at something and become it, or draw another; small things hop, round ones roll, tall ones shuffle, chairs slide. A thing that moves is heard.
+- **Tricks**: leave a copy, let it whistle somewhere else, smoke. Everybody hidden whistles from time to time, more often towards the end.
+- **Whoever hunts pays for every shot at a mere thing** and gets health back for each find. *Listen* marks what moves nearby, not what sits still.
+- The server tells hunters neither who hides where nor whose whistle it was. Bots play both sides by what they see and hear.
+
 ## 0.41.0 — Doors that lead somewhere (2026-12-30)
 
 - **Deepwater, splash deck: no railing ends in a doorway any more and no door leads half onto the water.** The ladders in the legs stood where the doors were cut; each door has a landing over its whole width now, with a railing round it.

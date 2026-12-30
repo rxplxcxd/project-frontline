@@ -29,8 +29,8 @@
   uses are fixed markup (medal SVGs from data) or escape player-provided text first
   (world name tags, `escapeHtml` in `ui/hud.ts`).
 - Service worker only caches same-origin GET requests; versioned per build.
-- Local profile in `localStorage` (`frontline.profile.v2`) with versioned migration; export as
-  JSON in Settings → Data (import is not implemented yet).
+- Local profile in `localStorage` (`frontline.profile.v2`, with `.copy`, `.broken` and `.before` beside it) with versioned migration; export and import
+  as a file in the settings. What is read in goes through the same check as what is stored: unknown fields fall away, numbers are bounded, text stays text.
 
 ## 4. Progression integrity (honest limitation)
 Progression (XP, unlocks, credits) is stored **client-side** for offline and online play. A

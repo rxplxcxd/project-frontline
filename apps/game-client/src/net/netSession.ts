@@ -35,7 +35,7 @@ import {
   tallyKill,
   tallyXp,
   type CapturePointState,
-  type Flags, type Hill, type Rounds,
+  type Flags, type Hill, type Hunt, type Rounds,
   type CollisionWorld,
   type Destruction,
   type DifficultyId,
@@ -118,6 +118,9 @@ const armsOf = (p: PlayerState): Arms => {
 };
 /** For so long the own weapon may differ from the server's (s): its clock is not ours, a beat of a reload falls into another step there. */
 const DOUBT = 0.4;
+
+/** How long the others go on by themselves in the picture when nothing comes (s). */
+const GO_ON = 0.2;
 
 /**
  * Online session: server-authoritative.
@@ -350,6 +353,9 @@ export class NetSession implements Session {
   get rounds(): Rounds | null {
     return this.match.rounds;
   }
+  get hunt(): Hunt | null {
+    return this.match.hunt;
+  }
   get hill(): Hill | null {
     return this.match.hill;
   }
@@ -574,7 +580,8 @@ export class NetSession implements Session {
   private onSnap(s: NetSnapshot): void {
     const now = performance.now() / 1000;
     const off = s.t - now;
-    this.clockOffset = this.clockOffset === null ? off : this.clockOffset + (off - this.clockOffset) * 0.08;
+    // (what was held up on the way says little about the clock)
+    this.clockOffset = this.clockOffset === null ? off : this.clockOffset + (off - this.clockOffset) * (off < this.clockOffset - 0.08 ? 0.02 : 0.08);
     this.snaps.push(s);
     while (this.snaps.length > 30) this.snaps.shift();
     this.score = [s.score[0], s.score[1]];
@@ -596,6 +603,12 @@ export class NetSession implements Session {
       this.match.flags.shown = s.fl.shown;
     }
     if (s.rd && this.match.rounds) this.match.rounds.state = s.rd;
+    if (s.ph && this.match.hunt) {
+      // (how one's own thing is turned is known here first)
+      const own = this.match.hunt.shape(this.localId), now = s.ph.shapes.find((x) => x.id === this.localId);
+      if (own && now && own.as === now.as && s.ph.n === this.match.hunt.state.n) (now.yaw = own.yaw), (now.set = own.set);
+      this.match.hunt.state = s.ph;
+    }
     const me = this.match.players.get(this.localId);
     for (const e of s.ev) {
       if (PREDICTED.has(e.t) && 'id' in e && e.id === this.localId) {
@@ -613,7 +626,7 @@ export class NetSession implements Session {
           v.alive = false;
           v.hp = 0;
           v.deathTime = this.match.time;
-          v.respawnAt = this.match.rounds ? Infinity : this.match.time + this.match.mode.respawnDelay;
+          v.respawnAt = this.match.rounds || this.match.hunt ? Infinity : this.match.time + this.match.mode.respawnDelay;
           v.lastKiller = e.k || null;
         }
         if (me && e.k === this.localId && e.v !== e.k) tallyKill(me.stats, e.w, e.hs, e.dist);
@@ -685,7 +698,7 @@ export class NetSession implements Session {
       if (me.alive) {
         me.alive = false;
         me.deathTime = this.match.time;
-        me.respawnAt = this.match.rounds ? Infinity : this.match.time + this.match.mode.respawnDelay;
+        me.respawnAt = this.match.rounds || this.match.hunt ? Infinity : this.match.time + this.match.mode.respawnDelay;
       }
       this.pending.length = 0;
       return;
@@ -769,6 +782,41 @@ export class NetSession implements Session {
   /** The moment of the match the others are shown at in the picture there is. */
   private shown = 0;
 
+  private drawnAt = 0;
+  /** Where the others were shown last, and how far that was from where they are said to be: made up for over a few pictures. */
+  private readonly carried = new Map<string, { x: number; z: number; dx: number; dz: number; gap: boolean }>();
+
+  private carry(p: PlayerState, s: NetSnapshot['players'][number], ahead: number, dt: number, jump: boolean): void {
+    const at = p.move.pos;
+    let c = this.carried.get(p.id);
+    if (!c) this.carried.set(p.id, (c = { x: at.x, z: at.z, dx: 0, dz: 0, gap: false }));
+    if (jump || !s.al || s.on) c.dx = c.dz = 0, (c.gap = false);
+    else if (ahead > 0) {
+      const v = Math.hypot(s.vx, s.vz);
+      // (not through a wall)
+      if (v > 0.3) {
+        const d = { x: s.vx / v, y: 0, z: s.vz / v }, hit = this.match.world.raycast({ x: at.x, y: at.y + 0.9, z: at.z }, d, v * ahead + 0.35), far = Math.min(v * ahead, hit ? Math.max(0, hit.t - 0.35) : Infinity);
+        at.x += d.x * far;
+        at.z += d.z * far;
+      }
+      at.x += c.dx;
+      at.z += c.dz;
+      c.gap = true;
+    } else {
+      if (c.gap) {
+        c.gap = false;
+        c.dx = c.x - at.x;
+        c.dz = c.z - at.z;
+        if (Math.hypot(c.dx, c.dz) > 4) c.dx = c.dz = 0;
+      }
+      const f = Math.exp(-dt / 0.07);
+      at.x += c.dx *= f;
+      at.z += c.dz *= f;
+    }
+    c.x = at.x;
+    c.z = at.z;
+  }
+
   private interpolateRemotes(): void {
     if (this.snaps.length === 0) return;
     const rt = this.serverNow() - INTERP_DELAY;
@@ -783,7 +831,10 @@ export class NetSession implements Session {
     }
     const span = b.t - a.t;
     const k = span > 0 ? Math.max(0, Math.min(1, (rt - a.t) / span)) : 1;
-    this.shown = a.t + span * k;
+    // nothing newer came: they go on the way they went, for a moment
+    const ahead = Math.max(0, Math.min(GO_ON, rt - b.t)), ran = performance.now() / 1000, dt = Math.min(0.1, ran - this.drawnAt);
+    this.drawnAt = ran;
+    this.shown = a.t + span * k + ahead;
     const amap = new Map(a.players.map((p) => [p.id, p]));
     const present = new Set(b.players.map((p) => p.id));
     for (const id of this.match.players.keys()) {
@@ -802,6 +853,7 @@ export class NetSession implements Session {
       p.move.pos.x = pa.x + (pb.x - pa.x) * t;
       p.move.pos.y = pa.y + (pb.y - pa.y) * t;
       p.move.pos.z = pa.z + (pb.z - pa.z) * t;
+      this.carry(p, nb, ahead, dt, jump);
       p.move.vel.x = nb.vx;
       p.move.vel.y = nb.vy;
       p.move.vel.z = nb.vz;

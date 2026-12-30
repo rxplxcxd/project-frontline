@@ -15,7 +15,7 @@ export function buildSettingsRows(
   tab: string,
   st: Settings,
   set: <K extends keyof Settings>(k: K, v: Settings[K]) => void,
-  extra: { reset?: () => void; exportProfile?: () => void; profile?: Profile; stage?: Stage } = {},
+  extra: { reset?: () => void; exportProfile?: () => void; importProfile?: () => void; former?: Profile | null; bringBack?: (p: Profile) => void; kept?: 'yes' | 'full' | 'off'; profile?: Profile; stage?: Stage } = {},
 ): void {
   const slider = (k: keyof Settings, label: string, desc: string, min: number, max: number, step: number, fmt: (v: number) => string) => {
     const out = h('output', {}, fmt(st[k] as number));
@@ -92,12 +92,20 @@ export function buildSettingsRows(
       buildMotionRows(rows, st, set);
       break;
     case 'data':
-      rows.appendChild(setRow('Export profile', 'Download your local progress as JSON.', h('button', { class: 'btn small', onclick: () => extra.exportProfile?.() }, 'Export')));
+      rows.appendChild(setRow('Export profile', 'Your progress as a file, to keep or to take to another device.', h('button', { class: 'btn small', onclick: () => extra.exportProfile?.() }, 'Export')));
+      rows.appendChild(setRow('Import profile', 'Takes the progress from such a file. You see what is in it before anything changes.', h('button', { class: 'btn small', onclick: () => extra.importProfile?.() }, 'Import')));
+      if (extra.former) rows.appendChild(setRow('Bring back the old profile', `${extra.former.name}, level ${extra.former.level}: from before the last import or reset.`, h('button', { class: 'btn small', onclick: () => extra.bringBack?.(extra.former!) }, 'Bring back')));
       rows.appendChild(setRow('Reset profile', 'Start over from level 1.', h('button', { class: 'btn small', onclick: () => extra.reset?.() }, 'Reset')));
-      rows.appendChild(h('div', { class: 'note', style: { marginTop: '14px' } }, 'Your progress is stored in this browser only. Export it before you clear the browser data.'));
+      rows.appendChild(h('div', { class: 'note', style: { marginTop: '14px' } }, NOT_KEPT[extra.kept ?? 'yes'] ?? 'Your progress is stored in this browser only, with a copy of how it was at your last visit. Export it before you clear the browser data.'));
       break;
   }
 }
+
+/** What to say when the browser does not keep the progress. */
+export const NOT_KEPT: Partial<Record<'yes' | 'full' | 'off', string>> = {
+  full: 'The storage of this browser is full: what you earn now is lost when you close the page. Free some space, or export your profile.',
+  off: 'This browser keeps nothing (a private window, or storage is switched off): what you earn is lost when you close the page. Export your profile to keep it.',
+};
 
 /** HUD: sizes and opacities, map behaviour, hit feedback. */
 function buildHudRows(rows: HTMLElement, st: Settings, set: <K extends keyof Settings>(k: K, v: Settings[K]) => void): void {

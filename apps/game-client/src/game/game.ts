@@ -1,5 +1,6 @@
 import { DIP, Siege } from './siege';
 import { goalsOf, type Goals } from './goals';
+import { HuntPlay } from './hunt';
 import { Works } from './works';
 import { Color3, Matrix, Vector3, Viewport } from '../engine/babylon';
 import {
@@ -158,7 +159,12 @@ export class Game {
   private seq = 0;
   private rigs = new Map<string, CharacterRig>();
   private readonly figures = new Map<string, Figure>();
-  private perspective: 'fpp' | 'tpp';
+  private chosen: 'fpp' | 'tpp';
+  /** Whoever is a thing looks at it from behind. */
+  private get perspective(): 'fpp' | 'tpp' {
+    return this.hunt?.hiding ? 'tpp' : this.chosen;
+  }
+  private readonly hunt: HuntPlay | null = null;
   /** How the own weapon is being loaded in this picture (signs.ts). */
   private loading: ViewState['load'] = null;
   private tppProne = 0;
@@ -318,7 +324,7 @@ export class Game {
     this.grasps = new Grasps(session.world, (m) => swims(session.map, session.world, m));
     this.fallout();
     this.motion = new CameraMotion(settings.motion);
-    this.perspective = session.mode.perspective === 'fpp' ? 'fpp' : settings.perspective;
+    this.chosen = session.mode.perspective === 'fpp' ? 'fpp' : settings.perspective;
     void stage.setVariant(weatherFor(session.scenario.operation, session.map.id));
     stage.objectives.clear();
     if (session.mode.id === 'dom') stage.objectives.setupBeacons(session.map.capture);
@@ -328,7 +334,8 @@ export class Game {
     input.bag = !!this.royale;
     this.night = session instanceof LocalSession && session.match.horde && stage.night ? new NightPlay(session, stage, this.hud) : null;
     this.lamp = !!this.night;
-    this.goals = this.royale ?? this.night ?? goalsOf(session, stage, this.hud);
+    this.hunt = session.hunt ? new HuntPlay(session, stage, this.hud) : null;
+    this.goals = this.royale ?? this.night ?? this.hunt ?? goalsOf(session, stage, this.hud);
     this.hud.bag.onClose = () => this.showBag(false);
     this.hud.bag.onUse = (id) => {
       this.showBag(false);
@@ -336,7 +343,7 @@ export class Game {
       else this.medPick = { i: MED_IDS.indexOf(id as MedId), until: this.session.time + 1.5 };
     };
     this.hud.onLeave = () => this.royale?.leave();
-    this.works = session.machines ? new Works(session, session.machines, this.hud, () => this.stage.mapRenderer.facade, () => this.stage.mapRenderer.controls) : null;
+    this.works = session.machines && !this.hunt ? new Works(session, session.machines, this.hud, () => this.stage.mapRenderer.facade, () => this.stage.mapRenderer.controls) : null;
     const v = stage.atmosphere.variant;
     audio.beds.rate = stage.renderer.quality.family === 'mobile' ? 24000 : 0;
     audio.startAmbience(session.map.around ?? session.map.env ?? 'sea', { rain: v.rain, wind: v.wind, waves: v.waves, night: /night|dusk/.test(v.id), dawn: v.id === 'fog_dawn' });
@@ -498,7 +505,7 @@ export class Game {
     if (btn.slot >= 0 && me && btn.slot < me.weapons.length) this.slot = btn.slot;
     if (this.slot !== prevSlot && this.settings.uiSounds) audio.play2d('ui_select', 0.22, 1, 'ui');
     if (btn.perspective && s.mode.perspective !== 'fpp') {
-      this.perspective = this.perspective === 'fpp' ? 'tpp' : 'fpp';
+      this.chosen = this.chosen === 'fpp' ? 'tpp' : 'fpp';
     }
     // behind a magnifying sight the sprint control holds the breath; on glass it is held by itself while the player stands still
     this.turnGlass(w, ads, btn, dt);
@@ -520,7 +527,9 @@ export class Game {
     const own = this.settings.aim[btn.device] ?? this.settings.aim.kbm, bare = !!w && !!strikeOf(w.id, this.empty);
     // fists and blades are not raised to the eye: fire strikes with them, and nothing else
     const prefs = bare ? { ...own, aimOnFire: false, adsMode: own.adsMode === 'fire' ? ('toggle' as const) : own.adsMode } : own;
-    const aim = this.aim.step(prefs, { dt, fire: btn.fire, adsHeld: btn.adsHeld, adsTap: btn.adsTap, sprintStart, swapped: this.slot !== prevSlot || (this.empty && !this.emptyWas), stowed: this.empty && !this.emptyWas, adsT: me?.adsT ?? 0, canAim }, w ? aimPolicy(w.def) : 'raise');
+    const aimed = this.aim.step(prefs, { dt, fire: btn.fire, adsHeld: btn.adsHeld, adsTap: btn.adsTap, sprintStart, swapped: this.slot !== prevSlot || (this.empty && !this.emptyWas), stowed: this.empty && !this.emptyWas, adsT: me?.adsT ?? 0, canAim }, w ? aimPolicy(w.def) : 'raise');
+    // (a thing has no sights: that control turns it on the spot, for as long as it is held)
+    const aim = this.hunt?.hiding ? { ...aimed, ads: btn.adsHeld || btn.adsTap, fire: btn.fire } : aimed;
     // (an aim that is latched ends when the weapon goes away)
     this.emptyWas = this.empty;
     if (this.lastAim.waiting && aim.fire) this.letGo++;
@@ -748,6 +757,7 @@ export class Game {
    */
   private contextAction(me: PlayerState): ContextAction | null {
     const m = me.move, siege = this.siege?.context(me);
+    if (this.hunt?.hiding) return null;
     if (siege) return { ...siege, held: true };
     const shift = this.night?.context(me);
     if (shift) return { ...shift, held: true };
@@ -873,7 +883,8 @@ export class Game {
         if (victim) {
           const c = { x: victim.move.pos.x, y: victim.move.pos.y + (ev.zone === 'head' ? 1.65 : ev.zone === 'legs' ? 0.6 : 1.2), z: victim.move.pos.z };
           const n = norm(ev.from, c);
-          this.stage.impacts.flesh(new Vector3(c.x, c.y, c.z), new Vector3(n.x, n.y, n.z), !!ev.ab);
+          if (this.hunt?.hidden(victim)) this.hunt.struck(victim);
+          else this.stage.impacts.flesh(new Vector3(c.x, c.y, c.z), new Vector3(n.x, n.y, n.z), !!ev.ab);
         }
         if (ev.a === myId && ev.v !== myId) {
           const e = this.dealtLog.get(ev.v) ?? { dmg: 0, hits: 0 };
@@ -893,7 +904,7 @@ export class Game {
           const a = s.players.get(ev.a);
           this.hud.damageFrom(Math.atan2(ev.from.x - (me?.move.pos.x ?? 0), ev.from.z - (me?.move.pos.z ?? 0)), ev.dmg);
           this.hud.flash(Math.min(0.16, 0.04 + ev.dmg * 0.0014));
-          audio.play2d('hurt', 0.8);
+          if (!this.hunt?.hiding) audio.play2d('hurt', 0.8);
           if (ev.ab) audio.play2d(ev.ar === 0 ? 'armor_break' : 'hit_armor', 0.6);
           this.buzz(35);
           // it jerks away from where the hit came from
@@ -916,7 +927,7 @@ export class Game {
         if (!v) break;
         this.hud.killfeed(k, v, ev.w, ev.hs, myId, me?.team ?? 0, s.mode.teams);
         const rig = this.rigs.get(ev.v);
-        if (rig && this.stage.renderer.quality.ragdolls && this.stage.staticWorld?.ready(v.move.pos.x, v.move.pos.z)) {
+        if (rig && !this.hunt?.hidden(v) && this.stage.renderer.quality.ragdolls && this.stage.staticWorld?.ready(v.move.pos.x, v.move.pos.z)) {
           const from = k ? new Vector3(k.move.pos.x, k.move.pos.y + 1.4, k.move.pos.z) : new Vector3(v.move.pos.x, v.move.pos.y + 3, v.move.pos.z);
           const to = new Vector3(v.move.pos.x, v.move.pos.y + 1.2, v.move.pos.z);
           const rolling = ev.w === 'train' ? this.rolling(v.move.pos) : null;
@@ -935,7 +946,7 @@ export class Game {
         if (ev.k === myId && ev.v !== myId) {
           this.hud.hitmarker(ev.hs ? 'headkill' : 'kill');
           const chain = ev.medals.reduce((n, m) => Math.max(n, CHAINS[m] ?? 1), 1);
-          this.hud.killConfirm({ victim: v.name, headshot: ev.hs, chain, weaponIcon: killIcon(ev.w), dist: ev.dist });
+          this.hud.killConfirm({ victim: v.name, headshot: ev.hs, chain, weaponIcon: killIcon(ev.w), dist: ev.dist, what: s.hunt ? 'FOUND' : undefined });
           this.buzz([25, 40, 25]);
           audio.play2d(ev.hs ? 'kill_head' : 'kill', 0.9 * Math.max(0.35, this.settings.hud.markerSound), 1, 'ui');
           if (ev.medals.includes('first_blood')) this.hud.callout('First blood', 'The harbour is awake', 'var(--h-accent)');
@@ -950,7 +961,7 @@ export class Game {
         if (ev.v === myId) {
           this.killerId = k?.id ?? null;
           this.deathInfo = { killer: k, weapon: ev.w, hs: ev.hs, dist: ev.dist };
-          this.death.show({
+          if (!this.hunt?.hidden(v)) this.death.show({
             killer: k,
             weapon: ev.w,
             hs: ev.hs,
@@ -1108,6 +1119,12 @@ export class Game {
         if (this.night) this.night.markerSound = this.settings.hud.markerSound;
         this.night?.event(ev);
         break;
+      case 'hunt':
+      case 'shape':
+      case 'whistle':
+      case 'found':
+      case 'innocent':
+      case 'trick':
       case 'hill':
       case 'flag':
       case 'drop_stage':
@@ -1283,6 +1300,10 @@ export class Game {
         this.figures.set(p.id, new Figure(rig, s.world, p.id === s.localId ? undefined : (key, vol, rate) => this.heard(p.id, key, vol, rate), (m) => swims(s.map, s.world, m)));
       }
       const local = p.id === s.localId;
+      if (this.hunt?.hidden(p)) {
+        rig.setVisible(false, false);
+        continue;
+      }
       const up = this.royale?.air(p.id, s.time) ?? null, far = !!this.royale && !local && Vector3.DistanceSquared(eye, SEEN.set(p.move.pos.x, p.move.pos.y, p.move.pos.z)) > (up ? 420 : FAR) ** 2;
       const showSelf = (!local || this.perspective === 'tpp' || !p.alive || !!up) && s.isVisible(p.id) && !far && !this.royale?.aboard(p.id);
       // through one's own eyes there is no body to see, but its shadow goes along where the sun throws any
@@ -1457,9 +1478,9 @@ export class Game {
         // lying down the body stretches out behind the head: lift the camera over it
         this.tppProne += ((me.move.stance === Stance.Prone ? 1 : 0) - this.tppProne) * soft(6);
         // a wall beside the player pushes the camera in, or one could look through it
-        const side = 0.5 - own.ads * 0.1, wall = s.world.raycast(eye, { x: cy, y: 0, z: -sy }, side + 0.22, 1 | 2), free = wall ? Math.max(0, wall.t - 0.22) : side;
+        const thing = this.hunt?.back, side = 0.5 - own.ads * 0.1 + (thing?.side ?? 0), wall = s.world.raycast(eye, { x: cy, y: 0, z: -sy }, side + 0.22, 1 | 2), free = wall ? Math.max(0, wall.t - 0.22) : side;
         this.tppSide = Math.min(free, this.tppSide + (free - this.tppSide) * soft(8));
-        const from = this.shoulder(eye), want = this.tppDist - own.ads * 1.3 + this.tppProne * 0.4;
+        const from = this.shoulder(eye), want = this.tppDist - own.ads * 1.3 + this.tppProne * 0.4 + (thing?.far ?? 0);
         const hit = s.world.raycast(from, back, want + 0.3, 1 | 2);
         cam.position.copyFrom(from.add(back.scale(hit ? Math.max(0.3, hit.t - 0.25) : want)));
         cam.rotation.set(this.pitch + sh.x, this.yaw + sh.y, 0);
@@ -1473,7 +1494,7 @@ export class Game {
       Object.assign(this.nodAt, { right, up });
       this.nodTpp = !fpp;
       const held = this.grasps.at(me, own.time, s.time, eye, dt), grasp = fpp ? this.siege?.grasp ?? this.works?.grasp(me, eye, dt) ?? held : null;
-      this.bodySounds.update(dt, me, grasp, mo.stepped);
+      if (!this.hunt?.hiding) this.bodySounds.update(dt, me, grasp, mo.stepped);
       vm.update(
         {
           ads: this.visAds,
@@ -1526,7 +1547,7 @@ export class Game {
           this.stage.effects.smoke(vm.muzzleWorld(), new Vector3(0, 1, 0), 0.3 + this.barrelHeat * 0.5);
         }
       }
-    } else if ((this.watched = br ? br.watched(dt, this.nextPlease, this.killerId) : this.night ? this.night.watched(dt, this.nextPlease) : (this.siege?.watched(this.nextPlease) ?? null))) {
+    } else if ((this.watched = br ? br.watched(dt, this.nextPlease, this.killerId) : this.night ? this.night.watched(dt, this.nextPlease) : this.hunt ? this.hunt.watched(this.nextPlease) : (this.siege?.watched(this.nextPlease) ?? null))) {
       fov = hipFov;
       this.overTheShoulder(this.watched, soft);
     } else {
@@ -1607,7 +1628,7 @@ export class Game {
 
   /** From behind, the camera looks along a line past this point beside the head. */
   private shoulder(eye: Vector3): Vector3 {
-    return new Vector3(eye.x + Math.cos(this.yaw) * this.tppSide, eye.y + 0.1 + this.tppProne * 0.55, eye.z - Math.sin(this.yaw) * this.tppSide);
+    return new Vector3(eye.x + Math.cos(this.yaw) * this.tppSide, eye.y + 0.1 + this.tppProne * 0.55 + (this.hunt?.back.up ?? 0), eye.z - Math.sin(this.yaw) * this.tppSide);
   }
 
   /**
@@ -1626,6 +1647,7 @@ export class Game {
     for (const p of s.players.values()) {
       if (p.alive && p.id !== me.id && s.isVisible(p.id)) others.push({ id: p.id, pos: s.renderPos(p.id, { x: 0, y: 0, z: 0 }), height: p.move.height, alive: true, prone: p.move.stance === Stance.Prone ? p.yaw : null });
     }
+    this.hunt?.hunt.targets(me, others);
     return traceShot(s.world, from, dir, Math.max(300, def.range), others, me.id, 0).end;
   }
 
@@ -1854,7 +1876,8 @@ export class Game {
       if (friendly && p.alive) blips.push({ ...p.move.pos, kind: 'friend', yaw: p.yaw, loud: heard > 0.6 });
       const visible = s.isVisible(p.id);
       // a withheld enemy pings where it fired from, never where it is now
-      if (!friendly && p.alive && loud && heard > 0) blips.push(visible ? { ...p.move.pos, kind: 'enemy', a: heard } : { x: loud.x, z: loud.z, kind: 'enemy', a: heard });
+      if (!friendly && p.alive && loud && heard > 0 && !this.hunt?.hidden(p)) blips.push(visible ? { ...p.move.pos, kind: 'enemy', a: heard } : { x: loud.x, z: loud.z, kind: 'enemy', a: heard });
+      if (this.hunt?.hidden(p)) continue;
       if (!p.alive || !me || !visible || p === this.watched || this.royale?.aboard(p.id)) continue;
       const head = new Vector3(p.move.pos.x, p.move.pos.y + p.move.height + 0.35, p.move.pos.z);
       const toP = head.subtract(cam.position);
@@ -1936,17 +1959,19 @@ export class Game {
     }
     const ctxAct = me?.alive ? (this.contextAction(me) ?? this.lampHint()) : null;
     const slots = me?.alive ? me.weapons.map((wp, i) => weaponInfo(wp, i === me.current, reloading, me.empty && i === me.current)) : [];
-    const items = me?.alive ? this.hudItems(me) : null;
+    const items = me?.alive ? (this.hunt?.items() ?? this.hudItems(me)) : null;
     // touch HUD: the context button, weapon cards with ammo, items, cooldown rings on reload and melee
     if (this.input.touchActive) {
       this.input.setContext(ctxAct?.act ? ctxAct.label : '', ctxAct?.icon ?? '', s.mode.perspective !== 'fpp', !!me?.alive && !!me.gear.ready);
+      this.input.setGuise(this.hunt?.hiding ? HuntPlay.BUTTONS : null);
       this.input.setSlots(slots);
       if (items && me) this.input.setItems(items, me.gear.count, { nade: this.nadeSel, med: this.medSel });
       this.input.setCooldown('reload', reloading >= 0 ? 1 - reloading : 0);
       this.input.setNow('reload', stuck);
       this.input.setCooldown('melee', me?.alive ? (me.meleeNext - s.time) / (strikeOf(w?.id ?? '', me.empty)?.rest ?? MELEE.cooldown) : 0);
     }
-    const clock = this.siege?.clock ?? this.royale?.clock;
+    const clock = this.siege?.clock ?? this.royale?.clock ?? this.hunt?.clock;
+    if (this.hunt) this.hunt.prompts = this.input.prompts;
     if (this.night) (scoreF = this.night.round), (scoreE = this.night.marks0);
     const frame: HudFrame = {
       me,

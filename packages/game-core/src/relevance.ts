@@ -11,6 +11,7 @@
  *  - it fired an audible shot this snapshot window
  * Relevance lingers for LINGER seconds so players do not flicker at cover edges.
  */
+import { HUNT } from './hunt.js';
 import type { GameEvent, Match, PlayerState } from './match.js';
 import type { Vec3 } from './math.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
@@ -99,7 +100,7 @@ export class RelevanceTracker {
     if (!v.alive && v.lastKiller === o.id) return true;
     if (this.match.flags?.shown && this.match.flags.carried(o.id)) return true;
     // who is out of the round looks over the shoulders of those who are not
-    if (!v.alive && this.match.rounds) {
+    if (!v.alive && (this.match.rounds || this.match.hunt)) {
       for (const f of this.match.players.values()) if (f.alive && f.team === v.team && this.relevantNow(f, o)) return true;
       return false;
     }
@@ -166,6 +167,17 @@ export class RelevanceTracker {
           break;
         case 'case':
           if (!this.match.rounds || this.match.rounds.tells(viewer, e.how)) out.push(e);
+          break;
+        case 'whistle': {
+          const d = Math.hypot(e.at.x - vp.x, e.at.y - vp.y, e.at.z - vp.z), ours = this.match.players.get(e.id)?.team === viewer.team;
+          if (ours || d < HUNT.hearWhistle) out.push(ours ? e : { ...e, id: '' });
+          break;
+        }
+        case 'shape':
+          if (this.match.players.get(e.id)?.team === viewer.team || visible.has(e.id)) out.push(e);
+          break;
+        case 'trick':
+          if (this.match.players.get(e.id)?.team === viewer.team) out.push(e);
           break;
         case 'xp':
           if (e.id === viewer.id) out.push(e);

@@ -399,6 +399,22 @@ export class Input {
     this.lockEl?.classList.toggle('on', this.sprintLocked);
   }
 
+  private guise: Readonly<Record<string, string>> | null = null;
+  private readonly plain = new Map<string, Node>();
+  /** Other pictures on the fighting buttons for as long as they do something else (Prop Hunt); null: their own again. */
+  setGuise(pics: Readonly<Record<string, string>> | null): void {
+    if (pics === this.guise || !this.touchBuilt) return;
+    for (const [id, was] of this.plain) this.btnEls.get(id)?.querySelector('.ico')?.replaceWith(was);
+    this.plain.clear();
+    this.guise = pics;
+    for (const [id, pic] of Object.entries(pics ?? {})) {
+      const ico = this.btnEls.get(id)?.querySelector('.ico');
+      if (!ico) continue;
+      this.plain.set(id, ico);
+      ico.replaceWith(icon(pic));
+    }
+  }
+
   private fireSays = 'a-fire';
   /** Weapon cards; the magazine of the weapon in hand also drives the ring of the fire buttons. */
   setSlots(slots: WeaponInfo[]): void {
@@ -420,7 +436,7 @@ export class Input {
     const st = ammoState(w.mag, w.magSize);
     // with a blade, or with nothing in the hands, the fire buttons strike
     const says = w.magSize > 0 && !w.away ? 'a-fire' : 'a-melee';
-    if (says !== this.fireSays) {
+    if (says !== this.fireSays && !this.guise) {
       this.fireSays = says;
       for (const id of ['fire', 'fireL']) this.btnEls.get(id)?.querySelector('.ico')?.replaceWith(icon(says));
     }

@@ -286,7 +286,7 @@ export class BotBrain {
     }
 
     // ---------------- what the round asks of one
-    const duty = m.raid ? this.raiding(m, p) : m.royale ? this.survive(m, p) : this.flee(m, p) ?? (m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : (m.mode.id === 'dom' ? this.atPoints(m, p) : null) ?? (m.machines ? this.errand(m, p) : null));
+    const duty = m.raid ? this.raiding(m, p) : m.royale ? this.survive(m, p) : this.flee(m, p) ?? (m.hunt ? this.seek(m, p) : m.rounds ? this.duty(m, p) : m.hill ? this.onHill(m, p) : m.flags ? this.atFlags(m, p) : (m.mode.id === 'dom' ? this.atPoints(m, p) : null) ?? (m.machines ? this.errand(m, p) : null));
 
     // ---------------- decide
     const tgt = this.target ? m.players.get(this.target) : undefined;
@@ -630,6 +630,7 @@ export class BotBrain {
         this.strafe = -this.strafe;
       }
     } else this.stuckT = Math.max(0, this.stuckT - dt);
+    if (m.hunt) this.test(m, p);
   }
 
   private perceive(m: Match, p: PlayerState, eye: Vec3): void {
@@ -667,6 +668,11 @@ export class BotBrain {
         const chestSeen = m.sight(eye, chest);
         visible = chestSeen || m.sight(eye, head);
         if (visible && (o.id === this.target || !this.target)) this.onlyHead = !chestSeen;
+      }
+      // (a thing is a thing until something about it is odd)
+      if (m.hunt) {
+        if (!visible) m.hunt.forget(p, o, 0.16);
+        else visible = m.hunt.suspects(p, o, this.d.cover, 0.16);
       }
       if (visible) {
         const wasVisible = mem?.visible;
@@ -932,6 +938,46 @@ export class BotBrain {
     }
     return d;
   }
+
+  /** Where one looks next for whoever hides, and what one is about to put to the test there. */
+  private look: { at: Vec3; until: number; test: Vec3 | null; shots: number } | null = null;
+  /** Prop Hunt: from one group of things to the next, each hunter somewhere else; now and then a shot at one that looks odd. */
+  private seek(m: Match, p: PlayerState): Duty | null {
+    const h = m.hunt!, all = h.places();
+    if (h.state.phase !== 'hunt' || !all.length || !m.navReady) return null;
+    if (!this.look || m.time > this.look.until) {
+      let best = all[0]!.at, top = -Infinity;
+      for (let i = 0; i < 12; i++) {
+        const q = all[Math.floor(this.rnd() * all.length)]!.at;
+        let k = this.rnd() * 12 - Math.abs(vdist(q, p.move.pos) - 18) * 0.35;
+        for (const [id, b] of m.bots) if (id !== p.id && b.look && vdist(b.look.at, q) < 12) k -= 8;
+        if (k > top) (top = k), (best = q);
+      }
+      const n = m.nav.randomNear(best, 3, this.rnd);
+      this.look = { at: n >= 0 ? m.nav.pos(n) : best, until: m.time + 9 + vdist(best, p.move.pos) / 4, test: null, shots: 0 };
+    }
+    const l = this.look, here = vdist2d(p.move.pos, l.at) < 2.2;
+    if (here && l.until > m.time + 5) {
+      l.until = m.time + 2 + this.rnd() * 3;
+      // the poorer the hunter, the more often it is only a crate
+      const near = all.filter((q) => vdist(q.at, p.move.pos) < 7 && m.los(m.eyePos(p), { x: q.at.x, y: q.at.y + 0.9, z: q.at.z }));
+      if (near.length && p.hp > 60 && this.rnd() < 0.42 - this.d.cover * 0.3) (l.test = near[Math.floor(this.rnd() * near.length)]!.at), (l.shots = 1 + Math.floor(this.rnd() * 3));
+    }
+    return { goal: l.at, base: l.at, leash: 45, firm: false, close: 1.6, ...(l.test && { look: l.test }) };
+  }
+  /** The finger on it, once the sights are there (after everything else is decided). */
+  private test(m: Match, p: PlayerState): void {
+    const l = this.look, inp = p.input;
+    if (!l?.test || this.state !== 'roam') return;
+    const eye = m.eyePos(p), dx = l.test.x - eye.x, dz = l.test.z - eye.z, d = Math.hypot(dx, dz), yaw = Math.atan2(dx, dz), pitch = -Math.atan2(l.test.y + 0.35 - eye.y, d), off = wrapAngle(yaw - p.yaw);
+    inp.yaw = p.yaw + clamp(off, -0.09, 0.09);
+    inp.pitch = p.pitch + (pitch - p.pitch) * 0.15;
+    this.aimYaw = inp.yaw;
+    if (Math.abs(off) * d > 0.25 || Math.abs(pitch - p.pitch) * d > 0.25 || p.move.sprinting) return;
+    const w = p.weapons[p.current]!;
+    if (w.nextFire <= m.time && m.time > this.tapAt) (inp.fire = true), (this.tapAt = m.time + 0.3), --l.shots <= 0 && (l.test = null);
+  }
+  private tapAt = 0;
 
   /** King of the Hill: two of three stand in it, the others see to whoever comes; when it is about to move, some are off to the next one. */
   private onHill(m: Match, p: PlayerState): Duty {

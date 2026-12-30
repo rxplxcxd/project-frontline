@@ -1,5 +1,5 @@
 import { clamp, dirFromYawPitch, hashString, rng, vdist, type Vec3 } from './math.js';
-import { createMoveState, emptyInput, lies, MoveEvent, PLAYER_RADIUS as PLAYER_R, ride, shove, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
+import { createMoveState, DEFAULT_TUNING, emptyInput, lies, MoveEvent, PLAYER_RADIUS as PLAYER_R, ride, shove, Stance, stepMovement, STAND_HEIGHT, type MoveInput, type MoveState } from './movement.js';
 import { BoxFlag, type CollisionWorld } from './world.js';
 import { buildCollision, wade, type CapturePoint, type MapDef, type MapVariant, type SpawnPoint } from './maps/types.js';
 import { Destruction, type BreakEvent } from './destruction/system.js';
@@ -14,6 +14,8 @@ import { Machines, TRAIN } from './machines.js';
 import { Deeds } from './deeds.js';
 import { inWeather } from './storm.js';
 import { Rounds, type RoundEnd } from './rounds.js';
+import { Hunt, type HuntEvent } from './hunt.js';
+import { Hider } from './hider.js';
 import { Horde, type HordeEvent } from './horde.js';
 import { Royale, type RoyaleEvent } from './royale.js';
 import { Raid, type RaidEvent } from './raid.js';
@@ -256,6 +258,7 @@ export type GameEvent =
   | RoyaleEvent
   | RaidEvent
   | HordeEvent
+  | HuntEvent
   | { t: 'shot'; id: string; w: string; o: Vec3; e: Vec3[]; imp: Impact[]; sup: boolean }
   /** `ab`: damage the armour took, `ar`: armour left (both only when armour was hit). */
   | { t: 'hit'; a: string; v: string; dmg: number; zone: HitZone; hp: number; from: Vec3; ab?: number; ar?: number }
@@ -396,6 +399,9 @@ export class Match {
   readonly gear: GearSystem;
   /** Rounds, roles and the charge; null in modes where everybody comes back. */
   readonly rounds: Rounds | null;
+  /** One side is things of the map, the other looks for them (hunt.ts). */
+  readonly hunt: Hunt | null;
+  private hiders = new Map<string, Hider>();
   readonly hill: Hill | null;
   readonly flags: Flags | null;
   /** The plane, the ring and what lies about; null in every other mode. */
@@ -433,6 +439,7 @@ export class Match {
     this.rand = rng(cfg.seed);
     this.gear = new GearSystem(this);
     this.rounds = this.mode.rounds && map.siege ? new Rounds(this, this.mode.rounds) : null;
+    this.hunt = this.mode.id === 'ph' ? new Hunt(this) : null;
     this.hill = this.mode.id === 'koth' && map.hills?.length ? new Hill(this, map.hills) : null;
     this.flags = this.mode.id === 'ctf' && map.flags ? new Flags(this, map.flags) : null;
     const d = (this.destruction = new Destruction(map, this.world));
@@ -550,8 +557,15 @@ export class Match {
       this.flags?.fell(gone);
     }
     this.players.delete(id);
+    this.hiders.delete(id);
     this.bots.delete(id);
     this.history.delete(id);
+  }
+
+  private hider(p: PlayerState): Hider {
+    let h = this.hiders.get(p.id);
+    if (!h) this.hiders.set(p.id, (h = new Hider(hashString(p.id) ^ this.cfg.seed)));
+    return h;
   }
 
   smallerTeam(): number {
@@ -582,7 +596,7 @@ export class Match {
 
   // ------------------------------------------------------------------ spawning
   private chooseSpawn(p: PlayerState): SpawnPoint {
-    const early = this.time < 4 || !!this.rounds || !!this.flags, side = this.rounds?.side(p) ?? p.team;
+    const early = this.time < 4 || !!this.rounds || !!this.hunt || !!this.flags, side = this.rounds?.side(p) ?? p.team;
     let cands = this.map.spawns.filter((s) => (this.mode.teams ? (early ? s.team === side : s.team === side || s.team === -1) : true));
     if (!cands.length) cands = this.map.spawns;
     let best = cands[0]!;
@@ -656,6 +670,7 @@ export class Match {
   /** Lets in at once whoever is due, before the first step: what stands around them has to be loaded by then. */
   open(): void {
     if (this.rounds) return this.rounds.open();
+    if (this.hunt) return this.hunt.open();
     for (const p of this.players.values()) if (!p.alive && this.time >= p.respawnAt) this.respawn(p);
   }
 
@@ -677,7 +692,7 @@ export class Match {
     while (this.noises.length && this.noises[0]!.t < this.time - 1.0) this.noises.shift();
     for (const p of this.players.values()) {
       if (!p.alive) {
-        if (!this.rounds && !((this.royale || this.horde) && p.since >= 0) && this.time >= p.respawnAt) this.respawn(p);
+        if (!this.rounds && !this.hunt && !((this.royale || this.horde) && p.since >= 0) && this.time >= p.respawnAt) this.respawn(p);
         // (whoever fell on a wagon goes along with it)
         else if (this.machines) ride(p.move, this.world);
         continue;
@@ -688,6 +703,7 @@ export class Match {
         if (pace > 1 && (this.ticks + (this.royale!.of.get(p.id)?.seat ?? 0)) % pace) continue;
         const mate = this.horde?.mates.get(p.id);
         if (mate) mate.update(this, this.horde!, p, dt);
+        else if (this.hunt?.hides(p)) this.hider(p).update(this, this.hunt, p, dt);
         else if (brain) {
           brain.update(this, p, long);
           // through what is too low to stand up in
@@ -722,7 +738,10 @@ export class Match {
   /** One step of movement the way this player can move right now; with `body`, a copy, only to see where it leads. */
   walk(p: PlayerState, inp: PlayerInput, dt: number, body = p.move): number {
     const busy = this.gear.busy(p);
-    return this.tread(body, { ...inp, ads: inp.ads && !busy, sprint: inp.sprint && !inp.fire && !busy }, dt, (this.free(p, inp) ? EMPTY_PACE : p.weapons[p.current]!.def.moveSpeedMult) * (this.raid?.pace(p) ?? 1) * this.gear.speed(p) * (this.horde?.slow(p, inp) ?? 1));
+    const slow = this.hunt?.pace(p) ?? null, thing = slow !== null && this.hunt!.hides(p);
+    const ev = this.tread(body, { ...inp, ads: inp.ads && !busy, sprint: inp.sprint && !inp.fire && !busy }, dt, thing ? slow / DEFAULT_TUNING.crouchSpeed : (this.free(p, inp) ? EMPTY_PACE : p.weapons[p.current]!.def.moveSpeedMult) * (slow ?? 1) * (this.raid?.pace(p) ?? 1) * this.gear.speed(p) * (this.horde?.slow(p, inp) ?? 1));
+    this.hunt?.shoulder(p, body);
+    return ev;
   }
 
   /** One step of these feet, with what the ship does to them: a wave that pushes, water one wades through. */
@@ -782,7 +801,8 @@ export class Match {
       if (this.raid) inp = this.raid.hands(p, inp, dt);
     }
     if (this.horde) inp = this.horde.hands(p, inp);
-    if (this.machines && !this.rounds?.may(p) && !this.horde?.offer(p)) inp = this.machines.hands(p, inp, this);
+    if (this.hunt) inp = this.hunt.hands(p, inp, dt);
+    if (this.machines && !this.hunt && !this.rounds?.may(p) && !this.horde?.offer(p)) inp = this.machines.hands(p, inp, this);
     p.yaw = inp.yaw;
     p.pitch = clamp(inp.pitch, -1.45, 1.45);
     const free = p.empty;
@@ -907,7 +927,7 @@ export class Match {
 
     // regen (on the island what heals is what one carries)
     const full = this.horde?.maxHp(p.id) ?? MAX_HP;
-    if (!this.royale && p.hp < full && !this.horde?.downed(p.id) && this.time - p.lastDamageTime > REGEN_DELAY) p.hp = Math.min(full, p.hp + REGEN_RATE * dt);
+    if (!this.royale && !this.hunt && p.hp < full && !this.horde?.downed(p.id) && this.time - p.lastDamageTime > REGEN_DELAY) p.hp = Math.min(full, p.hp + REGEN_RATE * dt);
   }
 
   /** Begins to load at `from`, or when the hands are through with the last shot. Under heavy pressure they may miss once (body.ts); who has the say decides that now and tells everybody. */
@@ -994,10 +1014,13 @@ export class Match {
     if (dead) {
       p.stats.shots++;
       p.stats.hits++;
+      if (this.hunt) return void (this.own && this.hunt.breaks(dead, p));
       this.horde!.harm(this.horde!.get(dead)!, p, S.damage * 1.7, 'torso', by, eye);
       return;
     }
     if (!best) {
+      const thing = this.own && this.hunt ? this.hunt.thingOn(eye, dirFromYawPitch(p.yaw, p.pitch), S.range) : null;
+      if (thing) this.hunt!.innocent(p, thing);
       if (this.own && this.destruction.strike(eye, dirFromYawPitch(p.yaw, p.pitch), S.range, S.damage, p.id)) this.dropRiders();
       return;
     }
@@ -1042,12 +1065,14 @@ export class Match {
     const seedA = hashString(p.id);
     const kills: string[] = [];
     const dmgByVictim = new Map<string, { dmg: number; zone: HitZone; dist: number; pen: boolean }>();
+    let thing: Vec3 | null = null;
     if (this.own) this.destruction.begin();
     for (let k = 0; k < w.def.pellets; k++) {
       const dir = spreadDir(line.yaw, line.pitch, spread, seedA, w.shots + p.stats.shots * 7, k);
       const tr = traceShot(this.world, origin, dir, w.def.range, targets, p.id, w.def.penetration);
       ends.push(tr.end);
       if (k < 3) imps.push(...tr.impacts);
+      if (this.hunt && !thing && !tr.hit) thing = tr.struck.find((q) => (q.box as { piece?: number }).piece !== undefined)?.point ?? null;
       if (this.own) this.destruction.shot(origin, dir, Math.hypot(tr.end.x - origin.x, tr.end.y - origin.y, tr.end.z - origin.z), tr.struck, tr.passed, damageAt(w.def, tr.dist, 'torso') * (k === 0 ? 1 : 0.8), w.def.penetration);
       const met = tr.hit ? [{ hit: tr.hit, mult: tr.damageMult, dist: tr.dist, wall: tr.damageMult < 1 }] : [];
       if (tr.behind) met.push({ ...tr.behind, wall: tr.impacts.some((i) => i.pen) });
@@ -1077,6 +1102,10 @@ export class Match {
         this.horde!.harm(z, p, d.dmg, d.zone, w.id, origin);
         continue;
       }
+      if (this.own && this.hunt?.breaks(vid, p)) {
+        hitAny = true;
+        continue;
+      }
       const v = this.players.get(vid);
       if (!v || !v.alive) continue;
       if (!this.isEnemy(p, v)) continue; // no friendly fire
@@ -1084,6 +1113,7 @@ export class Match {
       const killed = this.applyDamage(v, p, Math.round(d.dmg), d.zone, w.id, d.dist, origin, d.pen, true);
       if (killed) kills.push(vid);
     }
+    if (thing && this.own && !dmgByVictim.size) this.hunt!.innocent(p, thing);
     if (hitAny) p.stats.hits++;
     if (kills.length >= 2) this.awardMedal(p, 'collateral');
     // auto reload after a short beat
@@ -1109,6 +1139,7 @@ export class Match {
       out.push({ id: o.id, pos, height: h, alive: true, prone });
     }
     this.horde?.targets(out, Math.max(0, this.time - rewindT));
+    this.hunt?.targets(shooter, out);
     return out;
   }
 
@@ -1159,7 +1190,8 @@ export class Match {
   /** Returns true if the victim died. */
   applyDamage(v: PlayerState, a: PlayerState | null, dmg: number, zone: HitZone, weapon: string, dist: number, from: Vec3, pen: boolean, countHit: boolean): boolean {
     if (!v.alive) return false;
-    if (a && (this.time < v.protectUntil || this.rounds?.peace)) return false;
+    if (a && (this.time < v.protectUntil || this.rounds?.peace || this.hunt?.peace)) return false;
+    if (this.hunt) dmg = this.hunt.dent(v, dmg);
     if (this.own) {
       fright(v.body, hitFright(dmg), this.time);
       // a fight one wins is one all the same
@@ -1184,12 +1216,15 @@ export class Match {
   }
 
   private kill(v: PlayerState, k: PlayerState | null, weapon: string, hs: boolean, dist: number, pen: boolean): void {
+    // (a wardrobe has no head)
+    if (this.hunt) hs = false;
     v.alive = false;
     v.hp = 0;
     const bore = !!this.flags?.carried(v.id);
     v.deathTime = this.time;
-    v.respawnAt = this.rounds || this.royale ? Infinity : this.time + this.mode.respawnDelay;
+    v.respawnAt = this.rounds || this.hunt || this.royale ? Infinity : this.time + this.mode.respawnDelay;
     this.rounds?.fell(v);
+    this.hunt?.fell(v, k);
     this.flags?.fell(v);
     v.stats.deaths++;
     v.stats.deathsSinceKill++;
@@ -1215,7 +1250,7 @@ export class Match {
         base *= 2;
         k.secondWind = false;
       }
-      this.grantXp(k, base, 'Kill');
+      this.grantXp(k, base, this.hunt ? 'Found' : 'Kill');
       if (!this.firstBlood) {
         this.firstBlood = true;
         medals.push('first_blood');
@@ -1228,7 +1263,7 @@ export class Match {
       if (k.stats.streak === 3) medals.push('streak3');
       if (k.stats.streak === 5) {
         medals.push('streak5');
-        k.bounty = true;
+        k.bounty = !this.hunt;
       }
       if (k.stats.streak === 10) medals.push('streak10');
       if (dist >= 40) medals.push('longshot');
@@ -1269,6 +1304,8 @@ export class Match {
         if (bore) medals.push('flag_stop');
       }
       k.stats.deathsSinceKill = 0;
+      // finding is no fight: the medals of one are not for it
+      if (this.hunt) medals.length = 0;
       for (const m of medals) this.awardMedal(k, m);
       // assists
       const seen = new Set<string>();
@@ -1291,7 +1328,7 @@ export class Match {
     // somebody falls right next to their own people
     if (this.own && this.mode.teams && k && k.team !== v.team) for (const o of this.players.values()) if (o.alive && o.team === v.team && vdist(o.move.pos, v.move.pos) < 10) fright(o.body, 0.1, this.time);
     if (this.royale) this.royale.fell(v);
-    else this.gear.drop(v, this.rand());
+    else if (!this.hunt) this.gear.drop(v, this.rand());
     if (this.mode.id === 'kc') {
       const tag: KcTag = { id: this.tagSeq++, pos: this.lifted(v.move.pos), team: v.team, victim: v.id, expires: this.time + 30 };
       this.tags.push(tag);
@@ -1317,6 +1354,7 @@ export class Match {
 
   private tickMode(dt: number): void {
     this.rounds?.tick();
+    this.hunt?.tick(dt);
     this.hill?.tick(dt);
     this.flags?.tick();
     this.royale?.tick(dt);
@@ -1408,6 +1446,12 @@ export class Match {
     const last = this.raid ? (this.raid.over() ? null : undefined) : this.royale?.last();
     if (last !== undefined) (winnerId = last?.id ?? this.ranking()[0]?.id ?? null), (reason = 'score');
     else if (this.royale) return;
+    if (this.hunt) {
+      const w = this.hunt.won();
+      if (w === null) return;
+      winner = w;
+      reason = 'score';
+    }
     if (this.horde) {
       if (!this.horde.lost() || !this.players.size) return;
       winner = 1;

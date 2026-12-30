@@ -78,12 +78,12 @@ Binding order: A, B, C, E, F, then D (P0) again.
 | CG3 | Weapons with characters of their own, convincing handling | 🔨 in part | rows C1 to C5; real hands and a heavy blow (0.15.0); six ways to load (0.16.0); plate, bandage, medicine, grenades (0.17.0); climbing, ladder, zipline, lying down, sliding, changing the weapon (0.18.0) | more classes of weapons: I2 to I4 |
 | CG4 | Bots: cover, flanks, working together, believable | 🔨 in part | five difficulties, gear, navigation | K10 |
 | CG5 | Hits, damage and rules one can rely on | 🔨 in part | tests of zones, sights, lag compensation | K9: every weapon against its numbers |
-| CG6 | Classic multiplayer with working matches | 🔨 in part | eight modes, authoritative server, 26 checks | hosted server (V22), V28 |
+| CG6 | Classic multiplayer with working matches | 🔨 in part | nine modes, authoritative server, 26 checks, bad lines (V28) | hosted server (V22: compared, the owner decides) |
 | CG7 | Extraction: loot, stash, exits, whole course | 🔨 in part (first version, offline: tested in the running game with `salvage.mjs`, not on a real phone; the public mode needs a server) | [EXTRACTION_MODE_BIBLE](EXTRACTION_MODE_BIBLE.md) | V17, V18 |
-| CG8 | Prop Hunt: hiding and seeking that work | ⬜ not begun | – | V19 |
+| CG8 | Prop Hunt: hiding and seeking that work | 🎮 checked with mouse, touch and controller, and over the wire | 0.42.0: `hunt.test.ts`, `multiplayer/hunt.ts`, `hunt.mjs`; [design](PROP_HUNT_GDD.md) | section 8 of the design |
 | CG9 | Search and Destroy, King of the Hill, Capture the Flag | ✅ | Search and Destroy in 0.22.0 (`siege.mjs`, `siege.ts`), the other two in 0.23.0 (`goals.mjs`, `goals.test.ts`): played through in the running game on both maps and with a finger, and between a real room and two real sessions | – |
 | CG10 | Zombies: enemies, waves, survival | 📝 conceived | [ZOMBIES_MODE_BIBLE](ZOMBIES_MODE_BIBLE.md) | plan first, V20, V21 |
-| CG11 | Reliable saving | 🔨 in part | versioned profile, export, matches booked once | V25 |
+| CG11 | Reliable saving | 🧪 technically tested | versioned profile with a copy, repair, file out and in, taking back; matches booked once | cloud: V24 |
 | CG12 | About thirty weapons, each different, with models, attachments, movements of their own | 🔨 in part | six | I2 to I5 |
 | CG13 | Christmas and all other cosmetics are kept for later | 🎮 checked | `content/season/xmas/README.md`, rows SE, CA, MO | S1 to S11 |
 
@@ -410,7 +410,7 @@ Checkpoint: everything audited here is committed and pushed (`0bee958` on `main`
 | C1 | Exactly 1,500 unique validated 3D assets, each downloaded, inspected, licensed, registered | ✅ | 1,608 registered, 1,603 placed in the game | — | `library.test.ts`, `ASSET_REGISTRY.md` | P1 |
 | C2 | Central asset registry with distribution targets | ✅ | `content/assets/ASSET_REGISTRY.json` with categories | — | `assets.test.ts`, `library.test.ts` | P1 |
 | C3 | Automated download / repair pipeline, visual inspection | ✅ | asset manager, `lib_process.py`, `optimize.mjs`, `preview.mjs`, face check `faces.mjs` | — | `ASSET_PIPELINE.md` | P1 |
-| C4 | Prop Hunt mode (teams, rounds, transformation, whistles, decoys, scoring, bots, online) | ⬜ | — | not started | — | P1 |
+| C4 | Prop Hunt mode (teams, rounds, transformation, whistles, decoys, scoring, bots, online) | ✅ | `hunt.ts`, `hider.ts`, `game/hunt.ts` | statistics of its own, scan of one thing, a choice of three shapes | `npm run test:hunt` | P1 |
 | C5 | Integration of new content into all modes | 🟡 | new maps work in TDM/FFA/KC/DOM where sized for it | — | `npm test` | P1 |
 | C6 | BR aircraft and deployment | ✅ | `royale.ts` (line, doors, fall, canopy), `royaleView.ts` | real phone not measured | `royale.test.ts`, `royale.mjs` | P1 |
 | C7 | BR loot, pickups, medical and consumables | ✅ | `loot.ts`, bag in `game/royale.ts` | light machine gun (P2); parts on lying weapons not seen | `royale.test.ts`, `royale.mjs` | P1 |

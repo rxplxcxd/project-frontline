@@ -2,7 +2,7 @@
  * Online browser test: two real game clients (separate browser contexts = separate
  * profiles) join the dedicated server and play in the same room.
  *
- *   npm run build && npm run test:online
+ *   npm run build && npm run test:online        (over a bad line: -- --rough)
  *
  * Starts apps/game-server on :2598 and `vite preview` on :4181 (production build).
  * Checks: both join the same room, see each other, movement replicates to the other
@@ -15,6 +15,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { connect, createServer } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { quietMouse, startPreview } from './preview.mjs';
@@ -31,7 +32,26 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const WS = 'ws://127.0.0.1:2598';
+/**
+ * --rough: a relay between the browsers and the server. Everything takes 60 to 120 ms each way, and every two seconds nothing at all comes for 300 ms,
+ * as when a packet got lost and what is behind it has to wait. `cut` tears all lines, as when a phone changes from wireless to mobile data.
+ */
+const ROUGH = process.argv.includes('--rough'), WS = `ws://127.0.0.1:${ROUGH ? 2599 : 2598}`, lines = new Set();
+const cut = () => { for (const l of lines) l.destroy(); };
+if (ROUGH) createServer((near) => {
+  const far = connect(2598, '127.0.0.1');
+  for (const [from, to] of [[near, far], [far, near]]) {
+    let due = 0;
+    lines.add(from);
+    from.on('data', (d) => {
+      const now = performance.now(), gap = now % 2000 < 300 ? 300 - (now % 2000) : 0;
+      due = Math.max(due, now + gap + 60 + Math.random() * 60);
+      setTimeout(() => to.writable && to.write(d), due - now);
+    });
+    from.on('error', () => {});
+    from.on('close', () => (lines.delete(from), to.destroy()));
+  }
+}).listen(2599, '127.0.0.1').unref();
 
 const server = spawn(process.execPath, ['--import', 'tsx', 'apps/game-server/src/index.ts'], { cwd: root, env: { ...process.env, PORT: '2598', SERVER_NAME: 'online-test' }, stdio: 'pipe' });
 let serverLog = '';
@@ -170,6 +190,15 @@ try {
   // sample it late in the run and judge it against the measured frame time.
   const net = await a.evaluate(() => ({ ping: window.__frontline.game.session.netInfo().ping, frameMs: 1000 / Math.max(0.1, window.__frontline.stage.renderer.engine.getFps()) }));
   check('ping measured', net.ping > 0 && net.ping < 300 + 5 * net.frameMs, `${net.ping.toFixed(0)} ms (frame ${net.frameMs.toFixed(0)} ms) on "${sa.net.server}"`);
+
+  if (ROUGH) {
+    const before = await state(a);
+    cut();
+    const told = await a.waitForFunction(() => window.__frontline.game?.session.broken, null, { timeout: 20000, polling: 100 }).then(() => true, () => false);
+    const back = await a.waitForFunction(() => window.__frontline.game && !window.__frontline.game.session.broken && window.__frontline.game.session.netInfo().loss < 1, null, { timeout: 30000, polling: 200 }).then(() => true, () => false);
+    const after = await state(a);
+    check('the line is torn: noticed, back in the same place in the same match', told && back && after?.id === before.id && after.names.includes('Bravo'), JSON.stringify({ told, back, same: after?.id === before.id }));
+  }
 
   // scoreboard/roster consistency
   const rosterA = await a.evaluate(() => window.__frontline.game.session.match.mode.id);

@@ -18,6 +18,21 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-30 (0.42.0 and 0.43.0 together: Prop Hunt, saving, bad lines)
+
+| Check | Result |
+|---|---|
+| Unit, whole run | 1249 / 1250; the one: the lamp test expected a lamp from everybody, and who hides in Prop Hunt carries none. Test corrected, its file 11 / 11 |
+| Real server with two clients; two browsers and a server; the same over a bad line | 26 / 26; 14 / 14; 15 / 15 |
+| **New: Prop Hunt in the running game** (`hunt.mjs`) | mouse 17 / 17, finger 17 / 17, controller 17 / 17 |
+| Touch; keys, mouse and controller | 54 / 54; 18 / 18 |
+| Menu (mouse, profile, settings, saving) and (phone, sizes, play); smoke of the built game | 81 of 82, then 63 / 63; 28 / 28 |
+| Stalls, Prop Hunt on Dead Freight, phone profile | no shader built beside the game; longest frame 123 ms while other tests ran on the machine |
+
+The one that failed: with thirteen modes two did not fit on a phone held sideways. The fifth group stands under the second now, all thirteen are seen.
+The check for speeding clients allows half a second of held-back steps since bad lines are carried (30 instead of 12); sustained speed stays 1x.
+Not tested: a real phone, a real mobile network.
+
 ## Run of 2026-12-30 (0.41.0: doors that lead somewhere)
 
 Only what the change touches (`tools/due.mjs`).

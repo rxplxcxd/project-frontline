@@ -66,6 +66,7 @@ html[data-ui="DEATH_SCREEN"] .hud :is(.bl, .br, .compass, .mid, .radio, .ctx-pro
 .modal-back { position: absolute; inset: 0; display: grid; place-items: center; z-index: 40; background: rgba(4, 6, 8, .68); animation: d-in .15s; }
 .modal { width: min(520px, 92vw); max-height: calc(var(--vh, 1vh) * 94); overflow: hidden auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; border-image-source: var(--fr-solid); animation: e-box .2s var(--ease); }
 .modal h3 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0; text-transform: none; } .modal h3::before { content: ''; display: inline-block; width: 5px; height: .72em; margin-right: 10px; background: var(--h-accent); transform: skewX(var(--h-slant)); }
+.modal .swap { border-collapse: collapse; font-size: 14px; } .modal .swap :is(th, td) { padding: 5px 10px 5px 0; text-align: left; } .modal .swap tr + tr { border-top: 1px solid rgba(255, 255, 255, .1); } .modal .swap th { font-weight: 600; opacity: .7; }
 
 @media (max-height: 520px) { .p-act { grid-template-columns: 1fr 1fr; } .p-act .btn { padding: 0 4px; } }
 /* small and upright windows: one column that scrolls */

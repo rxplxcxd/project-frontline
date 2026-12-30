@@ -10,7 +10,7 @@ import {
   MODES,
   selectScenario,
   type CapturePointState,
-  type Kit as RaidKit, type Flags, type Hill, type Machines, type Rounds, type Royale,
+  type Kit as RaidKit, type Flags, type Hill, type Hunt, type Machines, type Rounds, type Royale,
   type Drop,
   type KitId,
   type Smoke,
@@ -124,6 +124,7 @@ export interface Session {
   readonly rounds: Rounds | null;
   /** King of the Hill and Capture the Flag; null in every other mode. */
   readonly hill: Hill | null;
+  readonly hunt: Hunt | null;
   readonly machines: Machines | null;
   readonly flags: Flags | null;
   /** Battle Royale: plane, ring, what lies about; null in every other mode. */
@@ -262,6 +263,9 @@ export class LocalSession implements Session {
   }
   get rounds(): Rounds | null {
     return this.match.rounds;
+  }
+  get hunt(): Hunt | null {
+    return this.match.hunt;
   }
   get hill(): Hill | null {
     return this.match.hill;

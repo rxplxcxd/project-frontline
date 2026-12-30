@@ -165,6 +165,33 @@ export function newProfile(name = 'Operator'): Profile {
   };
 }
 
+/**
+ * A profile out of anything that was read from a file or a store; null if it is none. Values of the wrong kind are replaced by those of a new
+ * profile one by one, so that one bad entry never costs all the others. `whole`: level, credits, mastery and statistics have to be there.
+ */
+export function readProfile(raw: unknown, whole = false): Profile | null {
+  const o = raw as Record<string, unknown> | null, num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  const base = newProfile() as unknown as Record<string, unknown>, out: Record<string, unknown> = { ...o };
+  const alike = (a: unknown, b: unknown): boolean => typeof a === typeof b && Array.isArray(a) === Array.isArray(b) && a !== null && (typeof a !== 'number' || num(a));
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  let good = 0;
+  for (const k of Object.keys(base)) if (k in out) alike(out[k], base[k]) ? good++ : delete out[k];
+  if (!good || (whole && ['level', 'credits', 'mastery', 'stats'].some((k) => !(k in out)))) return null;
+  for (const k of ['mastery', 'reputation']) {
+    const from = (out[k] ?? {}) as Record<string, Record<string, unknown>>, kept: Record<string, unknown> = {};
+    for (const [id, v] of Object.entries(from)) if (v && typeof v === 'object' && num(v.level) && num(v.xp) && (k !== 'mastery' || num(v.kills))) kept[id] = v;
+    out[k] = kept;
+  }
+  const stats = (out.stats ?? {}) as Record<string, unknown>, blank = base.stats as Record<string, unknown>;
+  out.stats = Object.fromEntries(Object.entries(stats).filter(([k, v]) => !(k in blank) || alike(v, blank[k])));
+  for (const k of ['owned', 'booked', 'achievements']) if (out[k]) out[k] = (out[k] as unknown[]).filter((x) => typeof x === 'string');
+  for (const k of ['history', 'challenges']) if (out[k]) out[k] = (out[k] as unknown[]).filter((x) => !!x && typeof x === 'object');
+  out.level = Math.min(MAX_LEVEL, Math.max(1, Math.floor((out.level as number | undefined) ?? 1)));
+  if (typeof out.name === 'string') out.name = out.name.replace(/[^\w .\-]/g, '').slice(0, 16) || undefined;
+  if (!out.name) delete out.name;
+  return migrateProfile(out);
+}
+
 /** Upgrade/repair a loaded profile so that old saves keep working. */
 export function migrateProfile(raw: unknown): Profile {
   const base = newProfile();

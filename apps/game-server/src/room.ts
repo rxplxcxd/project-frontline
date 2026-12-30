@@ -47,7 +47,8 @@ const SNAP_EVERY = Math.round(SERVER_TICK / SNAPSHOT_RATE);
 /** Humans + bots the server keeps in a room. */
 const TARGET_PLAYERS = 8;
 const MAX_HUMANS = 8;
-const MAX_QUEUE = 12;
+/** Half a second of steps that came all at once is still played (a lost packet holds up what is behind it); what is older is dropped. */
+const MAX_QUEUE = 30;
 const RESTART_AFTER_END = 12;
 /** Length of a match in seconds, if it is to differ from what the mode says. */
 const MATCH_SECONDS = Number(process.env.MATCH_SECONDS) || 0;
@@ -179,7 +180,7 @@ export class FrontlineRoom extends Room {
     const id = client.sessionId;
     // nobody stands in the match while their device still builds the map: see 'ready'
     this.match.addPlayer({ id, name: sanitizeName(options?.name), team: this.sideFor(), primary, secondary, loadouts, look: Number(options?.look) | 0, kit: validKit(options?.kit) }).respawnAt = Infinity;
-    this.humans.set(id, { client, id, queue: [], lastSeq: 0, seen: 0, credits: 10, rtt: 80, lastMsg: Date.now(), on: false, away: false, result: null });
+    this.humans.set(id, { client, id, queue: [], lastSeq: 0, seen: 0, credits: MAX_QUEUE, rtt: 80, lastMsg: Date.now(), on: false, away: false, result: null });
     this.balanceBots();
     this.broadcastRoster();
     console.log(`[room ${this.roomId}] join ${id} (${this.humans.size} humans)`);
@@ -257,8 +258,8 @@ export class FrontlineRoom extends Room {
    * for the next one: nobody wins because a bot was taken off the map, and nobody new comes in on the other side.
    */
   private balanceBots(): void {
-    const r = this.match.rounds?.state;
-    if (r?.n && r.phase !== 'prep') return;
+    const r = this.match.rounds?.state, h = this.match.hunt?.state;
+    if ((r?.n && r.phase !== 'prep') || (h?.n && h.phase !== 'hide')) return;
     const bots = [...this.match.players.values()].filter((p) => p.isBot);
     let total = this.match.players.size;
     const most = Math.min(TARGET_PLAYERS, this.match.mode.maxPlayers);
@@ -285,7 +286,7 @@ export class FrontlineRoom extends Room {
     const m = this.match;
     // humans: one queued input per tick (two when catching up), bounded by the input budget
     for (const h of this.humans.values()) {
-      h.credits = Math.min(10, h.credits + 1);
+      h.credits = Math.min(MAX_QUEUE, h.credits + 1);
       const p = m.players.get(h.id);
       if (!p) continue;
       // nobody at the keys: the body still falls and comes to rest
@@ -311,7 +312,7 @@ export class FrontlineRoom extends Room {
     for (const e of m.drainEvents()) {
       this.evBuf.push(e);
       this.relevance.observe(e);
-      if (e.t === 'round' && e.phase === 'prep') this.balanceBots();
+      if ((e.t === 'round' && e.phase === 'prep') || (e.t === 'hunt' && e.phase === 'hide')) this.balanceBots();
     }
     this.tick++;
     if (this.tick % SNAP_EVERY === 0) this.sendSnapshot();
@@ -373,6 +374,7 @@ export class FrontlineRoom extends Room {
       if (tags) snap.tags = tags;
       if (pts) snap.pts = pts;
       if (m.rounds) snap.rd = m.rounds.known(viewer);
+      if (m.hunt) snap.ph = m.hunt.known(viewer, vis);
       if (m.machines) snap.mc = m.machines.wire();
       const hired = m.machines?.hired();
       if (hired?.length) snap.mh = hired;

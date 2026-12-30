@@ -9,6 +9,15 @@ export interface HitTarget {
   alive: boolean;
   /** body yaw while prone: the hitboxes then lie along the ground instead of standing up */
   prone?: number | null;
+  /** Somebody who is a thing (hunt.ts): half sizes, height and which way it is turned. */
+  thing?: { x: number; y: number; z: number; yaw: number };
+}
+
+/** Ray against the box of a thing that is turned about its own axis. */
+export function rayThing(o: Vec3, d: Vec3, p: Vec3, b: NonNullable<HitTarget['thing']>, maxT: number): PlayerHit | null {
+  const c = Math.cos(b.yaw), s = Math.sin(b.yaw), x = o.x - p.x, z = o.z - p.z;
+  const r = raySlab({ x: x * c - z * s, y: o.y - p.y, z: x * s + z * c }, { x: d.x * c - d.z * s, y: d.y, z: d.x * s + d.z * c }, { x: -b.x, y: 0, z: -b.z }, { x: b.x, y: b.y, z: b.z }, maxT);
+  return r && r.t > 0 ? { id: '', zone: 'torso', t: r.t } : null;
 }
 
 /**
@@ -150,7 +159,7 @@ export function traceShot(world: CollisionWorld, origin: Vec3, dir: Vec3, range:
     let best: PlayerHit | null = null;
     for (const tg of targets) {
       if (!tg.alive || tg.id === shooterId || tg.id === first?.hit.id) continue;
-      const ph: PlayerHit | null = tg.prone != null ? rayProne(o, dir, tg.pos, tg.prone, best ? best.t : wallT) : rayPlayer(o, dir, tg.pos, tg.height, best ? best.t : wallT);
+      const ph: PlayerHit | null = tg.thing ? rayThing(o, dir, tg.pos, tg.thing, best ? best.t : wallT) : tg.prone != null ? rayProne(o, dir, tg.pos, tg.prone, best ? best.t : wallT) : rayPlayer(o, dir, tg.pos, tg.height, best ? best.t : wallT);
       if (ph) best = { ...ph, id: tg.id };
     }
     if (best) {

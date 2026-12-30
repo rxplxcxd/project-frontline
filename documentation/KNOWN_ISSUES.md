@@ -140,8 +140,9 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Private matches have no invite codes/lobby browser; rooms are matched by mode and map only.
 - 🟡 Players who join later do not see fine cracks and loose bits of earlier destruction (everything
   solid is the same for all).
-- 🟡 Delay up to 200 ms and jitter up to 80 ms are tested without a network (`tests/unit/online.test.ts`: reloads, shots, rounds left). Lost
-  connections and a match under such conditions in a browser are not (V28).
+- 🟡 Bad lines are tested with a relay on one machine (`online.mjs --rough`: 60 to 120 ms each way, 300 ms of silence every two seconds, a torn line)
+  and without a network (`rough-line.test.ts`), not over real mobile data. Beyond 0.3 s of silence the others stand still; what one did more than half
+  a second before it arrives does not count.
 
 ## Content & features
 - 🟠 Battle Royale is offered against bots only: no online rooms for fifty (V22), no teams, no vehicles to drive, no light machine gun, no night (V32). Parts on weapons that lie on the ground are named, not seen.
@@ -155,7 +156,7 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Vehicles are static props: wheels do not turn and there is no suspension, because nothing
   can be driven yet. A car is now about 13.7–15.4k triangles (sedan 10.6k before the new
   wheels); from afar a third of that since 0.34.0.
-- 🟠 Mode Prop Hunt not implemented.
+- 🟡 Prop Hunt (0.42.0): a changed client could tell hidden players in view from furniture; not offered at night or in storms outside High Stakes and Last Train; no statistics of its own; no settings for rounds and times in the menu; sounds measured, not listened to.
 - 🟡 Search and Destroy: between equal bots the attack wins 64 % of the rounds on Blackwater (88 rounds counted). How it is between people nobody knows yet.
 - 🟡 Others at a lever or desk are seen standing there, not reaching for it. First step of [LIVING_WORLDS_AUDIT](LIVING_WORLDS_AUDIT.md) (A3).
 - 🟠 Destruction works, but the weapons for heavy walls do not exist yet (rocket launcher, grenade
@@ -164,7 +165,7 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   model library do not fall; fire does not notice walls between itself and the player.
 - 🟡 The ship's collision is static; ship motion is suggested by horizon/camera rocking only.
 - 🟡 Gyro aiming is not implemented.
-- 🟡 Profile import is missing (export exists).
+- 🟡 Progress lies in this browser only; another device gets it by a file (settings, profile) until there are accounts (V23, V24). The file holds the profile, not the settings.
 - 🟡 Music is synthesized. Everything else one hears is a recording since 0.19.0, measured but not yet listened to by anybody.
 
 ## Testing gaps

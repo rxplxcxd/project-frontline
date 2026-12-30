@@ -1,4 +1,4 @@
-import { availableMapId, DIFFICULTIES, DIFFICULTY_IDS, FACTIONS, getOperation, isLargeMap, MAP_LIST, MODES, RINGS, riskOf, scenarioOf, settingsOf, taskText, type DifficultyId, type MapInfo, type ModeId, type OperationDef } from '@frontline/game-core';
+import { availableMapId, DIFFICULTIES, DIFFICULTY_IDS, FACTIONS, getOperation, HUNT, isLargeMap, MAP_LIST, MODES, RINGS, riskOf, scenarioOf, settingsOf, taskText, type DifficultyId, type MapInfo, type ModeId, type OperationDef } from '@frontline/game-core';
 import { audio } from '../../audio/audio';
 import { h, titleCase, toast } from '../dom';
 import { emblem } from '../emblems';
@@ -41,6 +41,9 @@ const GROUPS: { name: string; note: string; modes: Entry[] }[] = [
   { name: 'Objectives', note: 'The task decides', modes: [
     mode('dom', 'flag', (n) => `Hold three points, up to ${n}`), mode('koth', 'mode-koth', (n) => `One hill at a time, first to ${n}`),
     mode('ctf', 'mode-ctf', (n) => `Bring their flag home ${n} times`), mode('sd', 'c-charge', (n) => `One life a round, first to ${n}`),
+  ] },
+  { name: 'Hide and seek', note: 'Eyes and ears decide', modes: [
+    { ...mode('ph', 'invisible', () => `${HUNT.rounds} rounds, both sides hide twice`), tag: 'New' },
   ] },
   { name: 'On your own', note: 'No clock', modes: [
     { ...mode('training', 'target', () => 'Every weapon, no end'), tag: 'Endless ammo' },

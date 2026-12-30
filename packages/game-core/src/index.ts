@@ -19,6 +19,8 @@ export * from './rig.js';
 export { front, lean, list as listing, sideOf, waveAt, type StormDef } from './storm.js';
 export * from './hill.js';
 export * from './rounds.js';
+export * from './hunt.js';
+export * from './hider.js';
 export * from './medals.js';
 export * from './gear.js';
 export * from './body.js';

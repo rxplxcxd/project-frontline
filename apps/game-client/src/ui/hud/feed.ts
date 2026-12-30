@@ -63,6 +63,8 @@ export interface KillInfo {
   weaponIcon: string;
   /** Metres; shown from 5 m. */
   dist?: number;
+  /** What to call it, if not by the rules of a fight (Prop Hunt: found). */
+  what?: string;
 }
 
 const CHAIN = ['', '', 'DOUBLE KILL', 'TRIPLE KILL', 'FURY KILL', 'FRENZY'];
@@ -91,8 +93,8 @@ export class Rewards {
       // kill chains are counted in slashes of the wordmark
       chain >= 2 ? h('div', { class: 'kc-chain' }, h('span', {}, ...Array.from({ length: chain }, () => h('i'))), CHAIN[chain]!) : null,
       h('div', { class: 'kc-row' },
-        h('span', { class: 'kc-ic' }, icon(k.headshot ? 'k-headshot' : 'k-skull')),
-        h('span', { class: 'kc-l' }, k.headshot ? 'HEADSHOT' : 'ELIMINATED'),
+        h('span', { class: 'kc-ic' }, icon(k.headshot ? 'k-headshot' : k.what ? 'target' : 'k-skull')),
+        h('span', { class: 'kc-l' }, k.what ?? (k.headshot ? 'HEADSHOT' : 'ELIMINATED')),
         h('b', { class: 'kc-n' }, k.victim),
         k.dist !== undefined && k.dist >= 5 ? h('span', { class: 'kc-d' }, `${Math.round(k.dist)} m`) : null));
     this.kill.replaceChildren(card);

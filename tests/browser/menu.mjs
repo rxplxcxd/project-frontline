@@ -3,7 +3,7 @@
  * mouse, keys, controller and fingers. Runs on the built game.
  *
  *   npm run test:menu                      # apps/game-client/dist
- *   APP=<dir with dist/> node tests/browser/menu.mjs [--only=mouse,ways,guns,people,shop,profile,settings,keys,pad,phone,sizes,play,stash]
+ *   APP=<dir with dist/> node tests/browser/menu.mjs [--only=mouse,ways,guns,people,shop,profile,settings,saving,keys,pad,phone,sizes,play,stash]
  *
  * NOTE: software rendering makes about one picture a second here. What is measured in seconds includes that.
  */
@@ -48,17 +48,18 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const PROFILE = 'frontline.profile.v2', SETTINGS = 'frontline.settings.v1';
 
 /** A device with the game open. `safe`: what the notch and the home indicator take, as [top, right, bottom, left]. */
-async function open({ size = [960, 540], touch = false, profile = {}, settings = {}, safe = null, pad = false } = {}) {
+async function open({ size = [960, 540], touch = false, profile = {}, settings = {}, safe = null, pad = false, full = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch });
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !/favicon|GPU stall/.test(m.text()) && errors.push(m.text()));
   await quietMouse(page);
-  await page.addInitScript(([P, S, p, s, safe]) => {
+  await page.addInitScript(([P, S, p, s, safe, full]) => {
     if (!localStorage.getItem(P)) localStorage.setItem(P, JSON.stringify({ name: 'Marlow', tutorialDone: true, ...p }));
     if (!localStorage.getItem(S)) localStorage.setItem(S, JSON.stringify({ quality: 'mobile-balanced', map: 'blackwater', mode: 'tdm', ...s }));
+    if (full) Storage.prototype.setItem = () => { throw new DOMException('no room', 'QuotaExceededError'); };
     if (safe) document.addEventListener('readystatechange', () => ['t', 'r', 'b', 'l'].forEach((k, i) => document.documentElement.style.setProperty(`--safe-${k}`, `${safe[i]}px`)));
-  }, [PROFILE, SETTINGS, profile, settings, safe]);
+  }, [PROFILE, SETTINGS, profile, settings, safe, full]);
   if (pad) {
     await page.addInitScript(() => {
       const p = { index: 0, id: 'Xbox Wireless Controller (STANDARD GAMEPAD)', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), timestamp: 0 };
@@ -501,6 +502,69 @@ await part('settings', async () => {
 });
 
 // ------------------------------------------------------------------ with the keys alone
+await part('saving', async () => {
+  const mine = { level: 14, credits: 7300, mastery: {}, stats: { kills: 5, matches: 9 } };
+  let o = await open({ profile: mine, touch: true, size: [844, 390] }), { page, L, ev } = o;
+  const row = (t) => `.set-row:has(.lb:text-is("${t}")) button`, saved = () => ev((P) => JSON.parse(localStorage.getItem(P)), PROFILE), press = async (t) => {
+    await page.locator(row(t)).evaluate((b) => b.scrollIntoView({ block: 'center' }));
+    await page.locator(row(t)).tap({ timeout: 60000 });
+  };
+  const data = async () => {
+    await L.go('settings');
+    await L.press('.p-settings [role="tab"], .p-settings button', 'Profile data');
+  };
+  await data();
+  // (no sheet for sharing in here: it comes as a download)
+  await ev(() => (navigator.canShare = undefined));
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), press('Export profile')]);
+  const path = join(out, 'profile.json');
+  await file.saveAs(path);
+  check('the profile comes as a file with name and day', /^frontline-Marlow-\d{4}-\d\d-\d\d\.json$/.test(file.suggestedFilename()), file.suggestedFilename());
+  await press('Reset profile');
+  await L.press('.modal .btn', 'Reset');
+  await o.until(() => window.__frontline.profile.level === 1);
+  check('a reset starts over, and offers the old one back', (await saved()).level === 1 && (await page.locator(row('Bring back the old profile')).count()) === 1);
+  const choose = async (f) => {
+    const [c] = await Promise.all([page.waitForEvent('filechooser', { timeout: 60000 }), press('Import profile')]);
+    await c.setFiles(f);
+  };
+  await choose({ name: 'a.json', mimeType: 'application/json', buffer: Buffer.from('{"level":3,"hello":') });
+  await o.until(() => /holds no FRONTLINE profile/.test(document.querySelector('.toasts')?.textContent ?? ''));
+  check('a file that is none changes nothing, and is told so', (await saved()).level === 1 && !(await page.locator('.modal').count()));
+  await choose(path);
+  await o.until(() => document.querySelector('.modal .swap'));
+  await o.shot('import');
+  const words = await page.locator('.modal .swap').innerText();
+  check('before an import one sees what changes', /14/.test(words) && /7,300/.test(words) && /Marlow/.test(words), words.replace(/\s+/g, ' '));
+  await L.press('.modal .btn', 'Replace');
+  await o.until(() => window.__frontline.profile.level === 14);
+  const s = await saved();
+  check('the import is there, and saved', s.level === 14 && s.credits === 7300 && s.stats.matches === 9);
+  // a second window goes on, the first one follows
+  const two = await page.context().newPage();
+  await two.goto(new URL('version.json', page.url()).href).catch(() => {});
+  await two.evaluate((P) => localStorage.setItem(P, JSON.stringify({ ...JSON.parse(localStorage.getItem(P)), credits: 8888 })), PROFILE);
+  await o.until(() => window.__frontline.profile.credits === 8888);
+  check('what another window saves is taken over', true);
+  // damaged between two visits
+  await two.evaluate((P) => localStorage.setItem(P, localStorage.getItem(P).slice(0, 200)), PROFILE);
+  await two.close();
+  await page.reload();
+  await o.until(() => window.__frontline?.menu && document.querySelector('.mn-sign'), undefined, 120000);
+  await o.until(() => /damaged/.test(document.querySelector('.toasts')?.textContent ?? ''));
+  check('a damaged save is mended from the copy, and that is said', (await ev(() => window.__frontline.profile.level)) >= 1 && (await saved()).name === 'Marlow', `level ${(await saved()).level}`);
+  await o.end('saving');
+
+  o = await open({ profile: mine, full: true });
+  ({ page, L, ev } = o);
+  await o.until(() => /keeps nothing|is full/.test(document.querySelector('.modal')?.textContent ?? ''));
+  check('where nothing can be kept, that is said, and the game runs', (await ev(() => window.__frontline.profile.level)) > 0);
+  await o.shot('not-kept');
+  await L.press('.modal .btn', 'Go on');
+  await L.go('settings');
+  await o.end('not kept');
+});
+
 await part('keys', async () => {
   const o = await open(), { page, L, ev } = o;
   const f = () => ev(() => { const e = document.activeElement; return { to: e?.dataset?.to, mode: e?.dataset?.mode, text: e?.textContent?.slice(0, 40), on: e?.classList.contains('nav-on'), list: document.querySelectorAll('.nav-on').length }; });

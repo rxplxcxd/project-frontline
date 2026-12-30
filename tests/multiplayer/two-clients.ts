@@ -199,7 +199,7 @@ async function main(): Promise<void> {
     await sleep(1000);
     const s1 = me(a)!;
     const hackMove = Math.hypot(s1.x - s0.x, s1.z - s0.z);
-    check('speed-hack burst is rate limited', hackMove < 3, `moved ${hackMove.toFixed(2)} m after 600-frame burst (≤ 12 frames accepted)`);
+    check('speed-hack burst is rate limited', hackMove < 4, `moved ${hackMove.toFixed(2)} m after 600-frame burst (≤ 30 frames accepted: the half second a bad line may hold back)`);
 
     // malformed input must be ignored, server keeps running
     a.room.send('in', [{ s: 'x' }, null, { s: 1e12, f: 1e9, r: -1e9, y: NaN, p: 1e9, b: 255, w: 7 }, 'garbage']);

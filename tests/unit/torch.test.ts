@@ -51,8 +51,9 @@ describe('the lamp in the hand', () => {
     expect(PROTOCOL_VERSION).toBeGreaterThanOrEqual(12);
   });
 
+  // (whoever hides in Prop Hunt is a thing and carries no lamp)
   it('never runs down and never fails in any mode but Night Watch', () => {
-    for (const mode of (Object.keys(MODES) as ModeId[]).filter((x) => !['nw', 'br', 'sv'].includes(x))) {
+    for (const mode of (Object.keys(MODES) as ModeId[]).filter((x) => !['nw', 'br', 'sv', 'ph'].includes(x))) {
       const { m, p, go } = start(mode);
       m.rand = () => 0;
       for (let i = 0; i < 5; i++) loosen(m, p, 40);

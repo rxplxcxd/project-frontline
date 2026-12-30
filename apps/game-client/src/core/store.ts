@@ -1,7 +1,8 @@
-import { migrateProfile, newProfile, refreshChallenges, type Profile } from '@frontline/game-core';
+import { newProfile, readProfile, refreshChallenges, type Profile } from '@frontline/game-core';
 import { migrateQualityId } from '../engine/quality';
 import { MOTION_PRESETS, matchPreset, type MotionPreset, type MotionPrefs } from '../game/cameraMotion';
 import { AIM_DEFAULTS, PROFILES, type AimPrefs, type Binds, type InputProfile, type PadBinds } from '../game/controls';
+import { Vault, type Kept } from './vault';
 import { migrateTouchCustom, normalizeSlots, type TouchLayoutSlot } from '../ui/touchLayout';
 
 /** Local (offline) persistence. Never trusted by an online server. */
@@ -258,28 +259,54 @@ export function saveSettings(s: Settings): void {
   safeSet(SETTINGS_KEY, JSON.stringify(s));
 }
 
+const vault = new Vault<Profile>(() => localStorage, PROFILE_KEY, (raw) => readProfile(raw), ['frontline.diary.v1']);
+
 export function loadProfile(): Profile {
-  const raw = safeGet(PROFILE_KEY);
-  let p: Profile;
-  if (!raw) p = newProfile(randomCallsign());
-  else {
-    try {
-      p = migrateProfile(JSON.parse(raw));
-    } catch {
-      p = newProfile(randomCallsign());
-    }
+  const found = vault.open(), p = found ?? newProfile(randomCallsign());
+  refreshChallenges(p);
+  // (whether anything is kept here is known by trying)
+  vault.write(p);
+  return p;
+}
+/** Tells how it went: not every browser keeps what it is given. */
+export function saveProfile(p: Profile): Kept {
+  return vault.write(p);
+}
+export function resetProfile(old: Profile): Profile {
+  return replaceProfile(old, newProfile(randomCallsign()));
+}
+/** Another profile in place of this one; `formerProfile` gives the old one back. */
+export function replaceProfile(old: Profile, p: Profile): Profile {
+  refreshChallenges(p);
+  vault.replace(old, p);
+  return p;
+}
+export const formerProfile = (): Profile | null => vault.former();
+/** Whether the last save was kept, and whether the one read at the start had to be taken from the copy. */
+export const saveState = (): { kept: Kept; mended: boolean } => ({ kept: vault.kept, mended: vault.mended });
+/** Takes over what another window has saved meanwhile. The object stays the same one. */
+export function freshen(p: Profile): boolean {
+  const n = vault.news();
+  if (!n) return false;
+  Object.assign(p, n);
+  return true;
+}
+/** Asks the browser not to clear this page's data when it needs room. */
+export function askToStay(): void {
+  // (Firefox would ask the player about it in the middle of something else)
+  if (!/firefox/i.test(navigator.userAgent)) void navigator.storage?.persist?.().catch(() => false);
+}
+
+/** The profile as a file, and back. */
+export const profileFile = (p: Profile): string => JSON.stringify({ game: 'FRONTLINE', kind: 'profile', saved: new Date().toISOString(), profile: p }, null, 1);
+export function fromFile(text: string): Profile | null {
+  try {
+    const o = JSON.parse(text) as { kind?: string; profile?: unknown };
+    // (files from before 0.43 are the bare profile)
+    return readProfile(o?.kind === 'profile' ? o.profile : o, true);
+  } catch {
+    return null;
   }
-  refreshChallenges(p);
-  return p;
-}
-export function saveProfile(p: Profile): void {
-  safeSet(PROFILE_KEY, JSON.stringify(p));
-}
-export function resetProfile(): Profile {
-  const p = newProfile(randomCallsign());
-  refreshChallenges(p);
-  saveProfile(p);
-  return p;
 }
 
 const A = ['Grey', 'Salt', 'Iron', 'Night', 'Harbor', 'Copper', 'Storm', 'Quiet', 'Lucky', 'Cold', 'Rapid', 'Low'];

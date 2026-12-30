@@ -2,6 +2,7 @@ import { MEDS, PLATE, THROWS, WEAPONS, type GearUse, type MapDef, type PlayerSta
 import './hud/tokens.css';
 import './hud/hud.css';
 import './hud/royale.css';
+import './hud/hunt.css';
 import { view } from '../core/viewport';
 import { clear, h, setText } from './dom';
 import { icon } from './icons';
