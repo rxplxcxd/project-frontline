@@ -18,6 +18,21 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-30 (0.38.0: the map of the island)
+
+Only what the change touches (`tools/due.mjs`); all of it on the island, so the arenas were not run in the browser again.
+
+| Check | Result |
+|---|---|
+| Unit, whole run | 1184 / 1184 |
+| **New: the map in the running game** (`map.mjs`): opening, zoom to the pointer or the fingers, dragging, setting and removing waypoints, marks on minimap, compass and in the world, goals of a mode | mouse 14 / 14, finger 13 / 13, controller 14 / 14 |
+| Battle Royale | mouse 20 / 20, finger 20 / 20 |
+| Salvage | mouse 13 / 13 |
+| Island (walk, map, minimap) | 20 / 20 (first run 19 / 20: the check read the picture's canvas instead of the sheet with the marks; check corrected) |
+| Smoke of the built game | all passed |
+
+Not tested: a real phone. Zoom with two fingers ran in an emulated phone with real touch events.
+
 ## Run of 2026-12-30 (0.37.0: Salvage)
 
 Only what the change touches (`tools/due.mjs`). The ten other maps were not run in the browser again.

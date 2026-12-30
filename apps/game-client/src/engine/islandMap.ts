@@ -1,4 +1,4 @@
-import { TMAT, type MapDef, type MapLine, type Poi } from '@frontline/game-core';
+import { TMAT, type MapDef, type MapLine } from '@frontline/game-core';
 import { getFile } from '../core/files';
 
 /** Flat map colours per terrain material (sRGB), in the style of an operational map. */
@@ -41,7 +41,7 @@ export interface MapImage {
 
 /**
  * Top-down map of a terrain map (Meridian Island): shaded relief coloured by ground, water by
- * depth, buildings, roads and rail (place names: drawLabels). Same layout as the arena
+ * depth, buildings, roads and rail. Same layout as the arena
  * minimaps (canvas y grows with world z) so the HUD can use it unchanged.
  */
 export function renderIslandMap(map: MapDef, px: number): MapImage & { canvas: HTMLCanvasElement } {
@@ -156,7 +156,7 @@ export function renderIslandMap(map: MapDef, px: number): MapImage & { canvas: H
 
 const size = ({ terrain: T }: MapDef): [number, number] => [(T!.nx - 1) * T!.cell, (T!.nz - 1) * T!.cell];
 
-/** The same from the file that ships with the game (tools/look/cards.mjs): drawing it takes a phone seconds. */
+/** The same from the file that ships with the game (tools/look/plan.ts): drawing it takes a phone seconds. */
 export async function loadIslandMap(map: MapDef, base: string): Promise<MapImage> {
   try {
     const canvas = await createImageBitmap(await getFile(`${base}assets/maps/${map.id}.plan.webp`));
@@ -164,38 +164,5 @@ export async function loadIslandMap(map: MapDef, base: string): Promise<MapImage
   } catch (e) {
     console.warn('[map] drawn here:', e);
     return renderIslandMap(map, 1720);
-  }
-}
-
-/** Place names and objective markers, for a canvas the caller has already oriented north-up. */
-export function drawLabels(ctx: CanvasRenderingContext2D, map: MapDef, X: (x: number) => number, Z: (z: number) => number, px: number, nameIf: (p: Poi) => boolean = () => true): void {
-  const base = Math.max(9, px / 95);
-  for (const p of map.pois ?? []) {
-    const x = X(p.x), y = Z(p.z);
-    const size = p.minor ? base * 0.78 : base;
-    ctx.font = `700 ${size}px "Arial Narrow", Arial, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    if (p.objective) {
-      ctx.fillStyle = '#ffd15a';
-      ctx.strokeStyle = 'rgba(0,0,0,0.75)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(x, y - size * 0.55);
-      ctx.lineTo(x + size * 0.4, y);
-      ctx.lineTo(x, y + size * 0.55);
-      ctx.lineTo(x - size * 0.4, y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-    if (!nameIf(p)) continue;
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = Math.max(2.5, size * 0.28);
-    ctx.strokeStyle = 'rgba(10,16,22,0.85)';
-    ctx.fillStyle = p.minor ? '#e9efe9' : '#ffffff';
-    const ty = y + (p.objective ? size * 1.15 : 0);
-    ctx.strokeText(p.name, x, ty);
-    ctx.fillText(p.name, x, ty);
   }
 }

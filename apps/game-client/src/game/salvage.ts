@@ -199,6 +199,14 @@ export class SalvagePlay extends RoyalePlay {
       const q = project(new Vector3(w.at.x, w.at.y + 1.7, w.at.z));
       if (q) out.tags.push({ key: `way${w.id}`, x: q.x, y: q.y, text: '', icon: 'x-boat', sub: `${NAME[w.kind]} · ${Math.round(d)} m${s.sub ? ` · ${s.sub}` : ''}`, cls: `obj ${w.kind}` });
     }
+    // a task that asks for a place shows where it is, until one has been there
+    const goal = this.task?.kind === 'place' && !this.raid.deeds(me.id).places.has(this.task.what!) ? this.s.map.pois?.find((p) => p.name === this.task!.what) : null;
+    if (goal) {
+      const d = vdist2d({ x: goal.x, y: 0, z: goal.z }, me.move.pos), q = project(new Vector3(goal.x, (this.s.map.terrain?.heightAt(goal.x, goal.z) ?? 0) + 6, goal.z));
+      out.blips.push({ x: goal.x, z: goal.z, kind: 'obj', label: '!', color: '#ffd15a' });
+      out.marks.push({ dir: Math.atan2(goal.x - me.move.pos.x, goal.z - me.move.pos.z), color: '#ffd15a' });
+      if (q) out.tags.push({ key: 'task', x: q.x, y: q.y, text: '!', sub: `Task · ${Math.round(d)} m`, cls: 'obj pay' });
+    }
     // a safe one stands near to
     for (const s of this.raid.safes) {
       const d = vdist2d(s.pos, me.move.pos);

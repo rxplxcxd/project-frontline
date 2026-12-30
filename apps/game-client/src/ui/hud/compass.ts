@@ -5,6 +5,8 @@ export interface CompassMark {
   dir: number;
   color: string;
   label?: string;
+  /** A place one has marked oneself: a dot with this number. */
+  dot?: number;
 }
 
 const W = 300, H = 26;
@@ -29,7 +31,7 @@ export class Compass {
 
   draw(yaw: number, marks: CompassMark[]): void {
     const deg = ((((yaw * 180) / Math.PI) % 360) + 360) % 360;
-    const key = deg.toFixed(1) + marks.map((m) => m.dir.toFixed(2) + m.color).join();
+    const key = deg.toFixed(1) + marks.map((m) => m.dir.toFixed(2) + m.color + (m.dot ?? '')).join();
     if (key === this.last) return;
     this.last = key;
     const n = String(Math.round(deg) % 360);
@@ -69,6 +71,15 @@ export class Compass {
       c.strokeStyle = 'rgba(6,9,12,.8)';
       c.lineWidth = 1.4;
       c.beginPath();
+      if (m.dot) {
+        c.arc(x, H - 7.5, 6.2, 0, Math.PI * 2);
+        c.stroke();
+        c.fill();
+        c.fillStyle = '#0b1014';
+        c.font = "700 10px 'Barlow FL', sans-serif";
+        c.fillText(String(m.dot), x, H - 4);
+        continue;
+      }
       c.moveTo(x, H - 1);
       c.lineTo(x - 5, H - 8);
       c.lineTo(x + 5, H - 8);

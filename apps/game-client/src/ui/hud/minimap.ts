@@ -1,7 +1,7 @@
 import type { MapImage } from '../../engine/islandMap';
 import { h } from '../dom';
 
-export type BlipKind = 'friend' | 'enemy' | 'self' | 'obj' | 'tag' | 'drop' | 'ping' | 'vehicle' | 'nade' | 'block';
+export type BlipKind = 'friend' | 'enemy' | 'self' | 'obj' | 'tag' | 'drop' | 'ping' | 'vehicle' | 'nade' | 'block' | 'way';
 
 export interface MinimapBlip {
   x: number;
@@ -176,10 +176,10 @@ export class Minimap {
           continue;
         }
         // teammates, objectives and the player stay on top
-        if ((b.kind === 'self' || b.kind === 'friend' || b.kind === 'obj') !== (pass === 1)) continue;
+        if ((b.kind === 'self' || b.kind === 'friend' || b.kind === 'obj' || b.kind === 'way') !== (pass === 1)) continue;
         const dx = b.x - pos.x, dz = b.z - pos.z;
         let x = M + k * (dx * cy - dz * sy), y = M - k * (dx * sy + dz * cy);
-        const edge = b.kind === 'obj' || b.kind === 'ping' ? 20 : b.kind === 'friend' ? 9 : -1;
+        const edge = b.kind === 'obj' || b.kind === 'ping' || b.kind === 'way' ? 20 : b.kind === 'friend' ? 9 : -1;
         const far = Math.max(Math.abs(x - M), Math.abs(y - M));
         const lim = M - Math.max(8, edge);
         const out = far > lim;
@@ -279,6 +279,27 @@ export class Minimap {
         ctx.fill();
         return;
       }
+      case 'way':
+        // a place one has marked: a pin with its number, at the edge only its head
+        ctx.fillStyle = b.color ?? '#ffd23f';
+        ctx.strokeStyle = 'rgba(6,9,12,.9)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        if (out) ctx.arc(0, 0, 11, 0, Math.PI * 2);
+        else {
+          ctx.translate(0, -17);
+          ctx.moveTo(0, 17);
+          ctx.arc(0, 0, 11, Math.PI * 0.8, Math.PI * 0.2);
+          ctx.closePath();
+        }
+        ctx.stroke();
+        ctx.fill();
+        ctx.fillStyle = '#0b1014';
+        ctx.font = "700 16px 'Barlow FL', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.label ?? '', 0, 1);
+        return;
       case 'vehicle':
         ctx.rotate((b.yaw ?? 0) - view);
         ctx.fillStyle = b.color ?? '#dfe7ee';

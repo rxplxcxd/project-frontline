@@ -38,7 +38,8 @@ export const UI_RULES: Record<UiState, UiRules> = {
   NORMAL_GAMEPLAY: { controls: 'all', actions: true, move: true, look: true },
   // the scoreboard covers the screen: no shooting behind it; with keys you can still walk
   SCOREBOARD_OPEN: { controls: 'own', actions: false, move: true, look: false, own: 'score' },
-  MAP_OPEN: { controls: 'own', actions: false, move: true, look: false, own: 'map' },
+  // (the map has buttons of its own)
+  MAP_OPEN: { controls: 'none', actions: false, move: true, look: false },
   INVENTORY_OPEN: { controls: 'none', actions: false, move: false, look: false },
   DEATH_SCREEN: { controls: 'own', actions: false, move: false, look: false, own: 'score' },
   PAUSE_MENU_OPEN: { controls: 'none', actions: false, move: false, look: false },

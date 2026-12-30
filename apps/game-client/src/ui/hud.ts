@@ -1,4 +1,4 @@
-import { MEDS, PLATE, THROWS, WEAPONS, type GearUse, type PlayerState, type ThrowId, type WeaponState } from '@frontline/game-core';
+import { MEDS, PLATE, THROWS, WEAPONS, type GearUse, type MapDef, type PlayerState, type ThrowId, type WeaponState } from '@frontline/game-core';
 import './hud/tokens.css';
 import './hud/hud.css';
 import './hud/royale.css';
@@ -6,6 +6,7 @@ import { view } from '../core/viewport';
 import { clear, h, setText } from './dom';
 import { icon } from './icons';
 import { BigMap } from './hud/bigmap';
+import type { Waypoints } from './hud/chart';
 import { Scoreboard, type BoardData } from './hud/board';
 import { ammoState, ItemFace, WeaponCard, type ItemInfo, type WeaponInfo } from './hud/cards';
 import { Compass, type CompassMark } from './hud/compass';
@@ -217,9 +218,10 @@ export class Hud {
   // ------------------------------------------------------------------ maps
 
   /** Builds the full-screen map once (see BigMap). */
-  setBigMap(img: MapImage, title: string, labels: (ctx: CanvasRenderingContext2D, X: (x: number) => number, Z: (z: number) => number, px: number) => void): void {
-    this.big = new BigMap(img, title, labels);
+  setBigMap(map: MapDef, base: string, ways: Waypoints): BigMap {
+    this.big = new BigMap(map, base, ways);
     this.el.appendChild(this.big.el);
+    return this.big;
   }
   get hasBigMap(): boolean {
     return !!this.big;
@@ -232,9 +234,9 @@ export class Hud {
     this.bigOpen = open;
     this.big.show(open);
   }
-  /** Redraws the player marker (north-up; yaw 0 faces north). */
-  drawBigMap(x: number, z: number, yaw: number, marks: { x: number; z: number; kind: 'friend' | 'enemy' | 'obj' }[] = [], circles: Circles | null = null): void {
-    this.big?.draw(x, z, yaw, marks, this.col, circles);
+  drawBigMap(x: number, z: number, yaw: number, blips: MinimapBlip[], circles: Circles | null, dt: number): void {
+    this.big?.pad(dt);
+    this.big?.draw(x, z, yaw, blips, this.col, circles);
   }
   setMinimap(img: MapImage | MapImage[], range = 42): void {
     this.minimap.setImage(img, range);

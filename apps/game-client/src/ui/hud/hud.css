@@ -88,9 +88,9 @@
 /* ---------------------------------------------------------------- minimap, zone */
 .hud .tl { position: absolute; left: calc(var(--u) * 12 + var(--safe-l)); top: calc(var(--u) * 10 + var(--safe-t)); width: calc(var(--u) * 116 * var(--mm-size)); }
 .hud .minimap { position: relative; width: 100%; aspect-ratio: 1; opacity: var(--mm-op); }
-.hud .minimap canvas, .bigmap canvas { display: block; width: 100%; height: 100%; }
+.hud .minimap canvas { display: block; width: 100%; height: 100%; }
 .hud .minimap canvas { background: rgba(12, 16, 21, .52); clip-path: polygon(calc(var(--u) * 11) 0, 100% 0, 100% calc(100% - var(--u) * 11), calc(100% - var(--u) * 11) 100%, 0 100%, 0 calc(var(--u) * 11)); }
-.hud .minimap .edge, .bigmap .edge { position: absolute; inset: 0; border: calc(var(--u) * 11.4) solid transparent; border-image: var(--fr-line) 8 / calc(var(--u) * 11.4); }
+.hud .minimap .edge { position: absolute; inset: 0; border: calc(var(--u) * 11.4) solid transparent; border-image: var(--fr-line) 8 / calc(var(--u) * 11.4); }
 .hud .minimap b {
   position: absolute; transform: translate(-50%, -50%); min-width: calc(var(--u) * 11); text-align: center;
   font-size: calc(var(--u) * 9.5); line-height: calc(var(--u) * 11); font-weight: 700; color: rgba(226, 234, 240, .78); text-shadow: 0 0 3px #000, 0 0 2px #000, 0 1px 1px #000;
@@ -365,10 +365,24 @@ html[data-ui="MAP_OPEN"] .hud > :not(.bigmap) { opacity: 0; }
 .touch-ui .scoreboard { pointer-events: auto; -webkit-overflow-scrolling: touch; }
 
 /* ---------------------------------------------------------------- full-screen map */
-.bigmap { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 100%) / minmax(0, 100%); place-items: center; background: rgba(6, 9, 12, .82); animation: fadein .15s; }
-.bigmap .frame { position: relative; height: calc(100% - 20px - var(--safe-t) - var(--safe-b)); max-width: 92vw; aspect-ratio: 1; background: #0c2a44; }
-.bigmap .cap { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 12); display: flex; flex-direction: column; gap: 3px; padding: calc(var(--u) * 6) calc(var(--u) * 9); background: rgba(9, 13, 17, .7); }
-.bigmap .cap b { font-size: calc(var(--u) * 15); font-weight: 700; } .bigmap .cap span { font-size: calc(var(--u) * 10.5); color: var(--h-dim); }
+.bigmap { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: #04202f; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; animation: fadein .15s; --mp: rgba(8, 13, 18, .74); }
+.bigmap .pic { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; } .bigmap .names { position: absolute; inset: 0; pointer-events: none; }
+.bigmap .place { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 5px; padding: 3px 8px 3px 5px; background: var(--mp); box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); color: #f4f7f8; font-size: 13px; line-height: 1.15; white-space: nowrap; letter-spacing: .02em; }
+.bigmap .place::after { content: ''; position: absolute; left: var(--tip, 50%); top: 100%; margin-left: -4px; border: 4px solid transparent; border-top-color: rgba(8, 13, 18, .85); border-bottom: 0; }
+.bigmap .place .ico { width: 17px; height: 17px; } .bigmap .place.minor { font-size: 11.5px; color: #dfe6e8; } .bigmap .place.minor .ico { width: 14px; height: 14px; } .bigmap .place.goal .ico { color: #ffd15a; }
+.bigmap .place[data-how="none"] { visibility: hidden; } .bigmap .place[data-how="sign"] { padding: 3px 5px; } .bigmap .place[data-how="sign"] b { display: none; } .bigmap .place[data-how='full under']::after { top: auto; bottom: 100%; border: 4px solid transparent; border-bottom-color: rgba(8, 13, 18, .85); border-top: 0; }
+.bigmap .cap, .bigmap .legend { position: absolute; left: calc(12px + var(--safe-l)); padding: 8px 12px; background: var(--mp); pointer-events: none; }
+.bigmap .cap { top: calc(12px + var(--safe-t)); display: flex; flex-direction: column; gap: 3px; } .bigmap .cap b { font-size: 19px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; } .bigmap .cap span { font-size: 12px; color: #c4ced4; }
+.bigmap .legend { bottom: calc(12px + var(--safe-b)); display: grid; gap: 5px; font-size: 12px; color: #dfe6e8; } .bigmap .legend b { text-transform: uppercase; } .bigmap .legend div { display: flex; align-items: center; gap: 9px; } .bigmap .legend i { flex: none; width: 20px; height: 4px; }
+.bigmap .legend .goal, .bigmap .legend .major, .bigmap .legend .minor, .bigmap .legend .wp { width: 10px; height: 10px; margin: 0 5px; background: #f4f7f8; } .bigmap .legend .goal { background: #ffd15a; } .bigmap .legend .minor { width: 7px; height: 7px; margin: 0 6.5px; } .bigmap .legend .wp { background: #45d6ff; border-radius: 50%; }
+.bigmap .legend .hw { background: #f0b04a; } .bigmap .legend .rd { background: #f1efe6; } .bigmap .legend .rw { background: repeating-linear-gradient(90deg, #20262a 0 4px, #aab3b8 4px 6px); } .bigmap .legend .wa { background: #3d9bd0; }
+.bigmap .rose { position: absolute; right: calc(74px + var(--safe-r)); top: calc(10px + var(--safe-t)); width: 92px; color: #eef3f5; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); pointer-events: none; }
+.bigmap .rule { position: absolute; right: calc(74px + var(--safe-r)); bottom: calc(16px + var(--safe-b)); display: grid; justify-items: end; gap: 3px; font-size: 12px; text-shadow: 0 1px 3px #000; pointer-events: none; } .bigmap .rule i { height: 5px; border: solid #fff; border-width: 0 1.5px 1.5px; }
+.bigmap .keys { position: absolute; right: calc(12px + var(--safe-r)); top: calc(12px + var(--safe-t)); display: grid; gap: 8px; }
+.bigmap .mb { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: var(--mp); box-shadow: 0 0 0 1px rgba(255, 255, 255, .2); color: #f4f7f8; font-family: inherit; font-size: 28px; font-weight: 600; line-height: 1; cursor: pointer; } .bigmap .mb:hover { background: rgba(40, 52, 62, .9); } .bigmap .mb:active { background: #f0b04a; color: #10161a; } .bigmap .mb .ico { width: 22px; height: 22px; }
+.bigmap .cross { display: none; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .6), inset 0 0 0 1.5px rgba(0, 0, 0, .6); pointer-events: none; } .bigmap.pad .cross { display: block; }
+.hud .wtag.way .n { position: relative; display: grid; place-items: center; width: calc(var(--u) * 17); height: calc(var(--u) * 17); color: #0b1014; font-weight: 700; text-shadow: none; } .hud .wtag.way .n::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--tc); box-shadow: 0 0 0 1.5px rgba(6, 9, 12, .8); } .hud .wtag.way { --tc: #ffd23f; flex-direction: column-reverse; } .hud .wtag.w2 { --tc: #45d6ff; } .hud .wtag.w3 { --tc: #ff86d0; } .hud .wtag.w4 { --tc: #a6f26b; }
+@media (max-height: 520px) { .bigmap .legend, .bigmap .rose { display: none; } .bigmap .cap b { font-size: 15px; } .bigmap .cap span { font-size: 11px; } .bigmap .cap { padding: 6px 9px; } .bigmap .place { font-size: 11px; padding: 2px 6px 2px 4px; } .bigmap .place.minor { font-size: 10.5px; } .bigmap .place .ico { width: 14px; height: 14px; } .bigmap .keys { gap: 6px; } .bigmap .mb { width: 46px; height: 46px; } }
 
 /* ---------------------------------------------------------------- touch: readouts make room for the thumbs */
 /* the chip that says what the hand can do stands where the list of things taken would be */

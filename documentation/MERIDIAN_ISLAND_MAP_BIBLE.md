@@ -161,7 +161,7 @@ about frame rate on real hardware; that still has to be measured on a phone and 
   tower shafts above their podiums, the "closed blocks" and the bunker behind its door are not
   enterable.
 - Aircraft, the ship, cranes and tanks are box models for now; asset models can replace them.
-- No full-screen map yet (only the minimap and the menu thumbnail); place names will go there.
+- The map (0.38.0): `tools/look/plan.ts` paints the ground from the island's own data (`plan.py`), builds relief, houses and trees in Blender and takes two pictures (`chart.py`): from straight above for the minimap and the menu card, aslant from the south (48° down, heights 1.9 times) for the map screen. `ui/hud/chart.ts` knows the same two numbers and turns places into picture and back, exactly; `ui/hud/bigmap.ts` shows it. After a change to the island: `PYTHON=<python with bpy, numpy, scipy, Pillow> npx tsx tools/look/plan.ts`, then `node tools/look/cards.mjs meridian_island`. Undergrowth and the denser wood in the picture are filled in; everything else stands where the game has it.
 
 ## 10. Living zones (concept)
 

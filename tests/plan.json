@@ -41,6 +41,7 @@
     "stage": { "run": "node tests/browser/stage.mjs && node tests/browser/stage.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
     "desert": { "run": "node tests/browser/desert.mjs && node tests/browser/desert.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
     "facade": { "run": "node tests/browser/facade.mjs && node tests/browser/facade.mjs --touch", "on": ["rules", "play", "view", "server"], "base": false },
+    "map": { "run": "node tests/browser/map.mjs && node tests/browser/map.mjs --touch && node tests/browser/map.mjs --pad", "on": ["play", "view"], "base": false },
     "royale": { "run": "node tests/browser/royale.mjs && node tests/browser/royale.mjs --touch && node tests/browser/royale.mjs --pad", "on": ["rules", "play", "view", "server"], "base": false },
     "night": { "run": "node tests/browser/night.mjs && node tests/browser/night.mjs --touch && node tests/browser/night.mjs --pad", "on": ["rules", "play", "view", "server"], "base": false },
     "salvage": { "run": "node tests/browser/salvage.mjs && node tests/browser/salvage.mjs --touch && node tests/browser/salvage.mjs --pad", "on": ["rules", "play", "view", "server"], "base": false },

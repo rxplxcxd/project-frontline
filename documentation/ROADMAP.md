@@ -87,6 +87,7 @@ the next one is written.
 | V37 | **Living worlds A and B**: audit of all maps, their interactions, materials, reactivity, XP and performance risks, then a plan in order of weight and a recommended first slice | ✅ 2026-12-29: [LIVING_WORLDS_AUDIT](LIVING_WORLDS_AUDIT.md) | [directive](directives/LIVING_WORLDS_DIRECTIVE.md) | V11, V16 |
 | V38 | **Living worlds C**: one map as the reference: hands that work a real machine, a consequence worth it, sound, XP that cannot be farmed, surroundings that react, on a phone and online. Plan: Dead Freight, the signal box (audit, section 8); its shared parts A1 to A3 before Zombies, which needs the same hands | done (0.35.0) | – | V37 |
 | V39 | **Living worlds D and E**: what has proven itself on the other maps, each with its own identity; validation | open | – | V38 |
+| V40 | **Map of the island** (owner, 2026-12-30, with a picture of the look): the island from the air, zoom with two fingers or wheel, waypoints on map, minimap, compass and in the world, places of missions the same way | ✅ 0.38.0, proven with mouse, touch emulation and controller, not on a real phone | [island bible](MERIDIAN_ISLAND_MAP_BIBLE.md) | V14 |
 
 ### Dependencies and parallel packages
 

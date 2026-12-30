@@ -52,13 +52,13 @@ import { view } from '../core/viewport';
 import type { CharacterRig, JointName } from '../engine/characters';
 import { worldLight } from '../engine/world/worldLight';
 import { renderMinimap } from '../engine/mapRenderer';
-import { drawLabels } from '../engine/islandMap';
 import type { Stage } from '../engine/stage';
 import { DeathScreen } from '../ui/deathScreen';
 import { killIcon } from '../ui/hud/feed';
 import { titleCase } from '../ui/dom';
 import { Hud, itemIcon, type HudFrame, type HudItems, type InteractInfo, type MinimapBlip, type WorldTag } from '../ui/hud';
 import { weaponInfo } from '../ui/hud/cards';
+import { Waypoints, wayColor } from '../ui/hud/chart';
 import type { CompassMark } from '../ui/hud/compass';
 import { applyHudPrefs, compassOn } from '../ui/hud/prefs';
 import { uiState } from '../ui/uiState';
@@ -184,6 +184,20 @@ export class Game {
     else if (!this.input.touchActive && !this.paused) this.input.requestLock();
     if (this.settings.uiSounds) audio.play2d(on ? 'ui_open' : 'ui_close', 0.3, 1, 'ui');
   }
+  /** Places one has marked on the map. */
+  readonly ways = new Waypoints();
+  get mapOpen(): boolean {
+    return this.hud.bigMapOpen;
+  }
+  /** The map needs the pointer (or the fingers) for itself; one can go on walking. */
+  private showMap(on: boolean): void {
+    if (on === this.mapOpen || (on && !this.hud.hasBigMap)) return;
+    if (on && this.bagOpen) this.showBag(false);
+    this.hud.showBigMap(on);
+    if (on) this.input.exitLock();
+    else if (!this.input.touchActive && !this.paused && !this.ended) this.input.requestLock();
+    if (this.settings.uiSounds) audio.play2d(on ? 'ui_open' : 'ui_close', 0.3, 1, 'ui');
+  }
   private works: Works | null = null;
   /** Out of the round: whom one looks at, and the smoothed way they look. */
   private watched: PlayerState | null = null;
@@ -272,7 +286,9 @@ export class Game {
     if (session.map.terrain) {
       const img = stage.plan ?? renderMinimap(session.map, 1720);
       this.hud.setMinimap(img, 160);
-      this.hud.setBigMap(img, session.map.name, (ctx, X, Z, px) => drawLabels(ctx, session.map, X, Z, px * 1.7));
+      const big = this.hud.setBigMap(session.map, `${import.meta.env.BASE_URL}assets/maps/${session.map.id}`, this.ways);
+      big.onClose = () => this.showMap(false);
+      big.onMark = (set) => this.settings.uiSounds && audio.play2d(set ? 'ui_open' : 'ui_close', 0.3, 1, 'ui');
       input.showMapButton(true);
     }
     else {
@@ -406,11 +422,12 @@ export class Game {
     const btn = this.input.poll();
     let look = this.input.consumeLook();
     if (btn.pause && !this.ended) {
-      if (this.hud.bigMapOpen) this.hud.showBigMap(false);
+      if (this.mapOpen) this.showMap(false);
       else if (this.boardToggled) this.boardToggled = false;
       else this.setPaused(!this.paused);
     }
-    if (btn.map && this.hud.hasBigMap && !this.paused) this.hud.showBigMap(!this.hud.bigMapOpen);
+    if (btn.map && !this.paused && !this.ended) this.showMap(!this.mapOpen);
+    if (this.mapOpen && (this.ended || this.paused)) this.showMap(false);
     const me = this.me;
     const alive = !!me?.alive;
     // overlays own the screen: the UI state decides which controls and inputs reach the game
@@ -593,7 +610,6 @@ export class Game {
     this.footsteps();
     // HUD + death screen
     this.updateHud(dt, s.map.pois ? this.placeAt(cam.position) : (zone?.name ?? ''), this.boardOpen);
-    if (this.hud.bigMapOpen && me) this.hud.drawBigMap(me.move.pos.x, me.move.pos.z, this.yaw, [], this.royale?.circles() ?? null);
     if (me && !me.alive && this.deathInfo && !this.ended) {
       if (this.watched) this.death.hide();
       else this.death.update(s.time, me.respawnAt);
@@ -1783,6 +1799,15 @@ export class Game {
         if (sp) tags.push({ key: 'tag' + t.id, x: sp.x, y: sp.y, text: t.team === myTeam ? 'Deny' : 'Confirm', cls: t.team === myTeam ? 'own' : 'pay' });
       }
     }
+    if (me?.alive && !this.royale?.aloft && this.ways.arrive(px, pz) && this.settings.uiSounds) audio.play2d('ui_close', 0.3, 1.2, 'ui');
+    for (const p of this.ways.list) {
+      const color = wayColor(p), label = String(p.n);
+      blips.push({ x: p.x, z: p.z, kind: 'way', label, color });
+      marks.push({ dir: Math.atan2(p.x - px, p.z - pz), color, dot: p.n });
+      const sp = project(new Vector3(p.x, Math.max(s.map.terrain?.heightAt(p.x, p.z) ?? 0, s.map.terrain?.waterAt(p.x, p.z) ?? 0) + 2.4, p.z));
+      if (sp) tags.push({ key: `way${label}`, x: sp.x, y: sp.y, text: label, sub: `${Math.round(Math.hypot(p.x - px, p.z - pz))} m`, cls: `way w${label}` });
+    }
+    if (this.mapOpen) this.hud.drawBigMap(px, pz, this.yaw, blips, this.royale?.circles() ?? null, dt);
     const load = w?.reloading ? reloadPhase(w, s.time) : null, reloading = load ? load.r : -1, stuck = !!load && load.slip > 0;
     // pouches: a mark over each one close by, dots on the map
     for (const d of s.drops) {

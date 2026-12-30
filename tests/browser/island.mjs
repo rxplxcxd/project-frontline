@@ -119,10 +119,10 @@ try {
   await sleep(1500);
   const big = await page.evaluate(() => {
     const el = document.querySelector('.hud .bigmap');
-    const cv = el?.querySelector('canvas');
+    const cv = [...(el?.querySelectorAll('canvas') ?? [])].at(-1);
     if (!el || !cv) return { exists: false };
     const r = cv.getBoundingClientRect();
-    // the player marker is white: count near-white pixels around the player's spot
+    // the player marker is white, on the sheet above the picture: count near-white pixels around the player's spot
     const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
     let white = 0;
     for (let i = 0; i < d.length; i += 4) if (d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245) white++;

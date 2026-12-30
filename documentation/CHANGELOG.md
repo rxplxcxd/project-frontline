@@ -2,6 +2,15 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.38.0 — The map of the island (2026-12-30)
+
+- **A new map of Meridian Island**, seen aslant from the air: mountains and valleys, the volcano with its smoke, forests, surf, clouds over the open sea. It is computed from the island as it is in the game, so every road, house and tree lies where it lies.
+- **Closer and along**: two fingers, mouse wheel or triggers; drag or right stick to move. Whoever looks closer gets finer pictures.
+- **Names of all 21 places**, each with a sign of its own; compass rose, scale, legend. Where there is no room for a name its sign stays.
+- **Waypoints**: a tap or click marks a place, up to four, each with number and colour. They show on the map, on the minimap (a far one at its edge), as a dot on the compass strip and as a pin in the world with the metres. A tap on one takes it away, and so does getting there.
+- **Where one has to go shows the same way**: the place a Salvage task asks for, the ways out, crates on their way down, objectives.
+- One can walk on while the map is open, and closing it no longer needs a click to go on. The minimap has the new picture too.
+
 ## 0.37.0 — Salvage (2026-12-30)
 
 - **Salvage on Meridian Island: go in with what is yours, come out with what is worth something.** Play → Mode → *Salvage*. One lands alone on a shore, against seven others who search as well and 22 guards at the places worth guarding. 18 minutes, then the coast guard closes the island.

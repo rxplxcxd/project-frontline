@@ -353,7 +353,10 @@ export class RoyalePlay implements Goals {
 
   marks(project: Project, eye: Vector3): Marks {
     const tags: WorldTag[] = [], blips: MinimapBlip[] = [], marks: CompassMark[] = [], me = this.me, z = this.r.ring;
-    for (const c of this.circles().crates) blips.push({ x: c.x, z: c.z, kind: 'obj', label: '▼', color: '#ffd15a' });
+    for (const c of this.circles().crates) {
+      blips.push({ x: c.x, z: c.z, kind: 'obj', label: '▼', color: '#ffd15a' });
+      if (me?.alive) marks.push({ dir: Math.atan2(c.x - me.move.pos.x, c.z - me.move.pos.z), color: '#ffd15a' });
+    }
     // which way to the safe place, for whoever is not in it
     if (me?.alive && z.step >= 0 && z.step < RINGS.length && this.mine?.stage !== 'plane') {
       const by = this.r.outside(me.move.pos, z.next);

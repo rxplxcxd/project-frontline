@@ -8001,6 +8001,149 @@
       "bytes": 5974
     },
     {
+      "id": "map-meridian-island-chart-00",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-00.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "0e4807e29dc79bf53a9fb81f72030a0d04fdb1c2c566c789c9878a1bd2f478a9",
+      "bytes": 81806
+    },
+    {
+      "id": "map-meridian-island-chart-01",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-01.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "616798882116199b232ec7b96ddd5cd3f71d21c8857db8bf4f6de348ab2eff65",
+      "bytes": 91944
+    },
+    {
+      "id": "map-meridian-island-chart-02",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-02.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "4e6d1c0a590b4ccc035de7cc2da14837d7ec842e2685ee1b191d1e54b5765f2b",
+      "bytes": 34308
+    },
+    {
+      "id": "map-meridian-island-chart-10",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-10.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "84514a5ccb708a63df0264478d95c3de3ebcb59a24c6c67dee3f9ba5112d2455",
+      "bytes": 131130
+    },
+    {
+      "id": "map-meridian-island-chart-11",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-11.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "32631fa1868df4c21478997d033c30943402385e2a87ab289fee39015e686fb5",
+      "bytes": 141330
+    },
+    {
+      "id": "map-meridian-island-chart-12",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-12.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "64864ffdd49cb0c49abc71135fe5a957b42a5506e8497cd36802977087723d7a",
+      "bytes": 90454
+    },
+    {
+      "id": "map-meridian-island-chart-20",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-20.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "9664ee34af94e82dd5426256e00b5b1d06b24f8f2a37d8b59496502174514639",
+      "bytes": 102360
+    },
+    {
+      "id": "map-meridian-island-chart-21",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-21.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "d631f66a9e178e5e477fa847e754c6ef9f8935b6a05857a06a9d68447731b265",
+      "bytes": 114740
+    },
+    {
+      "id": "map-meridian-island-chart-22",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-22.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "0dcaed50afa98f97911894d6360c147adf316e970f339dba90291c59486420ad",
+      "bytes": 102220
+    },
+    {
+      "id": "map-meridian-island-chart-30",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-30.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "ad24a94a7bc1d0933702f083865f95cd69bb03575202b21e987adb2b4c644a64",
+      "bytes": 36398
+    },
+    {
+      "id": "map-meridian-island-chart-31",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-31.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "33cba17f9a02726a9d3fdb662bf7251c289b86d7f220e95f0b57f17475395273",
+      "bytes": 68766
+    },
+    {
+      "id": "map-meridian-island-chart-32",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart-32.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "682e95b3f339a2e109c0f7cced5b019f7f379d5e92ff5fcef933657dad79d0aa",
+      "bytes": 37310
+    },
+    {
+      "id": "map-meridian-island-chart",
+      "path": "apps/game-client/public/assets/maps/meridian_island.chart.webp",
+      "type": "texture",
+      "origin": "project-original",
+      "generator": "tools/look/cards.mjs: drawn from the map",
+      "license": "project-original",
+      "author": "PROJECT: FRONTLINE",
+      "sha256": "7b8c97184b237b3928393baf5eaf184925e194ac32c5f89b9f859a5a0c3fab0d",
+      "bytes": 399018
+    },
+    {
       "id": "map-meridian-island-clear-dusk",
       "path": "apps/game-client/public/assets/maps/meridian_island.clear_dusk.webp",
       "type": "texture",
@@ -8041,8 +8184,8 @@
       "generator": "tools/look/cards.mjs: drawn from the map",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "56136bb47bd0623dbf98d488087afdcd1debc95c3fc0413cc1b6ae7554a2bd29",
-      "bytes": 129100
+      "sha256": "ae481d4b2c2819a3f22386d565beaaf0bd911d8ea94c0f652689e18f8369960d",
+      "bytes": 358354
     },
     {
       "id": "map-meridian-island-view",
@@ -8063,8 +8206,8 @@
       "generator": "tools/look/cards.mjs: drawn from the map",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "6ab1cb75f57cdc035b552a8c6f018ec70dae924becb4619400454764f42a43c2",
-      "bytes": 27840
+      "sha256": "2a18f2c8f192db85c6922ab2f24ca476a6fd4e4ca8b81a8cfbe56bf6f7fbc66a",
+      "bytes": 57108
     },
     {
       "id": "map-paper-wings-clear-dusk",

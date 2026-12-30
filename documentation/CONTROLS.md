@@ -161,5 +161,9 @@ PlayStation shapes for PlayStation pads.
 | Take what one looks at | F | X | button; small things that fit come along by themselves |
 | Bag | Tab | View | bag beside pause |
 | Map of the island | M | D-pad up, held | map beside the bag |
+| … closer, further | wheel, + and − | triggers | two fingers |
+| … move | drag | right stick | drag |
+| … set or remove a waypoint | click | A (in the middle), X removes all | tap |
+| … centre on oneself, close | buttons; M, Esc | Y; B | buttons |
 
 While one is in the air the fight buttons are hidden. In the bag the arrow keys and the D-pad move, Enter or A fits, uses or lays down, Escape or B closes.

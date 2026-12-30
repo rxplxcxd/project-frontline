@@ -1,4 +1,4 @@
-# Current State — 2026-12-29
+# Current State — 2026-12-30
 
 **Playable:** https://rxplxcxd.github.io/project-frontline/ (GitHub Pages, deployed on every
 push to `main`). Offline vs bots works fully in the browser; online needs a running server.
@@ -14,6 +14,7 @@ push to `main`). Offline vs bots works fully in the browser; online needs a runn
 | Match | arena maps: TDM, FFA, Kill Confirmed, Domination, Search and Destroy (rounds with one life), **King of the Hill**, **Capture the Flag** (GDD.md), Bot Training; **on the island: Battle Royale against up to 49 bots** (plane, canopy, loot, ring, crates; [bible](BATTLE_ROYALE_BIBLE.md)), free roam; 6 weapons, 21 attachments; FPP/TPP; movement incl. slide, mantle and prone; melee; bots in 5 difficulties; medals, streaks, bounty, second wind; radio chatter; death screen; scoreboard; pause |
 | Night Watch | first version on Dead Freight by night, offline, alone or with up to three bots: rounds of infected (six kinds), points, boards, weapons on the wall, machines, the box, power, a train that runs them over ([bible](ZOMBIES_MODE_BIBLE.md); limits: KNOWN_ISSUES.md) |
 | Salvage (extraction) | first version on Meridian Island, offline, alone against 7 searching bots and 22 guards: own gear at stake, things of worth, safes, tasks, store and harbour office, three ways out by boat ([bible](EXTRACTION_MODE_BIBLE.md); limits: KNOWN_ISSUES.md) |
+| Map of the island | an aerial picture rendered from the island as it stands, with heights, depths, 19 kinds of signs and names; zoom by wheel, two fingers or controller, up to four waypoints that show on minimap, compass and in the world, goals of the modes likewise ([bible](MERIDIAN_ISLAND_MAP_BIBLE.md)) |
 | Hands on machines | Dead Freight: levers, desks and the call for the next train move, and the hand goes to them, grips and follows; others see it; small, capped XP ([audit](LIVING_WORLDS_AUDIT.md)) |
 | Results | moment of victory or defeat, every reward line by line, statistics, scoreboard, weapons, challenges, what comes next, play again; last ten matches kept (MENU_AND_RESULTS.md) |
 | Progression | account level (100), weapon mastery (20), faction reputation, daily/weekly/operation/career challenges, credits, cosmetic shop, medal case, match history; local profile with migration and export |

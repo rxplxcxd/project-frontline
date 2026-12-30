@@ -10,6 +10,10 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Emergency slide, stairs on wheels, sirens, hangar gate, secrets and animals of the concept are not built; the sand moves at three places ([PAPER_WINGS](maps/PAPER_WINGS.md), "As built").
 - 🟡 No free recording of a real jet engine was found: its sound is layered from other recordings. Measured, nobody has listened to it yet.
 
+## Map of the island (0.38.0)
+- 🟡 Waypoints are one's own: nobody else sees them, and they are gone with the round. The ten arena maps have no map screen.
+- 🟡 Two fingers were tried in the browser's touch emulation, not on a real phone.
+
 ## Salvage (0.37.0)
 - 🟠 A practice version, not the public mode: offline, against bots, the store is kept in this browser and could be altered there. The public mode needs storage and checks on a server (bible, section I).
 - 🟡 Leaving or reloading in the middle of a raid costs the gear one had along. That is meant so, and it is said before.
