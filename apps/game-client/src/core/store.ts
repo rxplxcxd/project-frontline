@@ -269,7 +269,10 @@ export function loadProfile(): Profile {
   return p;
 }
 /** Tells how it went: not every browser keeps what it is given. */
+/** Who wants to know when the progress was saved (the account). */
+export const saved = { tell: (): void => {} };
 export function saveProfile(p: Profile): Kept {
+  saved.tell();
   return vault.write(p);
 }
 export function resetProfile(old: Profile): Profile {
@@ -278,6 +281,7 @@ export function resetProfile(old: Profile): Profile {
 /** Another profile in place of this one; `formerProfile` gives the old one back. */
 export function replaceProfile(old: Profile, p: Profile): Profile {
   refreshChallenges(p);
+  saved.tell();
   vault.replace(old, p);
   return p;
 }

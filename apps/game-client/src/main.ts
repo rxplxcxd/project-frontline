@@ -5,7 +5,8 @@ import { diary } from './core/diary';
 import { FileLost, getCode } from './core/files';
 import { Cancelled, guard, Loading, STEPS, WAYS, type LoadState, type StepId } from './core/loading';
 import { leaving, startOver } from './core/revive';
-import { freshen, lessMotion, loadProfile, loadSettings, saveSettings, saveState, type Settings } from './core/store';
+import { Account } from './core/account';
+import { freshen, lessMotion, loadProfile, loadSettings, saved, saveSettings, saveState, type Settings } from './core/store';
 import { askForLandscape } from './core/turned';
 import { onView, view, watchView } from './core/viewport';
 import { autoQuality, QUALITY } from './engine/quality';
@@ -21,6 +22,7 @@ import { ResultScene } from './game/resultScene';
 import { LocalSession, type Session } from './game/session';
 import { ashore, ashoreNoMore, forsaken, packed } from './core/salvage';
 import { h, toast, titleCase } from './ui/dom';
+import { askWhich } from './ui/accountDialog';
 import { NOT_KEPT } from './ui/settingsRows';
 import { modal } from './ui/widgets';
 import { applyHudPrefs } from './ui/hud/prefs';
@@ -317,6 +319,7 @@ async function boot(): Promise<void> {
   else if (diary.before?.restart?.startsWith('graphics')) toast('The game had to start again. What you earned in the match was saved.', '', 6000);
   if (easy) toast('Started with lighter graphics, because the last two starts did not get through.', '', 6000);
   // what every match needs comes in while the player looks around, and the map that was played last is the one most likely played next
+  setTimeout(() => account.resume(), 1200);
   setTimeout(() => {
     if (starting || game) return;
     stage.ahead();
@@ -341,17 +344,24 @@ function tellSaving(): void {
   toldKept = kept;
 }
 
+function swapProfile(p: Profile): void {
+  profile = p;
+  menu?.setProfile(p);
+  dressHall();
+}
+const account = new Account(() => profile, swapProfile, askWhich(() => ui));
+saved.tell = () => account.soon();
+account.gone = () => toast('Your account was deleted on another device. Your progress stays on this one.');
+// whoever puts the phone away right after a match has it saved all the same
+document.addEventListener('visibilitychange', () => document.hidden && account.view.phase === 'in' && void account.now());
+
 function openMenu(at: StationId = 'home'): void {
   if (!menu) {
     menu = new Menu(ui, stage, hall, profile, settings, {
       play: (r) => void startMatch(r),
       settingsChanged: onSettings,
-      profileReplaced: (p) => {
-        profile = p;
-        menu?.setProfile(p);
-        dressHall();
-      },
-    });
+      profileReplaced: swapProfile,
+    }, account);
   } else {
     menu.setProfile(profile);
     menu.unhide(at);

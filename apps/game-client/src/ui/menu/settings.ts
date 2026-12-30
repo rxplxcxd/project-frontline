@@ -1,5 +1,6 @@
 import type { Profile } from '@frontline/game-core';
 import { formerProfile, fromFile, profileFile, replaceProfile, resetProfile, saveState } from '../../core/store';
+import { accountRow } from '../accountDialog';
 import { h, toast } from '../dom';
 import { buildSettingsRows } from '../settingsRows';
 import { modal } from '../widgets';
@@ -44,6 +45,7 @@ export class SettingsPage implements Page {
           return true;
         }, true],
       ])),
+      account: m.account && (() => accountRow(m.account!, m.root)),
       kept: saveState().kept,
       exportProfile: () => void this.give(),
       importProfile: () => this.take(),

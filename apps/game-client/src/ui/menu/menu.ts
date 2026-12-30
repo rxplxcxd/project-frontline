@@ -1,3 +1,4 @@
+import type { Account } from '../../core/account';
 import { xpForLevel, type DifficultyId, type ModeId, type Profile } from '@frontline/game-core';
 import { audio } from '../../audio/audio';
 import { saveProfile, saveSettings, type Settings } from '../../core/store';
@@ -86,6 +87,7 @@ export class Menu implements Shell {
     public profile: Profile,
     readonly settings: Settings,
     readonly cb: MenuCallbacks,
+    readonly account?: Account,
   ) {
     this.signs = PLACES.map((p, i) => {
       const on = (v: number) => () => this.hall.point(v);

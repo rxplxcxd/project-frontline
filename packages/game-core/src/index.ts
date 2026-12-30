@@ -38,6 +38,7 @@ export * from './stage.js';
 export * from './desert.js';
 export * from './facade.js';
 export * from './progression.js';
+export * from './meet.js';
 export * from './maps/types.js';
 export * from './lamp.js';
 export * from './maps/interiors.js';

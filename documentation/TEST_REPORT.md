@@ -18,6 +18,23 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-30 (0.46.0: accounts)
+
+Against the makers' stand-in for the service on this computer, not against the real one.
+
+| Check | Result |
+|---|---|
+| **Two devices** (`sync.test.ts`): added up, offline, a save at the same moment, a line that breaks half way, two pasts, deleted elsewhere | 8 / 8 |
+| **Accounts in the running game** (`accounts.mjs`), three devices: mouse; touch | 17 / 17; 17 / 17 |
+| Menu: settings, saving, controller, every screen size | no failure |
+| Unit, whole run | 1292 / 1292 |
+
+The check of 0.45.0 at GitHub stopped at one test: the fifth longest step of a match under fire on Skyhook took 109 ms of computing time, 80 are allowed. The limit was right and the game too slow (see the changelog); the longest steps now take 8 to 52 ms on the ten maps, those of the first second included.
+
+Found on the way: a device that signed in during this visit did not go on by itself after a broken line; a device still signed in put back an account that was deleted on another. Both mended and in the test.
+
+**Not tested:** the window of Google (needs Google), letters to a real mailbox, the published page (needs two settings by the owner, see [ACCOUNTS](ACCOUNTS.md)), a real phone.
+
 ## Run of 2026-12-30 (0.45.0: cameras in High Stakes)
 
 | Check | Result |

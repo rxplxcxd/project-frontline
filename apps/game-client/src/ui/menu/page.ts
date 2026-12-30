@@ -1,3 +1,4 @@
+import type { Account } from '../../core/account';
 import type { Profile } from '@frontline/game-core';
 import { audio } from '../../audio/audio';
 import type { Settings } from '../../core/store';
@@ -18,6 +19,8 @@ export interface Shell {
   readonly settings: Settings;
   readonly profile: Profile;
   readonly fit: Fit;
+  /** Signing in, and keeping the progress with an account. */
+  readonly account?: Account;
   go(to: StationId): void;
   set<K extends keyof Settings>(k: K, v: Settings[K]): void;
   /** The profile has changed: writes it down and shows it at the top. */

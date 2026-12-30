@@ -1,0 +1,22 @@
+rules_version = '2';
+// Who may read and write what (documentation/ACCOUNTS.md). Everything that is not named here is shut.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One document for each player, for nobody else's eyes.
+    match /profiles/{uid} {
+      function own() { return request.auth != null && request.auth.uid == uid; }
+      function count(v, top) { return v is number && v >= 0 && v <= top; }
+      function sound() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['rev', 'saved', 'profile']) && d.rev is int && d.saved == request.time && d.profile is map && d.profile.size() < 60
+          && d.profile.name is string && d.profile.name.size() <= 16
+          && count(d.profile.level, 100) && count(d.profile.credits, 100000000) && count(d.profile.totalXp, 100000000);
+      }
+      // What was earned is not proven here: matches are played on the player's own device, and only a server that ran them could tell. That is why
+      // nothing in a profile may ever give an advantage in a match against others, and why nothing in it is worth money.
+      allow get, delete: if own();
+      allow create: if own() && sound() && request.resource.data.rev == 1;
+      allow update: if own() && sound() && request.resource.data.rev == resource.data.rev + 1;
+    }
+  }
+}

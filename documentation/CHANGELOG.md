@@ -2,6 +2,15 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.46.0 — Accounts (2026-12-30)
+
+- **Sign in with e-mail or Google** (Settings, *Profile data*), and the progress goes along to every device. Nobody has to: without an account nothing changes and nothing of it is loaded.
+- **Two devices never cost each other anything**: what was earned on each is added up, even after days without a line. If both have a past of their own, one is asked.
+- Forgotten password, confirmation of the e-mail, signing out, and deleting the account with everything in it.
+- **No more hitches from bots looking for a way**: a bot that chose the next lever worked out the way to every lever of the map in one step, and one that could not be reached was searched for five times over. The longest step on Skyhook under fire took 163 ms, now about 25; Cold Storage 103, now 24; Final Cut 71, now 29.
+- **Bots on Cold Storage**: one beside the sample rack that had just moved looked for its way from the tunnel a storey below and stood there for the rest of the round; one at the ice drill counted as caught and gave up.
+- Works on the published page once two settings are made ([ACCOUNTS](ACCOUNTS.md)).
+
 ## 0.45.0 — Consequences (2026-12-30)
 
 - **High Stakes: the monitors in the security office are live.** Twelve cameras hang in the house; whoever stands before the wall of screens sees where people are. A camera can be shot out: its screen goes dark. The server sends an enemy to the watcher only while a camera sees them.

@@ -359,7 +359,7 @@ const KIND_OF_CHALLENGE: Record<Challenge['kind'], string> = { daily: 'Daily cha
 const KIND_OF_COSMETIC: Record<Cosmetic['kind'], string> = { camo: 'Camo', card: 'Player card', emblem: 'Emblem', title: 'Title', charm: 'Charm' };
 /** How a class of weapon is called on the screen. */
 export const CLASS_NAMES: Record<WeaponClass, string> = { BLADE: 'Blade', AR: 'Assault rifle', SMG: 'Submachine gun', SHOTGUN: 'Shotgun', SNIPER: 'Sniper rifle', DMR: 'Marksman rifle', PISTOL: 'Pistol', LMG: 'Machine gun' };
-const BOOKED = 40;
+export const BOOKED = 40;
 
 /** Books a match on the profile and says what it brought; null if it is on the books already. */
 export function applyMatch(p: Profile, r: MatchResult, now = new Date()): ProgressReport | null {

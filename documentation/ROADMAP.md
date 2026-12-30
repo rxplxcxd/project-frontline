@@ -70,8 +70,8 @@ the next one is written.
 | V20 | **Zombies** 1/2: first the two proofs (100 infected with attacks on the server, 100 baked figures on a real phone), then crowd figure, the infected (models, movement, behaviour), waves | first version done (0.36.0, offline, Dead Freight; what is left: bible section O) | [bible](ZOMBIES_MODE_BIBLE.md), skeleton, navigation, destruction | NW, V32, V1, V3, K10 |
 | V21 | Zombies 2/2: points, barricades, weapons to buy, whole course alone and together | first version done (0.36.0, offline, Dead Freight; what is left: bible section O) | – | V20 |
 | V22 | Server for matches with other people: comparison with costs, a proposal (**nothing is booked without the owner's yes**) | compared and proposed (2026-12-30), waits for the owner | [comparison](SERVER_COMPARISON.md) | the owner's decision |
-| V23 | Accounts with Google and e-mail | open | public configuration received | settings only the owner can make |
-| V24 | Progress in the cloud: profile, statistics, inventory, history; rules; two devices | open | local profile with migration and export | V23 |
+| V23 | Accounts with Google and e-mail | built 0.46.0; needs two settings by the owner | public configuration received | settings only the owner can make |
+| V24 | Progress in the cloud: profile, statistics, inventory, history; rules; two devices | built 0.46.0 with V23; not proven by a server | local profile with migration and export | V23 |
 | V25 | Saving that never loses anything: backup copy, import, full storage, private mode | done (0.43.0) | `vault.test.ts`, `menu.mjs --only=saving` | – |
 | V26 | iPhone Safari sideways (upright only shows a card since 0.18.0), tablets, desktop browsers, controller | open | emulated in the tests | real devices |
 | V27 | Speed and loading: measured on real devices, smaller download, steady frames | open | quality profiles, memory work of 0.9.4 | real devices |

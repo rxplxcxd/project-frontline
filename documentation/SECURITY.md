@@ -51,9 +51,7 @@ Requirements: free tier, no credit card, works on static hosting, GDPR-friendly,
 | Supabase Auth (free tier) | OAuth providers, Postgres for profiles | external account needed; free-tier limits/pausing |
 | Firebase Auth (Spark plan) | mature, anonymous → linked accounts | Google account/project needed; vendor lock-in |
 | Colyseus `@colyseus/auth` | integrates with rooms | still needs a database/host |
-Recommendation: start with **guest IDs + optional passkeys on our own server** once a host
-exists. Creating any external account needs the owner's approval (directive: no accounts or
-paid services without consent).
+Decided on 2026-12-30: **Firebase on the free plan**, in the project the owner set up. How it is used, what its rules shut out and what they cannot prove: [ACCOUNTS.md](ACCOUNTS.md). The values in `fire.ts` are the public ones; no private key exists in this repository.
 
 ## 6. Hosting the game server (not done)
 The client is on GitHub Pages; the dedicated server is not hosted (any always-on host is a

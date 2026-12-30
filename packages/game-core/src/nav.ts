@@ -62,6 +62,9 @@ function sized<T extends Numbers>(a: T, n: number): T {
 }
 const FAR = 7;
 
+/** A search that has been through so many places and found nothing was not held up at its beginning: the goal is what cannot be reached. */
+export const WHOLE = 4000;
+
 export class NavGrid {
   readonly cell: number;
   readonly x0: number;
@@ -568,10 +571,17 @@ export class NavGrid {
     this.zones = z;
     this.zoned++;
   }
+  /** Worked out once for each place until the zones change: a search asks for the same place from all its neighbours, for thousands of places. */
+  private tolls = new Float32Array(0);
+  private tolled = new Uint32Array(0);
   private toll(i: number): number {
+    if (this.tolls.length < this.px.length) (this.tolls = new Float32Array(this.px.length)), (this.tolled = new Uint32Array(this.px.length));
+    if (this.tolled[i] === this.zoned + 1) return this.tolls[i]!;
     let c = 0;
     const x = this.px[i]!, y = this.py[i]!, z = this.pz[i]!;
     for (const q of this.zones) if (x > q.min.x && x < q.max.x && z > q.min.z && z < q.max.z && y > q.min.y && y < q.max.y) c += q.cost;
+    this.tolled[i] = this.zoned + 1;
+    this.tolls[i] = c;
     return c;
   }
 
@@ -661,6 +671,7 @@ export class NavGrid {
       this.pz[n] = z;
       this.flag![n] = 1;
       this.relinked!.set(n, { to: [], type: [] });
+      this.vain.clear();
       now.push(n);
       changed = true;
     }
@@ -687,6 +698,7 @@ export class NavGrid {
       });
       this.links(i, ix, iz, add);
       this.relinked!.set(i, { to, type });
+      this.vain.clear();
       this.flag![i]! |= 1;
     }
   }
@@ -756,8 +768,9 @@ export class NavGrid {
           for (let k = this.s0; k < this.s1; k++) {
             const n = this.sl ? this.sl[k]! : k, dy = this.py[n]! - p.y;
             if (dy > 0.8) continue;
-            // (a place that is shut now, inside a container just set down, only if there is no other)
-            const d = Math.hypot(this.px[n]! - p.x, this.pz[n]! - p.z) + Math.abs(dy) * 3 + (this.zones.length && this.toll(n) >= SHUT ? 50 : 0);
+            // (a place that is shut now, inside a container just set down, only if there is no other; and one a storey below is no place
+            // to set out from for somebody beside a rack that has just come up)
+            const d = Math.hypot(this.px[n]! - p.x, this.pz[n]! - p.z) + Math.abs(dy) * 3 + (this.zones.length ? (this.toll(n) >= SHUT ? 50 : 0) + (dy < -2.5 ? 45 : 0) : 0);
             if (d < bestD) {
               bestD = d;
               best = n;
@@ -863,11 +876,22 @@ export class NavGrid {
     return m[start] !== 3 || (m[goal]! & 1) === 1;
   }
 
-  /** A* returning node indices (start..goal) or null. */
-  findPath(start: number, goal: number, maxIter = 60000): number[] | null {
+  /** Places a search went through the whole map for in vain: it need not be done again until something breaks or gives way. */
+  private readonly vain = new Set<number>();
+  /** So many places the last search went through. Few and nothing found: it began on a patch by itself. */
+  looked = 0;
+
+  /** A* returning node indices (start..goal) or null. `within`: a longer way than this is none (each metre counts at least once). */
+  findPath(start: number, goal: number, maxIter = 60000, within = Infinity): number[] | null {
+    this.looked = 0;
     if (start < 0 || goal < 0) return null;
     if (start === goal) return [start];
     if (!this.leads(start, goal)) return null;
+    // (from close by it may still go: both on the same patch by themselves)
+    if (this.vain.has(goal) && Math.hypot(this.px[start]! - this.px[goal]!, this.pz[start]! - this.pz[goal]!) > 12) {
+      this.looked = WHOLE;
+      return null;
+    }
     const n = this.px.length, flag = this.flag, to = this.to;
     if (this.gCost.length < n) {
       this.gCost = new Float32Array(n);
@@ -913,15 +937,20 @@ export class NavGrid {
         if (seen[nn] === settled || (flag && flag[nn]! & 2)) continue;
         const step = Math.hypot(this.px[nn]! - this.px[cur]!, this.pz[nn]! - this.pz[cur]!) + Math.abs(this.py[nn]! - this.py[cur]!) * 0.5;
         const cost = step * (t === LinkType.Jump ? 2.5 : t === LinkType.Swim ? 3 : t === LinkType.Drop ? 1.3 : t === LinkType.Ladder ? 1.6 : 1) * (this.py[nn]! < wade ? (this.py[nn]! < swim ? 2.6 : 1.7) : 1);
+        // (already reached at less than the bare step from here costs)
+        if (seen[nn] === id && g[cur]! + cost >= g[nn]!) continue;
         const ng = g[cur]! + (low && this.head(this.px[nn]!, this.py[nn]!, this.pz[nn]!) < 1.5 ? cost * 1.6 : cost) + (this.zones.length ? this.toll(nn) : 0);
         if (seen[nn] !== id || ng < g[nn]!) {
           seen[nn] = id;
           g[nn] = ng;
           came[nn] = cur;
-          heap.push(nn, ng + h(nn));
+          const f = ng + h(nn);
+          if (f <= within) heap.push(nn, f);
         }
       }
     }
+    this.looked = iter;
+    if (iter >= WHOLE && within === Infinity && (iter >= 60000 || !heap.size)) this.vain.add(goal);
     return null;
   }
 

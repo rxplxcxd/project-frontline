@@ -4,7 +4,7 @@ import type { LootItem } from './loot.js';
 import type { WeaponState } from './reload.js';
 import { clamp, pitchTo, rng, vdist, vdist2d, wrapAngle, yawTo, type Vec3 } from './math.js';
 import { ladderPush, PLAYER_RADIUS, STAND_HEIGHT, Stance } from './movement.js';
-import { LinkType } from './nav.js';
+import { LinkType, WHOLE } from './nav.js';
 import type { Match, PlayerState } from './match.js';
 import { targetPoints } from './combat.js';
 import { strainOf } from './body.js';
@@ -577,6 +577,8 @@ export class BotBrain {
 
     // both hands on the charge: nothing else, unless somebody is there who has to be dealt with first
     if (duty?.work && !flee && (!tMem?.visible || duty.work === 'now')) {
+      // (hands at a lever, feet still: that is not being caught on something)
+      this.mark.t = m.time;
       moveDir = null;
       this.nade = null;
       Object.assign(inp, { take: true, fire: false, throwing: false, melee: false, ads: false, sprint: false, crouch: !!m.rounds, heal: false, equip: false, slot: p.current });
@@ -835,22 +837,26 @@ export class BotBrain {
       else {
         this.nextJob = now + 18 + this.rnd() * 36;
         let best = Infinity;
-        const from = m.nav.nearest(p.move.pos);
+        const from = m.nav.nearest(p.move.pos), near: { i: number; k: number; node: number; at: Vec3; secs: number; far: number }[] = [];
         mc.defs.forEach((d, i) => {
           if (!mc.free(i) || mc.taken(i) || (i === this.lastJob && mc.defs.length > 2)) return;
           d.controls.forEach((c, k) => {
             if (vdist(c.at, p.move.pos) > JOB_WAY || c.aboard || !mc.free(i, k)) return;
             const node = m.nav.nearest({ x: c.at.x, y: c.at.y - 1, z: c.at.z }, 2.5), at = node >= 0 ? m.nav.pos(node) : null;
             if (!at || Math.hypot(at.x - c.at.x, at.z - c.at.z) > (c.reach ?? 1.5) - 0.4 || Math.abs(c.at.y - 1 - at.y) > 0.9) return;
-            // (as far as one walks, not as the crow flies: up into the signal box it is a good way round)
-            const way = m.nav.findPath(from, node), long = way ? way.reduce((s, n, q) => (q ? s + vdist(m.nav.pos(n), m.nav.pos(way[q - 1]!)) : 0), 0) : Infinity;
-            // the nearest as a rule, but not always
-            const w = long * (0.6 + this.rnd() * 0.8);
-            if (long > JOB_WAY || w > best) return;
-            best = w;
-            this.job = { i, c: k, until: now + 8 + long / 3 + c.secs, at: { ...at } };
+            near.push({ i, k, node, at: { ...at }, secs: c.secs, far: vdist(at, p.move.pos) });
           });
         });
+        // (three searches at the most: more in one step are to be seen as a hitch)
+        for (const { i, k, node, at, secs } of near.sort((a, b) => a.far - b.far).slice(0, 3)) {
+          // as far as one walks, not as the crow flies: up into the signal box it is a good way round
+          const way = m.nav.findPath(from, node, undefined, JOB_WAY * 1.5), long = way ? way.reduce((s, n, q) => (q ? s + vdist(m.nav.pos(n), m.nav.pos(way[q - 1]!)) : 0), 0) : Infinity;
+          // the nearest as a rule, but not always
+          const w = long * (0.6 + this.rnd() * 0.8);
+          if (long > JOB_WAY || w > best) continue;
+          best = w;
+          this.job = { i, c: k, until: now + 8 + long / 3 + secs, at };
+        }
         // (nothing near: soon again)
         if (!this.job) this.nextJob = now + 6 + this.rnd() * 6;
       }
@@ -1618,7 +1624,7 @@ export class BotBrain {
     this.againAt = m.time + 0.8;
     let raw = nav.findPath(s, g);
     // The place closest by may lead nowhere: a heap of rubble that lies by itself. Then from one beside it.
-    if (!raw && g >= 0) {
+    if (!raw && g >= 0 && nav.looked < WHOLE) {
       const q = p.move.pos, tried = new Set([s]);
       for (const [dx, dz] of BESIDE) {
         const o = nav.nearest({ x: q.x + dx, y: q.y, z: q.z + dz }, 1);

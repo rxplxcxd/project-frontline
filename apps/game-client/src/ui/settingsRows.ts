@@ -15,7 +15,7 @@ export function buildSettingsRows(
   tab: string,
   st: Settings,
   set: <K extends keyof Settings>(k: K, v: Settings[K]) => void,
-  extra: { reset?: () => void; exportProfile?: () => void; importProfile?: () => void; former?: Profile | null; bringBack?: (p: Profile) => void; kept?: 'yes' | 'full' | 'off'; profile?: Profile; stage?: Stage } = {},
+  extra: { account?: () => HTMLElement; reset?: () => void; exportProfile?: () => void; importProfile?: () => void; former?: Profile | null; bringBack?: (p: Profile) => void; kept?: 'yes' | 'full' | 'off'; profile?: Profile; stage?: Stage } = {},
 ): void {
   const slider = (k: keyof Settings, label: string, desc: string, min: number, max: number, step: number, fmt: (v: number) => string) => {
     const out = h('output', {}, fmt(st[k] as number));
@@ -84,7 +84,7 @@ export function buildSettingsRows(
           h('div', { class: 'muted' }, `Used for: ${c.use}. Changes: ${c.changes}`),
         )),
         libraryCredits(),
-        h('p', { class: 'muted' }, 'Engine: Babylon.js (Apache-2.0), Havok physics (MIT), Colyseus (MIT). Full lists: content/ASSET_LICENSES.md and documentation/ASSET_LICENSE_MANIFEST.md in the repository.'),
+        h('p', { class: 'muted' }, 'Engine: Babylon.js (Apache-2.0), Havok physics (MIT), Colyseus (MIT), Firebase (Apache-2.0). Full lists: content/ASSET_LICENSES.md and documentation/ASSET_LICENSE_MANIFEST.md in the repository.'),
       ));
       break;
     case 'access':
@@ -92,11 +92,12 @@ export function buildSettingsRows(
       buildMotionRows(rows, st, set);
       break;
     case 'data':
+      if (extra.account) rows.appendChild(extra.account());
       rows.appendChild(setRow('Export profile', 'Your progress as a file, to keep or to take to another device.', h('button', { class: 'btn small', onclick: () => extra.exportProfile?.() }, 'Export')));
       rows.appendChild(setRow('Import profile', 'Takes the progress from such a file. You see what is in it before anything changes.', h('button', { class: 'btn small', onclick: () => extra.importProfile?.() }, 'Import')));
       if (extra.former) rows.appendChild(setRow('Bring back the old profile', `${extra.former.name}, level ${extra.former.level}: from before the last import or reset.`, h('button', { class: 'btn small', onclick: () => extra.bringBack?.(extra.former!) }, 'Bring back')));
       rows.appendChild(setRow('Reset profile', 'Start over from level 1.', h('button', { class: 'btn small', onclick: () => extra.reset?.() }, 'Reset')));
-      rows.appendChild(h('div', { class: 'note', style: { marginTop: '14px' } }, NOT_KEPT[extra.kept ?? 'yes'] ?? 'Your progress is stored in this browser only, with a copy of how it was at your last visit. Export it before you clear the browser data.'));
+      rows.appendChild(h('div', { class: 'note', style: { marginTop: '14px' } }, NOT_KEPT[extra.kept ?? 'yes'] ?? 'Without an account your progress is stored in this browser only, with a copy of how it was at your last visit. Export it before you clear the browser data.'));
       break;
   }
 }
