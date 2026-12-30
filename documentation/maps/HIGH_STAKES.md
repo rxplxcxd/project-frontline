@@ -88,9 +88,9 @@ models in `blender/generators/casino.py`, furniture in `tools/world/dress.ts`.
 - A shutter does not stop on a person and go up again, it pushes them aside: nobody can hold it open for the others.
 - The desk calms or locks down; the order in which shutters rise is fixed.
 - Weathers: *Gala Night*, *Golden Hour*, *Neon Rain*. *Morning After*, *1962* and *Masquerade* are versions of their own and come later (S10 of the roadmap).
-- Bells instead of a voice: a calm voice that says it needs somebody to record it. The lifts stand still, the money rail, kitchen lift, cameras, monitors to switch and every secret of section 5 are not built.
+- Bells instead of a voice: a calm voice that says it needs somebody to record it. The lifts stand still, the money rail, kitchen lift, monitors to switch and every secret of section 5 are not built.
 - No guests, dealers or pianist yet (section 6).
-- The monitors in the security office show still pictures taken in the finished map; the cameras that would make them live are not built.
+- **Twelve cameras hang in the house and the twelve monitors in the security office show what they see**, live (since 0.45.0). A camera breaks after three rounds of 34 and leaves its screen dark for the rest of the round. Whoever stands within 5.6 m of the wall and faces it is told by the server of every enemy a whole camera has in clear line; nobody else is. The monitors mark nobody. The cameras do not turn.
 - Online, state and clock of the house go over the line, the way of its doors does not.
 
 ## 4. Things to use and other ways

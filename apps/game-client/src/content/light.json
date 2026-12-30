@@ -315,8 +315,8 @@
  "hs_dusk": {
   "range": 12.0,
   "width": 2048,
-  "height": 2140,
-  "key": 2932573403,
+  "height": 2145,
+  "key": 88452735,
   "probeRange": 7.105,
   "grid": {
    "x": -46.45,
@@ -330,14 +330,14 @@
   },
   "out": {
    "range": 12.0,
-   "probeRange": 6.761
+   "probeRange": 6.888
   }
  },
  "hs_night": {
   "range": 12.0,
   "width": 2048,
-  "height": 2140,
-  "key": 2932573403,
+  "height": 2145,
+  "key": 88452735,
   "probeRange": 8.019,
   "grid": {
    "x": -46.45,
@@ -351,14 +351,14 @@
   },
   "out": {
    "range": 12.0,
-   "probeRange": 7.656
+   "probeRange": 7.789
   }
  },
  "hs_rain": {
   "range": 12.0,
   "width": 2048,
-  "height": 2140,
-  "key": 2932573403,
+  "height": 2145,
+  "key": 88452735,
   "probeRange": 8.019,
   "grid": {
    "x": -46.45,
@@ -372,7 +372,7 @@
   },
   "out": {
    "range": 12.0,
-   "probeRange": 7.656
+   "probeRange": 7.791
   }
  },
  "lt_closed": {

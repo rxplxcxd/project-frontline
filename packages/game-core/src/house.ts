@@ -26,6 +26,19 @@ export interface DoorDef {
   order: number;
 }
 
+/** A camera that watches a room; what it sees is on a screen in the security office for as long as its lens is whole. */
+export interface EyeDef {
+  name: string;
+  /** Its lens, and what it looks at. */
+  at: Vec3;
+  to: Vec3;
+  /** The box of the lens among those of the map: shot out, the screen is dead. */
+  lens: number;
+}
+
+/** Tangent of half of what a camera sees, across and up; how far one makes anybody out (m); how near the screens one has to stand. */
+export const EYE = { wide: 0.95, high: 0.4275, far: 34, near: 5.6 } as const;
+
 export interface HouseDef {
   kind: 'house';
   id: string;
@@ -38,6 +51,28 @@ export interface HouseDef {
   clear: number;
   rest: number;
   doors: DoorDef[];
+  /** The cameras, and the middle of the wall of screens with the way it looks. */
+  eyes?: EyeDef[];
+  screens?: { at: Vec3; yaw: number };
+}
+
+/** Whether somebody at `p` (feet), looking along `yaw`, has the screens before them. */
+export function atScreens(d: HouseDef, p: Vec3, yaw: number): boolean {
+  const s = d.screens;
+  if (!s) return false;
+  const x = p.x - s.at.x, z = p.z - s.at.z, l = Math.hypot(x, z);
+  // before the wall, on its floor, and not with the back to it
+  return l < EYE.near && Math.abs(p.y + 1 - s.at.y) < 1.6 && x * Math.sin(s.yaw) + z * Math.cos(s.yaw) > 0.2 && -(x * Math.sin(yaw) + z * Math.cos(yaw)) > l * 0.2;
+}
+
+/** Whether `q` stands in the picture of a camera; what is in between is for the caller to ask. */
+export function inPicture(e: EyeDef, q: Vec3): boolean {
+  const fx = e.to.x - e.at.x, fy = e.to.y - e.at.y, fz = e.to.z - e.at.z, fl = Math.hypot(fx, fy, fz), flat = Math.hypot(fx, fz);
+  const x = q.x - e.at.x, y = q.y - e.at.y, z = q.z - e.at.z;
+  const deep = (x * fx + y * fy + z * fz) / fl;
+  if (deep < 0.3 || deep > EYE.far) return false;
+  const side = (x * fz - z * fx) / flat, up = (y - (fy / fl) * deep) * (fl / flat);
+  return Math.abs(side) < deep * EYE.wide * 1.05 && Math.abs(up) < deep * EYE.high * 1.1;
 }
 
 export type HousePhase = 'open' | 'suspicion' | 'lockdown' | 'clear';

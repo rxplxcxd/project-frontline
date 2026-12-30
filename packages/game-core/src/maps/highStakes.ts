@@ -1,7 +1,7 @@
 import { BoxFlag, type SurfaceMaterial } from '../world.js';
 import { HIGH_STAKES_LIBRARY } from './data/arenaLibrary.js';
 import { addLibrarySolids } from './library.js';
-import type { DoorDef } from '../house.js';
+import type { DoorDef, EyeDef } from '../house.js';
 import type { MachineDef } from '../machines.js';
 import { MapBuilder, type Face, type LightDef, type MapBox, type MapDef, type VisualMat } from './types.js';
 
@@ -612,6 +612,26 @@ export function buildHighStakes(o: { bare?: boolean } = {}): MapDef {
   lustre.prop('chandelier', 0, HOOK, 0, 0, false, 1.15);
   lustre.box(-1.5, HOOK - 5.5, -1.5, 1.5, HOOK - 3.9, 1.5, 'invisible', 'metal');
   lustre.box(-0.25, HOOK - 3.9, -0.25, 0.25, HOOK, 0.25, 'invisible', 'metal');
+  // what the security office sees: each camera in a corner or on a wall under the ceiling, its lens a pane of its own
+  const eyes: EyeDef[] = [];
+  const eye = (name: string, x: number, y: number, z: number, tx: number, ty: number, tz: number, off = 0.44) => {
+    const l = Math.hypot(tx - x, tz - z), at = { x: x + ((tx - x) / l) * off, y, z: z + ((tz - z) / l) * off };
+    eyes.push({ name, at, to: { x: tx, y: ty, z: tz }, lens: m.boxes.length });
+    m.box(at.x - 0.05, y - 0.05, at.z - 0.05, at.x + 0.05, y + 0.05, at.z + 0.05, 'glass', 'glass', BoxFlag.SHOOT_THROUGH);
+  };
+  const HI = TOP - 0.75, LO = UP - 1.05;
+  eye('Gaming hall', -15.85, HI, 16.9, 5, 0, -1);
+  eye('Bar', 16.15, LO, 4.15, 33, 0.6, 16);
+  eye('Lobby', -43.85, LO, 21.85, -28, 0.6, 9);
+  eye('Pool court', 24, UP - 0.7, 3.85, 32, 0, -13, 0.4);
+  eye('Count room', 15.85, LO, -10.15, 6, 0.4, -19);
+  eye('Strongroom', 3.25, VAULT + 3.7, -22, 12, VAULT + 0.2, -13);
+  eye('Vault', -7.75, VAULT + 3.7, -22, 2.4, VAULT + 0.6, -15);
+  eye('Entrance', -14, UP - 0.6, 22.15, 8, 0, 34, 0.4);
+  eye('Rooms', -30, HI, 3.85, -30, UP + 0.2, -12, 0.4);
+  eye('VIP lounge', 16.15, HI, 21.85, 34, UP + 0.2, 9);
+  eye('Lifts', -28.3, LO, 3.85, -17.6, 0.6, -3);
+  eye('Delivery yard', -12, UP - 0.6, -22.15, 8, 0, -32, 0.4);
   const machines: MachineDef[] = [
     { kind: 'house', id: 'house', name: 'Security desk', open: 95, suspect: 20, lock: 45, clear: 25, rest: 90,
       doors: [
@@ -621,6 +641,7 @@ export function buildHighStakes(o: { bare?: boolean } = {}): MapDef {
         slide(2, G, -11.2, 1.4, 2.3, 0.1, -1.6, 'Count room', 'steel_dark', 'suspicion'),
         slide(2.55, VAULT, VAULT_DOOR, 2, 2.3, 0.34, -2.9, 'Vault', 'invisible', 'lockdown'),
       ],
+      eyes, screens: { at: { x: 0, y: UP + 1.45, z: -16.2 }, yaw: 0 },
       controls: [{ at: { x: 0, y: UP + 1.01, z: -10.7 }, reach: 1.7, secs: 2, as: 'push', yaw: 0 }] },
     { kind: 'shuttle', id: 'chandelier', name: 'Chandelier', what: 'lift', part: { boxes: lustre.boxes, props: lustre.props }, stops: [{ name: 'up under the dome', at: { x: 0, y: 0, z: CZ } }, { name: 'down into the hall', at: { x: 0, y: -SINKS, z: CZ } }],
       ropes: { at: [-0.05, 0.05].map((x) => ({ x, y: HOOK - 0.05, z: 0 })), top: HOOK + 0.02 }, speed: SINKS / 4, back: 40, controls: [{ at: { x: -15.52, y: UP + 1.05, z: 3.6 }, secs: 1.5, as: 'wheel', on: 'stem', yaw: -Math.PI / 2 }] },

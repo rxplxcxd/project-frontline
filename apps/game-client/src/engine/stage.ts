@@ -434,6 +434,7 @@ export class Stage {
       load.done(i + 1, 4);
       await new Promise((r) => setTimeout(r));
     }
+    this.mapRenderer.eyes?.prime();
   }
 
   private wreckage(): DestructionView {
@@ -480,7 +481,8 @@ export class Stage {
     air.flare = rig?.flare ?? null;
     this.mapRenderer.pools?.update(now);
     this.mapRenderer.metro?.update(m);
-    this.mapRenderer.cold?.update(dt, m, (b) => this.world.stands(b));
+    // (what stands: in the match, not in this stage's own copy of the walls, which nothing breaks)
+    this.mapRenderer.cold?.update(dt, m, (b) => m?.stands(b) ?? true);
     this.mapRenderer.facade?.update(dt, m);
     this.mapRenderer.desert?.update(dt, m, this.renderer.camera.globalPosition, air, this.puffs);
     const house = this.mapRenderer.house;
@@ -488,6 +490,7 @@ export class Stage {
       house.update(m, now);
       this.mapRenderer.power(house.lamps);
       air.light.power(house.lamps);
+      this.mapRenderer.eyes?.update(this.renderer.camera, dt, (e) => m?.stands(this.map.boxes[e.lens]!) ?? true);
     }
     if (!rig) return;
     rig.update(dt, m, now, this.puffs);

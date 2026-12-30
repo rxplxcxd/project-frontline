@@ -217,6 +217,11 @@ export class Machines {
   readonly wind: number;
   private readonly work = new Map<string, { i: number; c: number; since: number; done: boolean }>();
 
+  /** Whether a box of the map still stands in this match. */
+  stands(box: Box): boolean {
+    return this.world.stands(box);
+  }
+
   constructor(readonly defs: readonly MachineDef[], private readonly world: CollisionWorld) {
     this.heating = defs.findIndex((d) => d.kind === 'thermal');
     this.store = defs.findIndex((d) => d.kind === 'freeze');

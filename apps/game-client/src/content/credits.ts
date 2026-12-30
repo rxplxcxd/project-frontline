@@ -116,6 +116,7 @@ export const CREDITS: Credit[] = [
     ['Early 1900s Knife Switches Type C', 'Mad_Lobster_Workshop', 'early-1900s-knife-switches-type-c-033dd717e4b04e46b6da85195085b8f3', 'the knife switches of the generators'],
     ['Industrial Button', 'Mark', 'industrial-button-a7e7c1772d764c3b913cccac66932236', 'the red buttons'],
     ['Industrial Push Button Switch', 'Karthikeyan D', 'industrial-push-button-switch-free-3d-model-95c7f0b6bb33451f88111a16125be74d', 'the call buttons on Skyhook'],
+    ['Security camera', 'danzl0', 'security-camera-e0657ce75f374f1e911e00f710046572', 'the cameras of High Stakes'],
     ['Flashlight', 'donnichols', 'flashlight-98f0519806ff4c4bbfcb9c1c7a922896', 'the lamp in the hand'],
     ['Rechargeable Lithium Ion Battery - 18650', 'overevolve', 'rechargeable-lithium-ion-battery-18650-5b384653539f4805ab44340b78e97953', 'its battery'],
     ['Fishing Ship game-ready asset', 'Dominik Biały', 'fishing-ship-game-ready-asset-f791868a8b5f4996a49a3c8cd99336f6', 'the cutter'],

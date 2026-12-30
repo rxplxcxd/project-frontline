@@ -46,6 +46,7 @@ import { DesertView } from './world/desertView';
 import { FacadeView } from './world/facadeView';
 import { MetroView } from './world/metroView';
 import { RigView } from './world/rigView';
+import { HouseEyes } from './world/eyes';
 import { HouseView } from './world/houseView';
 import { PoolView } from './world/poolView';
 import { ShoreView } from './world/shore';
@@ -188,6 +189,11 @@ export class MapRenderer {
     this.map.machines?.forEach((d, i) => void (d.kind === 'storm' && (this.surge = new SurgeView(this.scene, this.q, d, i, this.ripple))));
     if (this.map.machines?.some((d) => d.kind === 'power' || d.kind === 'flare' || d.kind === 'bridge')) this.rig = new RigView(this.scene, this.q, this.map, (p, name) => this.buildPart(p, name), this.root);
     if (this.map.machines?.some((d) => d.kind === 'house')) this.house = new HouseView(this.map, (p) => this.placeProp(p, this.root), this.scene, this.root);
+    const watched = this.map.machines?.find((d) => d.kind === 'house');
+    if (watched?.kind === 'house' && watched.eyes && watched.screens) {
+      const wall = this.tpl.props.get('monitors')?.find((p) => p.mesh.material?.name.includes('cascams'))?.mesh.material;
+      this.eyes = new HouseEyes(this.scene, watched, (p) => this.placeProp(p, this.root), (wall as PBRMaterial | undefined) ?? null, this.q.family === 'mobile' ? 208 : 288, this.root);
+    }
     if (this.map.machines?.some((d) => d.kind === 'metro')) this.metro = new MetroView(this.scene, this.map, this.root);
     if (this.map.machines?.some((d) => d.kind === 'thermal')) this.cold = new ColdView(this.scene, this.map, this.mats.get('panel_frost'), this.root);
     if (this.map.machines?.some((d) => d.kind === 'front')) this.desert = new DesertView(this.scene, this.map, (p) => this.placeProp(p, this.root), this.root);
@@ -215,6 +221,8 @@ export class MapRenderer {
   desert: DesertView | null = null;
   /** Ropes, sheets in the wind, and who sits or works outside a tower. */
   facade: FacadeView | null = null;
+  /** Its cameras and the screens that show what they see. */
+  eyes: HouseEyes | null = null;
   /** Swimming pools of a house. */
   pools: PoolView | null = null;
   /** The sea's ripples, when there is a ship in it (stage.ts). */
@@ -1169,6 +1177,8 @@ export class MapRenderer {
     this.rig?.dispose();
     this.rig = null;
     this.house = null;
+    this.eyes?.dispose();
+    this.eyes = null;
     this.metro?.dispose();
     this.metro = null;
     this.cold?.dispose();

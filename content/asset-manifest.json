@@ -1815,11 +1815,11 @@
       "origin": "third-party",
       "generator": "blender/generators/controls_found.py",
       "license": "CC-BY-4.0",
-      "author": "Poligonik, Mad_Lobster_Workshop, Mark, Karthikeyan D (Sketchfab)",
-      "sha256": "a4d3c844d0bce7b92595ae16b309cb6e3d72df56fb0103f6c465e500d70305d0",
-      "bytes": 591120,
-      "attribution": "\"Rusty Industrial Valve Wheel 3D Model\" by Poligonik, CC BY 4.0; \"Early 1900s Knife Switches Type C\" by Mad_Lobster_Workshop, CC BY 4.0; \"Industrial Button\" by Mark, CC BY 4.0; \"Industrial Push Button Switch\" by Karthikeyan D, CC BY 4.0",
-      "source": "https://sketchfab.com (four models, see content/ASSET_LICENSES.md: 629d9deb3e4e4ac6af28c8136933a919, 033dd717e4b04e46b6da85195085b8f3, a7e7c1772d764c3b913cccac66932236, 95c7f0b6bb33451f88111a16125be74d)"
+      "author": "Poligonik, Mad_Lobster_Workshop, Mark, Karthikeyan D, danzl0 (Sketchfab)",
+      "sha256": "55f9c55d0e88ae4baea2eab64965867aca84b7b8694152896380dff724fd5bdc",
+      "bytes": 641536,
+      "attribution": "\"Rusty Industrial Valve Wheel 3D Model\" by Poligonik, CC BY 4.0; \"Early 1900s Knife Switches Type C\" by Mad_Lobster_Workshop, CC BY 4.0; \"Industrial Button\" by Mark, CC BY 4.0; \"Industrial Push Button Switch\" by Karthikeyan D, CC BY 4.0; \"Security camera\" by danzl0, CC BY 4.0",
+      "source": "https://sketchfab.com (five models, see content/ASSET_LICENSES.md: 629d9deb3e4e4ac6af28c8136933a919, 033dd717e4b04e46b6da85195085b8f3, a7e7c1772d764c3b913cccac66932236, 95c7f0b6bb33451f88111a16125be74d, e0657ce75f374f1e911e00f710046572)"
     },
     {
       "id": "crane",
@@ -9136,8 +9136,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "c38fe0bb51fac3ac50ddbc9a2beca08963ba80ce7d81ce9237d0d3c148d9d7b9",
-      "bytes": 496890
+      "sha256": "c8809d2534bd4b0321d074ff2eb161bc3f6d78e5fb9726d3e01b8b278d08c4c8",
+      "bytes": 499410
     },
     {
       "id": "light-hs_dusk_lo-webp",
@@ -9147,8 +9147,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "c1935ff3551b39a43fe0b6bfd7c804c28c474c2675c85c7b10f36313b3586e23",
-      "bytes": 560562
+      "sha256": "0db133168be5eb869a466c5ee0e46c18f99368e8e67c3c7fa7c795da1d9565f3",
+      "bytes": 573422
     },
     {
       "id": "light-hs_dusk_p-webp",
@@ -9158,8 +9158,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "670a3849c635853fe83bedaeee406d93b2031e6b1f3c4fc9504a858720cc6d2d",
-      "bytes": 172626
+      "sha256": "38a59aa1b323a1c6aa50aac57b54076d909232d83a2185a14a5a8f1e2f71d14d",
+      "bytes": 171522
     },
     {
       "id": "light-hs_dusk_po-webp",
@@ -9169,8 +9169,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "937c09525301908a4bab45f7cddbbdfa4dd02094705f732e43ab46eebf33c397",
-      "bytes": 180628
+      "sha256": "3ab90f56b471bcfa2bbca209d52df06353429f6d5ad1c5ecf27900f0b08a70bb",
+      "bytes": 178906
     },
     {
       "id": "light-hs_dusk_s-webp",
@@ -9180,8 +9180,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "5f875f7e9199dac2e0001f32acc7c69004065b97c3d745734e72a3fcdf0010f1",
-      "bytes": 19384
+      "sha256": "bd4dc97b4d3db11e743b7d96390ddeb01f81eab9909c816e9a51cfe70ddd54cc",
+      "bytes": 19468
     },
     {
       "id": "light-hs_night_l-webp",
@@ -9191,8 +9191,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "e97a12c804cac1c85d5128c7cf153ca868e9cf5fb1ac2f68c1fd6f44beb5db11",
-      "bytes": 514974
+      "sha256": "25d81696834c632c44c31254983c25efab5eb39ee79863377888123587fcfc65",
+      "bytes": 515142
     },
     {
       "id": "light-hs_night_lo-webp",
@@ -9202,8 +9202,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "46e0f7483ce8f5a5f3527b8105357d0df1ff0eade9ad6731be09b6f268b184ab",
-      "bytes": 568896
+      "sha256": "fa0f98d61e94c72dcc4b110f6eb4e6e4049df3624122d216f1fb0dd3a0fa175a",
+      "bytes": 591336
     },
     {
       "id": "light-hs_night_p-webp",
@@ -9213,8 +9213,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "97201466586f1cfd1754fbac04480b6d59a47499452ddc63837943f8adc0b9c1",
-      "bytes": 165820
+      "sha256": "5a76c59dd1f59e63d2dc0146240286fb3c4bcde2a76a3db6458c823cdc6997c4",
+      "bytes": 165022
     },
     {
       "id": "light-hs_night_po-webp",
@@ -9224,8 +9224,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "29611baada06d34c1dc96b157f359b4f102aaaf76b7cfeda192066054923357a",
-      "bytes": 174188
+      "sha256": "1f08408116f1b36d9173540218b5a54cc5b71fb972bcb392b9c017859dce1721",
+      "bytes": 172234
     },
     {
       "id": "light-hs_night_s-webp",
@@ -9235,8 +9235,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "f6ad8bf09df85866cda516e48d3d57fbf57627c2fdd781a36a2c796488e11309",
-      "bytes": 29092
+      "sha256": "b591a6455f963eabc5659e4e3d80482f0edc10783772fe32fcd0ef9fbafcc706",
+      "bytes": 29674
     },
     {
       "id": "light-hs_rain_l-webp",
@@ -9246,8 +9246,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "b647d74b821d68adc15b616eda8406666b0e5f375e86e4a404ee68c1b34fe30e",
-      "bytes": 519686
+      "sha256": "e13fc056a7dc9d32da6d91084ef91c1ba889638a00d33870262fe6d79a7d9eae",
+      "bytes": 517332
     },
     {
       "id": "light-hs_rain_lo-webp",
@@ -9257,8 +9257,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "974f9b9933d2c6b4d9db50a92b6f2ae70e6d7d2b609ffb3b6d0f652aa7ce35db",
-      "bytes": 569298
+      "sha256": "696645e97d6960035dd0c36de3219aa722f4f7c15f4388e2bbe34f7fea4648df",
+      "bytes": 592854
     },
     {
       "id": "light-hs_rain_p-webp",
@@ -9268,8 +9268,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "70fe8fb4609f3f66e3cfb28fd71b1e020f170f130bc1dfca53b56e58400c41d2",
-      "bytes": 169180
+      "sha256": "dc056d74c2224cba37defcd0a781b2183a940475cec2e1593b64500f43ce02c2",
+      "bytes": 168328
     },
     {
       "id": "light-hs_rain_po-webp",
@@ -9279,8 +9279,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "ceeadbc196d8033299ca69d6d18390024487f6033c1939be814cf0650057b701",
-      "bytes": 176740
+      "sha256": "eb88d55235228dc630fd9d2615fbc5d6681ce25c592820b693ffc45c3fc7b410",
+      "bytes": 174430
     },
     {
       "id": "light-hs_rain_s-webp",
@@ -9290,8 +9290,8 @@
       "generator": "tools/light: baked from the map with Blender Cycles, denoised with Open Image Denoise",
       "license": "project-original",
       "author": "PROJECT: FRONTLINE",
-      "sha256": "ffbab6dedae1779b9a27895b1742656a19f39c8a24e08f00fd3c68a51e96da80",
-      "bytes": 33720
+      "sha256": "880cc12a77d55d55c6ffdb5cfe01af2716350d27e24337afb469430c56490de4",
+      "bytes": 33220
     },
     {
       "id": "light-lt_closed_l-webp",

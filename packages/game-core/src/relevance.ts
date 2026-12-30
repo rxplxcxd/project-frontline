@@ -9,8 +9,10 @@
  *  - there is line of sight from the viewer's eye — or a lean/peek offset of it — to the
  *    other's head or chest, now or a short moment ahead along its velocity
  *  - it fired an audible shot this snapshot window
+ *  - the viewer stands before the screens of a security office and a camera that is whole has it in the picture
  * Relevance lingers for LINGER seconds so players do not flicker at cover edges.
  */
+import { atScreens, inPicture } from './house.js';
 import { HUNT } from './hunt.js';
 import type { GameEvent, Match, PlayerState } from './match.js';
 import type { Vec3 } from './math.js';
@@ -108,8 +110,21 @@ export class RelevanceTracker {
     if (d < RELEVANCE.near) return true;
     const shot = this.shots.get(o.id);
     if (shot && d < (shot.sup ? RELEVANCE.hearSuppressed : RELEVANCE.hearShot)) return true;
+    if (this.watched(v, o)) return true;
     if (d > RELEVANCE.maxView) return false;
     return this.sees(v, o);
+  }
+
+  /** On one of the screens the viewer has before them. */
+  private watched(v: PlayerState, o: PlayerState): boolean {
+    const m = this.match;
+    if (!v.alive) return false;
+    for (const h of m.map.machines ?? []) {
+      if (h.kind !== 'house' || !h.eyes || !atScreens(h, v.move.pos, v.yaw)) continue;
+      const p = o.move.pos, q = { x: p.x, y: p.y + o.move.height * 0.7, z: p.z };
+      for (const e of h.eyes) if (inPicture(e, q) && m.world.stands(m.map.boxes[e.lens]!) && clearLine(m.world, e.at, q)) return true;
+    }
+    return false;
   }
 
   /**

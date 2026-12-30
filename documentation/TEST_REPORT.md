@@ -18,6 +18,17 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-30 (0.45.0: cameras in High Stakes)
+
+| Check | Result |
+|---|---|
+| Unit, whole run | 1282 / 1284. The two: light and menu picture of High Stakes were older than the map with its twelve cameras; both made anew, both files pass |
+| **Live monitors in the running game** (`eyes.mjs`), mouse; touch | 5 / 5; 5 / 5 |
+| Controls of High Stakes (`machines.mjs`); shutters, vault, desk (`house.mjs`) | 3 / 3; 14 / 14 |
+| Smoke of the built game | 28 / 28 |
+
+Not run again: the other maps and modes (nothing of theirs changed since the run below).
+
 ## Run of 2026-12-30 (0.44.0: living worlds)
 
 | Check | Result |

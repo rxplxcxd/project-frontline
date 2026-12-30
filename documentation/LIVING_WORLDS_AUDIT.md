@@ -155,7 +155,7 @@ Chosen from the directive's list by one question: *would somebody use it twice?*
 | Dead Freight | **request a train** at the signal box: signal lever, then points lever; it comes 20 s later on the track you chose | moving wall of cover, cuts the yard in half at the moment *you* want it | hears the bell and sees the signals for 15 s; may throw the points again until they lock |
 | Blackwater | pumps with three hand wheels, one per bay: choose the bay that floods | slows whoever holds that bay | sees the valve lamps; may turn back |
 | Deepwater | switchboard: three breakers, power for two of (light north, light south, doors) | darkness where one wants it | hears the breaker; the board stands in the open |
-| High Stakes | monitors that show one camera live to whoever stands at the desk | knowing instead of guessing | cameras can be shot; the red lamp on them tells |
+| High Stakes | monitors that show one camera live to whoever stands at the desk | knowing instead of guessing | cameras can be shot; the red lamp on them tells. ✅ 0.45.0 |
 | Sunfall | sluice lets water *out*, too; pool pump opens the way through the drain | route early or late | seen in the water everywhere |
 | Cold Storage | ice is knocked off door levers; a room that has gone cold can be locked by ice | closes a way for a while | heat it, or drill |
 | Last Train | hold the train or send it early | the ride is a way round | bell and doors |

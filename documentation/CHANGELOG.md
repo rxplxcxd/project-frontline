@@ -2,6 +2,11 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.45.0 — Consequences (2026-12-30)
+
+- **High Stakes: the monitors in the security office are live.** Twelve cameras hang in the house; whoever stands before the wall of screens sees where people are. A camera can be shot out: its screen goes dark. The server sends an enemy to the watcher only while a camera sees them.
+- **Cold Storage**: heating and frost look through a broken pane as they should; the picture asked a copy of the walls that nothing breaks.
+
 ## 0.44.0 — Living worlds (2026-12-30)
 
 - **Every lever, wheel, button, desk and switch on the ten maps moves in the hand that works it**: hand over hand at a wheel, a finger on a button, both hands on a knife switch. Others are seen doing it, too.
