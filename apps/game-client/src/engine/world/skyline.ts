@@ -3,14 +3,15 @@
  * Nobody gets near them, so they become one mesh per side of the horizon and surface instead of a draw
  * call for every model and material. Their colours lie in the vertices.
  */
-import { Color3, PBRMaterial, VertexBuffer, type Mesh, type Scene, type TransformNode } from '../babylon';
-import type { MapDef } from '@frontline/game-core';
+import { Color3, PBRMaterial, VertexBuffer, type AbstractMesh, type Mesh, type Scene, type TransformNode } from '../babylon';
+import type { MapDef, PropPlacement } from '@frontline/game-core';
 import type { Templates } from '../assets';
 import { limitLights } from '../lightLimit';
 import { mapMesh } from '../mapMesh';
 import type { MaterialLibrary } from '../materials';
 import { Chunk, uploadChunk } from './boxMesh';
 import { SURFACES } from './materialTable';
+import { setSway, swayFor, type Sway } from './wind';
 
 /** Surface by material name of the models; what is not listed is painted steel. */
 const SURFACE: Record<string, string> = {
@@ -51,13 +52,19 @@ function farMaterials(scene: Scene): Record<string, PBRMaterial> {
   return { glass, light };
 }
 
-export function buildSkyline(scene: Scene, map: MapDef, tpl: Templates, mats: MaterialLibrary, root: TransformNode): Mesh[] {
+export function buildSkyline(scene: Scene, map: MapDef, tpl: Templates, mats: MaterialLibrary, root: TransformNode): AbstractMesh[] {
   const cells = new Map<string, Chunk>(), b = map.bounds, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, long = (b.max.x - b.min.x) / (b.max.z - b.min.z);
-  map.props.forEach((p, n) => {
-    if (!isFar(p.type)) return;
+  // what the wind moves needs its foot: drawn as copies of one piece instead of being part of a side of the horizon
+  const moving = new Map<string, { sway: Sway; at: PropPlacement[] }>();
+  map.props.forEach((q, n) => {
+    if (!isFar(q.type)) return;
+    const sways = (tpl.props.get(q.type) ?? []).some((x) => swayFor(q.type, x.mat)), first = !moving.has(q.type);
+    if (sways) (moving.get(q.type) ?? moving.set(q.type, { sway: swayFor(q.type, '')!, at: [] }).get(q.type)!).at.push(q);
+    if (sways && !first) return;
+    const p = sways ? { ...q, pos: { x: 0, y: 0, z: 0 }, rotY: 0, scale: 1 } : q;
     const cos = Math.cos(p.rotY), sin = Math.sin(p.rotY), k = p.scale ?? 1;
     // the side of the yard it stands on
-    const dx = p.pos.x - cx, dz = (p.pos.z - cz) * long, side = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'e' : 'w') : dz > 0 ? 'n' : 's';
+    const dx = p.pos.x - cx, dz = (p.pos.z - cz) * long, side = sways ? `+${p.type}` : Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'e' : 'w') : dz > 0 ? 'n' : 's';
     for (const part of tpl.props.get(p.type) ?? []) {
       const vis = SURFACE[part.mat] ?? 'far_smooth', key = `${vis}|${side}`, flat = colourOf(part.mat, part.mesh.material as PBRMaterial | null, vis);
       let c = cells.get(key);
@@ -75,15 +82,27 @@ export function buildSkyline(scene: Scene, map: MapDef, tpl: Templates, mats: Ma
   });
   if (!cells.size) return [];
   const own = farMaterials(scene);
-  const out = [...cells.values()].map((c) => {
+  const out = [...cells.values()].flatMap((c) => {
     const m = mapMesh('far_' + c.key, scene);
     uploadChunk(m, c, false, false);
     m.material = own[c.vis] ?? mats.get(c.vis);
     m.parent = root;
     m.isPickable = false;
     m.metadata = { openSky: true };
-    m.freezeWorldMatrix();
-    return m;
+    const w = moving.get(c.key.split('+')[1] ?? '');
+    if (!w) return m.freezeWorldMatrix(), [m];
+    setSway(m, w.sway);
+    // the piece itself stands at the first place, its copies at the others
+    return w.at.map((p, i) => {
+      const x = i ? m.createInstance(m.name) : m;
+      x.parent = root;
+      x.position.set(p.pos.x, p.pos.y, p.pos.z);
+      x.rotation.y = p.rotY;
+      x.scaling.setAll(p.scale ?? 1);
+      x.isPickable = false;
+      x.freezeWorldMatrix();
+      return x;
+    });
   });
   root.onDisposeObservable.addOnce(() => Object.values(own).forEach((m) => m.dispose()));
   return out;

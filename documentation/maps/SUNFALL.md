@@ -41,7 +41,6 @@ Rules in `packages/game-core/src/tide.ts` (a machine of the map kit, `machines` 
 
 **Changed against the plan**
 - Seven bungalows stand on the ring and two in the hotel's garden. Bungalow 8 is not built.
-- The sluice only holds the water, it does not let it out early.
 - No diving, no air pocket, no way below the hotel, no sealed locker. The cave's floor is dry only at low water.
 - *Monsoon* has the same tide as the other two, and no jetty tears off.
 - Rope ferry, pool pump, showers, glass floors, animals and the message in shells are not built. *Summer '74* belongs to P3.

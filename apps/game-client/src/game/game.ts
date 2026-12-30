@@ -609,6 +609,9 @@ export class Game {
     const surge = this.stage.mapRenderer.surge, air = this.stage.atmosphere;
     // (whoever wants a steady picture gets a third of the roll: nobody has to be seasick)
     if (surge) air.lean = surge.swell(s.machines, s.time, air.waves, air.crest);
+    const blow = s.machines?.gust(s.time);
+    air.gust.k = blow?.k ?? 0;
+    if (blow) air.gust.dir = blow.dir;
     air.steady = Math.min(1, 0.3 + 1.4 * this.motion.prefs.moveSway);
     air.update(dt, cam.position, ground);
     this.stage.effects.update(dt);
@@ -1812,7 +1815,9 @@ export class Game {
 
   private stepSound(p: PlayerState, local: boolean, how: 'step' | 'land' = 'step', vol = p.move.sprinting ? (local ? 0.42 : 1) : local ? 0.3 : 0.7, rate = 1): void {
     const at = p.move.pos;
-    audio.tread(p.move.groundMat, how, this.wetAt(p), vol, local ? undefined : { x: at.x, y: at.y, z: at.z }, how === 'land' ? 35 : 32, rate);
+    const wet = this.wetAt(p);
+    this.stage.impacts?.tread(at, p.move.groundMat, wet, how === 'land' ? 1.6 : p.move.sprinting ? 1 : 0.5);
+    audio.tread(p.move.groundMat, how, wet, vol, local ? undefined : { x: at.x, y: at.y, z: at.z }, how === 'land' ? 35 : 32, rate);
   }
 
   // ------------------------------------------------------------------ HUD

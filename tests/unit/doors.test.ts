@@ -1,6 +1,6 @@
 import { coldGround, HOUSES } from '../../packages/game-core/src/maps/coldGround.js';
 import { describe, expect, it } from 'vitest';
-import { buildCollision, doorways, MAP_LIST, type Doorway } from '@frontline/game-core';
+import { buildCollision, doorways, MAP_LIST, Match, selectScenario, type Doorway } from '@frontline/game-core';
 
 /**
  * Whoever walks through a door stands on something, over its whole width, and runs into no railing that ends in it.
@@ -61,6 +61,29 @@ describe('doors', () => {
     const bad = faults(m.id);
     expect(bad).toEqual([]);
   });
+});
+
+/** Doors one of whose sides the net of ways cannot be reached from the other: people walk through, bots stand before them for good. */
+export function barred(id: string): string[] {
+  doorways.list = [];
+  const map = MAP_LIST.find((m) => m.id === id)!.build!(), list = [...doorways.list], m = new Match(map, { mapId: id, mode: 'tdm', botDifficulty: 'regular', seed: 11, scenario: selectScenario(id, 'tdm', 11) });
+  m.addPlayer({ id: 'b', name: 'B', team: 0, isBot: true, difficulty: 'regular', primary: 'kv7', secondary: 'p9' });
+  for (let i = 0; i < 5 && !m.navReady; i++) m.step(1 / 60);
+  const nav = m.nav, bad: string[] = [];
+  for (const d of list) {
+    if (d.b - d.a < 0.8) continue;
+    const mid = (d.a + d.b) / 2 - d.a, [p, q] = ([1, -1] as const).map((s) => {
+      const at = side(d, s, 0.55, mid), n = nav.nearest({ x: at.x, y: d.y + 0.1, z: at.z }, 1);
+      return n >= 0 && Math.abs(nav.pos(n).y - d.y) < 0.5 && Math.hypot(nav.pos(n).x - at.x, nav.pos(n).z - at.z) < 0.6 ? n : -1;
+    });
+    if (p! < 0 || q! < 0) continue;
+    if (!nav.findPath(p!, q!) || !nav.findPath(q!, p!)) bad.push(`${id}: ${d.axis} at ${d.at.toFixed(1)} ${d.y.toFixed(1)} ${((d.a + d.b) / 2).toFixed(2)}`);
+  }
+  return bad;
+}
+
+describe('doors for bots', () => {
+  for (const m of MAP_LIST.filter((m) => m.build && !m.large)) it(`${m.id}: a way leads through every door`, () => expect(barred(m.id)).toEqual([]), 60000);
 });
 
 describe('Cold Storage', () => {

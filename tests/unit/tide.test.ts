@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPlayerInput, floatPos, getMap, Match, selectScenario, Stance, standOf, swims, tideAt, turnOf, type MachineState, type PlayerState, type TideDef } from '@frontline/game-core';
+import { emptyPlayerInput, floatPos, getMap, letGo, Match, openable, settle, selectScenario, Stance, standOf, swims, tideAt, turnOf, type MachineState, type PlayerState, type TideDef } from '@frontline/game-core';
 
 const MAP = getMap('sunfall'), I = MAP.machines!.findIndex((d) => d.kind === 'tide'), D = MAP.machines![I] as TideDef, DT = 1 / 60;
 const st = (over: Partial<MachineState> = {}): MachineState => ({ a: 0, b: 0, t: 0, h: -1, ...over });
@@ -151,5 +151,28 @@ describe('in the water', () => {
     w.go(0.3, { yaw: Math.PI });
     w.go(c.secs + 1, { yaw: Math.PI, take: true });
     expect(s.b).toBe(1);
+  });
+
+  it('the gates let standing water go early, held or not, without a jump', () => {
+    for (const k of [0, 2]) for (const held of [false, true]) {
+      const s = { a: 0, b: 0, t: 0, h: -1 }, from = k ? D.secs.high + D.secs.fall : 0, at = from + 20;
+      expect(openable(D, s, from + 5)).toBe(false);
+      if (held) Object.assign(s, { a: 1, h: standOf(D, s, at) });
+      const was = tideAt(D, s, at);
+      expect(openable(D, s, at)).toBe(true);
+      letGo(D, s, at);
+      const now = tideAt(D, s, at);
+      expect(now.level).toBeCloseTo(was.level, 6);
+      expect(now.phase).toBe(k ? 'rising' : 'falling');
+      expect(now.left).toBeCloseTo(k ? D.secs.rise : D.secs.fall, 6);
+      expect(openable(D, s, at + 1)).toBe(false);
+      let y = now.level;
+      for (let t = at; t < at + 400; t += 0.1) {
+        settle(D, s, t);
+        const l = tideAt(D, s, t).level;
+        expect(Math.abs(l - y)).toBeLessThan(0.01);
+        y = l;
+      }
+    }
   });
 });

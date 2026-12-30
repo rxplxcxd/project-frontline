@@ -158,7 +158,6 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
   wheels); from afar a third of that since 0.34.0.
 - 🟡 Prop Hunt (0.42.0): a changed client could tell hidden players in view from furniture; not offered at night or in storms outside High Stakes and Last Train; no statistics of its own; no settings for rounds and times in the menu; sounds measured, not listened to.
 - 🟡 Search and Destroy: between equal bots the attack wins 64 % of the rounds on Blackwater (88 rounds counted). How it is between people nobody knows yet.
-- 🟡 Others at a lever or desk are seen standing there, not reaching for it. First step of [LIVING_WORLDS_AUDIT](LIVING_WORLDS_AUDIT.md) (A3).
 - 🟠 Destruction works, but the weapons for heavy walls do not exist yet (rocket launcher, grenade
   launcher, breaching charge). Today only frags, barrels, cylinders, tanks and vehicles explode.
 - 🟡 Pieces over 34 m³ (tank wagons, large rocks, the crane) never break; the 12 jacaranda trees of the

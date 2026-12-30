@@ -224,7 +224,7 @@ export function buildDeepwater(o: { bare?: boolean } = {}): MapDef {
   const cabins = [QM + 0.08, 37.3, 41.6, QX1 - 0.12];
   for (const s of [-1, 1]) {
     const door = (i: number, k: number) => ({ a: cabins[i]! + k, b: cabins[i]! + k + 1 });
-    m.wallX(QM, QX1, s * 7.2, 0.12, MAIN, TOP, IN, [door(0, 2.6), door(1, 0.7), door(2, 2.4)], 'metal');
+    m.wallX(QM, QX1, s * 7.2, 0.12, MAIN, TOP, IN, [door(0, 2.6), door(1, 0.95), door(2, 2.65)], 'metal');
     m.wallX(QM, QX1, s * 5.2, 0.12, MAIN, TOP, IN, [door(0, 0.7), door(2, 0.7)], 'metal');
     m.wallX(QM, QX1, s * 1.4, 0.12, MAIN, TOP, IN, [door(1, 1.6), door(2, 2.6)], 'metal');
     for (const x of cabins.slice(1, 3)) {
@@ -387,14 +387,13 @@ export function buildDeepwater(o: { bare?: boolean } = {}): MapDef {
   for (const z of [-7.9, -4.1]) m.box(-16, SPLASH + 1.5, z - 0.02, 16, SPLASH + 1.54, z + 0.02, 'steel_dark', 'metal', 0, { noCollide: true });
   // small boxes with a lid of their own colour, where a hand goes
   const panel = (x: number, y: number, z: number, vis: VisualMat) => m.cbox(x, y, z, 0.24, 0.3, 0.24, vis, 'metal', 0, { noCollide: true });
-  panel(-19.44, 1.3, -0.6, 'hull_red');
   panel(-38.2, LOW + 1.2, -5, 'steel_yellow');
   const machines: MachineDef[] = [
-    { kind: 'flare', id: 'flare', name: 'Flare', from: { x: 40, y: ROOF + 9.6, z: 0 }, wind: { x: -3.2, z: 1.8 }, first: 38, every: 100, controls: [{ at: { x: 25.8, y: ROOF + 1.1, z: 0 }, reach: 1.6, secs: 2.5 }] },
-    { kind: 'power', id: 'power', name: 'Generator', again: 6, back: 75, controls: [{ at: { x: 32.9, y: LOW + 1.2, z: 0 }, secs: 3 }] },
-    { kind: 'bridge', id: 'bridge', name: 'Bridge', halves: [half(-1), half(1)], warn: 12, both: 4.5, controls: [-4.4, 4.4].map((z) => ({ at: { x: 18.4, y: ROOF + 1, z }, reach: 1.7, secs: 9 })) },
-    { kind: 'vent', id: 'mist', name: 'Emergency shutdown', what: 'mist', at: [{ x: -29.5, y: MAIN, z: 4.6 }, { x: -23.6, y: MAIN, z: 2.4 }, { x: -18, y: MAIN, z: -1.6 }], lasts: 20, rest: 40, controls: [{ at: { x: -19.44, y: 1.3, z: -0.6 }, secs: 3 }] },
-    { kind: 'vent', id: 'steam', name: 'Steam valve', what: 'steam', at: [{ x: -41, y: LOW, z: 4.6 }, { x: -34.6, y: LOW, z: 6 }], lasts: 15, rest: 35, controls: [{ at: { x: -38.2, y: LOW + 1.2, z: -5 }, secs: 2 }] },
+    { kind: 'flare', id: 'flare', name: 'Flare', from: { x: 40, y: ROOF + 9.6, z: 0 }, wind: { x: -3.2, z: 1.8 }, first: 38, every: 100, controls: [{ at: { x: 25.76, y: ROOF + 1.24, z: 0 }, reach: 1.6, secs: 2.5, as: 'push', yaw: -Math.PI / 2 }] },
+    { kind: 'power', id: 'power', name: 'Generator', again: 6, back: 75, controls: [{ at: { x: 32.91, y: LOW + 0.95, z: 0 }, secs: 3, as: 'knife', yaw: Math.PI / 2 }] },
+    { kind: 'bridge', id: 'bridge', name: 'Bridge', halves: [half(-1), half(1)], warn: 12, both: 4.5, controls: [-2.05, 2.05].map((z) => ({ at: { x: CX0 + 0.26, y: ROOF + 1.25, z }, reach: 1.7, secs: 9, as: 'push' as const, yaw: -Math.PI / 2 })) },
+    { kind: 'vent', id: 'mist', name: 'Emergency shutdown', what: 'mist', at: [{ x: -29.5, y: MAIN, z: 4.6 }, { x: -23.6, y: MAIN, z: 2.4 }, { x: -18, y: MAIN, z: -1.6 }], lasts: 20, rest: 40, controls: [{ at: { x: -19.365, y: 1.3, z: -0.6 }, secs: 3, as: 'push', yaw: -Math.PI / 2 }] },
+    { kind: 'vent', id: 'steam', name: 'Steam valve', what: 'steam', at: [{ x: -41, y: LOW, z: 4.6 }, { x: -34.6, y: LOW, z: 6 }], lasts: 15, rest: 35, controls: [{ at: { x: -38.2, y: LOW + 1.2, z: -4.72 }, secs: 2, as: 'wheel', on: 'stem', yaw: Math.PI }] },
     { kind: 'shuttle', id: 'raft', name: 'Raft', what: 'raft', part: { boxes: raft.boxes }, stops: [{ name: 'north platform', at: { x: -14.2, y: 0, z: 0 } }, { name: 'south platform', at: { x: 14.2, y: 0, z: 0 } }], speed: 2, cycle: 9, controls: [] },
   ];
 

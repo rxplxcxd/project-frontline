@@ -18,6 +18,20 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-30 (0.44.0: living worlds)
+
+| Check | Result |
+|---|---|
+| Unit, whole run | 1268 / 1270. The two: Skyhook's menu picture was older than the map (made anew), and in a whole Capture the Flag match on Deepwater one bot stood in a cabin for minutes. Cause: four cabins had doors the net of ways did not know. Doors moved by 25 cm; Deepwater's six whole matches 6 / 6 |
+| **New: a way leads through every door**, all ten maps (`doors.test.ts`) | 10 / 10; with the old doors it names exactly those four |
+| **Controls in the running game** (`machines.mjs`), all ten maps | no failure |
+| **Wind in the running game** (`wind.mjs`): Blackwater, Sunfall, High Stakes, Skyhook, Cold Storage, Paper Wings | 3 / 3 each |
+| Trains in the running game; real server with two clients | 3 / 3; 26 / 26 |
+| Touch; smoke of the built game | 54 / 54; 28 / 28 |
+| Shaders built beside the game: Sunfall, Last Train, Paper Wings | 0 of 120, 0 of 114, 0 of 130; longest frames 31 to 81 ms (software rendering, four tests at once) |
+
+Not run again: controller and menu (nothing of theirs changed since the run below), a bad line (the network code is the same). Not measured on a real phone: what the wind costs there.
+
 ## Run of 2026-12-30 (0.42.0 and 0.43.0 together: Prop Hunt, saving, bad lines)
 
 | Check | Result |

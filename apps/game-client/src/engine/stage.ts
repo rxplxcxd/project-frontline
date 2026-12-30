@@ -525,7 +525,7 @@ export class Stage {
     this.blasts.update(dt);
     this.debris.update(dt);
     this.sparks.update(dt, cam);
-    this.impacts.update(cam.globalPosition);
+    this.impacts.update(cam.globalPosition, dt);
     this.puffs.update(dt, cam);
   }
 

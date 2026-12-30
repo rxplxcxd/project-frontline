@@ -2,6 +2,15 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.44.0 — Living worlds (2026-12-30)
+
+- **Every lever, wheel, button, desk and switch on the ten maps moves in the hand that works it**: hand over hand at a wheel, a finger on a button, both hands on a knife switch. Others are seen doing it, too.
+- **Wind**: palms, trees, bushes and grass bend, lamps that hang swing, each map with its own wind; on Skyhook and Paper Wings it is the same gust that pushes people.
+- **The ground answers**: dust from sand and gravel, powder from snow, rings on water from steps and bullets.
+- **Last Train**: a second control in the signal room sends the train off early, held back or not; whoever wants to get on has at least four and a half seconds.
+- **Sunfall**: a second control at the sluice opens the gates: high water goes out, low water comes in before its time.
+- **Deepwater**: bots find the way out of four cabins again. Their doors were missing from the net of ways: people walked through, a bot stood before them until it was shot. A check walks through every door of all ten maps now.
+
 ## 0.43.0 — Nothing lost (2026-12-30)
 
 - **Progress is kept twice.** A second copy lies beside the first; a save that is damaged is mended from it, and one is told. Two windows of the game no longer write over each other.

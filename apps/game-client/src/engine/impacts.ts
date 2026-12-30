@@ -3,13 +3,14 @@
  * from the destruction system, so a wall answers as the brick or plasterboard it breaks into. The
  * place is worked out on the visible model, not on the boxes the rules of the game use.
  */
-import { raySlab, type Aabb, type Box, type CollisionWorld, type Impact, type MapBox, type MaterialId, type Refine, type Thing, type Vec3 } from '@frontline/game-core';
+import { raySlab, type Aabb, type Box, type CollisionWorld, type Impact, type MapBox, type MaterialId, type Refine, type SurfaceMaterial, type Thing, type Vec3 } from '@frontline/game-core';
 import { Color3, Vector3, type Scene } from './babylon';
 import { BulletMarks, type MarkKind } from './bulletMarks';
 import type { Debris, DebrisShape } from './debris';
 import type { FxPictures } from './fxPictures';
-import { CELL, type PuffSystem } from './puffs';
+import { CELL, FLAT, type PuffSystem } from './puffs';
 import type { QualityProfile } from './quality';
+import { WaterRings } from './rings';
 import type { Sparks } from './sparks';
 import { surfaceFx } from './surfaces';
 
@@ -27,6 +28,13 @@ interface Kick {
   /** Loose ground thrown up. */
   clod?: boolean;
 }
+
+/** Ground that goes up under a foot: its colour, and how much of it. */
+const LOOSE: Partial<Record<SurfaceMaterial, readonly [readonly [number, number, number], number]>> = {
+  sand: [[0.62, 0.5, 0.35], 1.3],
+  gravel: [[0.5, 0.48, 0.44], 0.8],
+  snow: [[0.86, 0.89, 0.93], 1.2],
+};
 
 const KICKS = {
   stone: { mark: 'stone', sound: 'stone', dust: 1, bits: [['chunk', 5, 0.007, 0.028]], sparks: 0.16 },
@@ -92,6 +100,7 @@ export interface Surface {
 
 export class Impacts {
   readonly marks: BulletMarks;
+  private readonly rings: WaterRings;
   /** The true form of furniture, and what a box belongs to (set by the stage). */
   exact: Refine | undefined;
   what: ((b: Box) => Thing | null) | undefined;
@@ -102,6 +111,7 @@ export class Impacts {
 
   constructor(scene: Scene, fx: FxPictures, q: QualityProfile, private world: CollisionWorld, private readonly boxes: readonly MapBox[], private readonly puffs: PuffSystem, private readonly debris: Debris, private readonly sparks: Sparks) {
     this.marks = new BulletMarks(scene, fx, q.decals);
+    this.rings = new WaterRings(scene);
     this.few = q.particles < 8 ? 0.45 : q.particles < 12 ? 0.8 : 1;
   }
 
@@ -112,10 +122,12 @@ export class Impacts {
 
   dispose(): void {
     this.marks.dispose();
+    this.rings.dispose();
   }
 
-  update(cam: Vector3): void {
+  update(cam: Vector3, dt = 0): void {
     this.cam.copyFrom(cam);
+    this.rings.update(dt);
     this.marks.update();
   }
 
@@ -258,10 +270,36 @@ export class Impacts {
     const r = Math.random, P = this.puffs, q = Math.sqrt(cal), sun = this.open(p.add(new Vector3(0, 0.1, 0)));
     for (let i = 0; i < Math.round(3 * this.few) + 1; i++)
       P.add({ x: p.x + (r() - 0.5) * 0.06, y: p.y + 0.05, z: p.z + (r() - 0.5) * 0.06, vx: (r() - 0.5) * 0.7, vy: (2.6 + r() * 2.6) * q, vz: (r() - 0.5) * 0.7, drag: 0.8, rise: -11, life: 0.42 + r() * 0.25, s0: 0.08, s1: (0.4 + r() * 0.3) * q, cell: r() < 0.5 ? CELL.dirt : CELL.clods, r: 0.62, g: 0.7, b: 0.74, a: 0.85, sun, soft: 0.004, spin: r() - 0.5, ground: p.y });
-    for (let i = 0; i < 4; i++) {
-      const a = i * 1.571 + r();
-      P.add({ x: p.x, y: p.y + 0.06, z: p.z, vx: Math.cos(a) * 0.9, vy: 0.3, vz: Math.sin(a) * 0.9, drag: 2.5, rise: -0.4, life: 0.5 + r() * 0.3, s0: 0.1, s1: 0.45 * q, cell: CELL.wisp, r: 0.66, g: 0.73, b: 0.77, a: 0.4, sun, soft: 0.01, ground: p.y });
+    this.ring(p, 0.75 + 0.35 * q, sun);
+  }
+
+  /**
+   * A foot that comes down: loose ground goes up as dust, snow as powder, water splashes and carries a ring outwards.
+   * Hard and wet ground gives nothing. `hard`: 1 for a step at a run, less for a walk, more for a landing.
+   */
+  tread(p: Vec3, mat: SurfaceMaterial, wet: number, hard: number): void {
+    const far = Math.hypot(p.x - this.cam.x, p.y - this.cam.y, p.z - this.cam.z), r = Math.random, P = this.puffs, loose = LOOSE[mat];
+    if (far > 32) return;
+    if (mat === 'water' || wet > 0.55) {
+      const deep = mat === 'water' || wet >= 1, sun = this.open(new Vector3(p.x, p.y + 0.15, p.z)), k = hard * (deep ? 1 : 0.5) * wet ** 0.5 || hard;
+      for (let i = 0, m = Math.ceil((deep ? 5 : 3) * this.few); i < m; i++) {
+        const a = r() * 6.283, v = (0.5 + r() * 0.9) * k;
+        P.add({ x: p.x + Math.cos(a) * 0.07, y: p.y + 0.03, z: p.z + Math.sin(a) * 0.07, vx: Math.cos(a) * v, vy: (0.7 + r() * 1.1) * k, vz: Math.sin(a) * v, drag: 0.9, rise: -9, life: 0.24 + r() * 0.16, s0: 0.03, s1: 0.09 + 0.11 * k, cell: CELL.dirt, r: 0.62, g: 0.69, b: 0.73, a: 0.34, sun, soft: 0.01, ground: p.y - 0.05 });
+      }
+      if (deep) this.ring(new Vector3(p.x, p.y, p.z), 0.5 + 0.5 * k, sun);
+      return;
     }
+    if (!loose || wet > 0.3 || hard < 0.45) return;
+    const [c, much] = loose, sun = this.open(new Vector3(p.x, p.y + 0.15, p.z));
+    for (let i = 0, m = Math.ceil(2.4 * much * hard * this.few * 1.3 * (far < 12 ? 1 : 0.6)); i < m; i++) {
+      const a = r() * 6.283, v = 0.25 + r() * 0.5;
+      P.add({ x: p.x + Math.cos(a) * 0.08, y: p.y + 0.05, z: p.z + Math.sin(a) * 0.08, vx: Math.cos(a) * v, vy: 0.2 + r() * 0.35 * hard, vz: Math.sin(a) * v, drag: 3.2, rise: 0.02, life: 0.5 + r() * 0.6, s0: 0.14, s1: (0.45 + 0.35 * r()) * (0.6 + 0.5 * hard), cell: r() < 0.75 ? CELL.wisp : CELL.cloud, r: c[0], g: c[1], b: c[2], a: Math.min(0.34, 0.25 * much * hard), sun, soft: 0.06, ground: p.y - 0.05, spin: (r() - 0.5) * 0.8 });
+    }
+  }
+
+  /** A ring that runs outwards on water. */
+  private ring(p: Vector3, k: number, sun: number): void {
+    this.rings.add(p.x, p.y, p.z, 0.75 * k, Math.min(1.2, this.puffs.brightness(sun)));
   }
 
   /** A hit on a person: a short dark mist; off a plate dust and a few sparks. */

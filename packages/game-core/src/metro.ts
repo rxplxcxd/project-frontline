@@ -146,3 +146,20 @@ export function hold(d: MetroDef, s: MachineState, now: number): void {
   s.a++;
   s.t = now;
 }
+
+/** Whoever wants to get on has at least so long (s). */
+const BOARD = 4.5;
+
+/** Can it be sent off: while it stands there with its doors open, once people have had time to get on, held back or not. */
+export function sendable(d: MetroDef, s: MachineState, now: number): boolean {
+  const m = metroAt(d, s, now), held = s.a && now - s.t < d.hold ? lost(d, now - s.t) : 0;
+  return m.phase === 'open' && m.since + held > BOARD && m.left > 1.2;
+}
+
+/** Somebody has given it leave to go: the rest of its stop falls away, the tones begin at once. */
+export function sendOff(d: MetroDef, s: MachineState, now: number): void {
+  // (what a hold has cost so far is spent, the rest of it is not)
+  if (s.a) s.b += lost(d, now - s.t);
+  s.a = 0;
+  s.b -= metroAt(d, s, now).left;
+}

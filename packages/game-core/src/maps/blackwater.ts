@@ -458,7 +458,7 @@ export function buildBlackwater(o: { bare?: boolean } = {}): MapDef {
   const machines: MachineDef[] = [
     {
       kind: 'storm', id: 'storm', name: 'Ballast pumps',
-      controls: [{ at: { x: -63.95, y: 1.05, z: -3.2 }, reach: 1.5, secs: 3 }],
+      controls: [{ at: { x: -64.14, y: 1.12, z: -3.21 }, reach: 1.5, secs: 3, as: 'wheel', on: 'stem', yaw: Math.PI / 2 }],
       first: 75, every: 180, warn: 12,
       from: 84, to: -20, speed: 24, low: DECK - 0.4, high: FC + 0.1, side: 14.2,
       push: { secs: 1, speed: 6 }, lean: { by: 0.087, secs: 40, pumped: 15 },

@@ -621,9 +621,9 @@ export function buildHighStakes(o: { bare?: boolean } = {}): MapDef {
         slide(2, G, -11.2, 1.4, 2.3, 0.1, -1.6, 'Count room', 'steel_dark', 'suspicion'),
         slide(2.55, VAULT, VAULT_DOOR, 2, 2.3, 0.34, -2.9, 'Vault', 'invisible', 'lockdown'),
       ],
-      controls: [{ at: { x: 0, y: UP + 1, z: -10.9 }, reach: 1.7, secs: 2 }] },
+      controls: [{ at: { x: 0, y: UP + 1.01, z: -10.7 }, reach: 1.7, secs: 2, as: 'push', yaw: 0 }] },
     { kind: 'shuttle', id: 'chandelier', name: 'Chandelier', what: 'lift', part: { boxes: lustre.boxes, props: lustre.props }, stops: [{ name: 'up under the dome', at: { x: 0, y: 0, z: CZ } }, { name: 'down into the hall', at: { x: 0, y: -SINKS, z: CZ } }],
-      ropes: { at: [-0.05, 0.05].map((x) => ({ x, y: HOOK - 0.05, z: 0 })), top: HOOK + 0.02 }, speed: SINKS / 4, back: 40, controls: [{ at: { x: -15.6, y: UP + 1.1, z: 3.6 }, secs: 1.5 }] },
+      ropes: { at: [-0.05, 0.05].map((x) => ({ x, y: HOOK - 0.05, z: 0 })), top: HOOK + 0.02 }, speed: SINKS / 4, back: 40, controls: [{ at: { x: -15.52, y: UP + 1.05, z: 3.6 }, secs: 1.5, as: 'wheel', on: 'stem', yaw: -Math.PI / 2 }] },
     ...([[-8.9, 3.5], [8.9, 10.3], [6.3, 9.55]] as const).map(([x, z], i): MachineDef => ({ kind: 'vent', id: `jackpot${i + 1}`, name: 'Jackpot', what: 'jackpot', at: [{ x, y: 1.4, z }], lasts: 6, rest: 60, controls: [{ at: { x, y: 1.1, z }, secs: 1.5, reach: 1.4 }] })),
   ];
 

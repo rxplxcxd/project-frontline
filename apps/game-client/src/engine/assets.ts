@@ -337,7 +337,7 @@ function fitIrons(tpl: Templates): void {
 /** Everything that can be in somebody's hands. */
 export const WEAPON_FILES = ['w_kv7', 'w_vx9', 'w_m12', 'w_lr50', 'w_sr3', 'w_p9', 'kit', 'optics', 'optics2', 'lamp', 'blades'].map((n) => `weapons/${n}`);
 export const ITEM_FILES = ['weapons/items', 'weapons/torch', 'weapons/bags', 'weapons/rope'];
-const PROP_FILES = ['props/props', 'props/props_ext', 'props/charge', 'props/flag', 'props/crane'];
+const PROP_FILES = ['props/props', 'props/props_ext', 'props/charge', 'props/flag', 'props/crane', 'props/controls'];
 /** What only one map shows comes with that map. */
 const MAP_FILES: Record<string, string[]> = { deepwater: ['props/rig'], high_stakes: ['props/casino'], sunfall: ['props/lagoon'], cold_storage: ['props/polar'], last_train: ['props/metro'], final_cut: ['props/studio'], paper_wings: ['props/wings', 'props/studio'], skyhook: ['props/skyhook', 'props/casino'], meridian_island: ['props/royale'], '+night': ['props/night'], '+salvage': ['props/salvage'] };
 

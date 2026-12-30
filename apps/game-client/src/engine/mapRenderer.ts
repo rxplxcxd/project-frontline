@@ -55,6 +55,7 @@ import { skinContainer, skinProp } from './world/containerSkin';
 import { RoomLampRenderer, lampMaterials, lampModel } from './world/lampModels';
 import { RoofMap } from './world/roof';
 import { buildSkyline, isFar } from './world/skyline';
+import { setSway, swayFor } from './world/wind';
 import { carryLight, worldLight } from './world/worldLight';
 
 const CHUNK = 16;
@@ -837,6 +838,7 @@ export class MapRenderer {
     if (p.scale) node.scaling.setAll(p.scale);
     const col = new Color4(1, 1, 1, 1);
     for (const part of parts) if (!part.mesh.material?.getActiveTextures().length || part.mesh.material.name.startsWith('m_prop_')) skinProp(part.mesh, part.mat, this.mats);
+    for (const part of parts) setSway(part.mesh, swayFor(p.type, part.mat));
     const insts = parts.map((part) => this.instance(part, node, col));
     node.parent = root;
     return { node, insts };
@@ -911,6 +913,7 @@ export class MapRenderer {
         }
         const lc = Color3.FromHexString(ld.color);
         for (const part of fx) {
+          setSway(part.mesh, swayFor(fixtureMap[ld.fixture!]!, part.mat));
           const isLamp = part.mat === 'lamp' || part.mat === 'lampcool';
           const c = isLamp ? new Color4(lc.r * 1.2, lc.g * 1.2, lc.b * 1.2, 1) : new Color4(0.6, 0.6, 0.6, 1), i = this.instance(part, node, c);
           own.push(i);

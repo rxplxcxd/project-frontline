@@ -474,14 +474,14 @@ export function buildColdStorage(o: { bare?: boolean } = {}): MapDef {
   const machines: MachineDef[] = [
     { kind: 'thermal', id: 'heat', name: 'Valve board', loops: ['Laboratories and living module', 'Ring corridor', 'Vehicle bay and tunnel'], warm: 16, cold: -25, heats: 25, cools: 40, start: 2, rest: 60, floors, panes,
       plugs: [{ ...ice('Ice in the north arm', 'x', 12.7, 7, 2.02), loop: 2 }, { ...ice('Ice in the south arm', 'x', -12.7, -6.4, 2.02), loop: 2 }],
-      controls: [29, 30.1, 31.2].map((x) => ({ at: { x, y: 1.25, z: 4.1 }, secs: 2, reach: 1.25 })) },
+      controls: [29, 30.1, 31.2].map((x) => ({ at: { x, y: 1.18, z: 4.34 }, secs: 2, reach: 1.25, as: 'wheel' as const, yaw: 0 })) },
     { kind: 'freeze', id: 'freeze', name: 'Freeze cycle', controls: [], room: { min: { x: -10.85, y: -0.2, z: -8.85 }, max: { x: 10.85, y: S, z: 8.85 } }, first: 75, every: 170, warn: 20, shut: 25, vent: 10, hurt: 6, after: 5, sight: 3, air: -18, frozen: -50 },
     gate('gate_n', 'North door', 'x', DN, 0, 9, GW, 2.8), gate('gate_s', 'South door', 'x', DS, 0, -9, GW, -2.8),
     gate('gate_w', 'West door', 'z', -11, 0, DW, GW, -2.8), gate('gate_e', 'East door', 'z', 11, 0, DE, GW, 2.8),
     gate('gate_wu', 'Roof door west', 'z', -11, R, UW, 1.8, -2.1), gate('gate_eu', 'Roof door east', 'z', 11, R, UE, 1.8, 2.1),
     { kind: 'drill', id: 'drill', ...ice('Ice wall', 'z', 20.4, 4.4, 2.02), controls: [{ at: { x: 19.55, y: T + 1.1, z: 4.4 }, secs: 5, reach: 1.4 }] },
     slide('rack_w', 'Sample racks', -4.2, -1.2, 1.4, -2.3), slide('rack_e', 'Sample racks', 4.2, 1.2, -1.4, 2.3),
-    { kind: 'power', id: 'power', name: 'Generator', again: 6, back: 75, controls: [{ at: { x: 26, y: 1.2, z: 12.2 }, secs: 3, reach: 1.7 }] },
+    { kind: 'power', id: 'power', name: 'Generator', again: 6, back: 75, controls: [{ at: { x: 24.32, y: 0.72, z: 12.24 }, secs: 3, reach: 1.7, as: 'knife', yaw: 0 }] },
   ];
   // the valve board stands off the north wall of the control room, with its back to it
   m.prop('polar_board', 30.1, 0, 4.7, 0);

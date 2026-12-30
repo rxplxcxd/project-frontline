@@ -34,13 +34,20 @@ export class MetroWorks {
     audio.needMetro();
   }
 
-  offer(free: boolean): { label: string; text: string } {
+  offer(free: boolean, c = 0): { label: string; text: string } {
     const at = this.m.metro()!.at;
+    if (c === 1) return { label: 'Departure', text: free ? 'Hold to send the train off now' : at.phase === 'open' ? 'People are still getting on' : 'Sends off a train that stands with its doors open' };
     return { label: 'Signal', text: free ? `Hold to keep the train here for ${this.d.hold} seconds more` : at.phase === 'open' ? 'The signal has been used for this train' : 'The signal holds a train that stands with its doors open' };
   }
-  readonly doing = 'Setting the signal to red';
+  doing(c: number): string {
+    return c === 1 ? 'Sending the train off' : 'Setting the signal to red';
+  }
 
-  used(at: Vec3 | null, mine: boolean): void {
+  used(at: Vec3 | null, mine: boolean, to: number): void {
+    if (to < 0) {
+      if (mine) this.hud.callout('Train leaves', 'The doors are closing');
+      return;
+    }
     if (at) audio.play3d('metro_lever', at, { vol: 0.9, ref: 3, maxDist: 45 });
     if (mine) this.hud.callout('Signal at red', `The train stays ${this.d.hold} seconds longer`);
   }

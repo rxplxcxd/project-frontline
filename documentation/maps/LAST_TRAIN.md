@@ -44,7 +44,7 @@ Rules in `packages/game-core/src/metro.ts` (a machine of the map kit), map in `m
 **Changed against the plan**
 - A round takes 82 s instead of 98, the levels lie 7.2 m over each other instead of 12.
 - No curve and slope, no niches beside the track, no emergency handle, no roof hatch, no doors between the coaches one could shut.
-- The signal holds the train; it does not send it early. Escalators stand still; ticket gates and kiosk shutters do nothing.
+- Escalators stand still; ticket gates and kiosk shutters do nothing.
 - Secrets, animals and passengers are not built. *High Water* is not built. *Opening Day 1928* belongs to P3.
 - No free recording of a real metro was found: its sounds are layered from recordings of other trains, doors and motors.
 

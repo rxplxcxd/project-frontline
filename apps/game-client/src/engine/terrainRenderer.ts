@@ -17,6 +17,7 @@ import {
   type Scene,
 } from './babylon';
 import { SLEEPER, Sleepers, stripMaterial } from './world/sleepers';
+import { setSway, swayFor } from './world/wind';
 import { worldPlugin } from './world/worldLight';
 import { TMAT, type Heightfield, type MapDef, type MapFeature, type MapLine, type PropPlacement } from '@frontline/game-core';
 import type { Templates } from './assets';
@@ -702,6 +703,7 @@ export class TerrainRenderer {
         }
         const mesh = crowd(`${b.type}_${b.bx}_${b.bz}`, part.mesh, n, [[places, PLACES], [this.pool.add(weave(TINT, n, { instanceColor: tints.flatMap((v) => vegTint(part.mat, v)) })), TINT]], min, max);
         mesh.material = part.mesh.material;
+        setSway(mesh, swayFor(b.type, part.mat));
         mesh.parent = this.root;
         mesh.receiveShadows = !!this.q.shadows;
         mesh.setEnabled(false);

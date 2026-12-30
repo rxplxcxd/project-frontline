@@ -218,8 +218,8 @@
  "dw_dawn": {
   "range": 12.0,
   "width": 2048,
-  "height": 1552,
-  "key": 1803036532,
+  "height": 1551,
+  "key": 1491233175,
   "probeRange": 7.208,
   "grid": {
    "x": -51.45,
@@ -232,15 +232,15 @@
    "nz": 21
   },
   "out": {
-   "range": 9.394,
+   "range": 9.473,
    "probeRange": 2.415
   }
  },
  "dw_day": {
   "range": 12.0,
   "width": 2048,
-  "height": 1552,
-  "key": 1803036532,
+  "height": 1551,
+  "key": 1491233175,
   "probeRange": 6.643,
   "grid": {
    "x": -51.45,
@@ -253,15 +253,15 @@
    "nz": 21
   },
   "out": {
-   "range": 8.643,
+   "range": 8.732,
    "probeRange": 1.546
   }
  },
  "dw_night": {
   "range": 12.0,
   "width": 2048,
-  "height": 1552,
-  "key": 1803036532,
+  "height": 1551,
+  "key": 1491233175,
   "probeRange": 7.446,
   "grid": {
    "x": -51.45,
@@ -274,7 +274,7 @@
    "nz": 21
   },
   "out": {
-   "range": 9.911,
+   "range": 9.995,
    "probeRange": 1.732
   }
  },

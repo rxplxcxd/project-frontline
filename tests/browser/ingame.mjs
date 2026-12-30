@@ -26,6 +26,8 @@ export async function ingame(name, { map, mode = 'tdm', operation, bots = 9, sti
     page.on('console', (m) => m.type() === 'error' && (errors.push(m.text()), console.log('console error', m.text().slice(0, 700))));
     // the loading waits for every shader; one that never gets ready costs everybody 20 seconds
     page.on('console', (m) => /not every shader/.test(m.text()) && errors.push(m.text()));
+    // (a match that cannot begin says so and leaves; waiting for it would take minutes)
+    page.on('console', (m) => /^no match/.test(m.text()) && (console.log('FAIL ', m.text().slice(0, 900)), srv.stop?.(), process.exit(1)));
     await quietMouse(page);
     await page.addInitScript(before);
     await page.addInitScript(() => {

@@ -166,6 +166,7 @@ export class PuffSystem {
   light(dir: Vector3, sun: Color3, sky: Color3, bounce: Color3): void {
     this.sun.copyFrom(dir).normalize();
     this.mat.setVector3('sunDir', this.sun);
+    this.level = [0.6 * (sky.r * 0.3 + sky.g * 0.59 + sky.b * 0.11), 0.32 * (sun.r * 0.3 + sun.g * 0.59 + sun.b * 0.11)];
     this.mat.setColor3('sunCol', sun);
     this.mat.setColor3('sky', sky);
     this.mat.setColor3('bounce', bounce);
@@ -176,6 +177,12 @@ export class PuffSystem {
   }
 
   /** Whether the sun reaches a place: 1 or 0. */
+  /** How bright something pale is there, with so much of the sun on it. */
+  brightness(sun: number): number {
+    return this.level[0] + this.level[1] * sun;
+  }
+  private level: [sky: number, sun: number] = [0.5, 0.3];
+
   sunOn(p: { x: number; y: number; z: number }, w: CollisionWorld): number {
     if (this.sun.y > -0.02) return 0;
     return w.raycast(p, { x: -this.sun.x, y: -this.sun.y, z: -this.sun.z }, 90, 3) ? 0 : 1;

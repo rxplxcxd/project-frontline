@@ -526,7 +526,7 @@ export function buildSunfall(o: { bare?: boolean } = {}): MapDef {
         boat('Rowing boat', 'lagoon_rowboat', 13.6, -8, [0.72, 1.7], 0.18, 0.5),
         boat('Rowing boat', 'lagoon_rowboat', bankX(7) + 2.6, 7, [0.72, 1.7], 0.18, 0.5),
       ],
-      controls: [{ at: { x: 21, y: D + 1, z: 31.7 }, secs: 4, reach: 1.6 }] },
+      controls: [{ at: { x: 21, y: D + 1, z: 31.7 }, secs: 4, reach: 1.6, as: 'wheel', on: 'stem', yaw: Math.PI }, { at: { x: 21.62, y: D + 0.92, z: 31.7 }, secs: 2, reach: 1.5, as: 'push', on: 'post', yaw: Math.PI }] },
   ];
   m.prop('lagoon_sluice', 21, D, 31.4);
   m.box(20.7, D, 31.15, 21.3, D + 1, 31.6, 'invisible', 'metal', 0, { role: 'cover', fixed: true });

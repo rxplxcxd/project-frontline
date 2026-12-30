@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildCollision, createMoveState, emptyInput, halfRound, Machines, MapBuilder, metroAt, metroDue, MoveEvent, stepMovement, stepProjectile,
+  buildCollision, createMoveState, emptyInput, halfRound, Machines, MapBuilder, sendable, sendOff, hold, metroAt, metroDue, MoveEvent, stepMovement, stepProjectile,
   type CollisionWorld, type MapDef, type MetroDef, type MoveInput, type MoveState, type Projectile,
 } from '@frontline/game-core';
 
@@ -69,6 +69,32 @@ describe('the train one rides on', () => {
     }
     expect(leaps).toBe(1);
     expect(mc.movers[0]!.at).toMatchObject({ x: 0, y: -7, z: 0 });
+  });
+
+  it('can be sent off early, held back or not, and goes on by its timetable from there', () => {
+    for (const held of [false, true]) {
+      const { d, mc } = station(), s = mc.state[0]!, all = halfRound(d);
+      // it stands open from 10 on; whoever wants to get on has time to
+      expect(sendable(d, s, 12)).toBe(false);
+      if (held) hold(d, s, 13);
+      expect(sendable(d, s, 17)).toBe(true);
+      const was = metroAt(d, s, 17);
+      sendOff(d, s, 17);
+      const now = metroAt(d, s, 17);
+      expect(now).toMatchObject({ n: was.n, stop: was.stop, phase: 'closing', doors: 1 });
+      expect(sendable(d, s, 17.1)).toBe(false);
+      expect(metroDue(d, s, 1, 17)).toBeCloseTo(all - d.open, 4);
+      // nothing else is left of the hold
+      expect(metroDue(d, s, 0, 17)).toBeCloseTo(2 * all - d.open, 4);
+      let v = 0;
+      for (let t = 17 + DT; t < 17 + all; t += DT) {
+        mc.place(t);
+        const x = mc.movers[0]!.d.x / DT;
+        expect(Math.abs(x - v), `at ${t.toFixed(2)}`).toBeLessThan(0.08);
+        v = x;
+      }
+      expect(mc.movers[0]!.at).toMatchObject({ x: 0, y: -7, z: 0 });
+    }
   });
 
   it('takes one along who stands in it, and who walks about in it', () => {

@@ -10,9 +10,9 @@ import type { Vec3 } from './math.js';
 import { BoxFlag, emptyMover, off as fromTable, onto, went, type Box, type CollisionWorld, type Mover } from './world.js';
 import { depth, list as listOf, pull, sideOf, wading, waveAt, type StormDef } from './storm.js';
 import { doorPos, passable, phaseAt, QUIET, type HouseDef, type HousePhase } from './house.js';
-import { floatPos, settle, standOf, tideAt, type TideDef } from './tide.js';
+import { floatPos, letGo, openable, settle, standOf, tideAt, type TideDef } from './tide.js';
 import { airOfLoop, BLIND, coldStart, drilled, fogAt, freezeAt, gateAt, ICY, inRoom, melted, storeAir, switchTo, warmAt, type ColdDef, type FreezeDef, type FreezePhase, type GateDef, type Loop, type Room3, type ThermalDef } from './thermal.js';
-import { hold, holdable, metroAt, metroDue, metroLeap, metroPos, metroSpeed, type MetroAt, type MetroDef } from './metro.js';
+import { hold, holdable, sendable, sendOff, metroAt, metroDue, metroLeap, metroPos, metroSpeed, type MetroAt, type MetroDef } from './metro.js';
 import { call, callable, onStage, stageAt, strike, type StageAt, type StageDef } from './stage.js';
 import { blast, driftAt, dustSight, frontAt, jetAt, jetFree, shareIn, type DesertDef, type FrontAt, type FrontDef, type JetDef } from './desert.js';
 import { GATE, gateUp, gustAt, inGust, platformAt, platformFree, platformPos, platformStep, platformUse, type FacadeDef, type GustAt, type GustDef, type PlatformAt, type PlatformDef } from './facade.js';
@@ -29,13 +29,21 @@ export interface PartDef {
 }
 
 /** A lever, a desk, a button: hold for `secs`. */
+/**
+ * `lever`, `desk`: of the signal box and of the crane. `wheel`: turned hand over hand, `at` its middle. `knife`: a switch thrown between out and up, `at` where its
+ * blades turn. `push`, `pair`: a button held in, `at` the middle of the lid.
+ */
+export type ControlKind = 'lever' | 'desk' | 'wheel' | 'knife' | 'push' | 'pair';
+
 export interface ControlDef {
   /** The point the hand goes to, and from how far one gets there (m). */
   at: Vec3;
   reach?: number;
   secs: number;
   /** What kind of thing it is: it moves, and the hands move with it (client: engine/world/controls.ts). */
-  as?: 'lever' | 'desk';
+  as?: ControlKind;
+  /** What holds it, where nothing on the map does: the case of a desk's handle, a post under a button, the gear box behind a wheel. */
+  on?: 'case' | 'mast' | 'post' | 'stem';
   /** Which way one looks who works it: one steps up to it, `STAND` before it. */
   yaw?: number;
   /** Moves along with the first part: `at` is told from its middle. */
@@ -875,10 +883,20 @@ export class Machines {
       s.b = 1 - s.b;
       s.t = m.time;
       s.h = waveAt(d, m.time).n;
+    } else if (d.kind === 'tide' && c === 1) {
+      s.b++;
+      letGo(d, s, m.time);
+      return m.events.push({ t: 'machine', id: d.id, to: -1 - (s.h % 2), by }), true;
     } else if (d.kind === 'tide') {
       Object.assign(s, { a: 1, b: s.b + 1, h: standOf(d, s, m.time) });
       return m.events.push({ t: 'machine', id: d.id, to: s.h % 2, by }), true;
-    } else if (d.kind === 'metro') hold(d, s, m.time);
+    } else if (d.kind === 'metro') {
+      if (c === 1) {
+        sendOff(d, s, m.time);
+        return m.events.push({ t: 'machine', id: d.id, to: -1, by }), true;
+      }
+      hold(d, s, m.time);
+    }
     else if (d.kind === 'platform') {
       const k = this.stopOf(d, s, c), does = platformUse(d, s, k, m.time);
       return !!does && (m.events.push({ t: 'machine', id: d.id, to: does === 'send' ? -1 : k, by }), true);
@@ -966,7 +984,7 @@ export class Machines {
     const d = this.defs[i]!, s = this.state[i]!;
     // the board: a loop that is cold already cannot be shut off again
     if (d.kind === 'thermal') return s.a < 3 && s.a !== c && (s.h < 0 || this.clock - s.h > d.rest);
-    if (d.kind === 'metro') return holdable(d, s, this.clock);
+    if (d.kind === 'metro') return (c === 1 ? sendable : holdable)(d, s, this.clock);
     if (d.kind === 'stage') return callable(d, s, this.clock);
     if (d.kind === 'jet') return jetFree(d, s, this.clock);
     if (d.kind === 'front' || d.kind === 'gust') return false;
@@ -979,6 +997,7 @@ export class Machines {
     if (d.kind === 'freeze') return false;
     if (d.kind === 'storm') return s.h !== waveAt(d, this.clock).n;
     if (d.kind === 'tide') {
+      if (c === 1) return openable(d, s, this.clock);
       const n = standOf(d, s, this.clock);
       return n >= 0 && n !== s.h;
     }

@@ -248,7 +248,6 @@ export function buildLastTrain(o: { bare?: boolean } = {}): MapDef {
   solid(8, 0, -9.68, 1.62, 0.42, 0.92);
   for (const z of [-10.3, -7.5, -4.7, 4.7, 7.5, 10.3]) m.prop('metro_gate', -34.9, TH, z);
   m.prop('metro_desk', 8, 0, -9.75);
-  m.prop('metro_lever', 8, 0.87, -9.86);
   for (const [x, z, t] of [[13.6, -9.75, 0], [22.2, -9.75, 0], [5.2, -15.7, 1], [10.4, -15.7, 1], [18.2, -15.7, 1], [23.4, -15.7, 1]] as const) (solid(x, L, z, 1.3, 0.85, 1.85), m.prop('metro_transformer', x, L, z, t ? Math.PI : 0));
   // the vault over the lower hall, a rib of brick at every pillar
   for (const x of [-24, -16, -8, 0, 8, 16, 24]) m.prop('metro_vault', x, LT, 0);
@@ -402,7 +401,7 @@ export function buildLastTrain(o: { bare?: boolean } = {}): MapDef {
   });
   const machines: MachineDef[] = [
     {
-      kind: 'metro', id: 'metro', name: 'Signal', controls: [{ at: { x: 8, y: 1.1, z: -9.9 }, secs: 2, reach: 1.5 }], body, leaves: [leaf(1), leaf(-1)], doors: TRAIN_DOORS, slide: dw - 0.02, half: H, wide: KRON.wide, floor: PIT,
+      kind: 'metro', id: 'metro', name: 'Signal', controls: [{ at: { x: 8, y: 1.16, z: -10.05 }, secs: 2, reach: 1.5, as: 'desk', on: 'case', yaw: 0 }, { at: { x: 8.46, y: 1.14, z: -10.02 }, secs: 1, reach: 1.4, as: 'push', on: 'mast', yaw: 0 }], body, leaves: [leaf(1), leaf(-1)], doors: TRAIN_DOORS, slide: dw - 0.02, half: H, wide: KRON.wide, floor: PIT,
       stops: [{ name: 'North Platform', at: { x: 0, y: 0, z: 0 } }, { name: 'Lower Platform', at: { x: 0, y: L, z: 0 } }], reach: KRON.reach, open: 14, close: 3, ride: 24, start: 5, brake: 6, first: 14, hold: 20, rest: 60,
     },
   ];

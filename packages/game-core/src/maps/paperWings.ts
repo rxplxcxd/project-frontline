@@ -318,7 +318,7 @@ export function buildPaperWings(o: { bare?: boolean } = {}): MapDef {
   };
   const machines: MachineDef[] = [
     {
-      kind: 'jet', id: 'engine', name: 'Engine', controls: [{ at: { x: 0, y: G + 0.95, z: 24.6 }, secs: 2, reach: 1.5 }],
+      kind: 'jet', id: 'engine', name: 'Engine', controls: [{ at: { x: 0.38, y: G + 1.14, z: 24.483 }, secs: 2, reach: 1.5, as: 'desk', on: 'case', yaw: Math.PI }],
       lane: { min: { x: -LANE, y: -0.2, z: F.end }, max: { x: LANE, y: 4.2, z: NZ } }, secs: { warn: 6, light: 3, thrust: 12, down: 7, rest: 90 }, speed: 7,
     },
     {

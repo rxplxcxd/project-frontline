@@ -36,7 +36,7 @@ export class RigWorks {
     const d = this.m.defs[i] as RigDef, off = !!this.m.state[i]!.a;
     if (d.kind === 'power') return { label: off ? 'Restart' : 'Shut down', text: !free ? 'The generator is running down' : off ? 'Hold to start the generator' : 'Hold to shut the generator down: every lamp goes out' };
     if (d.kind === 'flare') return { label: 'Flare', text: free ? 'Hold to send up a flare now: the next two stay down' : this.m.weatherFlare ? off ? 'The flare has been sent up' : 'A flare is in the air' : 'No flares by day' };
-    if (d.kind === 'bridge') return { label: 'Bridge', text: free ? 'Hold to blow the bridge: faster with two, one at each key' : this.m.pinned ? 'The bridge cannot be blown: it is what you are here for' : 'The bridge is gone' };
+    if (d.kind === 'bridge') return { label: 'Bridge', text: free ? 'Hold to blow the bridge: faster with two, one at each button' : this.m.pinned ? 'The bridge cannot be blown: it is what you are here for' : 'The bridge is gone' };
     if (d.id === 'fog' || d.id === 'snow') return { label: d.name, text: free ? `Hold to start the ${d.name.toLowerCase()}: ${d.lasts} seconds of white over this side of the hall` : 'The machine has to fill up again' };
     return d.what === 'mist' ? { label: 'Shutdown', text: free ? 'Hold for the emergency shutdown: mist fills the hall' : 'The nozzles have to fill up again' } : { label: 'Steam', text: free ? 'Hold to open the steam valve' : 'The pressure has to build up again' };
   }
@@ -44,7 +44,7 @@ export class RigWorks {
   /** What the bar says while the hand is on it. */
   doing(i: number): string {
     const d = this.m.defs[i] as RigDef;
-    return d.kind === 'power' ? (this.m.state[i]!.a ? 'Starting the generator' : 'Shutting down') : d.kind === 'flare' ? 'Sending up a flare' : d.kind === 'bridge' ? 'Turning the key' : d.id === 'fog' || d.id === 'snow' ? `Starting the ${d.name.toLowerCase()}` : d.what === 'mist' ? 'Emergency shutdown' : 'Opening the valve';
+    return d.kind === 'power' ? (this.m.state[i]!.a ? 'Starting the generator' : 'Shutting down') : d.kind === 'flare' ? 'Sending up a flare' : d.kind === 'bridge' ? 'Arming the charges' : d.id === 'fog' || d.id === 'snow' ? `Starting the ${d.name.toLowerCase()}` : d.what === 'mist' ? 'Emergency shutdown' : 'Opening the valve';
   }
 
   /** Somebody has used it. */

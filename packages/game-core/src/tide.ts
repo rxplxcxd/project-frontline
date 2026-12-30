@@ -88,6 +88,21 @@ export function settle(d: TideDef, s: MachineState, now: number): void {
   if (now - s.t >= end + d.hold) (s.a = 0), (s.t += d.hold);
 }
 
+/** Water that has just come to a stand is left so long before the gates may be opened (s). */
+const STANDS = 12;
+/** Can it be let go: while it stands, held or not. */
+export function openable(d: TideDef, s: MachineState, now: number): boolean {
+  const t = tideAt(d, s, now);
+  return (t.phase === 'high' || t.phase === 'low') && t.since > STANDS && t.left > 2;
+}
+/** The gates are opened: high water begins to run out now, low water to come in. */
+export function letGo(d: TideDef, s: MachineState, now: number): void {
+  const t = tideAt(d, s, now), len = lengths(d);
+  s.h = t.n * 2 + (t.phase === 'low' ? 1 : 0);
+  s.a = 0;
+  s.t = now - t.n * turnOf(d) - (t.phase === 'low' ? len[0]! + len[1]! + len[2]! : len[0]!);
+}
+
 /** Where a boat is: on the sand, or afloat (it moves a little on the swell). */
 export function floatPos(d: TideDef, f: FloatDef, s: MachineState, now: number, out: Vec3): boolean {
   const { level } = tideAt(d, s, now), up = Math.max(0, Math.min(1, (level - f.rest) / 0.25));

@@ -64,7 +64,7 @@ export class Works {
   constructor(private readonly s: Session, private readonly m: Machines, private readonly hud: Hud, view: () => FacadeView | null = () => null, private readonly controls: () => ControlView | null = () => null) {
     const c = controls();
     if (c) {
-      c.onStop = (at, kind, hard) => audio.play3d(kind === 'lever' ? 'lever' : 'switch', at, { vol: 0.35 + 0.6 * hard, ref: 3, maxDist: 45 });
+      c.onStop = (at, kind, hard) => audio.play3d(kind === 'desk' ? 'switch' : 'lever', at, { vol: 0.35 + 0.6 * hard, ref: 3, maxDist: 45 });
       c.onClick = (at, kind) => audio.play3d(kind === 'catch' ? 'clack' : 'switch', at, { vol: 0.4, ref: 2, maxDist: 20 });
     }
     m.defs.forEach((d, i) => {
@@ -95,8 +95,8 @@ export class Works {
     if (!d) return;
     const who = this.s.players.get(ev.by), at = nearestOf(d.controls, who?.move.pos);
     if (d.kind === 'storm') return ev.by ? this.storm?.used(at, ev.by === this.s.localId) : undefined;
-    if (d.kind === 'tide') return ev.by ? this.tide?.used(at) : undefined;
-    if (d.kind === 'metro') return ev.by ? this.metro?.used(at, ev.by === this.s.localId) : undefined;
+    if (d.kind === 'tide') return ev.by ? this.tide?.used(at, ev.to) : undefined;
+    if (d.kind === 'metro') return ev.by ? this.metro?.used(at, ev.by === this.s.localId, ev.to) : undefined;
     if (d.kind === 'stage') return ev.by ? this.stage?.used(at) : undefined;
     if (d.kind === 'jet') return ev.by ? this.desert?.used(at, ev.by === this.s.localId) : undefined;
     if (d.kind === 'platform') return ev.by ? this.facade?.used(i, at, ev.by === this.s.localId) : undefined;
@@ -118,7 +118,7 @@ export class Works {
     if (!at) return null;
     const d = this.m.defs[at.i]!, s = this.m.state[at.i]!, free = this.m.free(at.i, at.c), icon = d.kind === 'shuttle' && d.what === 'crane' ? 'c-crane' : 'c-lever';
     if (d.kind !== 'train' && d.kind !== 'shuttle' && d.kind !== 'storm') {
-      const o = coldKind(d) ? this.cold!.offer(at.i, at.c, free) : d.kind === 'tide' ? this.tide!.offer(free) : d.kind === 'metro' ? this.metro!.offer(free) : d.kind === 'stage' ? this.stage!.offer(free) : d.kind === 'jet' ? this.desert!.offer(free) : d.kind === 'platform' ? this.facade!.offer(at.i, at.c, free) : this.house ? this.house.offer(at.i, free) : this.rig!.offer(at.i, free);
+      const o = coldKind(d) ? this.cold!.offer(at.i, at.c, free) : d.kind === 'tide' ? this.tide!.offer(free, at.c) : d.kind === 'metro' ? this.metro!.offer(free, at.c) : d.kind === 'stage' ? this.stage!.offer(free) : d.kind === 'jet' ? this.desert!.offer(free) : d.kind === 'platform' ? this.facade!.offer(at.i, at.c, free) : this.house ? this.house.offer(at.i, free) : this.rig!.offer(at.i, free);
       return { ...o, icon, act: free, input: free ? 'take' : null, held: free };
     }
     if (d.kind === 'train' && at.c === 1) {
@@ -139,7 +139,7 @@ export class Works {
     const d = this.m.defs[w.i]!, train = d.kind === 'train';
     if (!this.held) audio.play2d('clack', 0.4);
     this.held = true;
-    return { icon: d.kind === 'shuttle' ? 'c-crane' : 'c-lever', text: train ? (w.c === 1 ? 'Pulling the signal' : 'Setting the points') : d.kind === 'storm' ? 'Starting the pumps' : d.kind === 'shuttle' ? 'Starting the crane' : coldKind(d) ? this.cold!.doing(w.i) : d.kind === 'tide' ? this.tide!.doing : d.kind === 'metro' ? this.metro!.doing : d.kind === 'stage' ? this.stage!.doing : d.kind === 'jet' ? this.desert!.doing : d.kind === 'platform' ? this.facade!.doing : this.house ? this.house.doing(w.i) : this.rig!.doing(w.i), k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
+    return { icon: d.kind === 'shuttle' ? 'c-crane' : 'c-lever', text: train ? (w.c === 1 ? 'Pulling the signal' : 'Setting the points') : d.kind === 'storm' ? 'Starting the pumps' : d.kind === 'shuttle' ? d.what === 'crane' ? 'Starting the crane' : `Moving the ${d.name.toLowerCase()}` : coldKind(d) ? this.cold!.doing(w.i) : d.kind === 'tide' ? this.tide!.doing(w.c) : d.kind === 'metro' ? this.metro!.doing(w.c) : d.kind === 'stage' ? this.stage!.doing : d.kind === 'jet' ? this.desert!.doing : d.kind === 'platform' ? this.facade!.doing : this.house ? this.house.doing(w.i) : this.rig!.doing(w.i), k: w.k, left: (1 - w.k) * d.controls[w.c]!.secs };
   }
 
   /** What this player has a hand on, and since how long (s). */

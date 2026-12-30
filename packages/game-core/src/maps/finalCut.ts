@@ -406,11 +406,11 @@ export function buildFinalCut(o: { bare?: boolean } = {}): MapDef {
   });
   const machines: MachineDef[] = [
     {
-      kind: 'stage', id: 'stage', name: 'Next take', controls: [{ at: { x: -17.4, y: 1.1, z: 0 }, secs: 2, reach: 1.6 }, { at: { x: 17.4, y: 1.1, z: 0 }, secs: 2, reach: 1.6 }],
+      kind: 'stage', id: 'stage', name: 'Next take', controls: [-1, 1].map((k) => ({ at: { x: k * 17.367, y: 1.25, z: k * -0.3 }, secs: 2, reach: 1.6, as: 'desk' as const, on: 'case' as const, yaw: (k * Math.PI) / 2 })),
       at: { x: 0, y: 0, z: 0 }, r: R, high: 5, floor: base, sets, names: ['Saloon', 'Jail', 'Bank', 'Stable'], bell: 8, turn: 12, every: 110, first: 60, rest: 20,
     },
-    { kind: 'vent', id: 'fog', name: 'Fog machine', what: 'mist', at: [{ x: 14.6, y: 0, z: -4 }, { x: 9.6, y: 0, z: -13.6 }, { x: 16.4, y: 0, z: -10 }], lasts: 14, rest: 45, controls: [{ at: { x: 17.4, y: 0.8, z: -5.4 }, secs: 1.5, reach: 1.6 }] },
-    { kind: 'vent', id: 'snow', name: 'Snow machine', what: 'mist', at: [{ x: -14.6, y: 0, z: 4 }, { x: -9.6, y: 0, z: 13.6 }, { x: -16.4, y: 0, z: 10 }], lasts: 14, rest: 45, controls: [{ at: { x: -17.4, y: 0.8, z: 5.4 }, secs: 1.5, reach: 1.6 }] },
+    { kind: 'vent', id: 'fog', name: 'Fog machine', what: 'mist', at: [{ x: 14.6, y: 0, z: -4 }, { x: 9.6, y: 0, z: -13.6 }, { x: 16.4, y: 0, z: -10 }], lasts: 14, rest: 45, controls: [{ at: { x: 17.55, y: 1.07, z: -5.3 }, secs: 1.5, reach: 1.6, as: 'push', on: 'mast', yaw: Math.PI }] },
+    { kind: 'vent', id: 'snow', name: 'Snow machine', what: 'mist', at: [{ x: -14.6, y: 0, z: 4 }, { x: -9.6, y: 0, z: 13.6 }, { x: -16.4, y: 0, z: 10 }], lasts: 14, rest: 45, controls: [{ at: { x: -17.55, y: 1.07, z: 5.3 }, secs: 1.5, reach: 1.6, as: 'push', on: 'mast', yaw: 0 }] },
   ];
 
   // ------------------------------------------------------------------ lamps

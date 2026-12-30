@@ -886,7 +886,7 @@ const skyhook: Row[] = [
   ...list(F42, [['td_ladder_rack_with_step_and_extensio', -21, -12.0, 0], ['td_cable_reel', -17.2, -11.6, 30], ['td_salvage_workbench', -33.6, -12.1, 0], ['td_facing_brick_pack', -34.4, 11.6, 80], ['td_belt_drive_air_compressor_200_litr', -26.4, -11.9, 0]]),
   ...back('+x', -26.75, F42, [['td_rolling_tool_chest_with_seven_draw', -2.4]]),
   ...back('+x', -18.88, F42, [['td_gas_bottle_rack', 2.4]]),
-  ...list(F42, [['ph_metal_toolbox', -10.2, -10.6, 30], ['ph_cement_bag', -33.2, 10.4, 65, { solid: false }], ['ph_wooden_bucket_01', -14.8, 11.6, 0]]),
+  ...list(F42, [['ph_metal_toolbox', -10.2, -10.6, 30], ['ph_cement_bag', -33.2, 10.4, 65, { solid: false }], ['ph_wooden_bucket_01', -15.5, 11.5, 0]]),
   // ==== west, 43: bare, but for the corner behind the boards
   ...list(F43, [['td_step_ladder', -16.6, 11.4, 200], ['td_stack_of_timber_pallets', -22.4, 11.9, 0], ['td_cement_bag_pallet', -21.4, -11.9, 90], ['td_drill_rig', -17.4, -11.6, 30], ['td_airless_paint_spray_rig', -34.2, 11.4, 90]]),
   ...back('-x', -25.12, F43, [['td_road_cone_rack', 2.6]]),

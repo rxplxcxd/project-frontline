@@ -2,7 +2,7 @@
 
 Answers section 12 of the owner's directive of 2026-12-29 ([word for word](directives/LIVING_WORLDS_DIRECTIVE.md)). Written on 2026-12-29 from the
 code of 0.34.0, not from memory. The directive counts six maps (its baseline is 0.29.0); four more have been finished since, so ten arenas and the
-island are covered. **Nothing in the plan is built yet** unless it says so.
+island are covered. **State (0.44.0):** built are A1 to A4, B1, B2 (lamps), B3, B4, and of D Dead Freight (0.36.0), Last Train and Sunfall's gates. Open: the rest of D, B2 for chains and cloths, B5, C, E.
 
 ## In short
 

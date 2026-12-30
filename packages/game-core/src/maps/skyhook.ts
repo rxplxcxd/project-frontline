@@ -322,15 +322,16 @@ export function buildSkyhook(o: { bare?: boolean } = {}): MapDef {
   };
   /** Up floor by floor and down again. */
   const floors = (x: number, z: number, gate: { x: number; z: number }, hold: number): PlatformStop[] => [0, 1, 2, 3, 2, 1].map((i) => ({ name: `Floor ${NAMES[i]}`, at: { x, y: L[i]!, z }, hold, gate: { x: gate.x, y: L[i]!, z: gate.z } }));
-  const button = (x: number, y: number, z: number): ControlDef => ({ at: { x, y: y + 1.2, z }, secs: 0.6, reach: 1.4 });
-  const aboard = (x: number, z: number): ControlDef => ({ at: { x, y: 1.2, z }, secs: 0.6, reach: 1.3, aboard: true });
+  /** The two buttons on a call box at (x, z), for whoever looks this way before it. */
+  const button = (x: number, y: number, z: number, yaw: number): ControlDef => ({ at: { x: x - Math.sin(yaw) * 0.13, y: y + 1.2, z: z - Math.cos(yaw) * 0.13 }, secs: 0.6, reach: 1.4, as: 'pair', yaw });
+  const aboard = (x: number, y: number, z: number, yaw: number): ControlDef => ({ at: { x, y, z }, secs: 0.6, reach: 1.3, aboard: true, as: 'pair', yaw });
   const machines: MachineDef[] = [];
   sides((s, raw) => {
     const x = s * LIFT, z = Z + 1.32;
     const lift: PlatformDef = {
       kind: 'platform', id: raw ? 'lift_west' : 'lift_east', name: raw ? 'West Hoist' : 'East Hoist', what: 'mast', part: cage('hoist_cage', 'x', 3, 2.4, 2.1, '-z'),
       stops: floors(x, z, { x, z: Z - 1 }, 5), speed: 1.9, first: raw ? 0 : 15, rest: 12, gates: L.map((y, i) => gate(i, x, y, Z - 0.12, 2.7, 'z')),
-      controls: [...L.map((y) => button(s * (LIFT + 1.8), y, Z - 0.3)), aboard(s * 1.2, -0.7)],
+      controls: [...L.map((y) => button(s * (LIFT + 1.8), y, Z - 0.3, 0)), aboard(-1.325, 1.2, -0.7, -Q)],
     };
     m.prop('hoist_mast', x, 0, Z + 3.0, 0);
     for (const y of L) prop(s, 'hoist_gate', LIFT, y, Z - 0.1);
@@ -338,9 +339,9 @@ export function buildSkyhook(o: { bare?: boolean } = {}): MapDef {
     // two people who clean the glass stand at the ends of the blue one: nobody gets a point for them
     const men: MapBox[] = raw ? [] : [-1.9, 1.9].map((q) => ({ min: { x: -0.24, y: 0, z: q - 0.24 }, max: { x: 0.24, y: 1.72, z: q + 0.24 }, mat: 'carpet' as SurfaceMaterial, vis: 'invisible' as VisualMat, flags: BoxFlag.NO_WALK, fixed: true }));
     const gondola: PlatformDef = {
-      kind: 'platform', id: raw ? 'gondola_red' : 'gondola_blue', name: raw ? 'Red Gondola' : 'Blue Gondola', what: 'gondola', part: cage(raw ? 'gondola_red' : 'gondola_blue', 'z', 4.5, 1.2, 1.05, side, raw ? 0 : Math.PI, men),
+      kind: 'platform', id: raw ? 'gondola_red' : 'gondola_blue', name: raw ? 'Red Gondola' : 'Blue Gondola', what: 'gondola', part: cage(raw ? 'gondola_red' : 'gondola_blue', 'z', 4.5, 1.2, 1.05, side, raw ? Math.PI : 0, men),
       stops: floors(g, 0, { x: s * (OX - 1.1), z: 0 }, 8), speed: 1.1, first: raw ? 20 : 44, rest: 14, gates: L.map((y, i) => gate(i, s * (OX - 0.12), y, 0, 3.4, 'x')), swing: { axis: 'z', by: 1.3 },
-      controls: [...L.map((y) => button(s * (OX - 0.3), y, 2.1)), aboard(raw ? -0.35 : 0.35, 0)],
+      controls: [...L.map((y) => button(s * (OX - 0.3), y, 2.1, s * Q)), aboard(s * 0.38, 0.96, 0, s * Q)],
     };
     machines.push(lift, gondola);
     for (const y of L) (prop(s, 'call_box', LIFT + 1.8, y, Z - 0.3, 0), prop(s, 'call_box', OX - 0.3, y, 2.1, Q));
@@ -353,7 +354,7 @@ export function buildSkyhook(o: { bare?: boolean } = {}): MapDef {
       { name: 'East Tower', at: { x: GX - 2.28, y: L[2], z: DOCK }, hold: 8, gate: { x: GX + 1.1, y: L[2], z: DOCK } },
     ],
     speed: 1.9, first: 4, rest: 10, gates: [-1, 1].map((s, i) => gate(i, s * (GX + 0.12), L[2], DOCK, 2, 'x')), swing: { axis: 'z', by: 1.3 },
-    controls: [button(-GX - 0.5, L[2], DOCK + 1.5), button(GX + 0.5, L[2], DOCK + 1.5), aboard(0, 0.55)],
+    controls: [button(-GX - 0.5, L[2], DOCK + 1.5, Q), button(GX + 0.5, L[2], DOCK + 1.5, -Q), aboard(0, 0.96, 0.53, 0)],
   });
   for (const s of [-1, 1]) m.prop('call_box', s * (GX + 0.5), L[2], DOCK + 1.5, s > 0 ? -Q : Q);
   const room = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => ({ min: { x: x0, y: y0, z: z0 }, max: { x: x1, y: y1, z: z1 } });

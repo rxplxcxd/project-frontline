@@ -1,3 +1,4 @@
+import { SWAY_CODE, swayOf } from './wind';
 import {
   Constants,
   MaterialPluginBase,
@@ -111,9 +112,14 @@ export const worldLight = {
   dusty: false,
   /** Fewer texture reads for weak GPUs. */
   lite: false,
+  /** The wind at this moment: where it blows to (x, z), and how hard (0 still, 1 storm). See world/wind.ts. */
+  wind: [1, 0, 0] as [number, number, number],
+  /** Where things that hang point to, sideways per metre of their length. */
+  hang: [0, 0] as [number, number],
 };
 
-const UNIFORMS = ['wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1', 'wlSea', 'wlFit', 'wlFlash', 'wlTp', 'wlTd', 'wlIce', 'wlBx0', 'wlBx1', 'wlBxC', 'wlCar0', 'wlCar1', 'wlCarC'];
+
+const UNIFORMS = ['wlSway', 'wlWind', 'wlHaze', 'wlHazeSun', 'wlHz1', 'wlHz2', 'wlHz3', 'wlHz4', 'wlSun', 'wlEnv', 'wlVol0', 'wlVol1', 'wlVol2', 'wlTile', 'wlG0', 'wlG1', 'wlG2', 'wlO0', 'wlO1', 'wlR0', 'wlR1', 'wlSea', 'wlFit', 'wlFlash', 'wlTp', 'wlTd', 'wlIce', 'wlBx0', 'wlBx1', 'wlBxC', 'wlCar0', 'wlCar1', 'wlCarC'];
 
 export interface SurfaceParams {
   spec: SurfaceSpec;
@@ -147,7 +153,7 @@ export class WorldPlugin extends MaterialPluginBase {
   lift = 1;
   /** Vertex-shaded geometry without a place in the light picture reads the probes instead. */
   constructor(material: Material) {
-    super(material, 'WorldLight', 190, { WL: false, WL_HAZE: false, WL_SEA: false, WL_TORCH: false, WL_TORCHES: 0, WL_PANEL: false, WL_ICE: false, WL_BAND: false, WL_BOX: false, WL_CAR: false, WL_MAP: false, WL_MAPSUN: false, WL_VOL: false, WL_VOLSUN: false, WL_SURF: false, WL_PAINT: false, WL_PAINTCOL: false, WL_DADO: false, WL_WEAR: false, WL_WET: false, WL_ROOF: false, WL_LITE: false, WL_TILE: false, WL_PLACE: false, WL_GROUND: false, WL_INST: false, WL_OBJ: false, WL_FAR: false });
+    super(material, 'WorldLight', 190, { WL: false, WL_SWAY: false, WL_HAZE: false, WL_SEA: false, WL_TORCH: false, WL_TORCHES: 0, WL_PANEL: false, WL_ICE: false, WL_BAND: false, WL_BOX: false, WL_CAR: false, WL_MAP: false, WL_MAPSUN: false, WL_VOL: false, WL_VOLSUN: false, WL_SURF: false, WL_PAINT: false, WL_PAINTCOL: false, WL_DADO: false, WL_WEAR: false, WL_WET: false, WL_ROOF: false, WL_LITE: false, WL_TILE: false, WL_PLACE: false, WL_GROUND: false, WL_INST: false, WL_OBJ: false, WL_FAR: false });
     // textures and the weather are bound for every draw
     this.registerForExtraEvents = true;
     this._enable(true);
@@ -175,6 +181,7 @@ export class WorldPlugin extends MaterialPluginBase {
     d['VERTEX_PULLING_INDEX_BUFFER_32BITS'] = false;
     d['WL'] = true;
     // the haze is all there is in the air: the engine's own fog on top of it, in a colour squared twice, turned everything far away black
+    d['WL_SWAY'] = !!swayOf(m);
     d['WL_HAZE'] = mesh.applyFog && this._material.fogEnabled;
     d['FOG'] = false;
     d['WL_MAP'] = map;
@@ -254,6 +261,11 @@ export class WorldPlugin extends MaterialPluginBase {
     const h = w.ring;
     e.setFloat4('wlHaze', h[0]![0], h[0]![1], h[0]![2], w.density);
     for (let i = 1; i < 5; i++) e.setFloat4(HZ[i]!, h[i]![0], h[i]![1], h[i]![2], 0);
+    const y = swayOf(sub.getRenderingMesh());
+    if (y) {
+      e.setFloat4('wlSway', y.bend, y.high, y.flutter, y.hangs ? 1 : 0);
+      e.setFloat4('wlWind', y.hangs ? w.hang[0] : w.wind[0], y.hangs ? w.hang[1] : w.wind[1], w.wind[2], w.time);
+    }
     e.setFloat4('wlHazeSun', w.hazeSun[0], w.hazeSun[1], w.hazeSun[2], w.hazeHeight);
     e.setFloat4('wlSun', w.sunDir[0], w.sunDir[1], w.sunDir[2], w.mapRange);
     e.setFloat4('wlEnv', w.wet, w.rain, w.time, w.gain);
@@ -337,7 +349,11 @@ attribute vec4 edge; attribute vec2 face; varying vec4 vEdge;
 #ifdef WL_INST
 attribute vec4 wlI0; attribute vec4 wlI1; varying vec4 vI0; varying vec4 vI1;
 #endif
+#ifdef WL_SWAY
+uniform vec4 wlSway; uniform vec4 wlWind;
+#endif
 #endif`,
+        CUSTOM_VERTEX_UPDATE_WORLDPOS: SWAY_CODE,
         CUSTOM_VERTEX_MAIN_END: `#ifdef WL
 #if defined(WL_MAP) || defined(WL_SURF)
 vLm = vec4(0.0);

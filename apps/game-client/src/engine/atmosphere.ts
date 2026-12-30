@@ -21,6 +21,7 @@ import {
   Texture,
   type AbstractMesh,
 } from './babylon';
+import { Wind } from './world/wind';
 import type { MapDef, MapVariant } from '@frontline/game-core';
 import { FileLost, getBytes } from '../core/files';
 import { pictures } from './pictures/pictures';
@@ -832,6 +833,10 @@ export class Atmosphere {
   /** (a shader material keeps the colour it is given, not a copy of it) */
   private readonly tones = Array.from({ length: 7 }, () => new Color3());
 
+  /** What a machine blows on top of the weather (Skyhook's gusts): how hard, and where to. */
+  readonly gust = { k: 0, dir: [1, 0] as readonly [number, number] };
+  private readonly wind = new Wind();
+
   update(dt: number, camPos: Vector3, groundY: number): void {
     this.time += dt;
     const v = this.variant;
@@ -842,6 +847,9 @@ export class Atmosphere {
     this.horizon.position.y = Math.sin(this.time * 0.43) * SWELL.heave * w * this.rock * this.steady;
     // over a large country the sky goes along with whoever looks at it (it hangs on the horizon, and does not do so by itself)
     if (this.map.terrain) this.sky.position.copyFrom(camPos);
+    // plumb, seen from a ship that is drawn upright: it leans the way the horizon does
+    const h = this.horizon.rotation, sand = Math.min(1, this.rain.sand);
+    this.wind.update(dt, this.time, v?.wind ?? 0.2, Math.max(this.gust.k, sand), this.gust.k > sand ? this.gust.dir : null, [Math.sin(h.z), -Math.sin(h.x)], worldLight);
     worldLight.time = this.time;
     worldLight.eye = [camPos.x, camPos.y, camPos.z];
     this.skyMat.setFloat('clock', this.time);
