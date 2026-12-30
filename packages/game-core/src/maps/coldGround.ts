@@ -52,7 +52,8 @@ export function coldGround(x: number, z: number): { h: number; m: number } {
   let house = Infinity, dug = Infinity;
   for (const r of HOUSES) house = Math.min(house, gap(r, x, z));
   for (const r of DUG) dug = Math.min(dug, gap(r, x, z));
-  if (dug < 0.9) return { h: HALVARD.TUNNEL - 0.7, m: TMAT.ice };
+  // (the shaft goes down under the floor: not a hand's breadth of it is open to the snow outside)
+  if (dug < 0.9 && house < 0.2) return { h: HALVARD.TUNNEL - 0.7, m: TMAT.ice };
   if (house < -0.35) return { h: -1.1, m: TMAT.ice };
   let path = Infinity;
   for (const [ax, az, bx, bz] of PATHS) {

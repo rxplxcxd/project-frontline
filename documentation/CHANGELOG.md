@@ -2,6 +2,14 @@
 
 All dates 2026-12-18 (first development run) unless noted. Newest first.
 
+## 0.41.0 — Doors that lead somewhere (2026-12-30)
+
+- **Deepwater, splash deck: no railing ends in a doorway any more and no door leads half onto the water.** The ladders in the legs stood where the doors were cut; each door has a landing over its whole width now, with a railing round it.
+- **Every door of the ten maps is looked at by a test**: is there floor from post to post, on both sides, and is the way through free? It found a railing in a door of Cold Storage and furniture in doors of Deepwater, Skyhook and Sunfall; all of it is moved.
+- **Cold Storage: a pit in the snow is closed.** Along the west wall of the bay a trench five metres deep and half a metre wide stood open, down to the outside of the stairs' ice; whoever slipped in could not get out. A test looks for such pits.
+- Bots that fight at close range from one spot for nine seconds go past the other now instead of standing on (they stood for half a minute at Sunfall's pier).
+- Light worked out anew for the four maps that changed.
+
 ## 0.40.0 — Fists and blades (2026-12-30)
 
 - **Empty hands can fight.** With the weapon put away, fire strikes with the fists, left and right in turn, and the crosshair stays. Before, fire brought the weapon back; now aiming, loading, `X` or the weapon's number do.

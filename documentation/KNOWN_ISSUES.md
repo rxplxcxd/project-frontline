@@ -54,8 +54,6 @@ Severity: 🔴 blocks a goal · 🟠 important · 🟡 minor. Update this file e
 - 🟡 Sea, birds, cicadas and sluice are measured, nobody has listened to them yet.
 
 ## Deepwater (0.26.0), reported by the owner on 2026-12-29
-- 🟠 **Railings end in the middle of a doorway** on the splash deck: half of the door leads onto open water. Seen from the corner room with the ladder at North Splash Deck; every door of the platform has to be looked at, and a rule in
-  `validate.ts` should find it on every map. The emergency light makes such a room bright red on a phone. Order set by the owner: after all maps, Zombies, Battle Royale and Extraction (V34).
 
 ## High Stakes (0.27.0)
 - 🟡 With the red light of a lockdown the wall round the vault's door is almost black; one sees the door only as an outline.

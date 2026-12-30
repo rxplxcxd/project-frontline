@@ -98,7 +98,7 @@ export function buildColdStorage(o: { bare?: boolean } = {}): MapDef {
   outX(AX, EX, -LZ, R, true, [at(28.4), win(17, 19.6)]);
   outZ(-LZ, LZ, EX, R, false, [at(-3, 1.5), win(-0.6, 3.6), win(8.6, 10.6)]);
   const hall = { fixed: true, tint: '#cfd3d2' } as Partial<MapBox>;
-  wall('x', AX, BX, BZ, 0, HALL, 'panel', 'panel', [at(16, 1.3), at(24.6, 1.5)], P * 1.4, hall);
+  wall('x', AX, BX, BZ, 0, HALL, 'panel', 'panel', [at(15.7, 1.3), at(24.6, 1.5)], P * 1.4, hall);
   wall('x', AX, BX, -BZ, 0, HALL, 'panel', 'panel', [at(25.6, 1.5)], P * 1.4, hall);
   inX(BX, EX, BZ, [at(30.6)]);
   inX(BX, EX, -BZ, [at(30.6)]);

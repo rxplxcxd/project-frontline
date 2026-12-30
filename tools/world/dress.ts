@@ -193,7 +193,7 @@ const deepwater: Row[] = [
   ...list(0, [
     ['td_bunk_double_tier', 33.7, 9.2], ['td_staff_locker_bank', 36.7, 10.05, 180], ['td_document_desk_with_monitor', 38.6, 9.95, 180], ['td_bunk_double_tier', 40.9, 9.2], ['td_staff_locker_bank_six_door', 42.4, 10.0, 180], ['td_bunk_double_tier', 45.2, 9.2],
     ['td_bunk_double_tier', 33.7, -9.2], ['td_staff_locker_bank', 36.7, -10.05], ['td_office_desk', 38.4, -9.9], ['td_office_task_chair', 38.5, -9, 170], ['td_bunk_double_tier', 40.9, -9.2], ['td_bunk_double_tier', 45.2, -9.2], ['td_staff_locker_bank_six_door', 42.5, -10.0],
-    ['td_examination_table', 36.4, 4.05, 90], ['td_instrument_cabinet', 33.4, 2.4, 90], ['td_first_aid_stretcher_cabinet', 34.2, 1.8], ['td_washer_dryer_600', 40.9, 4.8, 180], ['td_washer_dryer_600', 40.2, 4.8, 180], ['td_heat_pump_tumble_dryer_600', 39.5, 4.8, 180], ['td_bunk_double_tier', 45.2, 3.6], ['td_staff_locker', 42.1, 4.7, 180],
+    ['td_examination_table', 35.7, 4.05, 90], ['td_instrument_cabinet', 33.4, 2.4, 90], ['td_first_aid_stretcher_cabinet', 34.2, 1.8], ['td_washer_dryer_600', 40.9, 4.8, 180], ['td_washer_dryer_600', 40.2, 4.8, 180], ['td_heat_pump_tumble_dryer_600', 39.5, 4.8, 180], ['td_bunk_double_tier', 45.2, 3.6], ['td_staff_locker', 43.85, 4.7, 180],
     ['td_arcade_cabinet_pair', 36.3, -4.7, 0], ['td_two_seat_soft_sofa', 33.7, -2.6, 90], ['td_bunk_double_tier', 40.9, -3.8], ['td_staff_locker_bank', 38, -1.8, 180], ['td_records_shelf', 45, -4.8], ['td_document_desk_with_monitor', 45.2, -2.6, 270],
     ['td_duffel_bag', 34.6, 6.4, 80, { solid: false }], ['td_duffel_bag', 43, -6, 10, { solid: false }], ['ph_life_jacket', 41, 0.6, 70, { lay: 2, solid: false }],
   ]),
@@ -459,7 +459,7 @@ const sunfall: Row[] = [
   // ---- kitchen
   ...list(SD, [
     ['td_six_burner_range_with_oven', 21.9, -35], ['td_four_burner_range_with_oven', 22.7, -35], ['td_twin_basket_fryer', 23.3, -35], ['td_twin_wok_range', 24.1, -35], ['td_hot_pass_with_lamp_gantry', 22.8, -37.4],
-    ['td_double_pot_wash_sink', 22.2, -31.05, 180], ['td_refrigerated_prep_counter', 29.4, -33, 270], ['td_combi_oven_ten_grid', 29.2, -39.4, 270], ['td_american_side_by_side_fridge_freez', 27.6, -40.4], ['td_american_side_by_side_fridge_freez', 26.6, -40.4], ['td_sheet_pan_rack', 21, -40.45],
+    ['td_double_pot_wash_sink', 22.2, -31.05, 180], ['td_refrigerated_prep_counter', 29.4, -35.4, 270], ['td_combi_oven_ten_grid', 29.2, -39.4, 270], ['td_american_side_by_side_fridge_freez', 27.6, -40.4], ['td_american_side_by_side_fridge_freez', 26.6, -40.4], ['td_sheet_pan_rack', 21, -40.45],
     ['td_dish_rack_trolley', 24.6, -31.1, 90], ['td_bread_crate_stack', 29.4, -31, 84],
   ]),
   ['td_island_extraction_canopy', 22.9, SU - 0.3 - 0.75, -35, 0, { hang: true }],
@@ -870,19 +870,21 @@ const F41 = 0, F42 = 3.8, F43 = 7.6, F44 = 11.4;
 const skyhook: Row[] = [
   // ==== west, 41: where the hoist lands
   ...back('-x', -8.2, F41, [['td_cement_bag_pallet', -2.6], ['td_facing_brick_pack', 0.4], ['td_110_v_site_transformer_with_festoo', 3.4]]),
-  ...back('+x', -18.88, F41, [['td_breaker_and_rotary_drill_rack', -3.5]]),
+  ...back('-x', -17.25, F41, [['td_breaker_and_rotary_drill_rack', -2.5]]),
   ...list(F41, [['td_waste_skip', -21, 11.3, 0], ['td_salvaged_brick_stack_on_pallets', -20.4, -11.9, 4], ['td_shrink_wrapped_pallet_of_cartons', -23.6, -11.8, 12], ['td_cable_reel', -17.4, 11.6, 70], ['td_hand_pallet_truck', -15.2, -11.2, 200], ['ph_portable_generator', -9.4, 11.6, 90]]),
   ...list(F41, [['ph_cement_bag', -10.1, -4.2, 40, { solid: false }], ['ph_metal_toolbox', -17.9, 3.9, 80], ['ph_plastic_jerrycan', -9.3, 10.6, 20]]),
   // the site office and the two huts of the gangs
   ...back('+z', 5.02, F41, [['td_site_office_counter_with_screen', -28], ['td_staff_locker_bank_six_door', -34.6]]),
   ...back('-z', -5.02, F41, [['td_workbench_with_engineer_s_vice', -28], ['td_staff_locker_bank_six_door', -34.6]]),
-  ...back('-x', -25.12, F41, [['td_staff_kitchenette_run', 3.2], ['td_large_format_printer', -3.6]]),
+  ...back('-x', -25.12, F41, [['td_staff_kitchenette_run', 3.2]]),
+  // (in the rooms beside the shaft everything stands along the outer wall: their doors and the hatch stay free)
+  ...back('+x', -26.75, F41, [['td_large_format_printer', -2.52]]),
   ...list(F41, [['td_table_and_chair_cluster', -28.9, 3.0, 15], ['ph_metal_stool_01', -30.4, -3.6, 0], ['td_packing_bench_with_tape_and_carton', -33.8, -4.2, 0]]),
   ...list(F41, [['ph_vintage_microwave', -28.6, 3.0, 40, { under: 1.2 }], ['ph_plastic_thermos', -29.1, 2.8, 0, { under: 1.2 }]]),
   // ==== west, 42: formwork, bars, what one bends and ties them with
   ...list(F42, [['td_open_frame_generator', -9.6, 11.4, 90], ['td_welding_set_with_torch_and_leads', -17.8, 11.8, 180], ['td_stack_of_timber_pallets', -21, 11.9, 3], ['td_cement_bag_pallet', -24, 11.8, 90]]),
   ...list(F42, [['td_ladder_rack_with_step_and_extensio', -21, -12.0, 0], ['td_cable_reel', -17.2, -11.6, 30], ['td_salvage_workbench', -33.6, -12.1, 0], ['td_facing_brick_pack', -34.4, 11.6, 80], ['td_belt_drive_air_compressor_200_litr', -26.4, -11.9, 0]]),
-  ...back('-x', -25.12, F42, [['td_rolling_tool_chest_with_seven_draw', -3.6]]),
+  ...back('+x', -26.75, F42, [['td_rolling_tool_chest_with_seven_draw', -2.4]]),
   ...back('+x', -18.88, F42, [['td_gas_bottle_rack', 2.4]]),
   ...list(F42, [['ph_metal_toolbox', -10.2, -10.6, 30], ['ph_cement_bag', -33.2, 10.4, 65, { solid: false }], ['ph_wooden_bucket_01', -14.8, 11.6, 0]]),
   // ==== west, 43: bare, but for the corner behind the boards
@@ -897,16 +899,18 @@ const skyhook: Row[] = [
   ...list(F41, [['td_curved_reception_desk', 15.9, 2.2, 270], ['ph_bronze_whale_statue', 21.6, 9.2, 60], ['ph_pachira_aquatica_01', 12.5, 11.9, 0], ['ph_pachira_aquatica_01', 17.6, 11.9, 40], ['ph_pachira_aquatica_01', 9.7, -11.7, 80]]),
   ...back('+x', 11.7, F41, [['td_lobby_sofa', 2.5]]),
   ...back('+z', -12.8, F41, [['td_visitor_bench', 19.4], ['td_visitor_bench', 22.8]]),
-  ...back('-x', 18.88, F41, [['ph_potted_plant_01', -3.6]]),
+  ...back('+x', 17.25, F41, [['ph_potted_plant_01', -2.1]]),
   ...back('-z', -5.12, F41, [['td_parcel_locker_bank', 23.9]]),
-  ...back('+x', 25.12, F41, [['td_snack_vending_machine', 3.4], ['td_drinks_vending_machine', -3.6]]),
+  ...back('+x', 25.12, F41, [['td_snack_vending_machine', 3.4]]),
+  ...back('-x', 26.75, F41, [['td_drinks_vending_machine', -2.2]]),
   ...list(F41, [['td_curved_concourse_bench', 29.8, 3.2, 180], ['ph_potted_plant_02', 34.9, 3.9, 0], ['ph_potted_plant_02', 34.9, -3.9, 90]]),
   ...back('+z', 5.02, F41, [['td_locker_bank_twelve_door', 27.6], ['td_locker_bank_twelve_door', 28.7], ['td_shrink_wrapped_pallet_of_cartons', 34.6]]),
   ...back('-z', -5.02, F41, [['td_three_stream_recycling_station', 27.6], ['td_janitorial_trolley', 34.8]]),
   // ==== east, 42: offices nobody has moved into yet
   ...list(F42, [['td_bench_desk_six_positions_with_cabl', 12.7, -9.4, 90], ['td_task_chair_with_mesh_back', 11.3, -10.6, 80], ['td_task_chair_with_mesh_back', 11.2, -8.2, 110]]),
   ...list(F42, [['td_laptop_and_docking_station', 12.4, -10.0, 90, { under: F42 + 1 }], ['td_desk_telephone', 13.0, -8.6, 270, { under: F42 + 1 }], ['ph_office_notepads', 13.0, -10.3, 250, { under: F42 + 1 }]]),
-  ...back('-x', 18.88, F42, [['td_tambour_storage_cupboard', 3.0], ['ph_potted_plant_01', -4.0]]),
+  ...back('-x', 18.88, F42, [['td_tambour_storage_cupboard', 3.0]]),
+  ...back('+x', 17.25, F42, [['ph_potted_plant_01', -2.1]]),
   ...back('-z', 5.08, F42, [['td_multifunction_printer', 14.1]]),
   ...list(F42, [['ph_dining_table', 20.8, 11.0, 0], ['td_cantilever_meeting_chair', 20.2, 9.95, 0], ['td_cantilever_meeting_chair', 21.4, 9.95, 10], ['td_cantilever_meeting_chair', 20.2, 12.1, 180], ['td_cantilever_meeting_chair', 21.5, 12.1, 200], ['td_mobile_whiteboard', 18.0, 11.9, 180], ['ph_pachira_aquatica_01', 24.4, 12.0, 0]]),
   ...back('+z', 5.12, F42, [['td_tambour_storage_cupboard', 21.0], ['td_tambour_storage_cupboard', 22.1]]),
@@ -917,9 +921,9 @@ const skyhook: Row[] = [
   ...back('-x', 13.3, F43, [['td_king_bed_with_upholstered_headboar', -5.5]]),
   ...list(F43, [['ph_painted_wooden_nightstand', 12.9, -4.0, 270], ['ph_ceramic_vase_02', 12.9, -4.0, 0, { under: F43 + 1 }], ['ph_potted_plant_01', 9.5, -12.0, 0]]),
   ...back('+x', 13.5, F43, [['ph_modern_wooden_cabinet', -5.6]]),
-  ...back('-x', 18.88, F43, [['td_american_side_by_side_fridge_freez', -4.2], ['td_kitchen_tall_pull_out_unit_300', -3.4], ['td_kitchen_double_oven_housing_600', -2.8]]),
+  ...back('+x', 17.25, F43, [['td_american_side_by_side_fridge_freez', -3.2], ['td_kitchen_tall_pull_out_unit_300', -2.58], ['td_kitchen_double_oven_housing_600', -2.08]]),
   ...list(F43, [['ph_sofa_03', 22.0, 5.65, 0], ['ph_modern_coffee_table_02', 22.0, 7.3, 0], ['ph_mid_century_lounge_chair', 24.2, 7.2, 260], ['ph_modern_arm_chair_01', 19.7, 7.0, 95], ['ph_ceramic_vase_03', 21.6, 7.7, 0, { under: F43 + 0.8 }], ['ph_pachira_aquatica_01', 24.3, 12.0, 0], ['ph_potted_plant_01', 9.6, 12.0, 0]]),
-  ...back('-z', -5.12, F43, [['ph_wooden_bookshelf_worn', 21.4]]),
+  ...back('-z', -5.12, F43, [['ph_wooden_bookshelf_worn', 20.0]]),
   ...list(F43, [['ph_round_wooden_table_02', 16.2, -11.6, 0], ['ph_modern_arm_chair_01', 17.6, -11.8, 280], ['ph_food_pomegranate_01', 16.2, -11.6, 0, { under: F43 + 1 }], ['ph_wicker_basket_01', 12.2, 4.6, 20, { under: F43 + 1.3 }], ['ph_food_lime_01', 12.2, 4.6, 0, { under: F43 + 1.4 }]]),
   ...back('+z', 5.3, F43, [['td_twin_bed_with_upholstered_headboar', 28.4], ['ph_modern_wooden_cabinet', 34.2]]),
   ...list(F43, [['td_freestanding_bath_1720', 29.6, -11.9, 90], ['td_close_coupled_wc', 26.2, -12.4, 0], ['ph_potted_plant_02', 34.9, -12.0, 0], ['ph_ottoman_01', 33.6, -8.0, 30], ['td_lobby_armchair', 29.6, 3.6, 200], ['ph_potted_plant_01', 34.9, 4.2, 0]]),

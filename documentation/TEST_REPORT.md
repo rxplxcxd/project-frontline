@@ -18,6 +18,19 @@ runs on this date; nothing is extrapolated. Re-run with the commands in each sec
 | Production build | `npm run build` | ✅ main chunk 3.34 MB (0.85 MB gzip), was 8.06 MB before deep imports |
 | GitHub Actions (typecheck → tests → build → Pages) | on push to `main` | ✅ build + deploy succeeded for 7caf5cc; later runs see Actions tab |
 
+## Run of 2026-12-30 (0.41.0: doors that lead somewhere)
+
+Only what the change touches (`tools/due.mjs`).
+
+| Check | Result |
+|---|---|
+| Unit, everything but whole matches | 1144 / 1144, and doors and pits (`doors.test.ts`) 11 / 11 |
+| Whole matches fought by bots, six modes on ten maps | 62 / 62 (Cold Storage run again after its pit was closed: 6 / 6) |
+| Deepwater, Cold Storage, Sunfall, Skyhook in the running game (`rig`, `cold`, `tide`, `facade`) | 15 / 15; 17 / 17; 12 / 12; 12 / 12 |
+
+Two bots stood still in those matches at first: one in a close fight under Sunfall's pier (bots go past the other now), one in an open pit beside Cold Storage's bay (closed).
+Not tested: a real phone.
+
 ## Run of 2026-12-30 (0.40.0: fists and blades)
 
 Only what the change touches (`tools/due.mjs`).

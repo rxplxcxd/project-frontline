@@ -401,6 +401,10 @@ export class BotBrain {
         // close the distance via nav
         if (!this.goal || vdist(this.goal, tgt.move.pos) > 6 || m.time > this.repathAt) this.setGoal(m, p, tgt.move.pos);
         moveDir = this.followPath(m, p);
+      } else if (m.time < this.shiftUntil) {
+        // too close to walk round to: past them, always to the same side
+        moveDir = { x: fx * 0.7 + rx * this.strafe, y: 0, z: fz * 0.7 + rz * this.strafe };
+        this.strafeUntil = Math.max(this.strafeUntil, this.shiftUntil);
       } else {
         moveDir = { x: fx * mf + rx * ms, y: 0, z: fz * mf + rz * ms };
       }

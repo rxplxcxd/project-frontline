@@ -452,6 +452,11 @@ export interface MapDef {
 export const CONTAINER_H = 2.59;
 export const CONTAINER_W = 2.44;
 
+/** An opening one walks through, noted while a map is put together: which wall it is in, from where to where, on which floor. */
+export interface Doorway { axis: 'x' | 'z'; at: number; a: number; b: number; y: number; thick: number }
+/** Switched on by the check of all doorways (doors.test.ts); in the game nobody asks. */
+export const doorways: { list: Doorway[] | null } = { list: null };
+
 export class MapBuilder {
   boxes: MapBox[] = [];
   containers: ContainerPlacement[] = [];
@@ -515,6 +520,7 @@ export class MapBuilder {
       seg(cur, o.a, y0, y1, cur > a0 ? [low, high] : [high]);
       const oy0 = o.y0 ?? y0;
       const oy1 = o.y1 ?? y0 + 2.3;
+      if (oy0 - y0 < 0.3 && oy1 - oy0 > 1.2 && !(flags & BoxFlag.NO_WALK)) doorways.list?.push({ axis, at: c, a: o.a, b: o.b, y: oy0, thick });
       seg(o.a, o.b, y0, oy0, ['+y']); // below opening (windows)
       seg(o.a, o.b, oy1, y1, ['-y']); // lintel
       cur = o.b;

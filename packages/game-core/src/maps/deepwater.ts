@@ -64,7 +64,7 @@ export function buildDeepwater(o: { bare?: boolean } = {}): MapDef {
   }
 
   // ------------------------------------------------------------------ legs: thick columns, four of them hollow with a ladder
-  const LEG = 1.5;
+  const LEG = 1.5, LAND = 10.6;
   const legs: { x: number; z: number; to?: number }[] = [
     { x: -48.4, z: 14.4, to: MAIN }, { x: -48.4, z: -14.4 }, { x: -15.6, z: 14.4 }, { x: -15.6, z: -14.4, to: LOW },
     { x: 48.4, z: -14.4, to: MAIN }, { x: 48.4, z: 14.4 }, { x: 15.6, z: -14.4 }, { x: 15.6, z: 14.4, to: LOW },
@@ -90,8 +90,8 @@ export function buildDeepwater(o: { bare?: boolean } = {}): MapDef {
     m.wallX(x - a, x + a, zi, w, y1, top, 'hull_red', [{ a: x - 1.15, b: x - 0.1 }], 'metal', 0, side);
     m.box(x - a, top, z - a, x + a, top + 0.2, z + a, 'steel_dark', 'metal');
     m.ladder(x - 0.62, zi + (out * w) / 2, y0, y1, out > 0 ? '-z' : '+z', 0.7);
-    m.light({ kind: 'point', pos: { x, y: y0 + 2.6, z: z - out * 0.9 }, color: '#ff5a3c', intensity: 0.4, range: 7, fixture: 'bulkhead' });
-    m.light({ kind: 'point', pos: { x, y: y1 + 2.5, z: z - out * 0.9 }, color: '#ff5a3c', intensity: 0.4, range: 7, fixture: 'bulkhead' });
+    m.light({ kind: 'point', pos: { x, y: y0 + 2.6, z: z - out * 0.9 }, color: '#ffb98a', intensity: 0.34, range: 7, fixture: 'bulkhead' });
+    m.light({ kind: 'point', pos: { x, y: y1 + 2.5, z: z - out * 0.9 }, color: '#ffb98a', intensity: 0.34, range: 7, fixture: 'bulkhead' });
   }
 
   // ------------------------------------------------------------------ decks of both platforms
@@ -129,8 +129,20 @@ export function buildDeepwater(o: { bare?: boolean } = {}): MapDef {
     const pit: Hole = s < 0 ? { x0: -40, x1: -22, z0: -7, z1: 7 } : { x0: 22, x1: 40, z0: -7, z1: 7 };
     const sx0 = s < 0 ? -48 : 16, sx1 = s < 0 ? -16 : 48, sb = 15;
     m.slab(sx0, sx1, -sb, sb, SPLASH - 0.12, SPLASH, 'grate', 'grate', [pit, ...own], THRU);
+    // the legs with a ladder stand further out than this deck: a landing before their doors, as wide as the leg (LAND from the middle to the door)
+    const lands = legs.filter((l) => l.to !== undefined && Math.sign(l.x) === s).map((l) => {
+      const hi = Math.abs(l.x) > 30 === s > 0, z = Math.sign(l.z), out = l.x + (hi ? LEG : -LEG);
+      return { side: hi ? ('x1' as const) : ('x0' as const), z, x: out, a: z > 0 ? LAND : -12.9, b: z > 0 ? 12.9 : -LAND };
+    });
+    for (const l of lands) {
+      const x = l.side === 'x0' ? sx0 : sx1, e = 0.1, o = l.side === 'x0' ? e : -e;
+      m.box(Math.min(x, l.x), SPLASH - 0.12, l.a, Math.max(x, l.x), SPLASH, l.b, 'grate', 'grate', THRU, { profile: 'walkable' });
+      m.box(Math.min(x, l.x), SPLASH - 0.42, l.z > 0 ? l.a : l.b - 0.2, Math.max(x, l.x), SPLASH - 0.12, l.z > 0 ? l.a + 0.2 : l.b, 'steel_yellow', 'metal', 0, { noCollide: true });
+      m.rail(l.x + o, l.a, l.x + o, l.b, SPLASH);
+      m.rail(x, l.z > 0 ? l.a + e : l.b - e, l.x, l.z > 0 ? l.a + e : l.b - e, SPLASH);
+    }
     const sg = (side: 'x0' | 'x1') => [{ side, a: -sb, b: -12.9 }, { side, a: 12.9, b: sb }];
-    edge(sx0, sx1, -sb, sb, SPLASH, [...sg('x0'), ...sg('x1'), { side: 'z0', a: sx0, b: sx0 + 1.2 }, { side: 'z1', a: sx0, b: sx0 + 1.2 }, { side: 'z0', a: sx1 - 1.2, b: sx1 }, { side: 'z1', a: sx1 - 1.2, b: sx1 },
+    edge(sx0, sx1, -sb, sb, SPLASH, [...sg('x0'), ...sg('x1'), ...lands.map((l) => ({ side: l.side, a: l.a, b: l.b })), { side: 'z0', a: sx0, b: sx0 + 1.2 }, { side: 'z1', a: sx0, b: sx0 + 1.2 }, { side: 'z0', a: sx1 - 1.2, b: sx1 }, { side: 'z1', a: sx1 - 1.2, b: sx1 },
       { side: inner, a: 4.1, b: 6.3 }, { side: inner, a: -7.6, b: -4.4 }]);
     const g = 0.12;
     m.rail(pit.x0 - g, pit.z0, pit.x0 - g, pit.z1, SPLASH);
@@ -404,8 +416,8 @@ export function buildDeepwater(o: { bare?: boolean } = {}): MapDef {
     ] },
     hills: [
       { id: '1', name: 'Bridge', pos: { x: 0, y: MAIN, z: 0 }, radius: 5 },
-      { id: '2', name: 'Pipe Hall', pos: { x: -40.5, y: MAIN, z: 2.6 }, radius: 4.5 },
-      { id: '3', name: 'Canteen', pos: { x: 25, y: MAIN, z: -5 }, radius: 4.5 },
+      { id: '2', name: 'Pipe Hall', pos: { x: -38.6, y: MAIN, z: 2.6 }, radius: 4.5 },
+      { id: '3', name: 'Canteen', pos: { x: 26, y: MAIN, z: -5 }, radius: 4.5 },
       { id: '4', name: 'Catwalk', pos: { x: 0, y: SPLASH, z: 5.2 }, radius: 5 },
     ],
     flags: [

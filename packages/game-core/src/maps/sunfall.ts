@@ -243,7 +243,7 @@ export function buildSunfall(o: { bare?: boolean } = {}): MapDef {
   wx(4, 19, -30.4, D, LID, 'plaster', 'coral', [{ a: 5.2, b: 7.8, y1: D + 2.5 }, win(8.6, 14.4, D + 0.9, D + 2.5), { a: 15.2, b: 17.8, y1: D + 2.5 }], W, shell);
   wx(19, 30, -30.4, D, LID, 'floor_white', 'coral', [win(21, 23.4, D + 1.1, D + 2.4), door(27)], W, shell);
   wz(-41, -30.4, -10, D, LID, 'coral', 'plaster', [door(-34.6, 1.8, 2.4)], W, shell);
-  wz(-41, -30.4, 30, D, LID, 'floor_white', 'coral', [door(-35.6, 1.4)], W, shell);
+  wz(-41, -30.4, 30, D, LID, 'floor_white', 'coral', [door(-32.6, 1.4)], W, shell);
   wz(-41, -30.4, 4, D, LID, 'plaster', 'plaster', [door(-33, 1.8)]);
   wz(-41, -30.4, 19, D, LID, 'plaster', 'floor_white', [door(-38.6), door(-32.2)]);
   // upper floor: lounge, corridor, three suites with doors to the terrace
@@ -503,7 +503,7 @@ export function buildSunfall(o: { bare?: boolean } = {}): MapDef {
   m.route('cave', 'Tide Station', 'secondary', 'from the pool of the cave up to the dry floor', [g(-26, 28.6), g(-24.4, 30), [-24.4, D, 35.4], [-18, D, 36.6], [CAVE_X, D, 36]]);
   m.route('tunnel', 'Tunnel', 'secondary', 'through the rock between boardwalk and marina', [[CAVE_X, D, 27.4], [-5, D, 27.4], [0, D, 27.4]]);
   m.route('rock', 'Over the Rock', 'tertiary', 'stairs from the quay, over everything, and down the shaft', [[-2.3, D, 31.8], [-2.3, RT, 40.4], [-5, RT, 38.6], [-14, RT, 27], [-24, RT, 27.6], [-26, RT, 34], [-26, RT, 38.8]]);
-  m.route('hotel', 'Hotel', 'secondary', 'through the ground floor', [[-12, land(-12, -34.6), -34.6], [-7, D, -34.6], [3, D, -33], [6, D, -33], [18, D, -32.2], [21, D, -32.4], [27, D, -34], [28.6, D, -35.6], [33, land(33, -35.6), -35.6]]);
+  m.route('hotel', 'Hotel', 'secondary', 'through the ground floor', [[-12, land(-12, -34.6), -34.6], [-7, D, -34.6], [3, D, -33], [6, D, -33], [18, D, -32.2], [21, D, -32.4], [27, D, -32.8], [28.6, D, -32.6], [33, land(33, -32.6), -32.6]]);
   m.route('suites', 'Suites', 'secondary', 'lobby stairs, corridor, terrace, down to the pool', [[2, D, -33.6], [2, UP, -40.3], [5, UP, -39.8], [15, UP, -39.7], [15, UP, -37], [15, UP, -31.6], [15, UP, -28.8], [24, UP, -28.4], [24, D, -20.6]]);
   m.route('garden', 'Garden', 'secondary', 'behind the beach bar', [g(-12, -34.6), g(-16.6, -30.4), g(-29.4, -29.6), g(-34, -30), g(-34, -21), g(-35, -17.6)]);
   m.route('quay', 'Quay', 'secondary', 'along the water of the marina', [[-1, D, 32.6], [6, D, 34], [18, D, 34.4], [29, D, 33.6], [38.6, D, 33.4]]);
