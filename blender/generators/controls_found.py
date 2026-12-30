@@ -15,6 +15,8 @@ and what holds them where there is nothing to hold them (plain, made here), each
   p_desk_case     the case a desk's handle and its button sit in, 0.2 m of it below the handle
   p_push_mast     0.5 m of post under the box with the button
   p_wheel_stem    the gear box behind a wheel, back to 0.16 m
+and what watches a house (engine/world/eyes.ts):
+  p_cctv          a camera, 0.42 m; its origin in the middle of the lens, which looks along the game's +z
 """
 import os
 import sys
@@ -28,7 +30,7 @@ from found import FROM, SCENE, TAG, Matrix, bpy, box, finish, join, move, root, 
 
 TAG[0] = "ct"
 FROM.update({"wheel": "629d9deb3e4e4ac6af28c8136933a919", "knife": "033dd717e4b04e46b6da85195085b8f3", "push": "a7e7c1772d764c3b913cccac66932236",
-             "pair": "95c7f0b6bb33451f88111a16125be74d"})
+             "pair": "95c7f0b6bb33451f88111a16125be74d", "cctv": "e0657ce75f374f1e911e00f710046572"})
 
 
 def scale(o, k):
@@ -109,4 +111,11 @@ for name, list_ in (
 ):
     root(name[2:], join([fl.box(f"{name}{i}", size, at, m, bevel=b) for i, (size, at, m, b) in enumerate(list_)]))
 
-finish(OUT, {"wheel": 512, "knife": 512, "push": 256, "pair": 128}, "blender/generators/controls_found.py")
+# ---- the camera
+c = take("cctv")
+lo, hi = box(c)
+k = 2 / (hi[1] - lo[1])
+root("cctv", scale(move(c, -(lo[0] + hi[0]) / 2, 0.86 / k, -0.4 / k), 0.21 * k))
+print("cctv", box(c))
+
+finish(OUT, {"cctv": 512, "wheel": 512, "knife": 512, "push": 256, "pair": 128}, "blender/generators/controls_found.py")

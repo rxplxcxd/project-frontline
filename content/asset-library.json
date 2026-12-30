@@ -29868,6 +29868,61 @@
    "status": "accepted"
   },
   {
+   "id": "sketchfab:e0657ce75f374f1e911e00f710046572",
+   "source": "sketchfab",
+   "title": "Security camera",
+   "author": "Danylo Tyupa",
+   "url": "https://sketchfab.com/3d-models/security-camera-e0657ce75f374f1e911e00f710046572",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Security camera\" by Danylo Tyupa (https://sketchfab.com/3d-models/security-camera-e0657ce75f374f1e911e00f710046572), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 1134400,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 1134400,
+     "sha256": "25d54ddf6c2369567861830e00c0d17ff829415b58920a188c311240258069ce"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1134400,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 1134400,
+     "sha256": "25d54ddf6c2369567861830e00c0d17ff829415b58920a188c311240258069ce"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 814,
+    "trianglesMedian": 814,
+    "trianglesMax": 814,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded",
+   "preview": "documentation/assets/previews/sketchfab__e0657ce75f374f1e911e00f710046572.jpg",
+   "previewInfo": [
+    {
+     "file": "model.glb",
+     "bounds_m": [
+      0.852,
+      2,
+      1.591
+     ],
+     "triangles": 814,
+     "objects": 1
+    }
+   ]
+  },
+  {
    "id": "sketchfab:e47dd2b1c075455e85962ccc8330170e",
    "source": "sketchfab",
    "title": "Leather driving gloves - 3D Scan",
