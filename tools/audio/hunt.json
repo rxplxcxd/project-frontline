@@ -1,0 +1,37 @@
+{
+  "st": {
+    "id": "oga:steam-whistle",
+    "cache": "oga__steam-whistle",
+    "use": "the bosun's pipe of whoever hides"
+  },
+  "sq": {
+    "id": "oga:squeak-toy-sounds",
+    "cache": "oga__squeak-toy-sounds",
+    "use": "a thing that is hit, or found"
+  },
+  "mi": {
+    "id": "oga:metal-impact-sounds",
+    "cache": "oga__metal-impact-sounds",
+    "use": "thuds of things that hop and shuffle"
+  },
+  "fr": {
+    "id": "oga:fabric-rustling",
+    "cache": "oga__fabric-rustling",
+    "use": "a change of shape, dragging"
+  },
+  "cx": {
+    "id": "oga:2-wooden-squish-splatter-sequences",
+    "cache": "oga__2-wooden-squish-splatter-sequences",
+    "use": "a thing bursts"
+  },
+  "rp": {
+    "id": "oga:50-rpg-sound-effects",
+    "cache": "oga__50-rpg-sound-effects",
+    "use": "creaks"
+  },
+  "mw": {
+    "id": "oga:100-cc0-metal-and-wood-sfx",
+    "cache": "oga__100-cc0-metal-and-wood-sfx",
+    "use": "a drum that rolls"
+  }
+}

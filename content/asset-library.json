@@ -17942,6 +17942,55 @@
    ]
   },
   {
+   "id": "oga:squeak-toy-sounds",
+   "source": "oga",
+   "title": "Squeak toy sounds",
+   "author": "bart",
+   "url": "https://opengameart.org/content/squeak-toy-sounds",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": null,
+   "kind": "audio",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 898071,
+   "downloads": [
+    {
+     "name": "squeak_toy.zip",
+     "bytes": 898071,
+     "sha256": "3ba6419b05ebf8e0b7dd4395b3c10f26811c037e357143f10a159acdb2dabfb8"
+    }
+   ],
+   "counts": {
+    ".wav": 4
+   },
+   "unpackedBytes": 968112,
+   "files": [
+    {
+     "path": "unpacked/squeak_toy/squeak toy/squeak toy - squeak1.wav",
+     "bytes": 271388,
+     "sha256": "a89853f355ce7c6c60ee9695f5e725250c6a74f4a177b549afa0a30ff98ff362"
+    },
+    {
+     "path": "unpacked/squeak_toy/squeak toy/squeak toy - squeak2.wav",
+     "bytes": 172012,
+     "sha256": "139a35c13b41b6c0a95b543a8f0d510af761802778a773d863cb9b9e827bd4a4"
+    },
+    {
+     "path": "unpacked/squeak_toy/squeak toy/squeak toy - squeak3.wav",
+     "bytes": 298500,
+     "sha256": "bb51223dc20b0f4e691ce624330747a2c866edaf1150c2cdd2b53280154b7212"
+    },
+    {
+     "path": "unpacked/squeak_toy/squeak toy/squeak toy - squeak5.wav",
+     "bytes": 226212,
+     "sha256": "0d23b7c925d2d2d374efdda5848a8aeeee28a592dc3e609ab093775a353e2003"
+    }
+   ],
+   "models": null,
+   "submitter": "bart",
+   "status": "downloaded"
+  },
+  {
    "id": "oga:steam-release-sounds",
    "source": "oga",
    "title": "Steam release sounds",
@@ -27297,6 +27346,48 @@
    "status": "downloaded"
   },
   {
+   "id": "sketchfab:0a8390f8452646509cffddc304bc95db",
+   "source": "sketchfab",
+   "title": "Ammunition And First Aid Kit Pack",
+   "author": "CGMeller",
+   "url": "https://sketchfab.com/3d-models/ammunition-and-first-aid-kit-pack-0a8390f8452646509cffddc304bc95db",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Ammunition And First Aid Kit Pack\" by CGMeller (https://sketchfab.com/3d-models/ammunition-and-first-aid-kit-pack-0a8390f8452646509cffddc304bc95db), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4453404,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4453404,
+     "sha256": "ba6d825822df30ac44d5c3bc5bdbe43477ac4de6d55fd70b287f725ecc1d099a"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 4453404,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4453404,
+     "sha256": "ba6d825822df30ac44d5c3bc5bdbe43477ac4de6d55fd70b287f725ecc1d099a"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 12566,
+    "trianglesMedian": 12566,
+    "trianglesMax": 12566,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
    "id": "sketchfab:145bf7391dab43f28914215f8adf6e32",
    "source": "sketchfab",
    "title": "Hand",
@@ -27383,6 +27474,48 @@
     "animated": 1
    },
    "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:1706174dc8d54cccb07fe8176f9d53d3",
+   "source": "sketchfab",
+   "title": "cargo aircraft",
+   "author": "RizalHardi",
+   "url": "https://sketchfab.com/3d-models/cargo-aircraft-1706174dc8d54cccb07fe8176f9d53d3",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"cargo aircraft\" by RizalHardi (https://sketchfab.com/3d-models/cargo-aircraft-1706174dc8d54cccb07fe8176f9d53d3), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3386076,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3386076,
+     "sha256": "9f53a181e658667047772735536f5abed711861e2a300f418c4c11b1e44e1090"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3386076,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3386076,
+     "sha256": "9f53a181e658667047772735536f5abed711861e2a300f418c4c11b1e44e1090"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 104040,
+    "trianglesMedian": 104040,
+    "trianglesMax": 104040,
+    "withWarnings": 1,
+    "skinned": 0,
+    "animated": 1
+   },
+   "status": "accepted"
   },
   {
    "id": "sketchfab:176e930e63d144cc8f615b8dd3a8c74f",
@@ -27513,6 +27646,48 @@
     "animated": 0
    },
    "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:31b78afb6f544b0386d02be2d7aad5d8",
+   "source": "sketchfab",
+   "title": "Ammo Set",
+   "author": "Guy in a Poncho",
+   "url": "https://sketchfab.com/3d-models/ammo-set-31b78afb6f544b0386d02be2d7aad5d8",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Ammo Set\" by Guy in a Poncho (https://sketchfab.com/3d-models/ammo-set-31b78afb6f544b0386d02be2d7aad5d8), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3357000,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3357000,
+     "sha256": "fd624807a546402d48327f3f58bf89fc18cbe51c949dfd8f580deaea930355e1"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3357000,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3357000,
+     "sha256": "fd624807a546402d48327f3f58bf89fc18cbe51c949dfd8f580deaea930355e1"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 8784,
+    "trianglesMedian": 8784,
+    "trianglesMax": 8784,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
   },
   {
    "id": "sketchfab:419ed247481e447095305cd99e8f4a63",
@@ -27655,6 +27830,90 @@
    "status": "downloaded"
   },
   {
+   "id": "sketchfab:554aac0e619e45f0a95b7c15cac7219c",
+   "source": "sketchfab",
+   "title": "Karambit Knife",
+   "author": "Mohammad Edi Irawan",
+   "url": "https://sketchfab.com/3d-models/karambit-knife-554aac0e619e45f0a95b7c15cac7219c",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Karambit Knife\" by Mohammad Edi Irawan (https://sketchfab.com/3d-models/karambit-knife-554aac0e619e45f0a95b7c15cac7219c), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 3412380,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3412380,
+     "sha256": "0b8f297288135be67d0b4bc128e0900f93ac41a99f90333631c783a0dcfafac7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3412380,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3412380,
+     "sha256": "0b8f297288135be67d0b4bc128e0900f93ac41a99f90333631c783a0dcfafac7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 11964,
+    "trianglesMedian": 11964,
+    "trianglesMax": 11964,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:5b384653539f4805ab44340b78e97953",
+   "source": "sketchfab",
+   "title": "Rechargeable Lithium Ion Battery - 18650",
+   "author": "overevolve",
+   "url": "https://sketchfab.com/3d-models/rechargeable-lithium-ion-battery-18650-5b384653539f4805ab44340b78e97953",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Rechargeable Lithium Ion Battery - 18650\" by overevolve (https://sketchfab.com/3d-models/rechargeable-lithium-ion-battery-18650-5b384653539f4805ab44340b78e97953), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 21200,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 21200,
+     "sha256": "e306d75ba8faff52ae33451261ce6c0725f33983116cfac26dc4d01ba310a09e"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 21200,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 21200,
+     "sha256": "e306d75ba8faff52ae33451261ce6c0725f33983116cfac26dc4d01ba310a09e"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 668,
+    "trianglesMedian": 668,
+    "trianglesMax": 668,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
    "id": "sketchfab:5bc03acef0a84451be0b0e6f4f5c087f",
    "source": "sketchfab",
    "title": "worker zombie",
@@ -27690,6 +27949,48 @@
     "trianglesMin": 6605,
     "trianglesMedian": 6605,
     "trianglesMax": 6605,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:6c92ee0cb2214bebabc294bf1af4e00a",
+   "source": "sketchfab",
+   "title": "Machete",
+   "author": "Pedro Belthori",
+   "url": "https://sketchfab.com/3d-models/machete-6c92ee0cb2214bebabc294bf1af4e00a",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Machete\" by Pedro Belthori (https://sketchfab.com/3d-models/machete-6c92ee0cb2214bebabc294bf1af4e00a), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 10973400,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 10973400,
+     "sha256": "68852a12d122744c930e0ca91a2a4af932ce96fd6fab1876686a47c8a847517d"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 10973400,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 10973400,
+     "sha256": "68852a12d122744c930e0ca91a2a4af932ce96fd6fab1876686a47c8a847517d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 6470,
+    "trianglesMedian": 6470,
+    "trianglesMax": 6470,
     "withWarnings": 0,
     "skinned": 0,
     "animated": 0
@@ -27873,6 +28174,48 @@
    "status": "downloaded"
   },
   {
+   "id": "sketchfab:7769cee68de94d56ab1f15065091e917",
+   "source": "sketchfab",
+   "title": "Ammo Box",
+   "author": "murilojones",
+   "url": "https://sketchfab.com/3d-models/ammo-box-7769cee68de94d56ab1f15065091e917",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Ammo Box\" by murilojones (https://sketchfab.com/3d-models/ammo-box-7769cee68de94d56ab1f15065091e917), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 2440068,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2440068,
+     "sha256": "859e4a395a5484a0b2bfed6174b1af25410cbc5c492f80e605baa005553b5cc2"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2440068,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2440068,
+     "sha256": "859e4a395a5484a0b2bfed6174b1af25410cbc5c492f80e605baa005553b5cc2"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 6413,
+    "trianglesMedian": 6413,
+    "trianglesMax": 6413,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
    "id": "sketchfab:7c41d35e505c4057abe60f89537408bd",
    "source": "sketchfab",
    "title": "Vest Armor Holster LowPoly GameReady Pack",
@@ -27908,6 +28251,90 @@
     "trianglesMin": 18196,
     "trianglesMedian": 18196,
     "trianglesMax": 18196,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:7c41d35e505c4057abe60f89537408bd",
+   "source": "sketchfab",
+   "title": "Vest Armor Holster LowPoly GameReady Pack",
+   "author": "00amza",
+   "url": "https://sketchfab.com/3d-models/vest-armor-holster-lowpoly-gameready-pack-7c41d35e505c4057abe60f89537408bd",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Vest Armor Holster LowPoly GameReady Pack\" by 00amza (https://sketchfab.com/3d-models/vest-armor-holster-lowpoly-gameready-pack-7c41d35e505c4057abe60f89537408bd), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3528380,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3528380,
+     "sha256": "4518dfab16cdf3b397f3d31cffee08a3599bb20e049bbf542917d289a3def26d"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3528380,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3528380,
+     "sha256": "4518dfab16cdf3b397f3d31cffee08a3599bb20e049bbf542917d289a3def26d"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 18196,
+    "trianglesMedian": 18196,
+    "trianglesMax": 18196,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:7cab57de2b844a60a43af4fd8b61a4a4",
+   "source": "sketchfab",
+   "title": "Military Armor 3D Model",
+   "author": "Exactly",
+   "url": "https://sketchfab.com/3d-models/military-armor-3d-model-7cab57de2b844a60a43af4fd8b61a4a4",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Military Armor 3D Model\" by Exactly (https://sketchfab.com/3d-models/military-armor-3d-model-7cab57de2b844a60a43af4fd8b61a4a4), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 1905040,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 1905040,
+     "sha256": "e9c7536a2a4c90f03df5ac5a39802d18470aae9f6c456e0e14faf28937cb2f1b"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 1905040,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 1905040,
+     "sha256": "e9c7536a2a4c90f03df5ac5a39802d18470aae9f6c456e0e14faf28937cb2f1b"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 21030,
+    "trianglesMedian": 21030,
+    "trianglesMax": 21030,
     "withWarnings": 0,
     "skinned": 0,
     "animated": 0
@@ -27954,7 +28381,7 @@
     "skinned": 0,
     "animated": 0
    },
-   "status": "downloaded"
+   "status": "accepted"
   },
   {
    "id": "sketchfab:7ff4d3d795ab4f199d275a322f557b78",
@@ -28041,6 +28468,48 @@
    "status": "downloaded"
   },
   {
+   "id": "sketchfab:819ffa35626044608f497dbb6e405afc",
+   "source": "sketchfab",
+   "title": "Military crate (game ready with open system)",
+   "author": "Killian_Delias",
+   "url": "https://sketchfab.com/3d-models/military-crate-game-ready-with-open-system-819ffa35626044608f497dbb6e405afc",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Military crate (game ready with open system)\" by Killian_Delias (https://sketchfab.com/3d-models/military-crate-game-ready-with-open-system-819ffa35626044608f497dbb6e405afc), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3219472,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3219472,
+     "sha256": "76edbd3ca62b5eceb4aae47709092827361254d6913050029d3033c312b6c2c7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3219472,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3219472,
+     "sha256": "76edbd3ca62b5eceb4aae47709092827361254d6913050029d3033c312b6c2c7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 4344,
+    "trianglesMedian": 4344,
+    "trianglesMax": 4344,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
    "id": "sketchfab:82a59a8d2fed401ea8a9681ce7cfc3b0",
    "source": "sketchfab",
    "title": "Brass Bell 3D Scan",
@@ -28076,6 +28545,48 @@
     "trianglesMin": 4924,
     "trianglesMedian": 4924,
     "trianglesMax": 4924,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:94e78f6796b144d2ba63ec23abb284a6",
+   "source": "sketchfab",
+   "title": "Military Knife",
+   "author": "Edward Moss",
+   "url": "https://sketchfab.com/3d-models/military-knife-94e78f6796b144d2ba63ec23abb284a6",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Military Knife\" by Edward Moss (https://sketchfab.com/3d-models/military-knife-94e78f6796b144d2ba63ec23abb284a6), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 2381028,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2381028,
+     "sha256": "024bdf882d406d860f1034d03587cc8f580a144095f71c6b92b8af18ad1b2ed2"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2381028,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2381028,
+     "sha256": "024bdf882d406d860f1034d03587cc8f580a144095f71c6b92b8af18ad1b2ed2"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 4367,
+    "trianglesMedian": 4367,
+    "trianglesMax": 4367,
     "withWarnings": 0,
     "skinned": 0,
     "animated": 0
@@ -28125,6 +28636,48 @@
    "status": "downloaded"
   },
   {
+   "id": "sketchfab:95a4fc7300584384b56ce3add58dbc9f",
+   "source": "sketchfab",
+   "title": "Low Poly Game Ready Military Tactical Backpack",
+   "author": "DanlyVostok",
+   "url": "https://sketchfab.com/3d-models/low-poly-game-ready-military-tactical-backpack-95a4fc7300584384b56ce3add58dbc9f",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Low Poly Game Ready Military Tactical Backpack\" by DanlyVostok (https://sketchfab.com/3d-models/low-poly-game-ready-military-tactical-backpack-95a4fc7300584384b56ce3add58dbc9f), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3739532,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3739532,
+     "sha256": "dad36b962ea79600acc8f41f64f9880af18cf964b409208801f105178e1f4b1b"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3739532,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3739532,
+     "sha256": "dad36b962ea79600acc8f41f64f9880af18cf964b409208801f105178e1f4b1b"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 2730,
+    "trianglesMedian": 2730,
+    "trianglesMax": 2730,
+    "withWarnings": 1,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
    "id": "sketchfab:9634d6a81a494925a909512c8048f446",
    "source": "sketchfab",
    "title": "Workbench",
@@ -28160,6 +28713,48 @@
     "trianglesMin": 14878,
     "trianglesMedian": 14878,
     "trianglesMax": 14878,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:98f0519806ff4c4bbfcb9c1c7a922896",
+   "source": "sketchfab",
+   "title": "Flashlight",
+   "author": "donnichols",
+   "url": "https://sketchfab.com/3d-models/flashlight-98f0519806ff4c4bbfcb9c1c7a922896",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Flashlight\" by donnichols (https://sketchfab.com/3d-models/flashlight-98f0519806ff4c4bbfcb9c1c7a922896), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-30",
+   "downloadBytes": 2713132,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 2713132,
+     "sha256": "60a6579f93ad2d42166768d8529669b02176f4dd63484e45a4d0737683d99dd3"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 2713132,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 2713132,
+     "sha256": "60a6579f93ad2d42166768d8529669b02176f4dd63484e45a4d0737683d99dd3"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 3750,
+    "trianglesMedian": 3750,
+    "trianglesMax": 3750,
     "withWarnings": 0,
     "skinned": 0,
     "animated": 0
@@ -28209,6 +28804,48 @@
    "status": "downloaded"
   },
   {
+   "id": "sketchfab:9fa2da2c42234b58896e8d23393cac24",
+   "source": "sketchfab",
+   "title": "Military Tactical Backpack",
+   "author": "Liam3D",
+   "url": "https://sketchfab.com/3d-models/military-tactical-backpack-9fa2da2c42234b58896e8d23393cac24",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Military Tactical Backpack\" by Liam3D (https://sketchfab.com/3d-models/military-tactical-backpack-9fa2da2c42234b58896e8d23393cac24), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 4316080,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 4316080,
+     "sha256": "0d0932c9bb48092f1659bdaa88d505650976990ab52226da133febcfb5d37080"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 4316080,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 4316080,
+     "sha256": "0d0932c9bb48092f1659bdaa88d505650976990ab52226da133febcfb5d37080"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1474,
+    "trianglesMedian": 1474,
+    "trianglesMax": 1474,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
    "id": "sketchfab:af52e08feebc4d94a244692212ac25bb",
    "source": "sketchfab",
    "title": "Army Parachute",
@@ -28244,6 +28881,90 @@
     "trianglesMin": 17790,
     "trianglesMedian": 17790,
     "trianglesMax": 17790,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:af52e08feebc4d94a244692212ac25bb",
+   "source": "sketchfab",
+   "title": "Army Parachute",
+   "author": "amaraklov",
+   "url": "https://sketchfab.com/3d-models/army-parachute-af52e08feebc4d94a244692212ac25bb",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Army Parachute\" by amaraklov (https://sketchfab.com/3d-models/army-parachute-af52e08feebc4d94a244692212ac25bb), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3797340,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3797340,
+     "sha256": "baac2617b55050c605b8f335ed2d4a70085aa3a936c69451b8e781e6db3a5733"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3797340,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3797340,
+     "sha256": "baac2617b55050c605b8f335ed2d4a70085aa3a936c69451b8e781e6db3a5733"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 17790,
+    "trianglesMedian": 17790,
+    "trianglesMax": 17790,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
+  },
+  {
+   "id": "sketchfab:c6208b577e6b4d83a8bd5d5402ee485e",
+   "source": "sketchfab",
+   "title": "Parachute - Low Poly",
+   "author": "calebcram",
+   "url": "https://sketchfab.com/3d-models/parachute-low-poly-c6208b577e6b4d83a8bd5d5402ee485e",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"Parachute - Low Poly\" by calebcram (https://sketchfab.com/3d-models/parachute-low-poly-c6208b577e6b4d83a8bd5d5402ee485e), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 424940,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 424940,
+     "sha256": "63f9af1d963509e5a9b440a615b5946fc6ca66c909d000f39cbfc903f7c1f9e6"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 424940,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 424940,
+     "sha256": "63f9af1d963509e5a9b440a615b5946fc6ca66c909d000f39cbfc903f7c1f9e6"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 1304,
+    "trianglesMedian": 1304,
+    "trianglesMax": 1304,
     "withWarnings": 0,
     "skinned": 0,
     "animated": 0
@@ -28290,7 +29011,7 @@
     "skinned": 0,
     "animated": 0
    },
-   "status": "downloaded"
+   "status": "accepted"
   },
   {
    "id": "sketchfab:ce037bf3c08e40eea92df46e4ec32b16",
@@ -28375,6 +29096,48 @@
     "animated": 0
    },
    "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:d5d50decc3464768ad979bbee29e51af",
+   "source": "sketchfab",
+   "title": "FREE Old war ammo case WW1-WW2",
+   "author": "remidoes3d",
+   "url": "https://sketchfab.com/3d-models/free-old-war-ammo-case-ww1-ww2-d5d50decc3464768ad979bbee29e51af",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"FREE Old war ammo case WW1-WW2\" by remidoes3d (https://sketchfab.com/3d-models/free-old-war-ammo-case-ww1-ww2-d5d50decc3464768ad979bbee29e51af), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3332236,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3332236,
+     "sha256": "6c4f63ee3f0be056ffaab200d5c6f7d6cf2e6b5a3de65d13af180786b2e839a7"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3332236,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3332236,
+     "sha256": "6c4f63ee3f0be056ffaab200d5c6f7d6cf2e6b5a3de65d13af180786b2e839a7"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 9528,
+    "trianglesMedian": 9528,
+    "trianglesMax": 9528,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
   },
   {
    "id": "sketchfab:e47dd2b1c075455e85962ccc8330170e",
@@ -28589,6 +29352,48 @@
     "animated": 0
    },
    "status": "downloaded"
+  },
+  {
+   "id": "sketchfab:fbcbbb7fc57f47e3ac52e286fb324c37",
+   "source": "sketchfab",
+   "title": "A.L.I.C.E Backpack with LC-2 Frame Set",
+   "author": "SomeDude",
+   "url": "https://sketchfab.com/3d-models/alice-backpack-with-lc-2-frame-set-fbcbbb7fc57f47e3ac52e286fb324c37",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "attribution": "\"A.L.I.C.E Backpack with LC-2 Frame Set\" by SomeDude (https://sketchfab.com/3d-models/alice-backpack-with-lc-2-frame-set-fbcbbb7fc57f47e3ac52e286fb324c37), CC Attribution",
+   "kind": "model",
+   "downloaded": "2026-12-29",
+   "downloadBytes": 3857512,
+   "downloads": [
+    {
+     "name": "model.glb",
+     "bytes": 3857512,
+     "sha256": "f8702315ed778b80beb96371b3e3998478977833ef8860ffb470043a2a43ece0"
+    }
+   ],
+   "counts": {
+    ".glb": 1
+   },
+   "unpackedBytes": 3857512,
+   "files": [
+    {
+     "path": "model.glb",
+     "bytes": 3857512,
+     "sha256": "f8702315ed778b80beb96371b3e3998478977833ef8860ffb470043a2a43ece0"
+    }
+   ],
+   "models": {
+    "models": 1,
+    "broken": 0,
+    "trianglesMin": 9046,
+    "trianglesMedian": 9046,
+    "trianglesMax": 9046,
+    "withWarnings": 0,
+    "skinned": 0,
+    "animated": 0
+   },
+   "status": "accepted"
   },
   {
    "id": "url:kenney-interface-sounds",
@@ -31442,763 +32247,7 @@
    "models": null,
    "status": "deferred",
    "reason": "CC0 (Readme). Downloaded and checked; the bindings screen uses text key labels for now. Brand logo and PlayStation-shape images are not to be used."
-  },
-  {
-   "id": "sketchfab:0a8390f8452646509cffddc304bc95db",
-   "source": "sketchfab",
-   "title": "Ammunition And First Aid Kit Pack",
-   "author": "CGMeller",
-   "url": "https://sketchfab.com/3d-models/ammunition-and-first-aid-kit-pack-0a8390f8452646509cffddc304bc95db",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Ammunition And First Aid Kit Pack\" by CGMeller (https://sketchfab.com/3d-models/ammunition-and-first-aid-kit-pack-0a8390f8452646509cffddc304bc95db), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 4453404,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 4453404,
-     "sha256": "ba6d825822df30ac44d5c3bc5bdbe43477ac4de6d55fd70b287f725ecc1d099a"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 4453404,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 4453404,
-     "sha256": "ba6d825822df30ac44d5c3bc5bdbe43477ac4de6d55fd70b287f725ecc1d099a"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 12566,
-    "trianglesMedian": 12566,
-    "trianglesMax": 12566,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:1706174dc8d54cccb07fe8176f9d53d3",
-   "source": "sketchfab",
-   "title": "cargo aircraft",
-   "author": "RizalHardi",
-   "url": "https://sketchfab.com/3d-models/cargo-aircraft-1706174dc8d54cccb07fe8176f9d53d3",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"cargo aircraft\" by RizalHardi (https://sketchfab.com/3d-models/cargo-aircraft-1706174dc8d54cccb07fe8176f9d53d3), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 3386076,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 3386076,
-     "sha256": "9f53a181e658667047772735536f5abed711861e2a300f418c4c11b1e44e1090"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 3386076,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 3386076,
-     "sha256": "9f53a181e658667047772735536f5abed711861e2a300f418c4c11b1e44e1090"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 104040,
-    "trianglesMedian": 104040,
-    "trianglesMax": 104040,
-    "withWarnings": 1,
-    "skinned": 0,
-    "animated": 1
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:31b78afb6f544b0386d02be2d7aad5d8",
-   "source": "sketchfab",
-   "title": "Ammo Set",
-   "author": "Guy in a Poncho",
-   "url": "https://sketchfab.com/3d-models/ammo-set-31b78afb6f544b0386d02be2d7aad5d8",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Ammo Set\" by Guy in a Poncho (https://sketchfab.com/3d-models/ammo-set-31b78afb6f544b0386d02be2d7aad5d8), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 3357000,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 3357000,
-     "sha256": "fd624807a546402d48327f3f58bf89fc18cbe51c949dfd8f580deaea930355e1"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 3357000,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 3357000,
-     "sha256": "fd624807a546402d48327f3f58bf89fc18cbe51c949dfd8f580deaea930355e1"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 8784,
-    "trianglesMedian": 8784,
-    "trianglesMax": 8784,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:7769cee68de94d56ab1f15065091e917",
-   "source": "sketchfab",
-   "title": "Ammo Box",
-   "author": "murilojones",
-   "url": "https://sketchfab.com/3d-models/ammo-box-7769cee68de94d56ab1f15065091e917",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Ammo Box\" by murilojones (https://sketchfab.com/3d-models/ammo-box-7769cee68de94d56ab1f15065091e917), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 2440068,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 2440068,
-     "sha256": "859e4a395a5484a0b2bfed6174b1af25410cbc5c492f80e605baa005553b5cc2"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 2440068,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 2440068,
-     "sha256": "859e4a395a5484a0b2bfed6174b1af25410cbc5c492f80e605baa005553b5cc2"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 6413,
-    "trianglesMedian": 6413,
-    "trianglesMax": 6413,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:7c41d35e505c4057abe60f89537408bd",
-   "source": "sketchfab",
-   "title": "Vest Armor Holster LowPoly GameReady Pack",
-   "author": "00amza",
-   "url": "https://sketchfab.com/3d-models/vest-armor-holster-lowpoly-gameready-pack-7c41d35e505c4057abe60f89537408bd",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Vest Armor Holster LowPoly GameReady Pack\" by 00amza (https://sketchfab.com/3d-models/vest-armor-holster-lowpoly-gameready-pack-7c41d35e505c4057abe60f89537408bd), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 3528380,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 3528380,
-     "sha256": "4518dfab16cdf3b397f3d31cffee08a3599bb20e049bbf542917d289a3def26d"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 3528380,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 3528380,
-     "sha256": "4518dfab16cdf3b397f3d31cffee08a3599bb20e049bbf542917d289a3def26d"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 18196,
-    "trianglesMedian": 18196,
-    "trianglesMax": 18196,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:7cab57de2b844a60a43af4fd8b61a4a4",
-   "source": "sketchfab",
-   "title": "Military Armor 3D Model",
-   "author": "Exactly",
-   "url": "https://sketchfab.com/3d-models/military-armor-3d-model-7cab57de2b844a60a43af4fd8b61a4a4",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Military Armor 3D Model\" by Exactly (https://sketchfab.com/3d-models/military-armor-3d-model-7cab57de2b844a60a43af4fd8b61a4a4), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 1905040,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 1905040,
-     "sha256": "e9c7536a2a4c90f03df5ac5a39802d18470aae9f6c456e0e14faf28937cb2f1b"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 1905040,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 1905040,
-     "sha256": "e9c7536a2a4c90f03df5ac5a39802d18470aae9f6c456e0e14faf28937cb2f1b"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 21030,
-    "trianglesMedian": 21030,
-    "trianglesMax": 21030,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:819ffa35626044608f497dbb6e405afc",
-   "source": "sketchfab",
-   "title": "Military crate (game ready with open system)",
-   "author": "Killian_Delias",
-   "url": "https://sketchfab.com/3d-models/military-crate-game-ready-with-open-system-819ffa35626044608f497dbb6e405afc",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Military crate (game ready with open system)\" by Killian_Delias (https://sketchfab.com/3d-models/military-crate-game-ready-with-open-system-819ffa35626044608f497dbb6e405afc), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 3219472,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 3219472,
-     "sha256": "76edbd3ca62b5eceb4aae47709092827361254d6913050029d3033c312b6c2c7"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 3219472,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 3219472,
-     "sha256": "76edbd3ca62b5eceb4aae47709092827361254d6913050029d3033c312b6c2c7"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 4344,
-    "trianglesMedian": 4344,
-    "trianglesMax": 4344,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:95a4fc7300584384b56ce3add58dbc9f",
-   "source": "sketchfab",
-   "title": "Low Poly Game Ready Military Tactical Backpack",
-   "author": "DanlyVostok",
-   "url": "https://sketchfab.com/3d-models/low-poly-game-ready-military-tactical-backpack-95a4fc7300584384b56ce3add58dbc9f",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Low Poly Game Ready Military Tactical Backpack\" by DanlyVostok (https://sketchfab.com/3d-models/low-poly-game-ready-military-tactical-backpack-95a4fc7300584384b56ce3add58dbc9f), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 3739532,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 3739532,
-     "sha256": "dad36b962ea79600acc8f41f64f9880af18cf964b409208801f105178e1f4b1b"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 3739532,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 3739532,
-     "sha256": "dad36b962ea79600acc8f41f64f9880af18cf964b409208801f105178e1f4b1b"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 2730,
-    "trianglesMedian": 2730,
-    "trianglesMax": 2730,
-    "withWarnings": 1,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:9fa2da2c42234b58896e8d23393cac24",
-   "source": "sketchfab",
-   "title": "Military Tactical Backpack",
-   "author": "Liam3D",
-   "url": "https://sketchfab.com/3d-models/military-tactical-backpack-9fa2da2c42234b58896e8d23393cac24",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Military Tactical Backpack\" by Liam3D (https://sketchfab.com/3d-models/military-tactical-backpack-9fa2da2c42234b58896e8d23393cac24), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 4316080,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 4316080,
-     "sha256": "0d0932c9bb48092f1659bdaa88d505650976990ab52226da133febcfb5d37080"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 4316080,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 4316080,
-     "sha256": "0d0932c9bb48092f1659bdaa88d505650976990ab52226da133febcfb5d37080"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 1474,
-    "trianglesMedian": 1474,
-    "trianglesMax": 1474,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:af52e08feebc4d94a244692212ac25bb",
-   "source": "sketchfab",
-   "title": "Army Parachute",
-   "author": "amaraklov",
-   "url": "https://sketchfab.com/3d-models/army-parachute-af52e08feebc4d94a244692212ac25bb",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Army Parachute\" by amaraklov (https://sketchfab.com/3d-models/army-parachute-af52e08feebc4d94a244692212ac25bb), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 3797340,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 3797340,
-     "sha256": "baac2617b55050c605b8f335ed2d4a70085aa3a936c69451b8e781e6db3a5733"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 3797340,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 3797340,
-     "sha256": "baac2617b55050c605b8f335ed2d4a70085aa3a936c69451b8e781e6db3a5733"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 17790,
-    "trianglesMedian": 17790,
-    "trianglesMax": 17790,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:c6208b577e6b4d83a8bd5d5402ee485e",
-   "source": "sketchfab",
-   "title": "Parachute - Low Poly",
-   "author": "calebcram",
-   "url": "https://sketchfab.com/3d-models/parachute-low-poly-c6208b577e6b4d83a8bd5d5402ee485e",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Parachute - Low Poly\" by calebcram (https://sketchfab.com/3d-models/parachute-low-poly-c6208b577e6b4d83a8bd5d5402ee485e), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 424940,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 424940,
-     "sha256": "63f9af1d963509e5a9b440a615b5946fc6ca66c909d000f39cbfc903f7c1f9e6"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 424940,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 424940,
-     "sha256": "63f9af1d963509e5a9b440a615b5946fc6ca66c909d000f39cbfc903f7c1f9e6"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 1304,
-    "trianglesMedian": 1304,
-    "trianglesMax": 1304,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:d5d50decc3464768ad979bbee29e51af",
-   "source": "sketchfab",
-   "title": "FREE Old war ammo case WW1-WW2",
-   "author": "remidoes3d",
-   "url": "https://sketchfab.com/3d-models/free-old-war-ammo-case-ww1-ww2-d5d50decc3464768ad979bbee29e51af",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"FREE Old war ammo case WW1-WW2\" by remidoes3d (https://sketchfab.com/3d-models/free-old-war-ammo-case-ww1-ww2-d5d50decc3464768ad979bbee29e51af), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 3332236,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 3332236,
-     "sha256": "6c4f63ee3f0be056ffaab200d5c6f7d6cf2e6b5a3de65d13af180786b2e839a7"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 3332236,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 3332236,
-     "sha256": "6c4f63ee3f0be056ffaab200d5c6f7d6cf2e6b5a3de65d13af180786b2e839a7"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 9528,
-    "trianglesMedian": 9528,
-    "trianglesMax": 9528,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:fbcbbb7fc57f47e3ac52e286fb324c37",
-   "source": "sketchfab",
-   "title": "A.L.I.C.E Backpack with LC-2 Frame Set",
-   "author": "SomeDude",
-   "url": "https://sketchfab.com/3d-models/alice-backpack-with-lc-2-frame-set-fbcbbb7fc57f47e3ac52e286fb324c37",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"A.L.I.C.E Backpack with LC-2 Frame Set\" by SomeDude (https://sketchfab.com/3d-models/alice-backpack-with-lc-2-frame-set-fbcbbb7fc57f47e3ac52e286fb324c37), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-29",
-   "downloadBytes": 3857512,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 3857512,
-     "sha256": "f8702315ed778b80beb96371b3e3998478977833ef8860ffb470043a2a43ece0"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 3857512,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 3857512,
-     "sha256": "f8702315ed778b80beb96371b3e3998478977833ef8860ffb470043a2a43ece0"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 9046,
-    "trianglesMedian": 9046,
-    "trianglesMax": 9046,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "accepted"
-  },
-  {
-   "id": "sketchfab:5b384653539f4805ab44340b78e97953",
-   "source": "sketchfab",
-   "title": "Rechargeable Lithium Ion Battery - 18650",
-   "author": "overevolve",
-   "url": "https://sketchfab.com/3d-models/rechargeable-lithium-ion-battery-18650-5b384653539f4805ab44340b78e97953",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Rechargeable Lithium Ion Battery - 18650\" by overevolve (https://sketchfab.com/3d-models/rechargeable-lithium-ion-battery-18650-5b384653539f4805ab44340b78e97953), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-30",
-   "downloadBytes": 21200,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 21200,
-     "sha256": "e306d75ba8faff52ae33451261ce6c0725f33983116cfac26dc4d01ba310a09e"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 21200,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 21200,
-     "sha256": "e306d75ba8faff52ae33451261ce6c0725f33983116cfac26dc4d01ba310a09e"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 668,
-    "trianglesMedian": 668,
-    "trianglesMax": 668,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "downloaded"
-  },
-  {
-   "id": "sketchfab:98f0519806ff4c4bbfcb9c1c7a922896",
-   "source": "sketchfab",
-   "title": "Flashlight",
-   "author": "donnichols",
-   "url": "https://sketchfab.com/3d-models/flashlight-98f0519806ff4c4bbfcb9c1c7a922896",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Flashlight\" by donnichols (https://sketchfab.com/3d-models/flashlight-98f0519806ff4c4bbfcb9c1c7a922896), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-30",
-   "downloadBytes": 2713132,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 2713132,
-     "sha256": "60a6579f93ad2d42166768d8529669b02176f4dd63484e45a4d0737683d99dd3"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 2713132,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 2713132,
-     "sha256": "60a6579f93ad2d42166768d8529669b02176f4dd63484e45a4d0737683d99dd3"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 3750,
-    "trianglesMedian": 3750,
-    "trianglesMax": 3750,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "downloaded"
-  },
-  {
-   "id": "sketchfab:554aac0e619e45f0a95b7c15cac7219c",
-   "source": "sketchfab",
-   "title": "Karambit Knife",
-   "author": "Mohammad Edi Irawan",
-   "url": "https://sketchfab.com/3d-models/karambit-knife-554aac0e619e45f0a95b7c15cac7219c",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Karambit Knife\" by Mohammad Edi Irawan (https://sketchfab.com/3d-models/karambit-knife-554aac0e619e45f0a95b7c15cac7219c), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-30",
-   "downloadBytes": 3412380,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 3412380,
-     "sha256": "0b8f297288135be67d0b4bc128e0900f93ac41a99f90333631c783a0dcfafac7"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 3412380,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 3412380,
-     "sha256": "0b8f297288135be67d0b4bc128e0900f93ac41a99f90333631c783a0dcfafac7"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 11964,
-    "trianglesMedian": 11964,
-    "trianglesMax": 11964,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "downloaded"
-  },
-  {
-   "id": "sketchfab:6c92ee0cb2214bebabc294bf1af4e00a",
-   "source": "sketchfab",
-   "title": "Machete",
-   "author": "Pedro Belthori",
-   "url": "https://sketchfab.com/3d-models/machete-6c92ee0cb2214bebabc294bf1af4e00a",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Machete\" by Pedro Belthori (https://sketchfab.com/3d-models/machete-6c92ee0cb2214bebabc294bf1af4e00a), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-30",
-   "downloadBytes": 10973400,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 10973400,
-     "sha256": "68852a12d122744c930e0ca91a2a4af932ce96fd6fab1876686a47c8a847517d"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 10973400,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 10973400,
-     "sha256": "68852a12d122744c930e0ca91a2a4af932ce96fd6fab1876686a47c8a847517d"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 6470,
-    "trianglesMedian": 6470,
-    "trianglesMax": 6470,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "downloaded"
-  },
-  {
-   "id": "sketchfab:94e78f6796b144d2ba63ec23abb284a6",
-   "source": "sketchfab",
-   "title": "Military Knife",
-   "author": "Edward Moss",
-   "url": "https://sketchfab.com/3d-models/military-knife-94e78f6796b144d2ba63ec23abb284a6",
-   "license": "CC-BY-4.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "attribution": "\"Military Knife\" by Edward Moss (https://sketchfab.com/3d-models/military-knife-94e78f6796b144d2ba63ec23abb284a6), CC Attribution",
-   "kind": "model",
-   "downloaded": "2026-12-30",
-   "downloadBytes": 2381028,
-   "downloads": [
-    {
-     "name": "model.glb",
-     "bytes": 2381028,
-     "sha256": "024bdf882d406d860f1034d03587cc8f580a144095f71c6b92b8af18ad1b2ed2"
-    }
-   ],
-   "counts": {
-    ".glb": 1
-   },
-   "unpackedBytes": 2381028,
-   "files": [
-    {
-     "path": "model.glb",
-     "bytes": 2381028,
-     "sha256": "024bdf882d406d860f1034d03587cc8f580a144095f71c6b92b8af18ad1b2ed2"
-    }
-   ],
-   "models": {
-    "models": 1,
-    "broken": 0,
-    "trianglesMin": 4367,
-    "trianglesMedian": 4367,
-    "trianglesMax": 4367,
-    "withWarnings": 0,
-    "skinned": 0,
-    "animated": 0
-   },
-   "status": "downloaded"
   }
  ],
- "updated": "2026-12-29"
+ "updated": "2026-12-30"
 }

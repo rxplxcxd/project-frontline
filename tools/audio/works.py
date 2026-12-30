@@ -13,6 +13,7 @@ machines big ones.
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/facade apps/game-client/src/content/facadeSounds.json facade
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/royale apps/game-client/src/content/royaleSounds.json royale
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/night apps/game-client/src/content/nightSounds.json night
+  python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/hunt apps/game-client/src/content/huntSounds.json hunt
   python -I tools/audio/works.py .asset-cache apps/game-client/public/audio/salvage apps/game-client/src/content/salvageSounds.json salvage
 
 The fourth builds a casino that locks down: shutters, the vault, the alarm, slot machines and the piano. The third builds a drilling platform: the horn, the flare, the generator, the bridge that is blown, steam and the raft. The second builds a ship in a storm: the bell, the hull that groans, the wave, cargo that slides, water in the hold, the pumps.
@@ -487,6 +488,30 @@ if SET == "salvage":
     }
     LEVEL = {"boat_horn": 1, "boat_off": 0, "safe_dial": -8, "safe_open": 0, "good_take": -8, "till": -7}
     LOOPS = {"loop_boat": (lambda: strewn(["sb/steamboat_engine"], 9, 1.0, 1, (2.3, 2.5), None, 2600, 60) + strewn(["wa/loop_water_02"], 9, 0.9, 0.6, (0.8, 1.0), None, 3000), 4, -4)}
+
+if SET == "hunt":
+    ST, S0 = "st/steam_whistle", "st/steamwhistle_0"
+    # a bosun's pipe: a real steam whistle several times as fast, two or three notes to a call
+    pipe = lambda *notes: [L(n, 1 if i == 0 else 0.9, at, sp, ln, 11000, 700, skip=sk) for i, (n, at, sp, ln, sk) in enumerate(notes)]
+    CLIPS = {
+        "prop_whistle": [
+            pipe((ST, 0, 3.0, 0.3, 0.3), (ST, 0.27, 4.0, 0.42, 0.4)),
+            pipe((S0, 0, 3.4, 0.22, 0.4), (S0, 0.2, 4.3, 0.2, 0.5), (S0, 0.38, 3.4, 0.4, 0.4)),
+            pipe((ST, 0, 4.2, 0.34, 0.5), (ST, 0.3, 3.2, 0.4, 0.3)),
+            pipe((S0, 0, 3.0, 0.16, 0.4), (S0, 0.2, 3.0, 0.16, 0.5), (S0, 0.4, 4.0, 0.44, 0.5)),
+            pipe((ST, 0, 3.6, 0.6, 0.4)),
+        ],
+        # hit, a thing squeaks as only a toy does; found, it bursts
+        "prop_hit": [[L(f"sq/squeak toy - squeak{n}", 1, 0, sp, 0.3), L("mi/thud3", 0.5, 0, 1.4, 0.12, 2500)] for n, sp in ((1, 1.1), (2, 1.0), (3, 1.2), (5, 1.05))],
+        "prop_found": [[L(f"sq/squeak toy - squeak{n}", 1, 0.03, 0.72, 0.8), L("cx/crack12.mp3", 0.9, 0, 0.9, 0.55, 9000, 120, skip=0.3 + 1.1 * i), L("mi/thud3", 0.9, 0.02, 0.6, 0.5, 1200)] for i, n in enumerate((3, 1))],
+        "prop_turn": [[L("fr/rustling", 0.9, 0, 1.5, 0.35, 7000, 200, skip=1 + 2 * i), L("mi/thud3", 0.7, 0.2, 1.0 + 0.1 * i, 0.25, 1800)] for i in range(3)],
+        "prop_hop": [[L("mi/thud3", 1, 0, 1.0 + 0.12 * i, 0.2, 1600)] for i in range(4)],
+        "prop_shuffle": [[L("mi/thud3", 0.9, 0, 0.7 + 0.06 * i, 0.3, 900), L(f"rp/creak{1 + i % 3}", 0.25, 0, 1.1, 0.25)] for i in range(4)],
+        "prop_slide": [[L(f"rp/creak{1 + i}", 0.6, 0, 1.5, 0.2), L("fr/rustling", 0.6, 0, 0.9, 0.3, 2200, 120, skip=3 + i)] for i in range(3)],
+        "prop_roll": [[L("mw/metal_hit_02", 0.35, 0, 0.62 + 0.05 * i, 0.3, 1800, 120), L("fr/rustling", 0.8, 0, 0.6, 0.42, 1200, 80, skip=2 + i)] for i in range(4)],
+    }
+    LEVEL = {"prop_whistle": -2, "prop_hit": -4, "prop_found": 0, "prop_turn": -6, "prop_hop": -9, "prop_shuffle": -7, "prop_slide": -9, "prop_roll": -9}
+    LOOPS = {}
 
 ready = {k: [finish(mix(l), LEVEL[k]) for l in v] for k, v in CLIPS.items()}
 ready |= {k: [loop(make(), secs, *db)] for k, (make, secs, *db) in LOOPS.items()}
